@@ -8,11 +8,11 @@ import { useState } from 'react';
 
 import { surveyResultsQuery } from '@/data/surveys/surveys';
 import type { SurveyNumbers } from '@/data/surveys/surveys';
-import { calculatePercent } from '@/lib/calculatePercent';
 import type { SurveyResultsPart } from '@/lib/surveys/buildSurveyUrls';
 import { describeSurveyAnswers, describeSurveyFilters, listSurveyQuestionChoices } from '@/lib/surveys/describeSurveyCondition';
+import { describeSurveyCounts } from '@/lib/surveys/describeSurveyCounts';
 import { describeFillMode, FILL_MODES } from '@/lib/surveys/fillModes';
-import { getSurveyQuestionTitle, hasSurveyPageRule, listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
+import { getSurveyQuestionTitle, listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
 import type { StoredSurveyPage, SurveyCondition } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -28,12 +28,11 @@ import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import SurveyPageHead from '@/materials/dashboard/surveys/SurveyPageHead/SurveyPageHead';
 import SurveyPageList from '@/materials/dashboard/surveys/SurveyPageList/SurveyPageList';
 import SurveyQuestionNumber from '@/materials/dashboard/surveys/SurveyQuestionNumber/SurveyQuestionNumber';
 import SurveyResultCard, { isWideSurveyResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
-import SurveyRuleLabel from '@/materials/dashboard/surveys/SurveyRuleLabel/SurveyRuleLabel';
+import SurveyResultPageHead from '@/materials/dashboard/surveys/SurveyResultPageHead/SurveyResultPageHead';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import type { Tables } from '@/types/database.types';
@@ -48,6 +47,10 @@ export type SurveyResultsProps = {
 	// Edit access to "Inhoud": also the "Wie" tab (who answered with a name). With read access the numbers and the
 	// answers without names show.
 	canEdit: boolean;
+	// "Resultaten" counts only the people who gave these answers; empty: everyone.
+	filters: SurveyCondition[];
+	// Called with the filters after one was added or taken away.
+	onFiltersChange: (filters: SurveyCondition[]) => void;
 };
 
 // A count with a dot per thousand: "1.204".
@@ -58,8 +61,6 @@ const ALL_PAGES = 'all';
 
 // "Wie" always counts everyone, whatever "Resultaten" is narrowed to.
 const NO_FILTERS: SurveyCondition[] = [];
-
-const describePeople = (count: number): string => (count === 1 ? '1 persoon' : `${NUMBER_FORMAT.format(count)} mensen`);
 
 // The filters with one more; a filter on a question that has one already takes its place.
 const addFilter = (filters: SurveyCondition[], added: SurveyCondition): SurveyCondition[] => [
@@ -80,60 +81,46 @@ const SurveyResultTiles = ({
 	survey,
 	numbers,
 	filteredText,
-}: SurveyResultTilesProps) => {
-	const { responses, complete, modes, audience_count: audienceCount } = numbers;
-	const gotItText = audienceCount === null ? undefined : `van ${NUMBER_FORMAT.format(audienceCount)} die hem kregen · ${calculatePercent(responses, audienceCount)}`;
-
-	return (
-		<Columns>
+}: SurveyResultTilesProps) => (
+	<Columns>
+		{describeSurveyCounts(survey, numbers, filteredText).map((count) => (
 			<Column
+				key={count.label}
 				span={{
 					default: 6,
 					tablet: 4,
 				}}
 			>
 				<NumberTile
-					label="Antwoorden"
-					value={NUMBER_FORMAT.format(responses)}
-					context={filteredText ? `van ${NUMBER_FORMAT.format(survey.response_count)} · ${filteredText}` : gotItText}
+					label={count.label}
+					value={count.value}
+					context={count.context}
 				/>
 			</Column>
-			<Column
-				span={{
-					default: 6,
-					tablet: 4,
-				}}
+		))}
+		<Column
+			span={{
+				default: 12,
+				tablet: 4,
+			}}
+			className="is-hidden"
+		>
+			<Card
+				variant="outline"
+				title="Zo ingevuld"
 			>
-				<NumberTile
-					label="Helemaal ingevuld"
-					value={calculatePercent(complete, responses)}
-					context={`${NUMBER_FORMAT.format(complete)} van ${NUMBER_FORMAT.format(responses)}`}
+				<AnswerBars
+					size="small"
+					total={numbers.responses}
+					items={FILL_MODES.filter((fillMode) => survey.fill_modes.includes(fillMode.value)).map((fillMode) => ({
+						label: describeFillMode(fillMode.value),
+						count: numbers.modes[fillMode.value],
+					}))}
 				/>
-			</Column>
-			<Column
-				span={{
-					default: 12,
-					tablet: 4,
-				}}
-				className="is-hidden"
-			>
-				<Card
-					variant="outline"
-					title="Zo ingevuld"
-				>
-					<AnswerBars
-						size="small"
-						total={responses}
-						items={FILL_MODES.filter((fillMode) => survey.fill_modes.includes(fillMode.value)).map((fillMode) => ({
-							label: describeFillMode(fillMode.value),
-							count: modes[fillMode.value],
-						}))}
-					/>
-				</Card>
-			</Column>
-		</Columns>
-	);
-};
+			</Card>
+		</Column>
+	</Columns>
+);
 
 type SurveyFilterPopoverProps = {
 	pages: StoredSurveyPage[];
@@ -332,22 +319,10 @@ const SurveyResultPage = ({
 	onFilter,
 }: SurveyResultPageProps) => (
 	<section className="survey-results-page">
-		<div className="survey-results-page-head">
-			<SurveyPageHead
-				page={item.page}
-				pages={pages}
-				place={item.place}
-			/>
-			{hasSurveyPageRule(item.page) && (
-				<SurveyRuleLabel
-					page={item.page}
-					pages={pages}
-					wording="only"
-					problems={[]}
-				/>
-			)}
-			<span className="survey-results-people">{describePeople(item.people)}</span>
-		</div>
+		<SurveyResultPageHead
+			item={item}
+			pages={pages}
+		/>
 		<Columns>
 			{item.results.map((result) => (
 				<Column
@@ -418,12 +393,13 @@ const SurveyResults = ({
 	pages,
 	part,
 	canEdit,
+	filters,
+	onFiltersChange,
 }: SurveyResultsProps) => {
-	const [filters, setFilters] = useState<SurveyCondition[]>([]);
 	const [pageKey, setPageKey] = useState(ALL_PAGES);
 	const surveyResults = useQuery(surveyResultsQuery(survey.id, part === 'resultaten' ? filters : NO_FILTERS));
 
-	const handleAddFilter = (added: SurveyCondition) => setFilters(addFilter(filters, added));
+	const handleAddFilter = (added: SurveyCondition) => onFiltersChange(addFilter(filters, added));
 
 	return (
 		<>
@@ -464,7 +440,7 @@ const SurveyResults = ({
 						filters={filters}
 						onPageChange={setPageKey}
 						onAddFilter={handleAddFilter}
-						onRemoveFilter={(removed) => setFilters(filters.filter((each) => each !== removed))}
+						onRemoveFilter={(removed) => onFiltersChange(filters.filter((each) => each !== removed))}
 					/>
 					<QueryContent
 						query={surveyResults}

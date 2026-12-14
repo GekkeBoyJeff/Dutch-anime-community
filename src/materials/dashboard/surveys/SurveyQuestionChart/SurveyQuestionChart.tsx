@@ -9,7 +9,7 @@ import type { CSSProperties } from 'react';
 
 import { calculatePercent } from '@/lib/calculatePercent';
 import { classNames } from '@/lib/classNames';
-import { DEFAULT_SCALE_MAX, getSurveyQuestionTitle, listSurveyAnswers } from '@/lib/surveys/surveyPages';
+import { calculateSurveyAverage, DEFAULT_SCALE_MAX, formatSurveyAverage, getSurveyQuestionTitle, listSurveyAnswers } from '@/lib/surveys/surveyPages';
 import type { SurveyAnswerOption, SurveyAsked, SurveyFollowUp } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Rating from '@/materials/basics/Rating/Rating';
@@ -38,16 +38,13 @@ export type SurveyQuestionChartProps = {
 	// Narrows the results to who gave one answer of a question with one choice, from "Alleen Nee" on its bar, with that
 	// answer's place. Defaults to none: no such button.
 	onFilter?: (place: number) => void;
+	// A long list shows every answer, the most picked first, without "Alle 12 keuzes", as on paper. Defaults to false:
+	// its five most picked and the rest together, with "Alle 12 keuzes" to show them all.
+	isEveryChoiceShown?: boolean;
 };
 
 // A count with a dot per thousand: "1.204".
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
-// An average score with one decimal: "4,2".
-const AVERAGE_FORMAT = new Intl.NumberFormat('nl-NL', {
-	minimumFractionDigits: 1,
-	maximumFractionDigits: 1,
-});
 
 // How many answers of a list show before the rest are taken together.
 const LIST_SHOWN = 5;
@@ -133,14 +130,8 @@ const SurveyRatingChart = ({
 	size,
 }: SurveyRatingChartProps) => {
 	const scaleMax = question.scaleMax ?? DEFAULT_SCALE_MAX;
-	let total = 0;
-
-	answers.forEach((answer, index) => {
-		total += answer.place * (counts[index] ?? 0);
-	});
-
-	const average = answered === 0 ? 0 : total / answered;
-	const averageText = answered === 0 ? '–' : AVERAGE_FORMAT.format(average);
+	const average = calculateSurveyAverage(question, counts, answered);
+	const averageText = formatSurveyAverage(average);
 
 	// The words at the ends of the scale, beside the highest and the lowest score.
 	const findScaleWord = (place: number): string | undefined => {
@@ -166,7 +157,7 @@ const SurveyRatingChart = ({
 					<span className="survey-question-chart-scale">{`/ ${scaleMax}`}</span>
 				</p>
 				<Rating
-					value={(average / scaleMax) * STARS}
+					value={((average ?? 0) / scaleMax) * STARS}
 					max={STARS}
 					ariaLabel={`Gemiddeld ${averageText} van ${scaleMax}`}
 				/>
@@ -213,6 +204,7 @@ type SurveyChoiceChartProps = {
 	notes: Map<number, AnswerBarNote>;
 	size: 'default' | 'small';
 	onFilter?: (place: number) => void;
+	isEveryChoiceShown: boolean;
 };
 
 // One or more choices, or a list: a bar per answer in its own order, "Iets anders" last. A long list shows its most
@@ -226,6 +218,7 @@ const SurveyChoiceChart = ({
 	notes,
 	size,
 	onFilter,
+	isEveryChoiceShown,
 }: SurveyChoiceChartProps) => {
 	const [isAllShown, setIsAllShown] = useState(false);
 	const bars: AnswerBar[] = answers.map((answer, index) => ({
@@ -252,14 +245,14 @@ const SurveyChoiceChart = ({
 	return (
 		<>
 			<AnswerBars
-				items={isLongList ? buildListBars(bars, isAllShown) : bars}
+				items={isLongList ? buildListBars(bars, isAllShown || isEveryChoiceShown) : bars}
 				total={answered}
 				size={size}
 			/>
 			{question.kind === 'multiple' && pickedCount > answered && (
 				<p className="survey-question-chart-note">Meer antwoorden kon, dus samen is het meer dan 100%.</p>
 			)}
-			{isLongList && (
+			{isLongList && !isEveryChoiceShown && (
 				<Button
 					variant="text"
 					size="compact"
@@ -283,6 +276,7 @@ const SurveyQuestionChart = ({
 	followUps = [],
 	size = 'default',
 	onFilter,
+	isEveryChoiceShown = false,
 }: SurveyQuestionChartProps) => {
 	const answers = listSurveyAnswers(question);
 	const notes = buildNotes(followUps);
@@ -319,6 +313,7 @@ const SurveyQuestionChart = ({
 					notes={notes}
 					size={size}
 					onFilter={onFilter}
+					isEveryChoiceShown={isEveryChoiceShown}
 				/>
 			)}
 		</div>

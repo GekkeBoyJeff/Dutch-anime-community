@@ -1,11 +1,12 @@
 // Storybook stories for SurveyResults: the "Resultaten" tab of a sent survey with its numbers on top and its questions
-// page by page, each in a chart of its kind with its follow-up questions (Default); the same after "Alleen Nee" on "Kom
-// je volgend jaar weer?", every number counting only those 20 people (Filtered); and the tab when loading the results
-// fails (Failed). Mock Service Worker answers the survey with its pages, its numbers (narrowed when the request has
+// page by page, each in a chart of its kind with its follow-up questions (Default); the same filtered on who said Nee to
+// "Kom je volgend jaar weer?", every number counting only those 20 people (Filtered); and the tab when loading the
+// results fails (Failed). Mock Service Worker answers the survey with its pages, its numbers (narrowed when the request has
 // filters) and the first answers to each open question.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
+import { fn } from 'storybook/test';
 
 import type { SurveyNumbers } from '@/data/surveys/surveys';
 import {
@@ -119,6 +120,8 @@ const meta: Meta<typeof SurveyResults> = {
 		pages: PAGES,
 		part: 'resultaten',
 		canEdit: true,
+		filters: [],
+		onFiltersChange: fn(),
 	},
 };
 
@@ -129,6 +132,15 @@ type Story = StoryObj<typeof SurveyResults>;
 export const Default: Story = {};
 
 export const Filtered: Story = {
+	args: {
+		filters: [
+			{
+				questionKey: 'come-again',
+				operator: 'is',
+				values: [2],
+			},
+		],
+	},
 	parameters: {
 		msw: [
 			http.get('*/rest/v1/surveys', () => HttpResponse.json([SURVEY])),
@@ -139,15 +151,6 @@ export const Filtered: Story = {
 			}),
 			OPEN_ANSWER_PAGES,
 		],
-	},
-	// "Alleen Nee" shows from the tablet width up; the story presses it at any width, so a phone shows the filtered results
-	// too.
-	play: async ({ canvas, userEvent }) => {
-		await userEvent.click(await canvas.findByRole('button', {
-			name: 'Alleen Nee',
-			hidden: true,
-		}));
-		await canvas.findByText('Kom je volgend jaar weer?', { selector: '.survey-results-chip-question' });
 	},
 };
 

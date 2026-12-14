@@ -17,12 +17,13 @@ import { hasEditAccess } from '@/lib/dashboardModules';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
+import { buildSurveyCsv } from '@/lib/surveys/buildSurveyCsv';
+import type { SurveyCsvResponse } from '@/lib/surveys/buildSurveyCsv';
 import { buildSurveyPageUrl, readSurveyFilters } from '@/lib/surveys/buildSurveyUrls';
 import { describeSurveyCondition, describeSurveyFilters } from '@/lib/surveys/describeSurveyCondition';
-import { describeFillMode } from '@/lib/surveys/fillModes';
 import { getQuestionKind } from '@/lib/surveys/questionKinds';
-import { getSurveyQuestionTitle, listSurveyAnswers, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
-import type { SurveyAnswer, SurveyCondition, SurveyQuestion } from '@/lib/surveys/surveyPages';
+import { getSurveyQuestionTitle, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
+import type { SurveyCondition } from '@/lib/surveys/surveyPages';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -99,7 +100,7 @@ const getSurveyAnswersHeader = (
 		title: getSurveyQuestionTitle(loaded.asked),
 		parent: {
 			value: loaded.survey.title,
-			url: buildSurveyPageUrl(surveyId),
+			url: buildSurveyPageUrl(surveyId, 'resultaten', filters),
 		},
 		facts: [
 			describeQuestion(loaded),
@@ -120,32 +121,16 @@ const describeExport = ({ parent, openings }: QuestionAnswers): string => {
 	return parent.kind === 'rating' ? 'Exporteren zet ze in een csv, met het cijfer erbij.' : 'Exporteren zet ze in een csv, met de keuze erbij.';
 };
 
-// The answer above a follow-up question that opened it, as a cell of the csv: the score, or the words of the choices.
-const formatOpeningAnswer = (parent: SurveyQuestion, openedBy: SurveyAnswer | null): string => {
-	if (openedBy === null || typeof openedBy === 'string') {
-		return '';
-	}
-
-	const places = Array.isArray(openedBy) ? openedBy : [openedBy];
-	const openingAnswers = listSurveyAnswers(parent).filter((answer) => places.includes(answer.place));
-
-	return openingAnswers.map((answer) => answer.word).join(', ');
-};
-
-// The csv of the answers that show, one row each: how it was given, the name (read access gets none), the answer that
-// opened it when the page offers a choice between those, and the answer itself.
-const buildAnswerRows = ({ asked, parent, openings }: QuestionAnswers, answers: SurveyOpenAnswer[]): string[][] => {
-	const openingParent = openings.length > 0 ? parent : undefined;
-	const head = ['Ingevuld', 'Naam', ...(openingParent ? [getSurveyQuestionTitle(openingParent)] : []), getSurveyQuestionTitle(asked)];
-	const rows = answers.map((answer) => [
-		describeFillMode(answer.mode),
-		answer.name ?? '',
-		...(openingParent ? [formatOpeningAnswer(openingParent, answer.opened_by)] : []),
-		answer.text,
-	]);
-
-	return [head, ...rows];
-};
+// The answers that show as responses for the csv: how each was given, the name (read access gets none), the answer to
+// the question it hangs under that opened it, and the answer itself.
+const toCsvResponses = ({ asked, parent }: QuestionAnswers, answers: SurveyOpenAnswer[]): SurveyCsvResponse[] => answers.map((answer) => ({
+	mode: answer.mode,
+	name: answer.name,
+	answers: {
+		[asked.key]: answer.text,
+		...(parent && answer.opened_by !== null ? { [parent.key]: answer.opened_by } : {}),
+	},
+}));
 
 // Which survey and question come from ?id= and &vraag=, and the filters from &filter=, read in the browser, because
 // the static export has no page per survey. The choice and the search stand outside the list, which loads itself, so
@@ -169,7 +154,8 @@ const SurveyAnswersPage = () => {
 		search: searchedText,
 	};
 
-	// The csv holds what the page shows: the same filters, opening answer and search.
+	// The csv holds what the page shows: the same filters, opening answer and search; with the answer that opened each
+	// when the page offers a choice between those.
 	const handleExport = async () => {
 		const question = loaded.data;
 
@@ -177,12 +163,14 @@ const SurveyAnswersPage = () => {
 			return;
 		}
 
+		const columns = question.parent && question.openings.length > 0 ? [question.parent, question.asked] : [question.asked];
+
 		setIsExporting(true);
 
 		try {
 			const answers = await loadAllOpenAnswers(surveyId, question.asked.key, selection);
 
-			downloadCsv(buildAnswerRows(question, answers), `${makeAddressPart(`${question.survey.title} ${question.asked.title}`)}.csv`);
+			downloadCsv(buildSurveyCsv(columns, toCsvResponses(question, answers)), `${makeAddressPart(`${question.survey.title} ${question.asked.title}`)}.csv`);
 		} catch {
 			notify({
 				title: 'Exporteren lukte niet. Probeer het opnieuw.',
