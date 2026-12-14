@@ -2741,7 +2741,7 @@ export type Database = {
         }[]
       }
       count_own_mail_closings: { Args: never; Returns: number }
-      count_staff: { Args: never; Returns: number }
+      count_staff: { Args: { target_event?: number }; Returns: number }
       create_convention_edition: {
         Args: {
           edition_name: string

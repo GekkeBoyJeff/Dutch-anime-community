@@ -2,8 +2,8 @@
 // follow-up questions (Default), the same draft once the first question became an open question, so the rule no longer
 // holds and "Versturen" waits (RuleNoLongerHolds), a new draft without questions (Empty), a survey that was sent already
 // (Sent), one that does not exist (Missing), and the editor when loading fails (Failed). Mock Service Worker answers
-// the survey, its saves, the size of the staff and sending. The canvas shows from the desktop width up; pick the phone
-// in the toolbar for the list.
+// the survey, its saves, the con's name and the size of its staff for "Versturen", and sending. The canvas shows from
+// the desktop width up; pick the phone in the toolbar for the list.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -187,10 +187,11 @@ export const BROKEN_RULE_PAGES: StoredSurveyPage[] = EDITOR_PAGES.with(0, {
 // What no longer holds in those pages: the rule of the second page.
 export const BROKEN_RULE_PROBLEMS = findSurveyProblems(BROKEN_RULE_PAGES);
 
-// The draft as the surveys table gives it, with the pages above, after a con and open to every way of filling in.
+// The draft as the surveys table gives it, with the pages above, about a con and open to every way of filling in.
 export const EDITOR_SURVEY: Tables<'surveys'> = {
 	...DRAFT_SURVEY,
 	id: 14,
+	event_id: 31,
 	title: 'Hoe was Dutch Comic Con zomer?',
 	fill_modes: ['anonymous', 'discord_name', 'account'],
 	closes_on: '2099-11-30',
@@ -198,10 +199,11 @@ export const EDITOR_SURVEY: Tables<'surveys'> = {
 };
 
 // What the editor asks: the survey (.maybeSingle(), so a list), and what its buttons send: the pages and the settings
-// as they are saved, the size of the staff for "Versturen", and sending.
+// as they are saved, for "Versturen" the con's name (.single(), so one object) and the size of its staff, and sending.
 const answerEditor = (surveys: Tables<'surveys'>[]) => [
 	http.get('*/rest/v1/surveys', () => HttpResponse.json(surveys)),
 	http.patch('*/rest/v1/surveys', () => new HttpResponse(null, { status: 204 })),
+	http.get('*/rest/v1/events', () => HttpResponse.json({ name: 'Dutch Comic Con zomer' })),
 	http.post('*/rest/v1/rpc/count_staff', () => HttpResponse.json(38)),
 	http.post('*/rest/v1/rpc/send_survey', () => new HttpResponse(null, { status: 204 })),
 ];

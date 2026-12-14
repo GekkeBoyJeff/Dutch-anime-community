@@ -1,12 +1,14 @@
--- pgTAP tests for the survey after a con (migrations survey_after_a_con, put_survey_questions_on_pages and
--- replace_con_survey_template_with_copy): the fixed template is gone, and Inhoud with edit access makes the survey of a
--- con as any other, a copy of an earlier one, linked to the con in the same insert; only to a con it can see, at most
--- one per con, and the link never changes afterwards. Sending it to who was scanned or to the con's staff reaches exactly them, and a
--- survey about no con cannot use those groups. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the survey after a con (migrations survey_after_a_con, put_survey_questions_on_pages,
+-- replace_con_survey_template_with_copy and count_a_cons_staff): the fixed template is gone, and Inhoud with edit access
+-- makes the survey of a con as any other, a copy of an earlier one, linked to the con in the same insert; only to a con
+-- it can see, at most one per con, and the link never changes afterwards. The redactie counts a con's staff without
+-- reading it, and nobody without Inhoud counts it. Sending it to who was scanned or to the con's staff reaches exactly
+-- them, and a survey about no con cannot use those groups. Everything runs in one transaction that is rolled back at
+-- the end.
 
 begin;
 
-select plan(17);
+select plan(22);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, two cons, a con that is still a draft and a meetup, created as the database owner so RLS does not get in
@@ -62,6 +64,20 @@ select event.id, member.id
 from public.events as event
 cross join public.members as member
 where event.slug = 'pgtap-con-survey-zomer' and member.discord_handle = 'cs_staff';
+
+-- The same con's staff also holds a member without an account and a name without one: neither can get a push.
+insert into public.members (discord_id, discord_name, discord_handle, rank)
+values ('79200000000000007', 'Name Surname 7', 'cs_staff_without_account', 'member');
+
+insert into public.staff (event_id, member_id, name)
+select event.id, member.id, null
+from public.events as event
+cross join public.members as member
+where event.slug = 'pgtap-con-survey-zomer' and member.discord_handle = 'cs_staff_without_account'
+union all
+select event.id, null, 'Iemand van de organisatie'
+from public.events as event
+where event.slug = 'pgtap-con-survey-zomer';
 
 -- An earlier survey to copy: "Over jou" with a yes-or-no question, and "De stand", which only those who said Ja see,
 -- with an open question and a follow-up question when it is filled in.
@@ -183,6 +199,29 @@ select throws_ok(
 
 
 -- ---------------------------------------------------------------------------------------------------
+-- Counting a con's staff, for "De staff" in "Enquête versturen"
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('cs_web_developer');
+select is(
+	public.count_staff(pg_temp.event_id('pgtap-con-survey-zomer')),
+	1, 'Inhoud counts the members on a con''s staff who have an account'
+);
+select is(
+	(select count(*)::integer from public.staff where event_id = pg_temp.event_id('pgtap-con-survey-zomer')),
+	0, 'without reading who they are'
+);
+select is(public.count_staff(pg_temp.event_id('pgtap-con-survey-winter')), 0, 'a con without staff counts none');
+
+select pg_temp.sign_in('cs_event_manager');
+select throws_ok(
+	format($$ select public.count_staff(%s) $$, pg_temp.event_id('pgtap-con-survey-zomer')),
+	'42501', null, 'without Inhoud, even the event team counts no staff'
+);
+select pg_temp.sign_in('cs_editor');
+
+
+-- ---------------------------------------------------------------------------------------------------
 -- Sending it to who was scanned, or to the con's staff
 -- ---------------------------------------------------------------------------------------------------
 
@@ -200,6 +239,11 @@ select lives_ok(
 	'and sends it to its staff'
 );
 select is(pg_temp.pushes('cs_staff', 'pgtap-con-survey-zomer'), 1, 'the con''s staff gets the push');
+select is(
+	(select audience_count from public.surveys where id = pg_temp.survey_of('pgtap-con-survey-zomer')),
+	public.count_staff(pg_temp.event_id('pgtap-con-survey-zomer')),
+	'and keeps as many as count_staff counted'
+);
 select is(pg_temp.pushes('cs_scanned', 'pgtap-con-survey-zomer'), 0, 'someone not on that staff does not');
 
 insert into public.surveys (title, pages)

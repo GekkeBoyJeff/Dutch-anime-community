@@ -3,44 +3,39 @@
 
 import { useState } from 'react';
 
+import { formatDate } from '@/lib/formatDates';
 import { describeFillModes } from '@/lib/surveys/fillModes';
+import { describeSurveySize } from '@/lib/surveys/surveyPages';
+import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Modal from '@/materials/components/Modal/Modal';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
+import type { RadioGroupOption } from '@/materials/forms/RadioGroup/RadioGroup';
 import type { Database } from '@/types/database.types';
 
 type SurveyAudience = Database['public']['Enums']['survey_audience'];
 type SurveyFillMode = Database['public']['Enums']['survey_fill_mode'];
 
-// One group that can get the push.
-export type SendSurveyAudience = {
-	// Who it is to the database: 'everyone', 'scanned' and so on.
+// One group that can get the push, as a card: its name ('Alle leden'), the line under it ('Iedereen', the con's name,
+// '38 mensen') and its icon, with who it is to the database as its value ('everyone', 'scanned' and so on).
+export type SendSurveyAudience = RadioGroupOption & {
 	value: SurveyAudience;
-	// The name on the card: 'Alle leden'.
-	label: string;
-	// The line under it: 'Iedereen', '10 mensen'.
-	description: string;
-	// The icon on the card.
-	icon: IconName;
 };
 
 export type SendSurveyDialogProps = {
 	// The survey's title.
 	title: string;
-	// How many questions it has, for the line under the title: '6 vragen'.
-	questionCount: number;
-	// Who can get the push, as cards. The first is chosen when the dialog opens.
+	// Its pages, for the line under the title: '6 vragen · 3 pagina’s'.
+	pages: StoredSurveyPage[];
+	// Who can get the push, as cards, in the order they show. The first is chosen when the dialog opens.
 	items: SendSurveyAudience[];
 	// The address of the fill-in page, to copy and share.
 	url: string;
 	// The ways it can be filled in, for the line under the link.
 	fillModes: SurveyFillMode[];
-	// The day it closes, as the page that opens the dialog writes it: '30 november'.
-	closingDay: string;
-	// Whether the dialog is open.
-	open: boolean;
+	// The day it closes, as the surveys table holds it ('2026-11-30'); it closes at the end of that day.
+	closesOn: string;
 	// Whether the survey is being sent: "Versturen" shows a spinner then. Defaults to false.
 	isPending?: boolean;
 	// Called when it closes.
@@ -51,21 +46,19 @@ export type SendSurveyDialogProps = {
 
 // After it is sent nobody can change it, so everyone answers the same questions. How many get the push nobody can know
 // (only those with the dashboard as an app on their phone do), so the dialog says so instead of a number. "Niet
-// versturen" keeps the survey as a draft.
+// versturen" keeps the survey as a draft. The page opens it by drawing it, with the groups it loaded for it.
 const SendSurveyDialog = ({
 	title,
-	questionCount,
+	pages,
 	items,
 	url,
 	fillModes,
-	closingDay,
-	open,
+	closesOn,
 	isPending = false,
 	onClose,
 	onSend,
 }: SendSurveyDialogProps) => {
 	const [audience, setAudience] = useState(items[0]?.value);
-	const questions = questionCount === 1 ? '1 vraag' : `${questionCount} vragen`;
 
 	const handleConfirm = () => {
 		if (audience) {
@@ -75,7 +68,7 @@ const SendSurveyDialog = ({
 
 	return (
 		<Modal
-			open={open}
+			open
 			onClose={onClose}
 			title="Enquête versturen"
 			text="Daarna kan hij niet meer veranderen: iedereen beantwoordt dezelfde vragen."
@@ -92,7 +85,7 @@ const SendSurveyDialog = ({
 				</span>
 				<span className="send-survey-dialog-text">
 					<span className="body">{title}</span>
-					<span className="body is-small">{questions}</span>
+					<span className="body is-small">{describeSurveySize(pages)}</span>
 				</span>
 			</p>
 
@@ -121,7 +114,7 @@ const SendSurveyDialog = ({
 
 			<p className="send-survey-dialog-closing body is-small">
 				<Icon name="clock" />
-				{`Sluit ${closingDay} om 23:59.`}
+				{`Sluit ${formatDate(closesOn, 'day')} om 23:59.`}
 			</p>
 		</Modal>
 	);
