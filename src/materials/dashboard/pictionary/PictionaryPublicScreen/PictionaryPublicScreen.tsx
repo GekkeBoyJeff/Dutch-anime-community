@@ -14,6 +14,7 @@ import { getRoundClock } from '@/lib/pictionary/savedRound';
 import type { PictionaryRound } from '@/lib/pictionary/savedRound';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -151,7 +152,9 @@ type PublicScreenPaperProps = {
 	answer?: RoundAnswer;
 };
 
-// The drawing on its white sheet, as large as fits, with DAC's stamp in its corner once the round ended.
+// The drawing on its white sheet, as large as fits, with DAC's stamp in its corner once the round ended. The sheet is
+// drawn here, not as a Card: it carries the white colorset itself on the yellow screen, so the drawing and the stamp
+// read the white surface's colours, and it stands out by a large shadow instead of a line.
 const PublicScreenPaper = ({
 	drawing,
 	answer,
@@ -284,9 +287,11 @@ const PublicScreenAnswer = ({
 								key={hint.text}
 								className="pictionary-public-screen-hint"
 							>
-								<span className="pictionary-public-screen-hint-icon">
-									<Icon name={HINT_KINDS[hint.kind].icon} />
-								</span>
+								<IconMark
+									icon={HINT_KINDS[hint.kind].icon}
+									tone="yellow"
+									shape="square"
+								/>
 								<Title
 									text={hint.text}
 									size="part"

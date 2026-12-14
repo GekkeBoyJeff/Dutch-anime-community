@@ -199,18 +199,6 @@
 						padding: spacing(m) spacing(l) spacing(m) spacing(m);
 						border-radius: $rounded-s;
 						background-color: $card;
-
-						.pictionary-public-screen-hint-icon {
-							display: flex;
-							flex: none;
-							align-items: center;
-							justify-content: center;
-							inline-size: 2.5rem;
-							block-size: 2.5rem;
-							border-radius: $rounded-s;
-							background-color: $tint-yellow;
-							font-size: 1.25rem;
-						}
 					}
 				}
 			}

@@ -3,6 +3,8 @@
 // panel with the anime and its hints, which only the drawer sees, with "Geraden!" to end it; in a round without a card
 // the panel holds the player's own idea instead, with the field where they name its anime. On a tablet and a phone the
 // panel stands under the sheet; on a phone it holds "Start de tijd", and while the time runs only the hints opened.
+// The panel is a Card; the sheet is not, because it is as high as the room the page leaves, and a Card's flex boxes
+// would grow with a clock or start text taller than that, where the sheet cuts it evenly at the top and the bottom.
 
 import { useState } from 'react';
 
@@ -23,10 +25,12 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
+import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import AnimePicker from '@/materials/dashboard/pictionary/AnimePicker/AnimePicker';
@@ -114,9 +118,11 @@ const RoundStart = ({
 	onStart,
 }: RoundStartProps) => (
 	<div className="round-drawing-start">
-		<span className={classNames('round-drawing-start-icon', idea && 'is-open')}>
-			<Icon name={idea ? 'edit' : 'eye'} />
-		</span>
+		<IconMark
+			icon={idea ? 'edit' : 'eye'}
+			size="xl"
+			tone={idea ? 'yellow' : 'muted'}
+		/>
 		<Title
 			text={idea ?? 'Open een hint'}
 			size={3}
@@ -248,9 +254,11 @@ const RoundOwnIdea = ({
 }: RoundOwnIdeaProps) => (
 	<>
 		<div className={classNames('round-drawing-head', isStarted && 'is-hidden')}>
-			<span className="round-drawing-head-icon">
-				<Icon name="edit" />
-			</span>
+			<IconMark
+				icon="edit"
+				size="l"
+				shape="square"
+			/>
 			<div className="round-drawing-head-text">
 				<p className="body is-caption round-drawing-head-label">{OWN_IDEA_TITLE}</p>
 				<Title
@@ -391,7 +399,7 @@ const RoundPanel = ({
 	const isStarted = round.startedAt !== null;
 
 	return (
-		<>
+		<Card className="round-drawing-panel">
 			{round.isOwnIdea && (
 				<RoundOwnIdea
 					catalog={catalog}
@@ -451,7 +459,7 @@ const RoundPanel = ({
 					)}
 				</div>
 			)}
-		</>
+		</Card>
 	);
 };
 
@@ -620,7 +628,6 @@ const RoundDrawing = ({
 						default: 12,
 						desktop: 4,
 					}}
-					className="round-drawing-panel"
 				>
 					<RoundPanel
 						anime={anime}

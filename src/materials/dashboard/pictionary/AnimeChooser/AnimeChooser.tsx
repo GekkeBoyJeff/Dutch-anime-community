@@ -29,7 +29,7 @@ import { EMPTY_SEARCH_RESULT, searchAnime } from '@/lib/pictionary/searchAnime';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
@@ -329,9 +329,11 @@ const AnimeChooser = ({
 							ariaLabel="Zelf iets bedenken"
 							className="anime-chooser-own-idea"
 						>
-							<span className="anime-chooser-own-idea-icon">
-								<Icon name="edit" />
-							</span>
+							<IconMark
+								icon="edit"
+								size="l"
+								shape="square"
+							/>
 							<Title
 								value="Zelf iets bedenken"
 								size="part"

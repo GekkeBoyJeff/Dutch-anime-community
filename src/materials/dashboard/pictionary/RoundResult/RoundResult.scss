@@ -131,37 +131,6 @@
 					padding-block: 0;
 				}
 
-				.round-result-fact-icon {
-					display: flex;
-					flex: none;
-					align-items: center;
-					justify-content: center;
-					inline-size: 1.875rem;
-					block-size: 1.875rem;
-					border-radius: $rounded-full;
-					font-size: 1rem;
-
-					@include bp(tablet) {
-						inline-size: 2.25rem;
-						block-size: 2.25rem;
-					}
-
-					&.is-green {
-						background-color: $tint-green;
-						color: $tint-green-text;
-					}
-
-					&.is-orange {
-						background-color: $tint-orange;
-						color: $tint-orange-text;
-					}
-
-					&.is-yellow {
-						background-color: $tint-yellow;
-						color: $color;
-					}
-				}
-
 				.round-result-fact-text {
 					display: flex;
 					flex-direction: column;

@@ -17,14 +17,11 @@
 
 	.survey-open-answer-list-end {
 		display: flex;
+		flex: 1;
 		flex-direction: column;
 		align-items: flex-start;
 		justify-content: center;
 		gap: spacing(xs);
-		block-size: 100%;
-		padding: $card-padding;
-		border-radius: $card-radius;
-		background-color: $card;
 
 		.survey-open-answer-list-end-line {
 			color: $color-secondary;

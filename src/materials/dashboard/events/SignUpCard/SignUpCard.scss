@@ -1,11 +1,5 @@
 .sign-up-card {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: spacing(m);
-	padding: $card-padding;
-	border-radius: $card-radius;
-	background-color: $card;
+	--card-content-gap: #{spacing(m)};
 
 	@include bp(desktop, true) {
 		&.is-hidden {
@@ -24,7 +18,7 @@
 		}
 	}
 
-	> .button {
+	.button {
 		@include bp(desktop, true) {
 			&.is-hidden {
 				display: none;

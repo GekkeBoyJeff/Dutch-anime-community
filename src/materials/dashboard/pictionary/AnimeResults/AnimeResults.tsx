@@ -10,7 +10,7 @@ import { canDrawAnime } from '@/lib/pictionary/findAnimeHints';
 import { TYPE_NAMES, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import { SEARCH_TIP } from '@/lib/pictionary/searchAnime';
 import Button from '@/materials/basics/Button/Button';
-import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Skeleton from '@/materials/basics/Skeleton/Skeleton';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
@@ -169,9 +169,11 @@ const AnimeResults = ({
 				className="anime-results"
 			>
 				<div className="anime-results-empty">
-					<span className="anime-results-icon">
-						<Icon name="search" />
-					</span>
+					<IconMark
+						icon="search"
+						size="xl"
+						tone="muted"
+					/>
 					<Title
 						text={emptyTitle}
 						size={3}

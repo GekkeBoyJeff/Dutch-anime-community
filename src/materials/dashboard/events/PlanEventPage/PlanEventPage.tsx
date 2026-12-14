@@ -899,6 +899,7 @@ const PlanEventPage = () => {
 									default: 12,
 									desktop: 5,
 								}}
+								className="plan-event-preview"
 							>
 								<EventPreview
 									draft={effectiveDraft}

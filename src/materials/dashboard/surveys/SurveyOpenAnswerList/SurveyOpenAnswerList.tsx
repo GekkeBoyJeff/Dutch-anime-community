@@ -134,23 +134,25 @@ const SurveyOpenAnswerList = ({
 				</Column>
 			))}
 			<Column span={ANSWER_SPAN}>
-				<div className="survey-open-answer-list-end">
-					<Title
-						value={answers.hasNextPage ? `${items.length} van ${NUMBER_FORMAT.format(count)}` : describeAllShown(count)}
-						size="card"
-						element="p"
-					/>
-					{!answers.hasNextPage && endText && (
-						<p className="survey-open-answer-list-end-line body is-small">{endText}</p>
-					)}
-					{answers.hasNextPage && (
-						<Button
-							variant="outline"
-							value="Meer laden"
-							onClick={() => answers.fetchNextPage()}
+				<Card variant="filled">
+					<div className="survey-open-answer-list-end">
+						<Title
+							value={answers.hasNextPage ? `${items.length} van ${NUMBER_FORMAT.format(count)}` : describeAllShown(count)}
+							size="card"
+							element="p"
 						/>
-					)}
-				</div>
+						{!answers.hasNextPage && endText && (
+							<p className="survey-open-answer-list-end-line body is-small">{endText}</p>
+						)}
+						{answers.hasNextPage && (
+							<Button
+								variant="outline"
+								value="Meer laden"
+								onClick={() => answers.fetchNextPage()}
+							/>
+						)}
+					</div>
+				</Card>
 			</Column>
 		</Columns>
 	);

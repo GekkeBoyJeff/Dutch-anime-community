@@ -16,6 +16,7 @@ import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import type { Tables } from '@/types/database.types';
 
@@ -289,24 +290,33 @@ const SignUpCard = ({
 
 	if (state === 'draft') {
 		return (
-			<div className="sign-up-card">
+			<Card
+				variant="filled"
+				className="sign-up-card"
+			>
 				<p className="body is-small">Aanmelden kan zodra het gepubliceerd is.</p>
-			</div>
+			</Card>
 		);
 	}
 
 	if (state === 'past') {
 		return (
-			<div className="sign-up-card">
+			<Card
+				variant="filled"
+				className="sign-up-card"
+			>
 				<p className="body is-small">Dit evenement is afgelopen.</p>
-			</div>
+			</Card>
 		);
 	}
 
 	const isOnlyTheButton = state === 'open' && !loadedEvent.isFull;
 
 	return (
-		<div className={classNames('sign-up-card', isOnlyTheButton && 'is-hidden')}>
+		<Card
+			variant="filled"
+			className={classNames('sign-up-card', isOnlyTheButton && 'is-hidden')}
+		>
 			{state === 'signed_up' && (
 				<>
 					<Tag
@@ -413,7 +423,7 @@ const SignUpCard = ({
 				offerHoursLeft={offerHoursLeft}
 				onSheetChange={onSheetChange}
 			/>
-		</div>
+		</Card>
 	);
 };
 
