@@ -99,7 +99,6 @@ import '@/materials/components/Steps/Steps.scss';
 import '@/materials/components/VideoLightbox/VideoLightbox.scss';
 import '@/materials/components/Swiper/Swiper.scss';
 import '@/materials/components/Tabs/Tabs.scss';
-import '@/materials/components/TeamMember/TeamMember.scss';
 import '@/materials/components/UserChip/UserChip.scss';
 import '@/materials/components/EmptyState/EmptyState.scss';
 import '@/materials/components/InlineError/InlineError.scss';
@@ -133,7 +132,7 @@ import '@/materials/contentBlocks/QuoteSwiper/QuoteSwiper.scss';
 import '@/materials/contentBlocks/SlidingRows/SlidingRows.scss';
 import '@/materials/contentBlocks/StatusTable/StatusTable.scss';
 import '@/materials/contentBlocks/SupporterList/SupporterList.scss';
-import '@/materials/contentBlocks/TeamGrid/TeamGrid.scss';
+import '@/materials/contentBlocks/TeamList/TeamList.scss';
 import '@/materials/contentBlocks/TextWithContents/TextWithContents.scss';
 import '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs.scss';
 

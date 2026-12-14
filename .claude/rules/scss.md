@@ -115,7 +115,7 @@ measurements of the member card, a screen height a media query asks for. A size 
 the component's own value, written where it is used:
 - used by one rule: in that rule (`inline-size: 0.5rem;` on a dot);
 - used by several rules of the component: a custom property on their nearest shared class
-  (`.team-member { --team-member-face: 6rem; }`);
+  (`.navigation { --navigation-dot: 0.4375rem; }`);
 - needed in a media query: a `$` variable at the top of the rule block that uses it
   (`.card-viewer { $short-screen-height: 30rem; … }`), because `var()` does not work inside `@media`.
 
