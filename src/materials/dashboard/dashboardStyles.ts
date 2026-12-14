@@ -86,7 +86,6 @@ import '@/materials/dashboard/members/MemberOverviewTab/MemberOverviewTab.scss';
 import '@/materials/dashboard/members/MemberNotesTab/MemberNotesTab.scss';
 import '@/materials/dashboard/members/MemberLinksTab/MemberLinksTab.scss';
 import '@/materials/dashboard/members/MemberList/MemberList.scss';
-import '@/materials/dashboard/members/TicketPage/TicketPage.scss';
 import '@/materials/dashboard/events/ConTaskList/ConTaskList.scss';
 import '@/materials/dashboard/events/ConStaffPerson/ConStaffPerson.scss';
 import '@/materials/dashboard/events/EventPublishChecklist/EventPublishChecklist.scss';

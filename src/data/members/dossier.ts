@@ -1,19 +1,17 @@
-// A member's dossier: who they are, their warns, bans, notes, links and the tickets they were in, shaped for the
-// dossier's tabs. The dossier page and its tabs all show the same member, so one load keeps them in step. Every read
-// is a plain select; RLS gives it only to those with access to "Leden" (tickets: the moderation ranks; archived notes:
-// see Dossier.archivedNotes), so for anyone else the answers are empty.
+// A member's dossier: who they are, their warns, bans, notes and links, shaped for the dossier's tabs. The dossier page
+// and its tabs all show the same member, so one load keeps them in step. Every read is a plain select; RLS gives it
+// only to those with access to "Leden" (archived notes: see Dossier.archivedNotes), so for anyone else the answers are
+// empty.
 
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
-import { TICKET_ROW_COLUMNS, toTicketRow } from '@/data/members/tickets';
 import { getSupabase } from '@/data/supabase';
 import type { Rank } from '@/lib/dashboardModules';
 import { getStanding, isCounting } from '@/lib/members/getStanding';
 import type { Standing } from '@/lib/members/getStanding';
 import type { DossierLink } from '@/materials/dashboard/members/MemberLinksTab/MemberLinksTab';
 import type { DossierNote } from '@/materials/dashboard/members/MemberNotesTab/MemberNotesTab';
-import type { TicketRow } from '@/materials/dashboard/members/TicketRows/TicketRows';
 import type { Enums } from '@/types/database.types';
 
 // A member as a name: the name they chose in the dashboard, or else their Discord name.
@@ -71,10 +69,6 @@ export type LinkedMember = {
 	isInServer: boolean;
 };
 
-export type DossierTicket = TicketRow & {
-	messageCount: number;
-};
-
 export type Dossier = {
 	member: DossierMember;
 	// How many yellow and red warns count right now, and whether a ban stands.
@@ -89,7 +83,6 @@ export type Dossier = {
 	// developer (with access to Leden), the three who delete notes for real; for anyone else this list is empty.
 	archivedNotes: DossierNote[];
 	links: DossierLink[];
-	tickets: DossierTicket[];
 };
 
 const getDisplayName = (row: NamedRow | null): string | undefined => (row ? row.display_name ?? row.discord_name : undefined);
@@ -126,7 +119,7 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 		return null;
 	}
 
-	const [warnsResult, bansResult, notesResult, linksResult, ticketsResult] = await Promise.all([
+	const [warnsResult, bansResult, notesResult, linksResult] = await Promise.all([
 		supabase
 			.from('warns')
 			.select('id, colour, reason, created_at, counts_until, is_combined, merged_into, revoked_at, revoke_reason, giver:members!warns_given_by_fkey(display_name, discord_name)')
@@ -147,15 +140,10 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 			.throwOnError(),
 		supabase
 			.from('member_links')
-			.select(`id, kind, note, created_at, member_id, first:members!member_links_member_id_fkey(${LINKED_MEMBER_COLUMNS}), second:members!member_links_other_member_id_fkey(${LINKED_MEMBER_COLUMNS}), adder:members!member_links_added_by_fkey(display_name, discord_name), ticket:tickets(number)`)
+			.select(`id, kind, note, created_at, member_id, first:members!member_links_member_id_fkey(${LINKED_MEMBER_COLUMNS}), second:members!member_links_other_member_id_fkey(${LINKED_MEMBER_COLUMNS}), adder:members!member_links_added_by_fkey(display_name, discord_name)`)
 			// A link stands at both members, so it is found from either side.
 			.or(`member_id.eq.${memberId},other_member_id.eq.${memberId}`)
 			.order('created_at', { ascending: false })
-			.throwOnError(),
-		supabase
-			.from('ticket_participants')
-			.select(`ticket:tickets(${TICKET_ROW_COLUMNS}, message_count)`)
-			.eq('discord_id', row.discord_id)
 			.throwOnError(),
 	]);
 
@@ -185,22 +173,6 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 			note: link.note,
 			createdAt: link.created_at,
 			addedBy: getDisplayName(link.adder),
-			ticketNumber: link.ticket?.number,
-		});
-	}
-
-	const tickets: DossierTicket[] = [];
-
-	for (const participation of ticketsResult.data) {
-		const { ticket } = participation;
-
-		if (!ticket) {
-			continue;
-		}
-
-		tickets.push({
-			...toTicketRow(ticket),
-			messageCount: ticket.message_count ?? 0,
 		});
 	}
 
@@ -246,7 +218,6 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 		notes: allNotes.filter((note) => note.archivedAt === undefined),
 		archivedNotes: allNotes.filter((note) => note.archivedAt !== undefined),
 		links,
-		tickets: tickets.toSorted((first, second) => second.closedAt.localeCompare(first.closedAt)),
 	};
 };
 

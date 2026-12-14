@@ -1,8 +1,8 @@
 'use client';
 
 // DossierPage is a member's dossier, at /dashboard/leden/lid/?id=…: where they stand (yellow and red warns, a ban),
-// their details and their history, with tabs for the notes, the tickets they were in and the links. It is one static
-// page for every member, because the site is a static export.
+// their details and their history, with tabs for the notes and the links. It is one static page for every member,
+// because the site is a static export.
 
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
@@ -14,11 +14,10 @@ import type { Dossier, DossierWarn } from '@/data/members/dossier';
 import { useAddLink } from '@/data/members/links';
 import { useGiveWarn, useRevokeWarn } from '@/data/members/warns';
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess, isClosedToViewer } from '@/lib/dashboardModules';
+import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
-import { buildDossierUrl, MEMBERS_URL, TICKETS_URL } from '@/lib/members/buildMemberUrls';
+import { buildDossierUrl, MEMBERS_URL } from '@/lib/members/buildMemberUrls';
 import type { MemberTab } from '@/lib/members/buildMemberUrls';
-import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import BanDialog from '@/materials/dashboard/members/BanDialog/BanDialog';
@@ -29,12 +28,11 @@ import MemberLinksTab from '@/materials/dashboard/members/MemberLinksTab/MemberL
 import MemberNotesTab from '@/materials/dashboard/members/MemberNotesTab/MemberNotesTab';
 import MemberOverviewTab from '@/materials/dashboard/members/MemberOverviewTab/MemberOverviewTab';
 import RevokeWarnDialog from '@/materials/dashboard/members/RevokeWarnDialog/RevokeWarnDialog';
-import TicketRows from '@/materials/dashboard/members/TicketRows/TicketRows';
 import WarnDialog from '@/materials/dashboard/members/WarnDialog/WarnDialog';
 import type { NewWarn } from '@/materials/dashboard/members/WarnDialog/WarnDialog';
 
 // The tabs that &deel= can name; without one the dossier shows "Overzicht".
-const PARTS: MemberTab[] = ['notities', 'tickets', 'koppelingen'];
+const PARTS: MemberTab[] = ['notities', 'koppelingen'];
 
 // The ban dialog, when it is open: from the button "Ban" (empty), or by itself after a second red (filled in).
 type BanRequest = {
@@ -45,7 +43,6 @@ type BanRequest = {
 type DossierHeaderContext = {
 	part: MemberTab;
 	isOwnDossier: boolean;
-	canReadTickets: boolean;
 	onBan: () => void;
 	onWarn: () => void;
 	onAddLink: () => void;
@@ -57,7 +54,6 @@ type DossierHeaderContext = {
 const getDossierHeader = (dossier: Dossier | undefined, {
 	part,
 	isOwnDossier,
-	canReadTickets,
 	onBan,
 	onWarn,
 	onAddLink,
@@ -116,13 +112,6 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 				url: buildDossierUrl(member.id, 'notities'),
 				count: dossier.notes.length || undefined,
 			},
-			...(canReadTickets
-				? [{
-					label: 'Tickets',
-					url: buildDossierUrl(member.id, 'tickets'),
-					count: dossier.tickets.length || undefined,
-				}]
-				: []),
 			{
 				label: 'Koppelingen',
 				url: buildDossierUrl(member.id, 'koppelingen'),
@@ -138,8 +127,7 @@ const DossierPage = () => {
 	const searchParams = useSearchParams();
 	const memberId = Number(searchParams.get('id'));
 	const part: MemberTab = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
-	const dashboard = useDashboard();
-	const { modules, own } = dashboard;
+	const { modules, own } = useDashboard();
 	const dossier = useQuery(dossierQuery(memberId));
 	const giveWarn = useGiveWarn();
 	const banMember = useBanMember();
@@ -151,8 +139,6 @@ const DossierPage = () => {
 	const [isLinkOpen, setIsLinkOpen] = useState(false);
 	const [warnToRevoke, setWarnToRevoke] = useState<DossierWarn>();
 	const canEdit = hasEditAccess(modules, 'members');
-	// Tickets are for the moderation ranks only; the map leaves the page out for anyone else.
-	const canReadTickets = !isClosedToViewer(dashboard, TICKETS_URL);
 	const loadedDossier = dossier.data ?? undefined;
 	// Nobody warns, bans or revokes a warn of themselves (the database refuses it), so their own dossier offers none of
 	// those buttons.
@@ -191,7 +177,6 @@ const DossierPage = () => {
 			{...getDossierHeader(loadedDossier, {
 				part,
 				isOwnDossier,
-				canReadTickets,
 				onBan: () => setBanRequest({ reason: '' }),
 				onWarn: () => setIsWarnOpen(true),
 				onAddLink: () => setIsLinkOpen(true),
@@ -222,15 +207,6 @@ const DossierPage = () => {
 							items={loaded.notes}
 							archivedItems={loaded.archivedNotes}
 							canEdit={canEdit}
-						/>
-					)}
-
-					{part === 'tickets' && canReadTickets && loaded.tickets.length > 0 && <TicketRows items={loaded.tickets} />}
-
-					{part === 'tickets' && canReadTickets && loaded.tickets.length === 0 && (
-						<EmptyState
-							amelia="peeking"
-							text={`${loaded.member.name} zat nog in geen enkel ticket.`}
 						/>
 					)}
 
@@ -266,7 +242,6 @@ const DossierPage = () => {
 					{isLinkOpen && (
 						<MemberLinkDialog
 							member={loaded.member}
-							tickets={loaded.tickets}
 							isPending={addLink.isPending}
 							onClose={() => setIsLinkOpen(false)}
 							onConfirm={handleAddLink}

@@ -1,15 +1,15 @@
 -- pgTAP tests for warns and bans without a ticket or a link (migration remove_ticket_from_warns_and_bans): the columns
 -- are gone, give_warn and ban_member take only what a warn or ban is about now and only a signed-in member may call
--- them, the old calls with a ticket and a link no longer exist, and the log keeps what each step said and names a
--- ticket only for a member link.
--- Everything runs in one transaction that is rolled back at the end.
+-- them, the old calls with a ticket and a link no longer exist, and the log keeps what each step said. What the log
+-- says of a member link is tested with migration remove_tickets. Everything runs in one transaction that is rolled back
+-- at the end.
 
 begin;
 
-select plan(10);
+select plan(9);
 
 -- ---------------------------------------------------------------------------------------------------
--- Test people, a ticket, and helpers
+-- Test people and helpers
 -- ---------------------------------------------------------------------------------------------------
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
@@ -28,9 +28,6 @@ from (
 		(2, 'rwt_member', 'member'),
 		(3, 'rwt_member2', 'member')
 ) as person (number, handle, rank);
-
-insert into public.tickets (number, subject, closed_at)
-values ('pgtap-rwt-ticket', 'Ruzie', now());
 
 create function pg_temp.member_id(handle text)
 returns bigint
@@ -73,7 +70,7 @@ select results_eq(
 );
 
 -- ---------------------------------------------------------------------------------------------------
--- Warning, banning and linking, and what the log says
+-- Warning and banning, and what the log says
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('rwt_yakuza');
@@ -98,15 +95,6 @@ select throws_ok(
 	null,
 	'nor the old ban with a ticket'
 );
-select lives_ok(
-	format(
-		'insert into public.member_links (member_id, other_member_id, kind, note, ticket_id) values (%s, %s, ''fight'', ''Ruzie over spoilers'', %s)',
-		pg_temp.member_id('rwt_member'),
-		pg_temp.member_id('rwt_member2'),
-		(select id from public.tickets where number = 'pgtap-rwt-ticket')
-	),
-	'a member link still points at a ticket'
-);
 
 reset role;
 select results_eq(
@@ -117,9 +105,8 @@ select results_eq(
 	),
 	$$values
 		('ban_given', array['also_in_discord', 'reason']),
-		('link_added', array['kind', 'other_member_id', 'ticket']),
 		('warn_given', array['colour', 'is_combined', 'reason'])$$,
-	'the log keeps what each step said, and names a ticket only for a member link'
+	'the log keeps what each step said'
 );
 
 select * from finish();

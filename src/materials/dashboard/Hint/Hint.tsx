@@ -5,7 +5,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 
 export type HintProps = {
-	// The line itself ("Amelia zet ze hier zodra Ticket Tool een ticket sluit.").
+	// The line itself ("Naam, Discord-naam en rang komen uit Discord.").
 	text: string;
 	// An icon before it that says where it comes from, such as Discord or a lock.
 	icon?: IconName;

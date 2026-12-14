@@ -1,6 +1,6 @@
 // What: where a member stands in the Discord server: how many yellow and red warns count right now, and whether they
 // are banned.
-// Why: Leden (the list, a dossier, a ticket), Jij and Start all show it, so they count the same way here. The database
+// Why: Leden (the list and a dossier), Jij and Start all show it, so they count the same way here. The database
 // counts the same way in give_warn() (migration create_moderation): a warn counts until its end date, unless it was
 // revoked or merged into a red one.
 // Use: .select(`id, ${STANDING_COLUMNS}`); then const standing = getStanding(member.warns, member.bans.length > 0);

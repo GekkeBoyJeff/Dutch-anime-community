@@ -23,10 +23,9 @@ import { isPaidLately } from '@/lib/start/isPaidLately';
 import type { ClaimToPay, LeadersAccess, NewForm, OwnThing } from '@/materials/dashboard/start/LeadersStart/LeadersStart';
 
 export type LeadersStartData = {
-	// "Leden": members in the server, how many joined this month, and the tickets opened this week.
+	// "Leden": members in the server, and how many joined this month.
 	memberCount?: number;
 	newMembersThisMonth?: number;
-	ticketsThisWeek?: number;
 	// "Geld": the declarations approved and waiting to be paid.
 	claimsToPay?: ClaimToPay[];
 	// "Berichten": the forms not read yet and not archived, newest first.

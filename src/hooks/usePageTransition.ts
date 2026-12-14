@@ -134,8 +134,8 @@ const isShownWhole = (box: HTMLElement): boolean => {
 
 const isRowSized = (box: HTMLElement): boolean => box.getBoundingClientRect().height <= window.innerHeight * SUBJECT_MAX_SHARE;
 
-// The subject in a box, with its face or photo when it shows exactly one: a row with several faces, such as the people
-// in a ticket, has none that stands for it.
+// The subject in a box, with its face or photo when it shows exactly one: a row with several faces has none that stands
+// for it.
 const getSubject = (box: HTMLElement): PageTransitionSubject => {
 	const pictures = [...box.querySelectorAll<HTMLElement>(PICTURE_SELECTOR)].filter((picture) => picture.checkVisibility());
 

@@ -1411,7 +1411,6 @@ export type Database = {
           member_id: number
           note: string
           other_member_id: number
-          ticket_id: number | null
         }
         Insert: {
           added_by?: number | null
@@ -1421,7 +1420,6 @@ export type Database = {
           member_id: number
           note: string
           other_member_id: number
-          ticket_id?: number | null
         }
         Update: {
           added_by?: number | null
@@ -1431,7 +1429,6 @@ export type Database = {
           member_id?: number
           note?: string
           other_member_id?: number
-          ticket_id?: number | null
         }
         Relationships: [
           {
@@ -1453,13 +1450,6 @@ export type Database = {
             columns: ["other_member_id"]
             isOneToOne: false
             referencedRelation: "members"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "member_links_ticket_id_fkey"
-            columns: ["ticket_id"]
-            isOneToOne: false
-            referencedRelation: "tickets"
             referencedColumns: ["id"]
           },
         ]
@@ -2664,89 +2654,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      ticket_participants: {
-        Row: {
-          avatar_url: string | null
-          discord_id: string
-          message_count: number
-          name: string
-          ticket_id: number
-        }
-        Insert: {
-          avatar_url?: string | null
-          discord_id: string
-          message_count?: number
-          name: string
-          ticket_id: number
-        }
-        Update: {
-          avatar_url?: string | null
-          discord_id?: string
-          message_count?: number
-          name?: string
-          ticket_id?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "ticket_participants_ticket_id_fkey"
-            columns: ["ticket_id"]
-            isOneToOne: false
-            referencedRelation: "tickets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      tickets: {
-        Row: {
-          closed_at: string
-          closed_by_discord_id: string | null
-          closed_by_name: string | null
-          created_at: string
-          id: number
-          log_message_url: string | null
-          message_count: number | null
-          messages: Json
-          number: string
-          opened_at: string | null
-          opened_by_discord_id: string | null
-          opened_by_name: string | null
-          subject: string
-          transcript_url: string | null
-        }
-        Insert: {
-          closed_at: string
-          closed_by_discord_id?: string | null
-          closed_by_name?: string | null
-          created_at?: string
-          id?: never
-          log_message_url?: string | null
-          message_count?: number | null
-          messages?: Json
-          number: string
-          opened_at?: string | null
-          opened_by_discord_id?: string | null
-          opened_by_name?: string | null
-          subject: string
-          transcript_url?: string | null
-        }
-        Update: {
-          closed_at?: string
-          closed_by_discord_id?: string | null
-          closed_by_name?: string | null
-          created_at?: string
-          id?: never
-          log_message_url?: string | null
-          message_count?: number | null
-          messages?: Json
-          number?: string
-          opened_at?: string | null
-          opened_by_discord_id?: string | null
-          opened_by_name?: string | null
-          subject?: string
-          transcript_url?: string | null
-        }
-        Relationships: []
       }
       warns: {
         Row: {

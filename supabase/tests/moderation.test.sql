@@ -1,15 +1,15 @@
 -- pgTAP tests for Leden (migration create_moderation): the warn arithmetic (yellow 1 year, red 2 years, two yellows
 -- become a red, a second red suggests a ban, revoking), a trial yakuza doing what a yakuza does, a member never reading
--- anyone's warns, tickets that only the moderation ranks read and nobody writes from the browser, notes and koppelingen,
--- bans and the unban from Amelia, the Discord queue, and the audit log that cannot be changed. Everything runs in one
+-- anyone's warns, Amelia's member file, notes and koppelingen, bans and the unban from Amelia, the Discord queue, and the
+-- audit log that cannot be changed. Everything runs in one
 -- transaction that is rolled back at the end.
 
 begin;
 
-select plan(67);
+select plan(58);
 
 -- ---------------------------------------------------------------------------------------------------
--- Test people, tickets, and helpers
+-- Test people and helpers
 -- ---------------------------------------------------------------------------------------------------
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
@@ -41,18 +41,6 @@ select id, 'editor' from public.members where discord_handle = 'md_editor';
 insert into public.member_internal_roles (member_id, internal_role)
 select id, 'treasurer' from public.members where discord_handle = 'md_treasurer';
 
-insert into public.tickets (number, subject, closed_at)
-values ('pgtap-ticket-1', 'Spoilers', now()), ('pgtap-ticket-2', 'Ruzie', now());
-
-insert into public.ticket_participants (ticket_id, discord_id, name)
-select ticket.id, member.discord_id, member.discord_name
-from public.tickets as ticket
-join public.members as member on (ticket.number, member.discord_handle) in (
-	('pgtap-ticket-1', 'md_member'),
-	('pgtap-ticket-1', 'md_yakuza'),
-	('pgtap-ticket-2', 'md_member2')
-);
-
 create function pg_temp.sign_in(handle text)
 returns void
 language plpgsql
@@ -77,22 +65,14 @@ begin
 end;
 $$;
 
--- Lookups as the database owner (security definer), so they also work while signed in as someone who may not read
--- members or tickets.
+-- A lookup as the database owner (security definer), so it also works while signed in as someone who may not read
+-- members.
 create function pg_temp.member_id(handle text)
 returns bigint
 language sql
 security definer
 as $$
 	select id from public.members where discord_handle = handle;
-$$;
-
-create function pg_temp.ticket_id(ticket_number text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.tickets where number = ticket_number;
 $$;
 
 
@@ -111,8 +91,8 @@ $$;
 
 select is(
 	(select bool_and(relrowsecurity) from pg_class where oid in (
-		'public.tickets'::regclass, 'public.ticket_participants'::regclass, 'public.warns'::regclass, 'public.bans'::regclass,
-		'public.member_notes'::regclass, 'public.member_links'::regclass, 'public.discord_actions'::regclass
+		'public.warns'::regclass, 'public.bans'::regclass, 'public.member_notes'::regclass, 'public.member_links'::regclass,
+		'public.discord_actions'::regclass
 	)),
 	true,
 	'RLS is on for every Leden table'
@@ -120,7 +100,6 @@ select is(
 
 set local role anon;
 select throws_ok('select * from public.warns', '42501', null, 'anon reads no warns');
-select throws_ok('select * from public.tickets', '42501', null, 'anon reads no tickets');
 select throws_ok('select public.give_warn(1, ''yellow'', ''x'')', '42501', null, 'anon gives no warn');
 reset role;
 
@@ -288,45 +267,11 @@ select ok((select count(*) from public.warns) > 0, 'a yakuza reads the warns');
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Tickets
+-- Amelia's member file
 -- ---------------------------------------------------------------------------------------------------
-
-select pg_temp.sign_in('md_member');
-select is((select count(*)::int from public.tickets), 0, 'a member reads no tickets, also not their own');
-select is((select count(*)::int from public.ticket_participants), 0, 'nor who was in them');
-select throws_ok(
-	$$insert into public.tickets (number, subject, closed_at) values ('x', 'x', now())$$,
-	'42501',
-	null,
-	'a member cannot insert a ticket'
-);
-
-select pg_temp.sign_in('md_editor');
-select is((select count(*)::int from public.tickets), 0, 'an editor reads no tickets');
-
-select pg_temp.sign_in('md_trial');
-select is((select count(*)::int from public.tickets where number like 'pgtap-%'), 2, 'a trial yakuza reads the tickets');
-
-select pg_temp.sign_in('md_yakuza');
-select throws_ok(
-	$$insert into public.tickets (number, subject, closed_at) values ('x', 'x', now())$$,
-	'42501',
-	null,
-	'a yakuza cannot insert a ticket from the browser either'
-);
-select throws_ok(
-	$$update public.tickets set subject = 'x'$$,
-	'42501',
-	null,
-	'nor change one'
-);
 
 select pg_temp.sign_out();
 set local role service_role;
-select lives_ok(
-	$$insert into public.tickets (number, subject, closed_at) values ('pgtap-ticket-3', 'Vraag', now())$$,
-	'amelia-webhook (the secret key) inserts tickets'
-);
 select is(
 	public.save_member_file('[{"discord_id": "400000000000000099", "name": "Name Surname", "handle": "md_renamed", "in_server": false}, {"discord_id": "400000000000000098", "name": "Name Surname", "handle": "md_new", "in_server": true}]'),
 	2,
@@ -370,8 +315,8 @@ select throws_ok(
 );
 
 select lives_ok(
-	format('insert into public.member_links (member_id, other_member_id, kind, note, ticket_id) values (%s, %s, ''fight'', ''Ruzie over spoilers'', %s)',
-		pg_temp.member_id('md_member'), pg_temp.member_id('md_member2'), pg_temp.ticket_id('pgtap-ticket-1')),
+	format('insert into public.member_links (member_id, other_member_id, kind, note) values (%s, %s, ''fight'', ''Ruzie over spoilers'')',
+		pg_temp.member_id('md_member'), pg_temp.member_id('md_member2')),
 	'a yakuza adds a koppeling'
 );
 select is(

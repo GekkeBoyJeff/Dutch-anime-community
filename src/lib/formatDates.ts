@@ -2,7 +2,7 @@
 // below, and "Vandaag 09:07" / "Gisteren" / "5 mrt" for when something happened.
 // Why: every event is in the Netherlands, so a time must mean the same on a phone abroad and in a build on a server
 // elsewhere; written once, the same moment reads the same on every page.
-// Use: formatDate(event.starts_at, 'weekdayDay') → "donderdag 5 maart"; formatWhen(ticket.created_at, 'dayTime') →
+// Use: formatDate(event.starts_at, 'weekdayDay') → "donderdag 5 maart"; formatWhen(media.created_at, 'dayTime') →
 // "Gisteren 18:02".
 
 import type { ConEditionDay } from '@/data/events/conEdition';

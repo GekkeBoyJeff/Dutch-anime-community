@@ -1,6 +1,6 @@
 // Storybook stories for MemberHistory: the card "Geschiedenis" of a dossier with every kind of entry, newest first: a
-// note, a link, a yellow warn that counts (with "Intrekken"), a ticket, a revoked red warn, a lifted ban and when they
-// joined (Default).
+// note, a link, a yellow warn that counts (with "Intrekken"), a revoked red warn, a lifted ban and when they joined
+// (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -34,7 +34,7 @@ const meta: Meta<typeof MemberHistory> = {
 				kind: 'link',
 				at: '2026-11-10T22:00:00Z',
 				title: 'Koppeling met Fourth Member · ruzie',
-				meta: 'Name Surname · 10 november 2026 · ticket-0412',
+				meta: 'Name Surname · 10 november 2026',
 				quote: 'Ruzie over spoilers in #anime-talk. Niet samen in een voice-kanaal zetten.',
 			},
 			{
@@ -45,14 +45,6 @@ const meta: Meta<typeof MemberHistory> = {
 				meta: 'Name Surname · 10 november 2026',
 				status: 'Telt tot 10 november 2027',
 				onRevoke: fn(),
-			},
-			{
-				key: 'ticket-412',
-				kind: 'ticket',
-				at: '2026-11-10T21:40:00Z',
-				title: 'ticket-0412 · spoilers in #anime-talk',
-				meta: 'Name Surname · 10 november 2026 · 6 berichten',
-				url: '/dashboard/leden/tickets/ticket/?id=412',
 			},
 			{
 				key: 'warn-7',

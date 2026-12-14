@@ -48,10 +48,6 @@ export const Default: Story = {
 							value: 'Vandaag',
 						},
 						{
-							label: 'Tickets',
-							value: '3',
-						},
-						{
 							label: 'Gekoppeld',
 							value: '@namesurname_alt',
 						},

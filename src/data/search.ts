@@ -28,7 +28,7 @@ import type { Enums } from '@/types/database.types';
 
 // The columns of a member in the results: name, handle, rank, when they joined and were last seen, and what their
 // standing needs (warns, and a ban that stands).
-const MEMBER_COLUMNS = `${MEMBER_ROW_COLUMNS}, discord_id, ${STANDING_COLUMNS}, links:member_links!member_links_member_id_fkey(kind, other:members!member_links_other_member_id_fkey(discord_handle)), linkedFrom:member_links!member_links_other_member_id_fkey(kind, main:members!member_links_member_id_fkey(display_name, discord_name, discord_handle))` as const;
+const MEMBER_COLUMNS = `${MEMBER_ROW_COLUMNS}, ${STANDING_COLUMNS}, links:member_links!member_links_member_id_fkey(kind, other:members!member_links_other_member_id_fkey(discord_handle)), linkedFrom:member_links!member_links_other_member_id_fkey(kind, main:members!member_links_member_id_fkey(display_name, discord_name, discord_handle))` as const;
 
 // How many members and events a search shows at most, and how many conventions, contacts and documents each.
 const MAX_MEMBERS = 5;
@@ -41,24 +41,6 @@ const EVENT_STATUS_WORDS: Record<Enums<'event_status'>, string> = {
 	published: 'live',
 };
 
-// How many tickets each of these Discord accounts took part in, for the preview. RLS returns only the tickets the
-// viewer may read, so without that right the count is simply not there.
-const loadTicketCounts = async (discordIds: string[]): Promise<Map<string, number>> => {
-	const { data } = await getSupabase()
-		.from('ticket_participants')
-		.select('ticket_id, discord_id')
-		.in('discord_id', discordIds)
-		.throwOnError();
-
-	const counts = new Map<string, number>();
-
-	for (const row of data) {
-		counts.set(row.discord_id, (counts.get(row.discord_id) ?? 0) + 1);
-	}
-
-	return counts;
-};
-
 // The members whose name or handle holds the query, with their standing as a tag and a preview.
 const searchMembers = async (query: string, canWarn: boolean): Promise<SearchResult[]> => {
 	const { data } = await getSupabase()
@@ -69,8 +51,6 @@ const searchMembers = async (query: string, canWarn: boolean): Promise<SearchRes
 		.is('bans.lifted_at', null)
 		.limit(MAX_MEMBERS)
 		.throwOnError();
-
-	const ticketCounts = await loadTicketCounts(data.map((member) => member.discord_id));
 
 	return data.map((member) => {
 		const name = member.display_name ?? member.discord_name;
@@ -86,7 +66,6 @@ const searchMembers = async (query: string, canWarn: boolean): Promise<SearchRes
 			...sameTo.map((link) => `@${link.other.discord_handle}`),
 			...sameFrom.map((link) => `@${link.main.discord_handle}`),
 		];
-		const tickets = ticketCounts.get(member.discord_id) ?? 0;
 		// A second account in good standing is tagged as linked; a warn or a ban says more and goes first.
 		const linkedTag: TagProps | undefined = mainAccount ? { value: 'Gekoppeld' } : undefined;
 		const facts = [
@@ -95,13 +74,6 @@ const searchMembers = async (query: string, canWarn: boolean): Promise<SearchRes
 				value: member.last_seen_at ? formatWhen(member.last_seen_at, 'day') : 'Nog nooit',
 			},
 		];
-
-		if (tickets > 0) {
-			facts.push({
-				label: 'Tickets',
-				value: String(tickets),
-			});
-		}
 
 		if (linkedHandles.length > 0) {
 			facts.push({

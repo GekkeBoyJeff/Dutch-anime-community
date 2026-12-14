@@ -12,7 +12,7 @@ import { buildEventPageUrl, EVENTS_URL, PLAN_EVENT_URL } from '@/lib/events/buil
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { OWN_CLAIMS_URL } from '@/lib/me/buildOwnUrls';
-import { MEMBERS_URL, TICKETS_URL } from '@/lib/members/buildMemberUrls';
+import { MEMBERS_URL } from '@/lib/members/buildMemberUrls';
 import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import { TOPICS } from '@/lib/messages/messageTopics';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
@@ -51,21 +51,20 @@ type QuickLinksProps = {
 	// 'tiles' puts the links side by side as squares (a normal day); 'rows' as compact rows with the count on the right
 	// (a quiet week, beside the coming events). A square too narrow for its words becomes a row as well.
 	layout: 'tiles' | 'rows';
-	// The number of tickets opened this week.
-	ticketsThisWeek: number;
-	// The number of members, for the row "Leden" in a quiet week.
+	// The number of members, for the link "Leden".
 	memberCount: number;
-	// Whether to add "Nieuw evenement", for whoever may plan events. In a quiet week it stands in the nudge instead.
+	// Whether the link is "Nieuw evenement" instead of "Leden", for whoever may plan events. In a quiet week it stands in
+	// the nudge instead.
 	canEditEvents: boolean;
 	// Opens the search (⌘K), for "Een lid zoeken".
 	onSearchMember: () => void;
 };
 
-// One way in, after "Een lid zoeken".
+// The way in after "Een lid zoeken".
 type QuickLink = {
-	// What it leads to ("Tickets").
+	// What it leads to ("Leden").
 	title: string;
-	// The count or the hint beside the title ("9 deze week").
+	// The count or the hint beside the title ("4.512").
 	sub: string;
 	// The icon before the title.
 	icon: IconName;
@@ -73,43 +72,35 @@ type QuickLink = {
 	url: string;
 };
 
-// The ways in after "Een lid zoeken": "Tickets", then "Nieuw evenement" on a normal day for whoever may plan events,
-// or else "Leden" with how many there are.
-const buildQuickLinks = (layout: QuickLinksProps['layout'], ticketsThisWeek: number, memberCount: number, canEditEvents: boolean): QuickLink[] => {
-	const tickets: QuickLink = {
-		title: 'Tickets',
-		sub: `${NUMBER_FORMAT.format(ticketsThisWeek)} deze week`,
-		icon: 'ticket',
-		url: TICKETS_URL,
-	};
-
+// The way in after "Een lid zoeken": "Nieuw evenement" on a normal day for whoever may plan events, or else "Leden"
+// with how many there are.
+const buildQuickLink = (layout: QuickLinksProps['layout'], memberCount: number, canEditEvents: boolean): QuickLink => {
 	if (layout === 'tiles' && canEditEvents) {
-		return [tickets, {
+		return {
 			title: 'Nieuw evenement',
 			sub: 'Meetup of online',
 			icon: 'plus',
 			url: PLAN_EVENT_URL,
-		}];
+		};
 	}
 
-	return [tickets, {
+	return {
 		title: 'Leden',
 		sub: NUMBER_FORMAT.format(memberCount),
 		icon: 'users',
 		url: MEMBERS_URL,
-	}];
+	};
 };
 
-// "Snel naar": the ways into "Leden" a yakuza needs most, and a new event. "Een lid zoeken" opens the search of the
+// "Snel naar": "Een lid zoeken", then a new event or "Leden" (buildQuickLink). "Een lid zoeken" opens the search of the
 // dashboard, which says ⌘K on a computer and "Op naam" where there is no keyboard.
 const QuickLinks = ({
 	layout,
-	ticketsThisWeek,
 	memberCount,
 	canEditEvents,
 	onSearchMember,
 }: QuickLinksProps) => {
-	const links = buildQuickLinks(layout, ticketsThisWeek, memberCount, canEditEvents);
+	const link = buildQuickLink(layout, memberCount, canEditEvents);
 
 	return (
 		<Card title="Snel naar">
@@ -125,15 +116,13 @@ const QuickLinks = ({
 							</span>
 						</Interactive>
 					</li>
-					{links.map((link) => (
-						<li key={link.title} className="leaders-start-quick-item">
-							<Interactive url={link.url}>
-								<Icon name={link.icon} />
-								<span className="leaders-start-quick-title">{link.title}</span>
-								<span className="leaders-start-quick-sub">{link.sub}</span>
-							</Interactive>
-						</li>
-					))}
+					<li className="leaders-start-quick-item">
+						<Interactive url={link.url}>
+							<Icon name={link.icon} />
+							<span className="leaders-start-quick-title">{link.title}</span>
+							<span className="leaders-start-quick-sub">{link.sub}</span>
+						</Interactive>
+					</li>
 				</ul>
 			</div>
 		</Card>
@@ -657,7 +646,6 @@ const YakuzaStart = ({
 						<div className="leaders-start-quick-links">
 							<QuickLinks
 								layout="tiles"
-								ticketsThisWeek={data.ticketsThisWeek ?? 0}
 								memberCount={data.memberCount ?? 0}
 								canEditEvents={canEditEvents}
 								onSearchMember={onSearchMember}
@@ -684,7 +672,6 @@ const YakuzaStart = ({
 					{isQuietWeek && (
 						<QuickLinks
 							layout="rows"
-							ticketsThisWeek={data.ticketsThisWeek ?? 0}
 							memberCount={data.memberCount ?? 0}
 							canEditEvents={canEditEvents}
 							onSearchMember={onSearchMember}

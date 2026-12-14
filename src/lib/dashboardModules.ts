@@ -12,7 +12,7 @@ import { CONS_URL } from '@/lib/cons/buildConsUrls';
 import { MEDIA_URL, POSTS_URL, SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
 import { DRAFT_EVENTS_URL, EVENTS_URL, OWN_SIGNUPS_URL, PLAN_EVENT_URL, SCANNER_URL } from '@/lib/events/buildEventUrls';
 import { NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/me/buildOwnUrls';
-import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL, TICKETS_URL } from '@/lib/members/buildMemberUrls';
+import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL } from '@/lib/members/buildMemberUrls';
 import { CLOSING_URL, FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/messages/buildMessageUrls';
 import { CLAIMS_URL, COSTS_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/money/buildMoneyUrls';
 import { PICTIONARY_SCREEN_URL, PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
@@ -224,10 +224,6 @@ export type ViewerMap = {
 	hasNotificationList: boolean;
 };
 
-// Tickets are conversations with the moderators, so only the moderation ranks see them; an editor or a treasurer
-// never does through their internal role.
-const MODERATION_RANKS: Rank[] = ['trial_yakuza', 'yakuza', 'head_yakuza', 'oyabun'];
-
 // The site's forms are the Oyabun's alone, as private.can_use_forms() decides in the database. Bewerken on Berichten
 // does not give them: it means that someone may hold a mailbox.
 const canUseForms = (viewer: Viewer): boolean => viewer.rank === 'oyabun';
@@ -295,19 +291,13 @@ export const MODULES: ModuleEntry[] = [
 		key: 'members',
 		label: 'Leden',
 		icon: 'users',
-		description: 'Leden, warns, notities, tickets',
+		description: 'Leden, warns, notities',
 		url: MEMBERS_URL,
 		pages: [
 			{
 				label: 'Iedereen',
 				icon: 'users',
 				url: MEMBERS_URL,
-			},
-			{
-				label: 'Tickets',
-				icon: 'chat',
-				url: TICKETS_URL,
-				shows: (viewer) => MODERATION_RANKS.includes(viewer.rank),
 			},
 			{
 				label: 'Bans',

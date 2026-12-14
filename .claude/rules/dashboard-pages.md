@@ -42,8 +42,8 @@ what opened.
 ## The files in `src/data`
 
 `src/data/<subject>/` (`placing-code.md`, "The subjects") has one file per topic, named after the noun its exports
-share: `notes.ts` holds `useAddNote` and `useRemoveNote`. A list and one item of it share a file: `tickets.ts` holds
-`ticketsQuery()` and `ticketQuery()`. A loader, its query and the saves on what it loads sit together, so everything
+share: `notes.ts` holds `useAddNote` and `useRemoveNote`. A list and one item of it share a file: `posts.ts` holds
+`postsQuery()` and `postQuery()`. A loader, its query and the saves on what it loads sit together, so everything
 about a topic is one file. A check or calculation about what is stored is a plain function in `src/lib/<subject>/`,
 named after what it does (`findPathProblem.ts`, `getCostGroup.ts`).
 
@@ -119,7 +119,7 @@ panel.
   whose dark block says "Supporter"); its title is then only read out, as the page's heading.
 - **A header that depends on the loaded data** (a detail's title, its tag, its buttons) comes from one
   `get…Header(data)`, spread into the frame the same way, instead of a ternary on the data per prop. It sits in the
-  page component's own file (`getTicketHeader`), or in `src/lib/<subject>/` when several pages use it.
+  page component's own file (`getRoleHeader`), or in `src/lib/<subject>/` when several pages use it.
 - **A full-screen tool for the stand** (`fullScreenUrls`, its bar is ToolBar) and **the page editor**, which covers the
   whole panel, draw their own bar instead of DashboardPage: each reads its query itself and shows its own loading and its own failed
   state with a retry.

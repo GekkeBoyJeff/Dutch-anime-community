@@ -49,11 +49,10 @@ export const CLAIM_TO_PAY = {
 	events: { name: 'Meetup Utrecht' },
 };
 
-// The numbers of "Leden": members in the server, those who joined this month, and the tickets opened this week.
+// The numbers of "Leden": members in the server, and those who joined this month.
 export const MEMBER_NUMBERS = {
 	memberCount: 4512,
 	newMembersThisMonth: 37,
-	ticketsThisWeek: 9,
 };
 
 // What the blocks show: the numbers of "Leden", the claim of Second Member waiting to be paid, the new form, the

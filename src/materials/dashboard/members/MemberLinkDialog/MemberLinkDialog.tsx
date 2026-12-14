@@ -1,9 +1,9 @@
 // MemberLinkDialog is the dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by
-// name), what kind, a note, and optionally a ticket.
+// name), what kind, and a note.
 
 import { useState } from 'react';
 
-import type { DossierMember, DossierTicket, LinkedMember } from '@/data/members/dossier';
+import type { DossierMember, LinkedMember } from '@/data/members/dossier';
 import { linkedMemberSearchQuery } from '@/data/members/memberSearches';
 import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
@@ -13,7 +13,6 @@ import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
 import Field from '@/materials/forms/Field/Field';
-import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
 // A link as the dialog sends it: from the member of the dossier to the other member.
@@ -22,32 +21,24 @@ export type NewLink = {
 	other: LinkedMember;
 	kind: LinkKind;
 	note: string;
-	// The ticket it is about, when there is one.
-	ticket?: DossierTicket;
 };
 
 export type MemberLinkDialogProps = {
 	// The member whose dossier it opens from; the search leaves them out.
 	member: DossierMember;
-	// The tickets this member was in, to pick one the link is about. Picking one is optional.
-	tickets: DossierTicket[];
 	// Shows a spinner on "Toevoegen" while the link is saved.
 	isPending: boolean;
 	// Closes the dialog without a link.
 	onClose: () => void;
-	// Adds the link: the other member, the kind, the note and the ticket.
+	// Adds the link: the other member, the kind and the note.
 	onConfirm: (link: NewLink) => void;
 };
 
 // The kinds of link as pills, in the order LINK_KIND_LABELS lists them.
 const KINDS = Object.keys(LINK_KIND_LABELS) as LinkKind[];
 
-// The value of the ticket list for "no ticket".
-const NO_TICKET = 'none';
-
 const MemberLinkDialog = ({
 	member,
-	tickets,
 	isPending,
 	onClose,
 	onConfirm,
@@ -59,7 +50,6 @@ const MemberLinkDialog = ({
 	}));
 	const [kind, setKind] = useState<LinkKind>('fight');
 	const [note, setNote] = useState('');
-	const [ticketId, setTicketId] = useState(NO_TICKET);
 	const other = search.chosen;
 
 	const handleConfirm = () => {
@@ -72,7 +62,6 @@ const MemberLinkDialog = ({
 			other,
 			kind,
 			note: note.trim(),
-			ticket: tickets.find((ticket) => String(ticket.id) === ticketId),
 		});
 	};
 
@@ -125,25 +114,6 @@ const MemberLinkDialog = ({
 					onChange={(change) => setNote(change.target.value)}
 				/>
 			</Field>
-
-			{tickets.length > 0 && (
-				<Field label="Ticket (niet verplicht)">
-					<Select
-						value={ticketId}
-						onValueChange={(value) => setTicketId(value ?? NO_TICKET)}
-						items={[
-							{
-								value: NO_TICKET,
-								label: 'Geen ticket',
-							},
-							...tickets.map((ticket) => ({
-								value: String(ticket.id),
-								label: `${ticket.number} · ${ticket.subject}`,
-							})),
-						]}
-					/>
-				</Field>
-			)}
 
 			<Hint
 				icon="lock"

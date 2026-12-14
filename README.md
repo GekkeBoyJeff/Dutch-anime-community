@@ -37,7 +37,7 @@ the database itself decides who may do what (RLS, see below).
 | Start | what needs doing today: new things, counts, the next events, claims to pay, messages |
 | Evenementen | plan events and con editions with their days: roster, programme, packing list, sign-ups, staff, badge scans, costs |
 | Apps | Anime Pictionary: someone draws one of an anime's hints, and the audience at the stand or the stage guesses the anime |
-| Leden | members and their dossier, warns, bans, notes, tickets, the log |
+| Leden | members and their dossier, warns, bans, notes, the log |
 | Geld | costs, incomes, claims with receipts, the year overview |
 | Inhoud | the site's pages in the page editor, posts, media, surveys |
 | Berichten | forms, mail and mailboxes |

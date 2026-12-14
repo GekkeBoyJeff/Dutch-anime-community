@@ -1,13 +1,14 @@
 -- pgTAP tests for the clean-up of personal data past its period (migrations remove_old_personal_data,
--- keep_moderation_while_in_server and remove_old_notifications): who may run it, that nothing can block it, the database rules it relies on, every
--- rule with a row a day inside its period that stays and one past it that goes or loses its member, the two ways a
--- member leaves, the files for remove-expired-files, the counts a run returns, and that a second run changes nothing.
+-- keep_moderation_while_in_server, remove_old_notifications and remove_tickets): who may run it, that nothing can block
+-- it, the database rules it relies on, every rule with a row a day inside its period that stays and one past it that
+-- goes or loses its member, the two ways a member leaves, the files for remove-expired-files, the counts a run returns,
+-- and that a second run changes nothing.
 -- The job runs the way pg_cron runs it: as the database owner, with nobody signed in. Everything runs in one
 -- transaction that is rolled back at the end.
 
 begin;
 
-select plan(50);
+select plan(49);
 
 create function pg_temp.member_id(handle text)
 returns bigint
@@ -261,32 +262,11 @@ values
 	(pg_temp.member_id('cl_left_long'), 'Pgtap notitie weg', pg_temp.member_id('cl_moderator'), now() - interval '8 years'),
 	(pg_temp.member_id('cl_in_server'), 'Pgtap notitie in server', pg_temp.member_id('cl_moderator'), now() - interval '8 years');
 
--- Tickets closed five years and a day ago, one with only people who are gone and one with someone still in the server,
--- and one with only gone people closed a day less than five years ago.
-insert into public.tickets (number, subject, closed_at)
+-- Links: between two gone people, and between a gone person and someone in the server.
+insert into public.member_links (member_id, other_member_id, kind, note, added_by, created_at)
 values
-	('pgtap-clean-1', 'Alleen weg', pg_temp.past('5 years')),
-	('pgtap-clean-2', 'Met lid', pg_temp.past('5 years')),
-	('pgtap-clean-3', 'Net binnen', pg_temp.inside('5 years'));
-
-insert into public.ticket_participants (ticket_id, discord_id, name)
-select ticket.id, person.discord_id, 'Name Surname'
-from (
-	values
-		('pgtap-clean-1', '70000000000000012'),
-		('pgtap-clean-1', '70000000000000013'),
-		('pgtap-clean-2', '70000000000000012'),
-		('pgtap-clean-2', '70000000000000007'),
-		('pgtap-clean-3', '70000000000000012')
-) as person (number, discord_id)
-join public.tickets as ticket on ticket.number = person.number;
-
--- Links: between two gone people (pointing at the ticket that goes), and between a gone person and someone in the
--- server.
-insert into public.member_links (member_id, other_member_id, kind, note, ticket_id, added_by, created_at)
-values
-	(pg_temp.member_id('cl_left_long'), pg_temp.member_id('cl_left_long_b'), 'fight', 'Pgtap beide weg', (select id from public.tickets where number = 'pgtap-clean-1'), pg_temp.member_id('cl_moderator'), now() - interval '8 years'),
-	(pg_temp.member_id('cl_left_long'), pg_temp.member_id('cl_in_server'), 'fight', 'Pgtap een in server', null, pg_temp.member_id('cl_moderator'), now() - interval '8 years');
+	(pg_temp.member_id('cl_left_long'), pg_temp.member_id('cl_left_long_b'), 'fight', 'Pgtap beide weg', pg_temp.member_id('cl_moderator'), now() - interval '8 years'),
+	(pg_temp.member_id('cl_left_long'), pg_temp.member_id('cl_in_server'), 'fight', 'Pgtap een in server', pg_temp.member_id('cl_moderator'), now() - interval '8 years');
 
 -- Notifications: read, unread, and unread a day past and a day inside their 30 days; the hourly counters; audit steps
 -- three years and two years minus a minute old.
@@ -352,8 +332,8 @@ select is_empty(
 				'public.survey_participants'::regclass, 'public.form_messages'::regclass,
 				'public.mail_conversations'::regclass, 'public.mail_messages'::regclass, 'public.mail_attachments'::regclass,
 				'public.kofi_names'::regclass, 'public.warns'::regclass, 'public.discord_actions'::regclass,
-				'public.bans'::regclass, 'public.member_notes'::regclass, 'public.tickets'::regclass,
-				'public.ticket_participants'::regclass, 'public.member_links'::regclass, 'public.notifications'::regclass,
+				'public.bans'::regclass, 'public.member_notes'::regclass, 'public.member_links'::regclass,
+				'public.notifications'::regclass,
 				'public.notification_preferences'::regclass, 'public.push_subscriptions'::regclass,
 				'public.member_internal_roles'::regclass, 'public.audit_log'::regclass, 'auth.users'::regclass
 			)
@@ -418,8 +398,7 @@ select is(
 		'site_accounts', 1, 'forgotten_members', 6, 'scans', 1, 'waiting_list', 1, 'signups', 2, 'staff', 1,
 		'survey_answers', 2, 'survey_participants', 1, 'form_messages', 1, 'mail_conversations', 1,
 		'kofi_names_on_incomes', 1, 'kofi_links', 1, 'bank_details', 4, 'claims', 3, 'warns', 2, 'bans', 1, 'notes', 1,
-		'tickets', 1, 'member_links', 1, 'notifications', 2, 'form_counters', 1, 'survey_counters', 1, 'member_rows', 2,
-		'audit_steps', 1
+		'member_links', 1, 'notifications', 2, 'form_counters', 1, 'survey_counters', 1, 'member_rows', 2, 'audit_steps', 1
 	),
 	'the run says how many rows each rule changed'
 );
@@ -591,7 +570,7 @@ select results_eq(
 
 
 -- ---------------------------------------------------------------------------------------------------
--- 11–15. Moderation (6)
+-- 11–14. Moderation (5)
 -- ---------------------------------------------------------------------------------------------------
 
 select results_eq(
@@ -613,11 +592,6 @@ select results_eq(
 	$$ select body from public.member_notes where body like 'Pgtap %' $$,
 	$$ values ('Pgtap notitie in server') $$,
 	'a note goes once its member left five years ago; one about someone in the server stays, however old'
-);
-select results_eq(
-	$$ select number from public.tickets where number like 'pgtap-clean-%' order by 1 $$,
-	$$ values ('pgtap-clean-2'), ('pgtap-clean-3') $$,
-	'a ticket goes five years after it closed when nobody in it is kept; one with someone kept, or a day inside, stays'
 );
 select results_eq(
 	$$

@@ -1,6 +1,6 @@
 // Storybook stories for MemberOverviewTab: the tab "Overzicht" of a member with a yellow warn that counts, a revoked red
-// one, a lifted ban, a note, a link and two tickets (Default), and of the same member with a ban that stands, which
-// shows first (Banned).
+// one, a lifted ban, a note and a link (Default), and of the same member with a ban that stands, which shows first
+// (Banned).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -86,34 +86,6 @@ const DOSSIER: Dossier = {
 			note: 'Ruzie over spoilers in #anime-talk. Niet samen in een voice-kanaal zetten.',
 			createdAt: '2026-11-10T22:00:00Z',
 			addedBy: 'Name Surname',
-			ticketNumber: 'ticket-0412',
-		},
-	],
-	tickets: [
-		{
-			id: 412,
-			number: 'ticket-0412',
-			subject: 'Spoilers in #anime-talk',
-			closedAt: '2026-11-10T21:40:00Z',
-			closedByName: 'Name Surname',
-			people: [
-				{ name: 'Name Surname' },
-				{ name: 'Third Member' },
-				{ name: 'Fourth Member' },
-			],
-			messageCount: 6,
-		},
-		{
-			id: 388,
-			number: 'ticket-0388',
-			subject: 'Vraag over de meetup in Utrecht',
-			closedAt: '2026-09-18T14:05:00Z',
-			closedByName: 'Second Member',
-			people: [
-				{ name: 'Second Member' },
-				{ name: 'Third Member' },
-			],
-			messageCount: 4,
 		},
 	],
 };

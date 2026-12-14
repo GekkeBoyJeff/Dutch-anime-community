@@ -1,11 +1,11 @@
-// Storybook stories for MemberLinkDialog: adding a link from the dossier of a member who was in two tickets (Default).
+// Storybook stories for MemberLinkDialog: adding a link from the dossier of a member (Default).
 // Typing two letters under "Met wie" searches the members, which Mock Service Worker answers with two of them.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import type { DossierMember, DossierTicket } from '@/data/members/dossier';
+import type { DossierMember } from '@/data/members/dossier';
 
 import MemberLinkDialog from './MemberLinkDialog';
 
@@ -19,34 +19,6 @@ const MEMBER: DossierMember = {
 	memberSince: new Date('2023-01-20T12:00:00Z'),
 	lastSeenAt: '2026-12-09T20:15:00Z',
 };
-
-const TICKETS: DossierTicket[] = [
-	{
-		id: 412,
-		number: 'ticket-0412',
-		subject: 'Spoilers in #anime-talk',
-		closedAt: '2026-11-10T21:40:00Z',
-		closedByName: 'Name Surname',
-		people: [
-			{ name: 'Name Surname' },
-			{ name: 'Third Member' },
-			{ name: 'Fourth Member' },
-		],
-		messageCount: 6,
-	},
-	{
-		id: 388,
-		number: 'ticket-0388',
-		subject: 'Vraag over de meetup in Utrecht',
-		closedAt: '2026-09-18T14:05:00Z',
-		closedByName: 'Second Member',
-		people: [
-			{ name: 'Second Member' },
-			{ name: 'Third Member' },
-		],
-		messageCount: 4,
-	},
-];
 
 // The members "Met wie" finds, as the members table gives them: one in the server, one who left it.
 const FOUND_MEMBERS = [
@@ -79,7 +51,7 @@ const meta: Meta<typeof MemberLinkDialog> = {
 		],
 		docs: {
 			description: {
-				component: 'Koppeling toevoegen, from the tab "Koppelingen" of a dossier: with whom (searched by name), what kind, a note, and optionally one of the member\'s tickets. The link then stands at both members.',
+				component: 'Koppeling toevoegen, from the tab "Koppelingen" of a dossier: with whom (searched by name), what kind, and a note. The link then stands at both members.',
 			},
 			story: {
 				inline: false,
@@ -89,7 +61,6 @@ const meta: Meta<typeof MemberLinkDialog> = {
 	},
 	args: {
 		member: MEMBER,
-		tickets: TICKETS,
 		isPending: false,
 		onClose: fn(),
 		onConfirm: fn(),

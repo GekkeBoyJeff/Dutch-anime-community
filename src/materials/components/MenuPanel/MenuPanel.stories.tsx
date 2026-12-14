@@ -149,9 +149,8 @@ export const Counts: Story = {
 							url: '/dashboard/leden/',
 						},
 						{
-							value: 'Tickets',
-							url: '/dashboard/leden/tickets/',
-							count: 1,
+							value: 'Bans',
+							url: '/dashboard/leden/bans/',
 						},
 					],
 				},

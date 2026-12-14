@@ -53,12 +53,6 @@ export const DASHBOARD_MENU: DashboardMenuProps = {
 					url: '/dashboard/leden/',
 				},
 				{
-					label: 'Tickets',
-					icon: 'chat',
-					url: '/dashboard/leden/tickets/',
-					count: 1,
-				},
-				{
 					label: 'Bans',
 					icon: 'ban',
 					url: '/dashboard/leden/bans/',

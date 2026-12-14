@@ -1,6 +1,6 @@
 // The members of the server as "Leden" lists them: the list of "Leden › Iedereen" with its counts, and the numbers the
-// leaders' "Start" shows. RLS gives members and tickets to everyone with access to "Leden"; the database filters,
-// searches and counts, because the server has thousands of members.
+// leaders' "Start" shows. RLS gives members to everyone with access to "Leden"; the database filters, searches and
+// counts, because the server has thousands of members.
 
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 
@@ -8,7 +8,6 @@ import { buildMemberNameFilter } from '@/data/members/buildMemberNameFilter';
 import { getSupabase } from '@/data/supabase';
 import { cleanSearch } from '@/lib/cleanSearch';
 import { formatDate } from '@/lib/formatDates';
-import { getStartOfWeek } from '@/lib/getStartOfWeek';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/members/getStanding';
 
 export type MemberFilter = 'all' | 'staff' | 'warned';
@@ -120,11 +119,11 @@ export const memberCountsQuery = () => queryOptions({
 // The first of this month, in the browser's time (Dutch time for the members).
 const getStartOfMonth = (now: Date): Date => new Date(now.getFullYear(), now.getMonth(), 1);
 
-// Three counts. head: true only counts, without reading the rows.
+// Two counts. head: true only counts, without reading the rows.
 const loadMemberNumbers = async () => {
 	const supabase = getSupabase();
 	const now = new Date();
-	const [members, newMembers, tickets] = await Promise.all([
+	const [members, newMembers] = await Promise.all([
 		supabase.from('members').select('id', {
 			count: 'exact',
 			head: true,
@@ -133,21 +132,15 @@ const loadMemberNumbers = async () => {
 			count: 'exact',
 			head: true,
 		}).eq('in_server', true).gte('created_at', getStartOfMonth(now).toISOString()).throwOnError(),
-		supabase.from('tickets').select('id', {
-			count: 'exact',
-			head: true,
-		}).gte('opened_at', getStartOfWeek(now).toISOString()).throwOnError(),
 	]);
 
 	return {
 		memberCount: members.count ?? 0,
 		newMembersThisMonth: newMembers.count ?? 0,
-		ticketsThisWeek: tickets.count ?? 0,
 	};
 };
 
-// The numbers of "Leden" on the leaders' "Start": the members in the server, how many of them joined this month, and
-// the tickets opened this week.
+// The numbers of "Leden" on the leaders' "Start": the members in the server, and how many of them joined this month.
 export const memberNumbersQuery = () => queryOptions({
 	queryKey: ['members', 'numbers'],
 	queryFn: loadMemberNumbers,

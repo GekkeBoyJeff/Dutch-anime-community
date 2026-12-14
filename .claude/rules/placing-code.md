@@ -35,7 +35,7 @@ Take the first row that fits:
   file of its own, it goes where the table says.
 - **Types follow what they describe.** What one component shows (its props, one item of its list, what a dialog hands
   back) is a type that component exports; a loader returns its data in that shape (`import type` from `materials`). A
-  loader's whole return stays in its data file (`LoadedTicket`), and so does a stored row: `Tables<>` or `QueryData<>`
+  loader's whole return stays in its data file (`LoadedPost`), and so does a stored row: `Tables<>` or `QueryData<>`
   (`dashboard-pages.md`). A shape several components show (a dossier's member, a warn) stays with the loader that
   makes it.
 - **The app's own pages stay route files** where Next.js needs them to: the site's build routes keep
@@ -59,7 +59,7 @@ themselves.
 | `content` | site pages and their versions, the page editor, posts, media, thanks, site links, the site's frame and navigation | Inhoud |
 | `events` | events, con editions and their days, blocks, roster, programme, packing, sign-ups, staff, scans, an event's costs, who goes | Evenementen |
 | `me` | the signed-in member: the viewer, own details, own claims, own events, own card, the account, push, the session | Jij, the layout, sign-in |
-| `members` | members and every member search, the dossier, bans, warns, notes, links, tickets, the team, card banners | Leden |
+| `members` | members and every member search, the dossier, bans, warns, notes, links, the team, card banners | Leden |
 | `messages` | forms, mail, mailboxes, conversations, attachments, the contact form | Berichten |
 | `money` | claims, costs, incomes, the year overview, receipts, supporters | Geld |
 | `notifications` | the notifications and marking them read | Meldingen |
@@ -113,7 +113,7 @@ field), look for a component that draws it (the skill component-docs), in the ti
 3. Something else already draws it by hand in another place: make it one tier component, with a story, and use it in
    both.
 4. Nothing like it exists: draw it in the subject's component. A one-off (a role's row per module, the busiest-hours
-   chart) is not a tier component, and neither is a part that only fills a component with data (`TicketRows` fills
+   chart) is not a tier component, and neither is a part that only fills a component with data (`AuditLogTable` fills
    DataTable).
 
 A shape any screen can fill with props is a tier component. What is written for one subject's screens lives in that
