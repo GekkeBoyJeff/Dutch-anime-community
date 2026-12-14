@@ -21,8 +21,7 @@ import { usePictionaryRound } from '@/hooks/pictionary/usePictionaryRound';
 import type { PictionaryResult } from '@/hooks/pictionary/usePictionaryRound';
 import { useSendPublicScreen } from '@/hooks/pictionary/useSendPublicScreen';
 import { useDashboard } from '@/hooks/useDashboard';
-import { APPS_URL } from '@/lib/apps/buildAppsUrls';
-import { hasEditAccess } from '@/lib/dashboardModules';
+import { DASHBOARD_URL, hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { buildHints } from '@/lib/pictionary/buildHints';
 import type { AnimeHints } from '@/lib/pictionary/buildHints';
@@ -35,16 +34,20 @@ import type { PublicScreenState } from '@/lib/pictionary/publicScreen';
 import { openPublicScreen } from '@/lib/pictionary/publicScreen';
 import { getCharacters, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
+import { ADD_SECONDS, addSeconds, formatRoundTime, getRoundClock } from '@/lib/pictionary/savedRound';
 import type { PictionaryRound } from '@/lib/pictionary/savedRound';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
 import AnimeChooser from '@/materials/dashboard/pictionary/AnimeChooser/AnimeChooser';
 import AnimeLibrary from '@/materials/dashboard/pictionary/AnimeLibrary/AnimeLibrary';
 import HintEditor from '@/materials/dashboard/pictionary/HintEditor/HintEditor';
 import PictionaryBar from '@/materials/dashboard/pictionary/PictionaryBar/PictionaryBar';
+import type { PublicScreenStatus } from '@/materials/dashboard/pictionary/PictionaryBar/PictionaryBar';
 import PictionarySettingsDialog from '@/materials/dashboard/pictionary/PictionarySettingsDialog/PictionarySettingsDialog';
 import RoundDrawing from '@/materials/dashboard/pictionary/RoundDrawing/RoundDrawing';
 import RoundIntro from '@/materials/dashboard/pictionary/RoundIntro/RoundIntro';
 import RoundResult from '@/materials/dashboard/pictionary/RoundResult/RoundResult';
+import type { ToolBarClock } from '@/materials/dashboard/ToolBar/ToolBar';
 
 // The game's settings on this device, the cons they offer, and the con in DAC's stamp: the one chosen in the settings,
 // or else the one that is today.
@@ -134,6 +137,54 @@ const buildPublicScreenState = (answer: RoundAnswer | null, round: PictionaryRou
 	return { phase: 'waiting' };
 };
 
+// What the pill in the bar says about the "Publieksscherm": nothing while the game sends it nothing (drawing on
+// paper), whether one answers, and once it does, what it shows: the wait between rounds or for the chosen round's
+// time, the drawing, or the answer.
+const getScreenStatus = (
+	isSending: boolean,
+	isConnected: boolean,
+	screenState: PublicScreenState,
+	round: PictionaryRound | null,
+): PublicScreenStatus | undefined => {
+	if (!isSending) {
+		return undefined;
+	}
+
+	if (!isConnected) {
+		return 'closed';
+	}
+
+	if (screenState.phase === 'answer') {
+		return 'answer';
+	}
+
+	if (screenState.phase === 'drawing') {
+		return 'drawing';
+	}
+
+	return round ? 'chosen' : 'connected';
+};
+
+// The round's clock as the bar shows it: the whole time in grey before it starts, then the time left with a ring that
+// empties, red in the last seconds; without a limit the time drawn so far.
+const getBarClock = (round: PictionaryRound, roundSeconds: number, now: number): ToolBarClock => {
+	const clock = getRoundClock(round, roundSeconds, now);
+	const value = formatRoundTime(clock.seconds);
+
+	if (round.startedAt === null) {
+		return {
+			value,
+			tone: 'waiting',
+		};
+	}
+
+	return {
+		value,
+		left: clock.left,
+		tone: clock.isEnding ? 'ending' : 'running',
+	};
+};
+
 type PictionaryLibraryProps = {
 	// Whether the library is open.
 	open: boolean;
@@ -215,6 +266,7 @@ const PictionaryPage = () => {
 		round,
 		result,
 		drawing,
+		now,
 		changeDrawing,
 		changeRound,
 		choose,
@@ -248,6 +300,7 @@ const PictionaryPage = () => {
 		live: null,
 	}), [answer, round, drawing.aspect, drawing.steps]);
 	const isScreenConnected = useSendPublicScreen(publicScreenState, drawing.live, isDrawingOnScreen);
+	const isRoundStarted = round !== null && round.startedAt !== null;
 
 	const handleStop = () => {
 		stop();
@@ -273,31 +326,28 @@ const PictionaryPage = () => {
 		void downloadDrawing(drawing, answer, sheetRef.current);
 	};
 
-	const getBarAction = () => {
+	const getBarAction = (): ButtonProps => {
 		if (result) {
 			return {
-				ariaLabel: 'Terug naar de stapel',
+				icon: 'arrow-left',
+				ariaLabel: 'Terug naar Anime Pictionary',
 				onClick: handleNextPlayer,
 			};
 		}
 
-		if (round && round.startedAt !== null) {
-			return {
-				ariaLabel: 'Ronde stoppen',
-				onClick: () => setIsStopOpen(true),
-			};
-		}
-
+		// A round whose time runs asks first; before that it has nothing to lose, so it stops at once.
 		if (round) {
 			return {
-				ariaLabel: 'Terug naar de stapel',
-				onClick: handleStop,
+				icon: 'close',
+				ariaLabel: 'Ronde stoppen',
+				onClick: isRoundStarted ? () => setIsStopOpen(true) : handleStop,
 			};
 		}
 
 		return {
-			ariaLabel: 'Terug naar Apps',
-			url: APPS_URL,
+			icon: 'arrow-left',
+			ariaLabel: 'Terug naar het dashboard',
+			url: DASHBOARD_URL,
 		};
 	};
 
@@ -310,7 +360,12 @@ const PictionaryPage = () => {
 			>
 				<PictionaryBar
 					action={getBarAction()}
-					isScreenConnected={isScreenConnected}
+					isRound={Boolean(round ?? result)}
+					clock={round && isDrawingOnScreen ? getBarClock(round, settings.roundSeconds, now) : undefined}
+					onTimeAdd={round && isRoundStarted && isDrawingOnScreen && !round.hasNoLimit
+						? () => changeRound(addSeconds(round, settings.roundSeconds, ADD_SECONDS, Date.now()))
+						: undefined}
+					screenStatus={getScreenStatus(isDrawingOnScreen, isScreenConnected, publicScreenState, round)}
 					onScreenOpen={isDrawingOnScreen ? openPublicScreen : undefined}
 					onLibraryOpen={canEditHints && loaded ? () => setIsLibraryOpen(true) : undefined}
 					onSettingsOpen={() => setIsSettingsOpen(true)}
@@ -369,6 +424,7 @@ const PictionaryPage = () => {
 							round={round}
 							wiki={wiki}
 							roundSeconds={settings.roundSeconds}
+							now={now}
 							drawingPlace={settings.drawingPlace}
 							drawing={drawing}
 							onDrawingChange={changeDrawing}

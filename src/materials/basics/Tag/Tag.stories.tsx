@@ -86,3 +86,11 @@ export const Small: Story = {
 		size: 'small',
 	},
 };
+
+export const Control: Story = {
+	args: {
+		value: 'Publieksscherm verbonden',
+		tone: 'good',
+		look: 'control',
+	},
+};

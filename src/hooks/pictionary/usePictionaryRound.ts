@@ -1,11 +1,12 @@
-// What: the round of Anime Pictionary on stage, how the last one ended, and the drawing made in it, with what the
-// player and the host do to them: choose an anime, pick a hint, start, stop, end, and go back to choosing.
+// What: the round of Anime Pictionary on stage, how the last one ended, the drawing made in it and the time its clock
+// is read at, with what the player and the host do to them: choose an anime, pick a hint, start, stop, end, and go back
+// to choosing.
 // Why: the round is kept in the tab (savedRound.ts), so a laptop that reloads in the middle of a round comes back to it;
 // every change goes through here, so the tab's copy and the screen never differ.
-// Use: const { round, result, drawing, changeDrawing, changeRound, choose, start, stop, end, clearResult } =
+// Use: const { round, result, drawing, now, changeDrawing, changeRound, choose, start, stop, end, clearResult } =
 // usePictionaryRound();
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
@@ -23,10 +24,26 @@ export type PictionaryResult = {
 	endedAt: Date;
 };
 
+// How often the clock is read while the time runs; more often than once a second, so a second never shows late.
+const TICK_MS = 250;
+
 export const usePictionaryRound = () => {
 	const [round, setRound] = useState<PictionaryRound | null>(loadRound);
 	const [result, setResult] = useState<PictionaryResult | null>(null);
 	const [drawing, setDrawing] = useState<PictionaryDrawing>(EMPTY_DRAWING);
+	// The time the round's clock is read at, in the bar and on paper alike, in milliseconds as Date.now() gives it.
+	const [now, setNow] = useState(Date.now);
+	const startedAt = round?.startedAt ?? null;
+
+	useEffect(() => {
+		if (startedAt === null) {
+			return undefined;
+		}
+
+		const timer = window.setInterval(() => setNow(Date.now()), TICK_MS);
+
+		return () => window.clearInterval(timer);
+	}, [startedAt]);
 
 	const changeRound = (nextRound: PictionaryRound) => {
 		saveRound(nextRound);
@@ -85,6 +102,7 @@ export const usePictionaryRound = () => {
 		round,
 		result,
 		drawing,
+		now,
 		changeDrawing: setDrawing,
 		changeRound,
 		choose,
