@@ -1,5 +1,6 @@
 // UserChip is a member as a chip: their photo, their name with an optional line under it. In the dashboard menu it is
-// who is signed in and leads to "Jij"; under a news post it names the staff who helped.
+// who is signed in and leads to "Jij"; under a news post it names the staff who helped. Without a url it is no link,
+// only the chip.
 
 import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses } from '@/lib/responsive';
@@ -18,7 +19,7 @@ export type UserChipProps = {
 	detail?: string;
 	// The member's Discord photo. Without it Amelia shows.
 	avatarUrl?: string;
-	// Where it goes, when it is a link (e.g. to "Jij").
+	// Where it goes, when it is a link (e.g. to "Jij"). Defaults to none: then it is not a link.
 	url?: string;
 	// What it shows, for every width or per width (see UserChipLayout). Defaults to the photo on a phone and the photo
 	// with the name from a tablet up.
@@ -35,6 +36,23 @@ const UserChip = ({
 		tablet: 'name',
 	},
 }: UserChipProps) => {
+	if (!url) {
+		return (
+			<span className={classNames('user-chip', buildResponsiveClasses('is', layout))}>
+				<Avatar
+					src={avatarUrl}
+					size={40}
+				/>
+				<span className="user-chip-text">
+					<span className="user-chip-name">{name}</span>
+					{detail && (
+						<span className="user-chip-detail">{detail}</span>
+					)}
+				</span>
+			</span>
+		);
+	}
+
 	return (
 		<Interactive
 			url={url}

@@ -214,7 +214,7 @@ const MenuLogo = () => (
 );
 
 // One row of the column on a desktop: a module, or a link under "Help". The one you are in is a white block, with its
-// pages under it.
+// pages under it; its name is then only a heading over them, not a link, since its pages are the way in.
 const SidebarRow = ({
 	item,
 	isCurrent,
@@ -229,18 +229,30 @@ const SidebarRow = ({
 			className={classNames('dashboard-menu-row', isCurrent && 'is-current')}
 			data-colorset={isCurrent ? 'white' : undefined}
 		>
-			<Interactive
-				url={item.url}
-				ariaCurrent={isCurrent && !hasPages ? 'page' : undefined}
-			>
-				<Icon name={item.icon} />
-				{item.label}
-				{hasNews && (
-					<span className="dashboard-menu-news">
-						<VisuallyHidden value={NEWS_LABEL} />
-					</span>
-				)}
-			</Interactive>
+			{isCurrent && hasPages ? (
+				<p className="dashboard-menu-row-head">
+					<Icon name={item.icon} />
+					{item.label}
+					{hasNews && (
+						<span className="dashboard-menu-news">
+							<VisuallyHidden value={NEWS_LABEL} />
+						</span>
+					)}
+				</p>
+			) : (
+				<Interactive
+					url={item.url}
+					ariaCurrent={isCurrent ? 'page' : undefined}
+				>
+					<Icon name={item.icon} />
+					{item.label}
+					{hasNews && (
+						<span className="dashboard-menu-news">
+							<VisuallyHidden value={NEWS_LABEL} />
+						</span>
+					)}
+				</Interactive>
+			)}
 			{isCurrent && hasPages && (
 				<PageLinks
 					pages={pages}
@@ -355,7 +367,7 @@ const Sidebar = ({
 					name={member.name}
 					detail={member.role}
 					avatarUrl={member.avatarUrl}
-					url={ownModule.url}
+					url={isOwnModuleCurrent ? undefined : ownModule.url}
 					layout="name"
 				/>
 				{isOwnModuleCurrent && (
