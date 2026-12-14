@@ -1,15 +1,37 @@
 .survey-open-answer-list {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(2xl);
+	--card-padding: #{spacing(l)} #{spacing(xl)};
 
-	.survey-open-answer-list-foot {
+	.card {
+		--card-content-flex: 1;
+	}
+
+	.survey-open-answer-list-by {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: spacing(m);
-		padding-block-start: spacing(l);
-		border-block-start: $line solid $border;
+		gap: spacing(s);
+		margin-block-start: auto;
 		color: $color-secondary;
+		@include type(caption);
+	}
+
+	.survey-open-answer-list-end {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		gap: spacing(xs);
+		block-size: 100%;
+		padding: $card-padding;
+		border-radius: $card-radius;
+		background-color: $card;
+
+		.survey-open-answer-list-end-line {
+			color: $color-secondary;
+		}
+
+		.button {
+			margin-block-start: spacing(s);
+		}
 	}
 }

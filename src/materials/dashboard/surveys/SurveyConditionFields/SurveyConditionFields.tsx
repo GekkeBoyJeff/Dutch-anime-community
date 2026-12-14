@@ -7,7 +7,7 @@ import { changeSurveyPageRule, startSurveyCondition, toggleSurveyAnswer } from '
 import type { SurveyPagesChange } from '@/lib/surveys/changeSurveyPages';
 import { describeSurveyAnswers, listSurveyQuestionChoices } from '@/lib/surveys/describeSurveyCondition';
 import type { SurveyProblem } from '@/lib/surveys/findSurveyProblems';
-import { listSurveyAnswers, listSurveyQuestions } from '@/lib/surveys/surveyPages';
+import { listSurveyAnswers, listSurveyQuestions, SURVEY_CONDITION_OPERATORS } from '@/lib/surveys/surveyPages';
 import type {
 	StoredSurveyPage,
 	SurveyAsked,
@@ -32,25 +32,13 @@ export type SurveyConditionFieldsProps = {
 	onItemsChange: SurveyPagesChange;
 };
 
-// The four ways a condition looks at an answer, in the order of the list. An open answer is only filled in or not.
-const OPERATORS: { value: SurveyConditionOperator; label: string }[] = [
-	{
-		value: 'is',
-		label: 'is',
-	},
-	{
-		value: 'is_not',
-		label: 'is niet',
-	},
-	{
-		value: 'filled',
-		label: 'is ingevuld',
-	},
-	{
-		value: 'empty',
-		label: 'is niet ingevuld',
-	},
-];
+// The words for each way a condition looks at an answer. An open answer is only filled in or not.
+const OPERATOR_WORDS: Record<SurveyConditionOperator, string> = {
+	is: 'is',
+	is_not: 'is niet',
+	filled: 'is ingevuld',
+	empty: 'is niet ingevuld',
+};
 
 // "Anders" leads to the end when no page comes after this one.
 const END = 'end';
@@ -164,9 +152,10 @@ const SurveyConditionRow = ({
 			<Select
 				size="compact"
 				ariaLabel={`Hoe voorwaarde ${place + 1} kijkt`}
-				items={OPERATORS.map((operator) => ({
-					...operator,
-					disabled: target?.kind === 'open' && isComparing(operator.value),
+				items={SURVEY_CONDITION_OPERATORS.map((operator) => ({
+					value: operator,
+					label: OPERATOR_WORDS[operator],
+					disabled: target?.kind === 'open' && isComparing(operator),
 				}))}
 				value={condition.operator}
 				onValueChange={(operator) => onChange(changeConditionOperator(condition, operator as SurveyConditionOperator, target))}

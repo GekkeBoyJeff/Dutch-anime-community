@@ -80,8 +80,7 @@ const makeThumbnail = (drawing: PictionaryDrawing): string | null => {
 	}
 
 	const canvas = document.createElement('canvas');
-	// A fill reads every pixel of the canvas back.
-	const context = canvas.getContext('2d', { willReadFrequently: true });
+	const context = canvas.getContext('2d');
 
 	if (!context) {
 		return null;

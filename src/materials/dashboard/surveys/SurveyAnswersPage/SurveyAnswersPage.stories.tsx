@@ -1,10 +1,13 @@
-// Storybook stories for SurveyAnswersPage: every answer to the open question "Nog iets kwijt?", eight at a time with
-// "Meer laden" (Default), a survey that does not exist (Missing), and the page when loading fails (Failed). Mock Service
-// Worker answers the survey with its pages, its numbers, and the answers page by page with the search.
+// Storybook stories for SurveyAnswersPage: the eleven answers to the follow-up question "Wat kan beter?", with the
+// choice of the score that opened them (Default); the twelve answers to the open question "Nog iets kwijt?" (OpenQuestion);
+// "Wat kan beter?" opened from results filtered on who said Nee to "Kom je volgend jaar weer?" (Filtered); a question
+// that does not exist (Missing); and the page when loading fails (Failed). Mock Service Worker answers the survey with
+// its pages, its numbers (how many answered, and per score how many it opened) and the answers with how many match.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import type { SurveyNumbers } from '@/data/surveys/surveys';
 import {
 	NUMBERS,
 	OPEN_ANSWER_PAGES,
@@ -13,6 +16,24 @@ import {
 } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
 import SurveyAnswersPage from './SurveyAnswersPage';
+
+// What survey_results() gives for who said Nee on "Kom je volgend jaar weer?" and answered "Wat kan beter?": six
+// answers, two after a 1 and four after a 2, as the answers' handler narrows them.
+const FILTERED_NUMBERS: SurveyNumbers = {
+	...NUMBERS,
+	questions: [
+		{
+			key: 'stand-score',
+			answered: 6,
+			counts: [2, 4, 0, 0, 0],
+		},
+		{
+			key: 'stand-better',
+			answered: 6,
+			counts: [],
+		},
+	],
+};
 
 const meta: Meta<typeof SurveyAnswersPage> = {
 	title: 'Dashboard/Surveys/SurveyAnswersPage',
@@ -26,7 +47,7 @@ const meta: Meta<typeof SurveyAnswersPage> = {
 				pathname: '/dashboard/inhoud/enquetes/enquete/antwoorden/',
 				query: {
 					id: '12',
-					vraag: OPEN_QUESTION.key,
+					vraag: 'stand-better',
 				},
 			},
 		},
@@ -37,11 +58,11 @@ const meta: Meta<typeof SurveyAnswersPage> = {
 		],
 		docs: {
 			description: {
-				component: 'Every answer to one open question of a survey, where "Alle 88" under its first answers leads: eight at a time, with a search. The answers show without names; who answered is on the "Wie" tab.',
+				component: 'Every answer to one open question or open follow-up question of a survey, where "Alle 64" on its card of the results leads, with the filters the results had on: under a follow-up question that several answers open a choice between them, a search, the answers as cards with who gave them, and "Exporteren" as a csv of what shows. Names show with edit access only.',
 			},
 			story: {
 				inline: false,
-				height: '52rem',
+				height: '56rem',
 			},
 		},
 	},
@@ -53,13 +74,45 @@ type Story = StoryObj<typeof SurveyAnswersPage>;
 
 export const Default: Story = {};
 
+export const OpenQuestion: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '12',
+					vraag: OPEN_QUESTION.key,
+				},
+			},
+		},
+	},
+};
+
+export const Filtered: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: '12',
+					vraag: 'stand-better',
+					filter: 'come-again:is:2',
+				},
+			},
+		},
+		msw: [
+			http.get('*/rest/v1/surveys', () => HttpResponse.json([SURVEY])),
+			http.post('*/rest/v1/rpc/survey_results', () => HttpResponse.json(FILTERED_NUMBERS)),
+			OPEN_ANSWER_PAGES,
+		],
+	},
+};
+
 export const Missing: Story = {
 	parameters: {
 		nextjs: {
 			navigation: {
 				query: {
 					id: '99',
-					vraag: OPEN_QUESTION.key,
+					vraag: 'stand-better',
 				},
 			},
 		},

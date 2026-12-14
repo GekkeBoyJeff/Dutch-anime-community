@@ -283,10 +283,9 @@ const tiltCard = (context: CanvasRenderingContext2D, place: CardPlace): void => 
 // its edges still show.
 const drawCard = (context: CanvasRenderingContext2D, drawing: PictionaryDrawing, style: PictureStyle, place: CardPlace): void => {
 	const card = new Path2D();
-	// The drawing gets a canvas of its own: renderDrawing paints its whole canvas white, and a bucket fill reads every
-	// pixel of it.
+	// The drawing gets a canvas of its own: renderDrawing paints its whole canvas white.
 	const drawingCanvas = document.createElement('canvas');
-	const drawingContext = drawingCanvas.getContext('2d', { willReadFrequently: true });
+	const drawingContext = drawingCanvas.getContext('2d');
 
 	card.roundRect(place.left, CARD_TOP, place.width, place.height, CARD_RADIUS);
 	drawingCanvas.width = Math.round(place.drawing.width);

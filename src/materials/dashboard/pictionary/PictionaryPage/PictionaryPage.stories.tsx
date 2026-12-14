@@ -2,13 +2,12 @@
 // hints, "Vandaag getekend" with the rounds this browser kept today, the library and the settings, with Story Con to
 // choose for the stamp (Default); the same catalog before any anime has hints, so the chooser says "Geen anime met deze
 // filters", the only empty state the page has (Empty); and the page when the anime do not load (Failed). Mock Service
-// Worker answers the catalog file (Storybook does not serve public/apps/), the hints, the events, and the outside
-// service a round asks: AniList for the anime's description.
+// Worker answers the catalog file (Storybook does not serve public/apps/), the hints and the events.
 // What the game loaded stays in the story's own query cache, but it keeps some things as it does at the stand: the
-// round in the tab (sessionStorage), the hints, the descriptions and the settings on the device (localStorage:
-// dac-pictionary:hints, :descriptions, :settings), and today's rounds (IndexedDB). So on the canvas a round chosen in
-// one story comes back in the next; on the Docs page every story runs in a frame of its own and shows its own state.
-// The order of the stack is drawn at random on every load.
+// round in the tab (sessionStorage), the hints and the settings on the device (localStorage: dac-pictionary:hints,
+// :settings), and today's rounds (IndexedDB). So on the canvas a round chosen in one story comes back in the next; on
+// the Docs page every story runs in a frame of its own and shows its own state. The order of the stack is drawn at
+// random on every load.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -16,7 +15,6 @@ import { http, HttpResponse } from 'msw/http';
 import { PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import { PICTIONARY_ANIME } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
 import { PICTIONARY_HINTS } from '@/materials/dashboard/pictionary/HintEditor/HintEditor.stories';
-import { ANIME_DESCRIPTION } from '@/materials/dashboard/pictionary/RoundIntro/RoundIntro.stories';
 import type { Tables } from '@/types/database.types';
 
 import PictionaryPage from './PictionaryPage';
@@ -60,15 +58,6 @@ const EVENT_ROWS: Tables<'events'>[] = [
 	},
 ];
 
-// AniList's answer for the anime chosen for a round: its description, ended with a source note the page leaves out.
-const ANILIST_ANSWER = {
-	data: {
-		Media: {
-			description: `${ANIME_DESCRIPTION}<br><br>(Source: Storybook)`,
-		},
-	},
-};
-
 const meta: Meta<typeof PictionaryPage> = {
 	title: 'Dashboard/Pictionary/PictionaryPage',
 	component: PictionaryPage,
@@ -85,7 +74,6 @@ const meta: Meta<typeof PictionaryPage> = {
 			http.get('*/apps/pictionary/anime-catalog.json', () => HttpResponse.json(CATALOG_FILE)),
 			http.get('*/rest/v1/pictionary_anime', () => HttpResponse.json(HINT_ROWS)),
 			http.get('*/rest/v1/events', () => HttpResponse.json(EVENT_ROWS)),
-			http.post('https://graphql.anilist.co', () => HttpResponse.json(ANILIST_ANSWER)),
 		],
 		docs: {
 			description: {

@@ -7,13 +7,12 @@ import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
 
 import DrawingView from './DrawingView';
 
-// A face drawn on a canvas three wide by four high: its outline, the area inside filled with a skin colour, two eyes as
-// dots and a smile. A point is [x, y] as fractions of the canvas width, so the drawing keeps its shape at any size.
+// A face drawn on a canvas three wide by four high: its outline, two eyes as dots and a smile. A point is [x, y] as
+// fractions of the canvas width, so the drawing keeps its shape at any size.
 export const STORY_DRAWING: PictionaryDrawing = {
 	aspect: 4 / 3,
 	steps: [
 		{
-			kind: 'stroke',
 			color: '#1f1620',
 			width: 0.012,
 			points: [
@@ -33,13 +32,6 @@ export const STORY_DRAWING: PictionaryDrawing = {
 			],
 		},
 		{
-			kind: 'fill',
-			color: '#efc6a5',
-			x: 0.5,
-			y: 0.6,
-		},
-		{
-			kind: 'stroke',
 			color: '#1f1620',
 			width: 0.024,
 			points: [
@@ -47,7 +39,6 @@ export const STORY_DRAWING: PictionaryDrawing = {
 			],
 		},
 		{
-			kind: 'stroke',
 			color: '#1f1620',
 			width: 0.024,
 			points: [
@@ -55,7 +46,6 @@ export const STORY_DRAWING: PictionaryDrawing = {
 			],
 		},
 		{
-			kind: 'stroke',
 			color: '#b8372e',
 			width: 0.012,
 			points: [

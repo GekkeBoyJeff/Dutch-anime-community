@@ -1,75 +1,85 @@
-// SurveyOpenAnswerList is the answers to one open question of a survey, without names: a search, and the answers
-// eight at a time with "Meer laden".
+// SurveyOpenAnswerList is the answers to one open question or open follow-up question of a survey as cards, eleven at a
+// time, each with who gave it and, under a follow-up question that several answers open, the answer that opened it; the
+// last card says how many show with "Meer laden", or that these were all of them.
 
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 
 import { openAnswersQuery } from '@/data/surveys/surveys';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import type { SurveyAnswerSelection } from '@/data/surveys/surveys';
+import type { SurveyAsked, SurveyQuestion } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
+import Column from '@/materials/basics/Column/Column';
+import type { ResponsiveSpan } from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
+import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
-import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import QuoteList from '@/materials/dashboard/QuoteList/QuoteList';
+
+// One answer as its card shows it.
+export type SurveyOpenAnswerItem = {
+	// What was written.
+	text: string;
+	// Who gave it: "Anoniem", "Discord-naam" or "Ingelogd", or for edit access the name it was given with.
+	answeredBy: string;
+	// Under a follow-up question that several answers open, the answer that opened it ("Gaf een 2"); none otherwise.
+	openingAnswer?: string;
+};
 
 export type SurveyOpenAnswerListProps = {
 	// The survey the question is in.
 	surveyId: number;
-	// The key of the open question whose answers show.
-	questionKey: string;
+	// The open question or open follow-up question whose answers show.
+	asked: SurveyAsked;
+	// The question a follow-up question hangs under, for the answer that opened each ("Gaf een 2"). Defaults to none: a
+	// question of its own.
+	parent?: SurveyQuestion;
+	// Which answers show: those of who gave the filtered answers, opened by one answer above, holding a searched text.
+	selection: SurveyAnswerSelection;
+	// A line under "Dat waren ze, alle 11." on the last card, such as what "Exporteren" makes of them. Defaults to none.
+	endText?: string;
 };
-
-// How long after the last keystroke the search runs.
-const SEARCH_DELAY = 300;
 
 // A count with a dot per thousand: "1.204".
 const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
-type SurveyAnswerCardProps = {
-	// The answers loaded so far, in the order they came in.
-	texts: string[];
-	// How many answers hold the searched text.
-	matchCount: number;
-	// Whether more answers can load.
-	hasMore: boolean;
-	// Loads the next answers ("Meer laden").
-	onMore: () => void;
+// One answer per card, three in a row on a desktop, two on a tablet, one on a phone; the last card takes a cell too.
+const ANSWER_SPAN: ResponsiveSpan = {
+	default: 12,
+	tablet: 6,
+	desktop: 4,
 };
 
-// The card with the answers as quotes, how many of how many show, and "Meer laden".
-const SurveyAnswerCard = ({
-	texts,
-	matchCount,
-	hasMore,
-	onMore,
-}: SurveyAnswerCardProps) => (
-	<Card variant="outline">
-		<QuoteList items={texts.map((text) => ({ text }))} />
-		<div className="survey-open-answer-list-foot">
-			<span className="body is-small">{`${texts.length} van ${NUMBER_FORMAT.format(matchCount)}`}</span>
-			{hasMore && (
-				<Button
-					variant="outline"
-					value="Meer laden"
-					onClick={onMore}
-				/>
-			)}
-		</div>
-	</Card>
-);
+// What the last card says once every answer shows.
+const describeAllShown = (count: number): string => (count === 1 ? 'Dat was het enige antwoord.' : `Dat waren ze, alle ${NUMBER_FORMAT.format(count)}.`);
 
-// One error for every load that fails: the first page, a new search, or "Meer laden"; its retry tries that load again.
-// While a new search loads, the list keeps the answers it showed.
+// Why no answer shows: none holds the searched words, none came from who gave the filtered answers, or none came yet.
+const describeNoAnswers = (selection: SurveyAnswerSelection): string => {
+	if (selection.search.trim() !== '') {
+		return 'Geen antwoord met deze woorden.';
+	}
+
+	if (selection.filters.length > 0) {
+		return 'Niemand binnen het filter gaf hier antwoord.';
+	}
+
+	return 'Nog geen antwoorden.';
+};
+
+// One error for every load that fails: the first answers, another selection, or "Meer laden"; its retry tries that
+// load again. While another selection loads, the list keeps the answers it showed, and while the first answers load it
+// shows nothing.
 const SurveyOpenAnswerList = ({
 	surveyId,
-	questionKey,
+	asked,
+	parent,
+	selection,
+	endText,
 }: SurveyOpenAnswerListProps) => {
-	const [search, setSearch] = useState('');
-	const searchedText = useDebouncedValue(search, SEARCH_DELAY);
-	const answers = useInfiniteQuery(openAnswersQuery(surveyId, questionKey, searchedText));
-	const texts = answers.data?.texts;
-	const matchCount = answers.data?.count ?? 0;
+	const answers = useInfiniteQuery(openAnswersQuery(surveyId, asked, selection, parent));
+	const items = answers.data?.items;
+	const count = answers.data?.count ?? 0;
 
 	const handleRetry = () => {
 		if (answers.isFetchNextPageError) {
@@ -82,42 +92,67 @@ const SurveyOpenAnswerList = ({
 
 	if (answers.isError) {
 		return (
-			<div className="survey-open-answer-list">
-				<InlineError
-					text="De antwoorden zijn niet geladen."
-					onRetry={handleRetry}
-				/>
-			</div>
+			<InlineError
+				text="De antwoorden zijn niet geladen."
+				onRetry={handleRetry}
+			/>
+		);
+	}
+
+	if (!items) {
+		return null;
+	}
+
+	if (items.length === 0) {
+		return (
+			<EmptyState
+				icon="search"
+				text={describeNoAnswers(selection)}
+			/>
 		);
 	}
 
 	return (
-		<div className="survey-open-answer-list">
-			<FilterBar
-				search={{
-					value: search,
-					placeholder: 'Zoek in de antwoorden',
-					ariaLabel: 'Zoek in de antwoorden',
-					onValueChange: setSearch,
-				}}
-			/>
-
-			{texts && texts.length === 0 && (
-				<EmptyState
-					icon="search"
-					text={search.trim() === '' ? 'Nog geen antwoorden.' : 'Geen antwoord met deze woorden.'}
-				/>
-			)}
-
-			{texts && texts.length > 0 && (
-				<SurveyAnswerCard
-					texts={texts}
-					matchCount={matchCount}
-					hasMore={answers.hasNextPage}
-					onMore={() => answers.fetchNextPage()}
-				/>
-			)}
-		</div>
+		<Columns className="survey-open-answer-list">
+			{items.map((item, place) => (
+				<Column
+					key={place}
+					span={ANSWER_SPAN}
+				>
+					<Card variant="outline">
+						<p className="body">{item.text}</p>
+						<div className="survey-open-answer-list-by">
+							{item.openingAnswer && (
+								<Tag
+									value={item.openingAnswer}
+									isPill
+								/>
+							)}
+							{item.answeredBy}
+						</div>
+					</Card>
+				</Column>
+			))}
+			<Column span={ANSWER_SPAN}>
+				<div className="survey-open-answer-list-end">
+					<Title
+						value={answers.hasNextPage ? `${items.length} van ${NUMBER_FORMAT.format(count)}` : describeAllShown(count)}
+						size="card"
+						element="p"
+					/>
+					{!answers.hasNextPage && endText && (
+						<p className="survey-open-answer-list-end-line body is-small">{endText}</p>
+					)}
+					{answers.hasNextPage && (
+						<Button
+							variant="outline"
+							value="Meer laden"
+							onClick={() => answers.fetchNextPage()}
+						/>
+					)}
+				</div>
+			</Column>
+		</Columns>
 	);
 };
 

@@ -9,6 +9,7 @@ import {
 	Archive,
 	ArrowDown,
 	ArrowLeft,
+	ArrowLeftRight,
 	ArrowRight,
 	ArrowUp,
 	ArrowUpRight,
@@ -56,6 +57,7 @@ import {
 	GripVertical,
 	Hash,
 	Heart,
+	Highlighter,
 	History,
 	Home,
 	IdCard,
@@ -77,7 +79,6 @@ import {
 	MessageSquare,
 	Minus,
 	Monitor,
-	PaintBucket,
 	Paperclip,
 	Pause,
 	PawPrint,
@@ -198,6 +199,8 @@ const ICONS = {
 	archive: Archive,
 	'arrow-down': ArrowDown,
 	'arrow-left': ArrowLeft,
+	// Puts one thing back and takes another in its place, such as another anime in Anime Pictionary.
+	'arrow-left-right': ArrowLeftRight,
 	'arrow-right': ArrowRight,
 	'arrow-up': ArrowUp,
 	'arrow-up-right': ArrowUpRight,
@@ -266,6 +269,8 @@ const ICONS = {
 	hash: Hash,
 	heart: Heart,
 	'heart-filled': HeartFilled,
+	// A marker that draws a thick line, beside the pen in Anime Pictionary.
+	highlighter: Highlighter,
 	// The versions of a page: what changed when.
 	history: History,
 	home: Home,
@@ -291,7 +296,6 @@ const ICONS = {
 	minus: Minus,
 	// A computer, a tablet and a phone: the screen a preview is shown on.
 	monitor: Monitor,
-	'paint-bucket': PaintBucket,
 	// Adds a file to a message.
 	paperclip: Paperclip,
 	// Stops something that moves by itself; play sets it going again.
