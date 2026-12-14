@@ -3,8 +3,8 @@
 // MailClosingPage is "Berichten › Afsluiting", at /dashboard/berichten/afsluiting/: the closing under every answer from
 // Berichten. "Voor iedereen" is DAC's closing, which only the web developers change; under "Alleen jij" a member
 // chooses DAC's or writes their own. The settings stand in a narrow column without cards; beside them, on a cream
-// panel, the mail as the other person gets it: the line above which a reply is typed, the name filled in, and under
-// the closing the picture with DAC's leaves and name on yellow, which is always there and cannot be changed.
+// panel, the mail as the other person gets it: the name filled in, and under the closing the picture with DAC's leaves
+// and name on yellow, which is always there and cannot be changed.
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -15,7 +15,6 @@ import type { LoadedMailClosings } from '@/data/messages/closings';
 import { useDashboard } from '@/hooks/useDashboard';
 import { CLOSING_NAME, fillClosing, summarizeClosing } from '@/lib/messages/fillClosing';
 import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
-import { REPLY_MARKER } from '@/lib/messages/replyMarker';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Content from '@/materials/basics/Content/Content';
@@ -275,8 +274,8 @@ type MailClosingPreviewProps = {
 	viewAs?: SelectProps;
 };
 
-// The mail as the other person gets it, on a cream panel: who it is from, the line above which a reply is typed, a
-// short answer, and under it the closing with the picture of DAC's leaves and name.
+// The mail as the other person gets it, on a cream panel: who it is from, a short answer, and under it the closing with
+// the picture of DAC's leaves and name.
 const MailClosingPreview = ({
 	closing,
 	viewAs,
@@ -324,10 +323,10 @@ const MailClosingPreview = ({
 				element="h3"
 			/>
 			<p className="body is-caption mail-closing-mail-meta">Aan Lisa Jansen</p>
-			<p className="body is-caption mail-closing-mail-marker">{REPLY_MARKER}</p>
 			<Content
 				value="<p>Hoi Lisa,</p><p>Zaterdag 13 maart past ons. Zullen we volgende week even bellen over de quizavond?</p>"
 				size="standard"
+				className="mail-closing-mail-text"
 			/>
 			<div className="mail-closing-mail-closing">
 				<Tag value="Afsluiting" />
