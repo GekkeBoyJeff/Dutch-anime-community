@@ -2,13 +2,14 @@
 // answers (survey_responses.answers): pages a member goes through one by one, each with its questions, the follow-up
 // questions under an answer, and a rule that decides whether the page shows; and the few rules of that shape: the limits
 // the database holds it to, every question listed with its place, the answers a question can have, what a question
-// without a title is called, its number in the survey, and whether a page has a rule.
+// without a title is called, its number in the survey, how many questions and pages a survey has in words, and whether a
+// page has a rule.
 // Why: the generated database types know both columns only as JSON, while the editor, the fill-in page, the results and
 // the export all read them, and the database checks them under the same names (find_survey_problem(),
 // submit_survey_response(), list_survey_answer_places(), migration put_survey_questions_on_pages).
 // Use: const pages = survey.pages as StoredSurveyPage[]; const questions = pages.flatMap((page) => page.questions);
 // const answers: SurveyAnswers = { [question.key]: 2 }; listSurveyAnswers(question); numberSurveyQuestions(pages);
-// listSurveyQuestions(pages); <TextInput maxLength={MAX_SURVEY_TITLE} />
+// describeSurveySize(pages); listSurveyQuestions(pages); <TextInput maxLength={MAX_SURVEY_TITLE} />
 
 // One choice (round buttons), several choices (boxes to tick), yes or no, a score, one choice from a long list with a
 // search, or open text.
@@ -227,6 +228,16 @@ export const numberSurveyQuestions = (pages: StoredSurveyPage[]): Map<string, nu
 	}
 
 	return numbers;
+};
+
+// How many questions and pages a survey has, for the line under its title: "6 vragen · 3 pagina’s". A follow-up question
+// has no number, so it is not counted.
+export const describeSurveySize = (pages: StoredSurveyPage[]): string => {
+	const questionCount = pages.flatMap((page) => page.questions).length;
+	const questions = questionCount === 1 ? '1 vraag' : `${questionCount} vragen`;
+	const pageWords = pages.length === 1 ? '1 pagina' : `${pages.length} pagina’s`;
+
+	return `${questions} · ${pageWords}`;
 };
 
 // Whether a page has a rule that can skip it: one with at least one condition.

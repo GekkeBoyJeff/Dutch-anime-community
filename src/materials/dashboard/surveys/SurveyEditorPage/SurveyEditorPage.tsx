@@ -10,7 +10,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import {
-	countStaff,
+	loadSurveyAudiences,
 	surveyEditorQuery,
 	useSaveSurveySettings,
 	useSendSurvey,
@@ -22,7 +22,6 @@ import { useEditHistory } from '@/hooks/useEditHistory';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { hasEditAccess } from '@/lib/dashboardModules';
-import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { buildSurveyFillUrl, buildSurveyPageUrl, SURVEYS_URL } from '@/lib/surveys/buildSurveyUrls';
 import { describeFillModes } from '@/lib/surveys/fillModes';
@@ -39,6 +38,7 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Menu from '@/materials/components/Menu/Menu';
 import SendSurveyDialog from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
+import type { SendSurveyAudience } from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
 import SurveyCanvas from '@/materials/dashboard/surveys/SurveyCanvas/SurveyCanvas';
 import SurveyPageList from '@/materials/dashboard/surveys/SurveyPageList/SurveyPageList';
 import SurveySettingsDialog from '@/materials/dashboard/surveys/SurveySettingsDialog/SurveySettingsDialog';
@@ -79,9 +79,6 @@ const describeSurveyProblems = (problems: SurveyProblem[]): string | undefined =
 
 	return rulePages.size === 1 ? '1 regel klopt niet meer' : `${rulePages.size} regels kloppen niet meer`;
 };
-
-// The screens over the editor: "Doorlopen" and "Versturen". "Begin" opens the settings, which keep their own draft.
-type SurveyEditorDialog = 'walkthrough' | 'send';
 
 // Whether what is on screen is saved, for the bar: a failed save until a change saves again, else saving until the
 // pages on screen are the saved ones.
@@ -246,14 +243,12 @@ const SurveyEditorBegin = ({
 type SurveyEditorSendDialogProps = {
 	// The draft.
 	survey: Tables<'surveys'>;
-	// How many questions it has.
-	questionCount: number;
-	// The size of the staff, once it has loaded.
-	staffCount?: number;
+	// Its pages as they are on screen.
+	pages: StoredSurveyPage[];
+	// Who can get the push, as loaded when "Versturen" was pressed.
+	items: SendSurveyAudience[];
 	// Whether the pages are being saved, which "Versturen" waits for.
 	isSaving: boolean;
-	// Whether the dialog is open.
-	open: boolean;
 	// Called when it closes without sending.
 	onClose: () => void;
 	// Saves what is on screen, and says whether it is saved.
@@ -264,10 +259,9 @@ type SurveyEditorSendDialogProps = {
 // screen is saved first; once sent, the survey opens at its results.
 const SurveyEditorSendDialog = ({
 	survey,
-	questionCount,
-	staffCount,
+	pages,
+	items,
 	isSaving,
-	open,
 	onClose,
 	onFlush,
 }: SurveyEditorSendDialogProps) => {
@@ -292,31 +286,11 @@ const SurveyEditorSendDialog = ({
 	return (
 		<SendSurveyDialog
 			title={survey.title}
-			questionCount={questionCount}
-			items={[
-				{
-					value: 'everyone',
-					label: 'Alle leden',
-					description: 'Iedereen',
-					icon: 'users',
-				},
-				{
-					value: 'meetup_visitors',
-					label: 'Wie naar een meetup kwam',
-					description: 'Dit jaar',
-					icon: 'calendar',
-				},
-				{
-					value: 'staff',
-					label: 'De staff',
-					description: staffCount === undefined ? 'Stand-staff en hoger' : `${staffCount} mensen`,
-					icon: 'users',
-				},
-			]}
+			pages={pages}
+			items={items}
 			url={buildSiteUrl(buildSurveyFillUrl(survey.id))}
 			fillModes={survey.fill_modes}
-			closingDay={formatDate(survey.closes_on, 'day')}
-			open={open}
+			closesOn={survey.closes_on}
 			isPending={send.isPending || isSaving}
 			onClose={onClose}
 			onSend={handleSend}
@@ -345,11 +319,11 @@ const SurveyEditor = ({
 	const autosave = useSurveyPagesAutosave(survey.id, openedPages, pages);
 	const saveState = getSaveState(autosave.isSaved, autosave.hasSaveFailed);
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
-	const [dialog, setDialog] = useState<SurveyEditorDialog>();
+	const [isWalkingThrough, setIsWalkingThrough] = useState(false);
+	// Who can get the push, loaded by "Versturen": while it is set, "Enquête versturen" is open.
+	const [audiences, setAudiences] = useState<SendSurveyAudience[]>();
 	const [settingsDraft, setSettingsDraft] = useState<SurveySettingsDraft>();
-	const [staffCount, setStaffCount] = useState<number>();
 	const saveSettings = useSaveSurveySettings();
-	const questionCount = pages.flatMap((page) => page.questions).length;
 	const problems = findSurveyProblems(pages);
 	const problem = describeSurveyProblems(problems);
 
@@ -374,8 +348,8 @@ const SurveyEditor = ({
 		}, { onSuccess: () => setSettingsDraft(undefined) });
 	};
 
-	// Sending needs pages that send_survey() takes (findSurveyProblems), so "Versturen" in the bar waits for that. The
-	// dialog opens at once; the size of the staff shows once it has loaded.
+	// Sending needs pages that send_survey() takes (findSurveyProblems), so "Versturen" in the bar waits for that. Who
+	// can get the push is loaded by the click, so the dialog does not change while it is open.
 	const handleOpenSend = async () => {
 		if (problem) {
 			notify({
@@ -385,12 +359,13 @@ const SurveyEditor = ({
 			return;
 		}
 
-		setDialog('send');
-
 		try {
-			setStaffCount(await countStaff());
+			setAudiences(await loadSurveyAudiences(survey.event_id));
 		} catch {
-			// Without the number the choice says "Stand-staff en hoger", and sending works the same.
+			notify({
+				title: 'De groepen voor de push zijn niet geladen. Probeer het opnieuw.',
+				type: 'error',
+			});
 		}
 	};
 
@@ -408,7 +383,7 @@ const SurveyEditor = ({
 				canRedo={history.canRedo}
 				onUndo={history.undo}
 				onRedo={history.redo}
-				onWalkThrough={() => setDialog('walkthrough')}
+				onWalkThrough={() => setIsWalkingThrough(true)}
 				onSend={handleOpenSend}
 			/>
 
@@ -452,21 +427,22 @@ const SurveyEditor = ({
 				onClose={() => setSettingsDraft(undefined)}
 			/>
 
-			<SurveyEditorSendDialog
-				survey={survey}
-				questionCount={questionCount}
-				staffCount={staffCount}
-				isSaving={saveState === 'saving'}
-				open={dialog === 'send'}
-				onClose={() => setDialog(undefined)}
-				onFlush={autosave.flushPages}
-			/>
+			{audiences && (
+				<SurveyEditorSendDialog
+					survey={survey}
+					pages={pages}
+					items={audiences}
+					isSaving={saveState === 'saving'}
+					onClose={() => setAudiences(undefined)}
+					onFlush={autosave.flushPages}
+				/>
+			)}
 
-			{dialog === 'walkthrough' && (
+			{isWalkingThrough && (
 				<SurveyWalkthrough
 					survey={survey}
 					pages={pages}
-					onClose={() => setDialog(undefined)}
+					onClose={() => setIsWalkingThrough(false)}
 				/>
 			)}
 		</div>

@@ -4,7 +4,7 @@
 import { useId, useState } from 'react';
 
 import type { LoadedSurvey } from '@/data/surveys/surveys';
-import { numberSurveyQuestions } from '@/lib/surveys/surveyPages';
+import { describeSurveySize, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
 import { getSurveyStatusTag, isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -40,17 +40,8 @@ const describeSurveyState = ({ survey }: LoadedSurvey): string => {
 	return getSurveyStatusTag(survey).value.toLowerCase();
 };
 
-// The line under an earlier survey: "6 vragen · 3 pagina’s · loopt". A follow-up question has no number, so it is not
-// counted.
-const describeSurvey = (loaded: LoadedSurvey): string => {
-	const questionCount = numberSurveyQuestions(loaded.pages).size;
-
-	return [
-		questionCount === 1 ? '1 vraag' : `${questionCount} vragen`,
-		loaded.pages.length === 1 ? '1 pagina' : `${loaded.pages.length} pagina’s`,
-		describeSurveyState(loaded),
-	].join(' · ');
-};
+// The line under an earlier survey: "6 vragen · 3 pagina’s · loopt".
+const describeSurvey = (loaded: LoadedSurvey): string => `${describeSurveySize(loaded.pages)} · ${describeSurveyState(loaded)}`;
 
 const NewSurveyDialog = ({
 	items,

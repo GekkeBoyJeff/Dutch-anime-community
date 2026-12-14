@@ -13,6 +13,7 @@ import { loadInPages } from '@/data/loadInPages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers, SurveyQuestion } from '@/lib/surveys/surveyPages';
+import type { SendSurveyAudience } from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
 import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { Enums, Tables, TablesUpdate } from '@/types/database.types';
 
@@ -375,12 +376,62 @@ export const loadResponses = async (surveyId: number) => {
 	}));
 };
 
-// The size of the staff, for "De staff" in the dialog that sends a survey. Only the number: the editors may not read
-// the members themselves. Loaded when the dialog opens.
-export const countStaff = async (): Promise<number> => {
-	const { data } = await getSupabase().rpc('count_staff').throwOnError();
+// The groups "Enquête versturen" offers the push to, in the order it shows them: every member first; then for a survey
+// about a con (its event id) who was at that con, under the con's name, and the con's staff; for any other survey who
+// came to a meetup this year and the staff (stand-staff and up). send_survey() takes the con's groups only for a survey
+// about a con. count_staff() gives each staff's size, only to Inhoud with edit access, because the editors may not read
+// the members or a con's staff themselves. Loaded by the click on "Versturen", so the dialog does not change while it
+// is open.
+export const loadSurveyAudiences = async (eventId: number | null): Promise<SendSurveyAudience[]> => {
+	const supabase = getSupabase();
+	const everyone: SendSurveyAudience = {
+		value: 'everyone',
+		label: 'Alle leden',
+		description: 'Iedereen',
+		icon: 'users',
+	};
+	const describeStaff = (count: number) => (count === 1 ? '1 persoon' : `${count} mensen`);
 
-	return data;
+	if (eventId === null) {
+		const { data: staffCount } = await supabase.rpc('count_staff').throwOnError();
+
+		return [
+			everyone,
+			{
+				value: 'meetup_visitors',
+				label: 'Wie naar een meetup kwam',
+				description: 'Dit jaar',
+				icon: 'calendar',
+			},
+			{
+				value: 'staff',
+				label: 'De staff',
+				description: describeStaff(staffCount),
+				icon: 'users',
+			},
+		];
+	}
+
+	const [conResult, staffResult] = await Promise.all([
+		supabase.from('events').select('name').eq('id', eventId).single().throwOnError(),
+		supabase.rpc('count_staff', { target_event: eventId }).throwOnError(),
+	]);
+
+	return [
+		everyone,
+		{
+			value: 'scanned',
+			label: 'Wie op de con was',
+			description: conResult.data.name,
+			icon: 'calendar',
+		},
+		{
+			value: 'con_staff',
+			label: 'De staff',
+			description: describeStaff(staffResult.data),
+			icon: 'users',
+		},
+	];
 };
 
 // How long after the last change a draft's pages are saved, so typing a word is one save and not one per letter.
@@ -477,7 +528,8 @@ type SurveySending = {
 
 // Sends a draft: "Versturen" in its editor, also for the survey after a con. send_survey checks it all again: a
 // draft, pages that are right (at least one question, every rule about a question before it), the closing day not
-// over; and it keeps who got it. The survey then shows its results.
+// over, and a con's groups only for a survey about a con; and it keeps the group and how many members got it. The
+// survey then shows its results.
 export const useSendSurvey = () => useSave({
 	save: ({ surveyId, audience }: SurveySending) => getSupabase().rpc('send_survey', {
 		target_survey: surveyId,
