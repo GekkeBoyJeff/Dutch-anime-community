@@ -8,7 +8,7 @@ import { classNames } from '@/lib/classNames';
 
 // The colour themes a section can switch to. Each one is a [data-colorset='…'] block in
 // src/design-system/theme.scss; add a name here when you add a block there.
-export const COLORSETS = ['white', 'light', 'secondary', 'primary', 'dark'] as const;
+export const COLORSETS = ['white', 'light', 'secondary', 'primary', 'yellow', 'dark'] as const;
 export type Colorset = (typeof COLORSETS)[number];
 
 export type SectionProps = {

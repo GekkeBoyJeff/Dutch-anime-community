@@ -2,7 +2,7 @@
 // line being drawn as it grows, and says whether the screen answers.
 // Why: the host drags the "Publieksscherm" to the beamer; the game must show whether it is connected (the pill in the
 // bar) and a screen opened later must catch up at once.
-// Use: const isConnected = useSendPublicScreen(state, live, settings.drawingPlace === 'screen');
+// Use: const isConnected = useSendPublicScreen(state, live);
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
@@ -10,7 +10,7 @@ import { HEARTBEAT_MS, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from '@/lib/pictionar
 import type { PublicScreenMessage, PublicScreenState } from '@/lib/pictionary/publicScreen';
 import type { DrawingStroke } from '@/lib/pictionary/renderDrawing';
 
-export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStroke | null, isEnabled: boolean): boolean => {
+export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStroke | null): boolean => {
 	const channelRef = useRef<BroadcastChannel | null>(null);
 	// When the screen last answered. A ref, and the connection a boolean, so the page renders only when it flips.
 	const lastAnswerAtRef = useRef(0);
@@ -19,10 +19,6 @@ export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStrok
 	const getState = useEffectEvent(() => state);
 
 	useEffect(() => {
-		if (!isEnabled) {
-			return undefined;
-		}
-
 		const channel = new BroadcastChannel(PUBLIC_SCREEN_CHANNEL);
 		const send = (message: PublicScreenMessage) => channel.postMessage(message);
 		const handleClose = () => send({ type: 'closed' });
@@ -56,7 +52,7 @@ export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStrok
 			channel.close();
 			channelRef.current = null;
 		};
-	}, [isEnabled]);
+	}, []);
 
 	useEffect(() => {
 		channelRef.current?.postMessage({
@@ -72,5 +68,5 @@ export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStrok
 		} satisfies PublicScreenMessage);
 	}, [live]);
 
-	return isEnabled && isConnected;
+	return isConnected;
 };

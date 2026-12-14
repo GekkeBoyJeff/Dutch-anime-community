@@ -50,9 +50,8 @@ export type PictionaryBarProps = {
 	clock?: ToolBarClock;
 	// Adds ADD_SECONDS to the round: "+ 30 sec" beside the clock, so only with a clock. Defaults to none.
 	onTimeAdd?: () => void;
-	// What the "Publieksscherm" does now, for the pill (PublicScreenStatus). Defaults to none: no pill, while the game
-	// sends the "Publieksscherm" nothing.
-	screenStatus?: PublicScreenStatus;
+	// What the "Publieksscherm" does now, for the pill (PublicScreenStatus).
+	screenStatus: PublicScreenStatus;
 	// Opens the "Publieksscherm", or brings it to the front: the pill off a round, an item under ⋯ in one. Defaults to
 	// none.
 	onScreenOpen?: () => void;
@@ -134,21 +133,19 @@ const PictionaryBar = ({
 	libraryUrl,
 	onSettingsOpen,
 }: PictionaryBarProps) => {
-	const pill = screenStatus ? SCREEN_PILLS[screenStatus] : undefined;
+	const pill = SCREEN_PILLS[screenStatus];
 	// Off a round the pill opens the "Publieksscherm"; its name says the state and what a tap does.
-	const canOpenFromPill = pill && onScreenOpen && !isRound;
+	const canOpenFromPill = onScreenOpen && !isRound;
 
 	return (
 		<ToolBar
 			action={action}
 			title={isRound ? undefined : 'Anime Pictionary'}
 			clock={attachTimeButton(clock, onTimeAdd)}
-			tag={pill
-				? {
-					...pill,
-					look: 'control',
-				}
-				: undefined}
+			tag={{
+				...pill,
+				look: 'control',
+			}}
 			tagAction={canOpenFromPill
 				? {
 					ariaLabel: `${pill.value}, openen`,

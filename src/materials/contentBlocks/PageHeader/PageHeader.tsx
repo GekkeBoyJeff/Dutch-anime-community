@@ -33,7 +33,7 @@ export type PageHeaderNextCon = {
 };
 
 export type PageHeaderProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The head of the page (see SectionHeadProps): the word from the menu ('Op de con'), one sentence with a full stop
 	// ('Kom langs op de con.'), an intro on columns 9–12 from the desktop up, and maybe one button under it,

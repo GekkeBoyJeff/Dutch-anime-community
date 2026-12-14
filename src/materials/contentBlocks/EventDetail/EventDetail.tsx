@@ -95,7 +95,7 @@ export type EventDetailProps = {
 	// The event as a block on a page: its address (/events/<slug>). The page editor stores only this; the site fills
 	// every other prop from that event in Evenementen when it is built.
 	slug?: string;
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The way back up, above the event: Agenda › the event. Defaults to none.
 	breadcrumb?: Crumb[];

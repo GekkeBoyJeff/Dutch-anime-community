@@ -12,7 +12,7 @@ import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 
 export type EventGridProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The section head above the cards: label, title, intro and the link to the whole agenda.
 	heading?: SectionHeadProps;

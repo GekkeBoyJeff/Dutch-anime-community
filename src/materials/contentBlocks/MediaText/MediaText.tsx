@@ -30,7 +30,7 @@ export type MediaTextHeading = {
 };
 
 export type MediaTextProps = {
-	// The section's colour, one of the five colorsets. Defaults to Paper ('light').
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset?: Colorset;
 	// The head of the text (see MediaTextHeading).
 	heading: MediaTextHeading;

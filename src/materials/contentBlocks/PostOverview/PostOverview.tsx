@@ -39,7 +39,7 @@ export type PostOverviewFilter = {
 };
 
 export type PostOverviewProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The head of the page: the word from the menu, the title, the intro and a link.
 	heading: SectionHeadProps;

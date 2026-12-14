@@ -1,6 +1,6 @@
 -- pgTAP tests for the migration stop_checking_block_fields: an editor changes any prop of a block and adds any kind of
 -- block, because the database no longer checks a version field by field. What still protects a page is checked here:
--- no block holds raw HTML (whoever writes it), a tile has one of the five colours, a link deep inside a block is safe,
+-- no block holds raw HTML (whoever writes it), a tile has one of the colorsets, a link deep inside a block is safe,
 -- and an editor still cannot approve a version. The functions of the old check are gone. Everything runs in one
 -- transaction that is rolled back at the end; it makes its own people and page.
 
@@ -129,7 +129,7 @@ select throws_ok(
 );
 select throws_ok(
 	$$ select pg_temp.set_value('{1,props,colorset}', '"neon"') $$,
-	'23514', null, 'a tile has no colour outside the five'
+	'23514', null, 'a tile has no colour outside the colorsets'
 );
 select throws_ok(
 	$$ select pg_temp.set_value('{1,props,items,0,link}', '{"value": "Klik", "url": "javascript:alert(1)"}') $$,

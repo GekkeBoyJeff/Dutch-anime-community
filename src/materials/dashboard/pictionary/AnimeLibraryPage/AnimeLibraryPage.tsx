@@ -21,7 +21,6 @@ import { DEFAULT_ANIME_FILTERS } from '@/lib/pictionary/animeFilters';
 import type { AnimeFilters } from '@/lib/pictionary/animeFilters';
 import { PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import { hasTooManyWords } from '@/lib/pictionary/hintShape';
-import { loadPictionarySettings } from '@/lib/pictionary/pictionarySettings';
 import { getScreenStatus, openPublicScreen } from '@/lib/pictionary/publicScreen';
 import type { PublicScreenState } from '@/lib/pictionary/publicScreen';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
@@ -496,9 +495,7 @@ const AnimeLibraryPage = () => {
 	const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 	// The anime whose hints are open.
 	const [editedAnime, setEditedAnime] = useState<CatalogAnime | null>(null);
-	const [settings] = useState(loadPictionarySettings);
-	const isDrawingOnScreen = settings.drawingPlace === 'screen';
-	const isScreenConnected = useSendPublicScreen(WAITING_SCREEN, null, isDrawingOnScreen);
+	const isScreenConnected = useSendPublicScreen(WAITING_SCREEN, null);
 	// Locking the anime protects nothing; the database refuses a save from anyone without edit access to "Apps".
 	const canEdit = hasEditAccess(modules, 'apps');
 	// The search runs in the background on the text typed last, so the field keeps up with every key.
@@ -545,8 +542,8 @@ const AnimeLibraryPage = () => {
 			<div className="pictionary-frame-sheet">
 				<PictionaryBar
 					action={BACK_TO_GAME}
-					screenStatus={getScreenStatus(isDrawingOnScreen, isScreenConnected, WAITING_SCREEN, null)}
-					onScreenOpen={isDrawingOnScreen ? openPublicScreen : undefined}
+					screenStatus={getScreenStatus(isScreenConnected, WAITING_SCREEN, null)}
+					onScreenOpen={openPublicScreen}
 				/>
 				<main className="anime-library-main">
 					<AnimeLibraryHead items={libraryAnime} />

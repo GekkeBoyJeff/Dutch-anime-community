@@ -1,10 +1,11 @@
-// RoundStamp is DAC's stamp under the answer of a round: DAC's logo beside the event and the day it was played, small on
-// the last screen of the game and large on the "Publieksscherm".
+// RoundStamp is DAC's stamp on the answer of a round: DAC's logo beside the event and the day it was played, small on a
+// chip in the corner of the drawing, or large under the answer of a round drawn on paper.
 
 import { classNames } from '@/lib/classNames';
 import Media from '@/materials/basics/Media/Media';
 
-// The stamp's size: 's' on the last screen of the game, 'l' on the "Publieksscherm".
+// The stamp's size: 's' on a chip in the corner of the drawing, on the last screen of the game and on the
+// "Publieksscherm"; 'l' under the answer of a round drawn on paper on the "Publieksscherm".
 type RoundStampSize = 's' | 'l';
 
 export type RoundStampProps = {

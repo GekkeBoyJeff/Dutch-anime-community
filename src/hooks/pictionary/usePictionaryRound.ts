@@ -8,9 +8,10 @@
 // end(guessedAfterSeconds, drawnTime) with the seconds it took to guess or null, and how long it was drawn
 // (getDrawnTime).
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
+import { useRoundNow } from '@/hooks/pictionary/useRoundNow';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
 import { EMPTY_DRAWING } from '@/lib/pictionary/renderDrawing';
 import { clearRound, loadRound, saveRound } from '@/lib/pictionary/savedRound';
@@ -35,26 +36,12 @@ export type PictionaryResult = {
 	endedAt: Date;
 };
 
-// How often the clock is read while the time runs; more often than once a second, so a second never shows late.
-const TICK_MS = 250;
-
 export const usePictionaryRound = () => {
 	const [round, setRound] = useState<PictionaryRound | null>(loadRound);
 	const [result, setResult] = useState<PictionaryResult | null>(null);
 	const [drawing, setDrawing] = useState<PictionaryDrawing>(EMPTY_DRAWING);
-	// The time the round's clock is read at, in the bar and on paper alike, in milliseconds as Date.now() gives it.
-	const [now, setNow] = useState(Date.now);
-	const startedAt = round?.startedAt ?? null;
-
-	useEffect(() => {
-		if (startedAt === null) {
-			return undefined;
-		}
-
-		const timer = window.setInterval(() => setNow(Date.now()), TICK_MS);
-
-		return () => window.clearInterval(timer);
-	}, [startedAt]);
+	// The time the round's clock is read at, in the bar and on paper alike.
+	const now = useRoundNow(round?.startedAt ?? null);
 
 	const changeRound = (nextRound: PictionaryRound) => {
 		saveRound(nextRound);

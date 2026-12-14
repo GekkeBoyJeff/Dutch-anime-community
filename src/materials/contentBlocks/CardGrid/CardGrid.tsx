@@ -35,7 +35,7 @@ export type CardGridItem = {
 export type CardGridColumns = 2 | 3 | 4;
 
 export type CardGridProps = {
-	// The section's colour, one of the five colorsets. Defaults to Paper ('light'), so the white cards stand out.
+	// The section's colour, one of the colorsets. Defaults to Paper ('light'), so the white cards stand out.
 	colorset?: Colorset;
 	// The head above the cards (see SectionHeadProps): a word above the title, one sentence with a full stop and an
 	// intro. Defaults to none.

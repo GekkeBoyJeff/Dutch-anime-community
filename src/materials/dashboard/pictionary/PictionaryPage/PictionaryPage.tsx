@@ -4,8 +4,9 @@
 // from a stack or a search, or an idea of their own without a card, draws one of its three hints on paper or on this
 // screen, and the audience guesses which anime it is. It fills the screen (dashboardModules.ts). This page loads the
 // anime and their hints, holds which screen shows (choosing, the round, or how it ended) and the drawing, and keeps the
-// "Publieksscherm" in the other window up to date; a round is numbered after today's rounds on this device when its
-// time starts, and goes into them when it ends. The bar links to the library, where the hints are written.
+// "Publieksscherm" in the other window up to date, which opens at the first click; a round is numbered after today's
+// rounds on this device when its time starts, and goes into them when it ends. The bar links to the library, where the
+// hints are written.
 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
@@ -15,11 +16,13 @@ import type { AnimeCatalogAndHints, CatalogAnime } from '@/data/pictionary/anime
 import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { pictionaryEventsQuery } from '@/data/pictionary/pictionaryEvents';
 import { todayRoundsQuery, useAddTodayRound, useNameTodayRound } from '@/data/pictionary/todayRounds';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useAnimeStack } from '@/hooks/pictionary/useAnimeStack';
 import { usePictionaryRound } from '@/hooks/pictionary/usePictionaryRound';
 import type { PictionaryResult } from '@/hooks/pictionary/usePictionaryRound';
 import { useSendPublicScreen } from '@/hooks/pictionary/useSendPublicScreen';
 import { useDashboard } from '@/hooks/useDashboard';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { DASHBOARD_URL, hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
 import { PICTIONARY_LIBRARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
@@ -105,26 +108,10 @@ const buildRoundAnswer = (result: PictionaryResult, anime: CatalogAnime | undefi
 	};
 };
 
-// What the audience sees on the "Publieksscherm": the answer once the round ended, the drawing while the time runs,
-// and otherwise the wait for the next round. It gets the drawing without the line being drawn, which travels apart.
-const buildPublicScreenState = (answer: RoundAnswer | null, round: PictionaryRound | null, finishedDrawing: PictionaryDrawing): PublicScreenState => {
-	if (answer) {
-		return {
-			phase: 'answer',
-			drawing: finishedDrawing,
-			answer,
-		};
-	}
-
-	if (round && round.startedAt !== null) {
-		return {
-			phase: 'drawing',
-			drawing: finishedDrawing,
-		};
-	}
-
-	return { phase: 'waiting' };
-};
+// The hints that were drawn in a round, by their places, the first one opened first; none in a round without a card.
+const getDrawnHints = (hints: AnimeHint[], drawnHints: number[]): AnimeHint[] => drawnHints
+	.map((index) => hints[index])
+	.filter((hint) => hint !== undefined);
 
 // The round's clock as the bar shows it: the whole time in grey before it starts, then the time left with a ring that
 // empties, red in the last seconds; without a limit the time drawn so far.
@@ -194,19 +181,85 @@ const PictionaryPage = () => {
 	// "Apps".
 	const canEditHints = hasEditAccess(modules, 'apps');
 
-	// Both kept the same object until they change, because the "Publieksscherm" gets a message with every new state; the
-	// line being drawn is left out, as it changes on every movement.
+	const isPhone = useMediaQuery(PHONE_QUERY);
+	// Whether the game was clicked since it opened: the first click opens the "Publieksscherm".
+	const hasClickedRef = useRef(false);
+
+	// The drawing a round ended with, on the last screen and the "Publieksscherm": the one made on this screen, or none
+	// for a round drawn on paper or with nothing drawn, which shows the anime's cover instead.
+	const resultDrawing = isDrawingOnScreen && drawing.steps.length > 0 ? drawing : null;
+
+	// Each kept the same object until it changes, because the "Publieksscherm" gets a message with every new state. The
+	// drawing made on this screen goes without the line being drawn, which changes on every movement and travels apart;
+	// drawn on paper there is none.
+	const coverMedia = useMemo(() => (currentAnime?.picture ? { src: currentAnime.picture } : undefined), [currentAnime]);
 	const answer = useMemo(
 		() => (result ? buildRoundAnswer(result, currentAnime, chosenEvent?.name ?? null) : null),
 		[result, currentAnime, chosenEvent],
 	);
-	const publicScreenState = useMemo(() => buildPublicScreenState(answer, round, {
-		aspect: drawing.aspect,
-		steps: drawing.steps,
-		live: null,
-	}), [answer, round, drawing.aspect, drawing.steps]);
-	const isScreenConnected = useSendPublicScreen(publicScreenState, drawing.live, isDrawingOnScreen);
+	const screenDrawing = useMemo((): PictionaryDrawing | null => {
+		if (!isDrawingOnScreen) {
+			return null;
+		}
+
+		return {
+			aspect: drawing.aspect,
+			steps: drawing.steps,
+			live: null,
+		};
+	}, [isDrawingOnScreen, drawing.aspect, drawing.steps]);
+	// The answer once the round ended, with the anime's cover and the hints that were drawn; none before that, so the
+	// drawing that changes while the time runs does not change it.
+	const screenAnswer = useMemo((): PublicScreenState | null => {
+		if (!result || !answer) {
+			return null;
+		}
+
+		return {
+			phase: 'answer',
+			drawing: resultDrawing,
+			answer,
+			media: coverMedia,
+			drawnHints: getDrawnHints(hints, result.drawnHints),
+		};
+	}, [result, answer, resultDrawing, coverMedia, hints]);
+	// What the audience sees on the "Publieksscherm": the answer once the round ended; the round while its time runs,
+	// whose clock the screen counts itself; and otherwise the wait for the next round, with the event.
+	const publicScreenState = useMemo((): PublicScreenState => {
+		if (screenAnswer) {
+			return screenAnswer;
+		}
+
+		if (round && round.startedAt !== null) {
+			return {
+				phase: 'drawing',
+				round,
+				roundSeconds: settings.roundSeconds,
+				drawing: screenDrawing,
+			};
+		}
+
+		return {
+			phase: 'waiting',
+			eventName: chosenEvent?.name,
+		};
+	}, [screenAnswer, round, settings.roundSeconds, screenDrawing, chosenEvent]);
+	const isScreenConnected = useSendPublicScreen(publicScreenState, drawing.live);
 	const isRoundStarted = round !== null && round.startedAt !== null;
+
+	// The "Publieksscherm" opens at the first click in the game, because a browser opens a second window only from a
+	// click. Not on a phone, which has no beamer beside it, and not when one already answers.
+	const handleFirstClick = () => {
+		if (hasClickedRef.current) {
+			return;
+		}
+
+		hasClickedRef.current = true;
+
+		if (!isPhone && !isScreenConnected) {
+			openPublicScreen();
+		}
+	};
 
 	const handleStopAsk = () => {
 		setStopText(getStopText(cardAnime));
@@ -338,7 +391,10 @@ const PictionaryPage = () => {
 	};
 
 	return (
-		<div className="pictionary-frame pictionary">
+		<div
+			className="pictionary-frame pictionary"
+			onClickCapture={handleFirstClick}
+		>
 			<div
 				ref={sheetRef}
 				className="pictionary-frame-sheet"
@@ -350,8 +406,8 @@ const PictionaryPage = () => {
 					onTimeAdd={round && isRoundStarted && isDrawingOnScreen && !round.hasNoLimit
 						? () => changeRound(addSeconds(round, settings.roundSeconds, ADD_SECONDS, Date.now()))
 						: undefined}
-					screenStatus={getScreenStatus(isDrawingOnScreen, isScreenConnected, publicScreenState, round)}
-					onScreenOpen={isDrawingOnScreen ? openPublicScreen : undefined}
+					screenStatus={getScreenStatus(isScreenConnected, publicScreenState, round)}
+					onScreenOpen={openPublicScreen}
 					libraryUrl={canEditHints ? PICTIONARY_LIBRARY_URL : undefined}
 					onSettingsOpen={() => setIsSettingsOpen(true)}
 				/>
@@ -388,9 +444,9 @@ const PictionaryPage = () => {
 								guessed: todayDrawings.filter((todayDrawing) => todayDrawing.guessedAfterSeconds !== null).length,
 								played: todayDrawings.length,
 							}}
-							isOnPublicScreen={isDrawingOnScreen && isScreenConnected}
-							drawing={isDrawingOnScreen && drawing.steps.length > 0 ? drawing : null}
-							media={currentAnime?.picture ? { src: currentAnime.picture } : undefined}
+							isOnPublicScreen={isScreenConnected}
+							drawing={resultDrawing}
+							media={coverMedia}
 							catalog={loaded?.catalog ?? null}
 							onSave={handleSave}
 							onOverview={handleOverview}

@@ -81,7 +81,7 @@ export type ContactFormContact = {
 };
 
 export type ContactFormProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The head (see SectionHeadProps): the word from the menu that leads to this page ('Contact'), one sentence with a
 	// full stop ('Stuur ons een bericht.') and an intro under it.
