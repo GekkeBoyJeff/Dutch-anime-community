@@ -1,7 +1,7 @@
-// Push notifications for the signed-in member on "Jij › Meldingen": a switch per kind of notification, and turning
-// push on for this device. RLS lets a member read and change only their own choices and subscriptions, so no select
-// filters on the member. The Edge Function send-push sends to every stored subscription; the service worker (src/sw.ts)
-// shows the pushes.
+// Push notifications for the signed-in member on "Jij › Meldingen": a switch per kind of notification, whether this
+// device gets pushes, and turning push on for it. RLS lets a member read and change only their own choices and
+// subscriptions, so no select filters on the member. The Edge Function send-push sends to every stored subscription;
+// the service worker (src/sw.ts) shows the pushes.
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -98,6 +98,56 @@ export const useSavePushChoice = () => {
 	});
 };
 
+// Whether this browser has Web Push at all; on an iPhone, only the app on the home screen has it.
+const hasPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+// This device's service worker, once it is active, as a push subscription needs; undefined when the page has none (the
+// dev server registers none). navigator.serviceWorker.ready never settles without one, so the registration is asked
+// for first.
+const findWorkerRegistration = async () => {
+	const registration = await navigator.serviceWorker.getRegistration();
+
+	return registration && navigator.serviceWorker.ready;
+};
+
+// Whether this phone or browser gets the signed-in member's pushes:
+//   registered    it has a push subscription, and that subscription is stored for the member
+//   unregistered  it can get pushes, but nothing is stored for the member yet (or it has no service worker)
+//   unsupported   it has no Web Push; on an iPhone, only the app on the home screen has it
+type PushDevice = 'registered' | 'unregistered' | 'unsupported';
+
+const loadPushDevice = async (): Promise<PushDevice> => {
+	if (!hasPush()) {
+		return 'unsupported';
+	}
+
+	const registration = await findWorkerRegistration();
+	const subscription = await registration?.pushManager.getSubscription();
+
+	if (!subscription) {
+		return 'unregistered';
+	}
+
+	// Only the member's own rows come back, so a subscription this browser holds for someone else who signed in here
+	// counts as not registered.
+	const { data } = await getSupabase()
+		.from('push_subscriptions')
+		.select('id')
+		.eq('endpoint', subscription.endpoint)
+		.throwOnError();
+
+	return data.length > 0 ? 'registered' : 'unregistered';
+};
+
+// Whether this device gets pushes, on "Jij › Meldingen" in place of "Meldingen aanzetten op dit apparaat".
+export const pushDeviceQuery = () => queryOptions({
+	queryKey: ['me', 'push-device'],
+	queryFn: loadPushDevice,
+});
+
+// What the page and the toast say on a device without Web Push.
+export const UNSUPPORTED_PUSH_TEXT = 'Dit apparaat krijgt geen meldingen. Zet het dashboard eerst als app op je telefoon.';
+
 // How subscribing ended:
 //   subscribed      the subscription is stored; pushes for the signed-in member arrive here
 //   denied          the member said no (or blocked notifications for the site before)
@@ -114,7 +164,7 @@ const PUSH_RESULTS: Record<PushSubscribeResult, NotificationItem> = {
 	},
 	unsupported: {
 		type: 'error',
-		title: 'Dit apparaat krijgt geen meldingen. Zet het dashboard eerst als app op je telefoon.',
+		title: UNSUPPORTED_PUSH_TEXT,
 	},
 	not_configured: {
 		type: 'error',
@@ -132,7 +182,7 @@ const decodeKey = (base64Url: string): Uint8Array<ArrayBuffer> => {
 
 // RLS lets a member add only their own subscription. Throws when the database refuses.
 const subscribeToPush = async (): Promise<PushSubscribeResult> => {
-	if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+	if (!hasPush()) {
 		return 'unsupported';
 	}
 
@@ -146,7 +196,12 @@ const subscribeToPush = async (): Promise<PushSubscribeResult> => {
 		return 'denied';
 	}
 
-	const registration = await navigator.serviceWorker.ready;
+	const registration = await findWorkerRegistration();
+
+	if (!registration) {
+		return 'unsupported';
+	}
+
 	const subscription =
 		(await registration.pushManager.getSubscription()) ??
 		(await registration.pushManager.subscribe({
@@ -179,13 +234,23 @@ const subscribeToPush = async (): Promise<PushSubscribeResult> => {
 	return 'subscribed';
 };
 
-// Turns push on for this browser or phone: "Meldingen aanzetten". Call it from a click: browsers only ask for
-// permission after the user did something. Its toast depends on how it ended, so it is written with useMutation itself.
-export const useSubscribeToPush = () => useMutation({
-	mutationFn: subscribeToPush,
-	onSuccess: (result) => notify(PUSH_RESULTS[result]),
-	onError: () => notify({
-		type: 'error',
-		title: 'Meldingen aanzetten is niet gelukt. Probeer het nog eens.',
-	}),
-});
+// Turns push on for this browser or phone: "Meldingen aanzetten", or turning a kind on while the device gets no pushes
+// yet. Call it from a click: browsers only ask for permission after the user did something. Its toast depends on how
+// it ended, so it is written with useMutation itself; it stays pending until whether the device gets pushes has loaded
+// again.
+export const useSubscribeToPush = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: subscribeToPush,
+		onSuccess: (result) => {
+			notify(PUSH_RESULTS[result]);
+
+			return queryClient.invalidateQueries({ queryKey: pushDeviceQuery().queryKey });
+		},
+		onError: () => notify({
+			type: 'error',
+			title: 'Meldingen aanzetten is niet gelukt. Probeer het nog eens.',
+		}),
+	});
+};
