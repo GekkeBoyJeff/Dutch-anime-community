@@ -1,8 +1,9 @@
-// Tests for today's rounds of Anime Pictionary (todayRounds.ts): numbering the rounds of a day, a round on paper showing
-// the anime's cover, and a new day starting empty. IndexedDB does not exist outside the browser, so idb-keyval is
-// replaced by a Map.
+// Tests for today's rounds of Anime Pictionary (todayRounds.ts): each round kept with the number it got when its time
+// started, the last one first, a round on paper showing the anime's cover, and a new day in Dutch time starting empty,
+// so the game numbers its first round 1. IndexedDB does not exist outside the browser, so idb-keyval is replaced by a
+// Map.
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { addTodayRound, loadTodayRounds } from './todayRounds';
 
@@ -16,10 +17,11 @@ vi.mock('idb-keyval', () => ({
 	},
 }));
 
-// A round drawn on paper that ended at `endedAt`, guessed after `guessedAfterSeconds` or not at all (null); the number
-// it got is the first of the day's rounds that addTodayRound returns, the new one first.
-const endRound = async (title: string, guessedAfterSeconds: number | null, endedAt: string) => {
+// Round `number` of the day, drawn on paper, that ended at `endedAt`, guessed after `guessedAfterSeconds` or not at all
+// (null). Returns the day's rounds as addTodayRound gives them, the new one first, each as its number and title.
+const endRound = async (number: number, title: string, guessedAfterSeconds: number | null, endedAt: string) => {
 	const rounds = await addTodayRound({
+		number,
 		malId: 1,
 		title,
 		guessedAfterSeconds,
@@ -28,27 +30,23 @@ const endRound = async (title: string, guessedAfterSeconds: number | null, ended
 		endedAt: new Date(endedAt),
 	});
 
-	return rounds[0]?.number;
+	return rounds.map((round) => [round.number, round.title]);
 };
 
 describe('today\'s rounds', () => {
 	beforeEach(() => {
 		storedValues.clear();
-		vi.useFakeTimers({ toFake: ['Date'] });
 	});
 
-	afterEach(() => {
-		vi.useRealTimers();
-	});
+	it('keeps each round with the number it got and loads the last one first', async () => {
+		expect(await endRound(1, 'One Piece', 21, '2026-12-14T13:00:00+01:00')).toEqual([[1, 'One Piece']]);
+		expect(await endRound(2, 'Death Note', null, '2026-12-14T13:05:00+01:00')).toEqual([
+			[2, 'Death Note'],
+			[1, 'One Piece'],
+		]);
+		await endRound(3, 'Pokémon', 9, '2026-12-14T13:10:00+01:00');
 
-	it('numbers the rounds of the day and loads the last one first', async () => {
-		vi.setSystemTime(new Date('2026-12-14T14:00:00+01:00'));
-
-		expect(await endRound('One Piece', 21, '2026-12-14T13:00:00+01:00')).toBe(1);
-		expect(await endRound('Death Note', null, '2026-12-14T13:05:00+01:00')).toBe(2);
-		expect(await endRound('Pokémon', 9, '2026-12-14T13:10:00+01:00')).toBe(3);
-
-		const rounds = await loadTodayRounds();
+		const rounds = await loadTodayRounds('2026-12-14');
 
 		expect(rounds.map((round) => [round.number, round.title, round.guessedAfterSeconds])).toEqual([
 			[3, 'Pokémon', 9],
@@ -58,15 +56,15 @@ describe('today\'s rounds', () => {
 		expect(rounds[0]?.media).toEqual({ src: '/covers/Pokémon.jpg' });
 	});
 
-	it('starts empty after midnight in Dutch time, and a new day replaces the day before', async () => {
-		vi.setSystemTime(new Date('2026-12-14T23:50:00+01:00'));
-		await endRound('One Piece', 21, '2026-12-14T23:30:00+01:00');
-		await endRound('Death Note', null, '2026-12-14T23:45:00+01:00');
+	it('starts a new day empty after midnight in Dutch time, so its first round is round 1, which replaces the day before', async () => {
+		await endRound(1, 'One Piece', 21, '2026-12-14T23:30:00+01:00');
+		await endRound(2, 'Death Note', null, '2026-12-14T23:45:00+01:00');
 
-		vi.setSystemTime(new Date('2026-12-15T00:10:00+01:00'));
+		expect(await loadTodayRounds('2026-12-15')).toEqual([]);
 
-		expect(await loadTodayRounds()).toEqual([]);
-		expect(await endRound('Pokémon', 9, '2026-12-15T00:05:00+01:00')).toBe(1);
-		expect((await loadTodayRounds()).map((round) => [round.number, round.title])).toEqual([[1, 'Pokémon']]);
+		// Five past midnight in the Netherlands is still the 14th in UTC.
+		expect(await endRound(1, 'Pokémon', 9, '2026-12-15T00:05:00+01:00')).toEqual([[1, 'Pokémon']]);
+		expect(await loadTodayRounds('2026-12-14')).toEqual([]);
+		expect((await loadTodayRounds('2026-12-15')).map((round) => [round.number, round.title])).toEqual([[1, 'Pokémon']]);
 	});
 });

@@ -41,7 +41,7 @@ const SCREEN_PILLS: Record<PublicScreenStatus, TagProps> = {
 
 export type PictionaryBarProps = {
 	// The round button at the start, with its icon, its name for a screen reader and a url or an onClick: ← "Terug naar
-	// het dashboard" on the stack, × "Ronde stoppen" in a round and ← "Terug naar Anime Pictionary" on its result.
+	// het dashboard" on the stack, × "Ronde stoppen" in a round and × "Terug naar Anime Pictionary" on its result.
 	action: ButtonProps;
 	// Whether a round is on screen, from choosing its hint to its result: the bar then leaves out the logo and the
 	// app's name, and puts the settings and opening the "Publieksscherm" again under ⋯. Defaults to false.

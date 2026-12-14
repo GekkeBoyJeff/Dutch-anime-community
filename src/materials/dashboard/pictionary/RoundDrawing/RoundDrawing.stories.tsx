@@ -42,6 +42,7 @@ const meta: Meta<typeof RoundDrawing> = {
 		round: {
 			malId: ATTACK_ON_TITAN.mal_id,
 			drawnHints: [],
+			number: null,
 			startedAt: null,
 			extraSeconds: 0,
 			hasNoLimit: false,
@@ -69,6 +70,7 @@ export const HintOpen: Story = {
 		round: {
 			malId: ATTACK_ON_TITAN.mal_id,
 			drawnHints: [1],
+			number: null,
 			startedAt: null,
 			extraSeconds: 0,
 			hasNoLimit: false,
@@ -81,6 +83,7 @@ export const OnScreen: Story = {
 		round: {
 			malId: ATTACK_ON_TITAN.mal_id,
 			drawnHints: [1, 2],
+			number: 12,
 			startedAt: ROUND_START,
 			extraSeconds: 0,
 			hasNoLimit: false,
@@ -95,6 +98,7 @@ export const OnPaper: Story = {
 		round: {
 			malId: ATTACK_ON_TITAN.mal_id,
 			drawnHints: [1],
+			number: 12,
 			startedAt: ROUND_START,
 			extraSeconds: 0,
 			hasNoLimit: false,
@@ -109,6 +113,7 @@ export const TimeUp: Story = {
 		round: {
 			malId: ATTACK_ON_TITAN.mal_id,
 			drawnHints: [1],
+			number: 12,
 			startedAt: ROUND_START,
 			extraSeconds: 0,
 			hasNoLimit: false,
