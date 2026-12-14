@@ -1,12 +1,14 @@
-// AnimeChooser is the screen where a player chooses what to draw: the stack to swipe through, or a search that turns
-// the stack into results; above it the kind, season and genre (on a phone in a sheet), and on a large screen the three
-// steps of a round. While the anime load it already stands in its own layout, with what it holds in the place of the
-// stack, so nothing jumps when they arrive.
+// AnimeChooser is the screen where a player chooses what to draw: the stack to browse, or a search that turns the stack
+// into the anime it found; above it the search, the kind, the season and the genres (on a phone the search and the
+// filters behind two buttons), and beside the stack the drawings of today's rounds. While the anime load it already
+// stands in its own layout, with an empty card in the place of the top one, so nothing jumps when they arrive.
 
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 
-import type { AnimeCatalog, CatalogAnime } from '@/data/pictionary/animeCatalog';
+import type { AnimeCatalogAndHints, CatalogAnime } from '@/data/pictionary/animeCatalog';
+import { classNames } from '@/lib/classNames';
 import {
 	countActiveFilters,
 	DEFAULT_ANIME_FILTERS,
@@ -17,36 +19,51 @@ import {
 	getSeasonItems,
 	getSeasonValue,
 	TYPE_BUCKET_ITEMS,
+	TYPE_BUCKETS,
 } from '@/lib/pictionary/animeFilters';
-import type { AnimeFilters, AnimeSeason, AnimeTypeBucket } from '@/lib/pictionary/animeFilters';
+import type { AnimeFilters, AnimeTypeBucket } from '@/lib/pictionary/animeFilters';
+import { findAnimeHints } from '@/lib/pictionary/findAnimeHints';
 import { EMPTY_SEARCH_RESULT, searchAnime } from '@/lib/pictionary/searchAnime';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Title from '@/materials/basics/Title/Title';
+import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import AnimeFilterSheet from '@/materials/dashboard/pictionary/AnimeFilterSheet/AnimeFilterSheet';
+import { canDrawAnime } from '@/materials/dashboard/pictionary/AnimePoster/AnimePoster';
 import AnimeResults from '@/materials/dashboard/pictionary/AnimeResults/AnimeResults';
+import type { FoundAnime } from '@/materials/dashboard/pictionary/AnimeResults/AnimeResults';
 import AnimeStack from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack';
-import CatalogLoading from '@/materials/dashboard/pictionary/CatalogLoading/CatalogLoading';
-import type { CatalogLoadingProps } from '@/materials/dashboard/pictionary/CatalogLoading/CatalogLoading';
+import TodayDrawings from '@/materials/dashboard/pictionary/TodayDrawings/TodayDrawings';
+import type { TodayDrawing } from '@/materials/dashboard/pictionary/TodayDrawings/TodayDrawings';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 export type AnimeChooserProps = {
-	// The anime to choose from, or null while they load.
-	catalog: AnimeCatalog | null;
-	// The anime on top of the stack, then the ones behind it; empty when the filters leave none.
+	// The anime to choose from and their hand-written hints, or null while they load.
+	loaded: AnimeCatalogAndHints | null;
+	// Every anime of the catalog by its MAL id, to find the hints a sequel shares with its first season.
+	animeById: Map<number, CatalogAnime>;
+	// The anime on top of the stack, then the ones behind it; empty while they load or when the filters leave none.
 	items: CatalogAnime[];
 	// Whether there is a card before the top one.
 	canGoBack: boolean;
-	// The kind, season and genres the stack is filtered by.
+	// The place of the card on top in the stack, from 1: "Kaart 1 van 412".
+	cardNumber: number;
+	// How many cards the stack has with the filters.
+	cardCount: number;
+	// The kind, season and genres the stack and the search are filtered by.
 	filters: AnimeFilters;
 	// Every anime the stack can show, before the filters.
 	pool: CatalogAnime[];
-	// The seconds per round, in the third step.
-	roundSeconds: number;
+	// Today's rounds on this device, the last one first, for "Vandaag getekend". Defaults to none: no card, while they
+	// load or when the device cannot keep them.
+	todayDrawings?: TodayDrawing[];
+	// Whether the anime did not load: the place of the stack then says so, with a retry. Defaults to false.
+	isCatalogFailed?: boolean;
 	// Called with the filters after the player changes one.
 	onFiltersChange: (filters: AnimeFilters) => void;
 	// Moves the stack one card on.
@@ -55,38 +72,68 @@ export type AnimeChooserProps = {
 	onPrevious: () => void;
 	// Called with the anime the player draws, from the stack or the search.
 	onChoose: (anime: CatalogAnime) => void;
-	// What shows in the place of the stack while there is no catalog: how far the loading is, or that it failed.
-	catalogLoading: CatalogLoadingProps;
+	// Loads the anime again after they failed.
+	onCatalogRetry: () => void;
 };
 
-// The value of "Alle genres" in the genre picker.
+// The value of "Alles" among the genres.
 const ALL_GENRES = 'all';
 
-type AnimeChooserFiltersProps = {
-	// The kind, season and genres the stack is filtered by.
-	filters: AnimeFilters;
-	// The seasons to choose from.
-	seasons: AnimeSeason[];
-	// The genres to choose from, as AniList names them.
-	genres: string[];
-	// Whether the filters wait, while the anime load.
-	isDisabled: boolean;
-	// Called with the filters after the player changes one.
-	onFiltersChange: (filters: AnimeFilters) => void;
+// The line under "Wat ga je tekenen?": which card of how many is on top, in which kind; while the anime load, that the
+// stack is being shuffled.
+const getStackStatus = (
+	cardNumber: number,
+	cardCount: number,
+	typeBucket: AnimeTypeBucket,
+	isLoading: boolean,
+): string | null => {
+	if (cardCount > 0) {
+		return `Kaart ${cardNumber} van ${new Intl.NumberFormat('nl-NL').format(cardCount)} · ${TYPE_BUCKETS[typeBucket].label}`;
+	}
+
+	return isLoading ? 'De stapel wordt geschud' : null;
 };
 
-// The kind, the season and one genre in a row, from a tablet up; a phone has them in AnimeFilterSheet.
-const AnimeChooserFilters = ({
+const AnimeChooser = ({
+	loaded,
+	animeById,
+	items,
+	canGoBack,
+	cardNumber,
+	cardCount,
 	filters,
-	seasons,
-	genres,
-	isDisabled,
+	pool,
+	todayDrawings,
+	isCatalogFailed = false,
 	onFiltersChange,
-}: AnimeChooserFiltersProps) => {
+	onNext,
+	onPrevious,
+	onChoose,
+	onCatalogRetry,
+}: AnimeChooserProps) => {
+	const [text, setText] = useState('');
+	const [isSearchOpen, setIsSearchOpen] = useState(false);
+	const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+	const searchRef = useRef<HTMLInputElement>(null);
+	// The search runs in the background on the text typed last, so the field keeps up with every key: until it has run,
+	// the results of the text before stay on screen, and before the first one has run the results hold empty covers.
+	const searchedText = useDeferredValue(text);
+	const catalog = loaded?.catalog ?? null;
+	const seasons = useMemo(() => getAvailableSeasons(pool), [pool]);
+	const genres = useMemo(() => getAllGenres(pool), [pool]);
+	const found = useMemo(() => (catalog ? searchAnime(catalog, searchedText, filters) : EMPTY_SEARCH_RESULT), [catalog, searchedText, filters]);
+	const foundItems: FoundAnime[] = found.results.map((anime) => ({
+		anime,
+		hintCount: loaded ? findAnimeHints(loaded.hintList, anime, animeById)?.length ?? 0 : 0,
+	}));
+	const filterCount = countActiveFilters(filters);
+	// Without anime to show; anime that loaded before stay, also when loading them again fails.
+	const hasFailed = isCatalogFailed && !loaded;
+	const status = getStackStatus(cardNumber, cardCount, filters.typeBucket, !loaded && !hasFailed);
 	const genreItems = [
 		{
 			value: ALL_GENRES,
-			label: 'Alle genres',
+			label: 'Alles',
 		},
 		...genres.map((genre) => ({
 			value: genre,
@@ -94,113 +141,25 @@ const AnimeChooserFilters = ({
 		})),
 	];
 
-	return (
-		<div className="anime-chooser-filters">
-			<SegmentedControl<AnimeTypeBucket>
-				items={TYPE_BUCKET_ITEMS}
-				value={filters.typeBucket}
-				ariaLabel="Soort"
-				disabled={isDisabled}
-				onValueChange={(typeBucket) => onFiltersChange({
-					...filters,
-					typeBucket,
-				})}
-			/>
-			<Select
-				items={getSeasonItems(seasons)}
-				value={getSeasonValue(filters.season)}
-				ariaLabel="Seizoen"
-				disabled={isDisabled}
-				onValueChange={(value) => onFiltersChange({
-					...filters,
-					season: findSeason(seasons, value),
-				})}
-			/>
-			<Select
-				items={genreItems}
-				value={filters.genres[0] ?? ALL_GENRES}
-				ariaLabel="Genre"
-				disabled={isDisabled}
-				onValueChange={(value) => onFiltersChange({
-					...filters,
-					genres: value && value !== ALL_GENRES ? [value] : [],
-				})}
-			/>
-		</div>
-	);
-};
-
-type AnimeChooserStepsProps = {
-	// The seconds per round, in the third step.
-	roundSeconds: number;
-};
-
-// The three steps of a round, numbered, under the search on a desktop.
-const AnimeChooserSteps = ({ roundSeconds }: AnimeChooserStepsProps) => {
-	const steps = [
-		{
-			title: 'Kies een anime',
-			text: 'Veeg naar rechts om hem te tekenen, naar links voor een andere, of zoek een titel.',
-		},
-		{
-			title: 'Kies een van de drie hints',
-			text: 'Die teken je. Het publiek ziet de hints niet.',
-		},
-		{
-			title: `Teken in ${roundSeconds} seconden`,
-			text: 'Het publiek raadt de anime. Lukt het niet, teken er een hint bij.',
-		},
-	];
-
-	return (
-		<ol className="anime-chooser-steps">
-			{steps.map((step, index) => (
-				<li
-					key={step.title}
-					className="anime-chooser-step"
-				>
-					<span className="anime-chooser-number">{index + 1}</span>
-					<p className="body anime-chooser-step-text">
-						<Title
-							text={step.title}
-							size={4}
-							element="strong"
-						/>
-						<span className="anime-chooser-step-explanation">{step.text}</span>
-					</p>
-				</li>
-			))}
-		</ol>
-	);
-};
-
-const AnimeChooser = ({
-	catalog,
-	items,
-	canGoBack,
-	filters,
-	pool,
-	roundSeconds,
-	onFiltersChange,
-	onNext,
-	onPrevious,
-	onChoose,
-	catalogLoading,
-}: AnimeChooserProps) => {
-	const [text, setText] = useState('');
-	const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
-	const seasons = useMemo(() => (catalog ? getAvailableSeasons(catalog) : []), [catalog]);
-	const genres = useMemo(() => (catalog ? getAllGenres(catalog) : []), [catalog]);
-	const found = useMemo(() => (catalog ? searchAnime(catalog, text, filters) : EMPTY_SEARCH_RESULT), [catalog, text, filters]);
-	const [top] = items;
-	const filterCount = countActiveFilters(filters);
-
+	// Enter draws the first anime found that can be drawn.
 	const handleSearchKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
-		const [first] = found.results;
+		const first = foundItems.find((item) => canDrawAnime(item.hintCount));
 
 		if (event.key === 'Enter' && first) {
-			onChoose(first);
+			onChoose(first.anime);
 		}
+	};
+
+	// On a phone the search field stands behind a button. It shows and takes the focus in the same tap (flushSync draws
+	// it first), because a phone opens its keyboard only for a focus that a tap gives.
+	const handleSearchOpen = () => {
+		flushSync(() => setIsSearchOpen(true));
+		searchRef.current?.focus();
+	};
+
+	const handleSearchClose = () => {
+		setText('');
+		setIsSearchOpen(false);
 	};
 
 	const handleKindChange = (typeBucket: AnimeTypeBucket) => onFiltersChange({
@@ -210,97 +169,163 @@ const AnimeChooser = ({
 
 	return (
 		<div className="anime-chooser">
-			<Columns>
-				<Column
-					span={{
-						default: 12,
-						desktop: 5,
-					}}
-					className="anime-chooser-search"
-				>
-					<p className="body is-small anime-chooser-eyebrow">Kies een anime</p>
-					<Title
-						text="Wat ga je tekenen?"
-						size={1}
+			<div className={classNames('anime-chooser-search', isSearchOpen && 'is-open')}>
+				<div className="anime-chooser-query">
+					<TextInput
+						ref={searchRef}
+						icon="search"
+						value={text}
+						placeholder="Zoek een anime, bijv. aot"
+						aria-label="Zoek een anime"
+						enterKeyHint="search"
+						disabled={!loaded}
+						onChange={(event) => setText(event.target.value)}
+						onKeyDown={handleSearchKeyDown}
 					/>
-					<div className="anime-chooser-query">
-						<TextInput
-							type="search"
-							icon="search"
-							value={text}
-							placeholder="Zoek een anime, bijv. aot"
-							aria-label="Zoek een anime"
-							disabled={!catalog}
-							onChange={(event) => setText(event.target.value)}
-							onKeyDown={handleSearchKeyDown}
-						/>
-						<span className="anime-chooser-filter">
-							<Button
-								variant="outline"
-								icon="sliders"
-								ariaLabel="Filters"
-								disabled={!catalog}
-								onClick={() => setIsFilterSheetOpen(true)}
-							/>
-							{filterCount > 0 && <span className="anime-chooser-count">{filterCount}</span>}
-						</span>
-					</div>
-					<AnimeChooserFilters
-						filters={filters}
-						seasons={seasons}
-						genres={genres}
-						isDisabled={!catalog}
-						onFiltersChange={onFiltersChange}
-					/>
-					<AnimeChooserSteps roundSeconds={roundSeconds} />
-				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 7,
-					}}
-					className="anime-chooser-anime"
-				>
-					{!catalog && (
-						<CatalogLoading
-							progress={catalogLoading.progress}
-							isFailed={catalogLoading.isFailed}
-							onRetry={catalogLoading.onRetry}
+					{(text || isSearchOpen) && (
+						<Button
+							variant="secondary"
+							size="small"
+							icon="close"
+							ariaLabel="Zoeken sluiten"
+							onClick={handleSearchClose}
 						/>
 					)}
-					{text && (
-						<AnimeResults
-							text={text}
-							items={found.results}
-							otherKindAnime={found.otherKindAnime}
-							typeBucket={filters.typeBucket}
-							onChoose={onChoose}
-							onKindChange={handleKindChange}
-							onClear={() => setText('')}
-						/>
-					)}
-					{!text && top && (
-						<AnimeStack
-							items={items}
-							canGoBack={canGoBack}
-							onNext={onNext}
-							onPrevious={onPrevious}
-							onChoose={onChoose}
-						/>
-					)}
-					{catalog && !text && !top && (
-						<EmptyState
-							title="Geen anime met deze filters"
-							text="Kies een ander seizoen of minder genres."
-							icon="sliders"
-							action={{
-								value: 'Filters wissen',
-								onClick: () => onFiltersChange(DEFAULT_ANIME_FILTERS),
-							}}
-						/>
-					)}
-				</Column>
-			</Columns>
+				</div>
+				<SegmentedControl<AnimeTypeBucket>
+					items={TYPE_BUCKET_ITEMS}
+					value={filters.typeBucket}
+					ariaLabel="Soort"
+					disabled={!loaded}
+					onValueChange={handleKindChange}
+				/>
+				<Select
+					items={getSeasonItems(seasons)}
+					value={getSeasonValue(filters.season)}
+					ariaLabel="Seizoen"
+					disabled={!loaded}
+					onValueChange={(value) => onFiltersChange({
+						...filters,
+						season: findSeason(seasons, value),
+					})}
+				/>
+			</div>
+			<SegmentedControl
+				items={genreItems}
+				value={filters.genres[0] ?? ALL_GENRES}
+				ariaLabel="Genre"
+				variant="pills"
+				disabled={!loaded}
+				onValueChange={(value) => onFiltersChange({
+					...filters,
+					genres: value === ALL_GENRES ? [] : [value],
+				})}
+			/>
+			{text ? (
+				<AnimeResults
+					text={searchedText}
+					items={foundItems}
+					otherKindAnime={found.otherKindAnime}
+					typeBucket={filters.typeBucket}
+					catalogCount={catalog?.data.length ?? 0}
+					isSearching={!searchedText}
+					onChoose={onChoose}
+					onKindChange={handleKindChange}
+					onClear={handleSearchClose}
+				/>
+			) : (
+				<Columns>
+					<Column
+						span={{
+							default: 12,
+							desktop: 8,
+						}}
+					>
+						<Card
+							ariaLabel="Wat ga je tekenen?"
+							className="anime-chooser-stack"
+						>
+							<div className="anime-chooser-head">
+								<div className="anime-chooser-title">
+									<Title
+										text="Wat ga je tekenen?"
+										size={3}
+										element="h1"
+									/>
+									{status && <p className="body is-small anime-chooser-status">{status}</p>}
+								</div>
+								<p className="body is-small anime-chooser-keys">
+									<Shortcut value="←" />
+									<Shortcut value="→" />
+									bladeren
+									<Shortcut value="Enter" />
+									kiezen
+								</p>
+								<div className="anime-chooser-tools">
+									<Button
+										variant="secondary"
+										icon="search"
+										ariaLabel="Zoeken"
+										disabled={!loaded}
+										onClick={handleSearchOpen}
+									/>
+									<span className="anime-chooser-filter">
+										<Button
+											variant="secondary"
+											icon="filter"
+											ariaLabel="Filters"
+											disabled={!loaded}
+											onClick={() => setIsFilterSheetOpen(true)}
+										/>
+										{filterCount > 0 && <span className="anime-chooser-count">{filterCount}</span>}
+									</span>
+								</div>
+							</div>
+							{hasFailed && (
+								<EmptyState
+									title="De animes laden niet"
+									text="Controleer de wifi van de stand en probeer het opnieuw. Wat al geladen was, blijft bewaard."
+									icon="rotate"
+									action={{
+										value: 'Opnieuw',
+										icon: 'rotate',
+										onClick: onCatalogRetry,
+									}}
+								/>
+							)}
+							{loaded && items.length === 0 && (
+								<EmptyState
+									title="Geen anime met deze filters"
+									text="Kies een ander seizoen of minder genres."
+									icon="sliders"
+									action={{
+										value: 'Filters wissen',
+										onClick: () => onFiltersChange(DEFAULT_ANIME_FILTERS),
+									}}
+								/>
+							)}
+							{!hasFailed && (!loaded || items.length > 0) && (
+								<AnimeStack
+									items={items}
+									canGoBack={canGoBack}
+									onNext={onNext}
+									onPrevious={onPrevious}
+									onChoose={onChoose}
+								/>
+							)}
+						</Card>
+					</Column>
+					<Column
+						span={{
+							default: 12,
+							desktop: 4,
+						}}
+						className="anime-chooser-side"
+					>
+						{todayDrawings && <TodayDrawings items={todayDrawings} />}
+					</Column>
+				</Columns>
+			)}
 			{isFilterSheetOpen && (
 				<AnimeFilterSheet
 					open

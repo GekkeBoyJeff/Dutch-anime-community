@@ -1,8 +1,9 @@
 'use client';
 
-// Field is one form field: a label, the control, and a hint or an error under it. It ties those parts together for
-// screen readers (the label points at the control, the hint and error are read with it, and the control is marked
-// invalid) and runs the browser's own checks (required, type="email", minLength …).
+// Field is one form field: a label, the control, and a hint or an error under it, or as a settings row the label and
+// the hint on the left and the control on the right. It ties those parts together for screen readers (the label points
+// at the control, the hint and error are read with it, and the control is marked invalid) and runs the browser's own
+// checks (required, type="email", minLength …).
 // A consumer that puts something at the end of the label's line (a counter) keeps room for it with
 // --field-label-padding-end; not set, the label runs to the end.
 
@@ -12,6 +13,11 @@ import { Field as BaseField } from '@base-ui/react/field';
 import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
+
+// How a field is laid out: 'stacked', the label above the control and the hint or error under it; or 'row', a settings
+// row with the label and the hint on the left and the control on the right, between two hairlines, as Switch draws an
+// on/off setting.
+export type FieldLayout = 'stacked' | 'row';
 
 export type FieldProps = {
 	// The text above the control, such as "Weergavenaam"; defaults to none.
@@ -28,11 +34,39 @@ export type FieldProps = {
 	name?: string;
 	// Forces the error state, for when the check happens outside the field; defaults to false.
 	isInvalid?: boolean;
+	// How the field is laid out (see FieldLayout). Defaults to stacked.
+	layout?: FieldLayout;
 	// Extra classes on the root element.
 	className?: string;
 	// The control: a TextInput, TextArea, Select, NumberField, or a row that holds one. A small control
 	// (size="small", used in the dashboard) makes the label and hint denser too.
 	children?: ReactNode;
+};
+
+type FieldLabelProps = {
+	// The label's text.
+	label: string;
+	// The part of it set in bold, or none.
+	labelEmphasis?: string;
+};
+
+// The label, with the part that stands out in bold.
+const FieldLabel = ({ label, labelEmphasis }: FieldLabelProps) => {
+	// Where the bold part starts in the label; -1 when there is none, or the label does not hold it.
+	const emphasisStart = labelEmphasis ? label.indexOf(labelEmphasis) : -1;
+
+	return (
+		<BaseField.Label className="field-label">
+			{emphasisStart < 0 && label}
+			{emphasisStart >= 0 && labelEmphasis && (
+				<>
+					{label.slice(0, emphasisStart)}
+					<strong className="field-label-emphasis">{labelEmphasis}</strong>
+					{label.slice(emphasisStart + labelEmphasis.length)}
+				</>
+			)}
+		</BaseField.Label>
+	);
 };
 
 const Field = ({
@@ -42,32 +76,39 @@ const Field = ({
 	error,
 	name,
 	isInvalid,
+	layout = 'stacked',
 	className,
 	children,
 }: FieldProps) => {
-	// Where the bold part starts in the label; -1 when there is none, or the label does not hold it.
-	const emphasisStart = label && labelEmphasis ? label.indexOf(labelEmphasis) : -1;
+	const isRow = layout === 'row';
 
 	return (
 		<BaseField.Root
-			className={classNames('field', className)}
+			className={classNames('field', isRow && 'is-row', className)}
 			name={name}
 			invalid={isInvalid}
 		>
-			{label && (
-				<BaseField.Label className="field-label">
-					{emphasisStart < 0 && label}
-					{emphasisStart >= 0 && labelEmphasis && (
-						<>
-							{label.slice(0, emphasisStart)}
-							<strong className="field-label-emphasis">{labelEmphasis}</strong>
-							{label.slice(emphasisStart + labelEmphasis.length)}
-						</>
+			{isRow && (
+				<span className="field-text">
+					{label && (
+						<FieldLabel
+							label={label}
+							labelEmphasis={labelEmphasis}
+						/>
 					)}
-				</BaseField.Label>
+					{description && (
+						<BaseField.Description className="field-description">{description}</BaseField.Description>
+					)}
+				</span>
+			)}
+			{!isRow && label && (
+				<FieldLabel
+					label={label}
+					labelEmphasis={labelEmphasis}
+				/>
 			)}
 			{children}
-			{description && (
+			{!isRow && description && (
 				<BaseField.Description className="field-description">{description}</BaseField.Description>
 			)}
 			{error && (

@@ -1,15 +1,15 @@
-// PictionarySettingsDialog is Anime Pictionary's settings, for everyone who plays that day: the time per round, where
-// the player draws (with the "Publieksscherm" to open when it is on this screen, not on a phone), and the event in DAC's
-// stamp at the end of a round. A change holds at once.
+// PictionarySettingsDialog is Anime Pictionary's settings, for everyone who plays that day, as a list of rows: the time
+// per round, where the player draws, opening the "Publieksscherm" again (not on a phone), and the event in DAC's stamp
+// at the end of a round. A change holds at once.
 
-import { MAX_ROUND_SECONDS, MIN_ROUND_SECONDS } from '@/lib/pictionary/pictionarySettings';
+import { MAX_ROUND_SECONDS, MIN_ROUND_SECONDS, ROUND_SECONDS_STEP } from '@/lib/pictionary/pictionarySettings';
 import type { DrawingPlace, PictionarySettings } from '@/lib/pictionary/pictionarySettings';
+import { formatRoundTime } from '@/lib/pictionary/savedRound';
 import Button from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
+import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
-import NumberField from '@/materials/forms/NumberField/NumberField';
-import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
-import type { RadioGroupOption } from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
 
 // An event the stamp can show: a con from "Evenementen", with its first day.
@@ -35,29 +35,35 @@ export type PictionarySettingsDialogProps = {
 	eventId: number | null;
 	// Called with the settings after every change; a change holds at once.
 	onSettingsChange: (settings: PictionarySettings) => void;
-	// Opens the "Publieksscherm", the second window for the audience.
+	// Opens the "Publieksscherm", the second window for the audience, or brings it to the front.
 	onScreenOpen: () => void;
 	// Called when it closes.
 	onClose: () => void;
 };
 
-const DRAWING_PLACE_ITEMS: RadioGroupOption[] = [
-	{
-		value: 'paper',
-		label: 'Op papier of een bord',
-		description: 'Het publiek kijkt mee op het bord. Dit apparaat toont de tijd en de hints.',
-		icon: 'edit',
-	},
+const DRAWING_PLACE_ITEMS: SegmentedControlItem<DrawingPlace>[] = [
 	{
 		value: 'screen',
 		label: 'Op dit scherm',
-		description: 'Je tekent op dit apparaat. Het publiek ziet de tekening op een tweede scherm of via de beamer.',
-		icon: 'brush',
+	},
+	{
+		value: 'paper',
+		label: 'Op papier',
 	},
 ];
 
-// How far − and + move the time per round, in seconds.
-const ROUND_SECONDS_STEP = 5;
+// What each place to draw means for the audience, in one sentence beside the choice.
+const DRAWING_PLACE_TEXTS: Record<DrawingPlace, string> = {
+	screen: 'Het publieksscherm laat de tekening live zien.',
+	paper: 'Het publiek kijkt mee op het papier; dit scherm toont de tijd en de hints.',
+};
+
+// The time per round one step further, never past the shortest or longest time.
+const stepRoundSeconds = (roundSeconds: number, direction: 1 | -1): number => {
+	const nextSeconds = roundSeconds + direction * ROUND_SECONDS_STEP;
+
+	return Math.min(MAX_ROUND_SECONDS, Math.max(MIN_ROUND_SECONDS, nextSeconds));
+};
 
 const PictionarySettingsDialog = ({
 	open,
@@ -68,88 +74,97 @@ const PictionarySettingsDialog = ({
 	onScreenOpen,
 	onClose,
 }: PictionarySettingsDialogProps) => {
-	// An emptied field keeps the last time: a round always has one.
-	const handleRoundSecondsChange = (roundSeconds: number | null) => {
-		if (roundSeconds === null) {
-			return;
-		}
-
-		onSettingsChange({
-			...settings,
-			roundSeconds,
-		});
-	};
+	const handleRoundSecondsStep = (direction: 1 | -1) => onSettingsChange({
+		...settings,
+		roundSeconds: stepRoundSeconds(settings.roundSeconds, direction),
+	});
 
 	return (
 		<Modal
 			open={open}
 			title="Instellingen"
-			text="Voor iedereen die vandaag speelt. Ze blijven op dit apparaat."
 			confirmLabel="Klaar"
 			cancelLabel=""
 			className="pictionary-settings-dialog"
 			onConfirm={onClose}
 			onClose={onClose}
 		>
-			<Field
-				label="Tijd per ronde in seconden, voor iedereen"
-				description="Geldt voor elke speler. Is de tijd om, dan geef je in de ronde extra tijd."
-			>
-				<NumberField
-					value={settings.roundSeconds}
-					min={MIN_ROUND_SECONDS}
-					max={MAX_ROUND_SECONDS}
-					step={ROUND_SECONDS_STEP}
-					onValueChange={handleRoundSecondsChange}
-				/>
-			</Field>
-			<Field label="Waar wordt getekend?">
-				<RadioGroup
-					items={DRAWING_PLACE_ITEMS}
-					value={settings.drawingPlace}
-					variant="card"
-					ariaLabel="Waar wordt getekend?"
-					onValueChange={(value) => onSettingsChange({
-						...settings,
-						drawingPlace: value as DrawingPlace,
-					})}
-				/>
-			</Field>
-			{settings.drawingPlace === 'screen' && (
-				<div className="pictionary-settings-dialog-screen">
-					<p className="body is-small pictionary-settings-dialog-screen-text">
-						<strong>Publieksscherm</strong>
-						Een tweede venster met alleen de tekening. Sleep het naar de beamer.
-					</p>
+			<div className="pictionary-settings-dialog-rows">
+				<Field
+					label="Tijd per ronde"
+					description="Voor elke ronde vandaag"
+					layout="row"
+				>
+					<div className="pictionary-settings-dialog-time">
+						<Button
+							variant="secondary"
+							size="small"
+							icon="minus"
+							ariaLabel="Minder tijd"
+							disabled={settings.roundSeconds <= MIN_ROUND_SECONDS}
+							onClick={() => handleRoundSecondsStep(-1)}
+						/>
+						<output className="pictionary-settings-dialog-time-value">{formatRoundTime(settings.roundSeconds)}</output>
+						<Button
+							variant="secondary"
+							size="small"
+							icon="plus"
+							ariaLabel="Meer tijd"
+							disabled={settings.roundSeconds >= MAX_ROUND_SECONDS}
+							onClick={() => handleRoundSecondsStep(1)}
+						/>
+					</div>
+				</Field>
+				<Field
+					label="Waar wordt er getekend?"
+					description={DRAWING_PLACE_TEXTS[settings.drawingPlace]}
+					layout="row"
+				>
+					<SegmentedControl<DrawingPlace>
+						items={DRAWING_PLACE_ITEMS}
+						value={settings.drawingPlace}
+						ariaLabel="Plek"
+						onValueChange={(drawingPlace) => onSettingsChange({
+							...settings,
+							drawingPlace,
+						})}
+					/>
+				</Field>
+				<Field
+					label="Publieksscherm"
+					description="In een tweede venster, voor de beamer"
+					layout="row"
+					className="pictionary-settings-dialog-screen"
+				>
 					<Button
 						variant="outline"
-						value="Openen"
+						value="Opnieuw openen"
 						icon="monitor"
 						iconPosition="start"
 						onClick={onScreenOpen}
 					/>
-				</div>
-			)}
-			<Field
-				label="Evenement op het eindscherm, met het DAC-logo"
-				description={events.length > 0 ? 'Het evenement van vandaag uit Evenementen.' : 'Er staat geen con op de agenda van Evenementen.'}
-			>
-				<Select
-					items={events.map((event) => ({
-						value: String(event.id),
-						label: event.label,
-						icon: 'calendar',
-					}))}
-					value={eventId === null ? null : String(eventId)}
-					placeholder="Geen evenement"
-					ariaLabel="Evenement"
-					disabled={events.length === 0}
-					onValueChange={(value) => onSettingsChange({
-						...settings,
-						eventId: value === null ? null : Number(value),
-					})}
-				/>
-			</Field>
+				</Field>
+				<Field
+					label="Evenement"
+					description={events.length > 0 ? 'Op het stempel van elke tekening' : 'Er staat geen con op de agenda van Evenementen.'}
+					layout="row"
+				>
+					<Select
+						items={events.map((event) => ({
+							value: String(event.id),
+							label: event.label,
+							icon: 'calendar',
+						}))}
+						value={eventId === null ? null : String(eventId)}
+						placeholder="Geen evenement"
+						disabled={events.length === 0}
+						onValueChange={(value) => onSettingsChange({
+							...settings,
+							eventId: value === null ? null : Number(value),
+						})}
+					/>
+				</Field>
+			</div>
 		</Modal>
 	);
 };

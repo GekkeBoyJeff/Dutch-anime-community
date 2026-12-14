@@ -167,9 +167,10 @@ import '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.scss';
 import '@/materials/dashboard/pictionary/AnimeCard/AnimeCard.scss';
 import '@/materials/dashboard/pictionary/AnimeRow/AnimeRow.scss';
 import '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.scss';
+import '@/materials/dashboard/pictionary/AnimePoster/AnimePoster.scss';
 import '@/materials/dashboard/pictionary/AnimeResults/AnimeResults.scss';
-import '@/materials/dashboard/pictionary/CatalogLoading/CatalogLoading.scss';
 import '@/materials/dashboard/pictionary/AnimeFilterSheet/AnimeFilterSheet.scss';
+import '@/materials/dashboard/pictionary/TodayDrawings/TodayDrawings.scss';
 import '@/materials/dashboard/pictionary/AnimeChooser/AnimeChooser.scss';
 import '@/materials/dashboard/pictionary/AnimeLibrary/AnimeLibrary.scss';
 import '@/materials/dashboard/pictionary/HintEditor/HintEditor.scss';
@@ -181,6 +182,5 @@ import '@/materials/dashboard/pictionary/PictionarySettingsDialog/PictionarySett
 import '@/materials/dashboard/pictionary/RoundDrawing/RoundDrawing.scss';
 import '@/materials/dashboard/pictionary/RoundStamp/RoundStamp.scss';
 import '@/materials/dashboard/pictionary/RoundResult/RoundResult.scss';
-import '@/materials/dashboard/pictionary/TodayDrawings/TodayDrawings.scss';
 import '@/materials/dashboard/pictionary/PictionaryPublicScreen/PictionaryPublicScreen.scss';
 import '@/materials/dashboard/pictionary/PictionaryPage/PictionaryPage.scss';

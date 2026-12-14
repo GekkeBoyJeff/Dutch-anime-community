@@ -6,10 +6,10 @@
 	border-radius: $card-radius;
 	background-color: var(--card-background, #{$background});
 	color: $color;
-	box-shadow: inset 0 0 0 $line $border, $card-shadow;
+	box-shadow: inset 0 0 0 $line var(--card-line, #{$border}), $card-shadow;
 
 	@include on-colorset(dark) {
-		box-shadow: inset 0 0 0 $line $border;
+		box-shadow: inset 0 0 0 $line var(--card-line, #{$border});
 	}
 
 	.column > &:only-child,

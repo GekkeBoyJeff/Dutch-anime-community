@@ -1,5 +1,6 @@
-// TodayDrawings is the card of the rounds of Anime Pictionary played today on this device: each drawing small, with
-// its anime and how its round ended, under "Vandaag getekend" and how many rounds there were.
+// TodayDrawings is the card of the rounds of Anime Pictionary played today on this device: each drawing small (for a
+// round drawn on paper, the anime's cover), with its anime and how its round ended, under "Vandaag getekend" and how
+// many rounds there were.
 
 import { formatRoundOutcome } from '@/lib/pictionary/formatRoundOutcome';
 import { formatRoundTime } from '@/lib/pictionary/savedRound';
@@ -19,7 +20,8 @@ export type TodayDrawing = {
 	title: string;
 	// The seconds it took to guess, or null when nobody guessed it.
 	guessedAfterSeconds: number | null;
-	// The drawing, or the anime's cover for a round drawn on paper. Defaults to none: an empty frame.
+	// The drawing, or the anime's cover for a round drawn on paper. Defaults to none: an empty frame, for a round of an
+	// anime without a cover.
 	media?: MediaProps;
 };
 

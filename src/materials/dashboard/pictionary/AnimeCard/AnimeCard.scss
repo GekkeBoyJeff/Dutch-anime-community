@@ -2,12 +2,13 @@
 	position: relative;
 	overflow: hidden;
 	border-radius: $rounded-m;
-	background-color: $background;
+	background-color: $tag;
 	color: $color;
 	box-shadow: $shadow-large;
 
 	> .media {
 		--media-radius: 0;
+		--media-block-size: 100%;
 	}
 
 	.anime-card-text {
@@ -16,21 +17,36 @@
 		inset-block-end: 0;
 		display: flex;
 		flex-direction: column;
-		gap: spacing(s);
-		padding: spacing(6xl) spacing(xl) spacing(xl);
-		background: linear-gradient(transparent, $photo-scrim 45%, $glass-dark);
+		gap: spacing(xs);
+		padding: spacing(l);
+		background-color: $background;
+		box-shadow: inset 0 $line 0 $border;
 		opacity: var(--anime-card-text-opacity, 1);
 		transition: opacity $speed $ease;
 
+		.title {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
 		.anime-card-facts {
-			color: $color-secondary;
+			color: $color-tertiary;
 		}
 
 		.anime-card-genres {
-			display: flex;
-			flex-wrap: wrap;
-			gap: spacing(xs);
-			margin-block-start: spacing(xs);
+			display: none;
+
+			@include bp(tablet) {
+				display: flex;
+				gap: spacing(xs);
+				margin-block-start: spacing(s);
+				overflow: hidden;
+			}
+
+			.tag {
+				flex: none;
+			}
 		}
 	}
 }

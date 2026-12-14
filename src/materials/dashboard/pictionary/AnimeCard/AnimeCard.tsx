@@ -1,6 +1,6 @@
-// AnimeCard is one anime in the stack: its cover, and over the bottom of it the year, kind and episodes, the title and
-// three genres. A stack can fade the words out with --anime-card-text-opacity (0 to 1) for a card that lies behind
-// another; not set, they show.
+// AnimeCard is one anime in the stack: its cover, and over the bottom of it a white panel with the title, the year, kind
+// and episodes, and from a tablet up three genres. A stack can fade the panel out with --anime-card-text-opacity (0 to
+// 1) for a card that lies behind another, which then shows only its cover; not set, it shows.
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { getGenreLabels } from '@/lib/pictionary/animeFilters';
@@ -18,16 +18,13 @@ export type AnimeCardProps = {
 // The widest the card is drawn: the stack sets its width, smaller on a short or narrow screen.
 const CARD_SIZE: MediaSize = {
 	default: 440,
-	desktop: 380,
+	desktop: 300,
 };
 
 const AnimeCard = ({
 	anime,
 }: AnimeCardProps) => (
-	<article
-		className="anime-card"
-		data-colorset="dark"
-	>
+	<article className="anime-card">
 		{anime.picture && (
 			<Media
 				src={anime.picture}
@@ -38,18 +35,17 @@ const AnimeCard = ({
 			/>
 		)}
 		<div className="anime-card-text">
-			<span className="body is-small anime-card-facts">{getAnimeFacts(anime)}</span>
 			<Title
 				text={getDisplayTitle(anime)}
-				size={2}
+				size={3}
 				element="h2"
 			/>
+			<span className="body is-small anime-card-facts">{getAnimeFacts(anime)}</span>
 			<div className="anime-card-genres">
 				{getGenreLabels(anime).map((genre) => (
 					<Tag
 						key={genre}
 						value={genre}
-						tone="glass"
 						isPill
 					/>
 				))}

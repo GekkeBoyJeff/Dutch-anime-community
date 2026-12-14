@@ -1,11 +1,11 @@
-// What: the choices next to Anime Pictionary's search box: the kind of anime (series, films or all), the seasons and
-// the genres in the catalog, with their Dutch labels.
+// What: the choices next to Anime Pictionary's search box: the kind of anime (series, films or all), and the seasons and
+// genres of the anime the stack can show, with their Dutch labels.
 // Why: the pickers offer them, and the stack and the search filter on them, so they all use the same lists and the same
 // test.
-// Use: const seasons = getAvailableSeasons(catalog); getGenreLabel('Action') gives 'Actie';
-// pool.filter((anime) => matchesAnimeFilters(anime, filters)).
+// Use: const seasons = getAvailableSeasons(pool); const genres = getAllGenres(pool);
+// getGenreLabel('Action') gives 'Actie'; pool.filter((anime) => matchesAnimeFilters(anime, filters)).
 
-import type { AnimeCatalog, AnimeSeasonName, AnimeType, CatalogAnime } from '@/data/pictionary/animeCatalog';
+import type { AnimeSeasonName, AnimeType, CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 
@@ -98,7 +98,7 @@ const SEASON_LABELS: Record<string, string> = {
 const GENRE_LABELS: Record<string, string> = {
 	'Action': 'Actie',
 	'Adventure': 'Avontuur',
-	'Comedy': 'Komedie',
+	'Comedy': 'Comedy',
 	'Drama': 'Drama',
 	'Ecchi': 'Ecchi',
 	'Fantasy': 'Fantasy',
@@ -108,7 +108,7 @@ const GENRE_LABELS: Record<string, string> = {
 	'Music': 'Muziek',
 	'Mystery': 'Mysterie',
 	'Psychological': 'Psychologisch',
-	'Romance': 'Romantiek',
+	'Romance': 'Romance',
 	'Sci-Fi': 'Sci-fi',
 	'Slice of Life': 'Slice of life',
 	'Sports': 'Sport',
@@ -144,9 +144,10 @@ const isFutureSeason = (season: AnimeSeason, now: AnimeSeason): boolean => {
 
 const getSeasonKey = ({ season, year }: AnimeSeason): string => `${year}-${season}`;
 
-// The seasons in the catalog, newest first, up to SEASON_COUNT. Left out: anime without a year or season, the UNDEFINED
-// season, and every season still to come, because nobody draws an anime that has not aired.
-export const getAvailableSeasons = (catalog: AnimeCatalog): AnimeSeason[] => {
+// The seasons of these anime, newest first, up to SEASON_COUNT: of the anime the stack can show, so a season that would
+// leave the stack empty is never offered. Left out: anime without a year or season, the UNDEFINED season, and every
+// season still to come, because nobody draws an anime that has not aired.
+export const getAvailableSeasons = (animeList: CatalogAnime[]): AnimeSeason[] => {
 	const today = new Date();
 	const now: AnimeSeason = {
 		year: today.getFullYear(),
@@ -154,7 +155,7 @@ export const getAvailableSeasons = (catalog: AnimeCatalog): AnimeSeason[] => {
 	};
 	const seasonsByKey = new Map<string, AnimeSeason>();
 
-	for (const anime of catalog.data) {
+	for (const anime of animeList) {
 		if (!anime.year || !anime.season || !SEASONS.includes(anime.season)) {
 			continue;
 		}
@@ -182,12 +183,13 @@ export const getAvailableSeasons = (catalog: AnimeCatalog): AnimeSeason[] => {
 	return newestFirst.slice(0, SEASON_COUNT);
 };
 
-// Every genre in the catalog, most common first. Genres rather than tags: someone who picks "Romantiek" wants the genre,
-// not a choice between "romance", "romantic comedy" and "romantic subtext".
-export const getAllGenres = (catalog: AnimeCatalog): string[] => {
+// Every genre of these anime, most common first: of the anime the stack can show, so a genre that would leave the stack
+// empty (Ecchi, which never enters it) is never offered. Genres rather than tags: someone who picks "Romance" wants the
+// genre, not a choice between "romance", "romantic comedy" and "romantic subtext".
+export const getAllGenres = (animeList: CatalogAnime[]): string[] => {
 	const counts = new Map<string, number>();
 
-	for (const anime of catalog.data) {
+	for (const anime of animeList) {
 		for (const genre of anime.genres) {
 			counts.set(genre, (counts.get(genre) ?? 0) + 1);
 		}
@@ -201,14 +203,14 @@ export const getAllGenres = (catalog: AnimeCatalog): string[] => {
 // A season in Dutch, such as "Herfst 2026".
 const formatSeason = ({ season, year }: AnimeSeason): string => `${SEASON_LABELS[season] ?? season} ${year}`;
 
-// The value of "Alle seizoenen" in the season picker.
+// The value of "Elk seizoen" in the season picker.
 const ALL_SEASONS = 'all';
 
-// The choices of the season picker: "Alle seizoenen", then the seasons.
+// The choices of the season picker: "Elk seizoen", then the seasons.
 export const getSeasonItems = (seasons: AnimeSeason[]): SelectOption[] => [
 	{
 		value: ALL_SEASONS,
-		label: 'Alle seizoenen',
+		label: 'Elk seizoen',
 	},
 	...seasons.map((season) => ({
 		value: getSeasonKey(season),
@@ -216,7 +218,7 @@ export const getSeasonItems = (seasons: AnimeSeason[]): SelectOption[] => [
 	})),
 ];
 
-// The picker's value for a season, and the season for a value; null for "Alle seizoenen".
+// The picker's value for a season, and the season for a value; null for "Elk seizoen".
 export const getSeasonValue = (season: AnimeSeason | null): string => (season ? getSeasonKey(season) : ALL_SEASONS);
 
 export const findSeason = (seasons: AnimeSeason[], value: string | null): AnimeSeason | null => {

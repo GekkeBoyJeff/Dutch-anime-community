@@ -10,12 +10,15 @@ export type DrawingPlace = 'paper' | 'screen';
 
 const STORAGE_KEY = 'dac-pictionary:settings';
 
-// The time per round a host can type, in whole seconds: at least ten, at most ten minutes.
-export const MIN_ROUND_SECONDS = 10;
+// The time per round a host can choose, in whole seconds: from a quarter of a minute to ten minutes, in steps of a
+// quarter of a minute.
+export const MIN_ROUND_SECONDS = 15;
 export const MAX_ROUND_SECONDS = 600;
+export const ROUND_SECONDS_STEP = 15;
 
 export type PictionarySettings = {
-	// The whole seconds every player gets to draw, from MIN_ROUND_SECONDS to MAX_ROUND_SECONDS.
+	// The whole seconds every player gets to draw, from MIN_ROUND_SECONDS to MAX_ROUND_SECONDS in steps of
+	// ROUND_SECONDS_STEP.
 	roundSeconds: number;
 	// Where the player draws.
 	drawingPlace: DrawingPlace;
@@ -29,6 +32,14 @@ const DEFAULT_SETTINGS: PictionarySettings = {
 	eventId: null,
 };
 
+// A saved time per round on the nearest step, between the shortest and the longest time: one saved before the steps
+// were a quarter of a minute (65 seconds) becomes 60.
+const snapRoundSeconds = (roundSeconds: number): number => {
+	const onStep = Math.round(roundSeconds / ROUND_SECONDS_STEP) * ROUND_SECONDS_STEP;
+
+	return Math.min(MAX_ROUND_SECONDS, Math.max(MIN_ROUND_SECONDS, onStep));
+};
+
 // The saved settings, each one that is missing or not valid at its default. There is no window while the page is
 // rendered for the static export.
 export const loadPictionarySettings = (): PictionarySettings => {
@@ -38,14 +49,11 @@ export const loadPictionarySettings = (): PictionarySettings => {
 
 	try {
 		const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<PictionarySettings>;
-		const roundSeconds = saved.roundSeconds;
-		const isRoundSecondsValid = typeof roundSeconds === 'number'
-			&& Number.isInteger(roundSeconds)
-			&& roundSeconds >= MIN_ROUND_SECONDS
-			&& roundSeconds <= MAX_ROUND_SECONDS;
+		const savedSeconds = saved.roundSeconds;
+		const isSecondsValid = typeof savedSeconds === 'number' && Number.isFinite(savedSeconds);
 
 		return {
-			roundSeconds: isRoundSecondsValid ? roundSeconds : DEFAULT_SETTINGS.roundSeconds,
+			roundSeconds: isSecondsValid ? snapRoundSeconds(savedSeconds) : DEFAULT_SETTINGS.roundSeconds,
 			drawingPlace: saved.drawingPlace === 'screen' ? 'screen' : DEFAULT_SETTINGS.drawingPlace,
 			eventId: typeof saved.eventId === 'number' ? saved.eventId : DEFAULT_SETTINGS.eventId,
 		};

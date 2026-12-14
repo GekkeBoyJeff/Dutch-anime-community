@@ -14,7 +14,7 @@ import type { AnimeCatalog, AnimeCatalogAndHints, CatalogAnime } from '@/data/pi
 import { useSaveAnimeHints } from '@/data/pictionary/animeHints';
 import type { AnimeHint, AnimeHintList } from '@/data/pictionary/animeHints';
 import { pictionaryEventsQuery } from '@/data/pictionary/pictionaryEvents';
-import { addTodayRound } from '@/data/pictionary/todayRounds';
+import { todayRoundsQuery, useAddTodayRound } from '@/data/pictionary/todayRounds';
 import { useAnimeStack } from '@/hooks/pictionary/useAnimeStack';
 import { usePictionaryRound } from '@/hooks/pictionary/usePictionaryRound';
 import type { PictionaryResult } from '@/hooks/pictionary/usePictionaryRound';
@@ -231,6 +231,8 @@ const PictionaryPage = () => {
 	const animeById = useMemo(() => new Map(loaded?.catalog.data.map((anime) => [anime.mal_id, anime])), [loaded?.catalog]);
 	const stack = useAnimeStack(loaded, animeById);
 	const { settings, events, chosenEvent, changeSettings } = usePictionarySettings();
+	const todayRounds = useQuery(todayRoundsQuery());
+	const saveTodayRound = useAddTodayRound();
 	const {
 		round,
 		result,
@@ -283,16 +285,17 @@ const PictionaryPage = () => {
 	};
 
 	// The round that ends goes into today's rounds on this device, with a small picture of the drawing made on this
-	// screen. They are extra: a device that cannot store them (its storage full or turned off) plays on without them.
+	// screen or, drawn on paper, the anime's cover; "Vandaag getekend" beside the stack shows it at once.
 	const handleEnd = (guessedAfterSeconds: number | null) => {
 		if (round && currentAnime) {
-			addTodayRound({
+			saveTodayRound.mutate({
 				malId: currentAnime.mal_id,
 				title: getDisplayTitle(currentAnime),
 				guessedAfterSeconds,
 				drawing: isDrawingOnScreen ? drawing : null,
+				picture: currentAnime.picture,
 				endedAt: new Date(),
-			}).catch(() => undefined);
+			});
 		}
 
 		end(guessedAfterSeconds);
@@ -365,7 +368,6 @@ const PictionaryPage = () => {
 			<div
 				ref={sheetRef}
 				className="pictionary-sheet"
-				data-colorset="white"
 			>
 				<PictionaryBar
 					action={getBarAction()}
@@ -382,21 +384,21 @@ const PictionaryPage = () => {
 				<main className="pictionary-main">
 					{!currentAnime && (
 						<AnimeChooser
-							catalog={loaded?.catalog ?? null}
+							loaded={loaded ?? null}
+							animeById={animeById}
 							items={stack.items}
 							canGoBack={stack.canGoBack}
+							cardNumber={stack.cardNumber}
+							cardCount={stack.cardCount}
 							filters={stack.filters}
 							pool={stack.pool}
-							roundSeconds={settings.roundSeconds}
+							todayDrawings={todayRounds.data}
+							isCatalogFailed={catalogAndHints.status === 'error'}
 							onFiltersChange={stack.changeFilters}
 							onNext={stack.next}
 							onPrevious={stack.previous}
 							onChoose={choose}
-							catalogLoading={{
-								progress: catalogAndHints.progress,
-								isFailed: catalogAndHints.status === 'error',
-								onRetry: catalogAndHints.refetch,
-							}}
+							onCatalogRetry={catalogAndHints.refetch}
 						/>
 					)}
 					{currentAnime && result && answer && (

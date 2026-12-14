@@ -1,6 +1,8 @@
 // AnimeStack is the stack of anime to choose from: the card on top, which a finger or a mouse throws left for another or
-// right to draw it, and the next two tilted behind it; under it ↶ for the one before, "Deze teken ik", and → for
-// another. The arrow keys and a presentation clicker go back and forth, and Enter chooses.
+// right to draw it, and the next two tilted behind it; beside it ↶ for the one before and → for another, and under it
+// "Deze teken ik" (on a phone ↶ and → stand beside that button). The arrow keys and a presentation clicker go back and
+// forth, and Enter chooses. While the anime are still shuffled it holds an empty card of the same size with a spinner,
+// and its buttons wait.
 
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -13,11 +15,12 @@ import { classNames } from '@/lib/classNames';
 import { isKeyTaken } from '@/lib/isKeyTaken';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import Button from '@/materials/basics/Button/Button';
-import Shortcut from '@/materials/basics/Shortcut/Shortcut';
+import Spinner from '@/materials/basics/Spinner/Spinner';
 import AnimeCard from '@/materials/dashboard/pictionary/AnimeCard/AnimeCard';
 
 export type AnimeStackProps = {
-	// The card on top first, then the two behind it, then one that waits out of sight while its cover loads.
+	// The card on top first, then the two behind it, then one that waits out of sight while its cover loads; empty while
+	// the anime load.
 	items: CatalogAnime[];
 	// Whether there is a card before the top one, for ↶; there is none on the first card of a visit.
 	canGoBack: boolean;
@@ -57,56 +60,6 @@ const getCardPlace = (index: number, thrownDirection: SwipeDirection | null): An
 	return PLACES[index - 1] ?? 'waiting';
 };
 
-type AnimeStackActionsProps = {
-	// Whether there is a card before the top one, for ↶.
-	canGoBack: boolean;
-	// Brings back the card before the top one.
-	onBack: () => void;
-	// Chooses the top card ("Deze teken ik").
-	onChoose: () => void;
-	// Throws the top card away for another.
-	onNext: () => void;
-};
-
-// The buttons under the stack, and on a desktop the keys that do the same.
-const AnimeStackActions = ({
-	canGoBack,
-	onBack,
-	onChoose,
-	onNext,
-}: AnimeStackActionsProps) => (
-	<>
-		<div className="anime-stack-actions">
-			<Button
-				variant="outline"
-				icon="undo"
-				ariaLabel="Vorige anime"
-				disabled={!canGoBack}
-				onClick={onBack}
-			/>
-			<Button
-				value="Deze teken ik"
-				icon="edit"
-				iconPosition="start"
-				onClick={onChoose}
-			/>
-			<Button
-				variant="outline"
-				icon="arrow-right"
-				ariaLabel="Andere anime"
-				onClick={onNext}
-			/>
-		</div>
-		<p className="body is-small anime-stack-keys">
-			<Shortcut value="←" />
-			<Shortcut value="→" />
-			andere anime ·
-			<Shortcut value="Enter" />
-			kiezen · ook met een presentatieclicker
-		</p>
-	</>
-);
-
 const AnimeStack = ({
 	items,
 	canGoBack,
@@ -138,7 +91,7 @@ const AnimeStack = ({
 
 	const { dx, isDragging, handlers } = useSwipeGesture({
 		onSwipe: handleThrow,
-		isEnabled: !thrownDirection,
+		isEnabled: Boolean(top) && !thrownDirection,
 	});
 
 	// Once the thrown card has flown off: thrown right, the player draws it; thrown left, the stack moves on. An effect
@@ -165,9 +118,9 @@ const AnimeStack = ({
 	}, [thrownDirection]);
 
 	// → and PageDown throw the top card away, ← and PageUp bring the last one back, and Enter picks the top card. Not when
-	// the key belongs to something else (isKeyTaken.ts), and not Enter without a card.
+	// the key belongs to something else (isKeyTaken.ts), and not while there is no card yet.
 	useHotkey(STACK_KEYS, (event) => {
-		if (isKeyTaken(event)) {
+		if (isKeyTaken(event) || !top) {
 			return false;
 		}
 
@@ -183,25 +136,25 @@ const AnimeStack = ({
 			return true;
 		}
 
-		if (!top) {
-			return false;
-		}
-
 		onChoose(top);
 
 		return true;
 	});
-
-	if (!top) {
-		return null;
-	}
 
 	// The top card follows the finger while it is dragged.
 	const dragStyle: CSSProperties = { transform: `translateX(${dx}px) rotate(${dx * DRAG_TURN}deg)` };
 
 	return (
 		<div className="anime-stack">
-			<div className="anime-stack-space">
+			<Button
+				variant="outline"
+				icon="undo"
+				ariaLabel="Vorige kaart"
+				disabled={!top || !canGoBack}
+				className="anime-stack-back"
+				onClick={handleBack}
+			/>
+			{top ? (
 				<div
 					className="anime-stack-cards"
 					role="group"
@@ -232,12 +185,27 @@ const AnimeStack = ({
 						</div>
 					))}
 				</div>
+			) : (
+				<div className="anime-stack-waiting">
+					<Spinner ariaLabel="De stapel wordt geschud" />
+				</div>
+			)}
+			<div className="anime-stack-choose">
+				<Button
+					value="Deze teken ik"
+					icon="edit"
+					iconPosition="start"
+					disabled={!top}
+					onClick={() => top && onChoose(top)}
+				/>
 			</div>
-			<AnimeStackActions
-				canGoBack={canGoBack}
-				onBack={handleBack}
-				onChoose={() => onChoose(top)}
-				onNext={() => handleThrow('left')}
+			<Button
+				variant="outline"
+				icon="arrow-right"
+				ariaLabel="Andere kaart"
+				disabled={!top}
+				className="anime-stack-next"
+				onClick={() => handleThrow('left')}
 			/>
 		</div>
 	);

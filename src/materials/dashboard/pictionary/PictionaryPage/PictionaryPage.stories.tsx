@@ -1,12 +1,13 @@
 // Storybook stories for PictionaryPage: "Anime Pictionary" with the stack of four series that have three hand-written
-// hints, the library and the settings, with Story Con to choose for the stamp (Default); the same catalog before any
-// anime has hints, so the chooser says "Geen anime met deze filters", the only empty state the page has (Empty); and the
-// page when the anime do not load (Failed). Mock Service Worker answers the catalog file (Storybook does not serve
-// public/apps/), the hints and the events.
+// hints, "Vandaag getekend" with the rounds this browser kept today, the library and the settings, with Story Con to
+// choose for the stamp (Default); the same catalog before any anime has hints, so the chooser says "Geen anime met deze
+// filters", the only empty state the page has (Empty); and the page when the anime do not load (Failed). Mock Service
+// Worker answers the catalog file (Storybook does not serve public/apps/), the hints and the events.
 // What the game loaded stays in the story's own query cache, but it keeps some things as it does at the stand: the
-// round in the tab (sessionStorage), and the hints and the settings on the device (localStorage: dac-pictionary:hints,
-// :settings). So on the canvas a round chosen in one story comes back in the next; on the Docs page every story runs in
-// a frame of its own and shows its own state. The order of the stack is drawn at random on every load.
+// round in the tab (sessionStorage), the hints and the settings on the device (localStorage: dac-pictionary:hints,
+// :settings), and today's rounds (IndexedDB). So on the canvas a round chosen in one story comes back in the next; on
+// the Docs page every story runs in a frame of its own and shows its own state. The order of the stack is drawn at
+// random on every load.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -18,8 +19,7 @@ import type { Tables } from '@/types/database.types';
 
 import PictionaryPage from './PictionaryPage';
 
-// The catalog file as `npm run pictionary` writes it: how many anime it holds (the page counts its progress against
-// it), then the anime, the best known first.
+// The catalog file as `npm run pictionary` writes it: how many anime it holds, then the anime, the best known first.
 const CATALOG_FILE = {
 	total: PICTIONARY_ANIME.length,
 	data: PICTIONARY_ANIME,

@@ -11,7 +11,7 @@ const meta: Meta<typeof Field> = {
 		docs: {
 			description: {
 				component:
-					'One form field: a label, the control, and a hint or an error under it. It connects them for screen readers and runs the checks.',
+					'One form field: a label, the control, and a hint or an error under it, or as a settings row (`layout="row"`) the label and the hint on the left and the control on the right, between two hairlines. It connects them for screen readers and runs the checks.',
 			},
 		},
 	},
@@ -33,3 +33,11 @@ type Story = StoryObj<typeof Field>;
 
 export const Default: Story = {};
 
+// A settings row: the label and the hint on the left, the control on the right, between two hairlines.
+export const Row: Story = {
+	args: {
+		label: 'Weergavenaam',
+		description: 'Zo zien anderen je in het dashboard',
+		layout: 'row',
+	},
+};
