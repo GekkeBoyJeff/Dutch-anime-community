@@ -11,8 +11,7 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
 import type { Fact } from '@/materials/components/FactList/FactList';
-import type { ConversationItem } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
-import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
+import type { ConversationItem, ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // A form as the page shows it.
 export type FormMessage = {
@@ -28,7 +27,7 @@ export type FormMessage = {
 	// When it was put in the archive, out of the inbox.
 	archived_at: string | null;
 	// The member whose Discord name the form gave, exactly. Undefined when it gave none, or one no member has.
-	member?: PeopleListItem;
+	member?: ConversationMember;
 	// The form itself, then the mails of its conversation, oldest first: the answers of DAC and their replies by mail.
 	items: ConversationItem[];
 	// Their newest bubble: the form, or their newest reply by mail. The list shows its time and text.
@@ -102,7 +101,8 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 
 // The newest forms, each as the bubbles of its conversation: the form with the name and its fields, then the answers
 // written to it with who wrote them and the replies by mail with their files, newest reply or form first; and, for a
-// form whose Discord name is a member's, that member's line. The signed-in member's id tells which answers are "Jij".
+// form whose Discord name is a member's, that member, whom a click on the sender's name shows. The signed-in member's
+// id tells which answers are "Jij".
 export const formsQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'forms'],
 	queryFn: () => loadForms(ownMemberId),

@@ -3,16 +3,16 @@
 // ?id=, which a phone and a tablet show on its own, with a Discord name no member has, an answer the mail server refused
 // and what the sender wrote back by mail with a file (OpenedFromAddress); without any form (Empty); and the page when
 // loading fails (Failed). Mock Service Worker answers the forms with their conversations and who wrote the answers, the
-// member who has a form's Discord name, the closing under the answer field, and "Opnieuw versturen".
+// member who has a form's Discord name, the closing in the answer field, and "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import FormsPage from './FormsPage';
 
-// The forms, newest first, as the table of forms gives them with the conversation of each: the answers DAC wrote
-// ('out', with the closing each went out with) and what the sender wrote back by mail ('in', with its files). Answers by
-// member 1, the story dashboard, show as "Jij"; those by member 2 with their name.
+// The forms, newest first, as the table of forms gives them with the conversation of each: the answers DAC wrote ('out')
+// and what the sender wrote back by mail ('in', with its files). Answers by member 1, the story dashboard, show as
+// "Jij"; those by member 2 with their name.
 const FORMS = [
 	{
 		id: 31,
@@ -61,7 +61,6 @@ const FORMS = [
 				{
 					id: 501,
 					body: 'Leuk! Wat voor avond hebben jullie in gedachten, en waar?',
-					closing: '<p>Groetjes,<br>Name Surname<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
 					created_at: '2026-12-08T10:05:00Z',
 					sent_at: '2026-12-08T10:06:00Z',
 					send_error: null,
@@ -75,7 +74,6 @@ const FORMS = [
 				{
 					id: 506,
 					body: 'Zaterdag 13 maart past ons. Zullen we volgende week even bellen?',
-					closing: '<p>Groetjes,<br>Name Surname<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
 					created_at: '2026-12-09T14:31:00Z',
 					sent_at: null,
 					send_error: '550 Mailbox unavailable',
@@ -89,7 +87,6 @@ const FORMS = [
 				{
 					id: 512,
 					body: 'Vrijdagen en zaterdagen in maart. We dachten aan een quizavond met hapjes. Hierbij de plattegrond van de zaal.',
-					closing: null,
 					created_at: '2026-12-10T10:12:30Z',
 					sent_at: null,
 					send_error: null,
@@ -128,7 +125,6 @@ const FORMS = [
 				{
 					id: 498,
 					body: 'Natuurlijk. Schikt een gesprek via Discord volgende week?',
-					closing: '<p>Groetjes,<br>Second Member<br>Dutch Anime Community<br><a href="https://dutchanimecommunity.nl">dutchanimecommunity.nl</a></p>',
 					created_at: '2026-12-06T08:45:00Z',
 					sent_at: null,
 					send_error: null,
@@ -160,7 +156,6 @@ const FORMS = [
 				{
 					id: 470,
 					body: 'Nee hoor, iedereen is welkom. In de Discord hoor je wel als eerste wanneer de volgende is.',
-					closing: null,
 					created_at: '2026-11-18T18:05:00Z',
 					sent_at: '2026-11-18T18:06:00Z',
 					send_error: null,
@@ -228,7 +223,7 @@ const meta: Meta<typeof FormsPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer. A form whose Discord name is a member\'s shows that member under the address, with since when they are a member and "Bekijk in Leden". What the sender writes back by mail joins the chat with its files ("per mail") and puts the form on top of the list, unread. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
+				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer. A form whose Discord name is a member\'s makes the sender\'s name a button that shows that member, with their Discord name, since when they are a member and "Bekijk in Leden". What the sender writes back by mail joins the chat with its files ("per mail") and puts the form on top of the list, unread. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
 			},
 			story: {
 				inline: false,

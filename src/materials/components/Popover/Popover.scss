@@ -15,6 +15,28 @@
 		transform-origin: var(--transform-origin);
 		@include popup-enter-exit(0.96, $duration: $speed-fast);
 
+		.popover-head {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+
+			.avatar {
+				flex: none;
+			}
+
+			.popover-heading {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+				min-inline-size: 0;
+				overflow-wrap: anywhere;
+
+				.popover-text {
+					color: $color-tertiary;
+				}
+			}
+		}
+
 		.popover-actions {
 			display: flex;
 			justify-content: flex-end;

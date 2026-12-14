@@ -1,32 +1,141 @@
 .message-answer-field {
 	display: flex;
-	flex-direction: column;
-	gap: spacing(s);
+	align-items: center;
+	gap: spacing(xs);
 
-	.message-answer-field-route {
-		color: $color-secondary;
-		overflow-wrap: anywhere;
+	@include bp(tablet, true) {
+		padding: spacing(xs) spacing(xs) spacing(xs) spacing(l);
+		border-radius: $rounded-full;
+		background-color: $control;
+		box-shadow: $control-shadow;
+	}
 
-		.message-answer-field-address {
-			color: $color;
-			font-weight: $weight-medium;
+	@include bp(tablet) {
+		gap: spacing(s);
+		padding: spacing(xs) spacing(s) spacing(xs) spacing(xl);
+	}
+
+	&.is-open {
+		flex-direction: column;
+		align-items: stretch;
+		gap: spacing(s);
+
+		@include bp(tablet, true) {
+			padding-block-start: spacing(m);
+			border-radius: $rounded-l;
+		}
+
+		@include bp(tablet) {
+			padding-block-start: spacing(l);
+			padding-inline-start: spacing(s);
+		}
+
+		> .rich-text-field {
+			@include bp(tablet, true) {
+				padding-inline-end: spacing(m);
+			}
+
+			@include bp(tablet) {
+				margin-inline-start: spacing(l);
+			}
+		}
+
+		> .file-list,
+		> .message-answer-field-changed {
+			@include bp(tablet) {
+				margin-inline-start: spacing(l);
+			}
+		}
+	}
+
+	> .rich-text-field {
+		flex: 1;
+		min-inline-size: 0;
+	}
+
+	.message-answer-field-mailbox {
+		flex: none;
+		color: $color-tertiary;
+	}
+
+	.message-answer-field-attach {
+		display: grid;
+		flex: none;
+		place-items: center;
+		inline-size: $tap-target;
+		block-size: $tap-target;
+		border-radius: $rounded-xs;
+		color: $color-tertiary;
+
+		&:hover {
+			background-color: $tag;
 		}
 	}
 
 	.message-answer-field-closing {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
+		display: inline-flex;
+		align-items: center;
 		gap: spacing(xs);
-		color: $color-secondary;
-		overflow-wrap: anywhere;
+		max-inline-size: 100%;
+		margin-inline-start: calc(-1 * spacing(s));
+		padding: spacing(xs) spacing(s);
+		border-radius: $rounded-xs;
+		color: $color-tertiary;
+		@include type(caption);
+		font-weight: $weight-regular;
 
-		&.is-changed {
-			align-items: stretch;
-			color: $color;
+		&:hover,
+		&[data-popup-open],
+		&[aria-expanded='true'] {
+			background-color: $tag;
+			color: $color-secondary;
 		}
 
-		.message-answer-field-changed {
+		> .icon {
+			flex: none;
+		}
+
+		.message-answer-field-closing-text {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+
+	> .message-answer-field-closing {
+		align-self: flex-start;
+		margin-inline-start: spacing(s);
+	}
+
+	.message-answer-field-tools {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(s);
+
+		@include bp(tablet, true) {
+			gap: 0;
+		}
+
+		.message-answer-field-closing {
+			flex: 1;
+			min-inline-size: 0;
+			min-block-size: $tap-target;
+			margin-inline-start: calc(-1 * spacing(s));
+		}
+
+		> .button {
+			flex: none;
+		}
+	}
+
+	.message-answer-field-changed {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+		overflow-wrap: anywhere;
+
+		.message-answer-field-changed-head {
 			display: flex;
 			flex-wrap: wrap;
 			align-items: center;
@@ -39,97 +148,6 @@
 			flex: none;
 			inline-size: 1.5rem;
 			block-size: 1.5rem;
-		}
-	}
-
-	.message-answer-field-tools {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: spacing(s);
-
-		> .text-toolbar {
-			margin-inline-end: auto;
-		}
-
-		.message-answer-field-closing-choice {
-			display: inline-flex;
-			align-items: center;
-			gap: spacing(s);
-			min-block-size: $tap-target;
-			padding-inline: spacing(m);
-			border-radius: $rounded-xs;
-			@include type(small);
-			font-weight: $weight-medium;
-
-			> .icon {
-				color: $color-secondary;
-			}
-
-			&[data-popup-open] {
-				background-color: $tag;
-			}
-		}
-	}
-
-	.message-answer-field-closing-button {
-		display: inline-flex;
-		align-self: flex-start;
-		align-items: center;
-		gap: spacing(s);
-		max-inline-size: 100%;
-		min-block-size: $tap-target;
-		padding-inline: spacing(s) spacing(m);
-		border-radius: $rounded-full;
-		background-color: $tag;
-		color: $color-secondary;
-		@include type(caption);
-
-		> .media {
-			flex: none;
-			inline-size: 1.5rem;
-			block-size: 1.5rem;
-		}
-
-		.message-answer-field-closing-button-text {
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
-
-		> .icon {
-			flex: none;
-		}
-	}
-
-	.message-answer-field-round {
-		display: flex;
-		align-items: flex-end;
-		gap: spacing(xs);
-		padding-block: spacing(xs);
-		padding-inline: spacing(l) spacing(xs);
-		border-radius: $rounded-l;
-		background-color: $control;
-		box-shadow: $control-shadow;
-
-		> .rich-text-field {
-			flex: 1;
-			align-self: center;
-			min-inline-size: 0;
-		}
-
-		> .interactive {
-			display: grid;
-			flex: none;
-			place-items: center;
-			inline-size: $tap-target;
-			block-size: $tap-target;
-			border-radius: $rounded-full;
-			color: $color-secondary;
-		}
-
-		> .button {
-			flex: none;
 		}
 	}
 }
