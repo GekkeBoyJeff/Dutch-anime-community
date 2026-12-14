@@ -1,9 +1,11 @@
 // MessageConversation is an open conversation in "Berichten", as a chat: on top what it is and where it came in, its
-// subject and who it is with, the button to archive it and a ⋯ menu; under it the chat, which opens at its newest
-// message, with the member who sent it when they are known, what they sent on the left and the answers of DAC on the
-// right, with who wrote them, their formatting, closing and files, how far sending got and a way to send a refused one
-// again; and the field to answer always at the bottom (MessageAnswerField). Below the desktop width it is a page of its
-// own, with the way back to the list above it. "Formulieren" and "Mail" both show their conversations with it.
+// subject and who it is with, whose name shows the member found for them, the button to archive it and a ⋯ menu; under
+// it the chat, which opens at its newest message, with what they sent on the left and the answers of DAC on the right,
+// with who wrote them, their formatting and files, how far sending got and a way to send a refused one again; and the
+// field to answer always at the bottom (MessageAnswerField). Below the desktop width it is a page of its own, with the
+// way back to the list above it. "Formulieren" and "Mail" both show their conversations with it.
+
+import { useState } from 'react';
 
 import type { MessageChange, MessageTarget } from '@/data/messages/messages';
 import { useResendAnswer } from '@/data/messages/messages';
@@ -21,17 +23,17 @@ import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
+import Popover from '@/materials/components/Popover/Popover';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
 import FileList from '@/materials/dashboard/FileList/FileList';
 import { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
 import MessageAnswerField from '@/materials/dashboard/messages/MessageAnswerField/MessageAnswerField';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
-import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 
 // A file that came with a mail or went with an answer. It stays in the mailbox until it is opened (openAttachment);
 // the file of an answer that is not sent yet waits in the bucket mail-answer-files.
@@ -71,15 +73,24 @@ export type ConversationItem = {
 	text: string;
 	// What DAC wrote with its bold, italic and links, shown in place of the text. Defaults to none: the text as typed.
 	html?: string;
-	// The closing an answer went out with, in short: its first line, and the next ones on a second line. Defaults to
-	// none.
-	closing?: string;
 	// Something they sent sits on the left; an answer sits on the right and says how far sending got.
 	state: ConversationItemState;
 	// The fields of a form, above its message. Defaults to none.
 	facts?: Fact[];
 	// The files that came with a mail or went with an answer. Defaults to none.
 	attachments?: ConversationAttachment[];
+};
+
+// The member found for who it is with: a click on their name shows them, with the way to their dossier.
+export type ConversationMember = {
+	// Their name in Leden, the heading of what the click shows.
+	name: string;
+	// Their face. Defaults to none: the letters of the name they gave.
+	avatar?: AvatarProps;
+	// What is known about them, such as their Discord name and since when they are a member.
+	facts: Fact[];
+	// Their dossier in Leden, for "Bekijk in Leden".
+	url: string;
 };
 
 export type MessageConversationProps = {
@@ -98,11 +109,12 @@ export type MessageConversationProps = {
 	contactName?: string;
 	// The address of who it is with, where an answer goes.
 	contactAddress: string;
-	// The address of the mailbox an answer goes out from: the conversation's, or contact@ for a form.
-	mailboxAddress: string;
-	// The member who sent it, at the top of the chat: their face, name, since when they are a member, and the way to
-	// their dossier. Their face also stands before the name under the subject. Defaults to none.
-	member?: PeopleListItem;
+	// The address of the mailbox a mail is answered from, which the answer field names. Defaults to none: a form, which
+	// is always answered from contact@.
+	mailboxAddress?: string;
+	// The member found for who it is with: their face stands before their name under the subject, and a click on the
+	// name shows them. Defaults to none: the name is only text.
+	member?: ConversationMember;
 	// The button beside the head, "Archiveren" or "Terug naar de inbox" (buildConversationActions). Defaults to none.
 	action?: ButtonProps;
 	// What the ⋯ menu is called for a screen reader.
@@ -184,6 +196,82 @@ const formatItemMeta = (item: ConversationItem): string => {
 	return item.state === 'received' ? meta : `${meta} ·`;
 };
 
+type ConversationContactProps = {
+	// The name they gave, or their address when they gave none.
+	name: string;
+	// Their address, after the name; undefined when the name is the address.
+	address?: string;
+	// The member found for them. Defaults to none: the name is only text.
+	member?: ConversationMember;
+};
+
+// Who it is with, under the subject: their face and name, then their address. With a member found, the name is a
+// button that shows that member under it, on a phone in a sheet from the bottom, and how they were found: a member is
+// found by the Discord name a form gives.
+const ConversationContact = ({
+	name,
+	address,
+	member,
+}: ConversationContactProps) => {
+	const [isMemberOpen, setIsMemberOpen] = useState(false);
+
+	return (
+		<p className="body is-small message-conversation-contact">
+			{member ? (
+				<Popover
+					open={isMemberOpen}
+					onOpenChange={setIsMemberOpen}
+					trigger={(
+						<Interactive
+							className="message-conversation-member"
+							ariaLabel={`Wie is ${name}`}
+							ariaExpanded={isMemberOpen}
+						>
+							<Avatar
+								src={member.avatar?.src}
+								name={name}
+								size={24}
+							/>
+							<span className="message-conversation-name">{name}</span>
+							<Icon name="chevron-down" />
+						</Interactive>
+					)}
+					title={member.name}
+					text={address ?? name}
+					avatar={{
+						src: member.avatar?.src,
+						name: member.name,
+					}}
+					className="message-conversation-member-panel"
+				>
+					<FactList
+						items={member.facts}
+						variant="end-value"
+					/>
+					<p className="body is-caption message-conversation-member-note">Gevonden via de Discord-naam in het formulier</p>
+					<Button
+						value="Bekijk in Leden"
+						icon="user"
+						variant="outline"
+						size="small"
+						url={member.url}
+						isWide
+					/>
+				</Popover>
+			) : (
+				<>
+					<Avatar
+						name={name}
+						size={24}
+					/>
+					{name}
+				</>
+			)}
+			{address && <span>· {address}</span>}
+		</p>
+	);
+};
+
 type ConversationHeadProps = {
 	// Its topic, as a tag at the start of the line on top. Null when it has none.
 	topic: MessageTopic | null;
@@ -191,10 +279,12 @@ type ConversationHeadProps = {
 	place: string;
 	// The subject.
 	title: string;
-	// Who it is with, under the subject: their name and address, or only the address.
-	contact: string;
-	// The face before who it is with: a member's photo, else the letters of their name.
-	face: AvatarProps;
+	// The name of who it is with, or their address when they gave none.
+	name: string;
+	// Their address, after the name; undefined when the name is the address.
+	address?: string;
+	// The member found for them. Defaults to none.
+	member?: ConversationMember;
 	// The button beside the head, such as "Archiveren". Defaults to none.
 	action?: ButtonProps;
 	// What the ⋯ menu is called for a screen reader.
@@ -209,8 +299,9 @@ const ConversationHead = ({
 	topic,
 	place,
 	title,
-	contact,
-	face,
+	name,
+	address,
+	member,
 	action,
 	menuLabel,
 	menuItems,
@@ -226,14 +317,11 @@ const ConversationHead = ({
 				size={3}
 				element="h2"
 			/>
-			<p className="body is-small message-conversation-contact">
-				<Avatar
-					src={face.src}
-					name={face.name}
-					size={24}
-				/>
-				{contact}
-			</p>
+			<ConversationContact
+				name={name}
+				address={address}
+				member={member}
+			/>
 		</div>
 		{action && <Button {...action} />}
 		{menuItems && (
@@ -303,7 +391,6 @@ const ConversationBubbles = ({ items }: ConversationBubblesProps) => {
 							/>
 						)}
 						{!item.html && item.text && <p className="body message-conversation-text">{item.text}</p>}
-						{item.closing && <p className="body is-caption message-conversation-closing">{item.closing}</p>}
 						{item.attachments && item.attachments.length > 0 && (
 							<FileList
 								items={item.attachments.map((attachment) => ({
@@ -376,20 +463,15 @@ const MessageConversation = ({
 					topic={topic}
 					place={archivedAt ? `${place} · gearchiveerd op ${formatDate(archivedAt, 'shortDay')}` : place}
 					title={title}
-					contact={contactName ? `${contactName} · ${contactAddress}` : contactAddress}
-					face={{
-						src: member?.avatar?.src,
-						name: contactName ?? contactAddress,
-					}}
+					name={contactName ?? contactAddress}
+					address={contactName ? contactAddress : undefined}
+					member={member}
 					action={action}
 					menuLabel={menuLabel}
 					menuItems={isPhone ? undefined : menuItems}
 				/>
 				<div className="message-conversation-chat">
-					<div className="message-conversation-thread">
-						{member && <PeopleList items={[member]} />}
-						<ConversationBubbles items={items} />
-					</div>
+					<ConversationBubbles items={items} />
 				</div>
 				<MessageAnswerField
 					target={target}

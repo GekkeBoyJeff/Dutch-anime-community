@@ -1,6 +1,6 @@
 // What "Formulieren" and "Mail" both do with an open form or conversation: answering it with formatting and files,
 // sending a refused answer again, putting it in the archive or back, marking it unread, and showing a mail as a bubble,
-// an answer with who wrote it, its closing and its files. Whoever may read the form or conversation may do this (RLS on
+// an answer with who wrote it and its files. Whoever may read the form or conversation may do this (RLS on
 // form_messages, mail_conversations and mail_messages; reply_to_message(), resend_answer() and list_answer_writers()
 // check the same). The files of an answer wait in the private Storage bucket mail-answer-files, in a folder of the
 // member who answers, until mail-sync has sent the answer and put it in Sent.
@@ -9,7 +9,6 @@ import type { QueryData } from '@supabase/supabase-js';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { summarizeClosing } from '@/lib/messages/fillClosing';
 import { toPlainText } from '@/lib/messages/toPlainText';
 import type { ConversationItem, ConversationItemState } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
@@ -44,7 +43,7 @@ type NewReply = {
 export const ANSWER_FILES_BUCKET = 'mail-answer-files' as const;
 
 // The columns an answer needs.
-const ANSWER_COLUMNS = 'id, body, html, closing, created_at, sent_at, send_error, sent_by';
+const ANSWER_COLUMNS = 'id, body, html, created_at, sent_at, send_error, sent_by';
 
 // The columns of every mail in a conversation: what an answer needs, and for a mail that came in who sent it, when, and
 // its files; an answer has files too, which wait in the bucket (storage_path) until it is in Sent. Both loaders nest
@@ -96,7 +95,7 @@ const findAnswerAuthor = (answer: ConversationMailRow, ownMemberId: number, writ
 };
 
 // An answer of DAC as a bubble: who wrote it (loadAnswerWriters gives the names of the others), its text with its
-// formatting, its closing in short, its files, and how far sending got.
+// formatting, its files, and how far sending got. The closing went along in the mail; the chat does not repeat it.
 export const toAnswerItem = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): ConversationItem => {
 	let state: ConversationItemState = 'waiting';
 
@@ -115,7 +114,6 @@ export const toAnswerItem = (answer: ConversationMailRow, ownMemberId: number, w
 		at: answer.created_at,
 		text: answer.body,
 		html: answer.html ?? undefined,
-		closing: answer.closing ? summarizeClosing(answer.closing) : undefined,
 		attachments: answer.attachments,
 		state,
 	};

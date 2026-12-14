@@ -55,12 +55,42 @@
 
 				.message-conversation-contact {
 					display: flex;
+					flex-wrap: wrap;
 					align-items: center;
 					gap: spacing(s);
 					color: $color-secondary;
 
 					.avatar {
 						flex: none;
+					}
+
+					.message-conversation-member {
+						display: inline-flex;
+						align-items: center;
+						gap: spacing(s);
+						margin-inline: calc(-1 * spacing(s)) calc(-1 * spacing(xs));
+						padding: spacing(xs) spacing(s);
+						border-radius: $rounded-xs;
+						color: $color;
+
+						@include bp(desktop, true) {
+							min-block-size: $tap-target;
+							margin-block: calc(-1 * spacing(s));
+						}
+
+						&:hover,
+						&[aria-expanded='true'] {
+							background-color: $tag;
+						}
+
+						.message-conversation-name {
+							font-weight: $weight-medium;
+						}
+
+						> .icon {
+							flex: none;
+							color: $color-tertiary;
+						}
 					}
 				}
 			}
@@ -85,120 +115,94 @@
 				padding-inline: spacing(xl);
 			}
 
-			.message-conversation-thread {
+			.message-conversation-items {
 				display: flex;
 				flex-direction: column;
-				justify-content: flex-end;
 				gap: spacing(l);
-				min-block-size: 100%;
 
-				> .people-list {
-					align-self: center;
-					margin-block-end: auto;
-					padding-inline: spacing(m);
-					border-radius: $rounded-s;
-					background-color: $background;
-					box-shadow: inset 0 0 0 $line $border;
-				}
-
-				.message-conversation-items {
+				.message-conversation-item {
 					display: flex;
 					flex-direction: column;
-					gap: spacing(l);
+					align-items: flex-start;
+					gap: spacing(xs);
 
-					.message-conversation-item {
-						display: flex;
-						flex-direction: column;
-						align-items: flex-start;
-						gap: spacing(xs);
-
-						&.is-answer {
-							align-items: flex-end;
-
-							.message-conversation-bubble {
-								border-end-start-radius: $rounded-s;
-								border-end-end-radius: $rounded-xs;
-								box-shadow: none;
-							}
-						}
-
-						.message-conversation-day {
-							align-self: center;
-							margin-block-end: spacing(s);
-							padding: spacing(xs) spacing(s);
-							border-radius: $rounded-full;
-							background-color: $tag;
-							color: $color-tertiary;
-						}
+					&.is-answer {
+						align-items: flex-end;
 
 						.message-conversation-bubble {
-							display: flex;
-							flex-direction: column;
-							gap: spacing(s);
-							max-inline-size: 88%;
-							padding: spacing(m) spacing(l);
-							border-radius: $rounded-s;
-							border-end-start-radius: $rounded-xs;
-							background-color: $background;
-							box-shadow: inset 0 0 0 $line $border-strong;
+							border-end-start-radius: $rounded-s;
+							border-end-end-radius: $rounded-xs;
+							box-shadow: none;
+						}
+					}
 
-							@include bp(tablet) {
-								max-inline-size: 78%;
+					.message-conversation-day {
+						align-self: center;
+						margin-block-end: spacing(s);
+						padding: spacing(xs) spacing(s);
+						border-radius: $rounded-full;
+						background-color: $tag;
+						color: $color-tertiary;
+					}
+
+					.message-conversation-bubble {
+						display: flex;
+						flex-direction: column;
+						gap: spacing(s);
+						max-inline-size: 88%;
+						padding: spacing(m) spacing(l);
+						border-radius: $rounded-s;
+						border-end-start-radius: $rounded-xs;
+						background-color: $background;
+						box-shadow: inset 0 0 0 $line $border-strong;
+
+						@include bp(tablet) {
+							max-inline-size: 78%;
+						}
+
+						&.is-failed {
+							background-color: color-mix(in srgb, $background 80%, $color);
+						}
+
+						> .fact-list {
+							padding: spacing(xs) spacing(m);
+							border-radius: $rounded-xs;
+							background-color: $card;
+							overflow-wrap: anywhere;
+						}
+
+						.message-conversation-text {
+							white-space: pre-wrap;
+							overflow-wrap: anywhere;
+						}
+
+						> .content {
+							overflow-wrap: anywhere;
+						}
+					}
+
+					.message-conversation-meta {
+						display: flex;
+						flex-wrap: wrap;
+						align-items: center;
+						gap: spacing(xs) spacing(s);
+						padding-inline: spacing(s);
+						color: $color-tertiary;
+						font-weight: $weight-regular;
+
+						.message-conversation-status {
+							display: inline-flex;
+							align-items: center;
+							gap: spacing(xs);
+							color: $color-secondary;
+							font-weight: $weight-medium;
+
+							&.is-sent {
+								color: $status-success-text;
 							}
 
 							&.is-failed {
-								background-color: color-mix(in srgb, $background 80%, $color);
-							}
-
-							> .fact-list {
-								padding: spacing(xs) spacing(m);
-								border-radius: $rounded-xs;
-								background-color: $card;
-								overflow-wrap: anywhere;
-							}
-
-							.message-conversation-text {
-								white-space: pre-wrap;
-								overflow-wrap: anywhere;
-							}
-
-							> .content {
-								overflow-wrap: anywhere;
-							}
-
-							.message-conversation-closing {
-								padding-block-start: spacing(s);
-								border-block-start: $line solid $border-strong;
-								color: $color-tertiary;
-								font-weight: $weight-regular;
-								white-space: pre-line;
-								overflow-wrap: anywhere;
-							}
-						}
-
-						.message-conversation-meta {
-							display: flex;
-							flex-wrap: wrap;
-							align-items: center;
-							gap: spacing(xs) spacing(s);
-							padding-inline: spacing(s);
-							color: $color-tertiary;
-							font-weight: $weight-regular;
-
-							.message-conversation-status {
-								display: inline-flex;
-								align-items: center;
-								gap: spacing(xs);
-								color: $color-secondary;
-								font-weight: $weight-medium;
-
-								&.is-sent {
-									color: $status-success-text;
-								}
-
-								&.is-failed {
-									color: $status-error-text;
-								}
+								color: $status-error-text;
 							}
 						}
 					}
@@ -207,12 +211,24 @@
 		}
 
 		.message-answer-field {
-			padding-block-start: spacing(m);
+			padding-block-start: spacing(s);
 			border-block-start: $line solid $border;
 
 			@include bp(tablet) {
-				padding: spacing(m) spacing(xl);
+				padding-block-start: 0;
 			}
 		}
+	}
+}
+
+.message-conversation-member-panel {
+	.fact-list {
+		padding: spacing(xs) spacing(m);
+		border-radius: $rounded-s;
+		background-color: $card;
+	}
+
+	.message-conversation-member-note {
+		color: $color-tertiary;
 	}
 }

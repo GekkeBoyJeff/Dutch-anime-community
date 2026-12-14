@@ -1,5 +1,5 @@
 // Storybook stories for RichTextField: a closing with a chip for the name of whoever answers (Default), and an empty
-// answer as plain text, without a box or a bar, with its grey text (Plain).
+// answer as plain text, without a box, with its grey text; its bar shows once words are selected (Plain).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -13,7 +13,7 @@ const meta: Meta<typeof RichTextField> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A few lines of text with bold, italic and links to a web page or an e-mail address, under a TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, shown as a chip and stored as its text. On a phone the bar stands on the keyboard while the field has focus, with "Klaar" to close it. Plain, it is only the text, without a box or a bar, for a field that draws one TextToolbar for several texts.',
+				component: 'A few lines of text with bold, italic and links to a web page or an e-mail address, under a TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, shown as a chip and stored as its text. On a phone the bar stands on the keyboard while the field has focus, with "Klaar" to close it. Plain, it is only the text, without a box, inside a box its consumer draws; its bar then stands just above words while they are selected, on a phone on the keyboard.',
 			},
 		},
 	},

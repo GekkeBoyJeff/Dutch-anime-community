@@ -53,6 +53,7 @@ import '@/materials/site/SurveyQuestionStep/SurveyQuestionStep.scss';
 import '@/materials/site/SurveyPageStep/SurveyPageStep.scss';
 import '@/materials/site/SurveyForm/SurveyForm.scss';
 import '@/materials/dashboard/surveys/SurveyWalkthrough/SurveyWalkthrough.scss';
+import '@/materials/dashboard/surveys/NewSurveyDialog/NewSurveyDialog.scss';
 import '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog.scss';
 import '@/materials/dashboard/access/RolesPage/RolesPage.scss';
 import '@/materials/dashboard/access/RolePage/RolePage.scss';

@@ -44,6 +44,21 @@
 		}
 	}
 
+	&.is-plain {
+		position: relative;
+
+		.rich-text-field-bar {
+			@include bp(tablet) {
+				position: absolute;
+				inset-block-end: calc(100% - var(--rich-text-field-selection-top, 0px) + spacing(xs));
+				inset-inline-start: var(--rich-text-field-selection-start, 0px);
+				z-index: $z-popover;
+				border-radius: $rounded-s;
+				box-shadow: $shadow-large;
+			}
+		}
+	}
+
 	&:focus-within {
 		.rich-text-field-bar {
 			@include bp(tablet, true) {

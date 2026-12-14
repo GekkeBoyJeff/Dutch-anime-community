@@ -1,14 +1,15 @@
-// The survey after a con: making it from "Na afloop" and loading it into the dialog that sends it (with useSendSurvey,
-// as every survey is sent), and its numbers on the con's "Enquête" page. Making needs edit access to "Inhoud"
-// (create_con_survey()); the numbers and the open answers come for anyone with access to "Inhoud" (survey_results() and
-// survey_open_answers()), and the page shows them without names.
+// The survey after a con: what "Nieuwe enquête" opens with on its "Na afloop" (making and sending it go as for every
+// survey, with useCreateSurvey and useSendSurvey), and its numbers on the con's "Enquête" page. Making it needs edit
+// access to "Inhoud" (RLS on surveys); the numbers and the open answers come for anyone with access to "Inhoud"
+// (survey_results() and survey_open_answers()), and the page shows them without names.
 
 import { queryOptions } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 
+import type { EventRow } from '@/data/events/events';
 import { getSupabase } from '@/data/supabase';
-import { loadQuestionResults, loadSurveyNumbers } from '@/data/surveys/surveys';
-import type { SurveyNumbers } from '@/data/surveys/surveys';
-import { useSave } from '@/data/useSave';
+import { loadQuestionResults, loadSurveyNumbers, surveysQuery } from '@/data/surveys/surveys';
+import type { LoadedSurvey, SurveyNumbers } from '@/data/surveys/surveys';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
@@ -55,41 +56,40 @@ const loadConSurvey = async (eventId: number): Promise<LoadedConSurvey | null> =
 
 // The survey after a con, for its own "Enquête" page: whether it takes answers as it was when this loaded, how many
 // answered, every question with how many picked each choice or its first answers, and how many different members were
-// scanned (who the survey was for); null while no survey about the con was sent. Sending it from "Na afloop" loads it
-// again under 'surveys'.
+// scanned (who the survey was for); null while no survey about the con was sent. Sending it loads it again under
+// 'surveys'.
 export const conSurveyQuery = (eventId: number) => queryOptions({
 	queryKey: ['surveys', 'con', eventId],
 	queryFn: () => loadConSurvey(eventId),
 });
 
-// The survey for the dialog, with the number of its questions.
-export type SurveyToSend = {
-	survey: Tables<'surveys'>;
-	questionCount: number;
+// What "Nieuwe enquête" opens with on a con's "Na afloop": every survey to copy, and the one about the latest edition
+// of the same convention before this con, chosen already; none when the con has no convention or those editions had no
+// survey.
+export type NewConSurvey = {
+	items: LoadedSurvey[];
+	chosenId?: number;
 };
 
-// The survey "Enquête versturen" opens with, loaded by the click on "Een enquête?" right after it was made, so the
-// dialog does not change while it is open.
-export const loadSurveyToSend = async (surveyId: number): Promise<SurveyToSend> => {
-	const { data } = await getSupabase().from('surveys').select('*').eq('id', surveyId).single().throwOnError();
-	const pages = data.pages as StoredSurveyPage[];
+// Loaded by the click on "Een enquête?", so the dialog does not change while it is open. The surveys are the list of
+// "Inhoud › Enquêtes", from the cache when it is fresh.
+export const loadNewConSurvey = async (client: QueryClient, event: EventRow, conventionId: number | null): Promise<NewConSurvey> => {
+	const items = await client.query(surveysQuery());
+
+	if (conventionId === null) {
+		return { items };
+	}
+
+	const { data } = await getSupabase()
+		.from('surveys')
+		.select('id, events!inner (starts_at, con_editions!inner (convention_id))')
+		.eq('events.con_editions.convention_id', conventionId)
+		.lt('events.starts_at', event.starts_at)
+		.throwOnError();
+	const newestFirst = data.toSorted((first, second) => second.events.starts_at.localeCompare(first.events.starts_at));
 
 	return {
-		survey: data,
-		questionCount: pages.flatMap((page) => page.questions).length,
+		items,
+		chosenId: newestFirst[0]?.id,
 	};
 };
-
-const createConSurvey = async (eventId: number): Promise<number> => {
-	const { data } = await getSupabase().rpc('create_con_survey', { target_event: eventId }).throwOnError();
-
-	return data;
-};
-
-// Makes the survey of a con from its template: "Een enquête?" on "Na afloop". It returns the new survey's id; the page
-// then loads it into the send dialog. The new draft also shows in "Inhoud › Enquêtes", so that list loads again.
-export const useCreateConSurvey = () => useSave({
-	save: createConSurvey,
-	failure: 'De enquête is niet gemaakt. Probeer het opnieuw.',
-	refresh: [['surveys']],
-});

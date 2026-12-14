@@ -17,7 +17,7 @@ import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import type { Rank } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { buildDossierUrl } from '@/lib/members/buildMemberUrls';
-import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
+import type { ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // A member a search found.
 export type FoundMember = {
@@ -191,12 +191,13 @@ export const linkedMemberSearchQuery = (query: string, exceptId: number) => {
 	});
 };
 
-// The members in the Discord server whose Discord name is exactly one of `handles`, by that name, each as the line of
-// who sent a form in "Berichten › Formulieren": their face and their name in Leden, since when they are a member
-// (when they joined the server, or else when the dashboard first knew them) and their Discord name, and the way to
-// their dossier. It comes from the member's own row, so it follows their profile. No names, no call.
-export const loadMembersByHandle = async (handles: string[]): Promise<Map<string, PeopleListItem>> => {
-	const members = new Map<string, PeopleListItem>();
+// The members in the Discord server whose Discord name is exactly one of `handles`, by that name, each as a click on
+// the name of who sent a form in "Berichten › Formulieren" shows them: their face and their name in Leden, their
+// Discord name and since when they are a member (when they joined the server, or else when the dashboard first knew
+// them), and the way to their dossier. It comes from the member's own row, so it follows their
+// profile. No names, no call.
+export const loadMembersByHandle = async (handles: string[]): Promise<Map<string, ConversationMember>> => {
+	const members = new Map<string, ConversationMember>();
 
 	if (handles.length === 0) {
 		return members;
@@ -211,17 +212,19 @@ export const loadMembersByHandle = async (handles: string[]): Promise<Map<string
 
 	for (const member of data) {
 		members.set(member.discord_handle, {
-			key: 'member',
-			avatar: { src: member.discord_avatar_url ?? undefined },
 			name: member.display_name ?? member.discord_name,
-			sub: `Lid sinds ${formatDate(member.joined_at ?? member.created_at, 'year')} · @${member.discord_handle}`,
-			actions: [
+			avatar: { src: member.discord_avatar_url ?? undefined },
+			facts: [
 				{
-					value: 'Bekijk in Leden',
-					url: buildDossierUrl(member.id),
-					variant: 'secondary',
+					label: 'Discord',
+					value: `@${member.discord_handle}`,
+				},
+				{
+					label: 'Lid sinds',
+					value: formatDate(member.joined_at ?? member.created_at, 'monthWithYear'),
 				},
 			],
+			url: buildDossierUrl(member.id),
 		});
 	}
 
