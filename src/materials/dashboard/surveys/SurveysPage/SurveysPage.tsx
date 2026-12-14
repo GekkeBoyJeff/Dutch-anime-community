@@ -2,14 +2,14 @@
 
 // SurveysPage is "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/: every survey with its status, how many answered
 // and when it closes. A row opens the survey (a draft in its editor, a sent one at its results); "Nieuwe enquête" makes
-// a draft and opens it.
+// a draft and opens it in its editor.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
 import { surveysQuery, useCreateSurvey } from '@/data/surveys/surveys';
 import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
-import { buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
+import { buildSurveyEditorUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import { getSurveyStatusTag } from '@/lib/surveys/surveyStatus';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -35,8 +35,8 @@ const formatClosingDay = (closesOn: string): string => {
 	return formatDate(day, 'shortDay');
 };
 
-// One survey as a row of the list: its title (leading to it), its status, how many answered and when it closes; on a
-// phone the last two under the title.
+// One survey as a row of the list: its title (leading to its editor while it is a draft, else to its results), its
+// status, how many answered and when it closes; on a phone the last two under the title.
 const toSurveyRow = (survey: Tables<'surveys'>): DataTableItem => {
 	const status = getSurveyStatusTag(survey);
 	const closingDay = formatClosingDay(survey.closes_on);
@@ -47,7 +47,7 @@ const toSurveyRow = (survey: Tables<'surveys'>): DataTableItem => {
 			{
 				kind: 'title',
 				value: survey.title,
-				url: buildSurveyPageUrl(survey.id),
+				url: survey.status === 'draft' ? buildSurveyEditorUrl(survey.id) : buildSurveyPageUrl(survey.id),
 				summary: `${survey.response_count} antwoorden · ${closingDay}`,
 			},
 			{
@@ -73,7 +73,7 @@ const SurveysPage = () => {
 	const surveys = useQuery(surveysQuery());
 	const create = useCreateSurvey();
 
-	const handleCreate = () => create.mutate(undefined, { onSuccess: (surveyId) => router.push(buildSurveyPageUrl(surveyId)) });
+	const handleCreate = () => create.mutate(undefined, { onSuccess: (surveyId) => router.push(buildSurveyEditorUrl(surveyId)) });
 
 	return (
 		<DashboardPage

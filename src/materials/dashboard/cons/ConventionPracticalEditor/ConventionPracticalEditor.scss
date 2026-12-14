@@ -38,10 +38,6 @@
 				min-inline-size: 0;
 
 				.text-input {
-					--field-control-shadow: none;
-					--field-control-shadow-hover: none;
-
-					padding-inline: spacing(xs);
 					font-weight: $weight-semibold;
 				}
 			}
@@ -59,11 +55,7 @@
 			gap: spacing(m);
 
 			.convention-practical-editor-label {
-				--field-control-shadow: none;
-				--field-control-shadow-hover: none;
-
 				flex: 0 0 7rem;
-				padding-inline: spacing(xs);
 				color: $color-secondary;
 				@include type(small);
 			}

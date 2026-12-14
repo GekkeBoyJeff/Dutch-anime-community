@@ -2,9 +2,9 @@
 
 // Menu is a short list that opens from one element, the round ⋯ button or the one put in it: actions, links or a
 // choice, as rows. An action that removes something comes last, in red ("Verwijderen"); a setting that is on or off
-// shows a switch ("Staff ziet dit"); a choice ticks the picked item (the access of a role in "Beheer"), may have a small
-// heading above it, and actions after it below a line (the closing of an answer in "Berichten"); a choice of colours
-// shows them as a grid of round swatches.
+// shows a switch ("Staff ziet dit"); a choice ticks the picked item (the access of a role in "Beheer"); a choice of
+// colours shows them as a grid of round swatches. Any of them may have a small heading above its items ("Toevoegen aan
+// pagina 3"), and more actions after them below a line (the closing of an answer in "Berichten").
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
@@ -54,10 +54,10 @@ export type MenuProps = {
 	items: MenuItem[];
 	// Makes the menu a choice: the label of the picked item, which gets a tick ("Lezen").
 	value?: string;
-	// For a choice: a small heading above its items, which says what is chosen ("Afsluiting van dit antwoord"). Defaults
-	// to none.
+	// A small heading above the items, which says what is chosen ("Afsluiting van dit antwoord") or where the actions
+	// work ("Toevoegen aan pagina 3"). Defaults to none.
 	heading?: string;
-	// For a choice: actions and links after its items, below a line ("Aanpassen in deze mail"). Defaults to none.
+	// More actions and links after the items, below a line ("Aanpassen in deze mail"). Defaults to none.
 	actions?: MenuItem[];
 	// The one element that opens the menu, such as a cell of a table: Base UI gives it the menu's behaviour. Defaults
 	// to the round ⋯ button.
@@ -95,7 +95,14 @@ type MenuChoiceProps = {
 	onValueChange?: (value: string) => void;
 };
 
+type MenuActionProps = {
+	// The action, link or setting to show.
+	item: MenuItem;
+};
+
 type MenuActionsProps = {
+	// A small heading above the actions, which says where they work. Defaults to none.
+	heading?: string;
 	// The actions and links, top to bottom.
 	items: MenuItem[];
 };
@@ -105,9 +112,9 @@ type MenuListProps = {
 	items: MenuItem[];
 	// The label of the picked item, for a choice. Leave it out for a menu of actions or pages.
 	value?: string;
-	// For a choice: the small heading above it.
+	// The small heading above the items.
 	heading?: string;
-	// For a choice: the actions after it, below a line.
+	// The actions after the items, below a line.
 	actions?: MenuItem[];
 	// Called with the label of the item picked in a choice.
 	onValueChange?: (value: string) => void;
@@ -195,70 +202,91 @@ const MenuChoice = ({
 	</BaseMenu.RadioGroup>
 );
 
-// The items of a menu of actions and links: a link goes to its page, an action calls its onClick, and a setting flips
+// One item of a menu of actions and links: a link goes to its page, an action calls its onClick, and a setting flips
 // its switch.
-const MenuActions = ({ items }: MenuActionsProps) => (
-	<>
-		{items.map((item) => {
-			const className = classNames('menu-item', item.isDanger && 'is-danger', item.checked !== undefined && 'has-switch');
+const MenuAction = ({ item }: MenuActionProps) => {
+	const className = classNames('menu-item', item.isDanger && 'is-danger', item.checked !== undefined && 'has-switch');
 
-			if (item.checked !== undefined) {
-				// Base UI's checkbox item has the menuitemcheckbox role, so a screen reader says whether it is on.
-				return (
-					<BaseMenu.CheckboxItem
-						key={item.label}
-						label={item.label}
-						checked={item.checked}
-						disabled={item.disabled}
-						className={className}
-						onClick={item.onClick}
-					>
-						<MenuItemContent item={item} />
-						<span
-							className="menu-item-switch"
-							// Marked the way Base UI marks the track and thumb of Switch, so both share one look.
-							data-checked={item.checked ? '' : undefined}
-							aria-hidden="true"
-						>
-							<span
-								className="menu-item-switch-thumb"
-								data-checked={item.checked ? '' : undefined}
-							/>
-						</span>
-					</BaseMenu.CheckboxItem>
-				);
-			}
-
-			if (item.url) {
-				// A link item leaves its menu open after a click (Base UI's default); a menu that stays on screen while
-				// the next page loads would then stay open over it.
-				return (
-					<BaseMenu.LinkItem
-						key={item.label}
-						label={item.label}
-						closeOnClick
-						className={className}
-						render={<Interactive url={item.url} />}
-					>
-						<MenuItemContent item={item} />
-					</BaseMenu.LinkItem>
-				);
-			}
-
-			return (
-				<BaseMenu.Item
-					key={item.label}
-					label={item.label}
-					disabled={item.disabled}
-					className={className}
-					onClick={item.onClick}
+	if (item.checked !== undefined) {
+		// Base UI's checkbox item has the menuitemcheckbox role, so a screen reader says whether it is on.
+		return (
+			<BaseMenu.CheckboxItem
+				label={item.label}
+				checked={item.checked}
+				disabled={item.disabled}
+				className={className}
+				onClick={item.onClick}
+			>
+				<MenuItemContent item={item} />
+				<span
+					className="menu-item-switch"
+					// Marked the way Base UI marks the track and thumb of Switch, so both share one look.
+					data-checked={item.checked ? '' : undefined}
+					aria-hidden="true"
 				>
-					<MenuItemContent item={item} />
-				</BaseMenu.Item>
-			);
-		})}
-	</>
-);
+					<span
+						className="menu-item-switch-thumb"
+						data-checked={item.checked ? '' : undefined}
+					/>
+				</span>
+			</BaseMenu.CheckboxItem>
+		);
+	}
+
+	if (item.url) {
+		// A link item leaves its menu open after a click (Base UI's default); a menu that stays on screen while the next
+		// page loads would then stay open over it.
+		return (
+			<BaseMenu.LinkItem
+				label={item.label}
+				closeOnClick
+				className={className}
+				render={<Interactive url={item.url} />}
+			>
+				<MenuItemContent item={item} />
+			</BaseMenu.LinkItem>
+		);
+	}
+
+	return (
+		<BaseMenu.Item
+			label={item.label}
+			disabled={item.disabled}
+			className={className}
+			onClick={item.onClick}
+		>
+			<MenuItemContent item={item} />
+		</BaseMenu.Item>
+	);
+};
+
+// The items of a menu of actions and links, with the heading above them when there is one. Base UI ties the heading to
+// the items under it as their name.
+const MenuActions = ({
+	heading,
+	items,
+}: MenuActionsProps) => {
+	if (!heading) {
+		return items.map((item) => (
+			<MenuAction
+				key={item.label}
+				item={item}
+			/>
+		));
+	}
+
+	return (
+		<BaseMenu.Group>
+			<BaseMenu.GroupLabel className="menu-heading">{heading}</BaseMenu.GroupLabel>
+			{items.map((item) => (
+				<MenuAction
+					key={item.label}
+					item={item}
+				/>
+			))}
+		</BaseMenu.Group>
+	);
+};
 
 // The list that opens against the menu's own element: its items as actions, links or a choice.
 const MenuList = ({
@@ -286,21 +314,25 @@ const MenuList = ({
 					className={classNames('menu', hasSwatches && 'has-swatches')}
 					data-colorset="white"
 				>
-					{value !== undefined && (
+					{value !== undefined ? (
 						<MenuChoice
 							heading={heading}
 							items={items}
 							value={value}
 							onValueChange={onValueChange}
 						/>
+					) : (
+						<MenuActions
+							heading={heading}
+							items={items}
+						/>
 					)}
-					{value !== undefined && actions && (
+					{actions && (
 						<>
 							<BaseMenu.Separator className="menu-separator" />
 							<MenuActions items={actions} />
 						</>
 					)}
-					{value === undefined && <MenuActions items={items} />}
 				</BaseMenu.Popup>
 			</BaseMenu.Positioner>
 		</BaseMenu.Portal>

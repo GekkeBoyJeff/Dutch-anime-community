@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import {
-	QUESTIONS,
+	PAGES,
 	SURVEY,
 	SURVEY_ANSWERS,
 } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
@@ -21,7 +21,7 @@ const meta: Meta<typeof SurveyResults> = {
 		msw: SURVEY_ANSWERS,
 		docs: {
 			description: {
-				component: 'A sent survey, in three tabs: "Resultaten" with the numbers and per question its bars or first open answers, "Vragen" with what was asked, and "Wie" with who answered with a name (only with edit access to "Inhoud"). Pick the tab with `part`.',
+				component: 'A sent survey, in three tabs: "Resultaten" with the numbers and per question its bars or first open answers, "Vragen" with its pages and what was asked on them, and "Wie" with who answered with a name (only with edit access to "Inhoud"). Pick the tab with `part`.',
 			},
 			story: {
 				inline: false,
@@ -31,7 +31,7 @@ const meta: Meta<typeof SurveyResults> = {
 	},
 	args: {
 		survey: SURVEY,
-		questions: QUESTIONS,
+		pages: PAGES,
 		part: 'resultaten',
 		canEdit: true,
 	},

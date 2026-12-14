@@ -1,5 +1,5 @@
 // SurveyResults is a sent survey, in three tabs: "Resultaten" with the numbers and per question its bars or first open
-// answers, "Vragen" with what was asked, and "Wie" with who answered with a name. Its page holds the header with
+// answers, "Vragen" with its pages and what was asked on them, and "Wie" with who answered with a name. Its page holds the header with
 // "Exporteren" and "Sluiten".
 
 import { useQuery } from '@tanstack/react-query';
@@ -8,7 +8,7 @@ import { surveyResultsQuery } from '@/data/surveys/surveys';
 import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { calculatePercent } from '@/lib/calculatePercent';
 import type { SurveyResultsPart } from '@/lib/surveys/buildSurveyUrls';
-import type { SurveyQuestion } from '@/lib/surveys/surveyPages';
+import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Stack from '@/materials/basics/Stack/Stack';
@@ -18,7 +18,7 @@ import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
-import SurveyQuestionList from '@/materials/dashboard/surveys/SurveyQuestionList/SurveyQuestionList';
+import SurveyPageList from '@/materials/dashboard/surveys/SurveyPageList/SurveyPageList';
 import SurveyResultCard from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { Tables } from '@/types/database.types';
@@ -26,8 +26,8 @@ import type { Tables } from '@/types/database.types';
 export type SurveyResultsProps = {
 	// The sent survey.
 	survey: Tables<'surveys'>;
-	// Its questions, in order, for "Vragen".
-	questions: SurveyQuestion[];
+	// Its pages with their questions, in order, for "Vragen".
+	pages: StoredSurveyPage[];
 	// The tab that is open.
 	part: SurveyResultsPart;
 	// Edit access to "Inhoud": also the "Wie" tab (who answered with a name). With read access the numbers and the
@@ -198,7 +198,7 @@ const SurveyPeopleTable = ({ numbers }: SurveyPeopleTableProps) => (
 // questions. "Wie" names who answered with a Discord name or logged in, and counts the anonymous answers.
 const SurveyResults = ({
 	survey,
-	questions,
+	pages,
 	part,
 	canEdit,
 }: SurveyResultsProps) => {
@@ -208,7 +208,7 @@ const SurveyResults = ({
 		<>
 			{part === 'vragen' && (
 				<Card variant="outline">
-					<SurveyQuestionList items={questions} />
+					<SurveyPageList items={pages} />
 				</Card>
 			)}
 
