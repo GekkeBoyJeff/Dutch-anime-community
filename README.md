@@ -152,6 +152,7 @@ npm run db:types             # src/types/database.types.ts from the local databa
 | `npm run build-storybook` | Storybook as a static site, as it is deployed |
 | `npm run images` | the widths of the photos in `public/media`, after adding or replacing one |
 | `npm run pictionary` | Anime Pictionary's catalog in `public/apps/pictionary`, from AniList |
+| `npm run mail-banner` | the picture with DAC's name under the closing of a mail from "Berichten" (then deploy mail-sync) |
 | `npm run db:types` | the database's TypeScript types, from the local database |
 
 ## Where things are

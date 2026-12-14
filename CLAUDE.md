@@ -149,6 +149,7 @@ npm run names             # the Dutch-names check alone (scripts/checkNames.mjs)
 npm run storybook         # the component library on :6006
 npm run images            # make the widths of the photos in public/media, after adding or replacing one
 npm run pictionary        # build Pictionary's anime catalog in public/apps/pictionary from AniList
+npm run mail-banner       # make the picture with DAC's name under a mail's closing, then deploy mail-sync
 npm run db:types          # the TypeScript types from the local database
 supabase db start         # the local database only (after colima start)
 supabase db reset         # rebuild the local database from supabase/migrations

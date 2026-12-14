@@ -1,7 +1,8 @@
 // What: the team's answers: sending the ones written in "Berichten" over SMTP, and putting each sent answer in the
-// mailbox's Sent folder (IMAP APPEND), as any mail client does. An answer with formatting or a closing goes out as text
-// and as HTML: the answer with its bold, italic and links, the closing, and DAC's logo under the closing; one with
-// neither as text only. Its files go along as attachments, from the Storage bucket mail-answer-files, until the answer
+// mailbox's Sent folder (IMAP APPEND), as any mail client does. Every answer opens with the line above which a reply
+// is typed, so the dashboard shows its reply as a chat. An answer with formatting or a
+// closing goes out as text and as HTML: the answer with its bold, italic and links, the closing, and under it a picture
+// with DAC's leaves and name on yellow; one with neither as text only. Its files go along as attachments, from the Storage bucket mail-answer-files, until the answer
 // is in Sent: from then on each file is a part of the mail there, which mail-attachment opens like the file of any mail,
 // and it leaves the bucket.
 // Why: an answer must be in the mailbox too, so webmail shows the whole conversation. Its Message-ID and date are fixed
@@ -21,8 +22,8 @@ import MailComposer from 'npm:nodemailer@10.3.1/lib/mail-composer';
 import sanitizeHtml from 'npm:sanitize-html@2.18.2';
 
 import type { MailSettings } from '../_shared/mailServer.ts';
-import { DAC_LOGO_PNG } from './dacLogo.ts';
 import type { MailFolder, SupabaseAdmin } from './folders.ts';
+import { MAIL_BANNER_HEIGHT, MAIL_BANNER_PNG, MAIL_BANNER_WIDTH } from './mailBanner.ts';
 import { findMailFiles } from './serverChanges.ts';
 
 // A file of an answer: in the bucket (storage_path) until the answer is in Sent.
@@ -58,10 +59,16 @@ const ANSWER_FILES_BUCKET = 'mail-answer-files';
 // How many answers one run sends, and puts in Sent, per mailbox; the rest follows a minute later.
 const BATCH_SIZE = 25;
 
-// The Content-ID of the logo inside the mail, and the picture under the closing that points at it, at half its pixels
-// so it stays sharp on a sharp screen.
-const LOGO_CID = 'dac-logo@dutchanimecommunity.nl';
-const LOGO_HTML = `<p><img src="cid:${LOGO_CID}" alt="Dutch Anime Community" width="64" height="64"></p>`;
+// The Content-ID of the picture with DAC's name inside the mail, and the picture under the closing that points at it,
+// at half its pixels so it stays sharp on a sharp screen.
+const BANNER_CID = 'dutch-anime-community@dutchanimecommunity.nl';
+const BANNER_HTML = `<p><img src="cid:${BANNER_CID}" alt="Dutch Anime Community" width="${MAIL_BANNER_WIDTH}" height="${MAIL_BANNER_HEIGHT}"></p>`;
+// The line above which a reply is typed: the dashboard cuts a reply there (REPLY_MARKER in
+// src/lib/messages/replyMarker.ts, which this must equal). In the HTML small and grey, so it reads as a hint and not as
+// part of the answer.
+const REPLY_MARKER = '##- Typ je antwoord boven deze regel -##';
+const MARKER_HTML = `<p style="color:#8a8a8a;font-size:12px;margin:0 0 16px">${REPLY_MARKER}</p>`;
+const MARKER_TEXT = `${REPLY_MARKER}\n\n`;
 
 // What an answer and its closing may hold in the mail: lines, bold, italic, and links to a web page over https or an
 // e-mail address, the same as their fields in the dashboard let through. A link to any other address keeps its words
@@ -138,10 +145,10 @@ const loadAnswerFiles = async (admin: SupabaseAdmin, answer: Answer) => {
 	return attachments;
 };
 
-// The whole mail of an answer, with the files given. An answer of plain text without a closing is text only; otherwise
-// a text part (the answer, a blank line, the closing) and an HTML part (the answer with its formatting, or its text as
-// HTML; the cleaned closing and DAC's logo, which travels inside the mail). Its files go along as attachments either
-// way.
+// The whole mail of an answer, with the files given, each part opening with the line above which a reply is typed. An
+// answer of plain text without a closing is text only; otherwise a text part (the answer, a blank line, the closing)
+// and an HTML part (the answer with its formatting, or its text as HTML; the cleaned closing and the picture with DAC's
+// name, which travels inside the mail). Its files go along as attachments either way.
 const composeAnswer = (answer: Answer, from: string, files: ReturnType<typeof toMailFile>[]): Promise<Buffer> => {
 	const headers = {
 		from: `Dutch Anime Community <${from}>`,
@@ -156,7 +163,7 @@ const composeAnswer = (answer: Answer, from: string, files: ReturnType<typeof to
 	if (!answer.html && !answer.closing) {
 		return new MailComposer({
 			...headers,
-			text: answer.body,
+			text: `${MARKER_TEXT}${answer.body}`,
 			attachments: files,
 		}).compile().build();
 	}
@@ -166,22 +173,22 @@ const composeAnswer = (answer: Answer, from: string, files: ReturnType<typeof to
 	if (!answer.closing) {
 		return new MailComposer({
 			...headers,
-			text: answer.body,
-			html: `<!DOCTYPE html><html><body>${answerHtml}</body></html>`,
+			text: `${MARKER_TEXT}${answer.body}`,
+			html: `<!DOCTYPE html><html><body>${MARKER_HTML}${answerHtml}</body></html>`,
 			attachments: files,
 		}).compile().build();
 	}
 
 	return new MailComposer({
 		...headers,
-		text: `${answer.body}\n\n${closingToText(answer.closing)}`,
-		html: `<!DOCTYPE html><html><body>${answerHtml}${cleanMailHtml(answer.closing)}${LOGO_HTML}</body></html>`,
+		text: `${MARKER_TEXT}${answer.body}\n\n${closingToText(answer.closing)}`,
+		html: `<!DOCTYPE html><html><body>${MARKER_HTML}${answerHtml}${cleanMailHtml(answer.closing)}${BANNER_HTML}</body></html>`,
 		attachments: [
 			{
-				filename: 'dac-logo.png',
-				content: DAC_LOGO_PNG,
+				filename: 'dutch-anime-community.png',
+				content: MAIL_BANNER_PNG,
 				encoding: 'base64',
-				cid: LOGO_CID,
+				cid: BANNER_CID,
 			},
 			...files,
 		],
@@ -193,7 +200,7 @@ const buildAnswer = async (admin: SupabaseAdmin, answer: Answer, from: string): 
 
 // Where each file of an answer is in its mail, as IMAP numbers the parts, oldest file first. The mail is built again
 // with a byte in place of each file: where a part sits depends on the parts before it, never on their bytes, so this
-// also works for a file that already left the bucket. The DAC logo is a picture inside the text, not a file.
+// also works for a file that already left the bucket. The picture with DAC's name is inside the text, not a file.
 const findAnswerFileParts = async (answer: Answer, from: string): Promise<string[]> => {
 	const files = answer.files.toSorted((first, second) => first.id - second.id);
 	const standIns = files.map((file) => toMailFile(file, Buffer.from([0])));

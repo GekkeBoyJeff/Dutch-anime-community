@@ -87,14 +87,17 @@ const findFilesProblem = (files: File[]): string | undefined => {
 	return undefined;
 };
 
-// DAC's logo, which is always under a closing, as mail-sync sends it.
-const AnswerClosingLogo = () => (
+// The picture with DAC's leaves and name on yellow, which is always under a closing, as mail-sync sends it: at its size
+// in the mail, or smaller where the space is narrower.
+const AnswerClosingBanner = () => (
 	<Media
 		variant="plain"
-		src="/media/dac-logo.svg"
-		alt="Logo van de Dutch Anime Community"
-		size={24}
-		ratio="1by1"
+		src="/media/mail-banner.png"
+		alt="Dutch Anime Community"
+		size={349}
+		// Media has no ratio of this picture's shape, 349 by 80: the stylesheet gives it that shape, and fit shows all of it.
+		ratio="3by1"
+		mode="fit"
 	/>
 );
 
@@ -137,7 +140,8 @@ type ChangedClosingProps = {
 	onReset: () => void;
 };
 
-// A closing changed in this mail only, to type in place under the answer, with "Terugzetten" and DAC's logo under it.
+// A closing changed in this mail only, to type in place under the answer, with "Terugzetten", and under it the picture
+// with DAC's leaves and name.
 const ChangedClosing = ({
 	value,
 	onValueChange,
@@ -159,7 +163,7 @@ const ChangedClosing = ({
 			ariaLabel={CLOSING_HEADING}
 			variant="plain"
 		/>
-		<AnswerClosingLogo />
+		<AnswerClosingBanner />
 	</div>
 );
 
@@ -180,8 +184,9 @@ type AnswerClosingSheetProps = {
 	onClose: () => void;
 };
 
-// On a phone, the choice of a closing as a sheet from the bottom: the closing that goes out, with DAC's logo, and a
-// button for each other closing, for "Aanpassen in deze mail" and for "Naar Afsluiting".
+// On a phone, the choice of a closing as a sheet from the bottom: the closing that goes out, with the picture of DAC's
+// leaves and name under it, and a button for each other closing, for "Aanpassen in deze mail" and for "Naar
+// Afsluiting".
 const AnswerClosingSheet = ({
 	open,
 	choice,
@@ -204,7 +209,7 @@ const AnswerClosingSheet = ({
 					value={closing}
 					size="small"
 				/>
-				<AnswerClosingLogo />
+				<AnswerClosingBanner />
 			</div>
 		)}
 		<div className="message-answer-field-sheet-actions">

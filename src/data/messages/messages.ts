@@ -11,6 +11,7 @@ import type { QueryData } from '@supabase/supabase-js';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { buildDossierUrl } from '@/lib/members/buildMemberUrls';
+import { cutQuotedReply } from '@/lib/messages/replyMarker';
 import { toPlainText } from '@/lib/messages/toPlainText';
 import type { ConversationItem, ConversationItemState, ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
@@ -121,12 +122,13 @@ export const toAnswerItem = (answer: ConversationMailRow, ownMemberId: number, w
 	};
 };
 
-// A mail that came in as a bubble: who sent it, when, what they wrote, and the files that came with it.
+// A mail that came in as a bubble: who sent it, when, what they wrote (without the quote of an earlier mail, so the
+// conversation reads as a chat), and the files that came with it.
 export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem => ({
 	key: `mail-${mail.id}`,
 	author: mail.from_name ?? mail.from_address,
 	at: mail.sent_or_received_at,
-	text: mail.body,
+	text: cutQuotedReply(mail.body),
 	state: 'received',
 	attachments: mail.attachments,
 });
@@ -265,8 +267,8 @@ const uploadAnswerFiles = async (ownMemberId: number, files: File[]) => {
 // Stores an answer with its formatting, its closing and its files through reply_to_message(): the answer field at the
 // bottom of every open conversation. The files are uploaded first. The database puts the answer in its conversation,
 // from the conversation's mailbox (a form's from contact@), and marks what it answers read; the Edge Function mail-sync
-// then sends it over SMTP within a minute, with its files, and the closing and DAC's logo under it. The bubble that says
-// "Wordt verstuurd" is the only sign it worked.
+// then sends it over SMTP within a minute, with its files, the line above which a reply is typed, and the closing with
+// the picture of DAC's name under it. The bubble that says "Wordt verstuurd" is the only sign it worked.
 export const useSendReply = () => useSave({
 	save: async ({ target, ownMemberId, html, closing, files }: NewReply) => {
 		const uploaded = await uploadAnswerFiles(ownMemberId, files);
