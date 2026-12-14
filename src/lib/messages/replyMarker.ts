@@ -1,10 +1,9 @@
-// What: the line at the top of every answer from "Berichten", above which a reply is typed, and the cut of a mail that
-// came in to what was typed in it: everything from the quote of an earlier mail on goes, from its text
-// (cutQuotedReply) and from its HTML (cutQuotedHtml).
+// What: the cut of a mail that came in to what was typed in it: everything from the quote of an earlier mail on goes,
+// from its text (cutQuotedReply) and from its HTML (cutQuotedHtml).
 // Why: a mail app sends a reply with the whole earlier mail quoted under it, and "Berichten" shows a conversation as a
 // chat, without remnants of earlier answers. The whole mail stays stored; only its bubble is cut, so a mail that came
-// in before this cut existed reads as a chat too. mail-sync puts the same line at the top of an answer
-// (supabase/functions/mail-sync/answers.ts), and the closing's preview shows it.
+// in before this cut existed reads as a chat too. REPLY_MARKER is the line answers from "Berichten" opened with for a
+// while, above which a reply was typed; a reply to such an answer is still cut there.
 // Use: text: cutQuotedReply(mail.body), html: cutQuotedHtml(mail.html)
 
 export const REPLY_MARKER = '##- Typ je antwoord boven deze regel -##';

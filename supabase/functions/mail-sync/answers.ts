@@ -1,10 +1,9 @@
 // What: the team's answers: sending the ones written in "Berichten" over SMTP, and putting each sent answer in the
-// mailbox's Sent folder (IMAP APPEND), as any mail client does. Every answer opens with the line above which a reply
-// is typed, so the dashboard shows its reply as a chat. An answer with formatting or a
-// closing goes out as text and as HTML: the answer with its bold, italic and links, the closing, and under it a picture
-// with DAC's leaves and name on yellow; one with neither as text only. Its files go along as attachments, from the Storage bucket mail-answer-files, until the answer
-// is in Sent: from then on each file is a part of the mail there, which mail-attachment opens like the file of any mail,
-// and it leaves the bucket.
+// mailbox's Sent folder (IMAP APPEND), as any mail client does. An answer with formatting or a closing goes out as text
+// and as HTML: the answer with its bold, italic and links, the closing, and under it a picture with DAC's leaves and
+// name on yellow; one with neither as text only. Its files go along as attachments, from the Storage bucket
+// mail-answer-files, until the answer is in Sent: from then on each file is a part of the mail there, which
+// mail-attachment opens like the file of any mail, and it leaves the bucket.
 // Why: an answer must be in the mailbox too, so webmail shows the whole conversation. Its Message-ID and date are fixed
 // before it is sent, and the mail is built from the stored row both times, so what lands in Sent is the mail that
 // went out, also when a later run puts in Sent an answer an earlier run sent. The answer's HTML and its closing come
@@ -63,12 +62,6 @@ const BATCH_SIZE = 25;
 // at half its pixels so it stays sharp on a sharp screen.
 const BANNER_CID = 'dutch-anime-community@dutchanimecommunity.nl';
 const BANNER_HTML = `<p><img src="cid:${BANNER_CID}" alt="Dutch Anime Community" width="${MAIL_BANNER_WIDTH}" height="${MAIL_BANNER_HEIGHT}"></p>`;
-// The line above which a reply is typed: the dashboard cuts a reply there (REPLY_MARKER in
-// src/lib/messages/replyMarker.ts, which this must equal). In the HTML small and grey, so it reads as a hint and not as
-// part of the answer.
-const REPLY_MARKER = '##- Typ je antwoord boven deze regel -##';
-const MARKER_HTML = `<p style="color:#8a8a8a;font-size:12px;margin:0 0 16px">${REPLY_MARKER}</p>`;
-const MARKER_TEXT = `${REPLY_MARKER}\n\n`;
 
 // What an answer and its closing may hold in the mail: lines, bold, italic, and links to a web page over https or an
 // e-mail address, the same as their fields in the dashboard let through. A link to any other address keeps its words
@@ -145,8 +138,7 @@ const loadAnswerFiles = async (admin: SupabaseAdmin, answer: Answer) => {
 	return attachments;
 };
 
-// The whole mail of an answer, with the files given, each part opening with the line above which a reply is typed. An
-// answer of plain text without a closing is text only; otherwise a text part (the answer, a blank line, the closing)
+// The whole mail of an answer, with the files given. An answer of plain text without a closing is text only; otherwise a text part (the answer, a blank line, the closing)
 // and an HTML part (the answer with its formatting, or its text as HTML; the cleaned closing and the picture with DAC's
 // name, which travels inside the mail). Its files go along as attachments either way.
 const composeAnswer = (answer: Answer, from: string, files: ReturnType<typeof toMailFile>[]): Promise<Buffer> => {
@@ -163,7 +155,7 @@ const composeAnswer = (answer: Answer, from: string, files: ReturnType<typeof to
 	if (!answer.html && !answer.closing) {
 		return new MailComposer({
 			...headers,
-			text: `${MARKER_TEXT}${answer.body}`,
+			text: answer.body,
 			attachments: files,
 		}).compile().build();
 	}
@@ -173,16 +165,16 @@ const composeAnswer = (answer: Answer, from: string, files: ReturnType<typeof to
 	if (!answer.closing) {
 		return new MailComposer({
 			...headers,
-			text: `${MARKER_TEXT}${answer.body}`,
-			html: `<!DOCTYPE html><html><body>${MARKER_HTML}${answerHtml}</body></html>`,
+			text: answer.body,
+			html: `<!DOCTYPE html><html><body>${answerHtml}</body></html>`,
 			attachments: files,
 		}).compile().build();
 	}
 
 	return new MailComposer({
 		...headers,
-		text: `${MARKER_TEXT}${answer.body}\n\n${closingToText(answer.closing)}`,
-		html: `<!DOCTYPE html><html><body>${MARKER_HTML}${answerHtml}${cleanMailHtml(answer.closing)}${BANNER_HTML}</body></html>`,
+		text: `${answer.body}\n\n${closingToText(answer.closing)}`,
+		html: `<!DOCTYPE html><html><body>${answerHtml}${cleanMailHtml(answer.closing)}${BANNER_HTML}</body></html>`,
 		attachments: [
 			{
 				filename: 'dutch-anime-community.png',

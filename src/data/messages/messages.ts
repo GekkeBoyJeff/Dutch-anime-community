@@ -281,8 +281,8 @@ const uploadAnswerFiles = async (ownMemberId: number, files: File[]) => {
 // Stores an answer with its formatting, its closing and its files through reply_to_message(): the answer field at the
 // bottom of every open conversation. The files are uploaded first. The database puts the answer in its conversation,
 // from the conversation's mailbox (a form's from contact@), and marks what it answers read; the Edge Function mail-sync
-// then sends it over SMTP within a minute, with its files, the line above which a reply is typed, and the closing with
-// the picture of DAC's name under it. The bubble that says "Wordt verstuurd" is the only sign it worked.
+// then sends it over SMTP within a minute, with its files, and the closing with the picture of DAC's name under it. The
+// bubble that says "Wordt verstuurd" is the only sign it worked.
 export const useSendReply = () => useSave({
 	save: async ({ target, ownMemberId, html, closing, files }: NewReply) => {
 		const uploaded = await uploadAnswerFiles(ownMemberId, files);

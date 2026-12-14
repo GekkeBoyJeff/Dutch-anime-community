@@ -183,13 +183,9 @@
 				}
 			}
 
-			.mail-closing-mail-marker {
-				margin-block-end: spacing(s);
+			.mail-closing-mail-text {
 				padding-block-start: spacing(m);
 				border-block-start: $line solid $border;
-				color: $color-tertiary;
-				font-weight: $weight-regular;
-				overflow-wrap: anywhere;
 			}
 
 			.mail-closing-mail-closing {
