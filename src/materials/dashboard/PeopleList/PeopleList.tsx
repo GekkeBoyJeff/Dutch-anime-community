@@ -40,7 +40,6 @@ export type PeopleListProps = {
 	items: PeopleListItem[];
 };
 
-// A name with a line under it is set small, so the two lines fit the row of a single name.
 const PeopleList = ({ items }: PeopleListProps) => (
 	<ul className="people-list">
 		{items.map((person) => (
@@ -55,7 +54,7 @@ const PeopleList = ({ items }: PeopleListProps) => (
 					size={32}
 				/>
 				<span className="people-list-name">
-					<span className={person.sub ? 'body is-small' : undefined}>
+					<span>
 						{person.url && (
 							<Interactive
 								url={person.url}

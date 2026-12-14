@@ -1,7 +1,7 @@
 // ConventionDocuments is the tab "Documenten" of a convention: the documents of its editions under the name of each
 // edition in small grey capitals with their count, newest edition first, searched by name and narrowed to one edition,
 // each opening its file. With edit access to Cons a file is uploaded here, from a slim bar above the list, and in a
-// document's ⋯ menu it is renamed, moved to another edition, marked for the staff or removed.
+// document's ⋯ menu it is saved, renamed, moved to another edition, marked for the staff or removed.
 
 import { useState } from 'react';
 
@@ -187,8 +187,8 @@ type ConventionDocumentGroupsProps = {
 };
 
 // The editions, each with its name in small grey capitals and its count, and its documents under it, each with a button
-// that saves it and, with edit access, its ⋯ menu: "Naam wijzigen", "Naar een andere editie" (when there is another),
-// "Staff ziet dit" and "Verwijderen". They stand in the tab's Stack, so each edition enters in its turn.
+// that saves it and, with edit access, its ⋯ menu: "Downloaden", "Naam wijzigen", "Naar een andere editie" (when there
+// is another), "Staff ziet dit" and "Verwijderen". They stand in the tab's Stack, so each edition enters in its turn.
 const ConventionDocumentGroups = ({
 	convention,
 	groups,
@@ -208,6 +208,11 @@ const ConventionDocumentGroups = ({
 		}
 
 		const items: MenuItem[] = [
+			{
+				label: 'Downloaden',
+				icon: 'download',
+				onClick: () => downloadConventionDocument(document),
+			},
 			{
 				label: 'Naam wijzigen',
 				icon: 'edit',
