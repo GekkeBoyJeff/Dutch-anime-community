@@ -1,8 +1,8 @@
 // DataTable is a list of records as a table: a header row, then one row per item, each cell one kind of data (a title,
-// text, a tag or a few, a person or faces); a title cell links the whole row. Below the tablet width the header row and
+// text, a tag or a few, or a person); a title cell links the whole row. Below the tablet width the header row and
 // the detail columns hide, the title shows its summary lines, and a row without a title stacks its cells.
 // Each kind draws existing components (a title Interactive, Icon, Avatar and LetterMark; a text with an address
-// Link; a tag Tag; a person and faces Avatar), so DataTable only places them and a kind looks the same in every
+// Link; a tag Tag; a person Avatar), so DataTable only places them and a kind looks the same in every
 // table. A consumer can set --data-table-frame (none) for a table without the line around it, and
 // --data-table-cell-padding for the room on every side of each row's cells at every width; not set, the line shows and
 // a cell has 12 px around it, 16 at its sides from the tablet up.
@@ -109,15 +109,8 @@ type DataTablePersonCell = {
 	avatar: AvatarProps;
 };
 
-// A few faces side by side, such as who was in a ticket.
-type DataTableFacesCell = {
-	kind: 'faces';
-	// The faces, in order; each with its name as `alt`, since no name stands beside it.
-	items: AvatarProps[];
-};
-
 // One cell, as data: what kind it is decides how it looks, the same on every page.
-type DataTableCell = DataTableTitleCell | DataTableTextCell | DataTableTagCell | DataTableTagsCell | DataTablePersonCell | DataTableFacesCell;
+type DataTableCell = DataTableTitleCell | DataTableTextCell | DataTableTagCell | DataTableTagsCell | DataTablePersonCell;
 
 // One row of the table.
 export type DataTableItem = {
@@ -293,22 +286,6 @@ const DataTableCellContent = ({ cell }: DataTableCellContentProps) => {
 					size={32}
 				/>
 				{cell.name}
-			</span>
-		);
-	}
-
-	if (cell.kind === 'faces') {
-		return (
-			<span className="data-table-faces">
-				{cell.items.map((face, index) => (
-					<Avatar
-						key={`${face.alt ?? ''}-${index}`}
-						src={face.src}
-						name={face.name}
-						alt={face.alt}
-						size={32}
-					/>
-				))}
 			</span>
 		);
 	}

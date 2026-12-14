@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(81);
+select plan(73);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people: one per rank, one per internal role (on top of the member rank) and the combinations
@@ -99,21 +99,6 @@ begin
 end;
 $$;
 
--- Whether a person may read tickets.
-create function pg_temp.tickets_of(handle text)
-returns boolean
-language plpgsql
-as $$
-declare
-	result boolean;
-begin
-	perform pg_temp.sign_in(handle);
-	result := private.can_read_tickets();
-	perform pg_temp.sign_out();
-	return result;
-end;
-$$;
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- RLS and grants (4)
@@ -193,7 +178,7 @@ select set_eq(
 		where pronamespace = 'private'::regnamespace
 			and has_function_privilege('authenticated', oid, 'execute')
 	$$,
-	array['current_member_id', 'current_rank', 'access_level', 'can_read_tickets', 'is_con_staff', 'can_see_con',
+	array['current_member_id', 'current_rank', 'access_level', 'is_con_staff', 'can_see_con',
 		'is_web_developer', 'are_survey_items_valid', 'is_page_address', 'can_delete_notes', 'is_in_team',
 		'may_hold_mailbox', 'can_use_mailbox', 'can_use_forms', 'is_receipt_used', 'is_pictionary_picture_used', 'find_media_uses',
 		'is_convention_staff', 'can_answer_mail'],
@@ -286,20 +271,6 @@ select is(
 	'my_access() returns the same as access_level for every module'
 );
 select pg_temp.sign_out();
-
-
--- ---------------------------------------------------------------------------------------------------
--- Tickets: trial yakuza and up (8)
--- ---------------------------------------------------------------------------------------------------
-
-select is(pg_temp.tickets_of('member'), false, 'member: no tickets');
-select is(pg_temp.tickets_of('stand_staff'), false, 'stand-staff: no tickets');
-select is(pg_temp.tickets_of('event_manager'), false, 'event manager: no tickets');
-select is(pg_temp.tickets_of('trial_yakuza'), true, 'trial yakuza: tickets');
-select is(pg_temp.tickets_of('yakuza'), true, 'yakuza: tickets');
-select is(pg_temp.tickets_of('head_yakuza'), true, 'head yakuza: tickets');
-select is(pg_temp.tickets_of('oyabun'), true, 'oyabun: tickets');
-select is(pg_temp.tickets_of('stand_staff_editor'), false, 'an internal role gives no tickets');
 
 
 -- ---------------------------------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 // Storybook stories for DossierPage: the dossier of Third Member on each of its tabs, "Overzicht" (Default),
-// "Notities" (Notes), "Tickets" (Tickets) and "Koppelingen" (Links), a member who does not exist (Missing), and the
-// dossier when loading fails (Failed). Mock Service Worker answers the member, their warns, bans, notes, links and
-// tickets, and the search "Met wie" of "Koppeling toevoegen".
+// "Notities" (Notes) and "Koppelingen" (Links), a member who does not exist (Missing), and the dossier when loading
+// fails (Failed). Mock Service Worker answers the member, their warns, bans, notes and links, and the search "Met wie"
+// of "Koppeling toevoegen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -150,62 +150,6 @@ const LINKS = [
 			display_name: null,
 			discord_name: 'Name Surname',
 		},
-		ticket: { number: 'ticket-0412' },
-	},
-];
-
-// The two tickets the member was in, each with who was in it.
-const TICKET_PARTICIPATIONS = [
-	{
-		ticket: {
-			id: 412,
-			number: 'ticket-0412',
-			subject: 'Spoilers in #anime-talk',
-			closed_at: '2026-11-10T21:40:00Z',
-			closed_by_name: 'Name Surname',
-			closed_by_discord_id: '100000000000000001',
-			ticket_participants: [
-				{
-					discord_id: '100000000000000001',
-					name: 'Name Surname',
-					avatar_url: null,
-				},
-				{
-					discord_id: '300000000000000003',
-					name: 'Third Member',
-					avatar_url: null,
-				},
-				{
-					discord_id: '400000000000000004',
-					name: 'Fourth Member',
-					avatar_url: null,
-				},
-			],
-			message_count: 6,
-		},
-	},
-	{
-		ticket: {
-			id: 388,
-			number: 'ticket-0388',
-			subject: 'Vraag over de meetup in Utrecht',
-			closed_at: '2026-09-18T14:05:00Z',
-			closed_by_name: 'Second Member',
-			closed_by_discord_id: '200000000000000002',
-			ticket_participants: [
-				{
-					discord_id: '200000000000000002',
-					name: 'Second Member',
-					avatar_url: null,
-				},
-				{
-					discord_id: '300000000000000003',
-					name: 'Third Member',
-					avatar_url: null,
-				},
-			],
-			message_count: 4,
-		},
 	},
 ];
 
@@ -234,11 +178,10 @@ const meta: Meta<typeof DossierPage> = {
 			http.get('*/rest/v1/bans', () => HttpResponse.json(BANS)),
 			http.get('*/rest/v1/member_notes', () => HttpResponse.json(NOTES)),
 			http.get('*/rest/v1/member_links', () => HttpResponse.json(LINKS)),
-			http.get('*/rest/v1/ticket_participants', () => HttpResponse.json(TICKET_PARTICIPATIONS)),
 		],
 		docs: {
 			description: {
-				component: 'A member\'s dossier: where they stand (yellow and red warns, a ban), their details and their history, with tabs for the notes, the tickets they were in and the links. "Warn geven" and "Ban" open their dialogs; after a warn that makes a second red, the ban dialog opens by itself.',
+				component: 'A member\'s dossier: where they stand (yellow and red warns, a ban), their details and their history, with tabs for the notes and the links. "Warn geven" and "Ban" open their dialogs; after a warn that makes a second red, the ban dialog opens by itself.',
 			},
 			story: {
 				inline: false,
@@ -261,19 +204,6 @@ export const Notes: Story = {
 				query: {
 					id: '3',
 					deel: 'notities',
-				},
-			},
-		},
-	},
-};
-
-export const Tickets: Story = {
-	parameters: {
-		nextjs: {
-			navigation: {
-				query: {
-					id: '3',
-					deel: 'tickets',
 				},
 			},
 		},

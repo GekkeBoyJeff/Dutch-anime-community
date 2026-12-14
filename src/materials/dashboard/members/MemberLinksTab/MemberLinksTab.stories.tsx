@@ -33,7 +33,6 @@ const meta: Meta<typeof MemberLinksTab> = {
 				note: 'Ruzie over spoilers in #anime-talk. Niet samen in een voice-kanaal zetten.',
 				createdAt: '2026-11-10T22:00:00Z',
 				addedBy: 'Name Surname',
-				ticketNumber: 'ticket-0412',
 			},
 			{
 				id: 3,

@@ -23,7 +23,6 @@ export type DossierLink = {
 	note: string;
 	createdAt: string;
 	addedBy?: string;
-	ticketNumber?: string;
 };
 
 export type MemberLinksTabProps = {
@@ -99,7 +98,7 @@ const MemberLinksTab = ({
 									</p>
 									<p className="body is-small">{link.note}</p>
 									<p className="body is-small member-links-tab-meta">
-										{[link.addedBy, formatDate(link.createdAt, 'day'), link.ticketNumber].filter(Boolean).join(' · ')}
+										{[link.addedBy, formatDate(link.createdAt, 'day')].filter(Boolean).join(' · ')}
 									</p>
 								</div>
 								{canEdit && (

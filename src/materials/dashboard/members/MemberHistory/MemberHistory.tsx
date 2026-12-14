@@ -6,19 +6,17 @@ import { useState } from 'react';
 import type { Dossier, DossierWarn } from '@/data/members/dossier';
 import { classNames } from '@/lib/classNames';
 import { countDaysAgo, formatDate } from '@/lib/formatDates';
-import { buildTicketUrl } from '@/lib/members/buildMemberUrls';
 import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import Link from '@/materials/basics/Link/Link';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import type { DossierNote } from '@/materials/dashboard/members/MemberNotesTab/MemberNotesTab';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
-// What happened to a member, newest first: warns, bans, notes, links, tickets and when they joined.
-type HistoryKind = 'yellow' | 'red' | 'ban' | 'note' | 'link' | 'ticket' | 'joined';
+// What happened to a member, newest first: warns, bans, notes, links and when they joined.
+type HistoryKind = 'yellow' | 'red' | 'ban' | 'note' | 'link' | 'joined';
 
 // One thing that happened to a member, as a line of the timeline.
 export type HistoryEntry = {
@@ -28,9 +26,9 @@ export type HistoryEntry = {
 	kind: HistoryKind;
 	// When it happened, for the order.
 	at: string;
-	// The line itself: "Gele warn · spoilers zonder spoilertag". It links to `url` when there is one.
+	// The line itself: "Gele warn · spoilers zonder spoilertag".
 	title: string;
-	// Who and when, and for a link its ticket: "Name Surname · 10 november 2026 · ticket-0412". Defaults to none.
+	// Who and when: "Name Surname · 10 november 2026". Defaults to none.
 	meta?: string;
 	// Whether it still counts: "Telt tot 10 november 2027", or who removed a note and when. Defaults to none.
 	status?: string;
@@ -38,8 +36,6 @@ export type HistoryEntry = {
 	quote?: string;
 	// Shows the entry quieter: a warn that no longer counts, a lifted ban. Defaults to false.
 	isQuiet?: boolean;
-	// Where the title leads: a ticket's page. Defaults to none.
-	url?: string;
 	// Shows "Intrekken", which revokes the warn; only for a warn that counts, with edit access. Defaults to none.
 	onRevoke?: () => void;
 	// Shows "Verwijderen" in a menu, which removes the note; only for a note, with edit access. Defaults to none.
@@ -63,7 +59,6 @@ const ICONS: Record<HistoryKind, IconName> = {
 	ban: 'ban',
 	note: 'file',
 	link: 'link',
-	ticket: 'ticket',
 	joined: 'user',
 };
 
@@ -111,7 +106,7 @@ export const buildNoteEntry = (note: DossierNote, onRemove?: () => void): Histor
 	};
 };
 
-// Every warn, ban, note, link and ticket of a dossier as one timeline, newest first, ending with "Lid geworden".
+// Every warn, ban, note and link of a dossier as one timeline, newest first, ending with "Lid geworden".
 export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) => void): HistoryEntry[] => {
 	const entries: HistoryEntry[] = [];
 
@@ -152,19 +147,8 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 			kind: 'link',
 			at: link.createdAt,
 			title: `Koppeling met ${link.other.name} · ${lowerFirst(LINK_KIND_LABELS[link.kind])}`,
-			meta: joinMeta([link.addedBy, formatDay(link.createdAt), link.ticketNumber]),
+			meta: joinMeta([link.addedBy, formatDay(link.createdAt)]),
 			quote: link.note,
-		});
-	}
-
-	for (const ticket of dossier.tickets) {
-		entries.push({
-			key: `ticket-${ticket.id}`,
-			kind: 'ticket',
-			at: ticket.closedAt,
-			title: `${ticket.number} · ${lowerFirst(ticket.subject)}`,
-			meta: joinMeta([ticket.closedByName, formatDay(ticket.closedAt), `${ticket.messageCount} berichten`]),
-			url: buildTicketUrl(ticket.id),
 		});
 	}
 
@@ -245,16 +229,7 @@ const MemberHistory = ({
 							<Icon name={ICONS[entry.kind]} />
 						</span>
 						<div className="member-history-body">
-							<p className="member-history-title">
-								{entry.url
-									? (
-										<Link
-											url={entry.url}
-											value={entry.title}
-										/>
-									)
-									: entry.title}
-							</p>
+							<p className="member-history-title">{entry.title}</p>
 							{entry.meta && <p className="body is-small member-history-meta">{entry.meta}</p>}
 							{entry.status && <p className="body is-small member-history-status">{entry.status}</p>}
 							{entry.quote && <p className="body is-small member-history-quote">{entry.quote}</p>}

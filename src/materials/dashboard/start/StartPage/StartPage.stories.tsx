@@ -221,7 +221,6 @@ const meta: Meta<typeof StartPage> = {
 			http.get('*/rest/v1/members', () => HttpResponse.json(OWN_MEMBER)),
 			// The members in the server, and those of them who joined this month (created_at=gte.…).
 			http.head('*/rest/v1/members', ({ request }) => answerCount(new URL(request.url).searchParams.has('created_at') ? MEMBER_NUMBERS.newMembersThisMonth : MEMBER_NUMBERS.memberCount)),
-			http.head('*/rest/v1/tickets', () => answerCount(MEMBER_NUMBERS.ticketsThisWeek)),
 			http.head('*/rest/v1/scans', () => answerCount(3)),
 			http.post('*/rest/v1/rpc/my_card_token', () => HttpResponse.json('story-card-token')),
 			http.post('*/rest/v1/rpc/my_warns', () => HttpResponse.json([])),

@@ -1,9 +1,9 @@
 // The counts beside the pages in the menu and in the tabs of a module: how much waits there. Events still being
-// planned, declarations not handled yet, this week's tickets, and in the inbox the forms not read yet and the mail
-// conversations with a mail not read yet. The bans that stand are not counted: that number only grows and asks
-// nothing of anyone. A member, who has no bell, gets one count of their own, shown as a red dot on "Evenementen": their
-// notifications about an event that they have not opened yet. Only pages in the viewer's menu are counted, and each is
-// a count without rows, so RLS still decides what is counted.
+// planned, declarations not handled yet, and in the inbox the forms not read yet and the mail conversations with a
+// mail not read yet. The bans that stand are not counted: that number only grows and asks nothing of anyone. A member,
+// who has no bell, gets one count of their own, shown as a red dot on "Evenementen": their notifications about an
+// event that they have not opened yet. Only pages in the viewer's menu are counted, and each is a count without rows,
+// so RLS still decides what is counted.
 
 import { queryOptions } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -11,8 +11,6 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { getSupabase } from '@/data/supabase';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
-import { getStartOfWeek } from '@/lib/getStartOfWeek';
-import { TICKETS_URL } from '@/lib/members/buildMemberUrls';
 import { FORMS_URL, MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import { CLAIMS_URL } from '@/lib/money/buildMoneyUrls';
 
@@ -65,14 +63,6 @@ const SOURCES: MenuCountSource[] = [
 			count: 'exact',
 			head: true,
 		}).eq('status', 'open').throwOnError(),
-	},
-	{
-		url: TICKETS_URL,
-		queryKey: ['members', 'tickets'],
-		countRows: () => getSupabase().from('tickets').select('id', {
-			count: 'exact',
-			head: true,
-		}).gte('closed_at', getStartOfWeek(new Date()).toISOString()).throwOnError(),
 	},
 	// Forms still in the inbox (not archived) that are not opened yet.
 	{

@@ -23,7 +23,7 @@ type Story = StoryObj<typeof Hint>;
 
 export const Default: Story = {
 	args: {
-		text: 'Amelia zet ze hier zodra Ticket Tool een ticket sluit.',
+		text: 'Naam, Discord-naam en rang komen uit Discord.',
 		icon: 'discord',
 	},
 };

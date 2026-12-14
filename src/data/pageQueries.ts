@@ -34,7 +34,6 @@ import { bansQuery } from '@/data/members/bans';
 import { dossierQuery } from '@/data/members/dossier';
 import { logQuery } from '@/data/members/log';
 import { memberCountsQuery } from '@/data/members/members';
-import { ticketQuery, ticketsQuery } from '@/data/members/tickets';
 import { closingsQuery } from '@/data/messages/closings';
 import { formsQuery } from '@/data/messages/forms';
 import { mailQuery } from '@/data/messages/mail';
@@ -100,8 +99,6 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/leden/bans/': (client) => client.prefetchQuery(bansQuery()),
 	'/dashboard/leden/lid/': (client, params) => client.prefetchQuery(dossierQuery(getId(params))),
 	'/dashboard/leden/logboek/': (client) => client.prefetchQuery(logQuery()),
-	'/dashboard/leden/tickets/': (client) => client.prefetchQuery(ticketsQuery()),
-	'/dashboard/leden/tickets/ticket/': (client, params) => client.prefetchQuery(ticketQuery(getId(params))),
 	'/dashboard/meldingen/': (client) => client.prefetchQuery(notificationsQuery()),
 };
 
