@@ -28,7 +28,7 @@ export type CardProps = {
 	// 'plain' has no surface at all, for a page that is drawn without cards: a small heading, in grey capitals on a
 	// phone, over what it holds.
 	variant?: CardVariant;
-	// The title in the head, an h2 in the size of an item's title. Defaults to none.
+	// The title in the head, an h2. Defaults to none.
 	title?: string;
 	// A text link with an arrow on the right of the head, to where the card's subject continues ("Agenda"). A card has
 	// a link or an action, not both. Defaults to none.
@@ -56,7 +56,8 @@ const getActionVariant = (cardVariant: CardVariant | undefined, action: ButtonPr
 	return action.variant === 'text-strong' ? 'text-strong' : 'text';
 };
 
-// The look of the title in the head: small over a plain card, semibold over an inset one, an item's title on a card.
+// The look of the title in the head: small over a plain card, larger and semibold over an inset one, and a card's own
+// heading, semibold in the size of running text, on the standard and the outline card.
 const getHeadSize = (variant: CardVariant | undefined): TitleProps['size'] => {
 	if (variant === 'plain') {
 		return 'section';
@@ -66,7 +67,7 @@ const getHeadSize = (variant: CardVariant | undefined): TitleProps['size'] => {
 		return 'part';
 	}
 
-	return 4;
+	return 'card';
 };
 
 const Card = ({

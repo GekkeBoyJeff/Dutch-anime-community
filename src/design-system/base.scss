@@ -204,6 +204,11 @@ h6 {
 		font-weight: $weight-semibold;
 	}
 
+	&.is-card {
+		@include type(body);
+		font-weight: $weight-semibold;
+	}
+
 	&.is-section {
 		@include type(body);
 		font-weight: $weight-semibold;
