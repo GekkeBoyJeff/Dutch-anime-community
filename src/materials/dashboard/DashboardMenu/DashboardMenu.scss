@@ -101,12 +101,14 @@
 						background-color: $background;
 						box-shadow: $shadow-small;
 
-						> .interactive {
+						> .interactive,
+						> .dashboard-menu-row-head {
 							color: $color;
 						}
 					}
 
-					> .interactive {
+					> .interactive,
+					> .dashboard-menu-row-head {
 						display: flex;
 						align-items: center;
 						gap: spacing(m);
@@ -123,7 +125,9 @@
 						.dashboard-menu-news {
 							margin-inline: auto spacing(xs);
 						}
+					}
 
+					> .interactive {
 						@include interactive {
 							background-color: $hover;
 							color: $color;
@@ -216,9 +220,11 @@
 				font-weight: $weight-medium;
 				text-align: start;
 
-				@include interactive {
-					background-color: $hover;
-					box-shadow: none;
+				&:is(a) {
+					@include interactive {
+						background-color: $hover;
+						box-shadow: none;
+					}
 				}
 			}
 

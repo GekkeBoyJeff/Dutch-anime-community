@@ -45,8 +45,10 @@ $user-chip-layouts: face, name;
 	font-weight: $weight-medium;
 	white-space: nowrap;
 
-	@include interactive {
-		box-shadow: $control-shadow-hover;
+	&:is(a) {
+		@include interactive {
+			box-shadow: $control-shadow-hover;
+		}
 	}
 
 	.avatar {
