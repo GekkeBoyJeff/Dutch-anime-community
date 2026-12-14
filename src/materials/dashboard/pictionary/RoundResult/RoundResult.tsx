@@ -1,9 +1,11 @@
 // RoundResult is how a round of Anime Pictionary ended, on the drawer's screen: the drawing with DAC's stamp in it (for
-// a round drawn on paper, the anime's cover), the round's number and anime, whether it was guessed, and its facts (the
-// time, the hint drawn and today's guessed rounds), with the way to the next round.
+// a round drawn on paper, the anime's cover), the round's number and anime (for a round without a card not named yet,
+// with the field to name it), whether it was guessed, and its facts (the time, the hint drawn and today's guessed
+// rounds), with the way to the next round.
 
 import type { CSSProperties } from 'react';
 
+import type { AnimeCatalog, CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { classNames } from '@/lib/classNames';
 import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
@@ -18,8 +20,10 @@ import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+import AnimePicker from '@/materials/dashboard/pictionary/AnimePicker/AnimePicker';
 import DrawingView from '@/materials/dashboard/pictionary/DrawingView/DrawingView';
 import RoundStamp from '@/materials/dashboard/pictionary/RoundStamp/RoundStamp';
+import Field from '@/materials/forms/Field/Field';
 
 // How many of today's rounds on this device were guessed and how many were played, this one included.
 export type TodayRoundCount = {
@@ -55,6 +59,11 @@ export type RoundResultProps = {
 	onOverview: () => void;
 	// Opens the next card at once ("Volgende ronde").
 	onNext: () => void;
+	// Every anime, to name the one drawn in a round without a card; null while they load.
+	catalog: AnimeCatalog | null;
+	// Called with the anime the player names for a round without a card ("Welke anime was het?"). Defaults to none: no
+	// field.
+	onAnimeName?: (anime: CatalogAnime) => void;
 };
 
 // The widest the cover is drawn: as high as up to half the screen, and on a desktop at most as wide as a drawing.
@@ -206,6 +215,8 @@ const RoundResult = ({
 	onSave,
 	onOverview,
 	onNext,
+	catalog,
+	onAnimeName,
 }: RoundResultProps) => {
 	const isGuessed = answer.guessedAfterSeconds !== null;
 	const hintFact = getHintFact(hints, drawnHints);
@@ -238,6 +249,15 @@ const RoundResult = ({
 					size="caption-caps"
 					className="round-result-round"
 				/>
+				{onAnimeName && (
+					<Field label="Welke anime was het?">
+						<AnimePicker
+							catalog={catalog}
+							value={null}
+							onValueChange={(anime) => anime && onAnimeName(anime)}
+						/>
+					</Field>
+				)}
 				<Title
 					value={isGuessed ? 'Geraden!' : 'Niet geraden'}
 					size={2}

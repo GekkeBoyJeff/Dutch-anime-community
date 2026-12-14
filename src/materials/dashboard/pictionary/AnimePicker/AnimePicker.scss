@@ -1,0 +1,11 @@
+.anime-picker {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+
+	.anime-picker-list {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+	}
+}

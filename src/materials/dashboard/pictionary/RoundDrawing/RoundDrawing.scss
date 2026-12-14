@@ -90,7 +90,7 @@
 			overflow-y: auto;
 		}
 
-		.round-drawing-anime {
+		.round-drawing-head {
 			display: flex;
 			align-items: flex-start;
 			gap: spacing(m);
@@ -111,19 +111,32 @@
 				inline-size: 5.5rem;
 			}
 
-			.round-drawing-anime-text {
+			.round-drawing-head-icon {
+				display: flex;
+				flex: none;
+				align-items: center;
+				align-self: center;
+				justify-content: center;
+				inline-size: 3rem;
+				block-size: 3rem;
+				border-radius: $rounded-s;
+				background-color: $tag;
+				font-size: 1.375rem;
+			}
+
+			.round-drawing-head-text {
 				display: flex;
 				flex: 1;
 				flex-direction: column;
 				gap: spacing(xs);
 				min-inline-size: 0;
 
-				.round-drawing-anime-label,
-				.round-drawing-anime-facts {
+				.round-drawing-head-label,
+				.round-drawing-head-facts {
 					color: $color-tertiary;
 				}
 
-				.round-drawing-anime-genres {
+				.round-drawing-head-genres {
 					display: flex;
 					gap: spacing(xs);
 					margin-block-start: spacing(s);
@@ -138,6 +151,10 @@
 			> .button {
 				flex: none;
 			}
+		}
+
+		> .field {
+			padding: spacing(l) spacing(s);
 		}
 
 		.round-drawing-hints-head {
@@ -198,14 +215,29 @@
 			margin-block-start: auto;
 			padding: spacing(s) spacing(xs) spacing(xs);
 
-			@include bp(tablet) {
-				&.is-hidden {
-					display: none;
-				}
-			}
-
 			.round-drawing-guessed {
 				flex: 1;
+			}
+		}
+
+		.round-drawing-foot {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: spacing(xs);
+			margin-block-start: auto;
+			padding: spacing(s) spacing(xs) spacing(xs);
+
+			@include bp(tablet) {
+				align-items: flex-start;
+			}
+
+			> .button {
+				@include bp(tablet) {
+					&.is-hidden {
+						display: none;
+					}
+				}
 			}
 		}
 	}

@@ -69,6 +69,13 @@
 			margin-block-start: spacing(xl);
 		}
 
+		> .field {
+			inline-size: 22rem;
+			max-inline-size: 100%;
+			margin-block-start: spacing(m);
+			text-align: start;
+		}
+
 		.round-result-outcome {
 			margin-block-start: spacing(xs);
 		}

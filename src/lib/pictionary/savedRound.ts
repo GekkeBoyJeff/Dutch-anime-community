@@ -1,5 +1,5 @@
-// What: the round on stage, kept for this tab: the anime, the hints drawn, its number of the day, when the time started
-// and the time added, and the seconds left or used.
+// What: the round on stage, kept for this tab: the anime, or that the player draws one of their own without a card, the
+// hints drawn, its number of the day, when the time started and the time added, and the seconds left or used.
 // Why: on stage a bumped laptop can reload the page in the middle of a round; the drawer must come back to the same
 // anime and hints with the time that was left and the same number, not a fresh minute. sessionStorage survives a
 // reload and ends with the tab, so leaving the stage ends the round. (The hints themselves need no saving: they come
@@ -27,13 +27,19 @@ export const ADD_TIME_BUTTON: ButtonProps = {
 // From this many seconds left, the clock turns red.
 const ENDING_SECONDS = 10;
 
+// What a round without a card goes by while the player has not named its anime: in today's rounds, on the last screen
+// and on the "Publieksscherm".
+export const OWN_IDEA_TITLE = 'Zelf bedacht';
+
 // One round, from the anime the player chose until the host says how it ended.
 export type PictionaryRound = {
-	// The MAL id of the anime.
-	malId: number;
+	// Whether the player draws an anime they chose themselves, without a card and without hints ("Zelf bedacht").
+	isOwnIdea: boolean;
+	// The MAL id of the anime: the card's, or in a round without a card the one the player named; null while they have
+	// named none, which they may also do after the round.
+	malId: number | null;
 	// The hints opened, by their place (0 to 2), in the order they were opened: the first is the one the player draws,
-	// the others are drawn as well. Empty until the player opens one, and while they draw something they know
-	// themselves.
+	// the others are drawn as well. Empty until the player opens one, and always in a round without a card.
 	drawnHints: number[];
 	// Its number of the day on this device ("Ronde 12"), given when the time starts: the rounds kept today plus one.
 	// Null until "Start de tijd".
@@ -54,7 +60,14 @@ const isRound = (value: unknown): value is PictionaryRound => {
 	const round = value as PictionaryRound | null;
 	const hasNumber = round?.number === null || typeof round?.number === 'number';
 
-	return typeof round?.malId === 'number' && Array.isArray(round.drawnHints) && hasNumber && typeof round.extraSeconds === 'number';
+	if (typeof round?.isOwnIdea !== 'boolean') {
+		return false;
+	}
+
+	// Only a round without a card may be without an anime.
+	const hasAnime = typeof round.malId === 'number' || (round.isOwnIdea && round.malId === null);
+
+	return hasAnime && Array.isArray(round.drawnHints) && hasNumber && typeof round.extraSeconds === 'number';
 };
 
 // The round of this tab, or null. There is no window while the page is rendered for the static export.

@@ -1,11 +1,11 @@
 'use client';
 
 // PictionaryPage is "Anime Pictionary", at /dashboard/apps/pictionary/: the stage tool where a player picks an anime
-// from a stack or a search, draws one of its three hints on paper or on this screen, and the audience guesses which
-// anime it is. It fills the screen (dashboardModules.ts). This page loads the anime and their hints, holds which screen
-// shows (choosing, the round, or how it ended) and the drawing, and keeps the "Publieksscherm" in the other window up
-// to date; a round is numbered after today's rounds on this device when its time starts, and goes into them when it
-// ends. The bar links to the library, where the hints are written.
+// from a stack or a search, or an idea of their own without a card, draws one of its three hints on paper or on this
+// screen, and the audience guesses which anime it is. It fills the screen (dashboardModules.ts). This page loads the
+// anime and their hints, holds which screen shows (choosing, the round, or how it ended) and the drawing, and keeps the
+// "Publieksscherm" in the other window up to date; a round is numbered after today's rounds on this device when its
+// time starts, and goes into them when it ends. The bar links to the library, where the hints are written.
 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
@@ -14,7 +14,7 @@ import { useAnimeCatalogAndHints } from '@/data/pictionary/animeCatalog';
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { pictionaryEventsQuery } from '@/data/pictionary/pictionaryEvents';
-import { todayRoundsQuery, useAddTodayRound } from '@/data/pictionary/todayRounds';
+import { todayRoundsQuery, useAddTodayRound, useNameTodayRound } from '@/data/pictionary/todayRounds';
 import { useAnimeStack } from '@/hooks/pictionary/useAnimeStack';
 import { usePictionaryRound } from '@/hooks/pictionary/usePictionaryRound';
 import type { PictionaryResult } from '@/hooks/pictionary/usePictionaryRound';
@@ -32,7 +32,7 @@ import type { PublicScreenState } from '@/lib/pictionary/publicScreen';
 import { getScreenStatus, openPublicScreen } from '@/lib/pictionary/publicScreen';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
-import { ADD_SECONDS, addSeconds, formatRoundTime, getRoundClock } from '@/lib/pictionary/savedRound';
+import { ADD_SECONDS, addSeconds, formatRoundTime, getRoundClock, OWN_IDEA_TITLE } from '@/lib/pictionary/savedRound';
 import type { PictionaryRound, RoundDrawnTime } from '@/lib/pictionary/savedRound';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
@@ -78,13 +78,27 @@ const getRoundHints = (
 	return findAnimeHints(loaded.hintList, anime, animeById) ?? [];
 };
 
+// What a round goes by: its anime's title, or "Zelf bedacht" for a round without a card whose anime is not named.
+const getRoundTitle = (anime: CatalogAnime | undefined): string => (anime ? getDisplayTitle(anime) : OWN_IDEA_TITLE);
+
+// What "Ronde stoppen?" says: that the card's anime goes back in the stack, which a round without a card has none of.
+const getStopText = (cardAnime: CatalogAnime | undefined): string => {
+	const screenText = 'Het publieksscherm laat weer het wachtscherm zien.';
+
+	if (!cardAnime) {
+		return `De tijd stopt. ${screenText}`;
+	}
+
+	return `De tijd stopt en ${getDisplayTitle(cardAnime)} gaat terug in de stapel. ${screenText}`;
+};
+
 // How the round ended, for the last screen, the "Publieksscherm" and the saved picture. The stamp starts the day with a
 // capital: "Zaterdag 21 november 2026".
-const buildRoundAnswer = (result: PictionaryResult, anime: CatalogAnime, eventName: string | null): RoundAnswer => {
+const buildRoundAnswer = (result: PictionaryResult, anime: CatalogAnime | undefined, eventName: string | null): RoundAnswer => {
 	const dayText = formatDate(result.endedAt, 'weekdayDayWithYear');
 
 	return {
-		title: getDisplayTitle(anime),
+		title: getRoundTitle(anime),
 		guessedAfterSeconds: result.guessedAfterSeconds,
 		eventName,
 		day: dayText.charAt(0).toUpperCase() + dayText.slice(1),
@@ -151,20 +165,30 @@ const PictionaryPage = () => {
 		changeDrawing,
 		changeRound,
 		choose,
+		chooseOwnIdea,
 		start,
 		stop,
 		end,
+		nameResultAnime,
 		clearResult,
 	} = usePictionaryRound();
+	const nameTodayRound = useNameTodayRound();
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 	const [isStopOpen, setIsStopOpen] = useState(false);
-	// The title in "Ronde stoppen?", kept while the dialog fades out, when the round has already gone.
-	const [stopTitle, setStopTitle] = useState('');
+	// The words in "Ronde stoppen?", kept while the dialog fades out, when the round has already gone.
+	const [stopText, setStopText] = useState('');
 	// The page's own colours, which the saved picture of a drawing takes.
 	const sheetRef = useRef<HTMLDivElement>(null);
-	const currentMalId = result?.malId ?? round?.malId;
-	const currentAnime = currentMalId === undefined ? undefined : animeById.get(currentMalId);
-	const hints = useMemo(() => getRoundHints(currentAnime, loaded, animeById), [currentAnime, loaded, animeById]);
+	const currentRound = result ?? round;
+	const currentMalId = currentRound?.malId;
+	// The anime on screen: the card's, or the one the player named for a round without a card.
+	const currentAnime = typeof currentMalId === 'number' ? animeById.get(currentMalId) : undefined;
+	// A round without a card has no hints, also once its anime is named.
+	const cardAnime = currentRound?.isOwnIdea ? undefined : currentAnime;
+	const hints = useMemo(() => getRoundHints(cardAnime, loaded, animeById), [cardAnime, loaded, animeById]);
+	// A round shows once its anime has loaded; a round without a card needs none.
+	const isRoundShown = round !== null && (round.isOwnIdea || currentAnime !== undefined);
+	const isResultShown = result !== null && (result.isOwnIdea || currentAnime !== undefined);
 	const isDrawingOnScreen = settings.drawingPlace === 'screen';
 	// Hiding the link to the library protects nothing; the database refuses a save from anyone without edit access to
 	// "Apps".
@@ -173,7 +197,7 @@ const PictionaryPage = () => {
 	// Both kept the same object until they change, because the "Publieksscherm" gets a message with every new state; the
 	// line being drawn is left out, as it changes on every movement.
 	const answer = useMemo(
-		() => (result && currentAnime ? buildRoundAnswer(result, currentAnime, chosenEvent?.name ?? null) : null),
+		() => (result ? buildRoundAnswer(result, currentAnime, chosenEvent?.name ?? null) : null),
 		[result, currentAnime, chosenEvent],
 	);
 	const publicScreenState = useMemo(() => buildPublicScreenState(answer, round, {
@@ -185,7 +209,7 @@ const PictionaryPage = () => {
 	const isRoundStarted = round !== null && round.startedAt !== null;
 
 	const handleStopAsk = () => {
-		setStopTitle(currentAnime ? getDisplayTitle(currentAnime) : '');
+		setStopText(getStopText(cardAnime));
 		setIsStopOpen(true);
 	};
 
@@ -198,19 +222,20 @@ const PictionaryPage = () => {
 	const handleStart = () => start(todayDrawings.length + 1);
 
 	// The round that ends goes into today's rounds on this device, with its number, a small picture of the drawing made
-	// on this screen or, drawn on paper, the anime's cover; "Vandaag getekend" beside the stack shows it at once. A guess
-	// took as long as the round was drawn, so one called after the time ran out took the round's time.
+	// on this screen or, drawn on paper, the anime's cover; "Vandaag getekend" beside the stack shows it at once. A round
+	// without a card whose anime is not named goes in as "Zelf bedacht". A guess took as long as the round was drawn, so
+	// one called after the time ran out took the round's time.
 	const handleEnd = (isGuessed: boolean, drawnTime: RoundDrawnTime) => {
 		const guessedAfterSeconds = isGuessed ? drawnTime.seconds : null;
 
-		if (round && round.number !== null && currentAnime) {
+		if (round && round.number !== null) {
 			saveTodayRound.mutate({
 				number: round.number,
-				malId: currentAnime.mal_id,
-				title: getDisplayTitle(currentAnime),
+				malId: currentAnime?.mal_id ?? null,
+				title: getRoundTitle(currentAnime),
 				guessedAfterSeconds,
 				drawing: isDrawingOnScreen ? drawing : null,
-				picture: currentAnime.picture,
+				picture: currentAnime?.picture ?? null,
 				endedAt: new Date(),
 			});
 		}
@@ -218,10 +243,27 @@ const PictionaryPage = () => {
 		end(guessedAfterSeconds, drawnTime);
 	};
 
-	// After an anime is drawn or skipped, the stack moves on when it was the card on top; one that came from the search
-	// leaves the stack as it was. Returns the card on top after that, if there is one.
+	// The anime of a round without a card, named on the last screen: the answer on the "Publieksscherm" shows it, and
+	// the round in today's rounds takes its title and cover.
+	const handleResultAnimeName = (anime: CatalogAnime) => {
+		if (!result) {
+			return;
+		}
+
+		nameResultAnime(anime.mal_id);
+		nameTodayRound.mutate({
+			number: result.number,
+			endedAt: result.endedAt,
+			malId: anime.mal_id,
+			title: getDisplayTitle(anime),
+			picture: anime.picture,
+		});
+	};
+
+	// After an anime is drawn or skipped, the stack moves on when it was the card on top; one that came from the search,
+	// and a round without a card, leave the stack as it was. Returns the card on top after that, if there is one.
 	const moveStackOn = (malId: number | undefined): CatalogAnime | undefined => {
-		const isFromStack = malId === stack.items[0]?.mal_id;
+		const isFromStack = malId !== undefined && malId === stack.items[0]?.mal_id;
 
 		if (!isFromStack) {
 			return stack.items[0];
@@ -235,7 +277,7 @@ const PictionaryPage = () => {
 	// "Andere anime" before the time starts: the anime goes back in the stack, and the next card takes its place. With no
 	// other card, back to the stack.
 	const handleSkip = () => {
-		const nextAnime = moveStackOn(round?.malId);
+		const nextAnime = moveStackOn(cardAnime?.mal_id);
 
 		if (nextAnime) {
 			choose(nextAnime);
@@ -245,15 +287,15 @@ const PictionaryPage = () => {
 		stop();
 	};
 
-	// "Terug naar het overzicht": back to the stack, with a new card on top.
+	// "Terug naar het overzicht": back to the stack, with a new card on top when the round drew the card on top.
 	const handleOverview = () => {
-		moveStackOn(result?.malId);
+		moveStackOn(cardAnime?.mal_id);
 		clearResult();
 	};
 
 	// "Volgende ronde": the next card opens at once; with no other card, back to the stack.
 	const handleNextRound = () => {
-		const nextAnime = moveStackOn(result?.malId);
+		const nextAnime = moveStackOn(cardAnime?.mal_id);
 
 		clearResult();
 
@@ -314,7 +356,7 @@ const PictionaryPage = () => {
 					onSettingsOpen={() => setIsSettingsOpen(true)}
 				/>
 				<main className="pictionary-main">
-					{!currentAnime && (
+					{!isRoundShown && !isResultShown && (
 						<AnimeChooser
 							loaded={loaded ?? null}
 							animeById={animeById}
@@ -330,10 +372,11 @@ const PictionaryPage = () => {
 							onNext={stack.next}
 							onPrevious={stack.previous}
 							onChoose={choose}
+							onOwnIdea={chooseOwnIdea}
 							onCatalogRetry={catalogAndHints.refetch}
 						/>
 					)}
-					{currentAnime && result && answer && (
+					{isResultShown && result && answer && (
 						<RoundResult
 							number={result.number}
 							answer={answer}
@@ -347,15 +390,18 @@ const PictionaryPage = () => {
 							}}
 							isOnPublicScreen={isDrawingOnScreen && isScreenConnected}
 							drawing={isDrawingOnScreen && drawing.steps.length > 0 ? drawing : null}
-							media={currentAnime.picture ? { src: currentAnime.picture } : undefined}
+							media={currentAnime?.picture ? { src: currentAnime.picture } : undefined}
+							catalog={loaded?.catalog ?? null}
 							onSave={handleSave}
 							onOverview={handleOverview}
 							onNext={handleNextRound}
+							onAnimeName={result.isOwnIdea && result.malId === null ? handleResultAnimeName : undefined}
 						/>
 					)}
-					{currentAnime && round && (
+					{isRoundShown && round && (
 						<RoundDrawing
-							anime={currentAnime}
+							anime={currentAnime ?? null}
+							catalog={loaded?.catalog ?? null}
 							hints={hints}
 							round={round}
 							roundSeconds={settings.roundSeconds}
@@ -364,6 +410,7 @@ const PictionaryPage = () => {
 							drawing={drawing}
 							onDrawingChange={changeDrawing}
 							onRoundChange={changeRound}
+							onOwnIdea={chooseOwnIdea}
 							onStart={handleStart}
 							onSkip={handleSkip}
 							onEnd={handleEnd}
@@ -383,7 +430,7 @@ const PictionaryPage = () => {
 			<Modal
 				open={isStopOpen}
 				title="Ronde stoppen?"
-				text={`De tijd stopt en ${stopTitle} gaat terug in de stapel. Het publieksscherm laat weer het wachtscherm zien.`}
+				text={stopText}
 				confirmLabel="Ronde stoppen"
 				cancelLabel="Verder tekenen"
 				onConfirm={handleStop}
