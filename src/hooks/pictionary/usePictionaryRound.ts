@@ -1,10 +1,10 @@
 // What: the round of Anime Pictionary on stage, how the last one ended, the drawing made in it and the time its clock
-// is read at, with what the player and the host do to them: choose an anime, open a hint, start, stop, end, and go
-// back to choosing.
+// is read at, with what the player and the host do to them: choose an anime or draw one of their own without a card,
+// open a hint, start, stop, end, name the anime of a round without a card after it ended, and go back to choosing.
 // Why: the round is kept in the tab (savedRound.ts), so a laptop that reloads in the middle of a round comes back to it;
 // every change goes through here, so the tab's copy and the screen never differ.
-// Use: const { round, result, drawing, now, changeDrawing, changeRound, choose, start, stop, end, clearResult } =
-// usePictionaryRound();
+// Use: const { round, result, drawing, now, changeDrawing, changeRound, choose, chooseOwnIdea, start, stop, end,
+// nameResultAnime, clearResult } = usePictionaryRound();
 
 import { useEffect, useState } from 'react';
 
@@ -16,7 +16,10 @@ import type { PictionaryRound } from '@/lib/pictionary/savedRound';
 
 // A round that ended, for the last screen.
 export type PictionaryResult = {
-	malId: number;
+	// Whether the player drew an anime of their own, without a card.
+	isOwnIdea: boolean;
+	// The MAL id of the anime; null for a round without a card whose anime the player has not named yet.
+	malId: number | null;
 	drawnHints: number[];
 	// The seconds it took to guess, or null when nobody guessed it.
 	guessedAfterSeconds: number | null;
@@ -52,7 +55,22 @@ export const usePictionaryRound = () => {
 
 	const choose = (anime: CatalogAnime) => {
 		changeRound({
+			isOwnIdea: false,
 			malId: anime.mal_id,
+			drawnHints: [],
+			startedAt: null,
+			extraSeconds: 0,
+			hasNoLimit: false,
+		});
+		setDrawing(EMPTY_DRAWING);
+	};
+
+	// A round without a card and without hints: the player draws an anime they chose themselves, and may name it during
+	// the round or after it.
+	const chooseOwnIdea = () => {
+		changeRound({
+			isOwnIdea: true,
+			malId: null,
 			drawnHints: [],
 			startedAt: null,
 			extraSeconds: 0,
@@ -84,12 +102,21 @@ export const usePictionaryRound = () => {
 
 		clearRound();
 		setResult({
+			isOwnIdea: round.isOwnIdea,
 			malId: round.malId,
 			drawnHints: round.drawnHints,
 			guessedAfterSeconds,
 			endedAt: new Date(),
 		});
 		setRound(null);
+	};
+
+	// The anime of a round without a card, named after it ended.
+	const nameResultAnime = (malId: number) => {
+		setResult((current) => current && {
+			...current,
+			malId,
+		});
 	};
 
 	// Back to choosing, with a clean sheet.
@@ -106,9 +133,11 @@ export const usePictionaryRound = () => {
 		changeDrawing: setDrawing,
 		changeRound,
 		choose,
+		chooseOwnIdea,
 		start,
 		stop,
 		end,
+		nameResultAnime,
 		clearResult,
 	};
 };

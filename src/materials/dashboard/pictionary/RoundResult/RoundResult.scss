@@ -81,6 +81,12 @@
 			.round-result-facts {
 				color: $color-secondary;
 			}
+
+			> .field {
+				inline-size: 22rem;
+				max-inline-size: 100%;
+				margin-block-start: spacing(m);
+			}
 		}
 
 		.round-result-hints {

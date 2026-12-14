@@ -1,14 +1,15 @@
 // Storybook stories for RoundDrawing: a round of Attack on Titan before its time starts, every hint closed and "Start de
 // tijd" waiting (Default); the same with hint 2 open, large on the sheet (HintOpen); drawing on this screen, with hint 3
-// opened as well (OnScreen); drawing on paper, the clock on the sheet (OnPaper); and the time up, with the dialog that
-// asks how it ended (TimeUp). The page holds the round, so a tap on a hint, "Start de tijd" or "Geraden!" is only
+// opened as well (OnScreen); drawing on paper, the clock on the sheet (OnPaper); the time up, with the dialog that asks
+// how it ended (TimeUp); and drawing on this screen without a card, with the field that names the anime still empty
+// (OwnIdea). The page holds the round, so a tap on a hint, "Start de tijd", "Geraden!" or an anime named is only
 // reported.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { EMPTY_DRAWING } from '@/lib/pictionary/renderDrawing';
-import { ATTACK_ON_TITAN } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
+import { ATTACK_ON_TITAN, PICTIONARY_ANIME } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
 import { STORY_DRAWING } from '@/materials/dashboard/pictionary/DrawingView/DrawingView.stories';
 import { ANIME_HINTS } from '@/materials/dashboard/pictionary/HintRow/HintRow.stories';
 
@@ -28,7 +29,7 @@ const meta: Meta<typeof RoundDrawing> = {
 		fullScreenTool: true,
 		docs: {
 			description: {
-				component: 'A round of Anime Pictionary from the first hint to how it ended: the sheet, where the player opens a hint and starts the time and then draws on this screen or sees the clock while drawing on paper, and beside it the panel with the anime and its hints, which only the drawer sees, with "Geraden!" to end it. On a tablet and a phone the panel stands under the sheet; on a phone, while the time runs, it holds only the hints opened.',
+				component: 'A round of Anime Pictionary from the first hint to how it ended: the sheet, where the player opens a hint and starts the time and then draws on this screen or sees the clock while drawing on paper, and beside it the panel with the anime and its hints, which only the drawer sees, with "Geraden!" to end it; in a round without a card the panel holds the player\'s own idea instead, with the field where they name its anime. On a tablet and a phone the panel stands under the sheet; on a phone, while the time runs, it holds only the hints opened.',
 			},
 			story: {
 				inline: false,
@@ -38,8 +39,12 @@ const meta: Meta<typeof RoundDrawing> = {
 	},
 	args: {
 		anime: ATTACK_ON_TITAN,
+		catalog: {
+			data: PICTIONARY_ANIME,
+		},
 		hints: ANIME_HINTS,
 		round: {
+			isOwnIdea: false,
 			malId: ATTACK_ON_TITAN.mal_id,
 			drawnHints: [],
 			startedAt: null,
@@ -52,6 +57,7 @@ const meta: Meta<typeof RoundDrawing> = {
 		drawing: EMPTY_DRAWING,
 		onDrawingChange: fn(),
 		onRoundChange: fn(),
+		onOwnIdea: fn(),
 		onStart: fn(),
 		onSkip: fn(),
 		onEnd: fn(),
@@ -67,6 +73,7 @@ export const Default: Story = {};
 export const HintOpen: Story = {
 	args: {
 		round: {
+			isOwnIdea: false,
 			malId: ATTACK_ON_TITAN.mal_id,
 			drawnHints: [1],
 			startedAt: null,
@@ -79,6 +86,7 @@ export const HintOpen: Story = {
 export const OnScreen: Story = {
 	args: {
 		round: {
+			isOwnIdea: false,
 			malId: ATTACK_ON_TITAN.mal_id,
 			drawnHints: [1, 2],
 			startedAt: ROUND_START,
@@ -93,6 +101,7 @@ export const OnScreen: Story = {
 export const OnPaper: Story = {
 	args: {
 		round: {
+			isOwnIdea: false,
 			malId: ATTACK_ON_TITAN.mal_id,
 			drawnHints: [1],
 			startedAt: ROUND_START,
@@ -107,6 +116,7 @@ export const OnPaper: Story = {
 export const TimeUp: Story = {
 	args: {
 		round: {
+			isOwnIdea: false,
 			malId: ATTACK_ON_TITAN.mal_id,
 			drawnHints: [1],
 			startedAt: ROUND_START,
@@ -114,6 +124,23 @@ export const TimeUp: Story = {
 			hasNoLimit: false,
 		},
 		now: ROUND_START + ROUND_SECONDS * 1000,
+		drawing: STORY_DRAWING,
+	},
+};
+
+export const OwnIdea: Story = {
+	args: {
+		anime: null,
+		hints: [],
+		round: {
+			isOwnIdea: true,
+			malId: null,
+			drawnHints: [],
+			startedAt: ROUND_START,
+			extraSeconds: 0,
+			hasNoLimit: false,
+		},
+		now: DRAWING_NOW,
 		drawing: STORY_DRAWING,
 	},
 };

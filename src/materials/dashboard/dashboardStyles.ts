@@ -166,6 +166,7 @@ import '@/materials/dashboard/content/SitePagesPage/SitePagesPage.scss';
 import '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.scss';
 import '@/materials/dashboard/pictionary/AnimeCard/AnimeCard.scss';
 import '@/materials/dashboard/pictionary/AnimeRow/AnimeRow.scss';
+import '@/materials/dashboard/pictionary/AnimePicker/AnimePicker.scss';
 import '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.scss';
 import '@/materials/dashboard/pictionary/AnimePoster/AnimePoster.scss';
 import '@/materials/dashboard/pictionary/AnimeResults/AnimeResults.scss';

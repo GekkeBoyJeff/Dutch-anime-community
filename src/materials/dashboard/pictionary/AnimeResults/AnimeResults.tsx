@@ -1,7 +1,7 @@
 // AnimeResults is what a search for an anime found, best first, as a card with a grid of covers that each say how many
 // hints the anime has: only one with all three can be drawn. While the first search runs it holds empty covers; when the
 // anime someone means is of another kind ("Your Name. is een film"), it says so with a button to look there; and when
-// nothing is found it offers to search in every kind or to go back to the stack.
+// nothing is found it offers to search in every kind, to go back to the stack, or to draw an idea of one's own.
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { TYPE_BUCKETS } from '@/lib/pictionary/animeFilters';
@@ -41,6 +41,8 @@ export type AnimeResultsProps = {
 	onKindChange: (typeBucket: AnimeTypeBucket) => void;
 	// Empties the search, back to the stack.
 	onClear: () => void;
+	// Starts a round without a card, of an anime the player chooses themselves ("Of bedenk zelf iets om te tekenen").
+	onOwnIdea: () => void;
 };
 
 // How many empty covers stand in the grid while the search runs: one row on a computer.
@@ -116,6 +118,7 @@ const AnimeResults = ({
 	onChoose,
 	onKindChange,
 	onClear,
+	onOwnIdea,
 }: AnimeResultsProps) => {
 	if (isSearching) {
 		const searchingText = `Zoeken in ${new Intl.NumberFormat('nl-NL').format(catalogCount)} anime`;
@@ -201,6 +204,13 @@ const AnimeResults = ({
 							onClick={onClear}
 						/>
 					</div>
+					<Button
+						variant="text"
+						value="Of bedenk zelf iets om te tekenen"
+						icon="edit"
+						iconPosition="start"
+						onClick={onOwnIdea}
+					/>
 				</div>
 			</Card>
 		);

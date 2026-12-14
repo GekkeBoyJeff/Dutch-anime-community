@@ -1,10 +1,12 @@
 // Tests for today's rounds of Anime Pictionary (todayRounds.ts): numbering the rounds of a day, a round on paper showing
-// the anime's cover, and a new day starting empty. IndexedDB does not exist outside the browser, so idb-keyval is
-// replaced by a Map.
+// the anime's cover, a round without a card named after it ended, and a new day starting empty. IndexedDB does not
+// exist outside the browser, so idb-keyval is replaced by a Map.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { addTodayRound, loadTodayRounds } from './todayRounds';
+import { OWN_IDEA_TITLE } from '@/lib/pictionary/savedRound';
+
+import { addTodayRound, loadTodayRounds, nameTodayRound } from './todayRounds';
 
 const storedValues = vi.hoisted(() => new Map<string, unknown>());
 
@@ -56,6 +58,39 @@ describe('today\'s rounds', () => {
 			[1, 'One Piece', 21],
 		]);
 		expect(rounds[0]?.media).toEqual({ src: '/covers/Pokémon.jpg' });
+	});
+
+	it('keeps a round without a card as "Zelf bedacht" until the player names its anime', async () => {
+		vi.setSystemTime(new Date('2026-12-14T14:00:00+01:00'));
+		await endRound('One Piece', 21, '2026-12-14T13:00:00+01:00');
+		await addTodayRound({
+			malId: null,
+			title: OWN_IDEA_TITLE,
+			guessedAfterSeconds: null,
+			drawing: null,
+			picture: null,
+			endedAt: new Date('2026-12-14T13:05:00+01:00'),
+		});
+
+		expect((await loadTodayRounds())[0]).toEqual({
+			number: 2,
+			title: OWN_IDEA_TITLE,
+			guessedAfterSeconds: null,
+			media: undefined,
+		});
+
+		const rounds = await nameTodayRound({
+			number: 2,
+			malId: 1535,
+			title: 'Death Note',
+			picture: '/covers/Death Note.jpg',
+		});
+
+		expect(rounds.map((round) => [round.number, round.title, round.media?.src])).toEqual([
+			[2, 'Death Note', '/covers/Death Note.jpg'],
+			[1, 'One Piece', '/covers/One Piece.jpg'],
+		]);
+		expect(await loadTodayRounds()).toEqual(rounds);
 	});
 
 	it('starts empty after midnight in Dutch time, and a new day replaces the day before', async () => {

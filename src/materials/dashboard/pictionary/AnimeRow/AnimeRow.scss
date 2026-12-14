@@ -39,8 +39,7 @@
 
 	&.is-enter-target {
 		> .interactive {
-			background-color: $hover;
-			box-shadow: inset 0 0 0 $line $border;
+			background-color: $tint-yellow;
 		}
 	}
 }
