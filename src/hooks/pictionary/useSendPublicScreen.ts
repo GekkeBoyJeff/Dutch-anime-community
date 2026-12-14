@@ -44,6 +44,9 @@ export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStrok
 				setIsConnected(true);
 			}
 		};
+		// A screen that is open answers this first ping at once, so the pill says it is connected without waiting a
+		// heartbeat.
+		send({ type: 'ping' });
 		channelRef.current = channel;
 		window.addEventListener('pagehide', handleClose);
 

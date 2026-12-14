@@ -1,57 +1,16 @@
 .pictionary {
-	--pictionary-margin: #{spacing(s)};
-
-	display: flex;
-	block-size: 100dvh;
-	padding:
-		max(var(--pictionary-margin), env(safe-area-inset-top))
-		max(var(--pictionary-margin), env(safe-area-inset-right))
-		max(var(--pictionary-margin), env(safe-area-inset-bottom))
-		max(var(--pictionary-margin), env(safe-area-inset-left));
-	background-color: $page;
-	user-select: none;
-	-webkit-touch-callout: none;
-
-	@include bp(tablet) {
-		--pictionary-margin: #{spacing(m)};
-	}
-
-	.pictionary-sheet {
+	.pictionary-main {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		min-inline-size: 0;
-		padding-inline: spacing(s);
-		overflow-x: clip;
-		overflow-y: auto;
-		color: $color;
+		padding-block-end: spacing(l);
 
 		@include bp(tablet) {
-			padding-inline: spacing(l);
+			padding-block-end: spacing(xl);
 		}
 
-		> .tool-bar {
-			flex: none;
-			padding-block: spacing(m);
-
-			@include bp(tablet) {
-				padding-block: spacing(l);
-			}
-		}
-
-		.pictionary-main {
-			display: flex;
-			flex: 1;
-			flex-direction: column;
-			padding-block-end: spacing(l);
-
-			@include bp(tablet) {
-				padding-block-end: spacing(xl);
-			}
-
-			@include bp(desktop) {
-				min-block-size: 0;
-			}
+		@include bp(desktop) {
+			min-block-size: 0;
 		}
 	}
 }

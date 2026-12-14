@@ -104,10 +104,10 @@ const loadAnimeHints = async (): Promise<AnimeHintList> => {
 export const animeHintsQuery = () => queryOptions({
 	queryKey: ['pictionary', 'hints'],
 	queryFn: loadAnimeHints,
-	// Loaded once per opening of the game and never by itself after that, so the stack does not change under the
-	// player; a save in the library puts its hints in the cache itself (useSaveAnimeHints).
+	// Loaded once per opening of the game or the library and never by itself after that, so the stack does not change
+	// under the player; a save in the library puts its hints in the cache itself (useSaveAnimeHints).
 	staleTime: 'static',
-	// Forgotten when the game closes, so the next opening loads what other devices saved meanwhile.
+	// Forgotten when the game or the library closes, so the next opening loads what other devices saved meanwhile.
 	gcTime: 0,
 	// Also tried without a network, so the copy on the device answers.
 	networkMode: 'offlineFirst',

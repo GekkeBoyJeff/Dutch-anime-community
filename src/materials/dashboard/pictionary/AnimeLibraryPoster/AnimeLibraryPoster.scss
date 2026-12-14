@@ -1,0 +1,51 @@
+.anime-library-poster {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xs);
+	inline-size: 100%;
+	color: $color;
+	text-align: start;
+
+	.anime-library-poster-cover {
+		position: relative;
+		margin-block-end: spacing(xs);
+
+		.media,
+		.photo-placeholder {
+			--media-radius: #{$rounded-s};
+		}
+
+		.tag {
+			position: absolute;
+			inset-block-start: spacing(s);
+			inset-inline-start: spacing(s);
+		}
+	}
+
+	.anime-library-poster-hints {
+		display: flex;
+		align-items: center;
+		gap: spacing(xs);
+
+		.anime-library-poster-dot {
+			inline-size: 0.5rem;
+			block-size: 0.5rem;
+			border-radius: $rounded-full;
+			background-color: $border-strong;
+
+			&.is-filled {
+				background-color: $color;
+			}
+		}
+
+		.anime-library-poster-count {
+			margin-inline-start: spacing(xs);
+			color: $color-tertiary;
+		}
+	}
+
+	> .tag {
+		align-self: flex-start;
+		margin-block-start: spacing(xs);
+	}
+}

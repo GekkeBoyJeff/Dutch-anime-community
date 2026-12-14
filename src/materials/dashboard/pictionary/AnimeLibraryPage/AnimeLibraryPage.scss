@@ -1,0 +1,108 @@
+.anime-library {
+	.anime-library-main {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: spacing(l);
+		padding-block-end: spacing(l);
+
+		@include bp(tablet) {
+			padding-block-end: spacing(xl);
+		}
+
+		.anime-library-head {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(l);
+
+			@include bp(tablet) {
+				flex-direction: row;
+				align-items: flex-end;
+				justify-content: space-between;
+				gap: spacing(xl);
+			}
+
+			.anime-library-intro {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+
+				.anime-library-text {
+					color: $color-tertiary;
+				}
+			}
+
+			.anime-library-progress {
+				display: flex;
+				flex: none;
+				flex-direction: column;
+				gap: spacing(s);
+
+				@include bp(tablet) {
+					inline-size: 15rem;
+				}
+
+				.anime-library-count {
+					display: flex;
+					align-items: baseline;
+					gap: spacing(s);
+					color: $color-tertiary;
+
+					.title {
+						color: $color;
+					}
+				}
+			}
+		}
+
+		.anime-library-tools {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: spacing(s);
+
+			> .text-input {
+				flex: 1;
+				min-inline-size: 12rem;
+			}
+
+			> .select {
+				inline-size: auto;
+			}
+		}
+
+		> .spinner {
+			align-self: center;
+			margin-block: spacing(4xl);
+		}
+
+		> .empty-state {
+			flex: 1;
+			justify-content: center;
+		}
+
+		.anime-library-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+			gap: spacing(xl) spacing(l);
+
+			@include bp(tablet) {
+				grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+			}
+
+			@include bp(desktop) {
+				grid-template-columns: repeat(7, minmax(0, 1fr));
+			}
+		}
+
+		.anime-library-list {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+		}
+
+		> .button {
+			align-self: center;
+		}
+	}
+}

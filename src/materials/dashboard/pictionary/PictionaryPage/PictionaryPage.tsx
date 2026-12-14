@@ -5,15 +5,14 @@
 // anime it is. It fills the screen (dashboardModules.ts). This page loads the anime and their hints, holds which screen
 // shows (choosing, the round, or how it ended) and the drawing, and keeps the "Publieksscherm" in the other window up
 // to date; a round is numbered after today's rounds on this device when its time starts, and goes into them when it
-// ends, and the library saves the hints written in it.
+// ends. The bar links to the library, where the hints are written.
 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 
 import { useAnimeCatalogAndHints } from '@/data/pictionary/animeCatalog';
-import type { AnimeCatalog, AnimeCatalogAndHints, CatalogAnime } from '@/data/pictionary/animeCatalog';
-import { useSaveAnimeHints } from '@/data/pictionary/animeHints';
-import type { AnimeHint, AnimeHintList } from '@/data/pictionary/animeHints';
+import type { AnimeCatalogAndHints, CatalogAnime } from '@/data/pictionary/animeCatalog';
+import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { pictionaryEventsQuery } from '@/data/pictionary/pictionaryEvents';
 import { todayRoundsQuery, useAddTodayRound } from '@/data/pictionary/todayRounds';
 import { useAnimeStack } from '@/hooks/pictionary/useAnimeStack';
@@ -23,13 +22,14 @@ import { useSendPublicScreen } from '@/hooks/pictionary/useSendPublicScreen';
 import { useDashboard } from '@/hooks/useDashboard';
 import { DASHBOARD_URL, hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate, getDutchDay } from '@/lib/formatDates';
+import { PICTIONARY_LIBRARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import { downloadDrawing } from '@/lib/pictionary/downloadDrawing';
 import { findAnimeHints } from '@/lib/pictionary/findAnimeHints';
 import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
 import { loadPictionarySettings, savePictionarySettings } from '@/lib/pictionary/pictionarySettings';
 import type { PictionarySettings } from '@/lib/pictionary/pictionarySettings';
 import type { PublicScreenState } from '@/lib/pictionary/publicScreen';
-import { openPublicScreen } from '@/lib/pictionary/publicScreen';
+import { getScreenStatus, openPublicScreen } from '@/lib/pictionary/publicScreen';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
 import { ADD_SECONDS, addSeconds, formatRoundTime, getRoundClock } from '@/lib/pictionary/savedRound';
@@ -37,10 +37,7 @@ import type { PictionaryRound, RoundDrawnTime } from '@/lib/pictionary/savedRoun
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
 import AnimeChooser from '@/materials/dashboard/pictionary/AnimeChooser/AnimeChooser';
-import AnimeLibrary from '@/materials/dashboard/pictionary/AnimeLibrary/AnimeLibrary';
-import HintEditor from '@/materials/dashboard/pictionary/HintEditor/HintEditor';
 import PictionaryBar from '@/materials/dashboard/pictionary/PictionaryBar/PictionaryBar';
-import type { PublicScreenStatus } from '@/materials/dashboard/pictionary/PictionaryBar/PictionaryBar';
 import PictionarySettingsDialog from '@/materials/dashboard/pictionary/PictionarySettingsDialog/PictionarySettingsDialog';
 import RoundDrawing from '@/materials/dashboard/pictionary/RoundDrawing/RoundDrawing';
 import RoundResult from '@/materials/dashboard/pictionary/RoundResult/RoundResult';
@@ -115,34 +112,6 @@ const buildPublicScreenState = (answer: RoundAnswer | null, round: PictionaryRou
 	return { phase: 'waiting' };
 };
 
-// What the pill in the bar says about the "Publieksscherm": nothing while the game sends it nothing (drawing on
-// paper), whether one answers, and once it does, what it shows: the wait between rounds or for the chosen round's
-// time, the drawing, or the answer.
-const getScreenStatus = (
-	isSending: boolean,
-	isConnected: boolean,
-	screenState: PublicScreenState,
-	round: PictionaryRound | null,
-): PublicScreenStatus | undefined => {
-	if (!isSending) {
-		return undefined;
-	}
-
-	if (!isConnected) {
-		return 'closed';
-	}
-
-	if (screenState.phase === 'answer') {
-		return 'answer';
-	}
-
-	if (screenState.phase === 'drawing') {
-		return 'drawing';
-	}
-
-	return round ? 'chosen' : 'connected';
-};
-
 // The round's clock as the bar shows it: the whole time in grey before it starts, then the time left with a ring that
 // empties, red in the last seconds; without a limit the time drawn so far.
 const getBarClock = (round: PictionaryRound, roundSeconds: number, now: number): ToolBarClock => {
@@ -161,68 +130,6 @@ const getBarClock = (round: PictionaryRound, roundSeconds: number, now: number):
 		left: clock.left,
 		tone: clock.isEnding ? 'ending' : 'running',
 	};
-};
-
-type PictionaryLibraryProps = {
-	// Whether the library is open.
-	open: boolean;
-	// Every anime, to list and to search.
-	catalog: AnimeCatalog;
-	// Every anime of the catalog by its MAL id.
-	animeById: Map<number, CatalogAnime>;
-	// The hand-written hints of every anime.
-	hintList: AnimeHintList;
-	// Called when the library closes.
-	onClose: () => void;
-};
-
-// The library, and over it the hints of the anime opened in it, which it saves (useSaveAnimeHints): the game and the
-// stack show them at once.
-const PictionaryLibrary = ({
-	open,
-	catalog,
-	animeById,
-	hintList,
-	onClose,
-}: PictionaryLibraryProps) => {
-	// The anime whose hints are open.
-	const [editedAnime, setEditedAnime] = useState<CatalogAnime | null>(null);
-	const saveHints = useSaveAnimeHints();
-
-	const handleHintsSave = (hints: AnimeHint[]) => {
-		if (!editedAnime) {
-			return;
-		}
-
-		saveHints.mutate({
-			anime: editedAnime,
-			hints,
-		}, { onSuccess: () => setEditedAnime(null) });
-	};
-
-	return (
-		<>
-			<AnimeLibrary
-				open={open && !editedAnime}
-				catalog={catalog}
-				animeById={animeById}
-				hintList={hintList}
-				onChoose={setEditedAnime}
-				onClose={onClose}
-			/>
-			{editedAnime && (
-				<HintEditor
-					key={editedAnime.mal_id}
-					open
-					anime={editedAnime}
-					hints={hintList.hints[String(editedAnime.mal_id)] ?? null}
-					isPending={saveHints.isPending}
-					onConfirm={handleHintsSave}
-					onClose={() => setEditedAnime(null)}
-				/>
-			)}
-		</>
-	);
 };
 
 const PictionaryPage = () => {
@@ -253,14 +160,14 @@ const PictionaryPage = () => {
 	const [isStopOpen, setIsStopOpen] = useState(false);
 	// The title in "Ronde stoppen?", kept while the dialog fades out, when the round has already gone.
 	const [stopTitle, setStopTitle] = useState('');
-	const [isLibraryOpen, setIsLibraryOpen] = useState(false);
 	// The page's own colours, which the saved picture of a drawing takes.
 	const sheetRef = useRef<HTMLDivElement>(null);
 	const currentMalId = result?.malId ?? round?.malId;
 	const currentAnime = currentMalId === undefined ? undefined : animeById.get(currentMalId);
 	const hints = useMemo(() => getRoundHints(currentAnime, loaded, animeById), [currentAnime, loaded, animeById]);
 	const isDrawingOnScreen = settings.drawingPlace === 'screen';
-	// Hiding the library protects nothing; the database refuses a save from anyone without edit access to "Apps".
+	// Hiding the link to the library protects nothing; the database refuses a save from anyone without edit access to
+	// "Apps".
 	const canEditHints = hasEditAccess(modules, 'apps');
 
 	// Both kept the same object until they change, because the "Publieksscherm" gets a message with every new state; the
@@ -389,10 +296,10 @@ const PictionaryPage = () => {
 	};
 
 	return (
-		<div className="pictionary">
+		<div className="pictionary-frame pictionary">
 			<div
 				ref={sheetRef}
-				className="pictionary-sheet"
+				className="pictionary-frame-sheet"
 			>
 				<PictionaryBar
 					action={getBarAction()}
@@ -403,7 +310,7 @@ const PictionaryPage = () => {
 						: undefined}
 					screenStatus={getScreenStatus(isDrawingOnScreen, isScreenConnected, publicScreenState, round)}
 					onScreenOpen={isDrawingOnScreen ? openPublicScreen : undefined}
-					onLibraryOpen={canEditHints && loaded ? () => setIsLibraryOpen(true) : undefined}
+					libraryUrl={canEditHints ? PICTIONARY_LIBRARY_URL : undefined}
 					onSettingsOpen={() => setIsSettingsOpen(true)}
 				/>
 				<main className="pictionary-main">
@@ -473,15 +380,6 @@ const PictionaryPage = () => {
 				onScreenOpen={openPublicScreen}
 				onClose={() => setIsSettingsOpen(false)}
 			/>
-			{canEditHints && loaded && (
-				<PictionaryLibrary
-					open={isLibraryOpen}
-					catalog={loaded.catalog}
-					animeById={animeById}
-					hintList={loaded.hintList}
-					onClose={() => setIsLibraryOpen(false)}
-				/>
-			)}
 			<Modal
 				open={isStopOpen}
 				title="Ronde stoppen?"
