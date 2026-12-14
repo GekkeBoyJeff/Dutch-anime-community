@@ -2,6 +2,8 @@
 // with the kind's icon, and what to draw with how many words it has (at most six), dragged by its grip into another
 // order. A filled row is emptied with ×, and goes last; a text written before the six-word rule says it is too long.
 
+import { useId } from 'react';
+
 import type { HintKind } from '@/data/pictionary/animeHints';
 import { moveItem, useDragOrder } from '@/hooks/useDragOrder';
 import { classNames } from '@/lib/classNames';
@@ -50,6 +52,8 @@ const HintFields = ({
 	const drag = useDragOrder({
 		onMove: (from, to) => onItemsChange(moveItem(items, from, to)),
 	});
+	// The start of the id of each row's word count, which its field points at for a screen reader.
+	const countId = useId();
 
 	const changeItem = (place: number, change: HintDraft) => onItemsChange(items.with(place, change));
 
@@ -92,12 +96,12 @@ const HintFields = ({
 						<Field
 							error={`${countText}: maak hem korter.`}
 							isInvalid={hasTooManyWords(item.text)}
-							className="hint-fields-text"
 						>
 							<span className={classNames('hint-fields-input', hasCount && 'has-count')}>
 								<TextInput
 									size="small"
 									aria-label={`Hint ${number}`}
+									aria-describedby={hasCount ? `${countId}-${number}` : undefined}
 									value={item.text}
 									placeholder="Wat teken je? Hoogstens zes woorden"
 									maxLength={MAX_HINT_LENGTH}
@@ -106,7 +110,14 @@ const HintFields = ({
 										text: event.target.value,
 									})}
 								/>
-								{hasCount && <span className="body is-caption hint-fields-count">{countText}</span>}
+								{hasCount && (
+									<span
+										id={`${countId}-${number}`}
+										className="body is-caption hint-fields-count"
+									>
+										{countText}
+									</span>
+								)}
 							</span>
 						</Field>
 						{!isEmpty && (

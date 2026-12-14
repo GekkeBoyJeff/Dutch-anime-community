@@ -1,5 +1,5 @@
 // AnimeLibraryPoster is one anime in the library's grid: its cover with its place on AniList, its title, how many of
-// its own hints are written (HintCount), and its labels; pressing it opens the anime to write its hints.
+// its own hints are written (HintCount), and its labels; it is a link to the page of the anime's hints.
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
@@ -21,8 +21,8 @@ export type AnimeLibraryPosterProps = {
 	hintCount: number;
 	// The labels under the dots. Defaults to none.
 	tags?: TagProps[];
-	// Called with the anime when the poster is pressed.
-	onChoose: (anime: CatalogAnime) => void;
+	// The page of the anime's hints, where the poster goes.
+	url: string;
 	// Whether it cannot be pressed, for whoever may only look. Defaults to false.
 	disabled?: boolean;
 };
@@ -41,13 +41,13 @@ const AnimeLibraryPoster = ({
 	rank,
 	hintCount,
 	tags = [],
-	onChoose,
+	url,
 	disabled = false,
 }: AnimeLibraryPosterProps) => (
 	<Interactive
+		url={url}
 		className="anime-library-poster"
 		disabled={disabled}
-		onClick={() => onChoose(anime)}
 	>
 		<span className="anime-library-poster-cover">
 			{anime.picture ? (

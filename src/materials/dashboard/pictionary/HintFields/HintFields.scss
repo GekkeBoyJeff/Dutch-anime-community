@@ -61,7 +61,7 @@
 			inline-size: auto;
 		}
 
-		.hint-fields-text {
+		> .field {
 			flex: 1 1 100%;
 			order: 1;
 			min-inline-size: 0;
@@ -70,26 +70,26 @@
 				flex-basis: 0;
 				order: 0;
 			}
+		}
 
-			.hint-fields-input {
-				position: relative;
-				display: flex;
-				align-items: center;
+		.hint-fields-input {
+			position: relative;
+			display: flex;
+			align-items: center;
 
-				&.has-count {
-					.text-input {
-						padding-inline-end: 7.5rem;
-					}
+			&.has-count {
+				.text-input {
+					padding-inline-end: 7.5rem;
 				}
+			}
 
-				.hint-fields-count {
-					position: absolute;
-					inset-inline-end: spacing(m);
-					color: $color-tertiary;
-					font-weight: $weight-regular;
-					white-space: nowrap;
-					pointer-events: none;
-				}
+			.hint-fields-count {
+				position: absolute;
+				inset-inline-end: spacing(m);
+				color: $color-tertiary;
+				font-weight: $weight-regular;
+				white-space: nowrap;
+				pointer-events: none;
 			}
 		}
 

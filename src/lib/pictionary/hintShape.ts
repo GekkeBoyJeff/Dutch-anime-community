@@ -8,7 +8,7 @@
 // written before stays until its anime is saved again.
 // Use: HINT_KINDS[hint.kind].label // 'Personage'
 // countHintWords('Anya met haar pinda’s') // 4
-// isHintSavable(hint), hasTooManyWords(hint.text), isHintKind(value)
+// isHintSavable(hint), areHintsSavable(hints), hasTooManyWords(hint.text), isHintKind(value)
 
 import type { AnimeHint, HintKind } from '@/data/pictionary/animeHints';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -64,3 +64,7 @@ export const isHintSavable = (hint: AnimeHint): boolean => {
 
 	return isHintKind(hint.kind) && text !== '' && text.length <= MAX_HINT_LENGTH && !hasTooManyWords(text);
 };
+
+// Whether an anime's hints can be saved: one to MAX_HINTS of them, as private.are_pictionary_hints_valid takes, each
+// one savable.
+export const areHintsSavable = (hints: AnimeHint[]): boolean => hints.length >= 1 && hints.length <= MAX_HINTS && hints.every(isHintSavable);

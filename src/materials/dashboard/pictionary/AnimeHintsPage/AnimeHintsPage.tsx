@@ -8,7 +8,6 @@
 // address. Only whoever may change "Apps" writes hints.
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 
 import { useAnimeCatalogAndHints } from '@/data/pictionary/animeCatalog';
@@ -20,12 +19,11 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { isDeckWorthy } from '@/lib/pictionary/animeDeck';
 import { getGenreLabels } from '@/lib/pictionary/animeFilters';
-import { buildLibraryUrl, PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
+import { BACK_TO_GAME, buildLibraryUrl } from '@/lib/pictionary/buildPictionaryUrls';
 import { canDrawAnime } from '@/lib/pictionary/findAnimeHints';
-import { isHintSavable, MAX_HINTS } from '@/lib/pictionary/hintShape';
-import { getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
+import { areHintsSavable, MAX_HINTS } from '@/lib/pictionary/hintShape';
+import { getAnimeFacts, getCatalogFailedState, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Media from '@/materials/basics/Media/Media';
@@ -50,13 +48,6 @@ type EditedAnime = {
 	rank: number;
 	// Its own hand-written hints as they are saved, none while it has none.
 	hints: AnimeHint[];
-};
-
-// The way back in the bar: to the game, as in the library.
-const BACK_TO_GAME: ButtonProps = {
-	icon: 'arrow-left',
-	ariaLabel: 'Terug naar het spel',
-	url: PICTIONARY_URL,
 };
 
 // The widest the cover is drawn: beside the title on a phone and a tablet, over it on a computer.
@@ -107,27 +98,17 @@ const toWrittenHint = (draft: HintDraft): AnimeHint | null => {
 	};
 };
 
-// The hints a save holds: every row that is not empty, in its order. Null while a row lacks its kind or its words or
-// breaks a rule of hintShape.ts (more than six words), and while every row is empty, as an anime keeps one hint at
-// least.
+// The hints a save holds: every row that is not empty, in its order. Null while a row lacks its kind or its words, or
+// while the hints break a rule of hintShape.ts (more than six words, or none at all).
 const getSavableHints = (drafts: HintDraft[]): AnimeHint[] | null => {
-	const hints: AnimeHint[] = [];
+	const filledDrafts = drafts.filter((draft) => !isHintDraftEmpty(draft));
+	const hints = filledDrafts.flatMap((draft) => toWrittenHint(draft) ?? []);
 
-	for (const draft of drafts) {
-		if (isHintDraftEmpty(draft)) {
-			continue;
-		}
-
-		const hint = toWrittenHint(draft);
-
-		if (!hint || !isHintSavable(hint)) {
-			return null;
-		}
-
-		hints.push(hint);
+	if (hints.length < filledDrafts.length) {
+		return null;
 	}
 
-	return hints.length > 0 ? hints : null;
+	return areHintsSavable(hints) ? hints : null;
 };
 
 // What the page says under the count: how many hints the anime still needs before the stack deals it, that saving puts
@@ -160,16 +141,7 @@ const getEmptyState = (
 	}
 
 	if (hasFailed) {
-		return {
-			title: 'De animes laden niet',
-			text: 'Controleer de wifi van de stand en probeer het opnieuw. Wat al geladen was, blijft bewaard.',
-			icon: 'rotate',
-			action: {
-				value: 'Opnieuw',
-				icon: 'rotate',
-				onClick: onRetry,
-			},
-		};
+		return getCatalogFailedState(onRetry);
 	}
 
 	if (isMissing) {
@@ -234,34 +206,6 @@ const AnimeHintsAnime = ({
 	</div>
 );
 
-type AnimeHintsCardProps = {
-	// The card's heading.
-	title: string;
-	// The grey words on the right of the heading.
-	note: string;
-	// What the card holds.
-	children: ReactNode;
-};
-
-// A card of the page: its heading with a grey note on the right, and what it holds.
-const AnimeHintsCard = ({
-	title,
-	note,
-	children,
-}: AnimeHintsCardProps) => (
-	<Card ariaLabel={title}>
-		<div className="anime-hints-card-head">
-			<Title
-				text={title}
-				size="card"
-				element="h2"
-			/>
-			<p className="body is-small anime-hints-card-note">{note}</p>
-		</div>
-		{children}
-	</Card>
-);
-
 type AnimeHintsPreviewProps = {
 	// The rows as they are filled in now.
 	items: HintDraft[];
@@ -320,7 +264,7 @@ const AnimeHintsPage = () => {
 		saveHints.mutate({
 			anime: edited.anime,
 			hints: savableHints,
-		}, { onSuccess: () => router.push(libraryUrl) });
+		}, { onSuccess: () => router.replace(libraryUrl) });
 	};
 
 	return (
@@ -380,7 +324,7 @@ const AnimeHintsPage = () => {
 								}}
 							>
 								<Stack>
-									<AnimeHintsCard
+									<Card
 										title="Hints"
 										note="Sleep om de volgorde te veranderen"
 									>
@@ -388,13 +332,13 @@ const AnimeHintsPage = () => {
 											items={drafts}
 											onItemsChange={setDraft}
 										/>
-									</AnimeHintsCard>
-									<AnimeHintsCard
+									</Card>
+									<Card
 										title="Zo ziet de tekenaar het"
 										note="In een ronde"
 									>
 										<AnimeHintsPreview items={drafts} />
-									</AnimeHintsCard>
+									</Card>
 								</Stack>
 							</Column>
 						</Columns>

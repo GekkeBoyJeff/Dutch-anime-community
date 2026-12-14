@@ -1,6 +1,6 @@
-// Storybook stories for HintRow: a hint still closed, which a tap opens (Default); a hint open without being drawn, as
-// the preview beside an anime's hints shows the first (Open); and the hint the player draws, open in yellow with its
-// kind and "Je tekent" (Drawn).
+// Storybook stories for HintRow: a hint still closed, which a tap opens (Default), and the hint the player draws, open
+// in yellow with its kind and "Je tekent" (Drawn). Without its tag (in the controls) it is open but not drawn, as the
+// preview beside an anime's hints shows the first.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -52,12 +52,6 @@ export default meta;
 type Story = StoryObj<typeof HintRow>;
 
 export const Default: Story = {};
-
-export const Open: Story = {
-	args: {
-		hint: ANIME_HINTS[0] ?? null,
-	},
-};
 
 export const Drawn: Story = {
 	args: {
