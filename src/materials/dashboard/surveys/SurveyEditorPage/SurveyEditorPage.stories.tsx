@@ -1,12 +1,14 @@
 // Storybook stories for SurveyEditorPage: a draft after a con with three pages, a rule that skips the second page and
-// follow-up questions (Default), a new draft without questions (Empty), a survey that was sent already (Sent), one that
-// does not exist (Missing), and the editor when loading fails (Failed). Mock Service Worker answers the survey, its
-// saves, the size of the staff and sending. The canvas shows from the desktop width up; pick the phone in the toolbar
-// for the list.
+// follow-up questions (Default), the same draft once the first question became an open question, so the rule no longer
+// holds and "Versturen" waits (RuleNoLongerHolds), a new draft without questions (Empty), a survey that was sent already
+// (Sent), one that does not exist (Missing), and the editor when loading fails (Failed). Mock Service Worker answers
+// the survey, its saves, the size of the staff and sending. The canvas shows from the desktop width up; pick the phone
+// in the toolbar for the list.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { findSurveyProblems } from '@/lib/surveys/findSurveyProblems';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import { DRAFT_SURVEY, SURVEY } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 import type { Tables } from '@/types/database.types';
@@ -165,6 +167,26 @@ export const EDITOR_PAGES: StoredSurveyPage[] = [
 	},
 ];
 
+// The same pages after the first question became an open question: "Ja" and "Nee" are gone, so the rule of the second
+// page no longer holds.
+export const BROKEN_RULE_PAGES: StoredSurveyPage[] = EDITOR_PAGES.with(0, {
+	...EDITOR_PAGES[0] as StoredSurveyPage,
+	questions: [
+		{
+			key: 'at-stand',
+			kind: 'open',
+			title: 'Was je bij de stand van DAC?',
+			isRequired: true,
+			items: [],
+			isLong: true,
+			followUps: [],
+		},
+	],
+});
+
+// What no longer holds in those pages: the rule of the second page.
+export const BROKEN_RULE_PROBLEMS = findSurveyProblems(BROKEN_RULE_PAGES);
+
 // The draft as the surveys table gives it, with the pages above, after a con and open to every way of filling in.
 export const EDITOR_SURVEY: Tables<'surveys'> = {
 	...DRAFT_SURVEY,
@@ -188,7 +210,7 @@ const meta: Meta<typeof SurveyEditorPage> = {
 	title: 'Dashboard/Surveys/SurveyEditorPage',
 	component: SurveyEditorPage,
 	// The survey and its pages are shared data, not stories: the stories of the canvas, the list and the fields use them.
-	excludeStories: ['EDITOR_PAGES', 'EDITOR_SURVEY'],
+	excludeStories: ['EDITOR_PAGES', 'BROKEN_RULE_PAGES', 'BROKEN_RULE_PROBLEMS', 'EDITOR_SURVEY'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
@@ -216,6 +238,17 @@ export default meta;
 type Story = StoryObj<typeof SurveyEditorPage>;
 
 export const Default: Story = {};
+
+export const RuleNoLongerHolds: Story = {
+	parameters: {
+		msw: answerEditor([
+			{
+				...EDITOR_SURVEY,
+				pages: BROKEN_RULE_PAGES,
+			},
+		]),
+	},
+};
 
 export const Empty: Story = {
 	parameters: {

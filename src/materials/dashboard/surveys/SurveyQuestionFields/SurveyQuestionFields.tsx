@@ -3,10 +3,20 @@
 // its answers. The canvas opens it on the question's card; the list on a phone opens it in a sheet.
 
 import { classNames } from '@/lib/classNames';
+import { toggleSurveyAnswer } from '@/lib/surveys/changeSurveyPages';
 import type { SurveyAnswersMove } from '@/lib/surveys/changeSurveyPages';
 import { describeSurveyAnswers } from '@/lib/surveys/describeSurveyCondition';
 import { changeQuestionKind, getQuestionKind, QUESTION_KINDS, startFollowUp } from '@/lib/surveys/questionKinds';
-import { DEFAULT_SCALE_MAX, listSurveyAnswers, OTHER_ANSWER } from '@/lib/surveys/surveyPages';
+import {
+	DEFAULT_SCALE_MAX,
+	listSurveyAnswers,
+	MAX_SURVEY_ANSWER_LENGTH,
+	MAX_SURVEY_CHOICE,
+	MAX_SURVEY_SCALE_WORD,
+	MAX_SURVEY_TITLE,
+	OTHER_ANSWER,
+	SURVEY_CHOICE_COUNTS,
+} from '@/lib/surveys/surveyPages';
 import type { SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind, SurveyShowWhen } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -48,12 +58,6 @@ type SurveyToPlace = SurveyAnswersMove['toPlace'];
 
 // What the parts below hand up: the fields that change, the field it was made in, and where the answers went.
 type SurveyAskedChange = (patch: Partial<SurveyQuestion>, field: string, toPlace?: SurveyToPlace) => void;
-
-// The longest open answer the database takes, and the one it allows without a limit set.
-const MAX_LENGTH = 2000;
-
-// The fewest choices a question with a list of them may have.
-const MIN_CHOICES = 2;
 
 // One kind in the select under a question; a score once per scale ("Cijfer · 1 tot 5"), so the scale is chosen there.
 type SurveyKindChoice = SelectOption & {
@@ -140,7 +144,7 @@ const SurveyChoiceFields = ({
 						size="compact"
 						aria-label={`Keuze ${place + 1}`}
 						placeholder={`Keuze ${place + 1}`}
-						maxLength={100}
+						maxLength={MAX_SURVEY_CHOICE}
 						value={item}
 						onChange={(change) => onChange({ items: items.with(place, change.target.value) }, `items.${place}`)}
 					/>
@@ -148,7 +152,7 @@ const SurveyChoiceFields = ({
 						variant="text"
 						icon="close"
 						ariaLabel={`Keuze ${place + 1} weghalen`}
-						disabled={items.length <= MIN_CHOICES}
+						disabled={items.length <= SURVEY_CHOICE_COUNTS[question.kind].min}
 						onClick={() => onChange({ items: items.toSpliced(place, 1) }, 'items', moveAfterRemoved(place))}
 					/>
 				</div>
@@ -176,7 +180,7 @@ const SurveyPairFields = ({
 			size="compact"
 			aria-label="Woord voor ja"
 			placeholder="Ja"
-			maxLength={100}
+			maxLength={MAX_SURVEY_CHOICE}
 			value={question.items[0] ?? ''}
 			onChange={(change) => onChange({ items: question.items.with(0, change.target.value) }, 'items.0')}
 		/>
@@ -184,7 +188,7 @@ const SurveyPairFields = ({
 			size="compact"
 			aria-label="Woord voor nee"
 			placeholder="Nee"
-			maxLength={100}
+			maxLength={MAX_SURVEY_CHOICE}
 			value={question.items[1] ?? ''}
 			onChange={(change) => onChange({ items: question.items.with(1, change.target.value) }, 'items.1')}
 		/>
@@ -223,7 +227,7 @@ const SurveyScaleFields = ({
 					size="compact"
 					aria-label="Woord bij 1"
 					placeholder="Woord bij 1"
-					maxLength={40}
+					maxLength={MAX_SURVEY_SCALE_WORD}
 					value={question.lowLabel ?? ''}
 					onChange={(change) => onChange({ lowLabel: change.target.value || undefined }, 'lowLabel')}
 				/>
@@ -233,7 +237,7 @@ const SurveyScaleFields = ({
 					className="survey-question-fields-high"
 					aria-label={`Woord bij ${scaleMax}`}
 					placeholder={`Woord bij ${scaleMax}`}
-					maxLength={40}
+					maxLength={MAX_SURVEY_SCALE_WORD}
 					value={question.highLabel ?? ''}
 					onChange={(change) => onChange({ highLabel: change.target.value || undefined }, 'highLabel')}
 				/>
@@ -268,8 +272,8 @@ const SurveyLengthFields = ({
 			<NumberField
 				size="compact"
 				min={1}
-				max={MAX_LENGTH}
-				value={question.maxLength ?? MAX_LENGTH}
+				max={MAX_SURVEY_ANSWER_LENGTH}
+				value={question.maxLength ?? MAX_SURVEY_ANSWER_LENGTH}
 				onValueChange={(maxLength) => onChange({ maxLength: maxLength ?? undefined }, 'maxLength')}
 			/>
 		</Field>
@@ -447,20 +451,10 @@ const SurveyShowWhenMenu = ({
 		);
 	}
 
-	const handleToggle = (place: number) => {
-		const isTicked = showWhen.values.includes(place);
-
-		if (isTicked && showWhen.values.length === 1) {
-			return;
-		}
-
-		const values = isTicked ? showWhen.values.filter((value) => value !== place) : [...showWhen.values, place];
-
-		onChange({
-			operator: 'is',
-			values: values.toSorted((first, second) => first - second),
-		});
-	};
+	const handleToggle = (place: number) => onChange({
+		operator: 'is',
+		values: toggleSurveyAnswer(showWhen.values, place),
+	});
 
 	return (
 		<Menu
@@ -532,7 +526,7 @@ const SurveyFollowUpFields = ({
 				size="compact"
 				aria-label="Vervolgvraag"
 				placeholder="Je vervolgvraag"
-				maxLength={200}
+				maxLength={MAX_SURVEY_TITLE}
 				value={followUp.title}
 				onChange={(change) => handleChange({ title: change.target.value }, 'title')}
 			/>
@@ -615,7 +609,7 @@ const SurveyQuestionFields = ({
 					size="small"
 					aria-label={`Vraag ${number}`}
 					placeholder="Je vraag"
-					maxLength={200}
+					maxLength={MAX_SURVEY_TITLE}
 					value={question.title}
 					onChange={(change) => handleChange({ title: change.target.value }, 'title')}
 				/>

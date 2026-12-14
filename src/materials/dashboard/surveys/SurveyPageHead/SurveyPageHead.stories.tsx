@@ -16,7 +16,7 @@ const meta: Meta<typeof SurveyPageHead> = {
 		column: 4,
 		docs: {
 			description: {
-				component: 'The head of one page of a survey: "Pagina 2" and the page\'s name, typed in place in a draft\'s editor with a ⋯ menu that moves or removes the page (`onItemsChange`), and only read without it.',
+				component: 'The head of one page of a survey: "Pagina 2" and the page\'s name, typed in place in a draft\'s editor with a ⋯ menu that gives the page a rule ("Alleen bij een antwoord", which `onOpenRule` then opens), moves or removes it (`onItemsChange`), and only read without it. `problem` puts a red warning after the name.',
 			},
 		},
 	},
@@ -25,6 +25,7 @@ const meta: Meta<typeof SurveyPageHead> = {
 		pages: EDITOR_PAGES,
 		place: 1,
 		onItemsChange: fn(),
+		onOpenRule: fn(),
 	},
 };
 

@@ -3,8 +3,10 @@
 // line past it ("Bij Nee: pagina 2 overslaan") and above the page on a phone ("Alleen bij Ja op vraag 1").
 // Why: an answer is stored as a number (the place of a choice, or the score), so its words come from the question; the
 // canvas, the list on a phone and the fields of a question name the same thing with the same words.
+// A rule that no longer holds keeps the words it had the last time it held, while the editor still has that version.
 // Use: describeSurveyCondition(question, followUp.showWhen);
-// describeSurveyAnswers(question, [1, 2]); describeSurveyRule(pages, page, 'skip')
+// describeSurveyAnswers(question, [1, 2]); describeSurveyRule(pages, page, 'skip');
+// describeSurveyRuleFrom(pages, page, 'arrow', findSurveyPagesBefore(earlierItems, page.key))
 
 import { formatList } from '@/lib/formatList';
 import { getSurveyQuestionTitle, listSurveyAnswers, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
@@ -26,7 +28,7 @@ export const describeSurveyAnswers = (question: SurveyAsked, values: number[]): 
 };
 
 // A condition in words, above a follow-up question and on the arrow into a page: "Bij 1 of 2", "Niet bij Nee", "Als
-// ingevuld" or "Als leeg".
+// ingevuld" or "Als leeg"; "Bij ?" once none of its answers is left.
 export const describeSurveyCondition = (question: SurveyAsked, condition: SurveyShowWhen): string => {
 	if (condition.operator === 'filled') {
 		return 'Als ingevuld';
@@ -36,7 +38,7 @@ export const describeSurveyCondition = (question: SurveyAsked, condition: Survey
 		return 'Als leeg';
 	}
 
-	const answers = describeSurveyAnswers(question, condition.values);
+	const answers = describeSurveyAnswers(question, condition.values) || '?';
 
 	return condition.operator === 'is' ? `Bij ${answers}` : `Niet bij ${answers}`;
 };
@@ -145,4 +147,16 @@ export const describeSurveyRule = (pages: StoredSurveyPage[], page: StoredSurvey
 	}
 
 	return parts.charAt(0).toUpperCase() + parts.slice(1);
+};
+
+// A page's rule in words as describeSurveyRule() says it, but from `before`, the version of the pages where it last
+// held, when there is one: a rule that no longer holds is still said as it was ("Bij Ja" after Ja and Nee are gone).
+export const describeSurveyRuleFrom = (pages: StoredSurveyPage[], page: StoredSurveyPage, wording: SurveyRuleWording, before: StoredSurveyPage[] | undefined): string => {
+	const pageBefore = before?.find((each) => each.key === page.key);
+
+	if (!before || !pageBefore) {
+		return describeSurveyRule(pages, page, wording);
+	}
+
+	return describeSurveyRule(before, pageBefore, wording);
 };

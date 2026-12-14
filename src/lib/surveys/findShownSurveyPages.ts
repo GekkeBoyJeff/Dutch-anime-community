@@ -8,6 +8,7 @@
 // Use: const shown = findShownSurveyPages(pages, answers); const isRequired = shown.some(…);
 //      const pageKeys = findShownSurveyPageKeys(pages, answers); const page = pageKeys[place];
 
+import { trimSpaces } from '@/lib/surveys/surveyPages';
 import type {
 	StoredSurveyPage,
 	SurveyAnswer,
@@ -22,9 +23,6 @@ export type ShownSurveyQuestion = {
 	pageKey: string;
 	question: SurveyAsked;
 };
-
-// Text without the spaces around it, as btrim() leaves it: spaces only, not other white space.
-const trimSpaces = (text: string): string => text.replace(/^ +| +$/g, '');
 
 // Whether an answer counts: null, an empty list and text of only spaces do not. submit_survey_response() leaves those
 // out before it reads the answers, so every function here reads them as no answer at all.

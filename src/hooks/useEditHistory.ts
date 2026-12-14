@@ -98,6 +98,8 @@ export const useEditHistory = <Value>(initial: Value) => {
 		value: history.present,
 		// The values undo and redo would go to, to see before what they change.
 		previousValue: history.past.at(-1),
+		// Every value before this one, oldest first, to find what something was before a change broke it.
+		pastValues: history.past,
 		nextValue: history.future[0],
 		canUndo: history.past.length > 0,
 		canRedo: history.future.length > 0,

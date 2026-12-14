@@ -41,6 +41,12 @@
 			display: flex;
 			justify-content: flex-end;
 			gap: spacing(s);
+
+			&.has-action {
+				> .button:first-child {
+					margin-inline-end: auto;
+				}
+			}
 		}
 	}
 }

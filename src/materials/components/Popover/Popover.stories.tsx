@@ -1,6 +1,7 @@
-// Storybook stories for Popover: the panel of a link, open under its button (Default), and a panel about one person,
-// with their face and mail address, what is known about them and a link, without buttons of its own (Person). On a
-// phone it is Modal's sheet from the bottom, seen by picking "Telefoon 390" in the toolbar.
+// Storybook stories for Popover: the panel of a link, open under its button (Default); the same panel with a red action
+// at the start of its buttons and only "Klaar" beside it, for fields that change things as they are used (WithAction);
+// and a panel about one person, with their face and mail address, what is known about them and a link, without buttons
+// of its own (Person). On a phone it is Modal's sheet from the bottom, seen by picking "Telefoon 390" in the toolbar.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -23,7 +24,7 @@ const meta: Meta<typeof Popover> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A panel that opens under the button that opens it, with a title and "Annuleren" beside a main button, or, without a main button, only what it shows, such as the person behind a name with their face and a line under the title; on a phone it is a sheet from the bottom. The fields or what it shows go in as its children, the element that opens it as `trigger`.',
+				component: 'A panel that opens under the button that opens it, with a title and "Annuleren" beside a main button, or, without a main button, only what it shows, such as the person behind a name with their face and a line under the title; on a phone it is a sheet from the bottom. The fields or what it shows go in as its children, the element that opens it as `trigger`. `cancelLabel` changes or (empty) leaves out "Annuleren"; `action` adds one more button at the start of the row.',
 			},
 			// An open panel stands over the page, so each story gets its own frame on the docs page.
 			story: {
@@ -71,6 +72,20 @@ export const Default: Story = {
 		open: true,
 		title: 'Link',
 		confirmLabel: 'Toevoegen',
+	},
+};
+
+export const WithAction: Story = {
+	args: {
+		open: true,
+		title: 'Link',
+		confirmLabel: 'Klaar',
+		cancelLabel: '',
+		action: {
+			value: 'Link weghalen',
+			variant: 'text-danger',
+			onClick: fn(),
+		},
 	},
 };
 

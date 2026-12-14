@@ -41,6 +41,7 @@ import '@/materials/dashboard/ToolBar/ToolBar.scss';
 import '@/materials/dashboard/CameraScreen/CameraScreen.scss';
 import '@/materials/dashboard/surveys/SurveyQuestionNumber/SurveyQuestionNumber.scss';
 import '@/materials/dashboard/surveys/SurveyQuestionFields/SurveyQuestionFields.scss';
+import '@/materials/dashboard/surveys/SurveyConditionFields/SurveyConditionFields.scss';
 import '@/materials/dashboard/surveys/SurveyPageHead/SurveyPageHead.scss';
 import '@/materials/dashboard/surveys/SurveyCanvas/SurveyCanvas.scss';
 import '@/materials/dashboard/surveys/SurveyPageList/SurveyPageList.scss';

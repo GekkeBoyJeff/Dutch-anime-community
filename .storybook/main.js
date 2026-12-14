@@ -1,8 +1,4 @@
-import { fileURLToPath } from 'node:url';
-
 import { SCSS_LOAD_PATHS, SCSS_PRELUDE } from '../styles.config.mjs';
-
-const srcDir = fileURLToPath(new URL('../src', import.meta.url));
 
 // The address the Supabase client gets in Storybook: a reserved name that never exists (.invalid), so only Mock Service
 // Worker answers.
@@ -12,8 +8,9 @@ const STORY_SUPABASE_URL = 'https://supabase.invalid';
 const STORY_SITE_URL = 'https://dutchanimecommunity.nl';
 
 // Storybook shows the pages in src/stories that explain the framework (MDX), then every component in src/materials on
-// its own, with the stories next to it (<Name>.stories.tsx). It builds with Vite instead of Next.js, so the `@/` import
-// alias and the Sass prelude are repeated here to make components compile exactly as they do in the app.
+// its own, with the stories next to it (<Name>.stories.tsx). It builds with Vite instead of Next.js, so the Sass prelude
+// is repeated here to make components compile exactly as they do in the app; the `@/` imports resolve through
+// vite.config.mjs.
 /** @type {import('@storybook/nextjs-vite').StorybookConfig} */
 const config = {
 	stories: [
@@ -66,13 +63,6 @@ const config = {
 				}),
 			},
 		],
-		resolve: {
-			...viteConfig.resolve,
-			alias: {
-				...viteConfig.resolve?.alias,
-				'@': srcDir,
-			},
-		},
 		css: {
 			...viteConfig.css,
 			preprocessorOptions: {

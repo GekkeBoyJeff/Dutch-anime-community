@@ -1,7 +1,7 @@
 'use client';
 
-// Popover is a panel that opens under its button, on a phone as a sheet from the bottom: fields with a main button, or
-// what the page shows about the thing the button names, such as the person behind a name.
+// Popover is a panel that opens under its button, on a phone as a sheet from the bottom: fields with the buttons that
+// finish them, or what the page shows about the thing the button names, such as the person behind a name.
 
 // 'use client' makes this component also run in the browser: Base UI keeps the panel's place and focus there, and the
 // component reads the screen's width there.
@@ -15,6 +15,7 @@ import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 
@@ -44,6 +45,12 @@ export type PopoverProps = {
 	isConfirmDisabled?: boolean;
 	// Called when the main button is pressed. The panel stays open until the parent closes it.
 	onConfirm?: () => void;
+	// The text of the button beside the main one that closes the panel and does nothing more. Defaults to 'Annuleren'.
+	// Empty for a panel whose fields change things as they are used, so its main button only closes it ("Klaar").
+	cancelLabel?: string;
+	// One more button, at the start of the row of buttons ("Regel weghalen"); on a phone under the fields, where a
+	// dialog keeps such a button. Defaults to none.
+	action?: ButtonProps;
 	// Extra class names on the panel and on the sheet, for the consumer's own styling of what it puts in.
 	className?: string;
 };
@@ -67,6 +74,8 @@ const Popover = ({
 	confirmLabel,
 	isConfirmDisabled = false,
 	onConfirm,
+	cancelLabel = 'Annuleren',
+	action,
 	className,
 }: PopoverProps) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
@@ -86,11 +95,17 @@ const Popover = ({
 					avatar={avatar}
 					confirmLabel={confirmLabel}
 					isConfirmDisabled={isConfirmDisabled}
+					cancelLabel={cancelLabel}
 					onConfirm={onConfirm}
 					onClose={() => onOpenChange(false)}
 					className={className}
 				>
 					{children}
+					{action && (
+						<div>
+							<Button {...action} />
+						</div>
+					)}
 				</Modal>
 			) : (
 				<BasePopover.Portal>
@@ -123,23 +138,28 @@ const Popover = ({
 								</div>
 							</div>
 							{children}
-							{confirmLabel && (
-								<div className="popover-actions">
-									<BasePopover.Close
-										render={(
-											<Button
-												variant="outline"
-												size="small"
-												value="Annuleren"
-											/>
-										)}
-									/>
-									<Button
-										size="small"
-										value={confirmLabel}
-										disabled={isConfirmDisabled}
-										onClick={onConfirm}
-									/>
+							{(confirmLabel || action) && (
+								<div className={classNames('popover-actions', action && 'has-action')}>
+									{action && <Button {...action} />}
+									{confirmLabel && cancelLabel && (
+										<BasePopover.Close
+											render={(
+												<Button
+													variant="outline"
+													size="small"
+													value={cancelLabel}
+												/>
+											)}
+										/>
+									)}
+									{confirmLabel && (
+										<Button
+											size="small"
+											value={confirmLabel}
+											disabled={isConfirmDisabled}
+											onClick={onConfirm}
+										/>
+									)}
 								</div>
 							)}
 						</BasePopover.Popup>
