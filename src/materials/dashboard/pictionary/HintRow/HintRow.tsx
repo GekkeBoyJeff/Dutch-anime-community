@@ -1,8 +1,9 @@
 // HintRow is one of an anime's hints in Anime Pictionary as a row: its number, then closed "Hint n · Tik om te openen"
-// with an eye, which a tap opens, or open its kind with the kind's icon and its words, marked with what it is to the
-// drawer. Closed and open it is as high, so nothing moves when a hint opens.
+// with an eye, which a tap opens, or open its kind with the kind's icon and its words, in yellow with what it is to the
+// drawer once it is drawn. Closed and open it is as high, so nothing moves when a hint opens.
 
 import type { AnimeHint } from '@/data/pictionary/animeHints';
+import { classNames } from '@/lib/classNames';
 import { HINT_KINDS } from '@/lib/pictionary/hintShape';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -14,7 +15,9 @@ export type HintRowProps = {
 	hint: AnimeHint | null;
 	// Its place among the anime's hints, from 1.
 	number: number;
-	// The word beside an open hint: "Je tekent" for the hint drawn, "Erbij" for one drawn as well. Defaults to none.
+	// The word beside an open hint that is drawn, which marks the row in yellow: "Je tekent" for the hint drawn,
+	// "Erbij" for one drawn as well. Defaults to none: an open hint that is not drawn, as in the preview beside an
+	// anime's hints.
 	tag?: string;
 	// Opens the hint, when the closed row is tapped.
 	onOpen: () => void;
@@ -43,7 +46,7 @@ const HintRow = ({
 	}
 
 	return (
-		<div className="hint-row is-open">
+		<div className={classNames('hint-row', tag && 'is-drawn')}>
 			<span className="hint-row-number">{number}</span>
 			<span className="hint-row-text">
 				<span className="body is-caption hint-row-kind">

@@ -22,28 +22,6 @@
 		}
 	}
 
-	.anime-library-poster-hints {
-		display: flex;
-		align-items: center;
-		gap: spacing(xs);
-
-		.anime-library-poster-dot {
-			inline-size: 0.5rem;
-			block-size: 0.5rem;
-			border-radius: $rounded-full;
-			background-color: $border-strong;
-
-			&.is-filled {
-				background-color: $color;
-			}
-		}
-
-		.anime-library-poster-count {
-			margin-inline-start: spacing(xs);
-			color: $color-tertiary;
-		}
-	}
-
 	> .tag {
 		align-self: flex-start;
 		margin-block-start: spacing(xs);

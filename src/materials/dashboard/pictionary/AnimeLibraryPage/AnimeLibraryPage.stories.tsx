@@ -11,7 +11,7 @@ import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { PICTIONARY_LIBRARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import { ONE_PIECE, PICTIONARY_ANIME } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
-import { PICTIONARY_HINTS } from '@/materials/dashboard/pictionary/HintEditor/HintEditor.stories';
+import { PICTIONARY_HINTS } from '@/materials/dashboard/pictionary/HintFields/HintFields.stories';
 import type { Tables } from '@/types/database.types';
 
 import AnimeLibraryPage from './AnimeLibraryPage';

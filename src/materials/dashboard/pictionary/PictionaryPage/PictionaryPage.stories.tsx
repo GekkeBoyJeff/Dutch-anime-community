@@ -15,7 +15,7 @@ import { http, HttpResponse } from 'msw/http';
 
 import { PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import { PICTIONARY_ANIME } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
-import { PICTIONARY_HINTS } from '@/materials/dashboard/pictionary/HintEditor/HintEditor.stories';
+import { PICTIONARY_HINTS } from '@/materials/dashboard/pictionary/HintFields/HintFields.stories';
 import type { Tables } from '@/types/database.types';
 
 import PictionaryPage from './PictionaryPage';

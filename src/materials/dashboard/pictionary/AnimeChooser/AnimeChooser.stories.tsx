@@ -8,7 +8,7 @@ import { fn } from 'storybook/test';
 
 import { DEFAULT_ANIME_FILTERS } from '@/lib/pictionary/animeFilters';
 import { PICTIONARY_ANIME } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
-import { PICTIONARY_HINTS } from '@/materials/dashboard/pictionary/HintEditor/HintEditor.stories';
+import { PICTIONARY_HINTS } from '@/materials/dashboard/pictionary/HintFields/HintFields.stories';
 import { TODAY_DRAWINGS } from '@/materials/dashboard/pictionary/TodayDrawings/TodayDrawings.stories';
 
 import AnimeChooser from './AnimeChooser';

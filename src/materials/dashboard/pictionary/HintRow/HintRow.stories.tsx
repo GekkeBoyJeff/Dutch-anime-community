@@ -1,5 +1,6 @@
-// Storybook stories for HintRow: a hint still closed, which a tap opens (Default), and the hint the player draws, open
-// with its kind and "Je tekent" (Drawn).
+// Storybook stories for HintRow: a hint still closed, which a tap opens (Default); a hint open without being drawn, as
+// the preview beside an anime's hints shows the first (Open); and the hint the player draws, open in yellow with its
+// kind and "Je tekent" (Drawn).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -35,7 +36,7 @@ const meta: Meta<typeof HintRow> = {
 		column: 4,
 		docs: {
 			description: {
-				component: 'One of an anime\'s hints in Anime Pictionary as a row: its number, then closed "Hint n · Tik om te openen" with an eye, which a tap opens, or open its kind with the kind\'s icon and its words, marked with what it is to the drawer ("Je tekent", "Erbij"). Closed and open it is as high, so nothing moves when a hint opens.',
+				component: 'One of an anime\'s hints in Anime Pictionary as a row: its number, then closed "Hint n · Tik om te openen" with an eye, which a tap opens, or open its kind with the kind\'s icon and its words, in yellow with what it is to the drawer once it is drawn ("Je tekent", "Erbij"). Closed and open it is as high, so nothing moves when a hint opens.',
 			},
 		},
 	},
@@ -51,6 +52,12 @@ export default meta;
 type Story = StoryObj<typeof HintRow>;
 
 export const Default: Story = {};
+
+export const Open: Story = {
+	args: {
+		hint: ANIME_HINTS[0] ?? null,
+	},
+};
 
 export const Drawn: Story = {
 	args: {
