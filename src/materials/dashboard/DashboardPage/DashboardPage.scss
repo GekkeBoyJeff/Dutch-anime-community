@@ -55,6 +55,10 @@
 				margin-inline: spacing(l);
 			}
 		}
+
+		&:has(> .dashboard-header:last-child) {
+			--dashboard-header-art-reach: var(--dashboard-shell-gap);
+		}
 	}
 
 	.dashboard-page-body {
