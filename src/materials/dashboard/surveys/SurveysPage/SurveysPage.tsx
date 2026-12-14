@@ -1,13 +1,15 @@
 'use client';
 
 // SurveysPage is "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/: every survey with its status, how many answered
-// and when it closes. A row opens the survey (a draft in its editor, a sent one at its results); "Nieuwe enquête" makes
-// a draft and opens it in its editor.
+// and when it closes. A row opens the survey (a draft in its editor, a sent one at its results); "Nieuwe enquête" asks
+// for a copy of an earlier survey or a blank one, makes it and opens it in its editor.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 import { surveysQuery, useCreateSurvey } from '@/data/surveys/surveys';
+import type { LoadedSurvey } from '@/data/surveys/surveys';
 import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
 import { buildSurveyEditorUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import { getSurveyStatusTag } from '@/lib/surveys/surveyStatus';
@@ -15,6 +17,7 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
+import NewSurveyDialog from '@/materials/dashboard/surveys/NewSurveyDialog/NewSurveyDialog';
 import type { Tables } from '@/types/database.types';
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -72,8 +75,9 @@ const SurveysPage = () => {
 	const router = useRouter();
 	const surveys = useQuery(surveysQuery());
 	const create = useCreateSurvey();
+	const [isCreating, setIsCreating] = useState(false);
 
-	const handleCreate = () => create.mutate(undefined, { onSuccess: (surveyId) => router.push(buildSurveyEditorUrl(surveyId)) });
+	const handleCreate = (source?: LoadedSurvey) => create.mutate({ source }, { onSuccess: (surveyId) => router.push(buildSurveyEditorUrl(surveyId)) });
 
 	return (
 		<DashboardPage
@@ -81,7 +85,7 @@ const SurveysPage = () => {
 				{
 					value: 'Nieuwe enquête',
 					icon: 'plus',
-					onClick: handleCreate,
+					onClick: () => setIsCreating(true),
 				},
 			]}
 			query={surveys}
@@ -114,7 +118,16 @@ const SurveysPage = () => {
 									isDetail: true,
 								},
 							]}
-							items={items.map(toSurveyRow)}
+							items={items.map(({ survey }) => toSurveyRow(survey))}
+						/>
+					)}
+
+					{isCreating && (
+						<NewSurveyDialog
+							items={items}
+							isPending={create.isPending}
+							onClose={() => setIsCreating(false)}
+							onConfirm={handleCreate}
 						/>
 					)}
 				</>

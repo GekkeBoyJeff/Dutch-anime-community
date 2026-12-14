@@ -3,23 +3,24 @@
 // for the roster of the next con. Beside it what is left to do: the survey, the open claims and the photos. It loads
 // itself, and shows nothing while it loads.
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import type { LoadedAfterCon } from '@/data/events/afterCon';
 import { afterConQuery } from '@/data/events/afterCon';
 import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
-import { loadSurveyToSend, useCreateConSurvey } from '@/data/surveys/conSurvey';
-import type { SurveyToSend } from '@/data/surveys/conSurvey';
-import { useSendSurvey } from '@/data/surveys/surveys';
-import { buildSiteUrl } from '@/lib/buildSiteUrl';
+import { loadNewConSurvey } from '@/data/surveys/conSurvey';
+import type { NewConSurvey } from '@/data/surveys/conSurvey';
+import { useCreateSurvey } from '@/data/surveys/surveys';
+import type { LoadedSurvey } from '@/data/surveys/surveys';
 import { classNames } from '@/lib/classNames';
 import { MEDIA_URL } from '@/lib/content/buildContentUrls';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { notify } from '@/lib/notify';
-import { buildSurveyFillUrl } from '@/lib/surveys/buildSurveyUrls';
+import { buildSurveyEditorUrl } from '@/lib/surveys/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
@@ -30,9 +31,7 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileChange } from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import SendSurveyDialog from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
-import type { SendSurveyAudience } from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
-import type { Enums } from '@/types/database.types';
+import NewSurveyDialog from '@/materials/dashboard/surveys/NewSurveyDialog/NewSurveyDialog';
 
 export type AfterConProps = {
 	// The con with its days.
@@ -40,7 +39,7 @@ export type AfterConProps = {
 	// Whether the viewer may open "Inhoud": the survey's results and the photos for the thank-you post. Without it those
 	// rows are not there.
 	canOpenContent: boolean;
-	// Whether the viewer may make and send a survey: edit access to "Inhoud".
+	// Whether the viewer may make a survey: edit access to "Inhoud".
 	canEditContent: boolean;
 };
 
@@ -129,8 +128,9 @@ const formatScanChange = (numbers: LoadedAfterCon): NumberTileChange | undefined
 	};
 };
 
-// The rows of "Nog te doen": each a link, or a button that opens the survey dialog. The survey and the photos are only
-// for who has access to "Inhoud"; the open claims are for the whole event team, as "Kosten" is.
+// The rows of "Nog te doen": each a link, or a button that opens "Nieuwe enquête". The survey and the photos are only
+// for who has access to "Inhoud"; the open claims are for the whole event team, as "Kosten" is. A draft about the con
+// leads to its editor, because a con has one survey.
 const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenContent: boolean, canEditContent: boolean, onOpenSurvey: () => void): ConTask[] => {
 	const { costs, survey } = numbers;
 	const openClaimCount = costs.openClaims.length;
@@ -149,13 +149,22 @@ const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenCon
 				: `Gesloten · ${survey.response_count} ${answersWord}`,
 			url: buildEventPageUrl(eventId, 'enquete'),
 		});
+	} else if (survey && canEditContent) {
+		remaining.push({
+			key: 'survey',
+			icon: 'list',
+			tone: 'plain',
+			title: 'Enquête',
+			sub: 'Concept · nog niet verstuurd',
+			url: buildSurveyEditorUrl(survey.id),
+		});
 	} else if (canEditContent) {
 		remaining.push({
 			key: 'new-survey',
 			icon: 'list',
 			tone: 'plain',
 			title: 'Een enquête?',
-			sub: 'Niet verplicht · de vaste vragen na een con',
+			sub: 'Niet verplicht · een kopie van de vorige of leeg',
 			onClick: onOpenSurvey,
 		});
 	}
@@ -285,9 +294,9 @@ type AfterConReportProps = {
 	eventId: number;
 	// Whether the viewer may open "Inhoud": the rows "Enquête" and "Foto's".
 	canOpenContent: boolean;
-	// Whether the viewer may make a survey: the row "Een enquête?".
+	// Whether the viewer may make a survey: the row "Een enquête?", or the row of a draft that leads to its editor.
 	canEditContent: boolean;
-	// Called by the row "Een enquête?": makes the survey and opens the dialog to send it.
+	// Called by the row "Een enquête?": opens "Nieuwe enquête".
 	onOpenSurvey: () => void;
 };
 
@@ -377,66 +386,35 @@ const AfterConReport = ({
 	);
 };
 
-// Who a con's survey can go to: who was scanned at the stand, the staff (counted by who has an account, since only
-// they can get a push), or every member.
-const buildConSurveyAudiences = (staffWithAccount: number): SendSurveyAudience[] => [
-	{
-		value: 'scanned',
-		label: 'Wie gescand werd',
-		description: 'Bij de stand',
-		icon: 'search',
-	},
-	{
-		value: 'con_staff',
-		label: 'De staff',
-		description: staffWithAccount === 1 ? '1 persoon' : `${staffWithAccount} mensen`,
-		icon: 'users',
-	},
-	{
-		value: 'everyone',
-		label: 'Alle leden',
-		description: 'Iedereen',
-		icon: 'users',
-	},
-];
-
 const AfterCon = ({
 	edition,
 	canOpenContent,
 	canEditContent,
 }: AfterConProps) => {
-	const { days, staff } = edition;
-	// Only those with an account can get a push, so the staff count for the survey leaves out names without one.
-	const staffWithAccount = staff.filter((person) => person.memberId !== undefined).length;
-	const afterCon = useQuery(afterConQuery(edition.loaded.event));
-	const createSurvey = useCreateConSurvey();
-	const sendSurvey = useSendSurvey();
-	const [surveyInDialog, setSurveyInDialog] = useState<SurveyToSend>();
+	const { days } = edition;
+	const { event } = edition.loaded;
+	const router = useRouter();
+	const queryClient = useQueryClient();
+	const afterCon = useQuery(afterConQuery(event));
+	const createSurvey = useCreateSurvey();
+	const [newSurvey, setNewSurvey] = useState<NewConSurvey>();
 
-	// Makes the survey with the fixed questions (or finds the draft made before) and opens the dialog with it.
-	const handleOpenSurvey = () => createSurvey.mutate(edition.loaded.event.id, {
-		onSuccess: async (surveyId) => {
-			try {
-				setSurveyInDialog(await loadSurveyToSend(surveyId));
-			} catch {
-				notify({
-					type: 'error',
-					title: 'De enquête is niet geladen. Probeer het opnieuw.',
-				});
-			}
-		},
-	});
-
-	const handleSend = (audience: Enums<'survey_audience'>) => {
-		if (!surveyInDialog) {
-			return;
+	// What the dialog offers is loaded by the click, so it does not change while the dialog is open.
+	const handleOpenSurvey = async () => {
+		try {
+			setNewSurvey(await loadNewConSurvey(queryClient, event, edition.settings.convention_id));
+		} catch {
+			notify({
+				type: 'error',
+				title: 'De enquêtes zijn niet geladen. Probeer het opnieuw.',
+			});
 		}
-
-		sendSurvey.mutate({
-			surveyId: surveyInDialog.survey.id,
-			audience,
-		}, { onSuccess: () => setSurveyInDialog(undefined) });
 	};
+
+	const handleCreateSurvey = (source?: LoadedSurvey) => createSurvey.mutate({
+		source,
+		eventId: event.id,
+	}, { onSuccess: (surveyId) => router.push(buildSurveyEditorUrl(surveyId)) });
 
 	return (
 		<>
@@ -448,7 +426,7 @@ const AfterCon = ({
 					<AfterConReport
 						numbers={numbers}
 						days={days}
-						eventId={edition.loaded.event.id}
+						eventId={event.id}
 						canOpenContent={canOpenContent}
 						canEditContent={canEditContent}
 						onOpenSurvey={handleOpenSurvey}
@@ -456,19 +434,13 @@ const AfterCon = ({
 				)}
 			</QueryContent>
 
-			{surveyInDialog && (
-				<SendSurveyDialog
-					title={surveyInDialog.survey.title}
-					questionCount={surveyInDialog.questionCount}
-					questionsNote="de vaste vragen na een con"
-					items={buildConSurveyAudiences(staffWithAccount)}
-					url={buildSiteUrl(buildSurveyFillUrl(surveyInDialog.survey.id))}
-					fillModes={surveyInDialog.survey.fill_modes}
-					closingDay={formatDate(surveyInDialog.survey.closes_on, 'weekdayShortDay')}
-					open
-					isPending={sendSurvey.isPending}
-					onClose={() => setSurveyInDialog(undefined)}
-					onSend={handleSend}
+			{newSurvey && (
+				<NewSurveyDialog
+					items={newSurvey.items}
+					chosenId={newSurvey.chosenId}
+					isPending={createSurvey.isPending}
+					onClose={() => setNewSurvey(undefined)}
+					onConfirm={handleCreateSurvey}
 				/>
 			)}
 		</>

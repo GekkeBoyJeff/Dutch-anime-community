@@ -48,6 +48,7 @@ import '@/materials/dashboard/surveys/SurveyResults/SurveyResults.scss';
 import '@/materials/dashboard/surveys/SurveyOpenAnswerList/SurveyOpenAnswerList.scss';
 import '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog.scss';
 import '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog.scss';
+import '@/materials/dashboard/surveys/NewSurveyDialog/NewSurveyDialog.scss';
 import '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog.scss';
 import '@/materials/dashboard/access/RolesPage/RolesPage.scss';
 import '@/materials/dashboard/access/RolePage/RolePage.scss';

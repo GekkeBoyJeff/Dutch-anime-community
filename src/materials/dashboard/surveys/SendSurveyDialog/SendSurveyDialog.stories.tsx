@@ -1,5 +1,4 @@
-// Storybook stories for SendSurveyDialog: a survey sent from "Inhoud" (Default), and the fixed survey after a con
-// (AfterACon).
+// Storybook stories for SendSurveyDialog: a draft sent from its editor (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -60,37 +59,5 @@ export const Default: Story = {
 		fillModes: ['anonymous', 'discord_name', 'account'],
 		closingDay: '30 november',
 		isPending: false,
-	},
-};
-
-export const AfterACon: Story = {
-	args: {
-		open: true,
-		title: 'Hoe was Dutch Comic Con winter?',
-		questionCount: 6,
-		questionsNote: 'de vaste vragen na een con',
-		items: [
-			{
-				value: 'scanned',
-				label: 'Wie gescand werd',
-				description: 'Bij de stand',
-				icon: 'search',
-			},
-			{
-				value: 'con_staff',
-				label: 'De staff',
-				description: '10 mensen',
-				icon: 'users',
-			},
-			{
-				value: 'everyone',
-				label: 'Alle leden',
-				description: 'Iedereen',
-				icon: 'users',
-			},
-		],
-		url: 'https://dutchanimecommunity.nl/enquete/?id=13',
-		fillModes: ['anonymous', 'account'],
-		closingDay: 'zondag 29 november',
 	},
 };
