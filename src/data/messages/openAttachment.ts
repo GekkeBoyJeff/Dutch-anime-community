@@ -14,9 +14,14 @@ import { downloadFile } from '@/lib/downloadFile';
 import { notify } from '@/lib/notify';
 import type { ConversationAttachment } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
+// The kinds of picture the dashboard shows from a blob: on the dashboard's own origin, where a picture can be opened in a
+// tab of its own, so only kinds that never run script (no SVG). A file of a mail opens in a tab when it is one of them,
+// and a picture inside a mail's text shows when it is one of them (mailPictures.ts).
+export const PICTURE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif', 'image/bmp'];
+
 // A blob opens on the dashboard's own origin, so only these types may show in a tab: none of them runs script. Anything
 // else (HTML, SVG, XML …) could read the session there, and is only ever downloaded.
-const TAB_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'text/plain'];
+const TAB_TYPES = ['application/pdf', 'text/plain', ...PICTURE_TYPES];
 
 // What the toast says when mail-attachment answers with one of these.
 const FAILED_TEXTS: Record<string, string> = {
@@ -27,7 +32,7 @@ const FAILED_TEXTS: Record<string, string> = {
 const DEFAULT_FAILED_TEXT = 'Het bestand is niet geopend. Probeer het opnieuw.';
 
 // The type a file's row or the device gave, without its parameters ("text/plain; charset=utf-8").
-const toBareType = (contentType: string): string => (contentType.split(';')[0] ?? '').trim().toLowerCase();
+export const toBareType = (contentType: string): string => (contentType.split(';')[0] ?? '').trim().toLowerCase();
 
 // The status mail-attachment answered with, such as 'paused', or 'error' when it gave none or the bucket refused.
 const readFailedStatus = async (error: unknown): Promise<string> => {
@@ -53,8 +58,8 @@ const showFile = (data: Blob, fileName: string, type: string, tab: Window | null
 };
 
 // The file itself: from the bucket while its answer is not in Sent yet, else from the mailbox through mail-attachment,
-// which sends every file as plain bytes.
-const fetchAttachment = async (attachment: ConversationAttachment): Promise<Blob | null> => {
+// which sends every file as plain bytes. A picture inside a mail's text comes the same way (mailPictures.ts).
+export const fetchAttachment = async (attachment: ConversationAttachment): Promise<Blob | null> => {
 	if (attachment.storage_path) {
 		const { data } = await getSupabase().storage.from(ANSWER_FILES_BUCKET).throwOnError().download(attachment.storage_path);
 

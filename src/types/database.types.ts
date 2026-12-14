@@ -939,6 +939,7 @@ export type Database = {
       }
       mail_attachments: {
         Row: {
+          content_id: string | null
           content_type: string
           file_name: string
           id: number
@@ -948,6 +949,7 @@ export type Database = {
           storage_path: string | null
         }
         Insert: {
+          content_id?: string | null
           content_type: string
           file_name: string
           id?: never
@@ -957,6 +959,7 @@ export type Database = {
           storage_path?: string | null
         }
         Update: {
+          content_id?: string | null
           content_type?: string
           file_name?: string
           id?: never

@@ -40,12 +40,13 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    classes itself, so every card has the same head. A prop is therefore never typed `ReactNode` or `ReactElement`:
    `header={<h2 className="title is-h4">Te doen</h2>}` is `title="Te doen"`. Rich text is data too: a string with
    simple HTML (an editor's text, a title with a `<br>`), which the component shows through Content (running text) or
-   Title (a heading), the two places that clean and render HTML. The exception is a component whose job is to hold
-   other components (Section, Container, Columns, Column, Stack, Card, Form, Field, FieldSet, Swiper, Modal, Popover,
-   PrintSheet, DashboardPanel): it takes them as `children`, its only prop that takes markup, so it can hold whatever a
-   page puts in it. Menu and Popover take the one element that opens them, because Base UI gives that element the
-   popup's behaviour: Menu as `children`, because it holds no markup of its own; Popover as `trigger`, because its
-   `children` are the fields it holds, as Modal's are.
+   Title (a heading), the two places that clean and render HTML. A mail that came in is the third: MailHtml shows it in
+   its own layout, in a sandboxed frame where no script can run, its HTML cleaned once by mail-sync when it is stored.
+   The exception is a component whose job is to hold other components (Section, Container, Columns, Column, Stack, Card,
+   Form, Field, FieldSet, Swiper, Modal, Popover, PrintSheet, DashboardPanel): it takes them as `children`, its only
+   prop that takes markup, so it can hold whatever a page puts in it. Menu and Popover take the one element that opens
+   them, because Base UI gives that element the popup's behaviour: Menu as `children`, because it holds no markup of its
+   own; Popover as `trigger`, because its `children` are the fields it holds, as Modal's are.
    CameraScreen holds what its camera shows, and Viewfinder what stands under its frame while the camera is off.
    A frame that draws its content from a query's data (DashboardPage, QueryContent) takes it as
    `children: (data) => ReactNode`; a hero page's frame (DashboardPage with the header's look `hero`) also takes what
@@ -55,7 +56,8 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    optimisation live in one place. Never a bare `<img>`: ESLint (`no-img-element`) fails on it. The component that draws
    a Media sets its `size`, `ratio` and `crop`, because they tell the browser which width of the photo to load.
 10. **Every link or button goes through Button, Link or Interactive**, never a bare `<a>` or `<button>`, so focus,
-    hover, disabled and the `url` prop work the same everywhere. Rich text from the editor is the exception.
+    hover, disabled and the `url` prop work the same everywhere. Rich text from the editor, and a mail in MailHtml, are
+    the exception.
 11. **Every heading, and every text with a heading's look, goes through Title** (`<Title value="Te doen" size={4}
     element="h2" />`), never a hand-written `className="title is-h4"`, so how big it looks and which element it is are
     chosen the same way everywhere. Text from outside the team goes in as `text`, shown exactly as typed; only the

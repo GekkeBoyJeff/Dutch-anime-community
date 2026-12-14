@@ -11,6 +11,7 @@ import type { Buffer } from 'node:buffer';
 import type { ImapFlow } from 'npm:imapflow@2.10.0';
 import { htmlToText } from 'npm:html-to-text@9.0.5';
 import { simpleParser } from 'npm:mailparser@3.14.1';
+import sanitizeHtml from 'npm:sanitize-html@2.18.2';
 
 import { withFolder } from '../_shared/mailServer.ts';
 import { toChunks } from './folders.ts';
@@ -57,6 +58,138 @@ const MAX_SUBJECT_LENGTH = 1000;
 const MAX_NAME_LENGTH = 200;
 const MAX_HEADER_LENGTH = 1000;
 const MAX_REFERENCES = 50;
+const MAX_HTML_LENGTH = 200000;
+const MAX_CONTENT_ID_LENGTH = 998;
+
+// What the HTML of a mail that came in may hold once it is stored: the markup mail apps write a mail and a signature
+// with, and the attributes that lay it out. No script, style element, frame, object, form, field, button, link, meta or
+// base, and no on… attribute: none of them is in these lists. This is where a mail is cleaned; the dashboard shows it in
+// a frame in which nothing can run and that loads nothing from the web, with DOMPurify's own cleaning as a safety net.
+const MAIL_TAGS = [
+	'p', 'div', 'span', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'sub', 'sup', 'small', 'a', 'ul', 'ol', 'li', 'table',
+	'thead', 'tbody', 'tfoot', 'caption', 'colgroup', 'col', 'tr', 'td', 'th', 'img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+	'blockquote', 'pre', 'hr', 'font', 'center',
+];
+const MAIL_ATTRIBUTES = [
+	'style', 'class', 'id', 'dir', 'lang', 'title', 'align', 'valign', 'width', 'height', 'bgcolor', 'border',
+	'cellpadding', 'cellspacing', 'colspan', 'rowspan', 'span', 'nowrap', 'color', 'face', 'size', 'start', 'type',
+];
+
+// A link may go to a web page or an e-mail address, a picture may be a part of the mail (cid:), a picture on the web
+// over https, or a picture written into the mail itself. sanitize-html lets a relative address through, which leads
+// nowhere in a mail, so these are checked on every address.
+const LINK_PATTERN = /^(?:https?:|mailto:)/i;
+const PICTURE_PATTERN = /^(?:cid:|https:|data:image\/)/i;
+const PART_PREFIX = /^cid:/i;
+const WEB_PREFIX = /^https:/i;
+
+// The most pictures from the web one mail keeps: each is a call of mail-image when the mail is opened, so a mail cannot
+// make the dashboard fetch hundreds. mail-image fetches none past them (MAX_WEB_PICTURES in mail-image/index.ts).
+const MAX_WEB_PICTURES = 30;
+
+// The parts of the mail sanitize-html drops with their text: everything in the head (the title, Word's settings) and
+// what never shows as text.
+const HIDDEN_TAGS = ['head', 'title', 'script', 'style', 'noscript', 'textarea', 'option', 'iframe', 'object', 'xml'];
+
+// A mail's HTML as it is stored, and the Content-IDs of the parts of the mail it shows (<img src="cid:…">).
+type CleanMail = {
+	html: string | null;
+	partIds: Set<string>;
+};
+
+// The HTML of a mail that came in, cleaned to the lists above, every link opening in a new tab without telling the site
+// where it came from. A picture without an allowed address goes, and so does every picture from the web after the first
+// MAX_WEB_PICTURES. Null for a mail without HTML, one with nothing left, or one too long for the table: its bubble then
+// shows the text, and none of its parts is a picture in it.
+const cleanIncomingHtml = (html: string | false): CleanMail => {
+	const webPictures = new Set<string>();
+	const partIds = new Set<string>();
+	const noHtml = {
+		html: null,
+		partIds: new Set<string>(),
+	};
+
+	if (!html) {
+		return noHtml;
+	}
+
+	// Whether a picture keeps its address: counts the pictures from the web, and notes the parts of the mail it shows.
+	const keepPicture = (src: string): boolean => {
+		if (!PICTURE_PATTERN.test(src)) {
+			return false;
+		}
+
+		if (WEB_PREFIX.test(src) && !webPictures.has(src) && webPictures.size >= MAX_WEB_PICTURES) {
+			return false;
+		}
+
+		if (WEB_PREFIX.test(src)) {
+			webPictures.add(src);
+		}
+
+		if (PART_PREFIX.test(src)) {
+			partIds.add(src.replace(PART_PREFIX, ''));
+		}
+
+		return true;
+	};
+
+	const cleanHtml = sanitizeHtml(html, {
+		allowedTags: MAIL_TAGS,
+		allowedAttributes: {
+			'*': MAIL_ATTRIBUTES,
+			a: ['href', 'target', 'rel'],
+			img: ['src', 'alt'],
+		},
+		allowedSchemes: ['http', 'https', 'mailto'],
+		allowedSchemesByTag: { img: ['cid', 'https', 'data'] },
+		allowProtocolRelative: false,
+		nonTextTags: HIDDEN_TAGS,
+		transformTags: {
+			a: (tagName: string, attribs: Record<string, string>) => {
+				const { href, target: _target, rel: _rel, ...otherAttribs } = attribs;
+				const link = href && LINK_PATTERN.test(href)
+					? {
+						href,
+						target: '_blank',
+						rel: 'noopener noreferrer',
+					}
+					: {};
+
+				return {
+					tagName,
+					attribs: {
+						...otherAttribs,
+						...link,
+					},
+				};
+			},
+			img: (tagName: string, attribs: Record<string, string>) => {
+				const { src, ...otherAttribs } = attribs;
+
+				return {
+					tagName,
+					attribs: src && keepPicture(src)
+						? {
+							...otherAttribs,
+							src,
+						}
+						: otherAttribs,
+				};
+			},
+		},
+		exclusiveFilter: (frame: { tag: string; attribs: Record<string, string> }) => frame.tag === 'img' && !frame.attribs.src,
+	}).trim();
+
+	if (cleanHtml === '' || cleanHtml.length > MAX_HTML_LENGTH) {
+		return noHtml;
+	}
+
+	return {
+		html: cleanHtml,
+		partIds,
+	};
+};
 
 // The mails of a folder in a range of UIDs, without their content. A mail without a Message-ID gets one made from its
 // place, with the folder's UIDVALIDITY in it, so it never matches a different mail after the server rebuilt the folder.
@@ -117,6 +250,30 @@ export const findMailFiles = (parsed: Awaited<ReturnType<typeof simpleParser>>) 
 		part: attachment.partId ?? '1',
 	}));
 
+// The Content-ID a part's row keeps: only that of a part the stored HTML shows (<img src="cid:…">, `partIds`), so the
+// dashboard knows it is a picture in the text and not a file; null for every other part, and for one longer than a
+// header line.
+const findShownPartId = (cid: string | undefined, partIds: Set<string>): string | null => {
+	if (!cid || cid.length > MAX_CONTENT_ID_LENGTH || !partIds.has(cid)) {
+		return null;
+	}
+
+	return cid;
+};
+
+// The pictures shown inside the text of a parsed mail: the parts findMailFiles leaves out (inline) that its stored HTML
+// shows. Each gets a row of its own, so the dashboard fetches it from the mailbox like a file; a picture the HTML does
+// not show stays out, as before.
+const findMailPictures = (parsed: Awaited<ReturnType<typeof simpleParser>>, partIds: Set<string>) => {
+	const pictures = parsed.attachments.filter((attachment) => attachment.contentDisposition === 'inline'
+		&& findShownPartId(attachment.cid, partIds) !== null);
+
+	return pictures.map((attachment) => ({
+		attachment,
+		part: attachment.partId ?? '1',
+	}));
+};
+
 // The text of a parsed mail. A mail written as HTML only (some mail apps send a reply that way) has no text part, and
 // mailparser then gives no text when the HTML is inside a multipart mail; its HTML is turned into text the way
 // mailparser does it for a mail that is only HTML.
@@ -128,10 +285,14 @@ const getMailText = (parsed: Awaited<ReturnType<typeof simpleParser>>): string =
 	return typeof parsed.html === 'string' ? htmlToText(parsed.html) : '';
 };
 
-// Stores one new mail from the inbox where it is on the server, then a row for each file that came with it. A mail
-// read in webmail before it got here comes in read.
+// Stores one new mail from the inbox where it is on the server, with its text and its cleaned HTML, then a row for each
+// file that came with it and each picture its HTML shows; a part the HTML shows keeps its Content-ID. A mail read in
+// webmail before it got here comes in read.
 const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, folder: MailFolder, mail: ListedMail, source: Buffer) => {
-	const parsed = await simpleParser(source);
+	// keepCidLinks: mailparser would otherwise write every picture of the HTML into it as data:, which makes the HTML too
+	// long for the table; the picture stays a part of the mail, fetched by its Content-ID.
+	const parsed = await simpleParser(source, { keepCidLinks: true });
+	const { html, partIds } = cleanIncomingHtml(parsed.html);
 	const sender = parsed.from?.value[0];
 	const references = typeof parsed.references === 'string' ? [parsed.references] : parsed.references ?? [];
 	const keptReferences = references.filter((reference) => reference.length <= MAX_HEADER_LENGTH);
@@ -150,6 +311,7 @@ const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, folder: MailFol
 			to_address: mailbox.address,
 			subject: (parsed.subject ?? '').slice(0, MAX_SUBJECT_LENGTH),
 			body: getMailText(parsed).slice(0, MAX_BODY_LENGTH),
+			html,
 			sent_or_received_at: (parsed.date ?? new Date()).toISOString(),
 			// The database finds the conversation of the mail from these two.
 			in_reply_to: parsed.inReplyTo && parsed.inReplyTo.length <= MAX_HEADER_LENGTH ? parsed.inReplyTo : null,
@@ -165,18 +327,19 @@ const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, folder: MailFol
 		throw error;
 	}
 
-	const files = findMailFiles(parsed);
+	const parts = [...findMailFiles(parsed), ...findMailPictures(parsed, partIds)];
 
-	if (!stored || files.length === 0) {
+	if (!stored || parts.length === 0) {
 		return;
 	}
 
-	const { error: rowError } = await admin.from('mail_attachments').insert(files.map(({ attachment, part }, index) => ({
+	const { error: rowError } = await admin.from('mail_attachments').insert(parts.map(({ attachment, part }, index) => ({
 		mail_message_id: stored.id,
 		file_name: (attachment.filename ?? `bijlage-${index + 1}`).slice(0, 300),
 		content_type: attachment.contentType.slice(0, 200),
 		size_bytes: attachment.size,
 		part,
+		content_id: findShownPartId(attachment.cid, partIds),
 	})));
 
 	if (rowError) {

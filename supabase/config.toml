@@ -435,6 +435,12 @@ verify_jwt = false
 [functions.mail-attachment]
 verify_jwt = true
 
+# Called by the signed-in member from "Berichten", with their own session token, to show a picture from the web in a
+# mail. verify_jwt on: the platform checks that token before the function runs, and the function (auth: 'user') checks
+# it again. It needs no secrets.
+[functions.mail-image]
+verify_jwt = true
+
 # Off locally: the log collector mounts the Docker socket, which Colima does not allow.
 [analytics]
 enabled = false

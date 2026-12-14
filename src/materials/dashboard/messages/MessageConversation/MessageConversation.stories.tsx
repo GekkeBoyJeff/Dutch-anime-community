@@ -1,9 +1,10 @@
-// Storybook stories for MessageConversation: an open mail conversation with a file, and answers that went out (one by
-// someone else in the team, with their name), wait for mail-sync with their formatting and a file, and were refused,
-// with "Opnieuw versturen", and the answer field that names the mailbox, from an address no member has, which a click
-// on the name says (Default); and an open form of the site that is in the archive, sent from the address of a member,
-// whom a click on the name shows, with the name, the Discord name and its fields above the message (Form). Mock
-// Service Worker answers the closing that the answer field shows once something is typed.
+// Storybook stories for MessageConversation: an open mail conversation whose mail came in from Outlook, shown as its
+// sender made it with its signature, and with a file, and answers that went out (one by someone else in the team, with
+// their name), wait for mail-sync with their formatting and a file, and were refused, with "Opnieuw versturen", and the
+// answer field that names the mailbox, from an address no member has, which a click on the name says (Default); and an
+// open form of the site that is in the archive, sent from the address of a member, whom a click on the name shows, with
+// the name, the Discord name and its fields above the message (Form). Mock Service Worker answers the closing that the
+// answer field shows once something is typed. The pictures of a mail are MailHtml's stories.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -19,6 +20,10 @@ const MAIL_CLOSINGS = [
 		is_used: true,
 	},
 ];
+
+// The mail that came in, as mail-sync stores it from Outlook: Word's paragraphs, then the signature in a table, with a
+// line in the colour of the con beside the name.
+const OUTLOOK_MAIL = '<div class="WordSection1"><p class="MsoNormal">Hallo DAC,</p><p class="MsoNormal">\u00a0</p><p class="MsoNormal">Hebben jullie volgend jaar weer interesse in een standplaats? In de bijlage staat de plattegrond met de plekken die nog vrij zijn.</p><p class="MsoNormal">\u00a0</p><p class="MsoNormal">Met vriendelijke groet,</p><p class="MsoNormal">\u00a0</p><table class="MsoNormalTable" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse"><tr><td width="320" valign="top" style="width:240.0pt;border:none;border-left:solid #E30613 1.5pt;padding:0cm 5.4pt 0cm 8.0pt"><p class="MsoNormal"><b><span style="font-size:10.0pt;font-family:&quot;Arial&quot;,sans-serif;color:#1F3864">Name Surname</span></b></p><p class="MsoNormal"><span style="font-size:9.0pt;font-family:&quot;Arial&quot;,sans-serif;color:#595959">Standhouders &amp; partners</span></p><p class="MsoNormal"><span style="font-size:9.0pt;font-family:&quot;Arial&quot;,sans-serif"><a href="https://www.example.org/" target="_blank" rel="noopener noreferrer"><span style="color:#0563C1">www.example.org</span></a></span></p></td></tr></table></div>';
 
 const meta: Meta<typeof MessageConversation> = {
 	title: 'Dashboard/Messages/MessageConversation',
@@ -72,6 +77,11 @@ const meta: Meta<typeof MessageConversation> = {
 				author: 'Voorbeeldcon',
 				at: '2026-12-08T15:30:00Z',
 				text: 'Hallo DAC, hebben jullie volgend jaar weer interesse in een standplaats? In de bijlage staat de plattegrond met de plekken die nog vrij zijn.',
+				mailHtml: {
+					mailId: 801,
+					html: OUTLOOK_MAIL,
+					pictures: [],
+				},
 				state: 'received',
 				attachments: [
 					{
@@ -80,6 +90,7 @@ const meta: Meta<typeof MessageConversation> = {
 						content_type: 'application/pdf',
 						size_bytes: 482000,
 						storage_path: null,
+						content_id: null,
 					},
 				],
 			},
@@ -114,6 +125,7 @@ const meta: Meta<typeof MessageConversation> = {
 						content_type: 'application/pdf',
 						size_bytes: 96000,
 						storage_path: '1/4f0c2a6e-8d1b-4b7e-9a51-2f6c0d3e7a10.pdf',
+						content_id: null,
 					},
 				],
 			},

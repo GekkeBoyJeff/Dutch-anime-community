@@ -1,9 +1,12 @@
-// Tests for cutQuotedReply: what is left of a mail in "Berichten" from the mail apps members use, with and without the
-// reply line, and that a mail is kept whole whenever no quote is found, so no words a member typed are lost.
+// @vitest-environment jsdom
+// Tests for cutQuotedReply and cutQuotedHtml: what is left of a mail in "Berichten" from the mail apps members use, in
+// its text and in its HTML, with and without the reply line, and that a mail is kept whole whenever no quote is found or
+// nothing is left above it, so no words a member typed are lost. The HTML cut reads the mail with the browser's
+// DOMParser, which jsdom gives these tests.
 
 import { describe, expect, it } from 'vitest';
 
-import { cutQuotedReply, REPLY_MARKER } from './replyMarker';
+import { cutQuotedHtml, cutQuotedReply, REPLY_MARKER } from './replyMarker';
 
 describe('cutQuotedReply', () => {
 	it('cuts an iPhone reply that quotes without quote marks, an invisible character in front', () => {
@@ -64,5 +67,67 @@ describe('cutQuotedReply', () => {
 		const reply = `${REPLY_MARKER}\n\nantwoord terug\n\nMijn antwoord onder de quote`;
 
 		expect(cutQuotedReply(reply)).toBe(reply);
+	});
+});
+
+describe('cutQuotedHtml', () => {
+	it('cuts an Apple Mail quote with the opening in it', () => {
+		const reply = '<div dir="ltr">Is dat zo</div><div dir="ltr"><br><blockquote type="cite">Op 14 dec 2026 om 16:01 heeft Dutch Anime Community &lt;contact@example.org&gt; het volgende geschreven:<br><br></blockquote></div><blockquote type="cite"><div dir="ltr">antwoord terug</div></blockquote>';
+
+		expect(cutQuotedHtml(reply)).toBe('<div dir="ltr">Is dat zo</div>');
+	});
+
+	it('cuts an Apple Mail quote with the opening above it, wrapped over two lines', () => {
+		const reply = '<div>Prima</div><div><br></div><div>Op 14 dec 2026 om 16:01 heeft Dutch Anime Community<br>&lt;contact@example.org&gt; het volgende geschreven:</div><blockquote type="cite"><div>antwoord terug</div></blockquote>';
+
+		expect(cutQuotedHtml(reply)).toBe('<div>Prima</div>');
+	});
+
+	it('keeps a typed line that ends in a colon above an Apple Mail quote', () => {
+		const reply = '<div>Prima, en verder nog dit om 14:00:</div><blockquote type="cite"><div>antwoord terug</div></blockquote>';
+
+		expect(cutQuotedHtml(reply)).toBe('<div>Prima, en verder nog dit om 14:00:</div>');
+	});
+
+	it('cuts a Gmail quote with the line above it', () => {
+		const reply = '<div dir="ltr">Prima, tot dan!</div><br><div class="gmail_quote"><div dir="ltr" class="gmail_attr">On Mon, Dec 14, 2026 at 4:01 PM Dutch Anime Community &lt;contact@example.org&gt; wrote:<br></div><blockquote class="gmail_quote">antwoord terug</blockquote></div>';
+
+		expect(cutQuotedHtml(reply)).toBe('<div dir="ltr">Prima, tot dan!</div>');
+	});
+
+	it('cuts Outlook on the web at its head, keeping the signature', () => {
+		const reply = '<div>Klinkt goed.</div><div id="Signature"><p>Sam</p></div><div id="appendonsend"></div><hr style="display:inline-block;width:98%"><div id="divRplyFwdMsg" dir="ltr"><b>Van:</b> Dutch Anime Community<br><b>Verzonden:</b> maandag 14 december 2026 16:01</div><div>antwoord terug</div>';
+
+		expect(cutQuotedHtml(reply)).toBe('<div>Klinkt goed.</div><div id="Signature"><p>Sam</p></div>');
+	});
+
+	it('cuts Outlook on the desktop at its head under a line, with the white lines above it', () => {
+		const reply = '<div class="WordSection1"><p class="MsoNormal">Klinkt goed.</p><p class="MsoNormal">&nbsp;</p><div style="border:none;border-top:solid #E1E1E1 1.0pt"><p class="MsoNormal"><b>Van:</b> Dutch Anime Community<br><b>Verzonden:</b> maandag 14 december 2026 16:01<br><b>Onderwerp:</b> Re: test</p></div><p class="MsoNormal">antwoord terug</p></div>';
+
+		expect(cutQuotedHtml(reply)).toBe('<div class="WordSection1"><p class="MsoNormal">Klinkt goed.</p></div>');
+	});
+
+	it('cuts at the reply line when the mail app wrote nothing else above the quote', () => {
+		const reply = `<p>Prima</p><p style="color:#8a8a8a">${REPLY_MARKER}</p><p>antwoord terug</p>`;
+
+		expect(cutQuotedHtml(reply)).toBe('<p>Prima</p>');
+	});
+
+	it('keeps a signature table with an empty cell and its picture', () => {
+		const mail = '<p>Tot zaterdag!</p><table><tbody><tr><td><img src="cid:logo@example.org" alt="Logo"></td><td></td></tr></tbody></table>';
+
+		expect(cutQuotedHtml(mail)).toBe(mail);
+	});
+
+	it('keeps a mail without a quote whole', () => {
+		const mail = '<p>Hallo, een gewone mail</p><p>Met groet</p>';
+
+		expect(cutQuotedHtml(mail)).toBe(mail);
+	});
+
+	it('keeps a reply typed under the quote whole', () => {
+		const reply = '<blockquote type="cite">antwoord terug</blockquote><div>Mijn antwoord onder de quote</div>';
+
+		expect(cutQuotedHtml(reply)).toBe(reply);
 	});
 });
