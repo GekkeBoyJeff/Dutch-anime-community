@@ -42,12 +42,13 @@ const loadConSurvey = async (eventId: number): Promise<LoadedConSurvey | null> =
 	}
 
 	const numbers = await loadSurveyNumbers(survey.id);
-	const questions = (survey.pages as StoredSurveyPage[]).flatMap((page) => page.questions);
+	const resultPages = await loadQuestionResults(survey.id, survey.pages as StoredSurveyPage[], numbers);
 
 	return {
 		survey,
 		isOpen: isSurveyOpen(survey),
-		results: await loadQuestionResults(survey.id, questions, numbers),
+		// The con's page shows the questions as one list of cards, without the pages.
+		results: resultPages.flatMap((resultPage) => resultPage.results),
 		numbers,
 		// A scan that lost its member (two years old, or of a forgotten member) is nobody in particular.
 		scannedPeople: new Set(scansResult.data.flatMap((scan) => (scan.member_id === null ? [] : [scan.member_id]))).size,

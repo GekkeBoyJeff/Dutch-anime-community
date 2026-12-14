@@ -6,7 +6,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
 
-import { EDITOR_PAGES, EDITOR_SURVEY } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { EDITOR_SURVEY } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { PAGES } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
 import SurveyWalkthrough from './SurveyWalkthrough';
 
@@ -28,7 +29,7 @@ const meta: Meta<typeof SurveyWalkthrough> = {
 	},
 	args: {
 		survey: EDITOR_SURVEY,
-		pages: EDITOR_PAGES,
+		pages: PAGES,
 		onClose: fn(),
 	},
 };

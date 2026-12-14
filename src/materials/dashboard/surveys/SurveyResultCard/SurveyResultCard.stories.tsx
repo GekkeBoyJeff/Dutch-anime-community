@@ -1,31 +1,67 @@
-// Storybook stories for SurveyResultCard: a choice question with its bars (Default), and an open question with its
-// first answers and the link to all of them (OpenQuestion).
+// Storybook stories for SurveyResultCard: a score with its average and bars and the answers to its follow-up question
+// under it (Default), a yes-or-no question beside who skipped the next page for it (YesNo), and an open question with its
+// first answers in a grid, the link to all of them and a yes-or-no follow-up question (OpenQuestion).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
+import { describeSurveySkip } from '@/lib/surveys/describeSurveyCondition';
+import { describeFillMode } from '@/lib/surveys/fillModes';
+import { numberSurveyQuestions } from '@/lib/surveys/surveyPages';
 import type { SurveyQuestion } from '@/lib/surveys/surveyPages';
-import {
-	CHOICE_QUESTION,
-	FIRST_ANSWERS,
-	NUMBERS,
-	OPEN_QUESTION,
-	SURVEY,
-} from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
+import { NUMBERS, OPEN_ANSWERS, PAGES, SURVEY } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
 import SurveyResultCard from './SurveyResultCard';
 import type { SurveyQuestionResult } from './SurveyResultCard';
 
-// A question of the survey as its results show it, the way loadQuestionResults builds it: its numbers from
-// survey_results() and, for an open question, its first answers from survey_open_answers().
+// The questions of the survey by key.
+const QUESTIONS_BY_KEY = new Map(PAGES.flatMap((page) => page.questions.map((question) => [question.key, question])));
+
+// The numbers of one question or follow-up question.
+const countAnswers = (key: string) => {
+	const numbers = NUMBERS.questions.find((entry) => entry.key === key);
+
+	return {
+		answered: numbers?.answered ?? 0,
+		counts: numbers?.counts ?? [],
+	};
+};
+
+// The first answers under an open follow-up question, each with the score that opened it, as under "Wat kan beter?".
+const FOLLOW_UP_ANSWERS = [
+	{
+		text: 'Meer plek om te zitten, na een uur lopen wil je even zitten.',
+		caption: 'Gaf een 2 · Anoniem',
+	},
+	{
+		text: 'Het was moeilijk te vinden, hang een bord hoger op.',
+		caption: 'Gaf een 1 · Anoniem',
+	},
+];
+
+// A question of the survey as its results show it, the way loadQuestionResults builds it from survey_results() and
+// survey_open_answers().
 const toResult = (question: SurveyQuestion): SurveyQuestionResult => {
-	const numbers = NUMBERS.questions.find((entry) => entry.key === question.key);
+	const page = PAGES.find((each) => each.questions.includes(question));
 
 	return {
 		surveyId: SURVEY.id,
+		number: numberSurveyQuestions(PAGES).get(question.key) ?? 0,
 		question,
-		answered: numbers?.answered ?? 0,
-		counts: numbers?.counts ?? [],
-		firstAnswers: question.kind === 'open' ? FIRST_ANSWERS.answers.map((answer) => answer.text) : [],
+		shownTo: NUMBERS.pages.find((each) => each.key === page?.key)?.people ?? 0,
+		...countAnswers(question.key),
+		firstAnswers: question.kind === 'open'
+			? OPEN_ANSWERS.slice(0, 6).map((answer) => ({
+				text: answer.text,
+				caption: describeFillMode(answer.mode, answer.name),
+			}))
+			: [],
+		followUps: question.followUps.map((followUp) => ({
+			question: followUp,
+			...countAnswers(followUp.key),
+			firstAnswers: followUp.kind === 'open' ? FOLLOW_UP_ANSWERS : [],
+		})),
+		skip: describeSurveySkip(PAGES, question, countAnswers(question.key).counts),
 	};
 };
 
@@ -34,12 +70,16 @@ const meta: Meta<typeof SurveyResultCard> = {
 	component: SurveyResultCard,
 	parameters: {
 		layout: 'padded',
-		column: 7,
+		column: 6,
 		docs: {
 			description: {
-				component: 'The results of one question of a survey in a card: the first answers of an open question with a link to all of them, or the bars of a choice or a rating.',
+				component: 'The results of one question of a survey in a card: its number, title and kind with how many answered it; its chart, or the first open answers with a link to all of them; and under it each follow-up question with its own small chart or first answers. A yes-or-no question a later page\'s rule looks at says who that rule sent past the page. With `onFilter`, a question with one choice gets "Alleen …" on its bars.',
 			},
 		},
+	},
+	args: {
+		result: toResult(QUESTIONS_BY_KEY.get('stand-score') as SurveyQuestion),
+		onFilter: fn(),
 	},
 };
 
@@ -47,17 +87,22 @@ export default meta;
 
 type Story = StoryObj<typeof SurveyResultCard>;
 
-export const Default: Story = {
+export const Default: Story = {};
+
+export const YesNo: Story = {
+	parameters: {
+		column: 12,
+	},
 	args: {
-		result: toResult(CHOICE_QUESTION),
+		result: toResult(QUESTIONS_BY_KEY.get('at-stand') as SurveyQuestion),
 	},
 };
 
 export const OpenQuestion: Story = {
 	parameters: {
-		column: 5,
+		column: 12,
 	},
 	args: {
-		result: toResult(OPEN_QUESTION),
+		result: toResult(QUESTIONS_BY_KEY.get('anything-else') as SurveyQuestion),
 	},
 };

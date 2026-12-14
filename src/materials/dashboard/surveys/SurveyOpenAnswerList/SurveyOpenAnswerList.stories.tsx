@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import { ANSWER_PAGES } from '@/materials/dashboard/surveys/SurveyAnswersPage/SurveyAnswersPage.stories';
+import { OPEN_ANSWER_PAGES, OPEN_QUESTION } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
 import SurveyOpenAnswerList from './SurveyOpenAnswerList';
 
@@ -15,7 +15,7 @@ const meta: Meta<typeof SurveyOpenAnswerList> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
-		msw: ANSWER_PAGES,
+		msw: [OPEN_ANSWER_PAGES],
 		docs: {
 			description: {
 				component: 'The answers to one open question of a survey, without names: a search, and the answers eight at a time with "Meer laden". While a new search loads, the list keeps the answers it showed.',
@@ -28,7 +28,7 @@ const meta: Meta<typeof SurveyOpenAnswerList> = {
 	},
 	args: {
 		surveyId: 12,
-		questionKey: 'better',
+		questionKey: OPEN_QUESTION.key,
 	},
 };
 

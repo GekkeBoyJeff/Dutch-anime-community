@@ -7,12 +7,12 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import type { SurveyQuestion } from '@/lib/surveys/surveyPages';
-import { EDITOR_PAGES } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { PAGES } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
 import SurveyQuestionFields from './SurveyQuestionFields';
 
 // The questions of the draft after a con, in order: the yes-or-no question is the first, the score the second.
-const QUESTIONS = EDITOR_PAGES.flatMap((page) => page.questions);
+const QUESTIONS = PAGES.flatMap((page) => page.questions);
 
 // The question of the draft with this key.
 const findQuestion = (key: string): SurveyQuestion => QUESTIONS.find((question) => question.key === key) as SurveyQuestion;

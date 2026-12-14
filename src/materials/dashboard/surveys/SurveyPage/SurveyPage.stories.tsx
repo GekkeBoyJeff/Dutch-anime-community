@@ -1,6 +1,7 @@
-// Storybook stories for SurveyPage: a sent survey at its results (Default), its "Vragen" tab (Questions), its "Wie" tab
-// (People), a draft, which leads to its editor (Draft), a survey that does not exist (Missing), and the page when loading
-// fails (Failed). Mock Service Worker answers the survey with its pages, its numbers and the first open answers.
+// Storybook stories for SurveyPage: a sent survey at its results, page by page with every kind of question, its rule
+// and its follow-up questions (Default), its "Vragen" tab (Questions), its "Wie" tab (People), a draft, which leads to
+// its editor (Draft), a survey that does not exist (Missing), and the page when loading fails (Failed). Mock Service
+// Worker answers the survey with its pages, its numbers and the first answers to each open question.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -11,7 +12,7 @@ import type { Tables } from '@/types/database.types';
 
 import SurveyPage from './SurveyPage';
 
-// The question with one choice, the first of the survey, as its page stores it.
+// A question with one choice, as "Wat leden willen" on Start shows the first of the newest survey.
 export const CHOICE_QUESTION: SurveyQuestion = {
 	key: 'activity',
 	kind: 'single',
@@ -21,49 +22,167 @@ export const CHOICE_QUESTION: SurveyQuestion = {
 	followUps: [],
 };
 
-// The open question, the last of the survey, which need not be answered.
+// The open question, the last of the survey, which need not be answered, with a yes-or-no follow-up question once it is
+// filled in.
 export const OPEN_QUESTION: SurveyQuestion = {
-	key: 'better',
+	key: 'anything-else',
 	kind: 'open',
-	title: 'Wat kunnen we beter doen?',
+	title: 'Nog iets kwijt?',
 	items: [],
 	isRequired: false,
 	isLong: true,
-	maxLength: 2000,
-	followUps: [],
+	followUps: [
+		{
+			key: 'may-mail',
+			kind: 'yes_no',
+			title: 'Mogen we je hierover mailen?',
+			isRequired: false,
+			items: ['Ja', 'Nee'],
+			showWhen: {
+				operator: 'filled',
+				values: [],
+			},
+		},
+	],
 };
 
-// The questions of the survey in order: one choice, more choices, a score and an open question that is not required.
-export const QUESTIONS: SurveyQuestion[] = [
-	CHOICE_QUESTION,
+// The pages of the survey after a con, as surveys.pages stores them: "Over jou" with a yes-or-no question; "De stand",
+// which only those who said Ja see, with a score and more choices, each with a follow-up question; and "Volgend jaar"
+// with one choice and its follow-up question, a list of the twelve provinces and the open question.
+export const PAGES: StoredSurveyPage[] = [
 	{
-		key: 'days',
-		kind: 'multiple',
-		title: 'Op welke dagen kun je?',
-		items: ['Vrijdagavond', 'Zaterdag', 'Zondag'],
-		isRequired: true,
-		followUps: [],
+		key: 'about-you',
+		title: 'Over jou',
+		questions: [
+			{
+				key: 'at-stand',
+				kind: 'yes_no',
+				title: 'Was je bij de stand van DAC?',
+				isRequired: true,
+				items: ['Ja', 'Nee'],
+				followUps: [],
+			},
+		],
 	},
 	{
-		key: 'score',
-		kind: 'rating',
-		title: 'Hoe vond je dit jaar?',
-		items: [],
-		isRequired: true,
-		scaleMax: 5,
-		followUps: [],
+		key: 'the-stand',
+		title: 'De stand',
+		rule: {
+			conditions: [
+				{
+					questionKey: 'at-stand',
+					operator: 'is',
+					values: [0],
+				},
+			],
+		},
+		questions: [
+			{
+				key: 'stand-score',
+				kind: 'rating',
+				title: 'Hoe vond je de stand?',
+				isRequired: true,
+				items: [],
+				scaleMax: 5,
+				lowLabel: 'Niks aan',
+				highLabel: 'Geweldig',
+				followUps: [
+					{
+						key: 'stand-better',
+						kind: 'open',
+						title: 'Wat kan beter?',
+						isRequired: true,
+						items: [],
+						isLong: true,
+						showWhen: {
+							operator: 'is',
+							values: [1, 2],
+						},
+					},
+				],
+			},
+			{
+				key: 'stand-done',
+				kind: 'multiple',
+				title: 'Wat heb je gedaan?',
+				isRequired: false,
+				items: ['De fotobooth', 'Pictionary', 'Merch gekocht'],
+				hasOther: true,
+				followUps: [
+					{
+						key: 'stand-done-more',
+						kind: 'open',
+						title: 'Wat nog meer?',
+						isRequired: true,
+						items: [],
+						isLong: false,
+						maxLength: 200,
+						showWhen: {
+							operator: 'is',
+							values: [3],
+						},
+					},
+				],
+			},
+		],
 	},
-	OPEN_QUESTION,
+	{
+		key: 'next-year',
+		title: 'Volgend jaar',
+		questions: [
+			{
+				key: 'come-again',
+				kind: 'single',
+				title: 'Kom je volgend jaar weer?',
+				isRequired: true,
+				items: ['Ja', 'Misschien', 'Nee'],
+				followUps: [
+					{
+						key: 'why-not',
+						kind: 'open',
+						title: 'Waarom niet?',
+						isRequired: false,
+						items: [],
+						isLong: true,
+						showWhen: {
+							operator: 'is',
+							values: [2],
+						},
+					},
+				],
+			},
+			{
+				key: 'province',
+				kind: 'list',
+				title: 'Waar woon je?',
+				isRequired: false,
+				items: [
+					'Drenthe',
+					'Flevoland',
+					'Friesland',
+					'Gelderland',
+					'Groningen',
+					'Limburg',
+					'Noord-Brabant',
+					'Noord-Holland',
+					'Overijssel',
+					'Utrecht',
+					'Zeeland',
+					'Zuid-Holland',
+				],
+				hasSearch: true,
+				followUps: [],
+			},
+			OPEN_QUESTION,
+		],
+	},
 ];
 
-// The survey's pages as surveys.pages stores them: each question on a page of its own.
-export const PAGES: StoredSurveyPage[] = QUESTIONS.map((question) => ({
-	key: `page-${question.key}`,
-	title: '',
-	questions: [question],
-}));
+// The questions of the survey in order.
+export const QUESTIONS: SurveyQuestion[] = PAGES.flatMap((page) => page.questions);
 
-// A sent survey that still takes answers (it closes far ahead), as the surveys table gives it.
+// A sent survey that still takes answers (it closes far ahead), pushed to every member who has the app, as the surveys
+// table gives it.
 export const SURVEY: Tables<'surveys'> = {
 	id: 12,
 	title: 'Wat wil je volgend jaar doen?',
@@ -71,9 +190,9 @@ export const SURVEY: Tables<'surveys'> = {
 	closes_on: '2099-01-31',
 	fill_modes: ['anonymous', 'discord_name', 'account'],
 	pages: PAGES,
-	response_count: 612,
+	response_count: 214,
 	audience: 'everyone',
-	audience_count: 4380,
+	audience_count: 1240,
 	event_id: null,
 	created_at: '2026-11-28T10:00:00Z',
 	created_by: 1,
@@ -95,46 +214,102 @@ export const DRAFT_SURVEY: Tables<'surveys'> = {
 	sent_by: null,
 };
 
-// Every answer to the open question, as survey_open_answers() gives them to edit access, in the order of the
-// responses; one says no more than "nee".
-export const OPEN_ANSWERS = [
-	'Meer meetups in het oosten van het land.',
-	'Een karaoke-avond met alleen anime-openings.',
-	'Mijn trein naar huis gaat om 15:30, dus graag eerder beginnen.',
-	'Een cosplay-workshop voor beginners.',
-	'Nee',
-	'Vaker een quiz, die was super.',
-	'Een plek op de con waar je even rustig kunt zitten.',
-	'Meer online avonden in de winter.',
-	'Een tekenwedstrijd met een thema per maand.',
-	'De meetups wat vaker in het weekend.',
-	'Een ruilhoek voor manga op de stand.',
-	'Samen een con bezoeken buiten Nederland.',
-].map((text) => ({
+// One answer to an open question as survey_open_answers() gives it to edit access: with the name for a Discord name
+// and for who logged in, and under a follow-up question the answer above it that opened it.
+type StoryOpenAnswer = {
+	text: string;
+	opened_by: number | null;
+	mode: Tables<'survey_responses'>['mode'];
+	name: string | null;
+};
+
+const toAnonymousAnswer = (text: string): StoryOpenAnswer => ({
 	text,
 	opened_by: null,
 	mode: 'anonymous',
 	name: null,
-}));
+});
 
-// The first three answers, which the results show under the open question, as survey_open_answers() gives them.
-export const FIRST_ANSWERS = {
-	total: OPEN_ANSWERS.length,
-	answers: OPEN_ANSWERS.slice(0, 3),
+// Every answer to the open question, in the order of the responses; one says no more than "nee", two carry a name.
+export const OPEN_ANSWERS: StoryOpenAnswer[] = [
+	{
+		text: 'Dank jullie wel, ik heb drie nieuwe vrienden gemaakt bij Pictionary!',
+		opened_by: null,
+		mode: 'discord_name',
+		name: 'second.member',
+	},
+	toAnonymousAnswer('Kunnen jullie ook iets doen op een andere con?'),
+	toAnonymousAnswer('De fotobooth met de lantaarns was zo mooi, mijn foto hangt boven mijn bed.'),
+	{
+		text: 'Ik wil volgend jaar helpen bij de stand.',
+		opened_by: null,
+		mode: 'account',
+		name: 'Third Member',
+	},
+	toAnonymousAnswer('Meer meetups in het oosten van het land graag.'),
+	toAnonymousAnswer('De mascotte als knuffel verkopen alsjeblieft.'),
+	toAnonymousAnswer('Nee'),
+	toAnonymousAnswer('Vaker een quiz, die was super.'),
+	toAnonymousAnswer('Een plek op de con waar je even rustig kunt zitten.'),
+	toAnonymousAnswer('Meer online avonden in de winter.'),
+	toAnonymousAnswer('Een tekenwedstrijd met een thema per maand.'),
+	toAnonymousAnswer('Een ruilhoek voor manga op de stand.'),
+];
+
+// The answers to each open question and open follow-up question, by its key. Under "Wat kan beter?" each says the score
+// that opened it.
+const OPEN_ANSWERS_BY_KEY: Record<string, StoryOpenAnswer[]> = {
+	'anything-else': OPEN_ANSWERS,
+	'stand-better': [
+		'Meer plek om te zitten, na een uur lopen wil je even zitten.',
+		'De rij voor de fotobooth was echt te lang.',
+		'Het was moeilijk te vinden, hang een bord hoger op.',
+	].map((text, place) => ({
+		...toAnonymousAnswer(text),
+		opened_by: place === 2 ? 1 : 2,
+	})),
+	'stand-done-more': [
+		'Een praatje met de mascotte.',
+		'Stickers geruild met de mensen achter me.',
+	].map(toAnonymousAnswer),
+	'why-not': [
+		'Ik ga verhuizen naar het buitenland.',
+		'Te duur, de kaartjes zijn weer duurder geworden.',
+	].map(toAnonymousAnswer),
 };
 
-// What survey_results() gives (jsonb, one object): how many answered of how many members, how, the two who answered
-// with a name, per page how many saw it, and per question how many answered and picked each choice or score.
+// survey_open_answers() for any open question, as a card or the page of one question asks it: the answers to that
+// question that hold the searched text in any case, from where it asks (skip, size), with how many match.
+export const OPEN_ANSWER_PAGES = http.post('*/rest/v1/rpc/survey_open_answers', async ({ request }) => {
+	const { question_key: questionKey, search, skip, size } = await request.json() as {
+		question_key: string;
+		search: string | null;
+		skip: number;
+		size: number;
+	};
+	const searched = (search ?? '').trim().toLowerCase();
+	const answers = OPEN_ANSWERS_BY_KEY[questionKey] ?? [];
+	const matching = answers.filter((answer) => answer.text.toLowerCase().includes(searched));
+
+	return HttpResponse.json({
+		total: matching.length,
+		answers: matching.slice(skip, skip + size),
+	});
+});
+
+// What survey_results() gives (jsonb, one object): how many answered of how many got it, how, the two who answered
+// with a name, per page how many saw it (the 62 who said Nee skipped "De stand"), and per question and follow-up
+// question how many answered and gave each answer.
 export const NUMBERS: SurveyNumbers = {
-	responses: 612,
-	complete: 598,
+	responses: 214,
+	complete: 197,
 	modes: {
-		anonymous: 610,
-		discord_name: 1,
-		account: 1,
+		anonymous: 131,
+		discord_name: 64,
+		account: 19,
 	},
 	members: 4512,
-	audience_count: 4380,
+	audience_count: 1240,
 	people: [
 		{
 			response: 'response-1',
@@ -147,40 +322,80 @@ export const NUMBERS: SurveyNumbers = {
 			mode: 'account',
 		},
 	],
-	pages: PAGES.map((page) => ({
-		key: page.key,
-		people: 612,
-	})),
+	pages: [
+		{
+			key: 'about-you',
+			people: 214,
+		},
+		{
+			key: 'the-stand',
+			people: 152,
+		},
+		{
+			key: 'next-year',
+			people: 200,
+		},
+	],
 	questions: [
 		{
-			key: 'activity',
-			answered: 612,
-			counts: [233, 147, 104, 86, 42],
+			key: 'at-stand',
+			answered: 214,
+			counts: [152, 62],
 		},
 		{
-			key: 'days',
-			answered: 598,
-			counts: [120, 410, 300],
+			key: 'stand-score',
+			answered: 152,
+			counts: [4, 7, 18, 53, 70],
 		},
 		{
-			key: 'score',
-			answered: 600,
-			counts: [12, 30, 98, 260, 200],
+			key: 'stand-better',
+			answered: 11,
+			counts: [],
 		},
 		{
-			key: 'better',
+			key: 'stand-done',
+			answered: 148,
+			counts: [103, 82, 47, 18],
+		},
+		{
+			key: 'stand-done-more',
+			answered: 18,
+			counts: [],
+		},
+		{
+			key: 'come-again',
+			answered: 200,
+			counts: [128, 52, 20],
+		},
+		{
+			key: 'why-not',
+			answered: 14,
+			counts: [],
+		},
+		{
+			key: 'province',
+			answered: 185,
+			counts: [2, 4, 4, 21, 3, 6, 26, 37, 7, 29, 2, 44],
+		},
+		{
+			key: 'anything-else',
 			answered: OPEN_ANSWERS.length,
 			counts: [],
+		},
+		{
+			key: 'may-mail',
+			answered: 12,
+			counts: [7, 5],
 		},
 	],
 };
 
 // What a sent survey's page asks: the survey with its pages (.maybeSingle(), so a list), its numbers and the first
-// answers to its open question.
+// answers to each open question.
 export const SURVEY_ANSWERS = [
 	http.get('*/rest/v1/surveys', () => HttpResponse.json([SURVEY])),
 	http.post('*/rest/v1/rpc/survey_results', () => HttpResponse.json(NUMBERS)),
-	http.post('*/rest/v1/rpc/survey_open_answers', () => HttpResponse.json(FIRST_ANSWERS)),
+	OPEN_ANSWER_PAGES,
 ];
 
 const meta: Meta<typeof SurveyPage> = {
@@ -195,8 +410,8 @@ const meta: Meta<typeof SurveyPage> = {
 		'QUESTIONS',
 		'PAGES',
 		'OPEN_ANSWERS',
-		'FIRST_ANSWERS',
 		'NUMBERS',
+		'OPEN_ANSWER_PAGES',
 		'SURVEY_ANSWERS',
 	],
 	parameters: {
