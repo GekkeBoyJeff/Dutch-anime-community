@@ -184,5 +184,6 @@ import '@/materials/dashboard/pictionary/RoundIntro/RoundIntro.scss';
 import '@/materials/dashboard/pictionary/RoundDrawing/RoundDrawing.scss';
 import '@/materials/dashboard/pictionary/RoundStamp/RoundStamp.scss';
 import '@/materials/dashboard/pictionary/RoundResult/RoundResult.scss';
+import '@/materials/dashboard/pictionary/TodayDrawings/TodayDrawings.scss';
 import '@/materials/dashboard/pictionary/PictionaryPublicScreen/PictionaryPublicScreen.scss';
 import '@/materials/dashboard/pictionary/PictionaryPage/PictionaryPage.scss';

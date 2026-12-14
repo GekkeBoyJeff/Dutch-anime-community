@@ -4,7 +4,7 @@
 // from a stack or a search, draws one of its three hints on paper or on this screen, and the audience guesses which
 // anime it is. It fills the screen (dashboardModules.ts). This page loads the anime and their hints, holds which screen
 // shows (choosing, the round, or how it ended) and the drawing, and keeps the "Publieksscherm" in the other window up
-// to date; the library saves the hints written in it.
+// to date; each round that ends goes into today's rounds on this device, and the library saves the hints written in it.
 
 import { useQuery } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -16,6 +16,7 @@ import { animeDescriptionQuery } from '@/data/pictionary/animeDescription';
 import { useSaveAnimeHints } from '@/data/pictionary/animeHints';
 import type { AnimeHintEntry, AnimeHintList } from '@/data/pictionary/animeHints';
 import { pictionaryEventsQuery } from '@/data/pictionary/pictionaryEvents';
+import { addTodayRound } from '@/data/pictionary/todayRounds';
 import { useAnimeStack } from '@/hooks/pictionary/useAnimeStack';
 import { usePictionaryRound } from '@/hooks/pictionary/usePictionaryRound';
 import type { PictionaryResult } from '@/hooks/pictionary/usePictionaryRound';
@@ -254,6 +255,22 @@ const PictionaryPage = () => {
 		setIsStopOpen(false);
 	};
 
+	// The round that ends goes into today's rounds on this device, with a small picture of the drawing made on this
+	// screen. They are extra: a device that cannot store them (its storage full or turned off) plays on without them.
+	const handleEnd = (guessedAfterSeconds: number | null) => {
+		if (round && currentAnime) {
+			addTodayRound({
+				malId: currentAnime.mal_id,
+				title: getDisplayTitle(currentAnime),
+				guessedAfterSeconds,
+				drawing: isDrawingOnScreen ? drawing : null,
+				endedAt: new Date(),
+			}).catch(() => undefined);
+		}
+
+		end(guessedAfterSeconds);
+	};
+
 	// The next player gets a new anime, unless the last one came from the search.
 	const handleNextPlayer = () => {
 		const isFromStack = result?.malId === stack.items[0]?.mal_id;
@@ -373,7 +390,7 @@ const PictionaryPage = () => {
 							drawing={drawing}
 							onDrawingChange={changeDrawing}
 							onRoundChange={changeRound}
-							onEnd={end}
+							onEnd={handleEnd}
 						/>
 					)}
 				</main>
