@@ -1,7 +1,8 @@
 'use client';
 
 // PrintSheet is one or more A4 pages printed without a pdf package: the pages are drawn as HTML straight under <body>,
-// the browser's print dialog opens (where "Opslaan als pdf" makes the file), and a print stylesheet hides the rest.
+// the browser's print dialog opens (where "Opslaan als pdf" makes the file), and a print stylesheet hides the rest. On
+// screen the pages are laid out but hidden, so what they hold can measure itself (a survey's pdf splits into sheets).
 
 import type { ReactNode } from 'react';
 import { useEffect, useEffectEvent, useRef } from 'react';
@@ -14,12 +15,13 @@ export type PrintSheetProps = {
 	children: ReactNode;
 	// Called once the print dialog closes, printed or not, to take the sheet away again.
 	onDone: () => void;
-	// The class of the module's own print styles ('year-overview-print', 'survey-export-dialog-print').
+	// The class of the module's own print styles ('year-overview-print').
 	className?: string;
 };
 
 // "Geld" prints the claims to pay with their receipts and the year overview with it; "Enquêtes" prints a survey's
-// results. Mount it to print: it opens the dialog once its pictures have loaded, so the receipts are on paper too.
+// results. Mount it to print: a frame later, when what it holds has settled, it opens the dialog once its pictures have
+// loaded, so the receipts are on paper too.
 const PrintSheet = ({
 	children,
 	onDone,
@@ -31,15 +33,24 @@ const PrintSheet = ({
 	const handleAfterPrint = useEffectEvent(() => onDone());
 
 	useEffect(() => {
-		const pictures = [...sheetRef.current?.querySelectorAll('img') ?? []];
-		const loaded = pictures.map((picture) => picture.decode().catch(() => undefined));
 		const listener = () => handleAfterPrint();
+		// What renders again right after it appears, such as a report that measured itself into sheets, has done so by
+		// the next frame, so the pictures are read from the pages that print.
+		const frame = requestAnimationFrame(() => {
+			const pictures = [...sheetRef.current?.querySelectorAll('img') ?? []];
+			const loaded = pictures.map((picture) => picture.decode().catch(() => undefined));
 
-		Promise.all(loaded).then(() => window.print());
+			Promise.all(loaded).then(() => window.print());
+		});
+
 		window.addEventListener('afterprint', listener);
 
-		// The cleanup removes the listener when the sheet goes away, so a later print does not call onDone again.
-		return () => window.removeEventListener('afterprint', listener);
+		// The cleanup removes the listener when the sheet goes away, so a later print does not call onDone again, and
+		// stops a print that has not started.
+		return () => {
+			cancelAnimationFrame(frame);
+			window.removeEventListener('afterprint', listener);
+		};
 	}, []);
 
 	// createPortal draws the sheet straight under <body>, outside the dashboard's layout, so the print stylesheet can

@@ -25,14 +25,14 @@ export type SurveyFollowUpResult = SurveyFollowUpCount & {
 	counts: number[];
 	// Its first answers with who gave them, when it is open; none otherwise.
 	firstAnswers: QuoteProps[];
-	// The page of all its answers, for "Alle 11" when it is open.
-	answersUrl: string;
+	// The page of all its answers, for "Alle 11" when it is open. Defaults to none: no link, as on paper.
+	answersUrl?: string;
 };
 
 // One question of a survey with its numbers, its follow-up questions and, for an open question, its first answers.
 export type SurveyQuestionResult = {
-	// The page of all its answers, for "Alle 64" when it is open.
-	answersUrl: string;
+	// The page of all its answers, for "Alle 64" when it is open. Defaults to none: no link, as on paper.
+	answersUrl?: string;
 	// Its number in the survey, from 1.
 	number: number;
 	question: SurveyQuestion;
@@ -48,6 +48,9 @@ export type SurveyQuestionResult = {
 	followUps: SurveyFollowUpResult[];
 	// For a yes-or-no question a later page's rule looks at: who that rule sent past the page. Defaults to none.
 	skip?: SurveySkip;
+	// A long list shows every answer instead of its five most picked with "Alle 12 keuzes", as on paper, where nothing
+	// can be clicked. Defaults to false.
+	isEveryChoiceShown?: boolean;
 };
 
 export type SurveyResultCardProps = {
@@ -96,7 +99,7 @@ const SurveyFollowUpPart = ({
 			{question.kind === 'open' && firstAnswers.length > 0 && (
 				<QuoteList items={firstAnswers} />
 			)}
-			{question.kind === 'open' && answered > 0 && (
+			{question.kind === 'open' && answered > 0 && answersUrl && (
 				<Link
 					value={`Alle ${NUMBER_FORMAT.format(answered)}`}
 					url={answersUrl}
@@ -120,7 +123,7 @@ const SurveyResultCard = ({
 	result,
 	onFilter,
 }: SurveyResultCardProps) => {
-	const { answersUrl, number, question, answered, shownTo, counts, firstAnswers, followUps, skip } = result;
+	const { answersUrl, number, question, answered, shownTo, counts, firstAnswers, followUps, skip, isEveryChoiceShown } = result;
 	const isOpenQuestion = question.kind === 'open';
 	const answeredText = answered < shownTo ? `${describeAnswerCount(answered)} van ${NUMBER_FORMAT.format(shownTo)}` : describeAnswerCount(answered);
 
@@ -143,7 +146,7 @@ const SurveyResultCard = ({
 					/>
 					<p className="survey-result-card-line">{`${getQuestionKind(question.kind).label} · ${answeredText}`}</p>
 				</div>
-				{isOpenQuestion && answered > 0 && (
+				{isOpenQuestion && answered > 0 && answersUrl && (
 					<Link
 						value={`Alle ${NUMBER_FORMAT.format(answered)}`}
 						url={answersUrl}
@@ -174,6 +177,7 @@ const SurveyResultCard = ({
 							answered={answered}
 							followUps={followUps}
 							onFilter={onFilter}
+							isEveryChoiceShown={isEveryChoiceShown}
 						/>
 					</Column>
 					{skip && (
