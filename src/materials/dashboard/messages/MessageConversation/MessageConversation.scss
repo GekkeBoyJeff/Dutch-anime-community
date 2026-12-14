@@ -98,7 +98,7 @@
 
 		.message-conversation-chat {
 			display: flex;
-			flex: auto;
+			flex: 1 1 0%;
 			flex-direction: column-reverse;
 			min-block-size: 0;
 			padding: spacing(xl) spacing(l) spacing(l);
@@ -211,12 +211,8 @@
 		}
 
 		.message-answer-field {
-			padding-block-start: spacing(s);
+			min-block-size: 0;
 			border-block-start: $line solid $border;
-
-			@include bp(tablet) {
-				padding-block-start: 0;
-			}
 		}
 	}
 }

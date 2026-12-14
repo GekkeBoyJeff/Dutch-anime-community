@@ -357,13 +357,15 @@ const buildAnswerPlaceholder = (contactName: string | undefined, mailboxAddress:
 // At rest the field is one line: the grey text, for a mail the mailbox it goes out from (on a phone in the grey text),
 // and a paperclip; on a phone a round field. Typing, a file or a closing changed in this mail open it into a box: the
 // text, the chosen files, the closing changed in place, the closing as one grey line, and under it the paperclip and
-// "Versturen"; on a phone the closing line stands in that row, with a round send button. The text stays the same
-// element, so typing goes on without a break; while words are selected, a bar with bold, italic and a link stands above
-// them (RichTextField), and the keyboard's ⌘B and ⌘I work too. The closing is the one chosen on "Berichten ›
-// Afsluiting" until the member picks another for this answer. "Versturen" is off while nothing is typed or the closings
-// still load, and shows a spinner while the files go up and the answer is stored; when the closings did not load, the
-// answer goes without one. Once it is stored the field empties back to one line, and the conversation shows the answer
-// as a bubble.
+// "Versturen"; on a phone the closing line stands in that row, with a round send button. The text starts three lines
+// tall and grows with what is typed, up to eight lines on a phone (less on a short screen, such as one a keyboard
+// shortens) and a fifth of the screen's height on a wider screen; past that it scrolls inside the box, so the files,
+// the closing and "Versturen" stay in view. The text stays the same element, so typing goes on without a break; while
+// words are selected, a bar with bold, italic and a link stands above them (RichTextField), and the keyboard's ⌘B and
+// ⌘I work too. The closing is the one chosen on "Berichten › Afsluiting" until the member picks another for this
+// answer. "Versturen" is off while nothing is typed or the closings still load, and shows a spinner while the files go
+// up and the answer is stored; when the closings did not load, the answer goes without one. Once it is stored the field
+// empties back to one line, and the conversation shows the answer as a bubble.
 const MessageAnswerField = ({
 	target,
 	contactAddress,

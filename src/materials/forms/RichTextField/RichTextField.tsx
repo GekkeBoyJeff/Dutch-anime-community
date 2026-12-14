@@ -6,6 +6,9 @@
 // field has focus, with "Klaar" to close it. Plain, it is only the text, without a box, for a field that draws its own
 // box around it (the answer in "Berichten", with its closing); its bar then shows only while words are selected.
 
+// The field is as tall as what is typed, unless its consumer gives `.rich-text-field` a smallest or largest height: the
+// text then fills that height, and scrolls inside it once it is longer.
+
 // 'use client' makes this component also run in the browser: the browser holds the text while someone types, and the
 // component follows the keyboard there.
 
@@ -193,10 +196,13 @@ const RichTextField = ({
 	}, []);
 
 	// A plain text shows its bar only while words in it are selected, and puts it just above them: the place of the
-	// selection, measured from the field, goes in --rich-text-field-selection-start and -top. The link's fields take the
-	// selection into their own inputs, so the bar stays while they are open (isLinkOpen).
+	// selection, measured from the field, goes in --rich-text-field-selection-start and -top, again when the text scrolls
+	// inside its box. The link's fields take the selection into their own inputs, so the bar stays while they are open
+	// (isLinkOpen).
 	useEffect(() => {
-		if (variant !== 'plain') {
+		const text = editable.current;
+
+		if (variant !== 'plain' || !text) {
 			return;
 		}
 
@@ -219,8 +225,12 @@ const RichTextField = ({
 		};
 
 		document.addEventListener('selectionchange', handleSelectionChange);
+		text.addEventListener('scroll', handleSelectionChange);
 
-		return () => document.removeEventListener('selectionchange', handleSelectionChange);
+		return () => {
+			document.removeEventListener('selectionchange', handleSelectionChange);
+			text.removeEventListener('scroll', handleSelectionChange);
+		};
 	}, [variant]);
 
 	// A tool acts on the selection, so a press on the bar while the text has none puts the cursor at the end of the text
