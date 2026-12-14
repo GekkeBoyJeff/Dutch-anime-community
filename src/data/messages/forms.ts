@@ -4,9 +4,8 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { loadMembersByHandle } from '@/data/members/memberSearches';
-import { CONVERSATION_MAIL_COLUMNS, loadAnswerWriters, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
-import type { ConversationMailRow } from '@/data/messages/messages';
+import { CONVERSATION_MAIL_COLUMNS, findContact, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
+import type { ConversationMailRow, ConversationStart } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
@@ -26,8 +25,10 @@ export type FormMessage = {
 	read_at: string | null;
 	// When it was put in the archive, out of the inbox.
 	archived_at: string | null;
-	// The member whose Discord name the form gave, exactly. Undefined when it gave none, or one no member has.
+	// The member whose site account has the mail address they gave. Undefined when no member has it.
 	member?: ConversationMember;
+	// How many of the loaded forms from the same address came before this one.
+	earlierContactCount: number;
 	// The form itself, then the mails of its conversation, oldest first: the answers of DAC and their replies by mail.
 	items: ConversationItem[];
 	// Their newest bubble: the form, or their newest reply by mail. The list shows its time and text.
@@ -56,9 +57,12 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 		.order('created_at', { ascending: false })
 		.limit(FORM_LIMIT)
 		.throwOnError();
-	const handles = new Set(data.map((form) => form.discord_handle).filter((handle) => handle !== null));
+	const starts: ConversationStart[] = data.map((form) => ({
+		address: form.email,
+		at: form.created_at,
+	}));
 	const [members, writers] = await Promise.all([
-		loadMembersByHandle([...handles]),
+		loadContactMembers(data.map((form) => form.email)),
 		loadAnswerWriters(data.flatMap((form) => form.conversation?.mails ?? []), ownMemberId),
 	]);
 
@@ -89,7 +93,10 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 
 		return {
 			...form,
-			member: handle ? members.get(handle) : undefined,
+			...findContact({
+				address: form.email,
+				at: form.created_at,
+			}, starts, members),
 			items,
 			newestReceived: items.findLast((item) => item.state === 'received') ?? formItem,
 		};
@@ -100,9 +107,9 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 };
 
 // The newest forms, each as the bubbles of its conversation: the form with the name and its fields, then the answers
-// written to it with who wrote them and the replies by mail with their files, newest reply or form first; and, for a
-// form whose Discord name is a member's, that member, whom a click on the sender's name shows. The signed-in member's
-// id tells which answers are "Jij".
+// written to it with who wrote them and the replies by mail with their files, newest reply or form first; and who sent
+// it, found by their mail address, whom a click on their name shows. The signed-in member's id tells which answers are
+// "Jij".
 export const formsQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'forms'],
 	queryFn: () => loadForms(ownMemberId),

@@ -1,12 +1,12 @@
 -- pgTAP tests for the Discord name of a form (migration add_form_discord_name): submit_form_message() stores it cleaned
 -- (without "@", in lower case), stores nothing for an empty field or a call without it, refuses what cannot be a
 -- Discord name, and still stores nothing a bot filled in; the column refuses an uncleaned name; and the Oyabun reads the
--- name of a form and the member who has it, as "Berichten › Formulieren" does. Everything runs in one transaction that
--- is rolled back at the end; it makes its own people and forms.
+-- Discord name of a form, which "Formulieren" shows with it. Everything runs in one transaction that is rolled back at
+-- the end; it makes its own people and forms.
 
 begin;
 
-select plan(11);
+select plan(10);
 
 -- Someone without an account: the anon role, no claims and no request headers.
 create function pg_temp.as_anon()
@@ -46,23 +46,12 @@ as $$
 	select discord_handle from public.form_messages where email = sender;
 $$;
 
--- The Oyabun, and a member whose Discord name a form gives.
+-- The Oyabun, who reads the forms.
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('eb000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-form-discord-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 2) as number;
+values ('eb000000-0000-4000-8000-000000000001', 'pgtap-form-discord-1@test.invalid', '{"provider": "email"}', '{}');
 
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank, joined_at)
-select '7950000000000000' || person.number,
-	('eb000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank,
-	'2025-03-01'
-from (
-	values
-		(1, 'fd_oyabun', 'oyabun'),
-		(2, 'fd_member.name', 'member')
-) as person (number, handle, rank);
+insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
+values ('79500000000000001', 'eb000000-0000-4000-8000-000000000001', 'Name Surname 1', 'fd_oyabun', 'oyabun');
 
 -- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
 create function pg_temp.sign_in(handle text)
@@ -168,16 +157,6 @@ select is(
 	(select discord_handle from public.form_messages where email = 'member@pgtap.invalid'),
 	'fd_member.name',
 	'the Oyabun reads the Discord name of a form'
-);
-
-select is(
-	(
-		select joined_at
-		from public.members
-		where discord_handle = (select discord_handle from public.form_messages where email = 'member@pgtap.invalid')
-	),
-	'2025-03-01'::timestamptz,
-	'and the member who has it, with since when they are a member'
 );
 
 select * from finish();

@@ -164,6 +164,7 @@ const FormsPage = () => {
 							contactName: open.name,
 							contactAddress: open.email,
 							member: open.member,
+							earlierContactCount: open.earlierContactCount,
 							menuLabel: `Meer acties voor het bericht van ${open.name}`,
 							items: open.items,
 							target: {

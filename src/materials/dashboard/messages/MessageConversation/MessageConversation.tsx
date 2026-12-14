@@ -1,5 +1,5 @@
 // MessageConversation is an open conversation in "Berichten", as a chat: on top what it is and where it came in, its
-// subject and who it is with, whose name shows the member found for them, the button to archive it and a ⋯ menu; under
+// subject and who it is with, whose name shows who that is, the button to archive it and a ⋯ menu; under
 // it the chat, which opens at its newest message, with what they sent on the left and the answers of DAC on the right,
 // with who wrote them, their formatting and files, how far sending got and a way to send a refused one again; and the
 // field to answer always at the bottom (MessageAnswerField). Below the desktop width it is a page of its own, with the
@@ -81,16 +81,20 @@ export type ConversationItem = {
 	attachments?: ConversationAttachment[];
 };
 
-// The member found for who it is with: a click on their name shows them, with the way to their dossier.
+// The member whose site account has the mail address of who it is with.
 export type ConversationMember = {
-	// Their name in Leden, the heading of what the click shows.
+	// Their name in Leden, the heading of what the click on the name shows.
 	name: string;
-	// Their face. Defaults to none: the letters of the name they gave.
+	// Their face. Defaults to none: the letters of their name.
 	avatar?: AvatarProps;
-	// What is known about them, such as their Discord name and since when they are a member.
-	facts: Fact[];
 	// Their dossier in Leden, for "Bekijk in Leden".
 	url: string;
+	// Their Discord handle, without "@".
+	handle: string;
+	// Since when they are a member, as ISO text.
+	memberSince: string;
+	// How often their card was scanned at the stand.
+	standVisits: number;
 };
 
 export type MessageConversationProps = {
@@ -112,9 +116,12 @@ export type MessageConversationProps = {
 	// The address of the mailbox a mail is answered from, which the answer field names. Defaults to none: a form, which
 	// is always answered from contact@.
 	mailboxAddress?: string;
-	// The member found for who it is with: their face stands before their name under the subject, and a click on the
-	// name shows them. Defaults to none: the name is only text.
+	// The member whose site account has the address of who it is with: their face stands before the name under the
+	// subject, and a click on the name shows them. Defaults to none: no member has the address, which the click says.
 	member?: ConversationMember;
+	// How many conversations with the same address began before this one, which the click on the name shows when no
+	// member has it.
+	earlierContactCount: number;
 	// The button beside the head, "Archiveren" or "Terug naar de inbox" (buildConversationActions). Defaults to none.
 	action?: ButtonProps;
 	// What the ⋯ menu is called for a screen reader.
@@ -196,59 +203,96 @@ const formatItemMeta = (item: ConversationItem): string => {
 	return item.state === 'received' ? meta : `${meta} ·`;
 };
 
+// What the click on the name of who it is with shows about them: of a member their Discord name, since when they are a
+// member and how often they came by the stand; of anyone else that they are not a member, and how often they were in
+// touch before.
+const buildContactFacts = (member: ConversationMember | undefined, earlierContactCount: number): Fact[] => {
+	if (member) {
+		return [
+			{
+				label: 'Discord',
+				value: `@${member.handle}`,
+			},
+			{
+				label: 'Lid sinds',
+				value: formatDate(member.memberSince, 'monthWithYear'),
+			},
+			{
+				label: 'Bij de stand',
+				value: `${member.standVisits} keer`,
+			},
+		];
+	}
+
+	return [
+		{
+			label: 'Lid',
+			value: 'Nee',
+		},
+		{
+			label: 'Eerder contact',
+			value: earlierContactCount === 0 ? 'Dit is het eerste' : `${earlierContactCount} keer`,
+		},
+	];
+};
+
 type ConversationContactProps = {
 	// The name they gave, or their address when they gave none.
 	name: string;
 	// Their address, after the name; undefined when the name is the address.
 	address?: string;
-	// The member found for them. Defaults to none: the name is only text.
+	// The member who has their address. Defaults to none.
 	member?: ConversationMember;
+	// How many conversations with their address began before this one.
+	earlierContactCount: number;
 };
 
-// Who it is with, under the subject: their face and name, then their address. With a member found, the name is a
-// button that shows that member under it, on a phone in a sheet from the bottom, and how they were found: a member is
-// found by the Discord name a form gives.
+// Who it is with, under the subject: their face and name, then their address. The name is a button that shows who it
+// is under it, on a phone in a sheet from the bottom: the member who has their mail address, with the way to their
+// dossier, or that no member has it.
 const ConversationContact = ({
 	name,
 	address,
 	member,
+	earlierContactCount,
 }: ConversationContactProps) => {
-	const [isMemberOpen, setIsMemberOpen] = useState(false);
+	const [isContactOpen, setIsContactOpen] = useState(false);
+	const title = member?.name ?? name;
 
 	return (
 		<p className="body is-small message-conversation-contact">
-			{member ? (
-				<Popover
-					open={isMemberOpen}
-					onOpenChange={setIsMemberOpen}
-					trigger={(
-						<Interactive
-							className="message-conversation-member"
-							ariaLabel={`Wie is ${name}`}
-							ariaExpanded={isMemberOpen}
-						>
-							<Avatar
-								src={member.avatar?.src}
-								name={name}
-								size={24}
-							/>
-							<span className="message-conversation-name">{name}</span>
-							<Icon name="chevron-down" />
-						</Interactive>
-					)}
-					title={member.name}
-					text={address ?? name}
-					avatar={{
-						src: member.avatar?.src,
-						name: member.name,
-					}}
-					className="message-conversation-member-panel"
-				>
-					<FactList
-						items={member.facts}
-						variant="end-value"
-					/>
-					<p className="body is-caption message-conversation-member-note">Gevonden via de Discord-naam in het formulier</p>
+			<Popover
+				open={isContactOpen}
+				onOpenChange={setIsContactOpen}
+				trigger={(
+					<Interactive
+						className="message-conversation-contact-button"
+						ariaLabel={`Wie is ${name}`}
+						ariaExpanded={isContactOpen}
+					>
+						<Avatar
+							src={member?.avatar?.src}
+							name={name}
+							size={24}
+						/>
+						<span className="message-conversation-name">{name}</span>
+						<Icon name="chevron-down" />
+					</Interactive>
+				)}
+				title={title}
+				text={address ?? name}
+				avatar={{
+					src: member?.avatar?.src,
+					name: title,
+				}}
+				className="message-conversation-contact-panel"
+			>
+				<FactList
+					items={buildContactFacts(member, earlierContactCount)}
+					variant="end-value"
+				/>
+				<p className="body is-caption message-conversation-contact-note">{member ? 'Gevonden via dit mailadres' : 'Geen lid gevonden met dit mailadres'}</p>
+				{member && (
 					<Button
 						value="Bekijk in Leden"
 						icon="user"
@@ -257,16 +301,8 @@ const ConversationContact = ({
 						url={member.url}
 						isWide
 					/>
-				</Popover>
-			) : (
-				<>
-					<Avatar
-						name={name}
-						size={24}
-					/>
-					{name}
-				</>
-			)}
+				)}
+			</Popover>
 			{address && <span>· {address}</span>}
 		</p>
 	);
@@ -283,8 +319,10 @@ type ConversationHeadProps = {
 	name: string;
 	// Their address, after the name; undefined when the name is the address.
 	address?: string;
-	// The member found for them. Defaults to none.
+	// The member who has their address, whom a click on the name shows. Defaults to none.
 	member?: ConversationMember;
+	// How many conversations with their address began before this one.
+	earlierContactCount: number;
 	// The button beside the head, such as "Archiveren". Defaults to none.
 	action?: ButtonProps;
 	// What the ⋯ menu is called for a screen reader.
@@ -302,6 +340,7 @@ const ConversationHead = ({
 	name,
 	address,
 	member,
+	earlierContactCount,
 	action,
 	menuLabel,
 	menuItems,
@@ -321,6 +360,7 @@ const ConversationHead = ({
 				name={name}
 				address={address}
 				member={member}
+				earlierContactCount={earlierContactCount}
 			/>
 		</div>
 		{action && <Button {...action} />}
@@ -431,6 +471,7 @@ const MessageConversation = ({
 	contactAddress,
 	mailboxAddress,
 	member,
+	earlierContactCount,
 	action,
 	menuLabel,
 	menuItems,
@@ -466,6 +507,7 @@ const MessageConversation = ({
 					name={contactName ?? contactAddress}
 					address={contactName ? contactAddress : undefined}
 					member={member}
+					earlierContactCount={earlierContactCount}
 					action={action}
 					menuLabel={menuLabel}
 					menuItems={isPhone ? undefined : menuItems}

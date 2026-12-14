@@ -1,9 +1,9 @@
 // Storybook stories for FormsPage: "Berichten › Formulieren" with four forms, one of them in the archive, the newest
-// open beside the list, sent by a member whose Discord name it gives (Default); one form opened from the address with
-// ?id=, which a phone and a tablet show on its own, with a Discord name no member has, an answer the mail server refused
+// open beside the list, sent from the mail address of a member (Default); one form opened from the address with ?id=,
+// which a phone and a tablet show on its own, from an address no member has, with an answer the mail server refused
 // and what the sender wrote back by mail with a file (OpenedFromAddress); without any form (Empty); and the page when
 // loading fails (Failed). Mock Service Worker answers the forms with their conversations and who wrote the answers, the
-// member who has a form's Discord name, the closing in the answer field, and "Opnieuw versturen".
+// member who has a form's mail address, the closing in the answer field, and "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -171,17 +171,17 @@ const FORMS = [
 	},
 ];
 
-// The member whose Discord name the newest form gives, as the members table gives them; no member has the name of the
-// second form.
+// The member whose site account has the mail address of the newest form, as find_message_senders() gives them; no
+// member has the address of the other forms.
 const SENDERS = [
 	{
-		id: 7,
-		display_name: 'Name Surname',
-		discord_name: 'Name',
-		discord_handle: 'name.surname',
-		discord_avatar_url: null,
-		joined_at: '2025-03-14T18:00:00Z',
-		created_at: '2025-03-14T18:00:00Z',
+		address: 'naam@example.com',
+		member_id: 7,
+		name: 'Name Surname',
+		handle: 'name.surname',
+		avatar_url: null,
+		member_since: '2025-03-14T18:00:00Z',
+		stand_visits: 4,
 	},
 ];
 
@@ -216,14 +216,14 @@ const meta: Meta<typeof FormsPage> = {
 		},
 		msw: [
 			http.get('*/rest/v1/form_messages', () => HttpResponse.json(FORMS)),
-			http.get('*/rest/v1/members', () => HttpResponse.json(SENDERS)),
+			http.post('*/rest/v1/rpc/find_message_senders', () => HttpResponse.json(SENDERS)),
 			http.post('*/rest/v1/rpc/list_answer_writers', () => HttpResponse.json(ANSWER_WRITERS)),
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
 			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer. A form whose Discord name is a member\'s makes the sender\'s name a button that shows that member, with their Discord name, since when they are a member and "Bekijk in Leden". What the sender writes back by mail joins the chat with its files ("per mail") and puts the form on top of the list, unread. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
+				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer. The sender\'s name is a button that shows who it is, found by their mail address: a member with their Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden", or that no member has the address and how often they were in touch before. What the sender writes back by mail joins the chat with its files ("per mail") and puts the form on top of the list, unread. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
 			},
 			story: {
 				inline: false,
