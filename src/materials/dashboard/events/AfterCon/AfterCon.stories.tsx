@@ -1,8 +1,9 @@
 // Storybook stories for AfterCon: "Na afloop" of the con of today, with the cards scanned compared with the con before
 // it, the busiest hours, its costs and a survey that still takes answers (Default), the same con before a survey was
-// made, with "Een enquête?" (NoSurvey), and the tab when loading fails (Failed). Mock Service Worker answers the scans,
-// the scans per hour, the con before it with its number of scans, the survey, the treasurer's name, and the costs and
-// claims. Never press "Een enquête?": it makes a survey (create_con_survey).
+// made, with "Een enquête?" (NoSurvey), with a survey that is still a draft (DraftSurvey), and the tab when loading fails
+// (Failed). Mock Service Worker answers the scans, the scans per hour, the con before it with its number of scans, the
+// survey, the treasurer's name, and the costs and claims. In NoSurvey, "Een enquête?" opens "Nieuwe enquête" with no
+// survey to copy, because the surveys answer empty there.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -78,6 +79,24 @@ export const NoSurvey: Story = {
 	parameters: {
 		msw: [
 			http.get('*/rest/v1/surveys', () => HttpResponse.json([])),
+			...AFTER_CON_ANSWERS,
+			...COST_ANSWERS,
+		],
+	},
+};
+
+export const DraftSurvey: Story = {
+	parameters: {
+		msw: [
+			http.get('*/rest/v1/surveys', () => HttpResponse.json([
+				{
+					...CON_SURVEY[0],
+					status: 'draft',
+					response_count: 0,
+					sent_at: null,
+					sent_by: null,
+				},
+			])),
 			...AFTER_CON_ANSWERS,
 			...COST_ANSWERS,
 		],

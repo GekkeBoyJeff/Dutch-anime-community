@@ -1,5 +1,5 @@
-// SendSurveyDialog is "Enquête versturen", under "Inhoud" and after a con: the survey, who gets a push, and the link to
-// share yourself.
+// SendSurveyDialog is "Enquête versturen" in a draft's editor: the survey, who gets a push, and the link to share
+// yourself.
 
 import { useState } from 'react';
 
@@ -31,16 +31,13 @@ export type SendSurveyDialogProps = {
 	title: string;
 	// How many questions it has, for the line under the title: '6 vragen'.
 	questionCount: number;
-	// Said after the number of questions: 'de vaste vragen na een con'. Defaults to none: only the number.
-	questionsNote?: string;
 	// Who can get the push, as cards. The first is chosen when the dialog opens.
 	items: SendSurveyAudience[];
 	// The address of the fill-in page, to copy and share.
 	url: string;
 	// The ways it can be filled in, for the line under the link.
 	fillModes: SurveyFillMode[];
-	// The day it closes, as the page that opens the dialog writes it: 'zondag 29 november' after a con, '30 november'
-	// under "Inhoud".
+	// The day it closes, as the page that opens the dialog writes it: '30 november'.
 	closingDay: string;
 	// Whether the dialog is open.
 	open: boolean;
@@ -58,7 +55,6 @@ export type SendSurveyDialogProps = {
 const SendSurveyDialog = ({
 	title,
 	questionCount,
-	questionsNote,
 	items,
 	url,
 	fillModes,
@@ -96,7 +92,7 @@ const SendSurveyDialog = ({
 				</span>
 				<span className="send-survey-dialog-text">
 					<span className="body">{title}</span>
-					<span className="body is-small">{questionsNote ? `${questions} · ${questionsNote}` : questions}</span>
+					<span className="body is-small">{questions}</span>
 				</span>
 			</p>
 

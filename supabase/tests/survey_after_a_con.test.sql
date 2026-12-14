@@ -1,19 +1,21 @@
--- pgTAP tests for the survey after a con (migrations survey_after_a_con and put_survey_questions_on_pages): only Inhoud
--- with edit access makes it, and only for a con; it gets the fixed questions, each on a page of its own, with the con's
--- programme as choices, ready to send, and a con has at most one; nobody links a survey to an event by hand; sending it to who was scanned or to the con's staff reaches exactly them, and a survey
--- about no con cannot use those groups. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the survey after a con (migrations survey_after_a_con, put_survey_questions_on_pages and
+-- replace_con_survey_template_with_copy): the fixed template is gone, and Inhoud with edit access makes the survey of a
+-- con as any other, a copy of an earlier one, linked to the con in the same insert; only to a con it can see, at most
+-- one per con, and the link never changes afterwards. Sending it to who was scanned or to the con's staff reaches exactly them, and a
+-- survey about no con cannot use those groups. Everything runs in one transaction that is rolled back at the end.
 
 begin;
 
-select plan(18);
+select plan(17);
 
 -- ---------------------------------------------------------------------------------------------------
--- Test people, two cons and a meetup, created as the database owner so RLS does not get in the way here.
+-- Test people, two cons, a con that is still a draft and a meetup, created as the database owner so RLS does not get in
+-- the way here.
 -- ---------------------------------------------------------------------------------------------------
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('e9200000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-con-survey-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 5) as number;
+from generate_series(1, 6) as number;
 
 insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
 select '7920000000000000' || person.number,
@@ -27,23 +29,23 @@ from (
 		(2, 'cs_event_manager', 'event_manager'),
 		(3, 'cs_scanned', 'member'),
 		(4, 'cs_not_scanned', 'member'),
-		(5, 'cs_staff', 'stand_staff')
+		(5, 'cs_staff', 'stand_staff'),
+		(6, 'cs_web_developer', 'stand_staff')
 ) as person (number, handle, rank);
 
+-- The redactie edits Inhoud and Evenementen; a web developer edits Inhoud only, so reads no con that is a concept.
 insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor'::public.internal_role from public.members where discord_handle = 'cs_editor';
+select id, role.internal_role::public.internal_role
+from public.members
+join (values ('cs_editor', 'editor'), ('cs_web_developer', 'web_developer')) as role (handle, internal_role)
+	on role.handle = discord_handle;
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values
 	('pgtap-con-survey-winter', 'con', 'published', 'Pgtap con winter', now() - interval '2 days', now() - interval '1 day', 'Jaarbeurs Utrecht'),
 	('pgtap-con-survey-zomer', 'con', 'published', 'Pgtap con zomer', now() - interval '9 days', now() - interval '8 days', 'Jaarbeurs Utrecht'),
-	('pgtap-con-survey-meetup', 'meetup', 'published', 'Pgtap meetup', now() - interval '3 days', now() - interval '3 days' + interval '2 hours', 'Den Haag');
-
-insert into public.programme_items (event_id, starts_at, duration_minutes, title)
-select event.id, part.starts_at::time, 60, part.title
-from (values ('11:00', 'Fotobooth'), ('14:00', 'Anime Music Quiz')) as part (starts_at, title)
-cross join public.events as event
-where event.slug = 'pgtap-con-survey-winter';
+	('pgtap-con-survey-meetup', 'meetup', 'published', 'Pgtap meetup', now() - interval '3 days', now() - interval '3 days' + interval '2 hours', 'Den Haag'),
+	('pgtap-con-survey-draft', 'con', 'concept', 'Pgtap con in de maak', now() + interval '30 days', now() + interval '31 days', 'Jaarbeurs Utrecht');
 
 insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select id, (now() - interval '2 days')::date, '10:00', '18:00' from public.events where slug = 'pgtap-con-survey-winter';
@@ -60,6 +62,20 @@ select event.id, member.id
 from public.events as event
 cross join public.members as member
 where event.slug = 'pgtap-con-survey-zomer' and member.discord_handle = 'cs_staff';
+
+-- An earlier survey to copy: "Over jou" with a yes-or-no question, and "De stand", which only those who said Ja see,
+-- with an open question and a follow-up question when it is filled in.
+insert into public.surveys (title, pages)
+values ('Pgtap vorige editie', '[
+	{"key": "about-you", "title": "Over jou", "questions": [
+		{"key": "was-there", "kind": "yes_no", "title": "Was je bij de stand?", "isRequired": true, "items": ["Ja", "Nee"], "followUps": []}
+	]},
+	{"key": "stand", "title": "De stand", "rule": {"conditions": [{"questionKey": "was-there", "operator": "is", "values": [0]}]}, "questions": [
+		{"key": "better", "kind": "open", "title": "Wat kan beter?", "isRequired": false, "items": [], "isLong": true, "maxLength": 2000, "followUps": [
+			{"key": "mail", "kind": "yes_no", "title": "Mogen we je mailen?", "isRequired": false, "items": ["Ja", "Nee"], "showWhen": {"operator": "filled", "values": []}}
+		]}
+	]}
+]');
 
 -- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
 create function pg_temp.sign_in(handle text)
@@ -93,15 +109,6 @@ as $$
 	select survey.id from public.surveys as survey join public.events as event on event.id = survey.event_id where event.slug = event_slug;
 $$;
 
--- What is wrong with the survey of this con, as send_survey() would find it.
-create function pg_temp.problem_of(event_slug text)
-returns text
-language sql
-security definer
-as $$
-	select private.find_survey_problem(pages) from public.surveys where id = pg_temp.survey_of(event_slug);
-$$;
-
 -- How many survey notifications a test person has, about the survey of this con.
 create function pg_temp.pushes(handle text, event_slug text)
 returns integer
@@ -118,72 +125,60 @@ $$;
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Making it: Inhoud with edit access, for a con only, once per con
+-- Making it: Inhoud with edit access, as a copy, for a con only, once per con
 -- ---------------------------------------------------------------------------------------------------
 
+-- What "Kopie maken" inserts: the earlier survey's pages under its title with " (kopie)", linked to the con.
+create function pg_temp.copy_for(event_slug text)
+returns text
+language sql
+as $$
+	select format(
+		$copy$ insert into public.surveys (title, event_id, pages) select title || ' (kopie)', %s, pages from public.surveys where title = 'Pgtap vorige editie' $copy$,
+		pg_temp.event_id(event_slug)
+	);
+$$;
+
+select hasnt_function('public', 'create_con_survey', array['bigint'], 'the fixed questions after a con are gone');
+
+-- Without Inhoud the earlier survey cannot be read, so this one starts blank.
 select pg_temp.sign_in('cs_event_manager');
 select throws_ok(
-	format($$ select public.create_con_survey(%s) $$, pg_temp.event_id('pgtap-con-survey-winter')),
+	format($$ insert into public.surveys (title, event_id) values ('Nieuwe enquête', %s) $$, pg_temp.event_id('pgtap-con-survey-winter')),
 	'42501', null, 'an event manager without Inhoud makes no survey'
+);
+
+select pg_temp.sign_in('cs_web_developer');
+select throws_ok(
+	pg_temp.copy_for('pgtap-con-survey-draft'),
+	'42501', null, 'Inhoud without the event team links no survey to a con that is still a concept'
 );
 
 select pg_temp.sign_in('cs_editor');
 select throws_ok(
-	format($$ select public.create_con_survey(%s) $$, pg_temp.event_id('pgtap-con-survey-meetup')),
-	'23514', null, 'the survey after a con is only for a con'
+	pg_temp.copy_for('pgtap-con-survey-meetup'),
+	'42501', null, 'the survey after a con is only for a con'
 );
 select lives_ok(
-	format($$ select public.create_con_survey(%s) $$, pg_temp.event_id('pgtap-con-survey-winter')),
-	'the redactie makes the survey after a con'
-);
-select is(
-	(select title || ' · ' || status::text from public.surveys where id = pg_temp.survey_of('pgtap-con-survey-winter')),
-	'Hoe was Pgtap con winter? · draft',
-	'it is a concept named after the con'
+	pg_temp.copy_for('pgtap-con-survey-winter'),
+	'the redactie makes the survey after a con as a copy, linked to the con'
 );
 select is(
 	(select closes_on from public.surveys where id = pg_temp.survey_of('pgtap-con-survey-winter')),
-	(now() at time zone 'Europe/Amsterdam')::date + 7,
-	'it closes a week from today'
+	current_date + 14,
+	'it closes in 14 days'
 );
-select results_eq(
-	format(
-		$$
-			select question.value ->> 'kind', question.value ->> 'title', question.value -> 'items', (question.value ->> 'isRequired')::boolean
-			from public.surveys as survey
-			cross join jsonb_array_elements(survey.pages) with ordinality as page (value, place)
-			cross join jsonb_array_elements(page.value -> 'questions') as question (value)
-			where survey.id = %s
-			order by page.place
-		$$,
-		pg_temp.survey_of('pgtap-con-survey-winter')
-	),
-	$$ values
-		('single', 'Vond je de stand leuk?', '["Ja", "Neutraal", "Nee"]'::jsonb, true),
-		('multiple', 'Wat deed je bij de stand?', '["Fotobooth", "Anime Music Quiz", "Even hoi gezegd", "Niets"]'::jsonb, true),
-		('single', 'Kom je volgend jaar weer?', '["Ja", "Misschien", "Nee"]'::jsonb, true),
-		('open', 'Wat kan beter?', '[]'::jsonb, false) $$,
-	'it has the fixed questions, with the con''s programme as what you could do at the stand'
-);
-select is(
-	(select jsonb_array_length(pages) from public.surveys where id = pg_temp.survey_of('pgtap-con-survey-winter')),
-	4, 'each question is on a page of its own'
-);
-select is(
-	pg_temp.problem_of('pgtap-con-survey-winter'),
-	null::text, 'and nothing is wrong with it, so it can be sent'
-);
-select is(
-	public.create_con_survey(pg_temp.event_id('pgtap-con-survey-winter')),
-	pg_temp.survey_of('pgtap-con-survey-winter'),
-	'asking again gives the same survey: a con has one'
+select throws_ok(
+	pg_temp.copy_for('pgtap-con-survey-winter'),
+	'23505', null, 'a con has one survey'
 );
 select throws_ok(
 	format(
-		$$ insert into public.surveys (title, event_id) values ('Zelf gekoppeld', %s) $$,
-		pg_temp.event_id('pgtap-con-survey-zomer')
+		$$ update public.surveys set event_id = %s where id = %s $$,
+		pg_temp.event_id('pgtap-con-survey-zomer'),
+		pg_temp.survey_of('pgtap-con-survey-winter')
 	),
-	'42501', null, 'nobody links a survey to an event by hand'
+	'42501', null, 'a survey stays about the con it was made for'
 );
 
 
@@ -199,12 +194,10 @@ select is(pg_temp.pushes('cs_scanned', 'pgtap-con-survey-winter'), 1, 'who was s
 select is(pg_temp.pushes('cs_not_scanned', 'pgtap-con-survey-winter'), 0, 'who was not scanned does not');
 select is(pg_temp.pushes('cs_staff', 'pgtap-con-survey-winter'), 0, 'nor does staff that was not scanned');
 
+select lives_ok(pg_temp.copy_for('pgtap-con-survey-zomer'), 'the redactie makes the survey of another con');
 select lives_ok(
-	format(
-		$$ select public.send_survey(public.create_con_survey(%s), 'con_staff') $$,
-		pg_temp.event_id('pgtap-con-survey-zomer')
-	),
-	'the redactie sends the survey of another con to its staff'
+	format($$ select public.send_survey(%s, 'con_staff') $$, pg_temp.survey_of('pgtap-con-survey-zomer')),
+	'and sends it to its staff'
 );
 select is(pg_temp.pushes('cs_staff', 'pgtap-con-survey-zomer'), 1, 'the con''s staff gets the push');
 select is(pg_temp.pushes('cs_scanned', 'pgtap-con-survey-zomer'), 0, 'someone not on that staff does not');
