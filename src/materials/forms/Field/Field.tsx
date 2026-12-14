@@ -16,6 +16,9 @@ import { classNames } from '@/lib/classNames';
 export type FieldProps = {
 	// The text above the control, such as "Weergavenaam"; defaults to none.
 	label?: string;
+	// A part of the label set in bold where it first stands in it, such as the words to type in "Typ VERWIJDEREN om te
+	// bevestigen"; defaults to none.
+	labelEmphasis?: string;
 	// A hint under the control, such as "Komt van Discord."; defaults to none. It makes way for the error when there is
 	// one.
 	description?: string;
@@ -34,6 +37,7 @@ export type FieldProps = {
 
 const Field = ({
 	label,
+	labelEmphasis,
 	description,
 	error,
 	name,
@@ -41,6 +45,9 @@ const Field = ({
 	className,
 	children,
 }: FieldProps) => {
+	// Where the bold part starts in the label; -1 when there is none, or the label does not hold it.
+	const emphasisStart = label && labelEmphasis ? label.indexOf(labelEmphasis) : -1;
+
 	return (
 		<BaseField.Root
 			className={classNames('field', className)}
@@ -48,7 +55,16 @@ const Field = ({
 			invalid={isInvalid}
 		>
 			{label && (
-				<BaseField.Label className="field-label">{label}</BaseField.Label>
+				<BaseField.Label className="field-label">
+					{emphasisStart < 0 && label}
+					{emphasisStart >= 0 && labelEmphasis && (
+						<>
+							{label.slice(0, emphasisStart)}
+							<strong className="field-label-emphasis">{labelEmphasis}</strong>
+							{label.slice(emphasisStart + labelEmphasis.length)}
+						</>
+					)}
+				</BaseField.Label>
 			)}
 			{children}
 			{description && (

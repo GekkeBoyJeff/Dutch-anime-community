@@ -1,6 +1,6 @@
 // Storybook stories for ConventionPractical: a convention's "Praktisch" as Cons reads it, where the con is (its place in
-// bold, then its address) with "Aanpassen", and four parts in two columns, each with its icon, three of them with the
-// tag "Staff ziet dit" (Default).
+// bold, then its address) (from the tablet up) with "Aanpassen", and four parts in two columns, each with its icon, three
+// of them with the tag "Staff ziet dit" (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -16,7 +16,7 @@ const meta: Meta<typeof ConventionPractical> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A convention\'s "Praktisch" as it is read: a line on top that says where the con is or where Praktisch comes from, with one button at its end, and the parts in two columns, each with its icon, its title, a tag at the end of the title and its lines. On a phone the parts are one list under small grey capitals, without their tags. The page passes the tag, so the staff reads the parts without it.',
+				component: 'A convention\'s "Praktisch" as it is read: a line on top that says where the con is or where Praktisch comes from, with one button at its end, and the parts in two columns, each with its icon, its title, a tag at the end of the title and its lines. On a phone the parts are one list under small grey capitals, without their tags, and Cons leaves the words of the line on top out there, keeping its button. The page passes the tag, so the staff reads the parts without it.',
 			},
 		},
 	},
@@ -29,6 +29,7 @@ const meta: Meta<typeof ConventionPractical> = {
 			icon: 'edit',
 			onClick: fn(),
 		},
+		isSourceHiddenOnPhone: true,
 		items: [
 			{
 				id: 1,

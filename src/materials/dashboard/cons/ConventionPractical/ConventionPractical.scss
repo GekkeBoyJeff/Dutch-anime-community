@@ -6,11 +6,23 @@
 		justify-content: space-between;
 		gap: spacing(m) spacing(l);
 
+		@include bp(tablet, true) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+
 		.convention-practical-source {
 			display: flex;
 			align-items: center;
 			gap: spacing(s);
 			color: $color-secondary;
+
+			@include bp(tablet, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
 
 			> .icon {
 				flex: none;

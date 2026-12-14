@@ -229,7 +229,8 @@ type PracticalTabProps = {
 	onEdit: () => void;
 };
 
-// "Praktisch" as it is read: where the con is and each part with its icon, with "Aanpassen" for who may change Cons.
+// "Praktisch" as it is read: where the con is and each part with its icon, with "Aanpassen" for who may change Cons. On
+// a phone the header already says where the con is, so only "Aanpassen" stands above the parts.
 const PracticalTab = ({
 	convention,
 	canEdit,
@@ -250,6 +251,7 @@ const PracticalTab = ({
 						onClick: onEdit,
 					}
 					: undefined}
+				isSourceHiddenOnPhone
 				items={convention.practicalParts.map(toPracticalItem)}
 			/>
 			{convention.practicalParts.length === 0 && (

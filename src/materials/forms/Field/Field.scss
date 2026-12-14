@@ -8,6 +8,10 @@
 		color: $color;
 		@include type(small);
 		font-weight: $weight-medium;
+
+		.field-label-emphasis {
+			font-weight: $weight-semibold;
+		}
 	}
 
 	.field-description,

@@ -126,7 +126,10 @@ const DeleteConventionDialog = ({
 					</li>
 				))}
 			</ul>
-			<Field label={`Typ ${name} om te bevestigen`}>
+			<Field
+				label={`Typ ${name} om te bevestigen`}
+				labelEmphasis={name}
+			>
 				<TextInput
 					value={typed}
 					autoComplete="off"
