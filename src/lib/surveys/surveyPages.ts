@@ -1,13 +1,14 @@
 // What: the shape of a survey's questions as the database stores them (surveys.pages) and of a filled-in survey's
 // answers (survey_responses.answers): pages a member goes through one by one, each with its questions, the follow-up
-// questions under an answer, and a rule that decides whether the page shows; and the few rules of that shape: the
-// answers a question can have, what a question without a title is called, its number in the survey, and whether a page
-// has a rule.
+// questions under an answer, and a rule that decides whether the page shows; and the few rules of that shape: the limits
+// the database holds it to, every question listed with its place, the answers a question can have, what a question
+// without a title is called, its number in the survey, and whether a page has a rule.
 // Why: the generated database types know both columns only as JSON, while the editor, the fill-in page, the results and
 // the export all read them, and the database checks them under the same names (find_survey_problem(),
 // submit_survey_response(), list_survey_answer_places(), migration put_survey_questions_on_pages).
 // Use: const pages = survey.pages as StoredSurveyPage[]; const questions = pages.flatMap((page) => page.questions);
-// const answers: SurveyAnswers = { [question.key]: 2 }; listSurveyAnswers(question); numberSurveyQuestions(pages)
+// const answers: SurveyAnswers = { [question.key]: 2 }; listSurveyAnswers(question); numberSurveyQuestions(pages);
+// listSurveyQuestions(pages); <TextInput maxLength={MAX_SURVEY_TITLE} />
 
 // One choice (round buttons), several choices (boxes to tick), yes or no, a score, one choice from a long list with a
 // search, or open text.
@@ -104,6 +105,47 @@ export type SurveyAnswers = {
 // The answer one place after the last choice, when a question has it (hasOther).
 export const OTHER_ANSWER = 'Iets anders';
 
+// How long the database lets a survey's words be, in characters (find_survey_problem(), find_survey_question_problem()):
+// a page's name, the title of a question or follow-up question, one choice, a word at an end of a score, and an open
+// answer (also how long one may be when the question says nothing shorter).
+export const MAX_SURVEY_PAGE_TITLE = 120;
+export const MAX_SURVEY_TITLE = 200;
+export const MAX_SURVEY_CHOICE = 100;
+export const MAX_SURVEY_SCALE_WORD = 40;
+export const MAX_SURVEY_ANSWER_LENGTH = 2000;
+
+// How many choices each kind of question takes, as the database counts them: 2 to 30 for one or more choices, two for
+// yes or no, 2 to 200 for a list, none for a score or open text.
+export const SURVEY_CHOICE_COUNTS: Record<SurveyQuestionKind, { min: number; max: number }> = {
+	single: {
+		min: 2,
+		max: 30,
+	},
+	multiple: {
+		min: 2,
+		max: 30,
+	},
+	yes_no: {
+		min: 2,
+		max: 2,
+	},
+	list: {
+		min: 2,
+		max: 200,
+	},
+	rating: {
+		min: 0,
+		max: 0,
+	},
+	open: {
+		min: 0,
+		max: 0,
+	},
+};
+
+// Text without the spaces around it, as btrim() leaves it in the database: spaces only, not other white space.
+export const trimSpaces = (text: string): string => text.replace(/^ +| +$/g, '');
+
 // A score runs from 1 to this, unless it says 10.
 export const DEFAULT_SCALE_MAX = 5;
 
@@ -147,6 +189,33 @@ export const getSurveyQuestionTitle = (asked: SurveyAsked): string => {
 
 	return 'showWhen' in asked ? 'Nieuwe vervolgvraag' : 'Nieuwe vraag';
 };
+
+// One question or follow-up question of a survey, with where it is.
+export type SurveyListedQuestion = {
+	asked: SurveyAsked;
+	pageKey: string;
+	// The place of its page, from 0.
+	pagePlace: number;
+	// The question a follow-up question hangs under; none for a question.
+	parent?: SurveyQuestion;
+};
+
+// Every question and follow-up question of the pages in order, each question followed by its follow-up questions, as
+// list_survey_questions() lists them in the database. The ones a page's rule can look at are those with a pagePlace
+// before the page's.
+export const listSurveyQuestions = (pages: StoredSurveyPage[]): SurveyListedQuestion[] => pages.flatMap((page, pagePlace) => page.questions.flatMap((question) => [
+	{
+		asked: question,
+		pageKey: page.key,
+		pagePlace,
+	},
+	...question.followUps.map((followUp) => ({
+		asked: followUp,
+		pageKey: page.key,
+		pagePlace,
+		parent: question,
+	})),
+]));
 
 // The number of every question in the survey by its key, counted from 1 over the pages in order. A follow-up question
 // has no number of its own.

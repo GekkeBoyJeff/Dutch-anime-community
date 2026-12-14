@@ -2,13 +2,18 @@
 // settings are in .storybook/main.js (viteFinal). Storybook 11 copies a project's public/ into the built Storybook unless
 // this file says publicDir: false: it does not read that from viteFinal. The site's public/ holds its .htaccess, whose
 // rules (frame-ancestors 'none') on Storybook's own subdomain forbid the frame every story is shown in; main.js serves
-// only the folders Storybook needs (staticDirs). Vitest finds the `@/` imports of the code a test runs the way
-// TypeScript does, through the paths in tsconfig.json.
+// only the folders Storybook needs (staticDirs). Storybook and Vitest find the `@/` imports here, in src/ as
+// tsconfig.json's paths say; an alias, because Vite's own reading of those paths (resolve.tsconfigPaths) skips the MDX
+// pages in src/stories, which tsconfig.json does not list.
+import { fileURLToPath } from 'node:url';
+
 import { defineConfig } from 'vite';
 
 export default defineConfig({
 	publicDir: false,
 	resolve: {
-		tsconfigPaths: true,
+		alias: {
+			'@': fileURLToPath(new URL('./src', import.meta.url)),
+		},
 	},
 });

@@ -11,47 +11,58 @@
 // Use: const problems = findSurveyProblems(pages); const isSendable = problems.length === 0;
 // const brokenRules = problems.filter(isSurveyRuleProblem);
 
-import { trimSpaces } from '@/lib/surveys/findShownSurveyPages';
-import { getSurveyQuestionTitle, listSurveyAnswers, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
-import type { StoredSurveyPage, SurveyAsked, SurveyCondition, SurveyQuestion, SurveyQuestionKind, SurveyShowWhen } from '@/lib/surveys/surveyPages';
+import {
+	getSurveyQuestionTitle,
+	listSurveyAnswers,
+	listSurveyQuestions,
+	MAX_SURVEY_ANSWER_LENGTH,
+	MAX_SURVEY_CHOICE,
+	MAX_SURVEY_PAGE_TITLE,
+	MAX_SURVEY_SCALE_WORD,
+	MAX_SURVEY_TITLE,
+	numberSurveyQuestions,
+	SURVEY_CHOICE_COUNTS,
+	trimSpaces,
+} from '@/lib/surveys/surveyPages';
+import type { StoredSurveyPage, SurveyListedQuestion, SurveyShowWhen } from '@/lib/surveys/surveyPages';
 
-// What is wrong, one for each refusal of the database, with its words there:
-//   no-page                          a survey needs a question
-//   page-without-key                 page 2 has no key
-//   page-title-too-long              page 2 has no title of at most 120 characters
-//   page-without-question            page 2 has no question
-//   rule-leads-back                  the rule of page 2 leads to a page that is not after it
-//   question-without-key             a question has no key of 1 to 100 characters
-//   question-without-title           question q has no title of 1 to 200 characters
-//   choice-not-a-line                a choice of question q is not a line of 1 to 100 characters
-//   wrong-choice-count               question q has the wrong number of choices for its kind
-//   other-not-allowed                question q cannot have "Iets anders"
-//   wrong-max-choices                question q lets you tick a number of choices it does not have
-//   wrong-scale                      question q is not a score up to 5 or 10
-//   scale-word-too-long              question q has a word at an end of its score that is not a text of at most 40 characters
-//   wrong-max-length                 question q allows no answer of 1 to 2000 characters
-//   key-used-twice                   the key k is used more than once
-//   condition-question-not-earlier   the rule of page 2 looks at a question that is not on an earlier page
-//   condition-on-open-answer         … compares an open answer: only filled or empty can
-//   condition-answer-missing         … looks for an answer its question does not have
+// What is wrong: one kind for each refusal of the database, with its words there.
 export type SurveyProblemKind =
+	// a survey needs a question
 	| 'no-page'
+	// page 2 has no key
 	| 'page-without-key'
+	// page 2 has no title of at most 120 characters
 	| 'page-title-too-long'
+	// page 2 has no question
 	| 'page-without-question'
+	// the rule of page 2 leads to a page that is not after it
 	| 'rule-leads-back'
+	// a question has no key of 1 to 100 characters
 	| 'question-without-key'
+	// question q has no title of 1 to 200 characters
 	| 'question-without-title'
+	// a choice of question q is not a line of 1 to 100 characters
 	| 'choice-not-a-line'
+	// question q has the wrong number of choices for its kind
 	| 'wrong-choice-count'
+	// question q cannot have "Iets anders"
 	| 'other-not-allowed'
+	// question q lets you tick a number of choices it does not have
 	| 'wrong-max-choices'
+	// question q is not a score up to 5 or 10
 	| 'wrong-scale'
+	// question q has a word at an end of its score that is not a text of at most 40 characters
 	| 'scale-word-too-long'
+	// question q allows no answer of 1 to 2000 characters
 	| 'wrong-max-length'
+	// the key k is used more than once
 	| 'key-used-twice'
+	// the rule of page 2 (or follow-up question f) looks at a question that is not on an earlier page
 	| 'condition-question-not-earlier'
+	// … compares an open answer: only filled or empty can
 	| 'condition-on-open-answer'
+	// … looks for an answer its question does not have
 	| 'condition-answer-missing';
 
 // One thing that stops the survey from being sent.
@@ -73,47 +84,8 @@ export type SurveyProblem = {
 // The kinds that can be about a page's rule: where it sends the others, and its conditions.
 const RULE_KINDS: SurveyProblemKind[] = ['rule-leads-back', 'condition-question-not-earlier', 'condition-on-open-answer', 'condition-answer-missing'];
 
-// How many choices each kind takes, as the database counts them, and those words for the editor.
-const CHOICE_COUNTS: Record<SurveyQuestionKind, { min: number; max: number; words: string }> = {
-	single: {
-		min: 2,
-		max: 30,
-		words: '2 tot 30 keuzes',
-	},
-	multiple: {
-		min: 2,
-		max: 30,
-		words: '2 tot 30 keuzes',
-	},
-	yes_no: {
-		min: 2,
-		max: 2,
-		words: 'precies 2 keuzes',
-	},
-	list: {
-		min: 2,
-		max: 200,
-		words: '2 tot 200 keuzes',
-	},
-	rating: {
-		min: 0,
-		max: 0,
-		words: 'geen keuzes',
-	},
-	open: {
-		min: 0,
-		max: 0,
-		words: 'geen keuzes',
-	},
-};
-
-// How long a key, a title or a word may be, in characters, as the database counts them.
+// How long a key may be, in characters. The editor makes keys itself, so no field holds it to this.
 const MAX_KEY = 100;
-const MAX_PAGE_TITLE = 120;
-const MAX_TITLE = 200;
-const MAX_CHOICE = 100;
-const MAX_SCALE_WORD = 40;
-const MAX_ANSWER_LENGTH = 2000;
 
 // The number of characters in a text as char_length() counts them: an emoji is one, where .length says two.
 const countCharacters = (text: string): number => [...text].length;
@@ -124,30 +96,14 @@ const isKey = (key: string): boolean => countCharacters(key) >= 1 && countCharac
 // Whether a number is a whole number from 1 up to max, as the database compares a number in JSON.
 const isWholeUpTo = (value: number, max: number): boolean => Number.isInteger(value) && value >= 1 && value <= max;
 
-// A question or follow-up question that a survey asks, with the page it is on and, for a follow-up question, the
-// question it hangs under: list_survey_questions() in the database.
-type SurveyListedQuestion = {
-	asked: SurveyAsked;
-	pageKey: string;
-	// The page's place, from 0.
-	pagePlace: number;
-	parent?: SurveyQuestion;
-};
+// How many choices a kind takes, in words: "2 tot 30 keuzes", "precies 2 keuzes" or "geen keuzes".
+const describeChoiceCount = ({ min, max }: { min: number; max: number }): string => {
+	if (max === 0) {
+		return 'geen keuzes';
+	}
 
-// Every question and follow-up question in order: each question, then its follow-up questions.
-const listQuestions = (pages: StoredSurveyPage[]): SurveyListedQuestion[] => pages.flatMap((page, pagePlace) => page.questions.flatMap((question) => [
-	{
-		asked: question,
-		pageKey: page.key,
-		pagePlace,
-	},
-	...question.followUps.map((followUp) => ({
-		asked: followUp,
-		pageKey: page.key,
-		pagePlace,
-		parent: question,
-	})),
-]));
+	return min === max ? `precies ${min} keuzes` : `${min} tot ${max} keuzes`;
+};
 
 // How a sentence names a question: "vraag 3", or a follow-up question by its title under the question's number ("de
 // vervolgvraag “Wat kan beter?” bij vraag 2").
@@ -177,8 +133,8 @@ const findQuestionProblem = (listed: SurveyListedQuestion, numbers: Map<string, 
 		questionKey: asked.key,
 	};
 	const titleLength = countCharacters(trimSpaces(asked.title));
-	const choiceCount = CHOICE_COUNTS[asked.kind];
-	const badChoice = asked.items.find((item) => countCharacters(trimSpaces(item)) < 1 || countCharacters(trimSpaces(item)) > MAX_CHOICE);
+	const choiceCount = SURVEY_CHOICE_COUNTS[asked.kind];
+	const badChoice = asked.items.find((item) => countCharacters(trimSpaces(item)) < 1 || countCharacters(trimSpaces(item)) > MAX_SURVEY_CHOICE);
 
 	if (!isKey(asked.key)) {
 		return {
@@ -188,11 +144,11 @@ const findQuestionProblem = (listed: SurveyListedQuestion, numbers: Map<string, 
 		};
 	}
 
-	if (titleLength < 1 || titleLength > MAX_TITLE) {
+	if (titleLength < 1 || titleLength > MAX_SURVEY_TITLE) {
 		return {
 			...at,
 			kind: 'question-without-title',
-			text: titleLength < 1 ? `${name} heeft nog geen titel` : `De titel van ${nameInSentence} is langer dan ${MAX_TITLE} tekens`,
+			text: titleLength < 1 ? `${name} heeft nog geen titel` : `De titel van ${nameInSentence} is langer dan ${MAX_SURVEY_TITLE} tekens`,
 		};
 	}
 
@@ -200,7 +156,7 @@ const findQuestionProblem = (listed: SurveyListedQuestion, numbers: Map<string, 
 		return {
 			...at,
 			kind: 'choice-not-a-line',
-			text: trimSpaces(badChoice) === '' ? `${name} heeft een lege keuze` : `${name} heeft een keuze van meer dan ${MAX_CHOICE} tekens`,
+			text: trimSpaces(badChoice) === '' ? `${name} heeft een lege keuze` : `${name} heeft een keuze van meer dan ${MAX_SURVEY_CHOICE} tekens`,
 		};
 	}
 
@@ -208,7 +164,7 @@ const findQuestionProblem = (listed: SurveyListedQuestion, numbers: Map<string, 
 		return {
 			...at,
 			kind: 'wrong-choice-count',
-			text: `${name} heeft ${choiceCount.words} nodig`,
+			text: `${name} heeft ${describeChoiceCount(choiceCount)} nodig`,
 		};
 	}
 
@@ -236,19 +192,19 @@ const findQuestionProblem = (listed: SurveyListedQuestion, numbers: Map<string, 
 		};
 	}
 
-	if (countCharacters(asked.lowLabel ?? '') > MAX_SCALE_WORD || countCharacters(asked.highLabel ?? '') > MAX_SCALE_WORD) {
+	if (countCharacters(asked.lowLabel ?? '') > MAX_SURVEY_SCALE_WORD || countCharacters(asked.highLabel ?? '') > MAX_SURVEY_SCALE_WORD) {
 		return {
 			...at,
 			kind: 'scale-word-too-long',
-			text: `Een woord bij het cijfer van ${nameInSentence} is langer dan ${MAX_SCALE_WORD} tekens`,
+			text: `Een woord bij het cijfer van ${nameInSentence} is langer dan ${MAX_SURVEY_SCALE_WORD} tekens`,
 		};
 	}
 
-	if (asked.kind === 'open' && asked.maxLength !== undefined && !isWholeUpTo(asked.maxLength, MAX_ANSWER_LENGTH)) {
+	if (asked.kind === 'open' && asked.maxLength !== undefined && !isWholeUpTo(asked.maxLength, MAX_SURVEY_ANSWER_LENGTH)) {
 		return {
 			...at,
 			kind: 'wrong-max-length',
-			text: `Het aantal tekens van ${nameInSentence} moet tussen 1 en ${MAX_ANSWER_LENGTH} liggen`,
+			text: `Het aantal tekens van ${nameInSentence} moet tussen 1 en ${MAX_SURVEY_ANSWER_LENGTH} liggen`,
 		};
 	}
 
@@ -270,11 +226,11 @@ const findPageProblems = (pages: StoredSurveyPage[]): SurveyProblem[] => pages.f
 		}];
 	}
 
-	if (countCharacters(page.title) > MAX_PAGE_TITLE) {
+	if (countCharacters(page.title) > MAX_SURVEY_PAGE_TITLE) {
 		return [{
 			kind: 'page-title-too-long',
 			pageKey: page.key,
-			text: `De naam van pagina ${number} is langer dan ${MAX_PAGE_TITLE} tekens`,
+			text: `De naam van pagina ${number} is langer dan ${MAX_SURVEY_PAGE_TITLE} tekens`,
 		}];
 	}
 
@@ -301,7 +257,7 @@ const findPageProblems = (pages: StoredSurveyPage[]): SurveyProblem[] => pages.f
 
 // Every key that is used more than once, pages, questions and follow-up questions together, once each.
 const findRepeatedKeys = (pages: StoredSurveyPage[]): SurveyProblem[] => {
-	const keys = [...pages.map((page) => page.key), ...listQuestions(pages).map((listed) => listed.asked.key)];
+	const keys = [...pages.map((page) => page.key), ...listSurveyQuestions(pages).map((listed) => listed.asked.key)];
 	const repeated = new Set(keys.filter((key, place) => keys.indexOf(key) !== place));
 
 	return [...repeated].map((key) => ({
@@ -325,7 +281,7 @@ type SurveyTestedCondition = {
 
 // Every condition in the database's order: first every follow-up question's, then every rule's, page by page.
 const listConditions = (pages: StoredSurveyPage[]): SurveyTestedCondition[] => {
-	const listed = listQuestions(pages);
+	const listed = listSurveyQuestions(pages);
 	const followUps = listed.flatMap((each): SurveyTestedCondition[] => {
 		if (!each.parent || !('showWhen' in each.asked)) {
 			return [];
@@ -340,7 +296,7 @@ const listConditions = (pages: StoredSurveyPage[]): SurveyTestedCondition[] => {
 			target: listed.find((other) => other.asked === each.parent),
 		}];
 	});
-	const rules = pages.flatMap((page, pagePlace) => (page.rule?.conditions ?? []).map((condition: SurveyCondition) => ({
+	const rules = pages.flatMap((page, pagePlace) => (page.rule?.conditions ?? []).map((condition) => ({
 		tested: condition,
 		pageKey: page.key,
 		pagePlace,
@@ -377,7 +333,7 @@ const findConditionProblem = (condition: SurveyTestedCondition, pages: StoredSur
 	const followUpTitle = followUp ? `“${getSurveyQuestionTitle(followUp.asked)}”` : '';
 
 	if (!target) {
-		const elsewhere = listQuestions(pages).find((other) => other.asked.key === targetKey);
+		const elsewhere = listSurveyQuestions(pages).find((other) => other.asked.key === targetKey);
 
 		return {
 			...at,
@@ -422,7 +378,7 @@ export const findSurveyProblems = (pages: StoredSurveyPage[]): SurveyProblem[] =
 	}
 
 	const numbers = numberSurveyQuestions(pages);
-	const questionProblems = listQuestions(pages)
+	const questionProblems = listSurveyQuestions(pages)
 		.map((listed) => findQuestionProblem(listed, numbers))
 		.filter((problem): problem is SurveyProblem => problem !== undefined);
 	const conditionProblems = listConditions(pages)
@@ -440,20 +396,3 @@ export const findSurveyProblems = (pages: StoredSurveyPage[]): SurveyProblem[] =
 // Whether a problem is in a page's rule: where it sends the others, or one of its conditions. A follow-up question's
 // condition is in its question, not in a rule.
 export const isSurveyRuleProblem = (problem: SurveyProblem): boolean => RULE_KINDS.includes(problem.kind) && problem.questionKey === undefined;
-
-// The line for the editor's bar: how many rules no longer hold when only rules do ("1 regel klopt niet meer"),
-// otherwise the first other problem. None without problems.
-export const describeSurveyProblems = (problems: SurveyProblem[]): string | undefined => {
-	const otherProblem = problems.find((problem) => !isSurveyRuleProblem(problem));
-	const rulePages = new Set(problems.filter(isSurveyRuleProblem).map((problem) => problem.pageKey));
-
-	if (otherProblem) {
-		return otherProblem.text;
-	}
-
-	if (rulePages.size === 0) {
-		return undefined;
-	}
-
-	return rulePages.size === 1 ? '1 regel klopt niet meer' : `${rulePages.size} regels kloppen niet meer`;
-};

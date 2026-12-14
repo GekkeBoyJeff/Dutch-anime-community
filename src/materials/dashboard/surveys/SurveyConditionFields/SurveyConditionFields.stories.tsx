@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { BROKEN_RULE_PAGES, EDITOR_PAGES } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { BROKEN_RULE_PAGES, BROKEN_RULE_PROBLEMS, EDITOR_PAGES } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
 
 import SurveyConditionFields from './SurveyConditionFields';
 
@@ -24,6 +24,7 @@ const meta: Meta<typeof SurveyConditionFields> = {
 	args: {
 		page: EDITOR_PAGES[1],
 		pages: EDITOR_PAGES,
+		problems: [],
 		onItemsChange: fn(),
 	},
 };
@@ -38,5 +39,6 @@ export const NoLongerHolds: Story = {
 	args: {
 		page: BROKEN_RULE_PAGES[1],
 		pages: BROKEN_RULE_PAGES,
+		problems: BROKEN_RULE_PROBLEMS,
 	},
 };

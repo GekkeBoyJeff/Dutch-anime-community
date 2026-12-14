@@ -6,9 +6,16 @@ import { classNames } from '@/lib/classNames';
 import { changeSurveyPageRule, startSurveyCondition, toggleSurveyAnswer } from '@/lib/surveys/changeSurveyPages';
 import type { SurveyPagesChange } from '@/lib/surveys/changeSurveyPages';
 import { describeSurveyAnswers, describeSurveyCondition } from '@/lib/surveys/describeSurveyCondition';
-import { findSurveyProblems, isSurveyRuleProblem } from '@/lib/surveys/findSurveyProblems';
-import { getSurveyQuestionTitle, listSurveyAnswers, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
-import type { StoredSurveyPage, SurveyAsked, SurveyCondition, SurveyConditionOperator, SurveyPageRule } from '@/lib/surveys/surveyPages';
+import type { SurveyProblem } from '@/lib/surveys/findSurveyProblems';
+import { getSurveyQuestionTitle, listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
+import type {
+	StoredSurveyPage,
+	SurveyAsked,
+	SurveyCondition,
+	SurveyConditionOperator,
+	SurveyListedQuestion,
+	SurveyPageRule,
+} from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Menu from '@/materials/components/Menu/Menu';
 import Select from '@/materials/forms/Select/Select';
@@ -19,6 +26,8 @@ export type SurveyConditionFieldsProps = {
 	page: StoredSurveyPage;
 	// Every page of the survey: the questions before the page, and the pages after it.
 	pages: StoredSurveyPage[];
+	// What no longer holds in the rule (findSurveyProblems()): those conditions, or where everyone else goes, show in red.
+	problems: SurveyProblem[];
 	// Called with every change to the pages.
 	onItemsChange: SurveyPagesChange;
 };
@@ -51,37 +60,19 @@ const isComparing = (operator: SurveyConditionOperator): boolean => operator ===
 
 // The questions a condition can look at, each page before this one as a group: "1 · Was je bij de stand van DAC?",
 // and under a question its follow-up questions as the list on a phone names them ("Bij 1 of 2: Wat kan beter?").
-const listQuestionChoices = (pages: StoredSurveyPage[], place: number): SelectOptionGroup[] => {
+const listQuestionChoices = (pages: StoredSurveyPage[], earlier: SurveyListedQuestion[]): SelectOptionGroup[] => {
 	const numbers = numberSurveyQuestions(pages);
+	const earlierPages = pages.filter((page) => earlier.some((listed) => listed.pageKey === page.key));
 
-	return pages.slice(0, place).map((page, pagePlace) => ({
-		label: page.title ? `Pagina ${pagePlace + 1} · ${page.title}` : `Pagina ${pagePlace + 1}`,
-		items: page.questions.flatMap((question) => [
-			{
-				value: question.key,
-				label: `${numbers.get(question.key)} · ${getSurveyQuestionTitle(question)}`,
-			},
-			...question.followUps.map((followUp) => ({
-				value: followUp.key,
-				label: `${describeSurveyCondition(question, followUp.showWhen)}: ${getSurveyQuestionTitle(followUp)}`,
-			})),
-		]),
+	return earlierPages.map((page) => ({
+		label: page.title ? `Pagina ${pages.indexOf(page) + 1} · ${page.title}` : `Pagina ${pages.indexOf(page) + 1}`,
+		items: earlier.filter((listed) => listed.pageKey === page.key).map(({ asked, parent }) => ({
+			value: asked.key,
+			label: parent && 'showWhen' in asked
+				? `${describeSurveyCondition(parent, asked.showWhen)}: ${getSurveyQuestionTitle(asked)}`
+				: `${numbers.get(asked.key)} · ${getSurveyQuestionTitle(asked)}`,
+		})),
 	}));
-};
-
-// Every question and follow-up question on the pages before this one, by key.
-const findEarlierQuestions = (pages: StoredSurveyPage[], place: number): Map<string, SurveyAsked> => {
-	const earlier = new Map<string, SurveyAsked>();
-
-	for (const question of pages.slice(0, place).flatMap((page) => page.questions)) {
-		earlier.set(question.key, question);
-
-		for (const followUp of question.followUps) {
-			earlier.set(followUp.key, followUp);
-		}
-	}
-
-	return earlier;
 };
 
 // A condition after its question changed: an open question can only be filled in or not; any other keeps "is" or "is
@@ -226,14 +217,15 @@ const SurveyConditionRow = ({
 const SurveyConditionFields = ({
 	page,
 	pages,
+	problems,
 	onItemsChange,
 }: SurveyConditionFieldsProps) => {
 	const place = pages.findIndex((each) => each.key === page.key);
 	const rule: SurveyPageRule = page.rule ?? { conditions: [] };
-	const earlierQuestions = findEarlierQuestions(pages, place);
-	const questionChoices = listQuestionChoices(pages, place);
+	const earlier = listSurveyQuestions(pages).filter((listed) => listed.pagePlace < place);
+	const earlierQuestions = new Map(earlier.map((listed) => [listed.asked.key, listed.asked]));
+	const questionChoices = listQuestionChoices(pages, earlier);
 	const laterPages = pages.slice(place + 1);
-	const problems = findSurveyProblems(pages).filter((problem) => isSurveyRuleProblem(problem) && problem.pageKey === page.key);
 	const brokenKeys = new Set(problems.map((problem) => problem.targetKey));
 	const isOtherwiseBroken = problems.some((problem) => problem.kind === 'rule-leads-back');
 	const newCondition = startSurveyCondition(pages, page.key);

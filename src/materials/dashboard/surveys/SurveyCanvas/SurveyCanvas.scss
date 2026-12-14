@@ -261,31 +261,13 @@
 				.survey-canvas-rule {
 					position: absolute;
 					display: flex;
-					align-items: center;
-					gap: spacing(xs);
-					padding: spacing(xs) spacing(s);
 					border-radius: $rounded-full;
-					background-color: $tint-purple;
 					box-shadow: 0 0 0 $ring $background;
-					color: $tint-purple-text;
-					@include type(caption);
-					font-weight: $weight-semibold;
-					white-space: nowrap;
 					translate: -50% -50%;
-					pointer-events: none;
 
-					&.has-problem {
-						background-color: $status-error;
-						color: $status-error-text;
+					&.is-above {
+						translate: -50% -100%;
 					}
-				}
-
-				.survey-canvas-rule-label {
-					position: absolute;
-					display: flex;
-					border-radius: $rounded-full;
-					box-shadow: 0 0 0 $ring $background;
-					translate: -50% -100%;
 				}
 			}
 		}

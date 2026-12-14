@@ -1,7 +1,7 @@
 // Tests for what stops a survey from being sent (findSurveyProblems), with the cases of the pgTAP tests of its SQL twin,
 // private.find_survey_problem() (supabase/tests/surveys.test.sql, "What is wrong with a survey"), in their order and on
-// the same survey: the first problem found is the one the database refuses with, named by the words it uses there. A
-// case that changes here changes there too. Six cases there are about JSON that the types of surveyPages.ts rule out (a
+// the same survey: the first problem found is the one the database refuses with, named by the words it uses there and
+// found by its kind and where it is, not by its Dutch words. A case that changes here changes there too. Six cases there are about JSON that the types of surveyPages.ts rule out (a
 // page that is text, the kind "slider", "ja" for true or false twice, a choice that is a number, a follow-up question
 // with follow-up questions of its own), so they are not here.
 
@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import type { StoredSurveyPage, SurveyQuestion } from '@/lib/surveys/surveyPages';
 import { TEST_SURVEY_PAGES } from '@/lib/surveys/surveyTestPages';
 
-import { describeSurveyProblems, findSurveyProblems, isSurveyRuleProblem } from './findSurveyProblems';
+import { findSurveyProblems, isSurveyRuleProblem } from './findSurveyProblems';
 import type { SurveyProblem } from './findSurveyProblems';
 
 // The test survey with one change, as the pgTAP test makes it with jsonb_set().
@@ -149,10 +149,7 @@ describe('findSurveyProblems', () => {
 			changePages((pages) => {
 				getQuestion(pages, 2, 0).key = 'q-single';
 			}),
-			{
-				kind: 'key-used-twice',
-				text: 'De sleutel q-single staat er twee keer in',
-			},
+			{ kind: 'key-used-twice' },
 		],
 		[
 			'question q-multiple lets you tick a number of choices it does not have',
@@ -229,41 +226,25 @@ describe('findSurveyProblems', () => {
 	});
 });
 
-// Here only, for the editor: what a rule that no longer holds looks like, and the line in its bar.
+// Here only, for the editor: what a rule that no longer holds looks like.
 describe('a rule that no longer holds', () => {
-	// The question the rule of page 2 looks at, changed into an open question: its answers Ja and Nee are gone.
-	const pages = changePages((changed) => {
-		Object.assign(getQuestion(changed, 0, 1), {
-			kind: 'open',
-			items: [],
-		});
-	});
-	const problems = findSurveyProblems(pages);
-
-	it('says why, that the page would show to nobody, and counts as one rule', () => {
-		expect(problems).toEqual([
-			{
-				kind: 'condition-on-open-answer',
-				pageKey: 'p2',
-				questionKey: undefined,
-				targetKey: 'q-yes',
-				text: 'Vraag 2 is nu een open vraag, dus de antwoorden waar de regel naar kijkt bestaan niet meer',
-				result: 'Pagina 2 zou voor niemand verschijnen',
-			},
-		]);
-		expect(problems.every(isSurveyRuleProblem)).toBe(true);
-		expect(describeSurveyProblems(problems)).toBe('1 regel klopt niet meer');
-	});
-
-	it('gives way in the bar to a problem that is not in a rule', () => {
-		const withEmptyPage = findSurveyProblems(changePages((changed) => {
-			Object.assign(getQuestion(changed, 0, 1), {
+	it('is the rule\'s, says what it looks at, and says the page would show to nobody', () => {
+		// The question the rule of page 2 looks at, changed into an open question: its answers Ja and Nee are gone.
+		const problems = findSurveyProblems(changePages((pages) => {
+			Object.assign(getQuestion(pages, 0, 1), {
 				kind: 'open',
 				items: [],
 			});
-			getPage(changed, 2).questions = [];
 		}));
+		const [problem] = problems;
 
-		expect(describeSurveyProblems(withEmptyPage)).toBe('Pagina 3 heeft nog geen vraag');
+		expect(problems).toHaveLength(1);
+		expect(problem).toMatchObject({
+			kind: 'condition-on-open-answer',
+			pageKey: 'p2',
+			targetKey: 'q-yes',
+		});
+		expect(problem?.result).toBeDefined();
+		expect(problem && isSurveyRuleProblem(problem)).toBe(true);
 	});
 });

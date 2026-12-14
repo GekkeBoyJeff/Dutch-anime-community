@@ -6,7 +6,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { BROKEN_RULE_PAGES, EDITOR_PAGES } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { BROKEN_RULE_PAGES, BROKEN_RULE_PROBLEMS, EDITOR_PAGES } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
 
 import SurveyRuleLabel from './SurveyRuleLabel';
 
@@ -17,7 +17,7 @@ const meta: Meta<typeof SurveyRuleLabel> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The label of a survey page\'s rule, which opens the rule in a panel under it: "Bij Ja" on the arrow into the page on the canvas (`wording` arrow), "Alleen bij Ja op vraag 1" above the page in the list on a phone (`wording` only). Once the rule no longer holds the label is red, and the panel first says what is wrong, with "Regel aanpassen" and, when `earlierItems` holds a version where the rule held, "Vraag 1 terugzetten". Without `onItemsChange` it is only read.',
+				component: 'The label of a survey page\'s rule, which opens the rule in a panel under it: "Bij Ja" on the arrow into the page on the canvas (`wording` arrow), "Alleen bij Ja op vraag 1" above the page in the list on a phone (`wording` only). Once the rule no longer holds (`problems`) the label is red, and the panel first says what is wrong, with "Regel aanpassen" and, with `before` (the pages when the rule last held), "Vraag 1 terugzetten". Without `onItemsChange` it is only read.',
 			},
 			// An open panel stands over the page, so each story gets its own frame on the docs page.
 			story: {
@@ -30,9 +30,9 @@ const meta: Meta<typeof SurveyRuleLabel> = {
 		page: EDITOR_PAGES[1],
 		pages: EDITOR_PAGES,
 		wording: 'arrow',
+		problems: [],
 		open: true,
 		onOpenChange: fn(),
-		earlierItems: [],
 		onItemsChange: fn(),
 	},
 };
@@ -47,7 +47,8 @@ export const NoLongerHolds: Story = {
 	args: {
 		page: BROKEN_RULE_PAGES[1],
 		pages: BROKEN_RULE_PAGES,
-		earlierItems: [EDITOR_PAGES],
+		problems: BROKEN_RULE_PROBLEMS,
+		before: EDITOR_PAGES,
 	},
 };
 

@@ -19,12 +19,12 @@ import {
 	addSurveyQuestion,
 	buildQuestionMenuItems,
 	changeSurveyQuestion,
-	findSurveyPagesBefore,
+	findSurveyRulesBefore,
 } from '@/lib/surveys/changeSurveyPages';
 import type { SurveyPagesChange } from '@/lib/surveys/changeSurveyPages';
 import { describeSurveyCondition, describeSurveyRuleFrom } from '@/lib/surveys/describeSurveyCondition';
 import { describeFillModes } from '@/lib/surveys/fillModes';
-import { findSurveyProblems, isSurveyRuleProblem } from '@/lib/surveys/findSurveyProblems';
+import { isSurveyRuleProblem } from '@/lib/surveys/findSurveyProblems';
 import type { SurveyProblem } from '@/lib/surveys/findSurveyProblems';
 import { buildKindMenuItems, getQuestionKind, startFollowUp, startQuestion } from '@/lib/surveys/questionKinds';
 import { getSurveyQuestionTitle, hasSurveyPageRule, listSurveyAnswers, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
@@ -33,6 +33,7 @@ import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
+import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -58,8 +59,10 @@ export type SurveyCanvasProps = {
 	canRedo: boolean;
 	// Called with every change to the pages.
 	onItemsChange: SurveyPagesChange;
-	// The pages as they were before each change, oldest first, so a rule's panel can put back the question that broke
-	// it ("Vraag 1 terugzetten").
+	// What stops the draft from being sent (findSurveyProblems()): it shows in red where it is.
+	problems: SurveyProblem[];
+	// The pages as they were before each change, oldest first, so a rule that no longer holds is said as it was and its
+	// panel can put back the question that broke it ("Vraag 1 terugzetten").
 	earlierItems: StoredSurveyPage[][];
 	// Called by the arrow back, "Ongedaan maken".
 	onUndo: () => void;
@@ -660,12 +663,12 @@ type SurveyCanvasArrowsProps = {
 	layout: SurveyCanvasLayout;
 	// The pages, for their rules.
 	pages: StoredSurveyPage[];
-	// The keys of the pages whose rule no longer holds: their arrows and labels show in red.
-	brokenRuleKeys: Set<string>;
+	// What no longer holds in the pages' rules: their arrows and labels show in red.
+	ruleProblems: SurveyProblem[];
+	// For every rule that no longer holds, the pages when it last held, by page key (findSurveyRulesBefore()).
+	befores: Map<string, StoredSurveyPage[] | undefined>;
 	// The key of the page whose rule's panel is open.
 	openRuleKey?: string;
-	// The pages before each change, for a rule's panel.
-	earlierItems: StoredSurveyPage[][];
 	// Opens the panel of a page's rule, or with none closes it.
 	onOpenRuleChange: (pageKey: string | undefined) => void;
 	// Called with every change to the pages. Without it the labels are only read.
@@ -678,15 +681,16 @@ type SurveyCanvasArrowsProps = {
 const SurveyCanvasArrows = ({
 	layout,
 	pages,
-	brokenRuleKeys,
+	ruleProblems,
+	befores,
 	openRuleKey,
-	earlierItems,
 	onOpenRuleChange,
 	onItemsChange,
 }: SurveyCanvasArrowsProps) => {
 	const neighbours = buildNeighbourArrows(layout, pages);
-	const befores = new Map([...brokenRuleKeys].map((pageKey) => [pageKey, findSurveyPagesBefore(earlierItems, pageKey)]));
 	const skips = buildSkipLines(layout, pages, befores);
+	const listRuleProblems = (pageKey: string) => ruleProblems.filter((problem) => problem.pageKey === pageKey);
+	const isBroken = (pageKey: string | undefined) => ruleProblems.some((problem) => problem.pageKey === pageKey);
 
 	return (
 		<>
@@ -699,7 +703,7 @@ const SurveyCanvasArrows = ({
 				{neighbours.map((arrow) => (
 					<g
 						key={arrow.key}
-						className={classNames('survey-canvas-arrow', arrow.rulePage && 'is-rule', arrow.rulePage && brokenRuleKeys.has(arrow.rulePage.key) && 'has-problem')}
+						className={classNames('survey-canvas-arrow', arrow.rulePage && 'is-rule', isBroken(arrow.rulePage?.key) && 'has-problem')}
 					>
 						<path d={arrow.d} />
 						<path d={arrow.head} />
@@ -708,7 +712,7 @@ const SurveyCanvasArrows = ({
 				{skips.map((arrow) => (
 					<g
 						key={arrow.key}
-						className={classNames('survey-canvas-arrow', 'is-rule', brokenRuleKeys.has(arrow.key) && 'has-problem')}
+						className={classNames('survey-canvas-arrow', 'is-rule', isBroken(arrow.key) && 'has-problem')}
 					>
 						<path d={arrow.d} />
 						<path d={arrow.head} />
@@ -718,7 +722,7 @@ const SurveyCanvasArrows = ({
 			{neighbours.map((arrow) => arrow.rulePage && (
 				<span
 					key={arrow.key}
-					className="survey-canvas-rule-label"
+					className="survey-canvas-rule is-above"
 					// Placed where the arrow is, which only the measurements know.
 					style={{
 						insetInlineStart: arrow.labelX,
@@ -729,9 +733,10 @@ const SurveyCanvasArrows = ({
 						page={arrow.rulePage}
 						pages={pages}
 						wording="arrow"
+						problems={listRuleProblems(arrow.rulePage.key)}
+						before={befores.get(arrow.rulePage.key)}
 						open={openRuleKey === arrow.rulePage.key}
 						onOpenChange={(isOpen) => onOpenRuleChange(isOpen ? arrow.rulePage?.key : undefined)}
-						earlierItems={earlierItems}
 						onItemsChange={onItemsChange}
 					/>
 				</span>
@@ -739,17 +744,19 @@ const SurveyCanvasArrows = ({
 			{skips.map((arrow) => (
 				<span
 					key={arrow.key}
-					className={classNames('survey-canvas-rule', brokenRuleKeys.has(arrow.key) && 'has-problem')}
+					className="survey-canvas-rule"
 					// Placed where the line is, which only the measurements know.
 					style={{
 						insetInlineStart: arrow.labelX,
 						insetBlockStart: arrow.labelY,
 					}}
 				>
-					{brokenRuleKeys.has(arrow.key) && (
-						<Icon name="warning" />
-					)}
-					{arrow.label}
+					<Tag
+						value={arrow.label ?? ''}
+						tone={isBroken(arrow.key) ? 'red' : 'purple'}
+						icon={isBroken(arrow.key) ? 'warning' : undefined}
+						isPill
+					/>
 				</span>
 			))}
 		</>
@@ -916,6 +923,7 @@ const SurveyCanvas = ({
 	canUndo,
 	canRedo,
 	onItemsChange,
+	problems,
 	earlierItems,
 	onUndo,
 	onRedo,
@@ -923,9 +931,8 @@ const SurveyCanvas = ({
 }: SurveyCanvasProps) => {
 	const choice = useSurveyCanvasChoice(items, onItemsChange);
 	const [openRuleKey, setOpenRuleKey] = useState<string>();
-	const problems = findSurveyProblems(items);
 	const problemKeys = listProblemKeys(problems);
-	const brokenRuleKeys = new Set(problems.filter(isSurveyRuleProblem).flatMap((problem) => problem.pageKey ?? []));
+	const befores = findSurveyRulesBefore(problems, earlierItems);
 	const rowRef = useRef<HTMLDivElement>(null);
 	const [layout, setLayout] = useState<SurveyCanvasLayout>();
 	const isMotionReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -1028,9 +1035,9 @@ const SurveyCanvas = ({
 							<SurveyCanvasArrows
 								layout={layout}
 								pages={items}
-								brokenRuleKeys={brokenRuleKeys}
+								ruleProblems={problems.filter(isSurveyRuleProblem)}
+								befores={befores}
 								openRuleKey={openRuleKey}
-								earlierItems={earlierItems}
 								onOpenRuleChange={setOpenRuleKey}
 								onItemsChange={canEdit ? onItemsChange : undefined}
 							/>

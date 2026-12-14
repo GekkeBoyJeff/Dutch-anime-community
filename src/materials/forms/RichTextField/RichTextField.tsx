@@ -3,8 +3,8 @@
 // RichTextField is a few lines of text with bold, italic and links to a web page or an e-mail address, under a
 // TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, such as the name of whoever answers: the
 // field shows it as a chip and stores it as its text ("{name}"). On a phone the bar stands on the keyboard while the
-// field has focus, with "Klaar" to close it. Plain, it is only the text, without a box or a bar, for a field that draws
-// one bar for several texts (the answer in "Berichten", with its closing).
+// field has focus, with "Klaar" to close it. Plain, it is only the text, without a box, for a field that draws its own
+// box around it (the answer in "Berichten", with its closing); its bar then shows only while words are selected.
 
 // 'use client' makes this component also run in the browser: the browser holds the text while someone types, and the
 // component follows the keyboard there.
@@ -37,10 +37,8 @@ export type RichTextFieldProps = {
 	tokens?: RichTextToken[];
 	// The grey text shown while nothing is typed ("Schrijf een antwoord aan Anouk"). Defaults to none.
 	placeholder?: string;
-	// 'field': the text in a box under its own bar. 'plain': only the text, without a box or a bar; the field around it
-	// draws a TextToolbar with RICH_TEXT_LINK_PATTERN, which works on whichever text holds the selection. The text then
-	// reads itself back on the input event, which the browser also fires when the bar makes words bold or italic or
-	// adds a link (document.execCommand), so the bar needs no onChange. Defaults to 'field'.
+	// 'field': the text in a box under its own bar. 'plain': only the text, without a box, inside a box its consumer
+	// draws; the bar stands just above words while they are selected, on a phone on the keyboard. Defaults to 'field'.
 	variant?: 'field' | 'plain';
 };
 
@@ -50,12 +48,11 @@ const ALLOWED_TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'a'];
 
 // The addresses a link in the text may have: a web page over https or an e-mail address. The text leaves the site (it
 // goes out in a mail), so a page of this site ("/agenda") would lead nowhere, and a javascript: link never gets in. The
-// bar's link fields take the same rule, also a bar a plain field's consumer draws, and mail-sync cleans what it sends
-// with it too.
-export const RICH_TEXT_LINK_PATTERN = /^(?:https:|mailto:)/i;
+// bar's link fields take the same rule, and mail-sync cleans what it sends with it too.
+const RICH_TEXT_LINK_PATTERN = /^(?:https:|mailto:)/i;
 
 // The grey example in the link's "Adres", which shows the addresses above.
-export const RICH_TEXT_LINK_PLACEHOLDER = 'https://… of mailto:…';
+const RICH_TEXT_LINK_PLACEHOLDER = 'https://… of mailto:…';
 
 // The class of a token's chip, by which the field finds it again when it reads its text back.
 const TOKEN_CLASS = 'rich-text-field-token';
@@ -141,6 +138,8 @@ const RichTextField = ({
 	// The text is set once; after that the browser holds it while someone types, and it is read back from there.
 	const [initialHtml] = useState(() => toFieldHtml(value, tokens));
 	const [isLinkOpen, setIsLinkOpen] = useState(false);
+	// Whether words of a plain text are selected, which shows its bar.
+	const [hasSelection, setHasSelection] = useState(false);
 
 	// Reads the text back and hands it up.
 	const sendHtml = () => {
@@ -173,7 +172,7 @@ const RichTextField = ({
 	useEffect(() => {
 		const viewport = window.visualViewport;
 
-		if (!viewport || variant === 'plain') {
+		if (!viewport) {
 			return;
 		}
 
@@ -191,6 +190,37 @@ const RichTextField = ({
 			viewport.removeEventListener('resize', handleViewportChange);
 			viewport.removeEventListener('scroll', handleViewportChange);
 		};
+	}, []);
+
+	// A plain text shows its bar only while words in it are selected, and puts it just above them: the place of the
+	// selection, measured from the field, goes in --rich-text-field-selection-start and -top. The link's fields take the
+	// selection into their own inputs, so the bar stays while they are open (isLinkOpen).
+	useEffect(() => {
+		if (variant !== 'plain') {
+			return;
+		}
+
+		const handleSelectionChange = () => {
+			const element = editable.current;
+			const field = root.current;
+			const selection = window.getSelection();
+
+			if (!element || !field || !selection || selection.isCollapsed || !element.contains(selection.anchorNode)) {
+				setHasSelection(false);
+				return;
+			}
+
+			const words = selection.getRangeAt(0).getBoundingClientRect();
+			const fieldBox = field.getBoundingClientRect();
+
+			field.style.setProperty('--rich-text-field-selection-start', `${words.left - fieldBox.left}px`);
+			field.style.setProperty('--rich-text-field-selection-top', `${words.top - fieldBox.top}px`);
+			setHasSelection(true);
+		};
+
+		document.addEventListener('selectionchange', handleSelectionChange);
+
+		return () => document.removeEventListener('selectionchange', handleSelectionChange);
 	}, [variant]);
 
 	// A tool acts on the selection, so a press on the bar while the text has none puts the cursor at the end of the text
@@ -250,7 +280,7 @@ const RichTextField = ({
 			ref={root}
 			className={classNames('rich-text-field', `is-${variant}`)}
 		>
-			{variant === 'field' && (
+			{(variant === 'field' || hasSelection || isLinkOpen) && (
 				<div
 					className="rich-text-field-bar"
 					onMouseDownCapture={handleBarMouseDown}

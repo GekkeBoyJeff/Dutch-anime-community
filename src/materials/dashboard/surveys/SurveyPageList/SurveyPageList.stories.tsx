@@ -6,7 +6,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { BROKEN_RULE_PAGES, EDITOR_PAGES } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { BROKEN_RULE_PAGES, BROKEN_RULE_PROBLEMS, EDITOR_PAGES } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
 
 import SurveyPageList from './SurveyPageList';
 
@@ -37,6 +37,7 @@ export const Default: Story = {};
 export const RuleNoLongerHolds: Story = {
 	args: {
 		items: BROKEN_RULE_PAGES,
+		problems: BROKEN_RULE_PROBLEMS,
 		earlierItems: [EDITOR_PAGES],
 	},
 };

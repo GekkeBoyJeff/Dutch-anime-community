@@ -26,7 +26,8 @@ import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { buildSurveyFillUrl, buildSurveyPageUrl, SURVEYS_URL } from '@/lib/surveys/buildSurveyUrls';
 import { describeFillModes } from '@/lib/surveys/fillModes';
-import { describeSurveyProblems, findSurveyProblems } from '@/lib/surveys/findSurveyProblems';
+import { findSurveyProblems, isSurveyRuleProblem } from '@/lib/surveys/findSurveyProblems';
+import type { SurveyProblem } from '@/lib/surveys/findSurveyProblems';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -60,6 +61,23 @@ const SAVE_STATES: Record<SurveySaveState, { value: string; icon?: IconName }> =
 		value: 'Niet opgeslagen',
 		icon: 'warning',
 	},
+};
+
+// What stops the draft from being sent, for the bar: how many rules no longer hold when only rules do ("1 regel klopt
+// niet meer"), otherwise the first other problem ("Pagina 3 heeft nog geen vraag"). None without problems.
+const describeSurveyProblems = (problems: SurveyProblem[]): string | undefined => {
+	const otherProblem = problems.find((problem) => !isSurveyRuleProblem(problem));
+	const rulePages = new Set(problems.filter(isSurveyRuleProblem).map((problem) => problem.pageKey));
+
+	if (otherProblem) {
+		return otherProblem.text;
+	}
+
+	if (rulePages.size === 0) {
+		return undefined;
+	}
+
+	return rulePages.size === 1 ? '1 regel klopt niet meer' : `${rulePages.size} regels kloppen niet meer`;
 };
 
 // The screens over the editor: "Doorlopen" and "Versturen". "Begin" opens the settings, which keep their own draft.
@@ -331,7 +349,8 @@ const SurveyEditor = ({
 	const [staffCount, setStaffCount] = useState<number>();
 	const saveSettings = useSaveSurveySettings();
 	const questionCount = pages.flatMap((page) => page.questions).length;
-	const problem = describeSurveyProblems(findSurveyProblems(pages));
+	const problems = findSurveyProblems(pages);
+	const problem = describeSurveyProblems(problems);
 
 	const handleOpenSettings = () => setSettingsDraft({
 		title: survey.title,
@@ -411,6 +430,7 @@ const SurveyEditor = ({
 					canUndo={history.canUndo}
 					canRedo={history.canRedo}
 					onItemsChange={history.change}
+					problems={problems}
 					earlierItems={history.pastValues}
 					onUndo={history.undo}
 					onRedo={history.redo}
@@ -428,6 +448,7 @@ const SurveyEditor = ({
 					<SurveyPageList
 						items={pages}
 						onItemsChange={canEdit ? history.change : undefined}
+						problems={problems}
 						earlierItems={history.pastValues}
 					/>
 				</div>

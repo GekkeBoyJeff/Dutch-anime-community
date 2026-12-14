@@ -4,6 +4,7 @@
 
 import { buildPageMenuItems, renameSurveyPage } from '@/lib/surveys/changeSurveyPages';
 import type { SurveyPagesChange } from '@/lib/surveys/changeSurveyPages';
+import { MAX_SURVEY_PAGE_TITLE } from '@/lib/surveys/surveyPages';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -50,7 +51,7 @@ const SurveyPageHead = ({
 				size="compact"
 				aria-label={`Naam van pagina ${place + 1}`}
 				placeholder="Naam"
-				maxLength={120}
+				maxLength={MAX_SURVEY_PAGE_TITLE}
 				value={page.title}
 				onChange={(change) => onItemsChange((current) => renameSurveyPage(current, page.key, change.target.value), `${page.key}:title`)}
 			/>

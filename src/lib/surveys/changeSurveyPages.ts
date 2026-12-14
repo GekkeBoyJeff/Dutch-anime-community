@@ -10,6 +10,7 @@
 // <Menu items={buildPageMenuItems(pages, page.key, onPagesChange, onOpenRule)} />
 
 import { findSurveyProblems, isSurveyRuleProblem } from '@/lib/surveys/findSurveyProblems';
+import type { SurveyProblem } from '@/lib/surveys/findSurveyProblems';
 import { hasSurveyPageRule, listSurveyAnswers } from '@/lib/surveys/surveyPages';
 import type { StoredSurveyPage, SurveyCondition, SurveyFollowUp, SurveyPageRule, SurveyQuestion } from '@/lib/surveys/surveyPages';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -268,12 +269,21 @@ const addSurveyPageRule = (pages: StoredSurveyPage[], pageKey: string): StoredSu
 };
 
 // The last of the earlier versions of the pages (oldest first, as useEditHistory keeps them) in which the page with
-// this key had a rule that held, to put back what broke it ("Vraag 1 terugzetten"). None when it never had one.
-export const findSurveyPagesBefore = (earlierVersions: StoredSurveyPage[][], pageKey: string): StoredSurveyPage[] | undefined => earlierVersions.findLast((version) => {
+// this key had a rule that held. None when it never had one.
+const findSurveyPagesBefore = (earlierVersions: StoredSurveyPage[][], pageKey: string): StoredSurveyPage[] | undefined => earlierVersions.findLast((version) => {
 	const page = version.find((each) => each.key === pageKey);
 
 	return page?.rule !== undefined && !findSurveyProblems(version).some((problem) => isSurveyRuleProblem(problem) && problem.pageKey === pageKey);
 });
+
+// For every page whose rule no longer holds (a rule's problem in `problems`), the version of the pages in which that
+// rule last held, by page key, so the rule is still said as it was ("Bij Ja") and what broke it can be put back
+// ("Vraag 1 terugzetten").
+export const findSurveyRulesBefore = (problems: SurveyProblem[], earlierVersions: StoredSurveyPage[][]): Map<string, StoredSurveyPage[] | undefined> => {
+	const pageKeys = new Set(problems.filter(isSurveyRuleProblem).flatMap((problem) => problem.pageKey ?? []));
+
+	return new Map([...pageKeys].map((pageKey) => [pageKey, findSurveyPagesBefore(earlierVersions, pageKey)]));
+};
 
 // The question, as it was in a version, that holds the question or follow-up question with this key.
 export const findSurveyQuestionHolding = (pages: StoredSurveyPage[], key: string): SurveyQuestion | undefined => pages

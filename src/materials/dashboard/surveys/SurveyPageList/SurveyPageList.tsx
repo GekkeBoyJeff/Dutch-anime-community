@@ -11,10 +11,12 @@ import {
 	addSurveyQuestion,
 	buildQuestionMenuItems,
 	changeSurveyQuestion,
+	findSurveyRulesBefore,
 } from '@/lib/surveys/changeSurveyPages';
 import type { SurveyPagesChange } from '@/lib/surveys/changeSurveyPages';
 import { describeSurveyCondition } from '@/lib/surveys/describeSurveyCondition';
-import { findSurveyProblems } from '@/lib/surveys/findSurveyProblems';
+import { isSurveyRuleProblem } from '@/lib/surveys/findSurveyProblems';
+import type { SurveyProblem } from '@/lib/surveys/findSurveyProblems';
 import { buildKindMenuItems, startQuestion } from '@/lib/surveys/questionKinds';
 import { getSurveyQuestionTitle, hasSurveyPageRule, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
 import type { StoredSurveyPage, SurveyQuestion, SurveyQuestionKind } from '@/lib/surveys/surveyPages';
@@ -33,8 +35,11 @@ export type SurveyPageListProps = {
 	items: StoredSurveyPage[];
 	// Called with every change, in a draft's editor. Defaults to none: the list is only read, as on a sent survey.
 	onItemsChange?: SurveyPagesChange;
-	// The pages as they were before each change, oldest first, so a rule's sheet can put back the question that broke
-	// it, in a draft's editor. Defaults to none.
+	// What stops the draft from being sent (findSurveyProblems()), in its editor: it shows in red at its page. Defaults
+	// to none.
+	problems?: SurveyProblem[];
+	// The pages as they were before each change, oldest first, so a rule that no longer holds is said as it was and its
+	// sheet can put back the question that broke it, in a draft's editor. Defaults to none.
 	earlierItems?: StoredSurveyPage[][];
 };
 
@@ -74,11 +79,12 @@ const SurveyPageListRow = ({
 const SurveyPageList = ({
 	items,
 	onItemsChange,
-	earlierItems,
+	problems = [],
+	earlierItems = [],
 }: SurveyPageListProps) => {
 	const [openKey, setOpenKey] = useState<string>();
 	const [openRuleKey, setOpenRuleKey] = useState<string>();
-	const problems = onItemsChange ? findSurveyProblems(items) : [];
+	const befores = findSurveyRulesBefore(problems, earlierItems);
 	const numbers = numberSurveyQuestions(items);
 	const openPlace = items.findIndex((page) => page.questions.some((question) => question.key === openKey));
 	const openPage = items[openPlace];
@@ -114,9 +120,10 @@ const SurveyPageList = ({
 							page={page}
 							pages={items}
 							wording="only"
+							problems={problems.filter((problem) => isSurveyRuleProblem(problem) && problem.pageKey === page.key)}
+							before={befores.get(page.key)}
 							open={openRuleKey === page.key}
 							onOpenChange={(isOpen) => setOpenRuleKey(isOpen ? page.key : undefined)}
-							earlierItems={earlierItems}
 							onItemsChange={onItemsChange}
 						/>
 					)}

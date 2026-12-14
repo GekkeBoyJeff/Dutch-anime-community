@@ -7,7 +7,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { BROKEN_RULE_PAGES, EDITOR_PAGES, EDITOR_SURVEY } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { BROKEN_RULE_PAGES, BROKEN_RULE_PROBLEMS, EDITOR_PAGES, EDITOR_SURVEY } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
 
 import SurveyCanvas from './SurveyCanvas';
 
@@ -35,6 +35,7 @@ const meta: Meta<typeof SurveyCanvas> = {
 		canUndo: true,
 		canRedo: false,
 		onItemsChange: fn(),
+		problems: [],
 		earlierItems: [],
 		onUndo: fn(),
 		onRedo: fn(),
@@ -51,6 +52,7 @@ export const Default: Story = {};
 export const RuleNoLongerHolds: Story = {
 	args: {
 		items: BROKEN_RULE_PAGES,
+		problems: BROKEN_RULE_PROBLEMS,
 		earlierItems: [EDITOR_PAGES],
 	},
 };

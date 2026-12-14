@@ -8,6 +8,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { findSurveyProblems } from '@/lib/surveys/findSurveyProblems';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import { DRAFT_SURVEY, SURVEY } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 import type { Tables } from '@/types/database.types';
@@ -183,6 +184,9 @@ export const BROKEN_RULE_PAGES: StoredSurveyPage[] = EDITOR_PAGES.with(0, {
 	],
 });
 
+// What no longer holds in those pages: the rule of the second page.
+export const BROKEN_RULE_PROBLEMS = findSurveyProblems(BROKEN_RULE_PAGES);
+
 // The draft as the surveys table gives it, with the pages above, after a con and open to every way of filling in.
 export const EDITOR_SURVEY: Tables<'surveys'> = {
 	...DRAFT_SURVEY,
@@ -206,7 +210,7 @@ const meta: Meta<typeof SurveyEditorPage> = {
 	title: 'Dashboard/Surveys/SurveyEditorPage',
 	component: SurveyEditorPage,
 	// The survey and its pages are shared data, not stories: the stories of the canvas, the list and the fields use them.
-	excludeStories: ['EDITOR_PAGES', 'BROKEN_RULE_PAGES', 'EDITOR_SURVEY'],
+	excludeStories: ['EDITOR_PAGES', 'BROKEN_RULE_PAGES', 'BROKEN_RULE_PROBLEMS', 'EDITOR_SURVEY'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
