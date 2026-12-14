@@ -1,9 +1,9 @@
 // FilterBar is the row above a dashboard list or overview that chooses what it shows: a choice (such as the mailbox),
-// the filters with their counts as a row of pills, a search, a short line on how the list works and one button at its
-// end. On a phone the search comes first and the button last, each at full width, and the pills scroll sideways; from a
-// tablet up the filters stand on the left and the search, the line and the button on the right, and a short upright
-// line parts the choice from the filters. Without filters the search leads, with the choice beside it. The search is
-// the dashboard's small field (46 high), as high as the dashboard's buttons.
+// the filters with their counts as a row of pills (or as a track, when the filters ask for it), a search, a short line
+// on how the list works and one button at its end. On a phone the search comes first and the button last, each at full
+// width, and the pills scroll sideways; from a tablet up the filters stand on the left and the search, the line and the
+// button on the right, and a short upright line parts the choice from the filters. Without filters the search leads,
+// with the choice beside it. The search is the dashboard's small field (46 high), as high as the dashboard's buttons.
 
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Button from '@/materials/basics/Button/Button';
@@ -29,7 +29,8 @@ export type FilterBarSearch = {
 export type FilterBarProps<Value extends string> = {
 	// A choice before the filters, such as the mailbox on "Berichten › Mail". Defaults to none.
 	choice?: SelectProps;
-	// The filters that choose which rows show, each with its count. Defaults to none.
+	// The filters that choose which rows show, each with its count; a row of pills unless they pass the variant 'track'.
+	// Defaults to none.
 	filters?: SegmentedControlProps<Value>;
 	// The search over the list. Defaults to none.
 	search?: FilterBarSearch;
@@ -60,8 +61,8 @@ const FilterBar = <Value extends string>({
 		)}
 		{filters && (
 			<SegmentedControl
-				{...filters}
 				variant="pills"
+				{...filters}
 			/>
 		)}
 		{search && (

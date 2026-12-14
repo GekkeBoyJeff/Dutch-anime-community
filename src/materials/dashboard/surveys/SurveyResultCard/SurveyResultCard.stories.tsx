@@ -5,6 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
+import { buildSurveyAnswersUrl } from '@/lib/surveys/buildSurveyUrls';
 import { describeSurveySkip } from '@/lib/surveys/describeSurveyCondition';
 import { describeFillMode } from '@/lib/surveys/fillModes';
 import { numberSurveyQuestions } from '@/lib/surveys/surveyPages';
@@ -45,7 +46,7 @@ const toResult = (question: SurveyQuestion): SurveyQuestionResult => {
 	const page = PAGES.find((each) => each.questions.includes(question));
 
 	return {
-		surveyId: SURVEY.id,
+		answersUrl: buildSurveyAnswersUrl(SURVEY.id, question.key),
 		number: numberSurveyQuestions(PAGES).get(question.key) ?? 0,
 		question,
 		shownTo: NUMBERS.pages.find((each) => each.key === page?.key)?.people ?? 0,
@@ -60,6 +61,7 @@ const toResult = (question: SurveyQuestion): SurveyQuestionResult => {
 			question: followUp,
 			...countAnswers(followUp.key),
 			firstAnswers: followUp.kind === 'open' ? FOLLOW_UP_ANSWERS : [],
+			answersUrl: buildSurveyAnswersUrl(SURVEY.id, followUp.key),
 		})),
 		skip: describeSurveySkip(PAGES, question, countAnswers(question.key).counts),
 	};

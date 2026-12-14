@@ -1,6 +1,7 @@
-// Storybook stories for FilterBar: filters with a search (Default), filters only (FiltersOnly), a mailbox choice before
-// them (WithChoice), a search with a choice of edition beside it and no filters (SearchFirst), a button at the end
-// (WithAction) and filters with a line on how the list works before a button (WithHint).
+// Storybook stories for FilterBar: filters with a search (Default), the filters as a track instead of pills (Track),
+// filters only (FiltersOnly), a mailbox choice before them (WithChoice), a search with a choice of edition beside it and
+// no filters (SearchFirst), a button at the end (WithAction) and filters with a line on how the list works before a
+// button (WithHint).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -55,6 +56,40 @@ export default meta;
 type Story = StoryObj<typeof FilterBar>;
 
 export const Default: Story = {};
+
+export const Track: Story = {
+	args: {
+		filters: {
+			ariaLabel: 'Bij welk antwoord',
+			value: 'all',
+			variant: 'track',
+			onValueChange: fn(),
+			items: [
+				{
+					value: 'all',
+					label: 'Alles',
+					count: 11,
+				},
+				{
+					value: '1',
+					label: 'Bij een 1',
+					count: 4,
+				},
+				{
+					value: '2',
+					label: 'Bij een 2',
+					count: 7,
+				},
+			],
+		},
+		search: {
+			value: '',
+			placeholder: 'Zoek in de antwoorden',
+			ariaLabel: 'Zoek in de antwoorden',
+			onValueChange: fn(),
+		},
+	},
+};
 
 export const FiltersOnly: Story = {
 	args: {

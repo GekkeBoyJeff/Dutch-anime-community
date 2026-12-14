@@ -45,6 +45,7 @@ import { moneyEventsQuery } from '@/data/money/moneyEvents';
 import { notificationsQuery } from '@/data/notifications/notifications';
 import { surveyQuery, surveysQuery, questionAnswersQuery } from '@/data/surveys/surveys';
 import { isClosedToViewer, type ViewerMap } from '@/lib/dashboardModules';
+import { readSurveyFilters } from '@/lib/surveys/buildSurveyUrls';
 
 // Fetches a page's query ahead into the cache, from the address's search parameters and the signed-in member.
 // prefetchQuery loads nothing while the cached data is still fresh.
@@ -83,7 +84,7 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/inhoud/': (client) => client.prefetchQuery(sitePagesQuery()),
 	'/dashboard/inhoud/enquetes/': (client) => client.prefetchQuery(surveysQuery()),
 	'/dashboard/inhoud/enquetes/enquete/': (client, params) => client.prefetchQuery(surveyQuery(getId(params))),
-	'/dashboard/inhoud/enquetes/enquete/antwoorden/': (client, params) => client.prefetchQuery(questionAnswersQuery(getId(params))),
+	'/dashboard/inhoud/enquetes/enquete/antwoorden/': (client, params) => client.prefetchQuery(questionAnswersQuery(getId(params), params.get('vraag') ?? '', readSurveyFilters(params))),
 	'/dashboard/inhoud/media/': (client) => client.prefetchQuery(mediaWithEventsQuery()),
 	'/dashboard/inhoud/posts/': (client) => client.prefetchQuery(postsQuery()),
 	'/dashboard/inhoud/posts/post/': (client, params, own) => client.prefetchQuery(postQuery(getId(params), own.id)),

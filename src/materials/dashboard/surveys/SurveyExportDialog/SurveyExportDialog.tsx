@@ -166,7 +166,9 @@ const SurveyExportDialog = ({
 		const byQuestion = new Map<string, string[]>();
 
 		for (const question of questions.filter((each) => each.kind === 'open')) {
-			byQuestion.set(question.key, await loadAllOpenAnswers(survey.id, question.key));
+			const answers = await loadAllOpenAnswers(survey.id, question.key);
+
+			byQuestion.set(question.key, answers.map((answer) => answer.text));
 		}
 
 		setOpenAnswers(byQuestion);

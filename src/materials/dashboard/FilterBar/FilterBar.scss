@@ -22,7 +22,9 @@
 	}
 
 	> .segmented-control {
-		flex: 1 1 auto;
+		&.is-pills {
+			flex: 1 1 auto;
+		}
 	}
 
 	> .text-input {

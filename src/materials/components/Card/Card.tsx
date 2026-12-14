@@ -2,11 +2,12 @@
 // puts in, on a surface of its own or, plain, without one. Alone in a Column, or alone in a Stack that stands alone in
 // one, it fills the column's height, so cards side by side end level.
 // A consumer can set --card-padding on the card for other space inside it, --card-content-gap for other space between
-// the things it holds, --card-head-display (none) to hide the head at a width where the page does not want it, and
+// the things it holds, --card-content-flex (1) to let what it holds fill the card's height, so a line can stand at its
+// bottom, --card-head-display (none) to hide the head at a width where the page does not want it, and
 // --card-background for another surface of the standard card, such as the colorset's card colour (white) where it
 // stands on the page colour; otherwise the design system's card padding, Card's own gap and the colorset's background
-// apply, and the head shows. In the inset card the surface is the positioning context of what it holds, so a link
-// stretched over it covers the surface, not the head.
+// apply, what it holds takes only its own height, and the head shows. In the inset card the surface is the positioning
+// context of what it holds, so a link stretched over it covers the surface, not the head.
 
 import type { ReactNode } from 'react';
 

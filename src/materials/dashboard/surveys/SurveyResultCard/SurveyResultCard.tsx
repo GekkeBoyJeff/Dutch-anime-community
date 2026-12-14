@@ -2,7 +2,6 @@
 // answered it; its chart, or the first open answers with a link to all of them; and under it each follow-up question
 // with its own small chart or first answers.
 
-import { buildSurveyAnswersUrl } from '@/lib/surveys/buildSurveyUrls';
 import { describeSurveyCondition } from '@/lib/surveys/describeSurveyCondition';
 import type { SurveySkip } from '@/lib/surveys/describeSurveyCondition';
 import { getQuestionKind } from '@/lib/surveys/questionKinds';
@@ -26,12 +25,14 @@ export type SurveyFollowUpResult = SurveyFollowUpCount & {
 	counts: number[];
 	// Its first answers with who gave them, when it is open; none otherwise.
 	firstAnswers: QuoteProps[];
+	// The page of all its answers, for "Alle 11" when it is open.
+	answersUrl: string;
 };
 
 // One question of a survey with its numbers, its follow-up questions and, for an open question, its first answers.
 export type SurveyQuestionResult = {
-	// The survey the question is in, for the links to all its answers.
-	surveyId: number;
+	// The page of all its answers, for "Alle 64" when it is open.
+	answersUrl: string;
 	// Its number in the survey, from 1.
 	number: number;
 	question: SurveyQuestion;
@@ -67,8 +68,6 @@ const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 const describeAnswerCount = (count: number): string => (count === 1 ? '1 antwoord' : `${NUMBER_FORMAT.format(count)} antwoorden`);
 
 type SurveyFollowUpPartProps = {
-	// The survey, for the link to all answers.
-	surveyId: number;
 	// The question it hangs under, for when it shows ("Bij 1 of 2").
 	parent: SurveyQuestion;
 	followUp: SurveyFollowUpResult;
@@ -77,11 +76,10 @@ type SurveyFollowUpPartProps = {
 // One follow-up question under its question's results: when it showed, its title and how many answered it; then its
 // first answers with "Alle 11", or a small chart.
 const SurveyFollowUpPart = ({
-	surveyId,
 	parent,
 	followUp,
 }: SurveyFollowUpPartProps) => {
-	const { question, answered, counts, firstAnswers } = followUp;
+	const { question, answered, counts, firstAnswers, answersUrl } = followUp;
 
 	return (
 		<section className="survey-result-card-follow-up">
@@ -101,7 +99,7 @@ const SurveyFollowUpPart = ({
 			{question.kind === 'open' && answered > 0 && (
 				<Link
 					value={`Alle ${NUMBER_FORMAT.format(answered)}`}
-					url={buildSurveyAnswersUrl(surveyId, question.key)}
+					url={answersUrl}
 					icon="arrow-right"
 				/>
 			)}
@@ -122,7 +120,7 @@ const SurveyResultCard = ({
 	result,
 	onFilter,
 }: SurveyResultCardProps) => {
-	const { surveyId, number, question, answered, shownTo, counts, firstAnswers, followUps, skip } = result;
+	const { answersUrl, number, question, answered, shownTo, counts, firstAnswers, followUps, skip } = result;
 	const isOpenQuestion = question.kind === 'open';
 	const answeredText = answered < shownTo ? `${describeAnswerCount(answered)} van ${NUMBER_FORMAT.format(shownTo)}` : describeAnswerCount(answered);
 
@@ -148,7 +146,7 @@ const SurveyResultCard = ({
 				{isOpenQuestion && answered > 0 && (
 					<Link
 						value={`Alle ${NUMBER_FORMAT.format(answered)}`}
-						url={buildSurveyAnswersUrl(surveyId, question.key)}
+						url={answersUrl}
 						icon="arrow-right"
 					/>
 				)}
@@ -199,7 +197,6 @@ const SurveyResultCard = ({
 			{followUps.map((followUp) => (
 				<SurveyFollowUpPart
 					key={followUp.question.key}
-					surveyId={surveyId}
 					parent={question}
 					followUp={followUp}
 				/>

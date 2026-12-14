@@ -33,6 +33,7 @@
 
 		.card-content {
 			display: flex;
+			flex: var(--card-content-flex, 0 1 auto);
 			flex-direction: column;
 			gap: var(--card-content-gap, #{spacing(s)});
 		}
