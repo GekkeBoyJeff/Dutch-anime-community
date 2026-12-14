@@ -36,6 +36,7 @@ Ambiguous words stay out of the table but follow it too: "concept" is `draft`, "
 | antwoorden | answers |
 | beheer | manage |
 | berichten | messages |
+| bibliotheek | library |
 | bijlage | attachment |
 | blokken | blocks |
 | concepten | drafts |

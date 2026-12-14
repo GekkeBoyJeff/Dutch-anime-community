@@ -8,8 +8,8 @@
 // signed-in member. A page that narrows a query with `select` shares its cache entry, so its base query is listed;
 // Start, whose frame combines several queries, lists the first of them, the events. Not listed: the page editor, which
 // forgets its page as soon as it closes (gcTime 0), so a page fetched ahead would be gone before it opens; the pages
-// without a query of their own (Apps, the placeholders); and Anime Pictionary, which starts from three queries and,
-// like the page editor, forgets one of them, its hints, as soon as the game closes (gcTime 0).
+// without a query of their own (Apps, the placeholders); and Anime Pictionary with its library, which start from
+// several queries and, like the page editor, forget one of them, the hints, as soon as they close (gcTime 0).
 
 import type { QueryClient } from '@tanstack/react-query';
 

@@ -5,7 +5,8 @@
 // screen. So the deck holds the anime with three hints that are safe to show, and the well-known and recent ones tend
 // to come first.
 // Use: const pool = buildDeckPool(catalog, hintList); let deck = createDeckState(pool); deck = advanceDeck(deck, pool);
-// the card on screen is deck.order[deck.position], getCardNumber(deck, pool) of pool.length.
+// the card on screen is deck.order[deck.position], getCardNumber(deck, pool) of pool.length. The library lists the
+// anime the deck may show (isDeckWorthy) and which of them it deals (isInDeck).
 
 import type { AnimeCatalog, AnimeType, CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { AnimeHintList } from '@/data/pictionary/animeHints';
@@ -68,7 +69,7 @@ const hasAired = (anime: CatalogAnime, now: Date): boolean => {
 
 // Whether an anime is safe and fit for the deck: a series or a film with a cover that has aired, and not a sequel the
 // first season already stands for. Ecchi stays out, because the deck shows on a stage screen.
-const isDeckWorthy = (anime: CatalogAnime, now: Date): boolean => {
+export const isDeckWorthy = (anime: CatalogAnime, now: Date): boolean => {
 	if (!DECK_TYPES.has(anime.type) || !anime.picture || anime.genres.includes('Ecchi')) {
 		return false;
 	}
@@ -80,14 +81,21 @@ const isDeckWorthy = (anime: CatalogAnime, now: Date): boolean => {
 	return hasAired(anime, now);
 };
 
-// The anime the deck may show: safe and fit, and with all three hand-written hints, so every card swiped to has hints
-// that point at it. The search still finds the others, and an anime that gets its third hint in the library joins the
-// deck.
+// Whether the deck deals an anime: safe and fit, and with all three hand-written hints, so every card swiped to has
+// hints that point at it. An anime that gets its third hint in the library joins the deck.
+export const isInDeck = (
+	anime: CatalogAnime,
+	hintList: AnimeHintList,
+	animeById: Map<number, CatalogAnime>,
+	now: Date,
+): boolean => isDeckWorthy(anime, now) && hasAllHints(hintList, anime, animeById);
+
+// The anime the deck deals. The search still finds the others.
 export const buildDeckPool = (catalog: AnimeCatalog, hintList: AnimeHintList): CatalogAnime[] => {
 	const now = new Date();
 	const animeById = new Map(catalog.data.map((anime) => [anime.mal_id, anime]));
 
-	return catalog.data.filter((anime) => isDeckWorthy(anime, now) && hasAllHints(hintList, anime, animeById));
+	return catalog.data.filter((anime) => isInDeck(anime, hintList, animeById, now));
 };
 
 const getRecencyWeight = (year: number | null): number => {
