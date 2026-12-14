@@ -21,12 +21,14 @@
 		flex: 1;
 		flex-direction: column;
 		min-inline-size: 0;
-		padding-inline: $section-padding-inline;
+		padding-inline: spacing(s);
 		overflow-x: clip;
 		overflow-y: auto;
-		border-radius: var(--panel-radius);
-		background-color: $background;
 		color: $color;
+
+		@include bp(tablet) {
+			padding-inline: spacing(l);
+		}
 
 		> .tool-bar {
 			flex: none;
@@ -41,15 +43,14 @@
 			display: flex;
 			flex: 1;
 			flex-direction: column;
-			padding-block-end: spacing(xl);
+			padding-block-end: spacing(l);
 
 			@include bp(tablet) {
-				padding-block-end: spacing(2xl);
+				padding-block-end: spacing(xl);
 			}
 
 			@include bp(desktop) {
 				min-block-size: 0;
-				padding-block-end: spacing(3xl);
 			}
 		}
 	}

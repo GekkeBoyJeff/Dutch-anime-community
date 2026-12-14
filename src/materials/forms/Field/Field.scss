@@ -57,4 +57,42 @@
 			margin-block-start: spacing(xs);
 		}
 	}
+
+	&.is-row {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(xs) spacing(l);
+		min-block-size: spacing(4xl);
+		padding-block: spacing(m);
+		border-block-start: $line solid $border;
+
+		.field-text {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: spacing(xs);
+			min-inline-size: 0;
+
+			.field-label {
+				@include type(body);
+				font-weight: $weight-medium;
+			}
+		}
+
+		> .text-input,
+		> .select,
+		> .number-field {
+			inline-size: auto;
+		}
+
+		.field-error {
+			flex-basis: 100%;
+		}
+
+		&:last-child {
+			border-block-end: $line solid $border;
+		}
+	}
 }

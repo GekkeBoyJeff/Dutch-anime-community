@@ -5,7 +5,7 @@
 // screen. So the deck holds the anime with three hints that are safe to show, and the well-known and recent ones tend
 // to come first.
 // Use: const pool = buildDeckPool(catalog, hintList); let deck = createDeckState(pool); deck = advanceDeck(deck, pool);
-// the card on screen is deck.order[deck.position].
+// the card on screen is deck.order[deck.position], getCardNumber(deck, pool) of pool.length.
 
 import type { AnimeCatalog, AnimeType, CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { AnimeHintList } from '@/data/pictionary/animeHints';
@@ -140,6 +140,16 @@ export const advanceDeck = (state: DeckState, pool: CatalogAnime[]): DeckState =
 
 // The cards from the current one on, each once: a pool smaller than LOOKAHEAD repeats in the order.
 export const getStackIds = (state: DeckState): number[] => [...new Set(state.order.slice(state.position, state.position + LOOKAHEAD))];
+
+// The place of the card on screen in its round through the pool, from 1, for "Kaart 3 van 412"; 0 for an empty pool.
+// Every round the order is topped up with holds the whole pool once, so the place is the position within its round.
+export const getCardNumber = (state: DeckState, pool: CatalogAnime[]): number => {
+	if (pool.length === 0) {
+		return 0;
+	}
+
+	return (state.position % pool.length) + 1;
+};
 
 // One card back; the same object when there is nothing before it.
 export const rewindDeck = (state: DeckState): DeckState => {

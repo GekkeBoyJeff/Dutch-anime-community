@@ -1,5 +1,6 @@
-// Tests for today's rounds of Anime Pictionary (todayRounds.ts): numbering the rounds of a day, and a new day starting
-// empty. IndexedDB does not exist outside the browser, so idb-keyval is replaced by a Map.
+// Tests for today's rounds of Anime Pictionary (todayRounds.ts): numbering the rounds of a day, a round on paper showing
+// the anime's cover, and a new day starting empty. IndexedDB does not exist outside the browser, so idb-keyval is
+// replaced by a Map.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -15,14 +16,20 @@ vi.mock('idb-keyval', () => ({
 	},
 }));
 
-// A round drawn on paper that ended at `endedAt`, guessed after `guessedAfterSeconds` or not at all (null).
-const endRound = (title: string, guessedAfterSeconds: number | null, endedAt: string) => addTodayRound({
-	malId: 1,
-	title,
-	guessedAfterSeconds,
-	drawing: null,
-	endedAt: new Date(endedAt),
-});
+// A round drawn on paper that ended at `endedAt`, guessed after `guessedAfterSeconds` or not at all (null); the number
+// it got is the first of the day's rounds that addTodayRound returns, the new one first.
+const endRound = async (title: string, guessedAfterSeconds: number | null, endedAt: string) => {
+	const rounds = await addTodayRound({
+		malId: 1,
+		title,
+		guessedAfterSeconds,
+		drawing: null,
+		picture: `/covers/${title}.jpg`,
+		endedAt: new Date(endedAt),
+	});
+
+	return rounds[0]?.number;
+};
 
 describe('today\'s rounds', () => {
 	beforeEach(() => {
@@ -48,6 +55,7 @@ describe('today\'s rounds', () => {
 			[2, 'Death Note', null],
 			[1, 'One Piece', 21],
 		]);
+		expect(rounds[0]?.media).toEqual({ src: '/covers/Pokémon.jpg' });
 	});
 
 	it('starts empty after midnight in Dutch time, and a new day replaces the day before', async () => {

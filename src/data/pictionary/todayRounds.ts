@@ -1,16 +1,18 @@
 // Anime Pictionary's rounds of today on this device, kept in the browser's IndexedDB: each with its number of the day,
-// the anime, how it ended and a small picture of its drawing. The stack shows them beside the stack and the
-// "Publieksscherm" between rounds. They never leave the device, so they need no internet and no access; a new day, in
-// Dutch time, starts empty, and its first round takes the place of the day before.
+// the anime, how it ended and a small picture of its drawing. The game shows them beside the stack ("Vandaag
+// getekend") and the "Publieksscherm" between rounds. They never leave the device, so they need no internet and no
+// access; a new day, in Dutch time, starts empty, and its first round takes the place of the day before.
 
+import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { createStore, get, update } from 'idb-keyval';
 
 import { getDutchDay } from '@/lib/formatDates';
 import { renderDrawing } from '@/lib/pictionary/renderDrawing';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
+import type { TodayDrawing } from '@/materials/dashboard/pictionary/TodayDrawings/TodayDrawings';
 
-// One round played today on this device.
-export type TodayRound = {
+// One round played today on this device, as the device keeps it.
+type TodayRound = {
 	// Its number of the day on this device, from 1.
 	number: number;
 	// The MAL id of the anime, or null for a round without one.
@@ -22,6 +24,9 @@ export type TodayRound = {
 	// A small picture of the drawing, as a data address that Media shows as it is; null when it was drawn on paper or
 	// nothing was drawn.
 	thumbnail: string | null;
+	// The address of the anime's cover, shown for a round without a drawing; null when the anime has none. A round kept
+	// before the cover was kept has none.
+	picture?: string | null;
 	// When it ended.
 	endedAt: Date;
 };
@@ -36,6 +41,8 @@ type EndedRound = {
 	guessedAfterSeconds: number | null;
 	// The drawing made on this screen; null when it was drawn on paper.
 	drawing: PictionaryDrawing | null;
+	// The address of the anime's cover, for a round without a drawing; null when the anime has none.
+	picture: string | null;
 	// When it ended.
 	endedAt: Date;
 };
@@ -87,41 +94,85 @@ const makeThumbnail = (drawing: PictionaryDrawing): string | null => {
 	return canvas.toDataURL('image/webp', THUMBNAIL_QUALITY);
 };
 
-// Today's rounds on this device, the last one first, for the drawings beside the stack and on the "Publieksscherm".
-// Empty on a new day.
-export const loadTodayRounds = async (): Promise<TodayRound[]> => {
-	const stored = await get<StoredRounds>(ROUNDS_KEY, roundsStore);
+// The rounds the device keeps, the last one first, as "Vandaag getekend" shows them: each with the picture of its
+// drawing, or for a round drawn on paper the anime's cover.
+const toTodayDrawings = (rounds: TodayRound[]): TodayDrawing[] => {
+	const lastFirst = rounds.toReversed();
 
-	return readRounds(stored, getDutchDay(new Date())).toReversed();
+	return lastFirst.map((round) => {
+		const src = round.thumbnail ?? round.picture ?? null;
+
+		return {
+			number: round.number,
+			title: round.title,
+			guessedAfterSeconds: round.guessedAfterSeconds,
+			media: src ? { src } : undefined,
+		};
+	});
 };
 
-// Keeps a round as it ends, numbered after the rounds of its day, with a small picture of its drawing; the first round
-// of a new day replaces the day before. Returns the number it gave the round.
-export const addTodayRound = async (round: EndedRound): Promise<number> => {
+// Today's rounds on this device, the last one first, as "Vandaag getekend" shows them. Empty on a new day.
+export const loadTodayRounds = async (): Promise<TodayDrawing[]> => {
+	const stored = await get<StoredRounds>(ROUNDS_KEY, roundsStore);
+
+	return toTodayDrawings(readRounds(stored, getDutchDay(new Date())));
+};
+
+// Today's rounds on this device, for "Vandaag getekend" beside the stack. Loaded once per opening of the game, because
+// only this device adds to them and its save puts the new list in the cache itself (useAddTodayRound); that also keeps
+// the pictures of the drawings out of the dashboard's copy on the device, which leaves such queries out. Tried
+// without a network too, because the device answers it.
+export const todayRoundsQuery = () => queryOptions({
+	queryKey: ['pictionary', 'today'],
+	queryFn: loadTodayRounds,
+	staleTime: 'static',
+	networkMode: 'always',
+});
+
+// Keeps a round as it ends, numbered after the rounds of its day, with a small picture of its drawing and the anime's
+// cover; the first round of a new day replaces the day before. Returns the day's rounds as "Vandaag getekend" shows
+// them, the new one first.
+export const addTodayRound = async (round: EndedRound): Promise<TodayDrawing[]> => {
 	const day = getDutchDay(round.endedAt);
 	const thumbnail = round.drawing ? makeThumbnail(round.drawing) : null;
-	let number = 1;
+	let dayRounds: TodayRound[] = [];
 
 	await update<StoredRounds>(ROUNDS_KEY, (stored) => {
 		const rounds = readRounds(stored, day);
 
-		number = rounds.length + 1;
+		dayRounds = [
+			...rounds,
+			{
+				number: rounds.length + 1,
+				malId: round.malId,
+				title: round.title,
+				guessedAfterSeconds: round.guessedAfterSeconds,
+				thumbnail,
+				picture: round.picture,
+				endedAt: round.endedAt,
+			},
+		];
 
 		return {
 			day,
-			rounds: [
-				...rounds,
-				{
-					number,
-					malId: round.malId,
-					title: round.title,
-					guessedAfterSeconds: round.guessedAfterSeconds,
-					thumbnail,
-					endedAt: round.endedAt,
-				},
-			],
+			rounds: dayRounds,
 		};
 	}, roundsStore);
 
-	return number;
+	return toTodayDrawings(dayRounds);
+};
+
+// Keeps the round that ends in today's rounds (the game calls it when a round ends), and puts the day's list in the
+// cache, so "Vandaag getekend" shows it at once without loading again. Without a toast: today's rounds are extra, so a
+// device that cannot keep them (its storage full or turned off) plays on without them. It runs without a network too,
+// because the device keeps them.
+export const useAddTodayRound = () => {
+	const queryClient = useQueryClient();
+	const { queryKey } = todayRoundsQuery();
+
+	return useMutation({
+		networkMode: 'always',
+		mutationFn: addTodayRound,
+		onSuccess: (todayDrawings) => queryClient.setQueryData(queryKey, todayDrawings),
+	});
 };
