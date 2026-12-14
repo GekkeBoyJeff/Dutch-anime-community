@@ -78,14 +78,21 @@ const findWebPictures = (html: string): Set<string> => {
 };
 
 // Whether an IPv4 address is one on the internet: not "this network" (0/8), private (10/8, 172.16/12, 192.168/16),
-// loopback (127/8), link-local (169.254/16), shared by a provider (CGNAT, 100.64/10), multicast or reserved (224/3).
+// loopback (127/8), link-local (169.254/16), shared by a provider (CGNAT, 100.64/10), set apart for the IETF, for
+// documentation or for benchmarks (192.0.0/24, 192.0.2/24, 192.88.99/24, 198.18/15, 198.51.100/24, 203.0.113/24),
+// multicast or reserved (224/3).
 const isPublicIpv4 = (address: string): boolean => {
-	const [first, second] = address.split('.').map(Number);
+	const [first, second, third] = address.split('.').map(Number);
 	const isPrivate = first === 10 || (first === 172 && second >= 16 && second <= 31) || (first === 192 && second === 168);
 	const isLocal = first === 0 || first === 127 || (first === 169 && second === 254);
 	const isShared = first === 100 && second >= 64 && second <= 127;
+	const isSetApart = (first === 192 && second === 0 && (third === 0 || third === 2))
+		|| (first === 192 && second === 88 && third === 99)
+		|| (first === 198 && (second === 18 || second === 19))
+		|| (first === 198 && second === 51 && third === 100)
+		|| (first === 203 && second === 0 && third === 113);
 
-	return !isPrivate && !isLocal && !isShared && first < 224;
+	return !isPrivate && !isLocal && !isShared && !isSetApart && first < 224;
 };
 
 // An IPv6 address as its eight numbers of 16 bits, also when it is written short (::) or ends in an IPv4 address.
@@ -108,14 +115,16 @@ const toIpv6Groups = (address: string): number[] => {
 	return groups.map((group) => parseInt(group, 16));
 };
 
-// Whether an IPv6 address is one on the internet: not unspecified or loopback (::, ::1), link-local (fe80::/10), unique
-// local (fc00::/7) or multicast (ff00::/8), and an IPv4 address inside one (::ffff:0:0/96, 64:ff9b::/96) only when
-// that is public.
+// Whether an IPv6 address is one on the internet. Only the global block (2000::/3) counts, without what is set apart in
+// it: the IETF's own addresses with Teredo, ORCHID and benchmarks (2001::/23), documentation (2001:db8::/32, 3fff::/20)
+// and 6to4 (2002::/16), whose IPv4 inside cannot be trusted. Everything outside it (unspecified, loopback, IPv4 written
+// the old way, link-local, unique local, multicast, NAT64's local block) is refused; only an IPv4 address mapped into
+// IPv6 (::ffff:0:0/96) or translated by NAT64 (64:ff9b::/96) is let through, when that IPv4 address is public.
 const isPublicIpv6 = (address: string): boolean => {
 	const groups = toIpv6Groups(address);
 	const [first, second] = groups;
 
-	if (groups.length !== 8 || groups.some(Number.isNaN) || groups.slice(0, 7).every((group) => group === 0)) {
+	if (groups.length !== 8 || groups.some(Number.isNaN)) {
 		return false;
 	}
 
@@ -126,7 +135,12 @@ const isPublicIpv6 = (address: string): boolean => {
 		return isPublicIpv4(`${groups[6] >> 8}.${groups[6] & 0xff}.${groups[7] >> 8}.${groups[7] & 0xff}`);
 	}
 
-	return (first & 0xffc0) !== 0xfe80 && (first & 0xfe00) !== 0xfc00 && (first & 0xff00) !== 0xff00;
+	const isGlobal = (first & 0xe000) === 0x2000;
+	const isIetf = first === 0x2001 && second < 0x0200;
+	const isDocumentation = (first === 0x2001 && second === 0x0db8) || (first === 0x3fff && second < 0x1000);
+	const isSixToFour = first === 0x2002;
+
+	return isGlobal && !isIetf && !isDocumentation && !isSixToFour;
 };
 
 // Whether every address a host name has is on the internet, by asking DNS for its IPv4 and IPv6 addresses. A name
