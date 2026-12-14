@@ -3,8 +3,8 @@
 // MailClosingPage is "Berichten › Afsluiting", at /dashboard/berichten/afsluiting/: the closing under every answer from
 // Berichten. "Voor iedereen" is DAC's closing, which only the web developers change; under "Alleen jij" a member
 // chooses DAC's or writes their own. The settings stand in a narrow column without cards; beside them, on a cream
-// panel, the mail as the other person gets it, with the name filled in and DAC's logo, which is always under a closing
-// and cannot be changed.
+// panel, the mail as the other person gets it: the line above which a reply is typed, the name filled in, and under
+// the closing the picture with DAC's leaves and name on yellow, which is always there and cannot be changed.
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -15,6 +15,7 @@ import type { LoadedMailClosings } from '@/data/messages/closings';
 import { useDashboard } from '@/hooks/useDashboard';
 import { CLOSING_NAME, fillClosing, summarizeClosing } from '@/lib/messages/fillClosing';
 import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
+import { REPLY_MARKER } from '@/lib/messages/replyMarker';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Content from '@/materials/basics/Content/Content';
@@ -94,17 +95,25 @@ const formatOwnClosingCount = (count: number): string => {
 	return `${count} mensen hebben bij Alleen jij een eigen afsluiting.`;
 };
 
-// DAC's logo under a closing, which nobody can change or take out, and a line that says so.
-const MailClosingLogo = () => (
-	<div className="mail-closing-logo">
-		<Media
-			variant="plain"
-			src="/media/dac-logo.svg"
-			alt="Logo van de Dutch Anime Community"
-			size={32}
-			ratio="1by1"
-		/>
-		<p className="body is-caption mail-closing-logo-text">
+// The picture with DAC's leaves and name on yellow that mail-sync puts under every closing, at its size in the mail or
+// smaller where the space is narrower.
+const MailBanner = () => (
+	<Media
+		variant="plain"
+		src="/media/mail-banner.png"
+		alt="Dutch Anime Community"
+		size={349}
+		// Media has no ratio of this picture's shape, 349 by 80: the stylesheet gives it that shape, and fit shows all of it.
+		ratio="3by1"
+		mode="fit"
+	/>
+);
+
+// The picture under a closing, which nobody can change or take out, and a line that says so.
+const MailClosingBanner = () => (
+	<div className="mail-closing-banner">
+		<MailBanner />
+		<p className="body is-caption mail-closing-banner-text">
 			<Icon name="lock" />
 			Staat altijd onder elke afsluiting en kan niet weg
 		</p>
@@ -159,7 +168,7 @@ const EveryoneClosing = ({
 					size="standard"
 				/>
 			)}
-			<MailClosingLogo />
+			<MailClosingBanner />
 		</section>
 		<section className="mail-closing-section">
 			<Title
@@ -253,7 +262,7 @@ const OwnClosing = ({
 					tokens={CLOSING_TOKENS}
 					onValueChange={onOwnChange}
 				/>
-				<MailClosingLogo />
+				<MailClosingBanner />
 			</section>
 		)}
 	</>
@@ -266,8 +275,8 @@ type MailClosingPreviewProps = {
 	viewAs?: SelectProps;
 };
 
-// The mail as the other person gets it, on a cream panel: who it is from, a short answer, and under it the closing
-// with DAC's logo.
+// The mail as the other person gets it, on a cream panel: who it is from, the line above which a reply is typed, a
+// short answer, and under it the closing with the picture of DAC's leaves and name.
 const MailClosingPreview = ({
 	closing,
 	viewAs,
@@ -315,10 +324,10 @@ const MailClosingPreview = ({
 				element="h3"
 			/>
 			<p className="body is-caption mail-closing-mail-meta">Aan Lisa Jansen</p>
+			<p className="body is-caption mail-closing-mail-marker">{REPLY_MARKER}</p>
 			<Content
 				value="<p>Hoi Lisa,</p><p>Zaterdag 13 maart past ons. Zullen we volgende week even bellen over de quizavond?</p>"
 				size="standard"
-				className="mail-closing-mail-text"
 			/>
 			<div className="mail-closing-mail-closing">
 				<Tag value="Afsluiting" />
@@ -326,13 +335,7 @@ const MailClosingPreview = ({
 					value={closing}
 					size="standard"
 				/>
-				<Media
-					variant="plain"
-					src="/media/dac-logo.svg"
-					alt="Logo van de Dutch Anime Community"
-					size={32}
-					ratio="1by1"
-				/>
+				<MailBanner />
 			</div>
 		</article>
 	</section>

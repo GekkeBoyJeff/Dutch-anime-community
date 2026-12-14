@@ -1,4 +1,7 @@
 .mail-closing {
+	--mail-closing-banner-width: 21.8125rem;
+	--mail-closing-banner-ratio: 349 / 80;
+
 	display: contents;
 
 	.mail-closing-section {
@@ -26,7 +29,7 @@
 			}
 		}
 
-		.mail-closing-logo {
+		.mail-closing-banner {
 			display: flex;
 			flex-direction: column;
 			align-items: flex-start;
@@ -35,11 +38,11 @@
 			border-block-start: $line dashed $border-strong;
 
 			.media {
-				inline-size: 2rem;
-				block-size: 2rem;
+				inline-size: var(--mail-closing-banner-width);
+				aspect-ratio: var(--mail-closing-banner-ratio);
 			}
 
-			.mail-closing-logo-text {
+			.mail-closing-banner-text {
 				display: flex;
 				align-items: center;
 				gap: spacing(xs);
@@ -180,9 +183,13 @@
 				}
 			}
 
-			.mail-closing-mail-text {
+			.mail-closing-mail-marker {
+				margin-block-end: spacing(s);
 				padding-block-start: spacing(m);
 				border-block-start: $line solid $border;
+				color: $color-tertiary;
+				font-weight: $weight-regular;
+				overflow-wrap: anywhere;
 			}
 
 			.mail-closing-mail-closing {
@@ -205,8 +212,8 @@
 				}
 
 				> .media {
-					inline-size: 2rem;
-					block-size: 2rem;
+					inline-size: var(--mail-closing-banner-width);
+					aspect-ratio: var(--mail-closing-banner-ratio);
 				}
 			}
 		}
