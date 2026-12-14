@@ -3,31 +3,26 @@
 // AnimeLibraryPage is the library of Anime Pictionary, at /dashboard/apps/pictionary/bibliotheek/: a full screen of its
 // own (dashboardModules.ts) that the game's bar links to. It lists the anime the stack may deal, with how far their own
 // hints are, in three groups (without hints, half done, in the stack), to search, order and see as posters or as a
-// list; whoever may change "Apps" opens an anime in it to write its hints, which it saves. The choices stand in the
-// address, so a reload keeps them, and the "Publieksscherm" stays connected meanwhile, showing the wait between rounds.
+// list; whoever may change "Apps" opens an anime in it on the page of its hints (AnimeHintsPage). The choices stand in
+// the address, so a reload keeps them and the way back from an anime's hints returns to them, and the "Publieksscherm"
+// stays connected meanwhile, showing the wait between rounds.
 
 import { useSearchParams } from 'next/navigation';
 import { useDeferredValue, useMemo, useState } from 'react';
 
 import { useAnimeCatalogAndHints } from '@/data/pictionary/animeCatalog';
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/data/pictionary/animeCatalog';
-import { useSaveAnimeHints } from '@/data/pictionary/animeHints';
-import type { AnimeHint } from '@/data/pictionary/animeHints';
-import { useSendPublicScreen } from '@/hooks/pictionary/useSendPublicScreen';
+import { useWaitingPublicScreen } from '@/hooks/pictionary/useWaitingPublicScreen';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { isDeckWorthy, isInDeck } from '@/lib/pictionary/animeDeck';
 import { DEFAULT_ANIME_FILTERS } from '@/lib/pictionary/animeFilters';
 import type { AnimeFilters } from '@/lib/pictionary/animeFilters';
-import { PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
+import { BACK_TO_GAME, buildAnimeHintsUrl } from '@/lib/pictionary/buildPictionaryUrls';
 import { hasTooManyWords } from '@/lib/pictionary/hintShape';
-import { loadPictionarySettings } from '@/lib/pictionary/pictionarySettings';
-import { getScreenStatus, openPublicScreen } from '@/lib/pictionary/publicScreen';
-import type { PublicScreenState } from '@/lib/pictionary/publicScreen';
-import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
+import { getCatalogFailedState, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import { SEARCH_TIP, searchAnime } from '@/lib/pictionary/searchAnime';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Progress from '@/materials/basics/Progress/Progress';
 import Spinner from '@/materials/basics/Spinner/Spinner';
@@ -38,7 +33,6 @@ import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptySta
 import AnimeLibraryPoster from '@/materials/dashboard/pictionary/AnimeLibraryPoster/AnimeLibraryPoster';
 import { getHintTag } from '@/materials/dashboard/pictionary/AnimePoster/AnimePoster';
 import AnimeRow from '@/materials/dashboard/pictionary/AnimeRow/AnimeRow';
-import HintEditor from '@/materials/dashboard/pictionary/HintEditor/HintEditor';
 import PictionaryBar from '@/materials/dashboard/pictionary/PictionaryBar/PictionaryBar';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
@@ -68,7 +62,7 @@ type LibraryAnime = {
 	anime: CatalogAnime;
 	// Its place among the best known on AniList, from 1: the catalog holds the anime by popularity.
 	rank: number;
-	// How many of its own hand-written hints it has, from 0 to 3: the ones its hints dialog changes.
+	// How many of its own hand-written hints it has, from 0 to 3: the ones the page of its hints changes.
 	hintCount: number;
 	group: AnimeLibraryGroup;
 	// Whether one of its own hints has more than six words, written before that rule.
@@ -152,16 +146,6 @@ const LONG_HINT_TAG: TagProps = {
 	tone: 'yellow',
 	icon: 'warning',
 };
-
-// The way back in the bar.
-const BACK_TO_GAME: ButtonProps = {
-	icon: 'arrow-left',
-	ariaLabel: 'Terug naar het spel',
-	url: PICTIONARY_URL,
-};
-
-// What the "Publieksscherm" shows while the library is open: the wait between rounds.
-const WAITING_SCREEN: PublicScreenState = { phase: 'waiting' };
 
 // The library searches every kind of anime, and keeps those the stack may deal.
 const SEARCH_FILTERS: AnimeFilters = {
@@ -440,8 +424,9 @@ type AnimeLibraryItemsProps = {
 	view: AnimeLibraryView;
 	// Whether the viewer may change the hints: only then does an anime open.
 	canEdit: boolean;
-	// Called with the anime that is opened.
-	onChoose: (anime: CatalogAnime) => void;
+	// The library's choices from its address, which each anime's link carries to the page of its hints for the way
+	// back.
+	libraryParams: URLSearchParams;
 };
 
 // The anime as a grid of posters, each at its place on AniList with its hints as dots, or as a list of rows with its
@@ -450,7 +435,7 @@ const AnimeLibraryItems = ({
 	items,
 	view,
 	canEdit,
-	onChoose,
+	libraryParams,
 }: AnimeLibraryItemsProps) => {
 	if (view === 'list') {
 		return (
@@ -460,8 +445,8 @@ const AnimeLibraryItems = ({
 						key={item.anime.mal_id}
 						anime={item.anime}
 						tags={item.hasLongHint ? [getHintTag(item.hintCount), LONG_HINT_TAG] : [getHintTag(item.hintCount)]}
+						url={buildAnimeHintsUrl(item.anime.mal_id, libraryParams)}
 						disabled={!canEdit}
-						onChoose={onChoose}
 					/>
 				))}
 			</ul>
@@ -477,8 +462,8 @@ const AnimeLibraryItems = ({
 						rank={item.rank}
 						hintCount={item.hintCount}
 						tags={item.hasLongHint ? [LONG_HINT_TAG] : []}
+						url={buildAnimeHintsUrl(item.anime.mal_id, libraryParams)}
 						disabled={!canEdit}
-						onChoose={onChoose}
 					/>
 				</li>
 			))}
@@ -491,14 +476,9 @@ const AnimeLibraryPage = () => {
 	const { modules } = useDashboard();
 	const catalogAndHints = useAnimeCatalogAndHints();
 	const loaded = catalogAndHints.data;
-	const saveHints = useSaveAnimeHints();
 	const [choices, setChoices] = useState(() => readLibraryChoices(searchParams));
 	const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-	// The anime whose hints are open.
-	const [editedAnime, setEditedAnime] = useState<CatalogAnime | null>(null);
-	const [settings] = useState(loadPictionarySettings);
-	const isDrawingOnScreen = settings.drawingPlace === 'screen';
-	const isScreenConnected = useSendPublicScreen(WAITING_SCREEN, null, isDrawingOnScreen);
+	const screen = useWaitingPublicScreen();
 	// Locking the anime protects nothing; the database refuses a save from anyone without edit access to "Apps".
 	const canEdit = hasEditAccess(modules, 'apps');
 	// The search runs in the background on the text typed last, so the field keeps up with every key.
@@ -529,24 +509,13 @@ const AnimeLibraryPage = () => {
 		setVisibleCount(PAGE_SIZE);
 	};
 
-	const handleHintsSave = (hints: AnimeHint[]) => {
-		if (!editedAnime) {
-			return;
-		}
-
-		saveHints.mutate({
-			anime: editedAnime,
-			hints,
-		}, { onSuccess: () => setEditedAnime(null) });
-	};
-
 	return (
 		<div className="pictionary-frame anime-library">
 			<div className="pictionary-frame-sheet">
 				<PictionaryBar
 					action={BACK_TO_GAME}
-					screenStatus={getScreenStatus(isDrawingOnScreen, isScreenConnected, WAITING_SCREEN, null)}
-					onScreenOpen={isDrawingOnScreen ? openPublicScreen : undefined}
+					screenStatus={screen.status}
+					onScreenOpen={screen.onOpen}
 				/>
 				<main className="anime-library-main">
 					<AnimeLibraryHead items={libraryAnime} />
@@ -555,18 +524,7 @@ const AnimeLibraryPage = () => {
 						counts={loaded ? groupCounts : undefined}
 						onChoicesChange={changeChoices}
 					/>
-					{hasFailed && (
-						<EmptyState
-							title="De animes laden niet"
-							text="Controleer de wifi van de stand en probeer het opnieuw. Wat al geladen was, blijft bewaard."
-							icon="rotate"
-							action={{
-								value: 'Opnieuw',
-								icon: 'rotate',
-								onClick: catalogAndHints.refetch,
-							}}
-						/>
-					)}
+					{hasFailed && <EmptyState {...getCatalogFailedState(catalogAndHints.refetch)} />}
 					{!loaded && !hasFailed && <Spinner ariaLabel="De bibliotheek laadt" />}
 					{loaded && items.length === 0 && <EmptyState {...getEmptyState(choices.group, searchedText, found.length)} />}
 					{items.length > 0 && (
@@ -574,7 +532,7 @@ const AnimeLibraryPage = () => {
 							items={items.slice(0, visibleCount)}
 							view={choices.view}
 							canEdit={canEdit}
-							onChoose={setEditedAnime}
+							libraryParams={searchParams}
 						/>
 					)}
 					{visibleCount < items.length && (
@@ -586,17 +544,6 @@ const AnimeLibraryPage = () => {
 					)}
 				</main>
 			</div>
-			{editedAnime && loaded && (
-				<HintEditor
-					key={editedAnime.mal_id}
-					open
-					anime={editedAnime}
-					hints={loaded.hintList.hints[String(editedAnime.mal_id)] ?? null}
-					isPending={saveHints.isPending}
-					onConfirm={handleHintsSave}
-					onClose={() => setEditedAnime(null)}
-				/>
-			)}
 		</div>
 	);
 };

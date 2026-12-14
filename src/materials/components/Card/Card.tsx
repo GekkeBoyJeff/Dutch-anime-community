@@ -1,14 +1,16 @@
-// Card is one part of a page: a head with its title and a link or one button beside it, and under it what the page
-// puts in, on a surface of its own or, plain, without one. Alone in a Column, or alone in a Stack that stands alone in
-// one, it fills the column's height, so cards side by side end level.
+// Card is one part of a page: a head with its title, a short grey note, and a link or one button beside it, and under
+// it what the page puts in, on a surface of its own or, plain, without one. Alone in a Column, or alone in a Stack that
+// stands alone in one, it fills the column's height, so cards side by side end level.
 // A consumer can set --card-padding on the card for other space inside it, --card-content-gap for other space between
 // the things it holds, --card-content-flex (1) to let what it holds fill the card's height, so a line can stand at its
-// bottom, --card-head-display (none) to hide the head at a width where the page does not want it, --card-background
+// bottom, --card-head-display (none) to hide the head at a width where the page does not want it,
+// --card-head-padding for space around the head alone (a card whose content runs to its edges), --card-background
 // for another surface of the standard card, such as the colorset's card colour (white) where it stands on the page
 // colour, and --card-line for the colour of the thin line around it (transparent for none, at a width where the card
 // has no surface); otherwise the design system's card padding, Card's own gap, the colorset's background and its border
-// colour apply, what it holds takes only its own height, and the head shows. In the inset card the surface is the
-// positioning context of what it holds, so a link stretched over it covers the surface, not the head.
+// colour apply, what it holds takes only its own height, and the head shows, with no space of its own around it. In
+// the inset card the surface is the positioning context of what it holds, so a link stretched over it covers the
+// surface, not the head.
 
 import type { ReactNode } from 'react';
 
@@ -32,6 +34,8 @@ export type CardProps = {
 	variant?: CardVariant;
 	// The title in the head, an h2. Defaults to none.
 	title?: string;
+	// A short grey note on the right of the head, beside the title ("In een ronde", "34 rondes"). Defaults to none.
+	note?: string;
 	// A text link with an arrow on the right of the head, to where the card's subject continues ("Agenda"). A card has
 	// a link or an action, not both. Defaults to none.
 	link?: SectionHeadLink;
@@ -75,6 +79,7 @@ const getHeadSize = (variant: CardVariant | undefined): TitleProps['size'] => {
 const Card = ({
 	variant,
 	title,
+	note,
 	link,
 	action,
 	ariaLabel,
@@ -90,7 +95,7 @@ const Card = ({
 		aria-label={ariaLabel ?? title}
 	>
 		<div className="card-body">
-			{(title || link || action) && (
+			{(title || note || link || action) && (
 				<div className="card-head">
 					{title && (
 						<Title
@@ -99,6 +104,7 @@ const Card = ({
 							element="h2"
 						/>
 					)}
+					{note && <p className="body is-small card-note">{note}</p>}
 					{link && (
 						<Link
 							value={link.value}

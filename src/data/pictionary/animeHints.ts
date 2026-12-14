@@ -119,9 +119,9 @@ type AnimeHintsSave = {
 	hints: AnimeHint[];
 };
 
-// Saves one anime's hints from the library ("Opslaan" in the hint editor), with a toast when it fails. The list with
-// these hints goes into the cache and on the device, so the game and the stack use them at once without loading every
-// hint again.
+// Saves one anime's hints from the library ("Opslaan" on the page of its hints), with a toast when it fails. The list
+// with these hints goes into the cache and on the device, so the game and the stack use them at once without loading
+// every hint again.
 export const useSaveAnimeHints = () => {
 	const queryClient = useQueryClient();
 	const { queryKey } = animeHintsQuery();

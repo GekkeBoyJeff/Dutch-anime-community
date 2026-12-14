@@ -29,6 +29,15 @@
 			align-items: center;
 			justify-content: space-between;
 			gap: spacing(l);
+			padding: var(--card-head-padding, 0);
+
+			&:has(.card-note) {
+				align-items: baseline;
+			}
+
+			.card-note {
+				color: $color-tertiary;
+			}
 		}
 
 		.card-content {

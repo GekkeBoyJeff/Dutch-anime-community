@@ -1,13 +1,13 @@
-// Storybook stories for HintEditor: the three saved hints of Attack on Titan, the last one written before the six-word
-// rule, so it shows how many words it has too many (Default), and One Piece, which has no hints yet (NewAnime).
+// Storybook stories for HintFields: the hints of Spy x Family with its first hint written, a character in four words,
+// and two rows that wait for the next ones (Default). The fields stay as the args hold them: the page that places them
+// keeps what is typed.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import type { AnimeHint } from '@/data/pictionary/animeHints';
-import { ATTACK_ON_TITAN, ONE_PIECE } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
 
-import HintEditor from './HintEditor';
+import HintFields, { EMPTY_HINT_DRAFT } from './HintFields';
 
 // The hand-written hints of the four series of the stack, by MAL id, as the column pictionary_anime.hints holds them.
 // The third of Attack on Titan has more than six words, as a hint written before that rule may.
@@ -70,43 +70,37 @@ export const PICTIONARY_HINTS: Record<string, AnimeHint[]> = {
 	],
 };
 
-const meta: Meta<typeof HintEditor> = {
-	title: 'Dashboard/Pictionary/HintEditor',
-	component: HintEditor,
-	// Shared data, not a story: the library, a round and the game's page use the same hints.
+const meta: Meta<typeof HintFields> = {
+	title: 'Dashboard/Pictionary/HintFields',
+	component: HintFields,
+	// Shared data, not a story: the library, the page of one anime's hints, a round and the game's page use the same
+	// hints.
 	excludeStories: ['PICTIONARY_HINTS'],
 	parameters: {
 		layout: 'padded',
 		fullScreenTool: true,
+		column: 6,
 		docs: {
 			description: {
-				component: 'The dialog in which someone at the stand writes the hints of one anime: one to three, each a kind and at most six words, with the words counted as they are typed. It saves once every hint has a kind and keeps the rules; a text written before the six-word rule shows what is too long. The page saves.',
-			},
-			story: {
-				inline: false,
-				height: '40rem',
+				component: 'The hints of one anime of Anime Pictionary as rows to fill in and order: each row its number, its kind with the kind\'s icon, and what to draw with how many words it has (at most six), dragged by its grip, or moved with the arrow keys on it, into another order. A filled row is emptied with ×, and goes last; a text written before the six-word rule says it is too long. The page keeps what is typed and saves it.',
 			},
 		},
 	},
 	args: {
-		open: true,
-		anime: ATTACK_ON_TITAN,
-		hints: PICTIONARY_HINTS[ATTACK_ON_TITAN.mal_id] ?? null,
-		isPending: false,
-		onConfirm: fn(),
-		onClose: fn(),
+		items: [
+			{
+				kind: 'character',
+				text: 'Anya met haar pinda’s',
+			},
+			EMPTY_HINT_DRAFT,
+			EMPTY_HINT_DRAFT,
+		],
+		onItemsChange: fn(),
 	},
 };
 
 export default meta;
 
-type Story = StoryObj<typeof HintEditor>;
+type Story = StoryObj<typeof HintFields>;
 
 export const Default: Story = {};
-
-export const NewAnime: Story = {
-	args: {
-		anime: ONE_PIECE,
-		hints: null,
-	},
-};

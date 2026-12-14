@@ -1,0 +1,115 @@
+.hint-fields {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xs);
+
+	.hint-fields-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(s);
+		padding: spacing(s);
+		border-radius: $rounded-s;
+		background-color: $control;
+		box-shadow: inset 0 0 0 $line $border;
+		transition:
+			box-shadow $speed $ease,
+			transform $speed-fast $ease;
+
+		@include bp(tablet) {
+			flex-wrap: nowrap;
+		}
+
+		&.is-empty {
+			background-color: $card;
+		}
+
+		&.is-dragging {
+			z-index: $z-base;
+			box-shadow: $shadow-large;
+		}
+
+		.hint-fields-grip {
+			display: flex;
+			flex: none;
+			padding-block: spacing(s);
+			border-radius: $rounded-xs;
+			color: $color-tertiary;
+			cursor: grab;
+			touch-action: none;
+
+			@include interactive {
+				color: $color;
+			}
+		}
+
+		.hint-fields-number {
+			display: flex;
+			flex: none;
+			align-items: center;
+			justify-content: center;
+			inline-size: 1.75rem;
+			block-size: 1.75rem;
+			border-radius: $rounded-full;
+			background-color: $tag;
+			@include type(caption);
+			font-weight: $weight-semibold;
+		}
+
+		> .select {
+			flex: none;
+			inline-size: auto;
+		}
+
+		> .field {
+			flex: 1 1 100%;
+			order: 1;
+			min-inline-size: 0;
+
+			@include bp(tablet) {
+				flex-basis: 0;
+				order: 0;
+			}
+		}
+
+		.hint-fields-input {
+			position: relative;
+			display: flex;
+			align-items: center;
+
+			&.has-count {
+				.text-input {
+					padding-inline-end: 7.5rem;
+				}
+			}
+
+			.hint-fields-count {
+				position: absolute;
+				inset-inline-end: spacing(m);
+				color: $color-tertiary;
+				font-weight: $weight-regular;
+				white-space: nowrap;
+				pointer-events: none;
+			}
+		}
+
+		.hint-fields-remove {
+			display: flex;
+			flex: none;
+			margin-inline-start: auto;
+			padding: spacing(m);
+			border-radius: $rounded-full;
+			background-color: $tag;
+			color: $color-secondary;
+
+			@include bp(tablet) {
+				margin-inline-start: 0;
+			}
+
+			@include interactive {
+				background-color: $status-error;
+				color: $status-error-text;
+			}
+		}
+	}
+}
