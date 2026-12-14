@@ -1,144 +1,107 @@
-// What: reads the team for the TeamGrid block from the roles: one card per person, with the role under it and the group
-// it stands in, and keeps what the editor wrote under each card ("Waar ze voor zijn"). loadTeamPeople gives the same
-// people on their own, and loadTeamFaces the first five faces for a card in the menu bar that asks for them
-// (hasTeamFaces), the same people Het team shows.
+// What: reads the team from the roles for the blocks that show it (TeamCollageHeader and TeamList): one person each,
+// with their member card, the group they stand in, their role and the roles of the site they hold besides it.
+// loadTeamPeople gives the same people on their own, and loadTeamFaces the first five faces for a card in the menu bar
+// that asks for them (hasTeamFaces), the same people Het team shows.
 // Why: the site is built ahead of time, so the team shows who has which rank at the build; the page editor's preview
-// reads the same in the browser. team_members() gives the cards, because the build (anon) may not read the members
-// table.
+// reads the same in the browser. team_members() gives the people, because the build (anon) may not read the members
+// table. What a person wrote about themselves under "Jij › Gegevens" comes with them; what each role does is written
+// in the page editor, in TeamList.
 // Use: `load: loadTeam` in contentBlocks.ts. Once per page, the site and the preview run
-// `const fill = await loadTeam(supabase);`, then `fill(block.props)` for each TeamGrid block.
+// `const fill = await loadTeam(supabase);`, then `fill(block.props)` for each block that shows the team.
 // `const team = await loadTeamPeople(supabase);` for the people alone;
 // `const teamFaces = await loadTeamFaces(supabase);` with the menu bar, at the build and in the preview.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { getCardBannerUrl } from '@/data/members/cardBanners';
+import { getRoleName } from '@/lib/access/internalRoles';
+import type { InternalRole, RoleKey } from '@/lib/access/internalRoles';
 import type { BlockLoader } from '@/lib/content/pageVersion';
-import { getTeamGroup } from '@/lib/members/getTeamGroup';
+import { RANK_LABELS } from '@/lib/dashboardModules';
+import { getTeamGroup, TEAM_GROUP_TITLES } from '@/lib/members/getTeamGroup';
+import type { TeamGroup } from '@/lib/members/getTeamGroup';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { MemberCardProps, MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
-import type { TeamPerson, TeamGridProps } from '@/materials/contentBlocks/TeamGrid/TeamGrid';
-import type { Database, Enums } from '@/types/database.types';
+import type { Database } from '@/types/database.types';
 
 type TeamRow = Database['public']['Functions']['team_members']['Returns'][number];
 
-// How a rank shows in the team: its card, the name on the card and the role under the card.
-type RankInTeam = {
-	card: MemberCardRank;
-	cardLabel: string;
+// One person of the team, as the blocks that show the team get them.
+export type TeamPerson = {
+	// Their member card: face, name, username, rank, what they wrote about themselves and their group at its foot.
+	card: MemberCardProps;
+	// The group they stand in.
+	group: TeamGroup;
+	// Their role in the team: their rank ('oyabun'), or for someone in "De site" their internal role ('editor').
+	roleKey: RoleKey;
+	// The name of that role: 'Oyabun', 'Redacteur'.
 	role: string;
+	// The roles of the site they hold besides it ('editor'), shown as "Ook redacteur". Defaults to none.
+	extraRoles: InternalRole[];
 };
 
-const RANKS_IN_TEAM: Record<Enums<'member_rank'>, RankInTeam> = {
-	member: {
-		card: 'member',
-		cardLabel: 'Lid',
-		role: 'Lid',
-	},
-	stand_staff: {
-		card: 'stand-staff',
-		cardLabel: 'Standcrew',
-		role: 'Stand-staff',
-	},
-	event_manager: {
-		card: 'event-manager',
-		cardLabel: 'Eventmanager',
-		role: 'Event manager',
-	},
-	trial_yakuza: {
-		card: 'trial-yakuza',
-		cardLabel: 'Trial yakuza',
-		role: 'Trial yakuza',
-	},
-	yakuza: {
-		card: 'yakuza',
-		cardLabel: 'Yakuza',
-		role: 'Yakuza',
-	},
-	head_yakuza: {
-		card: 'head-yakuza',
-		cardLabel: 'Hoofd yakuza',
-		role: 'Hoofd yakuza',
-	},
-	oyabun: {
-		card: 'oyabun',
-		cardLabel: 'Oyabun',
-		role: 'Oyabun',
-	},
-};
-
-// One person of the team as their card shows them, in their group (getTeamGroup). Someone in "De site" has their site
-// role under their card (a redacteur's card can be a stand-staff card); everyone else the role of their rank.
-const toTeamPerson = (row: TeamRow, media: MediaProps | undefined): TeamPerson => {
-	const rank = RANKS_IN_TEAM[row.rank];
-	const group = getTeamGroup(row.rank, row.site_roles);
-	const card: MemberCardProps = {
-		rank: rank.card,
-		rankLabel: rank.cardLabel,
-		name: row.name,
-		handle: `@${row.handle}`,
-		favoriteAnime: row.favourite_anime ?? '',
-		visits: row.visits,
-		// The photo on their card; without one (or when they keep theirs hidden) the card shows Amelia.
-		photoUrl: row.photo_url ?? undefined,
-		// What they wrote about themselves, for the back of their card. The function gives null when they wrote nothing.
-		about: row.about ?? undefined,
-	};
-
-	if (group === 'site') {
-		return {
-			card,
-			role: row.site_roles.includes('web_developer') ? 'Web-developer' : 'Redacteur',
-			group,
-			media,
-		};
+// The role someone has in the team. Someone in "De site" has no rank in the team, so their role is the site role they
+// hold, the web developer's first; everyone else has the role of their rank.
+const getRoleKey = (row: TeamRow, group: TeamGroup): RoleKey => {
+	if (group !== 'site') {
+		return row.rank;
 	}
 
+	return row.site_roles.includes('web_developer') ? 'web_developer' : 'editor';
+};
+
+// One person of the team as the blocks show them, in their group (getTeamGroup).
+const toTeamPerson = (row: TeamRow): TeamPerson | undefined => {
+	const group = getTeamGroup(row.rank, row.site_roles);
+
+	// team_members() gives only people who are in the team, and they all have a group; this keeps TypeScript sure of it.
+	if (!group) {
+		return undefined;
+	}
+
+	const roleKey = getRoleKey(row, group);
+
 	return {
-		card,
-		role: rank.role,
+		card: {
+			// The database writes ranks with an underscore (head_yakuza), the card with a hyphen (head-yakuza).
+			rank: row.rank.replace('_', '-') as MemberCardRank,
+			rankLabel: RANK_LABELS[row.rank],
+			name: row.name,
+			handle: `@${row.handle}`,
+			favoriteAnime: row.favourite_anime ?? '',
+			visits: row.visits,
+			teamGroup: TEAM_GROUP_TITLES[group],
+			// The photo on their card; without one (or when they keep theirs hidden) the card shows Amelia.
+			photoUrl: row.photo_url ?? undefined,
+			// What they wrote about themselves under "Jij › Gegevens". The function gives null when they wrote nothing.
+			about: row.about ?? undefined,
+		},
 		group,
-		media,
+		roleKey,
+		role: getRoleName(roleKey),
+		extraRoles: row.site_roles.filter((role) => role !== roleKey),
 	};
 };
 
-// The team with what the editor wrote under each card. The editor sets "Waar ze voor zijn" per person; those points
-// stay with the person by their Discord handle. Someone new in the team gets the points of a person with the same
-// rank, until the editor writes their own.
-const addResponsibilities = (team: TeamPerson[], stored: TeamPerson[]): TeamPerson[] => team.map((person) => {
-	const samePerson = stored.find((storedPerson) => storedPerson.card.handle === person.card.handle);
-	const sameRank = stored.find((storedPerson) => storedPerson.card.rank === person.card.rank);
-
-	return {
-		...person,
-		responsibilities: (samePerson ?? sameRank)?.responsibilities,
-	};
-});
-
-// The team as their cards show them, the highest rank first.
+// The team as the blocks show them, the highest rank first.
 export const loadTeamPeople = async (supabase: SupabaseClient<Database>): Promise<TeamPerson[]> => {
 	const { data } = await supabase.rpc('team_members').throwOnError();
+	const people: TeamPerson[] = [];
 
-	return data.map((row) => {
-		// team_members() gives the banner's path only when it is switched on. The bucket card-banners is public.
-		const banner = row.banner_path
-			? { src: getCardBannerUrl(row.banner_path, supabase) }
-			: undefined;
+	for (const row of data) {
+		const person = toTeamPerson(row);
 
-		return toTeamPerson(row, banner);
-	});
+		if (person) {
+			people.push(person);
+		}
+	}
+
+	return people;
 };
 
 export const loadTeam: BlockLoader = async (supabase) => {
 	const team = await loadTeamPeople(supabase);
 
-	return (props) => {
-		// What the editor stored in the block: the TeamGrid block's own props, as JSON.
-		const { items = [] } = props as unknown as TeamGridProps;
-
-		return { items: addResponsibilities(team, items) };
-	};
+	return () => ({ items: team });
 };
 
 // The card has room for one row of five faces; the whole team is one click away, on Het team.

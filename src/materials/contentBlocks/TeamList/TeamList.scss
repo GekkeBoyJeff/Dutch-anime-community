@@ -1,0 +1,198 @@
+.team-list {
+	> .container > .columns {
+		row-gap: spacing(xl);
+
+		&:not(:first-child) {
+			margin-block-start: $section-head-gap;
+			padding-block-start: $section-head-gap;
+			border-block-start: $line solid $border-strong;
+		}
+
+		.team-list-head {
+			@include bp(desktop) {
+				padding-inline-end: spacing(xl);
+			}
+
+			.team-list-count {
+				color: $color-tertiary;
+			}
+
+			> .title {
+				margin-block-start: spacing(m);
+			}
+
+			.team-list-text {
+				max-inline-size: 20rem;
+				margin-block-start: spacing(m);
+				color: $color-secondary;
+			}
+
+			.columns {
+				row-gap: spacing(l);
+				margin-block-start: spacing(xl);
+				padding-block-start: spacing(xl);
+				border-block-start: $line solid $border-strong;
+
+				@include bp(desktop) {
+					max-inline-size: 20rem;
+				}
+
+				.team-list-points {
+					margin-block-start: spacing(xs);
+					color: $color-secondary;
+
+					.team-list-point {
+						position: relative;
+						padding-inline-start: spacing(l);
+
+						& + .team-list-point {
+							margin-block-start: spacing(xs);
+						}
+
+						&::before {
+							content: '';
+							position: absolute;
+							inset-block-start: spacing(s);
+							inset-inline-start: spacing(xs);
+							inline-size: 0.3125rem;
+							aspect-ratio: 1;
+							border-radius: $rounded-full;
+							background-color: $color-tertiary;
+						}
+					}
+				}
+			}
+		}
+
+		.team-list-person {
+			position: relative;
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(m);
+			padding: spacing(m);
+			border-radius: $card-radius;
+			background-color: $card;
+			box-shadow: $card-shadow;
+			transition:
+				translate $speed $ease,
+				box-shadow $speed $ease;
+
+			@include bp(tablet) {
+				gap: spacing(l);
+			}
+
+			@media (hover: hover) {
+				&:hover {
+					z-index: $z-base;
+					translate: 0 $lift-card;
+					box-shadow: $card-shadow-hover;
+
+					.team-list-balloon {
+						display: flex;
+					}
+				}
+			}
+
+			&:has(.team-list-open:focus-visible) {
+				z-index: $z-base;
+
+				.team-list-balloon {
+					display: flex;
+				}
+			}
+
+			> .media {
+				--media-radius: #{$rounded-s};
+				flex: none;
+				inline-size: 5rem;
+
+				@include bp(tablet) {
+					inline-size: 6rem;
+				}
+			}
+
+			.team-list-words {
+				flex: 1;
+				min-inline-size: 0;
+				padding-block-start: spacing(xs);
+
+				.team-list-role {
+					margin-block-start: spacing(xs);
+					color: $color-secondary;
+				}
+
+				.team-list-about {
+					display: -webkit-box;
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 2;
+					overflow: hidden;
+					margin-block-start: spacing(s);
+				}
+			}
+
+			.team-list-balloon {
+				position: absolute;
+				inset-inline: 0;
+				inset-block-end: calc(100% + #{spacing(m)});
+				z-index: $z-base;
+				display: none;
+				flex-direction: column;
+				gap: spacing(m);
+				padding: spacing(l);
+				border-radius: $rounded-s;
+				background-color: $selected;
+				box-shadow: $shadow-xlarge;
+				color: $on-selected;
+				cursor: default;
+
+				&::after {
+					content: '';
+					position: absolute;
+					inset-block-end: -0.375rem;
+					inset-inline-start: spacing(3xl);
+					inline-size: 0.875rem;
+					aspect-ratio: 1;
+					border-radius: 0.1875rem;
+					background-color: $selected;
+					rotate: 45deg;
+				}
+
+				.team-list-balloon-role {
+					padding-block-start: spacing(m);
+					border-block-start: $line solid color-mix(in srgb, #{$on-selected} 16%, transparent);
+
+					.team-list-balloon-points {
+						margin-block-start: spacing(xs);
+						color: color-mix(in srgb, #{$on-selected} 85%, transparent);
+
+						.team-list-balloon-point {
+							position: relative;
+							padding-inline-start: spacing(m);
+
+							&::before {
+								content: '';
+								position: absolute;
+								inset-block-start: spacing(s);
+								inset-inline-start: 0.125rem;
+								inline-size: 0.25rem;
+								aspect-ratio: 1;
+								border-radius: $rounded-full;
+								background-color: color-mix(in srgb, #{$on-selected} 60%, transparent);
+							}
+						}
+					}
+				}
+
+				.team-list-balloon-hint {
+					color: color-mix(in srgb, #{$on-selected} 70%, transparent);
+				}
+			}
+
+			.team-list-open {
+				position: absolute;
+				inset: 0;
+				border-radius: $card-radius;
+			}
+		}
+	}
+}
