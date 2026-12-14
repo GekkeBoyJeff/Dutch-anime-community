@@ -129,6 +129,7 @@
 				gap: spacing(s);
 
 				.mail-closing-preview-view-as-label {
+					flex: none;
 					color: $color-tertiary;
 					font-weight: $weight-regular;
 				}
