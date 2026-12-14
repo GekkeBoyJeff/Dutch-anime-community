@@ -1,8 +1,9 @@
 // Anime Pictionary's rounds of today on this device, kept in the browser's IndexedDB: each with its number of the day,
-// the anime, how it ended and a small picture of its drawing. The game shows them beside the stack ("Vandaag
-// getekend"), numbers a round after them and counts them on its last screen, and the "Publieksscherm" shows them
-// between rounds. They never leave the device, so they need no internet and no access; a new day, in Dutch time,
-// starts empty, and its first round takes the place of the day before.
+// the anime (for a round without a card, the one the player named, also after it ended), how it ended and a small
+// picture of its drawing. The game shows them beside the stack ("Vandaag getekend"), numbers a round after them and
+// counts them on its last screen, and the "Publieksscherm" shows them between rounds. They never leave the device, so
+// they need no internet and no access; a new day, in Dutch time, starts empty, and its first round takes the place of
+// the day before.
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { createStore, get, update } from 'idb-keyval';
@@ -16,9 +17,9 @@ import type { TodayDrawing } from '@/materials/dashboard/pictionary/TodayDrawing
 type TodayRound = {
 	// Its number of the day on this device, from 1.
 	number: number;
-	// The MAL id of the anime, or null for a round without one.
+	// The MAL id of the anime, or null for a round without a card whose anime the player did not name.
 	malId: number | null;
-	// The anime's title as the game shows it.
+	// The anime's title as the game shows it, or "Zelf bedacht" for a round without an anime.
 	title: string;
 	// The seconds it took to guess, or null when nobody guessed it.
 	guessedAfterSeconds: number | null;
@@ -36,9 +37,9 @@ type TodayRound = {
 type EndedRound = {
 	// Its number of the day on this device, which it got when its time started.
 	number: number;
-	// The MAL id of the anime, or null for a round without one.
+	// The MAL id of the anime, or null for a round without a card whose anime the player did not name.
 	malId: number | null;
-	// The anime's title as the game shows it.
+	// The anime's title as the game shows it, or "Zelf bedacht" for a round without an anime.
 	title: string;
 	// The seconds it took to guess, or null when nobody guessed it.
 	guessedAfterSeconds: number | null;
@@ -48,6 +49,20 @@ type EndedRound = {
 	picture: string | null;
 	// When it ended.
 	endedAt: Date;
+};
+
+// The anime the player named for a round without a card after it ended, and which round of which day that was.
+type NamedTodayRound = {
+	// The round's number of the day.
+	number: number;
+	// When the round ended, for the day it was kept in.
+	endedAt: Date;
+	// The MAL id of the anime.
+	malId: number;
+	// The anime's title as the game shows it.
+	title: string;
+	// The address of the anime's cover; null when the anime has none.
+	picture: string | null;
 };
 
 // What the device keeps: the day, as getDutchDay writes it ("2026-12-14"), and its rounds in the order they ended.
@@ -175,6 +190,28 @@ export const addTodayRound = async (round: EndedRound): Promise<TodayDrawing[]> 
 	return toTodayDrawings(dayRounds);
 };
 
+// Gives a round without a card the anime the player named after it ended: its title, and its cover for a round drawn on
+// paper. Returns the rounds of its day as "Vandaag getekend" shows them, the last one first.
+export const nameTodayRound = async (named: NamedTodayRound): Promise<TodayDrawing[]> => {
+	await update<StoredRounds | undefined>(ROUNDS_KEY, (stored) => stored && {
+		...stored,
+		rounds: stored.rounds.map((round) => {
+			if (round.number !== named.number) {
+				return round;
+			}
+
+			return {
+				...round,
+				malId: named.malId,
+				title: named.title,
+				picture: named.picture,
+			};
+		}),
+	}, roundsStore);
+
+	return loadTodayRounds(getDutchDay(named.endedAt));
+};
+
 // Keeps the round that ends in the rounds of its day (the game calls it when a round ends). The round goes into that
 // day's list in the cache at once, so "Vandaag getekend" and the count on the last screen show it straight away, and
 // the list the device kept replaces it once it is kept. Without a toast: today's rounds are extra, so a device that
@@ -193,6 +230,23 @@ export const useAddTodayRound = () => {
 		},
 		onSuccess: (todayDrawings, round) => {
 			const { queryKey } = todayRoundsQuery(getDutchDay(round.endedAt));
+
+			queryClient.setQueryData(queryKey, todayDrawings);
+		},
+	});
+};
+
+// Names the anime of a round without a card after it ended (the game calls it when the player names it on the last
+// screen), and puts the rounds of its day in the cache, so "Vandaag getekend" shows the anime at once. Without a toast
+// and without a network, as useAddTodayRound.
+export const useNameTodayRound = () => {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		networkMode: 'always',
+		mutationFn: nameTodayRound,
+		onSuccess: (todayDrawings, named) => {
+			const { queryKey } = todayRoundsQuery(getDutchDay(named.endedAt));
 
 			queryClient.setQueryData(queryKey, todayDrawings);
 		},

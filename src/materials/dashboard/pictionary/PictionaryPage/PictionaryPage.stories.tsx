@@ -78,7 +78,7 @@ const meta: Meta<typeof PictionaryPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Anime Pictionary", a full-screen tool for the stand: a player picks an anime from a stack or a search, draws one of its three hints on paper or on this screen, and the audience guesses which anime it is. It keeps its settings and the hints on the device and the round in the tab; its bar links to the library, where the hints are written.',
+				component: '"Anime Pictionary", a full-screen tool for the stand: a player picks an anime from a stack or a search, or an idea of their own without a card, draws one of its three hints on paper or on this screen, and the audience guesses which anime it is. It keeps its settings and the hints on the device and the round in the tab; its bar links to the library, where the hints are written.',
 			},
 			story: {
 				inline: false,

@@ -1,7 +1,7 @@
 // Storybook stories for AnimeChooser: "Wat ga je tekenen?" with the stack of four series, card 1 of 4, the search, the
-// kind, the season and the genres, and beside it four drawings of today (Default). Typing searches the story's six
-// anime, each with how many hints it has. Without `loaded` and `items` (in the controls) it shows the stack that is
-// still shuffled, and with `isCatalogFailed` the anime that did not load.
+// kind, the season and the genres, and beside it "Zelf iets bedenken" and four drawings of today (Default). Typing
+// searches the story's six anime, each with how many hints it has. Without `loaded` and `items` (in the controls) it
+// shows the stack that is still shuffled, and with `isCatalogFailed` the anime that did not load.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -21,7 +21,7 @@ const meta: Meta<typeof AnimeChooser> = {
 		fullScreenTool: true,
 		docs: {
 			description: {
-				component: 'The screen of Anime Pictionary where a player chooses what to draw: the stack to browse, or a search that turns the stack into the anime it found; above it the search, the kind, the season and the genres (on a phone the search and the filters behind two buttons), and beside the stack the drawings of today\'s rounds.',
+				component: 'The screen of Anime Pictionary where a player chooses what to draw: the stack to browse, or a search that turns the stack into the anime it found; above it the search, the kind, the season and the genres (on a phone the search and the filters behind two buttons), and beside the stack "Zelf iets bedenken", a round without a card, and the drawings of today\'s rounds.',
 			},
 			story: {
 				inline: false,
@@ -52,6 +52,7 @@ const meta: Meta<typeof AnimeChooser> = {
 		onNext: fn(),
 		onPrevious: fn(),
 		onChoose: fn(),
+		onOwnIdea: fn(),
 		onCatalogRetry: fn(),
 	},
 };

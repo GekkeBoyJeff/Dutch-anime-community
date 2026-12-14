@@ -1,11 +1,14 @@
-// AnimeRow is one anime in the library's list: its cover, its title and facts, its labels (how far its hints are), and
-// an arrow; pressing it opens the anime.
+// AnimeRow is one anime in a list to choose from, in the library or under the field that names an anime: its cover, its
+// title and facts, its labels (how far its hints are), and an arrow; pressing it opens or chooses the anime. The row
+// that Enter chooses stands out and shows the Enter key instead of the arrow.
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
+import { classNames } from '@/lib/classNames';
 import { getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
+import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
@@ -16,6 +19,8 @@ export type AnimeRowProps = {
 	anime: CatalogAnime;
 	// The labels beside its title: under the facts on a phone, at the end of the row from a tablet. Defaults to none.
 	tags?: TagProps[];
+	// Whether Enter chooses this row. Defaults to false.
+	isEnterTarget?: boolean;
 	// Called with the anime when the row is pressed.
 	onChoose: (anime: CatalogAnime) => void;
 	// Whether it cannot be pressed, for whoever may only look. Defaults to false.
@@ -28,10 +33,11 @@ const COVER_SIZE = 40;
 const AnimeRow = ({
 	anime,
 	tags = [],
+	isEnterTarget = false,
 	onChoose,
 	disabled = false,
 }: AnimeRowProps) => (
-	<li className="anime-row">
+	<li className={classNames('anime-row', isEnterTarget && 'is-enter-target')}>
 		<Interactive
 			disabled={disabled}
 			onClick={() => onChoose(anime)}
@@ -67,7 +73,7 @@ const AnimeRow = ({
 					))}
 				</span>
 			)}
-			<Icon name="chevron-right" />
+			{isEnterTarget ? <Shortcut value="Enter" /> : <Icon name="chevron-right" />}
 		</Interactive>
 	</li>
 );

@@ -1,7 +1,8 @@
 // AnimeChooser is the screen where a player chooses what to draw: the stack to browse, or a search that turns the stack
 // into the anime it found; above it the search, the kind, the season and the genres (on a phone the search and the
-// filters behind two buttons), and beside the stack the drawings of today's rounds. While the anime load it already
-// stands in its own layout, with an empty card in the place of the top one, so nothing jumps when they arrive.
+// filters behind two buttons), and beside the stack "Zelf iets bedenken", a round without a card, and the drawings of
+// today's rounds. While the anime load it already stands in its own layout, with an empty card in the place of the top
+// one, so nothing jumps when they arrive.
 
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
@@ -27,6 +28,7 @@ import { EMPTY_SEARCH_RESULT, searchAnime } from '@/lib/pictionary/searchAnime';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Icon from '@/materials/basics/Icon/Icon';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
@@ -71,6 +73,8 @@ export type AnimeChooserProps = {
 	onPrevious: () => void;
 	// Called with the anime the player draws, from the stack or the search.
 	onChoose: (anime: CatalogAnime) => void;
+	// Starts a round without a card, of an anime the player chooses themselves ("Zelf iets bedenken").
+	onOwnIdea: () => void;
 	// Loads the anime again after they failed.
 	onCatalogRetry: () => void;
 };
@@ -108,6 +112,7 @@ const AnimeChooser = ({
 	onNext,
 	onPrevious,
 	onChoose,
+	onOwnIdea,
 	onCatalogRetry,
 }: AnimeChooserProps) => {
 	const [text, setText] = useState('');
@@ -231,6 +236,7 @@ const AnimeChooser = ({
 					onChoose={onChoose}
 					onKindChange={handleKindChange}
 					onClear={handleSearchClose}
+					onOwnIdea={onOwnIdea}
 				/>
 			) : (
 				<Columns>
@@ -312,6 +318,14 @@ const AnimeChooser = ({
 									onChoose={onChoose}
 								/>
 							)}
+							<Button
+								variant="text"
+								value="Zelf iets bedenken"
+								icon="edit"
+								iconPosition="start"
+								className="anime-chooser-own-idea-link"
+								onClick={onOwnIdea}
+							/>
 						</Card>
 					</Column>
 					<Column
@@ -321,6 +335,28 @@ const AnimeChooser = ({
 						}}
 						className="anime-chooser-side"
 					>
+						<Card
+							ariaLabel="Zelf iets bedenken"
+							className="anime-chooser-own-idea"
+						>
+							<span className="anime-chooser-own-idea-icon">
+								<Icon name="edit" />
+							</span>
+							<Title
+								value="Zelf iets bedenken"
+								size="part"
+							/>
+							<p className="body is-small anime-chooser-own-idea-text">
+								Teken een anime die je zelf kiest, zonder kaart en zonder hints. Na de ronde zeg je welke het was.
+							</p>
+							<Button
+								variant="outline"
+								value="Teken zonder kaart"
+								icon="arrow-right"
+								iconPosition="start"
+								onClick={onOwnIdea}
+							/>
+						</Card>
 						{todayDrawings && <TodayDrawings items={todayDrawings} />}
 					</Column>
 				</Columns>

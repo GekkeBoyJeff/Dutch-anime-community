@@ -1,7 +1,8 @@
 // Storybook stories for RoundResult: round 12, Attack on Titan, drawn on this screen and guessed in 0:42 with hint 2 as
 // the hint drawn, while the "Publieksscherm" shows the answer (Default); the same round nobody guessed before its 1:30
-// ran out (NotGuessed); and a round drawn on paper, with the anime's cover in the place of the drawing and no
-// "Tekening bewaren" (OnPaper). The page holds the round, so the buttons are only reported.
+// ran out (NotGuessed); a round drawn on paper, with the anime's cover in the place of the drawing and no "Tekening
+// bewaren" (OnPaper); and a round without a card whose anime is not named yet, with the field that asks which it was
+// (OwnIdea). The page holds the round, so the buttons and the anime named are only reported.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -9,7 +10,8 @@ import { fn } from 'storybook/test';
 import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
-import { ATTACK_ON_TITAN } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
+import { OWN_IDEA_TITLE } from '@/lib/pictionary/savedRound';
+import { ATTACK_ON_TITAN, PICTIONARY_ANIME } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
 import { STORY_DRAWING } from '@/materials/dashboard/pictionary/DrawingView/DrawingView.stories';
 import { ANIME_HINTS } from '@/materials/dashboard/pictionary/HintRow/HintRow.stories';
 
@@ -45,7 +47,7 @@ const meta: Meta<typeof RoundResult> = {
 		fullScreenTool: true,
 		docs: {
 			description: {
-				component: 'How a round of Anime Pictionary ended, on the drawer\'s screen: the drawing with DAC\'s stamp in it (for a round drawn on paper, the anime\'s cover), the round\'s number and anime, whether it was guessed, and its facts (the time, the hint drawn and today\'s guessed rounds), with "Tekening bewaren", "Terug naar het overzicht" and "Volgende ronde". On a phone the facts are a list and the buttons stand under each other.',
+				component: 'How a round of Anime Pictionary ended, on the drawer\'s screen: the drawing with DAC\'s stamp in it (for a round drawn on paper, the anime\'s cover), the round\'s number and anime (for a round without a card not named yet, with the field to name it), whether it was guessed, and its facts (the time, the hint drawn and today\'s guessed rounds), with "Tekening bewaren", "Terug naar het overzicht" and "Volgende ronde". On a phone the facts are a list and the buttons stand under each other.',
 			},
 			story: {
 				inline: false,
@@ -69,6 +71,9 @@ const meta: Meta<typeof RoundResult> = {
 		onSave: fn(),
 		onOverview: fn(),
 		onNext: fn(),
+		catalog: {
+			data: PICTIONARY_ANIME,
+		},
 	},
 };
 
@@ -97,5 +102,17 @@ export const OnPaper: Story = {
 	args: {
 		drawing: null,
 		media: { src: '/media/demo.png' },
+	},
+};
+
+export const OwnIdea: Story = {
+	args: {
+		hints: [],
+		drawnHints: [],
+		answer: {
+			...STORY_ROUND_ANSWER,
+			title: OWN_IDEA_TITLE,
+		},
+		onAnimeName: fn(),
 	},
 };

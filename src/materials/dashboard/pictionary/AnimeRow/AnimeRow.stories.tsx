@@ -1,6 +1,7 @@
 // Storybook stories for AnimeRow: Attack on Titan in the library's list, with its cover, title and facts, the labels
-// that it has its three hints and that one of them is too long to keep, and an arrow (Default). The row draws its own
-// list item.
+// that it has its three hints and that one of them is too long to keep, and an arrow (Default). With `isEnterTarget`
+// (in the controls) it stands out in yellow with the Enter key, as the first row under the field that names an anime.
+// The row draws its own list item.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -18,7 +19,7 @@ const meta: Meta<typeof AnimeRow> = {
 		column: 6,
 		docs: {
 			description: {
-				component: 'One anime in the list of the library of Anime Pictionary: its cover, its title and facts, its labels (how far its hints are; under the facts on a phone, at the end of the row from a tablet), and an arrow; pressing it opens the anime.',
+				component: 'One anime in a list to choose from in Anime Pictionary, in the library or under the field that names an anime: its cover, its title and facts, its labels (how far its hints are; under the facts on a phone, at the end of the row from a tablet), and an arrow; pressing it opens or chooses the anime. The row that Enter chooses stands out and shows the Enter key instead of the arrow.',
 			},
 		},
 	},
@@ -36,6 +37,7 @@ const meta: Meta<typeof AnimeRow> = {
 				icon: 'warning',
 			},
 		],
+		isEnterTarget: false,
 		onChoose: fn(),
 	},
 };

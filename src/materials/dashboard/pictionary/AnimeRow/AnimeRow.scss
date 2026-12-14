@@ -48,8 +48,12 @@
 			gap: spacing(s);
 		}
 
-		> .icon {
+		> .icon,
+		> .shortcut {
 			grid-area: icon;
+		}
+
+		> .icon {
 			color: $color-tertiary;
 		}
 
@@ -57,6 +61,16 @@
 		&[aria-disabled='true'] {
 			> .icon {
 				display: none;
+			}
+		}
+	}
+
+	&.is-enter-target {
+		> .interactive {
+			background-color: $tint-yellow;
+
+			@include interactive {
+				background-color: $tint-yellow;
 			}
 		}
 	}

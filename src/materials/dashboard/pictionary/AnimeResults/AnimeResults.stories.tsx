@@ -39,6 +39,7 @@ const meta: Meta<typeof AnimeResults> = {
 		onChoose: fn(),
 		onKindChange: fn(),
 		onClear: fn(),
+		onOwnIdea: fn(),
 	},
 };
 
