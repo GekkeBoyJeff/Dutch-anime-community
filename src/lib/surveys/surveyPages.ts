@@ -20,6 +20,9 @@ export type SurveyQuestionKind = 'single' | 'multiple' | 'yes_no' | 'rating' | '
 // answer; an open answer is only "filled" or "empty".
 export type SurveyConditionOperator = 'is' | 'is_not' | 'filled' | 'empty';
 
+// The four ways, in the order the fields of a rule offer them.
+export const SURVEY_CONDITION_OPERATORS: SurveyConditionOperator[] = ['is', 'is_not', 'filled', 'empty'];
+
 // When a follow-up question shows: a test on the answer to the question it hangs under. values are the places of the
 // choices (or the scores) that "is" and "is_not" look for; empty for "filled" and "empty".
 export type SurveyShowWhen = {

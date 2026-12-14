@@ -46,6 +46,32 @@ export const OPEN_QUESTION: SurveyQuestion = {
 	],
 };
 
+// The score on "De stand", with the open follow-up question "Wat kan beter?" for who gave a 1 or a 2.
+export const SCORE_QUESTION: SurveyQuestion = {
+	key: 'stand-score',
+	kind: 'rating',
+	title: 'Hoe vond je de stand?',
+	isRequired: true,
+	items: [],
+	scaleMax: 5,
+	lowLabel: 'Niks aan',
+	highLabel: 'Geweldig',
+	followUps: [
+		{
+			key: 'stand-better',
+			kind: 'open',
+			title: 'Wat kan beter?',
+			isRequired: true,
+			items: [],
+			isLong: true,
+			showWhen: {
+				operator: 'is',
+				values: [1, 2],
+			},
+		},
+	],
+};
+
 // The pages of the survey after a con, as surveys.pages stores them: "Over jou" with a yes-or-no question; "De stand",
 // which only those who said Ja see, with a score and more choices, each with a follow-up question; and "Volgend jaar"
 // with one choice and its follow-up question, a list of the twelve provinces and the open question.
@@ -77,30 +103,7 @@ export const PAGES: StoredSurveyPage[] = [
 			],
 		},
 		questions: [
-			{
-				key: 'stand-score',
-				kind: 'rating',
-				title: 'Hoe vond je de stand?',
-				isRequired: true,
-				items: [],
-				scaleMax: 5,
-				lowLabel: 'Niks aan',
-				highLabel: 'Geweldig',
-				followUps: [
-					{
-						key: 'stand-better',
-						kind: 'open',
-						title: 'Wat kan beter?',
-						isRequired: true,
-						items: [],
-						isLong: true,
-						showWhen: {
-							operator: 'is',
-							values: [1, 2],
-						},
-					},
-				],
-			},
+			SCORE_QUESTION,
 			{
 				key: 'stand-done',
 				kind: 'multiple',
@@ -256,18 +259,39 @@ export const OPEN_ANSWERS: StoryOpenAnswer[] = [
 	toAnonymousAnswer('Een ruilhoek voor manga op de stand.'),
 ];
 
-// The answers to each open question and open follow-up question, by its key. Under "Wat kan beter?" each says the score
-// that opened it.
+// An answer to "Wat kan beter?" with the score that opened it.
+const toScoreAnswer = (text: string, score: number): StoryOpenAnswer => ({
+	...toAnonymousAnswer(text),
+	opened_by: score,
+});
+
+// The answers to each open question and open follow-up question, by its key. The eleven under "Wat kan beter?" each say
+// the score that opened it, four a 1 and seven a 2; two carry a name.
 const OPEN_ANSWERS_BY_KEY: Record<string, StoryOpenAnswer[]> = {
 	'anything-else': OPEN_ANSWERS,
 	'stand-better': [
-		'Meer plek om te zitten, na een uur lopen wil je even zitten.',
-		'De rij voor de fotobooth was echt te lang.',
-		'Het was moeilijk te vinden, hang een bord hoger op.',
-	].map((text, place) => ({
-		...toAnonymousAnswer(text),
-		opened_by: place === 2 ? 1 : 2,
-	})),
+		toScoreAnswer('Meer plek om te zitten, na een uur lopen wil je even zitten.', 2),
+		toScoreAnswer('De rij voor de fotobooth was echt te lang.', 2),
+		toScoreAnswer('Het was moeilijk te vinden, hang een bord hoger op.', 1),
+		toScoreAnswer('Pictionary was leuk maar je kon de tekeningen niet goed zien.', 2),
+		{
+			text: 'Meer merch in kleinere maten.',
+			opened_by: 2,
+			mode: 'discord_name',
+			name: 'second.member',
+		},
+		toScoreAnswer('Iemand die uitlegt wat DAC eigenlijk is, ik wist het niet.', 1),
+		toScoreAnswer('Te druk op zaterdag, op zondag was het fijner.', 2),
+		toScoreAnswer('Muziek iets zachter, je kon elkaar niet verstaan.', 1),
+		{
+			text: 'De prijzen van de merch stonden er niet bij.',
+			opened_by: 2,
+			mode: 'account',
+			name: 'Third Member',
+		},
+		toScoreAnswer('Langer open op zondag, om vier uur was het al dicht.', 2),
+		toScoreAnswer('Een plek om je tas neer te zetten.', 1),
+	],
 	'stand-done-more': [
 		'Een praatje met de mascotte.',
 		'Stickers geruild met de mensen achter me.',
@@ -279,17 +303,22 @@ const OPEN_ANSWERS_BY_KEY: Record<string, StoryOpenAnswer[]> = {
 };
 
 // survey_open_answers() for any open question, as a card or the page of one question asks it: the answers to that
-// question that hold the searched text in any case, from where it asks (skip, size), with how many match.
+// question that the answer above opened (opened_by, when it asks) and that hold the searched text in any case, from
+// where it asks (skip, size), with how many match. With filters, every other answer counts, as if half of those who
+// answered gave the filtered answers.
 export const OPEN_ANSWER_PAGES = http.post('*/rest/v1/rpc/survey_open_answers', async ({ request }) => {
-	const { question_key: questionKey, search, skip, size } = await request.json() as {
+	const { question_key: questionKey, filters, opened_by: openedBy, search, skip, size } = await request.json() as {
 		question_key: string;
+		filters: unknown[];
+		opened_by?: number;
 		search: string | null;
 		skip: number;
 		size: number;
 	};
 	const searched = (search ?? '').trim().toLowerCase();
 	const answers = OPEN_ANSWERS_BY_KEY[questionKey] ?? [];
-	const matching = answers.filter((answer) => answer.text.toLowerCase().includes(searched));
+	const counted = filters.length > 0 ? answers.filter((_, place) => place % 2 === 0) : answers;
+	const matching = counted.filter((answer) => (openedBy === undefined || answer.opened_by === openedBy) && answer.text.toLowerCase().includes(searched));
 
 	return HttpResponse.json({
 		total: matching.length,
@@ -407,6 +436,7 @@ const meta: Meta<typeof SurveyPage> = {
 		'DRAFT_SURVEY',
 		'CHOICE_QUESTION',
 		'OPEN_QUESTION',
+		'SCORE_QUESTION',
 		'QUESTIONS',
 		'PAGES',
 		'OPEN_ANSWERS',

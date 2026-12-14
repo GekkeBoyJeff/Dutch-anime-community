@@ -6,14 +6,17 @@
 // A rule that no longer holds keeps the words it had the last time it held, while the editor still has that version.
 // The questions a condition can look at are offered by the same names, in a list to choose from. The results say with
 // the same words which answer opened a follow-up question ("Gaf een 2"), who a rule sent past a page ("62 zeiden Nee en
-// sloegen pagina 2 over") and who the results count while filtered ("alleen wie Nee zei op vraag 4").
+// sloegen pagina 2 over") and who the results count while filtered ("alleen wie Nee zei op vraag 4"); the page of a
+// follow-up question's answers offers the answers that open it by the same words ("Bij een 2").
 // Use: describeSurveyCondition(question, followUp.showWhen);
 // describeSurveyAnswers(question, [1, 2]); describeSurveyRule(pages, page, 'skip');
 // describeSurveyRuleFrom(pages, page, 'arrow', findSurveyPagesBefore(earlierItems, page.key));
 // listSurveyQuestionChoices(pages, listSurveyQuestions(pages)); describeOpeningAnswer(question, followUp,
-// answer.opened_by); describeSurveySkip(pages, question, counts); describeSurveyFilters(pages, filters)
+// answer.opened_by); listOpeningAnswers(question, followUp); describeSurveySkip(pages, question, counts);
+// describeSurveyFilters(pages, filters)
 
 import { formatList } from '@/lib/formatList';
+import { isSurveyConditionMet } from '@/lib/surveys/findShownSurveyPages';
 import { getSurveyQuestionTitle, listSurveyAnswers, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
 import type {
 	StoredSurveyPage,
@@ -199,13 +202,35 @@ export const describeSurveyRuleFrom = (pages: StoredSurveyPage[], page: StoredSu
 	return describeSurveyRule(before, pageBefore, wording);
 };
 
-// The answer above a follow-up question that opened it, before an open answer to it: "Gaf een 2" under a score, the
-// answer's words under any other question ("Misschien"). Undefined when only one answer opens the follow-up question,
-// because it would say nothing new, and when the question above is open.
-export const describeOpeningAnswer = (parent: SurveyAsked, followUp: SurveyFollowUp, openedBy: SurveyAnswer | null): string | undefined => {
-	const isOneAnswer = followUp.showWhen.operator === 'is' && followUp.showWhen.values.length === 1;
+// One answer above a follow-up question that opens it, as the page of the follow-up question's answers offers it.
+export type SurveyOpeningAnswer = {
+	// The answer as it is stored: the place of the choice, or the score.
+	place: number;
+	// "Bij een 2" under a score, "Bij Misschien" under any other question.
+	label: string;
+};
 
-	if (isOneAnswer || openedBy === null || typeof openedBy === 'string') {
+// The answers above a follow-up question that open it, in order, for the choice on the page of its answers ("Alles ·
+// Bij een 1 · Bij een 2"): each answer for which its condition holds, as the database tests it. None when only one
+// answer opens it, or when it opens on an empty or an open answer, because there is nothing to choose then.
+export const listOpeningAnswers = (parent: SurveyAsked, followUp: SurveyFollowUp): SurveyOpeningAnswer[] => {
+	const openingAnswers = listSurveyAnswers(parent).filter((answer) => isSurveyConditionMet(answer.place, followUp.showWhen));
+
+	if (openingAnswers.length < 2) {
+		return [];
+	}
+
+	return openingAnswers.map((answer) => ({
+		place: answer.place,
+		label: parent.kind === 'rating' ? `Bij een ${answer.word}` : `Bij ${answer.word}`,
+	}));
+};
+
+// The answer above a follow-up question that opened it, before an open answer to it: "Gaf een 2" under a score, the
+// answer's words under any other question ("Misschien"). Only when several answers open the follow-up question
+// (listOpeningAnswers), because otherwise it would say nothing new.
+export const describeOpeningAnswer = (parent: SurveyAsked, followUp: SurveyFollowUp, openedBy: SurveyAnswer | null): string | undefined => {
+	if (listOpeningAnswers(parent, followUp).length === 0 || openedBy === null || typeof openedBy === 'string') {
 		return undefined;
 	}
 

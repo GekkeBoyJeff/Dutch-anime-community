@@ -305,10 +305,12 @@ const SurveyResultsBar = ({
 	);
 };
 
-// One page of a sent survey's results, as its loader shapes it: the page, how many it showed to, and its questions with
-// their numbers.
+// One page of a sent survey's results, as its loader shapes it: the page, its place, how many it showed to, and its
+// questions with their numbers.
 export type SurveyResultPageItem = {
 	page: StoredSurveyPage;
+	// Its place among the pages, from 0, for "Pagina 2".
+	place: number;
 	people: number;
 	results: SurveyQuestionResult[];
 };
@@ -316,7 +318,7 @@ export type SurveyResultPageItem = {
 type SurveyResultPageProps = {
 	// The page with its questions' numbers.
 	item: SurveyResultPageItem;
-	// Every page of the survey, for the page's number and its rule.
+	// Every page of the survey, for its rule.
 	pages: StoredSurveyPage[];
 	// Narrows the results to who gave an answer ("Alleen Nee").
 	onFilter: (filter: SurveyCondition) => void;
@@ -334,7 +336,7 @@ const SurveyResultPage = ({
 			<SurveyPageHead
 				page={item.page}
 				pages={pages}
-				place={pages.indexOf(item.page)}
+				place={item.place}
 			/>
 			{hasSurveyPageRule(item.page) && (
 				<SurveyRuleLabel
