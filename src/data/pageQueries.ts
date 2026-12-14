@@ -43,7 +43,7 @@ import { moneyEventCostsQuery } from '@/data/money/costsOfYear';
 import { incomesQuery } from '@/data/money/incomes';
 import { moneyEventsQuery } from '@/data/money/moneyEvents';
 import { notificationsQuery } from '@/data/notifications/notifications';
-import { surveyQuery, surveysQuery, questionAnswersQuery } from '@/data/surveys/surveys';
+import { questionAnswersQuery, surveyQuery, surveyResultsQuery, surveysQuery } from '@/data/surveys/surveys';
 import { isClosedToViewer, type ViewerMap } from '@/lib/dashboardModules';
 import { readSurveyFilters } from '@/lib/surveys/buildSurveyUrls';
 
@@ -83,7 +83,13 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/geld/jaaroverzicht/': (client) => client.prefetchQuery(moneyEventsQuery()),
 	'/dashboard/inhoud/': (client) => client.prefetchQuery(sitePagesQuery()),
 	'/dashboard/inhoud/enquetes/': (client) => client.prefetchQuery(surveysQuery()),
-	'/dashboard/inhoud/enquetes/enquete/': (client, params) => client.prefetchQuery(surveyQuery(getId(params))),
+	// The survey, and its results with the filters in its address, which its "Resultaten" shows at once.
+	'/dashboard/inhoud/enquetes/enquete/': async (client, params) => {
+		await Promise.all([
+			client.prefetchQuery(surveyQuery(getId(params))),
+			client.prefetchQuery(surveyResultsQuery(getId(params), readSurveyFilters(params))),
+		]);
+	},
 	'/dashboard/inhoud/enquetes/enquete/antwoorden/': (client, params) => client.prefetchQuery(questionAnswersQuery(getId(params), params.get('vraag') ?? '', readSurveyFilters(params))),
 	'/dashboard/inhoud/media/': (client) => client.prefetchQuery(mediaWithEventsQuery()),
 	'/dashboard/inhoud/posts/': (client) => client.prefetchQuery(postsQuery()),

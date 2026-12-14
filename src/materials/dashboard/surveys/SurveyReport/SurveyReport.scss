@@ -1,0 +1,269 @@
+.survey-report {
+	print-color-adjust: exact;
+
+	.survey-report-measure {
+		position: absolute;
+		inline-size: 0;
+		block-size: 0;
+		overflow: hidden;
+		visibility: hidden;
+
+		@media print {
+			display: none;
+		}
+	}
+
+	.survey-report-sheet {
+		display: flex;
+		flex-direction: column;
+		inline-size: 210mm;
+		block-size: 297mm;
+		padding: spacing(3xl) spacing(4xl) spacing(2xl);
+		overflow: hidden;
+
+		.print-head {
+			margin-block-end: spacing(xl);
+		}
+
+		.survey-report-column {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			min-block-size: 0;
+			overflow: hidden;
+
+			@media print {
+				overflow: visible;
+			}
+
+			.survey-report-block {
+				padding-block-start: spacing(xl);
+
+				&.is-page {
+					padding-block-start: spacing(3xl);
+				}
+
+				&.is-question {
+					.survey-result-card {
+						--card-padding: 0;
+						box-shadow: none;
+					}
+				}
+
+				&.is-answers {
+					display: flex;
+					align-items: center;
+					gap: spacing(s);
+					padding-block: spacing(3xl) spacing(s);
+
+					.survey-report-condition {
+						display: inline-flex;
+						flex: none;
+						align-items: center;
+						gap: spacing(xs);
+						color: $color-tertiary;
+						@include type(caption);
+						font-weight: $weight-regular;
+					}
+
+					.title {
+						flex: 1;
+						min-inline-size: 0;
+					}
+
+					.survey-report-count {
+						flex: none;
+						color: $color-tertiary;
+						@include type(caption);
+						font-weight: $weight-regular;
+					}
+				}
+
+				&.is-answer {
+					padding-block-start: 0;
+
+					& + .survey-report-block.is-answer {
+						border-block-start: $line solid $border;
+					}
+				}
+
+				&:first-child {
+					padding-block-start: 0;
+				}
+			}
+		}
+
+		.survey-report-foot {
+			display: flex;
+			justify-content: space-between;
+			gap: spacing(l);
+			margin-block-start: auto;
+			padding-block-start: spacing(m);
+			border-block-start: $line solid $border;
+			color: $color-tertiary;
+			@include type(caption);
+			font-weight: $weight-regular;
+		}
+
+		&.is-cover {
+			padding-block-start: 0;
+
+			.survey-report-cover {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				align-items: flex-start;
+				min-block-size: 133mm;
+				margin-inline: calc(-1 * #{spacing(4xl)});
+				padding: spacing(3xl) spacing(4xl) 0;
+				overflow: hidden;
+
+				.survey-report-brand {
+					display: inline-flex;
+					align-items: center;
+					gap: spacing(s);
+					font-weight: $weight-semibold;
+
+					.media {
+						inline-size: 2rem;
+					}
+				}
+
+				.tag {
+					margin-block-start: spacing(4xl);
+				}
+
+				.title {
+					max-inline-size: 55%;
+					margin-block-start: spacing(l);
+				}
+
+				.survey-report-period {
+					margin-block-start: spacing(l);
+					color: $color-secondary;
+					@include type(small);
+				}
+
+				> .media {
+					position: absolute;
+					inset-block-end: calc(-1 * #{spacing(l)});
+					inset-inline-end: calc(-1 * #{spacing(s)});
+					inline-size: 19.5rem;
+				}
+			}
+
+			> .columns {
+				--grid-gap: 0;
+				margin-block-start: spacing(2xl);
+				border-block-start: $line solid $border;
+
+				.column {
+					padding-block: spacing(l);
+					border-block-end: $line solid $border;
+
+					&:nth-child(odd) {
+						padding-inline-end: spacing(l);
+						border-inline-end: $line solid $border;
+					}
+
+					&:nth-child(even) {
+						padding-inline-start: spacing(xl);
+					}
+				}
+			}
+
+			.survey-report-figure-value {
+				@include type(title-1);
+				font-variant-numeric: tabular-nums;
+			}
+
+			.survey-report-figure-label {
+				margin-block-start: spacing(s);
+				@include type(small);
+				font-weight: $weight-semibold;
+			}
+
+			.survey-report-figure-context {
+				color: $color-tertiary;
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+
+			> .title {
+				margin-block: spacing(2xl) spacing(s);
+			}
+		}
+
+		@media print {
+			block-size: auto;
+			min-block-size: 297mm;
+			overflow: visible;
+			break-after: page;
+
+			&:last-child {
+				break-after: auto;
+			}
+		}
+	}
+
+	&.is-paper {
+		page: survey-report;
+
+		.survey-report-sheet {
+			@media screen {
+				box-shadow: $shadow-medium;
+
+				& + .survey-report-sheet {
+					margin-block-start: spacing(xl);
+				}
+			}
+		}
+	}
+
+	&.is-preview {
+		.survey-report-thumbnail {
+			--survey-report-scale: 0.156;
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+
+			.survey-report-frame {
+				position: relative;
+				inline-size: calc(210mm * var(--survey-report-scale));
+				aspect-ratio: 210 / 297;
+				overflow: hidden;
+				border-radius: $rounded-xs;
+				box-shadow: $shadow-medium;
+
+				.survey-report-sheet {
+					position: absolute;
+					inset-block-start: 0;
+					inset-inline-start: 0;
+					scale: var(--survey-report-scale);
+					transform-origin: 0 0;
+				}
+			}
+
+			.survey-report-caption {
+				max-inline-size: calc(210mm * var(--survey-report-scale));
+				color: $color-secondary;
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+
+			&.is-cover {
+				--survey-report-scale: 0.335;
+
+				.survey-report-frame {
+					box-shadow: 0 0 0 $line-strong $color, $shadow-medium;
+				}
+			}
+		}
+	}
+}
+
+@media print {
+	@page survey-report {
+		margin: 0;
+	}
+}
