@@ -30,10 +30,11 @@
 
 	.dashboard-shell-main {
 		--grid-gap: #{spacing(l)};
+		--dashboard-shell-gap: #{spacing(2xl)};
 
 		display: flex;
 		flex-direction: column;
-		gap: spacing(2xl);
+		gap: var(--dashboard-shell-gap);
 		min-inline-size: 0;
 		border-start-start-radius: var(--panel-radius);
 		border-start-end-radius: var(--panel-radius);

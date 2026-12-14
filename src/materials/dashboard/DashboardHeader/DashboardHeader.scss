@@ -191,7 +191,7 @@
 
 		.dashboard-header-art {
 			position: absolute;
-			inset: 0;
+			inset: 0 0 calc(-1 * var(--dashboard-header-art-reach, 0px));
 			z-index: -1;
 			overflow: hidden;
 			pointer-events: none;

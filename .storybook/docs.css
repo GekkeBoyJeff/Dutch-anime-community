@@ -118,9 +118,11 @@ body:has(#storybook-root > .story-dashboard-frame) {
 }
 
 .story-dashboard-frame {
+	--dashboard-shell-gap: 2rem;
+
 	display: flex;
 	flex-direction: column;
-	gap: 2rem;
+	gap: var(--dashboard-shell-gap);
 	min-block-size: 100dvh;
 	padding: var(--page-margin);
 }
