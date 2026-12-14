@@ -1,0 +1,89 @@
+.survey-walkthrough {
+	position: fixed;
+	inset: 0;
+	z-index: $z-modal;
+	display: flex;
+	flex-direction: column;
+	background-color: $overlay;
+
+	@include bp(tablet) {
+		align-items: center;
+		gap: spacing(l);
+		padding: max(#{spacing(l)}, env(safe-area-inset-top)) spacing(l) spacing(xl);
+	}
+
+	.survey-walkthrough-bar {
+		position: relative;
+		z-index: $z-base;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(s);
+		padding: max(#{spacing(m)}, env(safe-area-inset-top)) spacing(l) spacing(m);
+		background-color: $background;
+		box-shadow: 0 $line 0 $border;
+
+		.survey-walkthrough-note {
+			flex: 1 1 100%;
+			font-weight: $weight-medium;
+
+			@include bp(tablet) {
+				flex: none;
+				margin-inline-end: spacing(xs);
+			}
+		}
+
+		@include bp(tablet) {
+			flex-wrap: nowrap;
+			padding: spacing(xs) spacing(xs) spacing(xs) spacing(l);
+			border-radius: $rounded-full;
+			box-shadow: none;
+		}
+	}
+
+	.steps {
+		display: none;
+
+		@include bp(tablet) {
+			display: flex;
+			max-inline-size: 100%;
+		}
+	}
+
+	.survey-walkthrough-phone {
+		--survey-form-frame-padding: #{spacing(l)};
+
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-block-size: 0;
+		padding: spacing(m) var(--survey-form-frame-padding) 0;
+		overflow-y: auto;
+
+		@include bp(tablet) {
+			flex: 0 1 44rem;
+			inline-size: 20.625rem;
+			border-radius: 2rem;
+			box-shadow: 0 0 0 0.5rem $background, $shadow-large;
+			scrollbar-width: none;
+		}
+
+		.survey-walkthrough-brand {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			padding-block-end: spacing(m);
+
+			.media {
+				flex: none;
+				inline-size: 1.5rem;
+				block-size: 1.5rem;
+			}
+
+			.survey-walkthrough-name {
+				@include type(small);
+				font-weight: $weight-medium;
+			}
+		}
+	}
+}

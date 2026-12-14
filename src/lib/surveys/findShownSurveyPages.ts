@@ -1,11 +1,12 @@
 // What: the rules of a survey's pages, under the names of the SQL helpers they follow (migration
 // put_survey_questions_on_pages): whether a condition holds (isSurveyConditionMet) and a list of them
-// (areSurveyConditionsMet), and what a member with these answers is shown (findShownSurveyPages). The answers a question
-// can have are listSurveyAnswers() in surveyPages.ts.
+// (areSurveyConditionsMet), and what a member with these answers is shown (findShownSurveyPages), with the pages that
+// gives (findShownSurveyPageKeys). The answers a question can have are listSurveyAnswers() in surveyPages.ts.
 // Why: the fill-in page decides in the browser which pages and follow-up questions show and what is required, and the
 // database decides it again when the answers arrive (submit_survey_response()). The two must agree, so each function
 // here does what its SQL twin does, step by step, and the tests beside it hold the cases of the pgTAP tests.
 // Use: const shown = findShownSurveyPages(pages, answers); const isRequired = shown.some(…);
+//      const pageKeys = findShownSurveyPageKeys(pages, answers); const page = pageKeys[place];
 
 import type {
 	StoredSurveyPage,
@@ -139,4 +140,12 @@ export const findShownSurveyPages = (pages: StoredSurveyPage[], answers: SurveyA
 	}
 
 	return shown;
+};
+
+// The keys of the pages a member with these answers is shown, in order: the pages of findShownSurveyPages(), each once.
+// A page without a question that shows is not among them.
+export const findShownSurveyPageKeys = (pages: StoredSurveyPage[], answers: SurveyAnswers): string[] => {
+	const shownPageKeys = findShownSurveyPages(pages, answers).map((row) => row.pageKey);
+
+	return [...new Set(shownPageKeys)];
 };

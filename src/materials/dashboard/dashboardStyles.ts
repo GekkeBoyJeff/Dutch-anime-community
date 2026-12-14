@@ -3,7 +3,8 @@
 // hold the design system and the components the dashboard shares with the site.
 
 // The order: a component after the components it uses, so its own rules win over theirs. A new dashboard component
-// adds its stylesheet here, after what it uses.
+// adds its stylesheet here, after what it uses. A screen of the site that a dashboard part shows is listed here too,
+// right before that part: its route imports it for the site, and this list for the dashboard.
 import '@/materials/dashboard/Amount/Amount.scss';
 import '@/materials/dashboard/AnswerBars/AnswerBars.scss';
 import '@/materials/dashboard/Category/Category.scss';
@@ -48,6 +49,10 @@ import '@/materials/dashboard/surveys/SurveyResults/SurveyResults.scss';
 import '@/materials/dashboard/surveys/SurveyOpenAnswerList/SurveyOpenAnswerList.scss';
 import '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog.scss';
 import '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog.scss';
+import '@/materials/site/SurveyQuestionStep/SurveyQuestionStep.scss';
+import '@/materials/site/SurveyPageStep/SurveyPageStep.scss';
+import '@/materials/site/SurveyForm/SurveyForm.scss';
+import '@/materials/dashboard/surveys/SurveyWalkthrough/SurveyWalkthrough.scss';
 import '@/materials/dashboard/surveys/NewSurveyDialog/NewSurveyDialog.scss';
 import '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog.scss';
 import '@/materials/dashboard/access/RolesPage/RolesPage.scss';
