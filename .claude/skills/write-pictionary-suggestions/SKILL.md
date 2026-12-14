@@ -13,17 +13,18 @@ of suggestion.
 ## What a suggestion is
 
 - **Of this anime, and no other:** its own signature thing, the first a fan thinks of, which points to this anime
-  alone: a Duivelsvrucht for One Piece, a grimoire for Black Clover, the Death Note for Death Note. The test: would a
-  fan name the anime from this line alone, among all anime? Something many anime have (a sword, a school, a dragon, a
-  cat, a magic spell) is not a suggestion, unless it is this anime's own ("Zoro's drie zwaarden", not "Een zwaard").
-  A side character, an episode's object or a late twist is not one either.
+  alone: a Duivelsvrucht for One Piece, a grimoire for Black Clover, the 3D-manoeuvreertuig for Attack on Titan. The
+  test: would a fan name the anime from this line alone, among all anime? Something many anime have (a sword, a school,
+  a dragon, a cat, a magic spell) is not a suggestion, unless it is this anime's own ("Zoro's drie zwaarden", not "Een
+  zwaard"). A side character, an episode's object or a late twist is not one either.
 - **Drawable:** something you can see. A name alone is not a hint: say what marks it ("Gojo met zijn blinddoek", not
   "Gojo"). A feeling, a theme or a plot point is not one either.
 - **No spoiler:** nothing from after the first season's opening episodes; never an AniList tag marked as a spoiler.
 - **Short Dutch:** at most six words and 60 characters, as `isHintSavable` in `src/lib/pictionary/hintShape.ts` checks.
-  Names stay as fans know them; the rest is Dutch ("De Survey Corps-cape", "Het Death Note-schrift").
+  Names stay as fans know them; the rest is Dutch ("De Survey Corps-cape", "Ryuk met een appel").
 - **One of the kinds** in `HINT_KINDS` (`hintShape.ts`), with their Dutch labels.
-- **Not the title** and not a word of it on its own; the audience has to guess the title.
+- **Never the title,** not a word of it, and not inside a longer line: the audience has to guess the title. An anime
+  named after its own thing (Death Note) gets another of its things ("Ryuk met een appel").
 - **Not a copy** of a hint the anime already has, or of another suggestion for it.
 
 ## The file
@@ -61,8 +62,8 @@ not look at.
    Keep a fact only with its source; write nothing the facts do not support.
 3. **Write** up to nine suggestions per anime that meet "What a suggestion is", spread over the kinds where the anime
    allows it.
-4. **Check** every line: it is of this anime and no other (the test above), passes `isHintSavable`, is not the title,
-   and repeats no hint or other suggestion. Drop what fails; never shorten a line into something else.
+4. **Check** every line: it is of this anime and no other (the test above), passes `isHintSavable`, holds no word of
+   the title, and repeats no hint or other suggestion. Drop what fails; never shorten a line into something else.
 5. **Show the batch to the owner** (anime, suggestion, kind, source) and change what they change. The owner commits the
    file with `/commit-and-merge`.
 
