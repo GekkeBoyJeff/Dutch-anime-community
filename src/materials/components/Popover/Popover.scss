@@ -1,0 +1,24 @@
+.popover {
+	z-index: $z-popover;
+
+	.popover-popup {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+		inline-size: panel-width(s);
+		padding: spacing(l);
+		border-radius: $rounded-s;
+		background-color: $background;
+		box-shadow: $shadow-large;
+		color: $color;
+		outline: none;
+		transform-origin: var(--transform-origin);
+		@include popup-enter-exit(0.96, $duration: $speed-fast);
+
+		.popover-actions {
+			display: flex;
+			justify-content: flex-end;
+			gap: spacing(s);
+		}
+	}
+}

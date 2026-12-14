@@ -4,21 +4,17 @@
 // words or as icons. "Link" opens the fields of a link under the button, on a phone a sheet from the bottom, with the
 // selected words filled in. It works on the editable text that holds the selection, so one bar can serve several.
 
-// 'use client' makes this component also run in the browser: Base UI keeps the bar's keyboard focus and the link's
-// popup there, and the component reads the screen's width and the selection there.
+// 'use client' makes this component also run in the browser: Base UI keeps the bar's keyboard focus there, and the
+// component reads the selection there.
 
-import { Popover } from '@base-ui/react/popover';
 import { Toolbar } from '@base-ui/react/toolbar';
-import type { MouseEvent } from 'react';
+import type { BaseUIEvent } from '@base-ui/react/types';
+import type { FocusEvent, KeyboardEvent, MouseEvent } from 'react';
 import { useState } from 'react';
 
-import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import Button from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Title from '@/materials/basics/Title/Title';
-import Modal from '@/materials/components/Modal/Modal';
+import Popover from '@/materials/components/Popover/Popover';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -67,9 +63,6 @@ export type TextToolbarProps = {
 // cleans its HTML with the same rule, or with a narrower one it gives the bar as linkPattern, so a javascript: link,
 // which would run code when clicked, never gets in.
 export const LINK_ADDRESS_PATTERN = /^(?:https?:|mailto:|\/)/i;
-
-// The gap between "Link" and its popup, in pixels (Base UI places the popup in pixels): spacing(s).
-const SIDE_OFFSET = 8;
 
 // How one of the bar's own tools shows: its word, or its icon with the word as the name a screen reader reads out.
 type TextToolbarTool = {
@@ -122,6 +115,16 @@ type TextToolbarLinkDraft = {
 
 // A press on a tool keeps the focus and the selection in the text, which pressing a button would otherwise take away.
 const keepSelection = (event: MouseEvent<HTMLElement>) => event.preventDefault();
+
+// The fields of the link stand in a panel or a sheet outside the bar on the screen, but React passes their events up
+// through the bar, where Base UI's Toolbar would take an arrow key to move to another tool, and select the whole text
+// of a field that gets the focus. For an event from outside the bar's own element, preventBaseUIHandler skips the
+// Toolbar's handler without stopping the event: Base UI's escape hatch, since Toolbar has no prop for this.
+const handleOutsideEvent = (event: BaseUIEvent<FocusEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>>) => {
+	if (!event.currentTarget.contains(event.target as Node)) {
+		event.preventBaseUIHandler();
+	}
+};
 
 // The selection in an editable text, kept apart so the fields of the link can take the focus. Nothing when the
 // selection is not in an editable text.
@@ -193,50 +196,8 @@ const insertLink = (target: TextToolbarLinkTarget, text: string, url: string) =>
 	document.execCommand('insertHTML', false, link.outerHTML);
 };
 
-type TextToolbarLinkFieldsProps = {
-	// The link being written.
-	link: TextToolbarLinkDraft;
-	// The grey example in "Adres".
-	placeholder: string;
-	// Called with the link as its fields change.
-	onLinkChange: (link: TextToolbarLinkDraft) => void;
-};
-
-// The two fields of a link, "Tekst" and "Adres": the same in the popup under the button and in the sheet on a phone.
-const TextToolbarLinkFields = ({
-	link,
-	placeholder,
-	onLinkChange,
-}: TextToolbarLinkFieldsProps) => (
-	<>
-		<Field label="Tekst">
-			<TextInput
-				size="small"
-				value={link.text}
-				onChange={(event) => onLinkChange({
-					...link,
-					text: event.target.value,
-				})}
-			/>
-		</Field>
-		<Field label="Adres">
-			<TextInput
-				size="small"
-				inputMode="url"
-				placeholder={placeholder}
-				value={link.address}
-				onChange={(event) => onLinkChange({
-					...link,
-					address: event.target.value,
-				})}
-			/>
-		</Field>
-	</>
-);
-
 // Base UI's Toolbar moves the keyboard focus between the tools with the arrow keys, and the Tab key in and out of the
-// bar at once. The popup of the link and the sheet stand outside the bar, so the arrow keys in their fields stay
-// with the text typed there.
+// bar at once.
 const TextToolbar = ({
 	items = [],
 	variant = 'text',
@@ -246,7 +207,6 @@ const TextToolbar = ({
 	linkPattern = LINK_ADDRESS_PATTERN,
 	linkPlaceholder = 'https://… of /agenda',
 }: TextToolbarProps) => {
-	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [wasLinkOpen, setWasLinkOpen] = useState(false);
 	const [link, setLink] = useState<TextToolbarLinkDraft>({
 		text: '',
@@ -284,154 +244,107 @@ const TextToolbar = ({
 	};
 
 	return (
-		<Popover.Root
-			// On a phone the link opens in the sheet instead, so the popup stays closed there.
-			open={isLinkOpen && !isPhone}
-			onOpenChange={(isOpen) => onLinkOpenChange(isOpen)}
+		<Toolbar.Root
+			className="text-toolbar"
+			aria-label="Opmaak"
+			data-colorset="dark"
+			onFocus={handleOutsideEvent}
+			onKeyDown={handleOutsideEvent}
 		>
-			<Toolbar.Root
-				className="text-toolbar"
-				aria-label="Opmaak"
-				data-colorset="dark"
-			>
-				{startItems.map((item) => (
-					<Toolbar.Button
-						key={item.value}
-						render={(
-							<Interactive
-								value={item.value}
-								icon={item.icon}
-								ariaPressed={item.isPressed}
-								onMouseDown={keepSelection}
-								onClick={item.onClick}
-							/>
-						)}
+			{startItems.map((item) => (
+				<Toolbar.Button
+					key={item.value}
+					render={(
+						<Interactive
+							value={item.value}
+							icon={item.icon}
+							ariaPressed={item.isPressed}
+							onMouseDown={keepSelection}
+							onClick={item.onClick}
+						/>
+					)}
+				/>
+			))}
+			<Toolbar.Button
+				render={(
+					<Interactive
+						value={tools.bold.value}
+						icon={tools.bold.icon}
+						ariaLabel={tools.bold.ariaLabel}
+						onMouseDown={keepSelection}
+						onClick={() => handleFormat('bold')}
 					/>
-				))}
-				<Toolbar.Button
-					render={(
-						<Interactive
-							value={tools.bold.value}
-							icon={tools.bold.icon}
-							ariaLabel={tools.bold.ariaLabel}
-							onMouseDown={keepSelection}
-							onClick={() => handleFormat('bold')}
-						/>
-					)}
-				/>
-				<Toolbar.Button
-					render={(
-						<Interactive
-							className="is-italic"
-							value={tools.italic.value}
-							icon={tools.italic.icon}
-							ariaLabel={tools.italic.ariaLabel}
-							onMouseDown={keepSelection}
-							onClick={() => handleFormat('italic')}
-						/>
-					)}
-				/>
-				{isPhone ? (
+				)}
+			/>
+			<Toolbar.Button
+				render={(
+					<Interactive
+						className="is-italic"
+						value={tools.italic.value}
+						icon={tools.italic.icon}
+						ariaLabel={tools.italic.ariaLabel}
+						onMouseDown={keepSelection}
+						onClick={() => handleFormat('italic')}
+					/>
+				)}
+			/>
+			<Popover
+				open={isLinkOpen}
+				trigger={(
 					<Toolbar.Button
 						render={(
 							<Interactive
 								value={tools.link.value}
 								icon={tools.link.icon}
-								ariaExpanded={isLinkOpen}
 								onMouseDown={keepSelection}
-								onClick={() => onLinkOpenChange(true)}
-							/>
-						)}
-					/>
-				) : (
-					<Toolbar.Button
-						render={(
-							<Popover.Trigger
-								render={(
-									<Interactive
-										value={tools.link.value}
-										icon={tools.link.icon}
-										onMouseDown={keepSelection}
-									/>
-								)}
 							/>
 						)}
 					/>
 				)}
-				{endItems.map((item) => (
-					<Toolbar.Button
-						key={item.value}
-						render={(
-							<Interactive
-								value={item.value}
-								icon={item.icon}
-								ariaPressed={item.isPressed}
-								onMouseDown={keepSelection}
-								onClick={item.onClick}
-							/>
-						)}
+				title="Link"
+				confirmLabel="Toevoegen"
+				isConfirmDisabled={!isLinkComplete}
+				onConfirm={handleAddLink}
+				onOpenChange={onLinkOpenChange}
+			>
+				<Field label="Tekst">
+					<TextInput
+						size="small"
+						value={link.text}
+						onChange={(event) => setLink({
+							...link,
+							text: event.target.value,
+						})}
 					/>
-				))}
-			</Toolbar.Root>
-
-			{isPhone ? (
-				<Modal
-					open={isLinkOpen}
-					title="Link"
-					confirmLabel="Toevoegen"
-					isConfirmDisabled={!isLinkComplete}
-					onConfirm={handleAddLink}
-					onClose={() => onLinkOpenChange(false)}
-				>
-					<TextToolbarLinkFields
-						link={link}
+				</Field>
+				<Field label="Adres">
+					<TextInput
+						size="small"
+						inputMode="url"
 						placeholder={linkPlaceholder}
-						onLinkChange={setLink}
+						value={link.address}
+						onChange={(event) => setLink({
+							...link,
+							address: event.target.value,
+						})}
 					/>
-				</Modal>
-			) : (
-				<Popover.Portal>
-					<Popover.Positioner
-						className="text-toolbar-link"
-						side="bottom"
-						align="start"
-						sideOffset={SIDE_OFFSET}
-					>
-						<Popover.Popup
-							className="text-toolbar-link-popup"
-							data-colorset="white"
-							// After "Toevoegen" the focus stays in the text; after "Annuleren" or Escape it goes back to "Link".
-							finalFocus={() => !(document.activeElement instanceof HTMLElement && document.activeElement.isContentEditable)}
-						>
-							<Title
-								value="Link"
-								size={4}
-								element={Popover.Title}
-							/>
-							<TextToolbarLinkFields
-								link={link}
-								placeholder={linkPlaceholder}
-								onLinkChange={setLink}
-							/>
-							<div className="text-toolbar-link-actions">
-								<Button
-									variant="outline"
-									size="small"
-									value="Annuleren"
-									onClick={() => onLinkOpenChange(false)}
-								/>
-								<Button
-									size="small"
-									value="Toevoegen"
-									disabled={!isLinkComplete}
-									onClick={handleAddLink}
-								/>
-							</div>
-						</Popover.Popup>
-					</Popover.Positioner>
-				</Popover.Portal>
-			)}
-		</Popover.Root>
+				</Field>
+			</Popover>
+			{endItems.map((item) => (
+				<Toolbar.Button
+					key={item.value}
+					render={(
+						<Interactive
+							value={item.value}
+							icon={item.icon}
+							ariaPressed={item.isPressed}
+							onMouseDown={keepSelection}
+							onClick={item.onClick}
+						/>
+					)}
+				/>
+			))}
+		</Toolbar.Root>
 	);
 };
 

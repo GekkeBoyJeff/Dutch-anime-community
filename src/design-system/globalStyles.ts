@@ -84,6 +84,7 @@ import '@/materials/components/Menu/Menu.scss';
 import '@/materials/components/MenuFeatured/MenuFeatured.scss';
 import '@/materials/components/MenuPanel/MenuPanel.scss';
 import '@/materials/components/Modal/Modal.scss';
+import '@/materials/components/Popover/Popover.scss';
 import '@/materials/components/Moment/Moment.scss';
 import '@/materials/components/Note/Note.scss';
 import '@/materials/components/Notification/Notification.scss';

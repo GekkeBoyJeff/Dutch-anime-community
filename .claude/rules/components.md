@@ -41,10 +41,11 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    `header={<h2 className="title is-h4">Te doen</h2>}` is `title="Te doen"`. Rich text is data too: a string with
    simple HTML (an editor's text, a title with a `<br>`), which the component shows through Content (running text) or
    Title (a heading), the two places that clean and render HTML. The exception is a component whose job is to hold
-   other components (Section, Container, Columns, Column, Stack, Card, Form, Field, FieldSet, Swiper, Modal,
+   other components (Section, Container, Columns, Column, Stack, Card, Form, Field, FieldSet, Swiper, Modal, Popover,
    PrintSheet, DashboardPanel): it takes them as `children`, its only prop that takes markup, so it can hold whatever a
-   page puts in it. Menu takes the one element that opens it as `children`, because Base UI gives that element the
-   menu's behaviour.
+   page puts in it. Menu and Popover take the one element that opens them, because Base UI gives that element the
+   popup's behaviour: Menu as `children`, because it holds no markup of its own; Popover as `trigger`, because its
+   `children` are the fields it holds, as Modal's are.
    CameraScreen holds what its camera shows, and Viewfinder what stands under its frame while the camera is off.
    A frame that draws its content from a query's data (DashboardPage, QueryContent) takes it as
    `children: (data) => ReactNode`; a hero page's frame (DashboardPage with the header's look `hero`) also takes what
@@ -83,7 +84,7 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
 | Smell | Do this |
 | --- | --- |
 | a prop no consumer passes (check spreads and stored page data too) | remove it |
-| a prop that takes markup (`header`, `image`, `content`, `trigger` typed `ReactNode` or `ReactElement`) | the data itself (`title`, `link`, `media`); `children` only where rule 8 allows it |
+| a prop that takes markup (`header`, `image`, `content` typed `ReactNode` or `ReactElement`; a `trigger` outside Popover) | the data itself (`title`, `link`, `media`); `children` only where rule 8 allows it |
 | a variant only one consumer uses | the consumer styles it, or it is a component of its own |
 | several components behind one `variant` (a header with a contact form and house rules inside) | separate components |
 | a domain map inside a generic component (`KIND_LABELS`, Amelia per colour) | the caller passes the word or the picture |
@@ -113,8 +114,8 @@ knip finds unused files and exports, not an unused prop.
 
 A story shows what the component *is*; everything that changes through props is tried with the controls.
 - `args` are the props: no `render`, no decorators, no wrapper `<div>`, no `style`, no JSX in args. A component that
-  takes `children` (rule 8) is the exception: its story puts a few in with `render`, and every other prop still comes
-  from `args`.
+  takes `children` (rule 8) is the exception: its story puts a few in with `render`, and Popover's `trigger`, and every
+  other prop still comes from `args`.
 - An environment (on a photo, on a dark surface) comes from a parameter and the shared `withSetting` decorator in
   `.storybook/preview.tsx`; a new environment goes there, never in a story. A story of something that draws a whole
   dashboard page (it brings its own white panel, DashboardPanel) or a header on the page colour stands where the
