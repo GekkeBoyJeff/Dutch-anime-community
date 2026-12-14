@@ -1,7 +1,8 @@
-// RoundDrawing is the round itself: the time left on top with "Geraden!" to end it, and below it the hints, large when
-// the player draws on paper and small beside the canvas when they draw on this screen.
+// RoundDrawing is the round itself: "Geraden!" on top to end it, beside the time left when the player draws on paper
+// (on this screen the clock is in the bar), and below it the hints, large when the player draws on paper and small
+// beside the canvas when they draw on this screen.
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import type { AnimeHint } from '@/data/pictionary/animeHints';
@@ -13,7 +14,7 @@ import { isKeyTaken } from '@/lib/isKeyTaken';
 import type { DrawingPlace } from '@/lib/pictionary/pictionarySettings';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
-import { addSeconds, formatRoundTime, getElapsedSeconds, getRemainingSeconds } from '@/lib/pictionary/savedRound';
+import { ADD_SECONDS, ADD_TIME_BUTTON, addSeconds, formatRoundTime, getElapsedSeconds, getRemainingSeconds, getRoundClock } from '@/lib/pictionary/savedRound';
 import type { PictionaryRound } from '@/lib/pictionary/savedRound';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -39,6 +40,9 @@ export type RoundDrawingProps = {
 	round: PictionaryRound;
 	// The seconds per round from the settings.
 	roundSeconds: number;
+	// The time the clock is read at, in milliseconds as Date.now() gives it; the page reads it again four times a
+	// second while the time runs, for the clock in the bar and the one here alike.
+	now: number;
 	// Where the player draws: on paper (the hint large) or on this screen (the canvas).
 	drawingPlace: DrawingPlace;
 	// The drawing on this screen.
@@ -50,13 +54,6 @@ export type RoundDrawingProps = {
 	// Ends the round, with the seconds it took when it was guessed, or null when it was not.
 	onEnd: (guessedAfterSeconds: number | null) => void;
 };
-
-// How often the clock is read; more often than once a second, so a second never shows late.
-const TICK_MS = 250;
-// From this many seconds left, the time turns red.
-const ENDING_SECONDS = 10;
-// The time the "+" button beside the clock adds.
-const ADD_SECONDS = 30;
 
 // The keys that press "Geraden!": Enter on a keyboard, and the "next" button of a presentation clicker, which sends
 // PageDown or the right arrow.
@@ -91,29 +88,28 @@ type RoundClockProps = {
 	roundSeconds: number;
 	// The time the clock is read at, in milliseconds as Date.now() gives it.
 	now: number;
-	// Where the player draws: on paper the clock is jumbo, beside the canvas it is smaller.
-	drawingPlace: DrawingPlace;
 	// Adds ADD_SECONDS to the time left.
 	onAdd: () => void;
 };
 
-// The time left, large, with its words and a bar that empties; red in the last seconds. Without a limit it counts up.
+// The time left on paper, large, with its words and a bar that empties; red in the last seconds. Without a limit it
+// counts up.
 const RoundClock = ({
 	round,
 	roundSeconds,
 	now,
-	drawingPlace,
 	onAdd,
 }: RoundClockProps) => {
-	const clockSize = drawingPlace === 'screen' ? 'display' : 'jumbo';
+	const clock = getRoundClock(round, roundSeconds, now);
 
-	if (round.hasNoLimit) {
+	// Without a limit nothing is left to empty: the clock counts up.
+	if (clock.left === undefined) {
 		return (
 			<div className="round-drawing-clock">
 				<p className="round-drawing-time">
 					<Title
-						text={formatRoundTime(getElapsedSeconds(round, now))}
-						size={clockSize}
+						text={formatRoundTime(clock.seconds)}
+						size="jumbo"
 						element="span"
 					/>
 					<span className="round-drawing-label">Geen limiet</span>
@@ -122,31 +118,26 @@ const RoundClock = ({
 		);
 	}
 
-	const remaining = getRemainingSeconds(round, roundSeconds, now);
-	const isEnding = remaining <= ENDING_SECONDS;
-	const label = isEnding ? `Nog ${remaining} seconden` : 'Teken je hint';
+	const label = clock.isEnding ? `Nog ${clock.seconds} seconden` : 'Teken je hint';
 
 	return (
-		<div className={classNames('round-drawing-clock', isEnding && 'is-ending')}>
+		<div className={classNames('round-drawing-clock', clock.isEnding && 'is-ending')}>
 			<p className="round-drawing-time">
 				<Title
-					text={formatRoundTime(remaining)}
-					size={clockSize}
+					text={formatRoundTime(clock.seconds)}
+					size="jumbo"
 					element="span"
 				/>
 				<span className="round-drawing-label">{label}</span>
 			</p>
 			<Button
+				{...ADD_TIME_BUTTON}
 				variant="outline"
-				value={`${ADD_SECONDS} s`}
-				icon="plus"
-				iconPosition="start"
-				ariaLabel={`${ADD_SECONDS} seconden erbij`}
 				onClick={onAdd}
 			/>
 			<Progress
-				value={remaining}
-				max={roundSeconds + round.extraSeconds}
+				value={clock.left}
+				max={1}
 				ariaLabel="Tijd over"
 			/>
 		</div>
@@ -439,13 +430,13 @@ const RoundDrawing = ({
 	hints,
 	round,
 	roundSeconds,
+	now,
 	drawingPlace,
 	drawing,
 	onDrawingChange,
 	onRoundChange,
 	onEnd,
 }: RoundDrawingProps) => {
-	const [now, setNow] = useState<number | null>(null);
 	// The hints start hidden, so the audience cannot read what is being drawn. The player opens them with "Toon hints".
 	const [isShowingHints, setIsShowingHints] = useState(false);
 	const [extraTime, setExtraTime] = useState<RoundExtraTime>('30');
@@ -453,13 +444,7 @@ const RoundDrawing = ({
 	const currentHintIndex = round.drawnHints.at(-1);
 	const drawnHint = currentHintIndex === undefined ? undefined : hints[currentHintIndex];
 	const visibleHint = isShowingHints && drawnHint ? drawnHint : null;
-	const isTimeUp = now !== null && !round.hasNoLimit && getRemainingSeconds(round, roundSeconds, now) === 0;
-
-	useEffect(() => {
-		const timer = window.setInterval(() => setNow(Date.now()), TICK_MS);
-
-		return () => window.clearInterval(timer);
-	}, []);
+	const isTimeUp = !round.hasNoLimit && getRemainingSeconds(round, roundSeconds, now) === 0;
 
 	const handleAdd = (seconds: number) => onRoundChange(addSeconds(round, roundSeconds, seconds, Date.now()));
 	const handleGuessed = () => onEnd(getElapsedSeconds(round, Date.now()));
@@ -502,13 +487,14 @@ const RoundDrawing = ({
 	return (
 		<div className={classNames('round-drawing', drawingPlace === 'screen' && 'is-screen')}>
 			<div className="round-drawing-controls">
-				<RoundClock
-					round={round}
-					roundSeconds={roundSeconds}
-					now={now ?? round.startedAt ?? 0}
-					drawingPlace={drawingPlace}
-					onAdd={() => handleAdd(ADD_SECONDS)}
-				/>
+				{drawingPlace === 'paper' && (
+					<RoundClock
+						round={round}
+						roundSeconds={roundSeconds}
+						now={now}
+						onAdd={() => handleAdd(ADD_SECONDS)}
+					/>
+				)}
 				<Button
 					value="Geraden!"
 					icon="check"

@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { EDITOR_PAGES } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { PAGES } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
 import SendSurveyDialog from './SendSurveyDialog';
 
@@ -37,7 +37,7 @@ type Story = StoryObj<typeof SendSurveyDialog>;
 export const Default: Story = {
 	args: {
 		title: 'Hoe was Dutch Comic Con zomer?',
-		pages: EDITOR_PAGES,
+		pages: PAGES,
 		items: [
 			{
 				value: 'everyone',

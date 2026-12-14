@@ -25,8 +25,9 @@ export type SurveyPageHeadProps = {
 	problem?: string;
 	// Called with every change, in a draft's editor. Defaults to none: the name is only read.
 	onItemsChange?: SurveyPagesChange;
-	// Opens the page's rule once "Alleen bij een antwoord" in the ⋯ menu gave the page one.
-	onOpenRule: (pageKey: string) => void;
+	// Opens the page's rule once "Alleen bij een antwoord" in the ⋯ menu gave the page one, in a draft's editor. Defaults
+	// to none.
+	onOpenRule?: (pageKey: string) => void;
 };
 
 // Typing in the name is one step for "Ongedaan maken": the editor's history folds typing in one field together by the
@@ -68,7 +69,7 @@ const SurveyPageHead = ({
 				<VisuallyHidden value={problem} />
 			</span>
 		)}
-		{onItemsChange && (
+		{onItemsChange && onOpenRule && (
 			<Menu items={buildPageMenuItems(pages, page.key, onItemsChange, onOpenRule)}>
 				<Button
 					variant="text"

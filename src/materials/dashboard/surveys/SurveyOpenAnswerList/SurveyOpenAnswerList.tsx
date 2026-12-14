@@ -45,7 +45,7 @@ const SurveyAnswerCard = ({
 	onMore,
 }: SurveyAnswerCardProps) => (
 	<Card variant="outline">
-		<QuoteList items={texts} />
+		<QuoteList items={texts.map((text) => ({ text }))} />
 		<div className="survey-open-answer-list-foot">
 			<span className="body is-small">{`${texts.length} van ${NUMBER_FORMAT.format(matchCount)}`}</span>
 			{hasMore && (

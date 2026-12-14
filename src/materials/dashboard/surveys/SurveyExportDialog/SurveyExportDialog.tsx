@@ -8,12 +8,12 @@ import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
-import { FILL_MODES } from '@/lib/surveys/fillModes';
+import { describeFillMode } from '@/lib/surveys/fillModes';
 import type { SurveyAnswer, SurveyAnswers, SurveyQuestion } from '@/lib/surveys/surveyPages';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
-import SurveyQuestionBars from '@/materials/dashboard/surveys/SurveyQuestionBars/SurveyQuestionBars';
+import SurveyQuestionChart from '@/materials/dashboard/surveys/SurveyQuestionChart/SurveyQuestionChart';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { Enums, Tables } from '@/types/database.types';
 
@@ -28,13 +28,6 @@ export type SurveyExportDialogProps = {
 	open: boolean;
 	// Called when it closes.
 	onClose: () => void;
-};
-
-// How the csv's "Ingevuld" column names a way of filling in: its word with a capital ("Anoniem", "Discord-naam").
-const formatModeCell = (mode: Enums<'survey_fill_mode'>): string => {
-	const word = FILL_MODES.find((fillMode) => fillMode.value === mode)?.word ?? mode;
-
-	return word.charAt(0).toUpperCase() + word.slice(1);
 };
 
 // One answer as text for the csv: the picked choices, the score, or what was written.
@@ -68,7 +61,7 @@ const buildAnswerRows = (
 	const rows = [['Ingevuld', 'Naam', ...questions.map((question) => question.title)]];
 
 	for (const response of responses) {
-		const cells = [formatModeCell(response.mode), names.get(response.id) ?? ''];
+		const cells = [describeFillMode(response.mode), names.get(response.id) ?? ''];
 
 		for (const question of questions) {
 			cells.push(formatAnswer(question, response.answers[question.key]));
@@ -138,7 +131,7 @@ const SurveyExportPrint = ({
 						</ul>
 					)}
 					{question.kind !== 'open' && counts && (
-						<SurveyQuestionBars
+						<SurveyQuestionChart
 							question={question}
 							counts={counts.counts}
 							answered={counts.answered}

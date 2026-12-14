@@ -1,14 +1,15 @@
 // Storybook stories for ConSurvey: the survey after a con on its "Enquête" page, with how many answered of who was
-// scanned, the share of the first choice of its single-choice question, and the cards of the other questions (Default),
-// a con without a sent survey (Missing), and the page when loading fails (Failed). Mock Service Worker answers the
-// con's survey with its pages, the scans, the numbers and the first open answers.
+// scanned, the share of the first choice of its single-choice question, and a card per other question with its chart
+// or first open answers and its follow-up questions (Default), a con without a sent survey (Missing), and the page
+// when loading fails (Failed). Mock Service Worker answers the con's survey with its pages, the scans, the numbers and
+// the first answers to each open question.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import {
-	FIRST_ANSWERS,
 	NUMBERS,
+	OPEN_ANSWER_PAGES,
 	SURVEY,
 } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
@@ -35,7 +36,7 @@ export const CON_SURVEY_ANSWERS = [
 	http.get('*/rest/v1/surveys', () => HttpResponse.json(CON_SURVEY)),
 	http.get('*/rest/v1/scans', () => HttpResponse.json(SCANS)),
 	http.post('*/rest/v1/rpc/survey_results', () => HttpResponse.json(NUMBERS)),
-	http.post('*/rest/v1/rpc/survey_open_answers', () => HttpResponse.json(FIRST_ANSWERS)),
+	OPEN_ANSWER_PAGES,
 ];
 
 const meta: Meta<typeof ConSurvey> = {
@@ -59,7 +60,7 @@ const meta: Meta<typeof ConSurvey> = {
 		msw: CON_SURVEY_ANSWERS,
 		docs: {
 			description: {
-				component: 'The survey after a con, on the con\'s own "Enquête" page, with the survey\'s own header: how many answered of who was scanned, the share of the first answer of the first choice questions, then the bars and the first open answers. The same survey is under "Inhoud" too.',
+				component: 'The survey after a con, on the con\'s own "Enquête" page, with the survey\'s own header: how many answered of who was scanned, the share of the first answer of the first choice questions, then a card per question with its chart or first open answers and its follow-up questions. The same survey is under "Inhoud" too.',
 			},
 			story: {
 				inline: false,

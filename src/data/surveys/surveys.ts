@@ -1,6 +1,6 @@
 // The surveys of "Inhoud › Enquêtes": the list, one survey with its pages of questions, its numbers and its open
-// answers, and making, changing, sending and closing a survey. A con's "Enquête" page loads its numbers and the results
-// per question here too, and "Start" what members want. Whoever has access to "Inhoud" reads every survey, and its
+// answers (also narrowed to who gave an answer), and making, changing, sending and closing a survey. A con's "Enquête"
+// page loads its numbers and the results per question here too, and "Start" what members want. Whoever has access to "Inhoud" reads every survey, and its
 // numbers and open answers without names through survey_results() and survey_open_answers(); edit access changes a
 // draft, reads the responses for the export and sees who answered with a name, and send_survey() and close_survey()
 // check it all again.
@@ -12,9 +12,23 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadInPages } from '@/data/loadInPages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers, SurveyQuestion } from '@/lib/surveys/surveyPages';
+import { describeOpeningAnswer, describeSurveySkip } from '@/lib/surveys/describeSurveyCondition';
+import { describeFillMode } from '@/lib/surveys/fillModes';
+import { SURVEY_AUDIENCE_LABELS } from '@/lib/surveys/surveyAudiences';
+import { numberSurveyQuestions } from '@/lib/surveys/surveyPages';
+import type {
+	StoredSurveyPage,
+	SurveyAnswer,
+	SurveyAnswers,
+	SurveyAsked,
+	SurveyCondition,
+	SurveyFollowUp,
+	SurveyQuestion,
+} from '@/lib/surveys/surveyPages';
+import type { QuoteProps } from '@/materials/dashboard/Quote/Quote';
 import type { SendSurveyAudience } from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
-import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
+import type { SurveyFollowUpResult, SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
+import type { SurveyResultPageItem } from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
 import type { Enums, Tables, TablesUpdate } from '@/types/database.types';
 
 // Every save about a survey loads the surveys again: the list, the survey, its numbers and a con's survey. Only the
@@ -24,8 +38,12 @@ const SURVEYS_KEY = ['surveys'];
 // The toast for a change the database did not take.
 const FAILURE = 'Dat lukte niet. Probeer het opnieuw.';
 
-// How many open answers a card of the results shows before "Alle 88", here and on a con's "Enquête" page.
-const OPEN_ANSWERS_SHOWN = 3;
+// How many answers to an open question its card of the results shows before "Alle 64", here and on a con's "Enquête"
+// page.
+const OPEN_ANSWERS_SHOWN = 6;
+
+// How many answers to an open follow-up question show under the card of its question, before "Alle 11".
+const FOLLOW_UP_ANSWERS_SHOWN = 2;
 
 // How many open answers the page of one question shows at a time; "Meer laden" adds as many.
 const ANSWERS_PER_PAGE = 8;
@@ -174,10 +192,13 @@ export const surveyEditorQuery = (surveyId: number) => queryOptions({
 });
 
 // The numbers of a survey, for its results, the page of one open question, a con's "Enquête" page and "Wat leden
-// willen" on "Start". survey_results() refuses whoever has no access to "Inhoud", and gives the names of who answered
-// only to edit access.
-export const loadSurveyNumbers = async (surveyId: number): Promise<SurveyNumbers> => {
-	const { data } = await getSupabase().rpc('survey_results', { target_survey: surveyId }).throwOnError();
+// willen" on "Start"; with filters, only of the responses that gave those answers. survey_results() refuses whoever has
+// no access to "Inhoud", and gives the names of who answered only to edit access.
+export const loadSurveyNumbers = async (surveyId: number, filters: SurveyCondition[] = []): Promise<SurveyNumbers> => {
+	const { data } = await getSupabase().rpc('survey_results', {
+		target_survey: surveyId,
+		filters,
+	}).throwOnError();
 
 	// survey_results() returns jsonb, which the generated types only know as Json.
 	return data as SurveyNumbers;
@@ -243,11 +264,13 @@ export const membersWishQuery = () => queryOptions({
 });
 
 // One page of the answers to an open question: from place `skip` on, at most `size`, holding the searched text (none
-// when empty). survey_open_answers() refuses whoever has no access to "Inhoud", and gives the names only to edit access.
-const loadOpenAnswerPage = async (surveyId: number, questionKey: string, search: string, skip: number, size: number) => {
+// when empty), of the responses that gave the answers in filters (none: all). survey_open_answers() refuses whoever has
+// no access to "Inhoud", and gives the names only to edit access.
+const loadOpenAnswerPage = async (surveyId: number, questionKey: string, search: string, skip: number, size: number, filters: SurveyCondition[] = []) => {
 	const { data } = await getSupabase().rpc('survey_open_answers', {
 		target_survey: surveyId,
 		question_key: questionKey,
+		filters,
 		search,
 		skip,
 		size,
@@ -257,53 +280,115 @@ const loadOpenAnswerPage = async (surveyId: number, questionKey: string, search:
 	return data as SurveyOpenAnswerPage;
 };
 
-// The first answers to one open question, for its card, in the order "Alle N" lists them.
-const loadFirstAnswers = async (surveyId: number, questionKey: string) => {
-	const page = await loadOpenAnswerPage(surveyId, questionKey, '', 0, OPEN_ANSWERS_SHOWN);
-
-	return page.answers.map((answer) => answer.text);
-};
-
-// Every question of a survey with its numbers and, for an open question, its first answers: the cards of its results
-// and of a con's "Enquête" page. survey_results() has an entry for every question; one without counts as unanswered.
-export const loadQuestionResults = async (surveyId: number, questions: SurveyQuestion[], numbers: SurveyNumbers): Promise<SurveyQuestionResult[]> => {
-	const numbersByKey = new Map(numbers.questions.map((entry) => [entry.key, entry]));
-	const results: SurveyQuestionResult[] = [];
-
-	for (const question of questions) {
-		const questionNumbers = numbersByKey.get(question.key);
-
-		results.push({
-			surveyId,
-			question,
-			answered: questionNumbers?.answered ?? 0,
-			counts: questionNumbers?.counts ?? [],
-			firstAnswers: question.kind === 'open' ? await loadFirstAnswers(surveyId, question.key) : [],
-		});
+// The first answers to an open question or follow-up question, for its card, in the order "Alle N" lists them: each
+// with who gave it ("Anoniem", or the name for edit access) and, under a follow-up question that several answers open,
+// the answer that opened it ("Gaf een 2 · Anoniem"). None for another kind, and no request before anyone answered.
+const loadFirstAnswers = async (
+	surveyId: number,
+	asked: SurveyAsked,
+	answered: number,
+	filters: SurveyCondition[],
+	parent?: SurveyQuestion,
+): Promise<QuoteProps[]> => {
+	if (asked.kind !== 'open' || answered === 0) {
+		return [];
 	}
 
-	return results;
+	const page = await loadOpenAnswerPage(surveyId, asked.key, '', 0, parent ? FOLLOW_UP_ANSWERS_SHOWN : OPEN_ANSWERS_SHOWN, filters);
+
+	return page.answers.map((answer) => {
+		const answerer = describeFillMode(answer.mode, answer.name);
+		const opening = parent && 'showWhen' in asked ? describeOpeningAnswer(parent, asked, answer.opened_by) : undefined;
+
+		return {
+			text: answer.text,
+			caption: opening ? `${opening} · ${answerer}` : answerer,
+		};
+	});
 };
 
-// The numbers of a survey and every question with its own. The questions come from the survey's own query, which its
-// page has loaded already.
-const loadSurveyResults = async (surveyId: number, client: QueryClient) => {
+// Every page of a survey with how many it showed to and its questions with their numbers: the results page by page, and
+// the cards of a con's "Enquête" page. Each question has its number, how many its page showed to, its follow-up
+// questions with their numbers, the first answers of what is open and, for a yes-or-no question a later page's rule
+// looks at, who that rule sent past the page. With filters, everything counts only the responses that gave those
+// answers. survey_results() has an entry for every page and question; one without counts as unanswered. The open
+// answers load side by side.
+export const loadQuestionResults = async (
+	surveyId: number,
+	pages: StoredSurveyPage[],
+	numbers: SurveyNumbers,
+	filters: SurveyCondition[] = [],
+): Promise<SurveyResultPageItem[]> => {
+	const numbersByKey = new Map(numbers.questions.map((entry) => [entry.key, entry]));
+	const peopleByPage = new Map(numbers.pages.map((page) => [page.key, page.people]));
+	const questionNumbers = numberSurveyQuestions(pages);
+
+	const countAnswers = (key: string) => ({
+		answered: numbersByKey.get(key)?.answered ?? 0,
+		counts: numbersByKey.get(key)?.counts ?? [],
+	});
+
+	const loadFollowUp = async (question: SurveyQuestion, followUp: SurveyFollowUp): Promise<SurveyFollowUpResult> => {
+		const counted = countAnswers(followUp.key);
+
+		return {
+			question: followUp,
+			...counted,
+			firstAnswers: await loadFirstAnswers(surveyId, followUp, counted.answered, filters, question),
+		};
+	};
+
+	const loadQuestion = async (question: SurveyQuestion, people: number): Promise<SurveyQuestionResult> => {
+		const counted = countAnswers(question.key);
+		const [firstAnswers, followUps] = await Promise.all([
+			loadFirstAnswers(surveyId, question, counted.answered, filters),
+			Promise.all(question.followUps.map((followUp) => loadFollowUp(question, followUp))),
+		]);
+
+		return {
+			surveyId,
+			number: questionNumbers.get(question.key) ?? 0,
+			question,
+			shownTo: people,
+			...counted,
+			firstAnswers,
+			followUps,
+			skip: describeSurveySkip(pages, question, counted.counts),
+		};
+	};
+
+	return Promise.all(pages.map(async (page) => {
+		const people = peopleByPage.get(page.key) ?? 0;
+
+		return {
+			page,
+			people,
+			results: await Promise.all(page.questions.map((question) => loadQuestion(question, people))),
+		};
+	}));
+};
+
+// The numbers of a survey and every question with its own, narrowed by filters. The pages come from the survey's own
+// query, which its page has loaded already.
+const loadSurveyResults = async (surveyId: number, filters: SurveyCondition[], client: QueryClient) => {
 	const [loaded, numbers] = await Promise.all([
 		client.query(surveyQuery(surveyId)),
-		loadSurveyNumbers(surveyId),
+		loadSurveyNumbers(surveyId, filters),
 	]);
-	const questions = loaded?.pages.flatMap((page) => page.questions) ?? [];
 
 	return {
 		numbers,
-		results: await loadQuestionResults(surveyId, questions, numbers),
+		resultPages: await loadQuestionResults(surveyId, loaded?.pages ?? [], numbers, filters),
 	};
 };
 
-// The results of a sent survey: how many answered and who, and per question its numbers and the first open answers.
-export const surveyResultsQuery = (surveyId: number) => queryOptions({
-	queryKey: [...SURVEYS_KEY, surveyId, 'results'],
-	queryFn: ({ client }) => loadSurveyResults(surveyId, client),
+// The results of a sent survey, of the responses that gave the answers in filters (none: all of them): how many
+// answered and how, who with a name, and page by page how many it showed to and per question its numbers, its follow-up
+// questions and its first open answers. While other filters load, the page keeps the results it showed.
+export const surveyResultsQuery = (surveyId: number, filters: SurveyCondition[] = []) => queryOptions({
+	queryKey: [...SURVEYS_KEY, surveyId, 'results', filters],
+	queryFn: ({ client }) => loadSurveyResults(surveyId, filters, client),
+	placeholderData: keepPreviousData,
 });
 
 // survey_results() refuses whoever may not read the answers. A survey that does not exist is null, as on its own page.
@@ -386,7 +471,7 @@ export const loadSurveyAudiences = async (eventId: number | null): Promise<SendS
 	const supabase = getSupabase();
 	const everyone: SendSurveyAudience = {
 		value: 'everyone',
-		label: 'Alle leden',
+		label: SURVEY_AUDIENCE_LABELS.everyone,
 		description: 'Iedereen',
 		icon: 'users',
 	};
@@ -399,13 +484,13 @@ export const loadSurveyAudiences = async (eventId: number | null): Promise<SendS
 			everyone,
 			{
 				value: 'meetup_visitors',
-				label: 'Wie naar een meetup kwam',
+				label: SURVEY_AUDIENCE_LABELS.meetup_visitors,
 				description: 'Dit jaar',
 				icon: 'calendar',
 			},
 			{
 				value: 'staff',
-				label: 'De staff',
+				label: SURVEY_AUDIENCE_LABELS.staff,
 				description: describeStaff(staffCount),
 				icon: 'users',
 			},
@@ -421,13 +506,13 @@ export const loadSurveyAudiences = async (eventId: number | null): Promise<SendS
 		everyone,
 		{
 			value: 'scanned',
-			label: 'Wie op de con was',
+			label: SURVEY_AUDIENCE_LABELS.scanned,
 			description: conResult.data.name,
 			icon: 'calendar',
 		},
 		{
 			value: 'con_staff',
-			label: 'De staff',
+			label: SURVEY_AUDIENCE_LABELS.con_staff,
 			description: describeStaff(staffResult.data),
 			icon: 'users',
 		},

@@ -48,6 +48,7 @@ import {
 	File,
 	Film,
 	Flag,
+	Funnel,
 	Gamepad2,
 	Gem,
 	GitBranch,
@@ -251,6 +252,8 @@ const ICONS = {
 	'eye-off': EyeOff,
 	file: File,
 	film: Film,
+	// Shows only part of a list or of numbers, such as the results of who gave one answer.
+	filter: Funnel,
 	flag: Flag,
 	gamepad: Gamepad2,
 	// Something agreed with a con.

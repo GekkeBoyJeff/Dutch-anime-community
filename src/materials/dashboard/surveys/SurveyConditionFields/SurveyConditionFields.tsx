@@ -5,9 +5,9 @@
 import { classNames } from '@/lib/classNames';
 import { changeSurveyPageRule, startSurveyCondition, toggleSurveyAnswer } from '@/lib/surveys/changeSurveyPages';
 import type { SurveyPagesChange } from '@/lib/surveys/changeSurveyPages';
-import { describeSurveyAnswers, describeSurveyCondition } from '@/lib/surveys/describeSurveyCondition';
+import { describeSurveyAnswers, listSurveyQuestionChoices } from '@/lib/surveys/describeSurveyCondition';
 import type { SurveyProblem } from '@/lib/surveys/findSurveyProblems';
-import { getSurveyQuestionTitle, listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
+import { listSurveyAnswers, listSurveyQuestions } from '@/lib/surveys/surveyPages';
 import type {
 	StoredSurveyPage,
 	SurveyAsked,
@@ -57,23 +57,6 @@ const END = 'end';
 
 // Whether a condition looks for answers ("is", "is niet") rather than at whether there is one.
 const isComparing = (operator: SurveyConditionOperator): boolean => operator === 'is' || operator === 'is_not';
-
-// The questions a condition can look at, each page before this one as a group: "1 · Was je bij de stand van DAC?",
-// and under a question its follow-up questions as the list on a phone names them ("Bij 1 of 2: Wat kan beter?").
-const listQuestionChoices = (pages: StoredSurveyPage[], earlier: SurveyListedQuestion[]): SelectOptionGroup[] => {
-	const numbers = numberSurveyQuestions(pages);
-	const earlierPages = pages.filter((page) => earlier.some((listed) => listed.pageKey === page.key));
-
-	return earlierPages.map((page) => ({
-		label: page.title ? `Pagina ${pages.indexOf(page) + 1} · ${page.title}` : `Pagina ${pages.indexOf(page) + 1}`,
-		items: earlier.filter((listed) => listed.pageKey === page.key).map(({ asked, parent }) => ({
-			value: asked.key,
-			label: parent && 'showWhen' in asked
-				? `${describeSurveyCondition(parent, asked.showWhen)}: ${getSurveyQuestionTitle(asked)}`
-				: `${numbers.get(asked.key)} · ${getSurveyQuestionTitle(asked)}`,
-		})),
-	}));
-};
 
 // A condition after its question changed: an open question can only be filled in or not; any other keeps "is" or "is
 // niet", now at its first answer.
@@ -224,7 +207,7 @@ const SurveyConditionFields = ({
 	const rule: SurveyPageRule = page.rule ?? { conditions: [] };
 	const earlier = listSurveyQuestions(pages).filter((listed) => listed.pagePlace < place);
 	const earlierQuestions = new Map(earlier.map((listed) => [listed.asked.key, listed.asked]));
-	const questionChoices = listQuestionChoices(pages, earlier);
+	const questionChoices = listSurveyQuestionChoices(pages, earlier);
 	const laterPages = pages.slice(place + 1);
 	const brokenKeys = new Set(problems.map((problem) => problem.targetKey));
 	const isOtherwiseBroken = problems.some((problem) => problem.kind === 'rule-leads-back');

@@ -5,31 +5,110 @@
 	margin: 0;
 
 	.answer-bars-row {
+		position: relative;
 		display: flex;
 		align-items: center;
-		gap: spacing(l);
+		gap: spacing(s);
+		padding-block: spacing(m);
+		padding-inline: spacing(l) spacing(m);
+		border-radius: $rounded-xs;
+		background-color: $card;
+		isolation: isolate;
 		@include type(small);
 
-		.answer-bars-label {
-			flex: 0 0 40%;
-			min-inline-size: 0;
-			overflow-wrap: anywhere;
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: 0;
+			inset-inline-start: 0;
+			z-index: -1;
+			inline-size: var(--answer-bars-share);
+			border-radius: inherit;
+			background-color: $tag;
 		}
 
-		.progress {
-			--progress-color: #{$chart-plum};
+		&.is-top::before {
+			background-color: $action;
+		}
 
+		&.has-action {
+			&:hover,
+			&:focus-within {
+				box-shadow: 0 0 0 $line-strong $color;
+
+				.answer-bars-action {
+					opacity: 1;
+				}
+			}
+		}
+
+		.answer-bars-label {
+			display: flex;
 			flex: 1;
-			block-size: spacing(s);
-			background-color: $tag;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: spacing(s);
+
+			.answer-bars-words {
+				font-weight: $weight-medium;
+				overflow-wrap: break-word;
+
+				.answer-bars-detail {
+					margin-inline-start: spacing(s);
+					color: $color-secondary;
+					@include type(caption);
+					font-weight: $weight-regular;
+				}
+			}
+
+			.tag {
+				margin-block: calc(-1 * #{spacing(xs)});
+			}
+		}
+
+		.answer-bars-action {
+			display: none;
+			margin-block: calc(-1 * #{spacing(s)});
+
+			@include bp(tablet) {
+				display: flex;
+			}
+
+			@media (hover: hover) {
+				opacity: 0;
+				transition: opacity $speed-fast $ease;
+			}
 		}
 
 		.answer-bars-percent {
 			flex: none;
-			min-inline-size: spacing(2xl);
-			font-weight: $weight-medium;
+			padding-inline-start: spacing(m);
+			font-weight: $weight-semibold;
 			font-variant-numeric: tabular-nums;
 			text-align: end;
+		}
+
+		.answer-bars-count {
+			flex: none;
+			min-inline-size: 2rem;
+			color: $color-tertiary;
+			@include type(caption);
+			font-variant-numeric: tabular-nums;
+			text-align: end;
+		}
+	}
+
+	&.is-small {
+		gap: spacing(xs);
+
+		.answer-bars-row {
+			padding-block: spacing(xs);
+			padding-inline: spacing(s);
+			@include type(caption);
+
+			.answer-bars-count {
+				display: none;
+			}
 		}
 	}
 }

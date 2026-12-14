@@ -12,9 +12,9 @@ import { ANIME_HINTS } from '@/materials/dashboard/pictionary/HintTile/HintTile.
 
 import RoundDrawing from './RoundDrawing';
 
-// A round that starts far ahead keeps its whole minute: the clock reads the time left from its start, so it stands
-// still at 1:00 instead of running out while the story is open.
-const NOT_STARTED_YET = Date.parse('2099-01-01T00:00:00Z');
+// The round starts at noon; the clock is read at that moment, with the whole minute left, or a minute later, when the
+// time is up.
+const ROUND_START = Date.parse('2026-01-01T12:00:00Z');
 
 const meta: Meta<typeof RoundDrawing> = {
 	title: 'Dashboard/Pictionary/RoundDrawing',
@@ -24,7 +24,7 @@ const meta: Meta<typeof RoundDrawing> = {
 		fullScreenTool: true,
 		docs: {
 			description: {
-				component: 'The round itself in Anime Pictionary: the time left on top with "Geraden!" to end it, and below it the hints, large when the player draws on paper and small beside the canvas when they draw on this screen. The hints start closed, so the audience cannot read what is being drawn.',
+				component: 'The round itself in Anime Pictionary: "Geraden!" on top to end it, beside the time left when the player draws on paper (on this screen the clock is in the bar), and below it the hints, large when the player draws on paper and small beside the canvas when they draw on this screen. The hints start closed, so the audience cannot read what is being drawn.',
 			},
 			story: {
 				inline: false,
@@ -38,11 +38,12 @@ const meta: Meta<typeof RoundDrawing> = {
 		round: {
 			malId: ATTACK_ON_TITAN.mal_id,
 			drawnHints: [1],
-			startedAt: NOT_STARTED_YET,
+			startedAt: ROUND_START,
 			extraSeconds: 0,
 			hasNoLimit: false,
 		},
 		roundSeconds: 60,
+		now: ROUND_START,
 		drawingPlace: 'paper',
 		drawing: EMPTY_DRAWING,
 		onDrawingChange: fn(),
@@ -66,12 +67,6 @@ export const OnScreen: Story = {
 
 export const TimeUp: Story = {
 	args: {
-		round: {
-			malId: ATTACK_ON_TITAN.mal_id,
-			drawnHints: [1],
-			startedAt: Date.parse('2026-01-01T12:00:00Z'),
-			extraSeconds: 0,
-			hasNoLimit: false,
-		},
+		now: ROUND_START + 60 * 1000,
 	},
 };
