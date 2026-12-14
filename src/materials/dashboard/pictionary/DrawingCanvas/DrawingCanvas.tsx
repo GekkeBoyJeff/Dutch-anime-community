@@ -1,19 +1,17 @@
-// DrawingCanvas is the paper the player draws on, on this device's screen, with a finger, a pen or the mouse; under it
-// the tools: three thicknesses, the colour in hand (a tap opens all colours) and the three drawn with before it, the
-// bucket to fill an area, the eraser, undo and clear. Two fingers zoom in on the paper and move it, for the details;
-// "100%" shows the whole drawing again.
+// DrawingCanvas is the paper the player draws on, on this device's screen, with a finger, a pen or the mouse; on it the
+// tools: the pen, the marker and the eraser, five colours, undo and clear. Two fingers zoom in on the paper and move it,
+// for the details; "100%" shows the whole drawing again.
 
 import { useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 
 import { useDrawingCanvas } from '@/hooks/pictionary/useDrawingCanvas';
 import { usePinchZoom } from '@/hooks/pictionary/usePinchZoom';
-import { classNames } from '@/lib/classNames';
 import { PAPER_COLOR } from '@/lib/pictionary/renderDrawing';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
 import Button from '@/materials/basics/Button/Button';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Menu from '@/materials/components/Menu/Menu';
 
 export type DrawingCanvasProps = {
 	// The drawing on the canvas, with every line drawn so far.
@@ -22,139 +20,70 @@ export type DrawingCanvasProps = {
 	onDrawingChange: (drawing: PictionaryDrawing) => void;
 };
 
-type DrawingTool = 'pen' | 'fill' | 'eraser';
+type DrawingTool = 'pen' | 'marker' | 'eraser';
 
-// The line a player starts with, as a fraction of the canvas width.
-const MEDIUM_LINE_WIDTH = 0.012;
+// One tool in the player's hand: its name for screen readers, its icon, and the line it draws, as a fraction of the
+// canvas width.
+type DrawingToolItem = {
+	label: string;
+	icon: IconName;
+	lineWidth: number;
+};
 
-// The thicknesses of a line, as fractions of the canvas width.
-const LINE_WIDTHS = [
-	{
-		name: 'thin',
-		label: 'Dunne lijn',
-		value: 0.006,
+// The tools, in the order the toolbar shows them: the pen draws a line, the marker a thick one, and the eraser draws
+// with the paper's colour, wider still.
+const DRAWING_TOOLS: Record<DrawingTool, DrawingToolItem> = {
+	pen: {
+		label: 'Pen',
+		icon: 'edit',
+		lineWidth: 0.012,
 	},
-	{
-		name: 'medium',
-		label: 'Middelste lijn',
-		value: MEDIUM_LINE_WIDTH,
+	marker: {
+		label: 'Stift',
+		icon: 'highlighter',
+		lineWidth: 0.024,
 	},
-	{
-		name: 'thick',
-		label: 'Dikke lijn',
-		value: 0.024,
+	eraser: {
+		label: 'Gum',
+		icon: 'eraser',
+		lineWidth: 0.036,
 	},
-];
+};
 
-// One colour of the pen (#rrggbb), with its name for screen readers. It is also a tile of the panel (a MenuItem).
+const TOOL_ORDER = Object.keys(DRAWING_TOOLS) as DrawingTool[];
+
+// One colour of the pen and the marker (#rrggbb), with its name for screen readers.
 type PenColor = {
 	label: string;
 	color: string;
 };
 
-// Every pen colour, in rows of six as the panel shows them: skin tones, hair colours, greys, and bright colours.
+// The colour in hand at the start.
+const BLACK = '#1f1620';
+
+// The colours, in the order the toolbar shows them.
 const PEN_COLORS: PenColor[] = [
 	{
-		label: 'Huid licht',
-		color: '#f7dfcc',
-	},
-	{
-		label: 'Huid',
-		color: '#efc6a5',
-	},
-	{
-		label: 'Huid getint',
-		color: '#dca57f',
-	},
-	{
-		label: 'Huid warm',
-		color: '#b97c55',
-	},
-	{
-		label: 'Huid bruin',
-		color: '#8d5a3b',
-	},
-	{
-		label: 'Huid donker',
-		color: '#5a3826',
-	},
-	{
-		label: 'Blond',
-		color: '#f3d27c',
-	},
-	{
-		label: 'Rossig',
-		color: '#c9572c',
-	},
-	{
-		label: 'Bruin',
-		color: '#a65a3a',
-	},
-	{
-		label: 'Donkerbruin',
-		color: '#4a2e22',
-	},
-	{
-		label: 'Roze',
-		color: '#e58fb0',
-	},
-	{
-		label: 'Lichtblauw',
-		color: '#9fb4d8',
-	},
-	{
 		label: 'Zwart',
-		color: '#1f1620',
+		color: BLACK,
 	},
 	{
-		label: 'Donkergrijs',
-		color: '#4b4450',
-	},
-	{
-		label: 'Grijs',
-		color: '#8a8490',
-	},
-	{
-		label: 'Lichtgrijs',
-		color: '#c9c5cc',
-	},
-	{
-		label: 'Gebroken wit',
-		color: '#f2eee6',
-	},
-	{
-		label: 'Wit',
-		color: '#ffffff',
-	},
-	{
-		label: 'Rood',
-		color: '#b8372e',
-	},
-	{
-		label: 'Oranje',
-		color: '#e07b39',
-	},
-	{
-		label: 'Geel',
-		color: '#f2c14e',
-	},
-	{
-		label: 'Groen',
-		color: '#4e7b5a',
+		label: 'Roodbruin',
+		color: '#a9573f',
 	},
 	{
 		label: 'Blauw',
-		color: '#2f5da8',
+		color: '#3e4c8c',
 	},
 	{
-		label: 'Paars',
-		color: '#7b5cb0',
+		label: 'Groen',
+		color: '#4f7a5a',
+	},
+	{
+		label: 'Geel',
+		color: '#f5c24a',
 	},
 ];
-
-// The colours the tools show before anything is picked, in the order of PEN_COLORS: black in hand, then white, red
-// and blue. Their number is how many colours the tools show.
-const FIRST_COLORS = PEN_COLORS.filter((penColor) => ['Zwart', 'Wit', 'Rood', 'Blauw'].includes(penColor.label));
 
 // Points closer together than this, as a fraction of the canvas width, add nothing to a line.
 const MIN_POINT_DISTANCE = 0.002;
@@ -166,94 +95,30 @@ const getCanvasPoint = (event: PointerEvent<HTMLCanvasElement>): [number, number
 	return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.width];
 };
 
-// Whether the pointer is over the paper, the canvas's frame: zoomed in, the canvas reaches beyond it.
-const isPointerOnPaper = (event: PointerEvent<HTMLCanvasElement>): boolean => {
-	const paper = event.currentTarget.parentElement?.getBoundingClientRect();
-
-	return paper !== undefined && event.clientX >= paper.left && event.clientX <= paper.right
-		&& event.clientY >= paper.top && event.clientY <= paper.bottom;
-};
-
-type DrawingColorsProps = {
-	// The tool in hand: with the eraser, no colour is marked as in hand.
-	tool: DrawingTool;
-	// The colours drawn with, the one in hand first.
-	usedColors: PenColor[];
-	// Called with the name of the colour picked.
-	onColorPick: (label: string) => void;
-};
-
-// The colour in hand, which opens every colour, and the colours drawn with before it.
-const DrawingColors = ({
-	tool,
-	usedColors,
-	onColorPick,
-}: DrawingColorsProps) => {
-	const [currentColor] = usedColors;
-
-	return (
-		<div className="drawing-canvas-group drawing-canvas-colors">
-			<Menu
-				items={PEN_COLORS}
-				value={currentColor?.label}
-				onValueChange={onColorPick}
-			>
-				<Interactive
-					className={classNames(tool !== 'eraser' && 'is-chosen')}
-					ariaLabel={`Alle kleuren, nu ${currentColor?.label}`}
-				>
-					<span
-						className="drawing-canvas-swatch"
-						style={{ backgroundColor: currentColor?.color }}
-					/>
-				</Interactive>
-			</Menu>
-			{usedColors.slice(1).map((penColor) => (
-				<Interactive
-					key={penColor.color}
-					ariaLabel={penColor.label}
-					onClick={() => onColorPick(penColor.label)}
-				>
-					<span
-						className="drawing-canvas-swatch"
-						style={{ backgroundColor: penColor.color }}
-					/>
-				</Interactive>
-			))}
-		</div>
-	);
-};
-
 type DrawingToolsProps = {
 	// The tool in hand.
 	tool: DrawingTool;
-	// The thickness of a line, as a fraction of the canvas width.
-	lineWidth: number;
-	// The colours drawn with, the one in hand first.
-	usedColors: PenColor[];
-	// Whether the drawing has a step to undo or clear.
+	// The colour the pen and the marker draw with (#rrggbb).
+	color: string;
+	// Whether the drawing has a line to undo or clear.
 	canUndo: boolean;
 	// Called with the tool picked.
 	onToolChange: (tool: DrawingTool) => void;
-	// Called with the thickness picked.
-	onLineWidthChange: (lineWidth: number) => void;
-	// Called with the name of the colour picked.
-	onColorPick: (label: string) => void;
-	// Takes the last step back.
+	// Called with the colour picked.
+	onColorChange: (color: string) => void;
+	// Takes the last line back.
 	onUndo: () => void;
 	// Wipes the whole drawing.
 	onClear: () => void;
 };
 
-// The toolbar under the paper: the thicknesses, the colours, the bucket, the eraser, undo and clear.
+// The toolbar on the paper: the tools, the colours, undo and clear. On a phone it leaves the marker out, for room.
 const DrawingTools = ({
 	tool,
-	lineWidth,
-	usedColors,
+	color,
 	canUndo,
 	onToolChange,
-	onLineWidthChange,
-	onColorPick,
+	onColorChange,
 	onUndo,
 	onClear,
 }: DrawingToolsProps) => (
@@ -262,38 +127,36 @@ const DrawingTools = ({
 		role="toolbar"
 		aria-label="Tekengereedschap"
 	>
-		<div className="drawing-canvas-group drawing-canvas-widths">
-			{LINE_WIDTHS.map((width) => (
+		<div className="drawing-canvas-group">
+			{TOOL_ORDER.map((toolName) => (
+				<Button
+					key={toolName}
+					variant="text"
+					icon={DRAWING_TOOLS[toolName].icon}
+					ariaLabel={DRAWING_TOOLS[toolName].label}
+					ariaPressed={toolName === tool}
+					className={toolName === 'marker' ? 'is-hidden' : undefined}
+					onClick={() => onToolChange(toolName)}
+				/>
+			))}
+		</div>
+		<div className="drawing-canvas-group">
+			{PEN_COLORS.map((penColor) => (
 				<Interactive
-					key={width.name}
-					ariaLabel={width.label}
-					ariaPressed={width.value === lineWidth}
-					onClick={() => onLineWidthChange(width.value)}
+					key={penColor.color}
+					className="drawing-canvas-color"
+					ariaLabel={penColor.label}
+					ariaPressed={penColor.color === color}
+					onClick={() => onColorChange(penColor.color)}
 				>
-					<span className={classNames('drawing-canvas-dot', `is-${width.name}`)} />
+					<span
+						className="drawing-canvas-swatch"
+						style={{ backgroundColor: penColor.color }}
+					/>
 				</Interactive>
 			))}
 		</div>
-		<DrawingColors
-			tool={tool}
-			usedColors={usedColors}
-			onColorPick={onColorPick}
-		/>
 		<div className="drawing-canvas-group">
-			<Button
-				variant={tool === 'fill' ? 'secondary' : 'text'}
-				icon="paint-bucket"
-				ariaLabel="Emmer: een vlak vullen"
-				ariaPressed={tool === 'fill'}
-				onClick={() => onToolChange(tool === 'fill' ? 'pen' : 'fill')}
-			/>
-			<Button
-				variant={tool === 'eraser' ? 'secondary' : 'text'}
-				icon="eraser"
-				ariaLabel="Gum"
-				ariaPressed={tool === 'eraser'}
-				onClick={() => onToolChange(tool === 'eraser' ? 'pen' : 'eraser')}
-			/>
 			<Button
 				variant="text"
 				icon="undo"
@@ -315,21 +178,17 @@ const DrawingTools = ({
 type DrawingPaperProps = {
 	// The drawing on the paper, with every line drawn so far.
 	drawing: PictionaryDrawing;
-	// The tool in hand: the pen, the bucket or the eraser.
-	tool: DrawingTool;
-	// The colour the pen and the bucket draw with (#rrggbb).
+	// The colour of a new line (#rrggbb).
 	color: string;
-	// The thickness of a line, as a fraction of the canvas width.
+	// The thickness of a new line, as a fraction of the canvas width.
 	lineWidth: number;
 	// Called with the drawing after every change, also while a line is being drawn.
 	onDrawingChange: (drawing: PictionaryDrawing) => void;
 };
 
-// The paper itself: a line follows the pointer, the bucket fills where the finger lifts, and two fingers zoom in, with
-// "100%" to show the whole drawing again.
+// The paper itself: a line follows the pointer, and two fingers zoom in, with "100%" to show the whole drawing again.
 const DrawingPaper = ({
 	drawing,
-	tool,
 	color,
 	lineWidth,
 	onDrawingChange,
@@ -361,11 +220,6 @@ const DrawingPaper = ({
 			return;
 		}
 
-		// The bucket fills when the finger lifts, so the start of a pinch never fills.
-		if (tool === 'fill') {
-			return;
-		}
-
 		const [x, y] = getCanvasPoint(event);
 
 		// The canvas keeps the pointer while the line is drawn, also when it leaves the canvas.
@@ -374,8 +228,7 @@ const DrawingPaper = ({
 			aspect,
 			steps,
 			live: {
-				kind: 'stroke',
-				color: tool === 'eraser' ? PAPER_COLOR : color,
+				color,
 				width: lineWidth,
 				points: [x, y],
 			},
@@ -406,40 +259,10 @@ const DrawingPaper = ({
 		});
 	};
 
-	// The bucket fills the area where the finger lifts. A touch the browser cancelled fills nothing, nor does a finger
-	// lifted outside the paper.
-	const handleFill = (event: PointerEvent<HTMLCanvasElement>) => {
-		if (event.type !== 'pointerup' || !isPointerOnPaper(event)) {
-			return;
-		}
-
-		const [x, y] = getCanvasPoint(event);
-
-		onDrawingChange({
-			aspect,
-			steps: [...steps, {
-				kind: 'fill',
-				color,
-				x,
-				y,
-			}],
-			live: null,
-		});
-	};
-
 	const handlePointerUp = (event: PointerEvent<HTMLCanvasElement>) => {
 		const wasPinching = removeFinger(event);
 
-		if (wasPinching) {
-			return;
-		}
-
-		if (tool === 'fill') {
-			handleFill(event);
-			return;
-		}
-
-		if (!live) {
+		if (wasPinching || !live) {
 			return;
 		}
 
@@ -483,44 +306,32 @@ const DrawingCanvas = ({
 	onDrawingChange,
 }: DrawingCanvasProps) => {
 	const [tool, setTool] = useState<DrawingTool>('pen');
-	const [lineWidth, setLineWidth] = useState(MEDIUM_LINE_WIDTH);
-	// The colours drawn with, the one in hand first.
-	const [usedColors, setUsedColors] = useState(FIRST_COLORS);
-	const [currentColor] = usedColors;
-	// usedColors always holds as many colours as FIRST_COLORS; the fallback is only there for TypeScript.
-	const color = currentColor?.color ?? PAPER_COLOR;
+	const [color, setColor] = useState(BLACK);
 	const { steps } = drawing;
 
-	// Takes the colour with this name in hand: it goes first among the colours shown, the oldest drops off. The eraser
-	// puts the pen back.
-	const handleColorPick = (label: string) => {
-		const picked = PEN_COLORS.find((penColor) => penColor.label === label);
+	// A colour picked while the eraser is in hand puts the pen back, so the next line shows it.
+	const handleColorChange = (nextColor: string) => {
+		setColor(nextColor);
 
-		if (!picked) {
-			return;
+		if (tool === 'eraser') {
+			setTool('pen');
 		}
-
-		setUsedColors((colors) => [picked, ...colors.filter((used) => used !== picked)].slice(0, FIRST_COLORS.length));
-		setTool(tool === 'eraser' ? 'pen' : tool);
 	};
 
 	return (
 		<div className="drawing-canvas">
 			<DrawingPaper
 				drawing={drawing}
-				tool={tool}
-				color={color}
-				lineWidth={lineWidth}
+				color={tool === 'eraser' ? PAPER_COLOR : color}
+				lineWidth={DRAWING_TOOLS[tool].lineWidth}
 				onDrawingChange={onDrawingChange}
 			/>
 			<DrawingTools
 				tool={tool}
-				lineWidth={lineWidth}
-				usedColors={usedColors}
+				color={color}
 				canUndo={steps.length > 0}
 				onToolChange={setTool}
-				onLineWidthChange={setLineWidth}
-				onColorPick={handleColorPick}
+				onColorChange={handleColorChange}
 				onUndo={() => onDrawingChange({
 					...drawing,
 					steps: steps.slice(0, -1),

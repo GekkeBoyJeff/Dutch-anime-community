@@ -162,7 +162,7 @@ npm run db:types             # src/types/database.types.ts from the local databa
 | `src/app/(site)/` | the public site. `[[...slug]]/page.tsx` builds every page made in the page editor, at its own address; a folder of its own only where the code makes the page (`login`, `events/[slug]`, `nieuws/[slug]`); `voorbeeld/` is the preview the page editor shows |
 | `src/app/dashboard/` | the dashboard's addresses, one folder per module (`evenementen`, `geld`, `leden`, `inhoud`, `berichten`, `beheer`, `jij` …); Start, at `/dashboard/`, in `(start)/` |
 | `src/app/enquete/` | a survey that anyone with the link fills in, also without an account |
-| `src/data/` | everything that talks to the outside world (Supabase, storage, Edge Functions, AniList), one folder per subject (`members`, `events`, `money` …): loaders, queries and saves; and the two Supabase clients, `useSave` |
+| `src/data/` | everything that talks to the outside world (Supabase, storage, Edge Functions), one folder per subject (`members`, `events`, `money` …): loaders, queries and saves; and the two Supabase clients, `useSave` |
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs, MemberCard … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |

@@ -1,7 +1,8 @@
 // What: keeps a canvas showing a drawing at the size of the box around it, sharp on high-density screens: either filling
 // the box (where the player draws) or as large as fits in the drawing's own shape (where it is shown).
 // Why: the player's canvas, the audience's screen and the last screen all show a live drawing. The finished steps are
-// drawn once into a copy and only the line being drawn goes on top on every movement, so a fill is not redone each time.
+// drawn once into a copy and only the line being drawn goes on top on every movement, so a long drawing is not drawn
+// again each time.
 // Use: const canvasRef = useRef<HTMLCanvasElement>(null); const size = useDrawingCanvas(canvasRef, drawing, 'fit');
 // then <canvas ref={canvasRef} style={{ inlineSize: size.width, blockSize: size.height }} /> in a box with a size.
 
@@ -66,7 +67,7 @@ export const useDrawingCanvas = (
 		copy.width = canvas.width;
 		copy.height = canvas.height;
 
-		const copyContext = copy.getContext('2d', { willReadFrequently: true });
+		const copyContext = copy.getContext('2d');
 
 		if (copyContext) {
 			renderDrawing(copyContext, steps, copy.width);

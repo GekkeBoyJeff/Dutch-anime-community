@@ -167,7 +167,7 @@ shows the saved data without flashing back to the old values. The header's butto
 - **A query that does not fit those defaults says so in its options, with a line why.** One that no save refreshes
   loads again on every opening (the search: `staleTime: 0`). One that must not change under an open screen loads once
   (the layout's own load of who you are, the page editor: `staleTime: 'static'`). One that a copy on the device answers
-  (Anime Pictionary at the stand: its catalog, its hints, an anime's description) is also tried without a network
+  (Anime Pictionary at the stand: its catalog, its hints) is also tried without a network
   (`networkMode: 'offlineFirst'`).
 - **A save that `useSave` alone does not cover.** A switch or tick that saves by itself is a `useSaveSwitch` (beside
   `useSave` in `src/data/useSave.ts`): it puts the new value in the cache at once, puts it back with a toast when saving

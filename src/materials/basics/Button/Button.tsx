@@ -3,7 +3,8 @@
 // Button is a button, or a link that looks like one: a word with an optional icon, or only an icon, in one of the looks
 // below. Without a url it is a real <button>; with a url it is a link.
 // A consumer that needs a narrower button sets --button-padding-inline (the space on both sides of the word; not set,
-// the standard and small button keep their own). A frame sets the size and the icon side of every button inside it that
+// the standard and small button keep their own), and one whose row of icon-only buttons does not fit sets
+// --button-icon-only-size (their width and height; not set, a finger's tap target). A frame sets the size and the icon side of every button inside it that
 // names none of its own (useButtonDefaults): the dashboard's frame makes them small, with the icon first.
 
 // 'use client' lets the button read the defaults of the frame around it (useButtonDefaults).

@@ -29,10 +29,11 @@ const ENDING_SECONDS = 10;
 export type PictionaryRound = {
 	// The MAL id of the anime.
 	malId: number;
-	// The hints drawn, by their place (0 to 2), the one drawn now last. Empty until the player picks one, and while they
-	// draw something they know themselves.
+	// The hints opened, by their place (0 to 2), in the order they were opened: the first is the one the player draws,
+	// the others are drawn as well. Empty until the player opens one, and while they draw something they know
+	// themselves.
 	drawnHints: number[];
-	// When the time started, in milliseconds; null until "Start de ronde".
+	// When the time started, in milliseconds; null until "Start de tijd".
 	startedAt: number | null;
 	// The seconds the host added on top of the time per round.
 	extraSeconds: number;

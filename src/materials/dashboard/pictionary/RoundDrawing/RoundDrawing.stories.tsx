@@ -1,6 +1,8 @@
-// Storybook stories for RoundDrawing: a round drawn on paper, the time at its start, hint 2 drawn now and the hints
-// closed until "Toon hints" (Default); a round drawn on this screen, with the canvas and the hints beside it
-// (OnScreen); and a round whose time is up, with the dialog that gives extra time or ends it (TimeUp).
+// Storybook stories for RoundDrawing: a round of Attack on Titan before its time starts, every hint closed and "Start de
+// tijd" waiting (Default); the same with hint 2 open, large on the sheet (HintOpen); drawing on this screen, with hint 3
+// opened as well (OnScreen); drawing on paper, the clock on the sheet (OnPaper); and the time up, with the dialog that
+// asks how it ended (TimeUp). The page holds the round, so a tap on a hint, "Start de tijd" or "Geraden!" is only
+// reported.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -8,13 +10,15 @@ import { fn } from 'storybook/test';
 import { EMPTY_DRAWING } from '@/lib/pictionary/renderDrawing';
 import { ATTACK_ON_TITAN } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
 import { STORY_DRAWING } from '@/materials/dashboard/pictionary/DrawingView/DrawingView.stories';
-import { ANIME_HINTS } from '@/materials/dashboard/pictionary/HintTile/HintTile.stories';
+import { ANIME_HINTS } from '@/materials/dashboard/pictionary/HintRow/HintRow.stories';
 
 import RoundDrawing from './RoundDrawing';
 
-// The round starts at noon; the clock is read at that moment, with the whole minute left, or a minute later, when the
-// time is up.
+// The round starts at noon; the clock is read 18 seconds later, with 1:12 of its 1:30 left, or after the whole time,
+// when it is up.
 const ROUND_START = Date.parse('2026-01-01T12:00:00Z');
+const ROUND_SECONDS = 90;
+const DRAWING_NOW = ROUND_START + 18 * 1000;
 
 const meta: Meta<typeof RoundDrawing> = {
 	title: 'Dashboard/Pictionary/RoundDrawing',
@@ -24,11 +28,11 @@ const meta: Meta<typeof RoundDrawing> = {
 		fullScreenTool: true,
 		docs: {
 			description: {
-				component: 'The round itself in Anime Pictionary: "Geraden!" on top to end it, beside the time left when the player draws on paper (on this screen the clock is in the bar), and below it the hints, large when the player draws on paper and small beside the canvas when they draw on this screen. The hints start closed, so the audience cannot read what is being drawn.',
+				component: 'A round of Anime Pictionary from the first hint to how it ended: the sheet, where the player opens a hint and starts the time and then draws on this screen or sees the clock while drawing on paper, and beside it the panel with the anime and its hints, which only the drawer sees, with "Geraden!" to end it. On a tablet and a phone the panel stands under the sheet; on a phone, while the time runs, it holds only the hints opened.',
 			},
 			story: {
 				inline: false,
-				height: '44rem',
+				height: '48rem',
 			},
 		},
 	},
@@ -37,17 +41,19 @@ const meta: Meta<typeof RoundDrawing> = {
 		hints: ANIME_HINTS,
 		round: {
 			malId: ATTACK_ON_TITAN.mal_id,
-			drawnHints: [1],
-			startedAt: ROUND_START,
+			drawnHints: [],
+			startedAt: null,
 			extraSeconds: 0,
 			hasNoLimit: false,
 		},
-		roundSeconds: 60,
+		roundSeconds: ROUND_SECONDS,
 		now: ROUND_START,
-		drawingPlace: 'paper',
+		drawingPlace: 'screen',
 		drawing: EMPTY_DRAWING,
 		onDrawingChange: fn(),
 		onRoundChange: fn(),
+		onStart: fn(),
+		onSkip: fn(),
 		onEnd: fn(),
 	},
 };
@@ -58,15 +64,56 @@ type Story = StoryObj<typeof RoundDrawing>;
 
 export const Default: Story = {};
 
+export const HintOpen: Story = {
+	args: {
+		round: {
+			malId: ATTACK_ON_TITAN.mal_id,
+			drawnHints: [1],
+			startedAt: null,
+			extraSeconds: 0,
+			hasNoLimit: false,
+		},
+	},
+};
+
 export const OnScreen: Story = {
 	args: {
-		drawingPlace: 'screen',
+		round: {
+			malId: ATTACK_ON_TITAN.mal_id,
+			drawnHints: [1, 2],
+			startedAt: ROUND_START,
+			extraSeconds: 0,
+			hasNoLimit: false,
+		},
+		now: DRAWING_NOW,
 		drawing: STORY_DRAWING,
+	},
+};
+
+export const OnPaper: Story = {
+	args: {
+		round: {
+			malId: ATTACK_ON_TITAN.mal_id,
+			drawnHints: [1],
+			startedAt: ROUND_START,
+			extraSeconds: 0,
+			hasNoLimit: false,
+		},
+		now: DRAWING_NOW,
+		drawingPlace: 'paper',
 	},
 };
 
 export const TimeUp: Story = {
 	args: {
-		now: ROUND_START + 60 * 1000,
+		round: {
+			malId: ATTACK_ON_TITAN.mal_id,
+			drawnHints: [1],
+			startedAt: ROUND_START,
+			extraSeconds: 0,
+			hasNoLimit: false,
+		},
+		now: ROUND_START + ROUND_SECONDS * 1000,
+		drawing: STORY_DRAWING,
 	},
 };

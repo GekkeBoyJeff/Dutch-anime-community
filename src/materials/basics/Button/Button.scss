@@ -216,7 +216,7 @@
 	}
 
 	&.is-icon-only {
-		padding: calc((#{$tap-target} - 1em) / 2);
+		padding: calc((var(--button-icon-only-size, #{$tap-target}) - 1em) / 2);
 		aspect-ratio: 1;
 		border-radius: 50%;
 		@include type-size(body);
