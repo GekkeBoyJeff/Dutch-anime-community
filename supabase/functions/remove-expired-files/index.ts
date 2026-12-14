@@ -3,8 +3,8 @@
 // private.remove_expired_data() (migration remove_old_personal_data; the job is scheduled by a later migration). It
 // removes:
 // - receipts of paid or rejected claims and of costs, two years after their money year (bucket receipts);
-// - banners in the folder of a member without a site account (bucket card-banners), so a forgotten member's banner does
-//   not stay at its public address;
+// - every file still in the bucket card-banners, which nothing uses any more, so the bucket is empty and can be
+//   deleted;
 // - files of a convention's documents that no document points at any more, older than a day (bucket
 //   convention-documents): their document went with its convention or its edition, which SQL cannot pass on to Storage;
 // - uploads for an answer from "Berichten" that no file of an answer points at, older than a day (bucket

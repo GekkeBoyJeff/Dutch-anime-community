@@ -1,11 +1,12 @@
 -- pgTAP tests for what the site's build reads as anon (migration site_reads_events_and_team): published events and
 -- their programme, never a concept, who made it, an address or a programme's host; the host of a published event
--- through event_hosts(); the team through team_members(), with only who belongs in it. Everything runs in one
--- transaction that is rolled back at the end.
+-- through event_hosts(); the team through team_members(), with only who belongs in it; and the two checks it uses:
+-- who is in the team (private.is_in_team()) and the roles that build the site that a member holds
+-- (private.site_roles()). Everything runs in one transaction that is rolled back at the end.
 
 begin;
 
-select plan(23);
+select plan(26);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('d4000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-site-' || number || '@test.invalid', '{"provider": "email"}', '{}'
@@ -184,6 +185,32 @@ select results_eq(
 );
 
 reset role;
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- Who is in the team, and their roles that build the site
+-- ---------------------------------------------------------------------------------------------------
+
+select results_eq(
+	$$
+		select discord_handle, private.is_in_team(id)
+		from public.members
+		where discord_handle in ('site_staff', 'site_editor', 'site_treasurer', 'site_member')
+		order by discord_handle
+	$$,
+	$$ values ('site_editor', true), ('site_member', false), ('site_staff', true), ('site_treasurer', false) $$,
+	'is_in_team() counts a team rank or a role that builds the site, never a plain member, also as treasurer'
+);
+select is(
+	private.site_roles((select id from public.members where discord_handle = 'site_editor')),
+	'{editor}'::public.internal_role[],
+	'site_roles() gives the roles that build the site that a member holds'
+);
+select is(
+	private.site_roles((select id from public.members where discord_handle = 'site_treasurer')),
+	'{}'::public.internal_role[],
+	'site_roles() leaves out every other role, such as treasurer'
+);
 
 select * from finish();
 rollback;

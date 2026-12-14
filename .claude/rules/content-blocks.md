@@ -71,7 +71,9 @@ approval by the web developer, the shape of a block, safe links, and no raw HTML
    moved. A value that is stored but has no field can never be changed again. Only these stay out:
    - technique: a list item's key, the shape of a frame (`ratio`, `mode`), `className`;
    - the look of a button and its icon, which the design system decides;
-   - what a loader fills in from the database. It always writes over the stored props, so never store a copy.
+   - what a loader fills in from the database. It always writes over the stored props, so never store a copy;
+   - the names the code gives to database values (a rank, an internal role, a group of the team), which every screen
+     writes the same way.
 8. **The heading level comes from the block's place, never from the editor.** Every block with a title takes
    `level?: 1 | 2` and passes it to its SectionHead or Title (`` element={`h${level}`} ``). `PageBlocks` gives the first
    block on the page `1` and every other block `2`, so the page has one `<h1>` however it is arranged. Never store
