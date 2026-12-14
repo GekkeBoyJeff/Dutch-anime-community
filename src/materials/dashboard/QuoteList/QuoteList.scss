@@ -1,8 +1,22 @@
 .quote-list {
-	display: flex;
-	flex-direction: column;
+	&.is-list {
+		display: flex;
+		flex-direction: column;
 
-	.quote:first-child {
-		padding-block-start: 0;
+		.quote:first-child {
+			padding-block-start: 0;
+		}
+	}
+
+	&.is-grid {
+		.column {
+			.quote {
+				block-size: 100%;
+				padding: spacing(l);
+				border-radius: $rounded-s;
+				background-color: $card;
+				@include type(small);
+			}
+		}
 	}
 }

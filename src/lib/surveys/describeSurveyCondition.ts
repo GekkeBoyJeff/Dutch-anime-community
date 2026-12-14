@@ -4,13 +4,27 @@
 // Why: an answer is stored as a number (the place of a choice, or the score), so its words come from the question; the
 // canvas, the list on a phone and the fields of a question name the same thing with the same words.
 // A rule that no longer holds keeps the words it had the last time it held, while the editor still has that version.
+// The questions a condition can look at are offered by the same names, in a list to choose from. The results say with
+// the same words which answer opened a follow-up question ("Gaf een 2"), who a rule sent past a page ("62 zeiden Nee en
+// sloegen pagina 2 over") and who the results count while filtered ("alleen wie Nee zei op vraag 4").
 // Use: describeSurveyCondition(question, followUp.showWhen);
 // describeSurveyAnswers(question, [1, 2]); describeSurveyRule(pages, page, 'skip');
-// describeSurveyRuleFrom(pages, page, 'arrow', findSurveyPagesBefore(earlierItems, page.key))
+// describeSurveyRuleFrom(pages, page, 'arrow', findSurveyPagesBefore(earlierItems, page.key));
+// listSurveyQuestionChoices(pages, listSurveyQuestions(pages)); describeOpeningAnswer(question, followUp,
+// answer.opened_by); describeSurveySkip(pages, question, counts); describeSurveyFilters(pages, filters)
 
 import { formatList } from '@/lib/formatList';
 import { getSurveyQuestionTitle, listSurveyAnswers, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
-import type { StoredSurveyPage, SurveyAsked, SurveyCondition, SurveyShowWhen } from '@/lib/surveys/surveyPages';
+import type {
+	StoredSurveyPage,
+	SurveyAnswer,
+	SurveyAsked,
+	SurveyCondition,
+	SurveyFollowUp,
+	SurveyListedQuestion,
+	SurveyShowWhen,
+} from '@/lib/surveys/surveyPages';
+import type { SelectOptionGroup } from '@/materials/forms/Select/Select';
 
 // How a page's rule is said: 'arrow' on the arrow into the page ("Bij Ja"), 'only' above the page in the list on a
 // phone ("Alleen bij Ja op vraag 1"), 'skip' on the line past the page ("Bij Nee: pagina 2 overslaan").
@@ -41,6 +55,25 @@ export const describeSurveyCondition = (question: SurveyAsked, condition: Survey
 	const answers = describeSurveyAnswers(question, condition.values) || '?';
 
 	return condition.operator === 'is' ? `Bij ${answers}` : `Niet bij ${answers}`;
+};
+
+// The questions of the pages as a list to choose from, each page as a group: "1 · Was je bij de stand van DAC?", and
+// under a question its follow-up questions as the list on a phone names them ("Bij 1 of 2: Wat kan beter?"). listed
+// are the ones to offer (listSurveyQuestions()): those before a page for a condition of its rule, every one with
+// answers to pick for a filter on the results.
+export const listSurveyQuestionChoices = (pages: StoredSurveyPage[], listed: SurveyListedQuestion[]): SelectOptionGroup[] => {
+	const numbers = numberSurveyQuestions(pages);
+	const offeredPages = pages.filter((page) => listed.some((each) => each.pageKey === page.key));
+
+	return offeredPages.map((page) => ({
+		label: page.title ? `Pagina ${pages.indexOf(page) + 1} · ${page.title}` : `Pagina ${pages.indexOf(page) + 1}`,
+		items: listed.filter((each) => each.pageKey === page.key).map(({ asked, parent }) => ({
+			value: asked.key,
+			label: parent && 'showWhen' in asked
+				? `${describeSurveyCondition(parent, asked.showWhen)}: ${getSurveyQuestionTitle(asked)}`
+				: `${numbers.get(asked.key)} · ${getSurveyQuestionTitle(asked)}`,
+		})),
+	}));
 };
 
 // One question a rule can look at, with how a sentence names it.
@@ -99,6 +132,14 @@ const describeRuleCondition = (condition: SurveyCondition, named: Map<string, Su
 	return `${lowerWords} op ${target.name}`;
 };
 
+// The answer of a yes-or-no question that skips a page whose rule is this one condition on it: the other answer for
+// "is", the same one for "is niet".
+const findSkippingPlace = (condition: SurveyCondition): number => {
+	const otherPlace = condition.values[0] === 0 ? 1 : 0;
+
+	return condition.operator === 'is' ? otherPlace : condition.values[0] ?? otherPlace;
+};
+
 // Who skips the page: on a yes-or-no question with one answer, the other one ("Bij Nee"); otherwise "Anders".
 const describeOtherwise = (conditions: SurveyCondition[], named: Map<string, SurveyNamedQuestion>): string => {
 	const [condition] = conditions;
@@ -109,10 +150,7 @@ const describeOtherwise = (conditions: SurveyCondition[], named: Map<string, Sur
 		return 'Anders';
 	}
 
-	const otherPlace = condition.values[0] === 0 ? 1 : 0;
-	const place = condition.operator === 'is' ? otherPlace : condition.values[0] ?? otherPlace;
-
-	return `Bij ${describeSurveyAnswers(target.question, [place])}`;
+	return `Bij ${describeSurveyAnswers(target.question, [findSkippingPlace(condition)])}`;
 };
 
 // The pages a member skips when a page's rule does not hold, from that page up to the page its rule leads to (a later
@@ -159,4 +197,86 @@ export const describeSurveyRuleFrom = (pages: StoredSurveyPage[], page: StoredSu
 	}
 
 	return describeSurveyRule(before, pageBefore, wording);
+};
+
+// The answer above a follow-up question that opened it, before an open answer to it: "Gaf een 2" under a score, the
+// answer's words under any other question ("Misschien"). Undefined when only one answer opens the follow-up question,
+// because it would say nothing new, and when the question above is open.
+export const describeOpeningAnswer = (parent: SurveyAsked, followUp: SurveyFollowUp, openedBy: SurveyAnswer | null): string | undefined => {
+	const isOneAnswer = followUp.showWhen.operator === 'is' && followUp.showWhen.values.length === 1;
+
+	if (isOneAnswer || openedBy === null || typeof openedBy === 'string') {
+		return undefined;
+	}
+
+	const words = describeSurveyAnswers(parent, Array.isArray(openedBy) ? openedBy : [openedBy]);
+
+	return parent.kind === 'rating' ? `Gaf een ${words}` : words;
+};
+
+// Who a later page's rule sent past it, on the card of a yes-or-no question: `title` "62 zeiden Nee", `text` "en
+// sloegen pagina 2 over. Zij gingen meteen naar Volgend jaar."
+export type SurveySkip = {
+	title: string;
+	text: string;
+};
+
+// A count with a dot per thousand: "1.204".
+const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
+
+// What a yes-or-no question decided about the pages after it: when a later page shows only at one of its answers (its
+// rule is that one condition), whoever gave the other answer skipped that page, and any after it up to the page the
+// rule leads to, as describeSurveyRule() says it with 'skip'. counts are how many gave each answer. Undefined when no
+// page's rule looks at the question alone.
+export const describeSurveySkip = (pages: StoredSurveyPage[], question: SurveyAsked, counts: number[]): SurveySkip | undefined => {
+	const isSkippingOn = (page: StoredSurveyPage) => {
+		const conditions = page.rule?.conditions ?? [];
+		const [condition] = conditions;
+
+		return conditions.length === 1
+			&& condition?.questionKey === question.key
+			&& (condition.operator === 'is' || condition.operator === 'is_not')
+			&& condition.values.length === 1;
+	};
+	const skippedPage = question.kind === 'yes_no' ? pages.find(isSkippingOn) : undefined;
+	const condition = skippedPage?.rule?.conditions[0];
+
+	if (!skippedPage || !condition) {
+		return undefined;
+	}
+
+	const place = findSkippingPlace(condition);
+	const count = counts[place] ?? 0;
+	const skippedNumbers = listSkippedPageNumbers(pages, skippedPage);
+	// The numbers count from 1, so the last skipped page's number is the place of the page after it.
+	const nextPlace = Number(skippedNumbers.at(-1));
+	const nextPage = pages[nextPlace];
+	const nextName = nextPage?.title || `pagina ${nextPlace + 1}`;
+	const isOne = count === 1;
+	const said = isOne ? '1 zei' : `${NUMBER_FORMAT.format(count)} zeiden`;
+	const skipped = isOne ? 'sloeg' : 'sloegen';
+	const went = isOne ? 'Die ging' : 'Zij gingen';
+	const ended = isOne ? 'Die was' : 'Zij waren';
+	const after = nextPage ? `${went} meteen naar ${nextName}.` : `${ended} meteen klaar.`;
+
+	return {
+		title: `${said} ${describeSurveyAnswers(question, [place])}`,
+		text: `en ${skipped} pagina ${formatList(skippedNumbers)} over. ${after}`,
+	};
+};
+
+// Who the results count while they are narrowed to answers, after "van 214": "alleen wie Nee zei op vraag 4", "alleen
+// wie een 2 gaf op vraag 2", "alleen wie Ja zei op “Mogen we je hierover mailen?”"; with more filters, how many ("2
+// filters").
+export const describeSurveyFilters = (pages: StoredSurveyPage[], filters: SurveyCondition[]): string => {
+	const [filter] = filters;
+	const target = filter && nameQuestions(pages).get(filter.questionKey);
+
+	if (!filter || !target || filters.length > 1) {
+		return `${filters.length} filters`;
+	}
+
+	const answers = describeSurveyAnswers(target.question, filter.values);
+
+	return target.question.kind === 'rating' ? `alleen wie een ${answers} gaf op ${target.name}` : `alleen wie ${answers} zei op ${target.name}`;
 };

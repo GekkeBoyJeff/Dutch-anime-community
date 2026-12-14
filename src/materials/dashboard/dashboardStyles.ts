@@ -46,6 +46,8 @@ import '@/materials/dashboard/surveys/SurveyPageHead/SurveyPageHead.scss';
 import '@/materials/dashboard/surveys/SurveyCanvas/SurveyCanvas.scss';
 import '@/materials/dashboard/surveys/SurveyPageList/SurveyPageList.scss';
 import '@/materials/dashboard/surveys/SurveySettingsDialog/SurveySettingsDialog.scss';
+import '@/materials/dashboard/surveys/SurveyQuestionChart/SurveyQuestionChart.scss';
+import '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard.scss';
 import '@/materials/dashboard/surveys/SurveyResults/SurveyResults.scss';
 import '@/materials/dashboard/surveys/SurveyOpenAnswerList/SurveyOpenAnswerList.scss';
 import '@/materials/dashboard/surveys/SurveyExportDialog/SurveyExportDialog.scss';

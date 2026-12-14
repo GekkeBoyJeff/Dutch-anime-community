@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { EDITOR_PAGES, EDITOR_SURVEY } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { EDITOR_SURVEY } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
 import { PAGES, SURVEY } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
 import NewSurveyDialog from './NewSurveyDialog';
@@ -35,7 +35,7 @@ const meta: Meta<typeof NewSurveyDialog> = {
 					event_id: 4,
 					sent_at: '2026-12-08T18:00:00Z',
 				},
-				pages: EDITOR_PAGES,
+				pages: PAGES,
 			},
 			{
 				survey: {

@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { EDITOR_PAGES } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { PAGES } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
 import SurveyPageHead from './SurveyPageHead';
 
@@ -21,8 +21,8 @@ const meta: Meta<typeof SurveyPageHead> = {
 		},
 	},
 	args: {
-		page: EDITOR_PAGES[1],
-		pages: EDITOR_PAGES,
+		page: PAGES[1],
+		pages: PAGES,
 		place: 1,
 		onItemsChange: fn(),
 		onOpenRule: fn(),

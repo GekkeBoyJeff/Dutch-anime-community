@@ -1,6 +1,6 @@
 // ConSurvey is the survey after a con, on the con's own "Enquête" page: first the numbers (how many answered of who was
 // scanned, and the share of the first answer of the first choice questions, such as "Vond je de stand leuk?"), then
-// the bars and the first open answers. The same survey is under "Inhoud" too, with "Wie" and "Exporteren" for the
+// a card per question with its chart or first open answers and its follow-up questions. The same survey is under "Inhoud" too, with "Wie" and "Exporteren" for the
 // editors. It is a page of its own inside the con, with the survey's own header, which the event page shows instead of
 // itself.
 
@@ -14,10 +14,11 @@ import { formatDate } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
-import SurveyResultCard from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
+import SurveyResultCard, { isWideSurveyResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 
 export type ConSurveyProps = {
 	// The con the survey is about; its page is where the breadcrumb leads.
@@ -134,12 +135,19 @@ const ConSurvey = ({
 							);
 						})}
 
+						<Title
+							value="Vragen"
+							element="h2"
+							// The cards' questions are h3 headings, so the page's outline needs an h2 above them; only a screen
+							// reader reads it.
+							className="sr-only"
+						/>
 						{cardResults.map((result) => (
 							<Column
 								key={result.question.key}
 								span={{
 									default: 12,
-									desktop: result.question.kind === 'open' ? 5 : 7,
+									desktop: isWideSurveyResult(result) ? 12 : 6,
 								}}
 							>
 								<SurveyResultCard result={result} />

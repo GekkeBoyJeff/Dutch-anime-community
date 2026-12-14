@@ -14,8 +14,10 @@ import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { buildSurveyEditorUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import type { SurveyResultsPart } from '@/lib/surveys/buildSurveyUrls';
+import { SURVEY_AUDIENCE_LABELS } from '@/lib/surveys/surveyAudiences';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import { getSurveyStatusTag, isSurveyOpen } from '@/lib/surveys/surveyStatus';
+import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -35,8 +37,8 @@ const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 type SurveyDialog = 'export' | 'close';
 
 // The header: "Enquête" until the survey has loaded, or when it does not exist. A draft with its title and "Concept";
-// a sent survey with its status, its closing day while it is open, "Exporteren" once its numbers have loaded,
-// "Sluiten" while it is open, and its three tabs.
+// a sent survey with its status, its closing day while it is open, who got it and how many ("Wie op de con was ·
+// 1.240"), "Exporteren" once its numbers have loaded, "Sluiten" while it is open, and its three tabs.
 const getSurveyHeader = (
 	surveyId: number,
 	survey: Tables<'surveys'> | undefined,
@@ -56,6 +58,16 @@ const getSurveyHeader = (
 	}
 
 	const isOpen = isSurveyOpen(survey);
+	const closingFact: MetaItem = {
+		text: `Sluit ${formatDate(survey.closes_on, 'day')}`,
+		icon: 'clock',
+	};
+	const audienceFact: MetaItem | undefined = survey.audience && survey.audience_count !== null
+		? {
+			text: `${SURVEY_AUDIENCE_LABELS[survey.audience]} · ${NUMBER_FORMAT.format(survey.audience_count)}`,
+			icon: 'users',
+		}
+		: undefined;
 	const closeAction: HeaderAction = {
 		value: 'Sluiten',
 		variant: 'outline',
@@ -66,14 +78,10 @@ const getSurveyHeader = (
 		currentPath: buildSurveyPageUrl(surveyId, part),
 		title: survey.title,
 		tag: getSurveyStatusTag(survey),
-		facts: isOpen
-			? [
-				{
-					text: `Sluit ${formatDate(survey.closes_on, 'day')}`,
-					icon: 'clock',
-				},
-			]
-			: [],
+		facts: [
+			...(isOpen ? [closingFact] : []),
+			...(audienceFact ? [audienceFact] : []),
+		],
 		// "Exporteren" comes last, so below the desktop width it is the wide button in the tab bar and "Sluiten" is in
 		// the ⋯ menu beside it.
 		actions: [
@@ -146,7 +154,7 @@ const SentSurveyScreen = ({
 				open={dialog === 'close'}
 				onClose={() => onDialogChange(undefined)}
 				title="Enquête sluiten?"
-				text={`Er komen geen antwoorden meer bij. De ${NUMBER_FORMAT.format(survey.response_count)} antwoorden blijven staan.`}
+				text={`Er komen geen antwoorden meer bij. De ${NUMBER_FORMAT.format(survey.response_count)} antwoorden blijven staan, en wie de link nog opent ziet dat hij gesloten is.`}
 				confirmLabel="Sluiten"
 				isConfirmPending={close.isPending}
 				onConfirm={() => close.mutate(survey.id, { onSuccess: () => onDialogChange(undefined) })}

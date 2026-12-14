@@ -1,0 +1,149 @@
+.survey-question-chart {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+
+	.survey-question-chart-shares {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(l) spacing(3xl);
+
+		.survey-question-chart-share {
+			display: flex;
+			flex-direction: column;
+
+			.survey-question-chart-word {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(s);
+				@include type(small);
+				font-weight: $weight-medium;
+
+				&::before {
+					content: '';
+					inline-size: 0.625rem;
+					block-size: 0.625rem;
+					border-radius: 0.1875rem;
+					background-color: $action;
+				}
+			}
+
+			&:last-child {
+				.survey-question-chart-word::before {
+					background-color: $tag;
+				}
+			}
+
+			.survey-question-chart-percent {
+				margin-block-start: spacing(s);
+				@include type(title-2);
+				font-variant-numeric: tabular-nums;
+			}
+
+			.survey-question-chart-people {
+				margin-block-start: spacing(xs);
+				color: $color-tertiary;
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+		}
+	}
+
+	.survey-question-chart-split {
+		display: flex;
+		gap: spacing(xs);
+		block-size: spacing(m);
+
+		&::before,
+		&::after {
+			content: '';
+			border-radius: $rounded-full;
+		}
+
+		&::before {
+			flex: 0 0 var(--survey-question-chart-first-share);
+			background-color: $action;
+		}
+
+		&::after {
+			flex: 1;
+			background-color: $tag;
+		}
+	}
+
+	.survey-question-chart-average {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(s);
+
+		.survey-question-chart-score {
+			@include type(title-2);
+			font-variant-numeric: tabular-nums;
+
+			.survey-question-chart-scale {
+				margin-inline-start: spacing(xs);
+				color: $color-tertiary;
+				@include type(body);
+			}
+		}
+
+		.survey-question-chart-people {
+			color: $color-tertiary;
+			@include type(caption);
+			font-weight: $weight-regular;
+		}
+	}
+
+	.survey-question-chart-note {
+		color: $color-tertiary;
+		@include type(caption);
+		font-weight: $weight-regular;
+	}
+
+	> .button {
+		align-self: flex-start;
+	}
+
+	&.is-rating {
+		@include bp(tablet) {
+			flex-direction: row;
+			align-items: center;
+			gap: spacing(xl);
+
+			.survey-question-chart-average {
+				flex: 0 0 7.5rem;
+			}
+
+			.answer-bars {
+				flex: 1;
+				min-inline-size: 0;
+			}
+		}
+	}
+
+	&.is-small {
+		gap: spacing(s);
+
+		.survey-question-chart-shares {
+			gap: spacing(s) spacing(2xl);
+
+			.survey-question-chart-share {
+				.survey-question-chart-percent {
+					margin-block-start: spacing(xs);
+					@include type(title-3);
+				}
+			}
+		}
+
+		.survey-question-chart-split {
+			block-size: spacing(s);
+		}
+
+		.survey-question-chart-average {
+			.survey-question-chart-score {
+				@include type(title-3);
+			}
+		}
+	}
+}

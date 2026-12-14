@@ -6,7 +6,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { BROKEN_RULE_PAGES, BROKEN_RULE_PROBLEMS, EDITOR_PAGES } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { BROKEN_RULE_PAGES, BROKEN_RULE_PROBLEMS } from '@/materials/dashboard/surveys/SurveyEditorPage/SurveyEditorPage.stories';
+import { PAGES } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
 import SurveyRuleLabel from './SurveyRuleLabel';
 
@@ -27,8 +28,8 @@ const meta: Meta<typeof SurveyRuleLabel> = {
 		},
 	},
 	args: {
-		page: EDITOR_PAGES[1],
-		pages: EDITOR_PAGES,
+		page: PAGES[1],
+		pages: PAGES,
 		wording: 'arrow',
 		problems: [],
 		open: true,
@@ -48,7 +49,7 @@ export const NoLongerHolds: Story = {
 		page: BROKEN_RULE_PAGES[1],
 		pages: BROKEN_RULE_PAGES,
 		problems: BROKEN_RULE_PROBLEMS,
-		before: EDITOR_PAGES,
+		before: PAGES,
 	},
 };
 
