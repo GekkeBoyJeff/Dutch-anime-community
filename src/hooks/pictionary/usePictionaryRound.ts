@@ -1,6 +1,6 @@
 // What: the round of Anime Pictionary on stage, how the last one ended, the drawing made in it and the time its clock
-// is read at, with what the player and the host do to them: choose an anime, pick a hint, start, stop, end, and go back
-// to choosing.
+// is read at, with what the player and the host do to them: choose an anime, open a hint, start, stop, end, and go
+// back to choosing.
 // Why: the round is kept in the tab (savedRound.ts), so a laptop that reloads in the middle of a round comes back to it;
 // every change goes through here, so the tab's copy and the screen never differ.
 // Use: const { round, result, drawing, now, changeDrawing, changeRound, choose, start, stop, end, clearResult } =
@@ -61,11 +61,11 @@ export const usePictionaryRound = () => {
 		setDrawing(EMPTY_DRAWING);
 	};
 
-	const start = (hintIndex: number | null) => {
+	// The time starts, with the hint the player opened.
+	const start = () => {
 		if (round) {
 			changeRound({
 				...round,
-				drawnHints: hintIndex === null ? [] : [hintIndex],
 				startedAt: Date.now(),
 			});
 		}

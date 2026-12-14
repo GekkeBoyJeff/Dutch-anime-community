@@ -1,0 +1,27 @@
+.round-clock {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: spacing(xl);
+	inline-size: 100%;
+
+	> .title {
+		font-variant-numeric: tabular-nums;
+	}
+
+	> .progress {
+		--progress-color: #{$color};
+
+		block-size: 0.5rem;
+	}
+
+	&.is-ending {
+		> .title {
+			color: $status-error-text;
+		}
+
+		> .progress {
+			--progress-color: #{$status-error-text};
+		}
+	}
+}

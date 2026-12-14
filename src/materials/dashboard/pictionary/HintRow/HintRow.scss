@@ -1,0 +1,68 @@
+.hint-row {
+	display: flex;
+	align-items: center;
+	gap: spacing(m);
+	inline-size: 100%;
+	padding: spacing(s) spacing(m) spacing(s) spacing(s);
+	border-radius: $rounded-s;
+	text-align: start;
+
+	.hint-row-number {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: 1.75rem;
+		block-size: 1.75rem;
+		border-radius: $rounded-full;
+		background-color: $tag;
+		@include type(caption);
+		font-weight: $weight-semibold;
+	}
+
+	.hint-row-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-inline-size: 0;
+
+		.hint-row-kind {
+			display: inline-flex;
+			align-items: center;
+			gap: spacing(xs);
+			color: $color-tertiary;
+		}
+
+		.hint-row-closed {
+			color: $color-tertiary;
+			font-weight: $weight-medium;
+		}
+	}
+
+	> .tag {
+		flex: none;
+		background-color: $background;
+		font-weight: $weight-semibold;
+	}
+
+	> .icon {
+		flex: none;
+		color: $color-tertiary;
+		font-size: 1.125rem;
+	}
+
+	&.interactive {
+		@include interactive {
+			background-color: $hover;
+		}
+	}
+
+	&.is-open {
+		background-color: $tint-yellow;
+
+		.hint-row-number {
+			background-color: $selected;
+			color: $on-selected;
+		}
+	}
+}
