@@ -1,11 +1,13 @@
 .swiper {
 	--swiper-slide-size: 100%;
 	--swiper-bleed: 0px;
+	--swiper-dash-length: 2rem;
 	display: flex;
 	flex-direction: column;
 	gap: spacing(xl);
 
 	@include bp(tablet) {
+		--swiper-dash-length: 4rem;
 		gap: spacing(2xl);
 	}
 
@@ -66,23 +68,21 @@
 			display: flex;
 			flex: 1 1 auto;
 			align-items: center;
+			justify-content: var(--swiper-dashes-align, normal);
 			gap: spacing(s);
 			min-inline-size: 0;
 
 			.swiper-dash {
-				flex: 0 1 2rem;
-				min-inline-size: 0.5rem;
-				block-size: $line-strong;
+				flex: 0 1 var(--swiper-dash-length);
+				min-inline-size: min(0.5rem, var(--swiper-dash-length));
+				block-size: var(--swiper-dash-thickness, #{$line-strong});
 				border-radius: $rounded-full;
 				background-color: $border-strong;
 
 				transition: background-color $speed-fast $ease;
 
-				@include bp(tablet) {
-					flex-basis: 4rem;
-				}
-
 				&.is-active {
+					flex-basis: var(--swiper-dash-active-length, var(--swiper-dash-length));
 					background-color: $color;
 				}
 			}

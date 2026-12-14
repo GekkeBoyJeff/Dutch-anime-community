@@ -65,6 +65,8 @@
 
 		> .tag {
 			align-self: flex-start;
+			border-radius: $rounded-full;
+			font-weight: $weight-semibold;
 		}
 
 		.event-card-foot {
@@ -86,6 +88,23 @@
 			.link {
 				position: relative;
 				z-index: $z-base;
+			}
+		}
+	}
+
+	&.is-full-bleed {
+		.event-card-photo {
+			margin: 0;
+
+			> .media,
+			> .photo-placeholder {
+				--media-radius: 0;
+			}
+
+			.event-card-tags {
+				.tag {
+					font-weight: $weight-semibold;
+				}
 			}
 		}
 	}

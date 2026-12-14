@@ -27,6 +27,7 @@ const meta: Meta<typeof PlannedEvents> = {
 				status: {
 					value: 'Aangemeld',
 					tone: 'good',
+					icon: 'check',
 				},
 				url: '/dashboard/evenementen/evenement/?id=21',
 			},
@@ -39,6 +40,7 @@ const meta: Meta<typeof PlannedEvents> = {
 				status: {
 					value: 'Wachtlijst · plek 3',
 					tone: 'yellow',
+					icon: 'clock',
 				},
 				url: '/dashboard/evenementen/evenement/?id=22',
 			},

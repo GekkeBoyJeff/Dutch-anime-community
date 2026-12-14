@@ -7,7 +7,9 @@
 // The consumer's stylesheet sets --swiper-slide-size (how wide a slide is: the full width by default, less lets the next
 // one peek in), --swiper-bleed (how far the row runs on past its right edge, such as to the edge of the section) and
 // --swiper-off-opacity (how faint the slides beside the current one are: 0.45 by default, 1 when several stand side by
-// side as equals).
+// side as equals). The dashes take --swiper-dash-length (2rem, 4rem from the tablet width), --swiper-dash-active-length
+// (the current one's: as long as the others by default), --swiper-dash-thickness (2px by default; as thick as they are
+// long, they are dots) and --swiper-dashes-align (where they stand under the row: at the start by default, or center).
 
 // 'use client' makes this component also run in the browser: the current slide is React state. The slides come in as
 // children, so a page rendered on the server can still fill them.
