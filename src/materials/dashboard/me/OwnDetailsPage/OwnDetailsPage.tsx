@@ -2,11 +2,10 @@
 
 // OwnDetailsPage is "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your
 // card, your favourite anime, the photo on your card, whether the site shows you at the events you go to, and in the
-// team a few words for the back of your card and your own banner at its top, on Het team), downloading everything DAC
-// keeps about you, and deleting your account. "Opslaan" is in the header once your details have loaded, which below
-// the desktop width makes it the button in the tab bar; Enter in a field saves too. The database decides what may
-// change: a column grant lets a member update only these fields of their own members row (RLS), never their rank or
-// Discord ID.
+// team a few words for the back of your card on Het team), downloading everything DAC keeps about you, and deleting
+// your account. "Opslaan" is in the header once your details have loaded, which below the desktop width makes it the
+// button in the tab bar; Enter in a field saves too. The database decides what may change: a column grant lets a member
+// update only these fields of their own members row (RLS), never their rank or Discord ID.
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -14,7 +13,6 @@ import type { ChangeEvent } from 'react';
 
 import { ownDetailsQuery, useSaveOwnDetails } from '@/data/me/ownDetails';
 import type { OwnDetails, OwnProfile } from '@/data/me/ownDetails';
-import type { PickedImage } from '@/data/uploadImage';
 import { useDashboard } from '@/hooks/useDashboard';
 import { CARD_PHOTO_LABELS } from '@/lib/me/cardPhotoLabels';
 import { getMeHeader } from '@/lib/me/getMeHeader';
@@ -23,7 +21,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import BannerField from '@/materials/dashboard/me/BannerField/BannerField';
 import DeleteAccount from '@/materials/dashboard/me/DeleteAccount/DeleteAccount';
 import DownloadOwnData from '@/materials/dashboard/me/DownloadOwnData/DownloadOwnData';
 import Field from '@/materials/forms/Field/Field';
@@ -40,7 +37,7 @@ type OwnDetailsFormProps = {
 	profile: OwnProfile;
 	// The member's name from Discord, in the empty "Weergavenaam".
 	name: string;
-	// Shows "Over jou" and the banner, for someone in the team.
+	// Shows "Over jou", for someone in the team.
 	isInTeam: boolean;
 	// Takes a change to the form.
 	onChange: (change: Partial<OwnProfile>) => void;
@@ -48,8 +45,8 @@ type OwnDetailsFormProps = {
 	onSubmit: () => void;
 };
 
-// The form of "Jij › Gegevens": the name on your card, your favourite anime, a few words and your banner for someone in
-// the team, the photo on your card, and whether the site shows that you go to an event.
+// The form of "Jij › Gegevens": the name on your card, your favourite anime, a few words for someone in the team, the
+// photo on your card, and whether the site shows that you go to an event.
 const OwnDetailsForm = ({
 	profile,
 	name,
@@ -62,12 +59,6 @@ const OwnDetailsForm = ({
 	const handleCardPhotoChange = (value: string) => onChange({ cardPhoto: value as Enums<'card_photo'> });
 	const handleWhoGoesChange = (checked: boolean) => onChange({ isShownInWhoGoes: checked });
 	const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => onChange({ about: event.target.value });
-	// A banner just picked shows at once (picking one is choosing to show it); without one there is nothing to show.
-	const handleBannerChange = (banner?: PickedImage) => onChange({
-		banner,
-		isBannerShown: banner !== undefined,
-	});
-	const handleBannerShownChange = (checked: boolean) => onChange({ isBannerShown: checked });
 
 	return (
 		<Form onSubmit={onSubmit}>
@@ -122,14 +113,6 @@ const OwnDetailsForm = ({
 					onValueChange={handleCardPhotoChange}
 				/>
 			</FieldSet>
-			{isInTeam && (
-				<BannerField
-					banner={profile.banner}
-					isShown={profile.isBannerShown}
-					onBannerChange={handleBannerChange}
-					onShownChange={handleBannerShownChange}
-				/>
-			)}
 			<Switch
 				label="Laat zien dat je gaat"
 				description="Je voornaam en foto op de site, bij events waar je je voor aanmeldt"
@@ -151,8 +134,7 @@ const OwnDetailsPage = () => {
 	// What the member typed, over the loaded details: undefined until they change something.
 	const [draft, setDraft] = useState<OwnProfile>();
 	const loaded = details.data;
-	// Only someone in the team has a card on Het team, with a few words of theirs on the back and, if they like, their
-	// own banner at the top.
+	// Only someone in the team has a card on Het team, with a few words of theirs on the back.
 	const isInTeam = own.teamGroup !== undefined;
 
 	// Saves the form; once the saved details have loaded, the form shows them. While it saves, Enter saves nothing more.
@@ -164,7 +146,6 @@ const OwnDetailsPage = () => {
 		save.mutate({
 			memberId: own.id,
 			profile: draft ?? loadedDetails.profile,
-			savedBannerPath: loadedDetails.savedBannerPath,
 		}, {
 			onSuccess: () => setDraft(undefined),
 		});

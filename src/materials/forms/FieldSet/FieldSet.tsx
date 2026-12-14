@@ -19,8 +19,6 @@ export type FieldSetProps = {
 	size?: 'default' | 'compact';
 	// Shows the name to screen readers only, for a section whose fields already say what it is. Defaults to false.
 	isLegendHidden?: boolean;
-	// Extra classes on the root element.
-	className?: string;
 	// The Fields or controls of the section.
 	children?: ReactNode;
 };
@@ -29,7 +27,6 @@ const FieldSet = ({
 	legend,
 	size = 'default',
 	isLegendHidden = false,
-	className,
 	children,
 }: FieldSetProps) => {
 	return (
@@ -38,7 +35,6 @@ const FieldSet = ({
 				'field-set',
 				size !== 'default' && `is-${size}`,
 				isLegendHidden && 'has-hidden-legend',
-				className,
 			)}
 		>
 			<Fieldset.Legend className={classNames('field-set-legend', isLegendHidden && 'sr-only')}>{legend}</Fieldset.Legend>

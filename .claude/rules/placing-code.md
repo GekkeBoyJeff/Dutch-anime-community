@@ -59,7 +59,7 @@ themselves.
 | `content` | site pages and their versions, the page editor, posts, media, thanks, site links, the site's frame and navigation | Inhoud |
 | `events` | events, con editions and their days, blocks, roster, programme, packing, sign-ups, staff, scans, an event's costs, who goes | Evenementen |
 | `me` | the signed-in member: the viewer, own details, own claims, own events, own card, the account, push, the session | Jij, the layout, sign-in |
-| `members` | members and every member search, the dossier, bans, warns, notes, links, the team, card banners | Leden |
+| `members` | members and every member search, the dossier, bans, warns, notes, links, the team | Leden |
 | `messages` | forms, mail, mailboxes, conversations, attachments, the contact form | Berichten |
 | `money` | claims, costs, incomes, the year overview, receipts, supporters | Geld |
 | `notifications` | the notifications and marking them read | Meldingen |

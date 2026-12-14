@@ -216,9 +216,7 @@ values
 	('receipts', 'pgtap/approved-old.jpg'),
 	('receipts', 'pgtap/cost-old.jpg'),
 	('receipts', 'pgtap/cost-edge.jpg'),
-	('receipts', 'pgtap/shared.jpg'),
-	('card-banners', pg_temp.member_id('cl_gone')::text || '/banner.webp'),
-	('card-banners', pg_temp.member_id('cl_fresh')::text || '/banner.webp');
+	('receipts', 'pgtap/shared.jpg');
 
 -- Moderation, given by the member whose site account goes. Three more people from Amelia's file: two who left the
 -- server five years and a day ago (everything about them goes), one who left a day less than five years ago, and one
@@ -370,12 +368,9 @@ select throws_ok($$ truncate public.audit_log $$, '42501', null, 'the audit log 
 -- ---------------------------------------------------------------------------------------------------
 
 select results_eq(
-	$$ select bucket, path from public.list_expired_files() where path like 'pgtap/%' or bucket = 'card-banners' order by 1, 2 $$,
-	format(
-		$$ values ('card-banners', %L), ('receipts', 'pgtap/cost-old.jpg'), ('receipts', 'pgtap/old-paid.jpg') $$,
-		pg_temp.member_id('cl_gone')::text || '/banner.webp'
-	),
-	'the files to remove: receipts past their money year that nothing still kept shares, and a banner without a site account'
+	$$ select bucket, path from public.list_expired_files() where path like 'pgtap/%' order by 1, 2 $$,
+	$$ values ('receipts', 'pgtap/cost-old.jpg'), ('receipts', 'pgtap/old-paid.jpg') $$,
+	'the files to remove: receipts past their money year that nothing still kept shares'
 );
 
 select is(
