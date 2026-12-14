@@ -1,8 +1,9 @@
 'use client';
 
-// SurveyFill is filling in one survey at /enquete/?id=: first how, then one question at a time. The editors share its
-// link and the push leads here; anyone can fill it in, also without an account: fully anonymous, with a typed Discord
-// name, or signed in. 'use client': it reads the address and loads in the browser, under a route the build renders.
+// SurveyFill is filling in one survey at /enquete/?id=: first how, then page by page, the pages an earlier answer skips
+// left out. The editors share its link and the push leads here; anyone can fill it in, also without an account: fully
+// anonymous, with a typed Discord name, or signed in. 'use client': it reads the address and loads in the browser,
+// under a route the build renders.
 
 import { useQuery } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -13,7 +14,8 @@ import { surveyFillQuery, useRemoveOwnSurveyResponse, useSubmitSurveyResponse } 
 import type { SurveyFillData } from '@/data/surveys/surveyFill';
 import { buildSurveyFillUrl } from '@/lib/surveys/buildSurveyUrls';
 import { FILL_MODES } from '@/lib/surveys/fillModes';
-import type { SurveyAnswer, SurveyQuestion } from '@/lib/surveys/surveyPages';
+import { findShownSurveyPages, isSurveyAnswerGiven } from '@/lib/surveys/findShownSurveyPages';
+import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers } from '@/lib/surveys/surveyPages';
 import { isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -26,20 +28,21 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import SurveyQuestionStep, { isAnswered } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
+import SurveyPageStep from '@/materials/site/SurveyPageStep/SurveyPageStep';
 import type { Enums } from '@/types/database.types';
 
 // The steps that show a message instead of the survey: it did not load, does not exist, is closed, was already
 // answered, or was just sent.
 type SurveyMessageName = 'failed' | 'missing' | 'closed' | 'already-answered' | 'done';
 
-// How far the member is: choosing how, at a question, or sent.
+// How far the member is: choosing how, at a page (its place among the pages that show, from 0), or sent. The pages
+// before it no longer change: a rule only looks at earlier pages, which the member left.
 type SurveyProgress =
 	| { name: 'choose' }
-	| { name: 'question'; index: number }
+	| { name: 'page'; place: number }
 	| { name: 'done' };
 
-// Where the page is: loading, one of those messages, choosing how, or a question.
+// Where the page is: loading, one of those messages, choosing how, or a page of the survey.
 type SurveyStep =
 	| { name: 'loading' }
 	| { name: SurveyMessageName }
@@ -54,6 +57,28 @@ const formatSurveyLength = (questionCount: number): string => {
 	const minuteWords = minutes === 1 ? '1 minuut' : `${minutes} minuten`;
 
 	return `${questionWords} · ${minuteWords}`;
+};
+
+// For every question and follow-up question that shuffles its choices, the places of its items in a random order, each
+// order as likely as any other. "Iets anders" is not among them: it always comes last.
+const shuffleChoiceOrders = (pages: StoredSurveyPage[]): Record<string, number[]> => {
+	const orders: Record<string, number[]> = {};
+	const questions = pages.flatMap((page) => page.questions);
+	const asked = questions.flatMap((question) => [question, ...question.followUps]);
+
+	for (const question of asked) {
+		if (question.isShuffled) {
+			const ranked = question.items.map((_item, place) => ({
+				place,
+				rank: Math.random(),
+			}));
+			const sorted = ranked.toSorted((first, second) => first.rank - second.rank);
+
+			orders[question.key] = sorted.map((entry) => entry.place);
+		}
+	}
+
+	return orders;
 };
 
 // The database's refusal of the answers in words: PT429 is the limit per internet address, 23505 a member who already
@@ -109,7 +134,7 @@ const getSurveyStep = (fill: UseQueryResult<SurveyFillData | null>, progress: Su
 		return { name: 'closed' };
 	}
 
-	if (fill.data.hasAnswered && fill.data.ownAnswers.size === 0) {
+	if (fill.data.hasAnswered && Object.keys(fill.data.ownAnswers).length === 0) {
 		return { name: 'already-answered' };
 	}
 
@@ -188,7 +213,7 @@ const SurveyFillMessage = ({
 };
 
 type SurveyFillStartProps = {
-	// The survey, its questions, and the signed-in member with their own answers, as loaded.
+	// The survey, its pages, and the signed-in member with their own answers, as loaded.
 	fill: SurveyFillData;
 	mode: FillMode | undefined;
 	onModeChange: (mode: FillMode) => void;
@@ -213,9 +238,10 @@ const SurveyFillStart = ({
 	removeError,
 }: SurveyFillStartProps) => {
 	const { survey } = fill;
-	const questionCount = fill.questions.length;
+	// The follow-up questions only show after some answers, so they do not count, as in the push.
+	const questionCount = fill.pages.flatMap((page) => page.questions).length;
 	const isPreview = survey.status === 'draft';
-	const hasOwnAnswers = fill.ownAnswers.size > 0;
+	const hasOwnAnswers = Object.keys(fill.ownAnswers).length > 0;
 	// The chosen way is signing in, and nobody is: the button leads to signing in first.
 	const isSignInNeeded = mode === 'account' && !fill.member;
 
@@ -314,15 +340,23 @@ const SurveyFillStart = ({
 	);
 };
 
-type SurveyFillQuestionProps = {
-	question: SurveyQuestion;
-	// Its place among the questions, from 0, and how many there are.
-	index: number;
+type SurveyFillStepProps = {
+	// The survey's title, the page's heading for a screen reader.
+	title: string;
+	page: StoredSurveyPage;
+	// How far someone is, as the line above the page says it ("Pagina 2 van 3", or "Vraag 2 van 4"): the page's place
+	// among the pages that show, from 1, how many pages show, and what the line counts.
+	place: number;
 	count: number;
+	unit: 'Pagina' | 'Vraag';
 	whoLine: string;
-	answer: SurveyAnswer | undefined;
-	onAnswerChange: (answer: SurveyAnswer) => void;
+	answers: SurveyAnswers;
+	// The order of the shuffled choices, by question key (see SurveyPageStep).
+	choiceOrders: Record<string, number[]>;
+	onAnswerChange: (questionKey: string, answer: SurveyAnswer | undefined) => void;
 	sendError: string | undefined;
+	// Whether this is the last page that shows: it sends the answers instead of going on.
+	isLast: boolean;
 	isNextDisabled: boolean;
 	// Whether the answers are being sent: "Versturen" shows a spinner then.
 	isNextPending: boolean;
@@ -330,38 +364,42 @@ type SurveyFillQuestionProps = {
 	onNext: () => void;
 };
 
-// One question on its own screen: how far someone is, the question and its field, and "Vorige" and "Volgende" (or
-// "Versturen" on the last one).
-const SurveyFillQuestion = ({
-	question,
-	index,
+// One page of the survey on its own screen: how far someone is, the page's questions with their fields, and "Vorige"
+// and "Volgende" (or "Versturen" on the last one).
+const SurveyFillStep = ({
+	title,
+	page,
+	place,
 	count,
+	unit,
 	whoLine,
-	answer,
+	answers,
+	choiceOrders,
 	onAnswerChange,
 	sendError,
+	isLast,
 	isNextDisabled,
 	isNextPending,
 	onBack,
 	onNext,
-}: SurveyFillQuestionProps) => (
+}: SurveyFillStepProps) => (
 	<>
 		<div className="survey-fill-body">
-			<Progress
-				value={index + 1}
-				max={count}
-				ariaLabel={`Vraag ${index + 1} van ${count}`}
+			<Title
+				value={title}
+				element="h1"
+				className="sr-only"
 			/>
-			<p className="body is-small survey-fill-step">
-				{[
-					`Vraag ${index + 1} van ${count}`,
-					whoLine,
-					question.isRequired ? undefined : 'niet verplicht',
-				].filter(Boolean).join(' · ')}
-			</p>
-			<SurveyQuestionStep
-				question={question}
-				answer={answer}
+			<Progress
+				value={place}
+				max={count}
+				ariaLabel={`${unit} ${place} van ${count}`}
+			/>
+			<p className="body is-small survey-fill-step">{`${unit} ${place} van ${count} · ${whoLine}`}</p>
+			<SurveyPageStep
+				page={page}
+				answers={answers}
+				choiceOrders={choiceOrders}
 				onAnswerChange={onAnswerChange}
 			/>
 			{sendError && <p className="body is-small survey-fill-error">{sendError}</p>}
@@ -374,8 +412,7 @@ const SurveyFillQuestion = ({
 				onClick={onBack}
 			/>
 			<Button
-				// The last question sends the answers instead of going on.
-				value={index === count - 1 ? 'Versturen' : 'Volgende'}
+				value={isLast ? 'Versturen' : 'Volgende'}
 				disabled={isNextDisabled}
 				isPending={isNextPending}
 				onClick={onNext}
@@ -396,7 +433,9 @@ const SurveyFill = () => {
 	// Discord handle and their own answers.
 	const [modeDraft, setModeDraft] = useState<FillMode>();
 	const [discordNameDraft, setDiscordNameDraft] = useState<string>();
-	const [answersDraft, setAnswersDraft] = useState<Map<string, SurveyAnswer>>();
+	const [answersDraft, setAnswersDraft] = useState<SurveyAnswers>();
+	// The order of the shuffled choices, made once when the member starts, so it holds as they go back and forth.
+	const [choiceOrders, setChoiceOrders] = useState<Record<string, number[]>>();
 	const [sendError, setSendError] = useState<string>();
 	const [isRemoving, setIsRemoving] = useState(false);
 	const submit = useSubmitSurveyResponse();
@@ -404,7 +443,11 @@ const SurveyFill = () => {
 	const step = getSurveyStep(fill, progress);
 	const mode = modeDraft ?? loaded?.survey.fill_modes[0];
 	const discordName = discordNameDraft ?? loaded?.member?.discordHandle ?? '';
-	const answers = answersDraft ?? loaded?.ownAnswers ?? new Map<string, SurveyAnswer>();
+	const answers = answersDraft ?? loaded?.ownAnswers ?? {};
+	const pages = loaded?.pages ?? [];
+	// What shows with the answers so far, and so which pages: an answer can skip a later page or bring it back.
+	const shown = findShownSurveyPages(pages, answers);
+	const shownPageKeys = [...new Set(shown.map((row) => row.pageKey))];
 
 	const handleSend = () => {
 		if (!loaded || !mode) {
@@ -415,7 +458,7 @@ const SurveyFill = () => {
 		submit.mutate({
 			surveyId: loaded.survey.id,
 			mode,
-			answers: Object.fromEntries(answers),
+			answers,
 			discordName: mode === 'discord_name' ? discordName : undefined,
 		}, {
 			onSuccess: () => setProgress({ name: 'done' }),
@@ -440,11 +483,47 @@ const SurveyFill = () => {
 		return <main className="survey-fill" />;
 	}
 
+	// A new page starts at its top, also after scrolling down through a long one.
+	const goToPage = (nextPlace: number) => {
+		window.scrollTo(0, 0);
+		setProgress({
+			name: 'page',
+			place: nextPlace,
+		});
+	};
+
+	const handleStart = () => {
+		if (!choiceOrders) {
+			setChoiceOrders(shuffleChoiceOrders(pages));
+		}
+
+		goToPage(0);
+	};
+
+	// A cleared answer leaves the question out, as a question nobody answered.
+	const handleAnswerChange = (questionKey: string, answer: SurveyAnswer | undefined) => {
+		const otherAnswers = Object.fromEntries(Object.entries(answers).filter(([key]) => key !== questionKey));
+
+		setAnswersDraft(answer === undefined ? otherAnswers : {
+			...otherAnswers,
+			[questionKey]: answer,
+		});
+	};
+
 	const survey = loaded?.survey;
-	const questions = loaded?.questions ?? [];
 	const isPreview = survey?.status === 'draft';
-	const question = step.name === 'question' ? questions[step.index] : undefined;
-	const isLastQuestion = step.name === 'question' && step.index === questions.length - 1;
+	const place = step.name === 'page' ? step.place : 0;
+	const page = pages.find((surveyPage) => surveyPage.key === shownPageKeys[place]);
+	const isLastPage = place === shownPageKeys.length - 1;
+	// Whether a required question on this page that showed, follow-up questions included, has no answer yet: what did
+	// not show is not required.
+	const isAnswerMissing = shown.some((row) => {
+		const isOnPage = row.pageKey === page?.key;
+
+		return isOnPage && row.question.isRequired && !isSurveyAnswerGiven(answers[row.question.key]);
+	});
+	// Every page holds one question: the line counts questions instead of pages.
+	const unit = pages.every((surveyPage) => surveyPage.questions.length === 1) ? 'Vraag' : 'Pagina';
 
 	return (
 		<main className="survey-fill">
@@ -469,7 +548,7 @@ const SurveyFill = () => {
 				className="survey-fill-panel"
 				data-colorset="white"
 			>
-				{step.name !== 'choose' && step.name !== 'question' && (
+				{step.name !== 'choose' && step.name !== 'page' && (
 					<SurveyFillMessage
 						step={step.name}
 						mode={mode}
@@ -484,38 +563,29 @@ const SurveyFill = () => {
 						onModeChange={setModeDraft}
 						discordName={discordName}
 						onDiscordNameChange={setDiscordNameDraft}
-						onStart={() => setProgress({
-							name: 'question',
-							index: 0,
-						})}
+						onStart={handleStart}
 						onRemove={() => setIsRemoving(true)}
 						removeError={remove.isError ? 'Weghalen lukte niet. Probeer het opnieuw.' : undefined}
 					/>
 				)}
 
-				{step.name === 'question' && question && (
-					<SurveyFillQuestion
-						question={question}
-						index={step.index}
-						count={questions.length}
+				{step.name === 'page' && survey && page && (
+					<SurveyFillStep
+						title={survey.title}
+						page={page}
+						place={place + 1}
+						count={shownPageKeys.length}
+						unit={unit}
 						whoLine={getWhoLine(mode, discordName, loaded?.member?.name)}
-						answer={answers.get(question.key)}
-						onAnswerChange={(answer) => setAnswersDraft(new Map(answers).set(question.key, answer))}
+						answers={answers}
+						choiceOrders={choiceOrders ?? {}}
+						onAnswerChange={handleAnswerChange}
 						sendError={sendError}
-						isNextDisabled={(question.isRequired && !isAnswered(answers.get(question.key))) || (isLastQuestion && isPreview)}
-						isNextPending={isLastQuestion && submit.isPending}
-						onBack={() => setProgress(step.index === 0
-							? { name: 'choose' }
-							: {
-								name: 'question',
-								index: step.index - 1,
-							})}
-						onNext={() => (isLastQuestion
-							? handleSend()
-							: setProgress({
-								name: 'question',
-								index: step.index + 1,
-							}))}
+						isLast={isLastPage}
+						isNextDisabled={isAnswerMissing || (isLastPage && isPreview)}
+						isNextPending={isLastPage && submit.isPending}
+						onBack={() => (place === 0 ? setProgress({ name: 'choose' }) : goToPage(place - 1))}
+						onNext={() => (isLastPage ? handleSend() : goToPage(place + 1))}
 					/>
 				)}
 			</div>

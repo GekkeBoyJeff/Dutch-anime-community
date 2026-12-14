@@ -147,6 +147,7 @@ npm run db:types             # src/types/database.types.ts from the local databa
 | `npm run start` | the built site (`out/`) on http://localhost:3000 |
 | `npm run check` | TypeScript, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
 | `npm run lint`, `typecheck`, `unused`, `names` | one of those four alone |
+| `npm test` | the Vitest tests, each `*.test.ts` beside the file it tests |
 | `npm run storybook` | Storybook on http://localhost:6006 |
 | `npm run build-storybook` | Storybook as a static site, as it is deployed |
 | `npm run images` | the widths of the photos in `public/media`, after adding or replacing one |
@@ -277,8 +278,8 @@ checks on a pull request still catch the names.
 
 ## Checks and deploy
 
-- **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, a build against the test project, and the
-  pgTAP tests in a fresh local database.
+- **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, the Vitest tests beside the files they
+  test (`npm test`), a build against the test project, and the pgTAP tests in a fresh local database.
 - **Deploy** (`.github/workflows/deploy-directadmin.yml`): builds one of the two sites and copies `out/` to the web host
   with rsync. Every push to `develop` (a merged pull request) builds the test site, and every build of the test site
   first pushes the new migrations to the test database. The Edge Function `trigger-deploy` starts it too, after

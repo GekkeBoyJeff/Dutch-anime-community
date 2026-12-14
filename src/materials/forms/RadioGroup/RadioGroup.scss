@@ -78,11 +78,7 @@
 		}
 
 		&.is-card {
-			display: flex;
-			padding: spacing(m);
-			border-radius: $rounded-s;
-			box-shadow: inset 0 0 0 $line $border-strong;
-			transition: box-shadow $speed-fast $ease;
+			@include choice-card('.radio');
 
 			.radio-text {
 				flex: 1;
@@ -108,29 +104,52 @@
 					box-shadow: inset 0 0 0 spacing(s) $selected;
 				}
 			}
+		}
 
-			@media (hover: hover) {
-				&:hover:not(:has(.radio[data-disabled], .radio[data-checked])) {
-					box-shadow: inset 0 0 0 $line $color-tertiary;
+		&.is-box {
+			@include choice-card('.radio');
+			position: relative;
+			flex: 1 0 18%;
+			justify-content: center;
+			padding-inline: spacing(s);
+			border-radius: $rounded-xs;
+			transition:
+				background-color $speed-fast $ease,
+				box-shadow $speed-fast $ease,
+				color $speed-fast $ease;
+
+			@include bp(tablet) {
+				flex-basis: 0;
+			}
+
+			.radio {
+				position: absolute;
+				opacity: 0;
+			}
+
+			.radio-text {
+				align-items: center;
+
+				.content {
+					font-weight: $weight-medium;
 				}
 			}
 
-			&:has(.radio:focus-visible) {
-				box-shadow: inset 0 0 0 $line $color-tertiary, $focus-ring;
-			}
-
 			&:has(.radio[data-checked]) {
-				box-shadow: inset 0 0 0 $line-strong $selected;
+				background-color: $selected;
+				box-shadow: none;
+				color: $on-selected;
 			}
 
 			&:has(.radio[data-checked]:focus-visible) {
-				box-shadow: inset 0 0 0 $line-strong $selected, $focus-ring;
-			}
-
-			&:has(.radio[data-disabled]) {
-				opacity: $disabled-opacity;
+				box-shadow: $focus-ring;
 			}
 		}
+	}
+
+	&.is-box {
+		flex-direction: row;
+		flex-wrap: wrap;
 	}
 
 	&.is-horizontal {

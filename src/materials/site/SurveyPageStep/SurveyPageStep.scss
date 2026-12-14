@@ -1,0 +1,17 @@
+.survey-page-step {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(2xl);
+
+	.survey-page-step-question {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+
+		.survey-page-step-follow-up {
+			padding: spacing(m);
+			border-radius: $rounded-s;
+			background-color: $card;
+		}
+	}
+}

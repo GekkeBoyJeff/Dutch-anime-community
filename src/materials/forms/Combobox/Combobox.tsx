@@ -21,8 +21,10 @@ export type ComboboxProps = {
 	onValueChange: (value: string | null) => void;
 	// Text in the field while nothing is typed or chosen, such as "Zoek je provincie". Defaults to none.
 	placeholder?: string;
-	// Accessible name, needed when there is no visible label.
+	// Accessible name for the field; use this or aria-labelledby. The field needs one of the two.
 	ariaLabel?: string;
+	// The id of a visible heading that names the field, such as the question it answers; use this or ariaLabel.
+	'aria-labelledby'?: string;
 };
 
 const Combobox = ({
@@ -31,6 +33,7 @@ const Combobox = ({
 	onValueChange,
 	placeholder,
 	ariaLabel,
+	'aria-labelledby': ariaLabelledBy,
 }: ComboboxProps) => {
 	const chosen = items.find((option) => option.value === value) ?? null;
 
@@ -52,6 +55,7 @@ const Combobox = ({
 					className="combobox-input"
 					placeholder={placeholder}
 					aria-label={ariaLabel}
+					aria-labelledby={ariaLabelledBy}
 				/>
 			</BaseCombobox.InputGroup>
 

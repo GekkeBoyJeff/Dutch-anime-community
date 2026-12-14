@@ -125,7 +125,7 @@ Each line holds everywhere; the rule after it works it out and loads by itself w
 - **Run only what the change touches:** `supabase test db` only when a migration changed. Everything together runs in
   CI (`.github/workflows/checks.yml`) on every pull request.
 - A test lives next to the file it tests: `getStanding.test.ts` beside `getStanding.ts`.
-- No JavaScript test tooling is installed; add Vitest (and its step in CI) with the first test that earns its place.
+- Vitest runs the JavaScript tests (`npm test`): a `*.test.ts` beside the file it tests, run in CI with the rest.
 
 ## 4. Done means
 
@@ -143,6 +143,7 @@ npm run dev               # dev server on :3000
 npm run build             # static export into out/, then the service worker (out/sw.js)
 npm run start             # the built site (out/) on :3000
 npm run check             # tsc + eslint + knip + Dutch names: run before saying something is done
+npm test                  # the Vitest tests (*.test.ts beside the file they test)
 npm run unused            # knip alone: unused files, exports and packages
 npm run names             # the Dutch-names check alone (scripts/checkNames.mjs)
 npm run storybook         # the component library on :6006

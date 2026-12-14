@@ -1,6 +1,6 @@
 name: Checks
 
-# Every pull request runs the full check once: `npm run check`, a build and the database tests. While
+# Every pull request runs the full check once: `npm run check`, the Vitest tests, a build and the database tests. While
 # working, you only run what your change touches (see CLAUDE.md); this is where everything is run together.
 on:
   pull_request:
@@ -24,6 +24,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # The Vitest tests, each beside the file it tests: logic that must agree with the database, such as the rules of a
+      # survey's pages.
+      - run: npm test
       # The site is built from the pages, events and posts in the hosted test project, the way `npm run build` does
       # with LOCAL_DEV=true. Without a database the build has nothing to render.
       - name: Build

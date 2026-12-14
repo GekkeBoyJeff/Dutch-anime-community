@@ -193,6 +193,36 @@
 	}
 }
 
+@mixin choice-card($control) {
+	display: flex;
+	padding: spacing(m);
+	border-radius: $rounded-s;
+	box-shadow: inset 0 0 0 $line $border-strong;
+	transition: box-shadow $speed-fast $ease;
+
+	@media (hover: hover) {
+		&:hover:not(:has(#{$control}[data-disabled], #{$control}[data-checked])) {
+			box-shadow: inset 0 0 0 $line $color-tertiary;
+		}
+	}
+
+	&:has(#{$control}:focus-visible) {
+		box-shadow: inset 0 0 0 $line $color-tertiary, $focus-ring;
+	}
+
+	&:has(#{$control}[data-checked]) {
+		box-shadow: inset 0 0 0 $line-strong $selected;
+	}
+
+	&:has(#{$control}[data-checked]:focus-visible) {
+		box-shadow: inset 0 0 0 $line-strong $selected, $focus-ring;
+	}
+
+	&:has(#{$control}[data-disabled]) {
+		opacity: $disabled-opacity;
+	}
+}
+
 @mixin option-list($option, $label, $indicator, $check) {
 	overflow-y: auto;
 	padding: spacing(s);
