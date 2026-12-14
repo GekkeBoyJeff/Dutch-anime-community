@@ -11,10 +11,10 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 
 import { useAnimeCatalogAndHints } from '@/data/pictionary/animeCatalog';
-import type { AnimeCatalog, AnimeCatalogAndHints, AnimeCharactersFile, CatalogAnime } from '@/data/pictionary/animeCatalog';
+import type { AnimeCatalog, AnimeCatalogAndHints, CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { animeDescriptionQuery } from '@/data/pictionary/animeDescription';
 import { useSaveAnimeHints } from '@/data/pictionary/animeHints';
-import type { AnimeHintEntry, AnimeHintList } from '@/data/pictionary/animeHints';
+import type { AnimeHint, AnimeHintList } from '@/data/pictionary/animeHints';
 import { pictionaryEventsQuery } from '@/data/pictionary/pictionaryEvents';
 import { useAnimeStack } from '@/hooks/pictionary/useAnimeStack';
 import { usePictionaryRound } from '@/hooks/pictionary/usePictionaryRound';
@@ -24,16 +24,14 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { APPS_URL } from '@/lib/apps/buildAppsUrls';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
-import { buildHints } from '@/lib/pictionary/buildHints';
-import type { AnimeHints } from '@/lib/pictionary/buildHints';
 import { downloadDrawing } from '@/lib/pictionary/downloadDrawing';
-import { findAnimeHints, findAnimeWiki } from '@/lib/pictionary/findAnimeHints';
+import { findAnimeHints } from '@/lib/pictionary/findAnimeHints';
 import type { RoundAnswer } from '@/lib/pictionary/formatRoundOutcome';
 import { loadPictionarySettings, savePictionarySettings } from '@/lib/pictionary/pictionarySettings';
 import type { PictionarySettings } from '@/lib/pictionary/pictionarySettings';
 import type { PublicScreenState } from '@/lib/pictionary/publicScreen';
 import { openPublicScreen } from '@/lib/pictionary/publicScreen';
-import { getCharacters, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
+import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
 import type { PictionaryRound } from '@/lib/pictionary/savedRound';
 import Modal from '@/materials/components/Modal/Modal';
@@ -67,27 +65,18 @@ const usePictionarySettings = () => {
 	};
 };
 
-// The hints of the anime on screen, the words beside them, and its wiki; none while no anime is chosen or the game is
-// still loading.
+// The hints of the anime on screen; none while no anime is chosen, the game is still loading, or the anime has no hints
+// yet.
 const getRoundHints = (
 	anime: CatalogAnime | undefined,
 	loaded: AnimeCatalogAndHints | undefined,
 	animeById: Map<number, CatalogAnime>,
-): AnimeHints & { wiki: string | null } => {
+): AnimeHint[] => {
 	if (!anime || !loaded) {
-		return {
-			hints: [],
-			words: [],
-			wiki: null,
-		};
+		return [];
 	}
 
-	const entries = findAnimeHints(loaded.hintList, anime, animeById);
-
-	return {
-		...buildHints(anime, loaded.characters, entries),
-		wiki: findAnimeWiki(loaded.hintList, anime, animeById),
-	};
+	return findAnimeHints(loaded.hintList, anime, animeById) ?? [];
 };
 
 // The description for the hint screen: null while it loads, and none ('') when AniList gave no answer, because it is
@@ -141,10 +130,8 @@ type PictionaryLibraryProps = {
 	catalog: AnimeCatalog;
 	// Every anime of the catalog by its MAL id.
 	animeById: Map<number, CatalogAnime>;
-	// The hand-picked hints of every anime.
+	// The hand-written hints of every anime.
 	hintList: AnimeHintList;
-	// The characters of every anime, for the portraits.
-	charactersFile: AnimeCharactersFile;
 	// Called when the library closes.
 	onClose: () => void;
 };
@@ -156,23 +143,20 @@ const PictionaryLibrary = ({
 	catalog,
 	animeById,
 	hintList,
-	charactersFile,
 	onClose,
 }: PictionaryLibraryProps) => {
 	// The anime whose hints are open.
 	const [editedAnime, setEditedAnime] = useState<CatalogAnime | null>(null);
 	const saveHints = useSaveAnimeHints();
 
-	const handleHintsSave = (entries: AnimeHintEntry[], wikiHost: string | null, pickedPictures: Map<string, File>) => {
+	const handleHintsSave = (hints: AnimeHint[]) => {
 		if (!editedAnime) {
 			return;
 		}
 
 		saveHints.mutate({
 			anime: editedAnime,
-			entries,
-			wikiHost,
-			pickedPictures,
+			hints,
 		}, { onSuccess: () => setEditedAnime(null) });
 	};
 
@@ -191,10 +175,7 @@ const PictionaryLibrary = ({
 					key={editedAnime.mal_id}
 					open
 					anime={editedAnime}
-					entries={hintList.hints[String(editedAnime.mal_id)] ?? null}
-					wiki={findAnimeWiki(hintList, editedAnime, animeById)}
-					characters={getCharacters(charactersFile, editedAnime.mal_id)}
-					imageBase={charactersFile.image_base}
+					hints={hintList.hints[String(editedAnime.mal_id)] ?? null}
 					isPending={saveHints.isPending}
 					onConfirm={handleHintsSave}
 					onClose={() => setEditedAnime(null)}
@@ -231,7 +212,7 @@ const PictionaryPage = () => {
 	const sheetRef = useRef<HTMLDivElement>(null);
 	const currentMalId = result?.malId ?? round?.malId;
 	const currentAnime = currentMalId === undefined ? undefined : animeById.get(currentMalId);
-	const { hints, words, wiki } = useMemo(() => getRoundHints(currentAnime, loaded, animeById), [currentAnime, loaded, animeById]);
+	const hints = useMemo(() => getRoundHints(currentAnime, loaded, animeById), [currentAnime, loaded, animeById]);
 	const isDrawingOnScreen = settings.drawingPlace === 'screen';
 	// Hiding the library protects nothing; the database refuses a save from anyone without edit access to "Apps".
 	const canEditHints = hasEditAccess(modules, 'apps');
@@ -350,7 +331,6 @@ const PictionaryPage = () => {
 						<RoundIntro
 							anime={currentAnime}
 							hints={hints}
-							words={words}
 							text={getDescriptionText(description)}
 							chosenHintIndex={round.drawnHints[0] ?? null}
 							roundSeconds={settings.roundSeconds}
@@ -367,7 +347,6 @@ const PictionaryPage = () => {
 							anime={currentAnime}
 							hints={hints}
 							round={round}
-							wiki={wiki}
 							roundSeconds={settings.roundSeconds}
 							drawingPlace={settings.drawingPlace}
 							drawing={drawing}
@@ -393,7 +372,6 @@ const PictionaryPage = () => {
 					catalog={loaded.catalog}
 					animeById={animeById}
 					hintList={loaded.hintList}
-					charactersFile={loaded.characters}
 					onClose={() => setIsLibraryOpen(false)}
 				/>
 			)}

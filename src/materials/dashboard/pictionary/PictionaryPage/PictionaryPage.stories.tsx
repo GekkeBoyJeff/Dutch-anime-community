@@ -1,9 +1,8 @@
-// Storybook stories for PictionaryPage: "Anime Pictionary" with the stack of four series that have hand-picked hints,
-// the library and the settings, with Story Con to choose for the stamp (Default); the same catalog before any anime
-// has a hint with a picture, so the chooser says "Geen anime met deze filters", the only empty state the page has
-// (Empty); and the page when the anime do not load (Failed). Mock Service Worker answers the two catalog files
-// (Storybook does not serve public/apps/), the hints, the events, and the two outside services a round asks: AniList
-// for the anime's description and the anime's Fandom wiki for pictures.
+// Storybook stories for PictionaryPage: "Anime Pictionary" with the stack of four series that have three hand-written
+// hints, the library and the settings, with Story Con to choose for the stamp (Default); the same catalog before any
+// anime has hints, so the chooser says "Geen anime met deze filters", the only empty state the page has (Empty); and the
+// page when the anime do not load (Failed). Mock Service Worker answers the catalog file (Storybook does not serve
+// public/apps/), the hints, the events, and the outside service a round asks: AniList for the anime's description.
 // What the game loaded stays in the story's own query cache, but it keeps some things as it does at the stand: the
 // round in the tab (sessionStorage), and the hints, the descriptions and the settings on the device (localStorage:
 // dac-pictionary:hints, :descriptions, :settings). So on the canvas a round chosen in one story comes back in the next;
@@ -14,14 +13,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
-import { ATTACK_ON_TITAN, PICTIONARY_ANIME } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
-import {
-	FANDOM_WIKI_SEARCH,
-	PICTIONARY_HINT_ENTRIES,
-	STORY_CHARACTERS_FILE,
-	STORY_WIKI,
-	WIKI_SEARCH_ANSWER,
-} from '@/materials/dashboard/pictionary/HintEditor/HintEditor.stories';
+import { PICTIONARY_ANIME } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
+import { PICTIONARY_HINTS } from '@/materials/dashboard/pictionary/HintEditor/HintEditor.stories';
 import { ANIME_DESCRIPTION } from '@/materials/dashboard/pictionary/RoundIntro/RoundIntro.stories';
 import type { Tables } from '@/types/database.types';
 
@@ -34,11 +27,9 @@ const CATALOG_FILE = {
 	data: PICTIONARY_ANIME,
 };
 
-// The rows of pictionary_anime, as the page selects them: the four series of the stack with their hints, and Attack on
-// Titan's wiki.
-const HINT_ROWS: Tables<'pictionary_anime'>[] = Object.entries(PICTIONARY_HINT_ENTRIES).map(([malId, hints]) => ({
+// The rows of pictionary_anime, as the page selects them: the four series of the stack with their hints.
+const HINT_ROWS: Tables<'pictionary_anime'>[] = Object.entries(PICTIONARY_HINTS).map(([malId, hints]) => ({
 	mal_id: Number(malId),
-	wiki: Number(malId) === ATTACK_ON_TITAN.mal_id ? STORY_WIKI : null,
 	hints_from: null,
 	hints,
 }));
@@ -92,11 +83,9 @@ const meta: Meta<typeof PictionaryPage> = {
 		},
 		msw: [
 			http.get('*/apps/pictionary/anime-catalog.json', () => HttpResponse.json(CATALOG_FILE)),
-			http.get('*/apps/pictionary/anime-characters.json', () => HttpResponse.json(STORY_CHARACTERS_FILE)),
 			http.get('*/rest/v1/pictionary_anime', () => HttpResponse.json(HINT_ROWS)),
 			http.get('*/rest/v1/events', () => HttpResponse.json(EVENT_ROWS)),
 			http.post('https://graphql.anilist.co', () => HttpResponse.json(ANILIST_ANSWER)),
-			http.get(FANDOM_WIKI_SEARCH, () => HttpResponse.json(WIKI_SEARCH_ANSWER)),
 		],
 		docs: {
 			description: {
@@ -120,7 +109,6 @@ export const Empty: Story = {
 	parameters: {
 		msw: [
 			http.get('*/apps/pictionary/anime-catalog.json', () => HttpResponse.json(CATALOG_FILE)),
-			http.get('*/apps/pictionary/anime-characters.json', () => HttpResponse.json(STORY_CHARACTERS_FILE)),
 			http.get('*/rest/v1/pictionary_anime', () => HttpResponse.json([])),
 			http.get('*/rest/v1/events', () => HttpResponse.json([])),
 		],
@@ -129,11 +117,10 @@ export const Empty: Story = {
 
 export const Failed: Story = {
 	parameters: {
-		// The catalog files are asked from Storybook's own address, which the refusal of unanswered requests does not
-		// cover, so they are answered as missing; every request to the database is refused.
+		// The catalog file is asked from Storybook's own address, which the refusal of unanswered requests does not
+		// cover, so it is answered as missing; every request to the database is refused.
 		msw: [
 			http.get('*/apps/pictionary/anime-catalog.json', () => new HttpResponse(null, { status: 404 })),
-			http.get('*/apps/pictionary/anime-characters.json', () => new HttpResponse(null, { status: 404 })),
 		],
 	},
 };

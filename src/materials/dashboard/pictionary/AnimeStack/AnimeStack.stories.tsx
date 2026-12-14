@@ -31,7 +31,6 @@ export const ATTACK_ON_TITAN: CatalogAnime = {
 		'Fantasy',
 		'Mystery',
 	],
-	tags: ['military'],
 	popularity: 1100000,
 	prequel: null,
 };
@@ -52,10 +51,6 @@ const SPY_FAMILY: CatalogAnime = {
 		'Action',
 		'Comedy',
 		'Slice of Life',
-	],
-	tags: [
-		'espionage',
-		'assassins',
 	],
 	popularity: 800000,
 	prequel: null,
@@ -78,10 +73,6 @@ const HAIKYU: CatalogAnime = {
 		'Drama',
 		'Sports',
 	],
-	tags: [
-		'volleyball',
-		'school',
-	],
 	popularity: 750000,
 	prequel: null,
 };
@@ -102,12 +93,6 @@ const FRIEREN: CatalogAnime = {
 		'Adventure',
 		'Drama',
 		'Fantasy',
-	],
-	tags: [
-		'travel',
-		'magic',
-		'elf',
-		'medieval',
 	],
 	popularity: 600000,
 	prequel: null,
@@ -132,11 +117,6 @@ export const ONE_PIECE: CatalogAnime = {
 		'Comedy',
 		'Fantasy',
 	],
-	tags: [
-		'pirates',
-		'travel',
-		'ships',
-	],
 	popularity: 550000,
 	prequel: null,
 };
@@ -159,7 +139,6 @@ export const YOUR_NAME: CatalogAnime = {
 		'Romance',
 		'Supernatural',
 	],
-	tags: [],
 	popularity: 520000,
 	prequel: null,
 };

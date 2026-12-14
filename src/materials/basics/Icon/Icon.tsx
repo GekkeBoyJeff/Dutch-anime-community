@@ -17,6 +17,7 @@ import {
 	Bell,
 	Bold,
 	Book,
+	Box,
 	Brush,
 	Calendar,
 	CalendarPlus,
@@ -34,6 +35,7 @@ import {
 	CircleAlert,
 	CircleCheck,
 	CircleDot,
+	Clapperboard,
 	Clock,
 	Copy,
 	DoorOpen,
@@ -77,6 +79,7 @@ import {
 	PaintBucket,
 	Paperclip,
 	Pause,
+	PawPrint,
 	Pencil,
 	Phone,
 	Play,
@@ -110,6 +113,7 @@ import {
 	UserSearch,
 	Users,
 	X,
+	Zap,
 } from 'lucide-react';
 import { createLucideIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -203,6 +207,8 @@ const ICONS = {
 	// Makes the selected words bold.
 	bold: Bold,
 	book: Book,
+	// A thing to hold or use: an object as a hint in Anime Pictionary.
+	box: Box,
 	// A question under an answer to the question above it: a follow-up question in a survey.
 	branch: GitBranch,
 	brush: Brush,
@@ -224,6 +230,8 @@ const ICONS = {
 	'chevrons-right': ChevronsRight,
 	// A choice of one answer from a few: a round button with its dot.
 	'circle-dot': CircleDot,
+	// A scene from a story: a moment as a hint in Anime Pictionary.
+	clapperboard: Clapperboard,
 	clock: Clock,
 	close: X,
 	copy: Copy,
@@ -285,6 +293,8 @@ const ICONS = {
 	paperclip: Paperclip,
 	// Stops something that moves by itself; play sets it going again.
 	pause: Pause,
+	// An animal or a monster: a creature as a hint in Anime Pictionary.
+	'paw-print': PawPrint,
 	play: Play,
 	// Calls someone: a handset, where smartphone is the device itself.
 	phone: Phone,
@@ -327,6 +337,8 @@ const ICONS = {
 	'user-search': UserSearch,
 	users: Users,
 	warning: TriangleAlert,
+	// A technique or a power, such as a spell or an attack: a hint in Anime Pictionary.
+	zap: Zap,
 } satisfies Record<string, LucideIcon>;
 
 // The name of one icon in ICONS, such as 'search' or 'chevron-down'. A typo is a type error.

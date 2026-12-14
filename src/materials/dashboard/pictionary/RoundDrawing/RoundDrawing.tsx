@@ -4,14 +4,12 @@
 import { useEffect, useState } from 'react';
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
-import { wikiPicturesQuery } from '@/data/pictionary/wikiPictures';
+import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
-import { useWikiPictures } from '@/hooks/pictionary/useWikiPictures';
 import { useHotkey } from '@/hooks/useHotkey';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { isKeyTaken } from '@/lib/isKeyTaken';
-import { getImageSearchUrl } from '@/lib/pictionary/getImageSearchUrl';
 import type { DrawingPlace } from '@/lib/pictionary/pictionarySettings';
 import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/lib/pictionary/renderDrawing';
@@ -28,7 +26,6 @@ import CompactHints from '@/materials/dashboard/pictionary/CompactHints/CompactH
 import DrawingCanvas from '@/materials/dashboard/pictionary/DrawingCanvas/DrawingCanvas';
 import HintsHead from '@/materials/dashboard/pictionary/HintsHead/HintsHead';
 import HintTile from '@/materials/dashboard/pictionary/HintTile/HintTile';
-import type { PictionaryHint } from '@/materials/dashboard/pictionary/HintTile/HintTile';
 import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
@@ -36,12 +33,10 @@ import Field from '@/materials/forms/Field/Field';
 export type RoundDrawingProps = {
 	// The anime the player draws.
 	anime: CatalogAnime;
-	// The hints, each with a picture.
-	hints: PictionaryHint[];
+	// The hints, each a kind and its words.
+	hints: AnimeHint[];
 	// The round, started.
 	round: PictionaryRound;
-	// The host of the anime's Fandom wiki, for real pictures of the hint drawn now, or null.
-	wiki: string | null;
 	// The seconds per round from the settings.
 	roundSeconds: number;
 	// Where the player draws: on paper (the hint large) or on this screen (the canvas).
@@ -171,28 +166,12 @@ const OwnHint = () => (
 	</div>
 );
 
-type ImageSearchButtonProps = {
-	// Google Images for the hint drawn now.
-	url: string;
-};
-
-// The button that opens more pictures of the hint drawn now, in a new tab.
-const ImageSearchButton = ({ url }: ImageSearchButtonProps) => (
-	<Button
-		variant="outline"
-		value="Meer plaatjes op Google"
-		icon="arrow-up-right"
-		url={url}
-		target="_blank"
-	/>
-);
-
 type ExtraHintsProps = {
-	// The hints, each with a picture.
-	hints: PictionaryHint[];
+	// The hints, each a kind and its words.
+	hints: AnimeHint[];
 	// The round under way, for the hints drawn so far.
 	round: PictionaryRound;
-	// Whether the words and pictures show; false while the hints are hidden.
+	// Whether the kinds and words show; false while the hints are hidden.
 	isShowingHints: boolean;
 	// 'extra' beside the hint drawn on paper, 'row' compact beside the canvas.
 	variant: 'extra' | 'row';
@@ -299,18 +278,16 @@ const TimeUpDialog = ({
 
 // What both layouts get from the round.
 type RoundLayoutProps = {
-	// The hints, each with a picture.
-	hints: PictionaryHint[];
+	// The hints, each a kind and its words.
+	hints: AnimeHint[];
 	// The round under way.
 	round: PictionaryRound;
 	// The place of the hint drawn now, or undefined while the player draws something they know themselves.
 	currentHintIndex: number | undefined;
 	// The hint drawn now, or null while there is none or the hints are hidden.
-	visibleHint: PictionaryHint | null;
-	// Whether the words and pictures show; false while the hints are hidden.
+	visibleHint: AnimeHint | null;
+	// Whether the kinds and words show; false while the hints are hidden.
 	isShowingHints: boolean;
-	// Google Images for the hint drawn now, or null while there is none or the hints are hidden.
-	imageSearchUrl: string | null;
 	// Hides every hint at once, or shows them again.
 	onHintsToggle: () => void;
 	// Draws a hint as well.
@@ -320,8 +297,6 @@ type RoundLayoutProps = {
 type PaperRoundProps = RoundLayoutProps & {
 	// The anime the player draws, its title under the hints.
 	anime: CatalogAnime;
-	// The host of the anime's Fandom wiki, for real pictures of the hint drawn now, or null.
-	wiki: string | null;
 };
 
 type ScreenRoundProps = RoundLayoutProps & {
@@ -331,8 +306,7 @@ type ScreenRoundProps = RoundLayoutProps & {
 	onDrawingChange: (drawing: PictionaryDrawing) => void;
 };
 
-// Drawing on paper: the hint drawn now large, with real pictures from the anime's wiki and a button to more on Google,
-// the other two beside it.
+// Drawing on paper: the hint drawn now large, the other two beside it.
 const PaperRound = ({
 	anime,
 	hints,
@@ -340,62 +314,51 @@ const PaperRound = ({
 	currentHintIndex,
 	visibleHint,
 	isShowingHints,
-	imageSearchUrl,
 	onHintsToggle,
 	onDrawAlso,
-	wiki,
-}: PaperRoundProps) => {
-	const drawnSearch = currentHintIndex === undefined ? undefined : hints[currentHintIndex]?.search;
-	// More pictures of the hint drawn now, to browse. Without an answer its own picture stays: a failing wiki or network
-	// must not take the hint away.
-	const pictures = useWikiPictures(wikiPicturesQuery, wiki, drawnSearch ?? null) ?? [];
-
-	return (
-		<>
-			<HintsHead
-				value="Je tekent"
-				isShowingHints={isShowingHints}
-				onHintsToggle={onHintsToggle}
-			/>
-			<Columns>
-				<Column
-					span={{
-						default: 12,
-						desktop: 7,
-					}}
-					className="round-drawing-current"
-				>
-					{currentHintIndex === undefined ? <OwnHint /> : (
-						<HintTile
-							hint={visibleHint}
-							number={currentHintIndex + 1}
-							variant="current"
-							isChosen
-							pictures={pictures}
-						/>
-					)}
-					{imageSearchUrl && <ImageSearchButton url={imageSearchUrl} />}
-				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 5,
-					}}
-					className="round-drawing-extra"
-				>
-					<ExtraHints
-						hints={hints}
-						round={round}
-						isShowingHints={isShowingHints}
-						variant="extra"
-						onDrawAlso={onDrawAlso}
+}: PaperRoundProps) => (
+	<>
+		<HintsHead
+			value="Je tekent"
+			isShowingHints={isShowingHints}
+			onHintsToggle={onHintsToggle}
+		/>
+		<Columns>
+			<Column
+				span={{
+					default: 12,
+					desktop: 7,
+				}}
+				className="round-drawing-current"
+			>
+				{currentHintIndex === undefined ? <OwnHint /> : (
+					<HintTile
+						hint={visibleHint}
+						number={currentHintIndex + 1}
+						variant="current"
+						isChosen
 					/>
-				</Column>
-			</Columns>
-			<p className="body is-small round-drawing-anime">{getDisplayTitle(anime)}</p>
-		</>
-	);
-};
+				)}
+			</Column>
+			<Column
+				span={{
+					default: 12,
+					desktop: 5,
+				}}
+				className="round-drawing-extra"
+			>
+				<ExtraHints
+					hints={hints}
+					round={round}
+					isShowingHints={isShowingHints}
+					variant="extra"
+					onDrawAlso={onDrawAlso}
+				/>
+			</Column>
+		</Columns>
+		<p className="body is-small round-drawing-anime">{getDisplayTitle(anime)}</p>
+	</>
+);
 
 // Drawing on this screen: the canvas takes the room. On a desktop the hints stand beside it as rows; below that width
 // the hint drawn now is a card above it, with the others as small buttons.
@@ -405,7 +368,6 @@ const ScreenRound = ({
 	currentHintIndex,
 	visibleHint,
 	isShowingHints,
-	imageSearchUrl,
 	onHintsToggle,
 	onDrawAlso,
 	drawing,
@@ -428,7 +390,6 @@ const ScreenRound = ({
 						hints={hints}
 						drawnHints={round.drawnHints}
 						isShowingHints={isShowingHints}
-						url={imageSearchUrl}
 						onHintsToggle={onHintsToggle}
 						onDrawAlso={onDrawAlso}
 					/>
@@ -447,7 +408,6 @@ const ScreenRound = ({
 								isChosen
 							/>
 						)}
-						{imageSearchUrl && <ImageSearchButton url={imageSearchUrl} />}
 						<ExtraHints
 							hints={hints}
 							round={round}
@@ -478,7 +438,6 @@ const RoundDrawing = ({
 	anime,
 	hints,
 	round,
-	wiki,
 	roundSeconds,
 	drawingPlace,
 	drawing,
@@ -533,7 +492,6 @@ const RoundDrawing = ({
 		currentHintIndex,
 		visibleHint,
 		isShowingHints,
-		imageSearchUrl: visibleHint ? getImageSearchUrl(anime, visibleHint.search) : null,
 		onHintsToggle: () => setIsShowingHints(!isShowingHints),
 		onDrawAlso: (hintIndex) => onRoundChange({
 			...round,
@@ -562,7 +520,6 @@ const RoundDrawing = ({
 				<PaperRound
 					{...layoutProps}
 					anime={anime}
-					wiki={wiki}
 				/>
 			) : (
 				<ScreenRound

@@ -23,7 +23,7 @@ const meta: Meta<typeof RoundIntro> = {
 		fullScreenTool: true,
 		docs: {
 			description: {
-				component: 'The start of a round of Anime Pictionary: the anime the player draws, with its cover and what it is about, its hints, and a tile with things the anime is known for that have no picture. The hints stay closed until the player opens them, because the audience may see this screen; with them open, the player picks one to draw.',
+				component: 'The start of a round of Anime Pictionary: the anime the player draws, with its cover and what it is about, and its hints. The hints stay closed until the player opens them, because the audience may see this screen; with them open, the player picks one to draw.',
 			},
 			story: {
 				inline: false,
@@ -34,7 +34,6 @@ const meta: Meta<typeof RoundIntro> = {
 	args: {
 		anime: ATTACK_ON_TITAN,
 		hints: ANIME_HINTS,
-		words: [],
 		text: ANIME_DESCRIPTION,
 		chosenHintIndex: null,
 		roundSeconds: 60,

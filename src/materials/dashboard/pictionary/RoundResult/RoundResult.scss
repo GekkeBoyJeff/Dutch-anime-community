@@ -114,11 +114,9 @@
 					@include type(caption);
 				}
 
-				.media {
-					--media-radius: #{$rounded-full};
-
+				> .icon {
 					flex: none;
-					inline-size: 1.75rem;
+					font-size: 1.25rem;
 				}
 			}
 		}

@@ -1,24 +1,18 @@
 // Storybook stories for HintTile: one of the three hints to pick from at the start of a round (Default), the hint drawn
-// now, large, with two more pictures to browse (Current), a hint beside it with "Teken erbij" (Extra), and a hint drawn
-// before as a compact row beside the canvas (Row).
+// now, large (Current), a hint beside it with "Teken erbij" (Extra), and a hint drawn before as a compact row beside the
+// canvas (Row).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { buildHints } from '@/lib/pictionary/buildHints';
+import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { ATTACK_ON_TITAN } from '@/materials/dashboard/pictionary/AnimeStack/AnimeStack.stories';
-import { PICTIONARY_HINT_ENTRIES, STORY_CHARACTERS_FILE } from '@/materials/dashboard/pictionary/HintEditor/HintEditor.stories';
+import { PICTIONARY_HINTS } from '@/materials/dashboard/pictionary/HintEditor/HintEditor.stories';
 
 import HintTile from './HintTile';
-import type { PictionaryHint } from './HintTile';
 
-// The three hints of Attack on Titan as buildHints makes them from its hand-picked hints: two pictures and a
-// character's portrait, each a picture Storybook serves.
-export const ANIME_HINTS: PictionaryHint[] = buildHints(
-	ATTACK_ON_TITAN,
-	STORY_CHARACTERS_FILE,
-	PICTIONARY_HINT_ENTRIES[ATTACK_ON_TITAN.mal_id] ?? null,
-).hints;
+// The three hints of Attack on Titan: a place, an object and a character.
+export const ANIME_HINTS: AnimeHint[] = PICTIONARY_HINTS[ATTACK_ON_TITAN.mal_id] ?? [];
 
 const meta: Meta<typeof HintTile> = {
 	title: 'Dashboard/Pictionary/HintTile',
@@ -31,7 +25,7 @@ const meta: Meta<typeof HintTile> = {
 		column: 4,
 		docs: {
 			description: {
-				component: 'One of an anime\'s three hints in Anime Pictionary: its number, a picture of what to draw, and the words. Closed (without a hint) it shows only its number on stripes, so the audience cannot read it from the screen. The hint drawn now also shows more pictures from the anime\'s wiki, to browse.',
+				component: 'One of an anime\'s three hints in Anime Pictionary: its number, its kind with the kind\'s icon, and the words to draw. Closed (without a hint) it shows only its number on stripes, so the audience cannot read it from the screen.',
 			},
 		},
 	},
@@ -60,10 +54,6 @@ export const Current: Story = {
 		variant: 'current',
 		isChosen: true,
 		onSelect: undefined,
-		pictures: [
-			'/media/demo-photo.jpg',
-			'/media/demo-avatar.jpg',
-		],
 	},
 };
 

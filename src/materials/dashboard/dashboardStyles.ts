@@ -171,7 +171,6 @@ import '@/materials/dashboard/pictionary/AnimeFilterSheet/AnimeFilterSheet.scss'
 import '@/materials/dashboard/pictionary/AnimeChooser/AnimeChooser.scss';
 import '@/materials/dashboard/pictionary/AnimeLibrary/AnimeLibrary.scss';
 import '@/materials/dashboard/pictionary/HintEditor/HintEditor.scss';
-import '@/materials/dashboard/pictionary/HintPictures/HintPictures.scss';
 import '@/materials/dashboard/pictionary/HintTile/HintTile.scss';
 import '@/materials/dashboard/pictionary/HintsHead/HintsHead.scss';
 import '@/materials/dashboard/pictionary/DrawingView/DrawingView.scss';

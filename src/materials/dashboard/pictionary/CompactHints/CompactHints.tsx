@@ -1,38 +1,32 @@
 // CompactHints is the hints over the canvas on a tablet or a phone, in the little room there is: the hint drawn now as
-// a card with its picture and words, beside the buttons to more pictures on Google and to hide the hints, and the
-// others below it as small buttons to draw as well, a drawn one with a check. Hidden, the card shows only its number on
-// stripes and the others stay away, so the audience cannot read them.
+// a card with its kind and words, beside the button to hide the hints, and the others below it as small buttons with
+// their kind's icon to draw as well, a drawn one with a check. Hidden, the card shows only its number on stripes and the
+// others stay away, so the audience cannot read them.
 
+import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { classNames } from '@/lib/classNames';
+import { HINT_KINDS } from '@/lib/pictionary/hintShape';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
-import type { PictionaryHint } from '@/materials/dashboard/pictionary/HintTile/HintTile';
 
 export type CompactHintsProps = {
-	// The hints, each with a picture.
-	hints: PictionaryHint[];
+	// The hints, each a kind and its words.
+	hints: AnimeHint[];
 	// The places of the hints drawn so far, the one drawn now last.
 	drawnHints: number[];
-	// Whether the words and pictures show; false while the hints are hidden.
+	// Whether the kinds and words show; false while the hints are hidden.
 	isShowingHints: boolean;
-	// Google Images for the hint drawn now, or null while there is none or the hints are hidden.
-	url: string | null;
 	// Hides every hint at once, or shows them again.
 	onHintsToggle: () => void;
 	// Draws a hint as well.
 	onDrawAlso: (hintIndex: number) => void;
 };
 
-// The width of the picture on the card, and on a small button.
-const CARD_PICTURE_SIZE = 48;
-const BUTTON_PICTURE_SIZE = 24;
-
 type CompactHintsOthersProps = {
-	// The hints, each with a picture.
-	hints: PictionaryHint[];
+	// The hints, each a kind and its words.
+	hints: AnimeHint[];
 	// The places of the hints drawn so far, the one drawn now last.
 	drawnHints: number[];
 	// The place of the hint drawn now, or undefined while the player draws something they know themselves.
@@ -62,12 +56,7 @@ const CompactHintsOthers = ({
 						className="compact-hints-drawn"
 					>
 						<span className="compact-hints-number">{index + 1}</span>
-						<Media
-							src={hint.media.src}
-							alt=""
-							ratio="1by1"
-							size={BUTTON_PICTURE_SIZE}
-						/>
+						<Icon name={HINT_KINDS[hint.kind].icon} />
 						<Icon name="check" />
 						<VisuallyHidden value={`Getekend: ${hint.text}`} />
 					</span>
@@ -81,12 +70,7 @@ const CompactHintsOthers = ({
 					onClick={() => onDrawAlso(index)}
 				>
 					<span className="compact-hints-number">{index + 1}</span>
-					<Media
-						src={hint.media.src}
-						alt=""
-						ratio="1by1"
-						size={BUTTON_PICTURE_SIZE}
-					/>
+					<Icon name={HINT_KINDS[hint.kind].icon} />
 					<Icon name="plus" />
 				</Interactive>
 			);
@@ -98,7 +82,6 @@ const CompactHints = ({
 	hints,
 	drawnHints,
 	isShowingHints,
-	url,
 	onHintsToggle,
 	onDrawAlso,
 }: CompactHintsProps) => {
@@ -111,28 +94,17 @@ const CompactHints = ({
 				{current && currentHintIndex !== undefined && (
 					<div className={classNames('compact-hints-current', !isShowingHints && 'is-closed')}>
 						<span className="compact-hints-number">{currentHintIndex + 1}</span>
+						{isShowingHints && <Icon name={HINT_KINDS[current.kind].icon} />}
 						{isShowingHints && (
-							<Media
-								src={current.media.src}
-								alt=""
-								ratio="1by1"
-								size={CARD_PICTURE_SIZE}
-							/>
+							<span className="compact-hints-text">
+								<span className="body is-small compact-hints-kind">{HINT_KINDS[current.kind].label}</span>
+								<span className="body is-small compact-hints-words">{current.text}</span>
+							</span>
 						)}
-						{isShowingHints && <span className="body is-small compact-hints-text">{current.text}</span>}
 					</div>
 				)}
 				{!current && <p className="body is-small compact-hints-own">Je tekent iets wat je zelf kent</p>}
 				<div className="compact-hints-actions">
-					{url && (
-						<Button
-							variant="secondary"
-							icon="search"
-							ariaLabel="Meer plaatjes op Google"
-							url={url}
-							target="_blank"
-						/>
-					)}
 					<Button
 						variant="secondary"
 						icon={isShowingHints ? 'eye-off' : 'eye'}
