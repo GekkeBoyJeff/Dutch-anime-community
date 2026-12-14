@@ -9,7 +9,7 @@ import SurveyQuestionBars from './SurveyQuestionBars';
 
 // The score question of the survey, and its numbers.
 const RATING_QUESTION = QUESTIONS.find((question) => question.kind === 'rating');
-const RATING_NUMBERS = NUMBERS.questions.find((question) => question.id === RATING_QUESTION?.id);
+const RATING_NUMBERS = NUMBERS.questions.find((question) => question.key === RATING_QUESTION?.key);
 
 const meta: Meta<typeof SurveyQuestionBars> = {
 	title: 'Dashboard/Surveys/SurveyQuestionBars',

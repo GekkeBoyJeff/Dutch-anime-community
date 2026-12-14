@@ -3,27 +3,29 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import type { SurveyQuestion } from '@/lib/surveys/surveyPages';
 import {
 	CHOICE_QUESTION,
 	FIRST_ANSWERS,
 	NUMBERS,
 	OPEN_QUESTION,
+	SURVEY,
 } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
-import type { Tables } from '@/types/database.types';
 
 import SurveyResultCard from './SurveyResultCard';
 import type { SurveyQuestionResult } from './SurveyResultCard';
 
 // A question of the survey as its results show it, the way loadQuestionResults builds it: its numbers from
-// survey_results() and, for an open question, its first answers.
-const toResult = (question: Tables<'survey_questions'>): SurveyQuestionResult => {
-	const numbers = NUMBERS.questions.find((entry) => entry.id === question.id);
+// survey_results() and, for an open question, its first answers from survey_open_answers().
+const toResult = (question: SurveyQuestion): SurveyQuestionResult => {
+	const numbers = NUMBERS.questions.find((entry) => entry.key === question.key);
 
 	return {
+		surveyId: SURVEY.id,
 		question,
 		answered: numbers?.answered ?? 0,
 		counts: numbers?.counts ?? [],
-		firstAnswers: question.kind === 'open' ? FIRST_ANSWERS.map((answer) => answer.text_answer) : [],
+		firstAnswers: question.kind === 'open' ? FIRST_ANSWERS.answers.map((answer) => answer.text) : [],
 	};
 };
 

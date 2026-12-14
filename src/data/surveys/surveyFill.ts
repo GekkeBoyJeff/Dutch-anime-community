@@ -6,8 +6,8 @@
 import { queryOptions, useMutation } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import type { QuestionAnswer } from '@/materials/site/SurveyQuestionStep/SurveyQuestionStep';
-import type { Enums, Json, Tables } from '@/types/database.types';
+import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers, SurveyQuestion } from '@/lib/surveys/surveyPages';
+import type { Enums } from '@/types/database.types';
 
 // The columns a visitor may read of a survey: the fill-in page needs no more.
 type PublicSurvey = {
@@ -27,30 +27,21 @@ type SignedInMember = {
 
 export type SurveyFillData = {
 	survey: PublicSurvey;
-	questions: Tables<'survey_questions'>[];
+	// Every question of its pages, in order.
+	questions: SurveyQuestion[];
 	member?: SignedInMember;
 	// Whether this member already took part, whichever way.
 	hasAnswered: boolean;
-	// The member's own linked answers (account mode), to change or remove; empty when there are none.
-	ownAnswers: Map<number, QuestionAnswer>;
-};
-
-// A stored answer back in the shape the page keeps (see QuestionAnswer).
-const buildAnswer = (question: Tables<'survey_questions'>, stored: Tables<'survey_answers'>): QuestionAnswer => {
-	if (stored.choices) {
-		return question.kind === 'single' ? stored.choices[0] ?? 0 : stored.choices;
-	}
-
-	return stored.rating ?? stored.text_answer ?? '';
+	// The member's own linked answers (account mode) by question key, to change or remove; empty when there are none.
+	ownAnswers: Map<string, SurveyAnswer>;
 };
 
 // The survey and its questions, and for a signed-in member whether they took part and their own linked answers; null
 // when RLS shows no such survey.
 const loadFill = async (surveyId: number): Promise<SurveyFillData | null> => {
 	const supabase = getSupabase();
-	const [survey, questions, session] = await Promise.all([
-		supabase.from('surveys').select('id, title, status, fill_modes, closes_on').eq('id', surveyId).maybeSingle().throwOnError(),
-		supabase.from('survey_questions').select('*').eq('survey_id', surveyId).order('position').order('id').throwOnError(),
+	const [survey, session] = await Promise.all([
+		supabase.from('surveys').select('id, title, status, fill_modes, closes_on, pages').eq('id', surveyId).maybeSingle().throwOnError(),
 		supabase.auth.getSession(),
 	]);
 
@@ -58,9 +49,10 @@ const loadFill = async (surveyId: number): Promise<SurveyFillData | null> => {
 		return null;
 	}
 
+	const { pages, ...publicSurvey } = survey.data;
 	const loaded: SurveyFillData = {
-		survey: survey.data,
-		questions: questions.data,
+		survey: publicSurvey,
+		questions: (pages as StoredSurveyPage[]).flatMap((page) => page.questions),
 		hasAnswered: false,
 		ownAnswers: new Map(),
 	};
@@ -89,21 +81,13 @@ const loadFill = async (surveyId: number): Promise<SurveyFillData | null> => {
 
 	const [participation, ownResponse] = await Promise.all([
 		supabase.from('survey_participants').select('survey_id').eq('survey_id', surveyId).maybeSingle().throwOnError(),
-		supabase.from('survey_responses').select('id').eq('survey_id', surveyId).eq('member_id', member.data.id).maybeSingle().throwOnError(),
+		supabase.from('survey_responses').select('answers').eq('survey_id', surveyId).eq('member_id', member.data.id).maybeSingle().throwOnError(),
 	]);
 
 	loaded.hasAnswered = participation.data !== null;
 
 	if (ownResponse.data) {
-		const stored = await supabase.from('survey_answers').select('*').eq('response_id', ownResponse.data.id).throwOnError();
-
-		for (const answer of stored.data) {
-			const question = questions.data.find((each) => each.id === answer.question_id);
-
-			if (question) {
-				loaded.ownAnswers.set(question.id, buildAnswer(question, answer));
-			}
-		}
+		loaded.ownAnswers = new Map(Object.entries(ownResponse.data.answers as SurveyAnswers));
 	}
 
 	return loaded;
@@ -121,18 +105,19 @@ export const surveyFillQuery = (surveyId: number) => queryOptions({
 	gcTime: 0,
 });
 
-// What "Versturen" sends: the survey, how it was filled in, the answers by question, and the typed Discord name in
+// What "Versturen" sends: the survey, how it was filled in, the answers by question key, and the typed Discord name in
 // discord_name mode (defaults to none).
 type SurveyResponse = {
 	surveyId: number;
 	mode: Enums<'survey_fill_mode'>;
-	answers: Json;
+	answers: SurveyAnswers;
 	discordName?: string;
 };
 
 // "Versturen", and "Antwoorden aanpassen" in account mode, where the database replaces the member's earlier linked
-// answers. It refuses too many answers from one internet address (PT429) and any other second answer of a member
-// (23505); the page words the refusal under the question, because the site shows no toasts.
+// answers. The database keeps only the answers to what showed, and refuses a required question left open, too many
+// answers from one internet address (PT429) and any other second answer of a member (23505); the page words the refusal
+// under the question, because the site shows no toasts.
 export const useSubmitSurveyResponse = () => useMutation({
 	// Also tried without a network, so sending on a failing connection says so at once instead of waiting.
 	networkMode: 'offlineFirst',

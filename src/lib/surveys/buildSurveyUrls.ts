@@ -3,7 +3,7 @@
 // Why: the menu, "Inhoud › Enquêtes", a con's "Enquête" tab, Start and the site link to the same places, so each address
 // is built once.
 // Use: buildSurveyPageUrl(survey.id), buildSurveyPageUrl(survey.id, 'vragen'), buildSurveyAnswersUrl(survey.id,
-// question.id), buildSiteUrl(buildSurveyFillUrl(survey.id)) for the link to share.
+// question.key), buildSiteUrl(buildSurveyFillUrl(survey.id)) for the link to share.
 
 // "Inhoud › Enquêtes": every survey.
 export const SURVEYS_URL = '/dashboard/inhoud/enquetes/';
@@ -19,9 +19,9 @@ export const buildSurveyPageUrl = (surveyId: number, part: SurveyResultsPart = '
 	return part === 'resultaten' ? url : `${url}&deel=${part}`;
 };
 
-// The address of every answer to one open question of a survey.
-export const buildSurveyAnswersUrl = (surveyId: number, questionId: number): string => (
-	`${SURVEYS_URL}enquete/antwoorden/?id=${surveyId}&vraag=${questionId}`
+// The address of every answer to one open question of a survey, by the question's key.
+export const buildSurveyAnswersUrl = (surveyId: number, questionKey: string): string => (
+	`${SURVEYS_URL}enquete/antwoorden/?id=${surveyId}&vraag=${encodeURIComponent(questionKey)}`
 );
 
 // The address on the site where a member fills the survey in; the database writes the same one into the notification

@@ -1,7 +1,7 @@
 // Storybook stories for ConSurvey: the survey after a con on its "Enquête" page, with how many answered of who was
 // scanned, the share of the first choice of its single-choice question, and the cards of the other questions (Default),
 // a con without a sent survey (Missing), and the page when loading fails (Failed). Mock Service Worker answers the
-// con's survey, the scans, the questions, the numbers and the first open answers.
+// con's survey with its pages, the scans, the numbers and the first open answers.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -9,7 +9,6 @@ import { http, HttpResponse } from 'msw/http';
 import {
 	FIRST_ANSWERS,
 	NUMBERS,
-	QUESTIONS,
 	SURVEY,
 } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
@@ -31,13 +30,12 @@ const SCANS = [
 	{ member_id: 2 },
 ];
 
-// What the con's survey page asks: the survey, who was scanned, its questions, its numbers and the first open answers.
+// What the con's survey page asks: the survey with its pages, who was scanned, its numbers and the first open answers.
 export const CON_SURVEY_ANSWERS = [
 	http.get('*/rest/v1/surveys', () => HttpResponse.json(CON_SURVEY)),
 	http.get('*/rest/v1/scans', () => HttpResponse.json(SCANS)),
-	http.get('*/rest/v1/survey_questions', () => HttpResponse.json(QUESTIONS)),
 	http.post('*/rest/v1/rpc/survey_results', () => HttpResponse.json(NUMBERS)),
-	http.get('*/rest/v1/survey_answers', () => HttpResponse.json(FIRST_ANSWERS)),
+	http.post('*/rest/v1/rpc/survey_open_answers', () => HttpResponse.json(FIRST_ANSWERS)),
 ];
 
 const meta: Meta<typeof ConSurvey> = {

@@ -1,19 +1,14 @@
-// SurveyEditor is the editor of a survey draft: the questions on the left, each with a ⋯ menu, and its settings on the
-// right. Its page holds the header with "Voorbeeld" and "Versturen".
+// SurveyEditor is the editor of a survey draft: the questions on the left, each on a page of its own and with a ⋯ menu,
+// and its settings on the right. Every change saves the draft's pages as a whole. Its page holds the header with
+// "Voorbeeld" and "Versturen".
 
 import { useState } from 'react';
 
-import {
-	useAddQuestion,
-	useChangeQuestion,
-	useCopyQuestion,
-	useMoveQuestion,
-	useRemoveQuestion,
-	useSaveSurveySettings,
-} from '@/data/surveys/surveys';
+import { useSaveSurveyPages, useSaveSurveySettings } from '@/data/surveys/surveys';
 import { formatDate } from '@/lib/formatDates';
 import { splitLines } from '@/lib/splitLines';
 import { describeFillModes } from '@/lib/surveys/fillModes';
+import type { StoredSurveyPage, SurveyQuestion } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -30,12 +25,15 @@ import type { Tables } from '@/types/database.types';
 export type SurveyEditorProps = {
 	// The draft.
 	survey: Tables<'surveys'>;
-	// Its questions, in order.
-	questions: Tables<'survey_questions'>[];
+	// Its pages in order, each with one question.
+	pages: StoredSurveyPage[];
 	// Shows the ⋯ menus, "Vraag toevoegen" and the settings' edit button. Without edit access to "Inhoud" the draft is
 	// only read.
 	canEdit: boolean;
 };
+
+// The longest open answer the fill-in page takes.
+const OPEN_ANSWER_LENGTH = 2000;
 
 // What "Vraag toevoegen" starts with: a required question with one choice.
 const EMPTY_QUESTION: SurveyQuestionDraft = {
@@ -44,6 +42,58 @@ const EMPTY_QUESTION: SurveyQuestionDraft = {
 	itemLines: '',
 	isRequired: true,
 };
+
+// The question as it is saved, from what the dialog holds: choices only for a choice question (send_survey() refuses
+// them on the other kinds), a score from 1 to 5, and an open answer of several lines, as the fill-in page shows them.
+const buildQuestion = (draft: SurveyQuestionDraft, key: string): SurveyQuestion => {
+	const question: SurveyQuestion = {
+		key,
+		kind: draft.kind,
+		title: draft.title.trim(),
+		isRequired: draft.isRequired,
+		items: [],
+		followUps: [],
+	};
+
+	if (draft.kind === 'single' || draft.kind === 'multiple') {
+		return {
+			...question,
+			items: splitLines(draft.itemLines),
+		};
+	}
+
+	if (draft.kind === 'rating') {
+		return {
+			...question,
+			scaleMax: 5,
+		};
+	}
+
+	if (draft.kind === 'open') {
+		return {
+			...question,
+			isLong: true,
+			maxLength: OPEN_ANSWER_LENGTH,
+		};
+	}
+
+	return question;
+};
+
+// A copy of a page right under it: the same questions, with keys of their own, because every key is used once in a
+// survey.
+const copyPage = (page: StoredSurveyPage): StoredSurveyPage => ({
+	...page,
+	key: crypto.randomUUID(),
+	questions: page.questions.map((question) => ({
+		...question,
+		key: crypto.randomUUID(),
+		followUps: question.followUps.map((followUp) => ({
+			...followUp,
+			key: crypto.randomUUID(),
+		})),
+	})),
+});
 
 type SurveySettingsCardProps = {
 	// The draft, with its ways to fill it in and its closing day.
@@ -94,75 +144,109 @@ const SurveySettingsCard = ({
 // A draft only changes here; once sent, the database keeps it as it is.
 const SurveyEditor = ({
 	survey,
-	questions,
+	pages,
 	canEdit,
 }: SurveyEditorProps) => {
 	const [questionDraft, setQuestionDraft] = useState<SurveyQuestionDraft>();
 	const [settingsDraft, setSettingsDraft] = useState<SurveySettingsDraft>();
-	const addQuestion = useAddQuestion();
-	const changeQuestion = useChangeQuestion();
-	const moveQuestion = useMoveQuestion();
-	const copyQuestion = useCopyQuestion();
-	const removeQuestion = useRemoveQuestion();
+	// The pages as the last change left them, over the loaded ones until that save has loaded them again, so a change
+	// made right after another starts from it.
+	const [pagesDraft, setPagesDraft] = useState<StoredSurveyPage[]>();
+	const savePages = useSaveSurveyPages();
 	const saveSettings = useSaveSurveySettings();
-	// A new question goes at the end: one place after the last.
-	const nextPosition = questions.length > 0 ? Math.max(...questions.map((question) => question.position)) + 1 : 1;
-	const closeQuestionDialog = { onSuccess: () => setQuestionDraft(undefined) };
+	const currentPages = pagesDraft ?? pages;
+	const questions = currentPages.flatMap((page) => page.questions);
 
-	const handleEditQuestion = (question: Tables<'survey_questions'>) => setQuestionDraft({
-		id: question.id,
+	// The place of the page a question is on.
+	const findPagePlace = (question: SurveyQuestion) => currentPages.findIndex((page) => page.questions.some((each) => each.key === question.key));
+
+	// Shows the change at once and saves it. mutate's onSuccess runs only for the last of several quick saves, so the
+	// loaded pages show again (and the question dialog, when open, closes) once the last one is saved and loaded.
+	const changePages = (changedPages: StoredSurveyPage[], success?: string) => {
+		setPagesDraft(changedPages);
+		savePages.mutate({
+			surveyId: survey.id,
+			pages: changedPages,
+			success,
+		}, {
+			onSuccess: () => {
+				setPagesDraft(undefined);
+				setQuestionDraft(undefined);
+			},
+		});
+	};
+
+	const handleEditQuestion = (question: SurveyQuestion) => setQuestionDraft({
+		key: question.key,
 		kind: question.kind,
 		title: question.title,
 		itemLines: question.items.join('\n'),
-		isRequired: question.is_required,
+		isRequired: question.isRequired,
 	});
 
+	// A changed question stays on its page; a new one gets a page of its own at the end.
 	const handleSaveQuestion = () => {
 		if (!questionDraft) {
 			return;
 		}
 
-		const isChoice = questionDraft.kind === 'single' || questionDraft.kind === 'multiple';
-		const values = {
-			kind: questionDraft.kind,
-			title: questionDraft.title.trim(),
-			// Only a choice question has choices; the database refuses them on the other kinds.
-			items: isChoice ? splitLines(questionDraft.itemLines) : [],
-			is_required: questionDraft.isRequired,
+		const { key } = questionDraft;
+
+		if (key) {
+			changePages(currentPages.map((page) => ({
+				...page,
+				questions: page.questions.map((question) => (question.key === key ? buildQuestion(questionDraft, key) : question)),
+			})));
+			return;
+		}
+
+		const newPage: StoredSurveyPage = {
+			key: crypto.randomUUID(),
+			title: '',
+			questions: [buildQuestion(questionDraft, crypto.randomUUID())],
 		};
 
-		if (questionDraft.id) {
-			changeQuestion.mutate({
-				questionId: questionDraft.id,
-				change: values,
-			}, closeQuestionDialog);
-			return;
-		}
-
-		addQuestion.mutate({
-			...values,
-			survey_id: survey.id,
-			position: nextPosition,
-		}, closeQuestionDialog);
+		changePages([...currentPages, newPage]);
 	};
 
-	// Swaps the place of a question with its neighbour, so it moves one up ("Eerder") or down ("Later").
-	const handleMove = (index: number, step: -1 | 1) => {
-		const question = questions[index];
-		const other = questions[index + step];
+	// Swaps a question's page with the one before it ("Eerder") or after it ("Later").
+	const handleMove = (question: SurveyQuestion, step: -1 | 1) => {
+		const place = findPagePlace(question);
+		const page = currentPages[place];
+		const otherPage = currentPages[place + step];
 
-		if (!question || !other) {
+		if (!page || !otherPage) {
 			return;
 		}
 
-		moveQuestion.mutate({
-			question,
-			other,
-		});
+		changePages(currentPages.with(place, otherPage).with(place + step, page));
+	};
+
+	const handleCopy = (question: SurveyQuestion) => {
+		const place = findPagePlace(question);
+		const page = currentPages[place];
+
+		if (!page) {
+			return;
+		}
+
+		changePages(currentPages.toSpliced(place + 1, 0, copyPage(page)), 'De kopie staat eronder.');
+	};
+
+	// A page left without questions goes with its last one.
+	const handleRemove = (question: SurveyQuestion) => {
+		const remainingPages = currentPages
+			.map((page) => ({
+				...page,
+				questions: page.questions.filter((each) => each.key !== question.key),
+			}))
+			.filter((page) => page.questions.length > 0);
+
+		changePages(remainingPages, `${question.title} is uit de enquête.`);
 	};
 
 	// The ⋯ menu of a question: change it, move it up or down, copy it or remove it.
-	const buildQuestionMenu = (question: Tables<'survey_questions'>, index: number): MenuItem[] => [
+	const buildQuestionMenu = (question: SurveyQuestion): MenuItem[] => [
 		{
 			label: 'Aanpassen',
 			icon: 'edit',
@@ -171,26 +255,23 @@ const SurveyEditor = ({
 		{
 			label: 'Eerder',
 			icon: 'arrow-up',
-			onClick: () => handleMove(index, -1),
+			onClick: () => handleMove(question, -1),
 		},
 		{
 			label: 'Later',
 			icon: 'arrow-down',
-			onClick: () => handleMove(index, 1),
+			onClick: () => handleMove(question, 1),
 		},
 		{
 			label: 'Dupliceren',
 			icon: 'copy',
-			onClick: () => copyQuestion.mutate({
-				question,
-				questions,
-			}),
+			onClick: () => handleCopy(question),
 		},
 		{
 			label: 'Verwijderen',
 			icon: 'trash',
 			isDanger: true,
-			onClick: () => removeQuestion.mutate(question),
+			onClick: () => handleRemove(question),
 		},
 	];
 

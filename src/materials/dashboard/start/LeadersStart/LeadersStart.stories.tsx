@@ -83,7 +83,7 @@ const LEADERS_DATA: LeadersStartData = {
 		choices: CHOICE_QUESTION.items,
 		counts: [233, 147, 104, 86, 42],
 		answered: 612,
-		openQuestionId: OPEN_QUESTION.id,
+		openQuestionKey: OPEN_QUESTION.key,
 	},
 };
 

@@ -1,11 +1,11 @@
--- pgTAP tests for the survey after a con (migration survey_after_a_con): only Inhoud with edit access makes it, and only
--- for a con; it gets the fixed questions with the con's programme as choices, and a con has at most one; nobody links
--- a survey to an event by hand; sending it to who was scanned or to the con's staff reaches exactly them, and a survey
+-- pgTAP tests for the survey after a con (migrations survey_after_a_con and put_survey_questions_on_pages): only Inhoud
+-- with edit access makes it, and only for a con; it gets the fixed questions, each on a page of its own, with the con's
+-- programme as choices, ready to send, and a con has at most one; nobody links a survey to an event by hand; sending it to who was scanned or to the con's staff reaches exactly them, and a survey
 -- about no con cannot use those groups. Everything runs in one transaction that is rolled back at the end.
 
 begin;
 
-select plan(16);
+select plan(18);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, two cons and a meetup, created as the database owner so RLS does not get in the way here.
@@ -93,6 +93,15 @@ as $$
 	select survey.id from public.surveys as survey join public.events as event on event.id = survey.event_id where event.slug = event_slug;
 $$;
 
+-- What is wrong with the survey of this con, as send_survey() would find it.
+create function pg_temp.problem_of(event_slug text)
+returns text
+language sql
+security definer
+as $$
+	select private.find_survey_problem(pages) from public.surveys where id = pg_temp.survey_of(event_slug);
+$$;
+
 -- How many survey notifications a test person has, about the survey of this con.
 create function pg_temp.pushes(handle text, event_slug text)
 returns integer
@@ -139,15 +148,30 @@ select is(
 );
 select results_eq(
 	format(
-		$$ select kind::text, title, items, is_required from public.survey_questions where survey_id = %s order by position $$,
+		$$
+			select question.value ->> 'kind', question.value ->> 'title', question.value -> 'items', (question.value ->> 'isRequired')::boolean
+			from public.surveys as survey
+			cross join jsonb_array_elements(survey.pages) with ordinality as page (value, place)
+			cross join jsonb_array_elements(page.value -> 'questions') as question (value)
+			where survey.id = %s
+			order by page.place
+		$$,
 		pg_temp.survey_of('pgtap-con-survey-winter')
 	),
 	$$ values
-		('single', 'Vond je de stand leuk?', array['Ja', 'Neutraal', 'Nee'], true),
-		('multiple', 'Wat deed je bij de stand?', array['Fotobooth', 'Anime Music Quiz', 'Even hoi gezegd', 'Niets'], true),
-		('single', 'Kom je volgend jaar weer?', array['Ja', 'Misschien', 'Nee'], true),
-		('open', 'Wat kan beter?', array[]::text[], false) $$,
+		('single', 'Vond je de stand leuk?', '["Ja", "Neutraal", "Nee"]'::jsonb, true),
+		('multiple', 'Wat deed je bij de stand?', '["Fotobooth", "Anime Music Quiz", "Even hoi gezegd", "Niets"]'::jsonb, true),
+		('single', 'Kom je volgend jaar weer?', '["Ja", "Misschien", "Nee"]'::jsonb, true),
+		('open', 'Wat kan beter?', '[]'::jsonb, false) $$,
 	'it has the fixed questions, with the con''s programme as what you could do at the stand'
+);
+select is(
+	(select jsonb_array_length(pages) from public.surveys where id = pg_temp.survey_of('pgtap-con-survey-winter')),
+	4, 'each question is on a page of its own'
+);
+select is(
+	pg_temp.problem_of('pgtap-con-survey-winter'),
+	null::text, 'and nothing is wrong with it, so it can be sent'
 );
 select is(
 	public.create_con_survey(pg_temp.event_id('pgtap-con-survey-winter')),
@@ -185,9 +209,8 @@ select lives_ok(
 select is(pg_temp.pushes('cs_staff', 'pgtap-con-survey-zomer'), 1, 'the con''s staff gets the push');
 select is(pg_temp.pushes('cs_scanned', 'pgtap-con-survey-zomer'), 0, 'someone not on that staff does not');
 
-insert into public.surveys (title) values ('Pgtap los');
-insert into public.survey_questions (survey_id, kind, title)
-select id, 'open', 'Iets?' from public.surveys where title = 'Pgtap los';
+insert into public.surveys (title, pages)
+values ('Pgtap los', '[{"key": "p1", "title": "", "questions": [{"key": "q1", "kind": "open", "title": "Iets?", "isRequired": true, "items": [], "followUps": []}]}]');
 select throws_ok(
 	$$ select public.send_survey((select id from public.surveys where title = 'Pgtap los'), 'scanned') $$,
 	'23514', null, 'a survey about no con cannot go to who was scanned'

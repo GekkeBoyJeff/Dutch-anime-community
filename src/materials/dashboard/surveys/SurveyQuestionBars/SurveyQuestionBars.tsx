@@ -2,12 +2,12 @@
 // with how many picked each. A survey's results, a con's "Enquête" page (both through SurveyResultCard) and the pdf
 // show it.
 
+import type { SurveyQuestion } from '@/lib/surveys/surveyPages';
 import AnswerBars from '@/materials/dashboard/AnswerBars/AnswerBars';
-import type { Tables } from '@/types/database.types';
 
 export type SurveyQuestionBarsProps = {
 	// A choice question or a score.
-	question: Tables<'survey_questions'>;
+	question: SurveyQuestion;
 	// How many picked each choice (or each score from 1 to 5), in order.
 	counts: number[];
 	// How many answered the question: the 100% of every bar.

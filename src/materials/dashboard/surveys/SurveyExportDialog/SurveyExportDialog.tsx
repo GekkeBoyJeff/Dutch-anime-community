@@ -3,12 +3,13 @@
 
 import { useState } from 'react';
 
-import { loadAllAnswers, loadResponses } from '@/data/surveys/surveys';
+import { loadAllOpenAnswers, loadResponses } from '@/data/surveys/surveys';
 import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
 import { FILL_MODES } from '@/lib/surveys/fillModes';
+import type { SurveyAnswer, SurveyAnswers, SurveyQuestion } from '@/lib/surveys/surveyPages';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
@@ -20,7 +21,7 @@ export type SurveyExportDialogProps = {
 	// The survey to export.
 	survey: Tables<'surveys'>;
 	// Its questions, in order.
-	questions: Tables<'survey_questions'>[];
+	questions: SurveyQuestion[];
 	// Its numbers, for the pdf and the names in the csv.
 	numbers: SurveyNumbers;
 	// Whether the dialog is open.
@@ -36,39 +37,41 @@ const formatModeCell = (mode: Enums<'survey_fill_mode'>): string => {
 	return word.charAt(0).toUpperCase() + word.slice(1);
 };
 
-// One answer as text for the csv and the pdf: the picked choices, the score, or what was written.
-const formatAnswer = (question: Tables<'survey_questions'>, answer: Tables<'survey_answers'> | undefined): string => {
-	if (!answer) {
+// One answer as text for the csv: the picked choices, the score, or what was written.
+const formatAnswer = (question: SurveyQuestion, answer: SurveyAnswer | undefined): string => {
+	if (answer === undefined) {
 		return '';
 	}
 
-	if (answer.choices) {
-		return answer.choices.map((place) => question.items[place]).join(', ');
+	if (typeof answer === 'string') {
+		return answer;
 	}
 
-	if (answer.rating) {
-		return String(answer.rating);
+	if (Array.isArray(answer)) {
+		return answer.map((place) => question.items[place]).join(', ');
 	}
 
-	return answer.text_answer ?? '';
+	if (question.kind === 'rating') {
+		return String(answer);
+	}
+
+	return question.items[answer] ?? '';
 };
 
 // The csv's rows: a head with the questions, then one row per response with how it was filled in, the name (when it
 // was given) and each answer.
 const buildAnswerRows = (
-	questions: Tables<'survey_questions'>[],
-	responses: { id: string; mode: Enums<'survey_fill_mode'> }[],
-	answers: Tables<'survey_answers'>[],
+	questions: SurveyQuestion[],
+	responses: { id: string; mode: Enums<'survey_fill_mode'>; answers: SurveyAnswers }[],
 	names: Map<string, string>,
 ): string[][] => {
 	const rows = [['Ingevuld', 'Naam', ...questions.map((question) => question.title)]];
 
 	for (const response of responses) {
-		const ownAnswers = answers.filter((answer) => answer.response_id === response.id);
 		const cells = [formatModeCell(response.mode), names.get(response.id) ?? ''];
 
 		for (const question of questions) {
-			cells.push(formatAnswer(question, ownAnswers.find((answer) => answer.question_id === question.id)));
+			cells.push(formatAnswer(question, response.answers[question.key]));
 		}
 
 		rows.push(cells);
@@ -81,11 +84,11 @@ type SurveyExportPrintProps = {
 	// The survey to print.
 	survey: Tables<'surveys'>;
 	// Its questions, in order.
-	questions: Tables<'survey_questions'>[];
+	questions: SurveyQuestion[];
 	// Its numbers, for the bars.
 	numbers: SurveyNumbers;
-	// Every answer to each open question, by the question's id.
-	openAnswers: Map<number, string[]>;
+	// Every answer to each open question, by the question's key.
+	openAnswers: Map<string, string[]>;
 	// Called when printing is done or cancelled.
 	onDone: () => void;
 };
@@ -109,12 +112,12 @@ const SurveyExportPrint = ({
 		/>
 		<p className="body">{`${numbers.responses} antwoorden van ${numbers.members} leden`}</p>
 		{questions.map((question) => {
-			// By id, not by place: the two lists come from different queries.
-			const counts = numbers.questions.find((item) => item.id === question.id);
+			// By key, not by place: the two lists come from different queries.
+			const counts = numbers.questions.find((item) => item.key === question.key);
 
 			return (
 				<section
-					key={question.id}
+					key={question.key}
 					className="survey-export-dialog-print-question"
 				>
 					<Title
@@ -124,7 +127,7 @@ const SurveyExportPrint = ({
 					/>
 					{question.kind === 'open' && (
 						<ul className="survey-export-dialog-print-answers">
-							{(openAnswers.get(question.id) ?? []).map((text, place) => (
+							{(openAnswers.get(question.key) ?? []).map((text, place) => (
 								<li
 									key={place}
 									className="body is-small"
@@ -156,26 +159,21 @@ const SurveyExportDialog = ({
 	onClose,
 }: SurveyExportDialogProps) => {
 	const [format, setFormat] = useState<'pdf' | 'csv'>('pdf');
-	const [openAnswers, setOpenAnswers] = useState<Map<number, string[]>>();
-	const questionIds = questions.map((question) => question.id);
+	const [openAnswers, setOpenAnswers] = useState<Map<string, string[]>>();
 
 	const downloadAnswers = async () => {
 		const responses = await loadResponses(survey.id);
-		const answers = await loadAllAnswers(questionIds);
 		const names = new Map(numbers.people.map((person) => [person.response, person.name]));
 
-		downloadCsv(buildAnswerRows(questions, responses, answers, names), `${makeAddressPart(survey.title)}.csv`);
+		downloadCsv(buildAnswerRows(questions, responses, names), `${makeAddressPart(survey.title)}.csv`);
 	};
 
 	// The pdf shows every open answer, so those are read first; mounting the PrintSheet then opens the print dialog.
 	const printPdf = async () => {
-		const answers = await loadAllAnswers(questionIds);
-		const byQuestion = new Map<number, string[]>();
+		const byQuestion = new Map<string, string[]>();
 
-		for (const answer of answers) {
-			if (answer.text_answer) {
-				byQuestion.set(answer.question_id, [...byQuestion.get(answer.question_id) ?? [], answer.text_answer]);
-			}
+		for (const question of questions.filter((each) => each.kind === 'open')) {
+			byQuestion.set(question.key, await loadAllOpenAnswers(survey.id, question.key));
 		}
 
 		setOpenAnswers(byQuestion);

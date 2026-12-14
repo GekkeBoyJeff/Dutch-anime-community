@@ -243,7 +243,6 @@ const meta: Meta<typeof StartPage> = {
 			http.get('*/rest/v1/form_messages', () => HttpResponse.json([NEW_FORM_ROW])),
 			http.get('*/rest/v1/programme_items', () => HttpResponse.json([])),
 			http.get('*/rest/v1/surveys', () => HttpResponse.json([])),
-			http.get('*/rest/v1/survey_questions', () => HttpResponse.json([])),
 		],
 		docs: {
 			description: {

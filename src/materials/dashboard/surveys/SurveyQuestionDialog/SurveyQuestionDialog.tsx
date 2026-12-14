@@ -3,20 +3,20 @@
 // changes a question ("Aanpassen" in its ⋯ menu).
 
 import { splitLines } from '@/lib/splitLines';
+import type { SurveyQuestionKind } from '@/lib/surveys/surveyPages';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { Enums } from '@/types/database.types';
 
 // What the dialog holds while a question is added or changed.
 export type SurveyQuestionDraft = {
-	// The question being changed; undefined for a new one.
-	id?: number;
+	// The key of the question being changed; undefined for a new one.
+	key?: string;
 	// The kind of question: one choice, more choices, a score or open.
-	kind: Enums<'survey_question_kind'>;
+	kind: SurveyQuestionKind;
 	// The question as it is asked.
 	title: string;
 	// The choices of a choice question, one per line, as they are typed.
@@ -90,9 +90,9 @@ const SurveyQuestionDialog = ({
 		<Modal
 			open={draft !== undefined}
 			onClose={onClose}
-			title={draft?.id ? 'Vraag aanpassen' : 'Vraag toevoegen'}
+			title={draft?.key ? 'Vraag aanpassen' : 'Vraag toevoegen'}
 			text="Leden krijgen de vragen één voor één, in deze volgorde."
-			confirmLabel={draft?.id ? 'Opslaan' : 'Toevoegen'}
+			confirmLabel={draft?.key ? 'Opslaan' : 'Toevoegen'}
 			isConfirmDisabled={!draft || !isComplete(draft)}
 			onConfirm={onSave}
 			size="wide"
@@ -107,7 +107,7 @@ const SurveyQuestionDialog = ({
 						value={draft.kind}
 						onValueChange={(kind) => onDraftChange({
 							...draft,
-							kind: kind as Enums<'survey_question_kind'>,
+							kind: kind as SurveyQuestionKind,
 						})}
 					/>
 					<Field label="Vraag">

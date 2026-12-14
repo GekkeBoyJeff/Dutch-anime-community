@@ -2445,45 +2445,6 @@ export type Database = {
           },
         ]
       }
-      survey_answers: {
-        Row: {
-          choices: number[] | null
-          question_id: number
-          rating: number | null
-          response_id: string
-          text_answer: string | null
-        }
-        Insert: {
-          choices?: number[] | null
-          question_id: number
-          rating?: number | null
-          response_id: string
-          text_answer?: string | null
-        }
-        Update: {
-          choices?: number[] | null
-          question_id?: number
-          rating?: number | null
-          response_id?: string
-          text_answer?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "survey_answers_question_id_fkey"
-            columns: ["question_id"]
-            isOneToOne: false
-            referencedRelation: "survey_questions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "survey_answers_response_id_fkey"
-            columns: ["response_id"]
-            isOneToOne: false
-            referencedRelation: "survey_responses"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       survey_participants: {
         Row: {
           member_id: number
@@ -2514,46 +2475,9 @@ export type Database = {
           },
         ]
       }
-      survey_questions: {
-        Row: {
-          id: number
-          is_required: boolean
-          items: string[]
-          kind: Database["public"]["Enums"]["survey_question_kind"]
-          position: number
-          survey_id: number
-          title: string
-        }
-        Insert: {
-          id?: never
-          is_required?: boolean
-          items?: string[]
-          kind: Database["public"]["Enums"]["survey_question_kind"]
-          position?: number
-          survey_id: number
-          title: string
-        }
-        Update: {
-          id?: never
-          is_required?: boolean
-          items?: string[]
-          kind?: Database["public"]["Enums"]["survey_question_kind"]
-          position?: number
-          survey_id?: number
-          title?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "survey_questions_survey_id_fkey"
-            columns: ["survey_id"]
-            isOneToOne: false
-            referencedRelation: "surveys"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       survey_responses: {
         Row: {
+          answers: Json
           discord_handle: string | null
           id: string
           member_id: number | null
@@ -2561,6 +2485,7 @@ export type Database = {
           survey_id: number
         }
         Insert: {
+          answers?: Json
           discord_handle?: string | null
           id?: string
           member_id?: number | null
@@ -2568,6 +2493,7 @@ export type Database = {
           survey_id: number
         }
         Update: {
+          answers?: Json
           discord_handle?: string | null
           id?: string
           member_id?: number | null
@@ -2593,12 +2519,15 @@ export type Database = {
       }
       surveys: {
         Row: {
+          audience: Database["public"]["Enums"]["survey_audience"] | null
+          audience_count: number | null
           closes_on: string
           created_at: string
           created_by: number | null
           event_id: number | null
           fill_modes: Database["public"]["Enums"]["survey_fill_mode"][]
           id: number
+          pages: Json
           response_count: number
           sent_at: string | null
           sent_by: number | null
@@ -2606,12 +2535,15 @@ export type Database = {
           title: string
         }
         Insert: {
+          audience?: Database["public"]["Enums"]["survey_audience"] | null
+          audience_count?: number | null
           closes_on?: string
           created_at?: string
           created_by?: number | null
           event_id?: number | null
           fill_modes?: Database["public"]["Enums"]["survey_fill_mode"][]
           id?: never
+          pages?: Json
           response_count?: number
           sent_at?: string | null
           sent_by?: number | null
@@ -2619,12 +2551,15 @@ export type Database = {
           title: string
         }
         Update: {
+          audience?: Database["public"]["Enums"]["survey_audience"] | null
+          audience_count?: number | null
           closes_on?: string
           created_at?: string
           created_by?: number | null
           event_id?: number | null
           fill_modes?: Database["public"]["Enums"]["survey_fill_mode"][]
           id?: never
+          pages?: Json
           response_count?: number
           sent_at?: string | null
           sent_by?: number | null
@@ -3183,7 +3118,22 @@ export type Database = {
         }
         Returns: undefined
       }
-      survey_results: { Args: { target_survey: number }; Returns: Json }
+      survey_open_answers: {
+        Args: {
+          filters?: Json
+          opened_by?: number
+          question_key: string
+          search?: string
+          size?: number
+          skip?: number
+          target_survey: number
+        }
+        Returns: Json
+      }
+      survey_results: {
+        Args: { filters?: Json; target_survey: number }
+        Returns: Json
+      }
       take_offered_spot: {
         Args: { target_event: number }
         Returns: Database["public"]["Enums"]["signup_status"]
@@ -3318,7 +3268,6 @@ export type Database = {
         | "scanned"
         | "con_staff"
       survey_fill_mode: "anonymous" | "discord_name" | "account"
-      survey_question_kind: "single" | "multiple" | "rating" | "open"
       survey_status: "draft" | "open" | "closed"
       warn_colour: "yellow" | "red"
       withdrawal_status: "open" | "kept" | "removed"
@@ -3548,7 +3497,6 @@ export const Constants = {
         "con_staff",
       ],
       survey_fill_mode: ["anonymous", "discord_name", "account"],
-      survey_question_kind: ["single", "multiple", "rating", "open"],
       survey_status: ["draft", "open", "closed"],
       warn_colour: ["yellow", "red"],
       withdrawal_status: ["open", "kept", "removed"],

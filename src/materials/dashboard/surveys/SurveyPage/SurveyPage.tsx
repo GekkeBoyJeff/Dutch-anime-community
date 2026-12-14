@@ -16,6 +16,7 @@ import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { buildSurveyFillUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import type { SurveyResultsPart } from '@/lib/surveys/buildSurveyUrls';
+import type { StoredSurveyPage, SurveyQuestion } from '@/lib/surveys/surveyPages';
 import { getSurveyStatusTag, isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import Modal from '@/materials/components/Modal/Modal';
 import PreviewScreen from '@/materials/dashboard/content/PreviewScreen/PreviewScreen';
@@ -130,8 +131,8 @@ const getSurveyHeader = (
 type SurveyDraftScreenProps = {
 	// The draft.
 	survey: Tables<'surveys'>;
-	// Its questions, in order.
-	questions: Tables<'survey_questions'>[];
+	// Its pages, in order.
+	pages: StoredSurveyPage[];
 	// Edit access to "Inhoud": the editor's menus and buttons, and "Versturen" in "Voorbeeld".
 	canEdit: boolean;
 	// The dialog that is open. Defaults to none.
@@ -147,7 +148,7 @@ type SurveyDraftScreenProps = {
 // A draft: its editor, "Voorbeeld" showing the fill-in page as a member gets it, and the dialog that sends it.
 const SurveyDraftScreen = ({
 	survey,
-	questions,
+	pages,
 	canEdit,
 	dialog,
 	staffCount,
@@ -160,13 +161,13 @@ const SurveyDraftScreen = ({
 		<>
 			<SurveyEditor
 				survey={survey}
-				questions={questions}
+				pages={pages}
 				canEdit={canEdit}
 			/>
 
 			<SendSurveyDialog
 				title={survey.title}
-				questionCount={questions.length}
+				questionCount={pages.flatMap((page) => page.questions).length}
 				items={[
 					{
 						value: 'everyone',
@@ -221,7 +222,7 @@ type SentSurveyScreenProps = {
 	// The sent survey.
 	survey: Tables<'surveys'>;
 	// Its questions, in order.
-	questions: Tables<'survey_questions'>[];
+	questions: SurveyQuestion[];
 	// The tab that is open.
 	part: SurveyResultsPart;
 	// Edit access to "Inhoud": the "Wie" tab shows who answered with a name.
@@ -298,7 +299,7 @@ const SurveyPage = () => {
 
 	// Sending needs a question. The dialog opens at once; the size of the staff shows once it has loaded.
 	const handleOpenSend = async () => {
-		if (!loaded.data?.questions.length) {
+		if (!loaded.data?.pages.some((page) => page.questions.length > 0)) {
 			notify({
 				title: 'Voeg eerst een vraag toe.',
 				type: 'error',
@@ -325,12 +326,12 @@ const SurveyPage = () => {
 			failedText="De enquête is niet geladen."
 			missing={{ text: 'Deze enquête bestaat niet (meer).' }}
 		>
-			{({ survey: loadedSurvey, questions }) => {
+			{({ survey: loadedSurvey, pages }) => {
 				if (loadedSurvey.status === 'draft') {
 					return (
 						<SurveyDraftScreen
 							survey={loadedSurvey}
-							questions={questions}
+							pages={pages}
 							canEdit={canEdit}
 							dialog={dialog}
 							staffCount={staffCount}
@@ -343,7 +344,7 @@ const SurveyPage = () => {
 				return (
 					<SentSurveyScreen
 						survey={loadedSurvey}
-						questions={questions}
+						questions={pages.flatMap((page) => page.questions)}
 						part={part}
 						canEdit={canEdit}
 						dialog={dialog}

@@ -1,26 +1,27 @@
 // Storybook stories for SurveyFill: a sent survey that takes answers, with the three ways to fill it in (Default), a draft
 // opened as the editors' preview (Draft), a survey that is closed (Closed), one that does not exist (Missing), and the
-// page when loading fails (Failed). Mock Service Worker answers the survey and its questions. In Default, "Beginnen"
+// page when loading fails (Failed). Mock Service Worker answers the survey with its pages. In Default, "Beginnen"
 // leads through the four kinds of question, and "Versturen" is answered, so the page ends at "Bedankt!". Storybook
 // keeps no session, so the states of a signed-in member (own answers to change, already filled in) do not show.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import { DRAFT_SURVEY, QUESTIONS, SURVEY } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
+import { DRAFT_SURVEY, SURVEY } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
 
 import SurveyFill from './SurveyFill';
 
 import './SurveyFill.scss';
 
-// The survey with only the columns the page reads (`id, title, status, fill_modes, closes_on`), as a list: it is read
-// with .maybeSingle().
+// The survey with only the columns the page reads (`id, title, status, fill_modes, closes_on, pages`), as a list: it is
+// read with .maybeSingle().
 const OPEN_SURVEY = {
 	id: SURVEY.id,
 	title: SURVEY.title,
 	status: SURVEY.status,
 	fill_modes: SURVEY.fill_modes,
 	closes_on: SURVEY.closes_on,
+	pages: SURVEY.pages,
 };
 
 const meta: Meta<typeof SurveyFill> = {
@@ -38,7 +39,6 @@ const meta: Meta<typeof SurveyFill> = {
 		},
 		msw: [
 			http.get('*/rest/v1/surveys', () => HttpResponse.json([OPEN_SURVEY])),
-			http.get('*/rest/v1/survey_questions', () => HttpResponse.json(QUESTIONS)),
 			http.post('*/rest/v1/rpc/submit_survey_response', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
@@ -74,9 +74,9 @@ export const Draft: Story = {
 					status: DRAFT_SURVEY.status,
 					fill_modes: DRAFT_SURVEY.fill_modes,
 					closes_on: DRAFT_SURVEY.closes_on,
+					pages: DRAFT_SURVEY.pages,
 				},
 			])),
-			http.get('*/rest/v1/survey_questions', () => HttpResponse.json(QUESTIONS)),
 		],
 	},
 };
@@ -90,7 +90,6 @@ export const Closed: Story = {
 					status: 'closed',
 				},
 			])),
-			http.get('*/rest/v1/survey_questions', () => HttpResponse.json(QUESTIONS)),
 		],
 	},
 };
@@ -104,7 +103,6 @@ export const Missing: Story = {
 		},
 		msw: [
 			http.get('*/rest/v1/surveys', () => HttpResponse.json([])),
-			http.get('*/rest/v1/survey_questions', () => HttpResponse.json([])),
 		],
 	},
 };
