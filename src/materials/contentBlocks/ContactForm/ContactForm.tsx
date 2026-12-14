@@ -56,8 +56,8 @@ export type ContactFormField = {
 // What the form holds: its fields as data, the line about your data, and the button. The form sends itself to the
 // Oyabun under Berichten, so its fields must include `name`, `email`, `topic` (a choice whose values are the topics:
 // 'contact', 'cons', 'partners', 'pers', 'help_mee'), `subject` (a line of text, the title of the message in Berichten)
-// and `message`, and may include `discord_handle` (the sender's Discord name, which Berichten looks up among the
-// members). Any other field goes along under its label and shows in Berichten as a row of its own.
+// and `message`, and may include `discord_handle` (the sender's Discord name, which Berichten shows with the form). Any
+// other field goes along under its label and shows in Berichten as a row of its own.
 export type ContactFormContent = {
 	// The fields, in order.
 	fields: ContactFormField[];

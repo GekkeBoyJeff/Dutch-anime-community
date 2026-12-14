@@ -2807,6 +2807,18 @@ export type Database = {
           scanned_on: string
         }[]
       }
+      find_message_senders: {
+        Args: { addresses: string[] }
+        Returns: {
+          address: string
+          avatar_url: string
+          handle: string
+          member_id: number
+          member_since: string
+          name: string
+          stand_visits: number
+        }[]
+      }
       generate_blocks: { Args: { target_day: number }; Returns: number }
       give_warn: {
         Args: {

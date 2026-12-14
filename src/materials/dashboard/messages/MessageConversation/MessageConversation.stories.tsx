@@ -1,9 +1,9 @@
 // Storybook stories for MessageConversation: an open mail conversation with a file, and answers that went out (one by
 // someone else in the team, with their name), wait for mail-sync with their formatting and a file, and were refused,
-// with "Opnieuw versturen", and the answer field that names the mailbox (Default); and an open form of the site that is
-// in the archive, sent by a member whose Discord name it gives, whom a click on the name shows, with the name, the
-// Discord name and its fields above the message (Form). Mock Service Worker answers the closing that the answer field
-// shows once something is typed.
+// with "Opnieuw versturen", and the answer field that names the mailbox, from an address no member has, which a click
+// on the name says (Default); and an open form of the site that is in the archive, sent from the address of a member,
+// whom a click on the name shows, with the name, the Discord name and its fields above the message (Form). Mock
+// Service Worker answers the closing that the answer field shows once something is typed.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -31,7 +31,7 @@ const meta: Meta<typeof MessageConversation> = {
 		],
 		docs: {
 			description: {
-				component: 'An open conversation in "Berichten", as a chat: what it is and where it came in, its subject and who it is with, the button to archive it and a ⋯ menu. With a member found for who it is with, their name is a button that shows that member under it (on a phone in a sheet): their Discord name, since when they are a member, that they were found by the Discord name in the form, and "Bekijk in Leden". The chat opens at its newest message, with what they sent on the left in white and the answers of DAC on the right in the dark, with who wrote them, how far sending got and "Opnieuw versturen" for one the mail server refused; the closing went along in the mail and is not repeated. The field to answer at the bottom is one line until something is typed, then a box with the closing as one grey line; it sends the answer itself. Below the desktop width the way back to the list stands above it, and on a phone the ⋯ menu beside it.',
+				component: 'An open conversation in "Berichten", as a chat: what it is and where it came in, its subject and who it is with, the button to archive it and a ⋯ menu. The name of who it is with is a button that shows who it is under it (on a phone in a sheet), found by the mail address the form or mail came from: of a member their face, Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden"; of anyone else that no member has the address, and how often they were in touch before. The chat opens at its newest message, with what they sent on the left in white and the answers of DAC on the right in the dark, with who wrote them, how far sending got and "Opnieuw versturen" for one the mail server refused; the closing went along in the mail and is not repeated. The field to answer at the bottom is one line until something is typed, then a box with the closing as one grey line; it sends the answer itself. Below the desktop width the way back to the list stands above it, and on a phone the ⋯ menu beside it.',
 			},
 		},
 	},
@@ -45,6 +45,7 @@ const meta: Meta<typeof MessageConversation> = {
 		title: 'Standplaats op Voorbeeldcon 2027',
 		contactName: 'Voorbeeldcon',
 		contactAddress: 'organisatie@example.com',
+		earlierContactCount: 2,
 		action: {
 			value: 'Archiveren',
 			icon: 'archive',
@@ -144,17 +145,10 @@ export const Form: Story = {
 		contactAddress: 'naam@example.com',
 		member: {
 			name: 'Name Surname',
-			facts: [
-				{
-					label: 'Discord',
-					value: '@name.surname',
-				},
-				{
-					label: 'Lid sinds',
-					value: 'maart 2025',
-				},
-			],
 			url: '/dashboard/leden/lid/?id=7',
+			handle: 'name.surname',
+			memberSince: '2025-03-14T18:00:00Z',
+			standVisits: 4,
 		},
 		action: {
 			value: 'Terug naar de inbox',

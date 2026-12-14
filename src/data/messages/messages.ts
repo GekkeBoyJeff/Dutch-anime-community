@@ -1,16 +1,18 @@
 // What "Formulieren" and "Mail" both do with an open form or conversation: answering it with formatting and files,
-// sending a refused answer again, putting it in the archive or back, marking it unread, and showing a mail as a bubble,
-// an answer with who wrote it and its files. Whoever may read the form or conversation may do this (RLS on
-// form_messages, mail_conversations and mail_messages; reply_to_message(), resend_answer() and list_answer_writers()
-// check the same). The files of an answer wait in the private Storage bucket mail-answer-files, in a folder of the
-// member who answers, until mail-sync has sent the answer and put it in Sent.
+// sending a refused answer again, putting it in the archive or back, marking it unread, showing a mail as a bubble, an
+// answer with who wrote it and its files, and who it is with, found by their mail address. Whoever may read the form or
+// conversation may do this (RLS on form_messages, mail_conversations and mail_messages; reply_to_message(),
+// resend_answer(), list_answer_writers() and find_message_senders() check the same). The files of an answer wait in
+// the private Storage bucket mail-answer-files, in a folder of the member who answers, until mail-sync has sent the
+// answer and put it in Sent.
 
 import type { QueryData } from '@supabase/supabase-js';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { buildDossierUrl } from '@/lib/members/buildMemberUrls';
 import { toPlainText } from '@/lib/messages/toPlainText';
-import type { ConversationItem, ConversationItemState } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
+import type { ConversationItem, ConversationItemState, ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // What a menu item does.
 export type MessageChange = 'archive' | 'unarchive' | 'unread';
@@ -128,6 +130,61 @@ export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem 
 	state: 'received',
 	attachments: mail.attachments,
 });
+
+// Who a conversation is with and when it began: the address the form or its first mail came from, and when, as ISO
+// text.
+export type ConversationStart = {
+	address: string;
+	at: string;
+};
+
+// The members behind the addresses that wrote, each under the address as it was given, for the click on the name of
+// who a conversation is with: their name in Leden, face, Discord handle, since when they are a member, how often their
+// card was scanned, and their dossier. find_message_senders() finds the member whose site account has the address, and
+// answers only for an address whose form or mail the signed-in member may read. No addresses, no call.
+export const loadContactMembers = async (addresses: string[]): Promise<Map<string, ConversationMember>> => {
+	const members = new Map<string, ConversationMember>();
+
+	if (addresses.length === 0) {
+		return members;
+	}
+
+	const { data } = await getSupabase().rpc('find_message_senders', { addresses: [...new Set(addresses)] }).throwOnError();
+
+	for (const row of data) {
+		members.set(row.address, {
+			name: row.name,
+			avatar: { src: row.avatar_url ?? undefined },
+			url: buildDossierUrl(row.member_id),
+			handle: row.handle,
+			memberSince: row.member_since,
+			standVisits: row.stand_visits,
+		});
+	}
+
+	return members;
+};
+
+// An address as find_message_senders() compares it, so the browser counts the conversations from one address the same
+// way: without the spaces around it, in lower case.
+const cleanAddress = (address: string) => address.trim().toLowerCase();
+
+// Who `conversation` is with, as MessageConversation takes it: the member in `members` who has their address, and how
+// many of `conversations` from the same address began before it. That count only knows the list it is given, the
+// loaded forms or the loaded mail conversations, each apart: an earlier form does not count for a mail, nor earlier mail
+// for a form.
+export const findContact = (
+	conversation: ConversationStart,
+	conversations: ConversationStart[],
+	members: Map<string, ConversationMember>,
+) => {
+	const address = cleanAddress(conversation.address);
+
+	return {
+		member: members.get(conversation.address),
+		earlierContactCount: conversations.filter((other) => cleanAddress(other.address) === address && other.at < conversation.at).length,
+	};
+};
 
 // A form keeps both on its own row. A conversation is in the archive on its own row, and unread while a mail that came
 // in to it is.

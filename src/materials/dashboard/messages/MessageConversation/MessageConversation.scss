@@ -64,7 +64,7 @@
 						flex: none;
 					}
 
-					.message-conversation-member {
+					.message-conversation-contact-button {
 						display: inline-flex;
 						align-items: center;
 						gap: spacing(s);
@@ -221,14 +221,14 @@
 	}
 }
 
-.message-conversation-member-panel {
+.message-conversation-contact-panel {
 	.fact-list {
 		padding: spacing(xs) spacing(m);
 		border-radius: $rounded-s;
 		background-color: $card;
 	}
 
-	.message-conversation-member-note {
+	.message-conversation-contact-note {
 		color: $color-tertiary;
 	}
 }

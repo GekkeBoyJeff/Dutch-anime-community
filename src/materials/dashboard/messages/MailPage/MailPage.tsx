@@ -175,6 +175,7 @@ const MailPage = () => {
 						items={visibleConversations.map((conversation) => ({
 							id: conversation.id,
 							sender: conversation.contact_name ?? conversation.contact_address,
+							avatar: conversation.member?.avatar,
 							at: conversation.last_message_at,
 							title: conversation.subject || NO_SUBJECT,
 							topic: conversation.topic,
@@ -198,6 +199,8 @@ const MailPage = () => {
 							contactName: open.contact_name ?? undefined,
 							contactAddress: open.contact_address,
 							mailboxAddress: open.address,
+							member: open.member,
+							earlierContactCount: open.earlierContactCount,
 							menuLabel: `Meer acties voor ${open.subject || 'dit gesprek'}`,
 							items: open.items,
 							target: {
