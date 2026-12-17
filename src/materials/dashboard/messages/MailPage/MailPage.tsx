@@ -24,6 +24,7 @@ import type { FilterChoiceSection } from '@/lib/filterByChoices';
 import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
+import { buildFilterHeaderAction } from '@/lib/messages/buildFilterHeaderAction';
 import { MAIL_URL, NEW_MAIL_PARAM, NEW_MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import { buildTopicChoices } from '@/lib/messages/messageTopics';
@@ -354,6 +355,7 @@ const MailPage = () => {
 	const deleteConversation = useDeleteConversation();
 	const [conversationToDelete, setConversationToDelete] = useState<MailConversation>();
 	const [filterValue, setFilterValue] = useState<string[]>([]);
+	const [isFilterOpen, setIsFilterOpen] = useState(false);
 	const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 	const [query, setQuery] = useState('');
 	// What "Alle … mails" put in the list; empty while the list is the inbox or the archive.
@@ -390,6 +392,8 @@ const MailPage = () => {
 	};
 	// A member who may hold a mailbox but holds none yet sees no mail, and only the page that says so.
 	const hasNoMailbox = frame.data !== undefined && frame.data.mailboxes.length === 0;
+	const writeActions = canWriteMail ? [newMailAction] : [];
+	const headerActions = hasNoMailbox ? [] : [buildFilterHeaderAction(() => setIsFilterOpen(true)), ...writeActions];
 	const idInUrl = Number(searchParams.get('id'));
 
 	const mailboxes = frame.data?.mailboxes ?? [];
@@ -507,7 +511,7 @@ const MailPage = () => {
 		<>
 			<DashboardPage
 				// The open conversation keeps the room in the tab bar for its answer field.
-				actions={canWriteMail ? [newMailAction] : undefined}
+				actions={headerActions}
 				isDesktopOnly={isOpenAlone}
 				search={hasNoMailbox ? undefined : {
 					value: query,
@@ -528,6 +532,8 @@ const MailPage = () => {
 				{(data) => (
 					<MessageInbox
 						filter={hasNoMailbox ? undefined : {
+							open: isFilterOpen,
+							onOpenChange: setIsFilterOpen,
 							sections: filtered.sections,
 							value: filterValue,
 							onValueChange: setFilterValue,

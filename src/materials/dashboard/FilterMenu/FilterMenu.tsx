@@ -2,8 +2,9 @@
 
 // FilterMenu is the "Filter" button above a dashboard list and the choices it opens: a search over them, the choices in
 // sections, each with how many rows it matches, and "Filter wissen"; under the button each chosen one stands as a chip
-// that takes it off again. The button counts the chosen ones. On a phone the button is a round icon and the choices
-// open as a sheet from the bottom, without the search, whose button says how many rows they leave.
+// that takes it off again. The button counts the chosen ones. On a phone the page opens it with a button of its own
+// beside its title, and the choices open as a sheet from the bottom, without the search, whose button says how many
+// rows they leave.
 
 import { useState } from 'react';
 
@@ -35,6 +36,10 @@ export type FilterMenuSection = {
 };
 
 export type FilterMenuProps = {
+	// Whether the choices are open. The page keeps track of it, because on a phone its own button opens them.
+	open: boolean;
+	// Called with whether the choices open or close.
+	onOpenChange: (open: boolean) => void;
 	// The sections of choices; a section without choices is left out.
 	sections: FilterMenuSection[];
 	// The values of the chosen choices; an empty list when none is chosen.
@@ -62,13 +67,14 @@ const findMatchingSections = (sections: FilterMenuSection[], query: string): Fil
 };
 
 const FilterMenu = ({
+	open,
+	onOpenChange,
 	sections,
 	value,
 	onValueChange,
 	searchPlaceholder,
 	resultCount,
 }: FilterMenuProps) => {
-	const [isOpen, setIsOpen] = useState(false);
 	const [query, setQuery] = useState('');
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const allItems = sections.flatMap((section) => section.items);
@@ -86,15 +92,15 @@ const FilterMenu = ({
 	return (
 		<div className="filter-menu">
 			<Popover
-				open={isOpen}
-				onOpenChange={setIsOpen}
+				open={open}
+				onOpenChange={onOpenChange}
 				trigger={(
 					<Interactive
 						className={classNames('filter-menu-button', isChosen && 'is-active')}
 						ariaLabel={isChosen ? `Filter, ${chosenItems.length} gekozen` : 'Filter'}
 					>
 						<Icon name="list-filter" />
-						<span className="filter-menu-button-value">Filter</span>
+						Filter
 						{isChosen && (
 							<Tag
 								value={String(chosenItems.length)}
@@ -107,7 +113,7 @@ const FilterMenu = ({
 				variant="list"
 				confirmLabel={isPhone ? `Laat ${resultCount} zien` : undefined}
 				cancelLabel=""
-				onConfirm={() => setIsOpen(false)}
+				onConfirm={() => onOpenChange(false)}
 				className="filter-menu-panel"
 			>
 				{!isPhone && (

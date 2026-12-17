@@ -55,9 +55,10 @@ export type HeaderSearch = FilterBarSearch & {
 };
 
 // Where a button of the header goes below the desktop width, where the tab bar is (on a phone and a tablet): in the
-// row at the top of the tab bar's card ('bottom'), or in the header, under the title on a phone and beside it on a
-// tablet ('inline').
-export type HeaderActionPlace = 'bottom' | 'inline';
+// row at the top of the tab bar's card ('bottom'); in the header, under the title on a phone and beside it on a
+// tablet ('inline'); or, on a phone only, beside the title at the right ('title'), for a control the page shows in
+// its own place from the tablet up, such as the Filter of a list.
+export type HeaderActionPlace = 'bottom' | 'inline' | 'title';
 
 // One button of the header: everything a Button takes, plus where it goes below the desktop width.
 export type HeaderAction = ButtonProps & {
@@ -289,8 +290,10 @@ const DashboardHeader = ({
 	const hasActions = (module?.access === 'edit' || isOwn) && actions.length > 0;
 	// The header holds every action on a desktop, and below the desktop width only the inline ones; the rest are in the
 	// tab bar there.
-	const wideActions = actions.filter((action) => !action.isMobileOnly);
-	const bottomActions = actions.filter((action) => action.mobilePlace !== 'inline');
+	const titleActions = hasActions ? actions.filter((action) => action.mobilePlace === 'title') : [];
+	const otherActions = actions.filter((action) => action.mobilePlace !== 'title');
+	const wideActions = otherActions.filter((action) => !action.isMobileOnly);
+	const bottomActions = otherActions.filter((action) => action.mobilePlace !== 'inline');
 	const hasInlineActions = wideActions.some((action) => action.mobilePlace === 'inline');
 	const hasBottomActions = hasActions && bottomActions.length > 0 && !isDesktopOnly;
 	// A module's pages are tabs under the title below the desktop width (the menu lists them on a desktop), except a
@@ -373,6 +376,7 @@ const DashboardHeader = ({
 				isDesktopOnly && 'is-hidden',
 				search && 'has-search',
 				hasModuleTitle && 'has-module-title',
+				titleActions.length > 0 && 'has-title-actions',
 			)}
 		>
 			{trail.length > 0 && (
@@ -443,6 +447,17 @@ const DashboardHeader = ({
 						)}
 					</div>
 				</div>
+
+				{titleActions.length > 0 && (
+					<div className="dashboard-header-title-actions">
+						{titleActions.map((action) => (
+							<Button
+								key={action.ariaLabel ?? action.value}
+								{...getButtonProps(action)}
+							/>
+						))}
+					</div>
+				)}
 
 				{hasActions && wideActions.length > 0 && (
 					<div className={classNames('dashboard-header-actions', !hasInlineActions && 'is-hidden')}>

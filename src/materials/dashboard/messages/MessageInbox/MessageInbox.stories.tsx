@@ -37,6 +37,8 @@ const meta: Meta<typeof MessageInbox> = {
 	},
 	args: {
 		filter: {
+			open: false,
+			onOpenChange: fn(),
 			sections: [
 				{
 					heading: 'Onderwerp',

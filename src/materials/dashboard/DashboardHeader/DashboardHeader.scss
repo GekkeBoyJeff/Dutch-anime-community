@@ -93,6 +93,16 @@
 			}
 		}
 
+		.dashboard-header-title-actions {
+			display: flex;
+			flex: none;
+			gap: spacing(s);
+
+			@include bp(tablet) {
+				display: none;
+			}
+		}
+
 		.dashboard-header-actions {
 			display: flex;
 			flex: none;
@@ -173,6 +183,16 @@
 			@include bp(desktop) {
 				grid-column: 2;
 				inline-size: 27.5rem;
+			}
+		}
+	}
+
+	&.has-title-actions {
+		.dashboard-header-main {
+			@include bp(tablet, true) {
+				flex-direction: row;
+				align-items: center;
+				justify-content: space-between;
 			}
 		}
 	}

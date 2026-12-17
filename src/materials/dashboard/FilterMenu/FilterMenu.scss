@@ -25,19 +25,11 @@
 		@include press;
 
 		@include bp(tablet, true) {
-			padding: spacing(m);
-
-			.filter-menu-button-value {
-				display: none;
-			}
+			display: none;
 		}
 
 		> .icon {
 			color: $color-secondary;
-
-			@include bp(tablet, true) {
-				@include type-size(body);
-			}
 		}
 
 		.tag {

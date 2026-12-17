@@ -17,6 +17,7 @@ import { filterByChoices } from '@/lib/filterByChoices';
 import type { FilterChoice, FilterChoiceSection } from '@/lib/filterByChoices';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
+import { buildFilterHeaderAction } from '@/lib/messages/buildFilterHeaderAction';
 import { CLOSING_URL, FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
 import { removeGreeting } from '@/lib/messages/removeGreeting';
@@ -147,6 +148,7 @@ const FormsPage = () => {
 	const changeMessage = useChangeMessage();
 	const deleteForm = useDeleteForm();
 	const [filterValue, setFilterValue] = useState<string[]>([]);
+	const [isFilterOpen, setIsFilterOpen] = useState(false);
 	const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 	const [query, setQuery] = useState('');
 	const [formToDelete, setFormToDelete] = useState<FormMessage>();
@@ -218,7 +220,7 @@ const FormsPage = () => {
 	return (
 		<>
 			<DashboardPage
-				actions={[CLOSING_HEADER_ACTION]}
+				actions={isInboxEmpty ? [CLOSING_HEADER_ACTION] : [buildFilterHeaderAction(() => setIsFilterOpen(true)), CLOSING_HEADER_ACTION]}
 				// On a phone and a tablet the open form is a page of its own, with its own way back to the list; the tab bar
 				// then keeps its room for the answer field.
 				isDesktopOnly={openedFromUrl !== undefined}
@@ -235,6 +237,8 @@ const FormsPage = () => {
 				{() => (
 					<MessageInbox
 						filter={isInboxEmpty ? undefined : {
+							open: isFilterOpen,
+							onOpenChange: setIsFilterOpen,
 							sections: filtered.sections,
 							value: filterValue,
 							onValueChange: setFilterValue,
