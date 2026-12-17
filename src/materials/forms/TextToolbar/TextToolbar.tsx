@@ -1,8 +1,8 @@
 'use client';
 
-// TextToolbar is the bar of text tools for an editable text: bold, italic and a link, with any tools the field adds.
-// "Link" opens the fields of a link under the button, on a phone a sheet from the bottom, with the selected words filled
-// in. It works on the editable text that holds the selection.
+// TextToolbar is the bar of text tools for an editable text: bold, italic and a link as icons, with any tools the field
+// adds, those after them behind a thin line. The link opens its fields under the button, on a phone a sheet from the
+// bottom, with the selected words filled in. It works on the editable text that holds the selection.
 
 // 'use client' makes this component also run in the browser: Base UI keeps the bar's keyboard focus there, and the
 // component reads the selection there.
@@ -13,6 +13,8 @@ import type { FocusEvent, KeyboardEvent, MouseEvent } from 'react';
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Popover from '@/materials/components/Popover/Popover';
 import Field from '@/materials/forms/Field/Field';
@@ -22,10 +24,13 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 export type TextToolbarItem = {
 	// The name of the tool, shown as its text.
 	value: string;
+	// An icon before the text ('plus' for a tool that puts something in). Defaults to none.
+	icon?: IconName;
 	// Whether the tool is switched on now, for a tool that switches ("Lijst" while the cursor is in a list). Leave it
 	// out for a tool that does something once.
 	isPressed?: boolean;
-	// Where the tool stands: before bold, italic and "Link" ('start') or after them ('end'). Defaults to 'end'.
+	// Where the tool stands: before bold, italic and the link ('start') or after them, behind a thin line ('end').
+	// Defaults to 'end'.
 	position?: 'start' | 'end';
 	// Called when the tool is pressed. The selection stays in the text.
 	onClick: () => void;
@@ -48,7 +53,8 @@ export type TextToolbarProps = {
 	// a web page or a page of this site.
 	linkPlaceholder?: string;
 	// 'dark': a dark bar of its own, which stands apart over or above the text. 'plain': only the tools, grey, in a row
-	// of tools its field's consumer draws (the bottom row of a mail in "Berichten"). Defaults to 'dark'.
+	// of tools its field or the field's consumer draws (the bottom row of a mail in "Berichten", the bar on a phone's
+	// keyboard). Defaults to 'dark'.
 	variant?: 'dark' | 'plain';
 };
 
@@ -72,6 +78,27 @@ type TextToolbarLinkDraft = {
 
 // A press on a tool keeps the focus and the selection in the text, which pressing a button would otherwise take away.
 const keepSelection = (event: MouseEvent<HTMLElement>) => event.preventDefault();
+
+type TextToolbarToolProps = {
+	// The tool the field adds.
+	item: TextToolbarItem;
+};
+
+// A tool the field adds: its icon and its name, pressed while it is switched on.
+const TextToolbarTool = ({ item }: TextToolbarToolProps) => (
+	<Toolbar.Button
+		render={(
+			<Interactive
+				ariaPressed={item.isPressed}
+				onMouseDown={keepSelection}
+				onClick={item.onClick}
+			>
+				{item.icon && <Icon name={item.icon} />}
+				{item.value}
+			</Interactive>
+		)}
+	/>
+);
 
 // The fields of the link stand in a panel or a sheet outside the bar on the screen, but React passes their events up
 // through the bar, where Base UI's Toolbar would take an arrow key to move to another tool, and select the whole text
@@ -208,23 +235,16 @@ const TextToolbar = ({
 			onKeyDown={handleOutsideEvent}
 		>
 			{startItems.map((item) => (
-				<Toolbar.Button
+				<TextToolbarTool
 					key={item.value}
-					render={(
-						<Interactive
-							value={item.value}
-							ariaPressed={item.isPressed}
-							onMouseDown={keepSelection}
-							onClick={item.onClick}
-						/>
-					)}
+					item={item}
 				/>
 			))}
 			<Toolbar.Button
 				render={(
 					<Interactive
-						value="B"
-						ariaLabel="Vet"
+						icon="bold"
+						value="Vet"
 						onMouseDown={keepSelection}
 						onClick={() => handleFormat('bold')}
 					/>
@@ -233,9 +253,8 @@ const TextToolbar = ({
 			<Toolbar.Button
 				render={(
 					<Interactive
-						className="is-italic"
-						value="I"
-						ariaLabel="Schuin"
+						icon="italic"
+						value="Schuin"
 						onMouseDown={keepSelection}
 						onClick={() => handleFormat('italic')}
 					/>
@@ -247,6 +266,7 @@ const TextToolbar = ({
 					<Toolbar.Button
 						render={(
 							<Interactive
+								icon="link"
 								value="Link"
 								onMouseDown={keepSelection}
 							/>
@@ -282,17 +302,11 @@ const TextToolbar = ({
 					/>
 				</Field>
 			</Popover>
+			{endItems.length > 0 && <Toolbar.Separator className="text-toolbar-line" />}
 			{endItems.map((item) => (
-				<Toolbar.Button
+				<TextToolbarTool
 					key={item.value}
-					render={(
-						<Interactive
-							value={item.value}
-							ariaPressed={item.isPressed}
-							onMouseDown={keepSelection}
-							onClick={item.onClick}
-						/>
-					)}
+					item={item}
 				/>
 			))}
 		</Toolbar.Root>

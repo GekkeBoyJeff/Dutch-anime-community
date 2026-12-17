@@ -1,25 +1,37 @@
 .text-toolbar {
 	display: flex;
+	align-items: center;
 	gap: spacing(xs);
 	padding: spacing(xs);
-	border-radius: $rounded-s;
+	border-radius: $rounded-xs;
 	background-color: $background;
 
 	> .interactive {
-		padding: spacing(s) spacing(m);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: spacing(xs);
+		min-inline-size: 2rem;
+		padding: spacing(xs) spacing(s);
 		border-radius: $rounded-xs;
 		color: $color;
-		font-weight: $weight-medium;
-		@include type(small);
+		@include type(caption);
+		font-weight: $weight-semibold;
+
+		&.is-icon {
+			font-size: 1rem;
+		}
 
 		&[aria-pressed='true'],
 		&[data-popup-open] {
 			background-color: $hover;
 		}
+	}
 
-		&.is-italic {
-			font-style: italic;
-		}
+	.text-toolbar-line {
+		block-size: 1rem;
+		margin-inline: spacing(xs);
+		border-inline-start: $line solid $border;
 	}
 
 	&.is-plain {
@@ -27,8 +39,23 @@
 		background: none;
 
 		> .interactive {
+			min-inline-size: $tap-target;
+			min-block-size: $tap-target;
 			padding: spacing(s);
-			color: $color-tertiary;
+			color: $color-secondary;
+
+			&.is-icon {
+				font-size: 1.125rem;
+			}
+
+			@include bp(tablet) {
+				min-inline-size: 2.125rem;
+				min-block-size: 2.125rem;
+			}
+
+			@include interactive {
+				background-color: $tag;
+			}
 		}
 	}
 }
