@@ -1,6 +1,6 @@
-// Storybook stories for RichTextField: a closing with a chip for the name of whoever answers and its tool "+ Naam" at
-// the end of the bar (Default), and an empty
-// answer as plain text, without a box, with its grey text; its bar shows once words are selected (Plain).
+// Storybook stories for RichTextField: a closing with a chip for the name of whoever answers, its tool "+ Naam" at the
+// end of the bar and the banner that always stands under it (Default), and an empty answer as plain text, without a
+// box, with its grey text; its bar shows once words are selected (Plain).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -27,6 +27,15 @@ const meta: Meta<typeof RichTextField> = {
 				text: '{name}',
 			},
 		],
+		media: {
+			variant: 'plain',
+			src: '/media/mail-banner.png',
+			alt: 'Dutch Anime Community',
+			size: 349,
+			ratio: '3by1',
+			mode: 'fit',
+			caption: 'Staat altijd onder elke afsluiting en kan niet weg',
+		},
 		onValueChange: fn(),
 	},
 };
@@ -44,5 +53,6 @@ export const Plain: Story = {
 		placeholder: 'Schrijf een antwoord aan Name',
 		tokens: [],
 		variant: 'plain',
+		media: undefined,
 	},
 };

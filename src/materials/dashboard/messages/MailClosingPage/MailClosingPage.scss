@@ -23,6 +23,11 @@
 			flex-direction: column;
 			gap: spacing(s);
 
+			.rich-text-field {
+				--rich-text-field-media-width: var(--mail-closing-banner-width);
+				--rich-text-field-media-ratio: var(--mail-closing-banner-ratio);
+			}
+
 			@include bp(desktop, true) {
 				padding-block-start: spacing(l);
 				border-block-start: $line solid $border;
@@ -50,36 +55,7 @@
 				}
 			}
 
-			.mail-closing-read-only {
-				display: flex;
-				flex-direction: column;
-				padding: spacing(l);
-				border-radius: $rounded-s;
-				background-color: $card;
-				box-shadow: inset 0 0 0 $line $border-strong;
-			}
 
-			.mail-closing-banner {
-				display: flex;
-				flex-direction: column;
-				align-items: flex-start;
-				gap: spacing(s);
-				padding-block-start: spacing(m);
-				border-block-start: $line dashed $border-strong;
-
-				.media {
-					inline-size: var(--mail-closing-banner-width);
-					aspect-ratio: var(--mail-closing-banner-ratio);
-				}
-
-				.mail-closing-banner-text {
-					display: flex;
-					align-items: center;
-					gap: spacing(xs);
-					color: $color-tertiary;
-					font-weight: $weight-regular;
-				}
-			}
 
 			.mail-closing-name-steps {
 				border-radius: $rounded-s;

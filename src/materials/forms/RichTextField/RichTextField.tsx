@@ -6,7 +6,9 @@
 // From the tablet up the field is a box with its dark bar inside, at the top; on a phone it is flat, with a light bar
 // above the text, which stands on the keyboard while the field has focus, with "Klaar" to close it. Plain, it is only
 // the text, without a box, for a field that draws its own box around it (the answer in "Berichten", with its closing);
-// its bar then shows only while words are selected, or always in a row of tools its consumer gives it (barTarget).
+// its bar then shows only while words are selected, or always in a row of tools its consumer gives it (barTarget). Read
+// only, it shows the text with its chips on a filled surface, without a bar. A picture that always goes with the text,
+// such as the banner under a closing, stands under it inside the field, with a lock: nobody can change or take it out.
 
 // The field is as tall as what is typed, unless its consumer gives `.rich-text-field` a smallest or largest height: the
 // text then fills that height, and scrolls inside it once it is longer.
@@ -23,6 +25,9 @@ import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
+import Icon from '@/materials/basics/Icon/Icon';
+import Media from '@/materials/basics/Media/Media';
+import type { MediaProps } from '@/materials/basics/Media/Media';
 import TextToolbar from '@/materials/forms/TextToolbar/TextToolbar';
 import type { TextToolbarItem, TextToolbarProps } from '@/materials/forms/TextToolbar/TextToolbar';
 
@@ -53,6 +58,13 @@ export type RichTextFieldProps = {
 	// (the bottom row of a mail in "Berichten"); null while that element is not there yet. Defaults to none: the bar
 	// stands as the variant says.
 	barTarget?: HTMLElement | null;
+	// Shows the text and its chips without a bar and without typing, on a filled surface, for someone who may only read
+	// it. Defaults to false.
+	isReadOnly?: boolean;
+	// A picture that always stands under the text, inside the field, and that nobody can change or take out, such as the
+	// banner under a closing; its caption says so, after a lock. Its width and shape come from the consumer, through
+	// --rich-text-field-media-width and --rich-text-field-media-ratio. Defaults to none.
+	media?: MediaProps;
 };
 
 // What the text may hold: lines, paragraphs, bold, italic and links, and no styles, pictures or scripts. Bold and
@@ -198,6 +210,8 @@ const RichTextField = ({
 	placeholder,
 	variant = 'field',
 	barTarget,
+	isReadOnly = false,
+	media,
 }: RichTextFieldProps) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const root = useRef<HTMLDivElement>(null);
@@ -354,9 +368,9 @@ const RichTextField = ({
 	return (
 		<div
 			ref={root}
-			className={classNames('rich-text-field', `is-${variant}`)}
+			className={classNames('rich-text-field', `is-${variant}`, isReadOnly && 'is-read-only')}
 		>
-			{barTarget && createPortal(
+			{barTarget && !isReadOnly && createPortal(
 				<RichTextBar
 					className="rich-text-field-bar is-apart"
 					variant="plain"
@@ -368,7 +382,7 @@ const RichTextField = ({
 				/>,
 				barTarget,
 			)}
-			{barTarget === undefined && (variant === 'field' || hasSelection || isLinkOpen) && (
+			{barTarget === undefined && !isReadOnly && (variant === 'field' || hasSelection || isLinkOpen) && (
 				<RichTextBar
 					className="rich-text-field-bar"
 					variant={isPhone ? 'plain' : 'dark'}
@@ -383,10 +397,11 @@ const RichTextField = ({
 			<div
 				ref={editable}
 				className={classNames('rich-text-field-text', value === '' && 'is-empty')}
-				contentEditable
+				contentEditable={!isReadOnly}
 				suppressContentEditableWarning
 				role="textbox"
 				aria-multiline="true"
+				aria-readonly={isReadOnly || undefined}
 				aria-label={ariaLabel}
 				aria-placeholder={placeholder}
 				// An editable element has no placeholder of its own: the stylesheet shows this one while the text is empty.
@@ -397,6 +412,24 @@ const RichTextField = ({
 				onKeyDown={handleKeyDown}
 				onPaste={handlePaste}
 			/>
+			{media && (
+				<div className="rich-text-field-media">
+					<Media
+						variant={media.variant}
+						src={media.src}
+						alt={media.alt}
+						size={media.size}
+						ratio={media.ratio}
+						mode={media.mode}
+					/>
+					{media.caption && (
+						<p className="body is-caption rich-text-field-media-caption">
+							<Icon name="lock" />
+							{media.caption}
+						</p>
+					)}
+				</div>
+			)}
 		</div>
 	);
 };

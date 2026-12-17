@@ -54,6 +54,29 @@
 		}
 	}
 
+	.rich-text-field-media {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(s);
+		padding-block-start: spacing(m);
+		border-block-start: $line dashed $border-strong;
+
+		.media {
+			inline-size: var(--rich-text-field-media-width, auto);
+			max-inline-size: 100%;
+			aspect-ratio: var(--rich-text-field-media-ratio, auto);
+		}
+
+		.rich-text-field-media-caption {
+			display: flex;
+			align-items: center;
+			gap: spacing(xs);
+			color: $color-tertiary;
+			font-weight: $weight-regular;
+		}
+	}
+
 	&.is-field {
 		@include bp(tablet, true) {
 			.rich-text-field-text {
@@ -74,6 +97,20 @@
 			.rich-text-field-text {
 				padding: spacing(xs) spacing(m) spacing(m);
 			}
+
+			.rich-text-field-media {
+				margin: 0 spacing(m) spacing(m);
+			}
+		}
+	}
+
+	&.is-read-only {
+		@include bp(tablet) {
+			--field-control-shadow: inset 0 0 0 #{$line} #{$border-strong};
+			--field-control-shadow-hover: inset 0 0 0 #{$line} #{$border-strong};
+
+			padding-block-start: spacing(m);
+			background-color: $card;
 		}
 	}
 

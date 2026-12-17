@@ -22,6 +22,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
+import type { MediaProps } from '@/materials/basics/Media/Media';
 import Stack from '@/materials/basics/Stack/Stack';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
@@ -116,29 +117,22 @@ const describeOwnClosingCount = (count: number) => {
 };
 
 // The picture with DAC's leaves and name on yellow that mail-sync puts under every closing, at its size in the mail or
-// smaller where the space is narrower.
-const MailBanner = () => (
-	<Media
-		variant="plain"
-		src="/media/mail-banner.png"
-		alt="Dutch Anime Community"
-		size={349}
-		// Media has no ratio of this picture's shape, 349 by 80: the stylesheet gives it that shape, and fit shows all of it.
-		ratio="3by1"
-		mode="fit"
-	/>
-);
+// smaller where the space is narrower. Media has no ratio of this picture's shape, 349 by 80: the stylesheet gives it
+// that shape, and fit shows all of it.
+const MAIL_BANNER: MediaProps = {
+	variant: 'plain',
+	src: '/media/mail-banner.png',
+	alt: 'Dutch Anime Community',
+	size: 349,
+	ratio: '3by1',
+	mode: 'fit',
+};
 
-// The picture under a closing, which nobody can change or take out, and a line that says so.
-const MailClosingBanner = () => (
-	<div className="mail-closing-banner">
-		<MailBanner />
-		<p className="body is-caption mail-closing-banner-text">
-			<Icon name="lock" />
-			Staat altijd onder elke afsluiting en kan niet weg
-		</p>
-	</div>
-);
+// The banner under a closing in its field, which nobody can change or take out, and a line that says so.
+const MAIL_CLOSING_BANNER: MediaProps = {
+	...MAIL_BANNER,
+	caption: 'Staat altijd onder elke afsluiting en kan niet weg',
+};
 
 type OwnClosingCountProps = {
 	// The members whose answers get their own closing.
@@ -200,36 +194,24 @@ const EveryoneClosing = ({
 				size="caption"
 				element="h2"
 			/>
-			{canChange && (
-				<>
-					<RichTextField
-						value={closing}
-						ariaLabel="De afsluiting voor iedereen"
-						tokens={CLOSING_TOKENS}
-						onValueChange={onChange}
-					/>
-					<MailClosingBanner />
-				</>
-			)}
+			<RichTextField
+				value={closing}
+				ariaLabel="De afsluiting voor iedereen"
+				tokens={CLOSING_TOKENS}
+				isReadOnly={!canChange}
+				media={MAIL_CLOSING_BANNER}
+				onValueChange={onChange}
+			/>
 			{!canChange && (
-				<>
-					<div className="mail-closing-read-only">
-						<Content
-							value={fillClosing(closing, name)}
-							size="standard"
-						/>
-						<MailClosingBanner />
-					</div>
-					<p className="body is-small mail-closing-note">
-						<Icon name="lock" />
-						<span>
-							Alleen web-developers passen deze aan. Naam wordt bij jou
-							{' '}
-							<strong>{name}</strong>
-							.
-						</span>
-					</p>
-				</>
+				<p className="body is-small mail-closing-note">
+					<Icon name="lock" />
+					<span>
+						Alleen web-developers passen deze aan. Naam wordt bij jou
+						{' '}
+						<strong>{name}</strong>
+						.
+					</span>
+				</p>
 			)}
 		</section>
 		<section className="mail-closing-section">
@@ -319,9 +301,9 @@ const OwnClosing = ({
 					value={ownBody}
 					ariaLabel="Jouw afsluiting"
 					tokens={CLOSING_TOKENS}
+					media={MAIL_CLOSING_BANNER}
 					onValueChange={onOwnChange}
 				/>
-				<MailClosingBanner />
 				<p className="body is-small mail-closing-note">
 					<Icon name="info" />
 					In één antwoord pas je hem aan in het antwoordveld.
@@ -408,7 +390,14 @@ const MailClosingPreview = ({
 					value={closing}
 					size="standard"
 				/>
-				<MailBanner />
+				<Media
+					variant={MAIL_BANNER.variant}
+					src={MAIL_BANNER.src}
+					alt={MAIL_BANNER.alt}
+					size={MAIL_BANNER.size}
+					ratio={MAIL_BANNER.ratio}
+					mode={MAIL_BANNER.mode}
+				/>
 			</div>
 		</article>
 	</section>

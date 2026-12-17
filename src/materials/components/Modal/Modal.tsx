@@ -1,9 +1,10 @@
 'use client';
 
 // Modal is a dialog over the page for a decision that needs a second look: a title, a line that says what happens
-// next, what the page puts in it, and two buttons (or none, when what it holds acts by itself); on a phone a sheet from
-// the bottom. A dialog about one person shows their face above the title, with the head centred. As a drawer (`isDrawer`) it is a
-// panel from the right instead, for a form you fill without leaving the list behind it.
+// next, what the page puts in it, and two buttons, sometimes a third way out between them, or none when what it holds
+// acts by itself; on a phone a sheet from the bottom. A dialog about one person shows their face above the title, with
+// the head centred. As a drawer (`isDrawer`) it is a panel from the right instead, for a form you fill without leaving
+// the list behind it.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the dialog is open in React state,
 // and the component reads the screen's width there.
