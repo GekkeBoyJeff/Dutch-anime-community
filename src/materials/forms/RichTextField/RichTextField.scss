@@ -79,3 +79,9 @@
 		}
 	}
 }
+
+.rich-text-field-bar.is-apart {
+	display: flex;
+	align-items: center;
+	gap: spacing(xs);
+}

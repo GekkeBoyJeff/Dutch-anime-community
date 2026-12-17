@@ -12,6 +12,7 @@ import type { BaseUIEvent } from '@base-ui/react/types';
 import type { FocusEvent, KeyboardEvent, MouseEvent } from 'react';
 import { useState } from 'react';
 
+import { classNames } from '@/lib/classNames';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Popover from '@/materials/components/Popover/Popover';
 import Field from '@/materials/forms/Field/Field';
@@ -46,6 +47,9 @@ export type TextToolbarProps = {
 	// The grey example in "Adres", which shows what kind of address a link may have. Defaults to "https://… of /agenda":
 	// a web page or a page of this site.
 	linkPlaceholder?: string;
+	// 'dark': a dark bar of its own, which stands apart over or above the text. 'plain': only the tools, grey, in a row
+	// of tools its field's consumer draws (the bottom row of a mail in "Berichten"). Defaults to 'dark'.
+	variant?: 'dark' | 'plain';
 };
 
 // The addresses a link in an editable text may have: a web page, an e-mail address or a page of this site. A field
@@ -158,6 +162,7 @@ const TextToolbar = ({
 	onChange,
 	linkPattern = LINK_ADDRESS_PATTERN,
 	linkPlaceholder = 'https://… of /agenda',
+	variant = 'dark',
 }: TextToolbarProps) => {
 	const [wasLinkOpen, setWasLinkOpen] = useState(false);
 	const [link, setLink] = useState<TextToolbarLinkDraft>({
@@ -196,9 +201,9 @@ const TextToolbar = ({
 
 	return (
 		<Toolbar.Root
-			className="text-toolbar"
+			className={classNames('text-toolbar', `is-${variant}`)}
 			aria-label="Opmaak"
-			data-colorset="dark"
+			data-colorset={variant === 'dark' ? 'dark' : undefined}
 			onFocus={handleOutsideEvent}
 			onKeyDown={handleOutsideEvent}
 		>
