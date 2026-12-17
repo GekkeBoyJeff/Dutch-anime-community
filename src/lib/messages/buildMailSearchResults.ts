@@ -11,6 +11,7 @@ import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { NO_SUBJECT } from '@/lib/messages/noSubject';
+import { removeGreeting } from '@/lib/messages/removeGreeting';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { SearchFieldResult, SearchFieldResults } from '@/materials/dashboard/SearchField/SearchField';
 
@@ -137,7 +138,8 @@ const findSnippet = (text: string, query: string): string | undefined => {
 };
 
 // The line under a mail the search found: who it is with (their address when that is what was found), then the text
-// around the typed word, or the start of the newest text; and "in Archief" for one in the archive.
+// around the typed word, or the start of the newest text without its greeting, as the list shows it; and "in Archief" for
+// one in the archive.
 const describeFoundMail = (conversation: MailConversation, query: string): string => {
 	const name = conversation.contact_name ?? undefined;
 	const isFoundByAddress = matchesSearch([conversation.contact_address], query) && !matchesSearch([name], query);
@@ -145,7 +147,7 @@ const describeFoundMail = (conversation: MailConversation, query: string): strin
 	const snippets = conversation.items.map((item) => findSnippet(item.text, query));
 	const snippet = snippets.findLast((found) => found !== undefined);
 	const isArchived = conversation.archived_at !== null;
-	const newestText = isArchived ? undefined : conversation.items.at(-1)?.text;
+	const newestText = isArchived ? undefined : removeGreeting(conversation.items.at(-1)?.text ?? '');
 
 	return [who, snippet ?? newestText, isArchived ? 'in Archief' : undefined].filter(Boolean).join(' · ');
 };
