@@ -12,6 +12,8 @@ export type FilterChoice<Entry> = {
 	label: string;
 	// A line under the label ("/samenwerken"). Defaults to none.
 	description?: string;
+	// The text of its chip under the Filter, when shorter than the label ("info@"). Defaults to the label.
+	chip?: string;
 	matches: (entry: Entry) => boolean;
 };
 
@@ -31,6 +33,7 @@ export const filterByChoices = <Entry>(entries: Entry[], sections: FilterChoiceS
 			value: choice.value,
 			label: choice.label,
 			description: choice.description,
+			chip: choice.chip,
 			count: entries.filter(choice.matches).length,
 		}));
 		const shown = counted.filter((choice) => choice.count > 0 || value.includes(choice.value));
@@ -41,6 +44,7 @@ export const filterByChoices = <Entry>(entries: Entry[], sections: FilterChoiceS
 				value: choice.value,
 				label: choice.label,
 				description: choice.description,
+				chip: choice.chip,
 				detail: String(choice.count),
 			})),
 		};

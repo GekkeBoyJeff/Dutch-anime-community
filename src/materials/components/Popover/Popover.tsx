@@ -3,6 +3,9 @@
 // Popover is a panel that opens under its button, on a phone as a sheet from the bottom: fields with the buttons that
 // finish them, a list to choose from, or what the page shows about the thing the button names, such as the person behind
 // a name.
+// A consumer whose button already names the panel can hide its head from the tablet up with --popover-head-display
+// (none); the title still names the panel for a screen reader. A list can be wider than its button with
+// --popover-list-width. Not set, the head shows and a list is as wide as its button.
 
 // 'use client' makes this component also run in the browser: Base UI keeps the panel's place and focus there, and the
 // component reads the screen's width there.
