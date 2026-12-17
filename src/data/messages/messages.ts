@@ -46,7 +46,7 @@ type NewReply = {
 export const ANSWER_FILES_BUCKET = 'mail-answer-files' as const;
 
 // The columns an answer needs.
-const ANSWER_COLUMNS = 'id, body, html, created_at, sent_at, send_error, sent_by';
+const ANSWER_COLUMNS = 'id, body, html, created_at, sent_at, send_error, delivery_problem, delivery_note, sent_by';
 
 // The columns of every mail in a conversation: what an answer needs, and for a mail that came in who sent it, when, its
 // HTML, and its files and the pictures in its text; an answer has files too, which wait in the bucket (storage_path)
@@ -97,30 +97,38 @@ const findAnswerAuthor = (answer: ConversationMailRow, ownMemberId: number, writ
 	return writerName ?? 'DAC';
 };
 
-// An answer of DAC as a bubble: who wrote it (loadAnswerWriters gives the names of the others), its text with its
-// formatting, its files, and how far sending got. The closing went along in the mail; the chat does not repeat it.
-export const toAnswerItem = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): ConversationItem => {
-	let state: ConversationItemState = 'waiting';
-
-	if (answer.sent_at) {
-		state = 'sent';
-	}
-
+// How far sending an answer got: refused by the mail server, or once it went out, what a delivery report said about it
+// (mail-sync stores that), or else whether it went out.
+const getAnswerState = (answer: ConversationMailRow): ConversationItemState => {
 	if (answer.send_error) {
-		state = 'failed';
+		return 'failed';
 	}
 
-	return {
-		key: `answer-${answer.id}`,
-		answerId: answer.id,
-		author: findAnswerAuthor(answer, ownMemberId, writers),
-		at: answer.created_at,
-		text: answer.body,
-		html: answer.html ?? undefined,
-		attachments: answer.attachments,
-		state,
-	};
+	if (answer.delivery_problem === 'failed') {
+		return 'undelivered';
+	}
+
+	if (answer.delivery_problem === 'delayed') {
+		return 'delayed';
+	}
+
+	return answer.sent_at ? 'sent' : 'waiting';
 };
+
+// An answer of DAC as a bubble: who wrote it (loadAnswerWriters gives the names of the others), its text with its
+// formatting, its files, and how far sending got, with the mail server's reason when it was not delivered. The closing
+// went along in the mail; the chat does not repeat it.
+export const toAnswerItem = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): ConversationItem => ({
+	key: `answer-${answer.id}`,
+	answerId: answer.id,
+	author: findAnswerAuthor(answer, ownMemberId, writers),
+	at: answer.created_at,
+	text: answer.body,
+	html: answer.html ?? undefined,
+	attachments: answer.attachments,
+	state: getAnswerState(answer),
+	stateReason: answer.delivery_note ?? undefined,
+});
 
 // A mail that came in as a bubble: who sent it, when, what they wrote (without the quote of an earlier mail, so the
 // conversation reads as a chat), and the files that came with it. A mail with HTML shows that, with the pictures in its
@@ -280,8 +288,8 @@ const uploadAnswerFiles = async (ownMemberId: number, files: File[]) => {
 
 // Stores an answer with its formatting, its closing and its files through reply_to_message(): the answer field at the
 // bottom of every open conversation. The files are uploaded first. The database puts the answer in its conversation,
-// from the conversation's mailbox (a form's from contact@), and marks what it answers read; the Edge Function mail-sync
-// then sends it over SMTP within a minute, with its files, and the closing with the picture of DAC's name under it. The
+// from the conversation's mailbox (a form's from contact@), and marks what it answers read, and asks the Edge Function
+// mail-sync to send it over SMTP at once, with its files, and the closing with the picture of DAC's name under it. The
 // bubble that says "Wordt verstuurd" is the only sign it worked.
 export const useSendReply = () => useSave({
 	save: async ({ target, ownMemberId, html, closing, files }: NewReply) => {
@@ -308,7 +316,7 @@ export const useSendReply = () => useSave({
 });
 
 // Sends an answer the mail server refused again: "Opnieuw versturen" under its bubble. resend_answer() clears its error,
-// so mail-sync sends the same mail within a minute, under the same Message-ID and date; the bubble then says "Wordt
+// and asks mail-sync to send the same mail at once, under the same Message-ID and date; the bubble then says "Wordt
 // verstuurd" again, the only sign it worked.
 export const useResendAnswer = () => useSave({
 	save: (answerId: number) => getSupabase().rpc('resend_answer', { answer_id: answerId }).throwOnError(),

@@ -55,8 +55,9 @@ export type ConversationAttachment = {
 	content_id: string | null;
 };
 
-// How far sending an answer of DAC got: it waits for mail-sync, went out, or was refused by the mail server.
-type ConversationAnswerState = 'waiting' | 'sent' | 'failed';
+// How far sending an answer of DAC got: it waits for mail-sync, went out, or was refused by the mail server; once out, a
+// server further on may report that it could not deliver it yet, or at all.
+type ConversationAnswerState = 'waiting' | 'sent' | 'failed' | 'delayed' | 'undelivered';
 
 // What a bubble is: something they sent, or an answer of DAC and how far sending it got.
 export type ConversationItemState = 'received' | ConversationAnswerState;
@@ -83,6 +84,8 @@ export type ConversationItem = {
 	mailHtml?: MailHtmlProps;
 	// Something they sent sits on the left; an answer sits on the right and says how far sending got.
 	state: ConversationItemState;
+	// Why an answer was not delivered yet or at all, as the mail server said it, after its state. Defaults to none.
+	stateReason?: string;
 	// The fields of a form, above its message. Defaults to none.
 	facts?: Fact[];
 	// The files that came with a mail or went with an answer. Defaults to none.
@@ -147,13 +150,18 @@ const STATE_LABELS: Record<ConversationAnswerState, string> = {
 	waiting: 'Wordt verstuurd',
 	sent: 'Verstuurd',
 	failed: 'Niet verstuurd',
+	delayed: 'Vertraagd',
+	undelivered: 'Niet bezorgd',
 };
 
-// The icon before it: a clock while it waits, two ticks once it went out, a warning when it was refused.
+// The icon before it: a clock while it waits, two ticks once it went out, a warning while its delivery is delayed, an
+// error when it was refused or could not be delivered.
 const STATE_ICONS: Record<ConversationAnswerState, IconName> = {
 	waiting: 'clock',
 	sent: 'check-check',
 	failed: 'error',
+	delayed: 'warning',
+	undelivered: 'error',
 };
 
 // The button beside the head and the items of the ⋯ menu, as buildConversationActions makes them.
@@ -387,7 +395,8 @@ type ConversationResendProps = {
 };
 
 // "Opnieuw versturen" after the line of an answer the mail server refused. Once that is saved the conversation loads
-// again and the line says "Wordt verstuurd", until mail-sync has sent it, within a minute.
+// again and the line says "Wordt verstuurd", until mail-sync has sent it: within seconds, or at the next minute when a
+// run is still busy with its mailbox.
 const ConversationResend = ({ answerId }: ConversationResendProps) => {
 	const resendAnswer = useResendAnswer();
 
@@ -423,7 +432,7 @@ const ConversationBubbles = ({ items }: ConversationBubblesProps) => {
 						<p className="body is-caption message-conversation-day">{days[index]}</p>
 					)}
 					<div
-						className={classNames('message-conversation-bubble', item.state === 'failed' && 'is-failed')}
+						className={classNames('message-conversation-bubble', (item.state === 'failed' || item.state === 'undelivered') && 'is-failed')}
 						data-colorset={item.state === 'received' ? undefined : 'dark'}
 					>
 						{item.facts && item.facts.length > 0 && (
@@ -465,6 +474,7 @@ const ConversationBubbles = ({ items }: ConversationBubblesProps) => {
 								{STATE_LABELS[item.state]}
 							</span>
 						)}
+						{item.stateReason && <span className="message-conversation-reason">{item.stateReason}</span>}
 						{item.state === 'failed' && item.answerId !== undefined && <ConversationResend answerId={item.answerId} />}
 					</p>
 				</li>

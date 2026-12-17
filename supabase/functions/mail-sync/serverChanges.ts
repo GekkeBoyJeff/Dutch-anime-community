@@ -14,6 +14,7 @@ import { simpleParser } from 'npm:mailparser@3.14.1';
 import sanitizeHtml from 'npm:sanitize-html@2.18.2';
 
 import { withFolder } from '../_shared/mailServer.ts';
+import { reportDelivery } from './deliveryReports.ts';
 import { toChunks } from './folders.ts';
 import type { ChangedFolder, Mailbox, MailFolder, MailFolders, SupabaseAdmin } from './folders.ts';
 
@@ -287,11 +288,17 @@ const getMailText = (parsed: Awaited<ReturnType<typeof simpleParser>>): string =
 
 // Stores one new mail from the inbox where it is on the server, with its text and its cleaned HTML, then a row for each
 // file that came with it and each picture its HTML shows; a part the HTML shows keeps its Content-ID. A mail read in
-// webmail before it got here comes in read.
+// webmail before it got here comes in read. A delivery report about one of the mailbox's answers marks that answer
+// instead (deliveryReports.ts), and stays only on the server.
 const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, folder: MailFolder, mail: ListedMail, source: Buffer) => {
 	// keepCidLinks: mailparser would otherwise write every picture of the HTML into it as data:, which makes the HTML too
 	// long for the table; the picture stays a part of the mail, fetched by its Content-ID.
 	const parsed = await simpleParser(source, { keepCidLinks: true });
+
+	if (await reportDelivery(admin, mailbox.id, parsed, source)) {
+		return;
+	}
+
 	const { html, partIds } = cleanIncomingHtml(parsed.html);
 	const sender = parsed.from?.value[0];
 	const references = typeof parsed.references === 'string' ? [parsed.references] : parsed.references ?? [];

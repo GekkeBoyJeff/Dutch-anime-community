@@ -2,8 +2,9 @@
 // back (its mails move to Archive or back to the inbox), the mail on the Trash list (mail_server_removals), and once a
 // day the mail the dashboard does not know that is older than two years, which goes to Trash as well.
 // Why: the dashboard and the mailbox show the same mail, and the two-year retention period holds for the whole mailbox,
-// not only for the mail the dashboard keeps. Trash empties itself on the server after 30 days.
-// Use: await pushDashboardChanges(admin, client, mailbox.id, folders); await sweepOldMail(admin, client, mailbox, folders);
+// not only for the mail the dashboard keeps. Trash empties itself on the server after 30 days. What the dashboard
+// changed comes from the database (find_mail_sync_work), which holds the rule for each list.
+// Use: await pushDashboardChanges(admin, client, mailbox.id, folders, work); await sweepOldMail(admin, client, mailbox, folders);
 
 import type { ImapFlow } from 'npm:imapflow@2.10.0';
 
@@ -11,38 +12,36 @@ import { withFolder } from '../_shared/mailServer.ts';
 import { toChunks } from './folders.ts';
 import type { Mailbox, MailFolder, MailFolders, SupabaseAdmin } from './folders.ts';
 
-// A mail as these steps move or mark it.
-type PlacedMail = {
+// A mail as these steps move or mark it: its row and its place on the server.
+export type PlacedMail = {
 	id: number;
+	folder_id: number;
 	imap_uid: number;
 };
 
-// How many mails one run moves to Archive and back, so no run spends long between moving mail and storing where it
-// went; the rest follows a minute later.
-const BATCH_SIZE = 25;
+// A mail on the Trash list, with the UIDVALIDITY its UID belongs to.
+export type ServerRemoval = {
+	id: number;
+	folder_id: number;
+	uid: number;
+	uid_validity: string | null;
+};
+
+// What the dashboard changed, as find_mail_sync_work lists it: mails read or unread there, mails of a conversation
+// archived (still in the inbox) or brought back (still in Archive), a batch of each a run so no run spends long between
+// moving mail and storing where it went, and the Trash list.
+export type DashboardChanges = {
+	to_read: PlacedMail[];
+	to_unread: PlacedMail[];
+	to_archive: PlacedMail[];
+	to_inbox: PlacedMail[];
+	removals: ServerRemoval[];
+};
 
 // How long mail the dashboard does not know stays in the mailbox, and how many of those one run moves per folder; the
 // day counts as swept once a folder has none left.
 const KEPT_YEARS = 2;
 const SWEEP_SIZE = 500;
-
-// The mails that came in to one folder whose read state the dashboard changed: read there while the server has them
-// unread, or the other way round.
-const loadReadChanges = async (admin: SupabaseAdmin, folder: MailFolder, isRead: boolean): Promise<PlacedMail[]> => {
-	const query = admin
-		.from('mail_messages')
-		.select('id, imap_uid')
-		.eq('folder_id', folder.id)
-		.not('imap_uid', 'is', null)
-		.eq('is_seen_on_server', !isRead);
-	const { data, error } = await (isRead ? query.not('read_at', 'is', null) : query.is('read_at', null)).returns<PlacedMail[]>();
-
-	if (error) {
-		throw error;
-	}
-
-	return data;
-};
 
 // Sets or clears \Seen on the server and stores it as the new base, a chunk at a time.
 const pushSeen = async (admin: SupabaseAdmin, client: ImapFlow, mails: PlacedMail[], isSeen: boolean) => {
@@ -67,10 +66,10 @@ const pushSeen = async (admin: SupabaseAdmin, client: ImapFlow, mails: PlacedMai
 };
 
 // Read and unread from the dashboard to the server (\Seen), in the inbox and Archive.
-const pushReadState = async (admin: SupabaseAdmin, client: ImapFlow, folders: MailFolders) => {
+const pushReadState = async (admin: SupabaseAdmin, client: ImapFlow, folders: MailFolders, changes: DashboardChanges) => {
 	for (const folder of [folders.inbox, folders.archive]) {
-		const read = await loadReadChanges(admin, folder, true);
-		const unread = await loadReadChanges(admin, folder, false);
+		const read = changes.to_read.filter((mail) => mail.folder_id === folder.id);
+		const unread = changes.to_unread.filter((mail) => mail.folder_id === folder.id);
 
 		if (read.length > 0 || unread.length > 0) {
 			await withFolder(client, folder.path, { readOnly: false }, async () => {
@@ -124,67 +123,34 @@ const moveMail = async (admin: SupabaseAdmin, client: ImapFlow, mailboxId: numbe
 	}
 };
 
-// The mails that came in to one folder whose conversation the dashboard archived (from the inbox) or brought back (from
-// Archive), at most BATCH_SIZE a run.
-const loadArchiveChanges = async (admin: SupabaseAdmin, folder: MailFolder, isArchived: boolean): Promise<PlacedMail[]> => {
-	const query = admin
-		.from('mail_messages')
-		.select('id, imap_uid, conversation:mail_conversations!inner (archived_at)')
-		.eq('folder_id', folder.id)
-		.eq('direction', 'in')
-		.not('imap_uid', 'is', null);
-	const { data, error } = await (isArchived ? query.not('conversation.archived_at', 'is', null) : query.is('conversation.archived_at', null))
-		.limit(BATCH_SIZE)
-		.returns<PlacedMail[]>();
-
-	if (error) {
-		throw error;
-	}
-
-	return data;
-};
-
 // Archive and un-archive from the dashboard to the server.
-const pushArchiveState = async (admin: SupabaseAdmin, client: ImapFlow, mailboxId: number, folders: MailFolders) => {
-	const toArchive = await loadArchiveChanges(admin, folders.inbox, true);
-	const toInbox = await loadArchiveChanges(admin, folders.archive, false);
-
-	if (toArchive.length > 0) {
-		await moveMail(admin, client, mailboxId, toArchive, folders.inbox, folders.archive);
+const pushArchiveState = async (admin: SupabaseAdmin, client: ImapFlow, mailboxId: number, folders: MailFolders, changes: DashboardChanges) => {
+	if (changes.to_archive.length > 0) {
+		await moveMail(admin, client, mailboxId, changes.to_archive, folders.inbox, folders.archive);
 	}
 
-	if (toInbox.length > 0) {
-		await moveMail(admin, client, mailboxId, toInbox, folders.archive, folders.inbox);
+	if (changes.to_inbox.length > 0) {
+		await moveMail(admin, client, mailboxId, changes.to_inbox, folders.archive, folders.inbox);
 	}
 };
 
 // The Trash list: each mail moves to the server's Trash while the folder is still the version its UID belongs to (the
 // same UIDVALIDITY, or none stored yet: a mail listed before mail-sync first read the folder, whose UID the deployed
 // sync had from that same version; a rebuild empties the list). Either way it leaves the list.
-const pushRemovals = async (admin: SupabaseAdmin, client: ImapFlow, mailboxId: number, folders: MailFolders) => {
-	const { data, error } = await admin
-		.from('mail_server_removals')
-		.select('id, folder_id, uid, uid_validity')
-		.eq('mailbox_id', mailboxId)
-		.returns<{ id: number; folder_id: number; uid: number; uid_validity: string | null }[]>();
-
-	if (error) {
-		throw error;
-	}
-
+const pushRemovals = async (admin: SupabaseAdmin, client: ImapFlow, folders: MailFolders, removals: ServerRemoval[]) => {
 	for (const folder of [folders.inbox, folders.archive, folders.sent]) {
-		const removals = data.filter((removal) => removal.folder_id === folder.id && (removal.uid_validity === null || removal.uid_validity === folder.uid_validity));
+		const movable = removals.filter((removal) => removal.folder_id === folder.id && (removal.uid_validity === null || removal.uid_validity === folder.uid_validity));
 
-		if (removals.length > 0) {
+		if (movable.length > 0) {
 			await withFolder(client, folder.path, { readOnly: false }, async () => {
-				for (const chunk of toChunks(removals)) {
+				for (const chunk of toChunks(movable)) {
 					await client.messageMove(chunk.map((removal) => removal.uid), folders.trash.path, { uid: true });
 				}
 			});
 		}
 	}
 
-	for (const chunk of toChunks(data)) {
+	for (const chunk of toChunks(removals)) {
 		const { error: deleteError } = await admin
 			.from('mail_server_removals')
 			.delete()
@@ -197,10 +163,10 @@ const pushRemovals = async (admin: SupabaseAdmin, client: ImapFlow, mailboxId: n
 };
 
 // Everything the dashboard changed since the last run: read and unread, archiving, and the Trash list.
-export const pushDashboardChanges = async (admin: SupabaseAdmin, client: ImapFlow, mailboxId: number, folders: MailFolders) => {
-	await pushReadState(admin, client, folders);
-	await pushArchiveState(admin, client, mailboxId, folders);
-	await pushRemovals(admin, client, mailboxId, folders);
+export const pushDashboardChanges = async (admin: SupabaseAdmin, client: ImapFlow, mailboxId: number, folders: MailFolders, changes: DashboardChanges) => {
+	await pushReadState(admin, client, folders, changes);
+	await pushArchiveState(admin, client, mailboxId, folders, changes);
+	await pushRemovals(admin, client, folders, changes.removals);
 };
 
 // The UIDs among these the dashboard keeps in this folder.

@@ -189,7 +189,7 @@ select lives_ok(
 	format($$ select public.resend_answer(%s) $$, pg_temp.mail_id('Antwoord van de houder')),
 	'a holder of the mailbox sends a refused answer again'
 );
-select is(pg_temp.send_error('Antwoord van de houder'), null, 'its error is gone, so mail-sync sends it within a minute');
+select is(pg_temp.send_error('Antwoord van de houder'), null, 'its error is gone, so mail-sync sends it again');
 select results_eq(
 	$$ select message_id, sent_at from public.mail_messages where body = 'Antwoord van de houder' $$,
 	format($$ values ('<%s@pgtap.invalid>', null::timestamptz) $$, pg_temp.mail_id('Antwoord van de houder')),

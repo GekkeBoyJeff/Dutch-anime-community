@@ -1,12 +1,12 @@
 // What: the folders mail-sync works in per mailbox (inbox, archive, sent and trash), found on the server once and kept
-// in mail_folders, which of them changed since the last run, and storing what the server said once a run brought it
-// in; with what every step of a run shares: the mailbox row, the client's type, and splitting a long list of values
-// over several requests.
+// in mail_folders (start_mail_sync hands them to the run), which of them changed since the last run, and storing what
+// the server said once a run brought it in; with what every step of a run shares: the mailbox row, the client's type,
+// and splitting a long list of values over several requests.
 // Why: a run that asks each folder one STATUS and finds all four values as stored has nothing to bring in, which is
 // most minutes. A folder's version (UIDVALIDITY) and its starting point are stored the moment a run first reads them,
 // before the run moves anything into it, so a run that stops halfway never leaves mail behind it unseen; a folder the
 // server rebuilt is reset before any of its UIDs is used again.
-// Use: const folders = await loadFolders(admin, client, mailbox.id); const changed = await findChangedFolders(…);
+// Use: const folders = await completeFolders(admin, client, mailbox.id, mailbox.folders); const changed = await findChangedFolders(…);
 // …; await saveFolderBase(admin, folders, changed, readUpTo);
 
 import type { SupabaseContext } from 'npm:@supabase/server@1.9.2';
@@ -107,19 +107,11 @@ const findFolderPaths = async (client: ImapFlow, roles: FolderRole[]): Promise<P
 	return paths;
 };
 
-// The four folders of a mailbox, from mail_folders; the ones it has no row for yet are found on the server first.
-export const loadFolders = async (admin: SupabaseAdmin, client: ImapFlow, mailboxId: number): Promise<MailFolders> => {
-	const { data, error } = await admin
-		.from('mail_folders')
-		.select(FOLDER_COLUMNS)
-		.eq('mailbox_id', mailboxId)
-		.returns<MailFolder[]>();
-
-	if (error) {
-		throw error;
-	}
-
-	const missingRoles = ROLES.filter((role) => !data.some((folder) => folder.role === role));
+// The four folders of a mailbox: the rows of mail_folders it has, and for a role it has no row for yet (its first run)
+// the folder found on the server, stored.
+export const completeFolders = async (admin: SupabaseAdmin, client: ImapFlow, mailboxId: number, stored: MailFolder[]): Promise<MailFolders> => {
+	const missingRoles = ROLES.filter((role) => !stored.some((folder) => folder.role === role));
+	const folders = [...stored];
 
 	if (missingRoles.length > 0) {
 		const paths = await findFolderPaths(client, missingRoles);
@@ -137,10 +129,10 @@ export const loadFolders = async (admin: SupabaseAdmin, client: ImapFlow, mailbo
 			throw addError;
 		}
 
-		data.push(...added);
+		folders.push(...added);
 	}
 
-	return Object.fromEntries(data.map((folder) => [folder.role, folder])) as MailFolders;
+	return Object.fromEntries(folders.map((folder) => [folder.role, folder])) as MailFolders;
 };
 
 // One STATUS of a folder, with the four values a run compares.
