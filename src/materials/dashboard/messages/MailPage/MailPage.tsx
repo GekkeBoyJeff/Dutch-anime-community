@@ -394,6 +394,7 @@ const MailPage = () => {
 				}}
 				query={frame}
 				failedText="De mail is niet geladen."
+				loadingShape="inbox"
 			>
 				{(data) => (
 					<MessageInbox
