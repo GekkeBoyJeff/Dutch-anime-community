@@ -10,6 +10,7 @@ import { hostSearchQuery } from '@/data/members/memberSearches';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { animateListRows } from '@/lib/animateListRows';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
+import { formatTimeOfDay } from '@/lib/formatDates';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -146,7 +147,7 @@ const ProgrammeList = ({
 					key={item.id}
 					className="programme-card-row"
 				>
-					<span className="programme-card-time">{item.starts_at.slice(0, 5)}</span>
+					<span className="programme-card-time">{formatTimeOfDay(item.starts_at)}</span>
 					<span className="programme-card-text">
 						<span className="programme-card-title">{item.title}</span>
 						{sub && <span className="programme-card-sub">{sub}</span>}
