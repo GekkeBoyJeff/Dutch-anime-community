@@ -1,11 +1,14 @@
 // MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with
-// its chosen filters and, on the right, the archive with how much is in it; what the search narrowed the list to, such
-// as an organisation, with "Mail sturen"; the list; and beside it the open conversation, or a new mail in its place.
+// its chosen filters and, on the right, the archive with how much is in it (on a phone a choice in the Filter); what
+// the search narrowed the list to, such as an organisation, with "Mail sturen"; the list; and beside it the open
+// conversation, or a new mail in its place.
 // Where nothing is open and the list is empty, one card over the whole width says so. The search over it stands in the
 // page's header. On a computer the list and the conversation fill the rest of the screen's height, each scrolling on
 // its own. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says
 // which one is open, and the conversation then fills the screen above the tab bar.
 
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -13,7 +16,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import Pill from '@/materials/basics/Pill/Pill';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import FilterMenu from '@/materials/dashboard/FilterMenu/FilterMenu';
@@ -114,6 +117,62 @@ const InboxSummaryCard = ({
 	</div>
 );
 
+// The value of the archive as a choice in the Filter, where a phone has it instead of its own button.
+const ARCHIVE_CHOICE = 'archive';
+
+// The Filter with the archive as its last choice, for a phone: ticking it shows the archive instead of the inbox.
+const addArchiveChoice = (filter: FilterMenuProps, archive: InboxArchive): FilterMenuProps => ({
+	...filter,
+	sections: [
+		...filter.sections,
+		{
+			heading: 'Archief',
+			items: [{
+				value: ARCHIVE_CHOICE,
+				label: 'Laat het archief zien',
+				detail: String(archive.count),
+				chip: 'Archief',
+			}],
+		},
+	],
+	value: archive.open ? [...filter.value, ARCHIVE_CHOICE] : filter.value,
+	onValueChange: (value) => {
+		archive.onOpenChange(value.includes(ARCHIVE_CHOICE));
+		filter.onValueChange(value.filter((chosen) => chosen !== ARCHIVE_CHOICE));
+	},
+});
+
+type InboxBarProps = {
+	// The Filter, or none for the word "Inbox".
+	filter?: FilterMenuProps;
+	archive: InboxArchive;
+};
+
+// The bar above the list: the Filter, or "Inbox" without one, and the archive at the right with how much is in it. On a
+// phone the archive is the last choice of the Filter's sheet instead of a button of its own.
+const InboxBar = ({
+	filter,
+	archive,
+}: InboxBarProps) => {
+	const isPhone = useMediaQuery(PHONE_QUERY);
+
+	return (
+		<div className="message-inbox-bar">
+			{filter && <FilterMenu {...(isPhone ? addArchiveChoice(filter, archive) : filter)} />}
+			{!filter && <p className="body is-small message-inbox-bar-label">Inbox</p>}
+			<Interactive
+				className={classNames('message-inbox-archive', archive.open && 'is-active', filter && 'is-hidden')}
+				ariaPressed={archive.open}
+				onClick={() => archive.onOpenChange(!archive.open)}
+			>
+				<Icon name="archive" />
+				Archief
+				<span className="message-inbox-archive-count">{archive.count}</span>
+			</Interactive>
+		</div>
+	);
+};
+
 const MessageInbox = ({
 	filter,
 	archive,
@@ -131,18 +190,12 @@ const MessageInbox = ({
 
 	return (
 		<div className={classNames('message-inbox', hasOpen && 'has-open')}>
-			<div className="message-inbox-bar">
-				{filter && <FilterMenu {...filter} />}
-				{!filter && <p className="body is-small message-inbox-bar-label">Inbox</p>}
-				<Pill
-					value="Archief"
-					icon="archive"
-					count={archive.count}
-					isCountApart
-					isActive={archive.open}
-					onClick={() => archive.onOpenChange(!archive.open)}
+			{isEmpty && (
+				<InboxBar
+					filter={filter}
+					archive={archive}
 				/>
-			</div>
+			)}
 
 			{isEmpty && (
 				<div className="message-inbox-empty">
@@ -162,6 +215,12 @@ const MessageInbox = ({
 						}}
 						className="message-inbox-list"
 					>
+						{!summary && (
+							<InboxBar
+								filter={filter}
+								archive={archive}
+							/>
+						)}
 						{summary && <InboxSummaryCard {...summary} />}
 						{caption && <p className="body is-caption message-inbox-caption">{caption}</p>}
 						{items.length === 0 && <EmptyState {...empty} />}

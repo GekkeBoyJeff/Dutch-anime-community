@@ -76,12 +76,17 @@
 			}
 
 			.shortcut {
+				display: none;
 				flex: none;
 				min-inline-size: 1.625rem;
 				margin-block: calc(-1 * spacing(xs));
 				padding-block: spacing(xs);
 				border-radius: $rounded-xs;
 				color: $color-tertiary;
+
+				@include bp(tablet) {
+					display: inline-flex;
+				}
 			}
 
 			.search-field-clear {

@@ -32,6 +32,49 @@
 			padding-inline: spacing(xs);
 			font-weight: $weight-semibold;
 		}
+
+		.message-inbox-archive {
+			display: inline-flex;
+			flex: none;
+			align-items: center;
+			gap: spacing(s);
+			padding: spacing(s) spacing(m);
+			border-radius: $rounded-full;
+			color: $color-secondary;
+			@include type(small);
+			font-weight: $weight-medium;
+			line-height: 1.5;
+			white-space: nowrap;
+
+			@include bp(tablet, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+
+			&:not(.is-active) {
+				@include interactive {
+					background-color: $hover;
+				}
+			}
+
+			@include press;
+
+			.message-inbox-archive-count {
+				color: $color-tertiary;
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+
+			&.is-active {
+				background-color: $selected;
+				color: $on-selected;
+
+				.message-inbox-archive-count {
+					color: color-mix(in srgb, $on-selected 66%, transparent);
+				}
+			}
+		}
 	}
 
 	.message-inbox-empty {
@@ -50,6 +93,10 @@
 	.message-inbox-list {
 		@include bp(desktop) {
 			overflow-y: auto;
+		}
+
+		> .message-inbox-bar {
+			margin-block-end: spacing(s);
 		}
 
 		.message-inbox-summary {
