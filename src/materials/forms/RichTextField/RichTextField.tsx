@@ -2,10 +2,11 @@
 
 // RichTextField is a few lines of text with bold, italic and links to a web page or an e-mail address, under a
 // TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, such as the name of whoever answers: the
-// field shows it as a chip and stores it as its text ("{name}"). On a phone the bar stands on the keyboard while the
-// field has focus, with "Klaar" to close it. Plain, it is only the text, without a box, for a field that draws its own
-// box around it (the answer in "Berichten", with its closing); its bar then shows only while words are selected, or
-// always in a row of tools its consumer gives it (barTarget).
+// field shows it as a chip and stores it as its text ("{name}"), and its tool ("+ Naam") stands at the end of the bar.
+// From the tablet up the field is a box with its dark bar inside, at the top; on a phone it is flat, with a light bar
+// above the text, which stands on the keyboard while the field has focus, with "Klaar" to close it. Plain, it is only
+// the text, without a box, for a field that draws its own box around it (the answer in "Berichten", with its closing);
+// its bar then shows only while words are selected, or always in a row of tools its consumer gives it (barTarget).
 
 // The field is as tall as what is typed, unless its consumer gives `.rich-text-field` a smallest or largest height: the
 // text then fills that height, and scrolls inside it once it is longer.
@@ -18,10 +19,12 @@ import type { ClipboardEvent, KeyboardEvent, MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import TextToolbar from '@/materials/forms/TextToolbar/TextToolbar';
-import type { TextToolbarItem } from '@/materials/forms/TextToolbar/TextToolbar';
+import type { TextToolbarItem, TextToolbarProps } from '@/materials/forms/TextToolbar/TextToolbar';
 
 // A stand-in the text may hold, put in by a tool of its own.
 export type RichTextToken = {
@@ -42,8 +45,9 @@ export type RichTextFieldProps = {
 	tokens?: RichTextToken[];
 	// The grey text shown while nothing is typed ("Schrijf een antwoord aan Anouk"). Defaults to none.
 	placeholder?: string;
-	// 'field': the text in a box under its own bar. 'plain': only the text, without a box, inside a box its consumer
-	// draws; the bar stands just above words while they are selected, on a phone on the keyboard. Defaults to 'field'.
+	// 'field': the text with its own bar, from the tablet up in a box with the bar inside, on a phone flat under it.
+	// 'plain': only the text, without a box, inside a box its consumer draws; the bar stands just above words while they
+	// are selected, on a phone on the keyboard. Defaults to 'field'.
 	variant?: 'field' | 'plain';
 	// Where the bar of a plain text stands, always, without "Klaar": an element in a row of tools its consumer draws
 	// (the bottom row of a mail in "Berichten"); null while that element is not there yet. Defaults to none: the bar
@@ -135,6 +139,8 @@ const readFieldHtml = (element: HTMLElement): string => {
 type RichTextBarProps = {
 	// Its classes: is-apart when it stands in its consumer's row.
 	className: string;
+	// The look of its tools: dark on its own from the tablet up, plain in its consumer's row and on a phone.
+	variant: TextToolbarProps['variant'];
 	// The tools that put in a token.
 	tokenTools: TextToolbarItem[];
 	// Whether the link's fields are open.
@@ -145,13 +151,14 @@ type RichTextBarProps = {
 	// Called when a press on the bar starts.
 	onMouseDown: (event: MouseEvent<HTMLDivElement>) => void;
 	// Called by "Klaar", which takes the focus off the text and so the bar off the keyboard. Defaults to none: no "Klaar",
-	// and the tools plain, for a bar in its consumer's row.
+	// for a bar in its consumer's row.
 	onDone?: () => void;
 };
 
-// The bar of the text: its tokens, bold, italic and a link (TextToolbar), and on a phone "Klaar".
+// The bar of the text: bold, italic, a link and its tokens (TextToolbar), and on a phone "Klaar".
 const RichTextBar = ({
 	className,
+	variant,
 	tokenTools,
 	isLinkOpen,
 	onLinkOpenChange,
@@ -170,12 +177,11 @@ const RichTextBar = ({
 			isLinkOpen={isLinkOpen}
 			onLinkOpenChange={onLinkOpenChange}
 			onChange={onChange}
-			variant={onDone ? 'dark' : 'plain'}
+			variant={variant}
 		/>
 		{onDone && (
 			<Button
-				variant="secondary"
-				size="small"
+				variant="text-strong"
 				value="Klaar"
 				onMouseDown={(event) => event.preventDefault()}
 				onClick={onDone}
@@ -193,6 +199,7 @@ const RichTextField = ({
 	variant = 'field',
 	barTarget,
 }: RichTextFieldProps) => {
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const root = useRef<HTMLDivElement>(null);
 	const editable = useRef<HTMLDivElement>(null);
 	// The HTML last handed up, which tells a value the page set apart from what was typed here.
@@ -340,7 +347,7 @@ const RichTextField = ({
 
 	const tokenTools: TextToolbarItem[] = tokens.map((token) => ({
 		value: token.value,
-		position: 'start',
+		icon: 'plus',
 		onClick: () => handleInsertToken(token),
 	}));
 
@@ -352,6 +359,7 @@ const RichTextField = ({
 			{barTarget && createPortal(
 				<RichTextBar
 					className="rich-text-field-bar is-apart"
+					variant="plain"
 					tokenTools={tokenTools}
 					isLinkOpen={isLinkOpen}
 					onLinkOpenChange={setIsLinkOpen}
@@ -363,6 +371,7 @@ const RichTextField = ({
 			{barTarget === undefined && (variant === 'field' || hasSelection || isLinkOpen) && (
 				<RichTextBar
 					className="rich-text-field-bar"
+					variant={isPhone ? 'plain' : 'dark'}
 					tokenTools={tokenTools}
 					isLinkOpen={isLinkOpen}
 					onLinkOpenChange={setIsLinkOpen}

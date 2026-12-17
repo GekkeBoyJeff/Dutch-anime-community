@@ -41,8 +41,25 @@
 	}
 
 	&.is-field {
-		.rich-text-field-text {
+		@include bp(tablet, true) {
+			.rich-text-field-text {
+				padding-block-start: spacing(m);
+				border-block-start: $line solid $border;
+			}
+		}
+
+		@include bp(tablet) {
 			@include field-control;
+			gap: spacing(xs);
+			padding: spacing(s);
+
+			.rich-text-field-bar {
+				align-self: flex-start;
+			}
+
+			.rich-text-field-text {
+				padding: spacing(xs) spacing(m) spacing(m);
+			}
 		}
 	}
 
