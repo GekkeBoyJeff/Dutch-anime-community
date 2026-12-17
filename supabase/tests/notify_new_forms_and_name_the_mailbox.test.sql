@@ -1,13 +1,14 @@
 -- pgTAP tests for the notifications of new mail and new forms (migration notify_new_forms_and_name_the_mailbox): that a
--- mail that came in names its mailbox and, under it, the organisation of the con contact who sent it, else the sender's
--- name, else their address, then the subject; that a form from the site tells whoever may use "Formulieren" and nobody
+-- mail that came in names its mailbox and, under it, the organisation of the con contact who sent it (the first by name
+-- when the address belongs to several, migration name_the_same_organisation_in_new_mail), else the sender's name, else
+-- their address, then the subject; that a form from the site tells whoever may use "Formulieren" and nobody
 -- else, with its subject, the sender's name and the form's name, leading to the form; and that nobody calls the
 -- trigger's function. Everything runs in one transaction that is rolled back at the end; it makes its own people,
 -- mailbox, con and forms.
 
 begin;
 
-select plan(9);
+select plan(10);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, a mailbox and a con, created as the database owner so RLS does not get in the way here.
@@ -45,6 +46,14 @@ insert into public.convention_contacts (convention_id, name, role, organisation,
 select id, 'Name Surname', 'Standhouders', ' Jaarbeurs pgtap ', 'events@jaarbeurs-pgtap.invalid'
 from public.conventions
 where name = 'Comic Con pgtap';
+
+-- One address of two organisations, the later one first by name.
+insert into public.convention_contacts (convention_id, name, role, organisation, email)
+select conventions.id, 'Name Surname', 'Planning', organisation.name, 'gedeeld@pgtap.invalid'
+from public.conventions
+cross join (values (1, 'Zuid pgtap'), (2, 'Noord pgtap')) as organisation (position, name)
+where conventions.name = 'Comic Con pgtap'
+order by organisation.position;
 
 -- A mail that came in to the mailbox, with the subject it is found by.
 create function pg_temp.receive(from_address text, from_name text, subject text)
@@ -89,6 +98,7 @@ select pg_temp.receive('Events@Jaarbeurs-pgtap.invalid', 'Name Surname', 'Standh
 select pg_temp.receive('iemand@pgtap.invalid', ' Name Surname ', 'Vraag pgtap');
 select pg_temp.receive('naamloos@pgtap.invalid', null, 'Zonder naam pgtap');
 select pg_temp.receive('leeg@pgtap.invalid', 'Leeg pgtap', '');
+select pg_temp.receive('gedeeld@pgtap.invalid', 'Name Surname', 'Gedeeld pgtap');
 
 select results_eq(
 	$$ select * from pg_temp.told('nn_holder', 'Standhuur pgtap') $$,
@@ -112,6 +122,12 @@ select results_eq(
 	$$ select body from pg_temp.told('nn_holder', 'Leeg pgtap') $$,
 	$$ values ('Leeg pgtap') $$,
 	'a mail without a subject names only the sender'
+);
+
+select results_eq(
+	$$ select body from pg_temp.told('nn_holder', 'Gedeeld pgtap') $$,
+	$$ values ('Noord pgtap · Gedeeld pgtap') $$,
+	'an address of two organisations names the first by name, as the list of Mail does'
 );
 
 

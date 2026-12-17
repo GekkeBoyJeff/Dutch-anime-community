@@ -12,6 +12,7 @@ import { openChosenFile } from '@/data/messages/openAttachment';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
 import { formatFileSize } from '@/lib/formatFileSize';
 import { formatList } from '@/lib/formatList';
@@ -80,6 +81,8 @@ export type MessageComposerProps = {
 	onSend: (draft: MessageDraft) => Promise<unknown>;
 	// Called when a new mail is closed without sending, after asking when something is written. Only with variant new.
 	onClose?: () => void;
+	// Whether a new mail is on screen; one closed with the back button stays as written, out of sight. Defaults to true.
+	open?: boolean;
 };
 
 // The closings the member picks from the choice of a closing: DAC's, their own, or none.
@@ -647,6 +650,7 @@ const MessageComposer = ({
 	addressSections,
 	onSend,
 	onClose,
+	open = true,
 }: MessageComposerProps) => {
 	const { own } = useDashboard();
 	const isPhone = useMediaQuery(PHONE_QUERY);
@@ -778,6 +782,10 @@ const MessageComposer = ({
 
 		onClose?.();
 	};
+
+	// On a phone a new mail is a page of its own over the dashboard: the page behind it stands still, and Escape does
+	// what the cross does.
+	useOverlay(isNew && isPhone && open, handleDiscard);
 
 	const send: ComposerSendProps = {
 		isRound: isPhone,

@@ -175,10 +175,13 @@ export const useMailFrame = (ownMemberId: number) => {
 	const organisationByAddress = new Map<string, string>();
 	const knownAddresses = new Map<string, string>();
 
+	// The organisations come by name: an address of contacts of several goes with the first, as the bell names it.
 	for (const organisation of organisationList) {
 		for (const entry of organisation.addresses) {
-			organisationByAddress.set(entry.address, organisation.name);
-			knownAddresses.set(entry.address, entry.name);
+			if (!organisationByAddress.has(entry.address)) {
+				organisationByAddress.set(entry.address, organisation.name);
+				knownAddresses.set(entry.address, entry.name);
+			}
 		}
 	}
 
