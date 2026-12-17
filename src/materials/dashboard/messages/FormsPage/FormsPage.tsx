@@ -228,6 +228,7 @@ const FormsPage = () => {
 				}}
 				query={forms}
 				failedText="De formulieren zijn niet geladen."
+				loadingShape="inbox"
 			>
 				{() => (
 					<MessageInbox
