@@ -1,11 +1,12 @@
--- pgTAP tests for the mailboxes a member sends new mail from (migration list_own_mailboxes): each member gets only the
--- mailboxes they hold, with the names of the others who hold them; a web developer who holds none gets none, also though
--- they may read and answer every mailbox. Everything runs in one transaction that is rolled back at the end; it makes
+-- pgTAP tests for the mailboxes a member sends new mail from (migrations list_own_mailboxes and
+-- let_yakuza_hold_mailboxes): each member gets only the mailboxes they hold, with the names of the others who hold them;
+-- a web developer who holds none gets none, also though they may read and answer every mailbox; and a holder who falls
+-- below yakuza gets none and is no longer named as another holder. Everything runs in one transaction that is rolled back at the end; it makes
 -- its own people and mailboxes.
 
 begin;
 
-select plan(5);
+select plan(7);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
@@ -109,6 +110,29 @@ select is(
 	(select count(*)::integer from pg_temp.test_mailboxes()),
 	0,
 	'a member who holds no mailbox gets none'
+);
+
+reset role;
+
+-- The second holder falls below yakuza, which ends their holding.
+update public.members set rank = 'trial_yakuza' where discord_handle = 'om_second';
+
+select pg_temp.sign_in('om_first');
+
+select results_eq(
+	$$ select * from pg_temp.test_mailboxes() $$,
+	$$ values
+		('pgtap-om-alone@dutchanimecommunity.nl', '{}'::text[]),
+		('pgtap-om-shared@dutchanimecommunity.nl', '{}'::text[]) $$,
+	'a holder below yakuza is no longer named beside the others'
+);
+
+select pg_temp.sign_in('om_second');
+
+select is(
+	(select count(*)::integer from pg_temp.test_mailboxes()),
+	0,
+	'and gets no mailbox to send from'
 );
 
 reset role;

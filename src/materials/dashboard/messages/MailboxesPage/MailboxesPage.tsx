@@ -297,7 +297,7 @@ const MailboxesPage = () => {
 								>
 									<p className="body is-small mailboxes-note">Mail-sync haalt elke minuut de nieuwe mail van elke mailbox op.</p>
 									<p className="body is-small mailboxes-note">Een mailbox heeft een of meer houders. Zij lezen en beantwoorden de mail in Berichten › Mail en krijgen een melding bij nieuwe mail. Zonder houder krijgen de web-developers de meldingen.</p>
-									<p className="body is-small mailboxes-note">Houder kan iedereen zijn die Berichten mag bewerken. Wie dat niet meer mag, is geen houder meer.</p>
+									<p className="body is-small mailboxes-note">Houder kan iemand zijn die yakuza of hoger is. Zakt iemand onder yakuza, dan is die geen houder meer.</p>
 								</Card>
 							</Stack>
 						</Column>
@@ -308,7 +308,7 @@ const MailboxesPage = () => {
 				open={choice !== undefined}
 				onClose={() => setChoice(undefined)}
 				title={`Houders van ${choice?.mailbox.address ?? ''}`}
-				text="Kies een of meer. Zonder houder krijgen de web-developers de meldingen van nieuwe mail."
+				text="Kies een of meer, yakuza en hoger. Zonder houder krijgen de web-developers de meldingen van nieuwe mail."
 				confirmLabel="Klaar"
 				isConfirmPending={setMailboxHolders.isPending}
 				onConfirm={handleConfirm}

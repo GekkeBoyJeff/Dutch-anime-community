@@ -209,11 +209,11 @@ select results_eq(
 		pg_temp.member_id('mb_head_yakuza'), pg_temp.member_id('mb_oyabun'), pg_temp.member_id('mb_member')
 	),
 	format(
-		$$ values (%s::bigint), (%s::bigint), (%s::bigint), (%s::bigint), (%s::bigint) $$,
-		pg_temp.member_id('mb_holder'), pg_temp.member_id('mb_dropped'), pg_temp.member_id('mb_developer'),
+		$$ values (%s::bigint), (%s::bigint), (%s::bigint), (%s::bigint) $$,
+		pg_temp.member_id('mb_holder'), pg_temp.member_id('mb_dropped'),
 		pg_temp.member_id('mb_head_yakuza'), pg_temp.member_id('mb_oyabun')
 	),
-	'a web developer lists the members who may hold a mailbox (yakuza and higher, and the web developers), to give one to'
+	'a web developer lists the members who may hold a mailbox (yakuza and higher, not a web developer below yakuza), to give one to'
 );
 
 select results_eq(

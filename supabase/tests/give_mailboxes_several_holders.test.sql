@@ -2,7 +2,8 @@
 -- answers the mailbox's mail and hears about new mail, and a member with Berichten who holds no mailbox does not; that a
 -- mailbox without a holder, or whose holders lost their access or deleted their account, tells the web developers; that only a web developer
 -- sets the holders, only through set_mailbox_holders() and only to members who may hold a mailbox; that the site's forms
--- stay with the Oyabun; and that who may hold a mailbox follows the Berichten cell of the access table. Everything runs
+-- stay with the Oyabun; and that who may hold a mailbox follows the rank (yakuza and higher), not the Berichten cell of
+-- the access table (migration let_yakuza_hold_mailboxes). Everything runs
 -- in one transaction that is rolled back at the end; it makes its own people, mailboxes and mail.
 
 begin;
@@ -203,16 +204,15 @@ $$;
 
 select is(
 	pg_temp.may_hold(),
-	'gh_developer, gh_head, gh_other_yakuza, gh_oyabun, gh_yakuza',
-	'whoever can sign in and has Bewerken on Berichten may hold a mailbox: yakuza and higher and the web developers, not a trial yakuza, an event manager, a member or a yakuza whose account was removed'
+	'gh_head, gh_other_yakuza, gh_oyabun, gh_yakuza',
+	'whoever can sign in and is yakuza or higher may hold a mailbox, not a web developer below yakuza, a trial yakuza, an event manager, a member or a yakuza whose account was removed'
 );
 
 select pg_temp.sign_in('gh_developer');
 select results_eq(
 	$$ select pg_temp.handle(id), name, avatar_url, rank::text from public.list_mailbox_holders() where pg_temp.handle(id) like 'gh\_%' order by 1 $$,
 	$$ values
-		('gh_developer', 'Name Surname 4', null::text, 'member'),
-		('gh_head', 'Name Surname 2', null, 'head_yakuza'),
+		('gh_head', 'Name Surname 2', null::text, 'head_yakuza'),
 		('gh_other_yakuza', 'Name Surname 3', null, 'yakuza'),
 		('gh_oyabun', 'Name Surname 5', null, 'oyabun'),
 		('gh_yakuza', 'Name Surname 1', 'https://pgtap.invalid/gh-yakuza.webp', 'yakuza') $$,
@@ -308,11 +308,11 @@ select results_eq(
 select lives_ok(
 	format(
 		$$ select public.set_mailbox_holders(%s, array[%s, %s, %s]::bigint[]) $$,
-		pg_temp.mailbox_id('b'), pg_temp.member_id('gh_oyabun'), pg_temp.member_id('gh_developer'), pg_temp.member_id('gh_oyabun')
+		pg_temp.mailbox_id('b'), pg_temp.member_id('gh_oyabun'), pg_temp.member_id('gh_other_yakuza'), pg_temp.member_id('gh_oyabun')
 	),
 	'a web developer gives a mailbox to several members at once'
 );
-select is(pg_temp.holders('b'), 'gh_developer, gh_oyabun', 'each once, a web developer among them');
+select is(pg_temp.holders('b'), 'gh_other_yakuza, gh_oyabun', 'each once');
 
 select lives_ok(
 	format($$ select public.set_mailbox_holders(%s, array[%s]::bigint[]) $$, pg_temp.mailbox_id('b'), pg_temp.member_id('gh_oyabun')),
@@ -478,33 +478,35 @@ select is(
 
 
 -- ---------------------------------------------------------------------------------------------------
--- 5. The Berichten cell decides (5). Last, because it changes cells of the access table.
+-- 5. The rank decides, not the Berichten cell (5). Last, because it changes cells of the access table.
 -- ---------------------------------------------------------------------------------------------------
 
 update public.module_access set access = 'edit' where rank = 'event_manager' and module = 'messages';
 select ok(
-	private.may_hold_mailbox(pg_temp.member_id('gh_event_manager')),
-	'Beheer gives the event manager Bewerken on Berichten, and they may hold a mailbox'
+	not private.may_hold_mailbox(pg_temp.member_id('gh_event_manager')),
+	'Bewerken on Berichten does not make an event manager a holder: the rank decides'
 );
 
 select pg_temp.sign_in('gh_developer');
-select lives_ok(
+select throws_ok(
 	format($$ select public.set_mailbox_holders(%s, array[%s]::bigint[]) $$, pg_temp.mailbox_id('b'), pg_temp.member_id('gh_event_manager')),
-	'so a web developer gives them one'
+	'42501',
+	'Only a member who may hold a mailbox is given one',
+	'so a web developer cannot give them one'
 );
 select pg_temp.sign_out();
 
 update public.module_access set access = 'read' where rank = 'yakuza' and module = 'messages';
 select ok(
-	not private.may_hold_mailbox(pg_temp.member_id('gh_yakuza')),
-	'Lezen on Berichten is not enough to hold a mailbox'
+	private.may_hold_mailbox(pg_temp.member_id('gh_yakuza')),
+	'Lezen on Berichten does not take the mailbox from a yakuza'
 );
 
 select pg_temp.sign_in('gh_yakuza');
 select is(
 	(select count(*) from public.mail_messages where message_id = '<gh-1@pgtap.invalid>'),
-	0::bigint,
-	'so a yakuza holder reads their mailbox no more'
+	1::bigint,
+	'so the yakuza holder still reads their mailbox'
 );
 
 select pg_temp.sign_out();
