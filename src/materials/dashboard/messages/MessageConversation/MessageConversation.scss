@@ -201,9 +201,19 @@
 								color: $status-success-text;
 							}
 
-							&.is-failed {
+							&.is-delayed {
+								color: $status-warning-text;
+							}
+
+							&.is-failed,
+							&.is-undelivered {
 								color: $status-error-text;
 							}
+						}
+
+						.message-conversation-reason {
+							color: $color-secondary;
+							overflow-wrap: anywhere;
 						}
 					}
 				}

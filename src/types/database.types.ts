@@ -1102,6 +1102,10 @@ export type Database = {
           closing: string | null
           conversation_id: number
           created_at: string
+          delivery_note: string | null
+          delivery_problem:
+            | Database["public"]["Enums"]["mail_delivery_problem"]
+            | null
           direction: Database["public"]["Enums"]["mail_direction"]
           folder_id: number | null
           form_message_id: number | null
@@ -1131,6 +1135,10 @@ export type Database = {
           closing?: string | null
           conversation_id: number
           created_at?: string
+          delivery_note?: string | null
+          delivery_problem?:
+            | Database["public"]["Enums"]["mail_delivery_problem"]
+            | null
           direction: Database["public"]["Enums"]["mail_direction"]
           folder_id?: number | null
           form_message_id?: number | null
@@ -1160,6 +1168,10 @@ export type Database = {
           closing?: string | null
           conversation_id?: number
           created_at?: string
+          delivery_note?: string | null
+          delivery_problem?:
+            | Database["public"]["Enums"]["mail_delivery_problem"]
+            | null
           direction?: Database["public"]["Enums"]["mail_direction"]
           folder_id?: number | null
           form_message_id?: number | null
@@ -2806,6 +2818,10 @@ export type Database = {
           scanned_on: string
         }[]
       }
+      find_mail_sync_work: {
+        Args: { target_mailbox_id: number }
+        Returns: Json
+      }
       find_message_senders: {
         Args: { addresses: string[] }
         Returns: {
@@ -2818,6 +2834,7 @@ export type Database = {
           stand_visits: number
         }[]
       }
+      finish_mail_sync: { Args: { results: Json }; Returns: undefined }
       generate_blocks: { Args: { target_day: number }; Returns: number }
       give_warn: {
         Args: {
@@ -2987,6 +3004,15 @@ export type Database = {
         }
         Returns: number
       }
+      report_mail_delivery: {
+        Args: {
+          note: string
+          original_message_id: string
+          problem: Database["public"]["Enums"]["mail_delivery_problem"]
+          target_mailbox_id: number
+        }
+        Returns: boolean
+      }
       request_withdrawal: {
         Args: { chosen_blocks: number[]; reason?: string }
         Returns: number
@@ -3100,6 +3126,7 @@ export type Database = {
           visits: number
         }[]
       }
+      start_mail_sync: { Args: { addresses: string[] }; Returns: Json }
       submit_form_message: {
         Args: {
           discord_handle?: string
@@ -3226,6 +3253,7 @@ export type Database = {
       income_kind: "kofi" | "sale" | "sponsor" | "contribution" | "other"
       internal_role: "editor" | "treasurer" | "web_developer"
       link_kind: "fight" | "drove_away" | "same_person" | "other"
+      mail_delivery_problem: "delayed" | "failed"
       mail_direction: "in" | "out"
       mail_folder_role: "inbox" | "archive" | "sent" | "trash"
       member_rank:
@@ -3456,6 +3484,7 @@ export const Constants = {
       income_kind: ["kofi", "sale", "sponsor", "contribution", "other"],
       internal_role: ["editor", "treasurer", "web_developer"],
       link_kind: ["fight", "drove_away", "same_person", "other"],
+      mail_delivery_problem: ["delayed", "failed"],
       mail_direction: ["in", "out"],
       mail_folder_role: ["inbox", "archive", "sent", "trash"],
       member_rank: [

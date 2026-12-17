@@ -7,7 +7,7 @@
 
 begin;
 
-select plan(35);
+select plan(36);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
@@ -456,8 +456,15 @@ select lives_ok(
 );
 
 select lives_ok(
-	format($$ update public.mailboxes set syncing_until = now() + interval '2 minutes', old_mail_swept_on = current_date where id = %s $$, pg_temp.mailbox_id('a')),
-	'mail-sync claims a mailbox for its run and notes its sweep'
+	format($$ update public.mailboxes set old_mail_swept_on = current_date where id = %s $$, pg_temp.mailbox_id('a')),
+	'mail-sync notes the day it swept old mail'
+);
+
+select throws_ok(
+	format($$ update public.mailboxes set syncing_until = now() + interval '2 minutes' where id = %s $$, pg_temp.mailbox_id('a')),
+	'42501',
+	null,
+	'mail-sync does not claim a mailbox itself: start_mail_sync does'
 );
 
 select throws_ok(

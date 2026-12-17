@@ -266,9 +266,11 @@ select throws_ok(
 );
 
 select pg_temp.as_mail_sync();
-select lives_ok(
-	format($$ update public.mailboxes set last_uid = 5, last_synced_at = now() where id = %s $$, pg_temp.mailbox_id('a')),
-	'mail-sync keeps how far it fetched'
+select throws_ok(
+	format($$ update public.mailboxes set last_synced_at = now() where id = %s $$, pg_temp.mailbox_id('a')),
+	'42501',
+	null,
+	'mail-sync does not write how its run went itself: finish_mail_sync does'
 );
 select pg_temp.sign_out();
 

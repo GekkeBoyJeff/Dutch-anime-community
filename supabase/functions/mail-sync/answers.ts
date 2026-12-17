@@ -8,9 +8,10 @@
 // before it is sent, and the mail is built from the stored row both times, so what lands in Sent is the mail that
 // went out, also when a later run puts in Sent an answer an earlier run sent. The answer's HTML and its closing come
 // from the browser, so they are cleaned here again before they go out under DAC's name.
-// Use: const { sent, failed } = await sendWaitingAnswers(admin, mailbox.id, settings);
-// const appended = await copyAnswersToSent(admin, client, mailbox.id, folders.sent, settings.user);
-// await moveSentAnswerFiles(admin, mailbox.id, settings.user);
+// Which answers wait for each step comes from the database (find_mail_sync_work).
+// Use: const { sent, failed } = await sendWaitingAnswers(admin, work.answers_to_send, settings);
+// const filed = await copyAnswersToSent(admin, client, work.answers_to_file, folders.sent, settings.user);
+// await moveSentAnswerFiles(admin, [...work.answers_with_files, ...filed], settings.user);
 
 import { Buffer } from 'node:buffer';
 
@@ -33,7 +34,7 @@ type AnswerFile = {
 	storage_path: string | null;
 };
 
-type Answer = {
+export type Answer = {
 	id: number;
 	to_address: string;
 	subject: string;
@@ -50,13 +51,8 @@ type Answer = {
 	files: AnswerFile[];
 };
 
-const ANSWER_COLUMNS = 'id, to_address, subject, body, html, closing, in_reply_to, reference_ids, message_id, sent_or_received_at, files:mail_attachments (id, file_name, content_type, storage_path)';
-
 // The private bucket that holds the files of the answers not in Sent yet.
 const ANSWER_FILES_BUCKET = 'mail-answer-files';
-
-// How many answers one run sends, and puts in Sent, per mailbox; the rest follows a minute later.
-const BATCH_SIZE = 25;
 
 // The Content-ID of the picture with DAC's name inside the mail, and the picture under the closing that points at it,
 // at half its pixels so it stays sharp on a sharp screen.
@@ -227,25 +223,14 @@ const fixMessageId = async (admin: SupabaseAdmin, answer: Answer, from: string):
 	};
 };
 
-// Sends the waiting answers of one mailbox. One that SMTP refuses gets its error in send_error and is not tried again,
-// so the dashboard can show that it did not go out.
-export const sendWaitingAnswers = async (admin: SupabaseAdmin, mailboxId: number, settings: MailSettings) => {
-	const { data, error } = await admin
-		.from('mail_messages')
-		.select(ANSWER_COLUMNS)
-		.eq('mailbox_id', mailboxId)
-		.eq('direction', 'out')
-		.is('sent_at', null)
-		.is('send_error', null)
-		.order('created_at')
-		.limit(BATCH_SIZE)
-		.returns<Answer[]>();
-
-	if (error) {
-		throw error;
-	}
-
-	if (data.length === 0) {
+// Sends the waiting answers of one mailbox through its own mail server (SMTP, signed in as the mailbox), always from the
+// mailbox itself: the envelope sender and the From line are its address on DAC's domain, never an address of someone
+// else. The mail server hands every outgoing mail to TransIP's relay, which only takes mail from a domain that proves it
+// may send through it (the DNS record x-transip-mail-auth), so mail with an outside sender would stay in the queue.
+// One that SMTP refuses gets its error in send_error and is not tried again, so the dashboard can show that it did not go
+// out. sent_at means the mail server took it, not that it arrived: a refusal further on comes back as a delivery report.
+export const sendWaitingAnswers = async (admin: SupabaseAdmin, answers: Answer[], settings: MailSettings) => {
+	if (answers.length === 0) {
 		return {
 			sent: 0,
 			failed: 0,
@@ -269,7 +254,7 @@ export const sendWaitingAnswers = async (admin: SupabaseAdmin, mailboxId: number
 		// of marking each of them as not sent.
 		await transport.verify();
 
-		for (const waiting of data) {
+		for (const waiting of answers) {
 			const answer = await fixMessageId(admin, waiting, settings.user);
 
 			try {
@@ -308,27 +293,12 @@ export const sendWaitingAnswers = async (admin: SupabaseAdmin, mailboxId: number
 	};
 };
 
-// Puts every sent answer that is not in Sent yet there, read, under the date it was written, and stores its place; its
-// files are from then on parts of that copy. Answers sent before mail-sync kept them in Sent never go there
-// (has_no_sent_copy). Returns how many it put there.
-export const copyAnswersToSent = async (admin: SupabaseAdmin, client: ImapFlow, mailboxId: number, sentFolder: MailFolder, from: string): Promise<number> => {
-	const { data, error } = await admin
-		.from('mail_messages')
-		.select(ANSWER_COLUMNS)
-		.eq('mailbox_id', mailboxId)
-		.eq('direction', 'out')
-		.not('sent_at', 'is', null)
-		.is('folder_id', null)
-		.eq('has_no_sent_copy', false)
-		.order('sent_at')
-		.limit(BATCH_SIZE)
-		.returns<Answer[]>();
+// Puts each sent answer that is not in Sent yet there, read, under the date it was written, and stores its place; its
+// files are from then on parts of that copy. Returns the answers it put there.
+export const copyAnswersToSent = async (admin: SupabaseAdmin, client: ImapFlow, answers: Answer[], sentFolder: MailFolder, from: string): Promise<Answer[]> => {
+	const filed: Answer[] = [];
 
-	if (error) {
-		throw error;
-	}
-
-	for (const waiting of data) {
+	for (const waiting of answers) {
 		const answer = await fixMessageId(admin, waiting, from);
 		const result = await client.append(sentFolder.path, await buildAnswer(admin, answer, from), ['\\Seen'], new Date(answer.sent_or_received_at));
 
@@ -348,31 +318,22 @@ export const copyAnswersToSent = async (admin: SupabaseAdmin, client: ImapFlow, 
 		if (updateError) {
 			throw updateError;
 		}
+
+		filed.push(answer);
 	}
 
-	return data.length;
+	return filed;
 };
 
-// Every answer in Sent with a file still in the bucket: each such file becomes the part of the copy in Sent that holds
+// The answers in Sent with a file still in the bucket: each such file becomes the part of the copy in Sent that holds
 // it, so mail-attachment opens it from the mailbox like the file of any mail, and it leaves the bucket. A pass of its
-// own after copyAnswersToSent, so a run that stops between the copy and this is picked up by the next one. A file whose
-// removal failed has no row any more, and the nightly clean-up removes it (list_expired_files).
-export const moveSentAnswerFiles = async (admin: SupabaseAdmin, mailboxId: number, from: string) => {
-	const { data, error } = await admin
-		.from('mail_messages')
-		.select(`${ANSWER_COLUMNS}, waiting:mail_attachments!inner (id)`)
-		.eq('mailbox_id', mailboxId)
-		.eq('direction', 'out')
-		.not('folder_id', 'is', null)
-		.not('waiting.storage_path', 'is', null)
-		.limit(BATCH_SIZE)
-		.returns<Answer[]>();
+// own after copyAnswersToSent, so a run that stops between the copy and this is picked up by the next one (the database
+// lists those as answers_with_files). A file whose removal failed has no row any more, and the nightly clean-up removes
+// it (list_expired_files).
+export const moveSentAnswerFiles = async (admin: SupabaseAdmin, answers: Answer[], from: string) => {
+	const answersWithWaitingFiles = answers.filter((answer) => answer.files.some((file) => file.storage_path !== null));
 
-	if (error) {
-		throw error;
-	}
-
-	for (const answer of data) {
+	for (const answer of answersWithWaitingFiles) {
 		const files = answer.files.toSorted((first, second) => first.id - second.id);
 		const parts = await findAnswerFileParts(answer, from);
 		const paths: string[] = [];
