@@ -2,11 +2,12 @@
 // archive, the newest open beside the list, from an address no member has (Default), one conversation opened from the
 // address with ?id=, which a phone and a tablet show on its own, from the mail address of a member, with an answer the
 // mail server refused (OpenedFromAddress), "Nieuwe mail" opened from the address with ?nieuw, in the place of the
-// conversation, from one of the two mailboxes the member holds (NewMail), a mailbox without mail (Empty), and the page when loading fails (Failed).
+// conversation, from one of the two mailboxes the member holds (NewMail), a mailbox without mail (Empty), a mailbox
+// whose mail cannot be fetched, with its warning above the list (MailboxNotFetched), a member who may hold a mailbox
+// but holds none yet (WithoutMailbox), and the page when loading fails (Failed).
 // Mock Service Worker answers the mailboxes (and those the member holds, for "Nieuwe mail") and the conversations with
-// their mails and files, who wrote the answers,
-// the member who has a conversation's mail address, the organisations of the cons that the search finds, the closing in
-// the answer field, deleting one, and "Opnieuw versturen".
+// their mails and files, who wrote the answers, the member who has a conversation's mail address, the organisations of
+// the cons that the search finds, the closing in the answer field, deleting one, and "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -18,10 +19,14 @@ const MAILBOXES = [
 	{
 		id: 1,
 		address: 'contact@example.com',
+		paused_until: null,
+		last_synced_at: '2026-12-17T11:03:00Z',
 	},
 	{
 		id: 2,
 		address: 'partners@example.com',
+		paused_until: null,
+		last_synced_at: '2026-12-17T11:03:00Z',
 	},
 ];
 
@@ -327,6 +332,38 @@ export const Empty: Story = {
 			http.get('*/rest/v1/mailboxes', () => HttpResponse.json([MAILBOXES[0]])),
 			http.post('*/rest/v1/rpc/list_own_mailboxes', () => HttpResponse.json([OWN_MAILBOXES[0]])),
 			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json([])),
+		],
+	},
+};
+
+export const MailboxNotFetched: Story = {
+	parameters: {
+		msw: [
+			http.get('*/rest/v1/mailboxes', () => HttpResponse.json([
+				MAILBOXES[0],
+				{
+					...MAILBOXES[1],
+					paused_until: '2099-01-01T00:00:00Z',
+					last_synced_at: '2026-12-16T22:14:00Z',
+				},
+			])),
+			http.post('*/rest/v1/rpc/list_own_mailboxes', () => HttpResponse.json(OWN_MAILBOXES)),
+			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json(CONVERSATIONS)),
+			http.post('*/rest/v1/rpc/list_answer_writers', () => HttpResponse.json(ANSWER_WRITERS)),
+			http.post('*/rest/v1/rpc/find_message_senders', () => HttpResponse.json(SENDERS)),
+			http.post('*/rest/v1/rpc/list_mail_organisations', () => HttpResponse.json(ORGANISATIONS)),
+			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
+		],
+	},
+};
+
+export const WithoutMailbox: Story = {
+	parameters: {
+		msw: [
+			http.get('*/rest/v1/mailboxes', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/list_own_mailboxes', () => HttpResponse.json([])),
+			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/list_mail_organisations', () => HttpResponse.json([])),
 		],
 	},
 };

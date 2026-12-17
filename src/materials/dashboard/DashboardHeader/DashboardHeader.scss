@@ -273,6 +273,7 @@
 .dashboard-header-bottom {
 	display: flex;
 	align-items: center;
+	justify-content: flex-end;
 	gap: spacing(s);
 	animation: dashboard-header-bottom-enter $speed $ease 0.2s backwards;
 

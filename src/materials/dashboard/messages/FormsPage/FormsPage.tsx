@@ -17,11 +17,12 @@ import { filterByChoices } from '@/lib/filterByChoices';
 import type { FilterChoice, FilterChoiceSection } from '@/lib/filterByChoices';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
-import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
-import { CLOSING_HEADER_ACTION } from '@/lib/messages/closingHeaderAction';
+import { CLOSING_URL, FORMS_URL } from '@/lib/messages/buildMessageUrls';
+import { removeGreeting } from '@/lib/messages/removeGreeting';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
+import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
@@ -113,6 +114,16 @@ const buildEmptyState = (searched: string, isFiltered: boolean, isArchiveOpen: b
 			onClick: onOpenArchive,
 		},
 	};
+};
+
+// "Afsluiting" below the desktop width, in the tab bar: Formulieren is a tab of the module there, and "Afsluiting" is in
+// the menu only.
+const CLOSING_HEADER_ACTION: HeaderAction = {
+	value: 'Afsluiting',
+	icon: 'edit',
+	url: CLOSING_URL,
+	variant: 'secondary',
+	isMobileOnly: true,
 };
 
 // The tag of a form that was answered, in the list and above the open form.
@@ -249,7 +260,7 @@ const FormsPage = () => {
 							sender: form.name,
 							at: form.newestReceived.at,
 							title: form.subject,
-							preview: form.newestReceived.text,
+							preview: removeGreeting(form.newestReceived.text),
 							tag: form.isAnswered ? ANSWERED_TAG : undefined,
 							isNew: form.read_at === null,
 						}))}

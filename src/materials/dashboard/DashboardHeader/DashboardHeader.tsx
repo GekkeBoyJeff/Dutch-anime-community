@@ -231,8 +231,8 @@ type BottomActionsProps = {
 };
 
 // Below the desktop width the actions are the top row of the tab bar's card, above its tabs, where a thumb reaches
-// them. The main one, the last, is a wide button with its words; the others are in a ⋯ menu beside it, so the row
-// stays one button high however many there are.
+// them. The main one, the last, is a wide button with its words, or, when it says it is not wide, a button of its own
+// width at the right; the others are in a ⋯ menu beside it, so the row stays one button high however many there are.
 const BottomActions = ({ actions }: BottomActionsProps) => {
 	const mainAction = actions.at(-1);
 	const otherActions = actions.slice(0, -1);
@@ -250,7 +250,7 @@ const BottomActions = ({ actions }: BottomActionsProps) => {
 			<Button
 				{...getButtonProps(mainAction)}
 				variant={mainVariant}
-				isWide
+				isWide={mainAction.isWide ?? true}
 			/>
 			{otherActions.length > 0 && (
 				<Menu items={otherActions.map(getMenuItem)} />

@@ -1,8 +1,8 @@
 // MessageList is the list of "Berichten › Formulieren" and "Berichten › Mail": per message who sent it, the mailbox it
 // came in at and the time, the subject, and the start of its newest text, after the writer when that is an answer of
 // DAC.
-// A consumer can set --message-list-selected-ring to none, where the row of the open message is not marked; not set, it
-// has a ring in the colour of the text.
+// A consumer can set --message-list-selected-background to transparent, where the row of the open message is not
+// marked; not set, it has a soft fill.
 
 import { animateListRows } from '@/lib/animateListRows';
 import { classNames } from '@/lib/classNames';
@@ -32,8 +32,7 @@ export type MessageRow = {
 	// Who wrote the newest text when it is an answer of DAC ("Jij", or the name of someone else in the team), before it
 	// with an arrow. Defaults to none: the newest text came in.
 	previewAuthor?: string;
-	// Not read yet: a form or a mail conversation nobody opened. Shows a dot, and the sender, the subject and the time
-	// heavier.
+	// Not read yet: a form or a mail conversation nobody opened. Shows a dot, and the sender and the subject heavier.
 	isNew: boolean;
 };
 
@@ -73,14 +72,11 @@ const MessageList = ({
 							{row.isNew && <VisuallyHidden value="Nieuw: " />}
 							{row.sender}
 						</span>
-						{row.tag && (
-							<Tag
-								{...row.tag}
-								size="small"
-							/>
-						)}
-						{row.mailbox && <span className="body is-caption message-list-row-mailbox">{row.mailbox}</span>}
-						<span className="body is-caption message-list-row-time">{formatWhen(row.at, 'time')}</span>
+						{row.tag && <Tag {...row.tag} />}
+						<span className="body is-caption message-list-row-time">
+							{row.mailbox && <span className="message-list-row-mailbox">{row.mailbox}</span>}
+							{formatWhen(row.at, 'time')}
+						</span>
 					</span>
 					<span className="body is-small message-list-row-title">{row.title}</span>
 					{row.preview && (
