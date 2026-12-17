@@ -105,7 +105,6 @@ const meta: Meta<typeof MessageInbox> = {
 			title: 'Helpen bij de stand',
 			contactName: 'Name Surname',
 			contactAddress: 'naam@example.com',
-			earlierContactCount: 0,
 			action: {
 				value: 'Archiveren',
 				icon: 'archive',

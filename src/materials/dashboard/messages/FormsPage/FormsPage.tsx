@@ -12,7 +12,6 @@ import { formsQuery, useDeleteForm, useMarkFormRead } from '@/data/messages/form
 import type { FormMessage } from '@/data/messages/forms';
 import { useChangeMessage } from '@/data/messages/messages';
 import type { MessageChange } from '@/data/messages/messages';
-import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { filterByChoices } from '@/lib/filterByChoices';
 import type { FilterChoice, FilterChoiceSection } from '@/lib/filterByChoices';
@@ -93,8 +92,7 @@ const ANSWERED_TAG: TagProps = {
 const FormsPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
-	const { own } = useDashboard();
-	const forms = useQuery(formsQuery(own.id));
+	const forms = useQuery(formsQuery());
 	const { mutate: markFormRead } = useMarkFormRead();
 	const changeMessage = useChangeMessage();
 	const deleteForm = useDeleteForm();
@@ -226,7 +224,6 @@ const FormsPage = () => {
 							contactName: open.name,
 							contactAddress: open.email,
 							member: open.member,
-							earlierContactCount: open.earlierContactCount,
 							menuLabel: `Meer acties voor het bericht van ${open.name}`,
 							items: open.items,
 							tag: open.isAnswered ? ANSWERED_TAG : { value: 'Nog niet beantwoord' },

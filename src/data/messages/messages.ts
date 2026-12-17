@@ -65,13 +65,13 @@ const DONE_TEXTS: Record<'unarchive' | 'unread', string> = {
 };
 const CHANGE_FAILURE = 'Dat lukte niet. Probeer het opnieuw.';
 
-// The names of who wrote the answers the signed-in member did not write, by member id, from list_answer_writers(): a
-// holder or web developer may not read the members table. Empty when the member wrote all of them, without asking.
-export const loadAnswerWriters = async (answers: ConversationMailRow[], ownMemberId: number): Promise<Map<number, string>> => {
+// The names of who wrote the answers, the signed-in member's own too, by member id, from list_answer_writers(): a holder
+// or web developer may not read the members table. Empty when no answer has a writer any more, without asking.
+export const loadAnswerWriters = async (answers: ConversationMailRow[]): Promise<Map<number, string>> => {
 	const writerIds = new Set<number>();
 
 	for (const answer of answers) {
-		if (answer.sent_by !== null && answer.sent_by !== ownMemberId) {
+		if (answer.sent_by !== null) {
 			writerIds.add(answer.sent_by);
 		}
 	}
@@ -85,16 +85,24 @@ export const loadAnswerWriters = async (answers: ConversationMailRow[], ownMembe
 	return new Map(data.map((writer) => [writer.id, writer.name]));
 };
 
-// Who wrote an answer, on its mail: "Jij" for the signed-in member, the name of someone else in the team, or "DAC"
-// when the answer has no writer any more.
-const findAnswerAuthor = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): string => {
+// Who wrote an answer, on its mail: their name, the signed-in member's own too, or "DAC" when the answer has no writer
+// any more.
+const findAnswerAuthor = (answer: ConversationMailRow, writers: Map<number, string>): string => {
+	const writerName = answer.sent_by === null ? undefined : writers.get(answer.sent_by);
+
+	return writerName ?? 'DAC';
+};
+
+// Who wrote an answer, before its text in the list of conversations: "Jij" for the signed-in member, else the first
+// name of who wrote it ("Bram"), or "DAC" when the answer has no writer any more.
+export const findPreviewAuthor = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): string => {
 	if (answer.sent_by === ownMemberId) {
 		return 'Jij';
 	}
 
-	const writerName = answer.sent_by === null ? undefined : writers.get(answer.sent_by);
+	const author = findAnswerAuthor(answer, writers);
 
-	return writerName ?? 'DAC';
+	return author.split(/\s+/)[0] ?? author;
 };
 
 // How far sending an answer got: refused by the mail server, or once it went out, what a delivery report said about it
@@ -115,13 +123,13 @@ const getAnswerState = (answer: ConversationMailRow): ConversationItemState => {
 	return answer.sent_at ? 'sent' : 'waiting';
 };
 
-// An answer of DAC as a mail of the conversation: who wrote it (loadAnswerWriters gives the names of the others), the
+// An answer of DAC as a mail of the conversation: who wrote it (loadAnswerWriters gives their names), the
 // mailbox it went from, short ("info@"), where it went with its copies, its text with its formatting and its closing as
 // they went out, its files, and how far sending got, with the mail server's reason when it was not delivered.
-export const toAnswerItem = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): ConversationItem => ({
+export const toAnswerItem = (answer: ConversationMailRow, writers: Map<number, string>): ConversationItem => ({
 	key: `answer-${answer.id}`,
 	answerId: answer.id,
-	author: findAnswerAuthor(answer, ownMemberId, writers),
+	author: findAnswerAuthor(answer, writers),
 	at: answer.created_at,
 	from: formatMailboxName(answer.from_address),
 	to: answer.to_address,
@@ -165,13 +173,6 @@ export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem 
 	};
 };
 
-// Who a conversation is with and when it began: the address the form or its first mail came from, and when, as ISO
-// text.
-export type ConversationStart = {
-	address: string;
-	at: string;
-};
-
 // The members behind the addresses that wrote, each under the address as it was given, for the click on the address
 // a conversation is with: their name in Leden, face, Discord handle, since when they are a member, how often their
 // card was scanned, and their dossier. find_message_senders() finds the member whose site account has the address, and
@@ -197,27 +198,6 @@ export const loadContactMembers = async (addresses: string[]): Promise<Map<strin
 	}
 
 	return members;
-};
-
-// An address as find_message_senders() compares it, so the browser counts the conversations from one address the same
-// way: without the spaces around it, in lower case.
-const cleanAddress = (address: string) => address.trim().toLowerCase();
-
-// Who `conversation` is with, as MessageConversation takes it: the member in `members` who has their address, and how
-// many of `conversations` from the same address began before it. That count only knows the list it is given, the
-// loaded forms or the loaded mail conversations, each apart: an earlier form does not count for a mail, nor earlier mail
-// for a form.
-export const findContact = (
-	conversation: ConversationStart,
-	conversations: ConversationStart[],
-	members: Map<string, ConversationMember>,
-) => {
-	const address = cleanAddress(conversation.address);
-
-	return {
-		member: members.get(conversation.address),
-		earlierContactCount: conversations.filter((other) => cleanAddress(other.address) === address && other.at < conversation.at).length,
-	};
 };
 
 // A form keeps both on its own row. A conversation is in the archive on its own row, and unread while a mail that came

@@ -37,6 +37,7 @@ import {
 	CircleCheck,
 	CircleDot,
 	Clapperboard,
+	ClipboardList,
 	Clock,
 	Copy,
 	DoorOpen,
@@ -44,6 +45,7 @@ import {
 	Ellipsis,
 	Eraser,
 	Euro,
+	ExternalLink,
 	Eye,
 	EyeOff,
 	File,
@@ -181,6 +183,40 @@ const HeartFilled = createLucideIcon('HeartFilled', [
 	],
 ]);
 
+// A closed envelope with a dot at its corner, which lucide does not carry: a mail that is not read yet, such as
+// "Markeren als ongelezen".
+const MailUnread = createLucideIcon('MailUnread', [
+	[
+		'rect',
+		{
+			key: 'mail-unread-envelope',
+			x: '3',
+			y: '5',
+			width: '18',
+			height: '14',
+			rx: '2',
+		},
+	],
+	[
+		'path',
+		{
+			key: 'mail-unread-flap',
+			d: 'm3.5 7 8.5 6 8.5-6',
+		},
+	],
+	[
+		'circle',
+		{
+			key: 'mail-unread-dot',
+			cx: '19',
+			cy: '5',
+			r: '3',
+			fill: 'currentColor',
+			stroke: 'none',
+		},
+	],
+]);
+
 // TikTok's logo, which lucide does not carry. Filled like a brand mark, as Discord's.
 const TikTokLogo = createLucideIcon('TikTok', [
 	[
@@ -238,6 +274,8 @@ const ICONS = {
 	'circle-dot': CircleDot,
 	// A scene from a story: a moment as a hint in Anime Pictionary.
 	clapperboard: Clapperboard,
+	// A form with its questions, such as one a visitor filled in on the site.
+	clipboard: ClipboardList,
 	clock: Clock,
 	close: X,
 	copy: Copy,
@@ -252,6 +290,8 @@ const ICONS = {
 	// Opens something on the full screen, such as the member card.
 	expand: Maximize2,
 	euro: Euro,
+	// Opens a page outside the dashboard, such as a page of the site.
+	'external-link': ExternalLink,
 	eye: Eye,
 	// A block that is hidden: it stays in the editor but is not on the site.
 	'eye-off': EyeOff,
@@ -293,6 +333,7 @@ const ICONS = {
 	lock: Lock,
 	logout: LogOut,
 	mail: Mail,
+	'mail-unread': MailUnread,
 	'map-pin': MapPin,
 	menu: Menu,
 	minus: Minus,

@@ -7,7 +7,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { mailOrganisationsQuery } from '@/data/cons/contacts';
 import type { MailOrganisation } from '@/data/cons/contacts';
-import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findContact, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
+import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findPreviewAuthor, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { combineQueries } from '@/lib/combineQueries';
@@ -29,8 +29,6 @@ export type MailConversation = {
 	contact_name: string | null;
 	// The member whose site account has the address it is with. Undefined when no member has it.
 	member?: ConversationMember;
-	// How many of the loaded conversations with the same address began before this one.
-	earlierContactCount: number;
 	last_message_at: string;
 	archived_at: string | null;
 	// The topic of its first mail, from the [Topic] in the subject; null without one.
@@ -39,6 +37,9 @@ export type MailConversation = {
 	isUnread: boolean;
 	// Its mails, oldest first.
 	items: ConversationItem[];
+	// Who wrote the newest mail when it is an answer of DAC, before its text in the list: "Jij" for the signed-in member,
+	// else their first name. Undefined when the newest mail came in.
+	previewAuthor?: string;
 	// The organisation of the cons its address belongs to (useMailFrame). Undefined for none.
 	organisation?: string;
 };
@@ -63,13 +64,14 @@ const loadMail = async (ownMemberId: number) => {
 	const addresses = new Map(mailboxResult.data.map((mailbox) => [mailbox.id, mailbox.address]));
 	const answers = conversationResult.data.flatMap((conversation) => conversation.messages.filter((message) => message.direction === 'out'));
 	const [writers, members] = await Promise.all([
-		loadAnswerWriters(answers, ownMemberId),
+		loadAnswerWriters(answers),
 		loadContactMembers(conversationResult.data.map((conversation) => conversation.contact_address)),
 	]);
-	const loadedConversations = conversationResult.data.flatMap(({ messages, ...conversation }) => {
+	const conversations: MailConversation[] = conversationResult.data.flatMap(({ messages, ...conversation }) => {
 		const sortedMessages = messages.toSorted((first, second) => first.sent_or_received_at.localeCompare(second.sent_or_received_at));
 		const address = addresses.get(conversation.mailbox_id);
 		const firstMessage = sortedMessages[0];
+		const newestMessage = sortedMessages.at(-1);
 
 		// A conversation DAC started with a new mail holds only answers until someone writes back, and shows like any other.
 		// RLS gives a conversation only with its mailbox, so the address is always there.
@@ -83,18 +85,11 @@ const loadMail = async (ownMemberId: number) => {
 			address,
 			topic: firstMessage.topic,
 			isUnread: sortedMessages.some((message) => message.direction === 'in' && message.read_at === null),
-			items: sortedMessages.map((message) => (message.direction === 'out' ? toAnswerItem(message, ownMemberId, writers) : toReceivedMailItem(message))),
-			start: {
-				address: conversation.contact_address,
-				at: firstMessage.sent_or_received_at,
-			},
+			items: sortedMessages.map((message) => (message.direction === 'out' ? toAnswerItem(message, writers) : toReceivedMailItem(message))),
+			previewAuthor: newestMessage?.direction === 'out' ? findPreviewAuthor(newestMessage, ownMemberId, writers) : undefined,
+			member: members.get(conversation.contact_address),
 		}];
 	});
-	const starts = loadedConversations.map((conversation) => conversation.start);
-	const conversations: MailConversation[] = loadedConversations.map(({ start, ...conversation }) => ({
-		...conversation,
-		...findContact(start, starts, members),
-	}));
 
 	const ownMailboxes: ComposerMailbox[] = ownMailboxResult.data.map((mailbox) => ({
 		id: mailbox.id,
@@ -111,9 +106,9 @@ const loadMail = async (ownMemberId: number) => {
 
 // The mailboxes, those the signed-in member holds and sends new mail from (with who else holds each), and their newest
 // conversations, each with its mails: the mails that came in with their files, and the
-// answers of DAC with who wrote them, oldest first; and who each is with, found by their mail address, whom a click on
-// their address shows. The page's Filter, archive and search work on these in the browser; the signed-in member's id
-// tells which answers are "Jij".
+// answers of DAC with who wrote them, oldest first; and the member each is with, found by their mail address, whom a
+// click on their address shows. The page's Filter, archive and search work on these in the browser; the signed-in
+// member's id tells which answers the list calls "Jij".
 export const mailQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'mail'],
 	queryFn: () => loadMail(ownMemberId),
