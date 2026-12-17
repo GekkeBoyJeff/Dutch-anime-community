@@ -6,17 +6,15 @@
 // picked item (the access of a role in "Beheer"); a choice of colours shows them as a grid of round swatches. Any of
 // them may have a small heading above its items ("Toevoegen aan pagina 3"), more actions after them below a line (the
 // closing of an answer in "Berichten"), and a grey line at the bottom ("Alleen de mailboxen die je hebt"). A menu of
-// actions can open on a phone as a sheet from the bottom instead.
+// actions can open as a sheet from the bottom instead, on a phone.
 
-// 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state,
-// and the component reads the screen's width there.
+// 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
 import { Drawer } from '@base-ui/react/drawer';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { useRef } from 'react';
 import type { MouseEventHandler, ReactElement } from 'react';
 
-import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -36,8 +34,7 @@ export type MenuItem = {
 	// whose items have one lays them out as a grid of swatches. The text is then only read out by screen readers. Leave
 	// it out for anything else.
 	color?: string;
-	// A line under the text on what the item does ("Bij Praktisch van Zomer 2027"). Defaults to none. Not shown in the
-	// sheet on a phone.
+	// A line under the text on what the item does ("Bij Praktisch van Zomer 2027"). Defaults to none.
 	description?: string;
 	// How many things wait behind the item, beside its name ("Concepten 1"). Leave it out when nothing waits.
 	count?: number;
@@ -85,10 +82,12 @@ export type MenuProps = {
 	// at the pointer, whose trigger is an empty point there. It turns left or upwards only where there is no room.
 	// Defaults to false.
 	isAtPointer?: boolean;
-	// Opens a menu of actions on a phone as a sheet from the bottom: each item a large row with its icon and words, and
-	// "Annuleren" under them. For the ⋯ menu of a page that stands on its own on a phone, such as an open conversation.
-	// Defaults to false: the list under its trigger everywhere.
-	isSheetOnPhone?: boolean;
+	// Opens the menu as a sheet from the bottom instead of a list under its trigger: each item a large row with its icon
+	// and words, an action or a link, and "Annuleren" under them. The sheet leaves out what only the list shows: a
+	// description, count, key, switch, colour, tick, heading, the actions after the items and the caption. For the ⋯
+	// menu of a page that stands on its own on a phone, such as an open conversation, whose page passes whether it is on
+	// a phone. Defaults to false.
+	isSheet?: boolean;
 };
 
 // The gap between the trigger and the list, in pixels (Base UI places the list in pixels): spacing(s).
@@ -387,57 +386,63 @@ type MenuSheetProps = {
 	onOpenChange?: (open: boolean) => void;
 };
 
-// The actions as a sheet from the bottom of a phone (Base UI's Drawer, as Modal's sheet): each a large row that does
-// its action and closes the sheet, then "Annuleren". A finger drags it down to close it, as do Escape and a tap beside
-// it.
+// The items as a sheet from the bottom (Base UI's Drawer, as Modal's sheet on a phone): each a large row that does its
+// action or goes to its page and closes the sheet, then "Annuleren". A finger drags it down to close it, as do Escape
+// and a tap beside it.
 const MenuSheet = ({
 	items,
 	trigger,
 	label,
 	open,
 	onOpenChange,
-}: MenuSheetProps) => (
-	<Drawer.Root
-		open={open}
-		onOpenChange={onOpenChange}
-	>
-		<Drawer.Trigger render={trigger} />
-		<Drawer.Portal>
-			<Drawer.Backdrop className="menu-sheet-backdrop" />
-			<Drawer.Viewport className="menu-sheet-viewport">
-				<Drawer.Popup
-					className="menu-sheet"
-					data-colorset="white"
-					aria-label={label}
-				>
-					{items.map((item) => (
+}: MenuSheetProps) => {
+	const actions = useRef<Drawer.Root.Actions>(null);
+
+	return (
+		<Drawer.Root
+			open={open}
+			onOpenChange={onOpenChange}
+			actionsRef={actions}
+		>
+			<Drawer.Trigger render={trigger} />
+			<Drawer.Portal>
+				<Drawer.Backdrop className="menu-sheet-backdrop" />
+				<Drawer.Viewport className="menu-sheet-viewport">
+					<Drawer.Popup
+						className="menu-sheet"
+						data-colorset="white"
+						aria-label={label}
+					>
+						{items.map((item) => (
+							<Interactive
+								key={item.label}
+								className={classNames('menu-sheet-item', item.isDanger && 'is-danger')}
+								url={item.url}
+								disabled={item.disabled}
+								// Closes the sheet itself, a link too: Base UI's close button would give a link the role of a button.
+								onClick={(event) => {
+									item.onClick?.(event);
+									actions.current?.close();
+								}}
+							>
+								{item.icon && <Icon name={item.icon} />}
+								{item.label}
+							</Interactive>
+						))}
 						<Drawer.Close
-							key={item.label}
 							render={(
 								<Interactive
-									className={classNames('menu-sheet-item', item.isDanger && 'is-danger')}
-									disabled={item.disabled}
-									onClick={item.onClick}
+									className="menu-sheet-cancel"
+									value="Annuleren"
 								/>
 							)}
-						>
-							{item.icon && <Icon name={item.icon} />}
-							{item.label}
-						</Drawer.Close>
-					))}
-					<Drawer.Close
-						render={(
-							<Interactive
-								className="menu-sheet-cancel"
-								value="Annuleren"
-							/>
-						)}
-					/>
-				</Drawer.Popup>
-			</Drawer.Viewport>
-		</Drawer.Portal>
-	</Drawer.Root>
-);
+						/>
+					</Drawer.Popup>
+				</Drawer.Viewport>
+			</Drawer.Portal>
+		</Drawer.Root>
+	);
+};
 
 // Base UI's Menu handles arrow-key focus, typing a letter to jump to an item, and keeping the list on the screen: a
 // list that has no room below its trigger, such as one opened from the bottom of a phone, opens above it.
@@ -453,11 +458,9 @@ const Menu = ({
 	onValueChange,
 	onOpenChange,
 	isAtPointer = false,
-	isSheetOnPhone = false,
+	isSheet = false,
 }: MenuProps) => {
-	const isPhone = useMediaQuery(PHONE_QUERY);
-
-	if (isSheetOnPhone && isPhone) {
+	if (isSheet) {
 		return (
 			<MenuSheet
 				items={items}
