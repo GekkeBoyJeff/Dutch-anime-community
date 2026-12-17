@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { EMPTY_CON_DRAFT, EMPTY_EVENT_DRAFT } from '@/data/events/eventDraft';
-import { formatDate, getDutchDay } from '@/lib/formatDates';
+import { getDutchDay, getDutchTime } from '@/lib/formatDates';
 import { demoImage } from '@/materials/basics/Media/Media.stories';
 import { getConDates } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
 import { CON_DRAFT } from '@/materials/dashboard/events/ConPlanning/ConPlanning.stories';
@@ -34,7 +34,7 @@ const meta: Meta<typeof EventPreview> = {
 			name: MEETUP.event.name,
 			shortDescription: MEETUP.event.short_description ?? '',
 			date: getDutchDay(MEETUP.startsAt),
-			startTime: formatDate(MEETUP.startsAt, 'time'),
+			startTime: getDutchTime(MEETUP.startsAt),
 			place: MEETUP.event.place ?? '',
 			hasLimit: true,
 			limit: MEETUP.event.signup_limit,

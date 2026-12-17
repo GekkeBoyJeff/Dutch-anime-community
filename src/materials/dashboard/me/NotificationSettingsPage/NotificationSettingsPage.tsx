@@ -51,6 +51,11 @@ const KINDS: KindRow[] = [
 		description: 'Als er een is voor jou',
 	},
 	{
+		kind: 'forms',
+		label: 'Formulieren',
+		description: 'Een nieuw formulier van de site',
+	},
+	{
 		kind: 'mail',
 		label: 'Mail',
 		description: 'Nieuwe mail, ook antwoorden op een formulier',
@@ -63,10 +68,11 @@ const NotificationSettingsPage = () => {
 	const device = useQuery(pushDeviceQuery());
 	const savePushChoice = useSavePushChoice();
 	const subscribe = useSubscribeToPush();
-	// Only who may open "Berichten › Mail" or "Berichten › Formulieren" hears about new mail: that of their mailboxes, and
-	// what a visitor writes back by mail to a form.
-	const canReadMail = !isClosedToViewer(dashboard, MAIL_URL) || !isClosedToViewer(dashboard, FORMS_URL);
-	const visibleKinds = KINDS.filter((item) => item.kind !== 'mail' || canReadMail);
+	// Only who may open "Berichten › Formulieren" hears about a new form. Only who may open "Berichten › Mail" or
+	// "Formulieren" hears about new mail: that of their mailboxes, and what a visitor writes back by mail to a form.
+	const canReadForms = !isClosedToViewer(dashboard, FORMS_URL);
+	const canReadMail = !isClosedToViewer(dashboard, MAIL_URL) || canReadForms;
+	const visibleKinds = KINDS.filter((item) => (item.kind !== 'forms' || canReadForms) && (item.kind !== 'mail' || canReadMail));
 
 	// Turning a kind on also turns push on for this device when it gets none yet, in the same click: only a click may ask
 	// the browser for permission. The choice is saved however that ends.

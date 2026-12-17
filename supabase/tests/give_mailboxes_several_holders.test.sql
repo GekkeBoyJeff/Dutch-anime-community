@@ -170,7 +170,7 @@ as $$
 	select coalesce(string_agg(member.discord_handle, ', ' order by member.discord_handle), 'nobody')
 	from public.notifications as notification
 	join public.members as member on member.id = notification.member_id
-	where notification.body = mail_subject and member.discord_handle like 'gh\_%';
+	where notification.body like '% · ' || mail_subject and member.discord_handle like 'gh\_%';
 $$;
 
 -- Which test people may hold a mailbox, in alphabetical order.
