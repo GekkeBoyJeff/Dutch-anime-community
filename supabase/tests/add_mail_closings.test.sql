@@ -1,13 +1,14 @@
 -- pgTAP tests for the closings of answers (migration add_mail_closings): that there is one closing for everyone, which
 -- everyone who answers reads and only a web developer changes; that a member who answers writes and reads only their
--- own; that count_own_mail_closings() is for the web developers alone; that list_answer_writers() names only who wrote
+-- own; that list_own_mail_closing_members() is for the web developers alone, and list_mailbox_holders() for them and the
+-- Oyabun ("Bekijk als"); that list_answer_writers() names only who wrote
 -- an answer the caller may read; that reply_to_message() stores the closing of an answer; and that removing a site
 -- account removes the member's own closing. Everything runs in one transaction that is rolled back at the end; it makes
 -- its own people, mailboxes and mail.
 
 begin;
 
-select plan(33);
+select plan(35);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
@@ -250,7 +251,7 @@ select throws_ok(
 
 
 -- ---------------------------------------------------------------------------------------------------
--- 3. How many use their own (3)
+-- 3. Who uses their own, and whose name the preview shows (5)
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('mc_oyabun');
@@ -258,10 +259,21 @@ select lives_ok(
 	format($$ insert into public.mail_closings (member_id, body) values (%s, '<p>Groet van de Oyabun</p>') $$, pg_temp.member_id('mc_oyabun')),
 	'the Oyabun writes their own closing too'
 );
-select throws_ok($$ select public.count_own_mail_closings() $$, '42501', null, 'but does not count the own closings');
+select throws_ok($$ select * from public.list_own_mail_closing_members() $$, '42501', null, 'but does not list who uses their own');
+select isnt_empty(
+	format($$ select 1 from public.list_mailbox_holders() where id = %s $$, pg_temp.member_id('mc_holder')),
+	'the Oyabun lists the members who may hold a mailbox, to see DAC''s closing with their name'
+);
+
+select pg_temp.sign_in('mc_holder');
+select throws_ok($$ select * from public.list_mailbox_holders() $$, '42501', null, 'a holder does not');
 
 select pg_temp.sign_in('mc_developer');
-select is(public.count_own_mail_closings(), 1, 'a web developer counts the members whose answers get their own: not one switched back to DAC''s');
+select results_eq(
+	$$ select name from public.list_own_mail_closing_members() $$,
+	$$ values ('Name Surname 4') $$,
+	'a web developer lists the members whose answers get their own: not one switched back to DAC''s'
+);
 
 
 -- ---------------------------------------------------------------------------------------------------

@@ -4,98 +4,126 @@
 
 	display: contents;
 
-	.mail-closing-section {
+	.mail-closing-settings {
 		display: flex;
 		flex-direction: column;
-		gap: spacing(s);
 
-		@include bp(desktop, true) {
-			padding-block-start: spacing(l);
-			border-block-start: $line solid $border;
+		> .stack {
+			flex: 1;
 		}
 
-		> .title {
-			color: $color-secondary;
-		}
+		.segmented-control {
+			--segmented-control-item-flex: 1;
 
-		.mail-closing-note {
 			display: flex;
-			align-items: center;
-			gap: spacing(s);
-			color: $color-secondary;
-
-			.icon {
-				flex: none;
-			}
 		}
 
-		.mail-closing-banner {
+		.mail-closing-section {
 			display: flex;
 			flex-direction: column;
-			align-items: flex-start;
 			gap: spacing(s);
-			padding-block-start: spacing(m);
-			border-block-start: $line dashed $border-strong;
 
-			.media {
-				inline-size: var(--mail-closing-banner-width);
-				aspect-ratio: var(--mail-closing-banner-ratio);
+			.rich-text-field {
+				--rich-text-field-media-width: var(--mail-closing-banner-width);
+				--rich-text-field-media-ratio: var(--mail-closing-banner-ratio);
 			}
 
-			.mail-closing-banner-text {
-				display: flex;
-				align-items: center;
-				gap: spacing(xs);
+			@include bp(desktop, true) {
+				padding-block-start: spacing(l);
+				border-block-start: $line solid $border;
+			}
+
+			> .title {
 				color: $color-tertiary;
-				font-weight: $weight-regular;
 			}
-		}
 
-		.mail-closing-name-steps {
-			border-radius: $rounded-s;
-			box-shadow: inset 0 0 0 $line $border-strong;
-			counter-reset: mail-closing-name-step;
-
-			.mail-closing-name-step {
+			.mail-closing-note {
 				display: flex;
-				flex-wrap: wrap;
-				align-items: baseline;
-				gap: spacing(xs) spacing(s);
-				padding: spacing(m) spacing(l);
-				counter-increment: mail-closing-name-step;
+				align-items: flex-start;
+				gap: spacing(s);
+				color: $color-secondary;
 
-				& + .mail-closing-name-step {
-					border-block-start: $line solid $border;
-				}
-
-				&::before {
-					content: counter(mail-closing-name-step);
-					display: inline-grid;
-					place-items: center;
-					min-inline-size: 1.375rem;
-					padding-inline: spacing(xs);
-					border-radius: $rounded-xs;
-					background-color: $tag;
-					color: $color-secondary;
-					@include type(caption);
-				}
-
-				.mail-closing-name-term {
-					font-weight: $weight-medium;
-				}
-
-				.mail-closing-name-source {
+				.icon {
+					flex: none;
+					margin-block-start: spacing(xs);
 					color: $color-tertiary;
 				}
+
+				strong {
+					color: $color;
+					font-weight: $weight-semibold;
+				}
+			}
+
+
+
+			.mail-closing-name-steps {
+				border-radius: $rounded-s;
+				box-shadow: inset 0 0 0 $line $border-strong;
+				counter-reset: mail-closing-name-step;
+
+				.mail-closing-name-step {
+					display: flex;
+					flex-wrap: wrap;
+					align-items: baseline;
+					gap: spacing(xs) spacing(s);
+					padding: spacing(m) spacing(l);
+					counter-increment: mail-closing-name-step;
+
+					& + .mail-closing-name-step {
+						border-block-start: $line solid $border;
+					}
+
+					&::before {
+						content: counter(mail-closing-name-step);
+						display: inline-grid;
+						place-items: center;
+						min-inline-size: 1.375rem;
+						padding-inline: spacing(xs);
+						border-radius: $rounded-xs;
+						background-color: $tag;
+						color: $color-secondary;
+						@include type(caption);
+					}
+
+					.mail-closing-name-term {
+						font-weight: $weight-medium;
+					}
+
+					.mail-closing-name-source {
+						color: $color-tertiary;
+					}
+				}
 			}
 		}
-	}
 
-	.mail-closing-count {
-		padding: spacing(m) spacing(l);
-		border-radius: $rounded-s;
-		background-color: $card;
-		color: $color-secondary;
+		.mail-closing-count {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			margin-block-start: auto;
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-s;
+			background-color: $card;
+
+			.mail-closing-count-faces {
+				display: flex;
+				flex: none;
+
+				.avatar + .avatar {
+					margin-inline-start: calc(-1 * #{spacing(s)});
+				}
+			}
+
+			.mail-closing-count-text {
+				color: $color-secondary;
+
+				strong {
+					color: $color;
+					font-weight: $weight-semibold;
+				}
+			}
+		}
 	}
 
 	.mail-closing-preview {
@@ -124,17 +152,30 @@
 				align-items: center;
 				gap: spacing(s);
 				color: $color-secondary;
+				font-weight: $weight-semibold;
 			}
 
 			.mail-closing-preview-view-as {
 				display: flex;
 				align-items: center;
 				gap: spacing(s);
+				padding-inline-start: spacing(m);
+				border-radius: $rounded-xs;
+				background-color: $background;
+				box-shadow: $shadow-small;
 
 				.mail-closing-preview-view-as-label {
 					flex: none;
 					color: $color-tertiary;
-					font-weight: $weight-regular;
+				}
+
+				.avatar {
+					flex: none;
+				}
+
+				.select {
+					padding-inline-start: 0;
+					background-color: transparent;
 				}
 			}
 		}
@@ -198,7 +239,7 @@
 				border-inline-start: $line-strong solid $action;
 				border-start-end-radius: $rounded-xs;
 				border-end-end-radius: $rounded-xs;
-				background-color: $tint-yellow;
+				background-color: color-mix(in srgb, #{$tint-yellow} 55%, #{$background});
 				overflow-wrap: anywhere;
 
 				> .tag {

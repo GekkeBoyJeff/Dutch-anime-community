@@ -2758,7 +2758,6 @@ export type Database = {
           subject: string
         }[]
       }
-      count_own_mail_closings: { Args: never; Returns: number }
       count_staff: { Args: { target_event?: number }; Returns: number }
       create_convention_edition: {
         Args: {
@@ -2891,6 +2890,14 @@ export type Database = {
           id: number
           name: string
           rank: Database["public"]["Enums"]["member_rank"]
+        }[]
+      }
+      list_own_mail_closing_members: {
+        Args: never
+        Returns: {
+          avatar_url: string
+          id: number
+          name: string
         }[]
       }
       list_own_mailboxes: {
