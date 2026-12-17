@@ -53,12 +53,15 @@ export type ContactFormField = {
 	isWide?: boolean;
 };
 
-// What the form holds: its fields as data, the line about your data, and the button. The form sends itself to the
-// Oyabun under Berichten, so its fields must include `name`, `email`, `topic` (a choice whose values are the topics:
-// 'contact', 'cons', 'partners', 'pers', 'help_mee'), `subject` (a line of text, the title of the message in Berichten)
-// and `message`, and may include `discord_handle` (the sender's Discord name, which Berichten shows with the form). Any
-// other field goes along under its label and shows in Berichten as a row of its own.
+// What the form holds: its name for Berichten, its fields as data, the line about your data, and the button. The form
+// sends itself to the Oyabun under Berichten, so its fields must include `name`, `email`, `topic` (a choice whose
+// values are the topics: 'contact', 'cons', 'partners', 'pers', 'help_mee'), `subject` (a line of text, the title of
+// the message in Berichten) and `message`, and may include `discord_handle` (the sender's Discord name, which Berichten
+// shows with the form). Any other field goes along under its label and shows in Berichten as a row of its own.
 export type ContactFormContent = {
+	// Its name in "Berichten › Formulieren" ("Help mee"), which a message takes along so the form is known again on
+	// another page; the visitor does not see it. Defaults to none: a message then keeps no form name.
+	name?: string;
 	// The fields, in order.
 	fields: ContactFormField[];
 	// The line under the fields, about what happens with your data. May contain a link: 'Meer in de
@@ -86,7 +89,8 @@ export type ContactFormProps = {
 	// The head (see SectionHeadProps): the word from the menu that leads to this page ('Contact'), one sentence with a
 	// full stop ('Stuur ons een bericht.') and an intro under it.
 	heading: SectionHeadProps;
-	// The form: its fields, the line about your data and the text on the button (see ContactFormContent).
+	// The form: its name for Berichten, its fields, the line about your data and the text on the button (see
+	// ContactFormContent).
 	form: ContactFormContent;
 	// The other ways to reach DAC, beside the form. Defaults to none.
 	items?: ContactFormContact[];
@@ -249,6 +253,7 @@ const ContactForm = ({
 				page: window.location.pathname,
 				fields: listExtraFields(form.fields, values),
 				website: trapRef.current?.value ?? '',
+				form_name: form.name,
 			});
 
 			if (error?.code === TOO_MANY_FORMS) {

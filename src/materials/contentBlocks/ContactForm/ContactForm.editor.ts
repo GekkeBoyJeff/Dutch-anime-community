@@ -139,6 +139,13 @@ export const contactFormEditor: BlockEditor = {
 			title: 'Formulier',
 			fields: [
 				{
+					kind: 'text',
+					path: 'form.name',
+					label: 'Naam van het formulier',
+					max: 80,
+					hint: 'Alleen voor Berichten: zo herken je het formulier, ook als het verhuist. De bezoeker ziet hem niet.',
+				},
+				{
 					kind: 'list',
 					path: 'form.fields',
 					label: 'Velden',
