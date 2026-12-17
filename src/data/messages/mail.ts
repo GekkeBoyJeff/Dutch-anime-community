@@ -7,7 +7,8 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { mailOrganisationsQuery } from '@/data/cons/contacts';
 import type { MailOrganisation } from '@/data/cons/contacts';
-import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findPreviewAuthor, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
+import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findAnswerAuthor, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
+import type { ConversationMailRow } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { combineQueries } from '@/lib/combineQueries';
@@ -46,6 +47,18 @@ export type MailConversation = {
 
 // The newest conversations the page loads; the Filter, the archive and the search work on these in the browser.
 const CONVERSATION_LIMIT = 300;
+
+// Who wrote an answer, before its text in the list of conversations: "Jij" for the signed-in member, else the first
+// name of who wrote it ("Bram"), or "DAC" when the answer has no writer any more.
+const findPreviewAuthor = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): string => {
+	if (answer.sent_by === ownMemberId) {
+		return 'Jij';
+	}
+
+	const author = findAnswerAuthor(answer, writers);
+
+	return author.split(/\s+/)[0] ?? author;
+};
 
 const loadMail = async (ownMemberId: number) => {
 	const supabase = getSupabase();
