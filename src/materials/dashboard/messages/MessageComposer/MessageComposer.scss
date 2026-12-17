@@ -259,13 +259,15 @@
 		border-block-start: 0;
 
 		@include bp(tablet) {
+			overflow: hidden;
+			border: $line solid $border-strong;
 			border-radius: $card-radius;
-			box-shadow: inset 0 0 0 $line $border-strong;
 		}
 
 		.message-composer-box {
 			flex: 1;
 			min-block-size: 0;
+			overflow-y: auto;
 			border-radius: 0;
 			background: none;
 			box-shadow: none;
@@ -274,10 +276,15 @@
 				@include bp(tablet) {
 					padding-inline-start: spacing(xl);
 				}
+
+				.message-composer-label {
+					inline-size: 5.25rem;
+				}
 			}
 
 			> .rich-text-field {
-				flex: 1;
+				flex: none;
+				min-block-size: 3lh;
 				max-block-size: none;
 				padding: spacing(l) spacing(l) spacing(xs);
 
@@ -299,9 +306,12 @@
 			}
 
 			.message-composer-tools {
+				position: sticky;
+				inset-block-end: 0;
 				margin-block-start: auto;
 				padding: spacing(s) spacing(m) spacing(m);
 				border-block-start: $line solid $border;
+				background-color: $background;
 
 				@include bp(tablet) {
 					padding: spacing(s) spacing(l) spacing(m);

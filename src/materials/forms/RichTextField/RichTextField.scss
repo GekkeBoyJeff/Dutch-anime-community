@@ -24,7 +24,11 @@
 
 		&.is-empty::before {
 			content: attr(data-placeholder);
+			display: block;
+			overflow: hidden;
 			color: $color-tertiary;
+			text-overflow: ellipsis;
+			white-space: nowrap;
 			pointer-events: none;
 		}
 

@@ -151,8 +151,8 @@ export type MessageConversationProps = {
 	contactName?: string;
 	// The address of who it is with, where an answer goes.
 	contactAddress: string;
-	// The address of the mailbox a mail is answered from, which the answer field names. Defaults to none: a form, which
-	// is always answered from contact@.
+	// The address of the mailbox the conversation is answered from, which the answer field names: a mail's, or contact@
+	// for a form. Defaults to none: the answer field names no mailbox.
 	mailboxAddress?: string;
 	// The member whose site account has the address of who it is with, whom a click on the address shows. Defaults to
 	// none: no member has the address, which is then only text.

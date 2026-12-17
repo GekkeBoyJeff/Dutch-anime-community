@@ -23,6 +23,7 @@ import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
@@ -91,6 +92,13 @@ const CLOSING_LABELS: Record<PickableClosing, string> = {
 	everyone: 'Die van DAC',
 	own: 'Mijn eigen',
 	none: 'Geen afsluiting',
+};
+
+// The icon of each closing in its choice: DAC's for everyone, the member's own, or none.
+const CLOSING_ICONS: Record<PickableClosing, IconName> = {
+	everyone: 'users',
+	own: 'user',
+	none: 'close',
 };
 
 // The heading of the choice of a closing, and the name of its button for a screen reader.
@@ -362,6 +370,7 @@ const ComposerClosingPicker = ({
 
 				return {
 					label: CLOSING_LABELS[other],
+					icon: CLOSING_ICONS[other],
 					description: text ? toClosingLine(text) : NO_CLOSING_TEXT,
 				};
 			})}

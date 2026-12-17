@@ -561,7 +561,8 @@ const MailPage = () => {
 								isNew: conversation.isUnread,
 							};
 						})}
-						openId={open?.id}
+						// While a new mail is open in its place, no conversation in the list is marked as open.
+						openId={isNewMailOpen ? undefined : open?.id}
 						hasOpen={isOpenAlone}
 						pageUrl={MAIL_URL}
 						conversation={open && {
