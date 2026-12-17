@@ -49,6 +49,7 @@ const buildMailChoices = (mailboxes: { id: number; address: string }[]): FilterC
 		items: mailboxes.map((mailbox) => ({
 			value: `mailbox-${mailbox.id}`,
 			label: mailbox.address,
+			chip: formatMailboxName(mailbox.address),
 			matches: (conversation) => conversation.mailbox_id === mailbox.id,
 		})),
 	};

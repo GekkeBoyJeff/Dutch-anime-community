@@ -203,6 +203,41 @@
 		}
 	}
 
+	&.is-small {
+		gap: spacing(m);
+
+		.checkbox {
+			inline-size: 1.25rem;
+			block-size: 1.25rem;
+			border-radius: 0.375rem;
+		}
+
+		.checkbox-text {
+			.checkbox-label {
+				@include type(small);
+				font-weight: $weight-medium;
+			}
+
+			.checkbox-description {
+				@include type(caption);
+				color: $color-tertiary;
+				font-weight: $weight-regular;
+			}
+		}
+
+		.checkbox-detail {
+			@include type(caption);
+			color: $color-tertiary;
+			font-weight: $weight-regular;
+		}
+
+		&.is-row {
+			min-block-size: 0;
+			padding: spacing(s) spacing(m);
+			border-radius: $rounded-xs;
+		}
+	}
+
 	&.is-card {
 		@include choice-card('.checkbox');
 

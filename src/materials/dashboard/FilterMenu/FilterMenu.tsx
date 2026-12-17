@@ -2,27 +2,36 @@
 
 // FilterMenu is the "Filter" button above a dashboard list and the choices it opens: a search over them, the choices in
 // sections, each with how many rows it matches, and "Filter wissen"; under the button each chosen one stands as a chip
-// that takes it off again. On a phone the choices open as a sheet from the bottom, whose button says how many rows they
-// leave.
+// that takes it off again. The button counts the chosen ones. On a phone the button is a round icon and the choices
+// open as a sheet from the bottom, without the search, whose button says how many rows they leave.
 
 import { useState } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import Button from '@/materials/basics/Button/Button';
-import Pill from '@/materials/basics/Pill/Pill';
+import { classNames } from '@/lib/classNames';
+import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Popover from '@/materials/components/Popover/Popover';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import type { CheckboxOption } from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
+// One choice: a checkbox with how many rows it matches as its detail, and the text of its chip.
+export type FilterMenuChoice = CheckboxOption & {
+	// The text of its chip under the button, when that is shorter than its label ("info@" for a whole mail address).
+	// Defaults to the label.
+	chip?: string;
+};
+
 // One section of choices, such as the mailboxes.
 export type FilterMenuSection = {
 	// The heading over the section ("Mailbox").
 	heading: string;
-	// Its choices, each with how many rows it matches as its detail. Their values are unique across all sections.
-	items: CheckboxOption[];
+	// Its choices. Their values are unique across all sections.
+	items: FilterMenuChoice[];
 };
 
 export type FilterMenuProps = {
@@ -64,6 +73,7 @@ const FilterMenu = ({
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const allItems = sections.flatMap((section) => section.items);
 	const chosenItems = allItems.filter((item) => value.includes(item.value));
+	const isChosen = chosenItems.length > 0;
 
 	// Each section's group sees only its own choices; what it ticks replaces those, and the choices of the other sections
 	// stay.
@@ -79,36 +89,38 @@ const FilterMenu = ({
 				open={isOpen}
 				onOpenChange={setIsOpen}
 				trigger={(
-					<Pill
-						value="Filter"
-						icon="filter"
-						count={chosenItems.length > 0 ? chosenItems.length : undefined}
-						isCountApart
-					/>
+					<Interactive
+						className={classNames('filter-menu-button', isChosen && 'is-active')}
+						ariaLabel={isChosen ? `Filter, ${chosenItems.length} gekozen` : 'Filter'}
+					>
+						<Icon name="list-filter" />
+						<span className="filter-menu-button-value">Filter</span>
+						{isChosen && (
+							<Tag
+								value={String(chosenItems.length)}
+								tone="count"
+							/>
+						)}
+					</Interactive>
 				)}
 				title="Filter"
+				variant="list"
 				confirmLabel={isPhone ? `Laat ${resultCount} zien` : undefined}
 				cancelLabel=""
 				onConfirm={() => setIsOpen(false)}
-				action={chosenItems.length > 0
-					? {
-						value: 'Filter wissen',
-						variant: 'text',
-						size: 'small',
-						onClick: () => onValueChange([]),
-					}
-					: undefined}
 				className="filter-menu-panel"
 			>
-				<TextInput
-					type="search"
-					icon="search"
-					size="small"
-					placeholder={searchPlaceholder}
-					aria-label={searchPlaceholder}
-					value={query}
-					onChange={(change) => setQuery(change.target.value)}
-				/>
+				{!isPhone && (
+					<TextInput
+						type="search"
+						icon="search"
+						size="small"
+						placeholder={searchPlaceholder}
+						aria-label={searchPlaceholder}
+						value={query}
+						onChange={(change) => setQuery(change.target.value)}
+					/>
+				)}
 				{findMatchingSections(sections, query).map((section) => (
 					<div
 						key={section.heading}
@@ -124,27 +136,39 @@ const FilterMenu = ({
 							items={section.items}
 							value={value.filter((chosen) => section.items.some((item) => item.value === chosen))}
 							onValueChange={(sectionValue) => handleSectionChange(section, sectionValue)}
+							variant="row"
+							size="small"
 						/>
 					</div>
 				))}
+				{(isChosen || isPhone) && (
+					<div className="filter-menu-foot">
+						<Interactive
+							className="filter-menu-clear"
+							value="Filter wissen"
+							onClick={() => onValueChange([])}
+						/>
+					</div>
+				)}
 			</Popover>
-			{chosenItems.length > 0 && (
+			{isChosen && (
 				<div className="filter-menu-chosen">
 					{chosenItems.map((item) => (
-						<Pill
+						<Interactive
 							key={item.value}
-							value={getChoiceText(item)}
-							icon="close"
-							iconPosition="end"
+							className="filter-menu-chip"
 							ariaLabel={`${getChoiceText(item)} niet meer filteren`}
-							isActive
 							onClick={() => onValueChange(value.filter((chosen) => chosen !== item.value))}
-						/>
+						>
+							{item.chip ?? getChoiceText(item)}
+							<span className="filter-menu-chip-remove">
+								<Icon name="close" />
+							</span>
+						</Interactive>
 					))}
-					<Button
+					<Interactive
+						className="filter-menu-clear"
 						value="Wissen"
-						variant="text"
-						size="small"
 						onClick={() => onValueChange([])}
 					/>
 				</div>

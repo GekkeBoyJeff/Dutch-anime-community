@@ -16,7 +16,7 @@
 		@include popup-enter-exit(0.96, $duration: $speed-fast);
 
 		.popover-head {
-			display: flex;
+			display: var(--popover-head-display, flex);
 			align-items: center;
 			gap: spacing(m);
 
@@ -57,7 +57,7 @@
 	&.is-list {
 		.popover-popup {
 			gap: spacing(xs);
-			inline-size: var(--anchor-width);
+			inline-size: var(--popover-list-width, var(--anchor-width));
 			padding: spacing(s);
 
 			.popover-head {

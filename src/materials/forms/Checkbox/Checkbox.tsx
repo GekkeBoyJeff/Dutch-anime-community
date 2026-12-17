@@ -23,6 +23,10 @@ import Icon from '@/materials/basics/Icon/Icon';
 // around it, a firm ink line once it is ticked, like RadioGroup's card. The whole card can be tapped.
 export type CheckboxVariant = 'default' | 'row' | 'card';
 
+// How large a checkbox with a label is: default, or small for a dense popup such as the Filter of a list, with smaller
+// type and less room around a row.
+export type CheckboxSize = 'default' | 'small';
+
 export type CheckboxProps = {
 	// The key the checkbox is submitted under in a form; a CheckboxGroup passes it. Defaults to none.
 	name?: string;
@@ -41,6 +45,8 @@ export type CheckboxProps = {
 	disabled?: boolean;
 	// The look of a checkbox with a label (see CheckboxVariant). Defaults to default.
 	variant?: CheckboxVariant;
+	// How large a checkbox with a label is (see CheckboxSize). Defaults to default.
+	size?: CheckboxSize;
 	// The text beside the box; leave it out for just the box. Defaults to none.
 	label?: string;
 	// A line under the label; on a disabled row, why it cannot be selected. Defaults to none.
@@ -62,6 +68,7 @@ const Checkbox = ({
 	value,
 	disabled,
 	variant = 'default',
+	size = 'default',
 	label,
 	description,
 	detail,
@@ -116,7 +123,7 @@ const Checkbox = ({
 	}
 
 	return (
-		<label className={classNames('checkbox-field', `is-${variant}`, className)}>
+		<label className={classNames('checkbox-field', `is-${variant}`, size !== 'default' && `is-${size}`, className)}>
 			{box}
 			<span className="checkbox-text">
 				<span className="checkbox-label">{label}</span>
