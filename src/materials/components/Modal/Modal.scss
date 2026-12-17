@@ -1,13 +1,5 @@
 .modal-backdrop {
 	@include overlay-backdrop;
-
-	@include bp(tablet, true) {
-		opacity: calc(1 - var(--drawer-swipe-progress, 0));
-
-		&[data-swiping] {
-			transition: none;
-		}
-	}
 }
 
 .modal-viewport {
@@ -32,10 +24,7 @@
 	}
 
 	@include bp(tablet, true) {
-		justify-content: flex-end;
-		padding-block: spacing(3xl) var(--drawer-keyboard-inset, 0px);
-		padding-inline: 0;
-		overflow: hidden;
+		@include bottom-sheet-viewport;
 
 		&::before,
 		&::after {
@@ -124,25 +113,7 @@
 
 	&.is-sheet {
 		max-inline-size: none;
-		max-block-size: 100%;
-		padding: spacing(m) spacing(l) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		border-end-start-radius: 0;
-		border-end-end-radius: 0;
-		box-shadow: 0 calc(100vh + #{$rounded-m}) 0 100vh $background;
-		transition: transform $speed $ease;
-
-		&::before {
-			content: '';
-			display: block;
-			inline-size: 2rem;
-			block-size: 0.25rem;
-			margin-inline: auto;
-			margin-block-end: spacing(l);
-			border-radius: $rounded-full;
-			background-color: $border-strong;
-		}
+		@include bottom-sheet;
 
 		.modal-head {
 			.button {
@@ -157,12 +128,6 @@
 			.button {
 				inline-size: 100%;
 			}
-		}
-
-		&[data-starting-style],
-		&[data-ending-style] {
-			opacity: 1;
-			transform: translateY(100%);
 		}
 	}
 
