@@ -1,6 +1,8 @@
 // FileList is files as rows or tiles: each with a file icon, its name as the button that opens it, a line under it (its
 // size, who added it and when, or that it is being fetched), a tag, a button that saves it, a cross that takes it out
 // and a ⋯ menu, such as the documents of a convention or the files that came with a mail.
+// A consumer that shows tiles on a surface of its own colour sets --file-list-tile-background and
+// --file-list-tile-outline (a box-shadow); not set, a tile is the card colour with a thin line.
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
