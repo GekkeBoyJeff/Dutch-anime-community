@@ -3,11 +3,14 @@
 // Edge Function mail-sync keeps them in step with the mailboxes on the mail server every minute, both ways, and the
 // database puts each mail in its conversation. The conversation of a form lives in "Formulieren" (forms.ts), not here.
 
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 
+import { mailOrganisationsQuery } from '@/data/cons/contacts';
+import type { MailOrganisation } from '@/data/cons/contacts';
 import { CONVERSATION_MAIL_COLUMNS, findContact, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { combineQueries } from '@/lib/combineQueries';
 import { removeTopicMarker } from '@/lib/messages/messageTopics';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
 import type { ConversationItem, ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
@@ -34,6 +37,8 @@ export type MailConversation = {
 	isUnread: boolean;
 	// Its mails, oldest first.
 	items: ConversationItem[];
+	// The organisation of the cons its address belongs to (useMailFrame). Undefined for none.
+	organisation?: string;
 };
 
 // The newest conversations the page loads; the Filter, the archive and the search work on these in the browser.
@@ -102,6 +107,60 @@ export const mailQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'mail'],
 	queryFn: () => loadMail(ownMemberId),
 });
+
+// What the frame of "Berichten › Mail" gives its page.
+export type MailFrame = {
+	mailboxes: {
+		id: number;
+		address: string;
+	}[];
+	conversations: MailConversation[];
+	organisations: MailOrganisation[];
+	// Every address the search knows, with the name behind it ('' for none).
+	knownAddresses: Map<string, string>;
+};
+
+// The frame of "Berichten › Mail": its mailboxes and conversations, each with its address in lower case and the
+// organisation of the cons that address belongs to; the organisations; and every address it knows with the name behind
+// it (of a con's contact, else of who wrote), for the search. The page waits for the organisations too, so its rows
+// enter with their organisation, but it does not fail with them: without them the search finds addresses and mails.
+export const useMailFrame = (ownMemberId: number) => {
+	const mail = useQuery(mailQuery(ownMemberId));
+	const organisations = useQuery(mailOrganisationsQuery());
+	const organisationList: MailOrganisation[] = organisations.data ?? [];
+	const organisationByAddress = new Map<string, string>();
+	const knownAddresses = new Map<string, string>();
+
+	for (const organisation of organisationList) {
+		for (const entry of organisation.addresses) {
+			organisationByAddress.set(entry.address, organisation.name);
+			knownAddresses.set(entry.address, entry.name);
+		}
+	}
+
+	const conversations: MailConversation[] = (mail.data?.conversations ?? []).map((conversation) => {
+		const address = conversation.contact_address.toLowerCase();
+
+		if (!knownAddresses.has(address)) {
+			knownAddresses.set(address, conversation.contact_name ?? '');
+		}
+
+		return {
+			...conversation,
+			contact_address: address,
+			organisation: organisationByAddress.get(address),
+		};
+	});
+
+	const frame: MailFrame = {
+		mailboxes: mail.data?.mailboxes ?? [],
+		conversations,
+		organisations: organisationList,
+		knownAddresses,
+	};
+
+	return combineQueries([mail], frame, [organisations]);
+};
 
 // Marks the mail that came in to a conversation read when it opens, so its dot and the count beside "Mail" go. mail-sync
 // marks it read in the mailbox too.

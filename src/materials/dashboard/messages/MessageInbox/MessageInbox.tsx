@@ -1,12 +1,14 @@
 // MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with
-// its chosen filters and, on the right, the archive with how much is in it; the list; and the open conversation beside
-// it. The search over it stands in the page's header. On a computer the list and the conversation fill the rest of the
+// its chosen filters and, on the right, the archive with how much is in it; what the search narrowed the list to, such
+// as an organisation; the list; and the open conversation beside it. The search over it stands in the page's header. On a computer the list and the conversation fill the rest of the
 // screen's height, each scrolling on its own. On a phone and a tablet the list and the open conversation are each the
 // whole page: ?id= in the address says which one is open, and the conversation then fills the screen above the tab bar.
 
 import { classNames } from '@/lib/classNames';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Pill from '@/materials/basics/Pill/Pill';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FilterMenu from '@/materials/dashboard/FilterMenu/FilterMenu';
@@ -23,11 +25,22 @@ export type InboxArchive = {
 	onOpenChange: (open: boolean) => void;
 };
 
+// What the search narrowed the list to, above it: an organisation with its addresses, or one address with its name, and
+// what the list then holds ("6 mails, ook uit Archief").
+export type InboxSummary = {
+	icon: IconName;
+	title: string;
+	text: string;
+	caption: string;
+};
+
 export type MessageInboxProps = {
 	// The Filter button above the list and its choices.
 	filter: FilterMenuProps;
 	// The archive at the right of the filter.
 	archive: InboxArchive;
+	// What the search narrowed the list to, above it. Defaults to none: the list is the inbox or the archive.
+	summary?: InboxSummary;
 	// What the inbox says when no message is in the list or matches the search and the filter.
 	emptyText: string;
 	// The conversations that the archive's choice, the search and the filter leave, newest first.
@@ -45,6 +58,7 @@ export type MessageInboxProps = {
 const MessageInbox = ({
 	filter,
 	archive,
+	summary,
 	emptyText,
 	items,
 	openId,
@@ -81,6 +95,18 @@ const MessageInbox = ({
 					}}
 					className="message-inbox-list"
 				>
+					{summary && (
+						<div className="message-inbox-summary">
+							<div className="message-inbox-summary-card">
+								<Icon name={summary.icon} />
+								<div className="message-inbox-summary-text">
+									<p className="body is-small message-inbox-summary-title">{summary.title}</p>
+									<p className="body is-caption message-inbox-summary-line">{summary.text}</p>
+								</div>
+							</div>
+							<p className="body is-caption message-inbox-summary-caption">{summary.caption}</p>
+						</div>
+					)}
 					<MessageList
 						pageUrl={pageUrl}
 						selectedId={openId}

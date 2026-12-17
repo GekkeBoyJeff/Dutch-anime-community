@@ -1,5 +1,6 @@
 // Storybook stories for MessageInbox: the inbox of "Berichten › Formulieren" with three forms in the inbox, one of them
-// not read yet, the Filter with its topics and one form in the archive, the first one open beside the list (Default). Mock Service Worker answers the
+// not read yet, the Filter with its topics and one form in the archive, the first one open beside the list (Default);
+// and the list narrowed to one organisation by the search, with its addresses above it (Narrowed). Mock Service Worker answers the
 // closing that the answer field of the open form shows.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -162,3 +163,14 @@ export default meta;
 type Story = StoryObj<typeof MessageInbox>;
 
 export const Default: Story = {};
+
+export const Narrowed: Story = {
+	args: {
+		summary: {
+			icon: 'users',
+			title: 'Voorbeeldcon',
+			text: 'organisatie@example.com en planning@example.com',
+			caption: '3 mails, ook uit Archief',
+		},
+	},
+};

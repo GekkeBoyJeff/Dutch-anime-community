@@ -1,5 +1,5 @@
 // Storybook stories for MessageList: three messages, one of them new, one open beside the list with the mailbox it came
-// in at and an answer of DAC as its newest text, and one without a text.
+// in at and an answer of DAC as its newest text, and one without a text from the archive, with its tag.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -51,6 +51,9 @@ export const Default: Story = {
 				sender: 'Name Surname',
 				at: '2026-11-17T09:30:00+01:00',
 				title: 'Vraag over het lidmaatschap',
+				tag: {
+					value: 'Archief',
+				},
 				preview: '',
 				isNew: false,
 			},

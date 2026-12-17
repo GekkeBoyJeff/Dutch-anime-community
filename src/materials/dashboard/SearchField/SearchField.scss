@@ -1,0 +1,142 @@
+.search-field {
+	@include field-control;
+	display: flex;
+	align-items: center;
+	gap: spacing(s);
+	inline-size: 100%;
+	min-inline-size: 0;
+
+	> .icon {
+		flex: none;
+		color: $color-tertiary;
+	}
+
+	.search-field-chip {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: spacing(xs);
+		max-inline-size: 60%;
+		margin-block: calc(-1 * spacing(xs));
+		padding-block: spacing(xs);
+		padding-inline: spacing(s) spacing(xs);
+		border-radius: $rounded-full;
+		background-color: $color;
+		color: $background;
+		white-space: nowrap;
+
+		.search-field-chip-remove {
+			display: inline-flex;
+			border-radius: $rounded-full;
+		}
+	}
+
+	.search-field-input {
+		flex: 1;
+		min-inline-size: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		letter-spacing: inherit;
+		outline: none;
+		appearance: none;
+
+		&::placeholder {
+			color: $color-tertiary;
+		}
+	}
+}
+
+.search-field-results {
+	z-index: $z-popover;
+
+	.search-field-popup {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		inline-size: min(28rem, var(--available-width));
+		max-block-size: min(28rem, var(--available-height));
+		padding: spacing(s);
+		overflow-y: auto;
+		border-radius: $rounded-s;
+		background-color: $background;
+		box-shadow: $shadow-large;
+		color: $color;
+		transform-origin: var(--transform-origin);
+		@include popup-enter-exit(0.96, $duration: $speed-fast);
+
+		.search-field-mark {
+			border-radius: $rounded-xs;
+			background-color: $tint-yellow;
+			color: inherit;
+		}
+
+		.search-field-section {
+			display: flex;
+			flex-direction: column;
+
+			.search-field-heading {
+				padding: spacing(xs) spacing(s);
+				color: $color-tertiary;
+			}
+
+			.search-field-result,
+			.search-field-action {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				padding: spacing(s);
+				border-radius: $rounded-xs;
+				cursor: pointer;
+
+				&[data-highlighted] {
+					background-color: $hover;
+				}
+
+				> .icon {
+					flex: none;
+					color: $color-tertiary;
+				}
+
+				.search-field-result-text {
+					display: flex;
+					flex: 1;
+					flex-direction: column;
+					min-inline-size: 0;
+
+					.search-field-result-title,
+					.search-field-result-line {
+						overflow: hidden;
+						white-space: nowrap;
+						text-overflow: ellipsis;
+					}
+
+					.search-field-result-line {
+						color: $color-tertiary;
+					}
+				}
+
+				.search-field-result-detail {
+					flex: none;
+					color: $color-tertiary;
+				}
+			}
+
+			.search-field-result {
+				.search-field-result-text {
+					.search-field-result-title {
+						font-weight: $weight-medium;
+					}
+				}
+			}
+
+			.search-field-action {
+				border-block-start: $line solid $border;
+				border-radius: 0;
+				color: $color-secondary;
+			}
+		}
+	}
+}

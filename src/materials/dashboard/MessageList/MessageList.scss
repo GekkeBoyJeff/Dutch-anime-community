@@ -47,6 +47,10 @@
 					text-overflow: ellipsis;
 				}
 
+				.tag {
+					flex: none;
+				}
+
 				.message-list-row-mailbox,
 				.message-list-row-time {
 					flex: none;

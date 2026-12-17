@@ -3,33 +3,39 @@
 // MailPage is "Berichten › Mail", at /dashboard/berichten/mail/: the mail of DAC's mailboxes, one conversation per
 // thread, for whoever holds a mailbox and for the web developers. The Filter chooses by mailbox (for whoever may use more
 // than one, who then also sees in the list which mailbox each conversation came in at), by topic, the unread ones and
-// the ones with a file; the archive shows what was put away. The header holds the search over them.
+// the ones with a file; the archive shows what was put away. The search in the header finds organisations of the cons,
+// addresses and mails as you type, through the inbox and the archive, under the field; the list changes only when "Alle
+// … mails" puts every match in it, or a chosen organisation or address narrows it to all of its mail.
 // The Edge Function mail-sync keeps it in step with the mailboxes every minute, both ways (reading, archiving,
 // deleting), and sends the answers. Mail is not forwarded from here.
 
-import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { mailQuery, useDeleteConversation, useMarkMailRead } from '@/data/messages/mail';
-import type { MailConversation } from '@/data/messages/mail';
+import type { MailOrganisation } from '@/data/cons/contacts';
+import { useDeleteConversation, useMailFrame, useMarkMailRead } from '@/data/messages/mail';
+import type { MailConversation, MailFrame } from '@/data/messages/mail';
 import { useChangeMessage } from '@/data/messages/messages';
 import type { MessageChange } from '@/data/messages/messages';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { filterByChoices } from '@/lib/filterByChoices';
 import type { FilterChoiceSection } from '@/lib/filterByChoices';
+import { formatWhen } from '@/lib/formatDates';
+import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import { CLOSING_HEADER_ACTION } from '@/lib/messages/closingHeaderAction';
 import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import { buildTopicChoices } from '@/lib/messages/messageTopics';
 import { NO_SUBJECT } from '@/lib/messages/noSubject';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
+import type { SearchFieldResult, SearchFieldResults } from '@/materials/dashboard/SearchField/SearchField';
 
 // The choices of the Filter: the mailboxes, for whoever may use more than one; the topics; and only the unread ones or
 // the ones with a file.
@@ -61,6 +67,132 @@ const buildMailChoices = (mailboxes: { id: number; address: string }[]): FilterC
 	return [...(mailboxes.length > 1 ? [mailboxSection] : []), buildTopicChoices<MailConversation>(), onlySection];
 };
 
+// What the search narrowed the list to: an organisation of the cons with its addresses, or one address with its name.
+type MailScope = {
+	icon: IconName;
+	title: string;
+	text: string;
+	addresses: string[];
+};
+
+// What choosing in the search does: narrowing the list to an organisation or an address, opening a mail, or putting
+// every mail it found in the list.
+type MailSearchHandlers = {
+	handleScopeChoose: (scope: MailScope) => void;
+	handleConversationChoose: (conversationId: number) => void;
+	handleShowAll: () => void;
+};
+
+// What the search in the header looks through, under "Niets gevonden".
+const SEARCH_REACH = 'Mail zoekt in namen, mailadressen, organisaties, onderwerpen en de tekst, in alle mailboxen die je hebt, ook in Archief.';
+
+// The most addresses and mails the search shows while typing; "Alle … mails" puts every mail it found in the list.
+const SEARCH_SHOWN = 4;
+
+// "1 mail" or "6 mails".
+const formatMailCount = (count: number): string => `${count} ${count === 1 ? 'mail' : 'mails'}`;
+
+// Whether a conversation holds what was typed: who it is with, its subject or the text of a mail.
+const matchesConversation = (conversation: MailConversation, query: string): boolean => matchesSearch(
+	[conversation.contact_name, conversation.contact_address, conversation.subject, ...conversation.items.map((item) => item.text)],
+	query,
+);
+
+// The organisations whose name or an address holds what was typed, each with how many addresses and mails it has.
+const findOrganisationResults = (
+	query: string,
+	organisations: MailOrganisation[],
+	conversations: MailConversation[],
+	onScope: (scope: MailScope) => void,
+): SearchFieldResult[] => {
+	const found = organisations.filter((organisation) => matchesSearch([organisation.name, ...organisation.addresses.map((entry) => entry.address)], query));
+
+	return found.map((organisation) => {
+		const addresses = organisation.addresses.map((entry) => entry.address);
+		const mailCount = conversations.filter((conversation) => addresses.includes(conversation.contact_address)).length;
+
+		return {
+			key: `organisation-${organisation.name}`,
+			icon: 'users',
+			title: organisation.name,
+			text: `${addresses.length} ${addresses.length === 1 ? 'adres' : 'adressen'} · ${formatMailCount(mailCount)}`,
+			detail: 'Organisatie',
+			onClick: () => onScope({
+				icon: 'users',
+				title: organisation.name,
+				text: formatList(addresses),
+				addresses,
+			}),
+		};
+	});
+};
+
+// The addresses (of a con's contacts and of who wrote) whose address or name holds what was typed.
+const findAddressResults = (query: string, knownAddresses: Map<string, string>, onScope: (scope: MailScope) => void): SearchFieldResult[] => {
+	const found = [...knownAddresses].filter(([address, name]) => matchesSearch([address, name], query));
+
+	return found.slice(0, SEARCH_SHOWN).map(([address, name]) => ({
+		key: `address-${address}`,
+		icon: 'at-sign',
+		title: address,
+		text: name || undefined,
+		onClick: () => onScope({
+			icon: 'at-sign',
+			title: address,
+			text: name,
+			addresses: [address],
+		}),
+	}));
+};
+
+// The mails that hold what was typed, the newest first.
+const findMailResults = (found: MailConversation[], onOpen: (conversationId: number) => void): SearchFieldResult[] => found.slice(0, SEARCH_SHOWN).map((conversation) => ({
+	key: `mail-${conversation.id}`,
+	icon: 'mail',
+	title: conversation.subject || NO_SUBJECT,
+	text: [conversation.contact_name ?? conversation.contact_address, conversation.items.at(-1)?.text].filter(Boolean).join(' · '),
+	detail: formatWhen(conversation.last_message_at, 'time'),
+	onClick: () => onOpen(conversation.id),
+}));
+
+// What the search finds as you type, through the inbox and the archive, and the line that puts every mail it found in
+// the list. Nothing while nothing is typed.
+const buildSearchResults = (query: string, frame: MailFrame, handlers: MailSearchHandlers): SearchFieldResults => {
+	if (!query.trim()) {
+		return {
+			sections: [],
+			emptyText: SEARCH_REACH,
+		};
+	}
+
+	const foundMails = frame.conversations.filter((conversation) => matchesConversation(conversation, query));
+	const sections = [
+		{
+			heading: 'Organisaties en adressen',
+			items: [
+				...findOrganisationResults(query, frame.organisations, frame.conversations, handlers.handleScopeChoose),
+				...findAddressResults(query, frame.knownAddresses, handlers.handleScopeChoose),
+			],
+		},
+		{
+			heading: 'Mails',
+			items: findMailResults(foundMails, handlers.handleConversationChoose),
+		},
+	];
+	const showAllText = foundMails.length === 1 ? `De mail met '${query.trim()}'` : `Alle ${foundMails.length} mails met '${query.trim()}'`;
+
+	return {
+		sections,
+		emptyText: SEARCH_REACH,
+		action: foundMails.length > 0
+			? {
+				value: showAllText,
+				onClick: handlers.handleShowAll,
+			}
+			: undefined,
+	};
+};
+
 // What the inbox says when nothing is in the list: what was searched for or filtered on, or that the inbox or the
 // archive is empty.
 const getEmptyText = (query: string, isFiltered: boolean, isArchiveOpen: boolean): string => {
@@ -79,7 +211,7 @@ const MailPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { own } = useDashboard();
-	const mail = useQuery(mailQuery(own.id));
+	const frame = useMailFrame(own.id);
 	const changeMessage = useChangeMessage();
 	const { mutate: markMailRead } = useMarkMailRead();
 	const deleteConversation = useDeleteConversation();
@@ -87,19 +219,50 @@ const MailPage = () => {
 	const [filterValue, setFilterValue] = useState<string[]>([]);
 	const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 	const [query, setQuery] = useState('');
+	// What "Alle … mails" put in the list; empty while the list is the inbox or the archive.
+	const [listQuery, setListQuery] = useState('');
+	const [scope, setScope] = useState<MailScope>();
 	const idInUrl = Number(searchParams.get('id'));
 
-	const mailboxes = mail.data?.mailboxes ?? [];
+	const mailboxes = frame.data?.mailboxes ?? [];
 	const hasMailboxChoice = mailboxes.length > 1;
-	const all = mail.data?.conversations ?? [];
+	const all = frame.data?.conversations ?? [];
 	const archived = all.filter((conversation) => conversation.archived_at !== null);
-	const inView = all.filter((conversation) => (conversation.archived_at !== null) === isArchiveOpen);
-	// The Filter counts and chooses within the inbox, or within the archive while that is open.
+	// A search or a chosen organisation or address looks through the inbox and the archive together; otherwise the list
+	// is the inbox, or the archive while that is open.
+	const isSearching = listQuery !== '' || scope !== undefined;
+	const inView = isSearching ? all : all.filter((conversation) => (conversation.archived_at !== null) === isArchiveOpen);
+	// The Filter counts and chooses within what the list shows.
 	const filtered = filterByChoices(inView, buildMailChoices(mailboxes), filterValue);
-	const visibleConversations = filtered.chosen.filter((conversation) => matchesSearch(
-		[conversation.contact_name, conversation.contact_address, conversation.subject, ...conversation.items.map((item) => item.text)],
-		query,
+	const visibleConversations = filtered.chosen.filter((conversation) => (
+		(!scope || scope.addresses.includes(conversation.contact_address)) && matchesConversation(conversation, listQuery)
 	));
+	const searchHandlers: MailSearchHandlers = {
+		handleScopeChoose: (chosen) => {
+			setScope(chosen);
+			setQuery('');
+		},
+		handleConversationChoose: (conversationId) => {
+			setQuery('');
+			router.push(`${MAIL_URL}?id=${conversationId}`);
+		},
+		handleShowAll: () => setListQuery(query.trim()),
+	};
+	const searchResults = frame.data
+		? buildSearchResults(query, frame.data, searchHandlers)
+		: {
+			sections: [],
+			emptyText: SEARCH_REACH,
+		};
+
+	// An empty field also takes what "Alle … mails" put in the list off again.
+	const handleQueryChange = (typed: string) => {
+		setQuery(typed);
+
+		if (!typed.trim()) {
+			setListQuery('');
+		}
+	};
 	const openedFromUrl = all.find((conversation) => conversation.id === idInUrl);
 	// On a computer a conversation is always open beside the list: the one in the address, else the first in the list.
 	const open = openedFromUrl ?? visibleConversations[0];
@@ -167,11 +330,17 @@ const MailPage = () => {
 				isDesktopOnly={openedFromUrl !== undefined}
 				search={{
 					value: query,
-					placeholder: 'Zoek in de mail',
-					ariaLabel: 'Zoek in de mail op afzender, onderwerp of tekst',
-					onValueChange: setQuery,
+					placeholder: 'Zoek in mail, namen en organisaties',
+					ariaLabel: 'Zoek in de mail op naam, mailadres, organisatie, onderwerp of tekst',
+					onValueChange: handleQueryChange,
+					results: searchResults,
+					chip: scope && {
+						value: scope.title,
+						icon: scope.icon,
+						onRemove: () => setScope(undefined),
+					},
 				}}
-				query={mail}
+				query={frame}
 				failedText="De mail is niet geladen."
 			>
 				{() => (
@@ -188,16 +357,23 @@ const MailPage = () => {
 							open: isArchiveOpen,
 							onOpenChange: setIsArchiveOpen,
 						}}
-						emptyText={getEmptyText(query, filterValue.length > 0, isArchiveOpen)}
+						summary={scope && {
+							icon: scope.icon,
+							title: scope.title,
+							text: scope.text,
+							caption: `${formatMailCount(visibleConversations.length)}, ook uit Archief`,
+						}}
+						emptyText={getEmptyText(listQuery, filterValue.length > 0, isArchiveOpen)}
 						items={visibleConversations.map((conversation) => {
 							const newest = conversation.items.at(-1);
 
 							return {
 								id: conversation.id,
-								sender: conversation.contact_name ?? conversation.contact_address,
+								sender: conversation.organisation ?? conversation.contact_name ?? conversation.contact_address,
 								at: conversation.last_message_at,
 								title: conversation.subject || NO_SUBJECT,
 								mailbox: hasMailboxChoice ? formatMailboxName(conversation.address) : undefined,
+								tag: isSearching && conversation.archived_at !== null ? { value: 'Archief' } : undefined,
 								preview: newest?.text ?? '',
 								previewAuthor: newest && newest.state !== 'received' ? newest.author : undefined,
 								isNew: conversation.isUnread,

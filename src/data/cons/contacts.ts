@@ -2,12 +2,26 @@
 // phone and a note), and the members of DAC with what they do for this con: adding, changing and removing them. They
 // load with the convention (conventions.ts). Cons with edit access reads and changes them; with read access only the
 // members of DAC (RLS); the staff of an edition never sees them. Whoever adds someone is noted by the column's default.
+// Mail finds their organisations by name: whoever answers mail or forms reads, of each contact with an organisation and
+// an address, those two with the name and role (list_mail_organisations), never their phone or note.
+
+import { queryOptions } from '@tanstack/react-query';
 
 import type { ConventionContact, ConventionMember } from '@/data/cons/conventions';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { ConventionContactDraft } from '@/materials/dashboard/cons/ConventionContactDialog/ConventionContactDialog';
 import type { ConsEditor } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
+
+// An organisation of the cons as Mail finds it: its name, and each of its addresses with the name of the contact behind
+// it ("Mark Peters").
+export type MailOrganisation = {
+	name: string;
+	addresses: {
+		address: string;
+		name: string;
+	}[];
+};
 
 // Someone at the con to add, and the convention they are at.
 type NewConventionContact = {
@@ -53,6 +67,33 @@ const describeContactFailure = (error: Error): string => {
 
 	return 'Opslaan lukte niet. Probeer het opnieuw.';
 };
+
+const loadMailOrganisations = async (): Promise<MailOrganisation[]> => {
+	const { data } = await getSupabase().rpc('list_mail_organisations').throwOnError();
+	const organisations = new Map<string, MailOrganisation>();
+
+	for (const row of data) {
+		const organisation = organisations.get(row.organisation) ?? {
+			name: row.organisation,
+			addresses: [],
+		};
+
+		organisation.addresses.push({
+			address: row.address,
+			name: row.name,
+		});
+		organisations.set(row.organisation, organisation);
+	}
+
+	return [...organisations.values()];
+};
+
+// The organisations of the cons with their addresses, for the search of "Berichten › Mail". Its key starts with 'cons',
+// so a contact added, changed or removed in Cons loads it again.
+export const mailOrganisationsQuery = () => queryOptions({
+	queryKey: ['cons', 'organisations'],
+	queryFn: loadMailOrganisations,
+});
 
 // "Contact toevoegen" under "Contacten".
 export const useAddConventionContact = () => useSave({
