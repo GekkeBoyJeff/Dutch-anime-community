@@ -118,12 +118,12 @@ as $$
 	where member.discord_handle = handle and notifications.kind = 'reminders';
 $$;
 
--- "10:00", in Dutch time.
+-- "9:40", in Dutch time, the hour without a leading zero.
 create function pg_temp.dutch_time(moment timestamptz)
 returns text
 language sql
 as $$
-	select to_char(moment at time zone 'Europe/Amsterdam', 'HH24:MI');
+	select to_char(moment at time zone 'Europe/Amsterdam', 'FMHH24:MI');
 $$;
 
 -- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
