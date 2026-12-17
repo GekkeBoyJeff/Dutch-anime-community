@@ -1,5 +1,5 @@
-// The mail of "Berichten › Mail": the mailboxes the signed-in member may use, their conversations as chats, marking one
-// read, and deleting one. RLS gives whoever holds a mailbox and the web developers only the mailboxes they may use. The
+// The mail of "Berichten › Mail": the mailboxes the signed-in member may use, their conversations as chats, a new mail,
+// marking one read, and deleting one. RLS gives whoever holds a mailbox and the web developers only the mailboxes they may use. The
 // Edge Function mail-sync keeps them in step with the mailboxes on the mail server every minute, both ways, and the
 // database puts each mail in its conversation. The conversation of a form lives in "Formulieren" (forms.ts), not here.
 
@@ -7,12 +7,14 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { mailOrganisationsQuery } from '@/data/cons/contacts';
 import type { MailOrganisation } from '@/data/cons/contacts';
-import { CONVERSATION_MAIL_COLUMNS, findContact, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
+import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findContact, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { combineQueries } from '@/lib/combineQueries';
 import { removeTopicMarker } from '@/lib/messages/messageTopics';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
+import type { AddressFieldSection } from '@/materials/dashboard/AddressField/AddressField';
+import type { ComposerMailbox, MessageDraft } from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
 import type { ConversationItem, ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // A conversation as the page shows it.
@@ -46,8 +48,9 @@ const CONVERSATION_LIMIT = 300;
 
 const loadMail = async (ownMemberId: number) => {
 	const supabase = getSupabase();
-	const [mailboxResult, conversationResult] = await Promise.all([
+	const [mailboxResult, ownMailboxResult, conversationResult] = await Promise.all([
 		supabase.from('mailboxes').select('id, address').order('address').throwOnError(),
+		supabase.rpc('list_own_mailboxes').throwOnError(),
 		supabase
 			.from('mail_conversations')
 			.select(`id, mailbox_id, subject, contact_address, contact_name, last_message_at, archived_at, messages:mail_messages (${CONVERSATION_MAIL_COLUMNS}, topic, read_at)`)
@@ -93,13 +96,21 @@ const loadMail = async (ownMemberId: number) => {
 		...findContact(start, starts, members),
 	}));
 
+	const ownMailboxes: ComposerMailbox[] = ownMailboxResult.data.map((mailbox) => ({
+		id: mailbox.id,
+		address: mailbox.address,
+		otherHolders: mailbox.other_holders,
+	}));
+
 	return {
 		mailboxes: mailboxResult.data,
+		ownMailboxes,
 		conversations,
 	};
 };
 
-// The mailboxes and their newest conversations, each with its mails: the mails that came in with their files, and the
+// The mailboxes, those the signed-in member holds and sends new mail from (with who else holds each), and their newest
+// conversations, each with its mails: the mails that came in with their files, and the
 // answers of DAC with who wrote them, oldest first; and who each is with, found by their mail address, whom a click on
 // their address shows. The page's Filter, archive and search work on these in the browser; the signed-in member's id
 // tells which answers are "Jij".
@@ -114,10 +125,36 @@ export type MailFrame = {
 		id: number;
 		address: string;
 	}[];
+	// The mailboxes the member holds, which a new mail goes from, each with the names of the others who hold it.
+	ownMailboxes: ComposerMailbox[];
 	conversations: MailConversation[];
 	organisations: MailOrganisation[];
 	// Every address the search knows, with the name behind it ('' for none).
 	knownAddresses: Map<string, string>;
+	// What the fields Aan, Cc and Bcc suggest: each organisation with its addresses, then everyone else who wrote.
+	addressSections: AddressFieldSection[];
+};
+
+// Each organisation of the cons with its addresses, then everyone else who wrote, as Aan, Cc and Bcc suggest them.
+const buildAddressSections = (organisations: MailOrganisation[], knownAddresses: Map<string, string>): AddressFieldSection[] => {
+	const organisationAddresses = new Set(organisations.flatMap((organisation) => organisation.addresses.map((entry) => entry.address)));
+	const otherAddresses = [...knownAddresses].filter(([address]) => !organisationAddresses.has(address));
+
+	return [
+		...organisations.map((organisation) => ({
+			heading: organisation.name,
+			icon: 'users' as const,
+			items: organisation.addresses,
+		})),
+		{
+			heading: 'Mensen die mailden',
+			icon: 'at-sign',
+			items: otherAddresses.map(([address, name]) => ({
+				address,
+				name: name || undefined,
+			})),
+		},
+	];
 };
 
 // The frame of "Berichten › Mail": its mailboxes and conversations, each with its address in lower case and the
@@ -154,13 +191,40 @@ export const useMailFrame = (ownMemberId: number) => {
 
 	const frame: MailFrame = {
 		mailboxes: mail.data?.mailboxes ?? [],
+		ownMailboxes: mail.data?.ownMailboxes ?? [],
 		conversations,
 		organisations: organisationList,
 		knownAddresses,
+		addressSections: buildAddressSections(organisationList, knownAddresses),
 	};
 
 	return combineQueries([mail], frame, [organisations]);
 };
+
+// A new mail as "Nieuwe mail" sends it: the mailbox it goes from, and the mail as written.
+type NewMail = {
+	mailboxId: number;
+	ownMemberId: number;
+	draft: MessageDraft;
+};
+
+// Sends a new mail: "Versturen" under "Nieuwe mail". The files are uploaded first. send_new_mail() makes a conversation
+// with the mail as its first answer, only from a mailbox the member may use, and asks mail-sync to send it at once; it
+// returns the conversation, which the page then opens.
+export const useSendNewMail = () => useSave({
+	save: async ({ mailboxId, ownMemberId, draft }: NewMail) => {
+		const mail = await buildMailArguments(ownMemberId, draft);
+		const { data } = await getSupabase().rpc('send_new_mail', {
+			...mail,
+			target_mailbox_id: mailboxId,
+			subject: draft.subject,
+		}).throwOnError();
+
+		return data;
+	},
+	failure: 'Niet verstuurd. Probeer het opnieuw.',
+	refresh: [['messages']],
+});
 
 // Marks the mail that came in to a conversation read when it opens, so its dot and the count beside "Mail" go. mail-sync
 // marks it read in the mailbox too.

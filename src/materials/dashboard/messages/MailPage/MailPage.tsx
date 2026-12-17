@@ -13,7 +13,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import type { MailOrganisation } from '@/data/cons/contacts';
-import { useDeleteConversation, useMailFrame, useMarkMailRead } from '@/data/messages/mail';
+import { useDeleteConversation, useMailFrame, useMarkMailRead, useSendNewMail } from '@/data/messages/mail';
 import type { MailConversation, MailFrame } from '@/data/messages/mail';
 import { useChangeMessage } from '@/data/messages/messages';
 import type { MessageChange } from '@/data/messages/messages';
@@ -31,7 +31,10 @@ import { buildTopicChoices } from '@/lib/messages/messageTopics';
 import { NO_SUBJECT } from '@/lib/messages/noSubject';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Modal from '@/materials/components/Modal/Modal';
+import type { AddressChoice } from '@/materials/dashboard/AddressField/AddressField';
+import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import type { MessageDraft } from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
@@ -213,6 +216,9 @@ const MailPage = () => {
 	const { own } = useDashboard();
 	const frame = useMailFrame(own.id);
 	const changeMessage = useChangeMessage();
+	// "Nieuwe mail" offers only the mailboxes the member holds; the database lets whoever may use a mailbox send from
+	// it, so a web developer who holds none answers every mailbox but starts no new mail here.
+	const canWriteMail = (frame.data?.ownMailboxes.length ?? 0) > 0;
 	const { mutate: markMailRead } = useMarkMailRead();
 	const deleteConversation = useDeleteConversation();
 	const [conversationToDelete, setConversationToDelete] = useState<MailConversation>();
@@ -222,6 +228,17 @@ const MailPage = () => {
 	// What "Alle … mails" put in the list; empty while the list is the inbox or the archive.
 	const [listQuery, setListQuery] = useState('');
 	const [scope, setScope] = useState<MailScope>();
+	// "Mail sturen" on the card of a chosen organisation or address writes to its first address.
+	const scopeAddress = scope?.addresses[0];
+	// Who a new mail goes to at first while "Nieuwe mail" is open; undefined while it is closed.
+	const [newMailTo, setNewMailTo] = useState<AddressChoice[]>();
+	const sendNewMail = useSendNewMail();
+	const newMailAction: HeaderAction = {
+		value: 'Nieuwe mail',
+		icon: 'edit',
+		onClick: () => setNewMailTo([]),
+	};
+	const headerActions = canWriteMail ? [newMailAction, CLOSING_HEADER_ACTION] : [CLOSING_HEADER_ACTION];
 	const idInUrl = Number(searchParams.get('id'));
 
 	const mailboxes = frame.data?.mailboxes ?? [];
@@ -264,6 +281,8 @@ const MailPage = () => {
 		}
 	};
 	const openedFromUrl = all.find((conversation) => conversation.id === idInUrl);
+	// A conversation in the address, or a new mail, stands alone on a phone and a tablet, as a page of its own.
+	const isOpenAlone = openedFromUrl !== undefined || newMailTo !== undefined;
 	// On a computer a conversation is always open beside the list: the one in the address, else the first in the list.
 	const open = openedFromUrl ?? visibleConversations[0];
 
@@ -308,6 +327,23 @@ const MailPage = () => {
 		};
 	};
 
+	// The new mail is sent from the mailbox chosen in it, which "Versturen" waits for; once stored, its conversation
+	// opens in its place.
+	const handleSendNewMail = async (draft: MessageDraft) => {
+		if (draft.mailboxId === undefined) {
+			throw new Error('A new mail goes from a mailbox.');
+		}
+
+		const conversationId = await sendNewMail.mutateAsync({
+			mailboxId: draft.mailboxId,
+			ownMemberId: own.id,
+			draft,
+		});
+
+		setNewMailTo(undefined);
+		router.push(`${MAIL_URL}?id=${conversationId}`);
+	};
+
 	const handleDelete = () => {
 		if (!conversationToDelete) {
 			return;
@@ -325,9 +361,8 @@ const MailPage = () => {
 		<>
 			<DashboardPage
 				// The open conversation keeps the room in the tab bar for its answer field.
-				actions={openedFromUrl ? undefined : [CLOSING_HEADER_ACTION]}
-				// On a phone and a tablet the open conversation is a page of its own, with its own way back to the list.
-				isDesktopOnly={openedFromUrl !== undefined}
+				actions={isOpenAlone ? undefined : headerActions}
+				isDesktopOnly={isOpenAlone}
 				search={{
 					value: query,
 					placeholder: 'Zoek in mail, namen en organisaties',
@@ -343,7 +378,7 @@ const MailPage = () => {
 				query={frame}
 				failedText="De mail is niet geladen."
 			>
-				{() => (
+				{(data) => (
 					<MessageInbox
 						filter={{
 							sections: filtered.sections,
@@ -362,6 +397,16 @@ const MailPage = () => {
 							title: scope.title,
 							text: scope.text,
 							caption: `${formatMailCount(visibleConversations.length)}, ook uit Archief`,
+							action: canWriteMail && scopeAddress
+								? {
+									value: 'Mail sturen',
+									icon: 'send',
+									onClick: () => setNewMailTo([{
+										address: scopeAddress,
+										name: data.knownAddresses.get(scopeAddress) || undefined,
+									}]),
+								}
+								: undefined,
 						}}
 						emptyText={getEmptyText(listQuery, filterValue.length > 0, isArchiveOpen)}
 						items={visibleConversations.map((conversation) => {
@@ -380,7 +425,7 @@ const MailPage = () => {
 							};
 						})}
 						openId={open?.id}
-						hasOpen={openedFromUrl !== undefined}
+						hasOpen={isOpenAlone}
 						pageUrl={MAIL_URL}
 						conversation={open && {
 							...buildMailActions(open),
@@ -400,6 +445,14 @@ const MailPage = () => {
 								kind: 'conversation',
 								id: open.id,
 							},
+							addressSections: data.addressSections,
+						}}
+						newMail={newMailTo && {
+							to: newMailTo,
+							mailboxes: data.ownMailboxes,
+							addressSections: data.addressSections,
+							onSend: handleSendNewMail,
+							onClose: () => setNewMailTo(undefined),
 						}}
 					/>
 				)}

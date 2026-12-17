@@ -81,7 +81,8 @@
 	.message-inbox-open {
 		min-block-size: 0;
 
-		> .message-conversation {
+		> .message-conversation,
+		> .message-composer {
 			block-size: 100%;
 		}
 	}

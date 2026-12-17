@@ -1,8 +1,10 @@
 // Storybook stories for MailPage: "Berichten › Mail" with two mailboxes and three conversations, one of them in the
 // archive, the newest open beside the list, from an address no member has (Default), one conversation opened from the
 // address with ?id=, which a phone and a tablet show on its own, from the mail address of a member, with an answer the
-// mail server refused (OpenedFromAddress), a mailbox without mail (Empty), and the page when loading fails (Failed).
-// Mock Service Worker answers the mailboxes and the conversations with their mails and files, who wrote the answers,
+// mail server refused (OpenedFromAddress), "Nieuwe mail" open in the place of the conversation, from one of the two
+// mailboxes the member holds (NewMail), a mailbox without mail (Empty), and the page when loading fails (Failed).
+// Mock Service Worker answers the mailboxes (and those the member holds, for "Nieuwe mail") and the conversations with
+// their mails and files, who wrote the answers,
 // the member who has a conversation's mail address, the organisations of the cons that the search finds, the closing in
 // the answer field, deleting one, and "Opnieuw versturen".
 
@@ -222,6 +224,21 @@ const ANSWER_WRITERS = [
 	},
 ];
 
+// The mailboxes the signed-in member holds, as list_own_mailboxes gives them, which "Nieuwe mail" goes from: both, one
+// shared with someone else.
+const OWN_MAILBOXES = [
+	{
+		id: 1,
+		address: 'contact@example.com',
+		other_holders: ['Second Name'],
+	},
+	{
+		id: 2,
+		address: 'partners@example.com',
+		other_holders: [],
+	},
+];
+
 // The organisations of the cons with their addresses, as list_mail_organisations gives them: Voorbeeldcon is the
 // organisation of the address the first conversation is with.
 const ORGANISATIONS = [
@@ -253,6 +270,7 @@ const meta: Meta<typeof MailPage> = {
 		},
 		msw: [
 			http.get('*/rest/v1/mailboxes', () => HttpResponse.json(MAILBOXES)),
+			http.post('*/rest/v1/rpc/list_own_mailboxes', () => HttpResponse.json(OWN_MAILBOXES)),
 			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json(CONVERSATIONS)),
 			http.post('*/rest/v1/rpc/list_answer_writers', () => HttpResponse.json(ANSWER_WRITERS)),
 			http.post('*/rest/v1/rpc/find_message_senders', () => HttpResponse.json(SENDERS)),
@@ -289,10 +307,17 @@ export const OpenedFromAddress: Story = {
 	},
 };
 
+export const NewMail: Story = {
+	play: async ({ canvas, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Nieuwe mail' }));
+	},
+};
+
 export const Empty: Story = {
 	parameters: {
 		msw: [
 			http.get('*/rest/v1/mailboxes', () => HttpResponse.json([MAILBOXES[0]])),
+			http.post('*/rest/v1/rpc/list_own_mailboxes', () => HttpResponse.json([OWN_MAILBOXES[0]])),
 			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json([])),
 		],
 	},
