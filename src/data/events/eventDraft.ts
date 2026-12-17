@@ -11,7 +11,7 @@ import { getSupabase } from '@/data/supabase';
 import { removeImage, storePickedImage } from '@/data/uploadImage';
 import type { PickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
-import { formatDate, getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
+import { getDutchDay, getDutchTime, parseDutchDateTime } from '@/lib/formatDates';
 import { getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
 import type { ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
 import type { Enums, Tables, TablesInsert } from '@/types/database.types';
@@ -129,8 +129,8 @@ const buildEventDraft = (source: EventDraftSource): EventDraft => {
 		description: event.description ?? '',
 		date: getDutchDay(startsAt),
 		lastDate: endsAt ? getDutchDay(endsAt) : '',
-		startTime: formatDate(startsAt, 'time'),
-		endTime: endsAt ? formatDate(endsAt, 'time') : '',
+		startTime: getDutchTime(startsAt),
+		endTime: endsAt ? getDutchTime(endsAt) : '',
 		place: event.place ?? '',
 		hasPrivateAddress: source.address !== undefined,
 		address: source.address ?? '',
@@ -158,7 +158,7 @@ const toMomentField = (value: string | null): string => {
 		return '';
 	}
 
-	return `${getDutchDay(value)}T${formatDate(value, 'time')}`;
+	return `${getDutchDay(value)}T${getDutchTime(value)}`;
 };
 
 // Loads a con's settings, days and staff into the form. The save compares the form with them, to know which days and

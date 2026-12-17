@@ -133,7 +133,7 @@ as $$
 	select coalesce(string_agg(member.discord_handle, ', ' order by member.discord_handle), 'nobody')
 	from public.notifications as notification
 	join public.members as member on member.id = notification.member_id
-	where notification.kind = 'mail' and notification.body = mail_subject and member.discord_handle like 'fc\_%';
+	where notification.kind = 'mail' and notification.body like '% · ' || mail_subject and member.discord_handle like 'fc\_%';
 $$;
 
 -- Stores a mail that came in to the inbox of contact@, the way mail-sync does: with its sender, its In-Reply-To and its
@@ -281,7 +281,7 @@ select is(
 );
 
 select results_eq(
-	$$ select distinct href from public.notifications where body = 'Re: [Partners] Je bericht aan Dutch Anime Community' $$,
+	$$ select distinct href from public.notifications where body like '% · Re: [Partners] Je bericht aan Dutch Anime Community' $$,
 	format($$ values ('/dashboard/berichten/?id=%s') $$, pg_temp.form_id('fc-a@pgtap.invalid')),
 	'with a link to the form in "Formulieren"'
 );
