@@ -133,6 +133,14 @@
 							box-shadow: $control-shadow-hover;
 						}
 
+						&[aria-expanded='true'] {
+							box-shadow: inset 0 0 0 $line-strong $focus;
+
+							@include interactive {
+								box-shadow: inset 0 0 0 $line-strong $focus;
+							}
+						}
+
 						.mailboxes-row-holders-nobody {
 							display: grid;
 							flex: none;
@@ -196,5 +204,49 @@
 
 	.mailboxes-note {
 		color: $color-secondary;
+	}
+}
+
+.mailboxes-holders {
+	.mailboxes-holders-options {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+
+		.mailboxes-holders-option {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding: spacing(s) spacing(m);
+			border-radius: $rounded-xs;
+			cursor: pointer;
+
+			@include interactive {
+				background-color: $hover;
+			}
+
+			&.is-chosen {
+				background-color: $card;
+			}
+
+			.avatar {
+				flex: none;
+			}
+
+			.mailboxes-holders-option-text {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
+
+				.mailboxes-holders-option-name {
+					font-weight: $weight-medium;
+				}
+
+				.mailboxes-holders-option-rank {
+					color: $color-tertiary;
+				}
+			}
+		}
 	}
 }

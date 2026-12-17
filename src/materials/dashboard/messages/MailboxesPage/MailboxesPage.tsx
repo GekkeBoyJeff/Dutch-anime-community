@@ -3,7 +3,8 @@
 // MailboxesPage is "Berichten › Mailboxen", at /dashboard/berichten/mailboxen/, for the web developers alone: who holds
 // each mailbox of DAC, one or more members or nobody, how the Edge Function mail-sync last did with it and what is in
 // its inbox, and beside them how mail-sync is doing and how it works. Every holder reads and answers its mail in
-// "Berichten › Mail" and hears about new mail; without a holder, the web developers do.
+// "Berichten › Mail" and hears about new mail; without a holder, the web developers do. The holders are ticked in a list
+// that opens under the box that names them.
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -12,7 +13,7 @@ import { mailboxesQuery, useSetMailboxHolders } from '@/data/messages/mailboxes'
 import type { ManagedMailbox, PossibleMailboxHolder } from '@/data/messages/mailboxes';
 import { classNames } from '@/lib/classNames';
 import { RANK_LABELS } from '@/lib/dashboardModules';
-import { formatWhen } from '@/lib/formatDates';
+import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
@@ -26,9 +27,9 @@ import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
-import Modal from '@/materials/components/Modal/Modal';
+import Popover from '@/materials/components/Popover/Popover';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
+import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
 // The mailbox whose holders are being chosen, with the members ticked so far.
 type MailboxHolderChoice = {
@@ -53,10 +54,13 @@ const getMailboxStatus = (mailbox: ManagedMailbox): MailboxStatus => {
 	return mailbox.last_synced_at ? 'good' : 'never';
 };
 
+// When mail-sync last did something: "Vandaag om 11:03", "Gisteren om 22:14" or "9 dec om 08:15".
+const formatSyncTime = (value: string): string => `${formatWhen(value, 'day')} om ${formatDate(value, 'time')}`;
+
 // The line under the address: when mail-sync last fetched the mailbox, or since when signing in fails (since the last
 // time it worked).
 const formatStatus = (mailbox: ManagedMailbox): string => {
-	const lastSynced = mailbox.last_synced_at ? formatWhen(mailbox.last_synced_at, 'dayTime').toLowerCase() : undefined;
+	const lastSynced = mailbox.last_synced_at ? formatSyncTime(mailbox.last_synced_at).toLowerCase() : undefined;
 
 	if (isPaused(mailbox)) {
 		return lastSynced ? `Inloggen lukt niet sinds ${lastSynced}` : 'Inloggen lukt niet';
@@ -101,7 +105,7 @@ const buildSyncFacts = (mailboxes: ManagedMailbox[]) => {
 	return [
 		{
 			label: 'Laatste ronde',
-			value: lastSynced ? formatWhen(lastSynced, 'dayTime') : 'Nog nooit',
+			value: lastSynced ? formatSyncTime(lastSynced) : 'Nog nooit',
 		},
 		{
 			label: 'Hoe vaak',
@@ -144,23 +148,48 @@ const describeHolders = (holders: PossibleMailboxHolder[]) => {
 	};
 };
 
+// How many members are ticked, at the bottom of the list of holders.
+const formatChosenCount = (count: number): string => (count === 1 ? '1 gekozen' : `${count} gekozen`);
+
 type MailboxRowProps = {
 	// The mailbox, with who holds it, how mail-sync last did and what is in its inbox.
 	mailbox: ManagedMailbox;
 	// Who holds it now.
 	holders: PossibleMailboxHolder[];
-	// Opens the choice of who holds the mailbox.
-	onChoose: () => void;
+	// Every member who may hold a mailbox, to tick in the list.
+	possibleHolders: PossibleMailboxHolder[];
+	// The ids of the members ticked so far while the list is open; undefined while it is closed.
+	chosenIds: string[] | undefined;
+	// Whether the holders being ticked are saved.
+	isSaving: boolean;
+	// Called when the list opens or closes without saving.
+	onOpenChange: (isOpen: boolean) => void;
+	// Called with the ids of the members ticked.
+	onChosenIdsChange: (chosenIds: string[]) => void;
+	// Saves the ticked members as the holders ("Klaar").
+	onConfirm: () => void;
 };
 
 // One mailbox: its address with how mail-sync last did and what is in its inbox, who holds it in a box that opens the
-// choice, and under it what goes wrong when signing in to it fails.
+// list to tick them in, and under it what goes wrong when signing in to it fails.
 const MailboxRow = ({
 	mailbox,
 	holders,
-	onChoose,
+	possibleHolders,
+	chosenIds,
+	isSaving,
+	onOpenChange,
+	onChosenIdsChange,
+	onConfirm,
 }: MailboxRowProps) => {
 	const { names, sub } = describeHolders(holders);
+	const isOpen = chosenIds !== undefined;
+
+	const handleCheckedChange = (holderId: string, isChecked: boolean) => {
+		const otherIds = (chosenIds ?? []).filter((chosenId) => chosenId !== holderId);
+
+		onChosenIdsChange(isChecked ? [...otherIds, holderId] : otherIds);
+	};
 
 	return (
 		<li className="mailboxes-row">
@@ -175,37 +204,86 @@ const MailboxRow = ({
 				</div>
 				<div className="mailboxes-row-holders">
 					<p className="body is-caption mailboxes-row-holders-label">{holders.length > 1 ? 'Houders' : 'Houder'}</p>
-					<Interactive
-						ariaLabel={`Houders van ${mailbox.address}: ${names}. Kies wie hem houdt.`}
-						onClick={onChoose}
+					<Popover
+						open={isOpen}
+						onOpenChange={onOpenChange}
+						variant="list"
+						title="Kies een of meer · yakuza en hoger"
+						note={formatChosenCount(chosenIds?.length ?? 0)}
+						confirmLabel="Klaar"
+						cancelLabel=""
+						isConfirmPending={isSaving}
+						onConfirm={onConfirm}
+						className="mailboxes-holders"
+						trigger={(
+							<Interactive
+								ariaLabel={`Houders van ${mailbox.address}: ${names}. Kies wie hem houdt.`}
+								ariaExpanded={isOpen}
+							>
+								{holders.length === 0 && (
+									<span className="mailboxes-row-holders-nobody">
+										<Icon name="user" />
+									</span>
+								)}
+								{holders.length > 0 && (
+									<span className="mailboxes-row-holders-faces">
+										{holders.map((holder) => (
+											<Avatar
+												key={holder.id}
+												src={holder.avatar_url || undefined}
+												name={holder.name}
+												size={32}
+											/>
+										))}
+									</span>
+								)}
+								<span className="mailboxes-row-holders-text">
+									<span className="body is-small mailboxes-row-holders-names">{names}</span>
+									<span className="body is-caption mailboxes-row-holders-sub">{sub}</span>
+								</span>
+								<Icon name="chevron-down" />
+							</Interactive>
+						)}
 					>
-						{holders.length === 0 && (
-							<span className="mailboxes-row-holders-nobody">
-								<Icon name="user" />
-							</span>
-						)}
-						{holders.length > 0 && (
-							<span className="mailboxes-row-holders-faces">
-								{holders.map((holder) => (
-									<Avatar
-										key={holder.id}
-										src={holder.avatar_url || undefined}
-										size={24}
-									/>
-								))}
-							</span>
-						)}
-						<span className="mailboxes-row-holders-text">
-							<span className="body is-small mailboxes-row-holders-names">{names}</span>
-							<span className="body is-caption mailboxes-row-holders-sub">{sub}</span>
-						</span>
-						<Icon name="chevron-down" />
-					</Interactive>
+						<div
+							role="group"
+							aria-label={`Houders van ${mailbox.address}`}
+							className="mailboxes-holders-options"
+						>
+							{possibleHolders.map((possibleHolder) => {
+								const holderId = String(possibleHolder.id);
+								const isChosen = chosenIds?.includes(holderId) ?? false;
+
+								return (
+									<label
+										key={possibleHolder.id}
+										className={classNames('mailboxes-holders-option', isChosen && 'is-chosen')}
+									>
+										<Checkbox
+											checked={isChosen}
+											ariaLabel={possibleHolder.name}
+											onCheckedChange={(isChecked) => handleCheckedChange(holderId, isChecked)}
+										/>
+										<Avatar
+											src={possibleHolder.avatar_url || undefined}
+											name={possibleHolder.name}
+											size={24}
+										/>
+										<span className="mailboxes-holders-option-text">
+											<span className="body is-small mailboxes-holders-option-name">{possibleHolder.name}</span>
+											<span className="body is-caption mailboxes-holders-option-rank">{RANK_LABELS[possibleHolder.rank]}</span>
+										</span>
+									</label>
+								);
+							})}
+						</div>
+					</Popover>
 				</div>
 			</div>
 			{isPaused(mailbox) && (
 				<Alert
 					variant="error"
+					icon="warning"
 					title="De mailserver weigert het wachtwoord"
 					value={mailbox.last_error ? `${mailbox.last_error} ${FAILED_SIGN_IN_TEXT}` : FAILED_SIGN_IN_TEXT}
 				/>
@@ -220,10 +298,18 @@ const MailboxesPage = () => {
 	const [choice, setChoice] = useState<MailboxHolderChoice>();
 	const possibleHolders = mailboxes.data?.possibleHolders ?? [];
 
-	const handleChoose = (mailbox: ManagedMailbox) => setChoice({
-		mailbox,
-		chosenIds: findMailboxHolders(mailbox, possibleHolders).map((holder) => String(holder.id)),
-	});
+	// Opening the list ticks who holds the mailbox now; closing it without "Klaar" leaves the holders as they are.
+	const handleOpenChange = (mailbox: ManagedMailbox, isOpen: boolean) => {
+		if (!isOpen) {
+			setChoice(undefined);
+			return;
+		}
+
+		setChoice({
+			mailbox,
+			chosenIds: findMailboxHolders(mailbox, possibleHolders).map((holder) => String(holder.id)),
+		});
+	};
 
 	const handleChosenIdsChange = (chosenIds: string[]) => {
 		if (!choice) {
@@ -270,7 +356,12 @@ const MailboxesPage = () => {
 										key={mailbox.id}
 										mailbox={mailbox}
 										holders={findMailboxHolders(mailbox, loaded.possibleHolders)}
-										onChoose={() => handleChoose(mailbox)}
+										possibleHolders={loaded.possibleHolders}
+										chosenIds={choice?.mailbox.id === mailbox.id ? choice.chosenIds : undefined}
+										isSaving={setMailboxHolders.isPending}
+										onOpenChange={(isOpen) => handleOpenChange(mailbox, isOpen)}
+										onChosenIdsChange={handleChosenIdsChange}
+										onConfirm={handleConfirm}
 									/>
 								))}
 							</ul>
@@ -304,25 +395,6 @@ const MailboxesPage = () => {
 					</Columns>
 				)}
 			</DashboardPage>
-			<Modal
-				open={choice !== undefined}
-				onClose={() => setChoice(undefined)}
-				title={`Houders van ${choice?.mailbox.address ?? ''}`}
-				text="Kies een of meer, yakuza en hoger. Zonder houder krijgen de web-developers de meldingen van nieuwe mail."
-				confirmLabel="Klaar"
-				isConfirmPending={setMailboxHolders.isPending}
-				onConfirm={handleConfirm}
-			>
-				<CheckboxGroup
-					ariaLabel="Houders"
-					items={possibleHolders.map((possibleHolder) => ({
-						value: String(possibleHolder.id),
-						label: possibleHolder.name,
-					}))}
-					value={choice?.chosenIds ?? []}
-					onValueChange={handleChosenIdsChange}
-				/>
-			</Modal>
 		</div>
 	);
 };
