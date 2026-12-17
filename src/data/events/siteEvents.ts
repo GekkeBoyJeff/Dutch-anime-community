@@ -16,7 +16,7 @@ import type { StructuredDataNode } from '@/lib/buildStructuredData';
 import { buildEventSitePath, EVENT_TERMS_URL } from '@/lib/events/buildEventUrls';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatContribution } from '@/lib/events/formatContribution';
-import { formatDate, getDutchDay } from '@/lib/formatDates';
+import { formatDate, formatTimeOfDay, getDutchDay } from '@/lib/formatDates';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { EventCardProps } from '@/materials/components/EventCard/EventCard';
 import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
@@ -244,8 +244,7 @@ const buildEventFacts = (event: EventRow, programme: ProgrammeRow[]) => {
 	const programmeFacts: EventFacts = {
 		title: 'Programma',
 		items: programme.map((item) => ({
-			// The time of day comes as "14:00:00".
-			label: item.starts_at.slice(0, 5),
+			label: formatTimeOfDay(item.starts_at),
 			value: item.note ? `${item.title} · ${item.note}` : item.title,
 		})),
 	};

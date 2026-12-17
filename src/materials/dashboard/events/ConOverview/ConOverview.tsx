@@ -8,7 +8,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildEditEventUrl, buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { buildStaffDay } from '@/lib/events/calculateRoster';
 import { findConTasks } from '@/lib/events/findConTasks';
-import { formatDate, formatWeekday } from '@/lib/formatDates';
+import { formatDate, formatTimeOfDay, formatWeekday } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
@@ -51,7 +51,7 @@ const buildOnTheDayFacts = (edition: LoadedConEdition, contactName: string | und
 	if (days.length > 0) {
 		facts.push({
 			label: 'Open',
-			value: days.map((day, index) => `${index === 0 ? formatWeekday(day).slice(0, 2) : formatWeekday(day, true)} ${day.opensAt} – ${day.closesAt}`).join(', '),
+			value: days.map((day, index) => `${index === 0 ? formatWeekday(day).slice(0, 2) : formatWeekday(day, true)} ${formatTimeOfDay(day.opensAt)} – ${formatTimeOfDay(day.closesAt)}`).join(', '),
 		});
 	}
 
