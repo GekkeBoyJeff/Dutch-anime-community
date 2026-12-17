@@ -75,6 +75,7 @@ import {
 	LayoutGrid,
 	Link,
 	List,
+	ListFilter,
 	ListPlus,
 	Lock,
 	LogOut,
@@ -338,6 +339,8 @@ const ICONS = {
 	'layout-grid': LayoutGrid,
 	link: Link,
 	list: List,
+	// Shows only part of a list: the button of its Filter.
+	'list-filter': ListFilter,
 	'list-plus': ListPlus,
 	lock: Lock,
 	logout: LogOut,

@@ -10,7 +10,7 @@ import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-grou
 
 import { classNames } from '@/lib/classNames';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-import type { CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
+import type { CheckboxSize, CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 
 // One checkbox in the group. Its value is added to the ticked list when the box is ticked.
@@ -32,6 +32,8 @@ export type CheckboxGroupProps = {
 	disabled?: boolean;
 	// The look of every checkbox: boxes with a label, or selectable rows (see CheckboxVariant). Defaults to default.
 	variant?: CheckboxVariant;
+	// How large every checkbox is (see CheckboxSize). Defaults to default.
+	size?: CheckboxSize;
 	// Draws a line above, between and below the checkboxes, so they read as one list of rows, such as what DAC does at
 	// a con. Defaults to false.
 	isDivided?: boolean;
@@ -49,6 +51,7 @@ const CheckboxGroup = ({
 	onValueChange,
 	disabled,
 	variant = 'default',
+	size = 'default',
 	isDivided = false,
 	ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
@@ -74,6 +77,7 @@ const CheckboxGroup = ({
 					name={option.value}
 					value={option.value}
 					variant={variant}
+					size={size}
 					disabled={option.disabled}
 					label={option.label}
 					description={option.description}

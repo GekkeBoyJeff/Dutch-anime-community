@@ -1,6 +1,6 @@
-// Storybook stories for FilterMenu: nothing chosen yet (Default), and one mailbox chosen, which stands as a chip under
-// the button with "Wissen" beside it (Chosen). The button opens the choices: the sections with their counts and the
-// search over them.
+// Storybook stories for FilterMenu: nothing chosen yet (Default), and one mailbox chosen, which the button counts and
+// which stands as a short chip under it with "Wissen" beside it (Chosen). The button opens the choices: the search over
+// them, the sections with their counts and "Filter wissen"; on a phone a sheet without the search.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -14,7 +14,7 @@ const meta: Meta<typeof FilterMenu> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The "Filter" button above a dashboard list and the choices it opens: a search over them, the choices in sections with how many rows each matches, and "Filter wissen". Under the button each chosen one stands as a chip that takes it off again. On a phone the choices open as a sheet whose button says how many rows they leave.',
+				component: 'The "Filter" button above a dashboard list and the choices it opens: a search over them, the choices in sections with how many rows each matches, and "Filter wissen". The button counts the chosen ones, and under it each stands as a chip (`chip`, or its label) that takes it off again. On a phone the button is a round icon and the choices open as a sheet without the search, whose button says how many rows they leave.',
 			},
 		},
 	},
@@ -30,11 +30,13 @@ const meta: Meta<typeof FilterMenu> = {
 					{
 						value: 'mailbox-1',
 						label: 'info@example.com',
+						chip: 'info@',
 						detail: '6',
 					},
 					{
 						value: 'mailbox-2',
 						label: 'cons@example.com',
+						chip: 'cons@',
 						detail: '2',
 					},
 				],
