@@ -93,7 +93,7 @@ const CLOSING_LABELS: Record<PickableClosing, string> = {
 };
 
 // The heading of the choice of a closing, and the name of its button for a screen reader.
-const CLOSING_HEADING = 'Afsluiting van dit antwoord';
+const CLOSING_HEADING = 'Afsluiting van deze mail';
 
 // The files a mail may take, the same as reply_to_message(), send_new_mail() and the bucket mail-answer-files allow: at
 // most 10, each at most 10 MB, at most 20 MB together.
@@ -111,7 +111,7 @@ const findFilesProblem = (files: File[]): string | undefined => {
 	}
 
 	if (files.length > MAX_FILES) {
-		return `Een antwoord heeft hoogstens ${MAX_FILES} bestanden.`;
+		return `Een mail heeft hoogstens ${MAX_FILES} bestanden.`;
 	}
 
 	if (tooLarge) {
@@ -291,7 +291,7 @@ type ComposerClosingPickerProps = {
 };
 
 // The closing that goes out as one grey line ("Groetjes, Yuki Tan · Dutch Anime Community", or "Geen afsluiting"),
-// which opens the choice of a closing under the heading "Afsluiting van dit antwoord": the closings to pick, then
+// which opens the choice of a closing under the heading "Afsluiting van deze mail": the closings to pick, then
 // "Aanpassen in deze mail" and "Naar Afsluiting". From the tablet up the choice is a menu under the line, on a phone a
 // sheet from the bottom.
 const ComposerClosingPicker = ({

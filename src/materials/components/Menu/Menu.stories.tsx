@@ -129,7 +129,7 @@ export const Choice: Story = {
 export const ChoiceWithActions: Story = {
 	args: {
 		open: true,
-		heading: 'Afsluiting van dit antwoord',
+		heading: 'Afsluiting van deze mail',
 		value: 'Die van DAC',
 		items: [
 			{ label: 'Die van DAC' },

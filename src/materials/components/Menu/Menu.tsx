@@ -54,7 +54,7 @@ export type MenuProps = {
 	items: MenuItem[];
 	// Makes the menu a choice: the label of the picked item, which gets a tick ("Lezen").
 	value?: string;
-	// A small heading above the items, which says what is chosen ("Afsluiting van dit antwoord") or where the actions
+	// A small heading above the items, which says what is chosen ("Afsluiting van deze mail") or where the actions
 	// work ("Toevoegen aan pagina 3"). Defaults to none.
 	heading?: string;
 	// More actions and links after the items, below a line ("Aanpassen in deze mail"). Defaults to none.
