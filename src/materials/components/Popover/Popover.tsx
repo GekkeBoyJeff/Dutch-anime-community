@@ -1,7 +1,8 @@
 'use client';
 
 // Popover is a panel that opens under its button, on a phone as a sheet from the bottom: fields with the buttons that
-// finish them, or what the page shows about the thing the button names, such as the person behind a name.
+// finish them, a list to choose from, or what the page shows about the thing the button names, such as the person behind
+// a name.
 
 // 'use client' makes this component also run in the browser: Base UI keeps the panel's place and focus there, and the
 // component reads the screen's width there.
@@ -18,6 +19,12 @@ import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
+
+// How the panel looks:
+// panel: the title as a heading over fields, with room around them.
+// list: a list to choose from, as wide as its button: the title small and grey over the rows, which run almost to the
+// panel's edge, and the buttons under a line.
+export type PopoverVariant = 'panel' | 'list';
 
 export type PopoverProps = {
 	// Whether the panel is open. The parent keeps track of it, so the page can also open or close it itself.
@@ -43,6 +50,8 @@ export type PopoverProps = {
 	confirmLabel?: string;
 	// Keeps the main button from being pressed until the fields are complete. Defaults to false.
 	isConfirmDisabled?: boolean;
+	// Shows a spinner on the main button while its save runs, so it cannot be pressed twice. Defaults to false.
+	isConfirmPending?: boolean;
 	// Called when the main button is pressed. The panel stays open until the parent closes it.
 	onConfirm?: () => void;
 	// The text of the button beside the main one that closes the panel and does nothing more. Defaults to 'Annuleren'.
@@ -51,6 +60,11 @@ export type PopoverProps = {
 	// One more button, at the start of the row of buttons ("Regel weghalen"); on a phone under the fields, where a
 	// dialog keeps such a button. Defaults to none.
 	action?: ButtonProps;
+	// A short text at the start of the row of buttons, such as how many rows are ticked ("2 gekozen"); not on a phone,
+	// whose sheet has the buttons alone. Defaults to none.
+	note?: string;
+	// The look of the panel (see PopoverVariant). Defaults to panel.
+	variant?: PopoverVariant;
 	// Extra class names on the panel and on the sheet, for the consumer's own styling of what it puts in.
 	className?: string;
 };
@@ -73,9 +87,12 @@ const Popover = ({
 	children,
 	confirmLabel,
 	isConfirmDisabled = false,
+	isConfirmPending = false,
 	onConfirm,
 	cancelLabel = 'Annuleren',
 	action,
+	note,
+	variant = 'panel',
 	className,
 }: PopoverProps) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
@@ -95,6 +112,7 @@ const Popover = ({
 					avatar={avatar}
 					confirmLabel={confirmLabel}
 					isConfirmDisabled={isConfirmDisabled}
+					isConfirmPending={isConfirmPending}
 					cancelLabel={cancelLabel}
 					onConfirm={onConfirm}
 					onClose={() => onOpenChange(false)}
@@ -110,7 +128,7 @@ const Popover = ({
 			) : (
 				<BasePopover.Portal>
 					<BasePopover.Positioner
-						className={classNames('popover', className)}
+						className={classNames('popover', `is-${variant}`, className)}
 						side="bottom"
 						align="start"
 						sideOffset={SIDE_OFFSET}
@@ -131,15 +149,16 @@ const Popover = ({
 								<div className="popover-heading">
 									<Title
 										text={title}
-										size={4}
+										size={variant === 'list' ? 'caption' : 4}
 										element={BasePopover.Title}
 									/>
 									{text && <BasePopover.Description className="body is-small popover-text">{text}</BasePopover.Description>}
 								</div>
 							</div>
 							{children}
-							{(confirmLabel || action) && (
-								<div className={classNames('popover-actions', action && 'has-action')}>
+							{(confirmLabel || action || note) && (
+								<div className={classNames('popover-actions', (action || note) && 'has-action')}>
+									{note && <p className="body is-small popover-note">{note}</p>}
 									{action && <Button {...action} />}
 									{confirmLabel && cancelLabel && (
 										<BasePopover.Close
@@ -157,6 +176,7 @@ const Popover = ({
 											size="small"
 											value={confirmLabel}
 											disabled={isConfirmDisabled}
+											isPending={isConfirmPending}
 											onClick={onConfirm}
 										/>
 									)}

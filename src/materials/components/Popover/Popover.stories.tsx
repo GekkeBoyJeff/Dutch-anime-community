@@ -1,13 +1,14 @@
 // Storybook stories for Popover: the panel of a link, open under its button (Default); the same panel with a red action
 // at the start of its buttons and only "Klaar" beside it, for fields that change things as they are used (WithAction);
-// and a panel about one person, with their face and mail address, what is known about them and a link, without buttons
-// of its own (Person). On a phone it is Modal's sheet from the bottom, seen by picking "Telefoon 390" in the toolbar.
+// a panel about one person, with their face and mail address, what is known about them and a link, without buttons
+// of its own (Person); and a list to tick, as wide as its button, with how many are ticked beside "Klaar" (List). On a phone it is Modal's sheet from the bottom, seen by picking "Telefoon 390" in the toolbar.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Button from '@/materials/basics/Button/Button';
 import FactList from '@/materials/components/FactList/FactList';
+import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -24,7 +25,7 @@ const meta: Meta<typeof Popover> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A panel that opens under the button that opens it, with a title and "Annuleren" beside a main button, or, without a main button, only what it shows, such as the person behind a name with their face and a line under the title; on a phone it is a sheet from the bottom. The fields or what it shows go in as its children, the element that opens it as `trigger`. `cancelLabel` changes or (empty) leaves out "Annuleren"; `action` adds one more button at the start of the row.',
+				component: 'A panel that opens under the button that opens it, with a title and "Annuleren" beside a main button, or, without a main button, only what it shows, such as the person behind a name with their face and a line under the title; on a phone it is a sheet from the bottom. The fields or what it shows go in as its children, the element that opens it as `trigger`. `cancelLabel` changes or (empty) leaves out "Annuleren"; `action` adds one more button at the start of the row, and `note` a short text there. `variant="list"` makes it a list to choose from, as wide as its button, with a small grey title.',
 			},
 			// An open panel stands over the page, so each story gets its own frame on the docs page.
 			story: {
@@ -126,6 +127,47 @@ export const Person: Story = {
 				size="small"
 				url="/dashboard/leden/lid/?id=7"
 				isWide
+			/>
+		</Popover>
+	),
+};
+
+export const List: Story = {
+	args: {
+		open: true,
+		variant: 'list',
+		title: 'Kies een of meer',
+		note: '1 gekozen',
+		confirmLabel: 'Klaar',
+		cancelLabel: '',
+	},
+	render: (args) => (
+		<Popover
+			{...args}
+			trigger={(
+				<Button
+					variant="outline"
+					value="Houders"
+					icon="chevron-down"
+					iconPosition="end"
+					isWide
+				/>
+			)}
+		>
+			<CheckboxGroup
+				ariaLabel="Houders"
+				items={[
+					{
+						value: '1',
+						label: 'Name Surname',
+					},
+					{
+						value: '2',
+						label: 'Second Member',
+					},
+				]}
+				value={['1']}
+				onValueChange={fn()}
 			/>
 		</Popover>
 	),

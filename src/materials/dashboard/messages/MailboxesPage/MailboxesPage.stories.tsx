@@ -2,20 +2,32 @@
 // from with one holder, one with two holders and conversations in its inbox, one whose sign-in fails, and one without a
 // holder that was never fetched (Default), and the page when loading fails (Failed). Mock Service Worker answers the
 // mailboxes with their holders, the conversations in their inboxes, the members a mailbox can go to, and saving the
-// holders chosen in the dialog.
+// holders ticked in the list under a mailbox's holders.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import MailboxesPage from './MailboxesPage';
 
-// The mailboxes in order of address, as the mailboxes table gives them with their holders. mail-sync skips partners@
-// until paused_until, which lies far ahead so the story keeps showing its failed sign-in.
+// A moment some days before today at a time of day, so the page writes "vandaag om 11:03" from the moment the story
+// opens.
+const daysAgo = (days: number, hours: number, minutes: number): string => {
+	const moment = new Date();
+
+	moment.setDate(moment.getDate() - days);
+	moment.setHours(hours, minutes, 0, 0);
+
+	return moment.toISOString();
+};
+
+// The mailboxes in order of address, as the mailboxes table gives them with their holders: fetched today, failing since
+// yesterday and never fetched. mail-sync skips partners@ until paused_until, which lies far ahead so the story keeps
+// showing its failed sign-in.
 const MAILBOXES = [
 	{
 		id: 1,
 		address: 'contact@dutchanimecommunity.nl',
-		last_synced_at: '2026-12-10T19:58:00Z',
+		last_synced_at: daysAgo(0, 11, 2),
 		paused_until: null,
 		last_error: null,
 		holders: [
@@ -27,7 +39,7 @@ const MAILBOXES = [
 	{
 		id: 2,
 		address: 'info@example.com',
-		last_synced_at: '2026-12-10T19:58:00Z',
+		last_synced_at: daysAgo(0, 11, 3),
 		paused_until: null,
 		last_error: null,
 		holders: [
@@ -42,10 +54,13 @@ const MAILBOXES = [
 	{
 		id: 3,
 		address: 'partners@example.com',
-		last_synced_at: '2026-12-09T08:15:00Z',
+		last_synced_at: daysAgo(1, 22, 14),
 		paused_until: '2099-01-01T00:00:00Z',
 		last_error: 'Inloggen geweigerd: het wachtwoord klopt niet.',
 		holders: [
+			{
+				member_id: 2,
+			},
 			{
 				member_id: 3,
 			},
@@ -82,12 +97,13 @@ const INBOX_CONVERSATIONS = [
 	},
 ];
 
-// The members who may hold a mailbox, as list_mailbox_holders() gives them, one with a Discord photo.
+// The members who may hold a mailbox, as list_mailbox_holders() gives them, one with a Discord photo and the others
+// with the letters of their name.
 const POSSIBLE_HOLDERS = [
 	{
 		id: 1,
 		name: 'Name Surname',
-		avatar_url: '/media/demo-avatar.jpg',
+		avatar_url: null,
 		rank: 'oyabun',
 	},
 	{
@@ -99,6 +115,12 @@ const POSSIBLE_HOLDERS = [
 	{
 		id: 3,
 		name: 'Third Member',
+		avatar_url: '/media/demo-avatar.jpg',
+		rank: 'yakuza',
+	},
+	{
+		id: 4,
+		name: 'Fourth Member',
 		avatar_url: null,
 		rank: 'yakuza',
 	},
@@ -124,7 +146,7 @@ const meta: Meta<typeof MailboxesPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Mailboxen", for the web developers: who holds each mailbox of DAC (one or more members, or nobody), how mail-sync last did with it and what is in its inbox, and beside them how mail-sync is doing and how it works. The holders of a mailbox are chosen in a dialog with a tick per member who may hold one.',
+				component: '"Berichten › Mailboxen", for the web developers: who holds each mailbox of DAC (one or more members, or nobody), how mail-sync last did with it and what is in its inbox, and beside them how mail-sync is doing and how it works. The holders of a mailbox are ticked in a list that opens under the box that names them, with a face and a rank per member who may hold one.',
 			},
 			story: {
 				inline: false,

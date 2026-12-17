@@ -43,9 +43,38 @@
 			gap: spacing(s);
 
 			&.has-action {
-				> .button:first-child {
+				> :first-child {
 					margin-inline-end: auto;
 				}
+			}
+
+			.popover-note {
+				color: $color-tertiary;
+			}
+		}
+	}
+
+	&.is-list {
+		.popover-popup {
+			gap: spacing(xs);
+			inline-size: var(--anchor-width);
+			padding: spacing(s);
+
+			.popover-head {
+				padding: spacing(xs) spacing(m) 0;
+
+				.popover-heading {
+					.title {
+						color: $color-tertiary;
+					}
+				}
+			}
+
+			.popover-actions {
+				align-items: center;
+				margin: spacing(xs) spacing(xs) 0;
+				padding-block-start: spacing(s);
+				border-block-start: $line solid $border;
 			}
 		}
 	}
