@@ -1,4 +1,4 @@
-.message-answer-field {
+.message-composer {
 	display: flex;
 	align-items: center;
 	gap: spacing(xs);
@@ -44,7 +44,7 @@
 		}
 
 		> .file-list,
-		> .message-answer-field-changed {
+		> .message-composer-changed {
 			@include bp(tablet) {
 				margin-inline-start: spacing(l);
 			}
@@ -56,12 +56,62 @@
 		min-inline-size: 0;
 	}
 
-	.message-answer-field-mailbox {
+	&.is-new {
+		padding-block: spacing(l) spacing(s);
+
+		@include bp(tablet) {
+			border: $line solid $border;
+			border-radius: $card-radius;
+		}
+
+		> .rich-text-field {
+			flex: 1;
+			max-block-size: none;
+		}
+	}
+
+	.message-composer-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+		padding-inline: spacing(l);
+	}
+
+	.message-composer-row {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		min-block-size: $tap-target;
+		padding-inline: spacing(l);
+		border-block-end: $line solid $border;
+
+		.message-composer-label {
+			flex: none;
+			color: $color-tertiary;
+
+			@include bp(tablet) {
+				inline-size: 4.5rem;
+			}
+		}
+
+		.message-composer-from {
+			display: inline-flex;
+			align-items: center;
+			gap: spacing(xs);
+		}
+
+		> .text-input {
+			flex: 1;
+		}
+	}
+
+	.message-composer-mailbox {
 		flex: none;
 		color: $color-tertiary;
 	}
 
-	.message-answer-field-attach {
+	.message-composer-tool {
 		display: grid;
 		flex: none;
 		place-items: center;
@@ -75,7 +125,7 @@
 		}
 	}
 
-	.message-answer-field-closing {
+	.message-composer-closing {
 		display: inline-flex;
 		align-items: center;
 		gap: spacing(xs);
@@ -98,19 +148,19 @@
 			flex: none;
 		}
 
-		.message-answer-field-closing-text {
+		.message-composer-closing-text {
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
 		}
 	}
 
-	> .message-answer-field-closing {
+	> .message-composer-closing {
 		align-self: flex-start;
 		margin-inline-start: spacing(s);
 	}
 
-	.message-answer-field-tools {
+	.message-composer-tools {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -120,11 +170,15 @@
 			gap: 0;
 		}
 
-		.message-answer-field-closing {
+		.message-composer-closing {
 			flex: 1;
 			min-inline-size: 0;
 			min-block-size: $tap-target;
 			margin-inline-start: calc(-1 * spacing(s));
+		}
+
+		.message-composer-mailbox {
+			margin-inline-end: auto;
 		}
 
 		> .button {
@@ -132,13 +186,13 @@
 		}
 	}
 
-	.message-answer-field-changed {
+	.message-composer-changed {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(xs);
 		overflow-wrap: anywhere;
 
-		.message-answer-field-changed-head {
+		.message-composer-changed-head {
 			display: flex;
 			flex-wrap: wrap;
 			align-items: center;
@@ -155,8 +209,8 @@
 	}
 }
 
-.message-answer-field-sheet {
-	.message-answer-field-sheet-closing {
+.message-composer-sheet {
+	.message-composer-sheet-closing {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
@@ -173,7 +227,7 @@
 		}
 	}
 
-	.message-answer-field-sheet-actions {
+	.message-composer-sheet-actions {
 		display: flex;
 		flex-wrap: wrap;
 		gap: spacing(s);

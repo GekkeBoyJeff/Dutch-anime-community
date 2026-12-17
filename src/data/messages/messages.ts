@@ -14,6 +14,7 @@ import { buildDossierUrl } from '@/lib/members/buildMemberUrls';
 import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import { cutQuotedHtml, cutQuotedReply } from '@/lib/messages/replyMarker';
 import { toPlainText } from '@/lib/messages/toPlainText';
+import type { MessageDraft } from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
 import type { ConversationItem, ConversationItemState, ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // What a menu item does.
@@ -37,9 +38,7 @@ type MessageChangeRequest = {
 type NewReply = {
 	target: MessageTarget;
 	ownMemberId: number;
-	html: string;
-	closing: string | null;
-	files: File[];
+	draft: MessageDraft;
 };
 
 // The private bucket that holds the files of an answer until mail-sync has put it in Sent. Every upload and download
@@ -297,20 +296,25 @@ const uploadAnswerFiles = async (ownMemberId: number, files: File[]) => {
 	return uploaded;
 };
 
-// Stores an answer with its formatting, its closing and its files through reply_to_message(): the answer field at the
-// bottom of every open conversation. The files are uploaded first. The database puts the answer in its conversation,
-// from the conversation's mailbox (a form's from contact@), and marks what it answers read, and asks the Edge Function
-// mail-sync to send it over SMTP at once, with its files, and the closing with the picture of DAC's name under it. The
-// answer that says "Wordt verstuurd" is the only sign it worked.
+// What reply_to_message() and send_new_mail() both take of a mail: who it goes to, its text as typed and with its
+// formatting, its closing and its files, which are uploaded first.
+export const buildMailArguments = async (ownMemberId: number, draft: MessageDraft) => ({
+	to_address: draft.to,
+	cc_addresses: draft.cc,
+	bcc_addresses: draft.bcc,
+	body: toPlainText(draft.html).trim(),
+	html: draft.html,
+	closing: draft.closing ?? undefined,
+	files: await uploadAnswerFiles(ownMemberId, draft.files),
+});
+
+// Stores an answer through reply_to_message(): the answer field at the bottom of every open conversation. The database
+// puts the answer in its conversation, from the conversation's mailbox (a form's from contact@), and marks what it
+// answers read, and asks the Edge Function mail-sync to send it over SMTP at once, with its files, and the closing with
+// the picture of DAC's name under it. The answer that says "Wordt verstuurd" is the only sign it worked.
 export const useSendReply = () => useSave({
-	save: async ({ target, ownMemberId, html, closing, files }: NewReply) => {
-		const uploaded = await uploadAnswerFiles(ownMemberId, files);
-		const answer = {
-			body: toPlainText(html).trim(),
-			html,
-			closing: closing ?? undefined,
-			files: uploaded,
-		};
+	save: async ({ target, ownMemberId, draft }: NewReply) => {
+		const answer = await buildMailArguments(ownMemberId, draft);
 
 		await getSupabase().rpc('reply_to_message', target.kind === 'form'
 			? {

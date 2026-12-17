@@ -1,0 +1,142 @@
+.address-field {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: spacing(xs);
+	min-inline-size: 0;
+
+	.address-field-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: spacing(xs);
+		min-inline-size: 0;
+		max-inline-size: 100%;
+		padding-inline: spacing(xs);
+		overflow: hidden;
+		border-radius: $rounded-full;
+		background-color: $tag;
+		white-space: nowrap;
+
+		.avatar {
+			flex: none;
+		}
+
+		.address-field-chip-name {
+			min-inline-size: 0;
+			overflow: hidden;
+			font-weight: $weight-semibold;
+			text-overflow: ellipsis;
+		}
+
+		.address-field-chip-address {
+			min-inline-size: 0;
+			overflow: hidden;
+			color: $color-secondary;
+			text-overflow: ellipsis;
+
+			@include bp(tablet, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+		}
+
+		.address-field-chip-remove {
+			display: inline-flex;
+			flex: none;
+			border-radius: $rounded-full;
+			color: $color-tertiary;
+		}
+	}
+
+	.address-field-input {
+		flex: 1;
+		min-inline-size: 8rem;
+		padding-block: spacing(xs);
+		border: 0;
+		background: none;
+		color: inherit;
+		outline: none;
+		appearance: none;
+	}
+}
+
+.address-field-suggestions {
+	z-index: $z-popover;
+
+	.address-field-popup {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+		inline-size: min(22rem, var(--available-width));
+		max-block-size: min(24rem, var(--available-height));
+		padding: spacing(s);
+		overflow-y: auto;
+		border-radius: $rounded-s;
+		background-color: $background;
+		box-shadow: $shadow-large;
+		color: $color;
+		transform-origin: var(--transform-origin);
+		@include popup-enter-exit(0.96, $duration: $speed-fast);
+
+		.address-field-section {
+			display: flex;
+			flex-direction: column;
+
+			.address-field-heading {
+				display: flex;
+				align-items: center;
+				gap: spacing(xs);
+				padding: spacing(xs) spacing(s);
+				color: $color-tertiary;
+			}
+
+			.address-field-suggestion {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				padding: spacing(s);
+				border-radius: $rounded-xs;
+				cursor: pointer;
+
+				&[data-highlighted] {
+					background-color: $hover;
+				}
+
+				&[data-disabled] {
+					opacity: $disabled-opacity;
+					cursor: default;
+				}
+
+				> .icon {
+					flex: none;
+					color: $color-tertiary;
+				}
+
+				.address-field-suggestion-text {
+					display: flex;
+					flex-direction: column;
+					min-inline-size: 0;
+
+					.address-field-suggestion-address {
+						overflow: hidden;
+						font-weight: $weight-medium;
+						white-space: nowrap;
+						text-overflow: ellipsis;
+					}
+
+					.address-field-suggestion-line {
+						color: $color-tertiary;
+					}
+				}
+			}
+		}
+
+		.address-field-hint {
+			padding: spacing(s);
+			border-block-start: $line solid $border;
+			color: $color-tertiary;
+		}
+	}
+}

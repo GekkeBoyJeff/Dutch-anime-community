@@ -2,15 +2,16 @@
 // shows who that is, the button to archive it and a ⋯ menu; under it all its mails, each open, with what they sent on
 // the left in white (a mail with HTML as its sender made it, MailHtml) and what DAC sent on the right in yellow, with
 // who wrote it, where it went, its formatting, closing and files, how far sending got and a way to send a refused one
-// again; and the field to answer always at the bottom (MessageAnswerField). Below the desktop width it is a page of its own, with the way back to the list above it.
+// again; and the field to answer always at the bottom (MessageComposer). Below the desktop width it is a page of its own, with the way back to the list above it.
 // "Formulieren" and "Mail" both show their conversations with it.
 
 import { useState } from 'react';
 
 import type { MessageChange, MessageTarget } from '@/data/messages/messages';
-import { useResendAnswer } from '@/data/messages/messages';
+import { useResendAnswer, useSendReply } from '@/data/messages/messages';
 import { openAttachment } from '@/data/messages/openAttachment';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWhen } from '@/lib/formatDates';
@@ -30,10 +31,11 @@ import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Popover from '@/materials/components/Popover/Popover';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
+import type { AddressFieldSection } from '@/materials/dashboard/AddressField/AddressField';
 import FileList from '@/materials/dashboard/FileList/FileList';
 import MailHtml from '@/materials/dashboard/messages/MailHtml/MailHtml';
 import type { MailHtmlProps } from '@/materials/dashboard/messages/MailHtml/MailHtml';
-import MessageAnswerField from '@/materials/dashboard/messages/MessageAnswerField/MessageAnswerField';
+import MessageComposer from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
 
 // A file that came with a mail or went with an answer. It stays in the mailbox until it is opened (openAttachment);
 // the file of an answer that is not sent yet waits in the bucket mail-answer-files.
@@ -140,8 +142,10 @@ export type MessageConversationProps = {
 	menuItems: MenuItem[];
 	// The mails, oldest first.
 	items: ConversationItem[];
-	// What an answer goes to; the field sends it itself.
+	// What an answer goes to; the conversation sends it.
 	target: MessageTarget;
+	// What the fields Aan, Cc and Bcc of the answer suggest while typing. Defaults to none: they take a typed address.
+	addressSections?: AddressFieldSection[];
 };
 
 // What the line under an answer says about how far sending got.
@@ -521,8 +525,11 @@ const MessageConversation = ({
 	menuItems,
 	items,
 	target,
+	addressSections = [],
 }: MessageConversationProps) => {
+	const { own } = useDashboard();
 	const isPhone = useMediaQuery(PHONE_QUERY);
+	const sendReply = useSendReply();
 
 	return (
 		<article
@@ -564,11 +571,18 @@ const MessageConversation = ({
 				<div className="message-conversation-chat">
 					<ConversationMails items={items} />
 				</div>
-				<MessageAnswerField
-					target={target}
-					contactAddress={contactAddress}
-					contactName={contactName}
+				<MessageComposer
+					to={[{
+						address: contactAddress,
+						name: contactName,
+					}]}
 					mailboxAddress={mailboxAddress}
+					addressSections={addressSections}
+					onSend={(draft) => sendReply.mutateAsync({
+						target,
+						ownMemberId: own.id,
+						draft,
+					})}
 				/>
 			</div>
 		</article>

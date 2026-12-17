@@ -36,6 +36,7 @@ import '@/materials/basics/LetterMark/LetterMark.scss';
 import '@/materials/basics/Link/Link.scss';
 import '@/materials/basics/ListItem/ListItem.scss';
 import '@/materials/basics/Meta/Meta.scss';
+import '@/materials/basics/MarkedText/MarkedText.scss';
 import '@/materials/basics/Pill/Pill.scss';
 import '@/materials/basics/Progress/Progress.scss';
 import '@/materials/basics/Rating/Rating.scss';

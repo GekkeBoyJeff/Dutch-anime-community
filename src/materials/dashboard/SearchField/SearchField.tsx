@@ -6,11 +6,11 @@
 
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import MarkedText from '@/materials/basics/MarkedText/MarkedText';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
 // One thing it found.
@@ -72,37 +72,6 @@ export type SearchFieldProps = {
 
 // The group the line at the foot is in: the last, without a heading, so the arrow keys reach it as any result.
 const ACTION_GROUP = 'action';
-
-// The text with every place the typed word stands in marked, case ignored.
-const markTyped = (text: string, typed: string): ReactNode[] => {
-	const word = typed.trim().toLowerCase();
-
-	if (!word) {
-		return [text];
-	}
-
-	const parts: ReactNode[] = [];
-	let start = 0;
-	let found = text.toLowerCase().indexOf(word);
-
-	while (found !== -1) {
-		parts.push(text.slice(start, found));
-		parts.push(
-			<mark
-				key={found}
-				className="search-field-mark"
-			>
-				{text.slice(found, found + word.length)}
-			</mark>,
-		);
-		start = found + word.length;
-		found = text.toLowerCase().indexOf(word, start);
-	}
-
-	parts.push(text.slice(start));
-
-	return parts;
-};
 
 // The list opens once something is typed and closes with a chosen result, Escape or a click beside it. A chosen result
 // does what it says and leaves the field as it was, so choosing an organisation does not type its name in the field.
@@ -207,8 +176,20 @@ const SearchField = ({
 											>
 												{group.value !== ACTION_GROUP && <Icon name={item.icon} />}
 												<span className="search-field-result-text">
-													<span className="body is-small search-field-result-title">{markTyped(item.title, value)}</span>
-													{item.text && <span className="body is-caption search-field-result-line">{markTyped(item.text, value)}</span>}
+													<span className="body is-small search-field-result-title">
+														<MarkedText
+															text={item.title}
+															query={value}
+														/>
+													</span>
+													{item.text && (
+														<span className="body is-caption search-field-result-line">
+															<MarkedText
+																text={item.text}
+																query={value}
+															/>
+														</span>
+													)}
 												</span>
 												{item.detail && <span className="body is-caption search-field-result-detail">{item.detail}</span>}
 												{group.value === ACTION_GROUP && <Icon name={item.icon} />}

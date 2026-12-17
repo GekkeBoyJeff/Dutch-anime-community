@@ -1,10 +1,13 @@
 // MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with
 // its chosen filters and, on the right, the archive with how much is in it; what the search narrowed the list to, such
-// as an organisation; the list; and the open conversation beside it. The search over it stands in the page's header. On a computer the list and the conversation fill the rest of the
-// screen's height, each scrolling on its own. On a phone and a tablet the list and the open conversation are each the
-// whole page: ?id= in the address says which one is open, and the conversation then fills the screen above the tab bar.
+// as an organisation, with "Mail sturen"; the list; and beside it the open conversation, or a new mail in its place. The
+// search over it stands in the page's header. On a computer the list and the conversation fill the rest of the screen's
+// height, each scrolling on its own. On a phone and a tablet the list and the open conversation are each the whole page:
+// ?id= in the address says which one is open, and the conversation then fills the screen above the tab bar.
 
 import { classNames } from '@/lib/classNames';
+import Button from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -15,6 +18,8 @@ import FilterMenu from '@/materials/dashboard/FilterMenu/FilterMenu';
 import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import MessageList from '@/materials/dashboard/MessageList/MessageList';
 import type { MessageRow } from '@/materials/dashboard/MessageList/MessageList';
+import MessageComposer from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
+import type { MessageComposerProps } from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
 import MessageConversation from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import type { MessageConversationProps } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
@@ -32,6 +37,8 @@ export type InboxSummary = {
 	title: string;
 	text: string;
 	caption: string;
+	// The button on its card, such as "Mail sturen"; the inbox gives it its look. Defaults to none.
+	action?: ButtonProps;
 };
 
 export type MessageInboxProps = {
@@ -53,6 +60,8 @@ export type MessageInboxProps = {
 	pageUrl: string;
 	// The conversation open beside the list, with its way back to the list on a phone and a tablet. Defaults to none.
 	conversation?: MessageConversationProps;
+	// A new mail being written, in the place of the open conversation. Defaults to none.
+	newMail?: MessageComposerProps;
 };
 
 const MessageInbox = ({
@@ -65,6 +74,7 @@ const MessageInbox = ({
 	hasOpen,
 	pageUrl,
 	conversation,
+	newMail,
 }: MessageInboxProps) => (
 	<div className={classNames('message-inbox', hasOpen && 'has-open')}>
 		<div className="message-inbox-bar">
@@ -79,14 +89,14 @@ const MessageInbox = ({
 			/>
 		</div>
 
-		{items.length === 0 && (
+		{items.length === 0 && !newMail && (
 			<EmptyState
 				amelia="peeking"
 				text={emptyText}
 			/>
 		)}
 
-		{items.length > 0 && (
+		{(items.length > 0 || newMail) && (
 			<Columns>
 				<Column
 					span={{
@@ -103,15 +113,30 @@ const MessageInbox = ({
 									<p className="body is-small message-inbox-summary-title">{summary.title}</p>
 									<p className="body is-caption message-inbox-summary-line">{summary.text}</p>
 								</div>
+								{summary.action && (
+									<Button
+										{...summary.action}
+										variant="outline"
+										size="small"
+									/>
+								)}
 							</div>
 							<p className="body is-caption message-inbox-summary-caption">{summary.caption}</p>
 						</div>
 					)}
-					<MessageList
-						pageUrl={pageUrl}
-						selectedId={openId}
-						items={items}
-					/>
+					{items.length === 0 && (
+						<EmptyState
+							amelia="peeking"
+							text={emptyText}
+						/>
+					)}
+					{items.length > 0 && (
+						<MessageList
+							pageUrl={pageUrl}
+							selectedId={openId}
+							items={items}
+						/>
+					)}
 				</Column>
 				<Column
 					span={{
@@ -120,7 +145,13 @@ const MessageInbox = ({
 					}}
 					className="message-inbox-open"
 				>
-					{conversation && (
+					{newMail && (
+						<MessageComposer
+							{...newMail}
+							variant="new"
+						/>
+					)}
+					{!newMail && conversation && (
 						<MessageConversation
 							key={openId}
 							{...conversation}

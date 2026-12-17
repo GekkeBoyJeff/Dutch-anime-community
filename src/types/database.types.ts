@@ -2890,6 +2890,14 @@ export type Database = {
           rank: Database["public"]["Enums"]["member_rank"]
         }[]
       }
+      list_own_mailboxes: {
+        Args: never
+        Returns: {
+          address: string
+          id: number
+          other_holders: string[]
+        }[]
+      }
       mark_expense_claims_paid: {
         Args: { target_claims: number[] }
         Returns: number

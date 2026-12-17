@@ -67,12 +67,6 @@
 		transform-origin: var(--transform-origin);
 		@include popup-enter-exit(0.96, $duration: $speed-fast);
 
-		.search-field-mark {
-			border-radius: $rounded-xs;
-			background-color: $tint-yellow;
-			color: inherit;
-		}
-
 		.search-field-section {
 			display: flex;
 			flex-direction: column;
