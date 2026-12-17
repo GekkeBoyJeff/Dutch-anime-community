@@ -27,7 +27,6 @@ import Modal from '@/materials/components/Modal/Modal';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
-import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
 // The pages a form was filled in on, each once, in the order they first came.
@@ -190,20 +189,6 @@ const FormsPage = () => {
 		},
 	});
 
-	// The button and the ⋯ menu of the open form: into the archive or back to the inbox, unread again, and removing it
-	// (spam, or someone who asks).
-	const buildFormActions = (form: FormMessage): ConversationActions => {
-		const { action, menuItems } = buildConversationActions(form.archived_at !== null, (change) => handleChange(form, change), () => setFormToDelete(form));
-
-		return {
-			action: {
-				...action,
-				isPending: changeMessage.isPending,
-			},
-			menuItems,
-		};
-	};
-
 	const handleDelete = () => {
 		if (!formToDelete) {
 			return;
@@ -265,7 +250,12 @@ const FormsPage = () => {
 						hasOpen={openedFromUrl !== undefined}
 						pageUrl={FORMS_URL}
 						conversation={open && {
-							...buildFormActions(open),
+							...buildConversationActions({
+								isArchived: open.archived_at !== null,
+								isPending: changeMessage.isPending,
+								onChange: (change) => handleChange(open, change),
+								onDelete: () => setFormToDelete(open),
+							}),
 							back: {
 								value: 'Formulieren',
 								url: FORMS_URL,
