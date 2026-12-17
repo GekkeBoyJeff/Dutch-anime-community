@@ -10,6 +10,8 @@
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
+import Alert from '@/materials/basics/Alert/Alert';
+import type { AlertProps } from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -54,8 +56,11 @@ export type InboxNewMail = MessageComposerProps & {
 export type MessageInboxProps = {
 	// The Filter button above the list and its choices. Defaults to none: the bar names the inbox ("Inbox") instead.
 	filter?: FilterMenuProps;
-	// The archive at the right of the filter.
-	archive: InboxArchive;
+	// The archive at the right of the filter. Defaults to none: no bar above the list at all, for a member who has no
+	// mailbox yet.
+	archive?: InboxArchive;
+	// Warnings above the list, such as a mailbox whose new mail cannot be fetched. Defaults to none.
+	alerts?: AlertProps[];
 	// What the search narrowed the list to, as a card above it. Defaults to none: the list is the inbox or the archive.
 	summary?: InboxSummary;
 	// The line above the list that says what it holds ("6 mails, ook uit Archief"). Defaults to none.
@@ -176,6 +181,7 @@ const InboxBar = ({
 const MessageInbox = ({
 	filter,
 	archive,
+	alerts = [],
 	summary,
 	caption,
 	empty,
@@ -190,12 +196,19 @@ const MessageInbox = ({
 
 	return (
 		<div className={classNames('message-inbox', hasOpen && 'has-open')}>
-			{isEmpty && (
+			{isEmpty && archive && (
 				<InboxBar
 					filter={filter}
 					archive={archive}
 				/>
 			)}
+
+			{isEmpty && alerts.map((alert) => (
+				<Alert
+					key={alert.title}
+					{...alert}
+				/>
+			))}
 
 			{isEmpty && (
 				<div className="message-inbox-empty">
@@ -215,12 +228,18 @@ const MessageInbox = ({
 						}}
 						className="message-inbox-list"
 					>
-						{!summary && (
+						{!summary && archive && (
 							<InboxBar
 								filter={filter}
 								archive={archive}
 							/>
 						)}
+						{alerts.map((alert) => (
+							<Alert
+								key={alert.title}
+								{...alert}
+							/>
+						))}
 						{summary && <InboxSummaryCard {...summary} />}
 						{caption && <p className="body is-caption message-inbox-caption">{caption}</p>}
 						{items.length === 0 && <EmptyState {...empty} />}

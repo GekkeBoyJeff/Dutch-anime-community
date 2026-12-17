@@ -25,10 +25,11 @@ import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { MAIL_URL, NEW_MAIL_PARAM, NEW_MAIL_URL } from '@/lib/messages/buildMessageUrls';
-import { CLOSING_HEADER_ACTION } from '@/lib/messages/closingHeaderAction';
 import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import { buildTopicChoices } from '@/lib/messages/messageTopics';
 import { NO_SUBJECT } from '@/lib/messages/noSubject';
+import { removeGreeting } from '@/lib/messages/removeGreeting';
+import type { AlertProps } from '@/materials/basics/Alert/Alert';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
@@ -319,6 +320,27 @@ const buildEmptyState = ({ searched, isFiltered, isArchiveOpen, onClearSearch, o
 	};
 };
 
+// What Mail shows a member who may hold a mailbox but holds none yet.
+const NO_MAILBOX_STATE: EmptyStateProps = {
+	icon: 'mail',
+	title: 'Je hebt nog geen mailbox',
+	text: 'Een web-developer kan je er een geven, in Berichten › Mailboxen. Tot die tijd zie je hier geen mail en kun je geen mail sturen.',
+};
+
+// A warning above the list for every mailbox whose mail mail-sync cannot fetch, because signing in to it fails: since
+// when it last fetched it, and that the web developers hear of it.
+const buildPausedAlerts = (mailboxes: MailFrame['mailboxes']): AlertProps[] => {
+	const now = new Date();
+	const pausedMailboxes = mailboxes.filter((mailbox) => mailbox.paused_until !== null && new Date(mailbox.paused_until) > now);
+
+	return pausedMailboxes.map((mailbox) => ({
+		variant: 'error',
+		icon: 'warning',
+		title: `${formatMailboxName(mailbox.address)} haalt geen nieuwe mail op`,
+		value: [mailbox.last_synced_at && `Sinds ${formatWhen(mailbox.last_synced_at, 'dayTime').toLowerCase()}.`, 'De web-developers weten het.'].filter(Boolean).join(' '),
+	}));
+};
+
 const MailPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
@@ -359,12 +381,15 @@ const MailPage = () => {
 		router.replace(MAIL_URL);
 	};
 
+	// Below the desktop width "Nieuwe mail" is a button of its own width at the right of the tab bar.
 	const newMailAction: HeaderAction = {
 		value: 'Nieuwe mail',
 		icon: 'edit',
+		isWide: false,
 		onClick: () => handleOpenNewMail(newMailTo ?? []),
 	};
-	const headerActions = canWriteMail ? [newMailAction, CLOSING_HEADER_ACTION] : [CLOSING_HEADER_ACTION];
+	// A member who may hold a mailbox but holds none yet sees no mail, and only the page that says so.
+	const hasNoMailbox = frame.data !== undefined && frame.data.mailboxes.length === 0;
 	const idInUrl = Number(searchParams.get('id'));
 
 	const mailboxes = frame.data?.mailboxes ?? [];
@@ -482,9 +507,9 @@ const MailPage = () => {
 		<>
 			<DashboardPage
 				// The open conversation keeps the room in the tab bar for its answer field.
-				actions={headerActions}
+				actions={canWriteMail ? [newMailAction] : undefined}
 				isDesktopOnly={isOpenAlone}
-				search={{
+				search={hasNoMailbox ? undefined : {
 					value: query,
 					placeholder: 'Zoek in mail, namen en organisaties',
 					ariaLabel: 'Zoek in de mail op naam, mailadres, organisatie, onderwerp of tekst',
@@ -502,18 +527,19 @@ const MailPage = () => {
 			>
 				{(data) => (
 					<MessageInbox
-						filter={{
+						filter={hasNoMailbox ? undefined : {
 							sections: filtered.sections,
 							value: filterValue,
 							onValueChange: setFilterValue,
 							searchPlaceholder: 'Zoek een mailbox of onderwerp',
 							resultCount: filtered.chosen.length,
 						}}
-						archive={{
+						archive={hasNoMailbox ? undefined : {
 							count: archived.length,
 							open: isArchiveOpen,
 							onOpenChange: setIsArchiveOpen,
 						}}
+						alerts={buildPausedAlerts(data.mailboxes)}
 						summary={scope && {
 							icon: scope.icon,
 							title: scope.title,
@@ -530,7 +556,7 @@ const MailPage = () => {
 								: undefined,
 						}}
 						caption={buildCaption(visibleConversations.length, scope !== undefined, isArchiveOpen && !isSearching)}
-						empty={buildEmptyState({
+						empty={hasNoMailbox ? NO_MAILBOX_STATE : buildEmptyState({
 							searched: isNothingFound ? query.trim() : listQuery,
 							isFiltered: filterValue.length > 0,
 							isArchiveOpen,
@@ -549,7 +575,7 @@ const MailPage = () => {
 								title: conversation.subject || NO_SUBJECT,
 								mailbox: hasMailboxChoice && !scope ? formatMailboxName(conversation.address) : undefined,
 								tag: isSearching && conversation.archived_at !== null ? { value: 'Archief' } : undefined,
-								preview: newest?.text ?? '',
+								preview: removeGreeting(newest?.text ?? ''),
 								previewAuthor: conversation.previewAuthor,
 								isNew: conversation.isUnread,
 							};

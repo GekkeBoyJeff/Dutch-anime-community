@@ -15,7 +15,7 @@
 		}
 
 		&:not(.has-open) {
-			--message-list-selected-ring: none;
+			--message-list-selected-background: transparent;
 
 			flex: none;
 		}
@@ -95,7 +95,8 @@
 			overflow-y: auto;
 		}
 
-		> .message-inbox-bar {
+		> .message-inbox-bar,
+		> .alert {
 			margin-block-end: spacing(s);
 		}
 
