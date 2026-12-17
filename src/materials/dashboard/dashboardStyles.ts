@@ -66,6 +66,7 @@ import '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog.scss';
 import '@/materials/dashboard/access/RolesPage/RolesPage.scss';
 import '@/materials/dashboard/access/RolePage/RolePage.scss';
 import '@/materials/dashboard/access/InternalRolesPage/InternalRolesPage.scss';
+import '@/materials/dashboard/messages/MailBanner/MailBanner.scss';
 import '@/materials/dashboard/messages/MessageComposer/MessageComposer.scss';
 import '@/materials/dashboard/messages/MailHtml/MailHtml.scss';
 import '@/materials/dashboard/messages/MessageConversation/MessageConversation.scss';
