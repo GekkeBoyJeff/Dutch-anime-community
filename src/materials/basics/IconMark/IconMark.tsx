@@ -1,5 +1,6 @@
 // IconMark is one icon on a tint of its own, in a circle or a rounded square, beside or above the words it stands for,
-// such as a fact in a row, a kind beside its name, or an empty space that waits for a choice.
+// such as a fact in a row, a kind beside its name, or an empty space that waits for a choice. A consumer that puts the
+// default tint on a surface of the same colour sets another with --icon-mark-background (not set, the tag colour).
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';

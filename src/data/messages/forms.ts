@@ -6,8 +6,8 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { loadSiteForms } from '@/data/content/siteForms';
 import type { SiteForm } from '@/data/content/siteForms';
-import { CONVERSATION_MAIL_COLUMNS, findContact, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
-import type { ConversationMailRow, ConversationStart } from '@/data/messages/messages';
+import { CONVERSATION_MAIL_COLUMNS, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
+import type { ConversationMailRow } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { buildPageSitePath } from '@/lib/content/buildContentUrls';
@@ -38,8 +38,6 @@ export type FormMessage = {
 	archived_at: string | null;
 	// The member whose site account has the mail address they gave. Undefined when no member has it.
 	member?: ConversationMember;
-	// How many of the loaded forms from the same address came before this one.
-	earlierContactCount: number;
 	// The form itself, then the mails of its conversation, oldest first: the answers of DAC and their replies by mail.
 	items: ConversationItem[];
 	// Their newest message: the form, or their newest reply by mail. The list shows its time and text.
@@ -50,16 +48,9 @@ export type FormMessage = {
 const FORM_LIMIT = 500;
 
 // A mail in the conversation of a form: an answer of DAC with who wrote it, or what they wrote back by mail.
-const toFormMailItem = (mail: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): ConversationItem => {
-	if (mail.direction === 'out') {
-		return toAnswerItem(mail, ownMemberId, writers);
-	}
-
-	return {
-		...toReceivedMailItem(mail),
-		via: 'per mail',
-	};
-};
+const toFormMailItem = (mail: ConversationMailRow, writers: Map<number, string>): ConversationItem => (
+	mail.direction === 'out' ? toAnswerItem(mail, writers) : toReceivedMailItem(mail)
+);
 
 // The page a form was filled in on, as the page's own address: the address the browser showed, without its slash at
 // the end ('/contact/' is '/contact'; '/' stays).
@@ -99,20 +90,16 @@ const findFormNotice = (sentQuestions: string[], filledOn: string, sender: strin
 	return undefined;
 };
 
-const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
+const loadForms = async (): Promise<FormMessage[]> => {
 	const { data } = await getSupabase()
 		.from('form_messages')
 		.select(`id, created_at, topic, form_name, page, name, email, discord_handle, subject, message, fields, read_at, archived_at, conversation:mail_conversations (mails:mail_messages (${CONVERSATION_MAIL_COLUMNS}))`)
 		.order('created_at', { ascending: false })
 		.limit(FORM_LIMIT)
 		.throwOnError();
-	const starts: ConversationStart[] = data.map((form) => ({
-		address: form.email,
-		at: form.created_at,
-	}));
 	const [members, writers, siteForms] = await Promise.all([
 		loadContactMembers(data.map((form) => form.email)),
-		loadAnswerWriters(data.flatMap((form) => form.conversation?.mails ?? []), ownMemberId),
+		loadAnswerWriters(data.flatMap((form) => form.conversation?.mails ?? [])),
 		loadSiteForms(),
 	]);
 
@@ -154,14 +141,11 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 			},
 		};
 		const sortedMails = (conversation?.mails ?? []).toSorted((first, second) => first.sent_or_received_at.localeCompare(second.sent_or_received_at));
-		const items = [formItem, ...sortedMails.map((mail) => toFormMailItem(mail, ownMemberId, writers))];
+		const items = [formItem, ...sortedMails.map((mail) => toFormMailItem(mail, writers))];
 
 		return {
 			...form,
-			...findContact({
-				address: form.email,
-				at: form.created_at,
-			}, starts, members),
+			member: members.get(form.email),
 			formName,
 			filledOn,
 			formPath: (sameName.find((siteForm) => siteForm.path === filledOn) ?? sameName[0])?.path,
@@ -176,12 +160,11 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 };
 
 // The newest forms, each with the mails of its conversation: the form with the name and its fields, then the answers
-// written to it with who wrote them and the replies by mail with their files, newest reply or form first; and who sent
-// it, found by their mail address, whom a click on their address shows. The signed-in member's id tells which answers
-// are "Jij".
-export const formsQuery = (ownMemberId: number) => queryOptions({
+// written to it with who wrote them and the replies by mail with their files, newest reply or form first; and the
+// member who sent it, found by their mail address, whom a click on their address shows.
+export const formsQuery = () => queryOptions({
 	queryKey: ['messages', 'forms'],
-	queryFn: () => loadForms(ownMemberId),
+	queryFn: loadForms,
 });
 
 // Marks a form read when it opens, so its dot and the count beside "Formulieren" go. The database reads its replies by

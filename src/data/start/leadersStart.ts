@@ -115,7 +115,7 @@ export const useLeadersStart = (access: LeadersAccess | undefined, events: Loade
 		enabled: isLeader && access.canOpenMoney,
 	});
 	const newForms = useQuery({
-		...formsQuery(ownMemberId),
+		...formsQuery(),
 		select: selectNewForms,
 		enabled: isLeader && access.canOpenMessages,
 	});

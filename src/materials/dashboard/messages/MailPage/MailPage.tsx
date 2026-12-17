@@ -558,7 +558,7 @@ const MailPage = () => {
 								mailbox: hasMailboxChoice && !scope ? formatMailboxName(conversation.address) : undefined,
 								tag: isSearching && conversation.archived_at !== null ? { value: 'Archief' } : undefined,
 								preview: newest?.text ?? '',
-								previewAuthor: newest && newest.state !== 'received' ? newest.author : undefined,
+								previewAuthor: conversation.previewAuthor,
 								isNew: conversation.isUnread,
 							};
 						})}
@@ -576,7 +576,6 @@ const MailPage = () => {
 							contactAddress: open.contact_address,
 							mailboxAddress: open.address,
 							member: open.member,
-							earlierContactCount: open.earlierContactCount,
 							menuLabel: `Meer acties voor ${open.subject || 'dit gesprek'}`,
 							items: open.items,
 							target: {

@@ -26,8 +26,8 @@ const MAILBOXES = [
 ];
 
 // The conversations, newest first, as the conversations table gives them with their mails: what came in ('in', with its
-// files) and the answers of DAC ('out'). Answers by member 1, the story dashboard, show as "Jij"; those by member 2 with
-// their name.
+// files) and the answers of DAC ('out'). The thread names the writer of each answer; the list calls
+// those by member 1, the story dashboard, "Jij", and those by member 2 by their first name.
 const CONVERSATIONS = [
 	{
 		id: 12,
@@ -216,8 +216,12 @@ const MAIL_CLOSINGS = [
 	},
 ];
 
-// Who wrote the answers that member 1 did not write, as list_answer_writers() gives them.
+// Who wrote the answers, member 1 (the story dashboard) too, as list_answer_writers() gives them.
 const ANSWER_WRITERS = [
+	{
+		id: 1,
+		name: 'Name Surname',
+	},
 	{
 		id: 2,
 		name: 'Second Member',
@@ -281,7 +285,7 @@ const meta: Meta<typeof MailPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Mail": the mailboxes of DAC as chats, one per conversation, with a choice of mailbox for whoever may use more than one, views per topic and an archive, and the open conversation beside the list with its files and the field to answer. The name of who it is with is a button that shows who it is, found by their mail address: a member with their Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden", or that no member has the address and how often they were in touch before. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; its ⋯ menu deletes a conversation after a confirmation; an answer the mail server refused has "Opnieuw versturen".',
+				component: '"Berichten › Mail": the mailboxes of DAC as chats, one per conversation, with a choice of mailbox for whoever may use more than one, views per topic and an archive, and the open conversation beside the list with its files and the field to answer. The name of who it is with is a button that shows who it is, found by their mail address: a member with their Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden", or only the address when no member has it. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; its ⋯ menu deletes a conversation after a confirmation; an answer the mail server refused has "Opnieuw versturen".',
 			},
 			story: {
 				inline: false,
