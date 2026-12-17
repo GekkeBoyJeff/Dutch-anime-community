@@ -21,6 +21,7 @@ import { matchesSearch } from '@/lib/matchesSearch';
 import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import { CLOSING_HEADER_ACTION } from '@/lib/messages/closingHeaderAction';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
+import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
@@ -78,6 +79,43 @@ const buildFormChoices = (forms: FormMessage[]): FilterChoiceSection<FormMessage
 	];
 };
 
+// What the inbox shows where no form is in the list (EmptyState): what the search found nothing for, that the filter
+// leaves nothing, or that the archive or the inbox is empty, with the way to the archive.
+const buildEmptyState = (searched: string, isFiltered: boolean, isArchiveOpen: boolean, onOpenArchive: () => void): EmptyStateProps => {
+	if (searched) {
+		return {
+			amelia: 'peeking',
+			text: `Geen formulier gevonden voor ‘${searched}’.`,
+		};
+	}
+
+	if (isFiltered) {
+		return {
+			amelia: 'peeking',
+			text: 'Geen formulier met dit filter.',
+		};
+	}
+
+	if (isArchiveOpen) {
+		return {
+			amelia: 'peeking',
+			text: 'Het archief is leeg.',
+		};
+	}
+
+	return {
+		amelia: 'waving',
+		title: 'De inbox is leeg',
+		text: 'Nieuwe formulieren van de site komen hier binnen. Je krijgt een melding bij de bel.',
+		action: {
+			value: 'Naar het archief',
+			icon: 'archive',
+			variant: 'outline',
+			onClick: onOpenArchive,
+		},
+	};
+};
+
 // The tag of a form that was answered, in the list and above the open form.
 const ANSWERED_TAG: TagProps = {
 	value: 'Beantwoord',
@@ -115,6 +153,8 @@ const FormsPage = () => {
 
 		return matchesSearch([form.name, form.email, form.subject, form.formName, texts, fieldValues], query);
 	});
+	// An inbox without forms says so in its bar ("Inbox") instead of offering a Filter over nothing.
+	const isInboxEmpty = !isArchiveOpen && inView.length === 0;
 	const openedFromUrl = all.find((form) => form.id === idInUrl);
 	// On a computer a form is always open beside the list: the one in the address, else the first in the list.
 	const open = openedFromUrl ?? visibleForms[0];
@@ -188,10 +228,11 @@ const FormsPage = () => {
 				}}
 				query={forms}
 				failedText="De formulieren zijn niet geladen."
+				loadingShape="inbox"
 			>
 				{() => (
 					<MessageInbox
-						filter={{
+						filter={isInboxEmpty ? undefined : {
 							sections: filtered.sections,
 							value: filterValue,
 							onValueChange: setFilterValue,
@@ -203,7 +244,8 @@ const FormsPage = () => {
 							open: isArchiveOpen,
 							onOpenChange: setIsArchiveOpen,
 						}}
-						emptyText={query.trim() ? `Geen bericht gevonden voor "${query.trim()}".` : 'Hier staat geen formulier.'}
+						caption={isArchiveOpen ? `${visibleForms.length} in het archief, nieuwste eerst` : undefined}
+						empty={buildEmptyState(query.trim(), filterValue.length > 0, isArchiveOpen, () => setIsArchiveOpen(true))}
 						items={visibleForms.map((form) => ({
 							id: form.id,
 							sender: form.name,

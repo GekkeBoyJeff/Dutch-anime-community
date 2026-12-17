@@ -9,16 +9,6 @@
 		}
 	}
 
-	@include bp(desktop) {
-		&.has-search {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) auto;
-			grid-auto-flow: row dense;
-			align-items: end;
-			column-gap: spacing(xl);
-		}
-	}
-
 	.dashboard-header-trail {
 		display: flex;
 		align-items: center;
@@ -152,17 +142,38 @@
 		}
 	}
 
-	> .text-input {
+	&.has-search {
 		@include bp(desktop) {
-			grid-column: 2;
-			inline-size: 18.75rem;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-auto-flow: row dense;
+			align-items: center;
+			column-gap: spacing(m);
 		}
-	}
 
-	> .search-field {
-		@include bp(desktop) {
-			grid-column: 2;
-			inline-size: 26rem;
+		.dashboard-header-main {
+			@include bp(desktop) {
+				display: contents;
+			}
+
+			.dashboard-header-identity {
+				@include bp(desktop) {
+					grid-column: 1;
+				}
+			}
+
+			.dashboard-header-actions {
+				@include bp(desktop) {
+					grid-column: 3;
+				}
+			}
+		}
+
+		> .search-field {
+			@include bp(desktop) {
+				grid-column: 2;
+				inline-size: 27.5rem;
+			}
 		}
 	}
 

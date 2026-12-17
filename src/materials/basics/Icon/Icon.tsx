@@ -40,6 +40,7 @@ import {
 	Clapperboard,
 	Clock,
 	Copy,
+	CornerDownLeft,
 	DoorOpen,
 	Download,
 	Ellipsis,
@@ -220,7 +221,7 @@ const ICONS = {
 	// A question under an answer to the question above it: a follow-up question in a survey.
 	branch: GitBranch,
 	brush: Brush,
-	// An organisation, such as a con with its mail addresses.
+	// An organisation, such as a con's with its mail addresses.
 	building: Building,
 	calendar: Calendar,
 	'calendar-plus': CalendarPlus,
@@ -251,6 +252,8 @@ const ICONS = {
 	dots: Ellipsis,
 	download: Download,
 	edit: Pencil,
+	// The Enter key: what Enter does, such as putting every match of a search in the list.
+	enter: CornerDownLeft,
 	eraser: Eraser,
 	error: CircleAlert,
 	// Opens something on the full screen, such as the member card.
