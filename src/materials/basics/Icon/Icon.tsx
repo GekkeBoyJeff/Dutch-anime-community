@@ -20,6 +20,7 @@ import {
 	Book,
 	Box,
 	Brush,
+	Building,
 	Calendar,
 	CalendarPlus,
 	Camera,
@@ -219,6 +220,8 @@ const ICONS = {
 	// A question under an answer to the question above it: a follow-up question in a survey.
 	branch: GitBranch,
 	brush: Brush,
+	// An organisation, such as a con with its mail addresses.
+	building: Building,
 	calendar: Calendar,
 	'calendar-plus': CalendarPlus,
 	camera: Camera,

@@ -9,9 +9,10 @@
 	.address-field-chip {
 		display: inline-flex;
 		align-items: center;
-		gap: spacing(xs);
+		gap: spacing(s);
 		min-inline-size: 0;
 		max-inline-size: 100%;
+		min-block-size: 2rem;
 		padding-inline: spacing(xs);
 		overflow: hidden;
 		border-radius: $rounded-full;
@@ -25,28 +26,35 @@
 		.address-field-chip-name {
 			min-inline-size: 0;
 			overflow: hidden;
-			font-weight: $weight-semibold;
+			font-weight: $weight-medium;
 			text-overflow: ellipsis;
 		}
 
 		.address-field-chip-address {
 			min-inline-size: 0;
 			overflow: hidden;
-			color: $color-secondary;
+			color: $color-tertiary;
 			text-overflow: ellipsis;
 
 			@include bp(tablet, true) {
-				&.is-hidden {
-					display: none;
-				}
+				display: none;
 			}
 		}
 
 		.address-field-chip-remove {
 			display: inline-flex;
 			flex: none;
+			align-items: center;
+			justify-content: center;
+			inline-size: 1.375rem;
+			block-size: 1.375rem;
 			border-radius: $rounded-full;
 			color: $color-tertiary;
+
+			@include interactive {
+				background-color: $background;
+				color: $color;
+			}
 		}
 	}
 
@@ -59,6 +67,10 @@
 		color: inherit;
 		outline: none;
 		appearance: none;
+
+		&::placeholder {
+			color: $color-tertiary;
+		}
 	}
 }
 
@@ -69,7 +81,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: spacing(xs);
-		inline-size: min(22rem, var(--available-width));
+		inline-size: min(panel-width(s), var(--available-width));
 		max-block-size: min(24rem, var(--available-height));
 		padding: spacing(s);
 		overflow-y: auto;
@@ -87,9 +99,10 @@
 			.address-field-heading {
 				display: flex;
 				align-items: center;
-				gap: spacing(xs);
-				padding: spacing(xs) spacing(s);
+				gap: spacing(s);
+				padding: spacing(s) spacing(m) spacing(xs);
 				color: $color-tertiary;
+				font-weight: $weight-semibold;
 			}
 
 			.address-field-suggestion {
@@ -107,11 +120,6 @@
 				&[data-disabled] {
 					opacity: $disabled-opacity;
 					cursor: default;
-				}
-
-				> .icon {
-					flex: none;
-					color: $color-tertiary;
 				}
 
 				.address-field-suggestion-text {
@@ -134,7 +142,8 @@
 		}
 
 		.address-field-hint {
-			padding: spacing(s);
+			margin-block-start: spacing(xs);
+			padding: spacing(s) spacing(m) spacing(xs);
 			border-block-start: $line solid $border;
 			color: $color-tertiary;
 		}
