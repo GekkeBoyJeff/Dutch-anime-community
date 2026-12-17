@@ -4,8 +4,9 @@
 // choice, as rows. An action that removes something comes last, in red ("Verwijderen"); a row with a line under its
 // words shows its icon on a tile; a setting that is on or off shows a switch ("Staff ziet dit"); a choice ticks the
 // picked item (the access of a role in "Beheer"); a choice of colours shows them as a grid of round swatches. Any of
-// them may have a small heading above its items ("Toevoegen aan pagina 3"), and more actions after them below a line
-// (the closing of an answer in "Berichten"). A menu of actions can open on a phone as a sheet from the bottom instead.
+// them may have a small heading above its items ("Toevoegen aan pagina 3"), more actions after them below a line (the
+// closing of an answer in "Berichten"), and a grey line at the bottom ("Alleen de mailboxen die je hebt"). A menu of
+// actions can open on a phone as a sheet from the bottom instead.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state,
 // and the component reads the screen's width there.
@@ -66,6 +67,9 @@ export type MenuProps = {
 	heading?: string;
 	// More actions and links after the items, below a line ("Aanpassen in deze mail"). Defaults to none.
 	actions?: MenuItem[];
+	// A grey line at the bottom, below a line, on what the menu holds ("Alleen de mailboxen die je hebt"). Defaults to
+	// none.
+	caption?: string;
 	// The one element that opens the menu, such as a cell of a table: Base UI gives it the menu's behaviour. Defaults
 	// to the round ⋯ button.
 	children?: ReactElement;
@@ -127,6 +131,8 @@ type MenuListProps = {
 	heading?: string;
 	// The actions after the items, below a line.
 	actions?: MenuItem[];
+	// The grey line at the bottom, below a line.
+	caption?: string;
 	// Called with the label of the item picked in a choice.
 	onValueChange?: (value: string) => void;
 	// Where the list opens along its trigger.
@@ -321,6 +327,7 @@ const MenuList = ({
 	value,
 	heading,
 	actions,
+	caption,
 	onValueChange,
 	align,
 	isAtPointer,
@@ -360,6 +367,7 @@ const MenuList = ({
 							<MenuActions items={actions} />
 						</>
 					)}
+					{caption && <p className="body is-caption menu-caption">{caption}</p>}
 				</BaseMenu.Popup>
 			</BaseMenu.Positioner>
 		</BaseMenu.Portal>
@@ -438,6 +446,7 @@ const Menu = ({
 	value,
 	heading,
 	actions,
+	caption,
 	children,
 	triggerLabel = 'Meer acties',
 	open,
@@ -497,6 +506,7 @@ const Menu = ({
 				value={value}
 				heading={heading}
 				actions={actions}
+				caption={caption}
 				onValueChange={onValueChange}
 				align={align}
 				isAtPointer={isAtPointer}

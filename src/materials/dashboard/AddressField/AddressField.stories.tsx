@@ -17,7 +17,7 @@ const meta = {
 		sections: [
 			{
 				heading: 'Voorbeeldcon Organisatie',
-				icon: 'users',
+				icon: 'building',
 				items: [
 					{
 						address: 'planning@example.org',

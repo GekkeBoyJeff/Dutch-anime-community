@@ -1,17 +1,17 @@
 'use client';
 
-// AddressField is the field of the mail addresses a mail goes to: each chosen one as a chip with its name, and while
-// typing the people and organisations that match, grouped under their organisation, to choose; a full address typed
-// becomes a chip of its own.
+// AddressField is the field of the mail addresses a mail goes to: each chosen one as a chip with its face, name and
+// address, and while typing the people and organisations that match, grouped under their organisation, each address on
+// a tile, to choose; a full address typed becomes a chip of its own.
 
 import { Combobox } from '@base-ui/react/combobox';
 import { useState } from 'react';
 
-import { classNames } from '@/lib/classNames';
 import { matchesSearch } from '@/lib/matchesSearch';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import MarkedText from '@/materials/basics/MarkedText/MarkedText';
 
@@ -51,6 +51,8 @@ export type AddressFieldProps = {
 	taken?: AddressFieldTaken[];
 	// How many addresses it holds at most; once full, it has no place to type. Defaults to no limit.
 	max?: number;
+	// The grey text in the empty field ("Toevoegen"). Defaults to none.
+	placeholder?: string;
 };
 
 // The group of the typed address, the last, without a heading.
@@ -107,8 +109,9 @@ const buildSuggestionGroups = (sections: AddressFieldSection[], typed: string, v
 };
 
 // The list opens once something is typed, its first suggestion marked. A choice, by click or Enter, becomes a chip and
-// empties the typing; a chip's cross, or Backspace in the empty field, takes it off. On a phone a chip with a name
-// shows only the name. An address that stands in another field of the mail is shown but cannot be chosen.
+// empties the typing; a chip's cross, or Backspace in the empty field, takes it off. A chip shows the name in front and
+// the address after it, on a phone only the name; an address without a name stands in front itself, with its first
+// letter as the face. An address that stands in another field of the mail is shown but cannot be chosen.
 const AddressField = ({
 	value,
 	onValueChange,
@@ -116,6 +119,7 @@ const AddressField = ({
 	sections,
 	taken = [],
 	max,
+	placeholder,
 }: AddressFieldProps) => {
 	const [typed, setTyped] = useState('');
 	const groups = typed.trim() ? buildSuggestionGroups(sections, typed, value, new Set(taken.map((other) => other.address))) : [];
@@ -144,14 +148,12 @@ const AddressField = ({
 							key={choice.address}
 							className="body is-small address-field-chip"
 						>
-							{choice.name && (
-								<Avatar
-									name={choice.name}
-									size={24}
-								/>
-							)}
-							{choice.name && <span className="address-field-chip-name">{choice.name}</span>}
-							<span className={classNames('address-field-chip-address', choice.name && 'is-hidden')}>{choice.address}</span>
+							<Avatar
+								name={choice.name ?? choice.address}
+								size={24}
+							/>
+							<span className="address-field-chip-name">{choice.name ?? choice.address}</span>
+							{choice.name && <span className="address-field-chip-address">{choice.address}</span>}
 							<Combobox.ChipRemove
 								render={(
 									<Interactive
@@ -169,6 +171,7 @@ const AddressField = ({
 					<Combobox.Input
 						className="body is-small address-field-input"
 						aria-label={ariaLabel}
+						placeholder={value.length === 0 ? placeholder : undefined}
 					/>
 				)}
 			</Combobox.Chips>
@@ -210,7 +213,11 @@ const AddressField = ({
 													disabled={takenAt !== undefined}
 													className="address-field-suggestion"
 												>
-													<Icon name="at-sign" />
+													<IconMark
+														icon="at-sign"
+														size="s"
+														shape="square"
+													/>
 													<span className="address-field-suggestion-text">
 														<span className="body is-small address-field-suggestion-address">
 															<MarkedText
