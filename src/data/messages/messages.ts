@@ -135,11 +135,14 @@ export const toAnswerItem = (answer: ConversationMailRow, ownMemberId: number, w
 	stateReason: answer.delivery_note ?? undefined,
 });
 
+// Gmail writes "[image: foto.png]" in a mail's text where a picture stands; the picture itself shows in its HTML.
+const IMAGE_NOTE = /\[image:[^\]]*\]/gi;
+
 // A mail that came in as a mail of the conversation: who sent it, when, the address it came in at with its copies, what
-// they wrote (without the quote of an earlier mail, so the conversation reads as a chat), and the files that came with
-// it. A mail with HTML shows that, with the pictures in its
+// they wrote (without the quote of an earlier mail, so the conversation reads as a chat, and without the notes a mail app
+// writes for its pictures), and the files that came with it. A mail with HTML shows that, with the pictures in its
 // text: the parts with a Content-ID, which mail-sync keeps only for a part the HTML shows. Its text stays for a mail
-// without HTML.
+// without HTML, and is the start on its line and in the list.
 export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem => {
 	const pictures = mail.attachments.filter((attachment) => attachment.content_id !== null);
 	const files = mail.attachments.filter((attachment) => attachment.content_id === null);
@@ -150,7 +153,7 @@ export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem 
 		at: mail.sent_or_received_at,
 		to: mail.to_address,
 		cc: mail.cc_addresses,
-		text: cutQuotedReply(mail.body),
+		text: cutQuotedReply(mail.body).replace(IMAGE_NOTE, ''),
 		mailHtml: mail.html
 			? {
 				mailId: mail.id,

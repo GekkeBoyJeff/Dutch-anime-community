@@ -10,7 +10,7 @@ import { cutQuotedHtml, cutQuotedReply, REPLY_MARKER } from './replyMarker';
 
 describe('cutQuotedReply', () => {
 	it('cuts an iPhone reply that quotes without quote marks, an invisible character in front', () => {
-		const reply = 'Is dat zo\nVerstuurd vanaf mijn iPhone\n\nOp 14 dec 2026 om 16:01 heeft Dutch Anime Community <contact@example.org> het volgende geschreven:\n\n﻿ antwoord terug\n\nGroetjes,\nJeffrey';
+		const reply = 'Is dat zo\nVerstuurd vanaf mijn iPhone\n\nOp 14 dec 2026 om 16:01 heeft Dutch Anime Community <contact@example.org> het volgende geschreven:\n\n﻿ antwoord terug\n\nGroetjes,\nName';
 
 		expect(cutQuotedReply(reply)).toBe('Is dat zo\nVerstuurd vanaf mijn iPhone');
 	});
@@ -31,6 +31,24 @@ describe('cutQuotedReply', () => {
 		const reply = 'Prima, tot dan!\n\nOn Mon, Dec 14, 2026 at 4:01 PM Dutch Anime Community <\ncontact@example.org> wrote:\n\n> antwoord terug';
 
 		expect(cutQuotedReply(reply)).toBe('Prima, tot dan!');
+	});
+
+	it('cuts a Gmail quote in Dutch, which names the writer after "schreef", wrapped over two lines', () => {
+		const reply = 'Prima, tot dan!\n\nOp ma 14 dec 2026 om 22:54 schreef Dutch Anime Community <\ncontact@example.org>:\n\n> antwoord terug';
+
+		expect(cutQuotedReply(reply)).toBe('Prima, tot dan!');
+	});
+
+	it('cuts a Gmail quote in Dutch on one line', () => {
+		const reply = 'Prima, tot dan!\n\nOp ma 14 dec 2026 om 22:54 schreef Dutch Anime Community <contact@example.org>:\n\n> antwoord terug';
+
+		expect(cutQuotedReply(reply)).toBe('Prima, tot dan!');
+	});
+
+	it('keeps a line that starts with "Op" and names "schreef" without ending a quote line', () => {
+		const reply = 'Op het forum schreef iemand dat de stand groter wordt.\nKlopt dat?';
+
+		expect(cutQuotedReply(reply)).toBe(reply);
 	});
 
 	it('cuts the head of an Outlook quote with the row of underscores above it', () => {

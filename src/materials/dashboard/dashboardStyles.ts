@@ -12,6 +12,7 @@ import '@/materials/dashboard/CopyLink/CopyLink.scss';
 import '@/materials/dashboard/Hint/Hint.scss';
 import '@/materials/dashboard/SummaryRow/SummaryRow.scss';
 import '@/materials/dashboard/CountBar/CountBar.scss';
+import '@/materials/dashboard/SearchField/SearchField.scss';
 import '@/materials/dashboard/DashboardHeader/DashboardHeader.scss';
 import '@/materials/dashboard/DashboardPanel/DashboardPanel.scss';
 import '@/materials/dashboard/DashboardPage/DashboardPage.scss';

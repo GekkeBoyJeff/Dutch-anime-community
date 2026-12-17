@@ -3,8 +3,8 @@
 // address with ?id=, which a phone and a tablet show on its own, from the mail address of a member, with an answer the
 // mail server refused (OpenedFromAddress), a mailbox without mail (Empty), and the page when loading fails (Failed).
 // Mock Service Worker answers the mailboxes and the conversations with their mails and files, who wrote the answers,
-// the member who has a conversation's mail address, the closing in the answer field, deleting one, and "Opnieuw
-// versturen".
+// the member who has a conversation's mail address, the organisations of the cons that the search finds, the closing in
+// the answer field, deleting one, and "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -222,6 +222,23 @@ const ANSWER_WRITERS = [
 	},
 ];
 
+// The organisations of the cons with their addresses, as list_mail_organisations gives them: Voorbeeldcon is the
+// organisation of the address the first conversation is with.
+const ORGANISATIONS = [
+	{
+		organisation: 'Voorbeeldcon',
+		address: 'organisatie@example.com',
+		name: 'Name Surname',
+		role: 'Standhouders',
+	},
+	{
+		organisation: 'Voorbeeldcon',
+		address: 'planning@example.com',
+		name: 'Planning',
+		role: 'Planning',
+	},
+];
+
 const meta: Meta<typeof MailPage> = {
 	title: 'Dashboard/Messages/MailPage',
 	component: MailPage,
@@ -239,6 +256,7 @@ const meta: Meta<typeof MailPage> = {
 			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json(CONVERSATIONS)),
 			http.post('*/rest/v1/rpc/list_answer_writers', () => HttpResponse.json(ANSWER_WRITERS)),
 			http.post('*/rest/v1/rpc/find_message_senders', () => HttpResponse.json(SENDERS)),
+			http.post('*/rest/v1/rpc/list_mail_organisations', () => HttpResponse.json(ORGANISATIONS)),
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
 			http.delete('*/rest/v1/mail_conversations', () => new HttpResponse(null, { status: 204 })),
 			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),

@@ -35,6 +35,47 @@
 		@include bp(desktop) {
 			overflow-y: auto;
 		}
+
+		.message-inbox-summary {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(m);
+			margin-block-end: spacing(s);
+
+			.message-inbox-summary-card {
+				display: flex;
+				align-items: flex-start;
+				gap: spacing(m);
+				padding: spacing(l);
+				border-radius: $rounded-s;
+				background-color: $card;
+
+				> .icon {
+					flex: none;
+					color: $color-tertiary;
+				}
+
+				.message-inbox-summary-text {
+					display: flex;
+					flex-direction: column;
+					min-inline-size: 0;
+					overflow-wrap: anywhere;
+
+					.message-inbox-summary-title {
+						font-weight: $weight-semibold;
+					}
+
+					.message-inbox-summary-line {
+						color: $color-tertiary;
+					}
+				}
+			}
+
+			.message-inbox-summary-caption {
+				padding-inline: spacing(l);
+				color: $color-tertiary;
+			}
+		}
 	}
 
 	.message-inbox-open {

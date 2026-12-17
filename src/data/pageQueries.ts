@@ -17,6 +17,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { auditLogQuery } from '@/data/access/auditLog';
 import { internalRolesQuery } from '@/data/access/internalRoles';
 import { roleQuery, rolesQuery } from '@/data/access/roles';
+import { mailOrganisationsQuery } from '@/data/cons/contacts';
 import { conventionQuery, conventionsQuery } from '@/data/cons/conventions';
 import { mediaWithEventsQuery } from '@/data/content/media';
 import { postQuery, postsQuery } from '@/data/content/posts';
@@ -63,7 +64,13 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/beheer/rol/': (client, params) => client.prefetchQuery(roleQuery(params.get('id') ?? '')),
 	'/dashboard/berichten/': (client, _params, own) => client.prefetchQuery(formsQuery(own.id)),
 	'/dashboard/berichten/afsluiting/': (client, _params, own) => client.prefetchQuery(closingsQuery(own.isWebDeveloper)),
-	'/dashboard/berichten/mail/': (client, _params, own) => client.prefetchQuery(mailQuery(own.id)),
+	// The mail, and the organisations of the cons its frame waits for (useMailFrame).
+	'/dashboard/berichten/mail/': async (client, _params, own) => {
+		await Promise.all([
+			client.prefetchQuery(mailQuery(own.id)),
+			client.prefetchQuery(mailOrganisationsQuery()),
+		]);
+	},
 	'/dashboard/berichten/mailboxen/': (client) => client.prefetchQuery(mailboxesQuery()),
 	'/dashboard/cons/': (client) => client.prefetchQuery(conventionsQuery()),
 	'/dashboard/cons/conventie/': (client, params) => client.prefetchQuery(conventionQuery(getId(params))),

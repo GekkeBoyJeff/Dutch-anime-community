@@ -9,6 +9,8 @@ import { classNames } from '@/lib/classNames';
 import { formatWhen } from '@/lib/formatDates';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Tag from '@/materials/basics/Tag/Tag';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
 // One message in the list.
@@ -23,6 +25,8 @@ export type MessageRow = {
 	title: string;
 	// The mailbox it came in at, before the time: 'info@' for info@…. Defaults to none.
 	mailbox?: string;
+	// Where it stands, as a small tag before the time ("Archief" in a list that holds the archive too). Defaults to none.
+	tag?: TagProps;
 	// The start of the newest text, under the subject. Empty leaves it out.
 	preview: string;
 	// Who wrote the newest text when it is an answer of DAC ("Jij", or the name of someone else in the team), before it
@@ -69,6 +73,12 @@ const MessageList = ({
 							{row.isNew && <VisuallyHidden value="Nieuw: " />}
 							{row.sender}
 						</span>
+						{row.tag && (
+							<Tag
+								{...row.tag}
+								size="small"
+							/>
+						)}
 						{row.mailbox && <span className="body is-caption message-list-row-mailbox">{row.mailbox}</span>}
 						<span className="body is-caption message-list-row-time">{formatWhen(row.at, 'time')}</span>
 					</span>

@@ -8,10 +8,10 @@
 
 export const REPLY_MARKER = '##- Typ je antwoord boven deze regel -##';
 
-// The line a mail app writes above a quote: "Op … het volgende geschreven:" or "Op … schreef:" (Dutch apps) or
-// "On … wrote:" (English), on one line or wrapped over two.
+// The line a mail app writes above a quote: "Op … het volgende geschreven:", "Op … schreef:" or, as Gmail writes it in
+// Dutch, "Op … schreef Naam <adres>:" (Dutch apps), or "On … wrote:" (English), on one line or wrapped over two.
 const WROTE_OPENING = /^(op|on)\s/i;
-const WROTE_CLOSING = /(het volgende geschreven|schreef|wrote)\s*:\s*$/i;
+const WROTE_CLOSING = /((het volgende geschreven|wrote)\s*:|\bschreef\b.*:)\s*$/i;
 
 // The head Outlook writes above a quote ("Van:" with "Verzonden:" or "Sent:" under it), with a row of underscores above
 // it, and the line "-----Oorspronkelijk bericht-----" that some apps write above a quote with or without that head.
@@ -49,7 +49,7 @@ const isQuoteStart = (lines: string[], place: number): boolean => {
 	if (WROTE_OPENING.test(line)) {
 		const nextLine = toPlainLine(lines[place + 1] ?? '');
 
-		return WROTE_CLOSING.test(line) || WROTE_CLOSING.test(nextLine);
+		return WROTE_CLOSING.test(line) || WROTE_CLOSING.test(`${line} ${nextLine}`);
 	}
 
 	return isHeadStart(lines, place);
