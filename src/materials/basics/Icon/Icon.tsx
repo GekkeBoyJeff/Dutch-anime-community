@@ -304,7 +304,7 @@ const ICONS = {
 	// A block that is hidden: it stays in the editor but is not on the site.
 	'eye-off': EyeOff,
 	file: File,
-	// A form from the site, with the lines of what was filled in.
+	// A document with lines of text: a form from the site with what was filled in, or a file that came with a mail.
 	'file-text': FileText,
 	film: Film,
 	// Shows only part of a list or of numbers, such as the results of who gave one answer.
