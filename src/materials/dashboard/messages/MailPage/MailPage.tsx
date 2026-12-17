@@ -26,6 +26,7 @@ import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { MAIL_URL, NEW_MAIL_PARAM, NEW_MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import { formatMailboxName } from '@/lib/messages/formatMailboxName';
+import { isMailboxPaused } from '@/lib/messages/isMailboxPaused';
 import { buildTopicChoices } from '@/lib/messages/messageTopics';
 import { NO_SUBJECT } from '@/lib/messages/noSubject';
 import { removeGreeting } from '@/lib/messages/removeGreeting';
@@ -333,8 +334,7 @@ const NO_MAILBOX_STATE: EmptyStateProps = {
 // A warning above the list for every mailbox whose mail mail-sync cannot fetch, because signing in to it fails: since
 // when it last fetched it, and that the web developers hear of it.
 const buildPausedAlerts = (mailboxes: MailFrame['mailboxes']): AlertProps[] => {
-	const now = new Date();
-	const pausedMailboxes = mailboxes.filter((mailbox) => mailbox.paused_until !== null && new Date(mailbox.paused_until) > now);
+	const pausedMailboxes = mailboxes.filter(isMailboxPaused);
 
 	return pausedMailboxes.map((mailbox) => ({
 		variant: 'error',
