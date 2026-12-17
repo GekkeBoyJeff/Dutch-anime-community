@@ -24,6 +24,7 @@ const meta: Meta<typeof MessageComposer> = {
 		dashboard: true,
 		msw: [
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json([EVERYONE_CLOSING])),
+			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
 		],
 		docs: {
 			story: {
@@ -86,6 +87,7 @@ export const OwnClosing: Story = {
 					is_used: true,
 				},
 			])),
+			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
 		],
 	},
 };

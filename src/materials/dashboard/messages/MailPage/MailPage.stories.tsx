@@ -280,6 +280,7 @@ const meta: Meta<typeof MailPage> = {
 			http.post('*/rest/v1/rpc/find_message_senders', () => HttpResponse.json(SENDERS)),
 			http.post('*/rest/v1/rpc/list_mail_organisations', () => HttpResponse.json(ORGANISATIONS)),
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
+			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
 			http.delete('*/rest/v1/mail_conversations', () => new HttpResponse(null, { status: 204 })),
 			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],
