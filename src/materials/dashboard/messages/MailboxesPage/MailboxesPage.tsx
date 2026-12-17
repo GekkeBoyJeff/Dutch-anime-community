@@ -169,7 +169,7 @@ const MailboxRow = ({
 					<Icon name="at-sign" />
 				</span>
 				<div className="mailboxes-row-text">
-					<p className="body mailboxes-row-address">{mailbox.address}</p>
+					<p className="body is-small mailboxes-row-address">{mailbox.address}</p>
 					<p className={classNames('body is-small mailboxes-row-status', `is-${getMailboxStatus(mailbox)}`)}>{formatStatus(mailbox)}</p>
 					<p className="body is-caption mailboxes-row-inbox">{formatInbox(mailbox)}</p>
 				</div>
@@ -283,7 +283,7 @@ const MailboxesPage = () => {
 						>
 							<Stack>
 								<Card
-									variant="inset"
+									variant="filled"
 									title="Mail-sync"
 								>
 									<FactList
@@ -292,7 +292,7 @@ const MailboxesPage = () => {
 									/>
 								</Card>
 								<Card
-									variant="inset"
+									variant="filled"
 									title="Hoe het werkt"
 								>
 									<p className="body is-small mailboxes-note">Mail-sync haalt elke minuut de nieuwe mail van elke mailbox op.</p>
