@@ -4,7 +4,8 @@
 // limits the forms per hour per e-mail address, per internet address and in total; RLS lets only the Oyabun read a
 // form back. A file of its own, apart from forms.ts: every page of the site loads it, so it stays free of TanStack
 // Query.
-// Use: const { error } = await submitFormMessage({ topic, name, email, subject, message, page, fields, website });
+// Use: const { error } = await submitFormMessage({ topic, name, email, discord_handle, subject, message, page, fields,
+// website, form_name });
 
 import type { Database } from '@/types/database.types';
 

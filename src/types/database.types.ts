@@ -809,6 +809,7 @@ export type Database = {
           discord_handle: string | null
           email: string
           fields: Json
+          form_name: string | null
           id: number
           message: string
           name: string
@@ -823,6 +824,7 @@ export type Database = {
           discord_handle?: string | null
           email: string
           fields?: Json
+          form_name?: string | null
           id?: never
           message: string
           name: string
@@ -837,6 +839,7 @@ export type Database = {
           discord_handle?: string | null
           email?: string
           fields?: Json
+          form_name?: string | null
           id?: never
           message?: string
           name?: string
@@ -3170,6 +3173,7 @@ export type Database = {
           discord_handle?: string
           email: string
           fields?: Json
+          form_name?: string
           message: string
           name: string
           page: string

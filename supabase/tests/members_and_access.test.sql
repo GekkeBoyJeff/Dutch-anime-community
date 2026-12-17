@@ -158,7 +158,7 @@ select is(
 			-- And who wrote each published post, for the site's build (migration create_content).
 			and oid <> 'public.post_authors()'::regprocedure
 			-- And the forms of the site, which store a message without reading anything back (migration create_messages).
-			and oid <> 'public.submit_form_message(public.message_topic, text, text, text, text, text, jsonb, text, text)'::regprocedure
+			and oid <> 'public.submit_form_message(public.message_topic, text, text, text, text, text, jsonb, text, text, text)'::regprocedure
 			-- And filling in a survey without an account (migration create_surveys).
 			and oid <> 'public.submit_survey_response(bigint, public.survey_fill_mode, jsonb, text)'::regprocedure
 			-- And who hosts each published event and who is in the team, for the site's build (migration
