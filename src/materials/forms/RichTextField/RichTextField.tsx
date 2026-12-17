@@ -4,7 +4,8 @@
 // TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, such as the name of whoever answers: the
 // field shows it as a chip and stores it as its text ("{name}"). On a phone the bar stands on the keyboard while the
 // field has focus, with "Klaar" to close it. Plain, it is only the text, without a box, for a field that draws its own
-// box around it (the answer in "Berichten", with its closing); its bar then shows only while words are selected.
+// box around it (the answer in "Berichten", with its closing); its bar then shows only while words are selected, or
+// always in a row of tools its consumer gives it (barTarget).
 
 // The field is as tall as what is typed, unless its consumer gives `.rich-text-field` a smallest or largest height: the
 // text then fills that height, and scrolls inside it once it is longer.
@@ -15,6 +16,7 @@
 import DOMPurify from 'isomorphic-dompurify';
 import type { ClipboardEvent, KeyboardEvent, MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
@@ -43,6 +45,10 @@ export type RichTextFieldProps = {
 	// 'field': the text in a box under its own bar. 'plain': only the text, without a box, inside a box its consumer
 	// draws; the bar stands just above words while they are selected, on a phone on the keyboard. Defaults to 'field'.
 	variant?: 'field' | 'plain';
+	// Where the bar of a plain text stands, always, without "Klaar": an element in a row of tools its consumer draws
+	// (the bottom row of a mail in "Berichten"); null while that element is not there yet. Defaults to none: the bar
+	// stands as the variant says.
+	barTarget?: HTMLElement | null;
 };
 
 // What the text may hold: lines, paragraphs, bold, italic and links, and no styles, pictures or scripts. Bold and
@@ -126,6 +132,58 @@ const readFieldHtml = (element: HTMLElement): string => {
 	return cleanHtml(copy.innerHTML).replace(/(?:<br>)+$/, '');
 };
 
+type RichTextBarProps = {
+	// Its classes: is-apart when it stands in its consumer's row.
+	className: string;
+	// The tools that put in a token.
+	tokenTools: TextToolbarItem[];
+	// Whether the link's fields are open.
+	isLinkOpen: boolean;
+	onLinkOpenChange: (isOpen: boolean) => void;
+	// Called after a tool changed the text.
+	onChange: () => void;
+	// Called when a press on the bar starts.
+	onMouseDown: (event: MouseEvent<HTMLDivElement>) => void;
+	// Called by "Klaar", which takes the focus off the text and so the bar off the keyboard. Defaults to none: no "Klaar",
+	// and the tools plain, for a bar in its consumer's row.
+	onDone?: () => void;
+};
+
+// The bar of the text: its tokens, bold, italic and a link (TextToolbar), and on a phone "Klaar".
+const RichTextBar = ({
+	className,
+	tokenTools,
+	isLinkOpen,
+	onLinkOpenChange,
+	onChange,
+	onMouseDown,
+	onDone,
+}: RichTextBarProps) => (
+	<div
+		className={className}
+		onMouseDownCapture={onMouseDown}
+	>
+		<TextToolbar
+			items={tokenTools}
+			linkPattern={RICH_TEXT_LINK_PATTERN}
+			linkPlaceholder={RICH_TEXT_LINK_PLACEHOLDER}
+			isLinkOpen={isLinkOpen}
+			onLinkOpenChange={onLinkOpenChange}
+			onChange={onChange}
+			variant={onDone ? 'dark' : 'plain'}
+		/>
+		{onDone && (
+			<Button
+				variant="secondary"
+				size="small"
+				value="Klaar"
+				onMouseDown={(event) => event.preventDefault()}
+				onClick={onDone}
+			/>
+		)}
+	</div>
+);
+
 const RichTextField = ({
 	value,
 	onValueChange,
@@ -133,6 +191,7 @@ const RichTextField = ({
 	tokens = [],
 	placeholder,
 	variant = 'field',
+	barTarget,
 }: RichTextFieldProps) => {
 	const root = useRef<HTMLDivElement>(null);
 	const editable = useRef<HTMLDivElement>(null);
@@ -202,7 +261,7 @@ const RichTextField = ({
 	useEffect(() => {
 		const text = editable.current;
 
-		if (variant !== 'plain' || !text) {
+		if (variant !== 'plain' || barTarget !== undefined || !text) {
 			return;
 		}
 
@@ -231,7 +290,7 @@ const RichTextField = ({
 			document.removeEventListener('selectionchange', handleSelectionChange);
 			text.removeEventListener('scroll', handleSelectionChange);
 		};
-	}, [variant]);
+	}, [variant, barTarget]);
 
 	// A tool acts on the selection, so a press on the bar while the text has none puts the cursor at the end of the text
 	// first. The link's fields open in a portal, whose presses React still passes through here: those are left alone.
@@ -290,27 +349,27 @@ const RichTextField = ({
 			ref={root}
 			className={classNames('rich-text-field', `is-${variant}`)}
 		>
-			{(variant === 'field' || hasSelection || isLinkOpen) && (
-				<div
+			{barTarget && createPortal(
+				<RichTextBar
+					className="rich-text-field-bar is-apart"
+					tokenTools={tokenTools}
+					isLinkOpen={isLinkOpen}
+					onLinkOpenChange={setIsLinkOpen}
+					onChange={sendHtml}
+					onMouseDown={handleBarMouseDown}
+				/>,
+				barTarget,
+			)}
+			{barTarget === undefined && (variant === 'field' || hasSelection || isLinkOpen) && (
+				<RichTextBar
 					className="rich-text-field-bar"
-					onMouseDownCapture={handleBarMouseDown}
-				>
-					<TextToolbar
-						items={tokenTools}
-						linkPattern={RICH_TEXT_LINK_PATTERN}
-						linkPlaceholder={RICH_TEXT_LINK_PLACEHOLDER}
-						isLinkOpen={isLinkOpen}
-						onLinkOpenChange={setIsLinkOpen}
-						onChange={sendHtml}
-					/>
-					<Button
-						variant="secondary"
-						size="small"
-						value="Klaar"
-						onMouseDown={(event) => event.preventDefault()}
-						onClick={() => editable.current?.blur()}
-					/>
-				</div>
+					tokenTools={tokenTools}
+					isLinkOpen={isLinkOpen}
+					onLinkOpenChange={setIsLinkOpen}
+					onChange={sendHtml}
+					onMouseDown={handleBarMouseDown}
+					onDone={() => editable.current?.blur()}
+				/>
 			)}
 			<div
 				ref={editable}

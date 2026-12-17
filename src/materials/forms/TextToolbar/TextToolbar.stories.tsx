@@ -1,5 +1,5 @@
-// Storybook stories for TextToolbar: the bar with bold, italic and "Link" (Default), and with tools a field adds before
-// and after them (WithItems).
+// Storybook stories for TextToolbar: the bar with bold, italic and "Link" (Default), with tools a field adds before
+// and after them (WithItems), and only the tools, grey, as in the bottom row of a mail in "Berichten" (Plain).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -43,5 +43,11 @@ export const WithItems: Story = {
 				onClick: fn(),
 			},
 		],
+	},
+};
+
+export const Plain: Story = {
+	args: {
+		variant: 'plain',
 	},
 };

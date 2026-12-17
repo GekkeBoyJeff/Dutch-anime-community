@@ -571,8 +571,9 @@ const ComposerSubject = ({
 // the rows Van and Onderwerp; a bin beside "Versturen" throws it away too. Closing it asks first when something is
 // written: there are no drafts. The text starts three lines tall and grows with what is typed, up to eight lines on a
 // phone and a fifth of the screen's height on a wider screen (an answer); past that it scrolls inside the box. While
-// words are selected, a bar with bold, italic and a link stands above them (RichTextField), and ⌘B and ⌘I work too. The
-// closing is the one chosen on "Berichten › Afsluiting" until the member picks another for this mail. "Versturen" is off
+// the box is open, bold, italic and a link stand at the start of the bottom row (RichTextField's bar; on a phone it
+// stands above selected words and on the keyboard), and ⌘B and ⌘I work too. The closing is the one chosen on
+// "Berichten › Afsluiting" until the member picks another for this mail. "Versturen" is off
 // while nothing is typed, nobody is in Aan, a new mail has no subject or no mailbox, or the closings still load, and
 // shows a spinner while the files go up and the mail is stored; when the closings did not load, the mail goes without
 // one. Aan is who the page gives until the member changes it.
@@ -599,6 +600,8 @@ const MessageComposer = ({
 	const [chosenMailbox, setChosenMailbox] = useState<ComposerMailbox>();
 	const [isSending, setIsSending] = useState(false);
 	const [isDiscardOpen, setIsDiscardOpen] = useState(false);
+	// The place in the bottom row where the text's bar stands, from the tablet up; on a phone it stands on the keyboard.
+	const [textToolsSlot, setTextToolsSlot] = useState<HTMLSpanElement | null>(null);
 	const isNew = variant === 'new';
 	const mailbox = chosenMailbox ?? mailboxes[0];
 	const fromAddress = isNew ? mailbox?.address : mailboxAddress;
@@ -743,6 +746,7 @@ const MessageComposer = ({
 				ariaLabel={isNew ? 'Tekst van de mail' : `Antwoord aan ${addresses.to[0]?.address ?? ''}`}
 				placeholder={buildPlaceholder(variant, addresses.to, fromAddress, isPhone)}
 				variant="plain"
+				barTarget={isPhone ? undefined : textToolsSlot}
 			/>
 			{!isOpen && !isPhone && fromAddress && <p className="body is-caption message-composer-mailbox">vanaf {fromAddress}</p>}
 			{!isOpen && (
@@ -786,6 +790,12 @@ const MessageComposer = ({
 							choices={pickableChoices}
 							onPick={setChosenClosing}
 							onChange={handleChangeClosing}
+						/>
+					)}
+					{!isPhone && (
+						<span
+							ref={setTextToolsSlot}
+							className="message-composer-text-tools"
 						/>
 					)}
 					<Interactive

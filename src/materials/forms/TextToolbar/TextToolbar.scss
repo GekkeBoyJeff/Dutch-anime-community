@@ -21,4 +21,14 @@
 			font-style: italic;
 		}
 	}
+
+	&.is-plain {
+		padding: 0;
+		background: none;
+
+		> .interactive {
+			padding: spacing(s);
+			color: $color-tertiary;
+		}
+	}
 }
