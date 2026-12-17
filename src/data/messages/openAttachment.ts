@@ -2,11 +2,14 @@
 // A file that came with a mail, or of an answer already in Sent, is fetched from the mailbox on the spot by the Edge
 // Function mail-attachment; a file of an answer that is not sent yet comes from the Storage bucket mail-answer-files; a
 // file chosen in the answer field is still on the device (openChosenFile). A toast says when it could not.
+// useOpenAttachment also says which files are on their way, for the list that shows "Wordt opgehaald…" on them.
 // Why: a file's name in a mail of an open conversation in "Berichten" (a form's or a mail's) opens it, and so does a
 // file chosen for an answer. A file of a mail is kept nowhere else: it stays in the mailbox, and its row only says where.
-// Use: onClick={() => openAttachment(attachment)}, or onOpen: () => openChosenFile(file)
+// Use: const files = useOpenAttachment(); onOpen: () => files.open(attachment), isPending:
+// files.fetchingIds.includes(attachment.id); or onOpen: () => openChosenFile(file)
 
 import { FunctionsHttpError } from '@supabase/supabase-js';
+import { useState } from 'react';
 
 import { ANSWER_FILES_BUCKET } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
@@ -99,6 +102,23 @@ export const openAttachment = async (attachment: ConversationAttachment): Promis
 			title: FAILED_TEXTS[status] ?? DEFAULT_FAILED_TEXT,
 		});
 	}
+};
+
+// Opens a file of a conversation as openAttachment does, and holds the ids of the files on their way until each is shown
+// or failed. The fetch starts in the click itself, so the tab openAttachment opens for it is still allowed.
+export const useOpenAttachment = () => {
+	const [fetchingIds, setFetchingIds] = useState<number[]>([]);
+
+	const open = async (attachment: ConversationAttachment) => {
+		setFetchingIds((ids) => [...ids, attachment.id]);
+		await openAttachment(attachment);
+		setFetchingIds((ids) => ids.filter((id) => id !== attachment.id));
+	};
+
+	return {
+		open,
+		fetchingIds,
+	};
 };
 
 // Opens a file chosen in the answer field, before it is sent: it is still on the device.
