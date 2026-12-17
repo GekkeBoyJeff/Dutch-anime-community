@@ -9,7 +9,7 @@ import type { IconMarkShape, IconMarkSize, IconMarkTone } from './IconMark';
 const SIZES: IconMarkSize[] = ['s', 'm', 'l', 'xl'];
 
 // The tones, for the tone control.
-const TONES: IconMarkTone[] = ['default', 'muted', 'yellow', 'green', 'orange'];
+const TONES: IconMarkTone[] = ['default', 'muted', 'yellow', 'green', 'orange', 'red'];
 
 // The two outlines, for the shape control.
 const SHAPES: IconMarkShape[] = ['circle', 'square'];

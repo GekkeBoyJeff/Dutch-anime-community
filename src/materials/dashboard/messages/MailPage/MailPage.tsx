@@ -462,22 +462,14 @@ const MailPage = () => {
 	// The button and the ⋯ menu of the open conversation: into the archive or back to the inbox, unread again, and
 	// deleting it.
 	const buildMailActions = (conversation: MailConversation): ConversationActions => {
-		const { action, menuItems } = buildConversationActions(conversation.archived_at !== null, (change) => handleChange(conversation, change));
+		const { action, menuItems } = buildConversationActions(conversation.archived_at !== null, (change) => handleChange(conversation, change), () => setConversationToDelete(conversation));
 
 		return {
 			action: {
 				...action,
 				isPending: changeMessage.isPending,
 			},
-			menuItems: [
-				...menuItems,
-				{
-					label: 'Verwijderen',
-					icon: 'trash',
-					isDanger: true,
-					onClick: () => setConversationToDelete(conversation),
-				},
-			],
+			menuItems,
 		};
 	};
 
@@ -625,7 +617,7 @@ const MailPage = () => {
 				open={conversationToDelete !== undefined}
 				onClose={() => setConversationToDelete(undefined)}
 				title="Gesprek verwijderen?"
-				text={`Het gesprek met ${conversationToDelete?.contact_name ?? conversationToDelete?.contact_address ?? ''} verdwijnt uit Berichten. De mails gaan in de mailbox naar de prullenbak, waar ze nog 30 dagen staan.`}
+				text={`Het gesprek met ${conversationToDelete?.organisation ?? conversationToDelete?.contact_name ?? conversationToDelete?.contact_address ?? ''} verdwijnt uit Mail, met alle mails en antwoorden erin. Dit kan niet terug.`}
 				variant="danger"
 				confirmLabel="Verwijderen"
 				isConfirmPending={deleteConversation.isPending}
