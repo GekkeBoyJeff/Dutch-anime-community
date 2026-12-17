@@ -17,7 +17,6 @@ import { filterByChoices } from '@/lib/filterByChoices';
 import type { FilterChoice, FilterChoiceSection } from '@/lib/filterByChoices';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
-import { buildFilterHeaderAction } from '@/lib/messages/buildFilterHeaderAction';
 import { CLOSING_URL, FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
 import { removeGreeting } from '@/lib/messages/removeGreeting';
@@ -26,6 +25,8 @@ import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptySta
 import Modal from '@/materials/components/Modal/Modal';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import { buildFilterMenuHeaderAction } from '@/materials/dashboard/FilterMenu/FilterMenu';
+import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
@@ -165,8 +166,21 @@ const FormsPage = () => {
 
 		return matchesSearch([form.name, form.email, form.subject, form.formName, texts, fieldValues], query);
 	});
-	// An inbox without forms says so in its bar ("Inbox") instead of offering a Filter over nothing.
+	// An inbox without forms says so in its bar ("Inbox") instead of offering a Filter over nothing, and has no Filter
+	// button beside the title on a phone either.
 	const isInboxEmpty = !isArchiveOpen && inView.length === 0;
+	const filter: FilterMenuProps | undefined = isInboxEmpty
+		? undefined
+		: {
+			open: isFilterOpen,
+			onOpenChange: setIsFilterOpen,
+			sections: filtered.sections,
+			value: filterValue,
+			onValueChange: setFilterValue,
+			searchPlaceholder: 'Zoek een formulier',
+			resultCount: filtered.chosen.length,
+		};
+	const filterActions = filter ? [buildFilterMenuHeaderAction(() => setIsFilterOpen(true))] : [];
 	const openedFromUrl = all.find((form) => form.id === idInUrl);
 	// On a computer a form is always open beside the list: the one in the address, else the first in the list.
 	const open = openedFromUrl ?? visibleForms[0];
@@ -220,7 +234,7 @@ const FormsPage = () => {
 	return (
 		<>
 			<DashboardPage
-				actions={isInboxEmpty ? [CLOSING_HEADER_ACTION] : [buildFilterHeaderAction(() => setIsFilterOpen(true)), CLOSING_HEADER_ACTION]}
+				actions={[...filterActions, CLOSING_HEADER_ACTION]}
 				// On a phone and a tablet the open form is a page of its own, with its own way back to the list; the tab bar
 				// then keeps its room for the answer field.
 				isDesktopOnly={openedFromUrl !== undefined}
@@ -236,15 +250,7 @@ const FormsPage = () => {
 			>
 				{() => (
 					<MessageInbox
-						filter={isInboxEmpty ? undefined : {
-							open: isFilterOpen,
-							onOpenChange: setIsFilterOpen,
-							sections: filtered.sections,
-							value: filterValue,
-							onValueChange: setFilterValue,
-							searchPlaceholder: 'Zoek een formulier',
-							resultCount: filtered.chosen.length,
-						}}
+						filter={filter}
 						archive={{
 							count: archived.length,
 							open: isArchiveOpen,

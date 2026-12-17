@@ -113,7 +113,8 @@ const SOURCES: MenuCountSource[] = [
 // refreshes that data refreshes its count too: a mail you open leaves the count at once. Besides that it loads again
 // every minute, not while the tab is in the background. A count that fails is left out.
 export const menuCountQueries = (map: ViewerMap) => {
-	const inMenu = new Set(map.modules.flatMap((module) => module.pages).map((page) => page.url));
+	const menuModules = map.modules.filter((module) => module.access !== 'none');
+	const inMenu = new Set(menuModules.flatMap((module) => module.pages).map((page) => page.url));
 	const counted = SOURCES.filter((source) => inMenu.has(source.url) && (!source.isDot || !map.hasNotificationList));
 
 	return counted.map((source) => queryOptions({

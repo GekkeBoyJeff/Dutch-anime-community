@@ -46,9 +46,9 @@ const formatPeopleCount = (count: number): string => {
 const filterRoleCells = (cells: AccessCell[], role: RoleKey): AccessCell[] => cells.filter((cell) => (cell.rank ?? cell.internal_role) === role);
 
 // What a role may do, in one line: "Bewerkt Evenementen en Cons · leest Inhoud", or "Bewerkt alles". Start is left
-// out, because everyone has it.
+// out, because everyone has it, and so is a module without cells (Berichten), whose access the database decides.
 const describeRoleAccess = (roleCells: AccessCell[], isRankRole: boolean): string => {
-	const modules = MODULES.filter((module) => module.key !== 'start');
+	const modules = MODULES.filter((module) => module.key !== 'start' && roleCells.some((cell) => cell.module === module.key));
 	const getAccess = (key: ModuleKey) => roleCells.find((cell) => cell.module === key)?.access ?? 'none';
 	const edited = modules.filter((module) => getAccess(module.key) === 'edit').map((module) => module.label);
 	const read = modules.filter((module) => getAccess(module.key) === 'read').map((module) => module.label);
