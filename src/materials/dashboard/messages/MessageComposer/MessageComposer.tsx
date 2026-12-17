@@ -471,21 +471,30 @@ const ComposerHead = ({
 	onClose,
 }: ComposerHeadProps) => (
 	<div className="message-composer-head">
+		{isPhone && (
+			<Button
+				ariaLabel="Nieuwe mail sluiten"
+				icon="close"
+				variant="outline"
+				onClick={onClose}
+			/>
+		)}
 		<Title
 			text="Nieuwe mail"
 			size={isPhone ? 4 : 3}
 			element="h2"
 		/>
-		<Button
-			ariaLabel="Nieuwe mail sluiten"
-			icon="close"
-			variant="outline"
-			onClick={onClose}
-		/>
-		{isPhone && (
+		{isPhone ? (
 			<ComposerSend
 				{...send}
 				isRound={false}
+			/>
+		) : (
+			<Button
+				ariaLabel="Nieuwe mail sluiten"
+				icon="close"
+				variant="outline"
+				onClick={onClose}
 			/>
 		)}
 	</div>
@@ -860,7 +869,7 @@ const MessageComposer = ({
 						/>
 					)}
 					<Interactive
-						className="message-composer-tool"
+						className="message-composer-tool is-first"
 						icon="paperclip"
 						value="Bijlage toevoegen"
 						onClick={() => fileInput.current?.click()}

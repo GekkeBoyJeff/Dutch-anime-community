@@ -1,73 +1,11 @@
 .message-composer {
 	display: flex;
-	align-items: center;
-	gap: spacing(xs);
-
-	@include bp(tablet, true) {
-		padding: spacing(s) spacing(xs) spacing(xs) spacing(l);
-		border-radius: $rounded-full;
-		background-color: $control;
-		box-shadow: $control-shadow;
-	}
+	flex-direction: column;
+	padding: spacing(s) spacing(m) spacing(m);
+	border-block-start: $line solid $border;
 
 	@include bp(tablet) {
-		gap: spacing(s);
-		padding: 0 spacing(s) spacing(xs) spacing(xl);
-	}
-
-	&.is-open {
-		flex-direction: column;
-		align-items: stretch;
-		gap: spacing(s);
-		padding-block-start: spacing(l);
-
-		@include bp(tablet, true) {
-			border-radius: $rounded-l;
-		}
-
-		@include bp(tablet) {
-			padding-inline-start: spacing(s);
-		}
-
-		> .rich-text-field {
-			min-block-size: 3lh;
-			max-block-size: min(8lh, 30dvh);
-
-			@include bp(tablet, true) {
-				padding-inline-end: spacing(m);
-			}
-
-			@include bp(tablet) {
-				max-block-size: 20dvh;
-				margin-inline: spacing(l);
-			}
-		}
-
-		> .file-list,
-		> .message-composer-changed {
-			@include bp(tablet) {
-				margin-inline-start: spacing(l);
-			}
-		}
-	}
-
-	> .rich-text-field {
-		flex: 1;
-		min-inline-size: 0;
-	}
-
-	&.is-new {
-		padding-block: spacing(l) spacing(s);
-
-		@include bp(tablet) {
-			border: $line solid $border;
-			border-radius: $card-radius;
-		}
-
-		> .rich-text-field {
-			flex: 1;
-			max-block-size: none;
-		}
+		padding: spacing(m) spacing(xl) spacing(l);
 	}
 
 	.message-composer-head {
@@ -75,139 +13,310 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: spacing(m);
-		padding-inline: spacing(l);
-	}
-
-	.message-composer-row {
-		display: flex;
-		align-items: center;
-		gap: spacing(m);
-		min-block-size: $tap-target;
-		padding-inline: spacing(l);
+		padding: spacing(m) spacing(m) spacing(s);
 		border-block-end: $line solid $border;
 
-		.message-composer-label {
-			flex: none;
-			color: $color-tertiary;
+		@include bp(tablet) {
+			padding: spacing(l) spacing(xl);
+		}
+
+		.title {
+			@include bp(tablet, true) {
+				flex: 1;
+				text-align: center;
+			}
+		}
+	}
+
+	.message-composer-box {
+		display: flex;
+		align-items: center;
+		gap: spacing(xs);
+		padding: spacing(xs) spacing(xs) spacing(xs) spacing(l);
+		border-radius: $rounded-full;
+		background-color: $background;
+		box-shadow: inset 0 0 0 $line $border-strong;
+
+		> .rich-text-field {
+			flex: 1;
+			min-inline-size: 0;
+		}
+
+		.message-composer-row {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			min-block-size: 3rem;
+			padding: spacing(xs) spacing(m) spacing(xs) spacing(m);
+			border-block-end: $line solid $border;
 
 			@include bp(tablet) {
-				inline-size: 4.5rem;
+				padding-inline-start: spacing(l);
+			}
+
+			.message-composer-label {
+				flex: none;
+				inline-size: 2.75rem;
+				color: $color-tertiary;
+
+				@include bp(tablet) {
+					inline-size: 5.25rem;
+				}
+			}
+
+			.message-composer-from {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(xs);
+				padding: spacing(xs) spacing(s);
+				margin-inline-start: calc(-1 * spacing(s));
+				border-radius: $rounded-xs;
+				font-weight: $weight-medium;
+
+				@include interactive {
+					background-color: $tag;
+				}
+			}
+
+			> .text-input {
+				--field-control-focus-shadow: none;
+
+				flex: 1;
+				padding-block: 0;
+			}
+
+			> .button {
+				flex: none;
 			}
 		}
 
-		.message-composer-from {
-			display: inline-flex;
-			align-items: center;
-			gap: spacing(xs);
-		}
-
-		> .text-input {
-			--field-control-focus-shadow: none;
-
-			flex: 1;
-			padding-block: 0;
-		}
-	}
-
-	.message-composer-mailbox {
-		flex: none;
-		color: $color-tertiary;
-	}
-
-	.message-composer-tool {
-		display: grid;
-		flex: none;
-		place-items: center;
-		inline-size: $tap-target;
-		block-size: $tap-target;
-		border-radius: $rounded-xs;
-		color: $color-tertiary;
-
-		&:hover {
-			background-color: $tag;
-		}
-	}
-
-	.message-composer-closing {
-		display: inline-flex;
-		align-items: center;
-		gap: spacing(xs);
-		max-inline-size: 100%;
-		margin-inline-start: calc(-1 * spacing(s));
-		padding: spacing(xs) spacing(s);
-		border-radius: $rounded-xs;
-		color: $color-tertiary;
-		@include type(caption);
-		font-weight: $weight-regular;
-
-		&:hover,
-		&[data-popup-open],
-		&[aria-expanded='true'] {
-			background-color: $tag;
-			color: $color-secondary;
-		}
-
-		> .icon {
+		.message-composer-mailbox {
 			flex: none;
-		}
-
-		.message-composer-closing-text {
-			overflow: hidden;
-			text-overflow: ellipsis;
+			color: $color-tertiary;
 			white-space: nowrap;
-		}
-	}
-
-	> .message-composer-closing {
-		align-self: flex-start;
-		margin-inline-start: spacing(s);
-	}
-
-	.message-composer-tools {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: spacing(s);
-
-		@include bp(tablet, true) {
-			gap: 0;
 		}
 
 		.message-composer-closing {
-			flex: 1;
-			min-inline-size: 0;
-			min-block-size: $tap-target;
-			margin-inline-start: calc(-1 * spacing(s));
+			display: inline-flex;
+			align-self: flex-start;
+			align-items: center;
+			gap: spacing(s);
+			max-inline-size: calc(100% - #{spacing(l)});
+			margin: spacing(xs) 0 spacing(xs) spacing(s);
+			padding: spacing(xs) spacing(s);
+			border-radius: $rounded-xs;
+			color: $color-tertiary;
+			@include type(caption);
+			font-weight: $weight-regular;
+
+			&:hover,
+			&[data-popup-open],
+			&[aria-expanded='true'] {
+				background-color: $tag;
+				color: $color-secondary;
+			}
+
+			> .icon {
+				flex: none;
+			}
+
+			.message-composer-closing-text {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
 		}
 
-		.message-composer-mailbox {
-			margin-inline-end: auto;
+		.message-composer-changed {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+			margin: spacing(xs) spacing(l);
+			padding: spacing(s) spacing(m);
+			border-radius: $rounded-s;
+			background-color: $card;
+			overflow-wrap: anywhere;
+
+			.message-composer-changed-head {
+				display: flex;
+				align-items: center;
+				gap: spacing(xs);
+				color: $color-tertiary;
+
+				.message-composer-changed-reset {
+					margin-inline-start: auto;
+					color: $color-secondary;
+					font-weight: $weight-semibold;
+					text-decoration: underline;
+					text-underline-offset: 0.1875rem;
+				}
+			}
+
+			.media {
+				flex: none;
+				inline-size: 21.8125rem;
+				max-inline-size: 100%;
+				aspect-ratio: 349 / 80;
+			}
 		}
 
-		> .button {
+		> .file-list {
+			padding-inline: spacing(m);
+			margin-block-start: spacing(s);
+
+			@include bp(tablet) {
+				padding-inline: spacing(l);
+			}
+		}
+
+		.message-composer-tools {
+			display: flex;
 			flex: none;
+			align-items: center;
+
+			.message-composer-text-tools {
+				display: flex;
+			}
+
+			.message-composer-tool {
+				display: grid;
+				flex: none;
+				place-items: center;
+				inline-size: $tap-target;
+				block-size: $tap-target;
+				border-radius: $rounded-full;
+				color: $color-secondary;
+				font-size: 1.125rem;
+
+				@include interactive {
+					background-color: $tag;
+				}
+			}
+
+			.message-composer-mailbox {
+				margin-inline: spacing(s) auto;
+			}
+
+			> .button {
+				flex: none;
+				margin-inline-start: auto;
+			}
 		}
 	}
 
-	.message-composer-changed {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(xs);
-		overflow-wrap: anywhere;
+	&.is-open {
+		padding: spacing(s);
+		border-block-start: 0;
 
-		.message-composer-changed-head {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: spacing(s);
-			color: $color-secondary;
-			font-weight: $weight-medium;
+		@include bp(tablet) {
+			padding: spacing(m) spacing(xl) spacing(l);
 		}
 
-		.media {
-			flex: none;
-			inline-size: 21.8125rem;
-			aspect-ratio: 349 / 80;
+		.message-composer-box {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0;
+			padding: 0;
+			border-radius: $card-radius;
+			box-shadow: inset 0 0 0 1.5px $focus, $shadow-medium;
+
+			> .rich-text-field {
+				min-block-size: 2lh;
+				max-block-size: min(8lh, 30dvh);
+				padding: spacing(m) spacing(m) 0;
+
+				@include bp(tablet) {
+					max-block-size: 20dvh;
+					padding-inline: spacing(l);
+				}
+			}
+
+			.message-composer-tools {
+				padding: spacing(xs) spacing(s) spacing(s);
+
+				@include bp(tablet, true) {
+					.message-composer-tool {
+						&.is-first {
+							order: -1;
+						}
+					}
+				}
+
+				@include bp(tablet) {
+					gap: spacing(xs);
+
+					.message-composer-tool {
+						inline-size: 2.125rem;
+						block-size: 2.125rem;
+					}
+				}
+			}
+		}
+	}
+
+	&.is-new {
+		padding: 0;
+		border-block-start: 0;
+
+		@include bp(tablet) {
+			border-radius: $card-radius;
+			box-shadow: inset 0 0 0 $line $border-strong;
+		}
+
+		.message-composer-box {
+			flex: 1;
+			min-block-size: 0;
+			border-radius: 0;
+			background: none;
+			box-shadow: none;
+
+			.message-composer-row {
+				@include bp(tablet) {
+					padding-inline-start: spacing(xl);
+				}
+			}
+
+			> .rich-text-field {
+				flex: 1;
+				max-block-size: none;
+				padding: spacing(l) spacing(l) spacing(xs);
+
+				@include bp(tablet) {
+					padding-inline: spacing(xl);
+				}
+			}
+
+			.message-composer-closing {
+				@include bp(tablet) {
+					margin-inline-start: spacing(l);
+				}
+			}
+
+			> .file-list {
+				@include bp(tablet) {
+					padding-inline: spacing(xl);
+				}
+			}
+
+			.message-composer-tools {
+				margin-block-start: auto;
+				padding: spacing(s) spacing(m) spacing(m);
+				border-block-start: $line solid $border;
+
+				@include bp(tablet) {
+					padding: spacing(s) spacing(l) spacing(m);
+				}
+
+				.message-composer-tool {
+					&:not(.is-first) {
+						margin-inline-start: auto;
+					}
+				}
+
+				> .button {
+					margin-inline-start: spacing(s);
+				}
+			}
 		}
 	}
 }
@@ -226,6 +335,7 @@
 		.media {
 			flex: none;
 			inline-size: 21.8125rem;
+			max-inline-size: 100%;
 			aspect-ratio: 349 / 80;
 		}
 	}

@@ -45,7 +45,7 @@ const meta: Meta<typeof MessageComposer> = {
 		addressSections: [
 			{
 				heading: 'Voorbeeldcon',
-				icon: 'users',
+				icon: 'building',
 				items: [
 					{
 						address: 'organisatie@example.com',
