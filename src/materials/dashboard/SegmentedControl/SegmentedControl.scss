@@ -29,7 +29,7 @@
 		}
 	}
 
-	&:where(:not(.is-pills)) {
+	&:where(:not(.is-pills, .is-tabs)) {
 		.interactive {
 			position: relative;
 			display: inline-flex;
@@ -103,6 +103,50 @@
 				@supports (anchor-name: --segmented-control-chosen) {
 					background-color: transparent;
 					box-shadow: none;
+				}
+			}
+		}
+	}
+
+	&.is-tabs {
+		display: flex;
+		gap: spacing(xl);
+		padding: 0;
+		border-block-end: $line solid $border;
+		border-radius: 0;
+		background-color: transparent;
+
+		.interactive {
+			position: relative;
+			display: inline-flex;
+			flex: none;
+			align-items: center;
+			padding-block: spacing(m);
+			color: $color-secondary;
+			@include type(small);
+			font-weight: $weight-medium;
+			white-space: nowrap;
+
+			&::after {
+				content: '';
+				position: absolute;
+				inset-inline: 0;
+				inset-block-end: calc(-1 * #{$line});
+				block-size: $line-strong;
+				border-radius: $rounded-full;
+				background-color: transparent;
+				transition: background-color $speed-fast $ease;
+			}
+
+			@include interactive {
+				color: $color;
+			}
+
+			&[aria-pressed='true'] {
+				color: $color;
+
+				&::after {
+					background-color: $color;
 				}
 			}
 		}

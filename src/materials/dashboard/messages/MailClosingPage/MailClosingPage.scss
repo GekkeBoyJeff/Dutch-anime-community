@@ -16,6 +16,13 @@
 			--segmented-control-item-flex: 1;
 
 			display: flex;
+
+			@include bp(tablet, true) {
+				+ .mail-closing-section {
+					padding-block-start: 0;
+					border-block-start: 0;
+				}
+			}
 		}
 
 		.mail-closing-section {
@@ -26,6 +33,37 @@
 			.rich-text-field {
 				--rich-text-field-media-width: var(--mail-closing-banner-width);
 				--rich-text-field-media-ratio: var(--mail-closing-banner-ratio);
+			}
+
+			&.mail-closing-tail {
+				.mail-closing-tail-meta {
+					color: $color-tertiary;
+					font-weight: $weight-regular;
+				}
+
+				.mail-closing-tail-text {
+					color: $color-tertiary;
+				}
+
+				.mail-closing-tail-closing {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-start;
+					gap: spacing(s);
+					margin-block-start: spacing(xs);
+					padding-inline-start: spacing(l);
+					border-inline-start: $line-strong solid $action;
+
+					.content {
+						@include type(small);
+					}
+
+					.media {
+						inline-size: var(--mail-closing-banner-width);
+						max-inline-size: 100%;
+						aspect-ratio: var(--mail-closing-banner-ratio);
+					}
+				}
 			}
 
 			@include bp(desktop, true) {
@@ -62,6 +100,11 @@
 				box-shadow: inset 0 0 0 $line $border-strong;
 				counter-reset: mail-closing-name-step;
 
+				@include bp(tablet, true) {
+					border-radius: 0;
+					box-shadow: none;
+				}
+
 				.mail-closing-name-step {
 					display: flex;
 					flex-wrap: wrap;
@@ -69,6 +112,10 @@
 					gap: spacing(xs) spacing(s);
 					padding: spacing(m) spacing(l);
 					counter-increment: mail-closing-name-step;
+
+					@include bp(tablet, true) {
+						padding-inline: 0;
+					}
 
 					& + .mail-closing-name-step {
 						border-block-start: $line solid $border;
@@ -105,6 +152,11 @@
 			padding: spacing(m) spacing(l);
 			border-radius: $rounded-s;
 			background-color: $card;
+
+			@include bp(tablet, true) {
+				padding-inline: 0;
+				background-color: transparent;
+			}
 
 			.mail-closing-count-faces {
 				display: flex;

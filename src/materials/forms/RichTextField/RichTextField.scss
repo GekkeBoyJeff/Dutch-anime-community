@@ -105,6 +105,17 @@
 	}
 
 	&.is-read-only {
+		@include bp(tablet, true) {
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-s;
+			background-color: $card;
+
+			.rich-text-field-text {
+				padding-block-start: 0;
+				border-block-start: 0;
+			}
+		}
+
 		@include bp(tablet) {
 			--field-control-shadow: inset 0 0 0 #{$line} #{$border-strong};
 			--field-control-shadow-hover: inset 0 0 0 #{$line} #{$border-strong};
