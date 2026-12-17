@@ -40,9 +40,9 @@ const COLORSET_NAMES: Record<Colorset, string> = {
 	dark: 'Plum',
 };
 
-// The dashboard a part reads from the layout, as a member with edit access to every module and a mailbox of their own
-// sees it, with the internal roles it is given; a web developer also sees the pages only a web developer sees
-// ("Berichten › Mailboxen"), worked out from the roles as the dashboard does for a real member.
+// The dashboard a part reads from the layout, as the Oyabun with edit access to every module sees it, with the internal
+// roles it is given; a web developer also sees the pages only a web developer sees ("Berichten › Mailboxen"), worked out
+// from the roles as the dashboard does for a real member.
 const buildStoryDashboard = (roles: InternalRole[]): DashboardValue => ({
 	...buildViewerMap({
 		access: {

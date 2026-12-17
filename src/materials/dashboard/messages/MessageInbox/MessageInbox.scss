@@ -8,15 +8,12 @@
 	min-block-size: 28rem;
 
 	@include bp(desktop, true) {
-		&.has-open .message-inbox-bar,
 		&.has-open .message-inbox-list,
 		&:not(.has-open) .message-inbox-open {
 			display: none;
 		}
 
 		&:not(.has-open) {
-			--message-list-selected-background: transparent;
-
 			flex: none;
 		}
 	}
@@ -45,12 +42,6 @@
 			font-weight: $weight-medium;
 			line-height: 1.5;
 			white-space: nowrap;
-
-			@include bp(tablet, true) {
-				&.is-hidden {
-					display: none;
-				}
-			}
 
 			&:not(.is-active) {
 				@include interactive {

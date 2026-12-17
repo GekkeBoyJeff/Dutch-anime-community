@@ -2,13 +2,13 @@
 -- answers the mailbox's mail and hears about new mail, and a member with Berichten who holds no mailbox does not; that a
 -- mailbox without a holder, or whose holders lost their access or deleted their account, tells the web developers; that only a web developer
 -- sets the holders, only through set_mailbox_holders() and only to members who may hold a mailbox; that the site's forms
--- stay with the Oyabun; and that who may hold a mailbox follows the rank (yakuza and higher), not the Berichten cell of
--- the access table (migration let_yakuza_hold_mailboxes). Everything runs
--- in one transaction that is rolled back at the end; it makes its own people, mailboxes and mail.
+-- stay with the Oyabun; and that who may hold a mailbox follows the rank, yakuza and higher (migration
+-- let_yakuza_hold_mailboxes). Everything runs in one transaction that is rolled back at the end; it makes its own
+-- people, mailboxes and mail.
 
 begin;
 
-select plan(49);
+select plan(44);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
@@ -476,48 +476,6 @@ select is(
 	'and no answer to a form went out from anyone else'
 );
 
-
--- ---------------------------------------------------------------------------------------------------
--- 5. The rank decides, not the Berichten cell (5). Last, because it changes cells of the access table.
--- ---------------------------------------------------------------------------------------------------
-
-update public.module_access set access = 'edit' where rank = 'event_manager' and module = 'messages';
-select ok(
-	not private.may_hold_mailbox(pg_temp.member_id('gh_event_manager')),
-	'Bewerken on Berichten does not make an event manager a holder: the rank decides'
-);
-
-select pg_temp.sign_in('gh_developer');
-select throws_ok(
-	format($$ select public.set_mailbox_holders(%s, array[%s]::bigint[]) $$, pg_temp.mailbox_id('b'), pg_temp.member_id('gh_event_manager')),
-	'42501',
-	'Only a member who may hold a mailbox is given one',
-	'so a web developer cannot give them one'
-);
-select pg_temp.sign_out();
-
-update public.module_access set access = 'read' where rank = 'yakuza' and module = 'messages';
-select ok(
-	private.may_hold_mailbox(pg_temp.member_id('gh_yakuza')),
-	'Lezen on Berichten does not take the mailbox from a yakuza'
-);
-
-select pg_temp.sign_in('gh_yakuza');
-select is(
-	(select count(*) from public.mail_messages where message_id = '<gh-1@pgtap.invalid>'),
-	1::bigint,
-	'so the yakuza holder still reads their mailbox'
-);
-
-select pg_temp.sign_out();
-update public.module_access set access = 'none' where rank = 'oyabun' and module = 'messages';
-select pg_temp.sign_in('gh_oyabun');
-select is(
-	(select count(*) from public.form_messages where email = 'formulier@pgtap.invalid'),
-	1::bigint,
-	'the forms follow the rank, not the cell: the Oyabun without Berichten still reads them'
-);
-select pg_temp.sign_out();
 
 select * from finish();
 

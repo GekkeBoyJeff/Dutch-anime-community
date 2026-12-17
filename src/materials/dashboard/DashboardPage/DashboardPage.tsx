@@ -24,6 +24,8 @@ import type { ReactNode } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { classNames } from '@/lib/classNames';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
 import Skeleton from '@/materials/basics/Skeleton/Skeleton';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -89,12 +91,18 @@ const INBOX_ROW_COUNT = 8;
 // The lines of the text of a mail while it loads.
 const MAIL_LINE_WIDTHS = ['92%', '86%', '64%', '90%', '40%'];
 
-// An inbox while it loads: above the list the places of its Filter and Archief buttons, the list's rows (the sender,
-// the subject and the start of the text), and beside it, on a computer, the open conversation: its subject and address,
-// a mail with its sender and text, and the answer field.
+// An inbox while it loads, in the columns of the inbox it becomes (MessageInbox): above the list the places of its
+// Filter and Archief buttons, the list's rows (the sender, the subject and the start of the text), and beside it, on a
+// computer, the open conversation: its subject and address, a mail with its sender and text, and the answer field.
 const InboxLoading = () => (
-	<>
-		<div className="dashboard-page-loading-list">
+	<Columns>
+		<Column
+			span={{
+				default: 12,
+				desktop: 4,
+			}}
+			className="dashboard-page-loading-list"
+		>
 			<div className="dashboard-page-loading-bar">
 				<Skeleton
 					width="5.5rem"
@@ -124,9 +132,14 @@ const InboxLoading = () => (
 					/>
 				</div>
 			))}
-		</div>
-
-		<div className="dashboard-page-loading-conversation">
+		</Column>
+		<Column
+			span={{
+				default: 12,
+				desktop: 8,
+			}}
+			className="dashboard-page-loading-conversation"
+		>
 			<div className="dashboard-page-loading-head">
 				<Skeleton
 					width="52%"
@@ -174,8 +187,8 @@ const InboxLoading = () => (
 					/>
 				</div>
 			</div>
-		</div>
-	</>
+		</Column>
+	</Columns>
 );
 
 // The shape of a page while its first load runs, shown after a moment (DashboardPage.scss): a few cards, or an inbox.
