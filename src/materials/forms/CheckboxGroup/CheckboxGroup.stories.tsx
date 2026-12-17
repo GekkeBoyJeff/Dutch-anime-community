@@ -9,7 +9,7 @@ const meta: Meta<typeof CheckboxGroup> = {
 		docs: {
 			description: {
 				component:
-					'A set of checkboxes that share one list of ticked values, as boxes or as rows. Name the group with ariaLabel.',
+					'A set of checkboxes that share one list of ticked values, as boxes or as rows, with a face where the options are people. Name the group with ariaLabel.',
 			},
 		},
 	},
@@ -64,6 +64,43 @@ export const Rows: Story = {
 				description: 'Je eigen declaratie. Iemand anders betaalt hem uit.',
 				detail: '€ 14,95',
 				disabled: true,
+			},
+		],
+	},
+};
+
+// Small rows of people, each with their face and their rank under the name, such as who holds a mailbox.
+export const People: Story = {
+	args: {
+		ariaLabel: 'Houders',
+		variant: 'row',
+		size: 'small',
+		value: ['1'],
+		items: [
+			{
+				value: '1',
+				label: 'Name Surname',
+				description: 'Oyabun',
+				avatar: {
+					name: 'Name Surname',
+				},
+			},
+			{
+				value: '2',
+				label: 'Second Member',
+				description: 'Hoofd yakuza',
+				avatar: {
+					src: '/media/demo-avatar.jpg',
+					name: 'Second Member',
+				},
+			},
+			{
+				value: '3',
+				label: 'Third Member',
+				description: 'Yakuza',
+				avatar: {
+					name: 'Third Member',
+				},
 			},
 		],
 	},

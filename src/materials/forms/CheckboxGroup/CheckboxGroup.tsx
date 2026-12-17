@@ -9,6 +9,7 @@
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group';
 
 import { classNames } from '@/lib/classNames';
+import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import type { CheckboxSize, CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
 import type { SelectOption } from '@/materials/forms/Select/Select';
@@ -19,6 +20,8 @@ export type CheckboxOption = SelectOption & {
 	description?: string;
 	// A short text at the end, such as an amount or how many rows a filter matches. Defaults to none.
 	detail?: string;
+	// A member's face between the box and the label, when the options are people. Defaults to none.
+	avatar?: AvatarProps;
 };
 
 export type CheckboxGroupProps = {
@@ -80,6 +83,7 @@ const CheckboxGroup = ({
 					size={size}
 					disabled={option.disabled}
 					label={option.label}
+					avatar={option.avatar}
 					description={option.description}
 					detail={option.detail}
 				/>

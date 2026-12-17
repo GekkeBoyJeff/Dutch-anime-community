@@ -30,7 +30,7 @@ import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import Popover from '@/materials/components/Popover/Popover';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import Checkbox from '@/materials/forms/Checkbox/Checkbox';
+import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 
 // The mailbox whose holders are being chosen, with the members ticked so far.
 type MailboxHolderChoice = {
@@ -183,12 +183,6 @@ const MailboxRow = ({
 	const { names, sub } = describeHolders(holders);
 	const isOpen = chosenIds !== undefined;
 
-	const handleCheckedChange = (holderId: string, isChecked: boolean) => {
-		const otherIds = (chosenIds ?? []).filter((chosenId) => chosenId !== holderId);
-
-		onChosenIdsChange(isChecked ? [...otherIds, holderId] : otherIds);
-	};
-
 	return (
 		<li className="mailboxes-row">
 			<div className="mailboxes-row-main">
@@ -212,7 +206,6 @@ const MailboxRow = ({
 						cancelLabel=""
 						isConfirmPending={isSaving}
 						onConfirm={onConfirm}
-						className="mailboxes-holders"
 						trigger={(
 							<Interactive
 								ariaLabel={`Houders van ${mailbox.address}: ${names}. Kies wie hem houdt.`}
@@ -243,38 +236,22 @@ const MailboxRow = ({
 							</Interactive>
 						)}
 					>
-						<div
-							role="group"
-							aria-label={`Houders van ${mailbox.address}`}
-							className="mailboxes-holders-options"
-						>
-							{possibleHolders.map((possibleHolder) => {
-								const holderId = String(possibleHolder.id);
-								const isChosen = chosenIds?.includes(holderId) ?? false;
-
-								return (
-									<label
-										key={possibleHolder.id}
-										className={classNames('mailboxes-holders-option', isChosen && 'is-chosen')}
-									>
-										<Checkbox
-											checked={isChosen}
-											ariaLabel={possibleHolder.name}
-											onCheckedChange={(isChecked) => handleCheckedChange(holderId, isChecked)}
-										/>
-										<Avatar
-											src={possibleHolder.avatar_url || undefined}
-											name={possibleHolder.name}
-											size={24}
-										/>
-										<span className="mailboxes-holders-option-text">
-											<span className="body is-small mailboxes-holders-option-name">{possibleHolder.name}</span>
-											<span className="body is-caption mailboxes-holders-option-rank">{RANK_LABELS[possibleHolder.rank]}</span>
-										</span>
-									</label>
-								);
-							})}
-						</div>
+						<CheckboxGroup
+							ariaLabel={`Houders van ${mailbox.address}`}
+							variant="row"
+							size="small"
+							items={possibleHolders.map((possibleHolder) => ({
+								value: String(possibleHolder.id),
+								label: possibleHolder.name,
+								description: RANK_LABELS[possibleHolder.rank],
+								avatar: {
+									src: possibleHolder.avatar_url || undefined,
+									name: possibleHolder.name,
+								},
+							}))}
+							value={chosenIds ?? []}
+							onValueChange={onChosenIdsChange}
+						/>
 					</Popover>
 				</div>
 			</div>
