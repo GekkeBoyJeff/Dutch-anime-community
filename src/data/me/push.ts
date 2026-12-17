@@ -20,6 +20,7 @@ const loadPushChoices = async () => {
 		waitlist: true,
 		surveys: true,
 		mail: true,
+		forms: true,
 		// Your own expense claims (rejected, paid) have no switch here: they answer something you did yourself.
 		expense_claims: true,
 		// A warn has no switch either: it is something the member must hear about.

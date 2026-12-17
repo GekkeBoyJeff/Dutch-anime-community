@@ -1,8 +1,9 @@
 // What: the addresses of "Berichten": the forms of the site, the mail, the mailboxes and the closing under every
 // answer. One form or conversation opens on the same page with ?id=, a new mail with ?nieuw.
 // Why: the menu, its counts, Start, the notification settings and the pages themselves link to or check the same
-// places, so each address is written once. The database writes a conversation's address into the notification of new
-// mail as well (private.notify_new_mail(): MAIL_URL with ?id=), in the same shape.
+// places, so each address is written once. The database writes these addresses into its notifications as well, in the
+// same shape: a conversation's (private.notify_mail_readers(): MAIL_URL with ?id=, the form's for the conversation of
+// a form) and a new form's (private.notify_new_form(): FORMS_URL with ?id=).
 // Use: <Button url={FORMS_URL} />, isClosedToViewer(dashboard, MAIL_URL), `${FORMS_URL}?id=${form.id}`
 
 // "Berichten › Formulieren": what visitors sent through the contact form of the site. Berichten opens on it.
