@@ -39,6 +39,12 @@ describe('cutQuotedReply', () => {
 		expect(cutQuotedReply(reply)).toBe('Prima, tot dan!');
 	});
 
+	it('cuts a Gmail quote in Dutch without a colon after the address, wrapped over two lines', () => {
+		const reply = 'Prima, tot dan!\n\nOp ma 14 dec 2026 om 22:54 schreef Dutch Anime Community <\ncontact@example.org>\n\n> antwoord terug';
+
+		expect(cutQuotedReply(reply)).toBe('Prima, tot dan!');
+	});
+
 	it('cuts a Gmail quote in Dutch on one line', () => {
 		const reply = 'Prima, tot dan!\n\nOp ma 14 dec 2026 om 22:54 schreef Dutch Anime Community <contact@example.org>:\n\n> antwoord terug';
 
