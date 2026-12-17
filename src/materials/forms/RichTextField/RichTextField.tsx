@@ -62,8 +62,8 @@ export type RichTextFieldProps = {
 	// it. Defaults to false.
 	isReadOnly?: boolean;
 	// A picture that always stands under the text, inside the field, and that nobody can change or take out, such as the
-	// banner under a closing; its caption says so, after a lock. Its width and shape come from the consumer, through
-	// --rich-text-field-media-width and --rich-text-field-media-ratio. Defaults to none.
+	// banner under a closing; its caption says so, after a lock. Its width and shape come from its className, the
+	// consumer's class for that picture. Defaults to none.
 	media?: MediaProps;
 };
 
@@ -421,6 +421,7 @@ const RichTextField = ({
 						size={media.size}
 						ratio={media.ratio}
 						mode={media.mode}
+						className={media.className}
 					/>
 					{media.caption && (
 						<p className="body is-caption rich-text-field-media-caption">
