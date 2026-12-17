@@ -21,6 +21,12 @@
 			color: $tint-orange-text;
 		}
 
+		.spinner {
+			--spinner-size: 1.25rem;
+
+			flex: none;
+		}
+
 		.file-list-name {
 			display: flex;
 			flex: 1;
@@ -53,6 +59,79 @@
 
 		.button {
 			flex: none;
+		}
+
+		.file-list-remove {
+			position: relative;
+			flex: none;
+			inline-size: 1.625rem;
+			block-size: 1.625rem;
+			border-radius: $rounded-full;
+			color: $color-tertiary;
+
+			@include interactive {
+				background-color: $tag;
+				color: $color;
+			}
+		}
+	}
+
+	&.is-tiles {
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: spacing(s);
+
+		.file-list-item {
+			position: relative;
+			flex: 0 1 auto;
+			gap: spacing(m);
+			min-inline-size: min(15rem, 100%);
+			padding: spacing(s) spacing(m);
+			border-radius: $rounded-s;
+			background-color: $card;
+			box-shadow: inset 0 0 0 $line $border-strong;
+
+			& + .file-list-item {
+				border-block-start: 0;
+			}
+
+			.file-list-icon {
+				padding: 0;
+				background: none;
+				font-size: 1.25rem;
+			}
+
+			.file-list-name {
+				.interactive {
+					white-space: nowrap;
+
+					&::after {
+						content: '';
+						position: absolute;
+						inset: 0;
+					}
+
+					@include interactive {
+						text-decoration: none;
+					}
+				}
+
+				.file-list-sub {
+					color: $color-tertiary;
+				}
+			}
+
+			&:has(.file-list-name .interactive:hover) {
+				box-shadow: inset 0 0 0 $line $color-tertiary;
+			}
+
+			&.is-pending {
+				.file-list-name {
+					.file-list-sub {
+						color: $color-secondary;
+					}
+				}
+			}
 		}
 	}
 }

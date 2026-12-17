@@ -10,7 +10,7 @@ import { useState } from 'react';
 
 import type { MessageChange, MessageTarget } from '@/data/messages/messages';
 import { useResendAnswer, useSendReply } from '@/data/messages/messages';
-import { openAttachment } from '@/data/messages/openAttachment';
+import { useOpenAttachment } from '@/data/messages/openAttachment';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -513,6 +513,8 @@ type ConversationMailProps = {
 // One mail, as a card: its writer and where it went, how far sending got and when, what it says, its closing and files,
 // and what went wrong.
 const ConversationMail = ({ item }: ConversationMailProps) => {
+	const files = useOpenAttachment();
+
 	if (item.form) {
 		return (
 			<ConversationFormCard
@@ -563,11 +565,13 @@ const ConversationMail = ({ item }: ConversationMailProps) => {
 			)}
 			{fileCount > 0 && (
 				<FileList
+					variant="tiles"
 					items={(item.attachments ?? []).map((attachment) => ({
 						key: String(attachment.id),
 						name: attachment.file_name,
-						sub: formatFileSize(attachment.size_bytes),
-						onOpen: () => openAttachment(attachment),
+						sub: `${formatFileSize(attachment.size_bytes)} · Openen`,
+						isPending: files.fetchingIds.includes(attachment.id),
+						onOpen: () => files.open(attachment),
 					}))}
 				/>
 			)}

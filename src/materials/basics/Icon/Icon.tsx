@@ -47,6 +47,7 @@ import {
 	Eye,
 	EyeOff,
 	File,
+	FileText,
 	Film,
 	Flag,
 	Funnel,
@@ -256,6 +257,8 @@ const ICONS = {
 	// A block that is hidden: it stays in the editor but is not on the site.
 	'eye-off': EyeOff,
 	file: File,
+	// A document with text, such as a file that came with a mail.
+	'file-text': FileText,
 	film: Film,
 	// Shows only part of a list or of numbers, such as the results of who gave one answer.
 	filter: Funnel,
