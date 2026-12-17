@@ -230,7 +230,8 @@
 		inline-size: 100%;
 	}
 
-	&[aria-pressed='true'] {
+	&[aria-pressed='true'],
+	&.is-secondary.is-icon-only[data-popup-open] {
 		background-color: $selected;
 		box-shadow: none;
 		color: $on-selected;

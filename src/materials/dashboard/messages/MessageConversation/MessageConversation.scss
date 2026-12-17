@@ -9,15 +9,12 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: spacing(m);
+	}
 
-		@include bp(desktop) {
-			display: none;
-		}
-
-		.message-conversation-back-actions {
-			display: flex;
-			gap: spacing(s);
-		}
+	.message-conversation-buttons {
+		display: flex;
+		flex: none;
+		gap: spacing(s);
 	}
 
 	.message-conversation-box {
@@ -26,7 +23,7 @@
 		flex-direction: column;
 		min-block-size: 0;
 
-		@include bp(tablet) {
+		@include bp(desktop) {
 			border: $line solid $border;
 			border-radius: $card-radius;
 		}
@@ -35,29 +32,32 @@
 			display: flex;
 			align-items: flex-start;
 			gap: spacing(s);
-			padding-block-end: spacing(m);
+			margin-inline: calc(-1 * var(--dashboard-panel-padding-inline));
+			padding: 0 var(--dashboard-panel-padding-inline) spacing(l);
 			border-block-end: $line solid $border;
 
-			@include bp(tablet) {
-				padding: spacing(l) spacing(xl);
+			@include bp(desktop) {
+				margin-inline: 0;
+				padding: spacing(l) spacing(l) spacing(l) spacing(xl);
 			}
 
 			.message-conversation-heading {
 				display: flex;
 				flex: 1;
 				flex-direction: column;
+				align-items: flex-start;
 				gap: spacing(xs);
 				min-inline-size: 0;
 				overflow-wrap: anywhere;
 
 				.message-conversation-contact {
-					color: $color-secondary;
+					color: $color-tertiary;
 
 					.message-conversation-contact-button {
 						margin-inline: calc(-1 * spacing(xs));
 						padding: spacing(xs);
 						border-radius: $rounded-xs;
-						color: $color-secondary;
+						color: $color-tertiary;
 
 						@include bp(desktop, true) {
 							min-block-size: $tap-target;
@@ -71,6 +71,19 @@
 						}
 					}
 				}
+
+				.tag {
+					margin-block-start: spacing(s);
+				}
+			}
+
+			> .tag {
+				flex: none;
+				align-self: center;
+			}
+
+			.message-conversation-buttons {
+				--button-icon-only-size: 2.5rem;
 			}
 		}
 
@@ -79,13 +92,13 @@
 			flex: 1 1 0%;
 			flex-direction: column-reverse;
 			min-block-size: 0;
-			padding: spacing(xl) spacing(l) spacing(l);
+			padding: spacing(l);
 			overflow-y: auto;
 			overscroll-behavior: contain;
 			background-color: $card;
 			mask-image: linear-gradient(transparent, $color 1.5rem);
 
-			@include bp(tablet, true) {
+			@include bp(desktop, true) {
 				margin-inline: calc(-1 * var(--dashboard-panel-padding-inline));
 			}
 
@@ -97,18 +110,42 @@
 				display: flex;
 				flex-direction: column;
 				gap: spacing(s);
+				margin-block-end: auto;
 
 				.message-conversation-item {
+					--message-conversation-indent: #{spacing(xl)};
+
 					display: flex;
 					flex-direction: column;
-					margin-inline-end: 8%;
+
+					@include bp(tablet) {
+						--message-conversation-indent: #{spacing(3xl)};
+					}
+
+					@include bp(desktop) {
+						--message-conversation-indent: #{spacing(4xl)};
+					}
+
+					.avatar {
+						--avatar-fill: #{$tint-blue};
+					}
 
 					&.is-answer {
-						margin-inline: 8% 0;
+						.avatar {
+							--avatar-fill: #{$selected};
+							--avatar-color: #{$on-selected};
+							--avatar-ring-color: #{$tint-yellow};
+						}
 
 						.message-conversation-mail {
+							margin-inline: var(--message-conversation-indent) 0;
 							background-color: $tint-yellow;
 							box-shadow: none;
+
+							.file-list {
+								--file-list-tile-background: #{$background};
+								--file-list-tile-outline: none;
+							}
 						}
 					}
 
@@ -116,19 +153,19 @@
 						display: flex;
 						flex-direction: column;
 						overflow: hidden;
-						border: $line solid $border-strong;
 						border-radius: $rounded-s;
 						background-color: $background;
+						box-shadow: inset 0 0 0 $line $border-strong;
 
 						.message-conversation-form-head {
 							display: flex;
 							align-items: center;
-							gap: spacing(s);
-							padding: spacing(m) spacing(l);
-							background-color: $card;
+							gap: spacing(m);
+							padding: spacing(m) spacing(xl) spacing(m) spacing(m);
+							background-color: $tag;
 
 							.icon-mark {
-								flex: none;
+								--icon-mark-background: #{$background};
 							}
 
 							.message-conversation-form-name {
@@ -167,7 +204,7 @@
 						}
 
 						> .fact-list {
-							padding: spacing(s) spacing(l) spacing(l);
+							padding: spacing(xs) spacing(xl) spacing(s);
 							overflow-wrap: anywhere;
 						}
 					}
@@ -176,19 +213,16 @@
 						display: flex;
 						flex-direction: column;
 						gap: spacing(m);
-						padding: spacing(l);
+						margin-inline-end: var(--message-conversation-indent);
+						padding: spacing(l) spacing(xl) spacing(l) spacing(l);
 						border-radius: $rounded-s;
 						background-color: $background;
 						box-shadow: inset 0 0 0 $line $border-strong;
 
 						.message-conversation-mail-head {
 							display: flex;
-							align-items: flex-start;
-							gap: spacing(s);
-
-							.avatar {
-								flex: none;
-							}
+							align-items: center;
+							gap: spacing(m);
 
 							.message-conversation-mail-from {
 								display: flex;
@@ -201,39 +235,54 @@
 									font-weight: $weight-semibold;
 								}
 
+								.message-conversation-author,
 								.message-conversation-route {
 									overflow: hidden;
-									color: $color-tertiary;
 									white-space: nowrap;
 									text-overflow: ellipsis;
 								}
-							}
 
-							.message-conversation-status {
-								display: inline-flex;
-								flex: none;
-								align-items: center;
-								gap: spacing(xs);
-								color: $color-secondary;
-								font-weight: $weight-medium;
-
-								&.is-sent {
-									color: $status-success-text;
-								}
-
-								&.is-delayed {
-									color: $status-warning-text;
-								}
-
-								&.is-failed,
-								&.is-undelivered {
-									color: $status-error-text;
+								.message-conversation-route {
+									color: $color-tertiary;
 								}
 							}
 
-							.message-conversation-when {
+							.message-conversation-mail-meta {
+								display: flex;
 								flex: none;
-								color: $color-tertiary;
+								flex-direction: column;
+								align-items: flex-end;
+
+								@include bp(tablet) {
+									flex-direction: row;
+									align-items: center;
+									gap: spacing(s);
+								}
+
+								.message-conversation-status {
+									display: inline-flex;
+									align-items: center;
+									gap: spacing(xs);
+									color: $color-secondary;
+									font-weight: $weight-semibold;
+
+									&.is-sent {
+										color: $status-success-text;
+									}
+
+									&.is-delayed {
+										color: $status-warning-text;
+									}
+
+									&.is-failed,
+									&.is-undelivered {
+										color: $status-error-text;
+									}
+								}
+
+								.message-conversation-when {
+									color: $color-tertiary;
+								}
 							}
 						}
 
@@ -244,6 +293,10 @@
 
 						> .content {
 							overflow-wrap: anywhere;
+						}
+
+						.message-conversation-closing {
+							color: $color-secondary;
 						}
 
 						.message-conversation-problem {

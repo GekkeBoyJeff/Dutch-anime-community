@@ -12,8 +12,8 @@ import { http, HttpResponse } from 'msw/http';
 import FormsPage from './FormsPage';
 
 // The forms, newest first, as the table of forms gives them with the conversation of each: the answers DAC wrote ('out')
-// and what the sender wrote back by mail ('in', with its files). Answers by member 1, the story dashboard, show as
-// "Jij"; those by member 2 with their name.
+// and what the sender wrote back by mail ('in', with its files). Each answer shows the name of who wrote it,
+// member 1 (the story dashboard) or member 2.
 const FORMS = [
 	{
 		id: 31,
@@ -316,8 +316,12 @@ const MAIL_CLOSINGS = [
 	},
 ];
 
-// Who wrote the answers that member 1 did not write, as list_answer_writers() gives them.
+// Who wrote the answers, member 1 (the story dashboard) too, as list_answer_writers() gives them.
 const ANSWER_WRITERS = [
+	{
+		id: 1,
+		name: 'Name Surname',
+	},
 	{
 		id: 2,
 		name: 'Second Member',
@@ -346,7 +350,7 @@ const meta: Meta<typeof FormsPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Formulieren": what visitors sent through the contact forms of the site, as an inbox with a Filter by form (with where each form stands) and by answered or not, an archive, and the open form beside the list: a card of its questions, with a notice when the form moved, changed or left the site, then the answers and the field to answer. The sender\'s name is a button that shows who it is, found by their mail address: a member with their Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden", or that no member has the address and how often they were in touch before. What the sender writes back by mail joins the chat with its files ("per mail") and puts the form on top of the list, unread. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
+				component: '"Berichten › Formulieren": what visitors sent through the contact forms of the site, as an inbox with a Filter by form (with where each form stands) and by answered or not, an archive, and the open form beside the list: a card of its questions, with a notice when the form moved, changed or left the site, then the answers and the field to answer. The sender\'s name is a button that shows who it is, found by their mail address: a member with their Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden", or only the address when no member has it. What the sender writes back by mail joins the chat with its files and puts the form on top of the list, unread. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
 			},
 			story: {
 				inline: false,

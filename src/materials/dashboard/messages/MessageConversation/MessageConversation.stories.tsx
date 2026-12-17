@@ -1,11 +1,11 @@
 // Storybook stories for MessageConversation: an open mail conversation whose newest mail came in, open with the address
 // it came in at and its copy, after a mail from Outlook with a file and answers that went out (one by someone else in the
-// team), were delayed or not delivered with the server's words, and wait for mail-sync, all open, from an
-// address no member has, which a click on it says (Default); the same conversation with a newest answer the mail server
-// refused, open with its closing, why, and "Opnieuw versturen" (NotSent); and an open form of the site, sent from the
-// address of a member, whom a click on it shows, as a card of its questions with the message last, the notice that the
-// form moved since, and "Beantwoord" beside the head (Form). Mock Service Worker answers
-// the closing that the answer field shows once something is typed. The pictures of a mail are MailHtml's stories.
+// team), were delayed or not delivered with the server's words, and wait for mail-sync with their closing, all open,
+// from an address no member has, which is then only text (Default); the same conversation with a newest answer the mail
+// server refused, open with its closing, why, and "Opnieuw versturen" (NotSent); and an open form of the site, sent
+// from the address of a member, whom a click on it shows, as a card of its questions with the message last, the notice
+// that the form moved since, and "Beantwoord" beside the head (Form). Mock Service Worker answers the closing that the
+// answer field shows once something is typed. The pictures of a mail are MailHtml's stories.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -37,7 +37,7 @@ const meta: Meta<typeof MessageConversation> = {
 		],
 		docs: {
 			description: {
-				component: 'An open conversation in "Berichten": its subject and the address it is with, the button to archive it and a ⋯ menu. The address is a button that shows who it is under it (on a phone in a sheet): of a member their face, Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden"; of anyone else that no member has the address, and how often they were in touch before. Its mails follow, oldest first: what they sent on the left in white, what DAC sent on the right in yellow. The newest is open, with who wrote it and where it went, how far sending got and when, its text, closing and files, and why it did not get through with "Opnieuw versturen" for one the mail server refused; every earlier one is one line that opens it. The field to answer at the bottom is one line until something is typed, then a box with the closing as one grey line; it sends the answer itself. Below the desktop width the way back to the list stands above it, and on a phone the ⋯ menu beside it.',
+				component: 'An open conversation in "Berichten": its subject and the address it is with, the button to archive it and a ⋯ menu. When a member has the address, it is a button that shows who it is under it (on a phone in a sheet): their face, Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden"; anyone else\'s address is only text. Its mails follow, oldest first, all open, from the top of the chat: what they sent on the left in white with a light face, what DAC sent on the right in yellow with the dark face of who in the team wrote it, where it went, how far sending got and when, its text, its closing in grey and its files, and why it did not get through with "Opnieuw versturen" for one the mail server refused. The field to answer at the bottom sends the answer itself. Below the desktop width the way back to the list, the button (on a phone its icon alone) and the ⋯ menu stand in a row above the head, and a form\'s tag under the address.',
 			},
 		},
 	},
@@ -49,7 +49,6 @@ const meta: Meta<typeof MessageConversation> = {
 		title: 'Standplaats op Voorbeeldcon 2027',
 		contactName: 'Voorbeeldcon',
 		contactAddress: 'organisatie@example.com',
-		earlierContactCount: 2,
 		action: {
 			value: 'Archiveren',
 			icon: 'archive',
@@ -120,7 +119,7 @@ const meta: Meta<typeof MessageConversation> = {
 				answerId: 506,
 				from: 'contact@',
 				to: 'organisatie@example.com',
-				author: 'Jij',
+				author: 'Name Surname',
 				at: '2026-12-08T18:15:00Z',
 				text: 'Wie kunnen we bellen over de opbouw op vrijdag?',
 				state: 'undelivered',
@@ -131,10 +130,11 @@ const meta: Meta<typeof MessageConversation> = {
 				answerId: 504,
 				from: 'contact@',
 				to: 'organisatie@example.com',
-				author: 'Jij',
+				author: 'Name Surname',
 				at: '2026-12-09T09:20:00Z',
 				text: 'Kunnen we ook een stroompunt krijgen voor de tekenwedstrijd? De opstelling staat in de bijlage.',
 				html: 'Kunnen we ook een <strong>stroompunt</strong> krijgen voor de tekenwedstrijd? De opstelling staat in de bijlage.',
+				closing: '<p>Groetjes,<br>Name Surname<br>Dutch Anime Community</p>',
 				state: 'waiting',
 				attachments: [
 					{
@@ -182,7 +182,7 @@ export const NotSent: Story = {
 			{
 				key: 'answer-503',
 				answerId: 503,
-				author: 'Jij',
+				author: 'Name Surname',
 				at: '2026-12-09T10:20:00Z',
 				from: 'contact@',
 				to: 'organisatie@example.com',
@@ -277,7 +277,7 @@ export const Form: Story = {
 				answerId: 510,
 				from: 'contact@',
 				to: 'naam@example.com',
-				author: 'Jij',
+				author: 'Name Surname',
 				at: '2026-12-10T13:02:00Z',
 				text: 'Wat leuk! We zetten je op zaterdag in het rooster en sturen je de tijden.',
 				state: 'sent',
