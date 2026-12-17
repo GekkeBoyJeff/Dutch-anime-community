@@ -31,9 +31,8 @@ import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Tabs from '@/materials/components/Tabs/Tabs';
-import type { FilterBarSearch } from '@/materials/dashboard/FilterBar/FilterBar';
 import SearchField from '@/materials/dashboard/SearchField/SearchField';
-import type { SearchFieldChip, SearchFieldResults } from '@/materials/dashboard/SearchField/SearchField';
+import type { SearchFieldProps } from '@/materials/dashboard/SearchField/SearchField';
 
 // One part of a detail, shown as a tab under the title ("Rooster").
 export type HeaderTab = {
@@ -43,15 +42,6 @@ export type HeaderTab = {
 	url: string;
 	// How many things wait in the part, beside its name ("Rooster 1"). Defaults to none: nothing waits.
 	count?: number;
-};
-
-// The search over the page (SearchField): a field that filters the page as you type, or, with results, one that finds
-// as you type.
-export type HeaderSearch = FilterBarSearch & {
-	// What it finds as you type, under the field. Defaults to none: the field only filters the page.
-	results?: SearchFieldResults;
-	// A chosen thing that narrows the search, as a chip in the field. Only with results. Defaults to none.
-	chip?: SearchFieldChip;
 };
 
 // Where a button of the header goes below the desktop width, where the tab bar is (on a phone and a tablet): in the
@@ -115,10 +105,10 @@ export type DashboardHeaderProps = {
 	actions?: HeaderAction[];
 	// The parts of a detail, as tabs under the title ("Overzicht", "Programma", "Rooster" …). Defaults to none.
 	tabs?: HeaderTab[];
-	// A search over the page, such as the forms of "Berichten › Formulieren": on a desktop at the right of the title,
-	// before the actions; below it under the title and the tabs, at full width. Only the default header has one.
-	// Defaults to none.
-	search?: HeaderSearch;
+	// A search over the page (SearchField), such as the forms of "Berichten › Formulieren": on a desktop at the right of
+	// the title, before the actions; below it under the title and the tabs, at full width. Only the default header has
+	// one. Defaults to none.
+	search?: SearchFieldProps;
 	// A page that is the viewer's own inside a module they only read, such as their own blocks at a con or signing up
 	// for an event: it shows no "Alleen lezen" and does show the actions, because there they do change things.
 	// Defaults to false.
@@ -494,16 +484,7 @@ const DashboardHeader = ({
 				/>
 			)}
 
-			{search && (
-				<SearchField
-					value={search.value}
-					placeholder={search.placeholder}
-					ariaLabel={search.ariaLabel}
-					onValueChange={search.onValueChange}
-					results={search.results}
-					chip={search.chip}
-				/>
-			)}
+			{search && <SearchField {...search} />}
 		</header>
 	);
 };
