@@ -79,7 +79,9 @@ has loaded, or the same "niet geladen" with a retry when loading failed (`failed
 as `useQuery` gives it, its header's props (`title`, `tabs`, `actions` …), and the page itself as `children`, given
 the data. A page whose header has the look `hero` may also pass `heroContent`, given the same data, for what stands on
 the page colour under that header; the frame draws it there once the data has loaded, and the shape of a page there
-while the first load runs. A page never draws its own loading or failure, and never passes `modules` or `ownModule` to a header, nor the
+while the first load runs. That shape is a few cards; a page shaped otherwise names its shape, `loadingShape`, which
+the frame draws (`'inbox'`: the rows of a list beside an open conversation, "Berichten › Mail" and "Formulieren").
+A page never draws its own loading or failure, and never passes `modules` or `ownModule` to a header, nor the
 path, except as below. Everything a page shows is in its `children`: nothing beside `DashboardPage` stands in the
 panel.
 

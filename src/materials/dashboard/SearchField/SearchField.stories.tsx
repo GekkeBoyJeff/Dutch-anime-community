@@ -1,7 +1,7 @@
-// Storybook stories for SearchField: typing "jaarbeurs" finds an organisation with its addresses and three mails, with
-// the line that leaves every match in the list (Default); an organisation chosen, as a chip in the field (Chosen); and
-// typing a word that is nowhere, which says where it looked (NothingFound). What the field finds opens once something
-// is typed, which the play functions do.
+// Storybook stories for SearchField: typing "jaarbeurs" finds an organisation with its addresses and two mails, with
+// the line that puts every match in the list (Default); an organisation chosen, as a chip in the field (Chosen); and a
+// field without results, which only filters the page as you type (FilterOnly). What the field finds opens once
+// something is typed, which the play function does; on a phone the search then takes the whole screen.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -15,7 +15,7 @@ const meta: Meta<typeof SearchField> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A search over a page that finds as you type: the field, with a chosen thing that narrows the search as a chip in it, and under it what it found in sections, the typed word marked, each to choose; at the foot the line that leaves every match in the page\'s list, or what it looked through when it found nothing. The page header shows it when the page gives its search results.',
+				component: 'A search over a page: the field, with a chosen thing that narrows the search as a chip in it, the key "/" that puts the cursor in it and a cross that empties it. With results it finds as you type: under it what it found in sections, the typed word marked, each with its icon in a tile, and at the foot the line that puts every match in the page\'s list. On a phone that search takes the whole screen while it is used, with "Annuleren" beside the field. The page header shows it as the search over the page.',
 			},
 		},
 	},
@@ -31,10 +31,10 @@ const meta: Meta<typeof SearchField> = {
 					items: [
 						{
 							key: 'organisation-1',
-							icon: 'users',
+							icon: 'building',
 							title: 'Jaarbeurs Voorbeeld',
 							text: '3 adressen · 6 mails',
-							detail: 'Organisatie',
+							kind: 'Organisatie',
 							onClick: fn(),
 						},
 						{
@@ -70,7 +70,7 @@ const meta: Meta<typeof SearchField> = {
 			],
 			emptyText: 'Mail zoekt in namen, mailadressen, organisaties, onderwerpen en de tekst, in alle mailboxen die je hebt, ook in Archief.',
 			action: {
-				value: 'Alle 6 mails met \'jaarbeurs\'',
+				value: 'Alle 6 mails met ‘jaarbeurs’',
 				onClick: fn(),
 			},
 		},
@@ -94,21 +94,16 @@ export const Chosen: Story = {
 	args: {
 		chip: {
 			value: 'Jaarbeurs Voorbeeld',
-			icon: 'users',
+			icon: 'building',
 			onRemove: fn(),
 		},
 	},
 };
 
-export const NothingFound: Story = {
+export const FilterOnly: Story = {
 	args: {
-		value: 'comiket',
-		results: {
-			sections: [],
-			emptyText: 'Mail zoekt in namen, mailadressen, organisaties, onderwerpen en de tekst, in alle mailboxen die je hebt, ook in Archief.',
-		},
-	},
-	play: async ({ canvas, userEvent }) => {
-		await userEvent.click(canvas.getByRole('combobox'));
+		placeholder: 'Zoek in formulieren, namen en mailadressen',
+		ariaLabel: 'Zoek in de formulieren op naam, e-mail, formulier, onderwerp of tekst',
+		results: undefined,
 	},
 };

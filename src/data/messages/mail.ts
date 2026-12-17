@@ -143,7 +143,7 @@ const buildAddressSections = (organisations: MailOrganisation[], knownAddresses:
 	return [
 		...organisations.map((organisation) => ({
 			heading: organisation.name,
-			icon: 'users' as const,
+			icon: 'building' as const,
 			items: organisation.addresses,
 		})),
 		{

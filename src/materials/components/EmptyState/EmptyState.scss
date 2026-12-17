@@ -17,7 +17,7 @@
 		justify-content: center;
 		inline-size: spacing(3xl);
 		block-size: spacing(3xl);
-		border-radius: $rounded-s;
+		border-radius: var(--empty-state-icon-radius, #{$rounded-s});
 		background-color: $tag;
 		color: $color-secondary;
 		font-size: spacing(xl);
