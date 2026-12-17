@@ -1,7 +1,8 @@
 // Storybook stories for MessageInbox: the inbox of "Berichten › Formulieren" with three forms in the inbox, one of them
 // not read yet, the Filter with its topics and one form in the archive, the first one open beside the list (Default);
-// and the list narrowed to one organisation by the search, with its addresses above it (Narrowed). Mock Service Worker answers the
-// closing that the answer field of the open form shows.
+// and the list narrowed to one organisation by the search, with its addresses and "Mail sturen" above it and how many
+// mails it has (Narrowed). Without rows and without an open form the empty state is one card over the whole width.
+// Mock Service Worker answers the closing that the answer field of the open form shows.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -29,7 +30,7 @@ const meta: Meta<typeof MessageInbox> = {
 		],
 		docs: {
 			description: {
-				component: 'The inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with its chosen filters and, on the right, the archive with how much is in it; the list; and the open conversation beside it. The search stands in the page header. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says which one is open (`hasOpen`).',
+				component: 'The inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with its chosen filters (or "Inbox" without a Filter) and, on the right, the archive with how much is in it; what the search narrowed the list to, as a card; the list; and the open conversation beside it. Where nothing is open and the list is empty, one card over the whole width says so. The search stands in the page header. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says which one is open (`hasOpen`).',
 			},
 		},
 	},
@@ -67,7 +68,17 @@ const meta: Meta<typeof MessageInbox> = {
 			open: false,
 			onOpenChange: fn(),
 		},
-		emptyText: 'Hier staat nog geen formulier.',
+		empty: {
+			amelia: 'waving',
+			title: 'De inbox is leeg',
+			text: 'Nieuwe formulieren van de site komen hier binnen. Je krijgt een melding bij de bel.',
+			action: {
+				value: 'Naar het archief',
+				icon: 'archive',
+				variant: 'outline',
+				onClick: fn(),
+			},
+		},
 		items: [
 			{
 				id: 31,
@@ -173,10 +184,15 @@ export const Default: Story = {};
 export const Narrowed: Story = {
 	args: {
 		summary: {
-			icon: 'users',
+			icon: 'building',
 			title: 'Voorbeeldcon',
-			text: 'organisatie@example.com en planning@example.com',
-			caption: '3 mails, ook uit Archief',
+			text: 'organisatie@ en planning@example.com',
+			action: {
+				value: 'Mail sturen',
+				icon: 'edit',
+				onClick: fn(),
+			},
 		},
+		caption: '3 mails, ook uit Archief',
 	},
 };

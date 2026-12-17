@@ -1,9 +1,10 @@
 // MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with
 // its chosen filters and, on the right, the archive with how much is in it; what the search narrowed the list to, such
-// as an organisation, with "Mail sturen"; the list; and beside it the open conversation, or a new mail in its place. The
-// search over it stands in the page's header. On a computer the list and the conversation fill the rest of the screen's
-// height, each scrolling on its own. On a phone and a tablet the list and the open conversation are each the whole page:
-// ?id= in the address says which one is open, and the conversation then fills the screen above the tab bar.
+// as an organisation, with "Mail sturen"; the list; and beside it the open conversation, or a new mail in its place.
+// Where nothing is open and the list is empty, one card over the whole width says so. The search over it stands in the
+// page's header. On a computer the list and the conversation fill the rest of the screen's height, each scrolling on
+// its own. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says
+// which one is open, and the conversation then fills the screen above the tab bar.
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
@@ -14,6 +15,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Pill from '@/materials/basics/Pill/Pill';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import FilterMenu from '@/materials/dashboard/FilterMenu/FilterMenu';
 import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import MessageList from '@/materials/dashboard/MessageList/MessageList';
@@ -30,14 +32,13 @@ export type InboxArchive = {
 	onOpenChange: (open: boolean) => void;
 };
 
-// What the search narrowed the list to, above it: an organisation with its addresses, or one address with its name, and
-// what the list then holds ("6 mails, ook uit Archief").
+// What the search narrowed the list to, as a card above it: an organisation with its addresses, or one address with its
+// name.
 export type InboxSummary = {
 	icon: IconName;
 	title: string;
 	text: string;
-	caption: string;
-	// The button on its card, such as "Mail sturen"; the inbox gives it its look. Defaults to none.
+	// The button under it, such as "Mail sturen"; the inbox gives it its look. Defaults to none.
 	action?: ButtonProps;
 };
 
@@ -48,14 +49,17 @@ export type InboxNewMail = MessageComposerProps & {
 };
 
 export type MessageInboxProps = {
-	// The Filter button above the list and its choices.
-	filter: FilterMenuProps;
+	// The Filter button above the list and its choices. Defaults to none: the bar names the inbox ("Inbox") instead.
+	filter?: FilterMenuProps;
 	// The archive at the right of the filter.
 	archive: InboxArchive;
-	// What the search narrowed the list to, above it. Defaults to none: the list is the inbox or the archive.
+	// What the search narrowed the list to, as a card above it. Defaults to none: the list is the inbox or the archive.
 	summary?: InboxSummary;
-	// What the inbox says when no message is in the list or matches the search and the filter.
-	emptyText: string;
+	// The line above the list that says what it holds ("6 mails, ook uit Archief"). Defaults to none.
+	caption?: string;
+	// What stands where no message is: in the list's place beside the open conversation, or, with nothing open, as one
+	// card over the whole width.
+	empty: EmptyStateProps;
 	// The conversations that the archive's choice, the search and the filter leave, newest first.
 	items: MessageRow[];
 	// The conversation open beside the list. Defaults to none.
@@ -83,98 +87,111 @@ const InboxNewMailPane = ({
 	</div>
 );
 
+// The card of what the search narrowed the list to: its icon in a tile, its name and addresses, and the button under it.
+const InboxSummaryCard = ({
+	icon,
+	title,
+	text,
+	action,
+}: InboxSummary) => (
+	<div className="message-inbox-summary">
+		<div className="message-inbox-summary-head">
+			<span className="message-inbox-summary-icon">
+				<Icon name={icon} />
+			</span>
+			<div className="message-inbox-summary-text">
+				<p className="body is-small message-inbox-summary-title">{title}</p>
+				<p className="body is-caption message-inbox-summary-line">{text}</p>
+			</div>
+		</div>
+		{action && (
+			<Button
+				{...action}
+				variant="secondary"
+				isWide
+			/>
+		)}
+	</div>
+);
+
 const MessageInbox = ({
 	filter,
 	archive,
 	summary,
-	emptyText,
+	caption,
+	empty,
 	items,
 	openId,
 	hasOpen,
 	pageUrl,
 	conversation,
 	newMail,
-}: MessageInboxProps) => (
-	<div className={classNames('message-inbox', hasOpen && 'has-open')}>
-		<div className="message-inbox-bar">
-			<FilterMenu {...filter} />
-			<Pill
-				value="Archief"
-				icon="archive"
-				count={archive.count}
-				isCountApart
-				isActive={archive.open}
-				onClick={() => archive.onOpenChange(!archive.open)}
-			/>
+}: MessageInboxProps) => {
+	const isEmpty = items.length === 0 && !conversation && !newMail;
+
+	return (
+		<div className={classNames('message-inbox', hasOpen && 'has-open')}>
+			<div className="message-inbox-bar">
+				{filter && <FilterMenu {...filter} />}
+				{!filter && <p className="body is-small message-inbox-bar-label">Inbox</p>}
+				<Pill
+					value="Archief"
+					icon="archive"
+					count={archive.count}
+					isCountApart
+					isActive={archive.open}
+					onClick={() => archive.onOpenChange(!archive.open)}
+				/>
+			</div>
+
+			{isEmpty && (
+				<div className="message-inbox-empty">
+					<EmptyState
+						{...empty}
+						size="page"
+					/>
+				</div>
+			)}
+
+			{!isEmpty && (
+				<Columns>
+					<Column
+						span={{
+							default: 12,
+							desktop: 4,
+						}}
+						className="message-inbox-list"
+					>
+						{summary && <InboxSummaryCard {...summary} />}
+						{caption && <p className="body is-caption message-inbox-caption">{caption}</p>}
+						{items.length === 0 && <EmptyState {...empty} />}
+						{items.length > 0 && (
+							<MessageList
+								pageUrl={pageUrl}
+								selectedId={openId}
+								items={items}
+							/>
+						)}
+					</Column>
+					<Column
+						span={{
+							default: 12,
+							desktop: 8,
+						}}
+						className="message-inbox-open"
+					>
+						{newMail && <InboxNewMailPane {...newMail} />}
+						{!newMail?.open && conversation && (
+							<MessageConversation
+								key={openId}
+								{...conversation}
+							/>
+						)}
+					</Column>
+				</Columns>
+			)}
 		</div>
-
-		{items.length === 0 && !newMail && (
-			<EmptyState
-				amelia="peeking"
-				text={emptyText}
-			/>
-		)}
-
-		{(items.length > 0 || newMail) && (
-			<Columns>
-				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
-					className="message-inbox-list"
-				>
-					{summary && (
-						<div className="message-inbox-summary">
-							<div className="message-inbox-summary-card">
-								<Icon name={summary.icon} />
-								<div className="message-inbox-summary-text">
-									<p className="body is-small message-inbox-summary-title">{summary.title}</p>
-									<p className="body is-caption message-inbox-summary-line">{summary.text}</p>
-								</div>
-								{summary.action && (
-									<Button
-										{...summary.action}
-										variant="outline"
-										size="small"
-									/>
-								)}
-							</div>
-							<p className="body is-caption message-inbox-summary-caption">{summary.caption}</p>
-						</div>
-					)}
-					{items.length === 0 && (
-						<EmptyState
-							amelia="peeking"
-							text={emptyText}
-						/>
-					)}
-					{items.length > 0 && (
-						<MessageList
-							pageUrl={pageUrl}
-							selectedId={openId}
-							items={items}
-						/>
-					)}
-				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 8,
-					}}
-					className="message-inbox-open"
-				>
-					{newMail && <InboxNewMailPane {...newMail} />}
-					{!newMail?.open && conversation && (
-						<MessageConversation
-							key={openId}
-							{...conversation}
-						/>
-					)}
-				</Column>
-			</Columns>
-		)}
-	</div>
-);
+	);
+};
 
 export default MessageInbox;
