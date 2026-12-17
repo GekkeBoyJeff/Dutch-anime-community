@@ -30,6 +30,7 @@ import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import { buildTopicChoices } from '@/lib/messages/messageTopics';
 import { NO_SUBJECT } from '@/lib/messages/noSubject';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import type { AddressChoice } from '@/materials/dashboard/AddressField/AddressField';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -95,6 +96,21 @@ const SEARCH_SHOWN = 4;
 // "1 mail" or "6 mails".
 const formatMailCount = (count: number): string => `${count} ${count === 1 ? 'mail' : 'mails'}`;
 
+// The addresses of an organisation in a sentence, the shared domain written once: "events@, planning@ en
+// facturen@jaarbeurs.nl"; addresses at different domains each in full.
+const formatAddresses = (addresses: string[]): string => {
+	const domain = addresses[0]?.split('@')[1];
+	const isOneDomain = addresses.length > 1 && addresses.every((address) => address.split('@')[1] === domain);
+
+	if (!isOneDomain) {
+		return formatList(addresses);
+	}
+
+	const names = addresses.map((address) => `${address.split('@')[0]}@`);
+
+	return formatList([...names.slice(0, -1), `${names.at(-1)}${domain}`]);
+};
+
 // Whether a conversation holds what was typed: who it is with, its subject or the text of a mail.
 const matchesConversation = (conversation: MailConversation, query: string): boolean => matchesSearch(
 	[conversation.contact_name, conversation.contact_address, conversation.subject, ...conversation.items.map((item) => item.text)],
@@ -116,14 +132,14 @@ const findOrganisationResults = (
 
 		return {
 			key: `organisation-${organisation.name}`,
-			icon: 'users',
+			icon: 'building',
 			title: organisation.name,
 			text: `${addresses.length} ${addresses.length === 1 ? 'adres' : 'adressen'} · ${formatMailCount(mailCount)}`,
-			detail: 'Organisatie',
+			kind: 'Organisatie',
 			onClick: () => onScope({
-				icon: 'users',
+				icon: 'building',
 				title: organisation.name,
-				text: formatList(addresses),
+				text: formatAddresses(addresses),
 				addresses,
 			}),
 		};
@@ -148,12 +164,55 @@ const findAddressResults = (query: string, knownAddresses: Map<string, string>, 
 	}));
 };
 
+// The most letters of a mail's text that a search result shows before the typed word.
+const SNIPPET_LEAD = 40;
+
+// The text of a mail around the typed word, so a result shows why it was found: from the start of its sentence, or from
+// the last few words before it. Undefined when the text does not hold it.
+const findSnippet = (text: string, query: string): string | undefined => {
+	const found = text.toLowerCase().indexOf(query.trim().toLowerCase());
+
+	if (found === -1) {
+		return undefined;
+	}
+
+	const before = text.slice(0, found);
+	const sentenceStarts = ['. ', '! ', '? ', '\n'].map((end) => {
+		const index = before.lastIndexOf(end);
+
+		return index === -1 ? 0 : index + end.length;
+	});
+	const sentenceStart = Math.max(...sentenceStarts);
+
+	if (found - sentenceStart <= SNIPPET_LEAD) {
+		return text.slice(sentenceStart).trim();
+	}
+
+	const wordStart = text.indexOf(' ', found - SNIPPET_LEAD) + 1;
+
+	return `…${text.slice(wordStart)}`;
+};
+
+// The line under a mail the search found: who it is with (their address when that is what was found), then the text
+// around the typed word, or the start of the newest text; and "in Archief" for one in the archive.
+const describeFoundMail = (conversation: MailConversation, query: string): string => {
+	const name = conversation.contact_name ?? undefined;
+	const isFoundByAddress = matchesSearch([conversation.contact_address], query) && !matchesSearch([name], query);
+	const who = isFoundByAddress || !name ? conversation.contact_address : name;
+	const snippets = conversation.items.map((item) => findSnippet(item.text, query));
+	const snippet = snippets.findLast((found) => found !== undefined);
+	const isArchived = conversation.archived_at !== null;
+	const newestText = isArchived ? undefined : conversation.items.at(-1)?.text;
+
+	return [who, snippet ?? newestText, isArchived ? 'in Archief' : undefined].filter(Boolean).join(' · ');
+};
+
 // The mails that hold what was typed, the newest first.
-const findMailResults = (found: MailConversation[], onOpen: (conversationId: number) => void): SearchFieldResult[] => found.slice(0, SEARCH_SHOWN).map((conversation) => ({
+const findMailResults = (found: MailConversation[], query: string, onOpen: (conversationId: number) => void): SearchFieldResult[] => found.slice(0, SEARCH_SHOWN).map((conversation) => ({
 	key: `mail-${conversation.id}`,
 	icon: 'mail',
 	title: conversation.subject || NO_SUBJECT,
-	text: [conversation.contact_name ?? conversation.contact_address, conversation.items.at(-1)?.text].filter(Boolean).join(' · '),
+	text: describeFoundMail(conversation, query),
 	detail: formatWhen(conversation.last_message_at, 'time'),
 	onClick: () => onOpen(conversation.id),
 }));
@@ -179,10 +238,10 @@ const buildSearchResults = (query: string, frame: MailFrame, handlers: MailSearc
 		},
 		{
 			heading: 'Mails',
-			items: findMailResults(foundMails, handlers.handleConversationChoose),
+			items: findMailResults(foundMails, query, handlers.handleConversationChoose),
 		},
 	];
-	const showAllText = foundMails.length === 1 ? `De mail met '${query.trim()}'` : `Alle ${foundMails.length} mails met '${query.trim()}'`;
+	const showAllText = foundMails.length === 1 ? `De mail met ‘${query.trim()}’` : `Alle ${foundMails.length} mails met ‘${query.trim()}’`;
 
 	return {
 		sections,
@@ -196,18 +255,67 @@ const buildSearchResults = (query: string, frame: MailFrame, handlers: MailSearc
 	};
 };
 
-// What the inbox says when nothing is in the list: what was searched for or filtered on, or that the inbox or the
-// archive is empty.
-const getEmptyText = (query: string, isFiltered: boolean, isArchiveOpen: boolean): string => {
-	if (query.trim()) {
-		return `Geen mail gevonden voor "${query.trim()}".`;
+// The line above the list: how many mails a chosen organisation or address has, also in the archive, or how many the
+// archive holds. None for the inbox.
+const buildCaption = (count: number, isScoped: boolean, isArchive: boolean): string | undefined => {
+	if (isScoped) {
+		return `${formatMailCount(count)}, ook uit Archief`;
+	}
+
+	return isArchive ? `${count} in het archief, nieuwste eerst` : undefined;
+};
+
+// What the inbox shows where no mail is in the list (EmptyState): what the search found nothing for, with where it
+// looked and a way to empty the field; that the filter leaves nothing; or that the archive or the inbox is empty.
+type MailEmptyChoice = {
+	// The word the search found nothing for; empty while nothing was searched.
+	searched: string;
+	isFiltered: boolean;
+	isArchiveOpen: boolean;
+	onClearSearch: () => void;
+	onOpenArchive: () => void;
+};
+
+const buildEmptyState = ({ searched, isFiltered, isArchiveOpen, onClearSearch, onOpenArchive }: MailEmptyChoice): EmptyStateProps => {
+	if (searched) {
+		return {
+			icon: 'search',
+			title: `Niets gevonden voor ‘${searched}’`,
+			text: SEARCH_REACH,
+			action: {
+				value: 'Zoekterm wissen',
+				icon: 'close',
+				variant: 'outline',
+				onClick: onClearSearch,
+			},
+		};
 	}
 
 	if (isFiltered) {
-		return 'Geen mail met dit filter.';
+		return {
+			amelia: 'peeking',
+			text: 'Geen mail met dit filter.',
+		};
 	}
 
-	return isArchiveOpen ? 'Het archief is leeg.' : 'De inbox is leeg: alles is gearchiveerd.';
+	if (isArchiveOpen) {
+		return {
+			amelia: 'peeking',
+			text: 'Het archief is leeg.',
+		};
+	}
+
+	return {
+		amelia: 'waving',
+		title: 'Alles is gedaan',
+		text: 'Nieuwe mail komt hier binnen. Je krijgt een melding bij de bel.',
+		action: {
+			value: 'Naar het archief',
+			icon: 'archive',
+			variant: 'outline',
+			onClick: onOpenArchive,
+		},
+	};
 };
 
 const MailPage = () => {
@@ -297,6 +405,9 @@ const MailPage = () => {
 			setListQuery('');
 		}
 	};
+	// While what is typed finds nothing, the list says so in its place; the open conversation stays.
+	const isNothingFound = query.trim() !== '' && searchResults.sections.every((section) => section.items.length === 0);
+	const listedConversations = isNothingFound ? [] : visibleConversations;
 	const openedFromUrl = all.find((conversation) => conversation.id === idInUrl);
 	// A conversation in the address, or a new mail, stands alone on a phone and a tablet, as a page of its own.
 	const isOpenAlone = openedFromUrl !== undefined || isNewMailOpen;
@@ -413,11 +524,10 @@ const MailPage = () => {
 							icon: scope.icon,
 							title: scope.title,
 							text: scope.text,
-							caption: `${formatMailCount(visibleConversations.length)}, ook uit Archief`,
 							action: canWriteMail && scopeAddress
 								? {
 									value: 'Mail sturen',
-									icon: 'send',
+									icon: 'edit',
 									onClick: () => handleOpenNewMail([{
 										address: scopeAddress,
 										name: data.knownAddresses.get(scopeAddress) || undefined,
@@ -425,16 +535,25 @@ const MailPage = () => {
 								}
 								: undefined,
 						}}
-						emptyText={getEmptyText(listQuery, filterValue.length > 0, isArchiveOpen)}
-						items={visibleConversations.map((conversation) => {
+						caption={buildCaption(visibleConversations.length, scope !== undefined, isArchiveOpen && !isSearching)}
+						empty={buildEmptyState({
+							searched: isNothingFound ? query.trim() : listQuery,
+							isFiltered: filterValue.length > 0,
+							isArchiveOpen,
+							onClearSearch: () => handleQueryChange(''),
+							onOpenArchive: () => setIsArchiveOpen(true),
+						})}
+						items={listedConversations.map((conversation) => {
 							const newest = conversation.items.at(-1);
+							// Narrowed to an organisation or an address, each row is named after the person or address it is with.
+							const contact = data.knownAddresses.get(conversation.contact_address) || conversation.contact_name || conversation.contact_address;
 
 							return {
 								id: conversation.id,
-								sender: conversation.organisation ?? conversation.contact_name ?? conversation.contact_address,
+								sender: scope ? contact : conversation.organisation ?? conversation.contact_name ?? conversation.contact_address,
 								at: conversation.last_message_at,
 								title: conversation.subject || NO_SUBJECT,
-								mailbox: hasMailboxChoice ? formatMailboxName(conversation.address) : undefined,
+								mailbox: hasMailboxChoice && !scope ? formatMailboxName(conversation.address) : undefined,
 								tag: isSearching && conversation.archived_at !== null ? { value: 'Archief' } : undefined,
 								preview: newest?.text ?? '',
 								previewAuthor: newest && newest.state !== 'received' ? newest.author : undefined,
