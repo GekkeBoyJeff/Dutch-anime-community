@@ -41,7 +41,6 @@ import { buildFilterMenuHeaderAction } from '@/materials/dashboard/FilterMenu/Fi
 import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import type { MessageDraft } from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
-import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { InboxArchive } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { SearchFieldResult, SearchFieldResults } from '@/materials/dashboard/SearchField/SearchField';
@@ -488,20 +487,6 @@ const MailPage = () => {
 		},
 	});
 
-	// The button and the ⋯ menu of the open conversation: into the archive or back to the inbox, unread again, and
-	// deleting it.
-	const buildMailActions = (conversation: MailConversation): ConversationActions => {
-		const { action, menuItems } = buildConversationActions(conversation.archived_at !== null, (change) => handleChange(conversation, change), () => setConversationToDelete(conversation));
-
-		return {
-			action: {
-				...action,
-				isPending: changeMessage.isPending,
-			},
-			menuItems,
-		};
-	};
-
 	// The new mail is sent from the mailbox chosen in it, which "Versturen" waits for; once stored, its conversation
 	// opens in its place.
 	const handleSendNewMail = async (draft: MessageDraft) => {
@@ -616,7 +601,12 @@ const MailPage = () => {
 							hasOpen={isOpenAlone}
 							pageUrl={MAIL_URL}
 							conversation={open && {
-								...buildMailActions(open),
+								...buildConversationActions({
+									isArchived: open.archived_at !== null,
+									isPending: changeMessage.isPending,
+									onChange: (change) => handleChange(open, change),
+									onDelete: () => setConversationToDelete(open),
+								}),
 								back: {
 									value: 'Mail',
 									url: MAIL_URL,
