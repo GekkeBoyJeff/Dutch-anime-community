@@ -48,8 +48,10 @@
 					min-inline-size: 0;
 
 					.mailboxes-row-address {
+						overflow: hidden;
 						font-weight: $weight-medium;
-						overflow-wrap: anywhere;
+						white-space: nowrap;
+						text-overflow: ellipsis;
 					}
 
 					.mailboxes-row-status {
@@ -89,7 +91,8 @@
 
 				.mailboxes-row-holders {
 					display: flex;
-					flex: 1 0 100%;
+					flex: 1 1 100%;
+					min-inline-size: 0;
 					align-items: center;
 					gap: spacing(m);
 					margin-inline-start: calc(var(--mailboxes-icon-size) + #{spacing(m)});
