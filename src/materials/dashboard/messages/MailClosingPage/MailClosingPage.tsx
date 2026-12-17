@@ -32,6 +32,7 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import MailBanner, { MAIL_BANNER } from '@/materials/dashboard/messages/MailBanner/MailBanner';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import RichTextField from '@/materials/forms/RichTextField/RichTextField';
@@ -121,18 +122,6 @@ const describeOwnClosingCount = (count: number) => {
 		count: `${count} mensen`,
 		rest: 'hebben bij Alleen jij een eigen afsluiting.',
 	};
-};
-
-// The picture with DAC's leaves and name on yellow that mail-sync puts under every closing, at its size in the mail or
-// smaller where the space is narrower. Media has no ratio of this picture's shape, 349 by 80: the stylesheet gives it
-// that shape, and fit shows all of it.
-const MAIL_BANNER: MediaProps = {
-	variant: 'plain',
-	src: '/media/mail-banner.png',
-	alt: 'Dutch Anime Community',
-	size: 349,
-	ratio: '3by1',
-	mode: 'fit',
 };
 
 // The banner under a closing in its field, which nobody can change or take out, and a line that says so.
@@ -415,14 +404,7 @@ const MailClosingPreview = ({
 					value={closing}
 					size="standard"
 				/>
-				<Media
-					variant={MAIL_BANNER.variant}
-					src={MAIL_BANNER.src}
-					alt={MAIL_BANNER.alt}
-					size={MAIL_BANNER.size}
-					ratio={MAIL_BANNER.ratio}
-					mode={MAIL_BANNER.mode}
-				/>
+				<MailBanner />
 			</div>
 		</article>
 	</section>
@@ -455,14 +437,7 @@ const MailClosingTail = ({
 				value={closing}
 				size="standard"
 			/>
-			<Media
-				variant={MAIL_BANNER.variant}
-				src={MAIL_BANNER.src}
-				alt={MAIL_BANNER.alt}
-				size={MAIL_BANNER.size}
-				ratio={MAIL_BANNER.ratio}
-				mode={MAIL_BANNER.mode}
-			/>
+			<MailBanner />
 		</div>
 	</section>
 );

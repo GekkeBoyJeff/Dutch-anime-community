@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 
-import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
+import { formatDate, formatTimeOfDay, parseDutchDateTime } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Button from '@/materials/basics/Button/Button';
 import Divider from '@/materials/basics/Divider/Divider';
@@ -392,7 +392,7 @@ const ConDaysSection = ({
 							</div>
 							<Interactive onClick={() => setEditingIndex(index)}>
 								<span className="body is-small con-planning-row-name">{formatDayLabel(day.day)}</span>
-								<span className="body is-small con-planning-row-value">{`${day.opensAt} – ${day.closesAt}`}</span>
+								<span className="body is-small con-planning-row-value">{`${formatTimeOfDay(day.opensAt)} – ${formatTimeOfDay(day.closesAt)}`}</span>
 								<Icon name="chevron-right" />
 							</Interactive>
 						</li>

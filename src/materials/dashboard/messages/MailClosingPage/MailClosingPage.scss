@@ -1,7 +1,4 @@
 .mail-closing {
-	--mail-closing-banner-width: 21.8125rem;
-	--mail-closing-banner-ratio: 349 / 80;
-
 	display: contents;
 
 	.mail-closing-settings {
@@ -30,11 +27,6 @@
 			flex-direction: column;
 			gap: spacing(s);
 
-			.rich-text-field {
-				--rich-text-field-media-width: var(--mail-closing-banner-width);
-				--rich-text-field-media-ratio: var(--mail-closing-banner-ratio);
-			}
-
 			&.mail-closing-tail {
 				.mail-closing-tail-meta {
 					color: $color-tertiary;
@@ -56,12 +48,6 @@
 
 					.content {
 						@include type(small);
-					}
-
-					.media {
-						inline-size: var(--mail-closing-banner-width);
-						max-inline-size: 100%;
-						aspect-ratio: var(--mail-closing-banner-ratio);
 					}
 				}
 			}
@@ -298,11 +284,6 @@
 					position: absolute;
 					inset-block-start: spacing(s);
 					inset-inline-end: spacing(s);
-				}
-
-				> .media {
-					inline-size: var(--mail-closing-banner-width);
-					aspect-ratio: var(--mail-closing-banner-ratio);
 				}
 			}
 		}
