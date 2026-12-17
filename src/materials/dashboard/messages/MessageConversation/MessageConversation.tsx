@@ -214,7 +214,7 @@ export const buildConversationActions = (
 	};
 	const archiveChange: MessageChange = isArchived ? 'unarchive' : 'archive';
 	const archiveLabel = isArchived ? 'Terug naar de inbox' : 'Archiveren';
-	const archiveIcon: IconName = isArchived ? 'arrow-left' : 'archive';
+	const archiveIcon: IconName = isArchived ? 'inbox' : 'archive';
 
 	return {
 		action: {
