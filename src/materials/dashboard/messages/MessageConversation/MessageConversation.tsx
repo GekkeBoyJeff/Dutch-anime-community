@@ -1,8 +1,9 @@
 // MessageConversation is an open conversation in "Berichten": on top its subject and the address it is with, whose click
-// shows who that is, the button to archive it and a ⋯ menu; under it all its mails, each open, with what they sent on
-// the left in white (a mail with HTML as its sender made it, MailHtml) and what DAC sent on the right in yellow, with
-// who wrote it, where it went, its formatting, closing and files, how far sending got and a way to send a refused one
-// again; and the field to answer always at the bottom (MessageComposer). Below the desktop width it is a page of its own, with the way back to the list above it.
+// shows who that is, whether a form was answered, the button to archive it and a ⋯ menu; under it all its mails, each
+// open, with what they sent on the left in white (a form of the site as a card of its questions, a mail with HTML as its
+// sender made it, MailHtml) and what DAC sent on the right in yellow, with who wrote it, where it went, its formatting,
+// closing and files, how far sending got and a way to send a refused one again; and the field to answer always at the
+// bottom (MessageComposer). Below the desktop width it is a page of its own, with the way back to the list above it.
 // "Formulieren" and "Mail" both show their conversations with it.
 
 import { useState } from 'react';
@@ -23,7 +24,11 @@ import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Link from '@/materials/basics/Link/Link';
+import Tag from '@/materials/basics/Tag/Tag';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
@@ -61,6 +66,29 @@ type ConversationAnswerState = 'waiting' | 'sent' | 'failed' | 'delayed' | 'unde
 // What a mail is: something they sent, or an answer of DAC and how far sending it got.
 export type ConversationItemState = 'received' | ConversationAnswerState;
 
+// What changed on the site since a form was filled in, and the way to the form as it is now: it moved to another page,
+// its questions changed, or it left the site.
+export type ConversationFormNotice = {
+	text: string;
+	// The way to the form now ("Naar /samenwerken"). Defaults to none: it is not on the site.
+	action?: {
+		value: string;
+		url: string;
+	};
+};
+
+// A form of the site as its card shows it.
+export type ConversationForm = {
+	// Its name ("Help mee").
+	name: string;
+	// The page it was filled in on ("/help-mee").
+	page: string;
+	// What changed on the site since. Defaults to none: the form stands as it was.
+	notice?: ConversationFormNotice;
+	// Its questions with their answers, in order, the message last.
+	facts: Fact[];
+};
+
 // One mail of the conversation.
 export type ConversationItem = {
 	// Unique in the conversation.
@@ -93,8 +121,9 @@ export type ConversationItem = {
 	state: ConversationItemState;
 	// Why an answer was not delivered yet or at all, as the mail server said it, under the answer. Defaults to none.
 	stateReason?: string;
-	// The fields of a form, above its message. Defaults to none.
-	facts?: Fact[];
+	// The form of the site it was sent with: it then shows as a card of its questions, the message as the last.
+	// Defaults to none: a mail.
+	form?: ConversationForm;
 	// The files that came with a mail or went with an answer. Defaults to none.
 	attachments?: ConversationAttachment[];
 };
@@ -133,6 +162,9 @@ export type MessageConversationProps = {
 	// How many conversations with the same address began before this one, which the click on the address shows when no
 	// member has it.
 	earlierContactCount: number;
+	// Whether a form was answered, as a tag beside the button ("Nog niet beantwoord", "Beantwoord"). Defaults to none:
+	// a mail conversation.
+	tag?: TagProps;
 	// The button beside the head, "Archiveren" or "Terug naar de inbox" (buildConversationActions); on a phone its icon
 	// beside the ⋯ menu.
 	action: ButtonProps;
@@ -320,6 +352,8 @@ type ConversationHeadProps = {
 	member?: ConversationMember;
 	// How many conversations with their address began before this one.
 	earlierContactCount: number;
+	// Whether it was answered, as a tag beside the button ("Nog niet beantwoord"). Defaults to none.
+	tag?: TagProps;
 	// The button beside the head, such as "Archiveren". Defaults to none.
 	action?: ButtonProps;
 	// What the ⋯ menu is called for a screen reader.
@@ -338,6 +372,7 @@ const ConversationHead = ({
 	action,
 	menuLabel,
 	menuItems,
+	tag,
 }: ConversationHeadProps) => (
 	<div className="message-conversation-head">
 		<div className="message-conversation-heading">
@@ -353,6 +388,7 @@ const ConversationHead = ({
 				earlierContactCount={earlierContactCount}
 			/>
 		</div>
+		{tag && <Tag {...tag} />}
 		{action && <Button {...action} />}
 		{menuItems && (
 			<Menu
@@ -422,6 +458,53 @@ const ConversationProblem = ({ item }: ConversationProblemProps) => {
 	);
 };
 
+type ConversationFormCardProps = {
+	// The form: its name, page, what changed on the site since, and its questions.
+	form: ConversationForm;
+	// When it was filled in, as ISO text.
+	at: string;
+};
+
+// A form of the site as it was filled in: its name, on which page and when, what changed on the site since, then each
+// question with its answer, the message last.
+const ConversationFormCard = ({
+	form,
+	at,
+}: ConversationFormCardProps) => (
+	<div className="message-conversation-form">
+		<div className="message-conversation-form-head">
+			<IconMark
+				icon="file"
+				size="s"
+				tone="muted"
+				shape="square"
+			/>
+			<div className="message-conversation-form-name">
+				<p className="body is-small message-conversation-form-title">{`Formulier ${form.name}`}</p>
+				<p className="body is-caption message-conversation-form-when">{`Ingevuld op ${form.page} · ${formatWhen(at, 'dayTime')}`}</p>
+			</div>
+		</div>
+		{form.notice && (
+			<div className="message-conversation-form-notice">
+				<Icon name="info" />
+				<p className="body is-caption message-conversation-form-notice-text">{form.notice.text}</p>
+				{form.notice.action && (
+					<Link
+						value={form.notice.action.value}
+						url={form.notice.action.url}
+						icon="arrow-up-right"
+						iconPosition="end"
+					/>
+				)}
+			</div>
+		)}
+		<FactList
+			items={form.facts}
+			variant="stacked"
+		/>
+	</div>
+);
+
 type ConversationMailProps = {
 	// The mail.
 	item: ConversationItem;
@@ -430,6 +513,15 @@ type ConversationMailProps = {
 // One mail, as a card: its writer and where it went, how far sending got and when, what it says, its closing and files,
 // and what went wrong.
 const ConversationMail = ({ item }: ConversationMailProps) => {
+	if (item.form) {
+		return (
+			<ConversationFormCard
+				form={item.form}
+				at={item.at}
+			/>
+		);
+	}
+
 	const fileCount = item.attachments?.length ?? 0;
 	const route = formatRoute(item);
 
@@ -449,12 +541,6 @@ const ConversationMail = ({ item }: ConversationMailProps) => {
 					{[formatWhen(item.at, 'dayTime'), item.via].filter(Boolean).join(' · ')}
 				</span>
 			</div>
-			{item.facts && item.facts.length > 0 && (
-				<FactList
-					items={item.facts}
-					variant="strong-value"
-				/>
-			)}
 			{item.html && (
 				<Content
 					value={item.html}
@@ -526,6 +612,7 @@ const MessageConversation = ({
 	items,
 	target,
 	addressSections = [],
+	tag,
 }: MessageConversationProps) => {
 	const { own } = useDashboard();
 	const isPhone = useMediaQuery(PHONE_QUERY);
@@ -564,6 +651,7 @@ const MessageConversation = ({
 					address={contactAddress}
 					member={member}
 					earlierContactCount={earlierContactCount}
+					tag={tag}
 					action={isPhone ? undefined : action}
 					menuLabel={menuLabel}
 					menuItems={isPhone ? undefined : menuItems}

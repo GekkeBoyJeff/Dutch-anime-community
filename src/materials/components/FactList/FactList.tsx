@@ -1,7 +1,7 @@
 // FactList is a list of short facts, each a label with what it says: the programme of an event (a time and what
 // happens), what is good to know before you go, who Amelia is, the sums of a year on "Geld", or a member's own details
-// on "Jij", or what to know about a con. The labels line up in one column, as wide as the longest label or of one fixed
-// width, or stand above their values in two columns.
+// on "Jij", what to know about a con, or the questions of a form with their answers. The labels line up in one column,
+// as wide as the longest label or of one fixed width, or stand above their values in two columns or in one.
 
 import { classNames } from '@/lib/classNames';
 
@@ -27,8 +27,9 @@ export type FactListProps = {
 	// medium value at the end of the line, and a line only between the rows; or 'grid', the facts two by two without
 	// lines, each a small grey label above its medium value; or 'label-column', small type with a grey label in a column of
 	// one fixed width beside its dark value and a line above every row, and on a phone the label above its medium value
-	// with a line under every row. Defaults to 'standard'.
-	variant?: 'standard' | 'strong-value' | 'end-value' | 'grid' | 'label-column';
+	// with a line under every row; or 'stacked', one column of rows, each a small grey label above its value, with a line
+	// between the rows. Defaults to 'standard'.
+	variant?: 'standard' | 'strong-value' | 'end-value' | 'grid' | 'label-column' | 'stacked';
 };
 
 const FactList = ({

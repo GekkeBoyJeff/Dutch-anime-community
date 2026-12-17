@@ -113,3 +113,23 @@ export const LabelColumn: Story = {
 		],
 	},
 };
+
+export const Stacked: Story = {
+	args: {
+		variant: 'stacked',
+		items: [
+			{
+				label: 'Naam',
+				value: 'Name Surname',
+			},
+			{
+				label: 'Wanneer kun je helpen?',
+				value: 'Zaterdag, en een keer op zondag',
+			},
+			{
+				label: 'Bericht',
+				value: 'Ik kom al twee jaar naar de stand en wil graag helpen, vooral met de fotobooth.',
+			},
+		],
+	},
+};

@@ -10,6 +10,8 @@ import type { FilterMenuSection } from '@/materials/dashboard/FilterMenu/FilterM
 export type FilterChoice<Entry> = {
 	value: string;
 	label: string;
+	// A line under the label ("/samenwerken"). Defaults to none.
+	description?: string;
 	matches: (entry: Entry) => boolean;
 };
 
@@ -28,6 +30,7 @@ export const filterByChoices = <Entry>(entries: Entry[], sections: FilterChoiceS
 		const counted = section.items.map((choice) => ({
 			value: choice.value,
 			label: choice.label,
+			description: choice.description,
 			count: entries.filter(choice.matches).length,
 		}));
 		const shown = counted.filter((choice) => choice.count > 0 || value.includes(choice.value));
@@ -37,6 +40,7 @@ export const filterByChoices = <Entry>(entries: Entry[], sections: FilterChoiceS
 			items: shown.map((choice) => ({
 				value: choice.value,
 				label: choice.label,
+				description: choice.description,
 				detail: String(choice.count),
 			})),
 		};

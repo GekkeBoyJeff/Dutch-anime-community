@@ -35,6 +35,10 @@ export const BLOCK_PREVIEW_URL = '/voorbeeld/?blok';
 // The address of a published post on the site, from the last part of it.
 export const buildPostSitePath = (slug: string): string => `/nieuws/${slug}/`;
 
+// The address of a page on the site: an editor gives a page its path without the slash the site's addresses end in;
+// Home is the site itself.
+export const buildPageSitePath = (path: string): string => (path === '/' ? '/' : `${path}/`);
+
 // The size of a share card, the one Open Graph asks for.
 export const SHARE_CARD_SIZE = {
 	width: 1200,
