@@ -1,4 +1,5 @@
-// Storybook stories for SegmentedControl: filters with counts (Default), a switch between days (Days), the compact
+// Storybook stories for SegmentedControl: filters with counts (Default), the same as pills (Pills), two views of a flat
+// page on a phone with a line under the chosen one (Tabs), a switch between days (Days), the compact
 // size of a narrow panel, whose choices go on to a second line (Compact), and choices with a line under the word, the
 // supporter tiers with the amount each starts at (Tiers).
 
@@ -67,6 +68,24 @@ export const Pills: Story = {
 				value: 'warned',
 				label: 'Met warn',
 				count: 0,
+			},
+		],
+	},
+};
+
+export const Tabs: Story = {
+	args: {
+		ariaLabel: 'Welke afsluiting',
+		value: 'everyone',
+		variant: 'tabs',
+		items: [
+			{
+				value: 'everyone',
+				label: 'Voor iedereen',
+			},
+			{
+				value: 'own',
+				label: 'Alleen jij',
 			},
 		],
 	},

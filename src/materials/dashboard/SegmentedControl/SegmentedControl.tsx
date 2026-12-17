@@ -46,9 +46,10 @@ export type SegmentedControlProps<Value extends string> = {
 export type SegmentedControlSize = 'default' | 'compact';
 
 // How the choices look: track (one round track, the chosen choice white on it: a switch between days or between two
-// views of a page) or pills (a row of Pills, the filter pills above a list, with the chosen one in ink). On a phone the
-// pills scroll sideways when they have no room.
-export type SegmentedControlVariant = 'track' | 'pills';
+// views of a page), pills (a row of Pills, the filter pills above a list, with the chosen one in ink) or tabs (words in
+// a row over a line, the chosen one dark with a line under it, as Tabs draws its links: two views of a flat page on a
+// phone). On a phone the pills scroll sideways when they have no room.
+export type SegmentedControlVariant = 'track' | 'pills' | 'tabs';
 
 const COUNT_FORMAT = new Intl.NumberFormat('nl-NL');
 
