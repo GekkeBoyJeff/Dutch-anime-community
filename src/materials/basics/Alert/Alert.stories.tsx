@@ -35,6 +35,7 @@ export const Error: Story = {
 	args: {
 		...Default.args,
 		variant: 'error',
+		icon: 'warning',
 		title: 'Something went wrong',
 		value: 'We could not complete your request.',
 	},
