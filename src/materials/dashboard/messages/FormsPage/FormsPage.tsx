@@ -192,22 +192,14 @@ const FormsPage = () => {
 	// The button and the ⋯ menu of the open form: into the archive or back to the inbox, unread again, and removing it
 	// (spam, or someone who asks).
 	const buildFormActions = (form: FormMessage): ConversationActions => {
-		const { action, menuItems } = buildConversationActions(form.archived_at !== null, (change) => handleChange(form, change));
+		const { action, menuItems } = buildConversationActions(form.archived_at !== null, (change) => handleChange(form, change), () => setFormToDelete(form));
 
 		return {
 			action: {
 				...action,
 				isPending: changeMessage.isPending,
 			},
-			menuItems: [
-				...menuItems,
-				{
-					label: 'Verwijderen',
-					icon: 'trash',
-					isDanger: true,
-					onClick: () => setFormToDelete(form),
-				},
-			],
+			menuItems,
 		};
 	};
 

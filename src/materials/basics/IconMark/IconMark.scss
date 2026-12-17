@@ -52,6 +52,11 @@
 		color: $tint-orange-text;
 	}
 
+	&.is-red {
+		background-color: $tint-red;
+		color: $tint-red-text;
+	}
+
 	&.is-square {
 		border-radius: $rounded-s;
 	}

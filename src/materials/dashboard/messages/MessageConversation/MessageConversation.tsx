@@ -165,7 +165,8 @@ export type MessageConversationProps = {
 	action: ButtonProps;
 	// What the ⋯ menu is called for a screen reader.
 	menuLabel: string;
-	// The choices of the ⋯ menu, such as "Markeren als ongelezen" (buildConversationActions).
+	// The choices of the ⋯ menu, "Markeren als ongelezen" and "Verwijderen" (buildConversationActions); on a phone a
+	// sheet with the button among them.
 	menuItems: MenuItem[];
 	// The mails, oldest first.
 	items: ConversationItem[];
@@ -201,17 +202,13 @@ export type ConversationActions = {
 };
 
 // The button and the ⋯ menu that a form and a mail conversation share: "Archiveren" (or "Terug naar de inbox" in the
-// archive) as a button beside the head, and "Markeren als ongelezen" in the ⋯ menu. The page saves the change on its own
-// rows and adds its own items after these.
+// archive) as a button beside the head, and "Markeren als ongelezen" and "Verwijderen" in the ⋯ menu, each with what it
+// does. The page saves the change on its own rows, and asks before it deletes.
 export const buildConversationActions = (
 	isArchived: boolean,
 	onChange: (change: MessageChange) => void,
+	onDelete: () => void,
 ): ConversationActions => {
-	const unreadItem: MenuItem = {
-		label: 'Markeren als ongelezen',
-		icon: 'mail',
-		onClick: () => onChange('unread'),
-	};
 	const archiveChange: MessageChange = isArchived ? 'unarchive' : 'archive';
 	const archiveLabel = isArchived ? 'Terug naar de inbox' : 'Archiveren';
 	const archiveIcon: IconName = isArchived ? 'inbox' : 'archive';
@@ -223,8 +220,34 @@ export const buildConversationActions = (
 			variant: 'outline',
 			onClick: () => onChange(archiveChange),
 		},
-		menuItems: [unreadItem],
+		menuItems: [
+			{
+				label: 'Markeren als ongelezen',
+				description: 'Komt weer vet in de lijst',
+				icon: 'mail-unread',
+				onClick: () => onChange('unread'),
+			},
+			{
+				label: 'Verwijderen',
+				description: 'Voor spam, of als iemand erom vraagt',
+				icon: 'trash',
+				isDanger: true,
+				onClick: onDelete,
+			},
+		],
 	};
+};
+
+// The ⋯ menu as its sheet on a phone shows it: the button beside the head ("Archiveren") among its items, before what
+// removes something.
+const addActionToMenu = (action: ButtonProps, menuItems: MenuItem[]): MenuItem[] => {
+	const actionItem: MenuItem = {
+		label: action.value ?? '',
+		icon: action.icon,
+		onClick: action.onClick,
+	};
+
+	return [...menuItems.filter((item) => !item.isDanger), actionItem, ...menuItems.filter((item) => item.isDanger)];
 };
 
 // The line under the writer of an open mail, where it went: of an answer "vanaf info@ · aan …", of a mail that came in
@@ -323,8 +346,9 @@ const ConversationContact = ({
 type ConversationButtonsProps = {
 	// The button, such as "Archiveren".
 	action: ButtonProps;
-	// Shows the button as its icon alone, with its words for a screen reader: on a phone, where they do not fit.
-	isActionIconOnly: boolean;
+	// Shows the button as its icon alone, with its words for a screen reader, and opens the ⋯ menu as a sheet with the
+	// button among its items: on a phone, where the words do not fit.
+	isPhone: boolean;
 	// What the ⋯ menu is called for a screen reader.
 	menuLabel: string;
 	// The choices of the ⋯ menu.
@@ -334,19 +358,20 @@ type ConversationButtonsProps = {
 // The button and the ⋯ menu: beside the head on a computer, beside the way back below the desktop width.
 const ConversationButtons = ({
 	action,
-	isActionIconOnly,
+	isPhone,
 	menuLabel,
 	menuItems,
 }: ConversationButtonsProps) => (
 	<div className="message-conversation-buttons">
 		<Button
 			{...action}
-			value={isActionIconOnly ? '' : action.value}
-			ariaLabel={isActionIconOnly ? action.value : undefined}
+			value={isPhone ? '' : action.value}
+			ariaLabel={isPhone ? action.value : undefined}
 		/>
 		<Menu
 			triggerLabel={menuLabel}
-			items={menuItems}
+			items={isPhone ? addActionToMenu(action, menuItems) : menuItems}
+			isSheetOnPhone
 		/>
 	</div>
 );
@@ -605,7 +630,7 @@ const MessageConversation = ({
 					/>
 					<ConversationButtons
 						action={action}
-						isActionIconOnly={isPhone}
+						isPhone={isPhone}
 						menuLabel={menuLabel}
 						menuItems={menuItems}
 					/>
@@ -630,7 +655,7 @@ const MessageConversation = ({
 					{!isBelowDesktop && (
 						<ConversationButtons
 							action={action}
-							isActionIconOnly={false}
+							isPhone={false}
 							menuLabel={menuLabel}
 							menuItems={menuItems}
 						/>

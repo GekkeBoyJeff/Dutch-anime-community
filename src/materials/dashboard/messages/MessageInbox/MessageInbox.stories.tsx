@@ -128,11 +128,13 @@ const meta: Meta<typeof MessageInbox> = {
 			menuItems: [
 				{
 					label: 'Markeren als ongelezen',
-					icon: 'mail',
+					description: 'Komt weer vet in de lijst',
+					icon: 'mail-unread',
 					onClick: fn(),
 				},
 				{
 					label: 'Verwijderen',
+					description: 'Voor spam, of als iemand erom vraagt',
 					icon: 'trash',
 					isDanger: true,
 					onClick: fn(),

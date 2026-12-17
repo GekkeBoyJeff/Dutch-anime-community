@@ -16,7 +16,8 @@ export type IconMarkSize = 's' | 'm' | 'l' | 'xl';
 // yellow: the yellow tint, the icon in the colour of the text, for what is chosen or counted.
 // green: the green tint with its green icon, for what went well.
 // orange: the orange tint with its orange icon, for what did not.
-export type IconMarkTone = 'default' | 'muted' | 'yellow' | 'green' | 'orange';
+// red: the red tint with its red icon, for what removes something for good ("Verwijderen").
+export type IconMarkTone = 'default' | 'muted' | 'yellow' | 'green' | 'orange' | 'red';
 
 // The outline of the tint: a circle, or a square with rounded corners.
 export type IconMarkShape = 'circle' | 'square';

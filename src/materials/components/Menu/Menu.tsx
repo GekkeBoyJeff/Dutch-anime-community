@@ -1,20 +1,26 @@
 'use client';
 
 // Menu is a short list that opens from one element, the round ⋯ button or the one put in it: actions, links or a
-// choice, as rows. An action that removes something comes last, in red ("Verwijderen"); a setting that is on or off
-// shows a switch ("Staff ziet dit"); a choice ticks the picked item (the access of a role in "Beheer"); a choice of
-// colours shows them as a grid of round swatches. Any of them may have a small heading above its items ("Toevoegen aan
-// pagina 3"), and more actions after them below a line (the closing of an answer in "Berichten").
+// choice, as rows. An action that removes something comes last, in red ("Verwijderen"); a row with a line under its
+// words shows its icon on a tile; a setting that is on or off shows a switch ("Staff ziet dit"); a choice ticks the
+// picked item (the access of a role in "Beheer"); a choice of colours shows them as a grid of round swatches. Any of
+// them may have a small heading above its items ("Toevoegen aan pagina 3"), and more actions after them below a line
+// (the closing of an answer in "Berichten"). A menu of actions can open on a phone as a sheet from the bottom instead.
 
-// 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
+// 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state,
+// and the component reads the screen's width there.
 
+import { Drawer } from '@base-ui/react/drawer';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { MouseEventHandler, ReactElement } from 'react';
 
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
@@ -23,13 +29,14 @@ import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 export type MenuItem = {
 	// The visible text ("Aanpassen"). In a choice it is also the value that is picked.
 	label: string;
-	// An icon before the text, or above it as a tile.
+	// An icon before the text; on a tile when the item has a description.
 	icon?: IconName;
 	// A colour (#rrggbb), shown as a round swatch in place of the icon and the text, for a choice of colours: a menu
 	// whose items have one lays them out as a grid of swatches. The text is then only read out by screen readers. Leave
 	// it out for anything else.
 	color?: string;
-	// A line under the text on what the item does ("Bij Praktisch van Zomer 2027"). Defaults to none.
+	// A line under the text on what the item does ("Bij Praktisch van Zomer 2027"). Defaults to none. Not shown in the
+	// sheet on a phone.
 	description?: string;
 	// How many things wait behind the item, beside its name ("Concepten 1"). Leave it out when nothing waits.
 	count?: number;
@@ -74,6 +81,10 @@ export type MenuProps = {
 	// at the pointer, whose trigger is an empty point there. It turns left or upwards only where there is no room.
 	// Defaults to false.
 	isAtPointer?: boolean;
+	// Opens a menu of actions on a phone as a sheet from the bottom: each item a large row with its icon and words, and
+	// "Annuleren" under them. For the ⋯ menu of a page that stands on its own on a phone, such as an open conversation.
+	// Defaults to false: the list under its trigger everywhere.
+	isSheetOnPhone?: boolean;
 };
 
 // The gap between the trigger and the list, in pixels (Base UI places the list in pixels): spacing(s).
@@ -124,8 +135,11 @@ type MenuListProps = {
 	isAtPointer: boolean;
 };
 
-// What a line of the menu shows, the same for an action, a link and a choice: its icon, its text, how many things wait
-// and its key; or for a colour only its swatch.
+// Whether a line shows its icon on a tile: an item with a line under its words.
+const hasIconTile = (item: MenuItem): boolean => item.icon !== undefined && item.description !== undefined;
+
+// What a line of the menu shows, the same for an action, a link and a choice: its icon (on a tile with a description),
+// its text, how many things wait and its key; or for a colour only its swatch.
 const MenuItemContent = ({ item }: MenuItemContentProps) => {
 	if (item.color) {
 		return (
@@ -141,7 +155,15 @@ const MenuItemContent = ({ item }: MenuItemContentProps) => {
 
 	return (
 		<>
-			{item.icon && (
+			{item.icon && hasIconTile(item) && (
+				<IconMark
+					icon={item.icon}
+					size="s"
+					tone={item.isDanger ? 'red' : 'muted'}
+					shape="square"
+				/>
+			)}
+			{item.icon && !hasIconTile(item) && (
 				<Icon name={item.icon} />
 			)}
 			{item.description === undefined && item.label}
@@ -191,7 +213,7 @@ const MenuChoice = ({
 				label={item.label}
 				// A choice is done once picked, so it closes; Base UI's default keeps a radio item's menu open.
 				closeOnClick
-				className="menu-item"
+				className={classNames('menu-item', hasIconTile(item) && 'has-tile')}
 			>
 				<MenuItemContent item={item} />
 				<BaseMenu.RadioItemIndicator className="menu-item-tick">
@@ -205,7 +227,12 @@ const MenuChoice = ({
 // One item of a menu of actions and links: a link goes to its page, an action calls its onClick, and a setting flips
 // its switch.
 const MenuAction = ({ item }: MenuActionProps) => {
-	const className = classNames('menu-item', item.isDanger && 'is-danger', item.checked !== undefined && 'has-switch');
+	const className = classNames(
+		'menu-item',
+		item.isDanger && 'is-danger',
+		item.checked !== undefined && 'has-switch',
+		hasIconTile(item) && 'has-tile',
+	);
 
 	if (item.checked !== undefined) {
 		// Base UI's checkbox item has the menuitemcheckbox role, so a screen reader says whether it is on.
@@ -339,6 +366,71 @@ const MenuList = ({
 	);
 };
 
+type MenuSheetProps = {
+	// The actions, top to bottom.
+	items: MenuItem[];
+	// The element that opens the sheet.
+	trigger: ReactElement;
+	// What the sheet is called for a screen reader: the name of its trigger.
+	label: string;
+	// Whether it is open, when the parent keeps track of that.
+	open?: boolean;
+	// Called with the new state every time it opens or closes.
+	onOpenChange?: (open: boolean) => void;
+};
+
+// The actions as a sheet from the bottom of a phone (Base UI's Drawer, as Modal's sheet): each a large row that does
+// its action and closes the sheet, then "Annuleren". A finger drags it down to close it, as do Escape and a tap beside
+// it.
+const MenuSheet = ({
+	items,
+	trigger,
+	label,
+	open,
+	onOpenChange,
+}: MenuSheetProps) => (
+	<Drawer.Root
+		open={open}
+		onOpenChange={onOpenChange}
+	>
+		<Drawer.Trigger render={trigger} />
+		<Drawer.Portal>
+			<Drawer.Backdrop className="menu-sheet-backdrop" />
+			<Drawer.Viewport className="menu-sheet-viewport">
+				<Drawer.Popup
+					className="menu-sheet"
+					data-colorset="white"
+					aria-label={label}
+				>
+					{items.map((item) => (
+						<Drawer.Close
+							key={item.label}
+							render={(
+								<Interactive
+									className={classNames('menu-sheet-item', item.isDanger && 'is-danger')}
+									disabled={item.disabled}
+									onClick={item.onClick}
+								/>
+							)}
+						>
+							{item.icon && <Icon name={item.icon} />}
+							{item.label}
+						</Drawer.Close>
+					))}
+					<Drawer.Close
+						render={(
+							<Interactive
+								className="menu-sheet-cancel"
+								value="Annuleren"
+							/>
+						)}
+					/>
+				</Drawer.Popup>
+			</Drawer.Viewport>
+		</Drawer.Portal>
+	</Drawer.Root>
+);
+
 // Base UI's Menu handles arrow-key focus, typing a letter to jump to an item, and keeping the list on the screen: a
 // list that has no room below its trigger, such as one opened from the bottom of a phone, opens above it.
 const Menu = ({
@@ -352,7 +444,28 @@ const Menu = ({
 	onValueChange,
 	onOpenChange,
 	isAtPointer = false,
+	isSheetOnPhone = false,
 }: MenuProps) => {
+	const isPhone = useMediaQuery(PHONE_QUERY);
+
+	if (isSheetOnPhone && isPhone) {
+		return (
+			<MenuSheet
+				items={items}
+				trigger={children ?? (
+					<Button
+						variant="secondary"
+						icon="dots"
+						ariaLabel={triggerLabel}
+					/>
+				)}
+				label={triggerLabel}
+				open={open}
+				onOpenChange={onOpenChange}
+			/>
+		);
+	}
+
 	// A ⋯ menu sits at the right end of a row, so it opens to the left; a choice opens centred on its element; a menu
 	// at the pointer opens to the right of it.
 	let align: 'start' | 'center' | 'end' = 'end';
