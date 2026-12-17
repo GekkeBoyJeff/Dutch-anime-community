@@ -152,6 +152,58 @@
 		flex-wrap: wrap;
 	}
 
+	&.is-list {
+		gap: 0;
+
+		@include bp(tablet) {
+			overflow: hidden;
+			border-radius: $rounded-s;
+			box-shadow: inset 0 0 0 $line $border-strong;
+		}
+
+		.radio-field {
+			padding-block: spacing(m);
+			border-block-end: $line solid $border;
+
+			@include bp(tablet, true) {
+				&:first-child {
+					border-block-start: $line solid $border;
+				}
+
+				.radio {
+					order: 1;
+				}
+			}
+
+			@include bp(tablet) {
+				padding-inline: spacing(l);
+				transition: background-color $speed-fast $ease;
+
+				&:last-child {
+					border-block-end: 0;
+				}
+
+				&:has(.radio[data-checked]) {
+					background-color: $card;
+				}
+			}
+
+			.radio-text {
+				flex: 1;
+
+				.content {
+					@include type(small);
+					font-weight: $weight-medium;
+				}
+
+				.radio-description {
+					@include type(caption);
+					font-weight: $weight-regular;
+				}
+			}
+		}
+	}
+
 	&.is-horizontal {
 		flex-direction: row;
 		flex-wrap: wrap;

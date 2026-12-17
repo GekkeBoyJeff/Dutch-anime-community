@@ -1,5 +1,5 @@
-// Storybook stories for Modal: a dialog, a red one that removes something, a wide one, a drawer from the right and one
-// about a person, with their face above the title.
+// Storybook stories for Modal: a dialog, a red one that removes something, one with a third way out between its two
+// buttons, a wide one, a drawer from the right and one about a person, with their face above the title.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -62,6 +62,22 @@ export const Danger: Story = {
 		text: 'De 12 aanmeldingen krijgen een melding dat het niet doorgaat. Het verdwijnt van de site en uit de agenda. Dit kan niet terug.',
 		confirmLabel: 'Verwijderen',
 	},
+};
+
+export const WithAction: Story = {
+	args: {
+		open: true,
+		title: 'Je afsluiting is niet opgeslagen',
+		text: 'Sla hem op voor je teruggaat, of laat je wijzigingen vallen.',
+		confirmLabel: 'Opslaan',
+		cancelLabel: 'Verder bewerken',
+		action: {
+			value: 'Niet opslaan',
+			variant: 'text-danger',
+			onClick: fn(),
+		},
+	},
+	render: (args) => <Modal {...args} />,
 };
 
 export const Wide: Story = {
