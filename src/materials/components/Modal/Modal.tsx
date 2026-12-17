@@ -19,6 +19,7 @@ import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 
 export type ModalProps = {
@@ -60,6 +61,9 @@ export type ModalProps = {
 	// The text of the button that closes the dialog without doing anything. Defaults to 'Annuleren'. Empty for a
 	// dialog whose main button is the only way on, such as "Terug naar bewerken".
 	cancelLabel?: string;
+	// One more way out, between the cancel button and the main one, such as "Niet opslaan" beside "Verder bewerken" and
+	// "Opslaan". Defaults to none.
+	action?: ButtonProps;
 	// Called when the main button is pressed. The dialog stays open until the parent closes it.
 	onConfirm?: () => void;
 	// Called when it closes: the cross, the cancel button, Escape, a click beside it or, on a phone, a swipe down.
@@ -81,6 +85,7 @@ const ModalBody = ({
 	isConfirmDisabled = false,
 	isConfirmPending = false,
 	cancelLabel = 'Annuleren',
+	action,
 	onConfirm,
 }: ModalProps) => (
 	<>
@@ -124,6 +129,7 @@ const ModalBody = ({
 						)}
 					/>
 				)}
+				{action && <Button {...action} />}
 				<Button
 					variant={variant === 'danger' ? 'danger' : 'primary'}
 					value={confirmLabel}

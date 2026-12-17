@@ -26,7 +26,10 @@ import type { SelectOption } from '@/materials/forms/Select/Select';
 // box: a row of boxes of equal width with only the choice's words in them and no dot, the chosen one in ink with light
 // text: a score from 1 to 5 or 10, or two answers such as Ja and Nee. Below the tablet width at most five stand in a
 // row, so ten scores wrap into two rows of five.
-export type RadioGroupVariant = 'default' | 'card' | 'box';
+// list: the rows of one list with a line between them, each with a line under its label ("Die van DAC", "Mijn eigen"):
+// from the tablet up in one box with the dot first and the chosen row filled, below it flat with the dot at the end, as
+// a phone's settings.
+export type RadioGroupVariant = 'default' | 'card' | 'box' | 'list';
 
 // One choice in the group.
 export type RadioGroupOption = SelectOption & {

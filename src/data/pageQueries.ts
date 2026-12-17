@@ -63,7 +63,7 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/beheer/logboek/': (client) => client.prefetchQuery(auditLogQuery()),
 	'/dashboard/beheer/rol/': (client, params) => client.prefetchQuery(roleQuery(params.get('id') ?? '')),
 	'/dashboard/berichten/': (client, _params, own) => client.prefetchQuery(formsQuery(own.id)),
-	'/dashboard/berichten/afsluiting/': (client, _params, own) => client.prefetchQuery(closingsQuery(own.isWebDeveloper)),
+	'/dashboard/berichten/afsluiting/': (client, _params, own) => client.prefetchQuery(closingsQuery(own)),
 	// The mail, and the organisations of the cons its frame waits for (useMailFrame).
 	'/dashboard/berichten/mail/': async (client, _params, own) => {
 		await Promise.all([

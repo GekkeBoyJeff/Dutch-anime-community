@@ -9,7 +9,7 @@ const meta: Meta<typeof RadioGroup> = {
 		docs: {
 			description: {
 				component:
-					'A set of choices of which one can be selected: dots, option cards, option cards side by side, or boxes of equal width with only their words. Name the group with ariaLabel.',
+					'A set of choices of which one can be selected: dots, option cards, option cards side by side, boxes of equal width with only their words, or the rows of one list. Name the group with ariaLabel.',
 			},
 		},
 	},
@@ -55,6 +55,27 @@ export const Cards: Story = {
 				value: 'saturday',
 				label: 'Zaterdag 14:00 – 18:00',
 				description: 'Twee blokken',
+			},
+		],
+	},
+};
+
+// The rows of one list, each with a line under it: in a box from the tablet up, flat on a phone.
+export const List: Story = {
+	args: {
+		ariaLabel: 'Welke afsluiting krijg jij',
+		variant: 'list',
+		value: 'own',
+		items: [
+			{
+				value: 'everyone',
+				label: 'Die van DAC',
+				description: 'Groetjes, Name Surname · Dutch Anime Community',
+			},
+			{
+				value: 'own',
+				label: 'Mijn eigen',
+				description: 'Alleen voor jouw antwoorden',
 			},
 		],
 	},
