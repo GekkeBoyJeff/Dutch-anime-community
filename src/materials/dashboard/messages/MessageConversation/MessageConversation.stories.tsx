@@ -11,7 +11,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import MessageConversation from './MessageConversation';
+import MessageConversation, { buildConversationActions } from './MessageConversation';
 
 // DAC's closing, which goes under the answers of member 1, the story dashboard, as the closings table gives it.
 const MAIL_CLOSINGS = [
@@ -50,28 +50,13 @@ const meta: Meta<typeof MessageConversation> = {
 		title: 'Standplaats op Voorbeeldcon 2027',
 		contactName: 'Voorbeeldcon',
 		contactAddress: 'organisatie@example.com',
-		action: {
-			value: 'Archiveren',
-			icon: 'archive',
-			variant: 'outline',
-			onClick: fn(),
-		},
+		...buildConversationActions({
+			isArchived: false,
+			isPending: false,
+			onChange: fn(),
+			onDelete: fn(),
+		}),
 		menuLabel: 'Meer acties voor [Cons] Standplaats op Voorbeeldcon 2027',
-		menuItems: [
-			{
-				label: 'Markeren als ongelezen',
-				description: 'Komt weer vet in de lijst',
-				icon: 'mail-unread',
-				onClick: fn(),
-			},
-			{
-				label: 'Verwijderen',
-				description: 'Voor spam, of als iemand erom vraagt',
-				icon: 'trash',
-				isDanger: true,
-				onClick: fn(),
-			},
-		],
 		items: [
 			{
 				key: 'mail-801',
@@ -214,28 +199,7 @@ export const Form: Story = {
 			memberSince: '2025-03-14T18:00:00Z',
 			standVisits: 4,
 		},
-		action: {
-			value: 'Terug naar de inbox',
-			icon: 'arrow-left',
-			variant: 'outline',
-			onClick: fn(),
-		},
 		menuLabel: 'Meer acties voor het bericht van Name Surname',
-		menuItems: [
-			{
-				label: 'Markeren als ongelezen',
-				description: 'Komt weer vet in de lijst',
-				icon: 'mail-unread',
-				onClick: fn(),
-			},
-			{
-				label: 'Verwijderen',
-				description: 'Voor spam, of als iemand erom vraagt',
-				icon: 'trash',
-				isDanger: true,
-				onClick: fn(),
-			},
-		],
 		items: [
 			{
 				key: 'form',
