@@ -168,7 +168,7 @@ export const RANK_LABELS: Record<Rank, string> = {
 	oyabun: 'Oyabun',
 };
 
-// Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank, Berichten too),
+// Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank, Formulieren too),
 // whether they hold an internal role, and whether they are a web developer.
 export type Viewer = {
 	access: Record<ModuleKey, Access>;
@@ -192,15 +192,13 @@ type PageEntry = {
 };
 
 // One module in the map. `description` says what it holds, under its name on a role's page in Beheer ("Kosten,
-// inkomsten, declaraties, jaaroverzicht"). `getAccess` gives a module whose access is more than its cell in the access
-// table; without it, the access is that cell.
+// inkomsten, declaraties, jaaroverzicht"); Berichten has none, because Beheer does not set who opens it.
 export type ModuleEntry = {
 	key: ModuleKey;
 	label: string;
 	icon: IconName;
-	description: string;
+	description?: string;
 	url: string;
-	getAccess?: (viewer: Viewer) => Access;
 	pages: PageEntry[];
 	// Addresses in the module that open full screen, without the menu and the header: a tool for the stand or the
 	// podium. Defaults to none.
@@ -220,17 +218,9 @@ export type ViewerMap = {
 	hasNotificationList: boolean;
 };
 
-// The site's forms are the Oyabun's alone, as private.can_use_forms() decides in the database. Bewerken on Berichten
-// does not give them: it means that someone may hold a mailbox.
+// The site's forms are the Oyabun's alone, as private.can_use_forms() decides in the database; the rest of Berichten
+// opens for more people.
 const canUseForms = (viewer: Viewer): boolean => viewer.rank === 'oyabun';
-
-// The ranks that may hold a mailbox of DAC, as private.may_hold_mailbox() decides in the database: yakuza and higher.
-const MAILBOX_HOLDER_RANKS: Rank[] = ['yakuza', 'head_yakuza', 'oyabun'];
-
-// "Mail" is for whoever may hold a mailbox, also before a web developer gave them one (the page then says so), and for
-// the web developers, who use every mailbox. The database shows each of them only the mail of the mailboxes they may
-// use.
-const canUseMail = (viewer: Viewer): boolean => viewer.isWebDeveloper || MAILBOX_HOLDER_RANKS.includes(viewer.rank);
 
 // The modules in menu order. Start, Cons and Apps have no pages. A module opens on its first page, so that page has the
 // module's url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static
@@ -377,10 +367,10 @@ export const MODULES: ModuleEntry[] = [
 		key: 'messages',
 		label: 'Berichten',
 		icon: 'mail',
-		description: 'De mail van een mailbox die ze houden',
 		url: FORMS_URL,
-		// Berichten opens for the forms (the Oyabun) and for the mail: whoever may hold a mailbox, and the web developers.
-		getAccess: (viewer) => (canUseForms(viewer) || canUseMail(viewer) ? 'edit' : 'none'),
+		// Berichten opens for whoever the database lets in (private.may_open_messages()): the Oyabun, whoever may hold a
+		// mailbox (yakuza and higher), also before a web developer gives them one, and the web developers, who use every
+		// mailbox. The database shows each of them only the mail of the mailboxes they may use.
 		pages: [
 			{
 				label: 'Formulieren',
@@ -392,7 +382,6 @@ export const MODULES: ModuleEntry[] = [
 				label: 'Mail',
 				icon: 'mail',
 				url: MAIL_URL,
-				shows: canUseMail,
 			},
 			{
 				label: 'Mailboxen',
@@ -405,8 +394,6 @@ export const MODULES: ModuleEntry[] = [
 				label: 'Afsluiting',
 				icon: 'edit',
 				url: CLOSING_URL,
-				// Everyone who answers forms or mail has a closing under their answers.
-				shows: (viewer) => canUseForms(viewer) || canUseMail(viewer),
 				// Below the desktop width Formulieren and Mail are the tabs, and their pages open it with a button.
 				isMenuOnly: true,
 			},
@@ -517,7 +504,7 @@ const toDashboardModule = (entry: ModuleEntry, viewer: Viewer, hasAllPages: bool
 		label: entry.label,
 		icon: entry.icon,
 		url: pages[0]?.url ?? entry.url,
-		access: entry.getAccess ? entry.getAccess(viewer) : viewer.access[entry.key],
+		access: viewer.access[entry.key],
 		pages,
 	};
 };
