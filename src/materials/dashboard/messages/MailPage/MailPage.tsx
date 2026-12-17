@@ -24,7 +24,7 @@ import type { FilterChoiceSection } from '@/lib/filterByChoices';
 import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
-import { MAIL_URL } from '@/lib/messages/buildMessageUrls';
+import { MAIL_URL, NEW_MAIL_PARAM, NEW_MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import { CLOSING_HEADER_ACTION } from '@/lib/messages/closingHeaderAction';
 import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import { buildTopicChoices } from '@/lib/messages/messageTopics';
@@ -230,13 +230,30 @@ const MailPage = () => {
 	const [scope, setScope] = useState<MailScope>();
 	// "Mail sturen" on the card of a chosen organisation or address writes to its first address.
 	const scopeAddress = scope?.addresses[0];
-	// Who a new mail goes to at first while "Nieuwe mail" is open; undefined while it is closed.
+	// Who a new mail goes to at first, once "Nieuwe mail" or "Mail sturen" opened one; undefined until then, and again
+	// once it is sent or thrown away. While it is set, the mail stays as written also when ?nieuw leaves the address (the
+	// back button, a conversation chosen in the list): opening it again shows it as it was. There are no drafts beyond
+	// that.
 	const [newMailTo, setNewMailTo] = useState<AddressChoice[]>();
+	const isNewMailOpen = searchParams.has(NEW_MAIL_PARAM) && canWriteMail;
 	const sendNewMail = useSendNewMail();
+
+	// Opens the new mail in the address, so the back button closes it; a mail already started keeps what was written.
+	const handleOpenNewMail = (to: AddressChoice[]) => {
+		setNewMailTo(to);
+		router.push(NEW_MAIL_URL);
+	};
+
+	// Thrown away (after "Mail weggooien?") or sent: the new mail is gone, and the address goes back to the list.
+	const handleCloseNewMail = () => {
+		setNewMailTo(undefined);
+		router.replace(MAIL_URL);
+	};
+
 	const newMailAction: HeaderAction = {
 		value: 'Nieuwe mail',
 		icon: 'edit',
-		onClick: () => setNewMailTo([]),
+		onClick: () => handleOpenNewMail(newMailTo ?? []),
 	};
 	const headerActions = canWriteMail ? [newMailAction, CLOSING_HEADER_ACTION] : [CLOSING_HEADER_ACTION];
 	const idInUrl = Number(searchParams.get('id'));
@@ -282,7 +299,7 @@ const MailPage = () => {
 	};
 	const openedFromUrl = all.find((conversation) => conversation.id === idInUrl);
 	// A conversation in the address, or a new mail, stands alone on a phone and a tablet, as a page of its own.
-	const isOpenAlone = openedFromUrl !== undefined || newMailTo !== undefined;
+	const isOpenAlone = openedFromUrl !== undefined || isNewMailOpen;
 	// On a computer a conversation is always open beside the list: the one in the address, else the first in the list.
 	const open = openedFromUrl ?? visibleConversations[0];
 
@@ -341,7 +358,7 @@ const MailPage = () => {
 		});
 
 		setNewMailTo(undefined);
-		router.push(`${MAIL_URL}?id=${conversationId}`);
+		router.replace(`${MAIL_URL}?id=${conversationId}`);
 	};
 
 	const handleDelete = () => {
@@ -361,7 +378,7 @@ const MailPage = () => {
 		<>
 			<DashboardPage
 				// The open conversation keeps the room in the tab bar for its answer field.
-				actions={isOpenAlone ? undefined : headerActions}
+				actions={headerActions}
 				isDesktopOnly={isOpenAlone}
 				search={{
 					value: query,
@@ -401,7 +418,7 @@ const MailPage = () => {
 								? {
 									value: 'Mail sturen',
 									icon: 'send',
-									onClick: () => setNewMailTo([{
+									onClick: () => handleOpenNewMail([{
 										address: scopeAddress,
 										name: data.knownAddresses.get(scopeAddress) || undefined,
 									}]),
@@ -447,13 +464,14 @@ const MailPage = () => {
 							},
 							addressSections: data.addressSections,
 						}}
-						newMail={newMailTo && {
-							to: newMailTo,
+						newMail={newMailTo !== undefined || isNewMailOpen ? {
+							open: isNewMailOpen,
+							to: newMailTo ?? [],
 							mailboxes: data.ownMailboxes,
 							addressSections: data.addressSections,
 							onSend: handleSendNewMail,
-							onClose: () => setNewMailTo(undefined),
-						}}
+							onClose: handleCloseNewMail,
+						} : undefined}
 					/>
 				)}
 			</DashboardPage>

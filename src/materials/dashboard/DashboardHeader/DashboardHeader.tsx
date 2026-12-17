@@ -125,7 +125,8 @@ export type DashboardHeaderProps = {
 	// How the header looks and where it stands (see DashboardHeaderVariant). Defaults to 'default'.
 	variant?: DashboardHeaderVariant;
 	// Shows the header only from the desktop width up, for a page that below it is one part on a screen of its own,
-	// with its own way back, such as an open conversation in "Berichten". Defaults to false.
+	// with its own way back, such as an open conversation in "Berichten"; below it the actions then stay out of the tab
+	// bar too. Defaults to false.
 	isDesktopOnly?: boolean;
 };
 
@@ -291,7 +292,7 @@ const DashboardHeader = ({
 	const wideActions = actions.filter((action) => !action.isMobileOnly);
 	const bottomActions = actions.filter((action) => action.mobilePlace !== 'inline');
 	const hasInlineActions = wideActions.some((action) => action.mobilePlace === 'inline');
-	const hasBottomActions = hasActions && bottomActions.length > 0;
+	const hasBottomActions = hasActions && bottomActions.length > 0 && !isDesktopOnly;
 	// A module's pages are tabs under the title below the desktop width (the menu lists them on a desktop), except a
 	// page that is in the menu only. Such a page has no tab to mark, so there it shows its own title and, below the
 	// desktop width, a button back that names the module it goes to.

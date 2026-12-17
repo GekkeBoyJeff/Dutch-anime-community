@@ -41,6 +41,12 @@ export type InboxSummary = {
 	action?: ButtonProps;
 };
 
+// A new mail being written: shown in the place of the open conversation while `open`; while not, it stays as written,
+// out of sight, until it is sent or thrown away.
+export type InboxNewMail = MessageComposerProps & {
+	open: boolean;
+};
+
 export type MessageInboxProps = {
 	// The Filter button above the list and its choices.
 	filter: FilterMenuProps;
@@ -60,9 +66,22 @@ export type MessageInboxProps = {
 	pageUrl: string;
 	// The conversation open beside the list, with its way back to the list on a phone and a tablet. Defaults to none.
 	conversation?: MessageConversationProps;
-	// A new mail being written, in the place of the open conversation. Defaults to none.
-	newMail?: MessageComposerProps;
+	// A new mail being written, in the place of the open conversation while it is open. Defaults to none.
+	newMail?: InboxNewMail;
 };
+
+// The new mail in the place of the conversation, kept out of sight while it is not open.
+const InboxNewMailPane = ({
+	open,
+	...composer
+}: InboxNewMail) => (
+	<div className={classNames('message-inbox-new-mail', !open && 'is-hidden')}>
+		<MessageComposer
+			{...composer}
+			variant="new"
+		/>
+	</div>
+);
 
 const MessageInbox = ({
 	filter,
@@ -145,13 +164,8 @@ const MessageInbox = ({
 					}}
 					className="message-inbox-open"
 				>
-					{newMail && (
-						<MessageComposer
-							{...newMail}
-							variant="new"
-						/>
-					)}
-					{!newMail && conversation && (
+					{newMail && <InboxNewMailPane {...newMail} />}
+					{!newMail?.open && conversation && (
 						<MessageConversation
 							key={openId}
 							{...conversation}
