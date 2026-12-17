@@ -9,10 +9,9 @@
 import { useState } from 'react';
 
 import type { MessageChange, MessageTarget } from '@/data/messages/messages';
-import { useResendAnswer, useSendReply } from '@/data/messages/messages';
+import { useResendAnswer } from '@/data/messages/messages';
 import { useOpenAttachment } from '@/data/messages/openAttachment';
 import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
-import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWhen } from '@/lib/formatDates';
@@ -623,10 +622,8 @@ const MessageConversation = ({
 	addressSections = [],
 	tag,
 }: MessageConversationProps) => {
-	const { own } = useDashboard();
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
 	const isPhone = useMediaQuery(PHONE_QUERY);
-	const sendReply = useSendReply();
 
 	return (
 		<article
@@ -686,13 +683,9 @@ const MessageConversation = ({
 						address: contactAddress,
 						name: contactName,
 					}]}
+					target={target}
 					mailboxAddress={mailboxAddress}
 					addressSections={addressSections}
-					onSend={(draft) => sendReply.mutateAsync({
-						target,
-						ownMemberId: own.id,
-						draft,
-					})}
 				/>
 			</div>
 		</article>
