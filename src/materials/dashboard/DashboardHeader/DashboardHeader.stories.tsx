@@ -1,10 +1,12 @@
 // Storybook stories for DashboardHeader: the header of a detail (Default), of a module's page (Page), of a page with a
-// search beside its title and facts under it (PageWithSearch), of a detail inside a detail with its parent in the
-// breadcrumb (DetailInADetail), of a draft with two buttons (SeveralActions), of a convention with its short name
-// before its title and what DAC does there as tags among its facts (Convention), the member's name on the page colour
-// that "Jij" opens with (Hero), and only the breadcrumb, for a page whose content names it (Breadcrumb). Below the
-// desktop width the header puts its buttons in the tab bar, which only the dashboard's frame draws, so a header on its
-// own shows them on a desktop; DashboardShell's story WithActions shows them in the tab bar.
+// search beside its title and facts under it (PageWithSearch), of a list whose Filter is a round button beside its
+// title on a phone and whose main button floats above the tab bar there (TitleAction), of a detail inside a detail with
+// its parent in the breadcrumb (DetailInADetail), of a draft with two buttons (SeveralActions), of a convention with
+// its short name before its title and what DAC does there as tags among its facts (Convention), the member's name on
+// the page colour that "Jij" opens with (Hero), and only the breadcrumb, for a page whose content names it
+// (Breadcrumb). Below the desktop width the header puts its buttons in the tab bar, which only the dashboard's frame
+// draws, so a header on its own shows them on a desktop; DashboardShell's stories WithActions and WithFloatingAction
+// show them in the tab bar.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -18,7 +20,7 @@ const meta: Meta<typeof DashboardHeader> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The header of every dashboard page: on a detail back and the breadcrumb, then the title with its facts, the actions (only with edit access) and the tabs of a detail. Below the desktop width (on a phone and a tablet) the actions are the top row of the tab bar\'s card at the bottom: the main one, the last, as a wide button with its words (or at its own width at the right, when it is not wide), and the others in a ⋯ menu beside it; an action placed inline stays in the header. Only the dashboard\'s frame draws the tab bar, so DashboardShell\'s story WithActions shows that row. It reads the same modules as the menu. In the look `hero` it stands on the page colour above the white panel: the title large and heavy, its facts as one line and its buttons under them at every width; in the look `breadcrumb` it shows only the way back and the breadcrumb, and its title is only read out.',
+				component: 'The header of every dashboard page: on a detail back and the breadcrumb, then the title with its facts, the actions (only with edit access) and the tabs of a detail. Below the desktop width (on a phone and a tablet) the actions are the top row of the tab bar\'s card at the bottom: the main one, the last, as a wide button with its words, and the others in a ⋯ menu beside it; a main one that is not wide floats at its own width at the right above the tabs, without the card. An action placed inline stays in the header, and one placed by the title stands beside the title on a phone only. Only the dashboard\'s frame draws the tab bar, so DashboardShell\'s stories WithActions and WithFloatingAction show that row. It reads the same modules as the menu. In the look `hero` it stands on the page colour above the white panel: the title large and heavy, its facts as one line and its buttons under them at every width; in the look `breadcrumb` it shows only the way back and the breadcrumb, and its title is only read out.',
 			},
 		},
 	},
@@ -197,6 +199,31 @@ export const PageWithSearch: Story = {
 			ariaLabel: 'Zoek in de posts op titel of tekst',
 			onValueChange: fn(),
 		},
+	},
+};
+
+export const TitleAction: Story = {
+	args: {
+		currentPath: '/dashboard/evenementen/',
+		search: {
+			value: '',
+			placeholder: 'Zoek in de evenementen',
+			ariaLabel: 'Zoek in de evenementen op naam of plaats',
+			onValueChange: fn(),
+		},
+		actions: [
+			{
+				ariaLabel: 'Filter',
+				icon: 'list-filter',
+				variant: 'outline',
+				mobilePlace: 'title',
+			},
+			{
+				value: 'Nieuw evenement',
+				icon: 'plus',
+				isWide: false,
+			},
+		],
 	},
 };
 

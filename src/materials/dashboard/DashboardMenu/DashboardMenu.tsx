@@ -485,7 +485,9 @@ const buildMenuItem = (module: DashboardModule, place: DashboardPlace): MenuPane
 // tabs are drawn over it.
 // On a page with buttons of its own, its header puts them in the element above the row (DashboardHeader), and the card
 // grows upward to hold them as a second row, as wide as the tabs; on a page without, it shrinks back to the tabs. That
-// row keeps its height while it shrinks, after the buttons are gone. The card has a view-transition name, so the page
+// row keeps its height while it shrinks, after the buttons are gone. A single button that floats (data-floating, see
+// useTabBarSlot) stands at the right above the tabs instead, over the page, and the card stays the tabs; the bar lets
+// taps beside it through to the page. The card has a view-transition name, so the page
 // transition (usePageTransition) draws it, with the page's buttons, above the page that leaves and holds it still.
 // The menu is the site's menu below the desktop width (MenuPanel): it takes the place of the page under the top bar,
 // with every module as a row whose pages unfold in place, on a tablet too, "Jij" last and "Uitloggen" at its foot. It
