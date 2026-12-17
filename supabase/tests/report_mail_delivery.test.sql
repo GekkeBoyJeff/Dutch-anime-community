@@ -260,7 +260,7 @@ select is(
 -- ---------------------------------------------------------------------------------------------------
 
 select is(
-	pg_temp.notified('rd_holder', 'Nieuwe mail van iemand@pgtap.invalid') + pg_temp.notified('rd_developer', 'Nieuwe mail van ander@pgtap.invalid'),
+	pg_temp.notified('rd_holder', 'Nieuwe mail op pgtap-rd-a@') + pg_temp.notified('rd_developer', 'Nieuwe mail op pgtap-rd-b@'),
 	2::bigint,
 	'a mail that came in tells whoever holds its mailbox, or the web developers when nobody does'
 );

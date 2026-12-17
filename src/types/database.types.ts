@@ -3317,6 +3317,7 @@ export type Database = {
         | "internal_roles"
         | "content"
         | "mail"
+        | "forms"
       page_version_status:
         | "draft"
         | "waiting"
@@ -3549,6 +3550,7 @@ export const Constants = {
         "internal_roles",
         "content",
         "mail",
+        "forms",
       ],
       page_version_status: ["draft", "waiting", "returned", "live", "replaced"],
       post_kind: ["news", "thank_you"],
