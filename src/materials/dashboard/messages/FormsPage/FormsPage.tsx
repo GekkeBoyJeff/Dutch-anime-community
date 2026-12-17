@@ -132,9 +132,9 @@ const FormsPage = () => {
 	return (
 		<>
 			<DashboardPage
-				// The open form keeps the room in the tab bar for its answer field.
-				actions={openedFromUrl ? undefined : [CLOSING_HEADER_ACTION]}
-				// On a phone and a tablet the open form is a page of its own, with its own way back to the list.
+				actions={[CLOSING_HEADER_ACTION]}
+				// On a phone and a tablet the open form is a page of its own, with its own way back to the list; the tab bar
+				// then keeps its room for the answer field.
 				isDesktopOnly={openedFromUrl !== undefined}
 				search={{
 					value: query,

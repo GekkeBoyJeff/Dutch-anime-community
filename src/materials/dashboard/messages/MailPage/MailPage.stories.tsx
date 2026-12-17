@@ -1,8 +1,8 @@
 // Storybook stories for MailPage: "Berichten › Mail" with two mailboxes and three conversations, one of them in the
 // archive, the newest open beside the list, from an address no member has (Default), one conversation opened from the
 // address with ?id=, which a phone and a tablet show on its own, from the mail address of a member, with an answer the
-// mail server refused (OpenedFromAddress), "Nieuwe mail" open in the place of the conversation, from one of the two
-// mailboxes the member holds (NewMail), a mailbox without mail (Empty), and the page when loading fails (Failed).
+// mail server refused (OpenedFromAddress), "Nieuwe mail" opened from the address with ?nieuw, in the place of the
+// conversation, from one of the two mailboxes the member holds (NewMail), a mailbox without mail (Empty), and the page when loading fails (Failed).
 // Mock Service Worker answers the mailboxes (and those the member holds, for "Nieuwe mail") and the conversations with
 // their mails and files, who wrote the answers,
 // the member who has a conversation's mail address, the organisations of the cons that the search finds, the closing in
@@ -308,8 +308,12 @@ export const OpenedFromAddress: Story = {
 };
 
 export const NewMail: Story = {
-	play: async ({ canvas, userEvent }) => {
-		await userEvent.click(await canvas.findByRole('button', { name: 'Nieuwe mail' }));
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: { nieuw: '' },
+			},
+		},
 	},
 };
 
