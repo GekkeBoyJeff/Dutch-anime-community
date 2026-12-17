@@ -1315,7 +1315,6 @@ export type Database = {
           id: number
           last_error: string | null
           last_synced_at: string | null
-          last_uid: number | null
           old_mail_swept_on: string | null
           paused_until: string | null
           syncing_until: string | null
@@ -1325,7 +1324,6 @@ export type Database = {
           id?: never
           last_error?: string | null
           last_synced_at?: string | null
-          last_uid?: number | null
           old_mail_swept_on?: string | null
           paused_until?: string | null
           syncing_until?: string | null
@@ -1335,7 +1333,6 @@ export type Database = {
           id?: never
           last_error?: string | null
           last_synced_at?: string | null
-          last_uid?: number | null
           old_mail_swept_on?: string | null
           paused_until?: string | null
           syncing_until?: string | null
