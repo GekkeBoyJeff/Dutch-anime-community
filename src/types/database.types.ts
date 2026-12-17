@@ -2875,6 +2875,15 @@ export type Database = {
           path: string
         }[]
       }
+      list_mail_organisations: {
+        Args: never
+        Returns: {
+          address: string
+          name: string
+          organisation: string
+          role: string
+        }[]
+      }
       list_mailbox_holders: {
         Args: never
         Returns: {
