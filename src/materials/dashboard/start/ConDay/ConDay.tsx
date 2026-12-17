@@ -9,7 +9,7 @@ import { buildRosterDays, buildStaffDay, findNextOwnShift } from '@/lib/events/c
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { findConTasks } from '@/lib/events/findConTasks';
 import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
-import { countDaysBetween, formatDate, formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/formatDates';
+import { countDaysBetween, formatDate, formatTimeOfDay, formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -102,14 +102,14 @@ const buildDayStatus = (today: ConEditionDay, now: Date, isDone: boolean, backAg
 
 	const length = closesAt.getTime() - opensAt.getTime();
 	const passed = Math.min(Math.max(now.getTime() - opensAt.getTime(), 0), length);
-	let text = `Dicht sinds ${today.closesAt}`;
+	let text = `Dicht sinds ${formatTimeOfDay(today.closesAt)}`;
 
 	if (now < opensAt) {
 		text = `Over ${formatDuration(countMinutesBetween(now, opensAt))} gaan de deuren open`;
 	} else if (now < closesAt && isDone) {
 		text = `Nog ${formatDuration(countMinutesBetween(now, closesAt))}`;
 	} else if (now < closesAt) {
-		text = `Open tot ${today.closesAt} · nog ${formatDuration(countMinutesBetween(now, closesAt))}`;
+		text = `Open tot ${formatTimeOfDay(today.closesAt)} · nog ${formatDuration(countMinutesBetween(now, closesAt))}`;
 	}
 
 	if (isDone && backAgain) {
@@ -458,7 +458,7 @@ const buildSetupStep = (edition: LoadedConEdition, today: ConEditionDay, setupAt
 // The step "Open": "Nu" while the doors are open, done once they close.
 const buildOpenStep = (today: ConEditionDay, opensAt: Date, closesAt: Date, now: Date): TimelineStep => {
 	const step: TimelineStep = {
-		title: `${today.opensAt} · Open`,
+		title: `${formatTimeOfDay(today.opensAt)} · Open`,
 		state: 'next',
 		icon: 'clock',
 	};
@@ -478,7 +478,7 @@ const buildOpenStep = (today: ConEditionDay, opensAt: Date, closesAt: Date, now:
 // The step "Dicht en afbouw", named after whoever stands in the last block. It is "Nu" from closing time.
 const buildCloseStep = (edition: LoadedConEdition, today: ConEditionDay, closesAt: Date, now: Date): TimelineStep => {
 	const step: TimelineStep = {
-		title: `${today.closesAt} · Dicht en afbouw`,
+		title: `${formatTimeOfDay(today.closesAt)} · Dicht en afbouw`,
 		sub: formatStaffNames(edition, today.blocks.at(-1)),
 		state: 'next',
 		icon: 'archive',

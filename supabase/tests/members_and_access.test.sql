@@ -634,7 +634,7 @@ select throws_ok(
 	null,
 	'nobody changes the access table from the browser yet, not even the oyabun'
 );
-select is((select count(*)::int from public.module_access), 100, 'Beheer reads the whole access table');
+select is((select count(*)::int from public.module_access), 90, 'Beheer reads the whole access table: every module but Berichten, for every rank and internal role');
 
 select pg_temp.sign_in('yakuza');
 select is((select count(*)::int from public.module_access), 0, 'without Beheer the access table is not readable');
