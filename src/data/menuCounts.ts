@@ -83,7 +83,8 @@ const SOURCES: MenuCountSource[] = [
 			head: true,
 		}).is('archived_at', null).is('form_message_id', null).eq('mail_messages.direction', 'in').is('mail_messages.read_at', null).throwOnError(),
 	},
-	// Mailboxes that mail-sync skips for now because signing in failed (paused_until), as "Mailboxen" says "lukt niet".
+	// Mailboxes that mail-sync skips for now because signing in failed: paused_until lies ahead, as isMailboxPaused reads
+	// it for "Mailboxen", which says "lukt niet".
 	{
 		url: MAILBOXES_URL,
 		queryKey: ['messages', 'mailboxes'],
