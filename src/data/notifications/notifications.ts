@@ -30,23 +30,6 @@ const KIND_ICONS: Record<Enums<'notification_kind'>, IconName> = {
 // How many of the newest notifications the list shows.
 const NOTIFICATION_LIMIT = 50;
 
-const MILLISECONDS_PER_MINUTE = 60 * 1000;
-
-// When a notification of today came: "Nu", "10 min" or "3 uur".
-const formatAgo = (createdAt: string, now: Date): string => {
-	const minutes = Math.floor((now.getTime() - new Date(createdAt).getTime()) / MILLISECONDS_PER_MINUTE);
-
-	if (minutes < 1) {
-		return 'Nu';
-	}
-
-	if (minutes < 60) {
-		return `${minutes} min`;
-	}
-
-	return `${Math.floor(minutes / 60)} uur`;
-};
-
 // The unread ones, newest first, shaped as rows for NotificationList. A notification goes once it is read: it leaves
 // the list, and the nightly clean-up deletes it, as it deletes every notification 30 days after it came, read or not
 // (migration remove_old_notifications).
@@ -68,7 +51,7 @@ const loadNotifications = async (): Promise<NotificationListItem[]> => {
 			title: row.title,
 			text: row.body ?? undefined,
 			icon: KIND_ICONS[row.kind],
-			when: isToday ? formatAgo(row.created_at, now) : formatWhen(row.created_at, 'day'),
+			when: formatWhen(row.created_at, 'ago'),
 			isToday,
 			url: row.href ?? undefined,
 		};
