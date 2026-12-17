@@ -1,4 +1,4 @@
-// Storybook stories for NotificationsPage: "Meldingen" with two unread notifications of today and three older unread
+// Storybook stories for NotificationsPage: "Meldingen" with three unread notifications of today and three older unread
 // ones (Default), without any notification (Empty), and the page when loading fails (Failed). Mock Service Worker
 // answers the notifications.
 
@@ -10,9 +10,17 @@ import NotificationsPage from './NotificationsPage';
 const MILLISECONDS_PER_MINUTE = 60 * 1000;
 
 // The unread notifications, newest first, as the notifications table gives them; the story of the bell's panel
-// answers with them too. A notification of today shows as "10 min" or "2 uur", so the two new ones came a little before
-// the story opens; the older ones have fixed days.
+// answers with them too. A notification of today shows as "10 min" or "2 uur", so the three new ones came a little
+// before the story opens; the older ones have fixed days.
 export const NOTIFICATIONS = [
+	{
+		id: 106,
+		kind: 'forms',
+		title: 'Nieuw formulier: Ik wil helpen op de stand',
+		body: 'Name Surname · Help mee',
+		href: '/dashboard/berichten/?id=7',
+		created_at: new Date(Date.now() - 2 * MILLISECONDS_PER_MINUTE).toISOString(),
+	},
 	{
 		id: 105,
 		kind: 'expense_claims',
@@ -48,8 +56,8 @@ export const NOTIFICATIONS = [
 	{
 		id: 101,
 		kind: 'mail',
-		title: 'Nieuwe mail in contact@example.com',
-		body: 'Vraag over sponsoring',
+		title: 'Nieuwe mail op info@',
+		body: 'Comic Con · Vraag over sponsoring',
 		href: '/dashboard/berichten/mail/?id=11',
 		created_at: '2026-11-28T14:00:00Z',
 	},

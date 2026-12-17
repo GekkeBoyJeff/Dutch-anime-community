@@ -1,5 +1,6 @@
 // What: how a date or a time reads, on the site and in the dashboard: in Dutch, in Dutch time, in one of the shapes
-// below, and "Vandaag 09:07" / "Gisteren" / "5 mrt" for when something happened.
+// below, the hour without a leading zero ("9:07"), and "Nu" / "Vandaag 9:07" / "Gisteren" / "5 mrt" for when something
+// happened.
 // Why: every event is in the Netherlands, so a time must mean the same on a phone abroad and in a build on a server
 // elsewhere; written once, the same moment reads the same on every page.
 // Use: formatDate(event.starts_at, 'weekdayDay') → "donderdag 5 maart"; formatWhen(media.created_at, 'dayTime') →
@@ -9,13 +10,15 @@ import type { ConEditionDay } from '@/data/events/conEdition';
 
 const TIME_ZONE = 'Europe/Amsterdam';
 
+const MILLISECONDS_PER_MINUTE = 60 * 1000;
+
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
-// Every shape a date takes, with how 5 March 2026 at 09:07 reads in it.
+// Every shape a date takes, with how 5 March 2026 at 9:07 reads in it.
 const DATE_SHAPES = {
-	// "09:07"
+	// "9:07"
 	time: {
-		hour: '2-digit',
+		hour: 'numeric',
 		minute: '2-digit',
 	},
 	// "5"
@@ -93,25 +96,25 @@ const DATE_SHAPES = {
 		month: 'long',
 		year: 'numeric',
 	},
-	// "do 09:07"
+	// "do 9:07"
 	shortWeekdayTime: {
 		weekday: 'short',
-		hour: '2-digit',
+		hour: 'numeric',
 		minute: '2-digit',
 	},
-	// "5 mrt, 09:07"
+	// "5 mrt, 9:07"
 	shortDayTime: {
 		day: 'numeric',
 		month: 'short',
-		hour: '2-digit',
+		hour: 'numeric',
 		minute: '2-digit',
 	},
-	// "donderdag 5 maart om 09:07"
+	// "donderdag 5 maart om 9:07"
 	weekdayDayTime: {
 		weekday: 'long',
 		day: 'numeric',
 		month: 'long',
-		hour: '2-digit',
+		hour: 'numeric',
 		minute: '2-digit',
 	},
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
@@ -128,14 +131,26 @@ const FORMATS = Object.fromEntries(Object.entries(DATE_SHAPES).map(([shape, opti
 ])) as Record<DateShape, Intl.DateTimeFormat>;
 
 // A date or time in one of the shapes above. Some browsers write a short month or weekday with a dot ("mrt."); the site
-// writes it without.
+// writes it without. Intl still writes the hour with two digits in some shapes ("do 09:07"), so its leading zero goes
+// here, in every shape.
 export const formatDate = (value: Date | string, shape: DateShape): string => (
-	FORMATS[shape].format(new Date(value)).replaceAll('.', '')
+	FORMATS[shape].formatToParts(new Date(value))
+		.map((part) => (part.type === 'hour' ? String(Number(part.value)) : part.value))
+		.join('')
+		.replaceAll('.', '')
 );
 
 // The day in the Netherlands as the database writes a date ("2026-03-05"), to compare days: the Swedish locale writes
 // dates that way.
 export const getDutchDay = (value: Date | string): string => new Date(value).toLocaleDateString('sv-SE', { timeZone: TIME_ZONE });
+
+// The time on a Dutch clock as a time field writes it ("09:07"), with the hour in two digits: the value of a time field,
+// and the time in a moment the code reads back. The Swedish locale writes the 24-hour clock that way.
+export const getDutchTime = (value: Date | string): string => new Date(value).toLocaleTimeString('sv-SE', {
+	hour: '2-digit',
+	minute: '2-digit',
+	timeZone: TIME_ZONE,
+});
 
 // The moment a date and time on a Dutch clock stand for ("2026-03-05T09:07", or "2026-03-05" for its midnight),
 // wherever the browser is: what a date or time field in a form means, because every event is on Dutch time.
@@ -143,7 +158,7 @@ export const parseDutchDateTime = (field: string): Date => {
 	const clock = Date.parse(`${field.slice(0, 10)}T${field.slice(11, 16) || '00:00'}:00Z`);
 	// How far the Dutch clock is ahead of UTC at a moment: one hour in winter, two in summer.
 	const getDutchOffset = (moment: number): number => {
-		const dutchClock = Date.parse(`${getDutchDay(new Date(moment))}T${formatDate(new Date(moment), 'time')}:00Z`);
+		const dutchClock = Date.parse(`${getDutchDay(new Date(moment))}T${getDutchTime(new Date(moment))}:00Z`);
 
 		return dutchClock - moment;
 	};
@@ -187,30 +202,37 @@ export const formatShortDay = (value: Date | string): string => {
 	return formatDate(value, 'shortDayWithYear');
 };
 
-// How formatWhen writes today and yesterday: "Vandaag 09:07" and "Gisteren 18:02" ('dayTime'), "Vandaag" and
-// "Gisteren" ('day'), or "09:07" and "Gisteren" ('time', for a list of messages).
+// How formatWhen writes it: with the time, "Vandaag 9:07", "Gisteren 18:02" and "1 dec, 14:20" ('dayTime'); the day
+// alone, "Vandaag", "Gisteren" and "1 dec" ('day'); or the time alone today, "9:07", "Gisteren" and "1 dec" ('time',
+// for a list of messages).
 type WhenLook = 'dayTime' | 'day' | 'time';
 
-// When something happened, as the lists write it: today and yesterday in the look asked for, before that "5 mrt" or,
-// in another year, "5 mrt 2025" (formatShortDay).
+// When something happened, as the lists and a conversation write it: in a look with a time, "Nu" within a minute of now
+// (either side, as the database's clock and the browser's differ by seconds); then today and yesterday in the look asked
+// for; before that "5 mrt" or, in another year, "5 mrt 2025" (formatShortDay), with the time in 'dayTime'.
 export const formatWhen = (value: Date | string, look: WhenLook): string => {
-	const days = countDaysAgo(value);
+	const isNow = Math.abs(Date.now() - new Date(value).getTime()) < MILLISECONDS_PER_MINUTE;
 
-	if (days === 0 && look === 'time') {
-		return formatDate(value, 'time');
+	if (isNow && look !== 'day') {
+		return 'Nu';
 	}
 
-	const time = look === 'dayTime' ? ` ${formatDate(value, 'time')}` : '';
+	const days = countDaysAgo(value);
+	const time = formatDate(value, 'time');
+
+	if (days === 0 && look === 'time') {
+		return time;
+	}
 
 	if (days === 0) {
-		return `Vandaag${time}`;
+		return look === 'dayTime' ? `Vandaag ${time}` : 'Vandaag';
 	}
 
 	if (days === 1) {
-		return `Gisteren${time}`;
+		return look === 'dayTime' ? `Gisteren ${time}` : 'Gisteren';
 	}
 
-	return formatShortDay(value);
+	return look === 'dayTime' ? `${formatShortDay(value)}, ${time}` : formatShortDay(value);
 };
 
 // "Zaterdag" from "zaterdag": the start of a line or a label.
