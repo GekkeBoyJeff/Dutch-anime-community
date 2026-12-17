@@ -9,9 +9,14 @@
 export const REPLY_MARKER = '##- Typ je antwoord boven deze regel -##';
 
 // The line a mail app writes above a quote: "Op … het volgende geschreven:", "Op … schreef:" or, as Gmail writes it in
-// Dutch, "Op … schreef Naam <adres>:" (Dutch apps), or "On … wrote:" (English), on one line or wrapped over two.
+// Dutch, "Op … schreef Naam <adres>", with or without a colon after it (Dutch apps), or "On … wrote:" (English), on one
+// line or wrapped over two. The lines it is tested on end without white space (toPlainLine), and the address has one
+// "@" and a length an address can have, so a long line in a strange mail cannot keep the browser busy.
 const WROTE_OPENING = /^(op|on)\s/i;
-const WROTE_CLOSING = /((het volgende geschreven|wrote)\s*:|\bschreef\b.*:)\s*$/i;
+const WROTE_CLOSING = /((het volgende geschreven|wrote)\s*:|\bschreef\b.*:|\bschreef\b.*<\s?[^<>\s@]{1,64}@[^<>\s@]{1,255}>:?)$/i;
+
+// The longest line that can be such a line, wrapped over two included; a longer one is text and is not tested.
+const MAX_WROTE_LENGTH = 400;
 
 // The head Outlook writes above a quote ("Van:" with "Verzonden:" or "Sent:" under it), with a row of underscores above
 // it, and the line "-----Oorspronkelijk bericht-----" that some apps write above a quote with or without that head.
@@ -46,10 +51,11 @@ const isQuoteStart = (lines: string[], place: number): boolean => {
 		return isHeadStart(lines, place + 1);
 	}
 
-	if (WROTE_OPENING.test(line)) {
+	if (WROTE_OPENING.test(line) && line.length <= MAX_WROTE_LENGTH) {
 		const nextLine = toPlainLine(lines[place + 1] ?? '');
+		const wrappedLine = `${line} ${nextLine}`;
 
-		return WROTE_CLOSING.test(line) || WROTE_CLOSING.test(`${line} ${nextLine}`);
+		return WROTE_CLOSING.test(line) || (wrappedLine.length <= MAX_WROTE_LENGTH && WROTE_CLOSING.test(wrappedLine));
 	}
 
 	return isHeadStart(lines, place);
