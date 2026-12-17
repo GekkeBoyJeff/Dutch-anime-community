@@ -258,6 +258,14 @@
 		padding: 0;
 		border-block-start: 0;
 
+		@include bp(tablet, true) {
+			position: fixed;
+			inset: 0;
+			z-index: $z-modal;
+			padding-block-start: env(safe-area-inset-top);
+			background-color: $background;
+		}
+
 		@include bp(tablet) {
 			overflow: hidden;
 			border: $line solid $border-strong;

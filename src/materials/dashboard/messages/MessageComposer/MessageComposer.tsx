@@ -59,7 +59,8 @@ export type MessageDraft = {
 };
 
 // 'answer' stands at the bottom of a conversation, a rounded line until it gets the focus; 'new' is "Nieuwe mail":
-// always open, with its heading, the mailbox it goes from and its subject.
+// always open, with its heading, the mailbox it goes from and its subject, and on a phone a page of its own over the
+// dashboard's bars.
 export type MessageComposerVariant = 'answer' | 'new';
 
 export type MessageComposerProps = {
