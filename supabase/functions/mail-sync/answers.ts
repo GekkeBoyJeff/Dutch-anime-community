@@ -37,6 +37,9 @@ type AnswerFile = {
 export type Answer = {
 	id: number;
 	to_address: string;
+	// The copies, in lower case: Cc shows in the mail, Bcc only reaches the envelope.
+	cc_addresses: string[];
+	bcc_addresses: string[];
 	subject: string;
 	// The answer as plain text.
 	body: string;
@@ -141,6 +144,7 @@ const composeAnswer = (answer: Answer, from: string, files: ReturnType<typeof to
 	const headers = {
 		from: `Dutch Anime Community <${from}>`,
 		to: answer.to_address,
+		cc: answer.cc_addresses.length > 0 ? answer.cc_addresses : undefined,
 		subject: answer.subject,
 		inReplyTo: answer.in_reply_to ?? undefined,
 		references: answer.reference_ids.length > 0 ? answer.reference_ids : undefined,
@@ -259,9 +263,10 @@ export const sendWaitingAnswers = async (admin: SupabaseAdmin, answers: Answer[]
 
 			try {
 				await transport.sendMail({
+					// The envelope names everyone it goes to; a Bcc is only here, never in the mail itself.
 					envelope: {
 						from: settings.user,
-						to: [answer.to_address],
+						to: [answer.to_address, ...answer.cc_addresses, ...answer.bcc_addresses],
 					},
 					raw: await buildAnswer(admin, answer, settings.user),
 				});
