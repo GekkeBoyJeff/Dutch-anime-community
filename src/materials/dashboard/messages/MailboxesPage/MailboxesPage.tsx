@@ -54,7 +54,7 @@ const getMailboxStatus = (mailbox: ManagedMailbox): MailboxStatus => {
 	return mailbox.last_synced_at ? 'good' : 'never';
 };
 
-// When mail-sync last did something: "Vandaag om 11:03", "Gisteren om 22:14" or "9 dec om 08:15".
+// When mail-sync last did something: "Vandaag om 11:03", "Gisteren om 22:14" or "9 dec om 8:15".
 const formatSyncTime = (value: string): string => `${formatWhen(value, 'day')} om ${formatDate(value, 'time')}`;
 
 // The line under the address: when mail-sync last fetched the mailbox, or since when signing in fails (since the last

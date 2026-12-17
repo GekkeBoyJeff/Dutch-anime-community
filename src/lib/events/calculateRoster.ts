@@ -5,7 +5,7 @@
 
 import type { ConEditionBlock, ConEditionDay, ConEditionSettings, LoadedConEdition } from '@/data/events/conEdition';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
-import { formatDayTitle, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { formatDayTitle, formatTimeOfDay, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import type { PersonChipVariant } from '@/materials/dashboard/PersonChip/PersonChip';
 import type { RosterDay } from '@/materials/dashboard/Roster/Roster';
 
@@ -100,7 +100,7 @@ export const buildRosterDays = (
 	onAdd?: (block: ConEditionBlock) => void,
 ): RosterDay[] => edition.days.map((day) => ({
 	title: formatDayTitle(day),
-	sub: `${day.opensAt} – ${day.closesAt} · ${formatBlockCount(day.blocks.length)}`,
+	sub: `${formatTimeOfDay(day.opensAt)} – ${formatTimeOfDay(day.closesAt)} · ${formatBlockCount(day.blocks.length)}`,
 	label: formatWeekday(day),
 	blocks: day.blocks.map((block) => {
 		const blockStaff = block.staffIds

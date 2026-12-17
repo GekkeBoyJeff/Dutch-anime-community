@@ -1,10 +1,10 @@
 // What: how a date or a time reads, on the site and in the dashboard: in Dutch, in Dutch time, in one of the shapes
-// below, the hour without a leading zero ("9:07"), and "Nu" / "Vandaag 9:07" / "Gisteren" / "5 mrt" for when something
-// happened.
+// below, the hour without a leading zero ("9:07", also for a time of day from a time column), and "Nu" / "10 min" /
+// "Vandaag 9:07" / "Gisteren" / "5 mrt" for when something happened.
 // Why: every event is in the Netherlands, so a time must mean the same on a phone abroad and in a build on a server
 // elsewhere; written once, the same moment reads the same on every page.
 // Use: formatDate(event.starts_at, 'weekdayDay') → "donderdag 5 maart"; formatWhen(media.created_at, 'dayTime') →
-// "Gisteren 18:02".
+// "Gisteren 18:02"; formatTimeOfDay(item.starts_at) → "9:40".
 
 import type { ConEditionDay } from '@/data/events/conEdition';
 
@@ -152,13 +152,17 @@ export const getDutchTime = (value: Date | string): string => new Date(value).to
 	timeZone: TIME_ZONE,
 });
 
+// The day and the time on a Dutch clock as a datetime-local field writes them ("2026-03-05T09:07"): the value of such a
+// field, and a moment the code reads back. parseDutchDateTime turns it into the moment again.
+export const getDutchMoment = (value: Date | string): string => `${getDutchDay(value)}T${getDutchTime(value)}`;
+
 // The moment a date and time on a Dutch clock stand for ("2026-03-05T09:07", or "2026-03-05" for its midnight),
 // wherever the browser is: what a date or time field in a form means, because every event is on Dutch time.
 export const parseDutchDateTime = (field: string): Date => {
 	const clock = Date.parse(`${field.slice(0, 10)}T${field.slice(11, 16) || '00:00'}:00Z`);
 	// How far the Dutch clock is ahead of UTC at a moment: one hour in winter, two in summer.
 	const getDutchOffset = (moment: number): number => {
-		const dutchClock = Date.parse(`${getDutchDay(new Date(moment))}T${getDutchTime(new Date(moment))}:00Z`);
+		const dutchClock = Date.parse(`${getDutchMoment(new Date(moment))}:00Z`);
 
 		return dutchClock - moment;
 	};
@@ -203,21 +207,29 @@ export const formatShortDay = (value: Date | string): string => {
 };
 
 // How formatWhen writes it: with the time, "Vandaag 9:07", "Gisteren 18:02" and "1 dec, 14:20" ('dayTime'); the day
-// alone, "Vandaag", "Gisteren" and "1 dec" ('day'); or the time alone today, "9:07", "Gisteren" and "1 dec" ('time',
-// for a list of messages).
-type WhenLook = 'dayTime' | 'day' | 'time';
+// alone, "Vandaag", "Gisteren" and "1 dec" ('day'); the time alone today, "9:07", "Gisteren" and "1 dec" ('time', for a
+// list of messages); or how long ago today, "10 min" and "3 uur", "Gisteren" and "1 dec" ('ago', for the bell).
+type WhenLook = 'dayTime' | 'day' | 'time' | 'ago';
 
-// When something happened, as the lists and a conversation write it: in a look with a time, "Nu" within a minute of now
-// (either side, as the database's clock and the browser's differ by seconds); then today and yesterday in the look asked
-// for; before that "5 mrt" or, in another year, "5 mrt 2025" (formatShortDay), with the time in 'dayTime'.
+// When something happened, as the lists, a conversation and the bell write it: in every look but 'day', "Nu" for less
+// than a minute ago, also for a moment still ahead on the browser's clock, as the database's clock and the browser's
+// can differ; then today and yesterday in the look asked for; before that "5 mrt" or, in another year, "5 mrt 2025"
+// (formatShortDay), with the time in 'dayTime'.
 export const formatWhen = (value: Date | string, look: WhenLook): string => {
-	const isNow = Math.abs(Date.now() - new Date(value).getTime()) < MILLISECONDS_PER_MINUTE;
+	const millisecondsAgo = Date.now() - new Date(value).getTime();
 
-	if (isNow && look !== 'day') {
+	if (millisecondsAgo < MILLISECONDS_PER_MINUTE && look !== 'day') {
 		return 'Nu';
 	}
 
 	const days = countDaysAgo(value);
+
+	if (days === 0 && look === 'ago') {
+		const minutesAgo = Math.floor(millisecondsAgo / MILLISECONDS_PER_MINUTE);
+
+		return minutesAgo < 60 ? `${minutesAgo} min` : `${Math.floor(minutesAgo / 60)} uur`;
+	}
+
 	const time = formatDate(value, 'time');
 
 	if (days === 0 && look === 'time') {
@@ -298,6 +310,10 @@ export const formatDaysWithMonth = (startsAt: Date | string, endsAt: Date | stri
 
 // "10:00 – 12:00".
 export const formatTimeSpan = (startsAt: Date, endsAt: Date): string => `${formatDate(startsAt, 'time')} – ${formatDate(endsAt, 'time')}`;
+
+// A time of day as a time column ("09:40:00") or a time field ("09:40") holds it, without the leading zero of its hour
+// as every time reads: "9:40". A time field's own value keeps its two digits.
+export const formatTimeOfDay = (time: string): string => `${Number(time.slice(0, 2))}${time.slice(2, 5)}`;
 
 // "Zaterdag 21 nov".
 export const formatDayTitle = (day: ConEditionDay): string => capitalize(formatDate(day.date, 'weekdayShortDay'));
