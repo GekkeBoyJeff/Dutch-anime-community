@@ -77,9 +77,9 @@ type ButtonElementProps = ButtonProps & HTMLAttributes<HTMLElement> & { children
 // On hover and keyboard focus the button lifts a little and an icon after its words moves along (one before them, such
 // as a back arrow, stays still: it would move away from where it points); keyboard focus adds a ring around it, and
 // while it is pressed the button shrinks a little. A toggle button that is switched on (ariaPressed) is filled in the
-// selected colour, and so is a round white icon button while the menu it opens is open (the ⋯ of Menu). While it is
-// pending (a save that runs) its words and icon fade out and a spinner turns in their place, so it keeps its colour and
-// its size.
+// selected colour, and so is a round white icon button while the popup it opens is open (Base UI marks it
+// data-popup-open), such as the ⋯ of Menu. While it is pending (a save that runs) its words and icon fade out and a
+// spinner turns in their place, so it keeps its colour and its size.
 const Button = ({
 	variant = 'primary',
 	size,

@@ -10,14 +10,16 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 // a line of text; 'l' 48, beside a heading; 'xl' 64, above a large text in an empty space.
 export type IconMarkSize = 's' | 'm' | 'l' | 'xl';
 
-// The tint and the colour of the icon on it:
+// The tints a mark comes in, each with the colour of the icon on it:
 // default: the surface's tag colour, the icon in the colour of the text.
 // muted: the tag colour, the icon in the grey of secondary text, for what is not there yet (an empty search).
 // yellow: the yellow tint, the icon in the colour of the text, for what is chosen or counted.
 // green: the green tint with its green icon, for what went well.
 // orange: the orange tint with its orange icon, for what did not.
 // red: the red tint with its red icon, for what removes something for good ("Verwijderen").
-export type IconMarkTone = 'default' | 'muted' | 'yellow' | 'green' | 'orange' | 'red';
+export const ICON_MARK_TONES = ['default', 'muted', 'yellow', 'green', 'orange', 'red'] as const;
+
+export type IconMarkTone = (typeof ICON_MARK_TONES)[number];
 
 // The outline of the tint: a circle, or a square with rounded corners.
 export type IconMarkShape = 'circle' | 'square';
@@ -27,7 +29,7 @@ export type IconMarkProps = {
 	icon: IconName;
 	// How large the mark is (see IconMarkSize). Defaults to 'm'.
 	size?: IconMarkSize;
-	// The tint and the icon's colour (see IconMarkTone). Defaults to 'default'.
+	// The tint and the icon's colour (see ICON_MARK_TONES). Defaults to 'default'.
 	tone?: IconMarkTone;
 	// The outline (see IconMarkShape). Defaults to 'circle'.
 	shape?: IconMarkShape;
