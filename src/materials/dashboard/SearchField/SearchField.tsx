@@ -11,6 +11,7 @@ import { useRef, useState } from 'react';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useHotkey } from '@/hooks/useHotkey';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -98,7 +99,8 @@ const isTypingTarget = (target: EventTarget | null): boolean => (
 // The results open once something is typed and close with a chosen result, Escape or a click beside it; on a larger
 // screen only when there is something to choose. A chosen result does what it says and leaves the field as it was, so
 // choosing an organisation does not type its name in the field. On a phone the field and its results are a page of
-// their own from the moment the field is tapped until a result is chosen or "Annuleren" is pressed.
+// their own from the moment the field is tapped until a result is chosen, or "Annuleren" or Escape is pressed; the page
+// behind it does not scroll meanwhile (useOverlay).
 const SearchField = ({
 	value,
 	placeholder,
@@ -152,6 +154,8 @@ const SearchField = ({
 		onValueChange('');
 		setIsPageOpen(false);
 	};
+
+	useOverlay(isPage, handleCancel);
 
 	const handleChoose = (item: SearchFieldResult) => {
 		setIsPageOpen(false);

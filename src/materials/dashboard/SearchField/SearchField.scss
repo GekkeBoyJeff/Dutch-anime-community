@@ -112,12 +112,16 @@
 		z-index: $z-modal;
 		display: flex;
 		flex-direction: column;
-		padding: spacing(l) spacing(l) 0;
+		padding:
+			max(#{spacing(l)}, env(safe-area-inset-top))
+			max(#{spacing(l)}, env(safe-area-inset-right))
+			0
+			max(#{spacing(l)}, env(safe-area-inset-left));
 		overflow-y: auto;
 		background-color: $background;
 
 		.search-field-results {
-			padding-block: spacing(s) spacing(xl);
+			padding-block: spacing(s) max(#{spacing(xl)}, env(safe-area-inset-bottom));
 
 			.search-field-list {
 				.search-field-section {
