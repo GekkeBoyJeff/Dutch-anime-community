@@ -91,6 +91,7 @@ const InboxNewMailPane = ({
 		<MessageComposer
 			{...composer}
 			variant="new"
+			open={open}
 		/>
 	</div>
 );
