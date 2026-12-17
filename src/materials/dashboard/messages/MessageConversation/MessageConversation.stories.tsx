@@ -1,6 +1,6 @@
 // Storybook stories for MessageConversation: an open mail conversation whose newest mail came in, open with the address
 // it came in at and its copy, after a mail from Outlook with a file and answers that went out (one by someone else in the
-// team), were delayed or not delivered with the server's words, and wait for mail-sync, each folded to one line, from an
+// team), were delayed or not delivered with the server's words, and wait for mail-sync, all open, from an
 // address no member has, which a click on it says (Default); the same conversation with a newest answer the mail server
 // refused, open with its closing, why, and "Opnieuw versturen" (NotSent); and an open form of the site, sent from the
 // address of a member, whom a click on it shows, with its fields above the message (Form). Mock Service Worker answers

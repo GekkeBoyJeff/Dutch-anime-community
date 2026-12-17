@@ -106,97 +106,9 @@
 					&.is-answer {
 						margin-inline: 8% 0;
 
-						.message-conversation-fold,
 						.message-conversation-mail {
 							background-color: $tint-yellow;
 							box-shadow: none;
-						}
-					}
-
-					.message-conversation-fold,
-					.message-conversation-mail {
-						border-radius: $rounded-s;
-						background-color: $background;
-						box-shadow: inset 0 0 0 $line $border-strong;
-					}
-
-					.avatar {
-						flex: none;
-					}
-
-					.message-conversation-author {
-						font-weight: $weight-semibold;
-					}
-
-					.message-conversation-when {
-						flex: none;
-						color: $color-tertiary;
-					}
-
-					.message-conversation-status {
-						display: inline-flex;
-						flex: none;
-						align-items: center;
-						gap: spacing(xs);
-						color: $color-secondary;
-						font-weight: $weight-medium;
-
-						&.is-sent {
-							color: $status-success-text;
-						}
-
-						&.is-delayed {
-							color: $status-warning-text;
-						}
-
-						&.is-failed,
-						&.is-undelivered {
-							color: $status-error-text;
-						}
-					}
-
-					.message-conversation-fold {
-						display: flex;
-						align-items: center;
-						gap: spacing(s);
-						min-inline-size: 0;
-						padding: spacing(s) spacing(m);
-						color: $color;
-						text-align: start;
-
-						@include interactive {
-							background-color: $hover;
-						}
-
-						.message-conversation-author {
-							flex: none;
-						}
-
-						.message-conversation-preview {
-							flex: 1;
-							min-inline-size: 0;
-							overflow: hidden;
-							color: $color-secondary;
-							white-space: nowrap;
-							text-overflow: ellipsis;
-						}
-
-						.message-conversation-file-count {
-							display: inline-flex;
-							flex: none;
-							align-items: center;
-							gap: spacing(xs);
-							color: $color-tertiary;
-
-							@include bp(tablet, true) {
-								display: none;
-							}
-						}
-
-						.message-conversation-status {
-							@include bp(tablet, true) {
-								display: none;
-							}
 						}
 					}
 
@@ -205,11 +117,18 @@
 						flex-direction: column;
 						gap: spacing(m);
 						padding: spacing(l);
+						border-radius: $rounded-s;
+						background-color: $background;
+						box-shadow: inset 0 0 0 $line $border-strong;
 
 						.message-conversation-mail-head {
 							display: flex;
 							align-items: flex-start;
 							gap: spacing(s);
+
+							.avatar {
+								flex: none;
+							}
 
 							.message-conversation-mail-from {
 								display: flex;
@@ -218,12 +137,43 @@
 								min-inline-size: 0;
 								overflow-wrap: anywhere;
 
+								.message-conversation-author {
+									font-weight: $weight-semibold;
+								}
+
 								.message-conversation-route {
 									overflow: hidden;
 									color: $color-tertiary;
 									white-space: nowrap;
 									text-overflow: ellipsis;
 								}
+							}
+
+							.message-conversation-status {
+								display: inline-flex;
+								flex: none;
+								align-items: center;
+								gap: spacing(xs);
+								color: $color-secondary;
+								font-weight: $weight-medium;
+
+								&.is-sent {
+									color: $status-success-text;
+								}
+
+								&.is-delayed {
+									color: $status-warning-text;
+								}
+
+								&.is-failed,
+								&.is-undelivered {
+									color: $status-error-text;
+								}
+							}
+
+							.message-conversation-when {
+								flex: none;
+								color: $color-tertiary;
 							}
 						}
 

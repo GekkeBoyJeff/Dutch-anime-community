@@ -1,9 +1,8 @@
 // MessageConversation is an open conversation in "Berichten": on top its subject and the address it is with, whose click
-// shows who that is, the button to archive it and a ⋯ menu; under it its mails, the newest open and every earlier one
-// folded to one line that opens it, with what they sent on the left in white (a mail with HTML as its sender made it,
-// MailHtml) and what DAC sent on the right in yellow, with who wrote it, where it went, its formatting, closing and
-// files, how far sending got and a way to send a refused one again; and the field to answer always at the bottom
-// (MessageAnswerField). Below the desktop width it is a page of its own, with the way back to the list above it.
+// shows who that is, the button to archive it and a ⋯ menu; under it all its mails, each open, with what they sent on
+// the left in white (a mail with HTML as its sender made it, MailHtml) and what DAC sent on the right in yellow, with
+// who wrote it, where it went, its formatting, closing and files, how far sending got and a way to send a refused one
+// again; and the field to answer always at the bottom (MessageAnswerField). Below the desktop width it is a page of its own, with the way back to the list above it.
 // "Formulieren" and "Mail" both show their conversations with it.
 
 import { useState } from 'react';
@@ -208,9 +207,6 @@ const formatRoute = (item: ConversationItem): string => {
 
 	return parts.filter(Boolean).join(' · ');
 };
-
-// The start of a mail on its folded line: its text on one line.
-const getMailPreview = (item: ConversationItem): string => item.text.replace(/\s+/g, ' ').trim();
 
 // What the click on the address it is with shows about them: of a member their Discord name, since when they are a
 // member and how often they came by the stand; of anyone else that they are not a member, and how often they were in
@@ -425,47 +421,13 @@ const ConversationProblem = ({ item }: ConversationProblemProps) => {
 type ConversationMailProps = {
 	// The mail.
 	item: ConversationItem;
-	// Whether it shows whole; otherwise it is one line that opens it.
-	isOpen: boolean;
-	// Called when its folded line is pressed.
-	onOpen: () => void;
 };
 
-// One mail: folded, a line with its writer, its start, how many files it has, how far sending got and when, which opens
-// it; open, a card with its writer and where it went, how far sending got and when, what it says, its closing and
-// files, and what went wrong.
-const ConversationMail = ({
-	item,
-	isOpen,
-	onOpen,
-}: ConversationMailProps) => {
+// One mail, as a card: its writer and where it went, how far sending got and when, what it says, its closing and files,
+// and what went wrong.
+const ConversationMail = ({ item }: ConversationMailProps) => {
 	const fileCount = item.attachments?.length ?? 0;
 	const route = formatRoute(item);
-
-	if (!isOpen) {
-		return (
-			<Interactive
-				className="message-conversation-fold"
-				ariaExpanded={false}
-				onClick={onOpen}
-			>
-				<Avatar
-					name={item.author}
-					size={24}
-				/>
-				<span className="body is-small message-conversation-author">{item.author}</span>
-				<span className="body is-small message-conversation-preview">{getMailPreview(item)}</span>
-				{fileCount > 0 && (
-					<span className="body is-caption message-conversation-file-count">
-						<Icon name="paperclip" />
-						{fileCount}
-					</span>
-				)}
-				{item.state !== 'received' && <ConversationStatus state={item.state} />}
-				<span className="body is-caption message-conversation-when">{formatWhen(item.at, 'time')}</span>
-			</Interactive>
-		);
-	}
 
 	return (
 		<div className="message-conversation-mail">
@@ -529,29 +491,19 @@ type ConversationMailsProps = {
 	items: ConversationItem[];
 };
 
-// The mails, oldest first: what they sent on the left in white, what DAC sent on the right in yellow. One shows whole,
-// the newest until another's line is pressed. The conversation draws it again with the key of its newest mail, so a mail
-// that comes in or goes out after that shows whole again.
-const ConversationMails = ({ items }: ConversationMailsProps) => {
-	const [openKey, setOpenKey] = useState(items.at(-1)?.key);
-
-	return (
-		<ol className="message-conversation-items">
-			{items.map((item) => (
-				<li
-					key={item.key}
-					className={classNames('message-conversation-item', item.state !== 'received' && 'is-answer')}
-				>
-					<ConversationMail
-						item={item}
-						isOpen={item.key === openKey}
-						onOpen={() => setOpenKey(item.key)}
-					/>
-				</li>
-			))}
-		</ol>
-	);
-};
+// The mails, oldest first, each open: what they sent on the left in white, what DAC sent on the right in yellow.
+const ConversationMails = ({ items }: ConversationMailsProps) => (
+	<ol className="message-conversation-items">
+		{items.map((item) => (
+			<li
+				key={item.key}
+				className={classNames('message-conversation-item', item.state !== 'received' && 'is-answer')}
+			>
+				<ConversationMail item={item} />
+			</li>
+		))}
+	</ol>
+);
 
 // The chat lays out from its end (column-reverse), so it opens at the newest mail, right above the field, and a new
 // answer appears there; older ones scroll up. On a phone the button beside the head, as its icon alone, and the ⋯ menu
@@ -610,10 +562,7 @@ const MessageConversation = ({
 					menuItems={isPhone ? undefined : menuItems}
 				/>
 				<div className="message-conversation-chat">
-					<ConversationMails
-						key={items.at(-1)?.key}
-						items={items}
-					/>
+					<ConversationMails items={items} />
 				</div>
 				<MessageAnswerField
 					target={target}
