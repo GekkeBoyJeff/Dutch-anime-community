@@ -26,7 +26,6 @@ import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
 import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
-import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -208,76 +207,6 @@ const ChangedClosing = ({
 	</div>
 );
 
-type ComposerClosingSheetProps = {
-	// Whether it is open.
-	open: boolean;
-	// The closing picked now.
-	choice: PickableClosing;
-	// The closing that goes out, a little HTML; null for none.
-	closing: string | null;
-	// The other closings the member may pick.
-	otherChoices: PickableClosing[];
-	// Called with the closing picked.
-	onPick: (choice: PickableClosing) => void;
-	// "Aanpassen in deze mail" and "Naar Afsluiting", the same as in the menu of a wider screen.
-	actions: MenuItem[];
-	// Called when it closes.
-	onClose: () => void;
-};
-
-// On a phone, the choice of a closing as a sheet from the bottom: the closing that goes out, with the picture of DAC's
-// leaves and name under it, and a button for each other closing, for "Aanpassen in deze mail" and for "Naar
-// Afsluiting".
-const ComposerClosingSheet = ({
-	open,
-	choice,
-	closing,
-	otherChoices,
-	onPick,
-	actions,
-	onClose,
-}: ComposerClosingSheetProps) => (
-	<Modal
-		open={open}
-		title={CLOSING_HEADING}
-		text={CLOSING_LABELS[choice]}
-		className="message-composer-sheet"
-		onClose={onClose}
-	>
-		{closing && (
-			<div className="message-composer-sheet-closing">
-				<Content
-					value={closing}
-					size="small"
-				/>
-				<MailBanner />
-			</div>
-		)}
-		<div className="message-composer-sheet-actions">
-			{otherChoices.map((other) => (
-				<Button
-					key={other}
-					value={CLOSING_LABELS[other]}
-					variant="outline"
-					size="small"
-					onClick={() => onPick(other)}
-				/>
-			))}
-			{actions.map((action) => (
-				<Button
-					key={action.label}
-					value={action.label}
-					icon={action.icon}
-					url={action.url}
-					variant="outline"
-					size="small"
-					onClick={action.onClick}
-				/>
-			))}
-		</div>
-	</Modal>
-);
-
 type ComposerClosingPickerProps = {
 	// Whether the screen is a phone: the choice is then a sheet from the bottom instead of a menu.
 	isPhone: boolean;
@@ -296,9 +225,9 @@ type ComposerClosingPickerProps = {
 };
 
 // The closing that goes out as one grey line under the text ("Groetjes, Yuki Tan · Dutch Anime Community", or "Geen
-// afsluiting"), which opens the choice of a closing under the heading "Afsluiting van deze mail": each closing with
-// what it says, then "Aanpassen in deze mail" and "Naar Afsluiting". From the tablet up the choice is a menu at the
-// line, on a phone a sheet from the bottom.
+// afsluiting"), which opens the choice of a closing. From the tablet up it is a menu at the line under the heading
+// "Afsluiting van deze mail": each closing with what it says, then "Aanpassen in deze mail" and "Naar Afsluiting". On a
+// phone it is a sheet from the bottom with the other closings and the same two actions.
 const ComposerClosingPicker = ({
 	isPhone,
 	choice,
@@ -308,17 +237,12 @@ const ComposerClosingPicker = ({
 	onPick,
 	onChange,
 }: ComposerClosingPickerProps) => {
-	const [isSheetOpen, setIsSheetOpen] = useState(false);
 	const line = closing ? toClosingLine(closing) : CLOSING_LABELS[choice];
-	const ariaLabel = `${CLOSING_HEADING}: ${CLOSING_LABELS[choice]}`;
 	const actions: MenuItem[] = [
 		{
 			label: 'Aanpassen in deze mail',
 			icon: 'edit',
-			onClick: () => {
-				setIsSheetOpen(false);
-				onChange();
-			},
+			onClick: onChange,
 		},
 		{
 			label: 'Naar Afsluiting',
@@ -326,49 +250,35 @@ const ComposerClosingPicker = ({
 			url: CLOSING_URL,
 		},
 	];
+	const choiceItems: MenuItem[] = choices.map((other) => {
+		const text = texts[other];
 
-	if (isPhone) {
-		return (
-			<>
-				<Interactive
-					className="message-composer-closing"
-					ariaLabel={ariaLabel}
-					ariaExpanded={isSheetOpen}
-					onClick={() => setIsSheetOpen(true)}
-				>
-					<Icon name="edit" />
-					<span className="message-composer-closing-text">{line}</span>
-				</Interactive>
-				<ComposerClosingSheet
-					open={isSheetOpen}
-					choice={choice}
-					closing={closing}
-					otherChoices={choices.filter((other) => other !== choice)}
-					onPick={(picked) => {
-						setIsSheetOpen(false);
-						onPick(picked);
-					}}
-					actions={actions}
-					onClose={() => setIsSheetOpen(false)}
-				/>
-			</>
-		);
-	}
+		return {
+			label: CLOSING_LABELS[other],
+			icon: CLOSING_ICONS[other],
+			description: text ? toClosingLine(text) : NO_CLOSING_TEXT,
+		};
+	});
+	// A sheet shows its items as plain rows, without what each says or a tick: the closings it can change to, then the
+	// actions.
+	const otherChoices = choices.filter((other) => other !== choice);
+	const sheetItems: MenuItem[] = [
+		...otherChoices.map((other) => ({
+			label: CLOSING_LABELS[other],
+			icon: CLOSING_ICONS[other],
+			onClick: () => onPick(other),
+		})),
+		...actions,
+	];
 
 	return (
 		<Menu
 			heading={CLOSING_HEADING}
 			value={CLOSING_LABELS[choice]}
-			items={choices.map((other) => {
-				const text = texts[other];
-
-				return {
-					label: CLOSING_LABELS[other],
-					icon: CLOSING_ICONS[other],
-					description: text ? toClosingLine(text) : NO_CLOSING_TEXT,
-				};
-			})}
+			items={isPhone ? sheetItems : choiceItems}
 			actions={actions}
+			triggerLabel={CLOSING_HEADING}
+			isSheet={isPhone}
 			onValueChange={(label) => {
 				const picked = choices.find((other) => CLOSING_LABELS[other] === label);
 
@@ -379,7 +289,7 @@ const ComposerClosingPicker = ({
 		>
 			<Interactive
 				className="message-composer-closing"
-				ariaLabel={ariaLabel}
+				ariaLabel={`${CLOSING_HEADING}: ${CLOSING_LABELS[choice]}`}
 			>
 				<Icon name="edit" />
 				<span className="message-composer-closing-text">{line}</span>
