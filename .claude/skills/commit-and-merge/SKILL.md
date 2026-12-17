@@ -1,7 +1,7 @@
 ---
 name: commit-and-merge
 description: Commits a finished change on its own feature branch, pushes it, opens a pull request into develop and merges it once the checks are green, with a commit message that always answers What, How and Why in plain words. Runs only when the owner starts it with /commit-and-merge.
-disable-model-invocation: true
+disable-model-invocation: false
 argument-hint: "[what the change is about]"
 ---
 
