@@ -146,25 +146,19 @@ type ComposerFilesProps = {
 	onRemove: (file: File) => void;
 };
 
-// The files chosen for the mail, each with "Weghalen" in its ⋯ menu.
+// The files chosen for the mail as tiles, each with a cross that takes it out.
 const ComposerFiles = ({
 	files,
 	onRemove,
 }: ComposerFilesProps) => (
 	<FileList
+		variant="tiles"
 		items={files.map((file, index) => ({
 			key: `${index}-${file.name}`,
 			name: file.name,
 			sub: formatFileSize(file.size),
 			onOpen: () => openChosenFile(file),
-			actions: [
-				{
-					label: 'Weghalen',
-					icon: 'trash',
-					isDanger: true,
-					onClick: () => onRemove(file),
-				},
-			],
+			onRemove: () => onRemove(file),
 		}))}
 	/>
 );
@@ -588,7 +582,7 @@ const MessageComposer = ({
 }: MessageComposerProps) => {
 	const { own } = useDashboard();
 	const isPhone = useMediaQuery(PHONE_QUERY);
-	const closings = useQuery(closingsQuery(own.isWebDeveloper));
+	const closings = useQuery(closingsQuery(own));
 	const fileInput = useRef<HTMLInputElement>(null);
 	const [html, setHtml] = useState('');
 	const [files, setFiles] = useState<File[]>([]);
