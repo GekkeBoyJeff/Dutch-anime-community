@@ -1098,7 +1098,9 @@ export type Database = {
       }
       mail_messages: {
         Row: {
+          bcc_addresses: string[]
           body: string
+          cc_addresses: string[]
           closing: string | null
           conversation_id: number
           created_at: string
@@ -1131,7 +1133,9 @@ export type Database = {
           topic: Database["public"]["Enums"]["message_topic"] | null
         }
         Insert: {
+          bcc_addresses?: string[]
           body?: string
+          cc_addresses?: string[]
           closing?: string | null
           conversation_id: number
           created_at?: string
@@ -1164,7 +1168,9 @@ export type Database = {
           topic?: Database["public"]["Enums"]["message_topic"] | null
         }
         Update: {
+          bcc_addresses?: string[]
           body?: string
+          cc_addresses?: string[]
           closing?: string | null
           conversation_id?: number
           created_at?: string
@@ -2869,6 +2875,15 @@ export type Database = {
           path: string
         }[]
       }
+      list_mail_organisations: {
+        Args: never
+        Returns: {
+          address: string
+          name: string
+          organisation: string
+          role: string
+        }[]
+      }
       list_mailbox_holders: {
         Args: never
         Returns: {
@@ -2995,12 +3010,15 @@ export type Database = {
       }
       reply_to_message: {
         Args: {
+          bcc_addresses?: string[]
           body?: string
+          cc_addresses?: string[]
           closing?: string
           conversation_id?: number
           files?: Json
           form_message_id?: number
           html?: string
+          to_address?: string
         }
         Returns: number
       }
@@ -3088,6 +3106,20 @@ export type Database = {
           name: string
           photo_url: string
         }[]
+      }
+      send_new_mail: {
+        Args: {
+          bcc_addresses?: string[]
+          body: string
+          cc_addresses?: string[]
+          closing?: string
+          files?: Json
+          html?: string
+          subject: string
+          target_mailbox_id: number
+          to_address: string
+        }
+        Returns: number
       }
       send_page_for_approval: {
         Args: { message?: string; target_version: number }

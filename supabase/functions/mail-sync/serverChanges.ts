@@ -52,11 +52,12 @@ const STORED_MAIL_COLUMNS = 'id, message_id, folder_id, imap_uid, conversation_i
 // How many new mails one run fetches in full per mailbox; the rest follows a minute later.
 const BATCH_SIZE = 25;
 
-// The longest texts the table takes (its check constraints), and how many Message-IDs of a References header are kept:
-// the newest ones, which name the mails closest to this one.
+// The longest texts the table takes (its check constraints), how many Cc addresses it keeps, and how many Message-IDs
+// of a References header are kept: the newest ones, which name the mails closest to this one.
 const MAX_BODY_LENGTH = 200000;
 const MAX_SUBJECT_LENGTH = 1000;
 const MAX_NAME_LENGTH = 200;
+const MAX_CC_ADDRESSES = 50;
 const MAX_HEADER_LENGTH = 1000;
 const MAX_REFERENCES = 50;
 const MAX_HTML_LENGTH = 200000;
@@ -301,6 +302,10 @@ const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, folder: MailFol
 
 	const { html, partIds } = cleanIncomingHtml(parsed.html);
 	const sender = parsed.from?.value[0];
+	// The Cc line, which may be one list or several: each address once, in lower case.
+	const ccLists = [parsed.cc ?? []].flat();
+	const ccAddresses = ccLists.flatMap((list) => list.value).map((address) => address.address?.toLowerCase());
+	const keptCcAddresses = [...new Set(ccAddresses.filter((address): address is string => Boolean(address)))].slice(0, MAX_CC_ADDRESSES);
 	const references = typeof parsed.references === 'string' ? [parsed.references] : parsed.references ?? [];
 	const keptReferences = references.filter((reference) => reference.length <= MAX_HEADER_LENGTH);
 	const { data: stored, error } = await admin
@@ -316,6 +321,7 @@ const storeMail = async (admin: SupabaseAdmin, mailbox: Mailbox, folder: MailFol
 			from_address: sender?.address ?? 'onbekend@onbekend',
 			from_name: sender?.name ? sender.name.slice(0, MAX_NAME_LENGTH) : null,
 			to_address: mailbox.address,
+			cc_addresses: keptCcAddresses,
 			subject: (parsed.subject ?? '').slice(0, MAX_SUBJECT_LENGTH),
 			body: getMailText(parsed).slice(0, MAX_BODY_LENGTH),
 			html,
