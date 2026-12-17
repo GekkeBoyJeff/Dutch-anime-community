@@ -1,4 +1,6 @@
 .message-inbox {
+	--empty-state-icon-radius: 50%;
+
 	display: flex;
 	flex: 1 1 0;
 	flex-direction: column;
@@ -24,6 +26,20 @@
 		align-items: flex-start;
 		justify-content: space-between;
 		gap: spacing(m);
+
+		.message-inbox-bar-label {
+			padding-block: spacing(s);
+			padding-inline: spacing(xs);
+			font-weight: $weight-semibold;
+		}
+	}
+
+	.message-inbox-empty {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		border-radius: $card-radius;
+		box-shadow: inset 0 0 0 $line $border-strong;
 	}
 
 	> .columns {
@@ -40,19 +56,26 @@
 			display: flex;
 			flex-direction: column;
 			gap: spacing(m);
-			margin-block-end: spacing(s);
+			padding: spacing(m);
+			border-radius: $rounded-s;
+			background-color: $card;
+			box-shadow: inset 0 0 0 $line $border;
 
-			.message-inbox-summary-card {
+			.message-inbox-summary-head {
 				display: flex;
-				align-items: flex-start;
+				align-items: center;
 				gap: spacing(m);
-				padding: spacing(l);
-				border-radius: $rounded-s;
-				background-color: $card;
 
-				> .icon {
+				.message-inbox-summary-icon {
+					display: inline-flex;
 					flex: none;
-					color: $color-tertiary;
+					align-items: center;
+					justify-content: center;
+					inline-size: 2rem;
+					block-size: 2rem;
+					border-radius: $rounded-xs;
+					background-color: $background;
+					color: $color-secondary;
 				}
 
 				.message-inbox-summary-text {
@@ -62,19 +85,21 @@
 					overflow-wrap: anywhere;
 
 					.message-inbox-summary-title {
+						@include type-size(body);
 						font-weight: $weight-semibold;
 					}
 
 					.message-inbox-summary-line {
 						color: $color-tertiary;
+						font-weight: $weight-regular;
 					}
 				}
 			}
+		}
 
-			.message-inbox-summary-caption {
-				padding-inline: spacing(l);
-				color: $color-tertiary;
-			}
+		.message-inbox-caption {
+			padding: spacing(m) spacing(m) 0;
+			color: $color-tertiary;
 		}
 	}
 

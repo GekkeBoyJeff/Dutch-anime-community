@@ -1,50 +1,150 @@
 .search-field {
-	@include field-control;
-	display: flex;
-	align-items: center;
-	gap: spacing(s);
-	inline-size: 100%;
 	min-inline-size: 0;
 
-	> .icon {
-		flex: none;
-		color: $color-tertiary;
-	}
-
-	.search-field-chip {
-		display: inline-flex;
-		flex: none;
+	.search-field-bar {
+		display: flex;
 		align-items: center;
-		gap: spacing(xs);
-		max-inline-size: 60%;
-		margin-block: calc(-1 * spacing(xs));
-		padding-block: spacing(xs);
-		padding-inline: spacing(s) spacing(xs);
-		border-radius: $rounded-full;
-		background-color: $color;
-		color: $background;
-		white-space: nowrap;
+		gap: spacing(s);
 
-		.search-field-chip-remove {
-			display: inline-flex;
+		.search-field-box {
+			@include field-control;
+			display: flex;
+			flex: 1;
+			align-items: center;
+			gap: spacing(s);
+			min-inline-size: 0;
+			padding-block: spacing(m);
+			padding-inline: spacing(l) spacing(s);
 			border-radius: $rounded-full;
+			@include type(small);
+			line-height: 1.25;
+
+			> .icon {
+				flex: none;
+				color: $color-secondary;
+			}
+
+			.search-field-chip {
+				display: inline-flex;
+				flex: none;
+				align-items: center;
+				gap: spacing(s);
+				max-inline-size: 70%;
+				margin-block: calc(-1 * spacing(xs));
+				padding-block: spacing(xs);
+				padding-inline: spacing(m) spacing(xs);
+				border-radius: $rounded-full;
+				background-color: $selected;
+				color: $on-selected;
+				font-weight: $weight-medium;
+				white-space: nowrap;
+
+				.search-field-chip-value {
+					min-inline-size: 0;
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
+
+				.search-field-chip-remove {
+					display: inline-flex;
+					flex: none;
+					padding: spacing(xs);
+					border-radius: $rounded-full;
+					background-color: color-mix(in srgb, $on-selected 16%, transparent);
+				}
+			}
+
+			.search-field-input {
+				flex: 1;
+				min-inline-size: 0;
+				padding: 0;
+				border: 0;
+				background: none;
+				color: inherit;
+				font: inherit;
+				letter-spacing: inherit;
+				outline: none;
+				appearance: none;
+
+				&::placeholder {
+					color: $color-tertiary;
+				}
+
+				&::-webkit-search-cancel-button {
+					display: none;
+				}
+			}
+
+			.shortcut {
+				flex: none;
+				min-inline-size: 1.625rem;
+				margin-block: calc(-1 * spacing(xs));
+				padding-block: spacing(xs);
+				border-radius: $rounded-xs;
+				color: $color-tertiary;
+			}
+
+			.search-field-clear {
+				display: inline-flex;
+				flex: none;
+				margin-block: calc(-1 * spacing(xs));
+				padding: spacing(s);
+				border-radius: $rounded-full;
+				background-color: $tag;
+				color: $color-secondary;
+			}
+		}
+
+		> .button {
+			flex: none;
+			@include type-size(body);
 		}
 	}
 
-	.search-field-input {
-		flex: 1;
-		min-inline-size: 0;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: inherit;
-		font: inherit;
-		letter-spacing: inherit;
-		outline: none;
-		appearance: none;
+	&.is-page {
+		position: fixed;
+		inset: 0;
+		z-index: $z-modal;
+		display: flex;
+		flex-direction: column;
+		padding: spacing(l) spacing(l) 0;
+		overflow-y: auto;
+		background-color: $background;
 
-		&::placeholder {
-			color: $color-tertiary;
+		.search-field-results {
+			padding-block: spacing(s) spacing(xl);
+
+			.search-field-list {
+				.search-field-section {
+					.search-field-result {
+						.search-field-result-kind {
+							display: none;
+						}
+
+						> .icon {
+							display: inline-block;
+						}
+					}
+
+					.search-field-action {
+						justify-content: center;
+						margin-block-start: spacing(m);
+						padding: spacing(m);
+						border-block-start: 0;
+						border-radius: $rounded-full;
+						box-shadow: inset 0 0 0 $line $border-strong;
+						color: $color;
+
+						.search-field-action-value {
+							flex: none;
+						}
+
+						.search-field-action-key {
+							display: none;
+						}
+					}
+				}
+			}
 		}
 	}
 }
@@ -53,11 +153,8 @@
 	z-index: $z-popover;
 
 	.search-field-popup {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(s);
-		inline-size: min(28rem, var(--available-width));
-		max-block-size: min(28rem, var(--available-height));
+		inline-size: min(35rem, var(--available-width));
+		max-block-size: min(32rem, var(--available-height));
 		padding: spacing(s);
 		overflow-y: auto;
 		border-radius: $rounded-s;
@@ -66,14 +163,17 @@
 		color: $color;
 		transform-origin: var(--transform-origin);
 		@include popup-enter-exit(0.96, $duration: $speed-fast);
+	}
 
+	.search-field-list {
 		.search-field-section {
 			display: flex;
 			flex-direction: column;
 
 			.search-field-heading {
-				padding: spacing(xs) spacing(s);
+				padding: spacing(m) spacing(m) spacing(xs);
 				color: $color-tertiary;
+				font-weight: $weight-semibold;
 			}
 
 			.search-field-result,
@@ -81,17 +181,36 @@
 				display: flex;
 				align-items: center;
 				gap: spacing(m);
-				padding: spacing(s);
-				border-radius: $rounded-xs;
+				padding: spacing(s) spacing(m) spacing(s) spacing(s);
+				border-radius: $rounded-s;
 				cursor: pointer;
 
 				&[data-highlighted] {
-					background-color: $hover;
+					background-color: $tag;
+				}
+			}
+
+			.search-field-result {
+				.search-field-result-icon {
+					display: inline-flex;
+					flex: none;
+					align-items: center;
+					justify-content: center;
+					inline-size: 2rem;
+					block-size: 2rem;
+					border-radius: $rounded-xs;
+					background-color: $tag;
+					color: $color-secondary;
 				}
 
-				> .icon {
-					flex: none;
-					color: $color-tertiary;
+				&[data-highlighted] {
+					.search-field-result-icon {
+						background-color: $background;
+					}
+
+					.search-field-result-kind {
+						background-color: $background;
+					}
 				}
 
 				.search-field-result-text {
@@ -107,29 +226,61 @@
 						text-overflow: ellipsis;
 					}
 
+					.search-field-result-title {
+						font-weight: $weight-medium;
+					}
+
 					.search-field-result-line {
 						color: $color-tertiary;
+						font-weight: $weight-regular;
 					}
+				}
+
+				.search-field-result-kind {
+					flex: none;
+					padding-inline: spacing(s);
+					border-radius: $rounded-xs;
+					color: $color-tertiary;
+				}
+
+				> .icon {
+					display: none;
+					flex: none;
+					color: $color-tertiary;
 				}
 
 				.search-field-result-detail {
 					flex: none;
 					color: $color-tertiary;
-				}
-			}
-
-			.search-field-result {
-				.search-field-result-text {
-					.search-field-result-title {
-						font-weight: $weight-medium;
-					}
+					font-weight: $weight-regular;
 				}
 			}
 
 			.search-field-action {
+				margin-block-start: spacing(xs);
+				padding: spacing(m) spacing(m) spacing(xs);
 				border-block-start: $line solid $border;
 				border-radius: 0;
 				color: $color-secondary;
+
+				&[data-highlighted] {
+					background-color: transparent;
+					color: $color;
+				}
+
+				.search-field-action-value {
+					flex: 1;
+					font-weight: $weight-medium;
+				}
+
+				.search-field-action-key {
+					display: inline-flex;
+					flex: none;
+					padding: spacing(xs) spacing(s);
+					border-radius: $rounded-xs;
+					background-color: $tag;
+					color: $color-tertiary;
+				}
 			}
 		}
 	}
