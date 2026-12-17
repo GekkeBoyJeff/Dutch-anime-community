@@ -151,13 +151,6 @@
 					text-underline-offset: 0.1875rem;
 				}
 			}
-
-			.media {
-				flex: none;
-				inline-size: 21.8125rem;
-				max-inline-size: 100%;
-				aspect-ratio: 349 / 80;
-			}
 		}
 
 		> .file-list {
@@ -349,13 +342,6 @@
 		border-radius: $rounded-s;
 		background-color: $card;
 		overflow-wrap: anywhere;
-
-		.media {
-			flex: none;
-			inline-size: 21.8125rem;
-			max-inline-size: 100%;
-			aspect-ratio: 349 / 80;
-		}
 	}
 
 	.message-composer-sheet-actions {

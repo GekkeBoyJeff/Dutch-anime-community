@@ -25,7 +25,6 @@ import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -33,6 +32,7 @@ import Modal from '@/materials/components/Modal/Modal';
 import AddressField from '@/materials/dashboard/AddressField/AddressField';
 import type { AddressChoice, AddressFieldSection, AddressFieldTaken } from '@/materials/dashboard/AddressField/AddressField';
 import FileList from '@/materials/dashboard/FileList/FileList';
+import MailBanner from '@/materials/dashboard/messages/MailBanner/MailBanner';
 import RichTextField from '@/materials/forms/RichTextField/RichTextField';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -141,20 +141,6 @@ const findFilesProblem = (files: File[]): string | undefined => {
 // A filled closing on one line ("Groetjes, Yuki Tan · Dutch Anime Community").
 const toClosingLine = (closing: string): string => summarizeClosing(closing).replace('\n', ' ');
 
-// The picture with DAC's leaves and name on yellow, which is always under a closing, as mail-sync sends it: at its size
-// in the mail, or smaller where the space is narrower.
-const ComposerClosingBanner = () => (
-	<Media
-		variant="plain"
-		src="/media/mail-banner.png"
-		alt="Dutch Anime Community"
-		size={349}
-		// Media has no ratio of this picture's shape, 349 by 80: the stylesheet gives it that shape, and fit shows all of it.
-		ratio="3by1"
-		mode="fit"
-	/>
-);
-
 type ComposerFilesProps = {
 	// The files chosen for the mail.
 	files: File[];
@@ -211,7 +197,7 @@ const ChangedClosing = ({
 			ariaLabel={CLOSING_HEADING}
 			variant="plain"
 		/>
-		<ComposerClosingBanner />
+		<MailBanner />
 	</div>
 );
 
@@ -257,7 +243,7 @@ const ComposerClosingSheet = ({
 					value={closing}
 					size="small"
 				/>
-				<ComposerClosingBanner />
+				<MailBanner />
 			</div>
 		)}
 		<div className="message-composer-sheet-actions">
