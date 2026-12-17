@@ -50,7 +50,7 @@ const CONVERSATION_LIMIT = 300;
 const loadMail = async (ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [mailboxResult, ownMailboxResult, conversationResult] = await Promise.all([
-		supabase.from('mailboxes').select('id, address').order('address').throwOnError(),
+		supabase.from('mailboxes').select('id, address, paused_until, last_synced_at').order('address').throwOnError(),
 		supabase.rpc('list_own_mailboxes').throwOnError(),
 		supabase
 			.from('mail_conversations')
@@ -104,11 +104,11 @@ const loadMail = async (ownMemberId: number) => {
 	};
 };
 
-// The mailboxes, those the signed-in member holds and sends new mail from (with who else holds each), and their newest
-// conversations, each with its mails: the mails that came in with their files, and the
-// answers of DAC with who wrote them, oldest first; and the member each is with, found by their mail address, whom a
-// click on their address shows. The page's Filter, archive and search work on these in the browser; the signed-in
-// member's id tells which answers the list calls "Jij".
+// The mailboxes, with whether mail-sync can fetch their mail; those the signed-in member holds and sends new mail from
+// (with who else holds each); and their newest conversations, each with its mails: the mails that came in with their
+// files, and the answers of DAC with who wrote them, oldest first; and the member each is with, found by their mail
+// address, whom a click on their address shows. The page's Filter, archive and search work on these in the browser;
+// the signed-in member's id tells which answers the list calls "Jij".
 export const mailQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'mail'],
 	queryFn: () => loadMail(ownMemberId),
@@ -116,9 +116,13 @@ export const mailQuery = (ownMemberId: number) => queryOptions({
 
 // What the frame of "Berichten › Mail" gives its page.
 export type MailFrame = {
+	// The mailboxes the member may use; paused_until is set while mail-sync cannot sign in to one and skips it, and
+	// last_synced_at says when it last fetched its mail.
 	mailboxes: {
 		id: number;
 		address: string;
+		paused_until: string | null;
+		last_synced_at: string | null;
 	}[];
 	// The mailboxes the member holds, which a new mail goes from, each with the names of the others who hold it.
 	ownMailboxes: ComposerMailbox[];
