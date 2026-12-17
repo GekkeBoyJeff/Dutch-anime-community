@@ -16,6 +16,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Popover from '@/materials/components/Popover/Popover';
+import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import type { CheckboxOption } from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -51,6 +52,16 @@ export type FilterMenuProps = {
 	// How many rows the chosen choices leave, on the button that closes the sheet on a phone ("Laat 6 zien").
 	resultCount: number;
 };
+
+// The page's own button that opens the choices on a phone, where the Filter button above the list is hidden: a round
+// "Filter" beside the page's title in its header. A page passes it with its FilterMenu, and leaves it out without one.
+export const buildFilterMenuHeaderAction = (onOpen: () => void): HeaderAction => ({
+	ariaLabel: 'Filter',
+	icon: 'list-filter',
+	variant: 'outline',
+	mobilePlace: 'title',
+	onClick: onOpen,
+});
 
 // The text of a choice: its label, or else its value, as Select shows it.
 const getChoiceText = (item: CheckboxOption): string => item.label ?? item.value;

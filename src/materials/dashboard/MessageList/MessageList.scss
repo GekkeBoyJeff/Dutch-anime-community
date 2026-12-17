@@ -23,7 +23,7 @@
 			}
 
 			&[aria-current='true'] {
-				background: var(--message-list-selected-background, #{$tag});
+				background: $tag;
 			}
 
 			.message-list-row-top {

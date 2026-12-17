@@ -148,12 +148,17 @@
 
 		&.is-inbox {
 			@include bp(desktop) {
-				display: grid;
+				display: flex;
 				flex: 1 1 0;
-				grid-template-rows: minmax(0, 1fr);
-				grid-template-columns: repeat(12, minmax(0, 1fr));
-				gap: $grid-gap;
+				flex-direction: column;
 				min-block-size: 28rem;
+			}
+
+			> .columns {
+				@include bp(desktop) {
+					flex: auto;
+					min-block-size: 0;
+				}
 			}
 
 			.dashboard-page-loading-list {
@@ -161,7 +166,6 @@
 				flex-direction: column;
 
 				@include bp(desktop) {
-					grid-column: span 4;
 					overflow: hidden;
 				}
 
@@ -196,7 +200,6 @@
 
 				@include bp(desktop) {
 					display: flex;
-					grid-column: span 8;
 					flex-direction: column;
 					overflow: hidden;
 					border: $line solid $border;
