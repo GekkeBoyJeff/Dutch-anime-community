@@ -24,7 +24,6 @@ import type { FilterChoiceSection } from '@/lib/filterByChoices';
 import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
-import { buildFilterHeaderAction } from '@/lib/messages/buildFilterHeaderAction';
 import { MAIL_URL, NEW_MAIL_PARAM, NEW_MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import { buildTopicChoices } from '@/lib/messages/messageTopics';
@@ -37,9 +36,12 @@ import Modal from '@/materials/components/Modal/Modal';
 import type { AddressChoice } from '@/materials/dashboard/AddressField/AddressField';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import { buildFilterMenuHeaderAction } from '@/materials/dashboard/FilterMenu/FilterMenu';
+import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import type { MessageDraft } from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
+import type { InboxArchive } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { SearchFieldResult, SearchFieldResults } from '@/materials/dashboard/SearchField/SearchField';
 
 // The choices of the Filter: the mailboxes, for whoever may use more than one; the topics; and only the unread ones or
@@ -391,8 +393,11 @@ const MailPage = () => {
 	};
 	// A member who may hold a mailbox but holds none yet sees no mail, and only the page that says so.
 	const hasNoMailbox = frame.data !== undefined && frame.data.mailboxes.length === 0;
-	const writeActions = canWriteMail ? [newMailAction] : [];
-	const headerActions = hasNoMailbox ? [] : [buildFilterHeaderAction(() => setIsFilterOpen(true)), ...writeActions];
+	// The Filter and the archive above the list, with the Filter's button beside the title on a phone: not while the
+	// search narrowed the list to an organisation or an address, which then holds all of its mail, nor without a
+	// mailbox. The Filter's choices narrow the list only while it shows.
+	const hasListControls = !hasNoMailbox && scope === undefined;
+	const chosenFilters = hasListControls ? filterValue : [];
 	const idInUrl = Number(searchParams.get('id'));
 
 	const mailboxes = frame.data?.mailboxes ?? [];
@@ -404,10 +409,30 @@ const MailPage = () => {
 	const isSearching = listQuery !== '' || scope !== undefined;
 	const inView = isSearching ? all : all.filter((conversation) => (conversation.archived_at !== null) === isArchiveOpen);
 	// The Filter counts and chooses within what the list shows.
-	const filtered = filterByChoices(inView, buildMailChoices(mailboxes), filterValue);
+	const filtered = filterByChoices(inView, buildMailChoices(mailboxes), chosenFilters);
 	const visibleConversations = filtered.chosen.filter((conversation) => (
 		(!scope || scope.addresses.includes(conversation.contact_address)) && matchesConversation(conversation, listQuery)
 	));
+	const filter: FilterMenuProps | undefined = hasListControls
+		? {
+			open: isFilterOpen,
+			onOpenChange: setIsFilterOpen,
+			sections: filtered.sections,
+			value: filterValue,
+			onValueChange: setFilterValue,
+			searchPlaceholder: 'Zoek een mailbox of onderwerp',
+			resultCount: filtered.chosen.length,
+		}
+		: undefined;
+	const archive: InboxArchive | undefined = hasListControls
+		? {
+			count: archived.length,
+			open: isArchiveOpen,
+			onOpenChange: setIsArchiveOpen,
+		}
+		: undefined;
+	const filterActions = filter ? [buildFilterMenuHeaderAction(() => setIsFilterOpen(true))] : [];
+	const writeActions = canWriteMail ? [newMailAction] : [];
 	const searchHandlers: MailSearchHandlers = {
 		handleScopeChoose: (chosen) => {
 			setScope(chosen);
@@ -495,8 +520,8 @@ const MailPage = () => {
 	return (
 		<>
 			<DashboardPage
+				actions={[...filterActions, ...writeActions]}
 				// The open conversation keeps the room in the tab bar for its answer field.
-				actions={headerActions}
 				isDesktopOnly={isOpenAlone}
 				search={hasNoMailbox ? undefined : {
 					value: query,
@@ -514,101 +539,102 @@ const MailPage = () => {
 				failedText="De mail is niet geladen."
 				loadingShape="inbox"
 			>
-				{(data) => (
-					<MessageInbox
-						filter={hasNoMailbox ? undefined : {
-							open: isFilterOpen,
-							onOpenChange: setIsFilterOpen,
-							sections: filtered.sections,
-							value: filterValue,
-							onValueChange: setFilterValue,
-							searchPlaceholder: 'Zoek een mailbox of onderwerp',
-							resultCount: filtered.chosen.length,
-						}}
-						archive={hasNoMailbox ? undefined : {
-							count: archived.length,
-							open: isArchiveOpen,
-							onOpenChange: setIsArchiveOpen,
-						}}
-						alerts={buildPausedAlerts(data.mailboxes)}
-						summary={scope && {
-							icon: scope.icon,
-							title: scope.title,
-							text: scope.text,
-							action: canWriteMail && scopeAddress
-								? {
-									value: 'Mail sturen',
-									icon: 'edit',
-									onClick: () => handleOpenNewMail([{
-										address: scopeAddress,
-										name: data.knownAddresses.get(scopeAddress) || undefined,
-									}]),
-								}
-								: undefined,
-						}}
-						caption={buildCaption(visibleConversations.length, scope !== undefined, isArchiveOpen && !isSearching)}
-						empty={hasNoMailbox ? NO_MAILBOX_STATE : buildEmptyState({
-							searched: isNothingFound ? query.trim() : listQuery,
-							isFiltered: filterValue.length > 0,
-							isArchiveOpen,
-							onClearSearch: () => handleQueryChange(''),
-							onOpenArchive: () => setIsArchiveOpen(true),
-						})}
-						items={listedConversations.map((conversation) => {
-							const newest = conversation.items.at(-1);
-							// Narrowed to an organisation or an address, each row is named after the person or address it is with.
-							const contact = data.knownAddresses.get(conversation.contact_address) || conversation.contact_name || conversation.contact_address;
+				{(data) => {
+					if (hasNoMailbox) {
+						return (
+							<MessageInbox
+								empty={NO_MAILBOX_STATE}
+								items={[]}
+								hasOpen={false}
+								pageUrl={MAIL_URL}
+							/>
+						);
+					}
 
-							return {
-								id: conversation.id,
-								sender: scope ? contact : conversation.organisation ?? conversation.contact_name ?? conversation.contact_address,
-								at: conversation.last_message_at,
-								title: conversation.subject || NO_SUBJECT,
-								mailbox: hasMailboxChoice && !scope ? formatMailboxName(conversation.address) : undefined,
-								tag: isSearching && conversation.archived_at !== null ? { value: 'Archief' } : undefined,
-								preview: removeGreeting(newest?.text ?? ''),
-								previewAuthor: conversation.previewAuthor,
-								isNew: conversation.isUnread,
-							};
-						})}
-						// While a new mail is open in its place, no conversation in the list is marked as open.
-						openId={isNewMailOpen ? undefined : open?.id}
-						hasOpen={isOpenAlone}
-						pageUrl={MAIL_URL}
-						conversation={open && {
-							...buildConversationActions({
-								isArchived: open.archived_at !== null,
-								isPending: changeMessage.isPending,
-								onChange: (change) => handleChange(open, change),
-								onDelete: () => setConversationToDelete(open),
-							}),
-							back: {
-								value: 'Mail',
-								url: MAIL_URL,
-							},
-							title: open.subject || NO_SUBJECT,
-							contactName: open.contact_name ?? undefined,
-							contactAddress: open.contact_address,
-							mailboxAddress: open.address,
-							member: open.member,
-							menuLabel: `Meer acties voor ${open.subject || 'dit gesprek'}`,
-							items: open.items,
-							target: {
-								kind: 'conversation',
-								id: open.id,
-							},
-							addressSections: data.addressSections,
-						}}
-						newMail={newMailTo !== undefined || isNewMailOpen ? {
-							open: isNewMailOpen,
-							to: newMailTo ?? [],
-							mailboxes: data.ownMailboxes,
-							addressSections: data.addressSections,
-							onSend: handleSendNewMail,
-							onClose: handleCloseNewMail,
-						} : undefined}
-					/>
-				)}
+					return (
+						<MessageInbox
+							filter={filter}
+							archive={archive}
+							alerts={buildPausedAlerts(data.mailboxes)}
+							summary={scope && {
+								icon: scope.icon,
+								title: scope.title,
+								text: scope.text,
+								action: canWriteMail && scopeAddress
+									? {
+										value: 'Mail sturen',
+										icon: 'edit',
+										onClick: () => handleOpenNewMail([{
+											address: scopeAddress,
+											name: data.knownAddresses.get(scopeAddress) || undefined,
+										}]),
+									}
+									: undefined,
+							}}
+							caption={buildCaption(visibleConversations.length, scope !== undefined, isArchiveOpen && !isSearching)}
+							empty={buildEmptyState({
+								searched: isNothingFound ? query.trim() : listQuery,
+								isFiltered: chosenFilters.length > 0,
+								isArchiveOpen,
+								onClearSearch: () => handleQueryChange(''),
+								onOpenArchive: () => setIsArchiveOpen(true),
+							})}
+							items={listedConversations.map((conversation) => {
+								const newest = conversation.items.at(-1);
+								// Narrowed to an organisation or an address, each row is named after the person or address it is with.
+								const contact = data.knownAddresses.get(conversation.contact_address) || conversation.contact_name || conversation.contact_address;
+
+								return {
+									id: conversation.id,
+									sender: scope ? contact : conversation.organisation ?? conversation.contact_name ?? conversation.contact_address,
+									at: conversation.last_message_at,
+									title: conversation.subject || NO_SUBJECT,
+									mailbox: hasMailboxChoice && !scope ? formatMailboxName(conversation.address) : undefined,
+									tag: isSearching && conversation.archived_at !== null ? { value: 'Archief' } : undefined,
+									preview: removeGreeting(newest?.text ?? ''),
+									previewAuthor: conversation.previewAuthor,
+									isNew: conversation.isUnread,
+								};
+							})}
+							// While a new mail is open in its place, no conversation in the list is marked as open.
+							openId={isNewMailOpen ? undefined : open?.id}
+							hasOpen={isOpenAlone}
+							pageUrl={MAIL_URL}
+							conversation={open && {
+								...buildConversationActions({
+									isArchived: open.archived_at !== null,
+									isPending: changeMessage.isPending,
+									onChange: (change) => handleChange(open, change),
+									onDelete: () => setConversationToDelete(open),
+								}),
+								back: {
+									value: 'Mail',
+									url: MAIL_URL,
+								},
+								title: open.subject || NO_SUBJECT,
+								contactName: open.contact_name ?? undefined,
+								contactAddress: open.contact_address,
+								mailboxAddress: open.address,
+								member: open.member,
+								menuLabel: `Meer acties voor ${open.subject || 'dit gesprek'}`,
+								items: open.items,
+								target: {
+									kind: 'conversation',
+									id: open.id,
+								},
+								addressSections: data.addressSections,
+							}}
+							newMail={newMailTo !== undefined || isNewMailOpen ? {
+								open: isNewMailOpen,
+								to: newMailTo ?? [],
+								mailboxes: data.ownMailboxes,
+								addressSections: data.addressSections,
+								onSend: handleSendNewMail,
+								onClose: handleCloseNewMail,
+							} : undefined}
+						/>
+					);
+				}}
 			</DashboardPage>
 			<Modal
 				open={conversationToDelete !== undefined}

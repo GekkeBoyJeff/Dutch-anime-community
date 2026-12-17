@@ -385,7 +385,7 @@ const ConversationButtons = ({
 		<Menu
 			triggerLabel={menuLabel}
 			items={isPhone ? addActionToMenu(action, menuItems) : menuItems}
-			isSheetOnPhone
+			isSheet={isPhone}
 		/>
 	</div>
 );

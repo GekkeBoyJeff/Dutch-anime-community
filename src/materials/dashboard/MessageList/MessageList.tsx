@@ -1,8 +1,6 @@
 // MessageList is the list of "Berichten › Formulieren" and "Berichten › Mail": per message who sent it, the mailbox it
 // came in at and the time, the subject, and the start of its newest text, after the writer when that is an answer of
 // DAC.
-// A consumer can set --message-list-selected-background to transparent, where the row of the open message is not
-// marked; not set, it has a soft fill.
 
 import { animateListRows } from '@/lib/animateListRows';
 import { classNames } from '@/lib/classNames';

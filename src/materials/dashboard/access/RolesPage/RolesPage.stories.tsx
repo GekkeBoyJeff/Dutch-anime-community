@@ -8,24 +8,24 @@ import { http, HttpResponse } from 'msw/http';
 import RolesPage from './RolesPage';
 
 // The modules in the order of the access lines below.
-const MODULE_KEYS = ['start', 'events', 'cons', 'apps', 'members', 'money', 'content', 'messages', 'manage', 'me'];
+const MODULE_KEYS = ['start', 'events', 'cons', 'apps', 'members', 'money', 'content', 'manage', 'me'];
 
 // Per rank, its access to each module in the order of MODULE_KEYS.
 const RANK_ACCESS = {
-	member: ['edit', 'read', 'none', 'none', 'none', 'none', 'none', 'none', 'none', 'edit'],
-	stand_staff: ['edit', 'read', 'none', 'edit', 'none', 'none', 'none', 'none', 'none', 'edit'],
-	event_manager: ['edit', 'edit', 'edit', 'edit', 'none', 'none', 'none', 'none', 'none', 'edit'],
-	trial_yakuza: ['edit', 'edit', 'none', 'edit', 'edit', 'none', 'read', 'none', 'none', 'edit'],
-	yakuza: ['edit', 'edit', 'none', 'edit', 'edit', 'none', 'read', 'edit', 'none', 'edit'],
-	head_yakuza: ['edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit'],
-	oyabun: ['edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit'],
+	member: ['edit', 'read', 'none', 'none', 'none', 'none', 'none', 'none', 'edit'],
+	stand_staff: ['edit', 'read', 'none', 'edit', 'none', 'none', 'none', 'none', 'edit'],
+	event_manager: ['edit', 'edit', 'edit', 'edit', 'none', 'none', 'none', 'none', 'edit'],
+	trial_yakuza: ['edit', 'edit', 'none', 'edit', 'edit', 'none', 'read', 'none', 'edit'],
+	yakuza: ['edit', 'edit', 'none', 'edit', 'edit', 'none', 'read', 'none', 'edit'],
+	head_yakuza: ['edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit'],
+	oyabun: ['edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit', 'edit'],
 };
 
 // Per internal role, its access to each module in the order of MODULE_KEYS.
 const ROLE_ACCESS = {
-	editor: ['none', 'edit', 'edit', 'none', 'none', 'none', 'edit', 'none', 'none', 'none'],
-	treasurer: ['none', 'none', 'none', 'none', 'none', 'edit', 'none', 'none', 'none', 'none'],
-	web_developer: ['none', 'none', 'none', 'none', 'none', 'none', 'edit', 'edit', 'none', 'none'],
+	editor: ['none', 'edit', 'edit', 'none', 'none', 'none', 'edit', 'none', 'none'],
+	treasurer: ['none', 'none', 'none', 'none', 'none', 'edit', 'none', 'none', 'none'],
+	web_developer: ['none', 'none', 'none', 'none', 'none', 'none', 'edit', 'none', 'none'],
 };
 
 // The cells of one of the tables above as the module_access table gives them: one row per line and module, with the
