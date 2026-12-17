@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(18);
+select plan(20);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, mailboxes and mail, created as the database owner so RLS does not get in the way here.
@@ -136,7 +136,7 @@ select pg_temp.receive_and_answer('b', '<in-b@pgtap.invalid>', '<answer-b@dutcha
 -- ---------------------------------------------------------------------------------------------------
 
 select is(
-	public.report_mail_delivery(pg_temp.mailbox_id('a'), '<answer-a@dutchanimecommunity.nl>', 'delayed', ' 421 4.7.0 Try again later '),
+	public.report_mail_delivery(pg_temp.mailbox_id('a'), '<answer-a@dutchanimecommunity.nl>', 'Iemand@pgtap.invalid ', 'delayed', ' 421 4.7.0 Try again later '),
 	true,
 	'a report about an answer of the mailbox is taken'
 );
@@ -159,9 +159,15 @@ select is(
 	'the notification leads to the conversation'
 );
 
+select is(
+	(select body from public.notifications where title = 'Antwoord vertraagd aan iemand@pgtap.invalid'),
+	'Re: Vraag',
+	'the notification names the answer''s subject, not what the report says'
+);
+
 do $$
 begin
-	perform public.report_mail_delivery(pg_temp.mailbox_id('a'), '<answer-a@dutchanimecommunity.nl>', 'delayed', '421 4.7.0 Try again later');
+	perform public.report_mail_delivery(pg_temp.mailbox_id('a'), '<answer-a@dutchanimecommunity.nl>', 'iemand@pgtap.invalid', 'delayed', '421 4.7.0 Try again later');
 end;
 $$;
 
@@ -173,7 +179,7 @@ select is(
 
 do $$
 begin
-	perform public.report_mail_delivery(pg_temp.mailbox_id('a'), '<answer-a@dutchanimecommunity.nl>', 'failed', '550 5.1.1 User unknown');
+	perform public.report_mail_delivery(pg_temp.mailbox_id('a'), '<answer-a@dutchanimecommunity.nl>', 'iemand@pgtap.invalid', 'failed', '550 5.1.1 User unknown');
 end;
 $$;
 
@@ -191,7 +197,7 @@ select is(
 
 do $$
 begin
-	perform public.report_mail_delivery(pg_temp.mailbox_id('a'), '<answer-a@dutchanimecommunity.nl>', 'delayed', '421 later');
+	perform public.report_mail_delivery(pg_temp.mailbox_id('a'), '<answer-a@dutchanimecommunity.nl>', 'iemand@pgtap.invalid', 'delayed', '421 later');
 end;
 $$;
 
@@ -202,7 +208,7 @@ select results_eq(
 );
 
 select is(
-	public.report_mail_delivery(pg_temp.mailbox_id('b'), '<answer-b@dutchanimecommunity.nl>', 'failed', '   '),
+	public.report_mail_delivery(pg_temp.mailbox_id('b'), '<answer-b@dutchanimecommunity.nl>', 'ander@pgtap.invalid', 'failed', '   '),
 	true,
 	'a report about an answer of another mailbox is taken there'
 );
@@ -225,21 +231,27 @@ select is(
 -- ---------------------------------------------------------------------------------------------------
 
 select is(
-	public.report_mail_delivery(pg_temp.mailbox_id('a'), '<unknown@pgtap.invalid>', 'failed', 'no'),
+	public.report_mail_delivery(pg_temp.mailbox_id('a'), '<unknown@pgtap.invalid>', 'iemand@pgtap.invalid', 'failed', 'no'),
 	false,
 	'a report about a mail the dashboard does not know is not taken'
 );
 
 select is(
-	public.report_mail_delivery(pg_temp.mailbox_id('a'), '<in-a@pgtap.invalid>', 'failed', 'no'),
+	public.report_mail_delivery(pg_temp.mailbox_id('a'), '<in-a@pgtap.invalid>', 'iemand@pgtap.invalid', 'failed', 'no'),
 	false,
 	'a report that names a mail that came in is not taken'
 );
 
 select is(
-	public.report_mail_delivery(pg_temp.mailbox_id('b'), '<answer-a@dutchanimecommunity.nl>', 'failed', 'no'),
+	public.report_mail_delivery(pg_temp.mailbox_id('b'), '<answer-a@dutchanimecommunity.nl>', 'iemand@pgtap.invalid', 'failed', 'no'),
 	false,
 	'a report about an answer of another mailbox is not taken in this one'
+);
+
+select is(
+	public.report_mail_delivery(pg_temp.mailbox_id('b'), '<answer-b@dutchanimecommunity.nl>', 'iemand-anders@pgtap.invalid', 'delayed', 'Stuur het naar een ander adres'),
+	false,
+	'a report that names another recipient than the answer went to is not taken'
 );
 
 
@@ -267,7 +279,7 @@ select results_eq(
 );
 
 select throws_ok(
-	format($$ select public.report_mail_delivery(%s, '<answer-a@dutchanimecommunity.nl>', 'failed', 'no') $$, pg_temp.mailbox_id('a')),
+	format($$ select public.report_mail_delivery(%s, '<answer-a@dutchanimecommunity.nl>', 'iemand@pgtap.invalid', 'failed', 'no') $$, pg_temp.mailbox_id('a')),
 	'42501',
 	null,
 	'a member cannot report a delivery'
@@ -276,7 +288,7 @@ select throws_ok(
 select pg_temp.as_mail_sync();
 
 select lives_ok(
-	format($$ select public.report_mail_delivery(%s, '<answer-a@dutchanimecommunity.nl>', 'failed', 'no') $$, pg_temp.mailbox_id('a')),
+	format($$ select public.report_mail_delivery(%s, '<answer-a@dutchanimecommunity.nl>', 'iemand@pgtap.invalid', 'failed', 'no') $$, pg_temp.mailbox_id('a')),
 	'mail-sync reports a delivery'
 );
 

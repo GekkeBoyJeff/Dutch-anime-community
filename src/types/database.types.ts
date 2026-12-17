@@ -3009,6 +3009,7 @@ export type Database = {
           note: string
           original_message_id: string
           problem: Database["public"]["Enums"]["mail_delivery_problem"]
+          reported_recipient: string
           target_mailbox_id: number
         }
         Returns: boolean

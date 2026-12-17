@@ -8,9 +8,12 @@
 --                                    report came back about. A failure is final: a later delay report changes nothing.
 --   mail_messages.delivery_note      why, as the server said it.
 --   report_mail_delivery()           mail-sync marks the answer a report is about, found by the Message-ID the report
---                                    returns, and whoever reads the mailbox hears about it. Answers whether the report
---                                    was about one of the mailbox's answers: only then mail-sync leaves it out of the
---                                    dashboard (it stays in the mailbox on the server).
+--                                    returns and the recipient it names, and whoever reads the mailbox hears about it.
+--                                    Answers whether the report was about one of the mailbox's answers: only then
+--                                    mail-sync leaves it out of the dashboard (it stays in the mailbox on the server).
+--                                    Anyone can send a mail that looks like a report, so the report must name the
+--                                    address the answer went to, and what it says stays under the answer: the
+--                                    notification names the answer's subject, never words from the report.
 --   private.notify_mail_readers()    who hears about a mail and where the notification leads, in one place: the new
 --                                    mail (notify_new_mail) and the delivery report use it.
 
@@ -104,6 +107,7 @@ $$;
 create function public.report_mail_delivery(
 	target_mailbox_id bigint,
 	original_message_id text,
+	reported_recipient text,
 	problem public.mail_delivery_problem,
 	note text
 )
@@ -120,7 +124,8 @@ begin
 	from public.mail_messages as mail
 	where mail.mailbox_id = report_mail_delivery.target_mailbox_id
 		and mail.message_id = report_mail_delivery.original_message_id
-		and mail.direction = 'out';
+		and mail.direction = 'out'
+		and lower(mail.to_address) = lower(btrim(report_mail_delivery.reported_recipient));
 
 	if answer.id is null then
 		return false;
@@ -143,7 +148,7 @@ begin
 			when 'failed' then 'Antwoord niet bezorgd aan '
 			else 'Antwoord vertraagd aan '
 		end || answer.to_address,
-		clean_note
+		answer.subject
 	);
 
 	return true;
@@ -157,9 +162,9 @@ $$;
 
 revoke all on function
 	private.notify_mail_readers(bigint, bigint, text, text),
-	public.report_mail_delivery(bigint, text, public.mail_delivery_problem, text)
+	public.report_mail_delivery(bigint, text, text, public.mail_delivery_problem, text)
 from public, anon, authenticated, service_role;
 
 -- mail-sync works with the secret key (service_role). Whoever may read an answer reads its two new columns with it:
 -- the grant on mail_messages is on the whole table.
-grant execute on function public.report_mail_delivery(bigint, text, public.mail_delivery_problem, text) to service_role;
+grant execute on function public.report_mail_delivery(bigint, text, text, public.mail_delivery_problem, text) to service_role;

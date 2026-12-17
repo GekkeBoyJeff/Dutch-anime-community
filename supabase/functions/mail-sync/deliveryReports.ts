@@ -4,7 +4,8 @@
 // Why: an answer is "Verstuurd" once DAC's mail server took it; whether it arrived only shows when a server further on
 // reports back, as a mail to the answer's sender, which is the mailbox itself. Stored as a mail, such a report would be
 // a conversation of its own with "Mail Delivery System", while the answer still said "Verstuurd". A report about a mail
-// the dashboard does not know (sent from webmail) is stored as any other mail.
+// the dashboard does not know (sent from webmail) is stored as any other mail. Anyone can send a mail that looks like
+// a report, so one counts only when it returns the headers of the answer and names the address the answer went to.
 // Use: if (await reportDelivery(admin, mailbox.id, parsed, source)) { return; }
 
 import type { Buffer } from 'node:buffer';
@@ -19,6 +20,8 @@ type ParsedMail = Awaited<ReturnType<typeof simpleParser>>;
 type DeliveryReport = {
 	// The Message-ID of the mail it is about.
 	messageId: string;
+	// The address it could not deliver to (its Final-Recipient).
+	recipient: string;
 	problem: 'delayed' | 'failed';
 	// Why, as the server said it (its Diagnostic-Code, else its Status code); report_mail_delivery keeps the first 1000
 	// characters.
@@ -61,24 +64,13 @@ const findStatusPart = (source: Buffer, boundary: string): string | null => {
 	return null;
 };
 
-// The Message-ID of the mail a report is about: from the headers it returns, or else from the report's own
-// In-Reply-To or References.
+// The Message-ID of the mail a report is about, from the headers the report returns. Never from the report's own
+// In-Reply-To or References: whoever writes a mail fills those in.
 const findReportedMessageId = (parsed: ParsedMail): string | null => {
 	const returned = parsed.attachments.find((attachment) => RETURNED_MAIL_TYPES.includes(attachment.contentType.toLowerCase()));
 	const headerBlock = returned ? returned.content.toString('utf8').split(/\r?\n\r?\n/)[0] : '';
-	const returnedId = readFields(headerBlock).get('message-id')?.match(/<[^<>\s]+>/)?.[0];
 
-	if (returnedId) {
-		return returnedId;
-	}
-
-	if (parsed.inReplyTo) {
-		return parsed.inReplyTo;
-	}
-
-	const references = typeof parsed.references === 'string' ? [parsed.references] : parsed.references ?? [];
-
-	return references.at(-1) ?? null;
+	return readFields(headerBlock).get('message-id')?.match(/<[^<>\s]+>/)?.[0] ?? null;
 };
 
 // What a mail reports, when it is a delivery report that says a mail was delayed or failed; null for any other mail,
@@ -105,8 +97,10 @@ const readDeliveryReport = (parsed: ParsedMail, source: Buffer): DeliveryReport 
 	const failed = recipients.find((fields) => fields.get('action')?.toLowerCase() === 'failed');
 	const delayed = recipients.find((fields) => fields.get('action')?.toLowerCase() === 'delayed');
 	const recipient = failed ?? delayed;
+	// "rfc822; someone@example.com": the part after the type is the address.
+	const address = recipient?.get('final-recipient')?.replace(/^[^;]*;\s*/, '');
 
-	if (!recipient) {
+	if (!recipient || !address) {
 		return null;
 	}
 
@@ -114,6 +108,7 @@ const readDeliveryReport = (parsed: ParsedMail, source: Buffer): DeliveryReport 
 	const diagnostic = recipient.get('diagnostic-code')?.replace(/^[^;]*;\s*/, '');
 	return {
 		messageId,
+		recipient: address,
 		problem: failed ? 'failed' : 'delayed',
 		note: diagnostic || recipient.get('status') || null,
 	};
@@ -131,6 +126,7 @@ export const reportDelivery = async (admin: SupabaseAdmin, mailboxId: number, pa
 	const { data, error } = await admin.rpc('report_mail_delivery', {
 		target_mailbox_id: mailboxId,
 		original_message_id: report.messageId,
+		reported_recipient: report.recipient,
 		problem: report.problem,
 		note: report.note,
 	});
