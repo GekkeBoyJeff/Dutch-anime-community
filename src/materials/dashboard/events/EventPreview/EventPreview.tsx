@@ -133,10 +133,12 @@ const EventPreview = ({
 	const startsAt = draft.date ? parseDutchDateTime(`${draft.date}T${draft.startTime || '00:00'}`) : undefined;
 	const endsAt = draft.lastDate ? parseDutchDateTime(`${draft.lastDate}T12:00`) : undefined;
 	const isConOverDays = isCon && startsAt && endsAt && startsAt.toDateString() !== endsAt.toDateString();
+	// The start time as the site writes it ("9:30"), once the day is filled in too.
+	const startTime = startsAt && draft.startTime ? formatDate(startsAt, 'time') : '';
 	const limit = draft.hasLimit ? draft.limit : null;
 	const whenAndWhere = [
 		draft.place,
-		isConOverDays ? formatDaySpan(startsAt, endsAt) : draft.startTime,
+		isConOverDays ? formatDaySpan(startsAt, endsAt) : startTime,
 		limit !== null && !isCon ? `${limit} plekken` : '',
 	].filter(Boolean).join(' · ');
 	// What it costs, as the site will show it once saved; nothing while no contribution is filled in.

@@ -10,7 +10,7 @@ import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 export type AuditLogItem = {
 	// A key that stays the same for this step.
 	id: number;
-	// When it happened, as stored; the table writes it as "Vandaag 09:07" or "5 mrt".
+	// When it happened, as stored; the table writes it as "Vandaag 9:07" or "5 mrt, 14:20".
 	createdAt: string;
 	// Who did it: "Name Surname (@name_surname)", "Amelia" or "Database".
 	who: string;
