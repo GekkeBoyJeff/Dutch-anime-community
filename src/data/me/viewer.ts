@@ -1,7 +1,7 @@
-// Who is signed in and what they may open: their members row, their internal roles, my_access() (the access per module
-// that the database works out from their rank and roles) and whether they may use a mailbox. The dashboard's layout
-// loads this once and keeps it while you move between pages, so the menu, the header and every page (through
-// useDashboard) agree on what you may open.
+// Who is signed in and what they may open: their members row, their internal roles and my_access() (the access per
+// module that the database works out from their rank and roles). The dashboard's layout loads this once and keeps it
+// while you move between pages, so the menu, the header and every page (through useDashboard) agree on what you may
+// open.
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -59,7 +59,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 		return null;
 	}
 
-	const [memberResult, accessResult, mailboxResult] = await Promise.all([
+	const [memberResult, accessResult] = await Promise.all([
 		supabase
 			.from('members')
 			.select('id, display_name, discord_name, discord_handle, discord_avatar_url, rank, created_at')
@@ -67,11 +67,6 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			.single()
 			.throwOnError(),
 		supabase.rpc('my_access').throwOnError(),
-		// RLS shows only the mailboxes the member may use, so any row means "Mail" is theirs.
-		supabase.from('mailboxes').select('id', {
-			count: 'exact',
-			head: true,
-		}).throwOnError(),
 	]);
 
 	const rolesResult = await supabase
@@ -113,7 +108,6 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			access,
 			rank: row.rank,
 			hasInternalRole: roles.length > 0,
-			canUseMail: (mailboxResult.count ?? 0) > 0,
 			isWebDeveloper,
 		}),
 	};
