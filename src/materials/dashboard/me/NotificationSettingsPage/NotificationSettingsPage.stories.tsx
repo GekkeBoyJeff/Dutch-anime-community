@@ -46,7 +46,7 @@ const meta: Meta<typeof NotificationSettingsPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Jij › Meldingen": which kinds of notification you get as a push, each on or off and saved at once, and whether the phone or browser you are using gets them: "Dit apparaat krijgt meldingen." once its subscription is stored, otherwise the button that turns push on for it. Turning a kind on while the device gets no pushes yet turns push on for it in the same click. "Mail" shows only for who may open "Berichten › Mail" or "Berichten › Formulieren": new mail, and what a visitor writes back by mail to a form. Storybook\'s browser has no push subscription of its own, so every story here shows the button.',
+				component: '"Jij › Meldingen": which kinds of notification you get as a push, each on or off and saved at once, and whether the phone or browser you are using gets them: "Dit apparaat krijgt meldingen." once its subscription is stored, otherwise the button that turns push on for it. Turning a kind on while the device gets no pushes yet turns push on for it in the same click. "Formulieren" shows only for who may open "Berichten › Formulieren": a new form from the site. "Mail" shows only for who may open "Berichten › Mail" or "Berichten › Formulieren": new mail, and what a visitor writes back by mail to a form. Storybook\'s browser has no push subscription of its own, so every story here shows the button.',
 			},
 			story: {
 				inline: false,

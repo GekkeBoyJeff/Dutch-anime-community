@@ -155,7 +155,7 @@ as $$
 	select coalesce(string_agg(member.discord_handle, ', ' order by member.discord_handle), 'nobody')
 	from public.notifications as notification
 	join public.members as member on member.id = notification.member_id
-	where notification.body = mail_subject and member.discord_handle like 'mb\_%';
+	where notification.body like '% · ' || mail_subject and member.discord_handle like 'mb\_%';
 $$;
 
 -- Stores a mail that came in, the way mail-sync does: in a mailbox, with its In-Reply-To and References headers.
@@ -297,8 +297,8 @@ select results_eq(
 	from public.notifications as notification
 	join public.members as member on member.id = notification.member_id
 	where member.discord_handle like 'mb\_%' $$,
-	format($$ values ('mb_holder', 'mail', 'Nieuwe mail van Klant', 'Vraag over de stand', '/dashboard/berichten/mail/?id=%s') $$, pg_temp.conversation_id('a', '<t1@pgtap.invalid>')),
-	'the holder hears about it, with the subject and a link to the conversation'
+	format($$ values ('mb_holder', 'mail', 'Nieuwe mail op pgtap-a@', 'Klant · Vraag over de stand', '/dashboard/berichten/mail/?id=%s') $$, pg_temp.conversation_id('a', '<t1@pgtap.invalid>')),
+	'the holder hears about it, with its mailbox, who sent it, the subject and a link to the conversation'
 );
 
 select pg_temp.receive('a', '<t3@pgtap.invalid>', 'klant@pgtap.invalid', 'Nog een vraag', '<onbekend@elders.invalid>', array['<t1@pgtap.invalid>']);

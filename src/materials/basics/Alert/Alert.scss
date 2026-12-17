@@ -7,6 +7,11 @@
 	border-radius: $rounded-s;
 	@include type(small);
 
+	> .icon {
+		flex: none;
+		margin-block-start: spacing(xs);
+	}
+
 	.alert-body {
 		display: flex;
 		flex-direction: column;
@@ -26,10 +31,18 @@
 	&.is-warning {
 		background-color: $status-warning;
 		color: $status-warning-text;
+
+		> .icon {
+			color: $status-warning-dot;
+		}
 	}
 
 	&.is-error {
 		background-color: $status-error;
 		color: $status-error-text;
+
+		> .icon {
+			color: $status-error-border;
+		}
 	}
 }
