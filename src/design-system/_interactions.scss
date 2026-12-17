@@ -90,7 +90,7 @@
 	padding: spacing(l);
 	border: 0;
 	border-radius: $rounded-field;
-	background-color: $control;
+	background-color: var(--field-control-background, #{$control});
 	box-shadow: var(--field-control-shadow, #{$control-shadow});
 	color: $color;
 	font: inherit;

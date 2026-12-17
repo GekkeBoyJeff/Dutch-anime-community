@@ -9,7 +9,7 @@ import type { Database } from '@/types/database.types';
 // What a message is about: the forms of the site, and the [Topic] in the subject of a mail.
 export type MessageTopic = Database['public']['Enums']['message_topic'];
 
-// The topics in the order of the Filter's choices, with their name. Each name is also
+// The topics, with their name. Each name is also
 // its [Topic] in a subject: private.set_mail_topic() reads a mail's topic from it and reply_to_message() writes it
 // before the subject of an answer to a form, so removeTopicMarker takes out exactly those markers. A name changed here
 // is changed there too.
@@ -47,12 +47,12 @@ const TOPIC_MARKER = new RegExp(`\\[(${TOPICS.map((topic) => topic.label).join('
 // chooses by topic, so the marker would only repeat it.
 export const removeTopicMarker = (subject: string): string => subject.replace(TOPIC_MARKER, '').trim();
 
-// The section "Onderwerp" of a Filter over messages (filterByChoices): every topic, and "Zonder onderwerp" for a message
-// without one.
+// The section "Onderwerp" of a Filter over messages (filterByChoices): every topic in alphabetical order, and "Zonder
+// onderwerp" for a message without one.
 export const buildTopicChoices = <Entry extends { topic: MessageTopic | null }>(): FilterChoiceSection<Entry> => ({
 	heading: 'Onderwerp',
 	items: [
-		...TOPICS.map((topic) => ({
+		...TOPICS.toSorted((first, second) => first.label.localeCompare(second.label)).map((topic) => ({
 			value: `topic-${topic.value}`,
 			label: topic.label,
 			matches: (entry: Entry) => entry.topic === topic.value,
