@@ -59,7 +59,6 @@ const buildStoryDashboard = (roles: InternalRole[]): DashboardValue => ({
 		},
 		rank: 'oyabun',
 		hasInternalRole: roles.length > 0,
-		canUseMail: true,
 		isWebDeveloper: roles.includes('web_developer'),
 	}),
 	own: {
@@ -101,7 +100,6 @@ const STORY_MEMBER_DASHBOARD: DashboardValue = {
 		},
 		rank: 'member',
 		hasInternalRole: false,
-		canUseMail: false,
 		isWebDeveloper: false,
 	}),
 	own: {

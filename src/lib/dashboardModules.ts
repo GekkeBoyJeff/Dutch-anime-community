@@ -168,18 +168,14 @@ export const RANK_LABELS: Record<Rank, string> = {
 	oyabun: 'Oyabun',
 };
 
-// Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank, the forms of
-// Berichten too), whether they hold an internal role, and what the rest of Berichten depends on: whether they may use
-// a mailbox and whether they are a web developer.
+// Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank, Berichten too),
+// whether they hold an internal role, and whether they are a web developer.
 export type Viewer = {
 	access: Record<ModuleKey, Access>;
 	rank: Rank;
 	// Whether they hold at least one internal role (editor, treasurer, web developer), which gives access on top of the
 	// rank.
 	hasInternalRole: boolean;
-	// Whether they may use at least one mailbox: one they hold while they are yakuza or higher, or every mailbox as a web
-	// developer.
-	canUseMail: boolean;
 	isWebDeveloper: boolean;
 };
 
@@ -227,6 +223,14 @@ export type ViewerMap = {
 // The site's forms are the Oyabun's alone, as private.can_use_forms() decides in the database. Bewerken on Berichten
 // does not give them: it means that someone may hold a mailbox.
 const canUseForms = (viewer: Viewer): boolean => viewer.rank === 'oyabun';
+
+// The ranks that may hold a mailbox of DAC, as private.may_hold_mailbox() decides in the database: yakuza and higher.
+const MAILBOX_HOLDER_RANKS: Rank[] = ['yakuza', 'head_yakuza', 'oyabun'];
+
+// "Mail" is for whoever may hold a mailbox, also before a web developer gave them one (the page then says so), and for
+// the web developers, who use every mailbox. The database shows each of them only the mail of the mailboxes they may
+// use.
+const canUseMail = (viewer: Viewer): boolean => viewer.isWebDeveloper || MAILBOX_HOLDER_RANKS.includes(viewer.rank);
 
 // The modules in menu order. Start, Cons and Apps have no pages. A module opens on its first page, so that page has the
 // module's url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static
@@ -375,9 +379,8 @@ export const MODULES: ModuleEntry[] = [
 		icon: 'mail',
 		description: 'De mail van een mailbox die ze houden',
 		url: FORMS_URL,
-		// Berichten opens for the forms (the Oyabun) and for the mail of a mailbox someone may use: one they hold, or
-		// every mailbox for a web developer. A member who holds no mailbox they may use does not see it in the menu.
-		getAccess: (viewer) => (canUseForms(viewer) || viewer.canUseMail ? 'edit' : 'none'),
+		// Berichten opens for the forms (the Oyabun) and for the mail: whoever may hold a mailbox, and the web developers.
+		getAccess: (viewer) => (canUseForms(viewer) || canUseMail(viewer) ? 'edit' : 'none'),
 		pages: [
 			{
 				label: 'Formulieren',
@@ -389,7 +392,7 @@ export const MODULES: ModuleEntry[] = [
 				label: 'Mail',
 				icon: 'mail',
 				url: MAIL_URL,
-				shows: (viewer) => viewer.canUseMail,
+				shows: canUseMail,
 			},
 			{
 				label: 'Mailboxen',
@@ -403,7 +406,7 @@ export const MODULES: ModuleEntry[] = [
 				icon: 'edit',
 				url: CLOSING_URL,
 				// Everyone who answers forms or mail has a closing under their answers.
-				shows: (viewer) => canUseForms(viewer) || viewer.canUseMail,
+				shows: (viewer) => canUseForms(viewer) || canUseMail(viewer),
 				// Below the desktop width Formulieren and Mail are the tabs, and their pages open it with a button.
 				isMenuOnly: true,
 			},
