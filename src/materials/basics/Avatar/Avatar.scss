@@ -5,7 +5,7 @@
 	inline-size: var(--avatar-size);
 	block-size: var(--avatar-size);
 	border-radius: $rounded-full;
-	box-shadow: 0 0 0 $avatar-ring $background;
+	box-shadow: 0 0 0 $avatar-ring var(--avatar-ring-color, #{$background});
 
 	.media {
 		--media-radius: #{$rounded-full};
@@ -22,8 +22,8 @@
 		inline-size: 100%;
 		block-size: 100%;
 		border-radius: $rounded-full;
-		background-color: $tag;
-		color: $color;
+		background-color: var(--avatar-fill, #{$tag});
+		color: var(--avatar-color, #{$color});
 		@include type(caption);
 	}
 

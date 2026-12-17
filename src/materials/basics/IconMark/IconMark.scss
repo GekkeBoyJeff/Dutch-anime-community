@@ -8,7 +8,7 @@
 	inline-size: var(--icon-mark-size);
 	block-size: var(--icon-mark-size);
 	border-radius: $rounded-full;
-	background-color: $tag;
+	background-color: var(--icon-mark-background, #{$tag});
 	color: $color;
 	font-size: 1.25rem;
 

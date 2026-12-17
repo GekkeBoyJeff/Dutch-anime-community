@@ -1,22 +1,23 @@
 // MessageConversation is an open conversation in "Berichten": on top its subject and the address it is with, whose click
-// shows who that is, whether a form was answered, the button to archive it and a ⋯ menu; under it all its mails, each
-// open, with what they sent on the left in white (a form of the site as a card of its questions, a mail with HTML as its
-// sender made it, MailHtml) and what DAC sent on the right in yellow, with who wrote it, where it went, its formatting,
-// closing and files, how far sending got and a way to send a refused one again; and the field to answer always at the
-// bottom (MessageComposer). Below the desktop width it is a page of its own, with the way back to the list above it.
-// "Formulieren" and "Mail" both show their conversations with it.
+// shows the member who has it, whether a form was answered, the button to archive it and a ⋯ menu; under it all its
+// mails, each open, with what they sent on the left in white (a form of the site as a card of its questions, a mail with
+// HTML as its sender made it, MailHtml) and what DAC sent on the right in yellow, with who wrote it, where it went, its
+// formatting, closing and files, how far sending got and a way to send a refused one again; and the field to answer
+// always at the bottom (MessageComposer). Below the desktop width it is a page of its own, with the way back to the list,
+// the button and the ⋯ menu above it. "Formulieren" and "Mail" both show their conversations with it.
 
 import { useState } from 'react';
 
 import type { MessageChange, MessageTarget } from '@/data/messages/messages';
 import { useResendAnswer, useSendReply } from '@/data/messages/messages';
 import { useOpenAttachment } from '@/data/messages/openAttachment';
-import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatFileSize } from '@/lib/formatFileSize';
+import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -26,7 +27,6 @@ import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
@@ -95,16 +95,14 @@ export type ConversationItem = {
 	key: string;
 	// The row of an answer, to send it again when the mail server refused it. Defaults to none: something they sent.
 	answerId?: number;
-	// Who wrote it: their name or address, "Jij", the name of someone else in the team who answered, or "DAC" when that
-	// is not known.
+	// Who wrote it: their name or address, the name of who in the team wrote an answer, or "DAC" when that is not known.
 	author: string;
 	// When it came in or was written, as ISO text.
 	at: string;
-	// How it came in, after the time ("via het formulier"). Defaults to none.
-	via?: string;
 	// The mailbox an answer went from, short ("info@"), on the line under its writer. Defaults to none.
 	from?: string;
-	// The address it went to, on the line under its writer. Defaults to none.
+	// The address it went to, on the line under its writer: of an answer who it is with, of a mail that came in DAC's
+	// mailbox, which below the desktop width shows short ("aan info@"). Defaults to none.
 	to?: string;
 	// The addresses it went to as a copy (Cc), after that. Defaults to none.
 	cc?: string[];
@@ -157,16 +155,13 @@ export type MessageConversationProps = {
 	// is always answered from contact@.
 	mailboxAddress?: string;
 	// The member whose site account has the address of who it is with, whom a click on the address shows. Defaults to
-	// none: no member has the address, which the click says.
+	// none: no member has the address, which is then only text.
 	member?: ConversationMember;
-	// How many conversations with the same address began before this one, which the click on the address shows when no
-	// member has it.
-	earlierContactCount: number;
-	// Whether a form was answered, as a tag beside the button ("Nog niet beantwoord", "Beantwoord"). Defaults to none:
-	// a mail conversation.
+	// Whether a form was answered, as a tag beside the button ("Nog niet beantwoord", "Beantwoord"); below the desktop
+	// width under the address. Defaults to none: a mail conversation.
 	tag?: TagProps;
-	// The button beside the head, "Archiveren" or "Terug naar de inbox" (buildConversationActions); on a phone its icon
-	// beside the ⋯ menu.
+	// The button beside the head, "Archiveren" or "Terug naar de inbox" (buildConversationActions); below the desktop
+	// width beside the way back, on a phone as its icon alone.
 	action: ButtonProps;
 	// What the ⋯ menu is called for a screen reader.
 	menuLabel: string;
@@ -189,12 +184,12 @@ const STATE_LABELS: Record<ConversationAnswerState, string> = {
 	undelivered: 'Niet bezorgd',
 };
 
-// The icon before it: a clock while it waits, two ticks once it went out, a warning while its delivery is delayed, an
-// error when it was refused or could not be delivered.
+// The icon before it: a clock while it waits, two ticks once it went out, a warning when it was refused or while its
+// delivery is delayed, an error when it could not be delivered.
 const STATE_ICONS: Record<ConversationAnswerState, IconName> = {
 	waiting: 'clock',
 	sent: 'check-check',
-	failed: 'error',
+	failed: 'warning',
 	delayed: 'warning',
 	undelivered: 'error',
 };
@@ -233,71 +228,57 @@ export const buildConversationActions = (
 };
 
 // The line under the writer of an open mail, where it went: of an answer "vanaf info@ · aan …", of a mail that came in
-// "aan … · cc …". Empty when it says neither.
-const formatRoute = (item: ConversationItem): string => {
+// "aan info@dutchanimecommunity.nl · cc …", with the mailbox short ("aan info@") where `isMailboxShort` asks it, below
+// the desktop width. Empty when it says neither.
+const formatRoute = (item: ConversationItem, isMailboxShort: boolean): string => {
+	const to = item.to && item.state === 'received' && isMailboxShort ? formatMailboxName(item.to) : item.to;
 	const parts = [
 		item.from && `vanaf ${item.from}`,
-		item.to && `aan ${item.to}`,
+		to && `aan ${to}`,
 		item.cc && item.cc.length > 0 && `cc ${item.cc.join(', ')}`,
 	];
 
 	return parts.filter(Boolean).join(' · ');
 };
 
-// What the click on the address it is with shows about them: of a member their Discord name, since when they are a
-// member and how often they came by the stand; of anyone else that they are not a member, and how often they were in
-// touch before.
-const buildContactFacts = (member: ConversationMember | undefined, earlierContactCount: number): Fact[] => {
-	if (member) {
-		return [
-			{
-				label: 'Discord',
-				value: `@${member.handle}`,
-			},
-			{
-				label: 'Lid sinds',
-				value: formatDate(member.memberSince, 'monthWithYear'),
-			},
-			{
-				label: 'Bij de stand',
-				value: `${member.standVisits} keer`,
-			},
-		];
-	}
-
-	return [
-		{
-			label: 'Lid',
-			value: 'Nee',
-		},
-		{
-			label: 'Eerder contact',
-			value: earlierContactCount === 0 ? 'Dit is het eerste' : `${earlierContactCount} keer`,
-		},
-	];
-};
+// What the click on the address it is with shows about the member who has it: their Discord name, since when they are
+// a member and how often they came by the stand.
+const buildMemberFacts = (member: ConversationMember): Fact[] => [
+	{
+		label: 'Discord',
+		value: `@${member.handle}`,
+	},
+	{
+		label: 'Lid sinds',
+		value: formatDate(member.memberSince, 'monthWithYear'),
+	},
+	{
+		label: 'Bij de stand',
+		value: `${member.standVisits} keer`,
+	},
+];
 
 type ConversationContactProps = {
-	// The name they gave, or their address when they gave none: the heading of what the click shows.
+	// The name they gave, or their address when they gave none, for a screen reader.
 	name: string;
 	// Their address, under the subject.
 	address: string;
-	// The member who has their address. Defaults to none.
+	// The member who has their address. Defaults to none: the address is only text.
 	member?: ConversationMember;
-	// How many conversations with their address began before this one.
-	earlierContactCount: number;
 };
 
-// The address it is with, under the subject. It is a button that shows who that is under it, on a phone in a sheet from
-// the bottom: the member who has the address, with the way to their dossier, or that no member has it.
+// The address it is with, under the subject. When a member has it, it is a button that shows who that is under it, on a
+// phone in a sheet from the bottom, with the way to their dossier.
 const ConversationContact = ({
 	name,
 	address,
 	member,
-	earlierContactCount,
 }: ConversationContactProps) => {
 	const [isContactOpen, setIsContactOpen] = useState(false);
-	const title = member?.name ?? name;
+
+	if (!member) {
+		return <p className="body is-small message-conversation-contact">{address}</p>;
+	}
 
 	return (
 		<p className="body is-small message-conversation-contact">
@@ -313,89 +294,60 @@ const ConversationContact = ({
 						{address}
 					</Interactive>
 				)}
-				title={title}
+				title={member.name}
 				text={address}
 				avatar={{
-					src: member?.avatar?.src,
-					name: title,
+					src: member.avatar?.src,
+					name: member.name,
 				}}
 				className="message-conversation-contact-panel"
 			>
 				<FactList
-					items={buildContactFacts(member, earlierContactCount)}
+					items={buildMemberFacts(member)}
 					variant="end-value"
 				/>
-				<p className="body is-caption message-conversation-contact-note">{member ? 'Gevonden via dit mailadres' : 'Geen lid gevonden met dit mailadres'}</p>
-				{member && (
-					<Button
-						value="Bekijk in Leden"
-						icon="user"
-						variant="outline"
-						size="small"
-						url={member.url}
-						isWide
-					/>
-				)}
+				<p className="body is-caption message-conversation-contact-note">Gevonden via dit mailadres</p>
+				<Button
+					value="Bekijk in Leden"
+					icon="user"
+					variant="outline"
+					size="small"
+					url={member.url}
+					isWide
+				/>
 			</Popover>
 		</p>
 	);
 };
 
-type ConversationHeadProps = {
-	// The subject.
-	title: string;
-	// The name of who it is with, or their address when they gave none.
-	name: string;
-	// Their address.
-	address: string;
-	// The member who has their address, whom a click on it shows. Defaults to none.
-	member?: ConversationMember;
-	// How many conversations with their address began before this one.
-	earlierContactCount: number;
-	// Whether it was answered, as a tag beside the button ("Nog niet beantwoord"). Defaults to none.
-	tag?: TagProps;
-	// The button beside the head, such as "Archiveren". Defaults to none.
-	action?: ButtonProps;
+type ConversationButtonsProps = {
+	// The button, such as "Archiveren".
+	action: ButtonProps;
+	// Shows the button as its icon alone, with its words for a screen reader: on a phone, where they do not fit.
+	isActionIconOnly: boolean;
 	// What the ⋯ menu is called for a screen reader.
 	menuLabel: string;
-	// The choices of the ⋯ menu. Defaults to none: on a phone the menu stands beside the way back instead.
-	menuItems?: MenuItem[];
+	// The choices of the ⋯ menu.
+	menuItems: MenuItem[];
 };
 
-// The head: the subject and the address it is with, and on the right the button and the ⋯ menu.
-const ConversationHead = ({
-	title,
-	name,
-	address,
-	member,
-	earlierContactCount,
+// The button and the ⋯ menu: beside the head on a computer, beside the way back below the desktop width.
+const ConversationButtons = ({
 	action,
+	isActionIconOnly,
 	menuLabel,
 	menuItems,
-	tag,
-}: ConversationHeadProps) => (
-	<div className="message-conversation-head">
-		<div className="message-conversation-heading">
-			<Title
-				text={title}
-				size={3}
-				element="h2"
-			/>
-			<ConversationContact
-				name={name}
-				address={address}
-				member={member}
-				earlierContactCount={earlierContactCount}
-			/>
-		</div>
-		{tag && <Tag {...tag} />}
-		{action && <Button {...action} />}
-		{menuItems && (
-			<Menu
-				triggerLabel={menuLabel}
-				items={menuItems}
-			/>
-		)}
+}: ConversationButtonsProps) => (
+	<div className="message-conversation-buttons">
+		<Button
+			{...action}
+			value={isActionIconOnly ? '' : action.value}
+			ariaLabel={isActionIconOnly ? action.value : undefined}
+		/>
+		<Menu
+			triggerLabel={menuLabel}
+			items={menuItems}
+		/>
 	</div>
 );
 
@@ -474,14 +426,14 @@ const ConversationFormCard = ({
 	<div className="message-conversation-form">
 		<div className="message-conversation-form-head">
 			<IconMark
-				icon="file"
+				icon="clipboard"
 				size="s"
 				tone="muted"
 				shape="square"
 			/>
 			<div className="message-conversation-form-name">
 				<p className="body is-small message-conversation-form-title">{`Formulier ${form.name}`}</p>
-				<p className="body is-caption message-conversation-form-when">{`Ingevuld op ${form.page} · ${formatWhen(at, 'dayTime')}`}</p>
+				<p className="body is-caption message-conversation-form-when">{`Ingevuld op ${form.page} · ${formatWhen(at, 'dayTime').toLowerCase()}`}</p>
 			</div>
 		</div>
 		{form.notice && (
@@ -489,11 +441,12 @@ const ConversationFormCard = ({
 				<Icon name="info" />
 				<p className="body is-caption message-conversation-form-notice-text">{form.notice.text}</p>
 				{form.notice.action && (
-					<Link
+					<Button
 						value={form.notice.action.value}
 						url={form.notice.action.url}
-						icon="arrow-up-right"
+						icon="external-link"
 						iconPosition="end"
+						variant="text-strong"
 					/>
 				)}
 			</div>
@@ -508,11 +461,16 @@ const ConversationFormCard = ({
 type ConversationMailProps = {
 	// The mail.
 	item: ConversationItem;
+	// Shows the mailbox a mail came in at short on the line under its writer ("aan info@"), below the desktop width.
+	isMailboxShort: boolean;
 };
 
 // One mail, as a card: its writer and where it went, how far sending got and when, what it says, its closing and files,
 // and what went wrong.
-const ConversationMail = ({ item }: ConversationMailProps) => {
+const ConversationMail = ({
+	item,
+	isMailboxShort,
+}: ConversationMailProps) => {
 	const files = useOpenAttachment();
 
 	if (item.form) {
@@ -525,23 +483,23 @@ const ConversationMail = ({ item }: ConversationMailProps) => {
 	}
 
 	const fileCount = item.attachments?.length ?? 0;
-	const route = formatRoute(item);
+	const route = formatRoute(item, isMailboxShort);
 
 	return (
 		<div className="message-conversation-mail">
 			<div className="message-conversation-mail-head">
 				<Avatar
 					name={item.author}
-					size={32}
+					size={40}
 				/>
 				<div className="message-conversation-mail-from">
 					<p className="body is-small message-conversation-author">{item.author}</p>
 					{route && <p className="body is-caption message-conversation-route">{route}</p>}
 				</div>
-				{item.state !== 'received' && <ConversationStatus state={item.state} />}
-				<span className="body is-caption message-conversation-when">
-					{[formatWhen(item.at, 'dayTime'), item.via].filter(Boolean).join(' · ')}
-				</span>
+				<div className="message-conversation-mail-meta">
+					{item.state !== 'received' && <ConversationStatus state={item.state} />}
+					<span className="body is-caption message-conversation-when">{formatWhen(item.at, 'dayTime')}</span>
+				</div>
 			</div>
 			{item.html && (
 				<Content
@@ -561,6 +519,7 @@ const ConversationMail = ({ item }: ConversationMailProps) => {
 				<Content
 					value={item.closing}
 					size="standard"
+					className="message-conversation-closing"
 				/>
 			)}
 			{fileCount > 0 && (
@@ -583,25 +542,33 @@ const ConversationMail = ({ item }: ConversationMailProps) => {
 type ConversationMailsProps = {
 	// The mails, oldest first.
 	items: ConversationItem[];
+	// Shows the mailbox a mail came in at short, below the desktop width.
+	isMailboxShort: boolean;
 };
 
 // The mails, oldest first, each open: what they sent on the left in white, what DAC sent on the right in yellow.
-const ConversationMails = ({ items }: ConversationMailsProps) => (
+const ConversationMails = ({
+	items,
+	isMailboxShort,
+}: ConversationMailsProps) => (
 	<ol className="message-conversation-items">
 		{items.map((item) => (
 			<li
 				key={item.key}
 				className={classNames('message-conversation-item', item.state !== 'received' && 'is-answer')}
 			>
-				<ConversationMail item={item} />
+				<ConversationMail
+					item={item}
+					isMailboxShort={isMailboxShort}
+				/>
 			</li>
 		))}
 	</ol>
 );
 
 // The chat lays out from its end (column-reverse), so it opens at the newest mail, right above the field, and a new
-// answer appears there; older ones scroll up. On a phone the button beside the head, as its icon alone, and the ⋯ menu
-// stand at the right of the way back, where they would not fit beside the subject.
+// answer appears there; older ones scroll up. A conversation shorter than the chat stands at its top. Below the desktop
+// width the way back, the button and the ⋯ menu stand in a row above the head, and the tag of a form under its address.
 const MessageConversation = ({
 	back,
 	title,
@@ -609,7 +576,6 @@ const MessageConversation = ({
 	contactAddress,
 	mailboxAddress,
 	member,
-	earlierContactCount,
 	action,
 	menuLabel,
 	menuItems,
@@ -619,6 +585,7 @@ const MessageConversation = ({
 	tag,
 }: MessageConversationProps) => {
 	const { own } = useDashboard();
+	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const sendReply = useSendReply();
 
@@ -627,41 +594,53 @@ const MessageConversation = ({
 			className="message-conversation"
 			aria-label={title}
 		>
-			<div className="message-conversation-back">
-				<Button
-					value={back.value}
-					url={back.url}
-					icon="arrow-left"
-					variant="outline"
-				/>
-				{isPhone && (
-					<div className="message-conversation-back-actions">
-						<Button
-							{...action}
-							value=""
-							ariaLabel={action.value}
-						/>
-						<Menu
-							triggerLabel={menuLabel}
-							items={menuItems}
-						/>
-					</div>
-				)}
-			</div>
+			{isBelowDesktop && (
+				<div className="message-conversation-back">
+					<Button
+						value={back.value}
+						url={back.url}
+						icon="chevron-left"
+						iconPosition="start"
+						variant="outline"
+					/>
+					<ConversationButtons
+						action={action}
+						isActionIconOnly={isPhone}
+						menuLabel={menuLabel}
+						menuItems={menuItems}
+					/>
+				</div>
+			)}
 			<div className="message-conversation-box">
-				<ConversationHead
-					title={title}
-					name={contactName ?? contactAddress}
-					address={contactAddress}
-					member={member}
-					earlierContactCount={earlierContactCount}
-					tag={tag}
-					action={isPhone ? undefined : action}
-					menuLabel={menuLabel}
-					menuItems={isPhone ? undefined : menuItems}
-				/>
+				<div className="message-conversation-head">
+					<div className="message-conversation-heading">
+						<Title
+							text={title}
+							size={3}
+							element="h2"
+						/>
+						<ConversationContact
+							name={contactName ?? contactAddress}
+							address={contactAddress}
+							member={member}
+						/>
+						{isBelowDesktop && tag && <Tag {...tag} />}
+					</div>
+					{!isBelowDesktop && tag && <Tag {...tag} />}
+					{!isBelowDesktop && (
+						<ConversationButtons
+							action={action}
+							isActionIconOnly={false}
+							menuLabel={menuLabel}
+							menuItems={menuItems}
+						/>
+					)}
+				</div>
 				<div className="message-conversation-chat">
-					<ConversationMails items={items} />
+					<ConversationMails
+						items={items}
+						isMailboxShort={isBelowDesktop}
+					/>
 				</div>
 				<MessageComposer
 					to={[{
