@@ -1,10 +1,10 @@
-// MessageConversation is an open conversation in "Berichten", as a chat: on top what it is and where it came in, its
-// subject and who it is with, whose name shows who that is, the button to archive it and a ⋯ menu; under it the chat,
-// which opens at its newest message, with what they sent on the left (a mail with HTML as its sender made it, MailHtml)
-// and the answers of DAC on the right, with who wrote them, their formatting and files, how far sending got and a way to
-// send a refused one again; and the field to answer always at the bottom (MessageAnswerField). Below the desktop width
-// it is a page of its own, with the way back to the list above it. "Formulieren" and "Mail" both show their
-// conversations with it.
+// MessageConversation is an open conversation in "Berichten": on top its subject and the address it is with, whose click
+// shows who that is, the button to archive it and a ⋯ menu; under it its mails, the newest open and every earlier one
+// folded to one line that opens it, with what they sent on the left in white (a mail with HTML as its sender made it,
+// MailHtml) and what DAC sent on the right in yellow, with who wrote it, where it went, its formatting, closing and
+// files, how far sending got and a way to send a refused one again; and the field to answer always at the bottom
+// (MessageAnswerField). Below the desktop width it is a page of its own, with the way back to the list above it.
+// "Formulieren" and "Mail" both show their conversations with it.
 
 import { useState } from 'react';
 
@@ -16,7 +16,6 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatFileSize } from '@/lib/formatFileSize';
-import type { MessageTopic } from '@/lib/messages/messageTopics';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -33,7 +32,6 @@ import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Popover from '@/materials/components/Popover/Popover';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
 import FileList from '@/materials/dashboard/FileList/FileList';
-import { TopicTag } from '@/materials/dashboard/MessageList/MessageList';
 import MailHtml from '@/materials/dashboard/messages/MailHtml/MailHtml';
 import type { MailHtmlProps } from '@/materials/dashboard/messages/MailHtml/MailHtml';
 import MessageAnswerField from '@/materials/dashboard/messages/MessageAnswerField/MessageAnswerField';
@@ -59,32 +57,40 @@ export type ConversationAttachment = {
 // server further on may report that it could not deliver it yet, or at all.
 type ConversationAnswerState = 'waiting' | 'sent' | 'failed' | 'delayed' | 'undelivered';
 
-// What a bubble is: something they sent, or an answer of DAC and how far sending it got.
+// What a mail is: something they sent, or an answer of DAC and how far sending it got.
 export type ConversationItemState = 'received' | ConversationAnswerState;
 
-// One bubble of the conversation.
+// One mail of the conversation.
 export type ConversationItem = {
 	// Unique in the conversation.
 	key: string;
 	// The row of an answer, to send it again when the mail server refused it. Defaults to none: something they sent.
 	answerId?: number;
-	// Who wrote it, under the bubble: their name or address, "Jij", the name of someone else in the team who answered,
-	// or "DAC" when that is not known.
+	// Who wrote it: their name or address, "Jij", the name of someone else in the team who answered, or "DAC" when that
+	// is not known.
 	author: string;
 	// When it came in or was written, as ISO text.
 	at: string;
-	// How it came in, after the time under the bubble ("via het formulier"). Defaults to none.
+	// How it came in, after the time ("via het formulier"). Defaults to none.
 	via?: string;
+	// The mailbox an answer went from, short ("info@"), on the line under its writer. Defaults to none.
+	from?: string;
+	// The address it went to, on the line under its writer. Defaults to none.
+	to?: string;
+	// The addresses it went to as a copy (Cc), after that. Defaults to none.
+	cc?: string[];
 	// What they or DAC wrote, as typed.
 	text: string;
 	// What DAC wrote with its bold, italic and links, shown in place of the text. Defaults to none: the text as typed.
 	html?: string;
+	// The closing under an answer, as it went out, a little HTML. Defaults to none.
+	closing?: string;
 	// A mail that came in with HTML, shown as its sender made it in place of the text. Defaults to none: the text as
 	// typed.
 	mailHtml?: MailHtmlProps;
 	// Something they sent sits on the left; an answer sits on the right and says how far sending got.
 	state: ConversationItemState;
-	// Why an answer was not delivered yet or at all, as the mail server said it, after its state. Defaults to none.
+	// Why an answer was not delivered yet or at all, as the mail server said it, under the answer. Defaults to none.
 	stateReason?: string;
 	// The fields of a form, above its message. Defaults to none.
 	facts?: Fact[];
@@ -94,7 +100,7 @@ export type ConversationItem = {
 
 // The member whose site account has the mail address of who it is with.
 export type ConversationMember = {
-	// Their name in Leden, the heading of what the click on the name shows.
+	// Their name in Leden, the heading of what the click on the address shows.
 	name: string;
 	// Their face. Defaults to none: the letters of their name.
 	avatar?: AvatarProps;
@@ -111,35 +117,29 @@ export type ConversationMember = {
 export type MessageConversationProps = {
 	// The way back to the list below the desktop width: its words ("Formulieren") and the list's address.
 	back: SectionHeadLink;
-	// Its topic, as a tag at the start of the line on top. Null when it has none.
-	topic: MessageTopic | null;
-	// Where it came in: "Formulier op /contact", or "Mail op" and the address of the mailbox.
-	place: string;
-	// When it was put in the archive, as ISO text: the line on top then ends in "gearchiveerd op" and the day. Defaults
-	// to none: it is in the inbox.
-	archivedAt?: string;
 	// The subject: the title, and the conversation's name for a screen reader.
 	title: string;
-	// The name of who it is with, before their address under the subject. Defaults to none: only the address.
+	// The name of who it is with, which the click on their address shows. Defaults to none: only the address.
 	contactName?: string;
 	// The address of who it is with, where an answer goes.
 	contactAddress: string;
 	// The address of the mailbox a mail is answered from, which the answer field names. Defaults to none: a form, which
 	// is always answered from contact@.
 	mailboxAddress?: string;
-	// The member whose site account has the address of who it is with: their face stands before the name under the
-	// subject, and a click on the name shows them. Defaults to none: no member has the address, which the click says.
+	// The member whose site account has the address of who it is with, whom a click on the address shows. Defaults to
+	// none: no member has the address, which the click says.
 	member?: ConversationMember;
-	// How many conversations with the same address began before this one, which the click on the name shows when no
+	// How many conversations with the same address began before this one, which the click on the address shows when no
 	// member has it.
 	earlierContactCount: number;
-	// The button beside the head, "Archiveren" or "Terug naar de inbox" (buildConversationActions). Defaults to none.
-	action?: ButtonProps;
+	// The button beside the head, "Archiveren" or "Terug naar de inbox" (buildConversationActions); on a phone its icon
+	// beside the ⋯ menu.
+	action: ButtonProps;
 	// What the ⋯ menu is called for a screen reader.
 	menuLabel: string;
 	// The choices of the ⋯ menu, such as "Markeren als ongelezen" (buildConversationActions).
 	menuItems: MenuItem[];
-	// The bubbles, oldest first.
+	// The mails, oldest first.
 	items: ConversationItem[];
 	// What an answer goes to; the field sends it itself.
 	target: MessageTarget;
@@ -166,16 +166,15 @@ const STATE_ICONS: Record<ConversationAnswerState, IconName> = {
 
 // The button beside the head and the items of the ⋯ menu, as buildConversationActions makes them.
 export type ConversationActions = {
-	action?: ButtonProps;
+	action: ButtonProps;
 	menuItems: MenuItem[];
 };
 
 // The button and the ⋯ menu that a form and a mail conversation share: "Archiveren" (or "Terug naar de inbox" in the
-// archive) as a button beside the head, and "Markeren als ongelezen" in the ⋯ menu. A phone has no room for the button,
-// so there both are in the ⋯ menu. The page saves the change on its own rows and adds its own items after these.
+// archive) as a button beside the head, and "Markeren als ongelezen" in the ⋯ menu. The page saves the change on its own
+// rows and adds its own items after these.
 export const buildConversationActions = (
 	isArchived: boolean,
-	isPhone: boolean,
 	onChange: (change: MessageChange) => void,
 ): ConversationActions => {
 	const unreadItem: MenuItem = {
@@ -186,19 +185,6 @@ export const buildConversationActions = (
 	const archiveChange: MessageChange = isArchived ? 'unarchive' : 'archive';
 	const archiveLabel = isArchived ? 'Terug naar de inbox' : 'Archiveren';
 	const archiveIcon: IconName = isArchived ? 'arrow-left' : 'archive';
-
-	if (isPhone) {
-		return {
-			menuItems: [
-				unreadItem,
-				{
-					label: archiveLabel,
-					icon: archiveIcon,
-					onClick: () => onChange(archiveChange),
-				},
-			],
-		};
-	}
 
 	return {
 		action: {
@@ -211,15 +197,22 @@ export const buildConversationActions = (
 	};
 };
 
-// The line under a bubble before how far sending got: who wrote it and when, and how it came in. An answer's line goes
-// on with its status, so it ends in a dot.
-const formatItemMeta = (item: ConversationItem): string => {
-	const meta = [item.author, formatDate(item.at, 'time'), item.via].filter(Boolean).join(' · ');
+// The line under the writer of an open mail, where it went: of an answer "vanaf info@ · aan …", of a mail that came in
+// "aan … · cc …". Empty when it says neither.
+const formatRoute = (item: ConversationItem): string => {
+	const parts = [
+		item.from && `vanaf ${item.from}`,
+		item.to && `aan ${item.to}`,
+		item.cc && item.cc.length > 0 && `cc ${item.cc.join(', ')}`,
+	];
 
-	return item.state === 'received' ? meta : `${meta} ·`;
+	return parts.filter(Boolean).join(' · ');
 };
 
-// What the click on the name of who it is with shows about them: of a member their Discord name, since when they are a
+// The start of a mail on its folded line: its text on one line.
+const getMailPreview = (item: ConversationItem): string => item.text.replace(/\s+/g, ' ').trim();
+
+// What the click on the address it is with shows about them: of a member their Discord name, since when they are a
 // member and how often they came by the stand; of anyone else that they are not a member, and how often they were in
 // touch before.
 const buildContactFacts = (member: ConversationMember | undefined, earlierContactCount: number): Fact[] => {
@@ -253,19 +246,18 @@ const buildContactFacts = (member: ConversationMember | undefined, earlierContac
 };
 
 type ConversationContactProps = {
-	// The name they gave, or their address when they gave none.
+	// The name they gave, or their address when they gave none: the heading of what the click shows.
 	name: string;
-	// Their address, after the name; undefined when the name is the address.
-	address?: string;
+	// Their address, under the subject.
+	address: string;
 	// The member who has their address. Defaults to none.
 	member?: ConversationMember;
 	// How many conversations with their address began before this one.
 	earlierContactCount: number;
 };
 
-// Who it is with, under the subject: their face and name, then their address. The name is a button that shows who it
-// is under it, on a phone in a sheet from the bottom: the member who has their mail address, with the way to their
-// dossier, or that no member has it.
+// The address it is with, under the subject. It is a button that shows who that is under it, on a phone in a sheet from
+// the bottom: the member who has the address, with the way to their dossier, or that no member has it.
 const ConversationContact = ({
 	name,
 	address,
@@ -286,17 +278,11 @@ const ConversationContact = ({
 						ariaLabel={`Wie is ${name}`}
 						ariaExpanded={isContactOpen}
 					>
-						<Avatar
-							src={member?.avatar?.src}
-							name={name}
-							size={24}
-						/>
-						<span className="message-conversation-name">{name}</span>
-						<Icon name="chevron-down" />
+						{address}
 					</Interactive>
 				)}
 				title={title}
-				text={address ?? name}
+				text={address}
 				avatar={{
 					src: member?.avatar?.src,
 					name: title,
@@ -319,23 +305,18 @@ const ConversationContact = ({
 					/>
 				)}
 			</Popover>
-			{address && <span>· {address}</span>}
 		</p>
 	);
 };
 
 type ConversationHeadProps = {
-	// Its topic, as a tag at the start of the line on top. Null when it has none.
-	topic: MessageTopic | null;
-	// Where it came in, and when it went into the archive.
-	place: string;
 	// The subject.
 	title: string;
 	// The name of who it is with, or their address when they gave none.
 	name: string;
-	// Their address, after the name; undefined when the name is the address.
-	address?: string;
-	// The member who has their address, whom a click on the name shows. Defaults to none.
+	// Their address.
+	address: string;
+	// The member who has their address, whom a click on it shows. Defaults to none.
 	member?: ConversationMember;
 	// How many conversations with their address began before this one.
 	earlierContactCount: number;
@@ -347,11 +328,8 @@ type ConversationHeadProps = {
 	menuItems?: MenuItem[];
 };
 
-// The head: what the conversation is about and where it came in, its subject and who it is with, and on the right the
-// button and the ⋯ menu.
+// The head: the subject and the address it is with, and on the right the button and the ⋯ menu.
 const ConversationHead = ({
-	topic,
-	place,
 	title,
 	name,
 	address,
@@ -363,10 +341,6 @@ const ConversationHead = ({
 }: ConversationHeadProps) => (
 	<div className="message-conversation-head">
 		<div className="message-conversation-heading">
-			<p className="body is-small message-conversation-place">
-				{topic && <TopicTag topic={topic} />}
-				<span>{place}</span>
-			</p>
 			<Title
 				text={title}
 				size={3}
@@ -394,9 +368,9 @@ type ConversationResendProps = {
 	answerId: number;
 };
 
-// "Opnieuw versturen" after the line of an answer the mail server refused. Once that is saved the conversation loads
-// again and the line says "Wordt verstuurd", until mail-sync has sent it: within seconds, or at the next minute when a
-// run is still busy with its mailbox.
+// "Opnieuw versturen" beside why an answer was refused. Once that is saved the conversation loads again and its state
+// says "Wordt verstuurd", until mail-sync has sent it: within seconds, or at the next minute when a run is still busy
+// with its mailbox.
 const ConversationResend = ({ answerId }: ConversationResendProps) => {
 	const resendAnswer = useResendAnswer();
 
@@ -404,93 +378,186 @@ const ConversationResend = ({ answerId }: ConversationResendProps) => {
 		<Button
 			value="Opnieuw versturen"
 			icon="rotate"
-			variant="secondary"
+			iconPosition="start"
+			variant="outline"
+			size="compact"
 			isPending={resendAnswer.isPending}
 			onClick={() => resendAnswer.mutate(answerId)}
 		/>
 	);
 };
 
-type ConversationBubblesProps = {
-	// The bubbles, oldest first.
+type ConversationStatusProps = {
+	// How far sending the answer got.
+	state: ConversationAnswerState;
+};
+
+// How far sending an answer got, with its icon, in the colour of how it went.
+const ConversationStatus = ({ state }: ConversationStatusProps) => (
+	<span className={classNames('body is-caption message-conversation-status', `is-${state}`)}>
+		<Icon name={STATE_ICONS[state]} />
+		{STATE_LABELS[state]}
+	</span>
+);
+
+type ConversationProblemProps = {
+	// The answer that did not go out, or did not arrive yet or at all.
+	item: ConversationItem;
+};
+
+// Under an answer that did not get through: why, and for one the mail server refused, the way to send it again. The
+// server's own words for a delivery that is late or failed; a refusal names the mailbox whose server refused it.
+const ConversationProblem = ({ item }: ConversationProblemProps) => {
+	const reason = item.state === 'failed' ? `De mailserver van ${item.from ?? 'DAC'} weigerde de mail.` : item.stateReason;
+
+	if (!reason) {
+		return null;
+	}
+
+	return (
+		<div className="message-conversation-problem">
+			<p className={classNames('body is-caption message-conversation-reason', `is-${item.state}`)}>{reason}</p>
+			{item.state === 'failed' && item.answerId !== undefined && <ConversationResend answerId={item.answerId} />}
+		</div>
+	);
+};
+
+type ConversationMailProps = {
+	// The mail.
+	item: ConversationItem;
+	// Whether it shows whole; otherwise it is one line that opens it.
+	isOpen: boolean;
+	// Called when its folded line is pressed.
+	onOpen: () => void;
+};
+
+// One mail: folded, a line with its writer, its start, how many files it has, how far sending got and when, which opens
+// it; open, a card with its writer and where it went, how far sending got and when, what it says, its closing and
+// files, and what went wrong.
+const ConversationMail = ({
+	item,
+	isOpen,
+	onOpen,
+}: ConversationMailProps) => {
+	const fileCount = item.attachments?.length ?? 0;
+	const route = formatRoute(item);
+
+	if (!isOpen) {
+		return (
+			<Interactive
+				className="message-conversation-fold"
+				ariaExpanded={false}
+				onClick={onOpen}
+			>
+				<Avatar
+					name={item.author}
+					size={24}
+				/>
+				<span className="body is-small message-conversation-author">{item.author}</span>
+				<span className="body is-small message-conversation-preview">{getMailPreview(item)}</span>
+				{fileCount > 0 && (
+					<span className="body is-caption message-conversation-file-count">
+						<Icon name="paperclip" />
+						{fileCount}
+					</span>
+				)}
+				{item.state !== 'received' && <ConversationStatus state={item.state} />}
+				<span className="body is-caption message-conversation-when">{formatWhen(item.at, 'time')}</span>
+			</Interactive>
+		);
+	}
+
+	return (
+		<div className="message-conversation-mail">
+			<div className="message-conversation-mail-head">
+				<Avatar
+					name={item.author}
+					size={32}
+				/>
+				<div className="message-conversation-mail-from">
+					<p className="body is-small message-conversation-author">{item.author}</p>
+					{route && <p className="body is-caption message-conversation-route">{route}</p>}
+				</div>
+				{item.state !== 'received' && <ConversationStatus state={item.state} />}
+				<span className="body is-caption message-conversation-when">
+					{[formatWhen(item.at, 'dayTime'), item.via].filter(Boolean).join(' · ')}
+				</span>
+			</div>
+			{item.facts && item.facts.length > 0 && (
+				<FactList
+					items={item.facts}
+					variant="strong-value"
+				/>
+			)}
+			{item.html && (
+				<Content
+					value={item.html}
+					size="standard"
+				/>
+			)}
+			{item.mailHtml && (
+				<MailHtml
+					mailId={item.mailHtml.mailId}
+					html={item.mailHtml.html}
+					pictures={item.mailHtml.pictures}
+				/>
+			)}
+			{!item.html && !item.mailHtml && item.text && <p className="body message-conversation-text">{item.text}</p>}
+			{item.closing && (
+				<Content
+					value={item.closing}
+					size="standard"
+				/>
+			)}
+			{fileCount > 0 && (
+				<FileList
+					items={(item.attachments ?? []).map((attachment) => ({
+						key: String(attachment.id),
+						name: attachment.file_name,
+						sub: formatFileSize(attachment.size_bytes),
+						onOpen: () => openAttachment(attachment),
+					}))}
+				/>
+			)}
+			<ConversationProblem item={item} />
+		</div>
+	);
+};
+
+type ConversationMailsProps = {
+	// The mails, oldest first.
 	items: ConversationItem[];
 };
 
-// The bubbles: what they sent on the left, the answers on the right in the dark, and the day above the first bubble of
-// every day.
-const ConversationBubbles = ({ items }: ConversationBubblesProps) => {
-	const days = items.map((item) => formatWhen(item.at, 'longDay'));
+// The mails, oldest first: what they sent on the left in white, what DAC sent on the right in yellow. One shows whole,
+// the newest until another's line is pressed. The conversation draws it again with the key of its newest mail, so a mail
+// that comes in or goes out after that shows whole again.
+const ConversationMails = ({ items }: ConversationMailsProps) => {
+	const [openKey, setOpenKey] = useState(items.at(-1)?.key);
 
 	return (
 		<ol className="message-conversation-items">
-			{items.map((item, index) => (
+			{items.map((item) => (
 				<li
 					key={item.key}
 					className={classNames('message-conversation-item', item.state !== 'received' && 'is-answer')}
 				>
-					{days[index] !== days[index - 1] && (
-						<p className="body is-caption message-conversation-day">{days[index]}</p>
-					)}
-					<div
-						className={classNames('message-conversation-bubble', (item.state === 'failed' || item.state === 'undelivered') && 'is-failed')}
-						data-colorset={item.state === 'received' ? undefined : 'dark'}
-					>
-						{item.facts && item.facts.length > 0 && (
-							<FactList
-								items={item.facts}
-								variant="strong-value"
-							/>
-						)}
-						{item.html && (
-							<Content
-								value={item.html}
-								size="standard"
-							/>
-						)}
-						{item.mailHtml && (
-							<MailHtml
-								mailId={item.mailHtml.mailId}
-								html={item.mailHtml.html}
-								pictures={item.mailHtml.pictures}
-							/>
-						)}
-						{!item.html && !item.mailHtml && item.text && <p className="body message-conversation-text">{item.text}</p>}
-						{item.attachments && item.attachments.length > 0 && (
-							<FileList
-								items={item.attachments.map((attachment) => ({
-									key: String(attachment.id),
-									name: attachment.file_name,
-									sub: formatFileSize(attachment.size_bytes),
-									onOpen: () => openAttachment(attachment),
-								}))}
-							/>
-						)}
-					</div>
-					<p className="body is-caption message-conversation-meta">
-						{formatItemMeta(item)}
-						{item.state !== 'received' && (
-							<span className={classNames('message-conversation-status', `is-${item.state}`)}>
-								<Icon name={STATE_ICONS[item.state]} />
-								{STATE_LABELS[item.state]}
-							</span>
-						)}
-						{item.stateReason && <span className="message-conversation-reason">{item.stateReason}</span>}
-						{item.state === 'failed' && item.answerId !== undefined && <ConversationResend answerId={item.answerId} />}
-					</p>
+					<ConversationMail
+						item={item}
+						isOpen={item.key === openKey}
+						onOpen={() => setOpenKey(item.key)}
+					/>
 				</li>
 			))}
 		</ol>
 	);
 };
 
-// The chat lays out from its end (column-reverse), so it opens at the newest message, right above the field, and a new
-// answer appears there; older ones scroll up. On a phone the ⋯ menu stands at the right of the way back, where the
-// button beside the head would not fit.
+// The chat lays out from its end (column-reverse), so it opens at the newest mail, right above the field, and a new
+// answer appears there; older ones scroll up. On a phone the button beside the head, as its icon alone, and the ⋯ menu
+// stand at the right of the way back, where they would not fit beside the subject.
 const MessageConversation = ({
 	back,
-	topic,
-	place,
-	archivedAt,
 	title,
 	contactName,
 	contactAddress,
@@ -518,27 +585,35 @@ const MessageConversation = ({
 					variant="outline"
 				/>
 				{isPhone && (
-					<Menu
-						triggerLabel={menuLabel}
-						items={menuItems}
-					/>
+					<div className="message-conversation-back-actions">
+						<Button
+							{...action}
+							value=""
+							ariaLabel={action.value}
+						/>
+						<Menu
+							triggerLabel={menuLabel}
+							items={menuItems}
+						/>
+					</div>
 				)}
 			</div>
 			<div className="message-conversation-box">
 				<ConversationHead
-					topic={topic}
-					place={archivedAt ? `${place} · gearchiveerd op ${formatDate(archivedAt, 'shortDay')}` : place}
 					title={title}
 					name={contactName ?? contactAddress}
-					address={contactName ? contactAddress : undefined}
+					address={contactAddress}
 					member={member}
 					earlierContactCount={earlierContactCount}
-					action={action}
+					action={isPhone ? undefined : action}
 					menuLabel={menuLabel}
 					menuItems={isPhone ? undefined : menuItems}
 				/>
 				<div className="message-conversation-chat">
-					<ConversationBubbles items={items} />
+					<ConversationMails
+						key={items.at(-1)?.key}
+						items={items}
+					/>
 				</div>
 				<MessageAnswerField
 					target={target}

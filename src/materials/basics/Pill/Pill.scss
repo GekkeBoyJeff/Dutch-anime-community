@@ -18,6 +18,12 @@
 		color: $color-tertiary;
 	}
 
+	&.is-icon-end {
+		.icon {
+			margin-inline: spacing(s) 0;
+		}
+	}
+
 	.pill-count {
 		margin-inline-start: spacing(s);
 		color: $color-tertiary;

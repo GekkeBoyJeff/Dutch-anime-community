@@ -1,4 +1,4 @@
-// SegmentedControl is a few choices of which one is chosen ("Alles 6 · Help mee 1 · Partners 1"): one track with the
+// SegmentedControl is a few choices of which one is chosen ("Alles 15 · Staff 10 · Met warn 3"): one track with the
 // chosen one white on it, or a row of Pills with the chosen one in ink. It is the dashboard's one control for filtering
 // a list, for switching between days and for one choice out of a few, so such a choice always looks the same.
 
@@ -10,7 +10,7 @@ import Pill from '@/materials/basics/Pill/Pill';
 
 // One choice in the control.
 export type SegmentedControlItem<Value extends string> = {
-	// What the parent knows the choice by ('all', 'help_mee', 'Zaterdag').
+	// What the parent knows the choice by ('all', 'staff', 'Zaterdag').
 	value: Value;
 	// The visible word ("Alles").
 	label: string;
@@ -21,9 +21,6 @@ export type SegmentedControlItem<Value extends string> = {
 	sub?: string;
 	// An icon before the word. Defaults to none.
 	icon?: IconName;
-	// Sets the choice apart at the far end of a row of pills, such as "Archief" after the topics; on a phone it follows
-	// the others. Defaults to false.
-	isApart?: boolean;
 };
 
 export type SegmentedControlProps<Value extends string> = {
@@ -31,7 +28,7 @@ export type SegmentedControlProps<Value extends string> = {
 	items: SegmentedControlItem<Value>[];
 	// The value of the chosen item.
 	value: Value;
-	// The name a screen reader reads for the group ("Welke formulieren", "Dag").
+	// The name a screen reader reads for the group ("Welke leden", "Dag").
 	ariaLabel: string;
 	// Called with the value of the item that was pressed.
 	onValueChange: (value: Value) => void;
@@ -94,7 +91,6 @@ const SegmentedControl = <Value extends string>({
 							isCountApart
 							isActive={isChosen}
 							disabled={disabled}
-							className={item.isApart ? 'is-apart' : undefined}
 							onClick={() => onValueChange(item.value)}
 						/>
 					);

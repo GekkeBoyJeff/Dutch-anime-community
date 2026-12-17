@@ -24,6 +24,7 @@ import '@/materials/dashboard/MessageList/MessageList.scss';
 import '@/materials/dashboard/MoneyList/MoneyList.scss';
 import '@/materials/dashboard/SegmentedControl/SegmentedControl.scss';
 import '@/materials/dashboard/FilterBar/FilterBar.scss';
+import '@/materials/dashboard/FilterMenu/FilterMenu.scss';
 import '@/materials/dashboard/NotificationList/NotificationList.scss';
 import '@/materials/dashboard/NumberTile/NumberTile.scss';
 import '@/materials/dashboard/FileList/FileList.scss';

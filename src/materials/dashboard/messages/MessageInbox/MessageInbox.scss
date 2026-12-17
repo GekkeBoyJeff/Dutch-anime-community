@@ -6,7 +6,7 @@
 	min-block-size: 28rem;
 
 	@include bp(desktop, true) {
-		&.has-open .filter-bar,
+		&.has-open .message-inbox-bar,
 		&.has-open .message-inbox-list,
 		&:not(.has-open) .message-inbox-open {
 			display: none;
@@ -17,6 +17,13 @@
 
 			flex: none;
 		}
+	}
+
+	.message-inbox-bar {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: spacing(m);
 	}
 
 	> .columns {

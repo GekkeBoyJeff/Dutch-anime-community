@@ -1,47 +1,41 @@
-// What: the topics of a message (Help mee, Partners, Contact, Cons, Pers), in the order of the views above the
-// lists, with their Dutch name and the colour of their tag; and a subject without the [Topic] in it.
-// Why: Berichten (Formulieren and Mail), the message list and Start all name a topic, and must name it the same way.
+// What: the topics of a message (Help mee, Partners, Contact, Cons, Pers), in the order of the Filter's choices, with
+// their Dutch name; and a subject without the [Topic] in it.
+// Why: Berichten (Formulieren and Mail) and Start both name a topic, and must name it the same way.
 // Use: const label = TOPICS.find((topic) => topic.value === form.topic)?.label; removeTopicMarker(mail.subject)
 
-import type { TagTone } from '@/materials/basics/Tag/Tag';
+import type { FilterChoiceSection } from '@/lib/filterByChoices';
 import type { Database } from '@/types/database.types';
 
 // What a message is about: the forms of the site, and the [Topic] in the subject of a mail.
 export type MessageTopic = Database['public']['Enums']['message_topic'];
 
-// The topics in the order of the views above the lists, with their name and the colour of their tag. Each name is also
+// The topics in the order of the Filter's choices, with their name. Each name is also
 // its [Topic] in a subject: private.set_mail_topic() reads a mail's topic from it and reply_to_message() writes it
 // before the subject of an answer to a form, so removeTopicMarker takes out exactly those markers. A name changed here
 // is changed there too.
 export const TOPICS: {
 	value: MessageTopic;
 	label: string;
-	tone: TagTone;
 }[] = [
 	{
 		value: 'help_mee',
 		label: 'Help mee',
-		tone: 'purple',
 	},
 	{
 		value: 'partners',
 		label: 'Partners',
-		tone: 'butter',
 	},
 	{
 		value: 'contact',
 		label: 'Contact',
-		tone: 'default',
 	},
 	{
 		value: 'cons',
 		label: 'Cons',
-		tone: 'purple',
 	},
 	{
 		value: 'pers',
 		label: 'Pers',
-		tone: 'default',
 	},
 ];
 
@@ -49,6 +43,24 @@ export const TOPICS: {
 // database reads a mail's topic from.
 const TOPIC_MARKER = new RegExp(`\\[(${TOPICS.map((topic) => topic.label).join('|')})\\]\\s*`, 'gi');
 
-// The subject without its [Topic] ("[Cons] Standplaats op Voorbeeldcon" → "Standplaats op Voorbeeldcon"), because the
-// topic shows as a tag beside it.
+// The subject without its [Topic] ("[Cons] Standplaats op Voorbeeldcon" → "Standplaats op Voorbeeldcon"): the Filter
+// chooses by topic, so the marker would only repeat it.
 export const removeTopicMarker = (subject: string): string => subject.replace(TOPIC_MARKER, '').trim();
+
+// The section "Onderwerp" of a Filter over messages (filterByChoices): every topic, and "Zonder onderwerp" for a message
+// without one.
+export const buildTopicChoices = <Entry extends { topic: MessageTopic | null }>(): FilterChoiceSection<Entry> => ({
+	heading: 'Onderwerp',
+	items: [
+		...TOPICS.map((topic) => ({
+			value: `topic-${topic.value}`,
+			label: topic.label,
+			matches: (entry: Entry) => entry.topic === topic.value,
+		})),
+		{
+			value: 'topic-none',
+			label: 'Zonder onderwerp',
+			matches: (entry: Entry) => entry.topic === null,
+		},
+	],
+});

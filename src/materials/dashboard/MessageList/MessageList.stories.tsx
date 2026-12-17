@@ -1,5 +1,5 @@
-// Storybook stories for MessageList: three messages, one of them new, one open beside the list, and one from a member
-// with a photo; the others show Amelia.
+// Storybook stories for MessageList: three messages, one of them new, one open beside the list with the mailbox it came
+// in at and an answer of DAC as its newest text, and one without a text.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -13,7 +13,7 @@ const meta: Meta<typeof MessageList> = {
 		column: 4,
 		docs: {
 			description: {
-				component: 'The list of Berichten › Formulieren and Mail: per message the face and the name of the sender, the time, the subject, the start of the text, and the topic and the mailbox as tags under it. A row opens the message beside the list.',
+				component: 'The list of Berichten › Formulieren and Mail: per message who sent it, the mailbox it came in at and the time, the subject, and the start of its newest text, after the writer when that is an answer of DAC. A row opens the message beside the list.',
 			},
 		},
 	},
@@ -31,12 +31,8 @@ export const Default: Story = {
 			{
 				id: 1,
 				sender: 'Name Surname',
-				avatar: {
-					src: '/media/demo-avatar.jpg',
-				},
 				at: '2026-11-24T10:42:00+01:00',
 				title: 'Ik wil graag helpen op de stand',
-				topic: 'help_mee',
 				preview: 'Hoi! Ik ben op beide dagen van Dutch Comic Con en help graag mee met opbouwen.',
 				isNew: true,
 			},
@@ -45,9 +41,9 @@ export const Default: Story = {
 				sender: 'Jaarbeurs Utrecht',
 				at: '2026-11-21T16:05:00+01:00',
 				title: 'Standplaats Dutch Comic Con winter',
-				topic: 'cons',
-				mailbox: 'cons',
-				preview: 'In de bijlage vind je de plattegrond met jullie plek.',
+				mailbox: 'cons@',
+				preview: 'Dank je, dan zien we jullie op vrijdag om 14:00.',
+				previewAuthor: 'Jij',
 				isNew: false,
 			},
 			{
@@ -55,7 +51,6 @@ export const Default: Story = {
 				sender: 'Name Surname',
 				at: '2026-11-17T09:30:00+01:00',
 				title: 'Vraag over het lidmaatschap',
-				topic: null,
 				preview: '',
 				isNew: false,
 			},

@@ -31,14 +31,14 @@ export type FormMessage = {
 	earlierContactCount: number;
 	// The form itself, then the mails of its conversation, oldest first: the answers of DAC and their replies by mail.
 	items: ConversationItem[];
-	// Their newest bubble: the form, or their newest reply by mail. The list shows its time and text.
+	// Their newest message: the form, or their newest reply by mail. The list shows its time and text.
 	newestReceived: ConversationItem;
 };
 
-// The newest forms the page loads; the views and the search work on these in the browser.
+// The newest forms the page loads; the Filter, the archive and the search work on these in the browser.
 const FORM_LIMIT = 500;
 
-// A mail in the conversation of a form as a bubble: an answer of DAC with who wrote it, or what they wrote back by mail.
+// A mail in the conversation of a form: an answer of DAC with who wrote it, or what they wrote back by mail.
 const toFormMailItem = (mail: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): ConversationItem => {
 	if (mail.direction === 'out') {
 		return toAnswerItem(mail, ownMemberId, writers);
@@ -106,10 +106,10 @@ const loadForms = async (ownMemberId: number): Promise<FormMessage[]> => {
 	return forms.toSorted((first, second) => second.newestReceived.at.localeCompare(first.newestReceived.at));
 };
 
-// The newest forms, each as the bubbles of its conversation: the form with the name and its fields, then the answers
+// The newest forms, each with the mails of its conversation: the form with the name and its fields, then the answers
 // written to it with who wrote them and the replies by mail with their files, newest reply or form first; and who sent
-// it, found by their mail address, whom a click on their name shows. The signed-in member's id tells which answers are
-// "Jij".
+// it, found by their mail address, whom a click on their address shows. The signed-in member's id tells which answers
+// are "Jij".
 export const formsQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'forms'],
 	queryFn: () => loadForms(ownMemberId),

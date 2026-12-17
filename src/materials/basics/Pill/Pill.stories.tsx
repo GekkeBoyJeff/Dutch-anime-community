@@ -9,7 +9,7 @@ const meta: Meta<typeof Pill> = {
 		docs: {
 			description: {
 				component:
-					'A filter pill, one of a row of choices above a list such as the agenda or the views above the forms. The chosen one (`active`) fills in; an icon can stand before the text, and a count after it, after a dot or apart in a smaller grey (`isCountApart`).',
+					'A filter pill above a list: one of a row of choices such as the kinds of event above the agenda, the button that opens a filter or the archive, or a chosen filter that takes itself off. The chosen one (`active`) fills in; an icon can stand before or after the text (`iconPosition`), and a count after it, after a dot or apart in a smaller grey (`isCountApart`).',
 			},
 		},
 	},

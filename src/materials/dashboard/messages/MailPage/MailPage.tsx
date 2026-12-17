@@ -1,9 +1,9 @@
 'use client';
 
-// MailPage is "Berichten › Mail", at /dashboard/berichten/mail/: the mailboxes of DAC as chats, one per conversation,
-// for whoever holds a mailbox and for the web developers, with a choice of mailbox for whoever may use more than one,
-// who then also sees in the list which mailbox each conversation came in at. The header says how many conversations
-// are in the inbox and holds the search over them.
+// MailPage is "Berichten › Mail", at /dashboard/berichten/mail/: the mail of DAC's mailboxes, one conversation per
+// thread, for whoever holds a mailbox and for the web developers. The Filter chooses by mailbox (for whoever may use more
+// than one, who then also sees in the list which mailbox each conversation came in at), by topic, the unread ones and
+// the ones with a file; the archive shows what was put away. The header holds the search over them.
 // The Edge Function mail-sync keeps it in step with the mailboxes every minute, both ways (reading, archiving,
 // deleting), and sends the answers. Mail is not forwarded from here.
 
@@ -15,61 +15,88 @@ import { mailQuery, useDeleteConversation, useMarkMailRead } from '@/data/messag
 import type { MailConversation } from '@/data/messages/mail';
 import { useChangeMessage } from '@/data/messages/messages';
 import type { MessageChange } from '@/data/messages/messages';
-import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { filterByChoices } from '@/lib/filterByChoices';
+import type { FilterChoiceSection } from '@/lib/filterByChoices';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { MAIL_URL } from '@/lib/messages/buildMessageUrls';
 import { CLOSING_HEADER_ACTION } from '@/lib/messages/closingHeaderAction';
+import { formatMailboxName } from '@/lib/messages/formatMailboxName';
+import { buildTopicChoices } from '@/lib/messages/messageTopics';
 import { NO_SUBJECT } from '@/lib/messages/noSubject';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
-import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
-import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
-import type { SelectOption } from '@/materials/forms/Select/Select';
+import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
-// The choice of mailbox that shows all of them.
-const ALL_MAILBOXES = 'all';
+// The choices of the Filter: the mailboxes, for whoever may use more than one; the topics; and only the unread ones or
+// the ones with a file.
+const buildMailChoices = (mailboxes: { id: number; address: string }[]): FilterChoiceSection<MailConversation>[] => {
+	const mailboxSection: FilterChoiceSection<MailConversation> = {
+		heading: 'Mailbox',
+		items: mailboxes.map((mailbox) => ({
+			value: `mailbox-${mailbox.id}`,
+			label: mailbox.address,
+			matches: (conversation) => conversation.mailbox_id === mailbox.id,
+		})),
+	};
+	const onlySection: FilterChoiceSection<MailConversation> = {
+		heading: 'Laat alleen zien',
+		items: [
+			{
+				value: 'unread',
+				label: 'Ongelezen',
+				matches: (conversation) => conversation.isUnread,
+			},
+			{
+				value: 'files',
+				label: 'Met een bestand',
+				matches: (conversation) => conversation.items.some((item) => (item.attachments?.length ?? 0) > 0),
+			},
+		],
+	};
+
+	return [...(mailboxes.length > 1 ? [mailboxSection] : []), buildTopicChoices<MailConversation>(), onlySection];
+};
+
+// What the inbox says when nothing is in the list: what was searched for or filtered on, or that the inbox or the
+// archive is empty.
+const getEmptyText = (query: string, isFiltered: boolean, isArchiveOpen: boolean): string => {
+	if (query.trim()) {
+		return `Geen mail gevonden voor "${query.trim()}".`;
+	}
+
+	if (isFiltered) {
+		return 'Geen mail met dit filter.';
+	}
+
+	return isArchiveOpen ? 'Het archief is leeg.' : 'De inbox is leeg: alles is gearchiveerd.';
+};
 
 const MailPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { own } = useDashboard();
-	const isPhone = useMediaQuery(PHONE_QUERY);
 	const mail = useQuery(mailQuery(own.id));
 	const changeMessage = useChangeMessage();
 	const { mutate: markMailRead } = useMarkMailRead();
 	const deleteConversation = useDeleteConversation();
 	const [conversationToDelete, setConversationToDelete] = useState<MailConversation>();
-	const [mailboxId, setMailboxId] = useState(ALL_MAILBOXES);
-	const [filter, setFilter] = useState<InboxFilter>('inbox');
+	const [filterValue, setFilterValue] = useState<string[]>([]);
+	const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 	const [query, setQuery] = useState('');
 	const idInUrl = Number(searchParams.get('id'));
 
 	const mailboxes = mail.data?.mailboxes ?? [];
 	const hasMailboxChoice = mailboxes.length > 1;
-	// The choice above the list, for whoever may use more than one mailbox.
-	const mailboxItems: SelectOption[] = [
-		{
-			value: ALL_MAILBOXES,
-			label: 'Alle mailboxen',
-			icon: 'at-sign',
-		},
-		...mailboxes.map((mailbox): SelectOption => ({
-			value: String(mailbox.id),
-			label: mailbox.address,
-			icon: 'at-sign',
-		})),
-	];
 	const all = mail.data?.conversations ?? [];
-	const inMailbox = all.filter((conversation) => mailboxId === ALL_MAILBOXES || String(conversation.mailbox_id) === mailboxId);
-	// The views sort on the [Topic] in the subject of a conversation's first mail, plus "Archief" for what was put
-	// away.
-	const views = sortIntoViews(inMailbox, filter, (conversation) => conversation.isUnread);
-	const visibleConversations = views.chosen.filter((conversation) => matchesSearch(
+	const archived = all.filter((conversation) => conversation.archived_at !== null);
+	const inView = all.filter((conversation) => (conversation.archived_at !== null) === isArchiveOpen);
+	// The Filter counts and chooses within the inbox, or within the archive while that is open.
+	const filtered = filterByChoices(inView, buildMailChoices(mailboxes), filterValue);
+	const visibleConversations = filtered.chosen.filter((conversation) => matchesSearch(
 		[conversation.contact_name, conversation.contact_address, conversation.subject, ...conversation.items.map((item) => item.text)],
 		query,
 	));
@@ -78,12 +105,6 @@ const MailPage = () => {
 	const open = openedFromUrl ?? visibleConversations[0];
 
 	useMarkReadOnOpen(openedFromUrl?.id, openedFromUrl?.isUnread === true, markMailRead);
-
-	const handleMailboxChange = (value: string | null) => {
-		if (value) {
-			setMailboxId(value);
-		}
-	};
 
 	// A conversation put in the archive leaves the address, out of the inbox: on a computer the first conversation of the
 	// list then opens beside it, on a phone and a tablet the list shows again.
@@ -105,10 +126,10 @@ const MailPage = () => {
 	// The button and the ⋯ menu of the open conversation: into the archive or back to the inbox, unread again, and
 	// deleting it.
 	const buildMailActions = (conversation: MailConversation): ConversationActions => {
-		const { action, menuItems } = buildConversationActions(conversation.archived_at !== null, isPhone, (change) => handleChange(conversation, change));
+		const { action, menuItems } = buildConversationActions(conversation.archived_at !== null, (change) => handleChange(conversation, change));
 
 		return {
-			action: action && {
+			action: {
 				...action,
 				isPending: changeMessage.isPending,
 			},
@@ -144,7 +165,6 @@ const MailPage = () => {
 				actions={openedFromUrl ? undefined : [CLOSING_HEADER_ACTION]}
 				// On a phone and a tablet the open conversation is a page of its own, with its own way back to the list.
 				isDesktopOnly={openedFromUrl !== undefined}
-				facts={mail.data ? views.facts : undefined}
 				search={{
 					value: query,
 					placeholder: 'Zoek in de mail',
@@ -156,33 +176,33 @@ const MailPage = () => {
 			>
 				{() => (
 					<MessageInbox
-						choice={hasMailboxChoice
-							? {
-								ariaLabel: 'Welke mailbox',
-								variant: 'chip',
-								items: mailboxItems,
-								value: mailboxId,
-								onValueChange: handleMailboxChange,
-							}
-							: undefined}
-						filters={{
-							items: views.filters,
-							value: filter,
-							ariaLabel: 'Welke mail',
-							onValueChange: setFilter,
+						filter={{
+							sections: filtered.sections,
+							value: filterValue,
+							onValueChange: setFilterValue,
+							searchPlaceholder: 'Zoek een mailbox of onderwerp',
+							resultCount: filtered.chosen.length,
 						}}
-						emptyText={query.trim() ? `Geen mail gevonden voor "${query.trim()}".` : 'Hier staat geen mail.'}
-						items={visibleConversations.map((conversation) => ({
-							id: conversation.id,
-							sender: conversation.contact_name ?? conversation.contact_address,
-							avatar: conversation.member?.avatar,
-							at: conversation.last_message_at,
-							title: conversation.subject || NO_SUBJECT,
-							topic: conversation.topic,
-							mailbox: hasMailboxChoice ? conversation.address.split('@')[0] : undefined,
-							preview: conversation.items.at(-1)?.text ?? '',
-							isNew: conversation.isUnread,
-						}))}
+						archive={{
+							count: archived.length,
+							open: isArchiveOpen,
+							onOpenChange: setIsArchiveOpen,
+						}}
+						emptyText={getEmptyText(query, filterValue.length > 0, isArchiveOpen)}
+						items={visibleConversations.map((conversation) => {
+							const newest = conversation.items.at(-1);
+
+							return {
+								id: conversation.id,
+								sender: conversation.contact_name ?? conversation.contact_address,
+								at: conversation.last_message_at,
+								title: conversation.subject || NO_SUBJECT,
+								mailbox: hasMailboxChoice ? formatMailboxName(conversation.address) : undefined,
+								preview: newest?.text ?? '',
+								previewAuthor: newest && newest.state !== 'received' ? newest.author : undefined,
+								isNew: conversation.isUnread,
+							};
+						})}
 						openId={open?.id}
 						hasOpen={openedFromUrl !== undefined}
 						pageUrl={MAIL_URL}
@@ -192,9 +212,6 @@ const MailPage = () => {
 								value: 'Mail',
 								url: MAIL_URL,
 							},
-							topic: open.topic,
-							place: `Mail op ${open.address}`,
-							archivedAt: open.archived_at ?? undefined,
 							title: open.subject || NO_SUBJECT,
 							contactName: open.contact_name ?? undefined,
 							contactAddress: open.contact_address,

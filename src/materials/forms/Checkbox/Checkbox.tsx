@@ -15,7 +15,7 @@ import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 
 // How a checkbox with a label looks:
-// default: the box with its label beside it.
+// default: the box with its label beside it, and an optional detail such as a count at the end, small and grey.
 // row: a selectable row in a list, for doing many at once (paying out several declarations): the box, a title
 // with a line under it, and an optional detail such as an amount at the end. A row that cannot be selected is
 // disabled and says why in its line ("Je eigen declaratie. Iemand anders betaalt hem uit.").
@@ -45,7 +45,7 @@ export type CheckboxProps = {
 	label?: string;
 	// A line under the label; on a disabled row, why it cannot be selected. Defaults to none.
 	description?: string;
-	// A short text at the end of a row, such as an amount ("€ 18,40"); defaults to none.
+	// A short text at the end, such as an amount ("€ 18,40") or how many rows a filter matches; defaults to none.
 	detail?: string;
 	// Accessible name, needed when there is no visible label. Defaults to none.
 	ariaLabel?: string;
@@ -124,7 +124,7 @@ const Checkbox = ({
 					<span className="checkbox-description">{description}</span>
 				)}
 			</span>
-			{variant === 'row' && detail && (
+			{detail && (
 				<span className="checkbox-detail">{detail}</span>
 			)}
 		</label>

@@ -18,7 +18,7 @@ export type MailConversation = {
 	mailbox_id: number;
 	// The address of its mailbox.
 	address: string;
-	// The subject without its [Topic], which the topic's tag shows.
+	// The subject without its [Topic], which the Filter chooses by.
 	subject: string;
 	contact_address: string;
 	contact_name: string | null;
@@ -36,7 +36,7 @@ export type MailConversation = {
 	items: ConversationItem[];
 };
 
-// The newest conversations the page loads; the views and the search work on these in the browser.
+// The newest conversations the page loads; the Filter, the archive and the search work on these in the browser.
 const CONVERSATION_LIMIT = 300;
 
 const loadMail = async (ownMemberId: number) => {
@@ -94,10 +94,10 @@ const loadMail = async (ownMemberId: number) => {
 	};
 };
 
-// The mailboxes and their newest conversations, each as its bubbles: the mails that came in with their files, and the
+// The mailboxes and their newest conversations, each with its mails: the mails that came in with their files, and the
 // answers of DAC with who wrote them, oldest first; and who each is with, found by their mail address, whom a click on
-// their name shows. The page's choice of mailbox, its views and its search work on these in the browser; the
-// signed-in member's id tells which answers are "Jij".
+// their address shows. The page's Filter, archive and search work on these in the browser; the signed-in member's id
+// tells which answers are "Jij".
 export const mailQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['messages', 'mail'],
 	queryFn: () => loadMail(ownMemberId),

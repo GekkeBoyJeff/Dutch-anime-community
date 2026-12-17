@@ -1,4 +1,4 @@
-// The pictures inside a mail that came in, as its bubble in "Berichten" shows them (MailHtml): a picture that is a part
+// The pictures inside a mail that came in, as its card in "Berichten" shows them (MailHtml): a picture that is a part
 // of the mail (cid:) comes from the mailbox through the Edge Function mail-attachment, as a file of the mail does; a
 // picture on the web comes through mail-image, which fetches it on DAC's server, so its sender never sees the member's
 // address or browser. Whoever may read the mail sees its pictures: both functions look the mail up as the signed-in
@@ -45,8 +45,8 @@ const loadWebPicture = async (mailId: number, source: string): Promise<Blob | nu
 	return data;
 };
 
-// One picture of the mail `mailId`, for its bubble: `source` is its address in the mail's HTML (cid: or https:), and
-// `pictures` the parts of the mail its HTML shows. Returns the picture, or null for one the bubble does not show; a
+// One picture of the mail `mailId`, for its card: `source` is its address in the mail's HTML (cid: or https:), and
+// `pictures` the parts of the mail its HTML shows. Returns the picture, or null for one the card does not show; a
 // picture that could not be fetched fails, and its place stays empty.
 export const mailPictureQuery = (mailId: number, source: string, pictures: ConversationAttachment[]) => queryOptions({
 	queryKey: ['messages', 'mail-picture', mailId, source],
