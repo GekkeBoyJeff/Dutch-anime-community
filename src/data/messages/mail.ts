@@ -71,9 +71,9 @@ const loadMail = async (ownMemberId: number) => {
 		const address = addresses.get(conversation.mailbox_id);
 		const firstMessage = sortedMessages[0];
 
-		// A conversation without a mail that came in holds only answers to a form that is gone: nothing to show. RLS
-		// gives a conversation only with its mailbox, so the address is always there.
-		if (!address || !firstMessage || !sortedMessages.some((message) => message.direction === 'in')) {
+		// A conversation DAC started with a new mail holds only answers until someone writes back, and shows like any other.
+		// RLS gives a conversation only with its mailbox, so the address is always there.
+		if (!address || !firstMessage) {
 			return [];
 		}
 
