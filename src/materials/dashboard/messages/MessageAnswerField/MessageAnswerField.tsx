@@ -17,6 +17,7 @@ import { classNames } from '@/lib/classNames';
 import { formatFileSize } from '@/lib/formatFileSize';
 import { CLOSING_URL } from '@/lib/messages/buildMessageUrls';
 import { fillClosing, summarizeClosing } from '@/lib/messages/fillClosing';
+import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
@@ -351,7 +352,7 @@ const buildAnswerPlaceholder = (contactName: string | undefined, mailboxAddress:
 		return `Schrijf een antwoord aan ${firstName}`;
 	}
 
-	return mailboxAddress ? `Antwoord aan ${firstName}, vanaf ${mailboxAddress.split('@')[0]}@` : `Antwoord aan ${firstName}`;
+	return mailboxAddress ? `Antwoord aan ${firstName}, vanaf ${formatMailboxName(mailboxAddress)}` : `Antwoord aan ${firstName}`;
 };
 
 // At rest the field is one line: the grey text, for a mail the mailbox it goes out from (on a phone in the grey text),

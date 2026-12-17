@@ -1,5 +1,5 @@
 // Storybook stories for MessageInbox: the inbox of "Berichten › Formulieren" with three forms in the inbox, one of them
-// not read yet, and one in the archive, the first one open beside the list (Default). Mock Service Worker answers the
+// not read yet, the Filter with its topics and one form in the archive, the first one open beside the list (Default). Mock Service Worker answers the
 // closing that the answer field of the open form shows.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -28,54 +28,43 @@ const meta: Meta<typeof MessageInbox> = {
 		],
 		docs: {
 			description: {
-				component: 'The inbox of "Berichten › Formulieren" and "Berichten › Mail": the views (the inbox, the inbox per topic, and the archive apart at the end) with their counts above the list, and the open conversation beside it; the search stands in the page header. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says which one is open (`hasOpen`).',
+				component: 'The inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with its chosen filters and, on the right, the archive with how much is in it; the list; and the open conversation beside it. The search stands in the page header. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says which one is open (`hasOpen`).',
 			},
 		},
 	},
 	args: {
-		filters: {
-			items: [
+		filter: {
+			sections: [
 				{
-					value: 'inbox',
-					label: 'Alle',
-					count: 3,
-				},
-				{
-					value: 'help_mee',
-					label: 'Help mee',
-					count: 1,
-				},
-				{
-					value: 'partners',
-					label: 'Partners',
-					count: 1,
-				},
-				{
-					value: 'contact',
-					label: 'Contact',
-					count: 1,
-				},
-				{
-					value: 'cons',
-					label: 'Cons',
-					count: 0,
-				},
-				{
-					value: 'pers',
-					label: 'Pers',
-					count: 0,
-				},
-				{
-					value: 'archive',
-					label: 'Archief',
-					icon: 'archive',
-					count: 1,
-					isApart: true,
+					heading: 'Onderwerp',
+					items: [
+						{
+							value: 'topic-help_mee',
+							label: 'Help mee',
+							detail: '1',
+						},
+						{
+							value: 'topic-partners',
+							label: 'Partners',
+							detail: '1',
+						},
+						{
+							value: 'topic-contact',
+							label: 'Contact',
+							detail: '1',
+						},
+					],
 				},
 			],
-			value: 'inbox',
-			ariaLabel: 'Welke formulieren',
+			value: [],
 			onValueChange: fn(),
+			searchPlaceholder: 'Zoek een onderwerp',
+			resultCount: 3,
+		},
+		archive: {
+			count: 1,
+			open: false,
+			onOpenChange: fn(),
 		},
 		emptyText: 'Hier staat nog geen formulier.',
 		items: [
@@ -84,7 +73,6 @@ const meta: Meta<typeof MessageInbox> = {
 				sender: 'Name Surname',
 				at: '2026-12-10T11:40:00Z',
 				title: 'Helpen bij de stand',
-				topic: 'help_mee',
 				preview: 'Ik wil graag een dag meehelpen bij de stand. Op zaterdag kan ik de hele dag.',
 				isNew: true,
 			},
@@ -93,7 +81,6 @@ const meta: Meta<typeof MessageInbox> = {
 				sender: 'Second Name',
 				at: '2026-12-08T09:50:00Z',
 				title: 'Samenwerking voor een meetup',
-				topic: 'partners',
 				preview: 'Wij organiseren in maart een anime-avond en zoeken een community om mee samen te werken.',
 				isNew: false,
 			},
@@ -102,7 +89,6 @@ const meta: Meta<typeof MessageInbox> = {
 				sender: 'Fourth Name',
 				at: '2026-12-02T14:15:00Z',
 				title: 'Vraag over lid worden',
-				topic: 'contact',
 				preview: 'Moet ik lid zijn van de Discord om naar een meetup te komen?',
 				isNew: false,
 			},
@@ -115,8 +101,6 @@ const meta: Meta<typeof MessageInbox> = {
 				value: 'Formulieren',
 				url: '/dashboard/berichten/',
 			},
-			topic: 'help_mee',
-			place: 'Formulier op /help-mee',
 			title: 'Helpen bij de stand',
 			contactName: 'Name Surname',
 			contactAddress: 'naam@example.com',

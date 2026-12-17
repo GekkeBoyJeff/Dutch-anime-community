@@ -2,7 +2,7 @@
 // A file that came with a mail, or of an answer already in Sent, is fetched from the mailbox on the spot by the Edge
 // Function mail-attachment; a file of an answer that is not sent yet comes from the Storage bucket mail-answer-files; a
 // file chosen in the answer field is still on the device (openChosenFile). A toast says when it could not.
-// Why: a file's name in a bubble of an open conversation in "Berichten" (a form's or a mail's) opens it, and so does a
+// Why: a file's name in a mail of an open conversation in "Berichten" (a form's or a mail's) opens it, and so does a
 // file chosen for an answer. A file of a mail is kept nowhere else: it stays in the mailbox, and its row only says where.
 // Use: onClick={() => openAttachment(attachment)}, or onOpen: () => openChosenFile(file)
 

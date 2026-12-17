@@ -68,7 +68,7 @@ const meta: Meta<typeof MailHtml> = {
 		msw: [MAIL_PART, WEB_PICTURE],
 		docs: {
 			description: {
-				component: 'A mail that came in, as its sender made it, in the bubble of an open conversation in "Berichten": its HTML as mail-sync cleaned it, in a frame in which nothing can run and that loads nothing from the web, as high as the mail and in the type of the bubble. Its pictures come through DAC\'s own server: a part of the mail (cid:) from the mailbox through mail-attachment, a picture on the web through mail-image, so the sender never sees who opens the mail. The quote of an earlier mail is cut before it gets here (cutQuotedHtml).',
+				component: 'A mail that came in, as its sender made it, in the card of an open conversation in "Berichten": its HTML as mail-sync cleaned it, in a frame in which nothing can run and that loads nothing from the web, as high as the mail and in the type of the card. Its pictures come through DAC\'s own server: a part of the mail (cid:) from the mailbox through mail-attachment, a picture on the web through mail-image, so the sender never sees who opens the mail. The quote of an earlier mail is cut before it gets here (cutQuotedHtml).',
 			},
 			story: {
 				inline: false,

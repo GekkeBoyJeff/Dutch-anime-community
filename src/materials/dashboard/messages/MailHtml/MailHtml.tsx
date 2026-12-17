@@ -1,6 +1,6 @@
 // MailHtml is a mail that came in, shown as its sender made it: its HTML in a frame in which nothing can run and that
-// loads nothing from the web, as high as the mail and in the type of the bubble around it, with its pictures fetched
-// through DAC's own server, so the sender never sees who opens it. MessageConversation shows it in the bubble of a mail
+// loads nothing from the web, as high as the mail and in the type of the card around it, with its pictures fetched
+// through DAC's own server, so the sender never sees who opens it. MessageConversation shows it in the card of a mail
 // with HTML.
 
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -39,7 +39,7 @@ const MAX_FRAME_HEIGHT = 20000;
 const FRAME_POLICY = "default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'";
 
 // The frame's own layout: no margin around the mail, the frame as high as the mail (so only a mail wider than the
-// bubble scrolls, sideways), pictures and tables no wider than the bubble (a picture keeping its shape when its own
+// card scrolls, sideways), pictures and tables no wider than the card (a picture keeping its shape when its own
 // height is fixed), and no space between the paragraphs of a mail from Outlook, whose own stylesheet (which no mail
 // keeps) sets that. The site's typeface is loaded in the page, not in the frame, so a mail without fonts of its own
 // reads in the system's, the fallback the site's own type names.
@@ -110,7 +110,7 @@ const MailHtml = ({
 }: MailHtmlProps) => {
 	const [mailDocument, setMailDocument] = useState<Document>();
 	const [height, setHeight] = useState<number>();
-	// One blob: address per picture, made once and taken back when the bubble goes, so a picture that arrives does not
+	// One blob: address per picture, made once and taken back when the card goes, so a picture that arrives does not
 	// make the ones already shown load again.
 	const pictureAddressesRef = useRef(new Map<Blob, string>());
 	const frame = useMemo(() => buildMailFrame(html), [html]);
@@ -119,7 +119,7 @@ const MailHtml = ({
 		combine: selectPictures,
 	});
 
-	// Once the mail has loaded, it gets the size, line height and colour of the frame's type, which is the bubble's: the
+	// Once the mail has loaded, it gets the size, line height and colour of the frame's type, which is the card's: the
 	// mail's own, where it has them, win.
 	const handleLoad = (event: SyntheticEvent<HTMLIFrameElement>) => {
 		const loadedDocument = event.currentTarget.contentDocument;
@@ -137,7 +137,7 @@ const MailHtml = ({
 		setMailDocument(loadedDocument);
 	};
 
-	// The frame follows the height of the mail in it, up to MAX_FRAME_HEIGHT: also when a picture arrives or the bubble
+	// The frame follows the height of the mail in it, up to MAX_FRAME_HEIGHT: also when a picture arrives or the card
 	// gets wider or narrower.
 	useEffect(() => {
 		if (!mailDocument) {
@@ -179,7 +179,7 @@ const MailHtml = ({
 		});
 	}, [mailDocument, frame.sources, pictureData]);
 
-	// Takes the blob: addresses back when the bubble goes.
+	// Takes the blob: addresses back when the card goes.
 	useEffect(() => {
 		const pictureAddresses = pictureAddressesRef.current;
 

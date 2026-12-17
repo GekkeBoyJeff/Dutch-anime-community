@@ -17,7 +17,7 @@ import type { SelectOption } from '@/materials/forms/Select/Select';
 export type CheckboxOption = SelectOption & {
 	// A line under the label; on a disabled row, why it cannot be selected. Defaults to none.
 	description?: string;
-	// A short text at the end of a row, such as an amount. Defaults to none.
+	// A short text at the end, such as an amount or how many rows a filter matches. Defaults to none.
 	detail?: string;
 };
 

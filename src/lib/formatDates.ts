@@ -187,22 +187,12 @@ export const formatShortDay = (value: Date | string): string => {
 	return formatDate(value, 'shortDayWithYear');
 };
 
-// A day with its month written out and its year only when that is not this year's: "5 maart", or "5 maart 2025".
-const formatLongDay = (value: Date | string): string => {
-	if (formatDate(value, 'year') === formatDate(new Date(), 'year')) {
-		return formatDate(value, 'day');
-	}
-
-	return formatDate(value, 'dayWithYear');
-};
-
 // How formatWhen writes today and yesterday: "Vandaag 09:07" and "Gisteren 18:02" ('dayTime'), "Vandaag" and
-// "Gisteren" ('day', and 'longDay' for the day above the messages of a chat), or "09:07" and "Gisteren" ('time', for a
-// list of messages).
-type WhenLook = 'dayTime' | 'day' | 'longDay' | 'time';
+// "Gisteren" ('day'), or "09:07" and "Gisteren" ('time', for a list of messages).
+type WhenLook = 'dayTime' | 'day' | 'time';
 
 // When something happened, as the lists write it: today and yesterday in the look asked for, before that "5 mrt" or,
-// in another year, "5 mrt 2025" (formatShortDay); in the 'longDay' look "5 maart" or "5 maart 2025".
+// in another year, "5 mrt 2025" (formatShortDay).
 export const formatWhen = (value: Date | string, look: WhenLook): string => {
 	const days = countDaysAgo(value);
 
@@ -218,10 +208,6 @@ export const formatWhen = (value: Date | string, look: WhenLook): string => {
 
 	if (days === 1) {
 		return `Gisteren${time}`;
-	}
-
-	if (look === 'longDay') {
-		return formatLongDay(value);
 	}
 
 	return formatShortDay(value);

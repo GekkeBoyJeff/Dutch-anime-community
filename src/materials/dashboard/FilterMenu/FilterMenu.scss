@@ -1,0 +1,25 @@
+.filter-menu {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: spacing(s);
+
+	.filter-menu-chosen {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(s);
+	}
+}
+
+.filter-menu-panel {
+	.filter-menu-section {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+
+		> .title {
+			color: $color-tertiary;
+		}
+	}
+}

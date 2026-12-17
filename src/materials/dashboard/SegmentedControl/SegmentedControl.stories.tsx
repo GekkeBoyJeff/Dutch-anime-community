@@ -25,7 +25,7 @@ type Story = StoryObj<typeof SegmentedControl>;
 
 export const Default: Story = {
 	args: {
-		ariaLabel: 'Welke formulieren',
+		ariaLabel: 'Welke leden',
 		value: 'all',
 		items: [
 			{
@@ -34,13 +34,13 @@ export const Default: Story = {
 				count: 6,
 			},
 			{
-				value: 'help_mee',
-				label: 'Help mee',
+				value: 'staff',
+				label: 'Staff',
 				count: 1,
 			},
 			{
-				value: 'partners',
-				label: 'Partners',
+				value: 'warned',
+				label: 'Met warn',
 				count: 1,
 			},
 		],
@@ -49,31 +49,24 @@ export const Default: Story = {
 
 export const Pills: Story = {
 	args: {
-		ariaLabel: 'Welke formulieren',
-		value: 'inbox',
+		ariaLabel: 'Welke leden',
+		value: 'all',
 		variant: 'pills',
 		items: [
 			{
-				value: 'inbox',
-				label: 'Alle',
+				value: 'all',
+				label: 'Alles',
 				count: 6,
 			},
 			{
-				value: 'help_mee',
-				label: 'Help mee',
+				value: 'staff',
+				label: 'Staff',
 				count: 2,
 			},
 			{
-				value: 'contact',
-				label: 'Contact',
+				value: 'warned',
+				label: 'Met warn',
 				count: 0,
-			},
-			{
-				value: 'archive',
-				label: 'Archief',
-				icon: 'archive',
-				count: 14,
-				isApart: true,
 			},
 		],
 	},

@@ -139,6 +139,19 @@
 		}
 	}
 
+	&.is-default:has(.checkbox-detail) {
+		display: flex;
+
+		.checkbox-text {
+			flex: 1;
+		}
+
+		.checkbox-detail {
+			color: $color-tertiary;
+			@include type(small);
+		}
+	}
+
 	&.is-row {
 		display: flex;
 		gap: spacing(l);

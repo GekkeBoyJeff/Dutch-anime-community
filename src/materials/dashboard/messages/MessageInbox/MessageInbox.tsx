@@ -1,42 +1,36 @@
-// MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": the views (everything in the inbox,
-// the inbox per topic, and the archive apart at the end) with their counts above the list, and the open conversation
-// beside it; the search over it stands in the page's header. On a computer the list and the conversation fill the rest
-// of the screen's height, each scrolling on its own. On a phone and a tablet the list and the open conversation are
-// each the whole page: ?id= in the address says which one is open, and the conversation then fills the screen above
-// the tab bar.
+// MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with
+// its chosen filters and, on the right, the archive with how much is in it; the list; and the open conversation beside
+// it. The search over it stands in the page's header. On a computer the list and the conversation fill the rest of the
+// screen's height, each scrolling on its own. On a phone and a tablet the list and the open conversation are each the
+// whole page: ?id= in the address says which one is open, and the conversation then fills the screen above the tab bar.
 
 import { classNames } from '@/lib/classNames';
-import { TOPICS } from '@/lib/messages/messageTopics';
-import type { MessageTopic } from '@/lib/messages/messageTopics';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
+import Pill from '@/materials/basics/Pill/Pill';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
+import FilterMenu from '@/materials/dashboard/FilterMenu/FilterMenu';
+import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import MessageList from '@/materials/dashboard/MessageList/MessageList';
 import type { MessageRow } from '@/materials/dashboard/MessageList/MessageList';
 import MessageConversation from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import type { MessageConversationProps } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
-import type { SegmentedControlItem, SegmentedControlProps } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import type { SelectProps } from '@/materials/forms/Select/Select';
 
-// A view above the list: the inbox, one topic in the inbox, or the archive.
-export type InboxFilter = 'inbox' | 'archive' | MessageTopic;
-
-// What the views sort on: a form, or a mail conversation.
-type InboxEntry = {
-	topic: MessageTopic | null;
-	archived_at: string | null;
+// The archive at the right of the filter: how much is in it, and whether the list shows it instead of the inbox.
+export type InboxArchive = {
+	count: number;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
 };
 
 export type MessageInboxProps = {
-	// A choice before the views, such as the mailbox for whoever may use more than one. Defaults to none.
-	choice?: SelectProps;
-	// The views above the list, each with how many messages it holds, and the chosen one.
-	filters: SegmentedControlProps<InboxFilter>;
-	// What the inbox says when no message is in the view or matches the search.
+	// The Filter button above the list and its choices.
+	filter: FilterMenuProps;
+	// The archive at the right of the filter.
+	archive: InboxArchive;
+	// What the inbox says when no message is in the list or matches the search and the filter.
 	emptyText: string;
-	// The conversations in the view that match the search, newest first.
+	// The conversations that the archive's choice, the search and the filter leave, newest first.
 	items: MessageRow[];
 	// The conversation open beside the list. Defaults to none.
 	openId?: number;
@@ -48,74 +42,9 @@ export type MessageInboxProps = {
 	conversation?: MessageConversationProps;
 };
 
-// The facts under the page's title: how many are in the inbox and how many of those are new, or how many are in the
-// archive while it is the chosen view.
-const buildInboxFacts = (inboxCount: number, newCount: number, archiveCount: number, filter: InboxFilter): MetaItem[] => {
-	if (filter === 'archive') {
-		return [{
-			icon: 'archive',
-			text: `${archiveCount} in het archief`,
-		}];
-	}
-
-	if (inboxCount === 0) {
-		return [{
-			icon: 'inbox',
-			text: 'De inbox is leeg',
-		}];
-	}
-
-	return [{
-		icon: 'inbox',
-		text: newCount > 0 ? `${inboxCount} in de inbox · ${newCount} nieuw` : `${inboxCount} in de inbox`,
-	}];
-};
-
-// The views with how many each holds, the entries of the chosen view, and the facts for the page's header, for a page
-// to pass to the inbox. isNew tells which entries nobody opened yet.
-export const sortIntoViews = <Entry extends InboxEntry>(entries: Entry[], filter: InboxFilter, isNew: (entry: Entry) => boolean) => {
-	const inbox = entries.filter((entry) => entry.archived_at === null);
-	const archive = entries.filter((entry) => entry.archived_at !== null);
-	const newCount = inbox.filter(isNew).length;
-	const filters: SegmentedControlItem<InboxFilter>[] = [
-		{
-			value: 'inbox',
-			label: 'Alle',
-			count: inbox.length,
-		},
-		...TOPICS.map((topic) => ({
-			value: topic.value,
-			label: topic.label,
-			count: inbox.filter((entry) => entry.topic === topic.value).length,
-		})),
-		{
-			value: 'archive',
-			label: 'Archief',
-			icon: 'archive',
-			count: archive.length,
-			isApart: true,
-		},
-	];
-	let chosen = inbox.filter((entry) => entry.topic === filter);
-
-	if (filter === 'inbox') {
-		chosen = inbox;
-	}
-
-	if (filter === 'archive') {
-		chosen = archive;
-	}
-
-	return {
-		filters,
-		chosen,
-		facts: buildInboxFacts(inbox.length, newCount, archive.length, filter),
-	};
-};
-
 const MessageInbox = ({
-	choice,
-	filters,
+	filter,
+	archive,
 	emptyText,
 	items,
 	openId,
@@ -124,10 +53,17 @@ const MessageInbox = ({
 	conversation,
 }: MessageInboxProps) => (
 	<div className={classNames('message-inbox', hasOpen && 'has-open')}>
-		<FilterBar
-			choice={choice}
-			filters={filters}
-		/>
+		<div className="message-inbox-bar">
+			<FilterMenu {...filter} />
+			<Pill
+				value="Archief"
+				icon="archive"
+				count={archive.count}
+				isCountApart
+				isActive={archive.open}
+				onClick={() => archive.onOpenChange(!archive.open)}
+			/>
+		</div>
 
 		{items.length === 0 && (
 			<EmptyState

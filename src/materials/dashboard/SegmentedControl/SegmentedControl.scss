@@ -122,12 +122,6 @@
 
 		.pill {
 			flex: none;
-
-			@include bp(tablet) {
-				&.is-apart {
-					margin-inline-start: auto;
-				}
-			}
 		}
 	}
 

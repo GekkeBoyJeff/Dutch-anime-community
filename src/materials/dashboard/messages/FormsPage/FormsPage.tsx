@@ -12,42 +12,59 @@ import { formsQuery, useDeleteForm, useMarkFormRead } from '@/data/messages/form
 import type { FormMessage } from '@/data/messages/forms';
 import { useChangeMessage } from '@/data/messages/messages';
 import type { MessageChange } from '@/data/messages/messages';
-import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { filterByChoices } from '@/lib/filterByChoices';
+import type { FilterChoiceSection } from '@/lib/filterByChoices';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import { CLOSING_HEADER_ACTION } from '@/lib/messages/closingHeaderAction';
+import { buildTopicChoices } from '@/lib/messages/messageTopics';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
-import MessageInbox, { sortIntoViews } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
-import type { InboxFilter } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
+import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
-// The views (the inbox, per topic, and the archive) with counts, the list, and the open form beside it as a chat: the
-// form with its fields as the first bubble, the answers beside it, what they wrote back by mail with its files, and the
-// field to answer. The header says how many forms are in the inbox and holds the search over them. A reply by mail puts
-// the form at the top of the list, with its time and text, unread and back in the inbox. On a phone and a tablet the
-// list and the open form are each the whole page: ?id= says which form is open, and its page has no header.
+// The choices of the Filter: the topics, and only the unread ones.
+const FORM_CHOICES: FilterChoiceSection<FormMessage>[] = [
+	buildTopicChoices<FormMessage>(),
+	{
+		heading: 'Laat alleen zien',
+		items: [
+			{
+				value: 'unread',
+				label: 'Ongelezen',
+				matches: (form) => form.read_at === null,
+			},
+		],
+	},
+];
+
+// The Filter and the archive, the list, and the open form beside it as a conversation: the form with its fields first,
+// the answers beside it, what they wrote back by mail with its files, and the field to answer. The header holds the
+// search over them. A reply by mail puts the form at the top of the list, with its time and text, unread and back in the
+// inbox. On a phone and a tablet the list and the open form are each the whole page: ?id= says which form is open, and
+// its page has no header.
 const FormsPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { own } = useDashboard();
-	const isPhone = useMediaQuery(PHONE_QUERY);
 	const forms = useQuery(formsQuery(own.id));
 	const { mutate: markFormRead } = useMarkFormRead();
 	const changeMessage = useChangeMessage();
 	const deleteForm = useDeleteForm();
-	const [filter, setFilter] = useState<InboxFilter>('inbox');
+	const [filterValue, setFilterValue] = useState<string[]>([]);
+	const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 	const [query, setQuery] = useState('');
 	const [formToDelete, setFormToDelete] = useState<FormMessage>();
 	const idInUrl = Number(searchParams.get('id'));
 
 	const all = forms.data ?? [];
-	const views = sortIntoViews(all, filter, (form) => form.read_at === null);
-	const visibleForms = views.chosen.filter((form) => {
+	const archived = all.filter((form) => form.archived_at !== null);
+	const inView = all.filter((form) => (form.archived_at !== null) === isArchiveOpen);
+	const filtered = filterByChoices(inView, FORM_CHOICES, filterValue);
+	const visibleForms = filtered.chosen.filter((form) => {
 		const texts = form.items.map((item) => item.text).join(' ');
 		const facts = form.items.flatMap((item) => item.facts ?? []);
 		const fieldValues = facts.map((fact) => fact.value).join(' ');
@@ -80,10 +97,10 @@ const FormsPage = () => {
 	// The button and the ⋯ menu of the open form: into the archive or back to the inbox, unread again, and removing it
 	// (spam, or someone who asks).
 	const buildFormActions = (form: FormMessage): ConversationActions => {
-		const { action, menuItems } = buildConversationActions(form.archived_at !== null, isPhone, (change) => handleChange(form, change));
+		const { action, menuItems } = buildConversationActions(form.archived_at !== null, (change) => handleChange(form, change));
 
 		return {
-			action: action && {
+			action: {
 				...action,
 				isPending: changeMessage.isPending,
 			},
@@ -119,7 +136,6 @@ const FormsPage = () => {
 				actions={openedFromUrl ? undefined : [CLOSING_HEADER_ACTION]}
 				// On a phone and a tablet the open form is a page of its own, with its own way back to the list.
 				isDesktopOnly={openedFromUrl !== undefined}
-				facts={forms.data ? views.facts : undefined}
 				search={{
 					value: query,
 					placeholder: 'Zoek in formulieren',
@@ -131,20 +147,24 @@ const FormsPage = () => {
 			>
 				{() => (
 					<MessageInbox
-						filters={{
-							items: views.filters,
-							value: filter,
-							ariaLabel: 'Welke formulieren',
-							onValueChange: setFilter,
+						filter={{
+							sections: filtered.sections,
+							value: filterValue,
+							onValueChange: setFilterValue,
+							searchPlaceholder: 'Zoek een onderwerp',
+							resultCount: filtered.chosen.length,
 						}}
-						emptyText={query.trim() ? `Geen bericht gevonden voor "${query.trim()}".` : 'Hier staat nog geen formulier.'}
+						archive={{
+							count: archived.length,
+							open: isArchiveOpen,
+							onOpenChange: setIsArchiveOpen,
+						}}
+						emptyText={query.trim() ? `Geen bericht gevonden voor "${query.trim()}".` : 'Hier staat geen formulier.'}
 						items={visibleForms.map((form) => ({
 							id: form.id,
 							sender: form.name,
-							avatar: form.member?.avatar,
 							at: form.newestReceived.at,
 							title: form.subject,
-							topic: form.topic,
 							preview: form.newestReceived.text,
 							isNew: form.read_at === null,
 						}))}
@@ -157,9 +177,6 @@ const FormsPage = () => {
 								value: 'Formulieren',
 								url: FORMS_URL,
 							},
-							topic: open.topic,
-							place: `Formulier op ${open.page}`,
-							archivedAt: open.archived_at ?? undefined,
 							title: open.subject,
 							contactName: open.name,
 							contactAddress: open.email,

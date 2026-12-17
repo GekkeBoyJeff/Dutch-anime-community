@@ -27,7 +27,7 @@ export type FilterBarSearch = {
 };
 
 export type FilterBarProps<Value extends string> = {
-	// A choice before the filters, such as the mailbox on "Berichten › Mail". Defaults to none.
+	// A choice before the filters, such as the edition above a convention's documents. Defaults to none.
 	choice?: SelectProps;
 	// The filters that choose which rows show, each with its count; a row of pills unless they pass the variant 'track'.
 	// Defaults to none.
