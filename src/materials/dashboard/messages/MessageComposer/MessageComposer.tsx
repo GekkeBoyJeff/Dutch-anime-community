@@ -531,6 +531,7 @@ const ComposerFrom = ({
 		{mailboxes.length > 1 && (
 			<Menu
 				heading="Versturen vanaf"
+				caption="Alleen de mailboxen die je hebt"
 				value={mailbox.address}
 				items={mailboxes.map((other) => ({
 					label: other.address,
