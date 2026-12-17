@@ -177,8 +177,8 @@ export type Viewer = {
 	// Whether they hold at least one internal role (editor, treasurer, web developer), which gives access on top of the
 	// rank.
 	hasInternalRole: boolean;
-	// Whether they may use at least one mailbox: one they hold while Bewerken on Berichten lets them, or every mailbox as
-	// a web developer.
+	// Whether they may use at least one mailbox: one they hold while they are yakuza or higher, or every mailbox as a web
+	// developer.
 	canUseMail: boolean;
 	isWebDeveloper: boolean;
 };
@@ -376,7 +376,7 @@ export const MODULES: ModuleEntry[] = [
 		description: 'De mail van een mailbox die ze houden',
 		url: FORMS_URL,
 		// Berichten opens for the forms (the Oyabun) and for the mail of a mailbox someone may use: one they hold, or
-		// every mailbox for a web developer. Bewerken on Berichten without a mailbox leaves it out of the menu.
+		// every mailbox for a web developer. A member who holds no mailbox they may use does not see it in the menu.
 		getAccess: (viewer) => (canUseForms(viewer) || viewer.canUseMail ? 'edit' : 'none'),
 		pages: [
 			{

@@ -1,6 +1,6 @@
 // The mailboxes as "Berichten › Mailboxen" manages them, for the web developers alone: RLS shows them every mailbox
 // with its holders and its conversations, set_mailbox_holders() lets only them choose who holds one, and
-// list_mailbox_holders() gives the members who may hold a mailbox (Bewerken on Berichten) with their name, Discord
+// list_mailbox_holders() gives the members who may hold a mailbox (yakuza and higher) with their name, Discord
 // photo and rank.
 
 import type { QueryData } from '@supabase/supabase-js';
