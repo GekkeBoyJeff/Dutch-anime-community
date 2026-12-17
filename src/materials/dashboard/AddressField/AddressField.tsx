@@ -67,26 +67,33 @@ type SuggestionGroup = {
 };
 
 // The suggestions that match what was typed: a section whose heading matches shows all its addresses, another only
-// those whose address or name match; a chosen address is left out. A whole address typed that is not among them
-// comes last, to choose as it is.
-const buildSuggestionGroups = (sections: AddressFieldSection[], typed: string, value: AddressChoice[]): SuggestionGroup[] => {
+// those whose address or name match; a chosen address is left out. An address another field holds comes after the
+// others, and a section with only such addresses after the other sections, so the first suggestion, which Enter
+// chooses, can be chosen. A whole address typed that is not among them comes last, to choose as it is.
+const buildSuggestionGroups = (sections: AddressFieldSection[], typed: string, value: AddressChoice[], taken: Set<string>): SuggestionGroup[] => {
 	const chosen = new Set(value.map((choice) => choice.address));
-	const groups: SuggestionGroup[] = [];
+	const freeGroups: SuggestionGroup[] = [];
+	const takenGroups: SuggestionGroup[] = [];
 	const address = typed.trim().toLowerCase();
 
 	for (const section of sections) {
 		const isSectionFound = matchesSearch([section.heading], typed);
 		const items = section.items.filter((item) => !chosen.has(item.address) && (isSectionFound || matchesSearch([item.address, item.name], typed)));
+		const freeItems = items.filter((item) => !taken.has(item.address));
+		const group = {
+			value: section.heading,
+			icon: section.icon,
+			items: [...freeItems, ...items.filter((item) => taken.has(item.address))],
+		};
 
-		if (items.length > 0) {
-			groups.push({
-				value: section.heading,
-				icon: section.icon,
-				items,
-			});
+		if (freeItems.length > 0) {
+			freeGroups.push(group);
+		} else if (items.length > 0) {
+			takenGroups.push(group);
 		}
 	}
 
+	const groups = [...freeGroups, ...takenGroups];
 	const isSuggested = groups.some((group) => group.items.some((item) => item.address === address));
 
 	if (MAIL_ADDRESS.test(address) && !isSuggested && !chosen.has(address)) {
@@ -111,7 +118,7 @@ const AddressField = ({
 	max,
 }: AddressFieldProps) => {
 	const [typed, setTyped] = useState('');
-	const groups = typed.trim() ? buildSuggestionGroups(sections, typed, value) : [];
+	const groups = typed.trim() ? buildSuggestionGroups(sections, typed, value, new Set(taken.map((other) => other.address))) : [];
 	const isFull = max !== undefined && value.length >= max;
 
 	return (
