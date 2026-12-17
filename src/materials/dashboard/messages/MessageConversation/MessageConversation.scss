@@ -141,6 +141,11 @@
 							margin-inline: var(--message-conversation-indent) 0;
 							background-color: $tint-yellow;
 							box-shadow: none;
+
+							.file-list {
+								--file-list-tile-background: #{$background};
+								--file-list-tile-outline: none;
+							}
 						}
 					}
 
