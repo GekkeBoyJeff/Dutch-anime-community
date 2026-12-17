@@ -1,9 +1,9 @@
 // The counts beside the pages in the menu and in the tabs of a module: how much waits there. Events still being
-// planned, declarations not handled yet, and in the inbox the forms not read yet and the mail conversations with a
-// mail not read yet. The bans that stand are not counted: that number only grows and asks nothing of anyone. A member,
-// who has no bell, gets one count of their own, shown as a red dot on "Evenementen": their notifications about an
-// event that they have not opened yet. Only pages in the viewer's menu are counted, and each is a count without rows,
-// so RLS still decides what is counted.
+// planned, declarations not handled yet, in the inbox the forms not read yet and the mail conversations with a mail not
+// read yet, and the mailboxes that mail-sync cannot sign in to. The bans that stand are not counted: that number only
+// grows and asks nothing of anyone. A member, who has no bell, gets one count of their own, shown as a red dot on
+// "Evenementen": their notifications about an event that they have not opened yet. Only pages in the viewer's menu
+// are counted, and each is a count without rows, so RLS still decides what is counted.
 
 import { queryOptions } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -11,7 +11,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { getSupabase } from '@/data/supabase';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
-import { FORMS_URL, MAIL_URL } from '@/lib/messages/buildMessageUrls';
+import { FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/messages/buildMessageUrls';
 import { CLAIMS_URL } from '@/lib/money/buildMoneyUrls';
 
 // The count of one page.
@@ -82,6 +82,15 @@ const SOURCES: MenuCountSource[] = [
 			count: 'exact',
 			head: true,
 		}).is('archived_at', null).is('form_message_id', null).eq('mail_messages.direction', 'in').is('mail_messages.read_at', null).throwOnError(),
+	},
+	// Mailboxes that mail-sync skips for now because signing in failed (paused_until), as "Mailboxen" says "lukt niet".
+	{
+		url: MAILBOXES_URL,
+		queryKey: ['messages', 'mailboxes'],
+		countRows: () => getSupabase().from('mailboxes').select('id', {
+			count: 'exact',
+			head: true,
+		}).gt('paused_until', new Date().toISOString()).throwOnError(),
 	},
 	// A member's notifications about an event that are not read yet: the push opened the event, or it came while they
 	// were away. Opening that event reads them (useMarkEventNotificationsRead), which refreshes ['notifications']. The
