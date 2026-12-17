@@ -18,6 +18,7 @@ import type { FilterChoice, FilterChoiceSection } from '@/lib/filterByChoices';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { CLOSING_URL, FORMS_URL } from '@/lib/messages/buildMessageUrls';
+import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
 import { removeGreeting } from '@/lib/messages/removeGreeting';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
@@ -268,6 +269,7 @@ const FormsPage = () => {
 							title: open.subject,
 							contactName: open.name,
 							contactAddress: open.email,
+							mailboxAddress: FORMS_MAILBOX_ADDRESS,
 							member: open.member,
 							menuLabel: `Meer acties voor het bericht van ${open.name}`,
 							items: open.items,

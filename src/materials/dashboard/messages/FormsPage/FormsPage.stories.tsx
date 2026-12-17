@@ -346,6 +346,7 @@ const meta: Meta<typeof FormsPage> = {
 			http.post('*/rest/v1/rpc/find_message_senders', () => HttpResponse.json(SENDERS)),
 			http.post('*/rest/v1/rpc/list_answer_writers', () => HttpResponse.json(ANSWER_WRITERS)),
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
+			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
 			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {

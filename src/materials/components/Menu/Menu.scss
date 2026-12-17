@@ -26,6 +26,14 @@
 		border-block-start: $line solid $border;
 	}
 
+	.menu-caption {
+		margin: spacing(xs) spacing(s) 0;
+		padding: spacing(s) spacing(xs) spacing(xs);
+		border-block-start: $line solid $border;
+		color: $color-tertiary;
+		font-weight: $weight-regular;
+	}
+
 	.menu-item {
 		display: flex;
 		align-items: center;
