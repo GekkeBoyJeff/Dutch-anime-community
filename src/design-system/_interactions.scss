@@ -41,11 +41,60 @@
 	inset: 0;
 	z-index: $z-overlay;
 	background-color: $color;
+	opacity: calc(1 - var(--drawer-swipe-progress, 0));
 	transition: opacity $speed $ease;
 
 	&[data-starting-style],
 	&[data-ending-style] {
 		opacity: 0;
+	}
+
+	&[data-swiping] {
+		transition: none;
+	}
+}
+
+@mixin bottom-sheet-viewport {
+	position: fixed;
+	inset: 0;
+	z-index: $z-modal;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	padding: spacing(3xl) 0 var(--drawer-keyboard-inset, 0px);
+	overflow: hidden;
+}
+
+@mixin bottom-sheet {
+	max-block-size: 100%;
+	padding: spacing(m) spacing(l) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border-start-start-radius: $rounded-m;
+	border-start-end-radius: $rounded-m;
+	border-end-start-radius: 0;
+	border-end-end-radius: 0;
+	background-color: $background;
+	box-shadow: 0 calc(100vh + #{$rounded-m}) 0 100vh $background;
+	color: $color;
+	outline: none;
+	transition: transform $speed $ease;
+
+	&::before {
+		content: '';
+		display: block;
+		inline-size: 2rem;
+		block-size: 0.25rem;
+		margin-inline: auto;
+		margin-block-end: spacing(l);
+		border-radius: $rounded-full;
+		background-color: $border-strong;
+	}
+
+	&[data-starting-style],
+	&[data-ending-style] {
+		opacity: 1;
+		transform: translateY(100%);
 	}
 }
 
