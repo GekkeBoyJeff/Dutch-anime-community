@@ -2,8 +2,9 @@
 // open beside the list, sent from the mail address of a member (Default); one form opened from the address with ?id=,
 // which a phone and a tablet show on its own, from an address no member has, with an answer the mail server refused
 // and what the sender wrote back by mail with a file (OpenedFromAddress); without any form (Empty); and the page when
-// loading fails (Failed). Mock Service Worker answers the forms with their conversations and who wrote the answers, the
-// member who has a form's mail address, the closing in the answer field, and "Opnieuw versturen".
+// loading fails (Failed). The forms show each way a form can stand on the site now: as it was, moved, changed and gone.
+// Mock Service Worker answers the forms with their conversations and who wrote the answers, the live pages with their
+// contact forms, the member who has a form's mail address, the closing in the answer field, and "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -18,7 +19,8 @@ const FORMS = [
 		id: 31,
 		created_at: '2026-12-10T11:40:00Z',
 		topic: 'help_mee',
-		page: '/help-mee',
+		form_name: 'Help mee',
+		page: '/help-mee/',
 		name: 'Name Surname',
 		email: 'naam@example.com',
 		discord_handle: 'name.surname',
@@ -42,7 +44,8 @@ const FORMS = [
 		id: 30,
 		created_at: '2026-12-08T09:50:00Z',
 		topic: 'partners',
-		page: '/partners',
+		form_name: 'Samenwerken',
+		page: '/partners/',
 		name: 'Second Name',
 		email: 'tweede@example.com',
 		discord_handle: 'second.name',
@@ -128,7 +131,8 @@ const FORMS = [
 		id: 29,
 		created_at: '2026-12-05T20:10:00Z',
 		topic: 'pers',
-		page: '/pers',
+		form_name: 'Pers',
+		page: '/pers/',
 		name: 'Third Name',
 		email: 'derde@example.com',
 		discord_handle: null,
@@ -164,13 +168,19 @@ const FORMS = [
 		id: 27,
 		created_at: '2026-11-18T16:00:00Z',
 		topic: 'contact',
-		page: '/contact',
+		form_name: 'Contact',
+		page: '/contact/',
 		name: 'Fourth Name',
 		email: 'vierde@example.com',
 		discord_handle: null,
 		subject: 'Vraag over lid worden',
 		message: 'Moet ik lid zijn van de Discord om naar een meetup te komen?',
-		fields: [],
+		fields: [
+			{
+				label: 'Waar ken je ons van?',
+				value: 'Een con',
+			},
+		],
 		read_at: '2026-11-18T18:00:00Z',
 		archived_at: '2026-11-19T09:00:00Z',
 		conversation: {
@@ -192,6 +202,91 @@ const FORMS = [
 					cc_addresses: [],
 					sent_or_received_at: '2026-11-18T18:05:00Z',
 					attachments: [],
+				},
+			],
+		},
+	},
+];
+
+// The live pages with a contact form, as the pages table gives them with their live version: Help mee as the form of
+// the first form was, Samenwerken now on /samenwerken where the second form was sent from /partners, and Contact with
+// other questions than the fourth form saw. The form Pers of the third form is on no page any more.
+const SITE_PAGES = [
+	{
+		path: '/help-mee',
+		live_version: {
+			blocks: [
+				{
+					id: 'a',
+					block: 'ContactForm',
+					props: {
+						form: {
+							name: 'Help mee',
+							fields: [
+								{
+									kind: 'text',
+									name: 'name',
+									label: 'Naam',
+								},
+								{
+									kind: 'text',
+									name: 'age',
+									label: 'Leeftijd',
+								},
+								{
+									kind: 'text',
+									name: 'days',
+									label: 'Welke dagen',
+								},
+							],
+						},
+					},
+				},
+			],
+		},
+	},
+	{
+		path: '/samenwerken',
+		live_version: {
+			blocks: [
+				{
+					id: 'b',
+					block: 'ContactForm',
+					props: {
+						form: {
+							name: 'Samenwerken',
+							fields: [
+								{
+									kind: 'text',
+									name: 'organisation',
+									label: 'Organisatie',
+								},
+							],
+						},
+					},
+				},
+			],
+		},
+	},
+	{
+		path: '/contact',
+		live_version: {
+			blocks: [
+				{
+					id: 'c',
+					block: 'ContactForm',
+					props: {
+						form: {
+							name: 'Contact',
+							fields: [
+								{
+									kind: 'select',
+									name: 'topic',
+									label: 'Waar gaat het over?',
+								},
+							],
+						},
+					},
 				},
 			],
 		},
@@ -243,6 +338,7 @@ const meta: Meta<typeof FormsPage> = {
 		},
 		msw: [
 			http.get('*/rest/v1/form_messages', () => HttpResponse.json(FORMS)),
+			http.get('*/rest/v1/pages', () => HttpResponse.json(SITE_PAGES)),
 			http.post('*/rest/v1/rpc/find_message_senders', () => HttpResponse.json(SENDERS)),
 			http.post('*/rest/v1/rpc/list_answer_writers', () => HttpResponse.json(ANSWER_WRITERS)),
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
@@ -250,7 +346,7 @@ const meta: Meta<typeof FormsPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Berichten › Formulieren": what visitors sent through the contact form of the site, as an inbox with views per topic and an archive, and the open form beside the list as a chat with the field to answer. The sender\'s name is a button that shows who it is, found by their mail address: a member with their Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden", or that no member has the address and how often they were in touch before. What the sender writes back by mail joins the chat with its files ("per mail") and puts the form on top of the list, unread. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
+				component: '"Berichten › Formulieren": what visitors sent through the contact forms of the site, as an inbox with a Filter by form (with where each form stands) and by answered or not, an archive, and the open form beside the list: a card of its questions, with a notice when the form moved, changed or left the site, then the answers and the field to answer. The sender\'s name is a button that shows who it is, found by their mail address: a member with their Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden", or that no member has the address and how often they were in touch before. What the sender writes back by mail joins the chat with its files ("per mail") and puts the form on top of the list, unread. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
 			},
 			story: {
 				inline: false,
@@ -280,6 +376,7 @@ export const Empty: Story = {
 	parameters: {
 		msw: [
 			http.get('*/rest/v1/form_messages', () => HttpResponse.json([])),
+			http.get('*/rest/v1/pages', () => HttpResponse.json(SITE_PAGES)),
 		],
 	},
 };

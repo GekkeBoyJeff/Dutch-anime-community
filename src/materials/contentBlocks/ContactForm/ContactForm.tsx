@@ -8,6 +8,7 @@
 import { useRef, useState } from 'react';
 
 import { submitFormMessage } from '@/data/messages/contactForm';
+import { isOwnFormField } from '@/lib/messages/contactFormFields';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -119,9 +120,6 @@ type FormState = 'idle' | 'sending' | 'sent' | 'failed' | 'limited';
 // The code submit_form_message() refuses with when someone sent too many forms within the hour (HTTP 429).
 const TOO_MANY_FORMS = 'PT429';
 
-// The fields submit_form_message() takes on their own; every other field is sent in its list of extra fields.
-const OWN_FIELDS = ['name', 'email', 'discord_handle', 'topic', 'subject', 'message'];
-
 // The Discord name, checked in the browser before sending, so a visitor who types their display name hears why
 // instead of the whole form being refused: submit_form_message() takes 2 to 32 letters, digits, "_" and ".", with or
 // without "@" in front. Capitals are allowed here, because the database writes the name in lower case.
@@ -135,7 +133,7 @@ const listExtraFields = (fields: ContactFormField[], values: FormValues): { labe
 	for (const field of fields) {
 		const value = String(values[field.name] ?? '').trim();
 
-		if (!OWN_FIELDS.includes(field.name) && value) {
+		if (!isOwnFormField(field.name) && value) {
 			extra.push({
 				label: field.label,
 				value,

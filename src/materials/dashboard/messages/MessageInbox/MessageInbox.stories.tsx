@@ -133,21 +133,28 @@ const meta: Meta<typeof MessageInbox> = {
 					at: '2026-12-10T11:40:00Z',
 					text: 'Ik wil graag een dag meehelpen bij de stand. Op zaterdag kan ik de hele dag.',
 					state: 'received',
-					via: 'via het formulier',
-					facts: [
-						{
-							label: 'Naam',
-							value: 'Name Surname',
-						},
-						{
-							label: 'Leeftijd',
-							value: '19',
-						},
-						{
-							label: 'Welke dagen',
-							value: 'Zaterdag',
-						},
-					],
+					form: {
+						name: 'Help mee',
+						page: '/help-mee',
+						facts: [
+							{
+								label: 'Naam',
+								value: 'Name Surname',
+							},
+							{
+								label: 'Leeftijd',
+								value: '19',
+							},
+							{
+								label: 'Welke dagen',
+								value: 'Zaterdag',
+							},
+							{
+								label: 'Bericht',
+								value: 'Ik wil graag een dag meehelpen bij de stand. Op zaterdag kan ik de hele dag.',
+							},
+						],
+					},
 				},
 			],
 			target: {

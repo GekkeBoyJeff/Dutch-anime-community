@@ -15,31 +15,75 @@ import type { MessageChange } from '@/data/messages/messages';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { filterByChoices } from '@/lib/filterByChoices';
-import type { FilterChoiceSection } from '@/lib/filterByChoices';
+import type { FilterChoice, FilterChoiceSection } from '@/lib/filterByChoices';
+import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import { CLOSING_HEADER_ACTION } from '@/lib/messages/closingHeaderAction';
-import { buildTopicChoices } from '@/lib/messages/messageTopics';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import type { ConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
-// The choices of the Filter: the topics, and only the unread ones.
-const FORM_CHOICES: FilterChoiceSection<FormMessage>[] = [
-	buildTopicChoices<FormMessage>(),
-	{
-		heading: 'Laat alleen zien',
-		items: [
-			{
-				value: 'unread',
-				label: 'Ongelezen',
-				matches: (form) => form.read_at === null,
-			},
-		],
-	},
-];
+// The pages a form was filled in on, each once, in the order they first came.
+const listFilledPages = (forms: FormMessage[]): string[] => [...new Set(forms.map((form) => form.filledOn))];
+
+// Where a form stands, under its name in the Filter: the page it is on and the pages it was filled in on before
+// ("/samenwerken, eerst /partners"), or that it left the site and where it stood.
+const describeFormPlace = (formsNamed: FormMessage[]): string => {
+	const formPath = formsNamed.find((form) => form.formPath)?.formPath;
+
+	if (!formPath) {
+		return `niet meer op de site · stond op ${formatList(listFilledPages(formsNamed))}`;
+	}
+
+	const earlierPages = listFilledPages(formsNamed).filter((page) => page !== formPath);
+
+	return earlierPages.length > 0 ? `${formPath}, eerst ${formatList(earlierPages)}` : formPath;
+};
+
+// The choices of the Filter: each form, by name, with where it stands; and answered or not. The forms are one
+// section, so choosing two of them shows both.
+const buildFormChoices = (forms: FormMessage[]): FilterChoiceSection<FormMessage>[] => {
+	const names = [...new Set(forms.map((form) => form.formName))].toSorted((first, second) => first.localeCompare(second));
+	const formChoices: FilterChoice<FormMessage>[] = names.map((name) => ({
+		value: `form:${name}`,
+		label: name,
+		description: describeFormPlace(forms.filter((form) => form.formName === name)),
+		matches: (form) => form.formName === name,
+	}));
+
+	return [
+		{
+			heading: 'Formulier',
+			items: formChoices,
+		},
+		{
+			heading: 'Laat alleen zien',
+			items: [
+				{
+					value: 'unanswered',
+					label: 'Nog niet beantwoord',
+					matches: (form) => !form.isAnswered,
+				},
+				{
+					value: 'answered',
+					label: 'Beantwoord',
+					matches: (form) => form.isAnswered,
+				},
+			],
+		},
+	];
+};
+
+// The tag of a form that was answered, in the list and above the open form.
+const ANSWERED_TAG: TagProps = {
+	value: 'Beantwoord',
+	icon: 'check',
+	tone: 'good',
+};
 
 // The Filter and the archive, the list, and the open form beside it as a conversation: the form with its fields first,
 // the answers beside it, what they wrote back by mail with its files, and the field to answer. The header holds the
@@ -63,13 +107,13 @@ const FormsPage = () => {
 	const all = forms.data ?? [];
 	const archived = all.filter((form) => form.archived_at !== null);
 	const inView = all.filter((form) => (form.archived_at !== null) === isArchiveOpen);
-	const filtered = filterByChoices(inView, FORM_CHOICES, filterValue);
+	const filtered = filterByChoices(inView, buildFormChoices(all), filterValue);
 	const visibleForms = filtered.chosen.filter((form) => {
 		const texts = form.items.map((item) => item.text).join(' ');
-		const facts = form.items.flatMap((item) => item.facts ?? []);
+		const facts = form.items.flatMap((item) => item.form?.facts ?? []);
 		const fieldValues = facts.map((fact) => fact.value).join(' ');
 
-		return matchesSearch([form.name, form.email, form.subject, texts, fieldValues], query);
+		return matchesSearch([form.name, form.email, form.subject, form.formName, texts, fieldValues], query);
 	});
 	const openedFromUrl = all.find((form) => form.id === idInUrl);
 	// On a computer a form is always open beside the list: the one in the address, else the first in the list.
@@ -138,8 +182,8 @@ const FormsPage = () => {
 				isDesktopOnly={openedFromUrl !== undefined}
 				search={{
 					value: query,
-					placeholder: 'Zoek in formulieren',
-					ariaLabel: 'Zoek in de formulieren op naam, e-mail, onderwerp of tekst',
+					placeholder: 'Zoek in formulieren, namen en mailadressen',
+					ariaLabel: 'Zoek in de formulieren op naam, e-mail, formulier, onderwerp of tekst',
 					onValueChange: setQuery,
 				}}
 				query={forms}
@@ -151,7 +195,7 @@ const FormsPage = () => {
 							sections: filtered.sections,
 							value: filterValue,
 							onValueChange: setFilterValue,
-							searchPlaceholder: 'Zoek een onderwerp',
+							searchPlaceholder: 'Zoek een formulier',
 							resultCount: filtered.chosen.length,
 						}}
 						archive={{
@@ -166,6 +210,7 @@ const FormsPage = () => {
 							at: form.newestReceived.at,
 							title: form.subject,
 							preview: form.newestReceived.text,
+							tag: form.isAnswered ? ANSWERED_TAG : undefined,
 							isNew: form.read_at === null,
 						}))}
 						openId={open?.id}
@@ -184,6 +229,7 @@ const FormsPage = () => {
 							earlierContactCount: open.earlierContactCount,
 							menuLabel: `Meer acties voor het bericht van ${open.name}`,
 							items: open.items,
+							tag: open.isAnswered ? ANSWERED_TAG : { value: 'Nog niet beantwoord' },
 							target: {
 								kind: 'form',
 								id: open.id,

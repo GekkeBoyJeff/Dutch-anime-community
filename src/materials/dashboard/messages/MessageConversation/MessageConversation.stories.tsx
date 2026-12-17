@@ -3,7 +3,8 @@
 // team), were delayed or not delivered with the server's words, and wait for mail-sync, all open, from an
 // address no member has, which a click on it says (Default); the same conversation with a newest answer the mail server
 // refused, open with its closing, why, and "Opnieuw versturen" (NotSent); and an open form of the site, sent from the
-// address of a member, whom a click on it shows, with its fields above the message (Form). Mock Service Worker answers
+// address of a member, whom a click on it shows, as a card of its questions with the message last, the notice that the
+// form moved since, and "Beantwoord" beside the head (Form). Mock Service Worker answers
 // the closing that the answer field shows once something is typed. The pictures of a mail are MailHtml's stories.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -196,6 +197,11 @@ export const NotSent: Story = {
 export const Form: Story = {
 	args: {
 		title: 'Helpen bij de stand',
+		tag: {
+			value: 'Beantwoord',
+			icon: 'check',
+			tone: 'good',
+		},
 		contactName: 'Name Surname',
 		contactAddress: 'naam@example.com',
 		member: {
@@ -232,25 +238,39 @@ export const Form: Story = {
 				at: '2026-12-10T11:40:00Z',
 				text: 'Ik wil graag een dag meehelpen bij de stand. Op zaterdag kan ik de hele dag.',
 				state: 'received',
-				via: 'via het formulier',
-				facts: [
-					{
-						label: 'Naam',
-						value: 'Name Surname',
+				form: {
+					name: 'Help mee',
+					page: '/partners',
+					notice: {
+						text: 'Dit formulier staat nu op /help-mee. Name vulde het in op /partners.',
+						action: {
+							value: 'Naar /help-mee',
+							url: '/help-mee/',
+						},
 					},
-					{
-						label: 'Discord',
-						value: '@name.surname',
-					},
-					{
-						label: 'Leeftijd',
-						value: '19',
-					},
-					{
-						label: 'Welke dagen',
-						value: 'Zaterdag',
-					},
-				],
+					facts: [
+						{
+							label: 'Naam',
+							value: 'Name Surname',
+						},
+						{
+							label: 'Discord',
+							value: '@name.surname',
+						},
+						{
+							label: 'Leeftijd',
+							value: '19',
+						},
+						{
+							label: 'Welke dagen',
+							value: 'Zaterdag',
+						},
+						{
+							label: 'Bericht',
+							value: 'Ik wil graag een dag meehelpen bij de stand. Op zaterdag kan ik de hele dag.',
+						},
+					],
+				},
 			},
 			{
 				key: 'answer-510',

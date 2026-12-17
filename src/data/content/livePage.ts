@@ -18,7 +18,7 @@ import { loadPublishedPosts } from '@/data/content/sitePosts';
 import { loadPublishedEvents } from '@/data/events/siteEvents';
 import { loadTeamFaces } from '@/data/members/team';
 import { getBuildSupabase } from '@/data/supabase';
-import { buildPostSitePath } from '@/lib/content/buildContentUrls';
+import { buildPageSitePath, buildPostSitePath } from '@/lib/content/buildContentUrls';
 import { fillBlock } from '@/lib/content/pageVersion';
 import type { FillBlock, PageBlock, PageSettings } from '@/lib/content/pageVersion';
 import { buildEventSitePath } from '@/lib/events/buildEventUrls';
@@ -68,8 +68,7 @@ export const loadSiteAddresses = async (): Promise<SiteAddress[]> => {
 		loadPublishedPosts(),
 	]);
 	const pageAddresses = pages.map((page) => ({
-		// An editor gives a page its path without the slash the site's addresses end in; Home is the site itself.
-		path: page.path === '/' ? '/' : `${page.path}/`,
+		path: buildPageSitePath(page.path),
 		title: page.title,
 		imageUrl: page.share_image_path ? getMediaUrl(page.share_image_path, getBuildSupabase()) : undefined,
 	}));

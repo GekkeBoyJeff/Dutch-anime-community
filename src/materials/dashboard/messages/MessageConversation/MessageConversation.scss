@@ -112,6 +112,66 @@
 						}
 					}
 
+					.message-conversation-form {
+						display: flex;
+						flex-direction: column;
+						overflow: hidden;
+						border: $line solid $border-strong;
+						border-radius: $rounded-s;
+						background-color: $background;
+
+						.message-conversation-form-head {
+							display: flex;
+							align-items: center;
+							gap: spacing(s);
+							padding: spacing(m) spacing(l);
+							background-color: $card;
+
+							.icon-mark {
+								flex: none;
+							}
+
+							.message-conversation-form-name {
+								display: flex;
+								flex-direction: column;
+								min-inline-size: 0;
+
+								.message-conversation-form-title {
+									font-weight: $weight-semibold;
+								}
+
+								.message-conversation-form-when {
+									color: $color-tertiary;
+								}
+							}
+						}
+
+						.message-conversation-form-notice {
+							display: flex;
+							flex-wrap: wrap;
+							align-items: center;
+							gap: spacing(s);
+							margin: spacing(m) spacing(l) 0;
+							padding: spacing(s) spacing(m);
+							border-radius: $rounded-xs;
+							background-color: $tint-yellow;
+
+							> .icon {
+								flex: none;
+							}
+
+							.message-conversation-form-notice-text {
+								flex: 1 1 12rem;
+								min-inline-size: 0;
+							}
+						}
+
+						> .fact-list {
+							padding: spacing(s) spacing(l) spacing(l);
+							overflow-wrap: anywhere;
+						}
+					}
+
 					.message-conversation-mail {
 						display: flex;
 						flex-direction: column;
@@ -175,13 +235,6 @@
 								flex: none;
 								color: $color-tertiary;
 							}
-						}
-
-						> .fact-list {
-							padding: spacing(xs) spacing(m);
-							border-radius: $rounded-xs;
-							background-color: $card;
-							overflow-wrap: anywhere;
 						}
 
 						.message-conversation-text {
