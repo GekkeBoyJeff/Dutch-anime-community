@@ -119,6 +119,7 @@ export type Database = {
           day: string
           event_id: number
           id: number
+          night_arranged_at: string | null
           opens_at: string
         }
         Insert: {
@@ -126,6 +127,7 @@ export type Database = {
           day: string
           event_id: number
           id?: never
+          night_arranged_at?: string | null
           opens_at: string
         }
         Update: {
@@ -133,6 +135,7 @@ export type Database = {
           day?: string
           event_id?: number
           id?: never
+          night_arranged_at?: string | null
           opens_at?: string
         }
         Relationships: [
@@ -945,6 +948,35 @@ export type Database = {
             columns: ["member_id"]
             isOneToOne: false
             referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      late_arrivals: {
+        Row: {
+          arrives_at: string
+          said_at: string
+          shift_starts_at: string
+          staff_id: number
+        }
+        Insert: {
+          arrives_at: string
+          said_at?: string
+          shift_starts_at: string
+          staff_id: number
+        }
+        Update: {
+          arrives_at?: string
+          said_at?: string
+          shift_starts_at?: string
+          staff_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "late_arrivals_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
             referencedColumns: ["id"]
           },
         ]
@@ -1783,6 +1815,46 @@ export type Database = {
           },
         ]
       }
+      packing_nights: {
+        Row: {
+          day_id: number
+          item_id: number
+          staff_id: number
+        }
+        Insert: {
+          day_id: number
+          item_id: number
+          staff_id: number
+        }
+        Update: {
+          day_id?: number
+          item_id?: number
+          staff_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packing_nights_day_id_fkey"
+            columns: ["day_id"]
+            isOneToOne: false
+            referencedRelation: "con_edition_days"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "packing_nights_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "packing_list"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "packing_nights_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       page_versions: {
         Row: {
           active_menu_url: string | null
@@ -2361,6 +2433,97 @@ export type Database = {
           },
         ]
       }
+      shift_ask_answers: {
+        Row: {
+          answered_at: string | null
+          ask_id: number
+          can_help: boolean | null
+          read_at: string | null
+          staff_id: number
+        }
+        Insert: {
+          answered_at?: string | null
+          ask_id: number
+          can_help?: boolean | null
+          read_at?: string | null
+          staff_id: number
+        }
+        Update: {
+          answered_at?: string | null
+          ask_id?: number
+          can_help?: boolean | null
+          read_at?: string | null
+          staff_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_ask_answers_ask_id_fkey"
+            columns: ["ask_id"]
+            isOneToOne: false
+            referencedRelation: "shift_asks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_ask_answers_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_asks: {
+        Row: {
+          asked_at: string
+          asked_by: number | null
+          asked_count: number
+          block_id: number
+          filled_at: string | null
+          filled_by: number | null
+          id: number
+        }
+        Insert: {
+          asked_at?: string
+          asked_by?: number | null
+          asked_count: number
+          block_id: number
+          filled_at?: string | null
+          filled_by?: number | null
+          id?: never
+        }
+        Update: {
+          asked_at?: string
+          asked_by?: number | null
+          asked_count?: number
+          block_id?: number
+          filled_at?: string | null
+          filled_by?: number | null
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_asks_asked_by_fkey"
+            columns: ["asked_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_asks_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_asks_filled_by_fkey"
+            columns: ["filled_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       signups: {
         Row: {
           created_at: string
@@ -2744,6 +2907,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      answer_ask: {
+        Args: { can_help: boolean; target_ask: number }
+        Returns: boolean
+      }
       approve_expense_claim: {
         Args: { target_claim: number }
         Returns: undefined
@@ -2751,6 +2918,14 @@ export type Database = {
       approve_page_version: {
         Args: { seen_at?: string; target_version: number }
         Returns: undefined
+      }
+      arrange_night: {
+        Args: { picks: Json; target_day: number }
+        Returns: undefined
+      }
+      ask_staff: {
+        Args: { target_block: number; target_staff: number[] }
+        Returns: number
       }
       assign_to_block: {
         Args: { target_block: number; target_staff: number[] }
@@ -3098,6 +3273,15 @@ export type Database = {
           to_address?: string
         }
         Returns: number
+      }
+      report_late: {
+        Args: {
+          arrival?: string
+          note?: string
+          shift_start: string
+          target_event: number
+        }
+        Returns: undefined
       }
       report_mail_delivery: {
         Args: {

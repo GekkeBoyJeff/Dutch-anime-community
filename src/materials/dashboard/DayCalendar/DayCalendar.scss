@@ -280,6 +280,20 @@
 					--avatar-ring-color: #{$background};
 				}
 
+				&.has-wait {
+					--day-calendar-wait-size: calc(var(--day-calendar-wait) * var(--day-calendar-hour) / 60);
+
+					padding-block-start: calc(var(--day-calendar-wait-size) + spacing(xs));
+
+					&::before {
+						content: '';
+						position: absolute;
+						inset: 0 0 auto;
+						block-size: var(--day-calendar-wait-size);
+						background: repeating-linear-gradient(-45deg, $status-warning 0 0.375rem, $background 0.375rem 0.75rem);
+					}
+				}
+
 				&.is-selected {
 					box-shadow: 0 0 0 $ring $background, 0 0 0 calc(#{$ring} * 2) $color;
 				}

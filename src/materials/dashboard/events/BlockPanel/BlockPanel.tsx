@@ -1,15 +1,20 @@
 // BlockPanel is the panel beside a con's roster for one block: who stands in it now, and who could, one or more to tick,
-// with whoever cannot greyed under them. No more can be ticked than fit in the block. The roster saves it; while it is
-// dealt out, someone who stands in the block can be taken out again.
+// with whoever cannot greyed under them. Whoever is ticked is put in, no more than fit in the block, or on a con day
+// asked, with whoever says yes first standing in it (see BlockPanelWay). The roster saves it; while it is dealt out,
+// someone who stands in the block can be taken out again.
 
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, LoadedConEdition } from '@/data/events/conEdition';
-import { buildStaffDay, canStandInBlock, countShortBy, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
+import { buildStaffDay, canStandInBlock, countShortBy, findOpenAsk, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
+import { formatNotified, formatToTell } from '@/lib/events/formatNotified';
 import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import RosterPanel from '@/materials/dashboard/events/RosterPanel/RosterPanel';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
+
+// What ticking someone does: 'plan' puts them in the block, 'ask' asks them whether they can.
+export type BlockPanelWay = 'plan' | 'ask';
 
 // Someone who could stand in a block, with what they do that day.
 type BlockCandidate = {
@@ -73,6 +78,53 @@ const findCandidates = (edition: LoadedConEdition, block: ConEditionBlock, day: 
 	return unsortedCandidates.toSorted((first, second) => first.order - second.order);
 };
 
+// Why someone cannot be asked about a block, or undefined when they can: without an account they cannot answer, and
+// whoever has no block that day is not at the con.
+const findAskObstacle = (edition: LoadedConEdition, person: ConEditionStaff, block: ConEditionBlock, day: ConEditionDay): string | undefined => {
+	const answer = findOpenAsk(edition, block)?.answers.find((item) => item.staffId === person.id);
+
+	if (person.memberId === undefined) {
+		return 'Geen account · bel of app zelf';
+	}
+
+	if (answer) {
+		return answer.canHelp === false ? 'Gevraagd · kan niet' : 'Gevraagd · nog geen antwoord';
+	}
+
+	return day.blocks.some((item) => item.staffIds.includes(person.id)) ? undefined : `Staat ${formatWeekday(day).toLowerCase()} niet op de con`;
+};
+
+// What the panel says above the choices, on its button and under them, for each way and for who is ticked.
+const getPanelWords = (way: BlockPanelWay, isHidden: boolean, block: ConEditionBlock, chosen: ConEditionStaff[]) => {
+	const names = formatList(chosen.map((person) => getFirstName(person.name)));
+
+	if (way === 'ask') {
+		const asked = chosen.length === 1 ? names : `${chosen.length} mensen`;
+
+		return {
+			choiceTitle: 'Wie kan misschien · kies er één of meer',
+			confirmLabel: chosen.length > 0 ? `Vraag ${asked}` : 'Vragen',
+			hint: 'Ze krijgen een melding. Wie het eerst ja zegt, staat erin; de anderen horen dat het geregeld is.',
+		};
+	}
+
+	const confirmLabel = chosen.length > 0 ? `${names} inplannen` : 'Inplannen';
+
+	if (isHidden) {
+		return {
+			choiceTitle: 'Kan dan · kies er één of meer',
+			confirmLabel,
+			hint: ['Ze zien het pas als jij het rooster verstuurt.', formatToTell(chosen)].filter(Boolean).join(' '),
+		};
+	}
+
+	return {
+		choiceTitle: `Vrij om ${formatDate(block.startsAt, 'time')} · kies er één of meer`,
+		confirmLabel,
+		hint: formatNotified(chosen) || 'De staff ziet een gat ook in de app en kan zich zelf inschrijven.',
+	};
+};
+
 export type BlockPanelProps = {
 	// The con, for its staff, who can come when, and the minimum and the maximum per block.
 	edition: LoadedConEdition;
@@ -80,14 +132,19 @@ export type BlockPanelProps = {
 	block: ConEditionBlock;
 	// The day it is on.
 	day: ConEditionDay;
+	// What ticking someone does (see BlockPanelWay). Defaults to 'plan'.
+	way?: BlockPanelWay;
 	// The ids of the staff ticked, as text.
 	chosenIds: string[];
-	// Whether they are being put in.
+	// Whether they are being put in, or asked.
 	isPending: boolean;
 	// Called with the ids ticked after every tick.
 	onChosenIdsChange: (chosenIds: string[]) => void;
-	// Called by "… inplannen" with who is ticked.
-	onAssign: (people: ConEditionStaff[]) => void;
+	// Called by the main button with who is ticked: "… inplannen", or "Vraag 3 mensen".
+	onConfirm: (people: ConEditionStaff[]) => void;
+	// Goes to the other way: "Zelf iemand inplannen" while asking, "Iemand vragen" while planning. Defaults to none: only
+	// a con day has both.
+	onWayChange?: (way: BlockPanelWay) => void;
 	// Called by the × of someone who stands in the block. Defaults to none: no ×, because the roster is out and leaving a
 	// block takes a request.
 	onRemove?: (person: ConEditionStaff) => void;
@@ -99,34 +156,41 @@ const BlockPanel = ({
 	edition,
 	block,
 	day,
+	way = 'plan',
 	chosenIds,
 	isPending,
 	onChosenIdsChange,
-	onAssign,
+	onConfirm,
+	onWayChange,
 	onRemove,
 	onClose,
 }: BlockPanelProps) => {
 	const { settings, staff } = edition;
-	const candidates = findCandidates(edition, block, day);
+	const isAsking = way === 'ask';
+	const everyone = findCandidates(edition, block, day);
+	const candidates = isAsking
+		? everyone.map((candidate) => {
+			const obstacle = findAskObstacle(edition, candidate.person, block, day);
+
+			return {
+				...candidate,
+				description: obstacle ?? candidate.description,
+				canStand: candidate.canStand && obstacle === undefined,
+			};
+		})
+		: everyone;
 	const able = candidates.filter((candidate) => candidate.canStand);
 	const unable = candidates.filter((candidate) => !candidate.canStand);
 	const chosen = able.filter((candidate) => chosenIds.includes(String(candidate.person.id))).map((candidate) => candidate.person);
 	const standing = block.staffIds.map((staffId) => staff.find((item) => item.id === staffId)).filter((person) => person !== undefined);
-	const isFull = standing.length + chosen.length >= settings.max_per_block;
+	// Asking has no limit: only who says yes first gets the place.
+	const isFull = !isAsking && standing.length + chosen.length >= settings.max_per_block;
 	const shortBy = countShortBy(block, settings);
-	const told = chosen.filter((person) => person.memberId !== undefined).map((person) => getFirstName(person.name));
-	const toTell = chosen.filter((person) => person.memberId === undefined).map((person) => getFirstName(person.name));
-	let hint = 'De staff ziet een gat ook in de app en kan zich zelf inschrijven.';
-
-	if (isRosterHidden(settings)) {
-		hint = 'Ze zien het pas als jij het rooster verstuurt.';
-	} else if (told.length > 0) {
-		hint = `${formatList(told)} ${told.length === 1 ? 'krijgt' : 'krijgen'} een melding.`;
-	}
-
-	if (toTell.length > 0) {
-		hint = `${hint} ${formatList(toTell)} ${toTell.length === 1 ? 'heeft' : 'hebben'} geen account: laat het zelf weten.`;
-	}
+	const {
+		confirmLabel,
+		choiceTitle,
+		hint,
+	} = getPanelWords(way, isRosterHidden(settings), block, chosen);
 
 	return (
 		<RosterPanel
@@ -141,10 +205,15 @@ const BlockPanel = ({
 					tone: 'red',
 				}
 				: undefined}
-			confirmLabel={chosen.length > 0 ? `${formatList(chosen.map((person) => getFirstName(person.name)))} inplannen` : 'Inplannen'}
+			confirmLabel={confirmLabel}
 			isConfirmDisabled={chosen.length === 0}
 			isConfirmPending={isPending}
-			onConfirm={() => onAssign(chosen)}
+			onConfirm={() => onConfirm(chosen)}
+			action={onWayChange && {
+				value: isAsking ? 'Zelf iemand inplannen' : 'Iemand vragen',
+				variant: 'outline',
+				onClick: () => onWayChange(isAsking ? 'plan' : 'ask'),
+			}}
 			onClose={onClose}
 		>
 			{standing.length > 0 && (
@@ -163,9 +232,7 @@ const BlockPanel = ({
 				</div>
 			)}
 			<div className="block-panel-group">
-				<p className="body is-small block-panel-title">
-					{isRosterHidden(settings) ? 'Kan dan · kies er één of meer' : `Vrij om ${formatDate(block.startsAt, 'time')} · kies er één of meer`}
-				</p>
+				<p className="body is-small block-panel-title">{choiceTitle}</p>
 				{able.length === 0 && <p className="body is-small">Niemand. Iedereen staat er al, of kan dan niet.</p>}
 				{able.length > 0 && (
 					<CheckboxGroup
@@ -186,7 +253,7 @@ const BlockPanel = ({
 			</div>
 			{unable.length > 0 && (
 				<div className="block-panel-group">
-					<p className="body is-small block-panel-title">Kan niet</p>
+					<p className="body is-small block-panel-title">{isAsking ? 'Niet te vragen' : 'Kan niet'}</p>
 					<CheckboxGroup
 						variant="card"
 						boxPosition="end"

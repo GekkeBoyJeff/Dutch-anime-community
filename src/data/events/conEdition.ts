@@ -67,6 +67,36 @@ export type ConEditionDay = {
 	opensAt: string;
 	closesAt: string;
 	blocks: ConEditionBlock[];
+	// When the event team said what goes home with whom the night after this day. Defaults to none: not yet.
+	nightArrangedAt?: Date;
+};
+
+// Someone who is there later than their shift starts ("Ik ben later").
+export type LateArrival = {
+	staffId: number;
+	// When the shift starts: the first block of a stretch.
+	shiftStartsAt: Date;
+	// From when they are there.
+	arrivesAt: Date;
+	// When they said so.
+	saidAt: Date;
+};
+
+// An ask to the staff to fill an open place in a block ("Kun je tot 16:00 blijven?").
+export type ShiftAsk = {
+	id: number;
+	blockId: number;
+	// The member who asked. Defaults to none: their account is gone.
+	askedBy?: number;
+	askedAt: Date;
+	// How many people were asked.
+	askedCount: number;
+	// Who on the staff filled the place, and when. Defaults to none: it still waits for a yes.
+	filledBy?: number;
+	filledAt?: Date;
+	// Who was asked, with what they answered (none: not yet) and whether they saw that someone else was first. The event
+	// team sees everyone, someone on the staff only themselves (RLS).
+	answers: { staffId: number; canHelp?: boolean; isRead: boolean }[];
 };
 
 export type LoadedConEdition = {
@@ -86,6 +116,11 @@ export type LoadedConEdition = {
 	// Who passed on when they can, by staff id, with their line for the event team, empty without one. The event team
 	// sees everyone, someone on the staff only themselves (RLS).
 	passedNotes: Map<number, string>;
+	// Who is later than their shift starts, as they said themselves.
+	lateArrivals: LateArrival[];
+	// The asks to fill an open place that the viewer may see: every one for the event team, else the ones they were
+	// asked in. The newest first.
+	shiftAsks: ShiftAsk[];
 	// The requests the viewer may see: their own, or all for the event team. Only the open ones, on a roster that is out:
 	// while it is open again, or dealt out, everyone's blocks can still change without one.
 	withdrawals: ConEditionWithdrawal[];
@@ -94,6 +129,8 @@ export type LoadedConEdition = {
 	// The blocks still to come that the event team put the viewer in, on a con whose staff chooses.
 	ownPlannedBlockIds: Set<number>;
 	packing: Tables<'packing_list'>[];
+	// What goes home with whom the night after a day. What is not in it stays at the stand.
+	packingNights: Tables<'packing_nights'>[];
 	phase: RosterPhase;
 	// The viewer's own place on the staff, when they are on it.
 	ownStaffId?: number;
@@ -103,7 +140,7 @@ export type LoadedConEdition = {
 // the viewer's member id, from useDashboard().own.
 export const loadConEdition = async (eventId: number, ownMemberId: number): Promise<LoadedConEdition | undefined> => {
 	const supabase = getSupabase();
-	const [events, settingsResult, daysResult, programmeResult, staffResult, staffDaysResult, passedResult, entriesResult, withdrawalsResult, packingResult, phaseResult] = await Promise.all([
+	const [events, settingsResult, daysResult, programmeResult, staffResult, staffDaysResult, passedResult, entriesResult, withdrawalsResult, lateResult, asksResult, packingResult, nightsResult, phaseResult] = await Promise.all([
 		loadEvents(ownMemberId, eventId),
 		supabase.from('con_editions').select('*, conventions (name)').eq('event_id', eventId).maybeSingle().throwOnError(),
 		supabase.from('con_edition_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
@@ -127,7 +164,15 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 			.eq('staff.event_id', eventId)
 			.order('created_at')
 			.throwOnError(),
+		supabase.from('late_arrivals').select('*, staff!inner (event_id)').eq('staff.event_id', eventId).order('arrives_at').throwOnError(),
+		supabase
+			.from('shift_asks')
+			.select('*, shift_ask_answers (staff_id, can_help, read_at), blocks!inner (con_edition_days!inner (event_id))')
+			.eq('blocks.con_edition_days.event_id', eventId)
+			.order('asked_at', { ascending: false })
+			.throwOnError(),
 		supabase.from('packing_list').select('*').eq('event_id', eventId).order('id').throwOnError(),
+		supabase.from('packing_nights').select('item_id, day_id, staff_id, packing_list!inner (event_id)').eq('packing_list.event_id', eventId).throwOnError(),
 		supabase.rpc('roster_phase', { target_event: eventId }).throwOnError(),
 	]);
 	const loaded = events[0];
@@ -151,6 +196,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		date: parseDutchDateTime(`${day.day}T12:00`),
 		opensAt: day.opens_at.slice(0, 5),
 		closesAt: day.closes_at.slice(0, 5),
+		nightArrangedAt: day.night_arranged_at ? new Date(day.night_arranged_at) : undefined,
 		blocks: day.blocks
 			.map((block) => {
 				const startsAt = new Date(block.starts_at);
@@ -196,6 +242,33 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		entry.staff_id === ownStaffId && entry.assigned_by !== null && entry.assigned_by !== loaded.ownMemberId
 	));
 	const comingBlockIds = new Set(days.flatMap((day) => day.blocks.filter((block) => !block.hasStarted).map((block) => block.id)));
+	const lateArrivals: LateArrival[] = lateResult.data.map((row) => ({
+		staffId: row.staff_id,
+		shiftStartsAt: new Date(row.shift_starts_at),
+		arrivesAt: new Date(row.arrives_at),
+		saidAt: new Date(row.said_at),
+	}));
+	// Someone may have left the shift since they said it, or stand there from an earlier block now.
+	const isShiftStart = ({ staffId, shiftStartsAt }: LateArrival): boolean => days.some(({ blocks }) => {
+		const ownBlocks = blocks.filter((block) => block.staffIds.includes(staffId));
+
+		return ownBlocks.some((block) => block.startsAt.getTime() === shiftStartsAt.getTime())
+			&& !ownBlocks.some((block) => block.endsAt.getTime() === shiftStartsAt.getTime());
+	});
+	const shiftAsks: ShiftAsk[] = asksResult.data.map((row) => ({
+		id: row.id,
+		blockId: row.block_id,
+		askedBy: row.asked_by ?? undefined,
+		askedAt: new Date(row.asked_at),
+		askedCount: row.asked_count,
+		filledBy: row.filled_by ?? undefined,
+		filledAt: row.filled_at ? new Date(row.filled_at) : undefined,
+		answers: row.shift_ask_answers.map((answer) => ({
+			staffId: answer.staff_id,
+			canHelp: answer.can_help ?? undefined,
+			isRead: answer.read_at !== null,
+		})),
+	}));
 	const phase = (phaseResult.data ?? 'open') as RosterPhase;
 	const requests = phase === 'fixed' || phase === 'on_the_day' ? withdrawalsResult.data : [];
 	// A request or an answer from before the roster was opened again may be about blocks the person has left since.
@@ -218,10 +291,17 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		canCome: new Map(staffDaysResult.data.map((row) => [`${row.staff_id}:${row.day_id}`, row.can_come])),
 		dayParts,
 		passedNotes: new Map(passedResult.data.map((row) => [row.staff_id, row.note ?? ''])),
+		lateArrivals: lateArrivals.filter(isShiftStart),
+		shiftAsks,
 		withdrawals: requests.filter((request) => request.status === 'open' && isStanding(request)),
 		ownAnswers: answered.toReversed(),
 		ownPlannedBlockIds: new Set(plannedEntries.map((entry) => entry.block_id).filter((blockId) => comingBlockIds.has(blockId))),
 		packing: packingResult.data,
+		packingNights: nightsResult.data.map(({ item_id, day_id, staff_id }) => ({
+			item_id,
+			day_id,
+			staff_id,
+		})),
 		phase,
 		ownStaffId,
 	};

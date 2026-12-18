@@ -1,6 +1,6 @@
 // Storybook stories for BlockPanel: a block a person short on a fixed roster, with one of the staff ticked and one who
 // cannot that day (Default), and a block while the event team deals out the roster, with what everyone passed on
-// (Dealing). On a phone each is a sheet. The roster keeps who is ticked, so ticking here changes nothing.
+// (Dealing), and on a con day, when the event team asks who can (Asking). On a phone each is a sheet. The roster keeps who is ticked, so ticking here changes nothing.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -37,7 +37,7 @@ const meta: Meta<typeof BlockPanel> = {
 		chosenIds: ['11'],
 		isPending: false,
 		onChosenIdsChange: fn(),
-		onAssign: fn(),
+		onConfirm: fn(),
 		onClose: fn(),
 	},
 };
@@ -55,5 +55,13 @@ export const Dealing: Story = {
 		block: DEALT_CON.days[0]?.blocks[2],
 		chosenIds: ['13', '14'],
 		onRemove: fn(),
+	},
+};
+
+export const Asking: Story = {
+	args: {
+		way: 'ask',
+		chosenIds: ['11'],
+		onWayChange: fn(),
 	},
 };

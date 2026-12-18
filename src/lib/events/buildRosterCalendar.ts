@@ -5,11 +5,12 @@
 
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
 import { getConDayHours, getConDayMoment } from '@/lib/events/calculateConDay';
-import { buildStaffDay, countShortBy, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
+import { buildStaffDay, countShortBy, findLateArrival, findLateInBlock, findOpenAsk, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
 import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import type { DayCalendarCount, DayCalendarItem, DayCalendarProps } from '@/materials/dashboard/DayCalendar/DayCalendar';
+import type { Tables } from '@/types/database.types';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -45,6 +46,8 @@ export type RosterCalendarOptions = {
 	onOpenBlock?: (block: ConEditionBlock) => void;
 	// Called by a person who asked to get out, to decide it. Defaults to none: the request cannot be pressed.
 	onOpenRequest?: (request: ConEditionWithdrawal) => void;
+	// Called by a part of the programme that is not over, to change it. Defaults to none: it cannot be pressed.
+	onOpenPart?: (part: Tables<'programme_items'>) => void;
 	// Who decides a request to get out ("Name"), in the viewer's own block that they asked out of. Defaults to none: the
 	// block does not say so.
 	contactName?: string;
@@ -69,7 +72,7 @@ const findBlockStaff = (edition: LoadedConEdition, block: ConEditionBlock): ConE
 
 // The setting up, the doors opening, the parts of the programme that day and closing, each faded once it is over. The
 // setting up names who stands in the first block.
-const buildProgrammeItems = (edition: LoadedConEdition, day: ConEditionDay, now: Date): DayCalendarItem[] => {
+const buildProgrammeItems = (edition: LoadedConEdition, day: ConEditionDay, { now, onOpenPart }: RosterCalendarOptions): DayCalendarItem[] => {
 	const { opensAt, closesAt } = findDayHours(day);
 	const setupAt = edition.settings.setup_at ? new Date(edition.settings.setup_at) : undefined;
 	const items: DayCalendarItem[] = [];
@@ -107,6 +110,7 @@ const buildProgrammeItems = (edition: LoadedConEdition, day: ConEditionDay, now:
 			title: `${formatDate(startsAt, 'time')} ${part.title}`,
 			text: part.note ?? undefined,
 			look: endsAt <= now ? 'past' : 'default',
+			onClick: onOpenPart && endsAt > now ? () => onOpenPart(part) : undefined,
 		});
 	}
 
@@ -125,9 +129,15 @@ const findStretchRequest = (edition: LoadedConEdition, staffId: number, startsAt
 	request.staff_id === staffId && new Date(request.starts_at) < endsAt && new Date(request.ends_at) > startsAt
 ));
 
+// Whether someone is new in a block: planned in during this visit, or the one who said yes when the staff was asked.
+const isNewInBlock = (edition: LoadedConEdition, block: ConEditionBlock, staffId: number, options: RosterCalendarOptions): boolean => (
+	options.newEntries?.has(`${block.id}:${staffId}`) === true
+	|| edition.shiftAsks.some((ask) => ask.blockId === block.id && ask.filledBy === staffId)
+);
+
 // One person's stretch of blocks: their first name ("Jij" for the viewer) and its times, dark for the viewer, green when
-// a block of it was planned in during this visit ("langer" when it made the stretch longer), yellow when they asked to
-// get out, faded once it is over.
+// a block of it is new (isNewInBlock; "langer" when it made the stretch longer), yellow when they asked to
+// get out, faded once it is over. Someone who comes later stands in it from then, with the time before hatched.
 const buildPersonItem = (
 	edition: LoadedConEdition,
 	person: ConEditionStaff,
@@ -137,12 +147,14 @@ const buildPersonItem = (
 ): DayCalendarItem => {
 	const request = findStretchRequest(edition, person.id, stretch.startsAt, stretch.endsAt);
 	const stretchBlocks = blocks.filter((block) => block.startsAt >= stretch.startsAt && block.endsAt <= stretch.endsAt);
-	const newCount = stretchBlocks.filter((block) => options.newEntries?.has(`${block.id}:${person.id}`)).length;
-	const span = formatTimeSpan(stretch.startsAt, stretch.endsAt);
+	const newCount = stretchBlocks.filter((block) => isNewInBlock(edition, block, person.id, options)).length;
+	const late = findLateArrival(edition, person.id, stretch.startsAt);
+	const span = late ? `rond ${formatTimeSpan(late.arrivesAt, stretch.endsAt)}` : formatTimeSpan(stretch.startsAt, stretch.endsAt);
 	const item: DayCalendarItem = {
 		id: `person-${person.id}-${stretch.startsAt.getTime()}`,
 		startsAt: stretch.startsAt,
 		endsAt: stretch.endsAt,
+		presentFrom: late?.arrivesAt,
 		title: person.isMe ? 'Jij' : getFirstName(person.name),
 		text: span,
 		face: getStaffFace(person),
@@ -177,6 +189,9 @@ const OPEN_PLACE_TITLES: Partial<Record<LoadedConEdition['phase'], string>> = {
 	dealing: 'Nog leeg',
 };
 
+// What an open place says while the staff is asked to fill it.
+const ASKED_TEXT = 'Gevraagd · wacht op ja';
+
 // Everyone's stretches that day, longest first where they start together and the viewer first among equals, then an
 // open place in every block that is short, so the people keep the first lanes.
 const buildPeopleItems = (edition: LoadedConEdition, day: ConEditionDay, options: RosterCalendarOptions): DayCalendarItem[] => {
@@ -210,13 +225,17 @@ const buildPeopleItems = (edition: LoadedConEdition, day: ConEditionDay, options
 			return [];
 		}
 
+		const isAsked = findOpenAsk(edition, block) !== undefined;
+		const text = shortBy > 0 ? `Nog ${shortBy} nodig` : 'Mag nog iemand bij';
+		const look = shortBy > 0 ? 'open' : 'free';
+
 		return [{
 			id: `open-${block.id}`,
 			startsAt: block.startsAt,
 			endsAt: block.endsAt,
 			title: OPEN_PLACE_TITLES[edition.phase] ?? 'Open plek',
-			text: shortBy > 0 ? `Nog ${shortBy} nodig` : 'Mag nog iemand bij',
-			look: shortBy > 0 ? 'open' : 'free',
+			text: isAsked ? ASKED_TEXT : text,
+			look: isAsked ? 'asked' : look,
 			isSelected: options.selected?.blockId === block.id,
 			onClick: options.onOpenBlock ? () => options.onOpenBlock?.(block) : undefined,
 		}];
@@ -245,6 +264,15 @@ const formatChoiceText = (othersCount: number, isChosen: boolean, max: number): 
 	return `${othersCount} staan erin · nog ${left === 1 ? '1 plek' : `${left} plekken`}`;
 };
 
+// How many stand in a block, and who of them comes later: "5 op de stand · Name rond 12:30".
+const formatStanding = (edition: LoadedConEdition, block: ConEditionBlock, count: number): string => {
+	const late = findLateInBlock(edition, block).map(({ person, arrivesAt }) => (
+		`${person.isMe ? 'jij' : getFirstName(person.name)} rond ${formatDate(arrivesAt, 'time')}`
+	));
+
+	return [`${count} op de stand`, formatList(late)].filter(Boolean).join(' · ');
+};
+
 // One block as one item: its times, how many stand in it and their faces. Dark when the viewer stands in it (or ticked
 // it), an open place with a dashed edge when it is short, faded when it is full or over. While choosing it gets a box
 // to tick where the viewer may change it, and shows the others' faces.
@@ -261,7 +289,7 @@ const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, optio
 		startsAt: block.startsAt,
 		endsAt: block.endsAt,
 		title: formatTimeSpan(block.startsAt, block.endsAt),
-		text: `${count} op de stand`,
+		text: formatStanding(edition, block, count),
 		faces: (choice ? others : blockStaff).map(getStaffFace),
 		look: isMine ? 'mine' : 'default',
 	};
@@ -294,7 +322,10 @@ const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, optio
 	} else if (ownRequest && isMine && options.contactName) {
 		item.look = 'asked';
 		item.text = `Je vraag ligt bij ${options.contactName}`;
-	} else if (edition.ownPlannedBlockIds.has(block.id) || blockStaff.some((person) => options.newEntries?.has(`${block.id}:${person.id}`))) {
+	} else if (findOpenAsk(edition, block)) {
+		item.look = 'asked';
+		item.text = ASKED_TEXT;
+	} else if (edition.ownPlannedBlockIds.has(block.id) || blockStaff.some((person) => isNewInBlock(edition, block, person.id, options))) {
 		item.look = 'new';
 		item.title = `${item.title} · nieuw`;
 	} else if (shortBy > 0 && !isMine) {
@@ -346,7 +377,7 @@ export const buildRosterCalendar = (
 	options: RosterCalendarOptions,
 ): DayCalendarProps => {
 	const { settings } = edition;
-	const programme = options.hasProgramme ? buildProgrammeItems(edition, day, options.now) : [];
+	const programme = options.hasProgramme ? buildProgrammeItems(edition, day, options) : [];
 	const isPeople = layout === 'people';
 
 	return {

@@ -178,7 +178,7 @@ const buildSavedTitle = ({ day, canCome, blockIds, contactName }: BlockChoice): 
 	const weekday = formatWeekday(day).toLowerCase();
 
 	if (!canCome) {
-		return `Opgeslagen. ${contactName} ziet in Staff dat je ${weekday} niet kunt.`;
+		return `Opgeslagen: ${contactName} ziet in Staff dat je ${weekday} niet kunt.`;
 	}
 
 	const chosen = day.blocks.filter((block) => blockIds.has(block.id));
@@ -256,7 +256,7 @@ const requestWithdrawal = async ({ blockIds, reason }: WithdrawalRequest): Promi
 // blocks becomes a request of its own, and until the event team decides it, the member stays in.
 export const useRequestWithdrawal = () => useSave({
 	save: requestWithdrawal,
-	success: ({ contactName }) => `Verstuurd. ${contactName} beslist; tot dan sta je erop.`,
+	success: ({ contactName }) => `Verstuurd: ${contactName} beslist; tot dan sta je erop.`,
 	failure: 'Versturen lukte niet. Probeer het opnieuw.',
 	refresh: [['events']],
 });
