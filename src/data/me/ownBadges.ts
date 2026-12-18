@@ -40,8 +40,6 @@ export type OwnNextCon = {
 	eventName: string;
 	// The short name of its convention: "DCC".
 	shortName: string;
-	// The colour of its dashed stamp: its convention's colour, plum for a con without one.
-	tone: Enums<'convention_colour'>;
 	// The short name with the edition: "DCC winter".
 	name: string;
 	// Its first day: "21 nov".
@@ -121,7 +119,6 @@ const loadOwnBadges = async (): Promise<OwnBadges> => {
 			eventId: nextRow.event_id,
 			eventName: nextRow.event_name,
 			shortName: nextRow.short_name,
-			tone: nextRow.colour,
 			name: getBadgeName(nextRow.short_name, getEdition(nextRow.event_name, nextRow.convention_name)),
 			firstDay: formatDate(nextRow.starts_at, 'shortDay'),
 			days: formatDaysWithMonth(nextRow.starts_at, nextRow.ends_at),
