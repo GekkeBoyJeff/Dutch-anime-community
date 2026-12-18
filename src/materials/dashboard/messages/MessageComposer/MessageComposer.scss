@@ -20,6 +20,14 @@
 			padding: spacing(l) spacing(xl);
 		}
 
+		> .button {
+			@include bp(tablet) {
+				&.is-last {
+					order: 1;
+				}
+			}
+		}
+
 		.title {
 			@include bp(tablet, true) {
 				flex: 1;
