@@ -10,6 +10,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { loadEvents } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { getSupabase } from '@/data/supabase';
+import { orderProgramme } from '@/lib/events/orderProgramme';
 import { parseDutchDateTime } from '@/lib/formatDates';
 import type { Enums, Tables } from '@/types/database.types';
 
@@ -68,7 +69,7 @@ export type LoadedConEdition = {
 	// member may not read.
 	conventionName?: string;
 	days: ConEditionDay[];
-	// The parts of its programme, in time order, which its days show beside the roster.
+	// The parts of its programme, in the order they happen, which its days show beside the roster.
 	programme: Tables<'programme_items'>[];
 	staff: ConEditionStaff[];
 	// Whether someone can come on a day: `${staffId}:${dayId}` → true or false. No entry: they said nothing yet.
@@ -89,7 +90,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		loadEvents(ownMemberId, eventId),
 		supabase.from('con_editions').select('*, conventions (name)').eq('event_id', eventId).maybeSingle().throwOnError(),
 		supabase.from('con_edition_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
-		supabase.from('programme_items').select('*').eq('event_id', eventId).order('starts_at').order('id').throwOnError(),
+		supabase.from('programme_items').select('*').eq('event_id', eventId).order('id').throwOnError(),
 		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
 		supabase
 			.from('staff_days')
@@ -166,7 +167,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		settings,
 		conventionName: convention?.name,
 		days,
-		programme: programmeResult.data,
+		programme: orderProgramme(programmeResult.data),
 		staff,
 		canCome: new Map(staffDaysResult.data.map((row) => [`${row.staff_id}:${row.day_id}`, row.can_come])),
 		withdrawals: withdrawalsResult.data,

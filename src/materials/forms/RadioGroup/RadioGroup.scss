@@ -65,6 +65,11 @@
 				color: $color-tertiary;
 				@include type(small);
 			}
+
+			.radio-error {
+				color: $status-error-text;
+				@include type(small);
+			}
 		}
 
 		&:has(.radio[data-disabled]) {
@@ -88,10 +93,34 @@
 					font-weight: $weight-medium;
 				}
 
-				.radio-description {
+				.radio-description,
+				.radio-error {
 					margin-block-start: spacing(xs);
 					@include type(caption);
 					font-weight: $weight-regular;
+				}
+			}
+
+			.radio-media {
+				display: grid;
+				place-items: center;
+				overflow: hidden;
+				flex: none;
+				inline-size: 7rem;
+				aspect-ratio: 16 / 10;
+				border-radius: $rounded-xs;
+				background-color: $card;
+				color: $color-secondary;
+
+				> .media {
+					--media-radius: 0;
+					inline-size: 100%;
+				}
+			}
+
+			&.is-dot-end {
+				.radio {
+					order: 1;
 				}
 			}
 

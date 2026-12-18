@@ -2,79 +2,86 @@
 	display: contents;
 
 	.new-edition-layout {
-		.new-edition-step-line {
-			color: $color-secondary;
-
-			@include bp(desktop) {
+		.new-edition-side {
+			@include bp(desktop, true) {
 				display: none;
 			}
-		}
 
-		.new-edition-steps {
-			display: none;
-
-			@include bp(desktop) {
+			.new-edition-steps {
 				display: flex;
 				flex-direction: column;
 				gap: spacing(xs);
-			}
 
-			.new-edition-step {
-				.new-edition-step-button {
-					display: flex;
-					align-items: flex-start;
-					gap: spacing(m);
-					inline-size: 100%;
-					padding: spacing(s) spacing(m);
-					border-radius: $rounded-s;
-					text-align: start;
-					color: $color-secondary;
-
-					.new-edition-step-mark {
-						display: inline-grid;
-						place-items: center;
-						flex: none;
-						inline-size: 1.75rem;
-						block-size: 1.75rem;
-						border-radius: $rounded-full;
-						background-color: $tag;
-						font-weight: $weight-semibold;
-					}
-
-					.new-edition-step-text {
-						display: flex;
-						flex-direction: column;
-						padding-block-start: spacing(xs);
-
-						.new-edition-step-sub {
-							color: $color-tertiary;
-						}
-					}
-				}
-
-				&.is-current {
+				.new-edition-step {
 					.new-edition-step-button {
-						background-color: $card;
-						color: $color;
+						display: flex;
+						align-items: flex-start;
+						gap: spacing(m);
+						inline-size: 100%;
+						padding: spacing(s) spacing(m);
+						border-radius: $rounded-s;
+						text-align: start;
+						color: $color-secondary;
 
 						.new-edition-step-mark {
-							background-color: $background;
-							box-shadow: inset 0 0 0 $line-strong $color;
-						}
-
-						.new-edition-step-label {
+							display: inline-grid;
+							place-items: center;
+							flex: none;
+							inline-size: 1.75rem;
+							block-size: 1.75rem;
+							border-radius: $rounded-full;
+							background-color: $tag;
 							font-weight: $weight-semibold;
 						}
+
+						.new-edition-step-text {
+							display: flex;
+							flex-direction: column;
+							padding-block-start: spacing(xs);
+
+							.new-edition-step-sub {
+								color: $color-tertiary;
+							}
+						}
 					}
-				}
 
-				&:has(.interactive) {
-					.new-edition-step-button {
-						color: $color;
+					&.is-done {
+						.new-edition-step-button {
+							color: $color;
 
-						.new-edition-step-mark {
-							background-color: $selected;
-							color: $on-selected;
+							.new-edition-step-mark {
+								background-color: $selected;
+								color: $on-selected;
+							}
+						}
+					}
+
+					&.is-current {
+						.new-edition-step-button {
+							background-color: $card;
+							color: $color;
+
+							.new-edition-step-mark {
+								background-color: $background;
+								box-shadow: inset 0 0 0 $line-strong $color;
+							}
+
+							.new-edition-step-label {
+								font-weight: $weight-semibold;
+							}
+						}
+					}
+
+					&.is-missing {
+						.new-edition-step-button {
+							.new-edition-step-mark {
+								background-color: $status-error;
+								color: $status-error-text;
+							}
+
+							.new-edition-step-text .new-edition-step-sub {
+								color: $status-error-text;
+							}
 						}
 					}
 				}
@@ -91,77 +98,90 @@
 				flex-direction: column;
 				gap: spacing(s);
 
+				@include bp(desktop, true) {
+					display: none;
+				}
+
 				.new-edition-head-text {
+					max-inline-size: 38.75rem;
 					color: $color-secondary;
 				}
 			}
 
-			.new-edition-group {
+			.new-edition-fields {
 				display: flex;
 				flex-direction: column;
-				gap: spacing(m);
+				gap: spacing(xl);
 
-				.new-edition-group-title {
-					font-weight: $weight-semibold;
+				&.is-narrow {
+					max-inline-size: 38.75rem;
 				}
 
-				.new-edition-day {
+				.new-edition-group {
 					display: flex;
-					flex-wrap: wrap;
-					align-items: center;
+					flex-direction: column;
 					gap: spacing(s);
-					padding: spacing(s) spacing(m);
-					border-radius: $rounded-s;
-					background-color: $card;
 
-					@include bp(tablet) {
-						flex-wrap: nowrap;
+					.new-edition-group-title {
+						font-weight: $weight-semibold;
 					}
+				}
+			}
 
-					.new-edition-day-name {
-						display: flex;
-						flex: 1 1 100%;
-						flex-direction: column;
-						min-inline-size: 5rem;
-
-						@include bp(tablet) {
-							flex-basis: 0;
-						}
-					}
-
-					.select {
-						flex: none;
-						inline-size: 6rem;
-					}
+			.new-edition-preview {
+				@include bp(desktop, true) {
+					display: none;
 				}
 			}
 
 			.new-edition-note {
 				color: $color-secondary;
+				font-weight: $weight-regular;
 			}
 
-			.new-edition-staff-head {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-			}
-
-			.new-edition-staff {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(xs);
-			}
-
-			.new-edition-check {
+			.new-edition-parts {
 				display: flex;
 				flex-direction: column;
 				gap: spacing(m);
+
+				.new-edition-part {
+					.new-edition-problem {
+						color: $status-error-text;
+					}
+
+					&.is-missing {
+						--card-fill: #{$status-error};
+					}
+				}
 			}
 
-			.new-edition-buttons {
+			.new-edition-foot {
 				display: flex;
-				justify-content: flex-end;
-				gap: spacing(s);
+				flex-direction: column;
+				gap: spacing(l);
+
+				@include bp(tablet) {
+					flex-direction: row;
+					align-items: center;
+					justify-content: space-between;
+				}
+
+				.new-edition-buttons {
+					display: flex;
+					flex: none;
+					gap: spacing(s);
+					margin-inline-start: auto;
+
+					@include bp(tablet, true) {
+						margin-inline: 0 auto;
+					}
+
+					.new-edition-next {
+						@include bp(desktop, true) {
+							display: none;
+						}
+					}
+				}
 			}
 		}
 	}

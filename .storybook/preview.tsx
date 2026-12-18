@@ -112,14 +112,16 @@ const STORY_MEMBER_DASHBOARD: DashboardValue = {
 	},
 };
 
-// Puts the site's font and the colour theme picked in the toolbar on the story's page, the same way
-// the root layout of the app does.
+// The site's font stands on the page before a story draws, as the root layout of the app has it: a picture drawn on a
+// canvas (conventionPicture.ts) reads it while it loads.
+document.documentElement.classList.add(defaultFont.variable);
+
+// Puts the colour theme picked in the toolbar on the story's page, the same way the root layout of the app does.
 const withSiteStyles: Decorator = (Story, context) => {
 	const colorset = String(context.globals.colorset);
 
 	// eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook's own useEffect, allowed in a decorator
 	useEffect(() => {
-		document.documentElement.classList.add(defaultFont.variable);
 		document.body.setAttribute('data-colorset', colorset);
 	}, [colorset]);
 

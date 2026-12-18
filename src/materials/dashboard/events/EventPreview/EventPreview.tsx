@@ -6,7 +6,7 @@ import { getStoredAgeNote, getStoredContribution } from '@/data/events/eventDraf
 import type { EventDraft } from '@/data/events/eventDraft';
 import { getEventPlaceholder } from '@/lib/events/eventKinds';
 import { formatContribution } from '@/lib/events/formatContribution';
-import { formatDate, formatDaySpan, parseDutchDateTime } from '@/lib/formatDates';
+import { formatDate, formatWeekdaysWithMonth, parseDutchDateTime } from '@/lib/formatDates';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
@@ -31,10 +31,11 @@ export type EventPreviewProps = {
 	// A con's part of the form: its days with their blocks, and whether visitors need their own con ticket. Only read for
 	// a con.
 	conDraft: ConDraft;
-	// Whether it is published already; then "Nog nodig om te publiceren" is left out.
-	isPublished: boolean;
-	// What is still missing before it can be published.
-	missing: MissingEventFields;
+	// What is still missing before it can be published, under "Nog nodig om te publiceren". Defaults to none: the list is
+	// left out, for an event that is published and for the steps of a new edition, which say it themselves.
+	missing?: MissingEventFields;
+	// Shows the blocks of each day of a con under the card. Defaults to true.
+	hasBlocks?: boolean;
 };
 
 // One day of a con in the preview: its short weekday ("Vr") and how many blocks it gets.
@@ -56,6 +57,15 @@ const buildPreviewDays = (conDraft: ConDraft): EventPreviewDay[] => {
 		weekday: formatDate(day.day, 'shortWeekday'),
 		blocks: countBlocksInDay(day, conDraft.blockMinutes),
 	}));
+};
+
+// The days of a con in words, or that they are still to choose.
+const formatConDays = ({ days }: ConDraft): string => {
+	const datedDays = days.filter((day) => day.day).map((day) => `${day.day}T12:00:00Z`).toSorted();
+	const first = datedDays[0];
+	const last = datedDays.at(-1);
+
+	return first && last ? formatWeekdaysWithMonth(first, last) : 'Nog geen datum';
 };
 
 // One line under "Goed om te weten", with its icon.
@@ -124,32 +134,29 @@ const ConDaysPreview = ({ items }: ConDaysPreviewProps) => (
 const EventPreview = ({
 	draft,
 	conDraft,
-	isPublished,
 	missing,
+	hasBlocks = true,
 }: EventPreviewProps) => {
 	const { kind } = draft;
 	const isCon = kind === 'con';
 	const startsAt = draft.date ? parseDutchDateTime(`${draft.date}T${draft.startTime || '00:00'}`) : undefined;
-	const endsAt = draft.lastDate ? parseDutchDateTime(`${draft.lastDate}T12:00`) : undefined;
-	const isConOverDays = isCon && startsAt && endsAt && startsAt.toDateString() !== endsAt.toDateString();
 	// The start time as the site writes it ("9:30"), once the day is filled in too.
 	const startTime = startsAt && draft.startTime ? formatDate(startsAt, 'time') : '';
 	const startDay = startsAt ? formatDate(startsAt, 'weekdayDay') : '';
-	// "Zondag 6 december · 14:30"; a con's days are counted on the line under the name instead.
-	const when = [
-		startDay.charAt(0).toUpperCase() + startDay.slice(1),
-		isCon ? '' : startTime,
-	].filter(Boolean).join(' · ');
+	// "Zondag 6 december · 14:30", or the days of a con: "za 11 – zo 12 december".
+	const when = isCon
+		? formatConDays(conDraft)
+		: [startDay.charAt(0).toUpperCase() + startDay.slice(1), startTime].filter(Boolean).join(' · ');
 	const limit = draft.hasLimit ? draft.limit : null;
 	const where = [
 		draft.place,
-		isConOverDays ? formatDaySpan(startsAt, endsAt) : '',
+		isCon && conDraft.stand ? `stand ${conDraft.stand}` : '',
 		limit !== null && !isCon ? `${limit} plekken` : '',
 	].filter(Boolean).join(' · ');
 	// What it costs, as the site will show it once saved; nothing while no contribution is filled in.
 	const stored = getStoredContribution(draft);
 	const goodToKnow = buildGoodToKnow(draft.bringAlong, getStoredAgeNote(draft) ?? '', stored.contribution ? formatContribution(stored.contribution, stored.contribution_cents) : '');
-	const days = isCon ? buildPreviewDays(conDraft) : [];
+	const days = isCon && hasBlocks ? buildPreviewDays(conDraft) : [];
 
 	return (
 		<Card
@@ -209,9 +216,9 @@ const EventPreview = ({
 				)}
 			</article>
 
-			{isCon && days.length > 0 && <ConDaysPreview items={days} />}
+			{days.length > 0 && <ConDaysPreview items={days} />}
 
-			{!isPublished && (
+			{missing && (
 				<EventPublishChecklist
 					kind={kind}
 					hasWhenAndWhere={!missing.whenAndWhere}

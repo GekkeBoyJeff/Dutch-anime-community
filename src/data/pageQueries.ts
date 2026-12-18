@@ -26,6 +26,7 @@ import { conEditionQuery } from '@/data/events/conEdition';
 import { eventDraftQuery, newEditionQuery } from '@/data/events/eventDraft';
 import { eventDetailsQuery, eventsQuery } from '@/data/events/events';
 import { badgeScanQuery } from '@/data/events/scan';
+import { undatedDraftsQuery } from '@/data/events/undatedDrafts';
 import { ownBadgesQuery } from '@/data/me/ownBadges';
 import { ownCardQuery } from '@/data/me/ownCard';
 import { claimFormQuery, ownClaimQuery, ownClaimsQuery } from '@/data/me/ownClaims';
@@ -76,13 +77,21 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/cons/conventie/': (client, params) => client.prefetchQuery(conventionQuery(getId(params))),
 	'/dashboard/evenementen/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
 	'/dashboard/evenementen/aanmeldingen/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
-	'/dashboard/evenementen/concepten/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
+	'/dashboard/evenementen/concepten/': async (client, _params, own) => {
+		await Promise.all([
+			client.prefetchQuery(eventsQuery(own.id)),
+			client.prefetchQuery(undatedDraftsQuery()),
+		]);
+	},
 	'/dashboard/evenementen/evenement/': (client, params, own) => client.prefetchQuery(eventDetailsQuery(getId(params), own.id)),
 	'/dashboard/evenementen/meenemen/': (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
 	'/dashboard/evenementen/mijn-blokken/': (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
-	// Without a convention in the address, "Nieuwe editie" opens on choosing one, which loads its own list.
-	'/dashboard/evenementen/nieuwe-editie/': (client, params, own) => (params.get('conventie')
-		? client.prefetchQuery(newEditionQuery(Number(params.get('conventie')), own.id))
+	// Without a convention or a draft in the address, "Nieuwe editie" opens on choosing one, which loads its own list.
+	'/dashboard/evenementen/nieuwe-editie/': (client, params) => (params.get('conventie') || params.get('id')
+		? client.prefetchQuery(newEditionQuery({
+			eventId: getId(params) || undefined,
+			conventionId: Number(params.get('conventie')) || undefined,
+		}))
 		: client.prefetchQuery(conventionsQuery())),
 	'/dashboard/evenementen/plannen/': (client, params, own) => client.prefetchQuery(eventDraftQuery(getId(params) || Number(params.get('kopie')) || undefined, own.id)),
 	// Opened from Apps there is no ?id=: the scanner then counts for the con of today.

@@ -4,8 +4,7 @@
 
 import { useState } from 'react';
 
-import { countEventList } from '@/data/events/events';
-import type { LoadedEvent } from '@/data/events/events';
+import type { EventToDelete } from '@/data/events/events';
 import { formatDate } from '@/lib/formatDates';
 import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
@@ -14,7 +13,7 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 
 export type DeleteEventDialogProps = {
 	// The event to delete; the dialog is open while there is one. Defaults to none: closed.
-	event?: LoadedEvent;
+	event?: EventToDelete;
 	// Whether the event is being deleted: the button in the dialog shows a spinner then.
 	isPending: boolean;
 	// Called when the dialog closes without deleting.
@@ -31,9 +30,9 @@ const DeleteEventDialog = ({
 	onConfirm,
 }: DeleteEventDialogProps) => {
 	const [message, setMessage] = useState('');
-	const eventId = event?.event.id;
+	const eventId = event?.id;
 	const [messageEventId, setMessageEventId] = useState(eventId);
-	const listCount = event ? countEventList(event) : 0;
+	const listCount = event?.listCount ?? 0;
 
 	// The message belongs to one event: another event, or none once the dialog closes, starts empty. Setting state
 	// during the render, when the event changed, is React's way to follow a new value without an extra effect.
@@ -42,7 +41,8 @@ const DeleteEventDialog = ({
 		setMessage('');
 	}
 
-	const facts = event ? [formatDate(event.startsAt, 'weekdayShortDay'), event.event.place].filter(Boolean).join(' · ') : '';
+	const day = event?.startsAt ? formatDate(event.startsAt, 'weekdayShortDay') : 'Nog geen datum';
+	const facts = event ? [day, event.place].filter(Boolean).join(' · ') : '';
 	const whoIsTold = listCount === 1
 		? 'De aanmelding krijgt een melding dat het niet doorgaat.'
 		: `De ${listCount} aanmeldingen krijgen een melding dat het niet doorgaat.`;
@@ -51,7 +51,7 @@ const DeleteEventDialog = ({
 		<Modal
 			open={event !== undefined}
 			onClose={onClose}
-			title={`${event?.event.name ?? ''} verwijderen?`}
+			title={`${event?.name ?? ''} verwijderen?`}
 			text={facts.charAt(0).toUpperCase() + facts.slice(1)}
 			variant="danger"
 			confirmLabel="Verwijderen"

@@ -1,9 +1,11 @@
 // The form that plans an event or changes one ("Plannen"), and the steps of a new edition of a con ("Nieuwe editie"):
 // loading them from an event, and saving them. The event team plans (RLS); a con also saves its convention, days,
-// roster settings and staff.
+// roster settings and staff, and from the steps its programme.
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { getConventionLogoUrl } from '@/data/cons/conventionLogos';
+import { drawConventionPicture } from '@/data/events/conventionPicture';
 import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/data/events/eventPhotos';
 import { loadEvents } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
@@ -13,10 +15,17 @@ import { removeImage, storePickedImage } from '@/data/uploadImage';
 import type { PickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getEditionName } from '@/lib/cons/getEditionName';
+import { addMinutes, getConDayMoment } from '@/lib/events/calculateConDay';
+import { isSamePerson } from '@/lib/events/isSamePerson';
+import { orderProgramme } from '@/lib/events/orderProgramme';
 import { getDutchDay, getDutchMoment, getDutchTime, parseDutchDateTime } from '@/lib/formatDates';
 import { getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
-import type { ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
-import type { Enums, Tables, TablesInsert } from '@/types/database.types';
+import type { PickedStaff } from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog';
+import type { ConDayDraft, ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
+import type { ProgrammePartDraft } from '@/materials/dashboard/events/EditionProgrammeStep/EditionProgrammeStep';
+import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
+
+const MILLISECONDS_PER_MINUTE = 60 * 1000;
 
 // What the form holds. Dates and times are as the browser's date and time fields give them ("2026-12-06", "14:30").
 export type EventDraft = {
@@ -57,7 +66,8 @@ export const EVENT_AGES = [EVERYONE_AGE, 18, 21, 24];
 
 // The saved event the form starts from, for a copy ("Dupliceren") or a change ("Aanpassen").
 export type EventDraftSource = {
-	loaded: LoadedEvent;
+	// Its row. Only a draft can be without a date.
+	event: Tables<'events'>;
 	address?: string;
 	programme: Tables<'programme_items'>[];
 	// For a con: its days and roster settings.
@@ -119,9 +129,8 @@ const readStoredAge = (ageNote: string | null) => {
 };
 
 // The form filled in from an existing event. For a weekly event this is its first time, not its next.
-const buildEventDraft = (source: EventDraftSource): EventDraft => {
-	const { event } = source.loaded;
-	const startsAt = new Date(event.starts_at);
+const buildEventDraft = ({ event, address }: EventDraftSource): EventDraft => {
+	const startsAt = event.starts_at ? new Date(event.starts_at) : undefined;
 	const endsAt = event.ends_at ? new Date(event.ends_at) : undefined;
 
 	return {
@@ -129,13 +138,13 @@ const buildEventDraft = (source: EventDraftSource): EventDraft => {
 		name: event.name,
 		shortDescription: event.short_description ?? '',
 		description: event.description ?? '',
-		date: getDutchDay(startsAt),
+		date: startsAt ? getDutchDay(startsAt) : '',
 		lastDate: endsAt ? getDutchDay(endsAt) : '',
-		startTime: getDutchTime(startsAt),
+		startTime: startsAt ? getDutchTime(startsAt) : '',
 		endTime: endsAt ? getDutchTime(endsAt) : '',
 		place: event.place ?? '',
-		hasPrivateAddress: source.address !== undefined,
-		address: source.address ?? '',
+		hasPrivateAddress: address !== undefined,
+		address: address ?? '',
 		isWeekly: event.is_weekly,
 		hasLimit: event.signup_limit !== null,
 		limit: event.signup_limit,
@@ -189,6 +198,7 @@ const loadConDraft = async (eventId: number): Promise<ConDraft> => {
 			memberId: person.member_id ?? undefined,
 			name: person.name,
 			avatarUrl: person.avatar_url ?? undefined,
+			rank: person.rank ?? undefined,
 		})),
 		blockMinutes: settings.block_minutes,
 		minPerBlock: settings.min_per_block,
@@ -202,36 +212,55 @@ const loadConDraft = async (eventId: number): Promise<ConDraft> => {
 	};
 };
 
-// Loads the event the form starts from, with its address and programme, and fills the form in from it.
-// `ownMemberId` is the viewer's member id. Without an event to start from, the form starts empty.
-const loadEventDraft = async (eventId: number | undefined, ownMemberId: number) => {
+// Loads a saved event with its address and programme and, for a con, its settings, days and staff; undefined when it
+// does not exist or the viewer may not see it.
+const loadEventDraftSource = async (eventId: number): Promise<EventDraftSource | undefined> => {
+	const supabase = getSupabase();
+	const [eventResult, addressResult, programmeResult] = await Promise.all([
+		supabase.from('events').select('*').eq('id', eventId).maybeSingle().throwOnError(),
+		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle().throwOnError(),
+		supabase.from('programme_items').select('*').eq('event_id', eventId).order('id').throwOnError(),
+	]);
+	const event = eventResult.data;
+
+	if (!event) {
+		return undefined;
+	}
+
+	return {
+		event,
+		address: addressResult.data?.address,
+		programme: orderProgramme(programmeResult.data),
+		conDraft: event.kind === 'con' ? await loadConDraft(eventId) : undefined,
+	};
+};
+
+// What the plan form starts from: the form, and for an event that exists the event as it is saved, and as a page shows
+// it (who is on its list).
+type LoadedEventDraft = {
+	draft: EventDraft;
+	source?: EventDraftSource;
+	loaded?: LoadedEvent;
+};
+
+// Loads the event the form starts from and fills the form in from it. `ownMemberId` is the viewer's member id. Without
+// an event to start from, the form starts empty.
+const loadEventDraft = async (eventId: number | undefined, ownMemberId: number): Promise<LoadedEventDraft | null> => {
 	if (!eventId) {
 		return { draft: EMPTY_EVENT_DRAFT };
 	}
 
-	const supabase = getSupabase();
-	const [events, addressResult, programmeResult] = await Promise.all([
-		loadEvents(ownMemberId, eventId),
-		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle().throwOnError(),
-		supabase.from('programme_items').select('*').eq('event_id', eventId).order('starts_at').throwOnError(),
-	]);
-
+	const [source, events] = await Promise.all([loadEventDraftSource(eventId), loadEvents(ownMemberId, eventId)]);
 	const loaded = events[0];
 
-	if (!loaded) {
+	if (!source || !loaded) {
 		return null;
 	}
-
-	const source = {
-		loaded,
-		address: addressResult.data?.address,
-		programme: programmeResult.data,
-		conDraft: loaded.event.kind === 'con' ? await loadConDraft(eventId) : undefined,
-	};
 
 	return {
 		draft: buildEventDraft(source),
 		source,
+		loaded,
 	};
 };
 
@@ -243,60 +272,189 @@ export const eventDraftQuery = (eventId: number | undefined, ownMemberId: number
 	queryFn: () => loadEventDraft(eventId, ownMemberId),
 });
 
-// What "Nieuwe editie" starts from for a convention: its name and place, and its newest edition as the plan form loads
-// it (the event with its photo and texts, its days with their hours, its staff and its roster settings), which the new
-// edition takes over.
+// What a one-off con without a name is called while it is a draft: the database asks every event for a name. The steps
+// read it back as no name, so they still ask for one.
+const UNNAMED_EDITION = 'Nieuwe editie';
+
+// An edition as its steps hold it: the event, the con, and its programme.
+export type EditionDraft = {
+	draft: EventDraft;
+	conDraft: ConDraft;
+	programme: ProgrammePartDraft[];
+};
+
+// Something last time's staff brought, with who brought it.
+export type PackingToCopy = {
+	name: string;
+	person: PickedStaff;
+};
+
+// What "Nieuwe editie" starts from.
 export type NewEditionStart = {
-	conventionName: string;
-	conventionPlace: string;
-	// The newest edition. Defaults to none: the convention has no edition yet.
-	latest?: {
+	// The draft it goes on with, as it is saved. Defaults to none: a new edition.
+	saved?: EditionDraft & {
+		source: EventDraftSource;
+	};
+	// The convention it is an edition of. Defaults to none: not chosen yet, or a one-off con.
+	convention?: {
+		id: number;
+		name: string;
+		place: string;
+		shortName: string;
+		colour: Enums<'convention_colour'>;
+		logoUrl?: string;
+		// The picture an edition gets without one of its own.
+		picture: PickedImage;
+	};
+	// The convention's newest published edition, which the new one takes over: its texts, its place, the hours of its
+	// days, its programme, its staff, its roster settings and what they brought. Defaults to none: there is no edition
+	// yet.
+	latest?: EditionDraft & {
 		// Its name without the convention's: "Zomer 2027".
 		name: string;
-		draft: EventDraft;
-		source: EventDraftSource;
+		packing: PackingToCopy[];
 	};
 };
 
-const loadNewEditionStart = async (conventionId: number, ownMemberId: number): Promise<NewEditionStart | null> => {
+// The stored programme of a con as the steps hold it: each part on its day by that day's place among the con's days, so
+// it stays there when the dates move. A part without a day, from before parts had one, is put on every day.
+const toProgrammeParts = (items: Tables<'programme_items'>[], days: ConDayDraft[]): ProgrammePartDraft[] => items.flatMap((item) => {
+	const itemDays = days.filter((day) => item.day === null || day.day === item.day);
+	const startsAt = item.starts_at.slice(0, 5);
+
+	return itemDays.map((day) => ({
+		key: `${item.id} ${day.day}`,
+		dayIndex: days.indexOf(day),
+		startsAt,
+		endsAt: item.duration_minutes === null ? '' : addMinutes(startsAt, item.duration_minutes),
+		title: item.title,
+		place: item.note ?? '',
+		isStaffOnly: item.is_staff_only,
+		hostMemberId: item.host_member_id ?? undefined,
+	}));
+});
+
+// A saved con as the steps hold it; undefined for another kind of event.
+const toEditionDraft = (source: EventDraftSource | undefined): EditionDraft | undefined => {
+	if (!source?.conDraft) {
+		return undefined;
+	}
+
+	const draft = buildEventDraft(source);
+
+	return {
+		draft: {
+			...draft,
+			name: draft.name === UNNAMED_EDITION ? '' : draft.name,
+		},
+		conDraft: source.conDraft,
+		programme: toProgrammeParts(source.programme, source.conDraft.days),
+	};
+};
+
+// What the staff of a con brought, with who brought it.
+const loadPackingToCopy = async (eventId: number): Promise<PackingToCopy[]> => {
+	const { data } = await getSupabase()
+		.from('packing_list')
+		.select('name, staff (member_id, name)')
+		.eq('event_id', eventId)
+		.order('id')
+		.throwOnError();
+
+	return data.map((item) => ({
+		name: item.name,
+		person: {
+			memberId: item.staff.member_id ?? undefined,
+			name: item.staff.name ?? '',
+		},
+	}));
+};
+
+// The convention with its picture, and its newest published edition; undefined when the convention does not exist or
+// the viewer may not see it. RLS leaves out the editions this member may not see.
+const loadConventionStart = async (conventionId: number): Promise<Pick<NewEditionStart, 'convention' | 'latest'> | undefined> => {
 	const { data: convention } = await getSupabase()
 		.from('conventions')
-		.select('name, place, con_editions (events (id, name, starts_at))')
+		.select('name, place, short_name, colour, logo_path, con_editions (events (id, name, status, starts_at))')
 		.eq('id', conventionId)
 		.maybeSingle()
 		.throwOnError();
 
 	if (!convention) {
-		return null;
+		return undefined;
 	}
 
-	const newestFirst = convention.con_editions.toSorted((first, second) => second.events.starts_at.localeCompare(first.events.starts_at));
-	const newest = newestFirst[0];
-	const start: NewEditionStart = {
-		conventionName: convention.name,
-		conventionPlace: convention.place,
+	const mark = {
+		shortName: convention.short_name,
+		colour: convention.colour,
+		logoUrl: getConventionLogoUrl(convention.logo_path),
 	};
-	const loaded = newest ? await loadEventDraft(newest.events.id, ownMemberId) : null;
 
-	if (!newest || !loaded?.source) {
-		return start;
-	}
+	const published = convention.con_editions.map((edition) => edition.events).filter((event) => event.status === 'published');
+	const newest = published.toSorted((first, second) => (second.starts_at ?? '').localeCompare(first.starts_at ?? ''))[0];
+	const [picture, source, packing] = await Promise.all([
+		drawConventionPicture(mark),
+		newest && loadEventDraftSource(newest.id),
+		newest ? loadPackingToCopy(newest.id) : [],
+	]);
+	const latest = toEditionDraft(source);
 
 	return {
-		...start,
-		latest: {
-			name: getEditionName(newest.events.name, convention.name, newest.events.starts_at),
-			draft: loaded.draft,
-			source: loaded.source,
+		convention: {
+			id: conventionId,
+			name: convention.name,
+			place: convention.place,
+			...mark,
+			picture,
+		},
+		latest: newest && latest && {
+			...latest,
+			name: getEditionName(newest.name, convention.name, newest.starts_at),
+			packing,
 		},
 	};
 };
 
-// What "Nieuwe editie" of a convention starts from; null when the convention does not exist or the viewer may not see
-// it. RLS leaves out the editions this member may not see.
-export const newEditionQuery = (conventionId: number, ownMemberId: number) => queryOptions({
-	queryKey: ['events', 'new-edition', conventionId],
-	queryFn: () => loadNewEditionStart(conventionId, ownMemberId),
+// What the steps open with: a draft to go on with, and the convention chosen in the steps or in the address; null for a
+// one-off con, undefined while nothing is chosen, so a draft keeps its own.
+export type NewEditionChoice = {
+	eventId?: number;
+	conventionId?: number | null;
+};
+
+const loadNewEditionStart = async ({ eventId, conventionId }: NewEditionChoice): Promise<NewEditionStart | null> => {
+	const source = eventId === undefined ? undefined : await loadEventDraftSource(eventId);
+	const edition = toEditionDraft(source);
+
+	// The steps make a con that is not published yet; after that it is changed on its own page.
+	if (eventId !== undefined && (!source || !edition || source.event.status !== 'concept')) {
+		return null;
+	}
+
+	const chosenId = conventionId === undefined ? edition?.conDraft.conventionId : conventionId;
+	const start = chosenId ? await loadConventionStart(chosenId) : {};
+
+	if (!start) {
+		return null;
+	}
+
+	return {
+		...start,
+		saved: source && edition && {
+			...edition,
+			source,
+		},
+	};
+};
+
+// What "Nieuwe editie" starts from; null when the draft or the convention does not exist, the viewer may not see it, or
+// the con has been published since. Every save about events loads it again.
+export const newEditionQuery = ({ eventId, conventionId }: NewEditionChoice) => queryOptions({
+	queryKey: ['events', 'new-edition', eventId ?? 'new', conventionId ?? (conventionId === null ? 'none' : 'own')],
+	queryFn: () => loadNewEditionStart({
+		eventId,
+		conventionId,
+	}),
 });
 
 // The last part of the event's address on the site, from its name: "Samen naar de bios" → "samen-naar-de-bios".
@@ -396,7 +554,7 @@ const saveAddress = async (eventId: number, draft: EventDraft, hasSavedAddress: 
 	}
 };
 
-// A copy ("Dupliceren") takes over the programme of the event it was copied from.
+// A copy ("Dupliceren") of an event that is no con takes over the programme of the event it was copied from.
 const copyProgramme = async (eventId: number, programme: Tables<'programme_items'>[]) => {
 	await getSupabase().from('programme_items').insert(programme.map((item) => ({
 		event_id: eventId,
@@ -408,7 +566,74 @@ const copyProgramme = async (eventId: number, programme: Tables<'programme_items
 	}))).throwOnError();
 };
 
-// Adds and removes staff as the form says. A member who is added gets a notification (trigger notify_new_staff);
+// Saves the programme of a con as the steps hold it: every part on its day, and once they are in, the parts that were
+// saved before go. A part on a day the con no longer has is left out.
+const saveProgramme = async (eventId: number, parts: ProgrammePartDraft[], days: ConDayDraft[], savedIds: number[]) => {
+	const items = getSupabase().from('programme_items');
+	const rows: TablesInsert<'programme_items'>[] = [];
+
+	for (const part of parts) {
+		const day = days[part.dayIndex]?.day;
+
+		if (!day) {
+			continue;
+		}
+
+		const minutes = part.endsAt
+			? (getConDayMoment(day, part.endsAt).getTime() - getConDayMoment(day, part.startsAt).getTime()) / MILLISECONDS_PER_MINUTE
+			: null;
+
+		rows.push({
+			event_id: eventId,
+			day,
+			starts_at: part.startsAt,
+			duration_minutes: minutes,
+			title: part.title,
+			note: part.place || null,
+			is_staff_only: part.isStaffOnly,
+			host_member_id: part.hostMemberId ?? null,
+		});
+	}
+
+	if (rows.length > 0) {
+		await items.insert(rows).throwOnError();
+	}
+
+	if (savedIds.length > 0) {
+		await items.delete().in('id', savedIds).throwOnError();
+	}
+};
+
+// Puts what last time's staff brought on the packing list of a new edition, for whoever is on the staff again. A list
+// that has something on it already stays as it is.
+const copyPacking = async (eventId: number, packing: PackingToCopy[]) => {
+	const supabase = getSupabase();
+	const [{ data: staff }, { data: present }] = await Promise.all([
+		supabase.from('staff').select('id, member_id, name').eq('event_id', eventId).throwOnError(),
+		supabase.from('packing_list').select('id').eq('event_id', eventId).limit(1).throwOnError(),
+	]);
+	const rows = packing.flatMap(({ name, person }) => {
+		const bringer = staff.find((row) => isSamePerson(person, {
+			memberId: row.member_id ?? undefined,
+			name: row.name ?? '',
+		}));
+
+		return bringer
+			? [{
+				event_id: eventId,
+				name,
+				staff_id: bringer.id,
+			}]
+			: [];
+	});
+
+	if (present.length === 0 && rows.length > 0) {
+		await supabase.from('packing_list').insert(rows).throwOnError();
+	}
+};
+
+// Adds and removes staff as the form says. A member who is added to a published con gets a notification, and everyone on
+// the staff of a draft once it is published (triggers notify_new_staff and notify_staff_of_published_con);
 // someone who is removed also leaves the roster (their entries go with the staff row).
 const saveStaff = async (eventId: number, draft: ConDraft, saved: ConDraft | undefined, isCopy: boolean) => {
 	const supabase = getSupabase();
@@ -440,7 +665,8 @@ const saveConDraft = async (eventId: number, draft: ConDraft, saved: ConDraft | 
 			convention_id: draft.conventionId,
 			block_minutes: draft.blockMinutes,
 			min_per_block: draft.minPerBlock ?? 1,
-			max_per_block: draft.maxPerBlock ?? draft.minPerBlock ?? 1,
+			// A draft is saved while the numbers are still being typed; the most per block is never less than the least.
+			max_per_block: Math.max(draft.maxPerBlock ?? 1, draft.minPerBlock ?? 1),
 			signup_closes_at: draft.signupClosesAt ? parseDutchDateTime(draft.signupClosesAt).toISOString() : null,
 			setup_at: draft.setupAt ? parseDutchDateTime(draft.setupAt).toISOString() : null,
 			staff_entrance: draft.staffEntrance.trim() || null,
@@ -508,8 +734,9 @@ type EventDraftSave = {
 	status: Enums<'event_status'>;
 	// The form as it is filled in.
 	draft: EventDraft;
-	// When the event starts and ends, from the form (for a con, from its days).
-	startsAt: Date;
+	// When the event starts and ends, from the form (for a con, from its days). Defaults to none: a draft of a con whose
+	// days are not chosen yet.
+	startsAt?: Date;
 	endsAt?: Date;
 	// For a con: its days and roster settings.
 	conDraft: ConDraft;
@@ -518,6 +745,11 @@ type EventDraftSave = {
 	source?: EventDraftSource;
 	// Whether the form copies the source into a new event ("Dupliceren") instead of changing it.
 	isCopy: boolean;
+	// The programme of a con from its steps, which replaces the one it has. Defaults to none: the programme stays as it
+	// is, because the plan form does not change it.
+	programme?: ProgrammePartDraft[];
+	// What last time's staff brought, for the packing list of a new edition. Defaults to none.
+	packing?: PackingToCopy[];
 };
 
 // The contribution as it is stored, and as the form's preview shows it: no text means free, and an amount only counts
@@ -542,27 +774,74 @@ export const getStoredAgeNote = (draft: EventDraft): string | null => {
 };
 
 // The event that changes: the source, unless the form copies it.
-const findEditedEvent = (source: EventDraftSource | undefined, isCopy: boolean) => (isCopy ? undefined : source?.loaded);
+const findEditedEvent = (source: EventDraftSource | undefined, isCopy: boolean) => (isCopy ? undefined : source?.event);
 
-const saveEventDraft = async ({
-	status,
+// Changes the event's row, while it still has the status the form started from: a draft a colleague published meanwhile
+// does not become a draft again, but fails the save.
+const updateEvent = async (existing: Tables<'events'>, values: TablesUpdate<'events'>): Promise<number> => {
+	const { data } = await getSupabase()
+		.from('events')
+		.update(values)
+		.eq('id', existing.id)
+		.eq('status', existing.status)
+		.select('id')
+		.single()
+		.throwOnError();
+
+	return data.id;
+};
+
+// Everything of an event beside its own row: its address, for a con its days, roster, staff and packing list, and its
+// programme.
+const saveEventParts = async (eventId: number, {
 	draft,
 	conDraft,
-	startsAt,
-	endsAt,
 	source,
 	isCopy,
-}: EventDraftSave): Promise<number> => {
-	const existing = findEditedEvent(source, isCopy);
-	const editId = existing?.event.id;
-	const photoPath = await storePhoto(draft.photo, isCopy);
-	const values = {
+	programme,
+	packing,
+}: EventDraftSave): Promise<void> => {
+	await saveAddress(eventId, draft, !isCopy && source?.address !== undefined);
+
+	if (draft.kind === 'con') {
+		await saveConDraft(eventId, conDraft, source?.conDraft, isCopy);
+	}
+
+	if (programme) {
+		await saveProgramme(eventId, programme, conDraft.days, (source?.programme ?? []).map((item) => item.id));
+	} else if (isCopy && source?.conDraft) {
+		await saveProgramme(eventId, toProgrammeParts(source.programme, source.conDraft.days), conDraft.days, []);
+	} else if (isCopy && source && source.programme.length > 0) {
+		await copyProgramme(eventId, source.programme);
+	}
+
+	if (packing) {
+		await copyPacking(eventId, packing);
+	}
+};
+
+const saveEventDraft = async (save: EventDraftSave): Promise<number> => {
+	const {
 		status,
+		draft,
+		startsAt,
+		endsAt,
+		source,
+		isCopy,
+	} = save;
+	const existing = findEditedEvent(source, isCopy);
+	const photoPath = await storePhoto(draft.photo, isCopy);
+	const isNewPhoto = photoPath !== null && photoPath !== draft.photo?.path;
+	// A con goes out only once its days, staff and programme are saved, so nobody sees half of one, and its staff is told
+	// when their blocks are there.
+	const isPublishedLast = draft.kind === 'con' && status === 'published' && existing?.status !== 'published';
+	const values = {
+		status: isPublishedLast ? 'concept' as const : status,
 		photo_path: photoPath,
-		name: draft.name.trim(),
+		name: draft.name.trim() || UNNAMED_EDITION,
 		short_description: draft.shortDescription.trim() || null,
 		description: draft.description.trim() || null,
-		starts_at: startsAt.toISOString(),
+		starts_at: startsAt?.toISOString() ?? null,
 		ends_at: endsAt?.toISOString() ?? null,
 		place: draft.place.trim() || null,
 		is_weekly: draft.kind !== 'con' && draft.isWeekly,
@@ -572,40 +851,47 @@ const saveEventDraft = async ({
 		bring_along: draft.bringAlong.trim() || null,
 		age_note: getStoredAgeNote(draft),
 	};
-	let eventId = editId;
+	let eventId: number;
 
 	try {
-		if (eventId) {
-			await getSupabase().from('events').update(values).eq('id', eventId).throwOnError();
-		} else {
-			eventId = await insertEvent({
+		eventId = existing
+			? await updateEvent(existing, values)
+			: await insertEvent({
 				...values,
 				kind: draft.kind,
 				slug: '',
 			});
-		}
 	} catch (error) {
-		// No event points at a photo this save uploaded or copied, so nothing would ever show or remove it. A later step
-		// that fails leaves it: the event points at it by then.
-		if (photoPath && photoPath !== draft.photo?.path) {
+		// No event points at a photo this save uploaded or copied, so nothing would ever show or remove it.
+		if (isNewPhoto) {
 			await removeImage(EVENT_PHOTO_BUCKET, photoPath);
 		}
 
 		throw error;
 	}
 
-	await saveAddress(eventId, draft, editId !== undefined && source?.address !== undefined);
+	try {
+		await saveEventParts(eventId, save);
 
-	if (draft.kind === 'con') {
-		await saveConDraft(eventId, conDraft, source?.conDraft, isCopy);
-	}
+		if (isPublishedLast) {
+			await getSupabase().from('events').update({ status }).eq('id', eventId).throwOnError();
+		}
+	} catch (error) {
+		// Half of a new event goes again with its photo, so trying once more does not leave a second one. An event that
+		// existed keeps what was saved, and the form loads it again.
+		if (!existing) {
+			await getSupabase().rpc('delete_event', { target_event: eventId }).throwOnError();
 
-	if (isCopy && source && source.programme.length > 0) {
-		await copyProgramme(eventId, source.programme);
+			if (isNewPhoto) {
+				await removeImage(EVENT_PHOTO_BUCKET, photoPath);
+			}
+		}
+
+		throw error;
 	}
 
 	// The old photo goes, with its widths, once the event no longer points at it.
-	const oldPath = existing?.event.photo_path;
+	const oldPath = existing?.photo_path;
 
 	if (oldPath && oldPath !== photoPath) {
 		await removeImage(EVENT_PHOTO_BUCKET, oldPath);
@@ -620,10 +906,10 @@ export const useSaveEventDraft = () => useSave({
 	save: saveEventDraft,
 	success: ({ status, source, isCopy }) => {
 		if (status === 'concept') {
-			return 'Opgeslagen als concept. Alleen het event-team ziet het.';
+			return 'Opgeslagen als concept. Je vindt het onder Evenementen › Concepten.';
 		}
 
-		const isPublished = findEditedEvent(source, isCopy)?.event.status === 'published';
+		const isPublished = findEditedEvent(source, isCopy)?.status === 'published';
 
 		return isPublished ? 'Opgeslagen.' : 'Gepubliceerd. Het staat op de site en in de agenda.';
 	},
@@ -632,6 +918,8 @@ export const useSaveEventDraft = () => useSave({
 	failure: (error) => (error.message.startsWith('generate_blocks: people stand')
 		? 'Op die dag staan al mensen in het rooster. Haal ze eerst uit hun blokken, dan kun je de tijden of de bloklengte veranderen.'
 		: 'Opslaan lukte niet. Probeer het opnieuw.'),
+	// The save has several steps, some of which may have saved, and a colleague may have changed the event meanwhile.
+	refreshAfterFailure: true,
 	// A con's convention is saved with it, and Cons lists each convention's editions, so 'cons' loads again too.
 	refresh: [['events'], ['money'], ['cons']],
 });

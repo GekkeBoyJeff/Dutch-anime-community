@@ -10,6 +10,7 @@ import { onlineManager, queryOptions, useMutation, useMutationState, useQueryCli
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { findConDayOn, getNextDay } from '@/lib/events/calculateConDay';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import type { TodayScans } from '@/materials/dashboard/start/ConDayNumbers/ConDayNumbers';
@@ -50,7 +51,7 @@ export type ScanResult = {
 };
 
 // The event "Kaart scannen" counts for: a con or a meetup, and the day it counts for, in the Netherlands
-// ('2027-01-30').
+// ('2027-01-30'); after midnight that is still the day of a con that is not closed yet.
 export type BadgeScanEvent = {
 	id: number;
 	name: string;
@@ -68,20 +69,21 @@ export type BadgeScan = {
 
 const isRefused = (error: unknown): boolean => (error as Partial<PostgrestError>).code === '42501';
 
-// The published con with a day today or the published meetup on today, and its scans: the event in the address, or
+// The published con with a day that is on now or the published meetup on today, and its scans: the event in the address, or
 // opened from Apps the first con of today, else the meetup of today that starts first. event_scans() refuses (42501)
 // whoever may not scan there, which the page says as such.
 const loadBadgeScan = async (eventId: number | undefined): Promise<BadgeScan> => {
 	const supabase = getSupabase();
 	const today = getDutchDay(new Date());
-	const tomorrow = new Date(Date.parse(today) + DAY).toISOString().slice(0, 10);
+	const yesterday = new Date(Date.parse(today) - DAY).toISOString().slice(0, 10);
+	const tomorrow = getNextDay(today);
 	// Midnight in the Netherlands at the start of today and of tomorrow.
 	const todayStart = parseDutchDateTime(today).toISOString();
 	const tomorrowStart = parseDutchDateTime(tomorrow).toISOString();
 	const conDaysQuery = supabase
 		.from('con_edition_days')
-		.select('event:events!inner (id, name)')
-		.eq('day', today)
+		.select('day, opens_at, closes_at, event:events!inner (id, name)')
+		.in('day', [yesterday, today])
 		.eq('event.kind', 'con')
 		.eq('event.status', 'published');
 	// A meetup is on from the day it starts to the day it ends, in the Netherlands, as can_scan() says: it starts before
@@ -94,10 +96,17 @@ const loadBadgeScan = async (eventId: number | undefined): Promise<BadgeScan> =>
 		.lt('starts_at', tomorrowStart)
 		.or(`ends_at.gte.${todayStart},starts_at.gte.${todayStart}`);
 	const [{ data: conDays }, { data: meetups }] = await Promise.all([
-		(eventId ? conDaysQuery.eq('event_id', eventId) : conDaysQuery).order('event_id').limit(1).throwOnError(),
+		(eventId ? conDaysQuery.eq('event_id', eventId) : conDaysQuery).order('event_id').order('day').throwOnError(),
 		(eventId ? meetupsQuery.eq('id', eventId) : meetupsQuery).order('starts_at').limit(1).throwOnError(),
 	]);
-	const found = conDays[0]?.event ?? meetups[0];
+	// Yesterday's day is still on until it closes in the night, as can_scan() says.
+	const conDay = findConDayOn(conDays.map((row) => ({
+		day: row.day,
+		opensAt: row.opens_at.slice(0, 5),
+		closesAt: row.closes_at.slice(0, 5),
+		event: row.event,
+	})), new Date());
+	const found = conDay?.event ?? meetups[0];
 
 	if (!found) {
 		return {
@@ -110,8 +119,8 @@ const loadBadgeScan = async (eventId: number | undefined): Promise<BadgeScan> =>
 		id: found.id,
 		name: found.name,
 		// Each query asks for one kind; a con of today comes first.
-		kind: conDays.length > 0 ? 'con' : 'meetup',
-		day: today,
+		kind: conDay ? 'con' : 'meetup',
+		day: conDay?.day ?? today,
 	};
 
 	try {

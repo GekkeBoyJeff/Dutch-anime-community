@@ -1,6 +1,6 @@
 // Storybook stories for EventList: what is coming per month with how each event stands for the event team (Default), the
-// same for a member, whose rows end with an arrow (Member), and what has been (Past). On a phone the same rows stand per
-// day.
+// same for a member, whose rows end with an arrow (Member), a draft whose days are not chosen yet (Undated), and what has
+// been (Past). On a phone the same rows stand per day.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -215,6 +215,28 @@ export const Member: Story = {
 					icon: 'clock',
 				},
 				url: '/dashboard/evenementen/evenement/?id=5',
+			},
+		],
+	},
+};
+
+// A new edition saved before its days were chosen stands under a heading of its own.
+export const Undated: Story = {
+	args: {
+		items: [
+			{
+				id: '41',
+				title: 'Dutch Comic Con Winter 2027',
+				kind: 'con',
+				place: 'Jaarbeurs Utrecht',
+				status: {
+					value: 'Concept',
+					detail: 'De dagen ontbreken nog',
+					tone: 'muted',
+					icon: 'edit',
+				},
+				url: '/dashboard/evenementen/nieuwe-editie/?id=41',
+				actions: ACTIONS,
 			},
 		],
 	},

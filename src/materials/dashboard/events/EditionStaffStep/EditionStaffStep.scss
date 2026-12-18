@@ -1,0 +1,28 @@
+.edition-staff-step {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+	max-inline-size: 38.75rem;
+
+	.edition-staff-step-note {
+		color: $color-secondary;
+		font-weight: $weight-regular;
+	}
+
+	.edition-staff-step-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+
+		.edition-staff-step-title {
+			font-weight: $weight-semibold;
+		}
+	}
+
+	.edition-staff-step-list {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+	}
+}

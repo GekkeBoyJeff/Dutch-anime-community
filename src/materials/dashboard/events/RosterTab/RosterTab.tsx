@@ -12,8 +12,9 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildMyBlocksUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
 import { buildRosterCalendar } from '@/lib/events/buildRosterCalendar';
 import type { RosterCalendarOptions } from '@/lib/events/buildRosterCalendar';
+import { findConDayOn } from '@/lib/events/calculateConDay';
 import { buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
-import { formatDate, formatDayTitle, formatTimeSpan, formatWeekday, getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
+import { formatDate, formatDayTitle, formatTimeSpan, formatWeekday, parseDutchDateTime } from '@/lib/formatDates';
 import Alert from '@/materials/basics/Alert/Alert';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -416,8 +417,8 @@ const ReopenRosterDialog = ({
 // The line under the roster's place while the con has no days yet.
 const NoDaysNote = () => <p className="body is-small">Nog geen dagen. Zet de dagen en openingstijden bij Aanpassen; daarna komen de blokken.</p>;
 
-// The day the roster opens on: today during the con, else its first day.
-const findStartDayIndex = (days: ConEditionDay[]): number => Math.max(days.findIndex((day) => day.day === getDutchDay(new Date())), 0);
+// The day the roster opens on: the one that is on during the con, else its first day.
+const findStartDayIndex = (days: ConEditionDay[]): number => Math.max(days.findIndex((day) => day === findConDayOn(days, new Date())), 0);
 
 type RosterDaysProps = {
 	// The con with its roster.

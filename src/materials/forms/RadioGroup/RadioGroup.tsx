@@ -16,6 +16,10 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import LetterMark from '@/materials/basics/LetterMark/LetterMark';
+import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
+import Media from '@/materials/basics/Media/Media';
+import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 
 // How the choices look:
@@ -37,9 +41,20 @@ export type RadioGroupOption = SelectOption & {
 	label: string;
 	// A line under the label. Defaults to none.
 	description?: string;
-	// An icon above the title of a card, for a choice between kinds (online, meetup, con). Defaults to none.
+	// An icon above the title of a card, for a choice between kinds (online, meetup, con); beside cards with a picture it
+	// stands in the place of one, for a picture still to choose. Defaults to none.
 	icon?: IconName;
+	// A picture before the text of a card, such as the one an event gets. Defaults to none.
+	media?: MediaProps;
+	// The logo or the letters of a con before the text of a card. Defaults to none.
+	letterMark?: LetterMarkProps;
+	// What is wrong with the choice, in red in the place of its description, such as a file that is no photo. Defaults to
+	// none.
+	error?: string;
 };
+
+// On which side of its text the dot of a card stands: before it, or at the end of the card, where a logo comes first.
+export type RadioDotPosition = 'start' | 'end';
 
 export type RadioGroupProps = {
 	// The choices to show.
@@ -55,6 +70,8 @@ export type RadioGroupProps = {
 	// Puts cards side by side, this many per row from a tablet up; on a phone three stand under each other and four two by
 	// two. Defaults to one card per row.
 	columns?: 2 | 3 | 4;
+	// On which side of its text the dot of a card stands (see RadioDotPosition). Defaults to start.
+	dotPosition?: RadioDotPosition;
 	// Disables every choice in the group; defaults to false.
 	disabled?: boolean;
 	// Accessible name for the group; use this or aria-labelledby. The group needs one of the two.
@@ -86,6 +103,7 @@ const RadioGroup = ({
 	isHorizontal = false,
 	variant = 'default',
 	columns,
+	dotPosition = 'start',
 	disabled,
 	ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
@@ -104,25 +122,49 @@ const RadioGroup = ({
 		onValueChange(String(next));
 	};
 
+	// Beside a card with a picture, the others keep the place of one, so their texts line up.
+	const hasMedia = variant === 'card' && items.some((option) => option.media);
+
 	const renderOption = (option: RadioGroupOption) => (
 		<label
 			key={option.value}
-			className={classNames('radio-field', `is-${variant}`)}
+			className={classNames('radio-field', `is-${variant}`, dotPosition === 'end' && 'is-dot-end')}
 		>
 			<Radio.Root
 				value={option.value}
 				disabled={option.disabled}
 				className="radio"
 			/>
-			{variant === 'card' && option.icon && (
+			{hasMedia && (
+				<span className="radio-media">
+					{option.media && (
+						<Media
+							alt=""
+							ratio="16by10"
+							{...option.media}
+						/>
+					)}
+					{!option.media && option.icon && <Icon name={option.icon} />}
+				</span>
+			)}
+			{variant === 'card' && !hasMedia && option.icon && (
 				<Icon name={option.icon} />
 			)}
+			{option.letterMark && <LetterMark {...option.letterMark} />}
 			<span className="radio-text">
 				<Content
 					element="span"
 					value={option.label}
 				/>
-				{option.description && (
+				{option.error && (
+					<span
+						className="radio-error"
+						role="alert"
+					>
+						{option.error}
+					</span>
+				)}
+				{!option.error && option.description && (
 					<span className="radio-description">{option.description}</span>
 				)}
 			</span>

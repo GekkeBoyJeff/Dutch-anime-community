@@ -4,10 +4,11 @@
 // Why: the menu, lists, cards and the pages themselves link to the same places, so each address is built once. The
 // database writes an event's page into its notifications as well (private.event_page_url(), and the "Rooster" part in
 // request_withdrawal()), and a con's blocks (private.my_blocks_url()), in the same shape.
-// Use: buildEventPageUrl(event.id), buildEventPageUrl(event.id, 'rooster'), buildEditEventUrl(event.id),
+// Use: buildEventPageUrl(event.id), buildEventPageUrl(event.id, 'rooster'), buildEditEventUrl(event),
 // buildEventSitePath(event.slug)
 
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
+import type { Tables } from '@/types/database.types';
 
 // Where the coming events are listed: "Evenementen" in the dashboard.
 export const EVENTS_URL = '/dashboard/evenementen/';
@@ -21,19 +22,28 @@ export const DRAFT_EVENTS_URL = '/dashboard/evenementen/concepten/';
 // The plan form for a new event ("Nieuw evenement").
 export const PLAN_EVENT_URL = '/dashboard/evenementen/plannen/';
 
-// The plan form for an event that exists ("Aanpassen"), and filled in from one to save as a new draft ("Dupliceren").
-export const buildEditEventUrl = (id: number): string => `${PLAN_EVENT_URL}?id=${id}`;
-export const buildCopyEventUrl = (id: number): string => `${PLAN_EVENT_URL}?kopie=${id}`;
-
 // A step of "Nieuwe editie", as ?stap= in its address says it.
-export type NewEditionStep = 'conventie' | 'dagen' | 'rooster' | 'staff' | 'controleren';
+export type NewEditionStep = 'conventie' | 'naam' | 'dagen' | 'programma' | 'rooster' | 'staff' | 'controleren';
 
-// "Nieuwe editie": a new edition of a con in steps, from its convention (?conventie=) or with the convention still to
-// choose, at one of its steps (?stap=). Without a step it opens on the first: choosing the convention, or with one
-// already chosen on "Naam en dagen".
+// What "Nieuwe editie" opens with.
+type NewEditionPlace = {
+	// The draft to go on with. Defaults to none: a new edition.
+	eventId?: number;
+	// The convention a new edition is of. Defaults to none: it is still to choose.
+	conventionId?: number;
+	// The step on screen. Defaults to the first: choosing the convention, or "Naam en foto" when it is chosen.
+	step?: NewEditionStep;
+};
+
+// "Nieuwe editie": an edition of a con in steps, new (?conventie=) or a draft to go on with (?id=), at one of its steps
+// (?stap=).
 export const NEW_EDITION_URL = '/dashboard/evenementen/nieuwe-editie/';
-export const buildNewEditionUrl = (conventionId?: number, step?: NewEditionStep): string => {
+export const buildNewEditionUrl = ({ eventId, conventionId, step }: NewEditionPlace = {}): string => {
 	const params = new URLSearchParams();
+
+	if (eventId !== undefined) {
+		params.set('id', String(eventId));
+	}
 
 	if (conventionId !== undefined) {
 		params.set('conventie', String(conventionId));
@@ -47,6 +57,20 @@ export const buildNewEditionUrl = (conventionId?: number, step?: NewEditionStep)
 
 	return query ? `${NEW_EDITION_URL}?${query}` : NEW_EDITION_URL;
 };
+
+// Where an event that exists is changed ("Aanpassen"): the plan form, and for a con that is still a draft the steps it
+// was made in, on the last one, which shows every part and what is still missing.
+export const buildEditEventUrl = ({ id, kind, status }: Pick<Tables<'events'>, 'id' | 'kind' | 'status'>): string => (
+	kind === 'con' && status === 'concept'
+		? buildNewEditionUrl({
+			eventId: id,
+			step: 'controleren',
+		})
+		: `${PLAN_EVENT_URL}?id=${id}`
+);
+
+// The plan form filled in from an event, to save as a new draft ("Dupliceren").
+export const buildCopyEventUrl = (id: number): string => `${PLAN_EVENT_URL}?kopie=${id}`;
 
 // A part of an event's page, as &deel= in its address says it; "overzicht" is the page without one.
 export type EventPart = 'overzicht' | 'programma' | 'aanmeldingen' | 'staff' | 'rooster' | 'praktisch' | 'kosten' | 'na-afloop' | 'enquete';

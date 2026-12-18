@@ -126,6 +126,9 @@ import '@/materials/dashboard/cons/ConventionMarkField/ConventionMarkField.scss'
 import '@/materials/dashboard/cons/ConventionDialog/ConventionDialog.scss';
 import '@/materials/dashboard/cons/ConventionPicker/ConventionPicker.scss';
 import '@/materials/dashboard/events/PlanEventPage/PlanEventPage.scss';
+import '@/materials/dashboard/events/EditionDaysStep/EditionDaysStep.scss';
+import '@/materials/dashboard/events/EditionProgrammeStep/EditionProgrammeStep.scss';
+import '@/materials/dashboard/events/EditionStaffStep/EditionStaffStep.scss';
 import '@/materials/dashboard/events/NewEditionPage/NewEditionPage.scss';
 import '@/materials/dashboard/events/OwnBlocksPage/OwnBlocksPage.scss';
 import '@/materials/dashboard/events/OwnSignupsPage/OwnSignupsPage.scss';

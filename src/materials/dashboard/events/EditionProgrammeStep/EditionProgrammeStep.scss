@@ -1,0 +1,122 @@
+.edition-programme-step {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: spacing(l);
+
+	.edition-programme-step-title {
+		font-weight: $weight-semibold;
+	}
+
+	.edition-programme-step-note {
+		color: $color-secondary;
+		font-weight: $weight-regular;
+	}
+
+	.edition-programme-step-offer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(m);
+		padding: spacing(m) spacing(l);
+		border-radius: $rounded-s;
+		background-color: $card;
+
+		@include bp(tablet) {
+			flex-wrap: nowrap;
+		}
+
+		.edition-programme-step-offer-icon {
+			display: inline-grid;
+			place-items: center;
+			flex: none;
+			inline-size: 2.75rem;
+			block-size: 2.75rem;
+			border-radius: $rounded-xs;
+			background-color: $control;
+		}
+
+		.edition-programme-step-offer-text {
+			flex: 1;
+			min-inline-size: 12rem;
+		}
+	}
+
+	.edition-programme-step-day {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		.edition-programme-step-head {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: spacing(m);
+
+			@include bp(tablet, true) {
+				display: none;
+			}
+		}
+
+		.edition-programme-step-list {
+			padding-inline: spacing(l) spacing(s);
+			border-radius: $rounded-s;
+			background-color: $card;
+
+			.edition-programme-step-line {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				min-block-size: 3.75rem;
+				padding-block: spacing(s);
+
+				&:not(:last-child) {
+					border-block-end: $line solid $border;
+				}
+
+				.edition-programme-step-times {
+					display: flex;
+					flex: none;
+					flex-direction: column;
+					inline-size: 3.5rem;
+					font-variant-numeric: tabular-nums;
+				}
+
+				.edition-programme-step-text {
+					display: flex;
+					flex: 1;
+					flex-direction: column;
+					min-inline-size: 0;
+				}
+
+				&.is-fixed {
+					padding-inline-end: spacing(m);
+					color: $color-tertiary;
+
+					.edition-programme-step-title {
+						font-weight: $weight-regular;
+					}
+
+					.edition-programme-step-note {
+						color: $color-tertiary;
+					}
+				}
+			}
+		}
+
+		.edition-programme-step-form {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(l);
+			padding: spacing(l);
+			border-radius: $rounded-s;
+			box-shadow: inset 0 0 0 $line-strong $selected;
+
+			.edition-programme-step-buttons {
+				display: flex;
+				justify-content: flex-end;
+				gap: spacing(s);
+			}
+		}
+	}
+}

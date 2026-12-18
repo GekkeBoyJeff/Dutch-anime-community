@@ -97,7 +97,7 @@ const buildConventionActions = (loaded: LoadedConvention, {
 		{
 			value: 'Nieuwe editie',
 			icon: 'calendar-plus',
-			url: buildNewEditionUrl(loaded.convention.id),
+			url: buildNewEditionUrl({ conventionId: loaded.convention.id }),
 		},
 	];
 };

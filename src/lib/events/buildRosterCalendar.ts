@@ -4,8 +4,9 @@
 // Use: <DayCalendar {...buildRosterCalendar(edition, day, 'people', { now, hasProgramme: true })} />
 
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
+import { getConDayHours, getConDayMoment } from '@/lib/events/calculateConDay';
 import { buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
-import { formatDate, formatTimeSpan, getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
+import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import type { DayCalendarCount, DayCalendarItem, DayCalendarProps } from '@/materials/dashboard/DayCalendar/DayCalendar';
@@ -48,10 +49,14 @@ export type RosterCalendarOptions = {
 };
 
 // When the day opens and closes: its first and last block, or its opening hours while it has no blocks.
-const findDayHours = (day: ConEditionDay) => ({
-	opensAt: day.blocks[0]?.startsAt ?? parseDutchDateTime(`${day.day}T${day.opensAt}`),
-	closesAt: day.blocks.at(-1)?.endsAt ?? parseDutchDateTime(`${day.day}T${day.closesAt}`),
-});
+const findDayHours = (day: ConEditionDay) => {
+	const hours = getConDayHours(day);
+
+	return {
+		opensAt: day.blocks[0]?.startsAt ?? hours.opensAt,
+		closesAt: day.blocks.at(-1)?.endsAt ?? hours.closesAt,
+	};
+};
 
 // The people who stand in a block, in the order they joined.
 const findBlockStaff = (edition: LoadedConEdition, block: ConEditionBlock): ConEditionStaff[] => block.staffIds
@@ -86,13 +91,9 @@ const buildProgrammeItems = (edition: LoadedConEdition, day: ConEditionDay, now:
 		look: opensAt <= now ? 'past' : 'default',
 	});
 
-	for (const part of edition.programme) {
-		const startsAt = new Date(part.starts_at);
-
-		if (getDutchDay(startsAt) !== day.day) {
-			continue;
-		}
-
+	// A part without a day is on every day.
+	for (const part of edition.programme.filter((item) => item.day === null || item.day === day.day)) {
+		const startsAt = getConDayMoment(day.day, part.starts_at.slice(0, 5));
 		const endsAt = new Date(startsAt.getTime() + (part.duration_minutes ?? PROGRAMME_MINUTES) * MINUTE);
 
 		items.push({

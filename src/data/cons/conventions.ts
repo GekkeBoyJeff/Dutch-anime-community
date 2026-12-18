@@ -139,21 +139,28 @@ export const selectConventions = () => getSupabase().from('conventions').select(
 
 type ConventionRow = QueryData<ReturnType<typeof selectConventions>>[number];
 
-// The editions of a convention, oldest first.
+// The editions of a convention, oldest first. A draft whose days are not chosen yet is no edition to show: it is under
+// "Concepten".
 const toConventionEditions = (row: ConventionRow): ConventionEdition[] => {
 	const now = Date.now();
-	const editions = row.con_editions.map((edition): ConventionEdition => {
-		const endsAt = edition.events.ends_at ?? edition.events.starts_at;
+	const editions = row.con_editions.flatMap((edition): ConventionEdition[] => {
+		const startsAt = edition.events.starts_at;
 
-		return {
+		if (startsAt === null) {
+			return [];
+		}
+
+		const endsAt = edition.events.ends_at ?? startsAt;
+
+		return [{
 			eventId: edition.events.id,
-			name: getEditionName(edition.events.name, row.name, edition.events.starts_at),
-			days: formatDaysWithMonth(edition.events.starts_at, endsAt),
-			startsAt: edition.events.starts_at,
+			name: getEditionName(edition.events.name, row.name, startsAt),
+			days: formatDaysWithMonth(startsAt, endsAt),
+			startsAt,
 			endsAt,
 			isPast: new Date(endsAt).getTime() < now,
 			stand: edition.stand ?? undefined,
-		};
+		}];
 	});
 
 	return editions.toSorted((first, second) => new Date(first.startsAt).getTime() - new Date(second.startsAt).getTime());

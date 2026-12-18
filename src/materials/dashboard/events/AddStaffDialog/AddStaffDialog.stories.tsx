@@ -16,11 +16,15 @@ export const HOST_SEARCH_ANSWERS = [
 			member_id: 2,
 			name: 'Second Member',
 			avatar_url: null,
+			handle: 'secondmember',
+			rank: 'stand_staff',
 		},
 		{
 			member_id: 4,
 			name: 'Fourth Member',
 			avatar_url: null,
+			handle: 'fourthmember',
+			rank: 'member',
 		},
 	])),
 ];

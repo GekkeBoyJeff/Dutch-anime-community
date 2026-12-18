@@ -1,4 +1,9 @@
 .programme-card {
+	.programme-card-day {
+		padding-block-start: spacing(s);
+		font-weight: $weight-semibold;
+	}
+
 	.programme-card-list {
 		.programme-card-row {
 			display: flex;

@@ -1,11 +1,13 @@
 // Storybook stories for ProgrammeCard: the programme of a meetup as members read it on the event's page (Default), and
-// the same programme as the event team changes it, with "Onderdeel toevoegen" and the ⋯ menu on each part (Editable).
+// the same programme as the event team changes it, with "Onderdeel toevoegen" and the ⋯ menu on each part (Editable), and
+// the programme of a con, per day and with a part for the staff only (Con).
 // Mock Service Worker answers the host search of the dialog, which asks nothing until two letters are typed. Never
 // press "Eerder", "Later" or "Verwijderen" in the ⋯ menu: they save at once.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { HOST_SEARCH_ANSWERS } from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog.stories';
+import { CON_TODAY } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 import type { Tables } from '@/types/database.types';
 
 import ProgrammeCard from './ProgrammeCard';
@@ -16,6 +18,8 @@ export const PROGRAMME: Tables<'programme_items'>[] = [
 	{
 		id: 81,
 		event_id: 2,
+		day: null,
+		is_staff_only: false,
 		starts_at: '13:00:00',
 		duration_minutes: 60,
 		title: 'Kennismaken',
@@ -25,6 +29,8 @@ export const PROGRAMME: Tables<'programme_items'>[] = [
 	{
 		id: 82,
 		event_id: 2,
+		day: null,
+		is_staff_only: false,
 		starts_at: '14:00:00',
 		duration_minutes: 90,
 		title: 'Anime-quiz',
@@ -34,6 +40,8 @@ export const PROGRAMME: Tables<'programme_items'>[] = [
 	{
 		id: 83,
 		event_id: 2,
+		day: null,
+		is_staff_only: false,
 		starts_at: '15:30:00',
 		duration_minutes: 90,
 		title: 'Bordspellen',
@@ -81,6 +89,25 @@ export const Default: Story = {};
 
 export const Editable: Story = {
 	args: {
+		isEditable: true,
+	},
+};
+
+export const Con: Story = {
+	args: {
+		eventId: CON_TODAY.loaded.event.id,
+		days: CON_TODAY.days,
+		items: [
+			{
+				...CON_TODAY.programme[0]!,
+				id: 62,
+				starts_at: '09:00:00',
+				title: 'Opbouw',
+				note: null,
+				is_staff_only: true,
+			},
+			...CON_TODAY.programme,
+		],
 		isEditable: true,
 	},
 };

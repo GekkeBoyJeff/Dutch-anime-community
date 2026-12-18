@@ -13,7 +13,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { animateListRows } from '@/lib/animateListRows';
 import { classNames } from '@/lib/classNames';
 import { EVENT_KIND_ICONS, EVENT_KIND_LABELS, formatEventPlace } from '@/lib/events/eventKinds';
-import { formatDate, formatDaySpan, formatShortDay, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
+import { formatDate, formatDaySpan, formatShortDay, formatTimeSpan, getDutchDay, getLastDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -56,8 +56,9 @@ export type EventListItem = {
 	title: string;
 	// The kind (see EventKind).
 	kind: EventKind;
-	// When it starts, as an ISO date and time. For a weekly event: the next time it happens.
-	startsAt: string;
+	// When it starts, as an ISO date and time. For a weekly event: the next time it happens. Leave it out for a draft
+	// whose days are not chosen yet: it stands under "Nog geen datum".
+	startsAt?: string;
 	// When it ends, as an ISO date and time; on another day for a con. Leave it out when unknown.
 	endsAt?: string;
 	// Whether it happens every week on this weekday ("Elke donderdag"). Defaults to false.
@@ -101,40 +102,57 @@ const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text
 const uncapitalize = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 
 // Whether an event has its days instead of a time: a con of more than one day.
-const hasMoreDays = (item: EventListItem): boolean => item.endsAt !== undefined && getDutchDay(item.startsAt) !== getDutchDay(item.endsAt);
+const hasMoreDays = (item: EventListItem): boolean => item.startsAt !== undefined
+	&& item.endsAt !== undefined
+	&& getDutchDay(item.startsAt) !== getDutchDay(getLastDay(item.startsAt, item.endsAt));
 
 // The weekday of an event ("zaterdag"), or the days of a con ("za en zo", "vr t/m zo").
-const formatWeekdays = (item: EventListItem): string => {
-	if (item.endsAt && hasMoreDays(item)) {
-		return formatDaySpan(new Date(item.startsAt), new Date(item.endsAt));
+const formatWeekdays = ({ startsAt, endsAt, ...item }: EventListItem): string => {
+	if (!startsAt) {
+		return '';
 	}
 
-	return formatDate(item.startsAt, 'weekday');
+	if (endsAt && hasMoreDays({
+		...item,
+		startsAt,
+		endsAt,
+	})) {
+		return formatDaySpan(new Date(startsAt), new Date(endsAt));
+	}
+
+	return formatDate(startsAt, 'weekday');
 };
 
 // The time of an event ("20:00"), or from when to when ("13:00 – 18:00").
-const formatHours = (item: EventListItem): string => (
-	item.endsAt ? formatTimeSpan(new Date(item.startsAt), new Date(item.endsAt)) : formatDate(item.startsAt, 'time')
-);
+const formatHours = ({ startsAt, endsAt }: EventListItem): string => {
+	if (!startsAt) {
+		return '';
+	}
+
+	return endsAt ? formatTimeSpan(new Date(startsAt), new Date(endsAt)) : formatDate(startsAt, 'time');
+};
 
 // The line "Elke donderdag" of a weekly event.
-const formatWeekly = (item: EventListItem): string | undefined => (item.isWeekly ? `Elke ${formatDate(item.startsAt, 'weekday')}` : undefined);
+const formatWeekly = ({ startsAt, isWeekly }: EventListItem): string | undefined => (
+	startsAt && isWeekly ? `Elke ${formatDate(startsAt, 'weekday')}` : undefined
+);
 
 // What has been can be of another year, which no heading then says: its date names the year itself.
-const isOfAnotherYear = (item: EventListItem): boolean => getDutchDay(item.startsAt).slice(0, 4) !== getDutchDay(new Date()).slice(0, 4);
+const isOfAnotherYear = (startsAt: string): boolean => getDutchDay(startsAt).slice(0, 4) !== getDutchDay(new Date()).slice(0, 4);
 
-// Puts the events that share a heading together, keeping their order.
-const groupEvents = (items: EventListItem[], getKey: (item: EventListItem) => string, getLabel: (item: EventListItem) => string): EventGroup[] => {
+// Puts the events that share a heading together, keeping their order; the key and the heading come from when an event
+// starts, and the drafts without a date have a heading of their own.
+const groupEvents = (items: EventListItem[], getKey: (startsAt: string) => string, getLabel: (startsAt: string) => string): EventGroup[] => {
 	const groups: EventGroup[] = [];
 
 	for (const item of items) {
-		const key = getKey(item);
+		const key = item.startsAt ? getKey(item.startsAt) : 'undated';
 		let group = groups.at(-1);
 
 		if (group?.key !== key) {
 			group = {
 				key,
-				label: capitalize(getLabel(item)),
+				label: item.startsAt ? capitalize(getLabel(item.startsAt)) : 'Nog geen datum',
 				items: [],
 			};
 			groups.push(group);
@@ -148,14 +166,14 @@ const groupEvents = (items: EventListItem[], getKey: (item: EventListItem) => st
 
 const groupByDay = (items: EventListItem[], isPast: boolean): EventGroup[] => groupEvents(
 	items,
-	(item) => getDutchDay(item.startsAt),
-	(item) => formatDate(item.startsAt, isPast && isOfAnotherYear(item) ? 'weekdayDayWithYear' : 'weekdayDay'),
+	getDutchDay,
+	(startsAt) => formatDate(startsAt, isPast && isOfAnotherYear(startsAt) ? 'weekdayDayWithYear' : 'weekdayDay'),
 );
 
 const groupByMonth = (items: EventListItem[]): EventGroup[] => groupEvents(
 	items,
-	(item) => getDutchDay(item.startsAt).slice(0, 7),
-	(item) => formatDate(item.startsAt, 'monthWithYear'),
+	(startsAt) => getDutchDay(startsAt).slice(0, 7),
+	(startsAt) => formatDate(startsAt, 'monthWithYear'),
 );
 
 type EventStatusProps = {
@@ -262,7 +280,13 @@ const WideEventRow = ({
 	item,
 	isPast,
 }: WideEventRowProps) => {
-	const { status } = item;
+	const { status, startsAt } = item;
+	let dayLabel = '–';
+
+	if (startsAt) {
+		dayLabel = isPast ? formatShortDay(startsAt) : formatDate(startsAt, 'shortDay');
+	}
+
 	const weekly = formatWeekly(item);
 	const isWeeklyInStatus = status !== undefined && status.detail === undefined;
 	const line = [
@@ -276,7 +300,7 @@ const WideEventRow = ({
 	return (
 		<article className="event-list-event">
 			<p className="event-list-date">
-				<span className="event-list-date-day">{isPast ? formatShortDay(item.startsAt) : formatDate(item.startsAt, 'shortDay')}</span>
+				<span className="event-list-date-day">{dayLabel}</span>
 				<span className="event-list-date-weekday">{capitalize(formatWeekdays(item))}</span>
 			</p>
 

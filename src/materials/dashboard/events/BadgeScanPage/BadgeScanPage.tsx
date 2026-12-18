@@ -557,7 +557,7 @@ const BadgeScanPage = () => {
 	// keeps filming meanwhile, so its picture is there at once when it reads again.
 	const isReading = isCameraOn && !openResult && !isSearchOpen && !(isPhone && tab === 'today');
 	const [wasReading, setWasReading] = useState(isReading);
-	const todayScans = (scanner.data?.scans ?? []).filter((scan) => scan.scanned_on === event?.day);
+	const todayScans = event ? (scanner.data?.scans ?? []).filter((scan) => scan.scanned_on >= event.day) : [];
 	const frameTone = notice ? getScanBar(notice).frameTone : 'yellow';
 	const hint = getHint(notice, isFilledByCamera);
 

@@ -6,7 +6,8 @@
 // bottom, --card-head-display (none) to hide the head at a width where the page does not want it,
 // --card-head-padding for space around the head alone (a card whose content runs to its edges), --card-background
 // for another surface of the standard card, such as the colorset's card colour (white) where it stands on the page
-// colour, and --card-line for the colour of the thin line around it (transparent for none, at a width where the card
+// colour, --card-fill for another fill of the filled card, such as the light red of a part that misses something,
+// and --card-line for the colour of the thin line around it (transparent for none, at a width where the card
 // has no surface); otherwise the design system's card padding, Card's own gap, the colorset's background and its border
 // colour apply, what it holds takes only its own height, and the head shows, with no space of its own around it. In
 // the inset card the surface is the positioning context of what it holds, so a link stretched over it covers the

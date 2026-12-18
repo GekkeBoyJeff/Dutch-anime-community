@@ -7,7 +7,7 @@
 import type { LoadedEvent } from '@/data/events/events';
 import { buildEventSiteUrl } from '@/lib/events/buildEventUrls';
 import { formatContribution } from '@/lib/events/formatContribution';
-import { formatTimeOfDay } from '@/lib/formatDates';
+import { formatProgrammeTime } from '@/lib/events/orderProgramme';
 import type { Tables } from '@/types/database.types';
 
 // How long an event without an end lasts in the calendar.
@@ -26,7 +26,7 @@ const escapeCalendarText = (text: string): string => text
 export const buildCalendarFile = (loadedEvent: LoadedEvent, address: string | undefined, programme: Tables<'programme_items'>[]): string => {
 	const { event } = loadedEvent;
 	const endsAt = loadedEvent.endsAt ?? new Date(loadedEvent.startsAt.getTime() + TWO_HOURS);
-	const programmeLine = programme.map((item) => `${formatTimeOfDay(item.starts_at)} ${item.title}`).join(' · ');
+	const programmeLine = programme.map((item) => `${formatProgrammeTime(item, true)} ${item.title}`).join(' · ');
 	const notes = [
 		event.contribution && `Bijdrage ${formatContribution(event.contribution, event.contribution_cents)}`,
 		event.bring_along && `Meenemen: ${event.bring_along}`,

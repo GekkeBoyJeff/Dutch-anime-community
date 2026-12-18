@@ -108,10 +108,12 @@ const searchHosts = async (search: string) => {
 		memberId: member.member_id,
 		name: member.name,
 		avatarUrl: member.avatar_url ?? undefined,
+		handle: member.handle,
+		rank: member.rank,
 	}));
 };
 
-// The members found for "Staff toevoegen" and the host of a programme part. While the next search loads, the dialog
+// The members found for the staff of a con and the host of a programme part. While the next search loads, the dialog
 // keeps the members it showed, so the choices do not flicker away while you type.
 export const hostSearchQuery = (query: string) => {
 	const search = cleanSearch(query);

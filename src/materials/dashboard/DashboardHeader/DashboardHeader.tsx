@@ -66,6 +66,18 @@ export type HeaderAction = ButtonProps & {
 	isMobileOnly?: boolean;
 };
 
+// Where a page is in a row of steps, such as the seven of a new edition.
+export type HeaderStep = {
+	// Its number, counted from 1.
+	number: number;
+	// How many steps there are.
+	count: number;
+	// Its name ("Naam en foto").
+	label: string;
+	// A word after the name ("niet verplicht"). Defaults to none.
+	note?: string;
+};
+
 // How the header looks. Each stands on the page colour above the white panel (DashboardPage places it there):
 // default: the breadcrumb (on a detail with the way back before it), the title with its facts, the actions at its
 // right and the tabs at its foot.
@@ -106,9 +118,14 @@ export type DashboardHeaderProps = {
 	// For a con: its logo, or its short name ('DCC') in a square of its colour, before the title and on a phone above it;
 	// the header sets its size. Leave it out for any other page.
 	letterMark?: LetterMarkProps;
-	// The buttons on the right, the main one last, or before one that stands beside it. They only show with edit access to the module (or on a page that is
-	// the viewer's own, see isOwn); with read access the header says "Alleen lezen" instead. Below the desktop width
-	// each goes where its mobilePlace says, by default in the row at the top of the tab bar. Defaults to none.
+	// For a page in steps: which step is on screen, under the title with a bar that fills per step. Only below the desktop
+	// width, where the page has no room for its list of steps; on a phone it takes the place of the facts. Defaults to
+	// none.
+	step?: HeaderStep;
+	// The buttons on the right, the main one last, or before one that stands beside it. They only show with edit access
+	// to the module (or on a page that is the viewer's own, see isOwn); with read access the header says "Alleen lezen"
+	// instead. Below the desktop width each goes where its mobilePlace says, by default in the row at the top of the tab
+	// bar. Defaults to none.
 	actions?: HeaderAction[];
 	// The parts of a detail, as tabs under the title ("Overzicht", "Programma", "Rooster" …). Defaults to none.
 	tabs?: HeaderTab[];
@@ -256,6 +273,34 @@ const HeroHeader = ({
 // The main action in the tab bar's card: the last one that does not stand beside it.
 const findMainAction = (actions: HeaderAction[]): HeaderAction | undefined => actions.findLast((action) => action.mobilePlace !== 'beside');
 
+type StepProgressProps = {
+	// The step on screen.
+	step: HeaderStep;
+};
+
+// "Stap 2 van 7 · Naam en foto" with a bar in as many parts as there are steps. The line says it, so the bar is only
+// seen.
+const StepProgress = ({ step }: StepProgressProps) => (
+	<div className="dashboard-header-step">
+		<p className="body is-small">
+			{`Stap ${step.number} van ${step.count} · `}
+			<strong>{step.label}</strong>
+			{step.note && ` · ${step.note}`}
+		</p>
+		<div
+			className="dashboard-header-step-bar"
+			aria-hidden="true"
+		>
+			{Array.from({ length: step.count }, (_, index) => (
+				<span
+					key={index}
+					className={classNames('dashboard-header-step-part', index < step.number && 'is-done')}
+				/>
+			))}
+		</div>
+	</div>
+);
+
 type BottomActionsProps = {
 	// The actions in the row at the top of the tab bar, the main one last.
 	actions: HeaderAction[];
@@ -308,6 +353,7 @@ const DashboardHeader = ({
 	media,
 	avatar,
 	letterMark,
+	step,
 	actions = [],
 	tabs = [],
 	search,
@@ -409,6 +455,7 @@ const DashboardHeader = ({
 				search && 'has-search',
 				hasModuleTitle && 'has-module-title',
 				titleActions.length > 0 && 'has-title-actions',
+				step && 'has-step',
 			)}
 		>
 			{trail.length > 0 && (
@@ -495,6 +542,8 @@ const DashboardHeader = ({
 					</div>
 				)}
 			</div>
+
+			{step && <StepProgress step={step} />}
 
 			{hasBottomActions && tabBarSlot && createPortal(
 				<BottomActions actions={bottomActions} />,

@@ -45,7 +45,6 @@ const meta: Meta<typeof EventPreview> = {
 			minimumAge: 18,
 		},
 		conDraft: EMPTY_CON_DRAFT,
-		isPublished: false,
 		missing: {
 			whenAndWhere: false,
 			photo: true,

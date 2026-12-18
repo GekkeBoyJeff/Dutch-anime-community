@@ -300,16 +300,28 @@ export const buildConAnswers = (edition: LoadedConEdition) => {
 	];
 };
 
+// A new edition saved before its days were chosen.
+const UNDATED_DRAFT = {
+	id: 41,
+	name: 'Dutch Comic Con Winter 2027',
+	place: 'Jaarbeurs Utrecht',
+	photo_path: null,
+};
+
 // What loadEvents asks, for every event or for one (id=eq.…): the events, the sign-ups, what the con of today needs to
 // count its staff and gaps (and all a con's pages ask for it), and the visits of the con that is over (stand_visits).
 // The events table also answers the con before another one (kind=eq.con, starts_at=lt.…), which "Kosten" and "Na
-// afloop" ask with only its id and name.
+// afloop" ask with only its id and name, and the draft whose days are not chosen yet (starts_at=is.null).
 export const EVENT_LIST_ANSWERS = [
 	http.get('*/rest/v1/events', ({ request }) => {
 		const params = new URL(request.url).searchParams;
 		const id = params.get('id');
 
-		if (params.has('starts_at')) {
+		if (params.get('starts_at') === 'is.null') {
+			return HttpResponse.json([UNDATED_DRAFT]);
+		}
+
+		if (params.get('starts_at')?.startsWith('lt.')) {
 			const previous = {
 				id: PREVIOUS_CON.id,
 				name: PREVIOUS_CON.name,

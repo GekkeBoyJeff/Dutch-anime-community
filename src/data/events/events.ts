@@ -3,7 +3,8 @@
 // one event as its page shows it, publishing it and deleting it. Which events come back is decided by RLS on events (a
 // draft only for the event team); the people on an event's list come through event_people(), because a member may not
 // read the members table, and the exact address only for those with a spot and the event team (RLS). The event team
-// publishes and deletes; every save about events loads everything under 'events' again.
+// publishes and deletes; every save about events loads everything under 'events' again. A draft of a con whose days are
+// not chosen yet has no date and is not among them (undatedDrafts.ts).
 
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
@@ -14,10 +15,11 @@ import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/data/events/eventPhotos'
 import { getSupabase } from '@/data/supabase';
 import { removeImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
-import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { buildEditEventUrl, buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { formatEventPlace, getEventPlaceholder } from '@/lib/events/eventKinds';
 import { formatEventDateLine } from '@/lib/events/formatEventDateLine';
+import { orderProgramme } from '@/lib/events/orderProgramme';
 import { formatDate, formatDaysUntil, formatDaysWithMonth, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { EventCardProps } from '@/materials/components/EventCard/EventCard';
@@ -26,7 +28,8 @@ import type { EventListItem, EventListStatus } from '@/materials/dashboard/Event
 import type { SignupPerson } from '@/materials/dashboard/events/SignupList/SignupList';
 import type { Enums, Tables } from '@/types/database.types';
 
-export type EventRow = Tables<'events'>;
+// An event with its date, which only a draft can be without (undatedDrafts.ts).
+export type EventRow = Tables<'events'> & { starts_at: string };
 
 // One event as the pages use it.
 export type LoadedEvent = {
@@ -141,7 +144,7 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 // viewer's member id, for their own place on each list.
 export const loadEvents = async (ownMemberId: number, eventId?: number): Promise<LoadedEvent[]> => {
 	const supabase = getSupabase();
-	let eventsRequest = supabase.from('events').select('*');
+	let eventsRequest = supabase.from('events').select('*').not('starts_at', 'is', null);
 	let signupsRequest = supabase
 		.from('signups')
 		.select('event_id, member_id, status, created_at, offer_expires_at')
@@ -421,6 +424,11 @@ const buildEventStatus = (loaded: LoadedEvent, view: EventListView): EventListSt
 	return ownStatus ?? buildSignupStatus(loaded, view);
 };
 
+// Where an event opens from a list: its page, and a con that is still a draft the steps it is made in.
+const buildEventUrl = (event: EventRow): string => (
+	event.kind === 'con' && event.status === 'concept' ? buildEditEventUrl(event) : buildEventPageUrl(event.id)
+);
+
 // One event as a row of EventList.
 export const toEventListItem = (loaded: LoadedEvent, view: EventListView, actions?: MenuItem[]): EventListItem => {
 	const { event } = loaded;
@@ -435,7 +443,7 @@ export const toEventListItem = (loaded: LoadedEvent, view: EventListView, action
 		place: event.place ?? undefined,
 		photoUrl: loaded.photoUrl,
 		status: buildEventStatus(loaded, view),
-		url: buildEventPageUrl(event.id),
+		url: buildEventUrl(event),
 		actions,
 	};
 };
@@ -591,7 +599,7 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 	const supabase = getSupabase();
 	const [kindResult, programmeResult, peopleResult, signupsResult, addressResult] = await Promise.all([
 		supabase.from('events').select('kind').eq('id', eventId).maybeSingle().throwOnError(),
-		supabase.from('programme_items').select('*').eq('event_id', eventId).order('starts_at').order('id').throwOnError(),
+		supabase.from('programme_items').select('*').eq('event_id', eventId).order('id').throwOnError(),
 		supabase.rpc('event_people', { target_event: eventId }).throwOnError(),
 		supabase.from('signups').select('id, member_id, status, created_at').eq('event_id', eventId).order('created_at').order('id').throwOnError(),
 		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle().throwOnError(),
@@ -625,7 +633,7 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 
 	return {
 		loaded,
-		programme: programmeResult.data,
+		programme: orderProgramme(programmeResult.data),
 		people,
 		names: new Map(peopleResult.data.map((person) => [person.member_id, person.name])),
 		address: addressResult.data?.address,
@@ -653,23 +661,45 @@ export const usePublishEvent = () => useSave({
 	refresh: [['events']],
 });
 
+// An event to delete, as the question before it names it.
+export type EventToDelete = {
+	id: number;
+	name: string;
+	// Where its photo is in Storage, or null without one.
+	photoPath: string | null;
+	// When it starts. Defaults to none: a draft without a date.
+	startsAt?: Date;
+	place: string | null;
+	// Everyone on its list, who hears that it is deleted.
+	listCount: number;
+};
+
+export const toEventToDelete = (loaded: LoadedEvent): EventToDelete => ({
+	id: loaded.event.id,
+	name: loaded.event.name,
+	photoPath: loaded.event.photo_path,
+	startsAt: loaded.startsAt,
+	place: loaded.event.place,
+	listCount: countEventList(loaded),
+});
+
 // The event to delete, and a word to everyone on its list.
 type EventDeletion = {
-	loaded: LoadedEvent;
+	event: EventToDelete;
 	// What everyone on its list reads with the notification. Defaults to none.
 	message?: string;
 };
 
 // The database tells the list and deletes the event in one step (delete_event), so nobody is told about an event that
 // stays. The photo is removed from Storage after that.
-const deleteEvent = async ({ loaded, message }: EventDeletion): Promise<void> => {
+const deleteEvent = async ({ event, message }: EventDeletion): Promise<void> => {
 	await getSupabase().rpc('delete_event', {
-		target_event: loaded.event.id,
+		target_event: event.id,
 		message,
 	}).throwOnError();
 
-	if (loaded.event.photo_path) {
-		await removeImage(EVENT_PHOTO_BUCKET, loaded.event.photo_path);
+	if (event.photoPath) {
+		await removeImage(EVENT_PHOTO_BUCKET, event.photoPath);
 	}
 };
 
@@ -677,11 +707,10 @@ const deleteEvent = async ({ loaded, message }: EventDeletion): Promise<void> =>
 // costs are gone from Geld too, so 'money' loads again with 'events'.
 export const useDeleteEvent = () => useSave({
 	save: deleteEvent,
-	success: ({ loaded }) => {
-		const listCount = countEventList(loaded);
+	success: ({ event: { name, listCount } }) => {
 		const told = listCount === 1 ? 'De aanmelding kreeg een melding.' : `De ${listCount} aanmeldingen kregen een melding.`;
 
-		return listCount > 0 ? `${loaded.event.name} is verwijderd. ${told}` : `${loaded.event.name} is verwijderd.`;
+		return listCount > 0 ? `${name} is verwijderd. ${told}` : `${name} is verwijderd.`;
 	},
 	failure: 'Verwijderen lukte niet. Probeer het opnieuw.',
 	refresh: [['events'], ['money']],

@@ -12,7 +12,13 @@ const TIME_ZONE = 'Europe/Amsterdam';
 
 const MILLISECONDS_PER_MINUTE = 60 * 1000;
 
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+const MILLISECONDS_PER_HOUR = 60 * MILLISECONDS_PER_MINUTE;
+
+const MILLISECONDS_PER_DAY = 24 * MILLISECONDS_PER_HOUR;
+
+// Before this time it is still the night of the day before: a con day that closes at 1:00 closes on its own day, and a
+// part of its programme at 0:30 belongs to it. The database has the same rule (the check con_edition_days_check).
+export const NIGHT_ENDS_AT = '06:00';
 
 // Every shape a date takes, with how 5 March 2026 at 9:07 reads in it.
 const DATE_SHAPES = {
@@ -252,11 +258,22 @@ export const formatWhen = (value: Date | string, look: WhenLook): string => {
 // "Zaterdag" from "zaterdag": the start of a line or a label.
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
+// A moment on the last day of something: an end in the night belongs to the day before it, so a con that closes on
+// Sunday at 1:00 has Saturday as its last day, but something that starts in that night ends on the day it starts.
+// Written out as a day, never as a time.
+export const getLastDay = (startsAt: Date | string, endsAt: Date | string): Date => {
+	const nightHours = Number(NIGHT_ENDS_AT.slice(0, 2));
+	const endOfDay = new Date(endsAt).getTime() - nightHours * MILLISECONDS_PER_HOUR;
+
+	return new Date(Math.max(new Date(startsAt).getTime(), endOfDay));
+};
+
 // "za en zo" for two days, "vr t/m zo" for more, as the lists write the days of a con.
 export const formatDaySpan = (startsAt: Date, endsAt: Date): string => {
-	const joiner = countDaysBetween(startsAt, endsAt) > 1 ? 't/m' : 'en';
+	const lastDay = getLastDay(startsAt, endsAt);
+	const joiner = countDaysBetween(startsAt, lastDay) > 1 ? 't/m' : 'en';
 
-	return `${formatDate(startsAt, 'shortWeekday')} ${joiner} ${formatDate(endsAt, 'shortWeekday')}`;
+	return `${formatDate(startsAt, 'shortWeekday')} ${joiner} ${formatDate(lastDay, 'shortWeekday')}`;
 };
 
 // How formatDaysWithMonth writes the days: with the whole month ('long'), the whole month and the year ('longWithYear',
@@ -288,10 +305,12 @@ const DAYS_SHAPES: Record<DaysLook, { first: DateShape; firstInOtherYear: DateSh
 // "12 juni" for one day, as the days of an event read wherever they are written out: Cons, an event's own page, its
 // costs in "Geld" and an event to choose for a post. With 'longWithYear': "24 – 30 november 2026", and across two years
 // "30 december 2026 – 5 januari 2027". With 'shortWithYear': "12 – 13 jun 2027", "30 mei – 1 jun 2027", and across two
-// years "30 dec 2026 – 1 jan 2027". formatDaySpan names only the weekdays ("za en zo"), as the lists write them.
+// years "30 dec 2026 – 1 jan 2027". formatDaySpan names only the weekdays ("za en zo"), as the lists write them. An end in
+// the night belongs to the day before (getLastDay), so a last day without a time is passed as its noon.
 export const formatDaysWithMonth = (startsAt: Date | string, endsAt: Date | string, look: DaysLook = 'long'): string => {
+	const lastMoment = getLastDay(startsAt, endsAt);
 	const firstDay = getDutchDay(startsAt);
-	const lastDay = getDutchDay(endsAt);
+	const lastDay = getDutchDay(lastMoment);
 	const shapes = DAYS_SHAPES[look];
 	const lastShape = shapes.last;
 
@@ -307,7 +326,22 @@ export const formatDaysWithMonth = (startsAt: Date | string, endsAt: Date | stri
 		firstShape = shapes.firstInOtherYear;
 	}
 
-	return `${formatDate(startsAt, firstShape)} – ${formatDate(endsAt, lastShape)}`;
+	return `${formatDate(startsAt, firstShape)} – ${formatDate(lastMoment, lastShape)}`;
+};
+
+// The days of a con with their weekdays, "za 11 – zo 12 december", or "za 11 december" for one day, as the steps of a
+// new edition and its preview write them.
+export const formatWeekdaysWithMonth = (startsAt: Date | string, endsAt: Date | string): string => {
+	const lastMoment = getLastDay(startsAt, endsAt);
+	const lastDay = `${formatDate(lastMoment, 'shortWeekday')} ${formatDate(lastMoment, 'day')}`;
+
+	if (getDutchDay(startsAt) === getDutchDay(lastMoment)) {
+		return lastDay;
+	}
+
+	const isOneMonth = formatDate(startsAt, 'month') === formatDate(lastMoment, 'month');
+
+	return `${formatDate(startsAt, 'shortWeekday')} ${formatDate(startsAt, isOneMonth ? 'dayNumber' : 'day')} – ${lastDay}`;
 };
 
 // "10:00 – 12:00".

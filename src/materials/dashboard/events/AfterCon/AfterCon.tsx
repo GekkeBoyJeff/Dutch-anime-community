@@ -17,7 +17,8 @@ import type { LoadedSurvey } from '@/data/surveys/surveys';
 import { classNames } from '@/lib/classNames';
 import { MEDIA_URL } from '@/lib/content/buildContentUrls';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
-import { formatDate, formatWeekday } from '@/lib/formatDates';
+import { getConDayHours } from '@/lib/events/calculateConDay';
+import { formatDate, formatWeekday, getDutchMoment } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { notify } from '@/lib/notify';
 import { buildSurveyEditorUrl } from '@/lib/surveys/buildSurveyUrls';
@@ -70,6 +71,8 @@ const calculateAxisSteps = (top: number): number[] => {
 	return ticks;
 };
 
+const HOUR = 60 * 60 * 1000;
+
 // One hour the stand was open, with the cards scanned in it.
 type ScanHour = {
 	// The hour of the day (14 for 14:00 – 15:00).
@@ -86,11 +89,13 @@ const buildScanHours = (day: ConEditionDay | undefined, perHour: LoadedAfterCon[
 		return hours;
 	}
 
-	const firstHour = Number(day.opensAt.slice(0, 2));
-	const lastHour = Number(day.closesAt.slice(0, 2)) - (day.closesAt.endsWith(':00') ? 1 : 0);
+	const { opensAt, closesAt } = getConDayHours(day);
 
-	for (let hour = firstHour; hour <= lastHour; hour += 1) {
-		const found = perHour.find((row) => row.day === day.day && row.hour === hour);
+	// Every hour from the one it opens in until it closes, also after midnight, when the scans are of the next date.
+	for (let time = Math.floor(opensAt.getTime() / HOUR) * HOUR; time < closesAt.getTime(); time += HOUR) {
+		const moment = getDutchMoment(new Date(time));
+		const hour = Number(moment.slice(11, 13));
+		const found = perHour.find((row) => row.day === moment.slice(0, 10) && row.hour === hour);
 
 		hours.push({
 			hour,
