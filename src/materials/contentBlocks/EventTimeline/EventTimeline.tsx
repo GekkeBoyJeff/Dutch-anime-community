@@ -7,8 +7,6 @@
 
 import { useState } from 'react';
 
-import { useWhoGoes } from '@/data/events/useWhoGoes';
-import type { WhoGoes } from '@/data/events/whoGoes';
 import { countDaysBetween, formatDaysUntil } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -17,10 +15,12 @@ import Container from '@/materials/basics/Container/Container';
 import Pill from '@/materials/basics/Pill/Pill';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
-import EventRows from '@/materials/components/EventRows/EventRows';
-import type { EventRowsItem, EventRowsKind } from '@/materials/components/EventRows/EventRows';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import EventRows from '@/modules/events/components/EventRows/EventRows';
+import type { EventRowsItem, EventRowsKind } from '@/modules/events/components/EventRows/EventRows';
+import { useWhoGoes } from '@/modules/events/data/useWhoGoes';
+import type { WhoGoes } from '@/modules/events/data/whoGoes';
 
 export type EventTimelineProps = {
 	// The head: the label, the title and the intro. As the first block of the agenda page it is the head of the page,

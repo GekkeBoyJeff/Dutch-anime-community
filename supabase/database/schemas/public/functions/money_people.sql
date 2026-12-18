@@ -1,0 +1,30 @@
+CREATE FUNCTION public.money_people (
+  member_ids bigint[]
+)
+  RETURNS TABLE (
+    member_id  bigint,
+    name       text,
+    avatar_url text,
+    handle     text,
+    tier       public.supporter_tier
+  )
+  LANGUAGE sql
+  STABLE
+  SECURITY DEFINER
+  SET search_path TO ''
+  AS $function$
+	select member.id, coalesce(member.display_name, member.discord_name), member.discord_avatar_url, member.discord_handle,
+		private.supporter_tier(member.id)
+	from public.members as member
+	where member.id = any (member_ids)
+		and (
+			private.access_level('money') <> 'none'
+			or member.id in (
+				select claim.decided_by from public.expense_claims as claim where claim.member_id = private.current_member_id()
+				union
+				select claim.paid_by from public.expense_claims as claim where claim.member_id = private.current_member_id()
+			)
+		);
+$function$;
+
+GRANT ALL ON FUNCTION public.money_people(bigint[]) TO authenticated;

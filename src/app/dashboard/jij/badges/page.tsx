@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/me/OwnBadgesPage/OwnBadgesPage';
+export { default } from '@/modules/me/pages/OwnBadgesPage/OwnBadgesPage';

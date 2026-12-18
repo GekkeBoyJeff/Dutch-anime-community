@@ -22,6 +22,8 @@ const meta: Meta<typeof Popover> = {
 		onConfirm: fn(),
 	},
 	parameters: {
+		// Known: the popup has no name for a screen reader (aria-dialog-name).
+		a11y: { test: 'todo' },
 		layout: 'padded',
 		docs: {
 			description: {

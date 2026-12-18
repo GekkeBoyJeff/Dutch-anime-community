@@ -11,8 +11,8 @@ import Content from '@/materials/basics/Content/Content';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import MemberCard from '@/materials/components/MemberCard/MemberCard';
-import type { MemberCardProps } from '@/materials/components/MemberCard/MemberCard';
+import MemberCard from '@/modules/members/components/MemberCard/MemberCard';
+import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
 
 export type MemberCardFanProps = {
 	// The section's colour: Paper ('light') on Home and Word lid, White ('white') where the section above is Paper.

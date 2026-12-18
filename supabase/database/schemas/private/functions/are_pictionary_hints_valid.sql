@@ -1,0 +1,27 @@
+CREATE FUNCTION private.are_pictionary_hints_valid (
+  hints jsonb
+)
+  RETURNS boolean
+  LANGUAGE sql
+  IMMUTABLE
+  SET search_path TO ''
+  AS $function$
+	select case
+		when jsonb_typeof(hints) <> 'array' then false
+		when jsonb_array_length(hints) not between 1 and 3 then false
+		else not exists (
+			select 1
+			from jsonb_array_elements(hints) as hint (value)
+			where case
+				when jsonb_typeof(hint.value) <> 'object' then true
+				when hint.value - 'kind' - 'text' <> '{}'::jsonb then true
+				when jsonb_typeof(hint.value -> 'kind') is distinct from 'string' then true
+				when jsonb_typeof(hint.value -> 'text') is distinct from 'string' then true
+				else hint.value ->> 'kind' not in ('character', 'object', 'place', 'moment', 'creature', 'power')
+					or hint.value ->> 'text' !~ '\S'
+			end
+		)
+	end;
+$function$;
+
+GRANT ALL ON FUNCTION private.are_pictionary_hints_valid(jsonb) TO authenticated;

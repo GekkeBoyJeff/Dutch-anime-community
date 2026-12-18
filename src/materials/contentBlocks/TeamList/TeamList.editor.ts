@@ -3,12 +3,12 @@
 // together. Who is in the team comes from the roles; per group the editor writes what it does, its anchor and what each
 // of its roles does.
 
-import { getRoleName } from '@/lib/access/internalRoles';
-import type { BlockEditor, BlockField, FieldSection } from '@/lib/content/blockEditor';
-import { TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/members/getTeamGroup';
-import type { TeamGroup } from '@/lib/members/getTeamGroup';
+import { TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/getTeamGroup';
+import type { TeamGroup } from '@/lib/getTeamGroup';
+import { getRoleName } from '@/lib/internalRoles';
 import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
+import type { BlockEditor, BlockField, FieldSection } from '@/modules/content/lib/blockEditor';
 
 // The fields of one group: what it does, its anchor, and the points of each of its roles.
 const createGroupSection = (group: TeamGroup): FieldSection => {

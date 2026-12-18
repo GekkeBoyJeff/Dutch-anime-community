@@ -3,8 +3,8 @@
 
 import type { MetadataRoute } from 'next';
 
-import { loadSiteAddresses } from '@/data/content/livePage';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
+import { loadSiteAddresses } from '@/modules/content/data/livePage';
 
 // Written once during the build. The Supabase client asks for fresh data on every fetch, which a static route handler
 // may not do; force-cache lets it read during the build.

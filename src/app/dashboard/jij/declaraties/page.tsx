@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/me/OwnClaimsPage/OwnClaimsPage';
+export { default } from '@/modules/me/pages/OwnClaimsPage/OwnClaimsPage';

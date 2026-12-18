@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/money/YearOverviewPage/YearOverviewPage';
+export { default } from '@/modules/money/pages/YearOverviewPage/YearOverviewPage';

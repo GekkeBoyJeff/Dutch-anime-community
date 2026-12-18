@@ -32,9 +32,9 @@ Everything under "Git" in CLAUDE.md holds here too. On top of it:
    - The changes are more than one change (a workflow next to an unrelated skill): one commit per change, and a branch
      of its own for each change that could be merged without the other. Ask when it is not clear.
 2. **Check.** `nvm use` (Node 26), then `npm run check`, and read the whole output. A changed migration also gets
-   `supabase test db` when the local database runs; otherwise the "database" check in GitHub is its test. A change that
-   adds or moves files, components, routes, rules, workflows or database objects goes through the skill review-changes
-   first (CLAUDE.md, "Done means"). Fix what fails first. Nothing red gets committed.
+   `supabase test db` when the local database runs; otherwise the "database" check in GitHub is its test. A change
+   across several subjects, to the rules, the workflows or the database goes through the skill review-changes first
+   (CLAUDE.md, "Done means"). Fix what fails first. Nothing red gets committed.
 3. **Branch.** On `develop` or `main`: `git fetch origin`, and if `develop` is behind, `git pull --ff-only`. Then
    `git switch -c <branch>`, named as CLAUDE.md ("Git") says. Already on a feature branch for this change: stay there.
 4. **Stage by name.** `git add <file> …` with the files of this change only. A moved file goes with `git mv`; a
@@ -50,6 +50,8 @@ Everything under "Git" in CLAUDE.md holds here too. On top of it:
    `gh pr create --base develop --head <branch> --title "<the commit's title>" --body-file <that file>`.
 8. **Wait for the checks.** `gh pr checks <number> --watch --interval 15`.
    - Red: read why with `gh run view <run id> --log-failed`, fix it on the same branch, commit, push, wait again.
+   - Red on "The types and supabase/database/ match the migrations": the workflow "Database files" adds a commit with them.
+     `git pull`, ask the owner to press "Approve workflows to run" in the pull request, and wait again.
    - A conflict with `develop`: on the branch, `git merge origin/develop` and solve it. Keep what both sides added, and
      drop what one side removed on purpose: "Accept both changes" brings back what the other side deleted. Then
      `npm run check`, commit, push, wait again.

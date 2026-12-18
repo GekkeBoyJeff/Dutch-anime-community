@@ -10,7 +10,7 @@ import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import type { MemberCardTier } from '@/materials/components/MemberCard/MemberCard';
+import type { MemberCardTier } from '@/modules/members/components/MemberCard/MemberCard';
 
 // What someone gave to DAC: enough for a supporter tier, or less ('donor', without a dot).
 export type SupporterKind = MemberCardTier | 'donor';

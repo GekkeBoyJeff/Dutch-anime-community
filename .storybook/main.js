@@ -7,15 +7,16 @@ const STORY_SUPABASE_URL = 'https://supabase.invalid';
 // Only a link: unlike Supabase, nothing in a story loads from it by itself.
 const STORY_SITE_URL = 'https://dutchanimecommunity.nl';
 
-// Storybook shows the pages in src/stories that explain the framework (MDX), then every component in src/materials on
-// its own, with the stories next to it (<Name>.stories.tsx). It builds with Vite instead of Next.js, so the Sass prelude
-// is repeated here to make components compile exactly as they do in the app; the `@/` imports resolve through
-// vite.config.mjs.
+// Storybook shows the pages in src/stories that explain the framework (MDX), then every component in src/materials and
+// src/modules on its own, with the stories next to it (<Name>.stories.tsx). It builds with Vite instead of Next.js, so
+// the Sass prelude is repeated here to make components compile exactly as they do in the app; the `@/` imports resolve
+// through vite.config.mjs.
 /** @type {import('@storybook/nextjs-vite').StorybookConfig} */
 const config = {
 	stories: [
 		'../src/stories/**/*.mdx',
 		'../src/materials/**/*.stories.tsx',
+		'../src/modules/**/*.stories.tsx',
 	],
 	// Files served in Storybook: the site's images and downloads from public/, plus the demo image and video the
 	// stories show, which live in .storybook/public so they never ship with the site. Not all of public/: its
@@ -35,6 +36,7 @@ const config = {
 	addons: [
 		'@storybook/addon-docs',
 		'@storybook/addon-a11y',
+		'@storybook/addon-vitest',
 	],
 	framework: {
 		name: '@storybook/nextjs-vite',

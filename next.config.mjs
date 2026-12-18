@@ -5,6 +5,11 @@ import { SCSS_LOAD_PATHS, SCSS_PRELUDE } from './styles.config.mjs';
 const nextConfig = {
 	// The site is a static export: `next build` writes plain HTML, CSS and JS into out/, which any web
 	// host can serve. Pages that need data fetch it in the browser from Supabase.
+	experimental: {
+		// The route tests (playwright.config.ts) turn this off: kept between two runs, it can make the dev server load its
+		// pages again without end.
+		turbopackFileSystemCacheForDev: process.env.IS_ROUTE_TEST !== 'true',
+	},
 	output: 'export',
 
 	// Writes /login/index.html instead of /login.html, so an ordinary web server (Apache on DirectAdmin)

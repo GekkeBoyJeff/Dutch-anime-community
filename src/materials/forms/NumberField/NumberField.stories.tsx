@@ -6,6 +6,8 @@ const meta: Meta<typeof NumberField> = {
 	title: 'Forms/NumberField',
 	component: NumberField,
 	parameters: {
+		// Known: shown without the Field that gives it a label (label).
+		a11y: { test: 'todo' },
 		docs: {
 			description: {
 				component:

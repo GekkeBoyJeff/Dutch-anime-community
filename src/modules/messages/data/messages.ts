@@ -1,0 +1,319 @@
+// What "Formulieren" and "Mail" both do with an open form or conversation: answering it with formatting and files,
+// sending a refused answer again, putting it in the archive or back, marking it unread, showing a mail in the conversation,
+// an answer with who wrote it and its files, and who it is with, found by their mail address. Whoever may read the form or
+// conversation may do this (RLS on form_messages, mail_conversations and mail_messages; reply_to_message(),
+// resend_answer(), list_answer_writers() and find_message_senders() check the same). The files of an answer wait in
+// the private Storage bucket mail-answer-files, in a folder of the member who answers, until mail-sync has sent the
+// answer and put it in Sent.
+
+import type { QueryData } from '@supabase/supabase-js';
+
+import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
+import { buildDossierUrl } from '@/lib/urls/buildMemberUrls';
+import type { ConversationItem, ConversationItemState, ConversationMember } from '@/modules/messages/components/MessageConversation/MessageConversation';
+import { formatMailboxName } from '@/modules/messages/lib/formatMailboxName';
+import { cutQuotedHtml, cutQuotedReply } from '@/modules/messages/lib/replyMarker';
+import { toPlainText } from '@/modules/messages/lib/toPlainText';
+
+// What a menu item does.
+export type MessageChange = 'archive' | 'unarchive' | 'unread';
+
+// What an answer, unread or the archive is for: a form, or a mail conversation.
+export type MessageTarget = {
+	kind: 'form' | 'conversation';
+	id: number;
+};
+
+// The change, the form or conversation it is for, and its subject, which the toast after archiving names.
+type MessageChangeRequest = {
+	change: MessageChange;
+	target: MessageTarget;
+	title: string;
+};
+
+// A mail as "Versturen" stores it, an answer or a new mail: who it goes to, its text with its formatting, the closing
+// under it as it goes out (the name filled in) or null for none, and the files chosen for it.
+export type MessageDraft = {
+	to: string;
+	cc: string[];
+	bcc: string[];
+	// Empty for an answer, which keeps the subject of its conversation.
+	subject: string;
+	html: string;
+	closing: string | null;
+	files: File[];
+};
+
+// An answer as the field sends it. The files go into the folder of the member who answers.
+type NewReply = {
+	target: MessageTarget;
+	ownMemberId: number;
+	draft: MessageDraft;
+};
+
+// The private bucket that holds the files of an answer until mail-sync has put it in Sent. Every upload and download
+// names it through this one constant, because storage.from() does not check the name.
+export const ANSWER_FILES_BUCKET = 'mail-answer-files' as const;
+
+// The columns an answer needs.
+const ANSWER_COLUMNS = 'id, body, html, closing, created_at, sent_at, send_error, delivery_problem, delivery_note, sent_by';
+
+// The columns of every mail in a conversation: what an answer needs, who it came from and went to with its copies, and
+// for a mail that came in when, its HTML, and its files and the pictures in its text; an answer has files too, which
+// wait in the bucket (storage_path) until it is in Sent. Both loaders nest them under mail_messages.
+export const CONVERSATION_MAIL_COLUMNS = `${ANSWER_COLUMNS}, direction, from_address, from_name, to_address, cc_addresses, sent_or_received_at, attachments:mail_attachments (id, file_name, content_type, size_bytes, storage_path, content_id)` as const;
+
+const selectConversationMail = () => getSupabase().from('mail_messages').select(CONVERSATION_MAIL_COLUMNS);
+
+// A mail of a conversation as both loaders select it.
+export type ConversationMailRow = QueryData<ReturnType<typeof selectConversationMail>>[number];
+
+// What the toast says once a change other than archiving is saved, and when a change was not saved.
+const DONE_TEXTS: Record<'unarchive' | 'unread', string> = {
+	unarchive: 'Terug in de inbox.',
+	unread: 'Staat weer als ongelezen.',
+};
+const CHANGE_FAILURE = 'Dat lukte niet. Probeer het opnieuw.';
+
+// The names of who wrote the answers, the signed-in member's own too, by member id, from list_answer_writers(): a holder
+// or web developer may not read the members table. Empty when no answer has a writer any more, without asking.
+export const loadAnswerWriters = async (answers: ConversationMailRow[]): Promise<Map<number, string>> => {
+	const writerIds = new Set<number>();
+
+	for (const answer of answers) {
+		if (answer.sent_by !== null) {
+			writerIds.add(answer.sent_by);
+		}
+	}
+
+	if (writerIds.size === 0) {
+		return new Map();
+	}
+
+	const { data } = await getSupabase().rpc('list_answer_writers', { member_ids: [...writerIds] }).throwOnError();
+
+	return new Map(data.map((writer) => [writer.id, writer.name]));
+};
+
+// Who wrote an answer, on its mail and before its text in the list of "Mail": their name (loadAnswerWriters gives the
+// names), the signed-in member's own too, or "DAC" when the answer has no writer any more.
+export const findAnswerAuthor = (answer: ConversationMailRow, writers: Map<number, string>): string => {
+	const writerName = answer.sent_by === null ? undefined : writers.get(answer.sent_by);
+
+	return writerName ?? 'DAC';
+};
+
+// How far sending an answer got: refused by the mail server, or once it went out, what a delivery report said about it
+// (mail-sync stores that), or else whether it went out.
+const getAnswerState = (answer: ConversationMailRow): ConversationItemState => {
+	if (answer.send_error) {
+		return 'failed';
+	}
+
+	if (answer.delivery_problem === 'failed') {
+		return 'undelivered';
+	}
+
+	if (answer.delivery_problem === 'delayed') {
+		return 'delayed';
+	}
+
+	return answer.sent_at ? 'sent' : 'waiting';
+};
+
+// An answer of DAC as a mail of the conversation: who wrote it (loadAnswerWriters gives their names), the
+// mailbox it went from, short ("info@"), where it went with its copies, its text with its formatting and its closing as
+// they went out, its files, and how far sending got, with the mail server's reason when it was not delivered.
+export const toAnswerItem = (answer: ConversationMailRow, writers: Map<number, string>): ConversationItem => ({
+	key: `answer-${answer.id}`,
+	answerId: answer.id,
+	author: findAnswerAuthor(answer, writers),
+	at: answer.created_at,
+	from: formatMailboxName(answer.from_address),
+	to: answer.to_address,
+	cc: answer.cc_addresses,
+	text: answer.body,
+	html: answer.html ?? undefined,
+	closing: answer.closing ?? undefined,
+	attachments: answer.attachments,
+	state: getAnswerState(answer),
+	stateReason: answer.delivery_note ?? undefined,
+});
+
+// Gmail writes "[image: foto.png]" in a mail's text where a picture stands; the picture itself shows in its HTML.
+const IMAGE_NOTE = /\[image:[^\]]*\]/gi;
+
+// A mail that came in as a mail of the conversation: who sent it, when, the address it came in at with its copies, what
+// they wrote (without the quote of an earlier mail, so the conversation reads as a chat, and without the notes a mail app
+// writes for its pictures), and the files that came with it. A mail with HTML shows that, with the pictures in its
+// text: the parts with a Content-ID, which mail-sync keeps only for a part the HTML shows. Its text stays for a mail
+// without HTML, and is the start on its line and in the list.
+export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem => {
+	const pictures = mail.attachments.filter((attachment) => attachment.content_id !== null);
+	const files = mail.attachments.filter((attachment) => attachment.content_id === null);
+
+	return {
+		key: `mail-${mail.id}`,
+		author: mail.from_name ?? mail.from_address,
+		at: mail.sent_or_received_at,
+		to: mail.to_address,
+		cc: mail.cc_addresses,
+		text: cutQuotedReply(mail.body).replace(IMAGE_NOTE, ''),
+		mailHtml: mail.html
+			? {
+				mailId: mail.id,
+				html: cutQuotedHtml(mail.html),
+				pictures,
+			}
+			: undefined,
+		state: 'received',
+		attachments: files,
+	};
+};
+
+// The members behind the addresses that wrote, each under the address as it was given, for the click on the address
+// a conversation is with: their name in Leden, face, Discord handle, since when they are a member, how often their
+// card was scanned, and their dossier. find_message_senders() finds the member whose site account has the address, and
+// answers only for an address whose form or mail the signed-in member may read. No addresses, no call.
+export const loadContactMembers = async (addresses: string[]): Promise<Map<string, ConversationMember>> => {
+	const members = new Map<string, ConversationMember>();
+
+	if (addresses.length === 0) {
+		return members;
+	}
+
+	const { data } = await getSupabase().rpc('find_message_senders', { addresses: [...new Set(addresses)] }).throwOnError();
+
+	for (const row of data) {
+		members.set(row.address, {
+			name: row.name,
+			avatar: { src: row.avatar_url ?? undefined },
+			url: buildDossierUrl(row.member_id),
+			handle: row.handle,
+			memberSince: row.member_since,
+			standVisits: row.stand_visits,
+		});
+	}
+
+	return members;
+};
+
+// A form keeps both on its own row. A conversation is in the archive on its own row, and unread while a mail that came
+// in to it is.
+const saveChange = ({ change, target }: MessageChangeRequest) => {
+	const supabase = getSupabase();
+	const archivedAt = change === 'archive' ? new Date().toISOString() : null;
+
+	if (target.kind === 'form' && change === 'unread') {
+		return supabase.from('form_messages').update({ read_at: null }).eq('id', target.id).throwOnError();
+	}
+
+	if (target.kind === 'form') {
+		return supabase.from('form_messages').update({ archived_at: archivedAt }).eq('id', target.id).throwOnError();
+	}
+
+	if (change === 'unread') {
+		return supabase.from('mail_messages').update({ read_at: null }).eq('conversation_id', target.id).eq('direction', 'in').throwOnError();
+	}
+
+	return supabase.from('mail_conversations').update({ archived_at: archivedAt }).eq('id', target.id).throwOnError();
+};
+
+// Puts a form or conversation in the archive, takes it back to the inbox, or marks it unread again: "Archiveren" or
+// "Terug naar de inbox" beside the head of an open form or conversation, and its ⋯ menu. The toast after archiving
+// names the subject and has "Ongedaan maken", which takes it back to the inbox.
+export const useChangeMessage = () => {
+	const undoArchive = useSave({
+		save: saveChange,
+		success: DONE_TEXTS.unarchive,
+		failure: CHANGE_FAILURE,
+		refresh: [['messages']],
+	});
+
+	return useSave({
+		save: saveChange,
+		success: (request) => {
+			if (request.change !== 'archive') {
+				return DONE_TEXTS[request.change];
+			}
+
+			return {
+				title: `Gearchiveerd: ${request.title}`,
+				onUndo: () => undoArchive.mutate({
+					...request,
+					change: 'unarchive',
+				}),
+			};
+		},
+		failure: CHANGE_FAILURE,
+		refresh: [['messages']],
+	});
+};
+
+// Uploads the files chosen for an answer into the member's own folder of the bucket, each under a random name with its
+// extension, and returns where each one is with its own name, which the answer keeps. An upload of an answer that is
+// then not stored goes with the nightly clean-up.
+const uploadAnswerFiles = async (ownMemberId: number, files: File[]) => {
+	const uploaded = [];
+
+	for (const file of files) {
+		const extension = file.name.includes('.') ? `.${file.name.split('.').pop()?.toLowerCase()}` : '';
+		const path = `${ownMemberId}/${crypto.randomUUID()}${extension}`;
+
+		await getSupabase()
+			.storage
+			.from(ANSWER_FILES_BUCKET)
+			.throwOnError()
+			.upload(path, file, { contentType: file.type || 'application/octet-stream' });
+		uploaded.push({
+			path,
+			file_name: file.name,
+		});
+	}
+
+	return uploaded;
+};
+
+// What reply_to_message() and send_new_mail() both take of a mail: who it goes to, its text as typed and with its
+// formatting, its closing and its files, which are uploaded first.
+export const buildMailArguments = async (ownMemberId: number, draft: MessageDraft) => ({
+	to_address: draft.to,
+	cc_addresses: draft.cc,
+	bcc_addresses: draft.bcc,
+	body: toPlainText(draft.html).trim(),
+	html: draft.html,
+	closing: draft.closing ?? undefined,
+	files: await uploadAnswerFiles(ownMemberId, draft.files),
+});
+
+// Stores an answer through reply_to_message(): the answer field at the bottom of every open conversation. The database
+// puts the answer in its conversation, from the conversation's mailbox (a form's from contact@), and marks what it
+// answers read, and asks the Edge Function mail-sync to send it over SMTP at once, with its files, and the closing with
+// the picture of DAC's name under it. The answer that says "Wordt verstuurd" is the only sign it worked.
+export const useSendReply = () => useSave({
+	save: async ({ target, ownMemberId, draft }: NewReply) => {
+		const answer = await buildMailArguments(ownMemberId, draft);
+
+		await getSupabase().rpc('reply_to_message', target.kind === 'form'
+			? {
+				...answer,
+				form_message_id: target.id,
+			}
+			: {
+				...answer,
+				conversation_id: target.id,
+			}).throwOnError();
+	},
+	failure: 'Niet verstuurd. Probeer het opnieuw.',
+	refresh: [['messages']],
+});
+
+// Sends an answer the mail server refused again: "Opnieuw versturen" under it. resend_answer() clears its error, and
+// asks mail-sync to send the same mail at once, under the same Message-ID and date; the answer then says "Wordt
+// verstuurd" again, the only sign it worked.
+export const useResendAnswer = () => useSave({
+	save: (answerId: number) => getSupabase().rpc('resend_answer', { answer_id: answerId }).throwOnError(),
+	failure: 'Opnieuw versturen lukte niet. Probeer het opnieuw.',
+	refresh: [['messages']],
+});

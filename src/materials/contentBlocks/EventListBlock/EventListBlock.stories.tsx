@@ -4,7 +4,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
+import type { EventRowsItem } from '@/modules/events/components/EventRows/EventRows';
 
 import EventListBlock from './EventListBlock';
 import { eventListBlockEditor } from './EventListBlock.editor';

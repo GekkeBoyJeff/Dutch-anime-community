@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/notifications/NotificationsPage/NotificationsPage';
+export { default } from '@/modules/notifications/pages/NotificationsPage/NotificationsPage';

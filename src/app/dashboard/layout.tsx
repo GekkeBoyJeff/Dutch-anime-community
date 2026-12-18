@@ -8,7 +8,7 @@
 // it showed last time on this device (src/data/dashboardCache.ts) and loads it again behind it.
 
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
-import '@/materials/dashboard/dashboardStyles';
+import '@/design-system/dashboardStyles';
 
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
@@ -18,13 +18,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExte
 
 import { createQueryClient } from '@/data/createQueryClient';
 import { DASHBOARD_CACHE_OPTIONS, forgetDashboardCopy, KEPT_FOR, loadViewerAfterRestore } from '@/data/dashboardCache';
-import { ownCardQuery } from '@/data/me/ownCard';
-import { followSignOut, signOutEverywhere } from '@/data/me/session';
-import { viewerQuery } from '@/data/me/viewer';
-import type { LoadedViewer, OwnMember } from '@/data/me/viewer';
-import { getMenuCounts, menuCountQueries } from '@/data/menuCounts';
-import type { MenuCounts } from '@/data/menuCounts';
-import { searchResultsQuery } from '@/data/search';
+import { followSignOut, signOutEverywhere } from '@/data/session';
+import { viewerQuery } from '@/data/viewer';
+import type { LoadedViewer, OwnMember } from '@/data/viewer';
 import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
@@ -43,13 +39,17 @@ import {
 import type { DashboardModule, ViewerMap } from '@/lib/dashboardModules';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { notify } from '@/lib/notify';
-import CardViewer from '@/materials/components/CardViewer/CardViewer';
-import type { MemberCardProps } from '@/materials/components/MemberCard/MemberCard';
 import Notification from '@/materials/components/Notification/Notification';
-import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSearch';
-import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import DashboardShell, { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
-import NotificationsPanel from '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel';
+import DashboardSearch from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
+import type { SearchResult } from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
+import type { MenuCounts } from '@/modules/dashboard/data/menuCounts';
+import { getMenuCounts, menuCountQueries } from '@/modules/dashboard/data/menuCounts';
+import { searchResultsQuery } from '@/modules/dashboard/data/search';
+import { ownCardQuery } from '@/modules/me/data/ownCard';
+import CardViewer from '@/modules/members/components/CardViewer/CardViewer';
+import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
+import NotificationsPanel from '@/modules/notifications/components/NotificationsPanel/NotificationsPanel';
 
 type DashboardLayoutProps = {
 	// The page that is open; Next.js passes it in.
@@ -206,8 +206,8 @@ const useDashboardValue = ({
 // or it gets the focus, which the links read through usePagePrefetch; usePrefetchModules calls it too, for the first
 // page of each module. It depends only on who is signed in, so it stays the same for the whole visit,
 // and the links that read it do not render again when the counts change. The map of every page's query
-// (src/data/pageQueries.ts) loads on the first ask, so the dashboard's first page does not wait for the data files of
-// all the others.
+// (src/modules/dashboard/data/pageQueries.ts) loads on the first ask, so the dashboard's first page does not wait for
+// the data files of all the others.
 const useCreatePagePrefetch = (readyMap?: ViewerMap, readyOwn?: OwnMember) => {
 	const queryClient = useQueryClient();
 
@@ -216,7 +216,7 @@ const useCreatePagePrefetch = (readyMap?: ViewerMap, readyOwn?: OwnMember) => {
 			return;
 		}
 
-		import('@/data/pageQueries').then(({ prefetchPageQuery }) => prefetchPageQuery(queryClient, url, readyMap, readyOwn));
+		import('@/modules/dashboard/data/pageQueries').then(({ prefetchPageQuery }) => prefetchPageQuery(queryClient, url, readyMap, readyOwn));
 	}, [queryClient, readyMap, readyOwn]);
 };
 

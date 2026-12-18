@@ -3,8 +3,8 @@
 // fields change together. Its words, its buttons and its picture are also those of TeamCollageHeader, the same head
 // with the faces of the team as its photos.
 
-import type { BlockEditor, FieldSection } from '@/lib/content/blockEditor';
 import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
+import type { BlockEditor, FieldSection } from '@/modules/content/lib/blockEditor';
 
 // The head's words and its buttons.
 export const COLLAGE_HEADER_WORD_SECTIONS: FieldSection[] = [

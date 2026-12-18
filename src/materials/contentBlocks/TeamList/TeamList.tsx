@@ -10,12 +10,11 @@
 
 import { useState } from 'react';
 
-import type { TeamPerson } from '@/data/members/team';
-import { getRoleName } from '@/lib/access/internalRoles';
-import type { RoleKey } from '@/lib/access/internalRoles';
 import { formatPeople } from '@/lib/formatPeople';
-import { TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/members/getTeamGroup';
-import type { TeamGroup } from '@/lib/members/getTeamGroup';
+import { TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/getTeamGroup';
+import type { TeamGroup } from '@/lib/getTeamGroup';
+import type { RoleKey } from '@/lib/internalRoles';
+import { getRoleName } from '@/lib/internalRoles';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -26,10 +25,11 @@ import type { MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import CardViewer from '@/materials/components/CardViewer/CardViewer';
-import type { CardViewerItem } from '@/materials/components/CardViewer/CardViewer';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import CardViewer from '@/modules/members/components/CardViewer/CardViewer';
+import type { CardViewerItem } from '@/modules/members/components/CardViewer/CardViewer';
+import type { TeamPerson } from '@/modules/members/data/team';
 
 // What the editor writes for one group.
 export type TeamListGroup = {

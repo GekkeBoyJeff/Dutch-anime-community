@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/messages/FormsPage/FormsPage';
+export { default } from '@/modules/messages/pages/FormsPage/FormsPage';

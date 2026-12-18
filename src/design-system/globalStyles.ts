@@ -1,6 +1,7 @@
 // The global styles: every stylesheet that every page shares, in the order the browser reads them. First the design
 // system (the colour palette, then the reset and the type classes), then the stylesheet of every component in
-// src/materials except the dashboard's own, which the dashboard's layout adds (materials/dashboard/dashboardStyles.ts).
+// src/materials except the dashboard's own, which the dashboard's layout adds (dashboardStyles.ts),
+// and of the cards of a module that the site shows too, such as MemberCard.
 // The root layout imports this once, and so does Storybook's preview. One list makes one fixed cascade: when two rules
 // are equally specific, the later one wins, and here that is decided by this list instead of by how the bundler happens
 // to split files.
@@ -68,22 +69,22 @@ import '@/materials/forms/FieldWithButton/FieldWithButton.scss';
 
 // Components: pieces built from basics.
 import '@/materials/components/Accordion/Accordion.scss';
-import '@/materials/components/MemberCard/MemberCard.scss';
-import '@/materials/components/AmountPicker/AmountPicker.scss';
+import '@/modules/members/components/MemberCard/MemberCard.scss';
+import '@/modules/money/components/AmountPicker/AmountPicker.scss';
 import '@/materials/components/AnnouncementBar/AnnouncementBar.scss';
 import '@/materials/components/AvatarStack/AvatarStack.scss';
 import '@/materials/components/Card/Card.scss';
 import '@/materials/components/Chip/Chip.scss';
-import '@/materials/components/CardStage/CardStage.scss';
-import '@/materials/components/CardViewer/CardViewer.scss';
+import '@/modules/members/components/CardStage/CardStage.scss';
+import '@/modules/members/components/CardViewer/CardViewer.scss';
 import '@/materials/components/ChatMessage/ChatMessage.scss';
 import '@/materials/components/Chat/Chat.scss';
 import '@/materials/components/CookieConsent/CookieConsent.scss';
 import '@/materials/components/PhotoPlaceholder/PhotoPlaceholder.scss';
-import '@/materials/components/EventCard/EventCard.scss';
-import '@/materials/components/EventRows/EventRows.scss';
+import '@/modules/events/components/EventCard/EventCard.scss';
+import '@/modules/events/components/EventRows/EventRows.scss';
 import '@/materials/components/FactList/FactList.scss';
-import '@/materials/components/PostCard/PostCard.scss';
+import '@/modules/content/components/PostCard/PostCard.scss';
 import '@/materials/components/Menu/Menu.scss';
 import '@/materials/components/ListItem/ListItem.scss';
 import '@/materials/components/TimelineItem/TimelineItem.scss';
@@ -141,9 +142,9 @@ import '@/materials/contentBlocks/TextWithContents/TextWithContents.scss';
 import '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs.scss';
 
 // Structures: the frame of the site.
-import '@/materials/structures/Article/MoreNews.scss';
-import '@/materials/structures/Article/PostAside.scss';
-import '@/materials/structures/Article/Article.scss';
+import '@/modules/content/components/Article/MoreNews.scss';
+import '@/modules/content/components/Article/PostAside.scss';
+import '@/modules/content/components/Article/Article.scss';
 import '@/materials/structures/Footer/Footer.scss';
 import '@/materials/structures/Navigation/Navigation.scss';
 import '@/materials/structures/SiteFrame/SiteFrame.scss';

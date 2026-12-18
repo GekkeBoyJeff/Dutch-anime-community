@@ -53,18 +53,19 @@ A folder of its own wins over the catch-all only where the code makes the page: 
 ## The layers
 
 ```
-src/app  →  src/materials  →  src/data  →  src/lib
-                   ↘  src/hooks  →  src/lib
+src/app  →  src/modules  →  src/materials  →  src/data, src/hooks, src/lib
 ```
 
 - **`src/app`**: the addresses, and the layouts that hold the caches and the check of who is signed in.
-- **`src/materials`**: everything that is drawn: the tiers (`basics`, `components`, `forms`, `contentBlocks`,
-  `structures`, and the dashboard's own shapes), the dashboard's pages per subject, and the site's other screens.
-- **`src/data`**: everything that talks to the outside world, one folder per subject.
-- **`src/hooks`** and **`src/lib`**: React hooks without markup or data, and plain functions and constants.
+- **`src/modules`**: one folder per subject, with its screens (`pages`), its other components, its loading and saving
+  (`data`), its functions (`lib`) and its hooks. `dashboard` holds what brings the subjects together.
+- **`src/materials`**: shapes any screen can fill, which know no subject: the tiers (`basics`, `components`, `forms`,
+  `structures`, and the dashboard's shapes), and the blocks of the site, which load through a module.
+- **`src/data`**, **`src/hooks`** and **`src/lib`**: what every subject shares: the Supabase client and the cache, hooks, plain
+  functions, and every address (`lib/urls`).
 
 The arrows are rules, and ESLint holds most of them in `npm run check`:
-[`placing-code.md`, "Who may import whom"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/placing-code.md#who-may-import-whom).
+[`placing-code.md`, "Who may use whom"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/placing-code.md#who-may-use-whom).
 
 ## One screen through the layers
 
@@ -72,29 +73,29 @@ The arrows are rules, and ESLint holds most of them in `npm run check`:
 
 ```
 src/app/dashboard/leden/bans/page.tsx                      the address
-src/materials/dashboard/members/BansPage/BansPage.tsx      the page
-src/materials/dashboard/members/BanDialog/BanDialog.tsx    a part written for the members' screens
+src/modules/members/pages/BansPage/BansPage.tsx            the page
+src/modules/members/components/BanDialog/BanDialog.tsx     a part of the members' screens
 src/materials/dashboard/DataTable/DataTable.tsx            a shape any screen fills with props
-src/data/members/bans.ts                                   the loader, the query and the save
-src/lib/members/getStanding.ts                             a plain function about members
+src/modules/members/data/bans.ts                           the loader, the query and the save
+src/modules/members/lib/getStanding.ts                     a plain function about members
 ```
 
-- **The address** is one line, `export { default } from '@/materials/dashboard/members/BansPage/BansPage';`. Its
+- **The address** is one line, `export { default } from '@/modules/members/pages/BansPage/BansPage';`. Its
   folder is Dutch because it is the address; the page it shows has an English name.
 - **The page**, `BansPage`, starts with `'use client'`, reads `useQuery(bansQuery())`, and draws the list inside
   `DashboardPage` with `FilterBar` and `DataTable`: shapes from the tiers, which take props and read no data.
-- **The dialog**, `BanDialog`, is written for the members' screens, so it lives in `members/` beside the pages; a
+- **The dialog**, `BanDialog`, is written for the members' screens, so it lives in `components/` of the same module; a
   member's dossier opens it. It gets `isPending` and `onConfirm`, and `DossierPage`, which opens it, calls the save.
-- **The data**, `src/data/members/bans.ts`, holds the topic: the loader, `bansQuery()` with the key
+- **The data**, `src/modules/members/data/bans.ts`, holds the topic: the loader, `bansQuery()` with the key
   `['members', 'bans']`, and `useBanMember()`, which bans through the database function `ban_member()` and then loads
   everything about members again.
 - **The logic**, `getStanding`, counts the warns that still count and whether a member is banned. The dossier, the list
-  of members and "Jij" all use it, and it stays in `src/lib/members/`: a file never moves because a second screen uses
-  it.
+  of members and "Jij" all use it, and it stays in `src/modules/members/lib/`: a file never moves because a second
+  screen uses it.
 
-Each of these took the first row that fits in
-[`placing-code.md`, "Where a file goes"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/placing-code.md#where-a-file-goes);
-the same file lists the subjects and where `'use client'` stands.
+Which folder each of these goes in is in
+[`placing-code.md`, "In a module"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/placing-code.md#in-a-module);
+the same file lists the subjects.
 
 ---
 

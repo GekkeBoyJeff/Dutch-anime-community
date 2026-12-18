@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage';
+export { default } from '@/modules/surveys/pages/SurveyPage/SurveyPage';

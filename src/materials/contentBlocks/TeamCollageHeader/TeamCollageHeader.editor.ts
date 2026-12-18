@@ -2,11 +2,11 @@
 // props a new block starts with, and the fields an editor may change. Its words, buttons and picture are those of
 // CollageHeader; its photos are the faces of the team, which the site fills in itself.
 
-import type { BlockEditor } from '@/lib/content/blockEditor';
 import {
 	COLLAGE_HEADER_MASCOT_SECTION,
 	COLLAGE_HEADER_WORD_SECTIONS,
 } from '@/materials/contentBlocks/CollageHeader/CollageHeader.editor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const teamCollageHeaderEditor: BlockEditor = {
 	label: 'Kop met het team',
