@@ -149,8 +149,13 @@ a change looks again.
   a bare noun that says nothing about what is inside: `navigation.ts` held the module list, so it is
   `dashboardModules.ts`. A topic in `src/data/<subject>/` is not such a noun: the folder says it loads and saves, the
   name says what. The layer's own folder, `src/data`, is the one exception.
-- **A call that works the same wherever it stands is written inline:** `toSorted`, `filter`, a plural, a capital. No
-  `groupBy.ts`, `plural.ts` or `capitalize.ts`.
+- **A call that works the same wherever it stands is written inline:** `toSorted`, `filter`, a plural that one screen
+  says. No `groupBy.ts` or `plural.ts`; a count that several screens say has its own function (`formatPeople.ts`,
+  `formatAnswerCount.ts`).
+- **A capital at the start:** a date or a word of ours that has an element of its own gets it from its stylesheet
+  (`::first-letter`); a date that starts a longer line is `formatDateTitle`; anything else that starts a title, a label
+  or a sentence is `capitalize` (`src/lib/capitalize.ts`). A component that shows any text (Alert, Modal, Field) never
+  makes the capital itself: an address such as partners@ or someone's Ko-fi name is written as it is.
 - **A call whose options must be the same wherever it shows is written once, as a function in `src/lib`:** how a date
   reads and in which time zone (`formatDates.ts`), how an amount reads (`formatEuros.ts`), how a list reads in a
   sentence (`formatList.ts`), how a count reads (`formatCount.ts`), how a file is downloaded (`downloadFile.ts`).

@@ -6,7 +6,7 @@ import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import { useTickTakeHomeItem } from '@/data/events/packing';
 import { buildStaffDay } from '@/lib/events/calculateRoster';
 import type { OwnShift } from '@/lib/events/calculateRoster';
-import { formatTimeOfDay, formatWeekday } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/members/getFirstName';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import ShiftCard from '@/materials/dashboard/start/ShiftCard/ShiftCard';
@@ -67,7 +67,7 @@ const TonightList = ({
 		<ul>
 			{items.map((item) => {
 				const owner = edition.staff.find((person) => person.id === item.staff_id);
-				const back = `${formatWeekday(nextDay).toLowerCase()} ${formatTimeOfDay(nextDay.opensAt)} terug`;
+				const back = `${formatDate(nextDay.date, 'weekday')} ${formatTimeOfDay(nextDay.opensAt)} terug`;
 
 				return (
 					<ListItem
@@ -118,8 +118,8 @@ const DoneShiftCard = ({
 
 	if (hasNextDay && nextDay) {
 		nothingText = today.nightArrangedAt
-			? `Niets mee naar huis. De stand blijft staan tot ${formatWeekday(nextDay).toLowerCase()}, met jouw spullen erin.`
-			: `De stand blijft staan tot ${formatWeekday(nextDay).toLowerCase()}, met jouw spullen erin. Moet er iets mee naar huis, dan krijg je een melding.`;
+			? `Niets mee naar huis. De stand blijft staan tot ${formatDate(nextDay.date, 'weekday')}, met jouw spullen erin.`
+			: `De stand blijft staan tot ${formatDate(nextDay.date, 'weekday')}, met jouw spullen erin. Moet er iets mee naar huis, dan krijg je een melding.`;
 	}
 
 	return (
@@ -129,7 +129,7 @@ const DoneShiftCard = ({
 				shift={shift}
 				label="Je shift zit erop · dank je!"
 				value={ownDay.text}
-				text={[formatWeekday(today), edition.settings.stand && `Stand ${edition.settings.stand}`].filter(Boolean).join(' · ')}
+				text={[formatDateTitle(today.date, 'weekday'), edition.settings.stand && `Stand ${edition.settings.stand}`].filter(Boolean).join(' · ')}
 				isDone
 			>
 				{tonightItems.length > 0 && nextDay && (

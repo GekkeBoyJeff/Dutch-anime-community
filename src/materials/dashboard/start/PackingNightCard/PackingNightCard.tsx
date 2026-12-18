@@ -6,7 +6,7 @@ import { useState } from 'react';
 import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import { useArrangeNight } from '@/data/events/packing';
 import { formatNotified } from '@/lib/events/formatNotified';
-import { formatTimeOfDay, formatWeekday } from '@/lib/formatDates';
+import { formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
@@ -55,7 +55,7 @@ const PackingNightCard = ({
 		<Card
 			variant="filled"
 			title="Vannacht mee naar huis"
-			note={`${formatWeekday(nextDay)} ${formatTimeOfDay(nextDay.opensAt)} terug`}
+			note={`${formatDateTitle(nextDay.date, 'weekday')} ${formatTimeOfDay(nextDay.opensAt)} terug`}
 		>
 			{packing.map((item) => {
 				const owner = staff.find((person) => person.id === item.staff_id);

@@ -11,7 +11,7 @@ import type { MembersWish } from '@/data/surveys/surveys';
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildEventPageUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { formatCount } from '@/lib/formatCount';
-import { formatDate, formatWhen } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { OWN_CLAIMS_URL } from '@/lib/me/buildOwnUrls';
 import { MEMBERS_URL } from '@/lib/members/buildMemberUrls';
@@ -21,6 +21,7 @@ import type { MessageTopic } from '@/lib/messages/messageTopics';
 import { CLAIMS_URL } from '@/lib/money/buildMoneyUrls';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import { buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
+import { formatAnswerCount } from '@/lib/surveys/formatAnswerCount';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -188,7 +189,7 @@ const MembersWishCard = ({ wish }: MembersWishCardProps) => (
 			total={wish.answered}
 		/>
 		<p className="body is-small leaders-start-note">
-			{`Uit de enquête ${wish.surveyTitle} · ${formatCount(wish.responses)} antwoorden`}
+			{`Uit de enquête ${wish.surveyTitle} · ${formatAnswerCount(wish.responses)}`}
 		</p>
 	</Card>
 );
@@ -206,13 +207,12 @@ const buildNextEventTile = (nextEvent: LoadedEvent | undefined, isPhone: boolean
 		};
 	}
 
-	const day = formatDate(nextEvent.startsAt, isPhone ? 'shortDay' : 'shortWeekdayShortDay');
 	const gaps = nextEvent.conCounts?.gaps;
 	const gapsWord = gaps === 1 ? 'gat' : 'gaten';
 
 	return {
 		label,
-		value: `${day.charAt(0).toUpperCase()}${day.slice(1)}`,
+		value: formatDateTitle(nextEvent.startsAt, isPhone ? 'shortDay' : 'shortWeekdayShortDay'),
 		context: [
 			nextEvent.event.name,
 			!isPhone && gaps && `${gaps} ${gapsWord}`,

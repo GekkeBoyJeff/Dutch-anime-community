@@ -47,7 +47,7 @@ const ScanVisitorDialog = ({
 		setWasOpen(open);
 
 		if (!open) {
-			search.changeQuery('');
+			search.field.onQueryChange('');
 		}
 	}
 
@@ -87,14 +87,14 @@ const ScanVisitorDialog = ({
 					icon="search"
 					placeholder="Zoek op gebruikersnaam"
 					aria-label="Gebruikersnaam"
-					value={search.query}
-					onChange={(change) => search.changeQuery(change.target.value)}
+					value={search.field.query}
+					onChange={(change) => search.field.onQueryChange(change.target.value)}
 				/>
 			</Field>
-			{search.status === 'failed' && (
+			{search.field.status === 'failed' && (
 				<InlineError
 					text="De bezoekers zijn niet geladen."
-					onRetry={search.retry}
+					onRetry={search.field.onRetry}
 				/>
 			)}
 			{visitors.length > 0 && (
@@ -107,7 +107,7 @@ const ScanVisitorDialog = ({
 					))}
 				</ul>
 			)}
-			{search.status === 'none' && <p className="body is-small">Niemand gevonden.</p>}
+			{search.field.status === 'none' && <p className="body is-small">Niemand gevonden.</p>}
 		</Modal>
 	);
 };

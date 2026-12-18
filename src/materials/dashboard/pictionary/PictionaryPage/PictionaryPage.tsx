@@ -24,7 +24,7 @@ import { useSendPublicScreen } from '@/hooks/pictionary/useSendPublicScreen';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { DASHBOARD_URL, hasEditAccess } from '@/lib/dashboardModules';
-import { formatDate, getDutchDay } from '@/lib/formatDates';
+import { formatDateTitle, getDutchDay } from '@/lib/formatDates';
 import { PICTIONARY_LIBRARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import { downloadDrawing } from '@/lib/pictionary/downloadDrawing';
 import { findAnimeHints } from '@/lib/pictionary/findAnimeHints';
@@ -98,13 +98,12 @@ const getStopText = (cardAnime: CatalogAnime | undefined): string => {
 // How the round ended, for the last screen, the "Publieksscherm" and the saved picture. The stamp starts the day with a
 // capital: "Zaterdag 21 november 2026".
 const buildRoundAnswer = (result: PictionaryResult, anime: CatalogAnime | undefined, eventName: string | null): RoundAnswer => {
-	const dayText = formatDate(result.endedAt, 'weekdayDayWithYear');
 
 	return {
 		title: getRoundTitle(anime),
 		guessedAfterSeconds: result.guessedAfterSeconds,
 		eventName,
-		day: dayText.charAt(0).toUpperCase() + dayText.slice(1),
+		day: formatDateTitle(result.endedAt, 'weekdayDayWithYear'),
 	};
 };
 

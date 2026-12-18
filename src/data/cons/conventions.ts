@@ -8,7 +8,6 @@ import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
 import { loadConsPeople } from '@/data/cons/consPeople';
-import type { ConsPerson } from '@/data/cons/consPeople';
 import { CONVENTION_LOGO_BUCKET, getConventionLogoUrl } from '@/data/cons/conventionLogos';
 import { loadConventionMail, loadConventionMailAddresses } from '@/data/cons/conventionMail';
 import { loadConventionDocuments } from '@/data/cons/documents';
@@ -17,6 +16,7 @@ import { loadEditionNumbers } from '@/data/cons/editions';
 import type { EditionNumbers } from '@/data/cons/editions';
 import { findLastChanged, loadPracticalParts, toPracticalChange } from '@/data/cons/practicalParts';
 import type { LoadedPracticalPart, PracticalChange } from '@/data/cons/practicalParts';
+import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { removeImage, storePickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
@@ -68,7 +68,7 @@ export type ListedConvention = {
 	// The first edition that has not ended. Defaults to none: nothing planned.
 	nextEdition?: ConventionEdition;
 	// Who at DAC keeps the contact. Defaults to none: nobody, or a member who is gone.
-	contact?: ConsPerson;
+	contact?: Person;
 };
 
 // Someone at the con, as "Contacten", the "Overzicht" and their own sheet show them.
@@ -87,7 +87,7 @@ export type ConventionContact = {
 	note?: string;
 	createdAt: string;
 	// Who at DAC added them. Defaults to none: a member who is gone.
-	addedBy?: ConsPerson;
+	addedBy?: Person;
 };
 
 // A member of DAC with what they do for this con, under "Bij DAC".
@@ -108,7 +108,7 @@ export type LoadedConvention = {
 	// The address of its logo. Defaults to none: its mark shows its short name.
 	logoUrl?: string;
 	// Who at DAC keeps the contact. Defaults to none: nobody, or a member who is gone.
-	contact?: ConsPerson;
+	contact?: Person;
 	// Its editions, oldest first.
 	editions: ConventionEdition[];
 	// The first edition that has not ended. Defaults to none: nothing planned.
@@ -171,7 +171,7 @@ const findNextEdition = (editions: ConventionEdition[]): ConventionEdition | und
 
 // A row of the convention's contacts as someone at the con, or nothing when it is a member of DAC (it has no name of its
 // own). Returned as a list, so a flatMap keeps only the people at the con.
-const toConventionContact = (row: Tables<'convention_contacts'>, people: Map<number, ConsPerson>): ConventionContact[] => {
+const toConventionContact = (row: Tables<'convention_contacts'>, people: Map<number, Person>): ConventionContact[] => {
 	if (row.name === null) {
 		return [];
 	}
@@ -191,7 +191,7 @@ const toConventionContact = (row: Tables<'convention_contacts'>, people: Map<num
 
 // A row of the convention's contacts as a member of DAC with their name and face, or nothing when it is someone at the
 // con. cons_people() leaves out an id it does not know, and so does this.
-const toConventionMember = (row: Tables<'convention_contacts'>, people: Map<number, ConsPerson>): ConventionMember[] => {
+const toConventionMember = (row: Tables<'convention_contacts'>, people: Map<number, Person>): ConventionMember[] => {
 	if (row.member_id === null) {
 		return [];
 	}
@@ -213,7 +213,7 @@ const toConventionMember = (row: Tables<'convention_contacts'>, people: Map<numb
 
 // A convention from selectConventions() as the list of Cons and the dashboard search show it, with who keeps the
 // contact from the names cons_people() gave.
-export const toListedConvention = (row: ConventionRow, people: Map<number, ConsPerson>): ListedConvention => {
+export const toListedConvention = (row: ConventionRow, people: Map<number, Person>): ListedConvention => {
 	const editions = toConventionEditions(row);
 	const firstEdition = editions[0];
 

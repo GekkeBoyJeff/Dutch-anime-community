@@ -6,8 +6,9 @@
 import type { ConDayPart, ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal } from '@/data/events/conEdition';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { formatDate, formatTimeSpan } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
+import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/members/getFirstName';
 
 // The block, who goes in it, and its day, for the toast.
@@ -47,7 +48,7 @@ export const useAssignToBlock = () => useSave({
 	save: assignToBlock,
 	success: ({ block, people, day, isHidden }) => {
 		const names = formatList(people.map((person) => getFirstName(person.name)));
-		const when = [day && formatWeekday(day).toLowerCase(), formatTimeSpan(block.startsAt, block.endsAt)].filter(Boolean).join(' ');
+		const when = [day && formatDate(day.date, 'weekday'), formatTimeSpan(block.startsAt, block.endsAt)].filter(Boolean).join(' ');
 
 		return `${names} ${people.length === 1 ? 'staat' : 'staan'} ${when} op de stand. ${formatTold(people, isHidden)}`;
 	},
@@ -82,9 +83,7 @@ const sendRoster = async (eventId: number): Promise<number> => {
 // Sends the roster the event team dealt out: everyone with an account hears their blocks, and sees the roster from then.
 export const useSendRoster = () => useSave({
 	save: sendRoster,
-	success: (_eventId, toldCount) => (toldCount === 1
-		? 'Verstuurd. 1 persoon kreeg een melding.'
-		: `Verstuurd. ${toldCount} mensen kregen een melding met hun blokken.`),
+	success: (_eventId, toldCount) => `Verstuurd. ${formatPeople(toldCount)} ${toldCount === 1 ? 'kreeg' : 'kregen'} een melding met hun blokken.`,
 	failure: 'Versturen lukte niet. Probeer het opnieuw.',
 	refresh: [['events']],
 });
@@ -107,7 +106,7 @@ const remindStaff = async ({ eventId, people }: StaffReminder): Promise<number> 
 // Reminds people on the staff to choose their blocks, or to pass on when they can: "Herinnering sturen".
 export const useRemindStaff = () => useSave({
 	save: remindStaff,
-	success: (_reminder, toldCount) => (toldCount === 1 ? 'Herinnering gestuurd naar 1 persoon.' : `Herinnering gestuurd naar ${toldCount} mensen.`),
+	success: (_reminder, toldCount) => `Herinnering gestuurd naar ${formatPeople(toldCount)}.`,
 	failure: 'De herinnering is niet gestuurd. Probeer het opnieuw.',
 	refresh: [['events']],
 });
@@ -175,7 +174,7 @@ const chooseBlocks = async ({ day, canCome, blockIds }: BlockChoice): Promise<vo
 // What the toast says once the choice is saved: that the event team sees they cannot come, or when they stand on the
 // stand ("Je staat zaterdag 10:00 – 14:00 op de stand.").
 const buildSavedTitle = ({ day, canCome, blockIds, contactName }: BlockChoice): string => {
-	const weekday = formatWeekday(day).toLowerCase();
+	const weekday = formatDate(day.date, 'weekday');
 
 	if (!canCome) {
 		return `Opgeslagen: ${contactName} ziet in Staff dat je ${weekday} niet kunt.`;

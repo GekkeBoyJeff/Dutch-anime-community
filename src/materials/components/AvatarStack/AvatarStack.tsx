@@ -1,6 +1,6 @@
 // AvatarStack is a few overlapping faces and a line about them: who else is going to an event (it shows a newcomer that
-// they will not be alone), or who was just counted at the stand. Each face lies over the one before it, and after them
-// how many more there are, when the faces are not all.
+// they will not be alone), or who was just counted at the stand; only the faces where the names stand beside it already.
+// Each face lies over the one before it, and after them how many more there are, when the faces are not all.
 
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -12,20 +12,21 @@ export type AvatarStackProps = {
 	items?: AvatarProps[];
 	// How many more there are than the faces show, as "+20" after them. Defaults to none.
 	moreCount?: number;
-	// The sentence beside the faces, written out in full: 'Name Surname, Name Surname en 22 anderen gaan'.
-	value: string;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
+	// The sentence beside the faces, written out in full: 'Name Surname, Name Surname en 22 anderen gaan'. Defaults to
+	// none: what it sits in says it.
+	value?: string;
+	// How large a face is, in pixels: 32, or 24 beside small text. Defaults to 32.
+	size?: 24 | 32;
 };
 
 const AvatarStack = ({
 	items = [],
 	moreCount = 0,
 	value,
-	className,
+	size = 32,
 }: AvatarStackProps) => {
 	return (
-		<div className={classNames('avatar-stack', className)}>
+		<span className={classNames('avatar-stack', size === 24 && 'is-24')}>
 			{items.length > 0 && (
 				<span
 					className="avatar-stack-faces"
@@ -36,14 +37,14 @@ const AvatarStack = ({
 							// The faces have no id of their own and never change order.
 							key={index}
 							src={person.src}
-							size={32}
+							size={size}
 						/>
 					))}
 					{moreCount > 0 && <span className="avatar-stack-more">+{moreCount}</span>}
 				</span>
 			)}
-			<p className="avatar-stack-text">{value}</p>
-		</div>
+			{value && <span className="avatar-stack-text">{value}</span>}
+		</span>
 	);
 };
 

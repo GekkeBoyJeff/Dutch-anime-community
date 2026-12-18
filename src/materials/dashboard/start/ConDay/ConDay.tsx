@@ -15,7 +15,7 @@ import type { OwnShift } from '@/lib/events/calculateRoster';
 import { findContactName } from '@/lib/events/findContactName';
 import { findConTasks } from '@/lib/events/findConTasks';
 import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
-import { countDaysBetween, formatDate, formatWeekday } from '@/lib/formatDates';
+import { countDaysBetween, formatDate, formatDateTitle } from '@/lib/formatDates';
 import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -63,9 +63,7 @@ const formatShiftLabel = (shift: OwnShift, today: ConEditionDay, now: Date): str
 			: `Jouw shift · over ${formatDuration(countMinutesBetween(now, shift.startsAt))}`;
 	}
 
-	const date = formatDate(shift.day.date, 'weekdayDay');
-
-	return countDaysBetween(today.day, shift.day.day) === 1 ? `Morgen · ${date}` : date.charAt(0).toUpperCase() + date.slice(1);
+	return countDaysBetween(today.day, shift.day.day) === 1 ? `Morgen · ${formatDate(shift.day.date, 'weekdayDay')}` : formatDateTitle(shift.day.date, 'weekdayDay');
 };
 
 type DayCardProps = {
@@ -193,7 +191,7 @@ const ConDay = ({
 	let dayTitle = 'Vandaag';
 
 	if (shownDay !== today) {
-		dayTitle = countDaysBetween(today.day, shownDay.day) === 1 ? `Morgen · ${formatWeekday(shownDay).toLowerCase()}` : formatWeekday(shownDay);
+		dayTitle = countDaysBetween(today.day, shownDay.day) === 1 ? `Morgen · ${formatDate(shownDay.date, 'weekday')}` : formatDateTitle(shownDay.date, 'weekday');
 	}
 
 	return (

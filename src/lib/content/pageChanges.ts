@@ -5,6 +5,7 @@
 // a page by it, so nothing may change unseen.
 // Use: const changes = findVersionChanges(live, draft); const groups = groupChanges(changes);
 
+import { capitalize } from '@/lib/capitalize';
 import { getAllFields, getBlockDefinition } from '@/lib/content/blockDefinitions';
 import { COLORSET_NAMES } from '@/lib/content/blockEditor';
 import type { BlockEditor, BlockField, BlockList, FieldSection } from '@/lib/content/blockEditor';
@@ -448,7 +449,7 @@ const findSettingChanges = (live: PageSettings, draft: PageSettings): PageChange
 			key: `page-${key}`,
 			blockLabel: 'Pagina',
 			kind: 'changed',
-			field: `${name.charAt(0).toUpperCase()}${name.slice(1)}`,
+			field: capitalize(name),
 			before: formatSetting(live, key),
 			after: formatSetting(draft, key),
 		});

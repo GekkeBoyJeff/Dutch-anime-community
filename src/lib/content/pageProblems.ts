@@ -5,6 +5,7 @@
 // both check through here.
 // Use: const problems = findProblems(blocks, settings, takenPaths); const problem = findAddressProblem(address);
 
+import { capitalize } from '@/lib/capitalize';
 import { getBlockDefinition } from '@/lib/content/blockDefinitions';
 import { COLORSET_NAMES } from '@/lib/content/blockEditor';
 import type { BlockField, NumberField } from '@/lib/content/blockEditor';
@@ -225,7 +226,7 @@ const findFieldProblems = (block: PageBlock): PageProblem[] => {
 
 			if (blockField.kind === 'lines') {
 				getItemsAt(holder, blockField.path).forEach((line, index) => {
-					const lineName = formatProblemName(`${blockField.noun[0].charAt(0).toUpperCase()}${blockField.noun[0].slice(1)} ${index + 1} van ${blockField.label.toLowerCase()}`, places, definition.label);
+					const lineName = formatProblemName(`${capitalize(blockField.noun[0])} ${index + 1} van ${blockField.label.toLowerCase()}`, places, definition.label);
 
 					if (!getTextValue(line).trim()) {
 						add(`${fieldKey}-${index}`, `${lineName} is leeg`, 'Vul hem in of haal hem weg');

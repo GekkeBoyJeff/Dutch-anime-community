@@ -3,32 +3,14 @@
 // web_developer_name(). Only the web developer adds, removes and approves pages, so the texts that say who checks a
 // change name them.
 
+import { loadPeople } from '@/data/loadPeople';
+import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 
-// A person as Inhoud shows them.
-export type ContentPerson = {
-	name: string;
-	avatarUrl?: string;
-};
-
 // Loads the names and photos of these members. Unknown or empty ids are left out.
-export const loadContentPeople = async (memberIds: (number | null)[]): Promise<Map<number, ContentPerson>> => {
-	const ids = [...new Set(memberIds.filter((id) => id !== null))];
-
-	if (ids.length === 0) {
-		return new Map();
-	}
-
-	const { data } = await getSupabase().rpc('content_people', { member_ids: ids }).throwOnError();
-
-	return new Map(data.map((person) => [
-		person.member_id,
-		{
-			name: person.name,
-			avatarUrl: person.avatar_url ?? undefined,
-		},
-	]));
-};
+export const loadContentPeople = (memberIds: (number | null)[]): Promise<Map<number, Person>> => (
+	loadPeople(memberIds, (ids) => getSupabase().rpc('content_people', { member_ids: ids }).throwOnError())
+);
 
 // Loads the web developer's first name, for "Wacht op …" and the line that says who approves a change.
 export const loadWebDeveloperName = async (): Promise<string> => {

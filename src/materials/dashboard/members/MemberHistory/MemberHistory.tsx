@@ -6,7 +6,8 @@ import { useState } from 'react';
 
 import type { Dossier, DossierWarn } from '@/data/members/dossier';
 import { animateListRows } from '@/lib/animateListRows';
-import { countDaysAgo, formatDate } from '@/lib/formatDates';
+import { uncapitalize } from '@/lib/capitalize';
+import { countDaysAgo, formatDate, formatDateTitle } from '@/lib/formatDates';
 import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
@@ -78,10 +79,6 @@ const TONES: Record<HistoryKind, IconMarkTone> = {
 // "vandaag", or the day written out: "10 november 2026".
 const formatDay = (value: string): string => (countDaysAgo(value) === 0 ? 'vandaag' : formatDate(value, 'dayWithYear'));
 
-const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
-
-const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-
 const joinMeta = (parts: (string | undefined)[]): string => parts.filter(Boolean).join(' · ');
 
 // Whether a warn still counts, in words.
@@ -128,7 +125,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 			key: `warn-${warn.id}`,
 			kind: warn.colour,
 			at: warn.createdAt,
-			title: `${warn.colour === 'yellow' ? 'Gele' : 'Rode'} warn · ${lowerFirst(warn.reason)}`,
+			title: `${warn.colour === 'yellow' ? 'Gele' : 'Rode'} warn · ${uncapitalize(warn.reason)}`,
 			meta: joinMeta([warn.givenBy, formatDay(warn.createdAt)]),
 			messageUrl: warn.messageUrl,
 			status: warn.isCombined ? undefined : formatWarnStatus(warn),
@@ -160,7 +157,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 			key: `link-${link.id}`,
 			kind: 'link',
 			at: link.createdAt,
-			title: `Koppeling met ${link.other.name} · ${lowerFirst(LINK_KIND_LABELS[link.kind])}`,
+			title: `Koppeling met ${link.other.name} · ${uncapitalize(LINK_KIND_LABELS[link.kind])}`,
 			meta: joinMeta([link.addedBy, formatDay(link.createdAt)]),
 			messageUrl: link.messageUrl,
 			quote: link.note,
@@ -174,7 +171,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 		kind: 'joined',
 		at: dossier.member.memberSince.toISOString(),
 		title: 'Lid geworden',
-		meta: capitalize(formatDate(dossier.member.memberSince, 'monthWithYear')),
+		meta: formatDateTitle(dossier.member.memberSince, 'monthWithYear'),
 	});
 
 	return sorted;

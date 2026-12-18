@@ -11,6 +11,7 @@
 // Use: const problems = findSurveyProblems(pages); const isSendable = problems.length === 0;
 // const brokenRules = problems.filter(isSurveyRuleProblem);
 
+import { capitalize } from '@/lib/capitalize';
 import {
 	getSurveyQuestionTitle,
 	listSurveyAnswers,
@@ -117,9 +118,7 @@ const nameQuestion = (listed: SurveyListedQuestion, numbers: Map<string, number>
 
 // The same name at the start of a line: "Vraag 3".
 const startWithQuestion = (listed: SurveyListedQuestion, numbers: Map<string, number>): string => {
-	const name = nameQuestion(listed, numbers);
-
-	return name.charAt(0).toUpperCase() + name.slice(1);
+	return capitalize(nameQuestion(listed, numbers));
 };
 
 // find_survey_question_problem(): the first thing wrong with one question or follow-up question, in the order the

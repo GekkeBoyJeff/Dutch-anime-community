@@ -5,7 +5,7 @@
 // already stands there, and should name it the same way; "2027" alone would not say when in the year it is.
 // Use: getEditionName(event.name, convention.name, event.starts_at)
 
-import { formatDate } from '@/lib/formatDates';
+import { formatDateTitle } from '@/lib/formatDates';
 
 export const getEditionName = (eventName: string, conventionName: string, startsAt: string | null): string => {
 	const rest = eventName.slice(conventionName.length).trim();
@@ -16,9 +16,7 @@ export const getEditionName = (eventName: string, conventionName: string, starts
 	}
 
 	if (startsAt !== null && /^\d{4}$/.test(rest)) {
-		const monthWithYear = formatDate(startsAt, 'monthWithYear');
-
-		return `${monthWithYear.charAt(0).toUpperCase()}${monthWithYear.slice(1)}`;
+		return formatDateTitle(startsAt, 'monthWithYear');
 	}
 
 	return rest;

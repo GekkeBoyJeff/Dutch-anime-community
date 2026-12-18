@@ -18,6 +18,7 @@ import { ACCESS_ORDER, findModule, getModuleLabel, RANK_LABELS, hasEditAccess } 
 import type { Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
+import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -217,7 +218,7 @@ const RolePanel = ({
 				<p className="body is-small internal-roles-panel-sub">Interne rol · gegeven in Beheer</p>
 			</div>
 			<Tag
-				value={holders.length === 1 ? '1 persoon' : `${holders.length} mensen`}
+				value={formatPeople(holders.length)}
 				isPill
 			/>
 			<Button

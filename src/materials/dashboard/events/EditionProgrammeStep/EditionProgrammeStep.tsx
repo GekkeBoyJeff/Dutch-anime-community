@@ -10,7 +10,7 @@ import type { ConDayDraft } from '@/data/events/editionDraft';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { addMinutes, isLaterOnDay } from '@/lib/events/calculateConDay';
-import { formatDate, formatTimeOfDay } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
@@ -50,12 +50,6 @@ export type EditionProgrammeStepProps = {
 	// Called with the parts after one is added, changed or taken out, or after last time's are taken over.
 	onItemsChange: (items: ProgrammePartDraft[]) => void;
 };
-
-const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-
-// "Zaterdag 11 december" above a day, and "Zaterdag" on the switch between the days.
-const formatDayName = (day: ConDayDraft): string => capitalize(formatDate(`${day.day}T12:00:00Z`, 'weekdayDay'));
-const formatWeekday = (day: ConDayDraft): string => capitalize(formatDate(`${day.day}T12:00:00Z`, 'weekday'));
 
 // A new part starts when the last one on its day ends, else when the doors open, and takes an hour.
 const buildNewPart = (day: ConDayDraft, dayIndex: number, dayParts: ProgrammePartDraft[]): ProgrammePartDraft => {
@@ -186,7 +180,7 @@ const EditionProgrammeStep = ({
 				<SegmentedControl
 					items={days.map((day, index) => ({
 						value: String(index),
-						label: formatWeekday(day),
+						label: formatDateTitle(day.day, 'weekday'),
 					}))}
 					value={String(shownIndex)}
 					ariaLabel="Dag"
@@ -210,7 +204,7 @@ const EditionProgrammeStep = ({
 						>
 							<section className="edition-programme-step-day">
 								<div className="edition-programme-step-head">
-									<h3 className="body is-small edition-programme-step-title">{formatDayName(day)}</h3>
+									<h3 className="body is-small edition-programme-step-title">{formatDate(day.day, 'weekdayDay')}</h3>
 									<p className="body is-caption edition-programme-step-note">{`${formatTimeOfDay(day.opensAt)} – ${formatTimeOfDay(day.closesAt)}`}</p>
 								</div>
 								<ul className="edition-programme-step-list">
@@ -290,7 +284,7 @@ const EditionProgrammeStep = ({
 				<Modal
 					open
 					title={isNew ? 'Onderdeel toevoegen' : 'Onderdeel aanpassen'}
-					text={formatDayName(editingDay)}
+					text={formatDateTitle(editingDay.day, 'weekdayDay')}
 					confirmLabel={confirmLabel}
 					cancelLabel=""
 					isConfirmDisabled={!canConfirm}

@@ -13,6 +13,7 @@ import { useState } from 'react';
 import type { TeamPerson } from '@/data/members/team';
 import { getRoleName } from '@/lib/access/internalRoles';
 import type { RoleKey } from '@/lib/access/internalRoles';
+import { formatPeople } from '@/lib/formatPeople';
 import { TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/members/getTeamGroup';
 import type { TeamGroup } from '@/lib/members/getTeamGroup';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
@@ -127,7 +128,7 @@ const TeamListHead = ({
 			className="team-list-head"
 		>
 			<p className="body is-caption team-list-count">
-				{people.length === 1 ? '1 persoon' : `${people.length} mensen`}
+				{formatPeople(people.length)}
 			</p>
 			<Title
 				id={written?.id}

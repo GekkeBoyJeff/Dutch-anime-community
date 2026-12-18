@@ -11,7 +11,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildTimeChoices } from '@/lib/events/buildTimeChoices';
 import { addMinutes, countBlocksInDay, getNextDay, isLaterOnDay, isOpenIntoNight } from '@/lib/events/calculateConDay';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
-import { formatDate, formatTimeOfDay, getDutchDay } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, formatTimeOfDay, getDutchDay } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -40,11 +40,9 @@ export type EditionDaysStepProps = {
 	onRemove: (item: ConDayDraft) => void;
 };
 
-const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-
 // "Za 11 dec" for a day of the con, and "Zaterdag 11 december" above its sheet.
-const formatShortDayName = (day: string): string => capitalize(formatDate(`${day}T12:00:00Z`, 'shortWeekdayShortDay'));
-const formatDayName = (day: string): string => capitalize(formatDate(`${day}T12:00:00Z`, 'weekdayDay'));
+const formatShortDayName = (day: string): string => formatDateTitle(day, 'shortWeekdayShortDay');
+const formatDayName = (day: string): string => formatDateTitle(day, 'weekdayDay');
 
 // The weekday after a day, for a day that closes in the night after it ("zondag").
 const formatNextWeekday = (day: string): string => formatDate(`${getNextDay(day)}T12:00:00Z`, 'weekday');

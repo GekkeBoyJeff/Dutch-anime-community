@@ -11,27 +11,24 @@ import { formatBlockCount } from '@/lib/events/formatBlockCount';
 import { formatConDays } from '@/lib/events/formatConDays';
 import { getStoredAgeNote } from '@/lib/events/getStoredAgeNote';
 import { isSamePerson } from '@/lib/events/isSamePerson';
-import { formatDate, formatTimeOfDay, parseDutchDateTime } from '@/lib/formatDates';
+import { formatDateTitle, formatTimeOfDay, parseDutchDateTime } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
+import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/members/getFirstName';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import type { ProgrammePartDraft } from '@/materials/dashboard/events/EditionProgrammeStep/EditionProgrammeStep';
-
-const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 // The con as it is saved and published, which the steps then change; undefined for a draft and a new edition.
 export const getPublishedEvent = ({ saved }: NewEditionStart) => (saved?.event.status === 'published' ? saved.event : undefined);
 
 // "Zaterdag 11 dec" for a day of the con, in the check.
-const formatDayName = (day: string): string => capitalize(formatDate(`${day}T12:00:00Z`, 'weekdayShortDay'));
+const formatDayName = (day: string): string => formatDateTitle(day, 'weekdayShortDay');
 
 // "Dinsdag 7 december, 23:59" for a moment as the fields give it, such as when signing up closes.
-export const formatMoment = (moment: string): string => `${capitalize(formatDate(parseDutchDateTime(moment), 'weekdayDay'))}, ${formatTimeOfDay(moment.slice(11, 16))}`;
+export const formatMoment = (moment: string): string => `${formatDateTitle(parseDutchDateTime(moment), 'weekdayDay')}, ${formatTimeOfDay(moment.slice(11, 16))}`;
 
 const formatRosterWay = ({ isTeamFillingRoster }: ConDraft): string => (isTeamFillingRoster ? 'Jij deelt iedereen in' : 'Iedereen kiest zelf');
-
-export const formatPeople = (count: number): string => (count === 1 ? '1 persoon' : `${count} mensen`);
 
 // One part of the edition in the check: its title, what was filled in, and its step to change it.
 export type EditionPart = {

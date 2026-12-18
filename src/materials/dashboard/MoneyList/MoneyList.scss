@@ -16,6 +16,12 @@
 			box-shadow: inset 0 calc(-1 * $line) 0 $border;
 			font-weight: $weight-medium;
 
+			.money-list-month-name {
+				&::first-letter {
+					text-transform: uppercase;
+				}
+			}
+
 			.money-list-month-total {
 				color: $color-secondary;
 			}

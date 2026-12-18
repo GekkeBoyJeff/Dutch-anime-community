@@ -12,7 +12,7 @@ import type { OwnMember } from '@/data/me/viewer';
 import { getSupabase } from '@/data/supabase';
 import { useSaveSwitch } from '@/data/useSave';
 import { RANK_LABELS } from '@/lib/dashboardModules';
-import { formatDate } from '@/lib/formatDates';
+import { formatDateTitle } from '@/lib/formatDates';
 import { isCounting, getStanding } from '@/lib/members/getStanding';
 import type { Standing } from '@/lib/members/getStanding';
 import { TEAM_GROUP_TITLES } from '@/lib/members/getTeamGroup';
@@ -98,7 +98,6 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 	const rankLabel = RANK_LABELS[row.rank];
 	// The month they joined, which the dashboard's layout loaded: "november 2026" with a capital, as the start of a
 	// line: "November 2026".
-	const month = formatDate(own.joinedAt, 'monthWithYear');
 	// The generated type cannot know that a column of a function's result can be empty: the tier below € 5 in total,
 	// the first day without a donation.
 	const tier: MemberCardTier | null = supportResult.data.tier;
@@ -107,7 +106,7 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 	return {
 		name,
 		discordHandle: row.discord_handle,
-		memberSince: month.charAt(0).toUpperCase() + month.slice(1),
+		memberSince: formatDateTitle(own.joinedAt, 'monthWithYear'),
 		cardPhoto: row.card_photo,
 		standing: getStanding(warnsResult.data, ownBan !== undefined),
 		countingWarns: countingWarns.map((warn) => ({

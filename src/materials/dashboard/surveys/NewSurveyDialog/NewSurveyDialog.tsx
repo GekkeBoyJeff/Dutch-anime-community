@@ -4,6 +4,7 @@
 import { useId, useState } from 'react';
 
 import type { LoadedSurvey } from '@/data/surveys/surveys';
+import { formatAnswerCount } from '@/lib/surveys/formatAnswerCount';
 import { describeSurveySize, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
 import { getSurveyStatusTag, isSurveyOpen } from '@/lib/surveys/surveyStatus';
 import Column from '@/materials/basics/Column/Column';
@@ -34,7 +35,7 @@ type NewSurveyStart = 'copy' | 'blank';
 // it is closed its number of answers.
 const describeSurveyState = ({ survey }: LoadedSurvey): string => {
 	if (survey.status !== 'draft' && !isSurveyOpen(survey)) {
-		return survey.response_count === 1 ? '1 antwoord' : `${survey.response_count} antwoorden`;
+		return formatAnswerCount(survey.response_count);
 	}
 
 	return getSurveyStatusTag(survey).value.toLowerCase();

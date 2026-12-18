@@ -10,6 +10,8 @@ import type { CSSProperties } from 'react';
 import { formatShare } from '@/lib/calculatePercent';
 import { classNames } from '@/lib/classNames';
 import { formatCount } from '@/lib/formatCount';
+import { formatPeople } from '@/lib/formatPeople';
+import { formatAnswerCount } from '@/lib/surveys/formatAnswerCount';
 import { calculateSurveyAverage, DEFAULT_SCALE_MAX, formatSurveyAverage, getSurveyQuestionTitle, listSurveyAnswers } from '@/lib/surveys/surveyPages';
 import type { SurveyAnswerOption, SurveyAsked, SurveyFollowUp } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
@@ -49,8 +51,6 @@ const LIST_SHOWN = 5;
 
 // How many stars the average of a score shows, whatever its scale.
 const STARS = 5;
-
-const describePeople = (count: number): string => (count === 1 ? '1 persoon' : `${formatCount(count)} mensen`);
 
 // The note on the bar of each answer that opens a follow-up question: its title and how many answered it when that
 // answer alone opens it ("Waarom niet? · 14"), only the branch when more answers do, because the count is theirs
@@ -100,7 +100,7 @@ const SurveyYesNoChart = ({
 				>
 					<span className="survey-question-chart-word">{answer.word}</span>
 					<span className="survey-question-chart-percent">{formatShare(counts[index] ?? 0, answered)}</span>
-					<span className="survey-question-chart-people">{describePeople(counts[index] ?? 0)}</span>
+					<span className="survey-question-chart-people">{formatPeople(counts[index] ?? 0)}</span>
 				</p>
 			))}
 		</div>
@@ -162,7 +162,7 @@ const SurveyRatingChart = ({
 					max={STARS}
 					ariaLabel={`Gemiddeld ${averageText} van ${scaleMax}`}
 				/>
-				<span className="survey-question-chart-people">{answered === 1 ? '1 antwoord' : `${formatCount(answered)} antwoorden`}</span>
+				<span className="survey-question-chart-people">{formatAnswerCount(answered)}</span>
 			</div>
 			<AnswerBars
 				items={bars.toReversed()}

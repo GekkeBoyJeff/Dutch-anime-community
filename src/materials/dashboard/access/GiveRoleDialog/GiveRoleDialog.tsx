@@ -13,7 +13,7 @@ import { INTERNAL_ROLES } from '@/lib/access/internalRoles';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
-import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
+import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 
 // A role to give: to whom, as the dialog found them, and which role.
@@ -71,16 +71,10 @@ const GiveRoleDialog = ({
 			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 		>
-			<MemberSearch
+			<SearchChoice
 				label="Wie"
 				placeholder="Zoek op naam of Discord-naam"
-				query={search.query}
-				items={search.items}
-				value={search.chosenId}
-				status={search.status}
-				onQueryChange={search.changeQuery}
-				onValueChange={search.choose}
-				onRetry={search.retry}
+				{...search.field}
 			/>
 			<RadioGroup
 				variant="card"

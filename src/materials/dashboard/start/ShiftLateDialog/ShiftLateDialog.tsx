@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 
+import { capitalize } from '@/lib/capitalize';
 import { buildTimeChoices } from '@/lib/events/buildTimeChoices';
 import { getConDayMoment } from '@/lib/events/calculateConDay';
 import type { OwnShift } from '@/lib/events/calculateRoster';
@@ -78,7 +79,7 @@ const ShiftLateDialog = ({
 	const delayedStart = new Date(startsAt.getTime() + Number(delay) * MINUTE);
 	const otherStart = otherTime ? getConDayMoment(day.day, otherTime) : undefined;
 	const arrivesAt = delay === 'other' ? otherStart : delayedStart;
-	const contact = `${contactName.charAt(0).toUpperCase()}${contactName.slice(1)}`;
+	const contact = capitalize(contactName);
 
 	const handleConfirm = () => {
 		if (choice === 'absent') {

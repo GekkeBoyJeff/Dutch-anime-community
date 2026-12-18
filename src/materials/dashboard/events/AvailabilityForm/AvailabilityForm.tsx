@@ -4,7 +4,7 @@
 import type { ConDayPart, ConEditionDay } from '@/data/events/conEdition';
 import { buildTimeChoices } from '@/lib/events/buildTimeChoices';
 import { isLaterOnDay } from '@/lib/events/calculateConDay';
-import { formatDate, formatTimeOfDay } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
 import Title from '@/materials/basics/Title/Title';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
@@ -56,9 +56,7 @@ const PRESENCES: { value: DayPresence; label: string }[] = [
 
 // "Zaterdag 21 november" above a day.
 const formatDayName = (day: ConEditionDay): string => {
-	const text = formatDate(day.date, 'weekdayDay');
-
-	return text.charAt(0).toUpperCase() + text.slice(1);
+	return formatDateTitle(day.date, 'weekdayDay');
 };
 
 type DayFieldsProps = {

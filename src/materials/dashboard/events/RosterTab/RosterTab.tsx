@@ -12,16 +12,17 @@ import { useAssignToBlock, useDecideWithdrawal, useFixRoster, useRemindStaff, us
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildMyBlocksUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
-import { buildRosterCalendar } from '@/lib/events/buildRosterCalendar';
 import type { RosterCalendarOptions } from '@/lib/events/buildRosterCalendar';
+import { buildRosterCalendar } from '@/lib/events/buildRosterCalendar';
 import { buildRosterNotice } from '@/lib/events/buildRosterNotice';
 import { findConDayOn } from '@/lib/events/calculateConDay';
 import { canStandInBlock, countShortBy, findWaitingStaff, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
 import { formatToTell } from '@/lib/events/formatNotified';
 import { formatSignupDeadline } from '@/lib/events/formatSignupDeadline';
-import { formatDate, formatTimeSpan, formatWeekday, formatWhen, parseDutchDateTime } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, formatTimeSpan, formatWhen, parseDutchDateTime } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
+import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Alert from '@/materials/basics/Alert/Alert';
 import type { AlertProps } from '@/materials/basics/Alert/Alert';
@@ -122,7 +123,7 @@ const RequestPanel = ({
 	const endsAt = new Date(request.ends_at);
 	const requestBlocks = blocks.filter((block) => block.staffIds.includes(request.staff_id) && block.startsAt >= startsAt && block.endsAt <= endsAt);
 	const day = requestBlocks[0] ? findBlockDay(days, requestBlocks[0]) : undefined;
-	const span = `${day ? formatWeekday(day) : ''} ${formatTimeSpan(startsAt, endsAt)}`;
+	const span = `${day ? formatDateTitle(day.date, 'weekday') : ''} ${formatTimeSpan(startsAt, endsAt)}`;
 
 	return (
 		<SidePanel
@@ -183,7 +184,7 @@ const describeWaiting = (edition: LoadedConEdition, person: ConEditionStaff): st
 		return 'Nog niets gekozen';
 	}
 
-	return `Kan ${formatList(refused.map((day) => formatWeekday(day).toLowerCase()))} niet, verder nog niets gekozen`;
+	return `Kan ${formatList(refused.map((day) => formatDate(day.date, 'weekday')))} niet, verder nog niets gekozen`;
 };
 
 type WaitingPanelProps = {
@@ -348,13 +349,13 @@ const SendRosterDialog = ({
 	const { loaded, staff, days, settings } = edition;
 	const told = staff.filter((person) => person.memberId !== undefined);
 	const gaps = days.flatMap((day) => day.blocks.filter((block) => countShortBy(block, settings) > 0).map((block) => (
-		`${formatWeekday(day).toLowerCase()} ${formatTimeSpan(block.startsAt, block.endsAt)} (${block.staffIds.length} van min. ${settings.min_per_block})`
+		`${formatDate(day.date, 'weekday')} ${formatTimeSpan(block.startsAt, block.endsAt)} (${block.staffIds.length} van min. ${settings.min_per_block})`
 	)));
 
 	const refused = days.flatMap((day) => day.blocks.flatMap((block) => {
 		const unable = staff.filter((person) => block.staffIds.includes(person.id) && !canStandInBlock(edition, person.id, day, block));
 
-		return unable.map((person) => `${getFirstName(person.name)} (${formatWeekday(day).toLowerCase()} ${formatTimeSpan(block.startsAt, block.endsAt)})`);
+		return unable.map((person) => `${getFirstName(person.name)} (${formatDate(day.date, 'weekday')} ${formatTimeSpan(block.startsAt, block.endsAt)})`);
 	}));
 
 	return (
@@ -369,7 +370,7 @@ const SendRosterDialog = ({
 			onClose={onClose}
 		>
 			<p className="body is-small">
-				{`${told.length === 1 ? '1 persoon krijgt' : `${told.length} mensen krijgen`} een melding met hun blokken. Daarna staat het rooster vast; wie toch niet kan, vraagt het jou.`}
+				{`${formatPeople(told.length)} ${told.length === 1 ? 'krijgt' : 'krijgen'} een melding met hun blokken. Daarna staat het rooster vast; wie toch niet kan, vraagt het jou.`}
 				{` ${formatToTell(staff)}`}
 			</p>
 			{refused.length > 0 && (
@@ -476,7 +477,7 @@ const RosterDays = ({
 
 						return {
 							value: String(index),
-							label: formatWeekday(item),
+							label: formatDateTitle(item.date, 'weekday'),
 							count: openCount > 0 ? openCount : undefined,
 						};
 					})}

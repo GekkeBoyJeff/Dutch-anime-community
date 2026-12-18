@@ -5,10 +5,11 @@
 import type { LoadedConEdition } from '@/data/events/conEdition';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { capitalize } from '@/lib/capitalize';
 import { buildEditEventUrl, buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { buildStaffDay } from '@/lib/events/calculateRoster';
 import { findConTasks } from '@/lib/events/findConTasks';
-import { formatDate, formatTimeOfDay, formatWeekday } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Stack from '@/materials/basics/Stack/Stack';
@@ -31,9 +32,7 @@ const STAFF_PREVIEW = 3;
 
 // "Za 8:30": the weekday with a capital, without the dot Dutch puts after a short weekday.
 const formatSetupLabel = (date: Date): string => {
-	const text = formatDate(date, 'shortWeekdayTime');
-
-	return text.charAt(0).toUpperCase() + text.slice(1);
+	return formatDateTitle(date, 'shortWeekdayTime');
 };
 
 // "Op de dag": when setting up starts, the opening hours per day, the staff entrance, the stand and the contact, as far
@@ -52,7 +51,7 @@ const buildOnTheDayFacts = (edition: LoadedConEdition, contactName: string | und
 	if (days.length > 0) {
 		facts.push({
 			label: 'Open',
-			value: days.map((day, index) => `${index === 0 ? formatWeekday(day).slice(0, 2) : formatWeekday(day, true)} ${formatTimeOfDay(day.opensAt)} – ${formatTimeOfDay(day.closesAt)}`).join(', '),
+			value: days.map((day, index) => `${index === 0 ? formatDateTitle(day.date, 'shortWeekday') : formatDate(day.date, 'shortWeekday')} ${formatTimeOfDay(day.opensAt)} – ${formatTimeOfDay(day.closesAt)}`).join(', '),
 		});
 	}
 
@@ -84,9 +83,9 @@ const buildOnTheDayFacts = (edition: LoadedConEdition, contactName: string | und
 const formatStaffDays = (edition: LoadedConEdition, staffId: number): string => {
 	const dayTexts = edition.days.map((day, index) => {
 		const text = buildStaffDay(edition, staffId, day).text;
-		const weekday = formatWeekday(day, true);
+		const weekday = formatDate(day.date, 'shortWeekday');
 
-		return `${index === 0 ? weekday.charAt(0).toUpperCase() + weekday.slice(1) : weekday} ${text}`;
+		return `${index === 0 ? capitalize(weekday) : weekday} ${text}`;
 	});
 
 	return dayTexts.join(' · ');

@@ -120,15 +120,6 @@
 							color: $color-tertiary;
 						}
 
-						.mailboxes-row-holders-faces {
-							display: flex;
-							flex: none;
-
-							.avatar + .avatar {
-								margin-inline-start: calc(-1 * #{spacing(s)});
-							}
-						}
-
 						.mailboxes-row-holders-text {
 							display: flex;
 							flex: 1;

@@ -6,6 +6,7 @@ import { classNames } from '@/lib/classNames';
 import { formatCount } from '@/lib/formatCount';
 import { describeSurveyCondition } from '@/lib/surveys/describeSurveyCondition';
 import type { SurveySkip } from '@/lib/surveys/describeSurveyCondition';
+import { formatAnswerCount } from '@/lib/surveys/formatAnswerCount';
 import { getQuestionKind } from '@/lib/surveys/questionKinds';
 import { getSurveyQuestionTitle } from '@/lib/surveys/surveyPages';
 import type { SurveyQuestion } from '@/lib/surveys/surveyPages';
@@ -68,8 +69,6 @@ export type SurveyResultCardProps = {
 // answers. The other cards take half of it from the desktop width up, two side by side.
 export const isWideSurveyResult = (result: SurveyQuestionResult): boolean => result.question.kind === 'yes_no' || result.question.kind === 'open';
 
-const describeAnswerCount = (count: number): string => (count === 1 ? '1 antwoord' : `${formatCount(count)} antwoorden`);
-
 type SurveyFollowUpPartProps = {
 	// The question it hangs under, for when it shows ("Bij 1 of 2").
 	parent: SurveyQuestion;
@@ -99,7 +98,7 @@ const SurveyFollowUpPart = ({
 					element="h4"
 				/>
 				{!isBeside && (
-					<span className="survey-result-card-count">{describeAnswerCount(answered)}</span>
+					<span className="survey-result-card-count">{formatAnswerCount(answered)}</span>
 				)}
 			</header>
 			{question.kind === 'open' && firstAnswers.length > 0 && (
@@ -211,7 +210,7 @@ const SurveyResultCard = ({
 }: SurveyResultCardProps) => {
 	const { answersUrl, number, question, answered, shownTo, counts, firstAnswers, followUps, skip, isEveryChoiceShown } = result;
 	const isOpenQuestion = question.kind === 'open';
-	const answeredText = answered < shownTo ? `${describeAnswerCount(answered)} van ${formatCount(shownTo)}` : describeAnswerCount(answered);
+	const answeredText = answered < shownTo ? `${formatAnswerCount(answered)} van ${formatCount(shownTo)}` : formatAnswerCount(answered);
 
 	return (
 		<Card

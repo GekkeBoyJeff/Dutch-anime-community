@@ -197,7 +197,7 @@ const SignUpSheets = ({
 				onConfirm={handleSignUp}
 			>
 				<p className="sign-up-card-sheet-when">
-					<span className="body sign-up-card-sheet-when-day">{day.charAt(0).toUpperCase() + day.slice(1)}</span>
+					<span className="body sign-up-card-sheet-when-day">{day}</span>
 					<span className="body is-small sign-up-card-sheet-when-sub">{[event.place, times].filter(Boolean).join(' · ')}</span>
 				</p>
 				{contribution && <ContributionNote contribution={contribution} />}

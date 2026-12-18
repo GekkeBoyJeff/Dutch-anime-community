@@ -6,6 +6,7 @@
 // Use: FILL_MODES.filter((fillMode) => survey.fill_modes.includes(fillMode.value)); describeFillModes(survey.fill_modes);
 // describeFillModes(survey.fill_modes, 'phrase'); describeFillMode(answer.mode, answer.name)
 
+import { capitalize } from '@/lib/capitalize';
 import { formatList } from '@/lib/formatList';
 import type { Enums } from '@/types/database.types';
 
@@ -46,9 +47,7 @@ export const FILL_MODES: {
 // ("Anoniem, met je Discord-naam of na inloggen").
 export const describeFillModes = (fillModes: Enums<'survey_fill_mode'>[], wording: 'word' | 'phrase' = 'word'): string => {
 	const words = FILL_MODES.filter((fillMode) => fillModes.includes(fillMode.value)).map((fillMode) => fillMode[wording]);
-	const sentence = formatList(words, 'or');
-
-	return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+	return capitalize(formatList(words, 'or'));
 };
 
 // How one answer was given, with a capital: "Anoniem", "Discord-naam" or "Ingelogd"; with the name it carries, when
@@ -56,7 +55,7 @@ export const describeFillModes = (fillModes: Enums<'survey_fill_mode'>[], wordin
 // way.
 export const describeFillMode = (mode: Enums<'survey_fill_mode'>, name: string | null = null): string => {
 	const fillWord = FILL_MODES.find((fillMode) => fillMode.value === mode)?.word ?? mode;
-	const word = fillWord.charAt(0).toUpperCase() + fillWord.slice(1);
+	const word = capitalize(fillWord);
 
 	if (name === null || mode === 'anonymous') {
 		return word;

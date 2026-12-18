@@ -5,7 +5,6 @@
 
 import { useState } from 'react';
 
-import type { ConsPerson } from '@/data/cons/consPeople';
 import {
 	useAddConventionContact,
 	useAddConventionMember,
@@ -15,6 +14,7 @@ import {
 } from '@/data/cons/contacts';
 import { loadConsEditors } from '@/data/cons/conventions';
 import type { ConventionContact, ConventionMember, LoadedConvention } from '@/data/cons/conventions';
+import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildConventionContactUrl } from '@/lib/cons/buildConsUrls';
 import { hasEditAccess } from '@/lib/dashboardModules';
@@ -48,7 +48,7 @@ const AGREEMENTS_SHOWN = 5;
 
 // Who at DAC keeps the contact with the organisation: a row of the list under "Bij DAC" on the "Overzicht", and the first
 // person in the band "Bij DAC" here.
-export const buildContactKeeperItem = (keeper: ConsPerson) => ({
+export const buildContactKeeperItem = (keeper: Person) => ({
 	avatar: { src: keeper.avatarUrl },
 	title: keeper.name,
 	sub: 'Contact met de organisatie',

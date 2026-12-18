@@ -2,12 +2,12 @@
 // into the post, because the site may not read scans or the media library; the staff come through con_staff(),
 // because only "Leden" may read the members table.
 
-import type { ContentPerson } from '@/data/content/contentPeople';
+import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import type { ArticleFigure } from '@/materials/structures/Article/Article';
 
 // Loads the first names and Discord photos of an event's staff, for the chips under "Met dank aan".
-export const loadStaff = async (eventId: number): Promise<ContentPerson[]> => {
+export const loadStaff = async (eventId: number): Promise<Person[]> => {
 	const { data } = await getSupabase().rpc('con_staff', { target_event: eventId }).throwOnError();
 
 	return data.map((person) => ({

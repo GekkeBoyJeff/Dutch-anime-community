@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { hostSearchQuery } from '@/data/members/memberSearches';
 import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import Modal from '@/materials/components/Modal/Modal';
-import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
+import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import type { Enums } from '@/types/database.types';
 
 // Who was picked: a member (with their id) or just a name.
@@ -54,7 +54,7 @@ const AddStaffDialog = ({
 	}));
 	const [isNameChosen, setIsNameChosen] = useState(false);
 	const [wasOpen, setWasOpen] = useState(open);
-	const typedName = search.query.trim();
+	const typedName = search.field.query.trim();
 
 	// Once the dialog closes, the search and the choice start empty for the next time. Setting state during the render,
 	// when `open` changed, is React's way to follow a new value without an extra effect.
@@ -62,21 +62,21 @@ const AddStaffDialog = ({
 		setWasOpen(open);
 
 		if (!open) {
-			search.changeQuery('');
+			search.field.onQueryChange('');
 			setIsNameChosen(false);
 		}
 	}
 
 	const items = typedName
 		? [
-			...search.items,
+			...search.field.items,
 			{
 				value: NAME_CHOICE,
 				label: `“${typedName}” toevoegen zonder account`,
 				description: 'Voor iemand zonder account, zoals een vriend van de stand. Krijgt geen melding: jij zet hem in het rooster.',
 			},
 		]
-		: search.items;
+		: search.field.items;
 	let chosenName: string | undefined;
 	let text = 'Zoek een lid, of typ de naam van iemand zonder account.';
 
@@ -110,22 +110,20 @@ const AddStaffDialog = ({
 			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 		>
-			<MemberSearch
+			<SearchChoice
 				label="Leden"
 				placeholder="Zoek een lid, of typ een naam"
-				query={search.query}
+				{...search.field}
 				items={items}
-				value={isNameChosen ? NAME_CHOICE : search.chosenId}
-				status={search.status}
+				value={isNameChosen ? NAME_CHOICE : search.field.value}
 				onQueryChange={(query) => {
-					search.changeQuery(query);
+					search.field.onQueryChange(query);
 					setIsNameChosen(false);
 				}}
 				onValueChange={(value) => {
 					setIsNameChosen(value === NAME_CHOICE);
-					search.choose(value === NAME_CHOICE ? undefined : value);
+					search.field.onValueChange(value === NAME_CHOICE ? undefined : value);
 				}}
-				onRetry={search.retry}
 			/>
 		</Modal>
 	);

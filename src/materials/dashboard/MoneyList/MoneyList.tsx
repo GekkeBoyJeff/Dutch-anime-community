@@ -76,8 +76,7 @@ const groupPerMonth = (rows: MoneyListRow[]): MonthGroup[] => {
 	const groups: MonthGroup[] = [];
 
 	for (const row of rows) {
-		const month = formatDate(row.date, 'monthWithYear');
-		const label = month.charAt(0).toUpperCase() + month.slice(1);
+		const label = formatDate(row.date, 'monthWithYear');
 		let group = groups.at(-1);
 
 		if (!group || group.label !== label) {
@@ -160,7 +159,7 @@ const MoneyList = ({
 					className="money-list-month"
 				>
 					<h3 className="money-list-month-head body is-small">
-						<span>{group.label}</span>
+						<span className="money-list-month-name">{group.label}</span>
 						{!total && <span className="money-list-month-total">{formatEuros(group.totalCents)}</span>}
 					</h3>
 					<ul

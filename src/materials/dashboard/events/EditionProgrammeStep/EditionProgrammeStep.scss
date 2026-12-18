@@ -6,6 +6,10 @@
 
 	.edition-programme-step-title {
 		font-weight: $weight-semibold;
+
+		&::first-letter {
+			text-transform: uppercase;
+		}
 	}
 
 	.edition-programme-step-note {

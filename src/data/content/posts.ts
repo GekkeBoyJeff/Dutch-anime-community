@@ -6,9 +6,9 @@ import type { QueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
 import { loadContentPeople } from '@/data/content/contentPeople';
-import type { ContentPerson } from '@/data/content/contentPeople';
 import { loadStaff } from '@/data/content/thanks';
 import { eventChoicesQuery } from '@/data/events/eventChoices';
+import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth, formatWhen } from '@/lib/formatDates';
@@ -105,9 +105,9 @@ export type LoadedPost = {
 	post: Tables<'posts'>;
 	partnership: PartnershipDraft | null;
 	events: EventOption[];
-	author?: ContentPerson;
+	author?: Person;
 	// The staff of a thank-you post's event, so a name that is switched off still shows.
-	staff: ContentPerson[];
+	staff: Person[];
 };
 
 // An event as a choice: its name and its days ("Dutch Comic Con winter · 21 – 22 november").
@@ -129,7 +129,7 @@ const loadPost = async (postId: number, ownMemberId: number, client: QueryClient
 
 	const authorId = post.published_by ?? ownMemberId;
 	const people = await loadContentPeople([authorId]);
-	let staff: ContentPerson[] = [];
+	let staff: Person[] = [];
 
 	if (post.kind === 'thank_you' && post.event_id !== null) {
 		// A failure leaves the staff out instead of failing the post: the names already on the post still show, only

@@ -14,6 +14,7 @@ import { conEditionQuery } from '@/data/events/conEdition';
 import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
 import { useChooseBlocks, usePassAvailability, useRemoveRequest, useRequestWithdrawal } from '@/data/events/roster';
 import { useDashboard } from '@/hooks/useDashboard';
+import { capitalize } from '@/lib/capitalize';
 import { buildEventPageUrl, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { buildRosterCalendar } from '@/lib/events/buildRosterCalendar';
 import { buildRosterNotice } from '@/lib/events/buildRosterNotice';
@@ -21,7 +22,7 @@ import { buildStaffDay, countShortBy, isRosterHidden } from '@/lib/events/calcul
 import { findContactName } from '@/lib/events/findContactName';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
 import { formatSignupDeadline } from '@/lib/events/formatSignupDeadline';
-import { formatDate, formatTimeOfDay, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, formatTimeOfDay, formatTimeSpan } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
@@ -41,8 +42,6 @@ import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 // What the viewer is choosing for one day before saving.
 type OwnShiftDraft = {
@@ -140,7 +139,7 @@ const findOwnStretches = (edition: LoadedConEdition): BlockStretch[] => {
 
 			stretches.push({
 				key: `${day.id}-${first.id}`,
-				label: `${formatWeekday(day)} ${formatTimeSpan(first.startsAt, last.endsAt)}`,
+				label: `${formatDateTitle(day.date, 'weekday')} ${formatTimeSpan(first.startsAt, last.endsAt)}`,
 				description: formatBlockCount(inside.length),
 				blockIds: inside.map((block) => block.id),
 				isAsked: edition.withdrawals.some((request) => new Date(request.starts_at) <= first.startsAt && new Date(request.ends_at) >= last.endsAt),
@@ -275,7 +274,7 @@ const OwnBlocksDay = ({
 		return null;
 	}
 
-	const weekday = formatWeekday(day).toLowerCase();
+	const weekday = formatDate(day.date, 'weekday');
 
 	const handleToggle = (block: ConEditionBlock, checked: boolean) => {
 		const blockIds = new Set(current.blockIds);
@@ -298,7 +297,7 @@ const OwnBlocksDay = ({
 				<SegmentedControl
 					items={days.map((item, index) => ({
 						value: String(index),
-						label: formatWeekday(item),
+						label: formatDateTitle(item.date, 'weekday'),
 					}))}
 					value={String(dayIndex)}
 					ariaLabel="Dag"
@@ -392,7 +391,7 @@ const buildOwnBlocksActions = (edition: LoadedConEdition, day: ConEditionDay, cu
 
 	if (isOpen || hasChanged) {
 		actions.push({
-			value: current.canCome && minutes > 0 ? `Opslaan · ${formatHours(minutes)} op ${formatWeekday(day).toLowerCase()}` : 'Opslaan',
+			value: current.canCome && minutes > 0 ? `Opslaan · ${formatHours(minutes)} op ${formatDate(day.date, 'weekday')}` : 'Opslaan',
 			disabled: !hasChanged,
 			isPending: isSaving,
 			onClick: onSave,
@@ -447,7 +446,7 @@ const OwnBlocksPanel = ({
 			title="Jouw blokken"
 			note={hasChanged ? 'Nog niet opgeslagen' : undefined}
 		>
-			{blocks.length === 0 && <p className="body is-small own-blocks-note">{`Nog geen blok op ${formatWeekday(day).toLowerCase()}.`}</p>}
+			{blocks.length === 0 && <p className="body is-small own-blocks-note">{`Nog geen blok op ${formatDate(day.date, 'weekday')}.`}</p>}
 			{blocks.length > 0 && (
 				<>
 					<FactList
@@ -456,12 +455,12 @@ const OwnBlocksPanel = ({
 							const others = block.staffIds.filter((staffId) => staffId !== ownId).length;
 
 							return {
-								label: `${formatWeekday(day)} ${formatTimeSpan(block.startsAt, block.endsAt)}`,
+								label: `${formatDateTitle(day.date, 'weekday')} ${formatTimeSpan(block.startsAt, block.endsAt)}`,
 								value: others === 0 ? 'Alleen jij' : `${others + 1} op de stand`,
 							};
 						})}
 					/>
-					<p className="body is-small own-blocks-note">{`${formatHours(minutes)} op ${formatWeekday(day).toLowerCase()}.`}</p>
+					<p className="body is-small own-blocks-note">{`${formatHours(minutes)} op ${formatDate(day.date, 'weekday')}.`}</p>
 				</>
 			)}
 		</Card>
@@ -529,7 +528,7 @@ const PassedCard = ({
 							const answer = presence === 'part' && part ? `${formatTimeOfDay(part.from)} – ${formatTimeOfDay(part.until)}` : words[presence];
 
 							return {
-								label: formatWeekday(day),
+								label: formatDateTitle(day.date, 'weekday'),
 								value: canCome.has(`${ownStaffId}:${day.id}`) ? answer : 'Nog niets',
 							};
 						}),

@@ -11,9 +11,10 @@
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { animateListRows } from '@/lib/animateListRows';
+import { uncapitalize } from '@/lib/capitalize';
 import { classNames } from '@/lib/classNames';
 import { EVENT_KIND_ICONS, EVENT_KIND_LABELS, formatEventPlace } from '@/lib/events/eventKinds';
-import { formatDate, formatDaySpan, formatShortDay, formatTimeSpan, getDutchDay, getLastDay } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, formatDaySpan, formatShortDay, formatTimeSpan, getDutchDay, getLastDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -97,10 +98,6 @@ const PHOTO_SIZE = {
 	tablet: 64,
 };
 
-const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-
-const uncapitalize = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
-
 // Whether an event has its days instead of a time: a con of more than one day.
 const hasMoreDays = (item: EventListItem): boolean => item.startsAt !== undefined
 	&& item.endsAt !== undefined
@@ -124,7 +121,7 @@ const formatWeekdays = ({ startsAt, endsAt, ...item }: EventListItem): string =>
 };
 
 // The time of an event ("20:00"), or from when to when ("13:00 – 18:00").
-const formatHours = ({ startsAt, endsAt }: EventListItem): string => {
+const formatEventTime = ({ startsAt, endsAt }: EventListItem): string => {
 	if (!startsAt) {
 		return '';
 	}
@@ -152,7 +149,7 @@ const groupEvents = (items: EventListItem[], getKey: (startsAt: string) => strin
 		if (group?.key !== key) {
 			group = {
 				key,
-				label: item.startsAt ? capitalize(getLabel(item.startsAt)) : 'Nog geen datum',
+				label: item.startsAt ? getLabel(item.startsAt) : 'Nog geen datum',
 				items: [],
 			};
 			groups.push(group);
@@ -167,13 +164,13 @@ const groupEvents = (items: EventListItem[], getKey: (startsAt: string) => strin
 const groupByDay = (items: EventListItem[], isPast: boolean): EventGroup[] => groupEvents(
 	items,
 	getDutchDay,
-	(startsAt) => formatDate(startsAt, isPast && isOfAnotherYear(startsAt) ? 'weekdayDayWithYear' : 'weekdayDay'),
+	(startsAt) => formatDateTitle(startsAt, isPast && isOfAnotherYear(startsAt) ? 'weekdayDayWithYear' : 'weekdayDay'),
 );
 
 const groupByMonth = (items: EventListItem[]): EventGroup[] => groupEvents(
 	items,
 	(startsAt) => getDutchDay(startsAt).slice(0, 7),
-	(startsAt) => formatDate(startsAt, 'monthWithYear'),
+	(startsAt) => formatDateTitle(startsAt, 'monthWithYear'),
 );
 
 type EventStatusProps = {
@@ -243,7 +240,7 @@ const PhoneEventRow = ({ item }: EventItemProps) => {
 	const line = [
 		formatWeekly(item),
 		item.kind === 'online' ? undefined : EVENT_KIND_LABELS[item.kind],
-		hasMoreDays(item) ? formatWeekdays(item) : formatHours(item),
+		hasMoreDays(item) ? formatWeekdays(item) : formatEventTime(item),
 		formatEventPlace(item.kind, item.place),
 	].filter(Boolean).join(' · ');
 
@@ -291,7 +288,7 @@ const WideEventRow = ({
 	const isWeeklyInStatus = status !== undefined && status.detail === undefined;
 	const line = [
 		isWeeklyInStatus ? undefined : weekly,
-		hasMoreDays(item) ? undefined : formatHours(item),
+		hasMoreDays(item) ? undefined : formatEventTime(item),
 		item.kind === 'online' ? undefined : EVENT_KIND_LABELS[item.kind],
 		formatEventPlace(item.kind, item.place),
 	].filter(Boolean).join(' · ');
@@ -301,7 +298,7 @@ const WideEventRow = ({
 		<article className="event-list-event">
 			<p className="event-list-date">
 				<span className="event-list-date-day">{dayLabel}</span>
-				<span className="event-list-date-weekday">{capitalize(formatWeekdays(item))}</span>
+				<span className="event-list-date-weekday">{formatWeekdays(item)}</span>
 			</p>
 
 			<div className="event-list-text">

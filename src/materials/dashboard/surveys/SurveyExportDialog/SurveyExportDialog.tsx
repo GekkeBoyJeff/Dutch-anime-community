@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { loadResponses, surveyReportAnswersQuery, surveyResultsQuery } from '@/data/surveys/surveys';
+import { capitalize, uncapitalize } from '@/lib/capitalize';
 import { classNames } from '@/lib/classNames';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { formatCount } from '@/lib/formatCount';
@@ -66,9 +67,7 @@ const describeFilterChoice = (pages: StoredSurveyPage[], filters: SurveyConditio
 		return 'Er staat nu geen filter aan';
 	}
 
-	const text = describeSurveyFilters(pages, filters);
-
-	return text.charAt(0).toUpperCase() + text.slice(1);
+	return capitalize(describeSurveyFilters(pages, filters));
 };
 
 // What the file holds, under the switches: "A4 · 3 pagina’s · alle 6 vragen", or "Csv · 214 rijen · alle 6 vragen".
@@ -113,7 +112,7 @@ const SurveyExportDialog = ({
 	const listed = listSurveyQuestions(pages);
 	const openTitles = listed.filter(({ asked }) => asked.kind === 'open').map(({ asked }) => getSurveyQuestionTitle(asked));
 	// In one sentence after the first: "Antwoorden, helemaal ingevuld, hoe vond je de stand? en …".
-	const figureNames = listSurveyReportFigures(pages).map((name, place) => (place === 0 ? name : name.charAt(0).toLowerCase() + name.slice(1)));
+	const figureNames = listSurveyReportFigures(pages).map((name, place) => (place === 0 ? name : uncapitalize(name)));
 	const isPdf = format === 'pdf';
 
 	// The responses load when "Csv downloaden" is pressed; with "Alleen het filter", only those the filters count stay.

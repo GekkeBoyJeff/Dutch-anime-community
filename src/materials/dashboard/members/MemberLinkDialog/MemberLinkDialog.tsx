@@ -12,7 +12,7 @@ import type { LinkKind } from '@/lib/members/linkKinds';
 import Pill from '@/materials/basics/Pill/Pill';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
+import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -83,16 +83,10 @@ const MemberLinkDialog = ({
 			onConfirm={handleConfirm}
 			className="member-link-dialog"
 		>
-			<MemberSearch
+			<SearchChoice
 				label="Met wie"
 				placeholder="Naam of Discord-naam"
-				query={search.query}
-				items={search.items}
-				value={search.chosenId}
-				status={search.status}
-				onQueryChange={search.changeQuery}
-				onValueChange={search.choose}
-				onRetry={search.retry}
+				{...search.field}
 			/>
 
 			<Field label="Wat voor koppeling">

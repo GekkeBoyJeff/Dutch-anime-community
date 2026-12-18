@@ -8,6 +8,7 @@ import type { ReactNode, RefObject } from 'react';
 import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { getSiteHost, SITE_NAME } from '@/lib/buildSiteUrl';
 import { formatShare } from '@/lib/calculatePercent';
+import { capitalize } from '@/lib/capitalize';
 import { classNames } from '@/lib/classNames';
 import { formatCount } from '@/lib/formatCount';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
@@ -15,6 +16,7 @@ import { formatList } from '@/lib/formatList';
 import { describeSurveyCondition } from '@/lib/surveys/describeSurveyCondition';
 import { describeSurveyCounts, SURVEY_COUNT_LABELS } from '@/lib/surveys/describeSurveyCounts';
 import { describeFillMode, FILL_MODES } from '@/lib/surveys/fillModes';
+import { formatAnswerCount } from '@/lib/surveys/formatAnswerCount';
 import { SURVEY_AUDIENCE_LABELS } from '@/lib/surveys/surveyAudiences';
 import {
 	calculateSurveyAverage,
@@ -92,8 +94,6 @@ const NO_ANSWERS: SurveyReportAnswers[] = [];
 // The sheet's place in the head of the hidden sheet that measures: as long as the place of a real sheet, so the head
 // takes as many lines there as on the sheets that print.
 const MEASURED_PLACE = '00 van 00';
-
-const describeAnswerCount = (count: number): string => (count === 1 ? '1 antwoord' : `${formatCount(count)} antwoorden`);
 
 // What a sheet can hold: a page's head, a question's card, the head of an open question's answers, or one answer.
 type SurveyReportBlock =
@@ -299,7 +299,7 @@ const SurveyReportBlockView = ({
 					size="card"
 					element="h3"
 				/>
-				<span className="survey-report-count">{describeAnswerCount(items.length)}</span>
+				<span className="survey-report-count">{formatAnswerCount(items.length)}</span>
 			</div>
 		);
 	}
@@ -404,7 +404,7 @@ const buildAboutFacts = (survey: Tables<'surveys'>, pages: StoredSurveyPage[], n
 	if (filteredText) {
 		facts.push({
 			label: 'Filter',
-			value: filteredText.charAt(0).toUpperCase() + filteredText.slice(1),
+			value: capitalize(filteredText),
 		});
 	}
 
@@ -464,7 +464,7 @@ const SurveyReportCover = ({
 					size={1}
 					element="h1"
 				/>
-				<p className="survey-report-period">{period ? `${describeAnswerCount(numbers.responses)} · ${period}` : describeAnswerCount(numbers.responses)}</p>
+				<p className="survey-report-period">{period ? `${formatAnswerCount(numbers.responses)} · ${period}` : formatAnswerCount(numbers.responses)}</p>
 				<Media
 					variant="plain"
 					src="/media/amelia-zwaait.webp"

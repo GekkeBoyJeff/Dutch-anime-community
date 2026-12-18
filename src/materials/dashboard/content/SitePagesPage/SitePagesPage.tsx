@@ -7,9 +7,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import type { ContentPerson } from '@/data/content/contentPeople';
 import { sitePagesQuery, useAddSitePage, useRemoveSitePage } from '@/data/content/sitePages';
 import type { PageListRow } from '@/data/content/sitePages';
+import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import { buildPageEditorUrl } from '@/lib/content/buildContentUrls';
@@ -55,7 +55,7 @@ const tidyPagePath = (address: string): string => {
 type SitePageRowContext = {
 	isWebDeveloper: boolean;
 	webDeveloperName: string;
-	people: Map<number, ContentPerson>;
+	people: Map<number, Person>;
 	siteHost: string;
 	onDelete: (page: PageListRow) => void;
 };
