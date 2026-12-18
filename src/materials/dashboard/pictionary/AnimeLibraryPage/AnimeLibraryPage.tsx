@@ -19,6 +19,7 @@ import { isDeckWorthy, isInDeck } from '@/lib/pictionary/animeDeck';
 import { DEFAULT_ANIME_FILTERS } from '@/lib/pictionary/animeFilters';
 import type { AnimeFilters } from '@/lib/pictionary/animeFilters';
 import { BACK_TO_GAME, buildAnimeHintsUrl } from '@/lib/pictionary/buildPictionaryUrls';
+import { getHintTag } from '@/lib/pictionary/getHintTag';
 import { hasTooManyWords } from '@/lib/pictionary/hintShape';
 import { getCatalogFailedState, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import { SEARCH_TIP, searchAnime } from '@/lib/pictionary/searchAnime';
@@ -30,8 +31,7 @@ import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
-import AnimeLibraryPoster from '@/materials/dashboard/pictionary/AnimeLibraryPoster/AnimeLibraryPoster';
-import { getHintTag } from '@/materials/dashboard/pictionary/AnimePoster/AnimePoster';
+import AnimePoster from '@/materials/dashboard/pictionary/AnimePoster/AnimePoster';
 import AnimeRow from '@/materials/dashboard/pictionary/AnimeRow/AnimeRow';
 import PictionaryBar from '@/materials/dashboard/pictionary/PictionaryBar/PictionaryBar';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
@@ -457,13 +457,15 @@ const AnimeLibraryItems = ({
 		<ul className="anime-library-grid">
 			{items.map((item) => (
 				<li key={item.anime.mal_id}>
-					<AnimeLibraryPoster
+					<AnimePoster
 						anime={item.anime}
-						rank={item.rank}
+						tag={{
+							value: `#${COUNT_FORMAT.format(item.rank)}`,
+							tone: 'glass',
+						}}
 						hintCount={item.hintCount}
 						tags={item.hasLongHint ? [LONG_HINT_TAG] : []}
-						url={buildAnimeHintsUrl(item.anime.mal_id, libraryParams)}
-						disabled={!canEdit}
+						url={canEdit ? buildAnimeHintsUrl(item.anime.mal_id, libraryParams) : undefined}
 					/>
 				</li>
 			))}

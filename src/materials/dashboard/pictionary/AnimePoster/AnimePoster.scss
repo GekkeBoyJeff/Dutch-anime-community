@@ -22,8 +22,13 @@
 		}
 	}
 
-	.anime-poster-facts {
+	.anime-poster-text {
 		color: $color-tertiary;
+	}
+
+	> .tag {
+		align-self: flex-start;
+		margin-block-start: spacing(xs);
 	}
 
 	&:disabled {
