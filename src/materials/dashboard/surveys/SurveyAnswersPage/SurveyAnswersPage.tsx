@@ -13,15 +13,16 @@ import { ALL_ANSWERS, loadAllOpenAnswers, questionAnswersQuery } from '@/data/su
 import type { QuestionAnswers, SurveyAnswerSelection, SurveyOpenAnswer } from '@/data/surveys/surveys';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { capitalize, uncapitalize } from '@/lib/capitalize';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { downloadCsv } from '@/lib/downloadCsv';
-import { formatCount } from '@/lib/formatCount';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
 import { buildSurveyCsv } from '@/lib/surveys/buildSurveyCsv';
 import type { SurveyCsvResponse } from '@/lib/surveys/buildSurveyCsv';
 import { buildSurveyPageUrl, readSurveyFilters } from '@/lib/surveys/buildSurveyUrls';
 import { describeSurveyCondition, describeSurveyFilters } from '@/lib/surveys/describeSurveyCondition';
+import { formatAnswerCount } from '@/lib/surveys/formatAnswerCount';
 import { getQuestionKind } from '@/lib/surveys/questionKinds';
 import { getSurveyQuestionTitle, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
 import type { SurveyCondition } from '@/lib/surveys/surveyPages';
@@ -35,8 +36,6 @@ import SurveyOpenAnswerList from '@/materials/dashboard/surveys/SurveyOpenAnswer
 // How long after the last keystroke the search runs.
 const SEARCH_DELAY = 300;
 
-const describeAnswerCount = (count: number): string => (count === 1 ? '1 antwoord' : `${formatCount(count)} antwoorden`);
-
 // What the question is, under its title: the question it hangs under and when it shows ("Vervolgvraag bij Hoe vond je
 // de stand?, bij 1 of 2"), or its number and its kind ("Vraag 6 · Open vraag").
 const describeQuestion = ({ asked, parent, pages }: QuestionAnswers): MetaItem => {
@@ -45,7 +44,7 @@ const describeQuestion = ({ asked, parent, pages }: QuestionAnswers): MetaItem =
 
 		return {
 			icon: 'branch',
-			text: `Vervolgvraag bij ${getSurveyQuestionTitle(parent)}, ${condition.charAt(0).toLowerCase()}${condition.slice(1)}`,
+			text: `Vervolgvraag bij ${getSurveyQuestionTitle(parent)}, ${uncapitalize(condition)}`,
 		};
 	}
 
@@ -85,12 +84,12 @@ const getSurveyAnswersHeader = (
 		};
 	}
 
-	const countText = describeAnswerCount(loaded.answered);
+	const countText = formatAnswerCount(loaded.answered);
 	const filtersText = describeSurveyFilters(loaded.pages, filters);
 	const filterFacts: MetaItem[] = filters.length > 0
 		? [{
 			icon: 'filter',
-			text: filtersText.charAt(0).toUpperCase() + filtersText.slice(1),
+			text: capitalize(filtersText),
 		}]
 		: [];
 

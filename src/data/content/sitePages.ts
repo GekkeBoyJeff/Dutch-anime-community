@@ -9,8 +9,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { loadContentPeople, loadWebDeveloperName } from '@/data/content/contentPeople';
-import type { ContentPerson } from '@/data/content/contentPeople';
 import { loadSiteLinks } from '@/data/content/siteLinks';
+import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
@@ -165,7 +165,7 @@ export const toPartProps = (stored: Tables<'page_versions'>['navigation'] | unde
 );
 
 // The first name of a person, for "Concept van <naam>", "Wat <naam> veranderde", or "iemand" when they are not known.
-const getFirstNameOrSomeone = (person?: ContentPerson): string => (person ? getFirstName(person.name) : 'iemand');
+const getFirstNameOrSomeone = (person?: Person): string => (person ? getFirstName(person.name) : 'iemand');
 
 const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 	const supabase = getSupabase();

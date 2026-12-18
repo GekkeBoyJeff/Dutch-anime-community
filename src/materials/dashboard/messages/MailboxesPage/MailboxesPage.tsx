@@ -19,7 +19,6 @@ import { getFirstName } from '@/lib/members/getFirstName';
 import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
 import { isMailboxPaused } from '@/lib/messages/isMailboxPaused';
 import Alert from '@/materials/basics/Alert/Alert';
-import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -27,6 +26,7 @@ import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Stack from '@/materials/basics/Stack/Stack';
+import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import Popover from '@/materials/components/Popover/Popover';
@@ -219,18 +219,7 @@ const MailboxRow = ({
 										<Icon name="user" />
 									</span>
 								)}
-								{holders.length > 0 && (
-									<span className="mailboxes-row-holders-faces">
-										{holders.map((holder) => (
-											<Avatar
-												key={holder.id}
-												src={holder.avatar_url || undefined}
-												name={holder.name}
-												size={32}
-											/>
-										))}
-									</span>
-								)}
+								{holders.length > 0 && <AvatarStack items={holders.map((holder) => ({ src: holder.avatar_url || undefined }))} />}
 								<span className="mailboxes-row-holders-text">
 									<span className="body is-small mailboxes-row-holders-names">{names}</span>
 									<span className="body is-caption mailboxes-row-holders-sub">{sub}</span>

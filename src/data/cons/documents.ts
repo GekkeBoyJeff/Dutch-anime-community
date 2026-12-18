@@ -8,9 +8,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 
 import { loadConsPeople } from '@/data/cons/consPeople';
-import type { ConsPerson } from '@/data/cons/consPeople';
 import { conventionQuery } from '@/data/cons/conventions';
 import type { ConventionEdition } from '@/data/cons/conventions';
+import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { useSave, useSaveSwitch } from '@/data/useSave';
 import { downloadFile } from '@/lib/downloadFile';
@@ -48,7 +48,7 @@ export type ConventionDocument = {
 	isForStaff: boolean;
 	createdAt: string;
 	// Who uploaded it. Defaults to none: a member who is gone.
-	uploadedBy?: ConsPerson;
+	uploadedBy?: Person;
 };
 
 // A link to a file that works for a minute: long enough to open or save it, too short to pass on.

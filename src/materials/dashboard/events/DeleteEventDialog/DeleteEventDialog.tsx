@@ -5,6 +5,7 @@
 import { useState } from 'react';
 
 import type { EventToDelete } from '@/data/events/events';
+import { capitalize } from '@/lib/capitalize';
 import { formatDate } from '@/lib/formatDates';
 import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
@@ -52,7 +53,7 @@ const DeleteEventDialog = ({
 			open={event !== undefined}
 			onClose={onClose}
 			title={`${event?.name ?? ''} verwijderen?`}
-			text={facts.charAt(0).toUpperCase() + facts.slice(1)}
+			text={capitalize(facts)}
 			variant="danger"
 			confirmLabel="Verwijderen"
 			isConfirmPending={isPending}

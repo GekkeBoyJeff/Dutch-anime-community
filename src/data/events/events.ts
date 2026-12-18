@@ -15,13 +15,14 @@ import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/data/events/eventPhotos'
 import { getSupabase } from '@/data/supabase';
 import { removeImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
+import { capitalize } from '@/lib/capitalize';
 import { buildEditEventUrl, buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { isRosterHidden } from '@/lib/events/calculateRoster';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { formatEventPlace, getEventPlaceholder } from '@/lib/events/eventKinds';
 import { formatEventDateLine } from '@/lib/events/formatEventDateLine';
 import { orderProgramme } from '@/lib/events/orderProgramme';
-import { formatDate, formatDaysUntil, formatDaysWithMonth, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { formatDate, formatDaysUntil, formatDaysWithMonth, formatTimeSpan } from '@/lib/formatDates';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { EventCardProps } from '@/materials/components/EventCard/EventCard';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -513,7 +514,7 @@ const buildMemberCardStatus = (loaded: LoadedEvent, ownShift: OwnShift | undefin
 	const { event, signedUp, waiting } = loaded;
 
 	if (event.kind === 'con' && ownShift) {
-		return { value: `Je shift ${formatWeekday(ownShift.day, true)} ${formatTimeSpan(ownShift.startsAt, ownShift.endsAt)}` };
+		return { value: `Je shift ${formatDate(ownShift.day.date, 'shortWeekday')} ${formatTimeSpan(ownShift.startsAt, ownShift.endsAt)}` };
 	}
 
 	if (event.kind === 'con') {
@@ -574,7 +575,7 @@ export const toEventCard = (loaded: LoadedEvent, now: Date, viewer: EventCardVie
 
 	return {
 		title: event.name,
-		countdown: `${countdown.charAt(0).toUpperCase()}${countdown.slice(1)}`,
+		countdown: capitalize(countdown),
 		timeLabel,
 		placeLabel: formatEventPlace(event.kind, event.place),
 		media: loaded.photoUrl ? { src: loaded.photoUrl } : undefined,

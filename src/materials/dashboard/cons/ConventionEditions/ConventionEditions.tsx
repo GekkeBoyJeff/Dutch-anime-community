@@ -9,6 +9,7 @@ import type { ConventionEdition, LoadedConvention } from '@/data/cons/convention
 import { loadUnlinkedConEditions, useLinkConEditions } from '@/data/cons/editions';
 import type { EditionNumbers } from '@/data/cons/editions';
 import { useDashboard } from '@/hooks/useDashboard';
+import { formatEditionCount } from '@/lib/cons/formatEditionCount';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { formatCount } from '@/lib/formatCount';
@@ -88,9 +89,6 @@ const EDITION_COLUMNS: EditionColumn[] = [
 // The group of an edition: its name without the year, "Zomer" for "Zomer 2027"; empty for an edition named only by its
 // year.
 const getEditionGroup = (edition: ConventionEdition): string => edition.name.replace(/\s*\d{4}$/, '');
-
-// "1 editie", "8 edities".
-const formatEditionCount = (count: number): string => (count === 1 ? '1 editie' : `${count} edities`);
 
 // The editions in the order of the sort.
 const sortEditions = (editions: ConventionEdition[], sort: DataTableSort): ConventionEdition[] => {

@@ -11,6 +11,7 @@ import { useWhoGoes } from '@/data/events/useWhoGoes';
 import type { WhoGoes } from '@/data/events/whoGoes';
 import { getSession } from '@/data/me/session';
 import { formatList } from '@/lib/formatList';
+import { formatPeople } from '@/lib/formatPeople';
 import type { EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
 
@@ -31,7 +32,7 @@ const formatGoingSentence = (live: WhoGoes): string => {
 	const others = live.going - names.length;
 
 	if (names.length === 0) {
-		return live.going === 1 ? '1 persoon gaat' : `${live.going} mensen gaan`;
+		return `${formatPeople(live.going)} ${live.going === 1 ? 'gaat' : 'gaan'}`;
 	}
 
 	if (others === 0) {

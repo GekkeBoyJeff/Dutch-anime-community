@@ -17,6 +17,7 @@ import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useLeaveGuard } from '@/hooks/useLeaveGuard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/members/getFirstName';
 import { CLOSING_NAME, fillClosing, summarizeClosing } from '@/lib/messages/fillClosing';
 import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
@@ -30,6 +31,7 @@ import type { MediaProps } from '@/materials/basics/Media/Media';
 import Stack from '@/materials/basics/Stack/Stack';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
+import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import MailBanner, { MAIL_BANNER } from '@/materials/dashboard/messages/MailBanner/MailBanner';
@@ -81,16 +83,9 @@ const describeOwnClosingCount = (count: number) => {
 		};
 	}
 
-	if (count === 1) {
-		return {
-			count: '1 persoon',
-			rest: 'heeft bij Alleen jij een eigen afsluiting.',
-		};
-	}
-
 	return {
-		count: `${count} mensen`,
-		rest: 'hebben bij Alleen jij een eigen afsluiting.',
+		count: formatPeople(count),
+		rest: `${count === 1 ? 'heeft' : 'hebben'} bij Alleen jij een eigen afsluiting.`,
 	};
 };
 
@@ -112,21 +107,10 @@ const OwnClosingCount = ({ members }: OwnClosingCountProps) => {
 
 	return (
 		<div className="mail-closing-count">
-			{members.length > 0 && (
-				<span
-					className="mail-closing-count-faces"
-					aria-hidden="true"
-				>
-					{members.slice(0, 3).map((member) => (
-						<Avatar
-							key={member.id}
-							src={member.avatar_url || undefined}
-							name={member.name}
-							size={24}
-						/>
-					))}
-				</span>
-			)}
+			<AvatarStack
+				items={members.slice(0, 3).map((member) => ({ src: member.avatar_url || undefined }))}
+				size={24}
+			/>
 			<p className="body is-small mail-closing-count-text">
 				<strong>{count}</strong>
 				{` ${rest}`}

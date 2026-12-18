@@ -7,7 +7,7 @@
 import type { LoadedConEdition } from '@/data/events/conEdition';
 import { buildEventPageUrl, buildMyBlocksUrl } from '@/lib/events/buildEventUrls';
 import type { OwnShift } from '@/lib/events/calculateRoster';
-import { formatDaysUntil, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { formatDateTitle, formatDaysUntil, formatTimeSpan } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import ConPracticalRow from '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow';
@@ -33,7 +33,6 @@ const NextShiftCard = ({
 }: NextShiftCardProps) => {
 	const { edition, shift } = upcoming;
 	const { loaded, settings } = edition;
-	const weekday = formatWeekday(shift.day, true);
 
 	const daysUntil = formatDaysUntil(shift.day.day, now);
 
@@ -48,9 +47,9 @@ const NextShiftCard = ({
 				className="next-shift-card-surface"
 				data-colorset="primary"
 			>
-				<p className="body is-small next-shift-card-label">{`${daysUntil.charAt(0).toUpperCase()}${daysUntil.slice(1)}`}</p>
+				<p className="body is-small next-shift-card-label">{daysUntil}</p>
 				<Title
-					value={`${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${formatTimeSpan(shift.startsAt, shift.endsAt)}`}
+					value={`${formatDateTitle(shift.day.date, 'shortWeekday')} ${formatTimeSpan(shift.startsAt, shift.endsAt)}`}
 					size={2}
 					element="p"
 				/>

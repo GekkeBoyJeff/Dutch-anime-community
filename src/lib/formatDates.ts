@@ -7,6 +7,7 @@
 // "Gisteren 18:02"; formatTimeOfDay(item.starts_at) → "9:40".
 
 import type { ConEditionDay } from '@/data/events/conEdition';
+import { capitalize } from '@/lib/capitalize';
 
 const TIME_ZONE = 'Europe/Amsterdam';
 
@@ -146,6 +147,9 @@ export const formatDate = (value: Date | string, shape: DateShape): string => (
 		.replaceAll('.', '')
 );
 
+// The same at the start of a line or as a label: "Zaterdag 21 nov".
+export const formatDateTitle = (value: Date | string, shape: DateShape): string => capitalize(formatDate(value, shape));
+
 // The day in the Netherlands as the database writes a date ("2026-03-05"), to compare days: the Swedish locale writes
 // dates that way.
 export const getDutchDay = (value: Date | string): string => new Date(value).toLocaleDateString('sv-SE', { timeZone: TIME_ZONE });
@@ -255,9 +259,6 @@ export const formatWhen = (value: Date | string, look: WhenLook): string => {
 	return look === 'dayTime' ? `${formatShortDay(value)}, ${time}` : formatShortDay(value);
 };
 
-// "Zaterdag" from "zaterdag": the start of a line or a label.
-const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-
 // A moment on the last day of something: an end in the night belongs to the day before it, so a con that closes on
 // Sunday at 1:00 has Saturday as its last day, but something that starts in that night ends on the day it starts.
 // Written out as a day, never as a time.
@@ -352,11 +353,4 @@ export const formatTimeSpan = (startsAt: Date, endsAt: Date): string => `${forma
 export const formatTimeOfDay = (time: string): string => `${Number(time.slice(0, 2))}${time.slice(2, 5)}`;
 
 // "Zaterdag 21 nov".
-export const formatDayTitle = (day: ConEditionDay): string => capitalize(formatDate(day.date, 'weekdayShortDay'));
-
-// "Zaterdag" or, with isShort, "za".
-export const formatWeekday = (day: ConEditionDay, isShort = false): string => {
-	const weekday = formatDate(day.date, 'weekday');
-
-	return isShort ? weekday.slice(0, 2) : capitalize(weekday);
-};
+export const formatDayTitle = (day: ConEditionDay): string => formatDateTitle(day.date, 'weekdayShortDay');

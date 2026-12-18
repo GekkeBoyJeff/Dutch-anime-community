@@ -15,8 +15,8 @@ import { getRoleLabel, INTERNAL_ROLES } from '@/lib/access/internalRoles';
 import type { InternalRole, RoleKey } from '@/lib/access/internalRoles';
 import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
 import type { ModuleKey, Rank } from '@/lib/dashboardModules';
-import { formatCount } from '@/lib/formatCount';
 import { formatList } from '@/lib/formatList';
+import { formatPeople } from '@/lib/formatPeople';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import type { AuditLogItem } from '@/materials/dashboard/access/AuditLogTable/AuditLogTable';
 import type { RoleHolder } from '@/materials/dashboard/access/InternalRolesPage/InternalRolesPage';
@@ -33,11 +33,7 @@ const isInternalRole = (key: string): key is InternalRole => INTERNAL_ROLES.some
 
 // "1 persoon", "24 mensen", "4.512 mensen", or "Nog niemand".
 const formatPeopleCount = (count: number): string => {
-	if (count === 0) {
-		return 'Nog niemand';
-	}
-
-	return count === 1 ? '1 persoon' : `${formatCount(count)} mensen`;
+	return count === 0 ? 'Nog niemand' : formatPeople(count);
 };
 
 // The cells of one role, one per module.

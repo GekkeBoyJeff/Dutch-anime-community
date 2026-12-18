@@ -60,6 +60,10 @@
 					.event-list-date-weekday {
 						color: $color-tertiary;
 						@include type(small);
+
+						&::first-letter {
+							text-transform: uppercase;
+						}
 					}
 				}
 

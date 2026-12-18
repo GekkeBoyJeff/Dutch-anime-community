@@ -6,14 +6,13 @@
 // Use: <Alert {...buildRosterNotice(edition, contactName)} />
 
 import type { ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
+import { capitalize } from '@/lib/capitalize';
 import { buildStaffDay } from '@/lib/events/calculateRoster';
 import { formatSignupDeadline } from '@/lib/events/formatSignupDeadline';
-import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { formatDate, formatTimeSpan } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
 import type { AlertProps } from '@/materials/basics/Alert/Alert';
-
-const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 // "zondag 14:00 – 16:00" for a request.
 const formatRequestTime = (request: ConEditionWithdrawal): string => {
@@ -30,7 +29,7 @@ const listOwnStretches = (edition: LoadedConEdition, blockIds?: Set<number>): st
 		blocks,
 	});
 
-	return stretches.map((stretch) => `${formatWeekday(day).toLowerCase()} ${formatTimeSpan(stretch.startsAt, stretch.endsAt)}`);
+	return stretches.map((stretch) => `${formatDate(day.date, 'weekday')} ${formatTimeSpan(stretch.startsAt, stretch.endsAt)}`);
 });
 
 // What the event team answered: yes, and they are out of the block, or no, with its own line.

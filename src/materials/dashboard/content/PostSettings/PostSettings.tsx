@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 
+import { buildEventItems } from '@/lib/events/buildEventItems';
 import { getFileName } from '@/lib/getFileName';
 import { getInitials } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -58,18 +59,6 @@ const parseCents = (typed: string): number => {
 
 	return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) : 0;
 };
-
-// The choices of an event field: "Geen evenement" first, then every event with its days.
-const buildEventItems = (events: EventOption[]): SelectOption[] => [
-	{
-		value: '',
-		label: 'Geen evenement',
-	},
-	...events.map((event) => ({
-		value: String(event.id),
-		label: event.label,
-	})),
-];
 
 type PostFromCardProps = {
 	// The news post as it is in the editor.

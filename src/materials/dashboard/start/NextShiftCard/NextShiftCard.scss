@@ -20,6 +20,10 @@
 		.next-shift-card-label {
 			color: $status-warning-text;
 			font-weight: $weight-medium;
+
+			&::first-letter {
+				text-transform: uppercase;
+			}
 		}
 
 		.next-shift-card-actions {

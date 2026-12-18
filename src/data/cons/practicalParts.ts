@@ -7,9 +7,9 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { loadConsPeople } from '@/data/cons/consPeople';
-import type { ConsPerson } from '@/data/cons/consPeople';
 import { loadConventionDocuments } from '@/data/cons/documents';
 import type { ConventionDocument } from '@/data/cons/documents';
+import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { Fact } from '@/materials/components/FactList/FactList';
@@ -83,7 +83,7 @@ export type PracticalChange = {
 	// The member who made it. Defaults to none: a member who is gone.
 	memberId?: number;
 	// Their name. Defaults to none: a member who is gone.
-	person?: ConsPerson;
+	person?: Person;
 };
 
 // Praktisch of one edition under Evenementen, as its tab shows it.
@@ -92,7 +92,7 @@ export type LoadedEditionPractical = {
 	conventionName: string;
 	// Who at DAC keeps the contact with the con, for "Vragen over de con". Defaults to none: nobody, or a member who is
 	// gone.
-	contact?: ConsPerson;
+	contact?: Person;
 	// The parts this member reads, in their order: without Cons only those for the staff.
 	parts: LoadedPracticalPart[];
 	// The newest change among those parts. Defaults to none: no parts.
@@ -116,7 +116,7 @@ export const findLastChanged = (parts: LoadedPracticalPart[]): LoadedPracticalPa
 
 // That part's change with the name of who made it, from the names cons_people() gave; none for a convention without
 // parts.
-export const toPracticalChange = (part: LoadedPracticalPart | undefined, people: Map<number, ConsPerson>): PracticalChange | undefined => part && {
+export const toPracticalChange = (part: LoadedPracticalPart | undefined, people: Map<number, Person>): PracticalChange | undefined => part && {
 	at: part.updatedAt,
 	memberId: part.updatedById,
 	person: part.updatedById === undefined ? undefined : people.get(part.updatedById),

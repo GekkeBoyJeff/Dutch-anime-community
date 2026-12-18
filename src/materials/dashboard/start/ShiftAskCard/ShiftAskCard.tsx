@@ -6,7 +6,7 @@ import { useAnswerAsk, useReadAsk } from '@/data/events/conDay';
 import type { ConEditionBlock, ConEditionDay, LoadedConEdition, ShiftAsk } from '@/data/events/conEdition';
 import { buildStaffDay, countShortBy, getShiftChange, getStaffFace } from '@/lib/events/calculateRoster';
 import type { ShiftChange } from '@/lib/events/calculateRoster';
-import { formatDate, formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/formatDates';
+import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Button from '@/materials/basics/Button/Button';
@@ -93,7 +93,7 @@ const ShiftAskCard = ({
 	}
 
 	const isToday = day.day === getDutchDay(new Date());
-	const question = buildQuestion(getShiftChange(ownId, day, block), block, isToday ? 'vandaag' : formatWeekday(day).toLowerCase());
+	const question = buildQuestion(getShiftChange(ownId, day, block), block, isToday ? 'vandaag' : formatDate(day.date, 'weekday'));
 	const ownDay = buildStaffDay(edition, ownId, day);
 	const standing = edition.staff.filter((person) => block.staffIds.includes(person.id));
 	const shortBy = countShortBy(block, edition.settings);

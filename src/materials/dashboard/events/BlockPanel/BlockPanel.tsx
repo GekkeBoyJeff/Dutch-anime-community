@@ -6,9 +6,10 @@
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, LoadedConEdition } from '@/data/events/conEdition';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { capitalize } from '@/lib/capitalize';
 import { buildStaffDay, canStandInBlock, countShortBy, findOpenAsk, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
 import { formatNotified, formatToTell } from '@/lib/events/formatNotified';
-import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, formatTimeSpan } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Chip from '@/materials/components/Chip/Chip';
@@ -44,7 +45,7 @@ const describeCandidate = (edition: LoadedConEdition, person: ConEditionStaff, d
 	if (blocks.length > 0) {
 		words.push(`staat er ${text.toLowerCase()}`, isNext ? 'een blok langer' : '');
 	} else if (text === 'Nog niets') {
-		words.push(`nog niets op ${formatWeekday(day).toLowerCase()}`);
+		words.push(`nog niets op ${formatDate(day.date, 'weekday')}`);
 	} else {
 		words.push(text);
 	}
@@ -53,9 +54,7 @@ const describeCandidate = (edition: LoadedConEdition, person: ConEditionStaff, d
 		words.push(`“${note}”`);
 	}
 
-	const line = words.filter(Boolean).join(' · ');
-
-	return line.charAt(0).toUpperCase() + line.slice(1);
+	return capitalize(words.filter(Boolean).join(' · '));
 };
 
 // Who from the staff could stand in a block: those standing right before or after it first ("een blok langer"), then
@@ -93,7 +92,7 @@ const findAskObstacle = (edition: LoadedConEdition, person: ConEditionStaff, blo
 		return answer.canHelp === false ? 'Gevraagd · kan niet' : 'Gevraagd · nog geen antwoord';
 	}
 
-	return day.blocks.some((item) => item.staffIds.includes(person.id)) ? undefined : `Staat ${formatWeekday(day).toLowerCase()} niet op de con`;
+	return day.blocks.some((item) => item.staffIds.includes(person.id)) ? undefined : `Staat ${formatDate(day.date, 'weekday')} niet op de con`;
 };
 
 // What the panel says above the choices, on its button and under them, for each way and for who is ticked.
@@ -198,7 +197,7 @@ const BlockPanel = ({
 	return (
 		<SidePanel
 			className="block-panel"
-			title={`${formatWeekday(day)} ${formatTimeSpan(block.startsAt, block.endsAt)}`}
+			title={`${formatDateTitle(day.date, 'weekday')} ${formatTimeSpan(block.startsAt, block.endsAt)}`}
 			text={shortBy > 0
 				? `${standing.length} van min. ${settings.min_per_block} · nog ${shortBy} nodig`
 				: `${standing.length} van max. ${settings.max_per_block}`}

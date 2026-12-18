@@ -2,7 +2,7 @@
 // name, the rule that can skip it ("Alleen bij Ja op vraag 1"), and how many people it showed to. The results and the
 // survey's pdf both draw it.
 
-import { formatCount } from '@/lib/formatCount';
+import { formatPeople } from '@/lib/formatPeople';
 import { describeSurveyRule } from '@/lib/surveys/describeSurveyCondition';
 import { hasSurveyPageRule } from '@/lib/surveys/surveyPages';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
@@ -16,8 +16,6 @@ export type SurveyResultPageHeadProps = {
 	// Every page of the survey, for its rule.
 	pages: StoredSurveyPage[];
 };
-
-const describePeople = (count: number): string => (count === 1 ? '1 persoon' : `${formatCount(count)} mensen`);
 
 const SurveyResultPageHead = ({
 	item,
@@ -43,7 +41,7 @@ const SurveyResultPageHead = ({
 				isPill
 			/>
 		)}
-		<span className="survey-result-page-head-people">{describePeople(item.people)}</span>
+		<span className="survey-result-page-head-people">{formatPeople(item.people)}</span>
 	</div>
 );
 

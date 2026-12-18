@@ -10,7 +10,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { buildCountTag } from '@/lib/buildCountTag';
 import { buildPackingUrl } from '@/lib/events/buildEventUrls';
 import { countOwnPacking } from '@/lib/events/countOwnPacking';
-import { formatDate, formatWeekday } from '@/lib/formatDates';
+import { formatDate } from '@/lib/formatDates';
 import { buildOwnClaimUrl } from '@/lib/me/buildOwnUrls';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import Card from '@/materials/components/Card/Card';
@@ -42,7 +42,7 @@ const TodoCard = ({ edition }: TodoCardProps) => {
 					<ul>
 						{hasPacking && (
 							<ListItem
-								title={`Meenemen voor ${formatWeekday(firstDay).toLowerCase()}`}
+								title={`Meenemen voor ${formatDate(firstDay.date, 'weekday')}`}
 								sub={`${packing.packed} van ${packing.total} klaar`}
 								tag={buildCountTag(packing.total - packing.packed)}
 								url={buildPackingUrl(edition.loaded.event.id)}

@@ -8,7 +8,7 @@ import type { LoadedConEdition } from '@/data/events/conEdition';
 import { buildCountTag } from '@/lib/buildCountTag';
 import { buildEventPageUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
 import { buildStaffDay, countShortBy, findOpenAsk, findRosterGaps } from '@/lib/events/calculateRoster';
-import { countDaysAgo, formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { countDaysAgo, formatDate, formatDateTitle, formatTimeSpan } from '@/lib/formatDates';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 
 // When someone asked to get out of the roster: "vandaag", "gisteren" or "op 18 november".
@@ -71,7 +71,7 @@ export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): Keyed
 			key: `gap-${block.id}`,
 			title: 'Gat in het rooster',
 			sub: [
-				`${day ? formatWeekday(day) : ''} ${formatTimeSpan(block.startsAt, block.endsAt)}`,
+				`${day ? formatDateTitle(day.date, 'weekday') : ''} ${formatTimeSpan(block.startsAt, block.endsAt)}`,
 				`${shortBy} tekort`,
 				findOpenAsk(edition, block) && 'gevraagd, wacht op ja',
 			].filter(Boolean).join(' · '),

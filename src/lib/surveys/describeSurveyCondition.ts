@@ -15,6 +15,7 @@
 // answer.opened_by); listOpeningAnswers(question, followUp); describeSurveySkip(pages, question, counts);
 // describeSurveyFilters(pages, filters)
 
+import { capitalize, uncapitalize } from '@/lib/capitalize';
 import { formatCount } from '@/lib/formatCount';
 import { formatList } from '@/lib/formatList';
 import { isSurveyConditionMet } from '@/lib/surveys/findShownSurveyPages';
@@ -119,7 +120,7 @@ const describeRuleCondition = (condition: SurveyCondition, named: Map<string, Su
 	}
 
 	const words = describeSurveyCondition(target.question, condition);
-	const lowerWords = words.charAt(0).toLowerCase() + words.slice(1);
+	const lowerWords = uncapitalize(words);
 
 	if (wording === 'arrow') {
 		return lowerWords;
@@ -188,7 +189,7 @@ export const describeSurveyRule = (pages: StoredSurveyPage[], page: StoredSurvey
 		return `Alleen ${parts}`;
 	}
 
-	return parts.charAt(0).toUpperCase() + parts.slice(1);
+	return capitalize(parts);
 };
 
 // A page's rule in words as describeSurveyRule() says it, but from `before`, the version of the pages where it last

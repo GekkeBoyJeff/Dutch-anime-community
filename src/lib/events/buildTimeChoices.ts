@@ -5,7 +5,7 @@
 // Use: <Select items={buildTimeChoices('2027-12-11', { after: '10:00', value: '18:00' })} />
 
 import { addMinutes, getNextDay, isInNight, isLaterOnDay } from '@/lib/events/calculateConDay';
-import { formatDate } from '@/lib/formatDates';
+import { formatDateTitle } from '@/lib/formatDates';
 import type { SelectOption, SelectOptionGroup } from '@/materials/forms/Select/Select';
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -31,9 +31,7 @@ const getNightLabel = (day: string | undefined): string => {
 		return 'Na middernacht';
 	}
 
-	const weekday = formatDate(`${getNextDay(day)}T12:00:00Z`, 'weekday');
-
-	return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, na middernacht`;
+	return `${formatDateTitle(getNextDay(day), 'weekday')}, na middernacht`;
 };
 
 // `day` is the day of the con, as the database writes a date; undefined for an event that is no con.

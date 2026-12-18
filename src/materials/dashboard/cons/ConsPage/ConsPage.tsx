@@ -17,6 +17,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildConventionUrl } from '@/lib/cons/buildConsUrls';
 import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS, formatConventionActivities } from '@/lib/cons/conventionActivities';
 import type { ConventionActivity } from '@/lib/cons/conventionActivities';
+import { formatEditionCount } from '@/lib/cons/formatEditionCount';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { getFirstName } from '@/lib/members/getFirstName';
@@ -42,15 +43,6 @@ const formatNextEdition = (convention: ListedConvention): string | undefined => 
 	return nextEdition && `${nextEdition.name} · ${nextEdition.days}`;
 };
 
-// How many editions there were: "9 edities", "1 editie".
-const formatEditionCount = (convention: ListedConvention): string | undefined => {
-	if (convention.editionCount === 0) {
-		return undefined;
-	}
-
-	return convention.editionCount === 1 ? '1 editie' : `${convention.editionCount} edities`;
-};
-
 // Since when, under the count: "sinds 2023", or for one edition "in 2026".
 const formatFirstYear = (convention: ListedConvention): string => (
 	convention.editionCount === 1 ? `in ${convention.firstYear}` : `sinds ${convention.firstYear}`
@@ -60,7 +52,7 @@ const formatFirstYear = (convention: ListedConvention): string => (
 // and who keeps the contact. On a phone the lines under the name say what DAC does and where, then the next edition.
 const toConventionRow = (convention: ListedConvention): DataTableItem => {
 	const nextEdition = formatNextEdition(convention);
-	const editionCount = formatEditionCount(convention);
+	const editionCount = convention.editionCount === 0 ? undefined : formatEditionCount(convention.editionCount);
 
 	return {
 		id: convention.id,

@@ -25,7 +25,7 @@ import { filterModulesByKeys, getModuleAccess, hasEditAccess, isClosedToViewer }
 import { PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { findNextOwnShift } from '@/lib/events/calculateRoster';
 import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
-import { countDaysBetween, formatDate, formatWeekday } from '@/lib/formatDates';
+import { countDaysBetween, formatDate, formatDateTitle } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
@@ -138,7 +138,7 @@ const formatBackAgain = (edition: LoadedConEdition, today: ConEditionDay, now: D
 		return undefined;
 	}
 
-	const when = countDaysBetween(today.day, shift.day.day) === 1 ? 'morgen' : formatWeekday(shift.day).toLowerCase();
+	const when = countDaysBetween(today.day, shift.day.day) === 1 ? 'morgen' : formatDate(shift.day.date, 'weekday');
 
 	return `${when} weer om ${formatDate(shift.startsAt, 'time')}`;
 };
@@ -155,7 +155,7 @@ const formatNextOpening = (edition: LoadedConEdition, today: ConEditionDay): str
 		return undefined;
 	}
 
-	const when = countDaysBetween(today.day, nextDay.day) === 1 ? 'morgen' : formatWeekday(nextDay).toLowerCase();
+	const when = countDaysBetween(today.day, nextDay.day) === 1 ? 'morgen' : formatDate(nextDay.date, 'weekday');
 
 	return `${when} open van ${formatDate(opensAt, 'time')} tot ${formatDate(closesAt, 'time')}`;
 };
@@ -256,8 +256,7 @@ const buildQuietWeekActions = (wish: MembersWish | undefined, canEditEvents: boo
 // (getConDayHeader). The name comes from the member's card once it has loaded, which follows a new name at once; the
 // layout's only after reloading.
 const getStartHeader = (name: string, frame: StartFrame | undefined, viewer: StartViewer, now: Date): DashboardPageHeader => {
-	const weekdayDay = formatDate(now, 'weekdayDay');
-	const today = weekdayDay.charAt(0).toUpperCase() + weekdayDay.slice(1);
+	const today = formatDateTitle(now, 'weekdayDay');
 	const firstName = getFirstName(name);
 
 	if (frame?.conToday) {

@@ -6,6 +6,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import { capitalize } from '@/lib/capitalize';
 import { formatDate, formatDaysWithMonth, formatShortDay } from '@/lib/formatDates';
 import type { Enums } from '@/types/database.types';
 
@@ -100,7 +101,7 @@ const loadOwnBadges = async (): Promise<OwnBadges> => {
 			shortName: row.short_name,
 			shortYear,
 			tone: row.colour,
-			edition: edition ? `${edition.charAt(0).toUpperCase()}${edition.slice(1)} ${shortYear}` : year,
+			edition: edition ? `${capitalize(edition)} ${shortYear}` : year,
 			name: getBadgeName(row.short_name, edition),
 			scannedOn: formatShortDay(row.scanned_on),
 			scannedOnDate: row.scanned_on,

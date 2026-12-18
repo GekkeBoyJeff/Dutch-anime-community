@@ -53,7 +53,7 @@ const EditionStaffStep = ({
 		value: String(member.memberId),
 		label: member.name,
 	}));
-	const typedName = search.query.trim();
+	const typedName = search.field.query.trim();
 	const latestStaff = latest?.staff ?? [];
 	const others = value.filter((person) => !latestStaff.some((item) => isSamePerson(item, person)));
 	const nameOnly = { name: typedName };
@@ -71,8 +71,8 @@ const EditionStaffStep = ({
 				placeholder="Zoek een lid, of typ een naam"
 				aria-label="Zoek een lid, of typ een naam"
 				maxLength={100}
-				value={search.query}
-				onChange={(change) => search.changeQuery(change.target.value)}
+				value={search.field.query}
+				onChange={(change) => search.field.onQueryChange(change.target.value)}
 			/>
 
 			{typedName === '' && latest && latestStaff.length > 0 && (
@@ -107,13 +107,13 @@ const EditionStaffStep = ({
 
 			{typedName !== '' && (
 				<>
-					{search.status === 'failed' && (
+					{search.field.status === 'failed' && (
 						<InlineError
 							text="De leden zijn niet geladen."
-							onRetry={search.retry}
+							onRetry={search.field.onRetry}
 						/>
 					)}
-					{search.status === 'none' && <p className="body is-small edition-staff-step-note">Geen lid met deze naam.</p>}
+					{search.field.status === 'none' && <p className="body is-small edition-staff-step-note">Geen lid met deze naam.</p>}
 					{search.rows.length > 0 && (
 						<div className="edition-staff-step-list">
 							<p className="body is-caption edition-staff-step-note">Leden</p>

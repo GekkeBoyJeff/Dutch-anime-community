@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadInPages } from '@/data/loadInPages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { formatPeople } from '@/lib/formatPeople';
 import { buildSurveyAnswersUrl } from '@/lib/surveys/buildSurveyUrls';
 import { describeOpeningAnswer, describeSurveySkip, listOpeningAnswers } from '@/lib/surveys/describeSurveyCondition';
 import { describeFillMode } from '@/lib/surveys/fillModes';
@@ -593,7 +594,6 @@ export const loadSurveyAudiences = async (eventId: number | null): Promise<SendS
 		description: 'Iedereen',
 		icon: 'users',
 	};
-	const describeStaff = (count: number) => (count === 1 ? '1 persoon' : `${count} mensen`);
 
 	if (eventId === null) {
 		const { data: staffCount } = await supabase.rpc('count_staff').throwOnError();
@@ -609,7 +609,7 @@ export const loadSurveyAudiences = async (eventId: number | null): Promise<SendS
 			{
 				value: 'staff',
 				label: SURVEY_AUDIENCE_LABELS.staff,
-				description: describeStaff(staffCount),
+				description: formatPeople(staffCount),
 				icon: 'users',
 			},
 		];
@@ -631,7 +631,7 @@ export const loadSurveyAudiences = async (eventId: number | null): Promise<SendS
 		{
 			value: 'con_staff',
 			label: SURVEY_AUDIENCE_LABELS.con_staff,
-			description: describeStaff(staffResult.data),
+			description: formatPeople(staffResult.data),
 			icon: 'users',
 		},
 	];

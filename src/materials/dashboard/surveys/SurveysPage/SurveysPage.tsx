@@ -10,8 +10,9 @@ import { useState } from 'react';
 
 import { surveysQuery, useCreateSurvey } from '@/data/surveys/surveys';
 import type { LoadedSurvey } from '@/data/surveys/surveys';
-import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, parseDutchDateTime } from '@/lib/formatDates';
 import { buildSurveyEditorUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
+import { formatAnswerCount } from '@/lib/surveys/formatAnswerCount';
 import { getSurveyStatusTag } from '@/lib/surveys/surveyStatus';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -30,9 +31,7 @@ const formatClosingDay = (closesOn: string): string => {
 	const daysAway = (day.getTime() - Date.now()) / MILLISECONDS_PER_DAY;
 
 	if (daysAway >= 0 && daysAway < 6) {
-		const weekday = formatDate(day, 'weekday');
-
-		return weekday.charAt(0).toUpperCase() + weekday.slice(1);
+		return formatDateTitle(day, 'weekday');
 	}
 
 	return formatDate(day, 'shortDay');
@@ -51,7 +50,7 @@ const toSurveyRow = (survey: Tables<'surveys'>): DataTableItem => {
 				kind: 'title',
 				value: survey.title,
 				url: survey.status === 'draft' ? buildSurveyEditorUrl(survey.id) : buildSurveyPageUrl(survey.id),
-				summary: `${survey.response_count} antwoorden · ${closingDay}`,
+				summary: `${formatAnswerCount(survey.response_count)} · ${closingDay}`,
 			},
 			{
 				kind: 'tag',

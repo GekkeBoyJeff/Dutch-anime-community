@@ -4,7 +4,7 @@
 import { useState } from 'react';
 
 import { useWriteConventionAgreement } from '@/data/cons/agreements';
-import type { ConsPerson } from '@/data/cons/consPeople';
+import type { Person } from '@/data/loadPeople';
 import { formatWhen } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -17,7 +17,7 @@ export type ConventionAgreement = {
 	text: string;
 	createdAt: string;
 	// Who wrote it down. Defaults to none: a member who is gone.
-	writer?: ConsPerson;
+	writer?: Person;
 };
 
 export type ConventionAgreementsProps = {

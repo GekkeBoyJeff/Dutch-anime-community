@@ -20,12 +20,14 @@ export type NumberTileChange = {
 	tone?: NumberTileTone;
 };
 
-export type NumberTileProps = Pick<CountUpProps, 'format'> & {
+export type NumberTileProps = {
 	// What the number counts ("Leden"), above it. Defaults to none: the small white tile, which says it in `context`.
 	label?: string;
 	// The number, which counts up as CountUp does, written by `format`; or a text that is no single number ("4 van 6",
 	// "za 12 dec").
 	value: number | string;
+	// Writes the number, such as formatEuros for cents (see CountUp). Defaults to a plain count.
+	format?: CountUpProps['format'];
 	// How the number changed, in a pill beside it. Defaults to none.
 	change?: NumberTileChange;
 	// One line under the number that says more ("Samen € 97,75"), or without a label what it counts ("kaarten

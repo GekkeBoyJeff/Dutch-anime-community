@@ -7,11 +7,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import type { ContentPerson } from '@/data/content/contentPeople';
 import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { postQuery, usePostAutosave, usePublishPost } from '@/data/content/posts';
 import type { LoadedPost, PostDraft } from '@/data/content/posts';
 import { loadThanks } from '@/data/content/thanks';
+import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import { buildPostPreviewUrl, buildPostSitePath, POSTS_URL } from '@/lib/content/buildContentUrls';
@@ -190,7 +190,7 @@ type PostThanksNamesProps = {
 	// The thank-you post as it is in the editor.
 	post: Tables<'posts'>;
 	// The staff of its event, for their faces.
-	staff: ContentPerson[];
+	staff: Person[];
 	// Whether names can be switched on and off and added.
 	canEdit: boolean;
 	// Called with the changed fields of the post.
@@ -304,7 +304,7 @@ type PostThanksSectionProps = {
 	// The name of its event, or "het evenement" while none is chosen.
 	eventName: string;
 	// The staff of its event, for their faces.
-	staff: ContentPerson[];
+	staff: Person[];
 	// Whether the photos and names can be changed.
 	canEdit: boolean;
 	// Called with the changed fields of the post.
@@ -411,7 +411,7 @@ const PostThanksSection = ({
 
 type PostAuthorProps = {
 	// Who wrote the post: until it is published, the signed-in member. Defaults to none.
-	author?: ContentPerson;
+	author?: Person;
 };
 
 // "Geschreven door" under the post, with the face of who wrote it; the site fills it in when the post is published.
@@ -509,7 +509,7 @@ const PostPage = () => {
 	const [postDraft, setPostDraft] = useState<Tables<'posts'>>();
 	const [partnershipDraft, setPartnershipDraft] = useState<PartnershipDraft | null>();
 	// The staff of an event chosen on this visit, instead of the staff the post was loaded with.
-	const [chosenStaff, setChosenStaff] = useState<ContentPerson[]>();
+	const [chosenStaff, setChosenStaff] = useState<Person[]>();
 	// Which photo Media is open for: the large photo at the top, or one more for the photos of a thank-you post.
 	const [pickingPhotoFor, setPickingPhotoFor] = useState<'cover' | 'thanks'>();
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);

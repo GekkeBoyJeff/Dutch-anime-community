@@ -2,6 +2,7 @@
 // (their yellow and red warns, a ban), their details from Discord, and their whole history.
 
 import type { Dossier, DossierWarn } from '@/data/members/dossier';
+import { uncapitalize } from '@/lib/capitalize';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { getStandingTag } from '@/lib/members/getStanding';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -40,7 +41,7 @@ const MemberOverviewTab = ({
 					text={[
 						standingBan.isAlsoInDiscord ? 'In Discord' : 'Alleen in het dashboard',
 						standingBan.bannedBy && `door ${standingBan.bannedBy}`,
-						standingBan.reason.charAt(0).toLowerCase() + standingBan.reason.slice(1),
+						uncapitalize(standingBan.reason),
 					].filter(Boolean).join(' · ')}
 				/>
 			)}

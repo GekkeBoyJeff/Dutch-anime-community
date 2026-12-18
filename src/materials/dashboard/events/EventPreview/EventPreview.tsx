@@ -9,7 +9,7 @@ import { getEventPlaceholder } from '@/lib/events/eventKinds';
 import { formatConDays } from '@/lib/events/formatConDays';
 import { formatContribution } from '@/lib/events/formatContribution';
 import { getStoredAgeNote } from '@/lib/events/getStoredAgeNote';
-import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, parseDutchDateTime } from '@/lib/formatDates';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
@@ -73,11 +73,11 @@ const EventPreview = ({
 	const startsAt = draft.date ? parseDutchDateTime(`${draft.date}T${draft.startTime || '00:00'}`) : undefined;
 	// The start time as the site writes it ("9:30"), once the day is filled in too.
 	const startTime = startsAt && draft.startTime ? formatDate(startsAt, 'time') : '';
-	const startDay = startsAt ? formatDate(startsAt, 'weekdayDay') : '';
+	const startDay = startsAt && formatDateTitle(startsAt, 'weekdayDay');
 	// "Zondag 6 december · 14:30", or the days of a con: "za 11 – zo 12 december".
 	const when = conDraft
 		? formatConDays(conDraft.days) ?? 'Nog geen datum'
-		: [startDay.charAt(0).toUpperCase() + startDay.slice(1), startTime].filter(Boolean).join(' · ');
+		: [startDay, startTime].filter(Boolean).join(' · ');
 	const limit = draft.hasLimit ? draft.limit : null;
 	const where = [
 		draft.place,

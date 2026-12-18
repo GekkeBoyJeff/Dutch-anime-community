@@ -15,6 +15,7 @@ import { getSupabase } from '@/data/supabase';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/cons/buildConsUrls';
 import { formatConventionActivities } from '@/lib/cons/conventionActivities';
+import { formatEditionCount } from '@/lib/cons/formatEditionCount';
 import { getEditionName } from '@/lib/cons/getEditionName';
 import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
@@ -158,7 +159,7 @@ const loadContactCounts = async (conventionIds: number[]): Promise<Map<number, n
 // who at DAC keeps the contact and how many people at the con it has.
 const toConventionResult = (convention: ListedConvention, contactCount: number): SearchResult => {
 	const activities = formatConventionActivities(convention.activities);
-	const editionCount = convention.editionCount === 1 ? '1 editie' : `${convention.editionCount} edities`;
+	const editionCount = formatEditionCount(convention.editionCount);
 	const url = buildConventionUrl(convention.id);
 	const facts = [
 		{

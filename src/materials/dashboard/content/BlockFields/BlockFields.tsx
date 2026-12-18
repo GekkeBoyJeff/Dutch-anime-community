@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { moveItem, useDragOrder } from '@/hooks/useDragOrder';
+import { capitalize } from '@/lib/capitalize';
 import { classNames } from '@/lib/classNames';
 import { getBlockDefinition } from '@/lib/content/blockDefinitions';
 import { COLORSET_NAMES, SECTION_COLORSETS } from '@/lib/content/blockEditor';
@@ -70,9 +71,6 @@ const FOCUS_MARK_TIME = 1200;
 
 // What an empty address field shows, so the hint under every address need not say it.
 const ADDRESS_PLACEHOLDER = '/agenda of https://…';
-
-// "Bedrag" for the noun "bedrag": a word at the start of a line.
-const capitalize = (word: string): string => `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
 
 type AddressFieldProps = {
 	// The name above the field.

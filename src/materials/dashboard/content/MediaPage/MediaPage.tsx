@@ -12,6 +12,7 @@ import { MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaWithEventsQuery, useRemoveMedia,
 import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { buildEventItems } from '@/lib/events/buildEventItems';
 import { formatWhen } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
@@ -31,18 +32,6 @@ import Select from '@/materials/forms/Select/Select';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Tables } from '@/types/database.types';
-
-// The choices of an event field: "Geen evenement" first, then every event by its name, newest first.
-const buildEventItems = (events: Map<number, string>): SelectOption[] => [
-	{
-		value: '',
-		label: 'Geen evenement',
-	},
-	...[...events].map(([id, name]) => ({
-		value: String(id),
-		label: name,
-	})),
-];
 
 type MediaUploadCardProps = {
 	// The choices of the event field.
@@ -336,7 +325,10 @@ const MediaPage = () => {
 				failedText="Media is niet geladen."
 			>
 				{(loaded) => {
-					const eventItems = buildEventItems(loaded.events);
+					const eventItems = buildEventItems([...loaded.events].map(([id, label]) => ({
+						id,
+						label,
+					})));
 
 					return (
 						<>

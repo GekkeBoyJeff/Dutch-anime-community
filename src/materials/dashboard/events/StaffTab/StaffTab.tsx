@@ -11,7 +11,7 @@ import { RANK_LABELS } from '@/lib/dashboardModules';
 import { buildStaffDay } from '@/lib/events/calculateRoster';
 import type { StaffDay } from '@/lib/events/calculateRoster';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
-import { formatDayTitle, formatWeekday } from '@/lib/formatDates';
+import { formatDate, formatDayTitle } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import { matchesSearch } from '@/lib/matchesSearch';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -55,7 +55,7 @@ const findOnlyDay = (edition: LoadedConEdition, person: ConEditionStaff): string
 	const [onlyDay] = comingDays;
 
 	if (onlyDay && edition.days.length > 1 && comingDays.length === 1 && offCount === edition.days.length - 1) {
-		return `Alleen ${formatWeekday(onlyDay).toLowerCase()}`;
+		return `Alleen ${formatDate(onlyDay.date, 'weekday')}`;
 	}
 
 	return undefined;
@@ -196,7 +196,7 @@ const StaffList = ({
 							key={day.id}
 							className="staff-tab-day"
 						>
-							<span className="staff-tab-day-label body is-caption">{formatWeekday(day, true)}</span>
+							<span className="staff-tab-day-label body is-caption">{formatDate(day.date, 'shortWeekday')}</span>
 							<span className="staff-tab-day-text">
 								<span className={classNames('body is-small staff-tab-day-value', perDay.blocks.length === 0 && 'is-secondary')}>{perDay.text}</span>
 								{perDay.blocks.length > 0 && <span className="body is-caption staff-tab-day-count">{formatBlockCount(perDay.blocks.length)}</span>}

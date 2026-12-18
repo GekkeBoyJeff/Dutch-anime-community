@@ -19,10 +19,11 @@ import { classNames } from '@/lib/classNames';
 import { MEDIA_URL } from '@/lib/content/buildContentUrls';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { getConDayHours } from '@/lib/events/calculateConDay';
-import { formatDate, formatWeekday, getDutchMoment } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, getDutchMoment } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { notify } from '@/lib/notify';
 import { buildSurveyEditorUrl } from '@/lib/surveys/buildSurveyUrls';
+import { formatAnswerCount } from '@/lib/surveys/formatAnswerCount';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
@@ -141,14 +142,12 @@ const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenCon
 	const remaining: KeyedListItem[] = [];
 
 	if (survey && survey.status !== 'draft' && canOpenContent) {
-		const answersWord = survey.response_count === 1 ? 'antwoord' : 'antwoorden';
-
 		remaining.push({
 			key: 'survey',
 			title: 'Enquête',
 			sub: numbers.isSurveyOpen
 				? `Loopt tot ${formatDate(survey.closes_on, 'weekdayShortDay')}`
-				: `Gesloten · ${survey.response_count} ${answersWord}`,
+				: `Gesloten · ${formatAnswerCount(survey.response_count)}`,
 			url: buildEventPageUrl(eventId, 'enquete'),
 		});
 	} else if (survey && canEditContent) {
@@ -212,7 +211,7 @@ const ScansPerHourCard = ({
 	return (
 		<Card
 			variant="outline"
-			title={`Drukste uren${day ? ` · ${formatWeekday(day).toLowerCase()}` : ''}`}
+			title={`Drukste uren${day ? ` · ${formatDate(day.date, 'weekday')}` : ''}`}
 		>
 			{days.length > 1 && (
 				<SegmentedControl
@@ -221,7 +220,7 @@ const ScansPerHourCard = ({
 					onValueChange={(value) => setDayIndex(Number(value))}
 					items={days.map((item, index) => ({
 						value: String(index),
-						label: formatWeekday(item, true).charAt(0).toUpperCase() + formatWeekday(item, true).slice(1),
+						label: formatDateTitle(item.date, 'shortWeekday'),
 					}))}
 				/>
 			)}

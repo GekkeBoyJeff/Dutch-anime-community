@@ -148,15 +148,6 @@
 				background-color: transparent;
 			}
 
-			.mail-closing-count-faces {
-				display: flex;
-				flex: none;
-
-				.avatar + .avatar {
-					margin-inline-start: calc(-1 * #{spacing(s)});
-				}
-			}
-
 			.mail-closing-count-text {
 				color: $color-secondary;
 

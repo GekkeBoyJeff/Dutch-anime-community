@@ -6,7 +6,7 @@
 // Use: const programme = orderProgramme(data); formatProgrammeTime(item, true)
 
 import { getDayOrder } from '@/lib/events/calculateConDay';
-import { formatDate, formatTimeOfDay } from '@/lib/formatDates';
+import { formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
 
 // What tells when a part is: its day, or null for an event that is no con and for a part that is on every day, and its
 // time of day as a time column holds it ("13:00:00").
@@ -31,7 +31,5 @@ export const formatProgrammeTime = ({ day, starts_at: startsAt }: ProgrammeTime,
 		return time;
 	}
 
-	const weekday = formatDate(`${day}T12:00:00Z`, 'shortWeekday');
-
-	return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${time}`;
+	return `${formatDateTitle(day, 'shortWeekday')} ${time}`;
 };
