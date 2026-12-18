@@ -126,7 +126,7 @@ type ShiftCardProps = {
 	now: Date;
 };
 
-// The viewer's shift on yellow: when it starts or how long it still runs, its times, where, who stands with them, and
+// The viewer's shift on light yellow: when it starts or how long it still runs, its times, where, who stands with them, and
 // for a con that is an edition of a convention the way to its "Praktisch" ("Goed om te weten").
 const ShiftCard = ({
 	edition,
@@ -140,7 +140,7 @@ const ShiftCard = ({
 	return (
 		<section
 			className="con-day-shift"
-			data-colorset="yellow"
+			data-colorset="primary"
 		>
 			<p className="body is-small con-day-shift-label">{formatShiftLabel(shift, today, now)}</p>
 			<Title
