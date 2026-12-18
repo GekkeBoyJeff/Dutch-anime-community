@@ -47,8 +47,8 @@ export type InboxSummary = {
 	action?: ButtonProps;
 };
 
-// A new mail being written: shown in the place of the open conversation while `open`; while not, it stays as written,
-// out of sight, until it is sent or thrown away.
+// A new mail being written: in the place of the open conversation while `open`; while not, it stays as written, out of
+// sight, until it is sent or thrown away.
 export type InboxNewMail = MessageComposerProps & {
 	open: boolean;
 };
@@ -73,7 +73,7 @@ export type MessageInboxProps = {
 	items: MessageRow[];
 	// The conversation open beside the list, whose row the list marks on a computer. Defaults to none.
 	openId?: number;
-	// Whether the address opens a conversation (?id=): a phone and a tablet then show only that one.
+	// Whether a conversation in the address (?id=) or a new mail is open: a phone and a tablet then show only that one.
 	hasOpen: boolean;
 	// The page of the inbox, where a conversation opens with ?id=.
 	pageUrl: string;
@@ -82,20 +82,6 @@ export type MessageInboxProps = {
 	// A new mail being written, in the place of the open conversation while it is open. Defaults to none.
 	newMail?: InboxNewMail;
 };
-
-// The new mail in the place of the conversation, kept out of sight while it is not open.
-const InboxNewMailPane = ({
-	open,
-	...composer
-}: InboxNewMail) => (
-	<div className={classNames('message-inbox-new-mail', !open && 'is-hidden')}>
-		<MessageComposer
-			{...composer}
-			variant="new"
-			open={open}
-		/>
-	</div>
-);
 
 // The card of what the search narrowed the list to: its icon in a tile, its name and addresses, and the button under it.
 const InboxSummaryCard = ({
@@ -265,7 +251,12 @@ const MessageInbox = ({
 						}}
 						className="message-inbox-open"
 					>
-						{newMail && <InboxNewMailPane {...newMail} />}
+						{newMail && (
+							<MessageComposer
+								{...newMail}
+								variant="new"
+							/>
+						)}
 						{!newMail?.open && conversation && (
 							<MessageConversation
 								key={openId}
