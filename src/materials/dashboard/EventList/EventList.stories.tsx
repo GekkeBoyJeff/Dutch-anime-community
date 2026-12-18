@@ -11,7 +11,7 @@ const meta: Meta<typeof EventList> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'Events in the dashboard: a timeline per month with the date beside each event, or short rows with a `DateTile` for what has been and for Jij. The page says what each row tells about who comes.',
+				component: 'Events in the dashboard, each a cream block: a timeline per month with the day above its events (on a phone short rows with the date beside them), or short rows with the date in words for what has been and for Start. The page says what each block tells about who comes.',
 			},
 		},
 	},
@@ -111,6 +111,7 @@ export const Rows: Story = {
 				startsAt: '2026-11-29T13:00:00+01:00',
 				endsAt: '2026-11-29T18:00:00+01:00',
 				place: 'Den Haag',
+				photoUrl: '/media/spelletjesmiddag.webp',
 				status: {
 					text: 'Je bent aangemeld',
 					tone: 'good',
