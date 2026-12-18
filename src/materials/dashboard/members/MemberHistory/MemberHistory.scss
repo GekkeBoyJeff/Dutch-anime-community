@@ -1,6 +1,10 @@
 .member-history {
 	.segmented-control {
 		align-self: flex-start;
+
+		@include bp(tablet, true) {
+			display: none;
+		}
 	}
 
 	.member-history-empty {
@@ -16,7 +20,7 @@
 			display: flex;
 			align-items: flex-start;
 			gap: spacing(l);
-			padding-block-end: spacing(xl);
+			padding-block-end: spacing(l);
 
 			&:not(:last-child)::before {
 				content: '';
@@ -76,6 +80,7 @@
 				min-inline-size: 0;
 
 				.member-history-title {
+					@include type(small);
 					font-weight: $weight-medium;
 				}
 
