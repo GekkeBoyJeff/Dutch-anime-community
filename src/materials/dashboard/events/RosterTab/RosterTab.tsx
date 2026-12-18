@@ -35,9 +35,9 @@ import Modal from '@/materials/components/Modal/Modal';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import BlockPanel from '@/materials/dashboard/events/BlockPanel/BlockPanel';
 import type { BlockPanelWay } from '@/materials/dashboard/events/BlockPanel/BlockPanel';
-import RosterPanel from '@/materials/dashboard/events/RosterPanel/RosterPanel';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -113,6 +113,7 @@ const RequestPanel = ({
 	onDecide,
 	onClose,
 }: RequestPanelProps) => {
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [answer, setAnswer] = useState('');
 	const { days, staff } = edition;
 	const blocks = days.flatMap((day) => day.blocks);
@@ -125,7 +126,7 @@ const RequestPanel = ({
 	const span = `${day ? formatWeekday(day) : ''} ${formatTimeSpan(startsAt, endsAt)}`;
 
 	return (
-		<RosterPanel
+		<SidePanel
 			title={`${person?.name ?? 'Iemand'} kan toch niet`}
 			text={`${span} · ${formatWhen(request.created_at, 'dayTime').toLowerCase()}`}
 			tag={{
@@ -141,6 +142,7 @@ const RequestPanel = ({
 				disabled: isPending,
 				onClick: () => onDecide(false, answer),
 			}}
+			isSheet={isPhone}
 			onClose={onClose}
 		>
 			{request.reason && <Quote text={request.reason} />}
@@ -159,7 +161,7 @@ const RequestPanel = ({
 					onChange={(change) => setAnswer(change.target.value)}
 				/>
 			</Field>
-		</RosterPanel>
+		</SidePanel>
 	);
 };
 

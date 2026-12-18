@@ -10,7 +10,9 @@ import { useState } from 'react';
 import { claimsQuery, loadReceiptUrl, useApproveClaim, usePayClaims, useRejectClaim } from '@/data/money/claims';
 import type { MoneyClaim } from '@/data/money/claims';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
+import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { formatList } from '@/lib/formatList';
@@ -286,6 +288,7 @@ const PayClaimsDialog = ({
 // (ClaimsPrint) or marked paid.
 const ClaimsPage = () => {
 	const { own } = useDashboard();
+	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
 	const loadedClaims = useQuery(claimsQuery());
 	const approveClaim = useApproveClaim();
 	const payClaims = usePayClaims();
@@ -302,7 +305,9 @@ const ClaimsPage = () => {
 	const claims = loadedClaims.data?.claims ?? [];
 	const people = loadedClaims.data?.people ?? new Map<number, MoneyPerson>();
 	const inTab = claims.filter((claim) => claim.status === tab);
-	const selected = inTab.find((claim) => claim.id === selectedId) ?? (tab === 'open' ? inTab[0] : undefined);
+	const chosen = inTab.find((claim) => claim.id === selectedId);
+	// Beside the list the first claim is open from the start; as a sheet over it only the one that was pressed.
+	const selected = chosen ?? (tab === 'open' && !isBelowDesktop ? inTab[0] : undefined);
 	const ticked = claims.filter((claim) => claim.status === 'approved' && tickedIds.includes(claim.id));
 	let tickedCents = 0;
 
@@ -396,7 +401,7 @@ const ClaimsPage = () => {
 										onSelect={(claim) => setSelectedId(claim.id)}
 									/>
 								</Column>
-								{selected && (
+								{selected && !(isBelowDesktop && claimToReject) && (
 									<Column
 										span={{
 											default: 12,
@@ -410,6 +415,8 @@ const ClaimsPage = () => {
 											isPending={approveClaim.isPending}
 											onApprove={() => handleApprove(selected)}
 											onReject={() => setClaimToReject(selected)}
+											isSheet={isBelowDesktop}
+											onClose={() => setSelectedId(undefined)}
 										/>
 									</Column>
 								)}

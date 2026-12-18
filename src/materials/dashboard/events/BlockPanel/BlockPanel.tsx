@@ -4,13 +4,15 @@
 // someone who stands in the block can be taken out again.
 
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, LoadedConEdition } from '@/data/events/conEdition';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildStaffDay, canStandInBlock, countShortBy, findOpenAsk, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
 import { formatNotified, formatToTell } from '@/lib/events/formatNotified';
 import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Chip from '@/materials/components/Chip/Chip';
-import RosterPanel from '@/materials/dashboard/events/RosterPanel/RosterPanel';
+import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 
 // What ticking someone does: 'plan' puts them in the block, 'ask' asks them whether they can.
@@ -165,6 +167,7 @@ const BlockPanel = ({
 	onRemove,
 	onClose,
 }: BlockPanelProps) => {
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const { settings, staff } = edition;
 	const isAsking = way === 'ask';
 	const everyone = findCandidates(edition, block, day);
@@ -193,7 +196,7 @@ const BlockPanel = ({
 	} = getPanelWords(way, isRosterHidden(settings), block, chosen);
 
 	return (
-		<RosterPanel
+		<SidePanel
 			className="block-panel"
 			title={`${formatWeekday(day)} ${formatTimeSpan(block.startsAt, block.endsAt)}`}
 			text={shortBy > 0
@@ -214,6 +217,7 @@ const BlockPanel = ({
 				variant: 'outline',
 				onClick: () => onWayChange(isAsking ? 'plan' : 'ask'),
 			}}
+			isSheet={isPhone}
 			onClose={onClose}
 		>
 			{standing.length > 0 && (
@@ -271,7 +275,7 @@ const BlockPanel = ({
 				</div>
 			)}
 			<p className="body is-caption block-panel-hint">{hint}</p>
-		</RosterPanel>
+		</SidePanel>
 	);
 };
 
