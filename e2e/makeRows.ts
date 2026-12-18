@@ -1,0 +1,108 @@
+// What: the members, pages and events a route test starts from, made in the local database.
+// Why: there is no seed. Every test makes its own rows with a name of its own, so it can run again and again on the same
+// database, and never depends on what another test left behind.
+// Use: const editor = await makeMember('editor', { roles: ['editor'] }); await signIn(page, editor);
+
+import { createClient } from '@supabase/supabase-js';
+import { expect } from 'playwright/test';
+import type { Page } from 'playwright/test';
+
+import type { Enums } from '../src/types/database.types';
+
+import { queryDatabase, quote, readLocalSupabase } from './localSupabase';
+
+// Only for the accounts this file makes in the local database.
+const PASSWORD = 'local-route-test';
+
+// A number no earlier run used, for what must be unique: an address, a handle, a path. Eighteen digits, as a Discord id.
+const buildUniqueNumber = (): string => `${Date.now()}${Math.floor(Math.random() * 100_000).toString().padStart(5, '0')}`;
+
+// Adds one row and gives its id.
+const insertRow = (sql: string): { id: number } => {
+	const [row] = queryDatabase<{ id: number }>(`${sql} returning id`);
+
+	if (!row) {
+		throw new Error(`This added no row: ${sql}`);
+	}
+
+	return row;
+};
+
+export type RouteMember = {
+	id: number;
+	email: string;
+};
+
+type MemberOptions = {
+	// Their rank in the Discord server. Defaults to an ordinary member.
+	rank?: Enums<'member_rank'>;
+	// Their internal roles, such as editor. Defaults to none.
+	roles?: Enums<'internal_role'>[];
+};
+
+// A member with an account that can sign in with an address and a password, as the test accounts do.
+export const makeMember = async (name: string, { rank = 'member', roles = [] }: MemberOptions = {}): Promise<RouteMember> => {
+	const { url, secretKey } = readLocalSupabase();
+	const unique = buildUniqueNumber();
+	const email = `${name}-${unique}@test.invalid`;
+	const { data: account, error } = await createClient(url, secretKey).auth.admin.createUser({
+		email,
+		password: PASSWORD,
+		email_confirm: true,
+	});
+
+	if (error) {
+		throw error;
+	}
+
+	const member = insertRow(`
+		insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
+		values (${quote(unique)}, ${quote(account.user.id)}, ${quote(`Name ${name}`)}, ${quote(name + unique)}, ${quote(rank)})
+	`);
+
+	for (const role of roles) {
+		queryDatabase(`insert into public.member_internal_roles (member_id, internal_role) values (${member.id}, ${quote(role)})`);
+	}
+
+	return {
+		id: member.id,
+		email,
+	};
+};
+
+// A page of the site that is live, with one block whose title a test can change.
+export const makePage = (title: string): { id: number } => {
+	const path = `/route-${buildUniqueNumber()}`;
+	const blocks = JSON.stringify([
+		{
+			id: 'header',
+			block: 'PageHeader',
+			props: { heading: { title } },
+		},
+	]);
+
+	const page = insertRow(`insert into public.pages (path, title) values (${quote(path)}, ${quote(title)})`);
+	const version = insertRow(`insert into public.page_versions (page_id, blocks, status) values (${page.id}, ${quote(blocks)}, 'live')`);
+
+	queryDatabase(`update public.pages set live_version_id = ${version.id} where id = ${page.id}`);
+
+	return page;
+};
+
+// A published meetup in two weeks that everyone can sign up for.
+export const makeMeetup = (name: string): { id: number } => insertRow(`
+	insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
+	values (${quote(`route-${buildUniqueNumber()}`)}, 'meetup', 'published', ${quote(name)}, now() + interval '14 days', now() + interval '14 days 4 hours', 'Utrecht')
+`);
+
+// Signs in through the form the login page has in `next dev`, and waits for Start.
+export const signIn = async (page: Page, member: RouteMember) => {
+	await page.goto('/login/');
+	await page.getByLabel('E-mail').fill(member.email);
+	await page.getByLabel('Wachtwoord').fill(PASSWORD);
+	await page.getByRole('button', {
+		name: 'Inloggen',
+		exact: true,
+	}).click();
+	await expect(page).toHaveURL(/\/dashboard\//);
+};

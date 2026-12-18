@@ -1,7 +1,7 @@
 name: Checks
 
-# Every pull request runs the full check once: `npm run check`, the Vitest tests, every story, a build and the database
-# tests. While working, you only run what your change touches (see CLAUDE.md); this is where everything is run together.
+# Every pull request runs the full check once: `npm run check`, the Vitest tests, every story, a build, the database
+# tests and the route tests. While working, you only run what your change touches (see CLAUDE.md); this is where everything is run together.
 on:
   pull_request:
   workflow_dispatch:
@@ -49,6 +49,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:stories
+
+  # The routes a member walks through the real app (e2e/): signing in, saving and publishing a page, a claim, a sign-up. On
+  # a fresh local Supabase, without the parts no route needs.
+  routes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.109.1
+      - run: npm ci
+      - name: Start Supabase
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor,postgres-meta,mailpit
+      - run: npm run test:routes
 
   # The pgTAP tests of every RLS policy and SQL function, on a fresh local database built from supabase/migrations.
   # Each test file runs in one transaction that is rolled back, and makes its own rows, so no seed is needed.
