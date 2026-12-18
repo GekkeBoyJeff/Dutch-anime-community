@@ -15,9 +15,7 @@
 	}
 
 	@include bp(desktop) {
-		--dashboard-panel-padding-inline: #{spacing(3xl)};
-
-		padding-block: spacing(3xl) spacing(4xl);
+		padding-block-end: spacing(3xl);
 		border-radius: var(--panel-radius);
 	}
 }
