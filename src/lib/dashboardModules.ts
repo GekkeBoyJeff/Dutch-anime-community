@@ -394,7 +394,8 @@ export const MODULES: ModuleEntry[] = [
 				label: 'Afsluiting',
 				icon: 'edit',
 				url: CLOSING_URL,
-				// Below the desktop width Formulieren and Mail are the tabs, and their pages open it with a button.
+				// Below the desktop width Formulieren and Mail are the tabs; Formulieren opens it with a button there, and the
+				// menu holds it.
 				isMenuOnly: true,
 			},
 		],

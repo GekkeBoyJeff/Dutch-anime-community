@@ -4,8 +4,6 @@
 	gap: spacing(s);
 
 	.rich-text-field-bar {
-		display: flex;
-		align-items: center;
 		justify-content: space-between;
 		gap: spacing(s);
 
@@ -157,7 +155,7 @@
 	}
 }
 
-.rich-text-field-bar.is-apart {
+.rich-text-field-bar {
 	display: flex;
 	align-items: center;
 	gap: spacing(xs);

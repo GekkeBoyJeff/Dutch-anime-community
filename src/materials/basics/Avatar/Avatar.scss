@@ -1,5 +1,5 @@
 .avatar {
-	--avatar-size: #{spacing(2xl) + spacing(s)};
+	--avatar-size: 2.5rem;
 	display: inline-flex;
 	flex: none;
 	inline-size: var(--avatar-size);
@@ -28,18 +28,18 @@
 	}
 
 	&.is-24 {
-		--avatar-size: #{spacing(xl)};
+		--avatar-size: 1.5rem;
 	}
 
 	&.is-32 {
-		--avatar-size: #{spacing(2xl)};
+		--avatar-size: 2rem;
 	}
 
 	&.is-48 {
-		--avatar-size: #{spacing(3xl)};
+		--avatar-size: 3rem;
 	}
 
 	&.is-64 {
-		--avatar-size: #{spacing(4xl)};
+		--avatar-size: 4rem;
 	}
 }

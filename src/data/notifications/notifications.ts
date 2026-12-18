@@ -24,7 +24,7 @@ const KIND_ICONS: Record<Enums<'notification_kind'>, IconName> = {
 	internal_roles: 'shield',
 	content: 'file',
 	mail: 'mail',
-	forms: 'file-text',
+	forms: 'clipboard',
 };
 
 // How many of the newest notifications the list shows.

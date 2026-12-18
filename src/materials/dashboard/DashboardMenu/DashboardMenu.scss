@@ -283,6 +283,7 @@
 		inset-block-end: max(#{$tab-bar-inset}, env(safe-area-inset-bottom));
 		z-index: $z-sticky;
 		background-color: transparent;
+		pointer-events: none;
 		view-transition-name: dashboard-tab-bar;
 
 		@include bp(tablet) {
@@ -295,7 +296,7 @@
 			display: none;
 		}
 
-		&:has(.dashboard-menu-actions:not(:empty)) {
+		&:has(.dashboard-menu-actions > :not([data-floating])) {
 			.dashboard-menu-tabs {
 				box-shadow: none;
 			}
@@ -305,6 +306,7 @@
 			position: relative;
 			block-size: calc(var(--dashboard-menu-button) + #{spacing(s)});
 			padding: spacing(xs);
+			pointer-events: auto;
 			transition:
 				opacity $speed-fast $ease,
 				display $speed-fast allow-discrete;
@@ -332,6 +334,18 @@
 				}
 			}
 
+			&:has(> [data-floating]) {
+				inline-size: fit-content;
+				block-size: auto;
+				margin-inline: auto spacing(m);
+				margin-block-end: spacing(2xl);
+				padding: 0;
+
+				&::before {
+					display: none;
+				}
+			}
+
 			@media (prefers-reduced-motion: reduce) {
 				transition: none;
 
@@ -350,6 +364,7 @@
 			border-radius: $rounded-full;
 			background-color: $background;
 			box-shadow: $shadow-large;
+			pointer-events: auto;
 			user-select: none;
 			-webkit-touch-callout: none;
 
