@@ -336,6 +336,7 @@ export const Empty: Story = {
 			http.get('*/rest/v1/mailboxes', () => HttpResponse.json([MAILBOXES[0]])),
 			http.post('*/rest/v1/rpc/list_own_mailboxes', () => HttpResponse.json([OWN_MAILBOXES[0]])),
 			http.get('*/rest/v1/mail_conversations', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/list_mail_organisations', () => HttpResponse.json([])),
 		],
 	},
 };
@@ -357,6 +358,7 @@ export const MailboxNotFetched: Story = {
 			http.post('*/rest/v1/rpc/find_message_senders', () => HttpResponse.json(SENDERS)),
 			http.post('*/rest/v1/rpc/list_mail_organisations', () => HttpResponse.json(ORGANISATIONS)),
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
+			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
 		],
 	},
 };

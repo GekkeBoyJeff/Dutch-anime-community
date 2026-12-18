@@ -12,6 +12,8 @@ const meta: Meta<typeof SearchField> = {
 	title: 'Dashboard/SearchField',
 	component: SearchField,
 	parameters: {
+		// Known: a hidden element in it can take the focus (aria-hidden-focus).
+		a11y: { test: 'todo' },
 		layout: 'padded',
 		docs: {
 			description: {

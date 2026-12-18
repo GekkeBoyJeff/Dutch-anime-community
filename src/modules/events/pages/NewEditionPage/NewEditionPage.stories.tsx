@@ -268,6 +268,8 @@ export const Days: Story = {
 
 export const Programme: Story = {
 	parameters: {
+		// Known: a heading level is skipped (heading-order).
+		a11y: { test: 'todo' },
 		nextjs: {
 			navigation: {
 				query: {

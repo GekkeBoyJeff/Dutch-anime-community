@@ -24,6 +24,9 @@ const buildScannedAt = (day: string, time: string): string => parseDutchDateTime
 // The con with a day today, as con_edition_days answers with its event.
 const CON_DAYS = [
 	{
+		day: '2026-12-18',
+		opens_at: '10:00:00',
+		closes_at: '18:00:00',
 		event: {
 			id: 7,
 			name: 'Dutch Comic Con winter',

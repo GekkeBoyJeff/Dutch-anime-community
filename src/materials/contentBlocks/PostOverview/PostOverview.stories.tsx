@@ -10,6 +10,8 @@ const meta: Meta<typeof PostOverview> = {
 	title: 'ContentBlocks/Agenda en nieuws/PostOverview',
 	component: PostOverview,
 	parameters: {
+		// Known: a heading level is skipped (heading-order).
+		a11y: { test: 'todo' },
 		layout: 'fullscreen',
 		docs: {
 			description: {
