@@ -1,7 +1,7 @@
 // Storybook stories for RosterTab: the con's "Rooster" on its day for the event team, with the phase, the gap and Third
 // Member's request to get out of the last block open in the panel beside the roster (Default), and the same roster for
-// someone on the staff, with their own blocks and the notice (Staff); while the staff chooses, with who has not yet
-// (Open); while the event team deals out the roster (Dealing), once it is sent (Sent), and what the staff sees until
+// someone on the staff, with their own blocks and the notice (Staff); with three people asked to fill the gap (Asked); while the staff chooses, with who has
+// not yet (Open); while the event team deals out the roster (Dealing), once it is sent (Sent), and what the staff sees until
 // then (StaffWaiting). The con day is today, so the times are counted from the moment the story opens. Never press a
 // button that saves: "Laten staan", "Uit het rooster", "… inplannen", "Herinnering sturen", "Versturen" and the like.
 
@@ -9,7 +9,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import type { ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
-import { CON_TODAY, OWN_SHIFT } from '@/materials/dashboard/start/ConDay/ConDay.stories';
+import { CON_TODAY, OWN_SHIFT, STAY_ASK } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 
 import RosterTab from './RosterTab';
 
@@ -158,6 +158,15 @@ export const Staff: Story = {
 	args: {
 		edition: CON_TODAY,
 		canEdit: false,
+	},
+};
+
+export const Asked: Story = {
+	args: {
+		edition: {
+			...CON_TODAY,
+			shiftAsks: [STAY_ASK],
+		},
 	},
 };
 

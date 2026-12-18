@@ -1,13 +1,17 @@
 // Storybook stories for ConDay: "Start" on a con day for someone on the staff whose shift is on now, with their shift
-// and today as a calendar (Default); the same at a con that is an edition of a convention, with "Goed om te weten" under
+// and today as a calendar (Default); half an hour before it starts, with "Ik ben later" (BeforeShift), and once they said
+// so (Later), which the event team sees too (EventTeamLater); asked to
+// fill an open place (Asked); the same at a con that is an edition of a convention, with "Goed om te weten" under
 // the shift (AtConvention); the same day for the event team, with what to arrange and the day (EventTeam); the end of the
 // viewer's day, with their shift that is over and what goes home (DayDone); and a con whose event team has not sent the
-// roster it deals out, so there is no day to see (RosterNotSent). The con day is today, so the times are counted from
+// roster it deals out, so there is no day to see (RosterNotSent). On a con
+// of two days, the viewer's day done with something to take home tonight (DayDoneNight), and for the event team the first
+// day closed, with who takes what home (EventTeamClosed). The con day is today, so the times are counted from
 // the moment the story opens, its blocks on whole hours.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
+import type { ConEditionDay, LoadedConEdition, ShiftAsk } from '@/data/events/conEdition';
 import type { LoadedEvent } from '@/data/events/events';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { getDutchDay, getDutchTime } from '@/lib/formatDates';
@@ -107,8 +111,23 @@ export const OWN_SHIFT: OwnShift = {
 	endsAt: new Date(HOUR_NOW + HOUR),
 };
 
+// The event team asks three people whether they can stand in the last block of today, which is a person short.
+export const STAY_ASK: ShiftAsk = {
+	id: 81,
+	blockId: 303,
+	askedBy: 1,
+	askedAt: new Date(HOUR_NOW),
+	askedCount: 3,
+	answers: [
+		{
+			staffId: 11,
+			isRead: false,
+		},
+	],
+};
+
 // The same day with the viewer only in the block that is over: their day is done.
-const DONE_DAY: ConEditionDay = {
+export const DONE_DAY: ConEditionDay = {
 	...TODAY_DAY,
 	blocks: TODAY_DAY.blocks.map((block) => ({
 		...block,
@@ -176,6 +195,8 @@ export const CON_TODAY: LoadedConEdition = {
 	],
 	canCome: new Map(),
 	dayParts: new Map(),
+	lateArrivals: [],
+	shiftAsks: [],
 	passedNotes: new Map(),
 	withdrawals: [],
 	ownAnswers: [],
@@ -206,15 +227,41 @@ export const CON_TODAY: LoadedConEdition = {
 			is_taken_home: false,
 		},
 	],
+	packingNights: [],
 	phase: 'on_the_day',
 	ownStaffId: 11,
+};
+
+const DAY = 24 * HOUR;
+
+// The same con with a second day tomorrow, on which the viewer stands at the stand again.
+export const TWO_DAY_CON: LoadedConEdition = {
+	...CON_TODAY,
+	days: [
+		TODAY_DAY,
+		{
+			...TODAY_DAY,
+			id: TODAY_DAY.id + 1,
+			day: getDutchDay(new Date(NOW + DAY)),
+			date: new Date(TODAY_DAY.date.getTime() + DAY),
+			blocks: TODAY_DAY.blocks.map((block) => ({
+				...block,
+				id: block.id + 100,
+				dayId: TODAY_DAY.id + 1,
+				startsAt: new Date(block.startsAt.getTime() + DAY),
+				endsAt: new Date(block.endsAt.getTime() + DAY),
+				hasStarted: false,
+				isOver: false,
+			})),
+		},
+	],
 };
 
 const meta: Meta<typeof ConDay> = {
 	title: 'Dashboard/Start/ConDay',
 	component: ConDay,
 	// The con, its day and the viewer's shift are shared data, not stories: the other stories of Start show the same con.
-	excludeStories: ['CON_EVENT', 'TODAY_DAY', 'OWN_SHIFT', 'CON_TODAY'],
+	excludeStories: ['CON_EVENT', 'TODAY_DAY', 'OWN_SHIFT', 'CON_TODAY', 'TWO_DAY_CON', 'STAY_ASK', 'DONE_DAY', 'LATE_CON', 'NIGHT_CON'],
 	parameters: {
 		layout: 'padded',
 		// "Mee naar huis" saves a tick by itself, so it needs the dashboard's query cache.
@@ -256,6 +303,57 @@ export const AtConvention: Story = {
 	},
 };
 
+// Half an hour before the viewer's shift starts.
+const BEFORE_SHIFT = new Date(OWN_SHIFT.startsAt.getTime() - HOUR / 2);
+
+// The viewer and Third Member both said they come half an hour later.
+export const LATE_CON: LoadedConEdition = {
+	...CON_TODAY,
+	lateArrivals: [
+		{
+			staffId: 11,
+			shiftStartsAt: OWN_SHIFT.startsAt,
+			arrivesAt: new Date(OWN_SHIFT.startsAt.getTime() + HOUR / 2),
+			saidAt: new Date(OWN_SHIFT.startsAt.getTime() - HOUR),
+		},
+		{
+			staffId: 13,
+			shiftStartsAt: new Date(HOUR_NOW + HOUR),
+			arrivesAt: new Date(HOUR_NOW + 1.5 * HOUR),
+			saidAt: new Date(HOUR_NOW),
+		},
+	],
+};
+
+export const BeforeShift: Story = {
+	args: {
+		now: BEFORE_SHIFT,
+	},
+};
+
+export const Later: Story = {
+	args: {
+		edition: LATE_CON,
+		now: BEFORE_SHIFT,
+	},
+};
+
+export const EventTeamLater: Story = {
+	args: {
+		edition: LATE_CON,
+		canEditEvents: true,
+	},
+};
+
+export const Asked: Story = {
+	args: {
+		edition: {
+			...CON_TODAY,
+			shiftAsks: [STAY_ASK],
+		},
+	},
+};
+
 export const EventTeam: Story = {
 	args: {
 		canEditEvents: true,
@@ -288,5 +386,32 @@ export const RosterNotSent: Story = {
 			],
 			phase: 'dealing',
 		},
+	},
+};
+
+// What goes home tonight: the viewer takes Second Member's thing.
+export const NIGHT_CON: LoadedConEdition = {
+	...TWO_DAY_CON,
+	packingNights: [
+		{
+			item_id: 53,
+			day_id: DONE_DAY.id,
+			staff_id: 11,
+		},
+	],
+};
+
+export const DayDoneNight: Story = {
+	args: {
+		edition: NIGHT_CON,
+		today: DONE_DAY,
+	},
+};
+
+export const EventTeamClosed: Story = {
+	args: {
+		edition: TWO_DAY_CON,
+		canEditEvents: true,
+		now: new Date(HOUR_NOW + 4 * HOUR),
 	},
 };

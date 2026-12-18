@@ -35,7 +35,7 @@
 		}
 	}
 
-	&:has(
+	&:not(.is-row):has(
 		.text-input.is-small,
 		.text-input.is-compact,
 		.text-area.is-small,

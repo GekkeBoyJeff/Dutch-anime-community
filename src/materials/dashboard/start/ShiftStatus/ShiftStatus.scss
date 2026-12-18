@@ -1,0 +1,20 @@
+.shift-status {
+	align-self: stretch;
+	margin-block-start: spacing(s);
+	color: $color-secondary;
+
+	.shift-status-late {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+		padding: spacing(m) spacing(l);
+		border-radius: $rounded-s;
+		background-color: $control;
+
+		.shift-status-arrival {
+			color: $color;
+			font-weight: $weight-medium;
+		}
+	}
+}

@@ -26,6 +26,9 @@ export type DayCalendarItem = {
 	startsAt: Date;
 	// When it ends. Defaults to none: a moment, drawn as a line with the title under it ("10:00 Deuren open").
 	endsAt?: Date;
+	// From when it holds: the time before it is hatched, such as for someone who comes later than their shift starts.
+	// Defaults to none: from its start.
+	presentFrom?: Date;
 	// The first line ("Daan", "10:00 – 12:00", "13:00 Meet").
 	title: string;
 	// The line under it ("10:00 – 14:00", "Jij en 3 anderen"). Defaults to none.
@@ -153,6 +156,7 @@ const DayCalendarEntry = ({
 		!item.endsAt && 'is-moment',
 		item.isSelected && 'is-selected',
 		item.onCheckedChange && 'has-checkbox',
+		item.presentFrom && 'has-wait',
 	);
 	const content = (
 		<>
@@ -197,7 +201,10 @@ const DayCalendarEntry = ({
 	return (
 		<div
 			className={entryClass}
-			style={buildPlace(item.startsAt, top, item.endsAt, lane)}
+			style={{
+				...buildPlace(item.startsAt, top, item.endsAt, lane),
+				'--day-calendar-wait': item.presentFrom ? (item.presentFrom.getTime() - item.startsAt.getTime()) / MINUTE : undefined,
+			} as CSSProperties}
 		>
 			{item.onClick && (
 				<Interactive

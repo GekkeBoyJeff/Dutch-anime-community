@@ -1,30 +1,35 @@
-// ConDay is "Start" on a con day, under the greeting: for someone on the con's staff their shift with who stands with
-// them, then the day as a calendar; once their day is done, the shift that is over and the next one, and while the event
-// team has not sent the roster only that. The event team sees what to arrange today, then the day.
+// ConDay is "Start" on a con day, under the greeting: for someone on the con's staff first whether they can fill an open
+// place when the event team asks, then their shift with who stands with them, then the day as a calendar; once their
+// day is done, the shift that is over and the next one, and while the event team has not sent the roster only that. The
+// event team sees what to arrange today, then the day, and at the end of it who takes what home for the night and the
+// day after.
 
-import type { ConEditionDay, ConEditionStaff, LoadedConEdition } from '@/data/events/conEdition';
-import { useTickTakeHomeItem } from '@/data/events/packing';
+import { useState } from 'react';
+
+import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { buildRosterCalendar } from '@/lib/events/buildRosterCalendar';
 import { buildRosterNotice } from '@/lib/events/buildRosterNotice';
-import { buildStaffDay, findNextOwnShift, isRosterHidden } from '@/lib/events/calculateRoster';
+import { findNextOwnShift, isRosterHidden } from '@/lib/events/calculateRoster';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { findContactName } from '@/lib/events/findContactName';
 import { findConTasks } from '@/lib/events/findConTasks';
 import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
-import { countDaysBetween, formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
-import { formatList } from '@/lib/formatList';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { countDaysBetween, formatDate, formatWeekday } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Title from '@/materials/basics/Title/Title';
-import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Card from '@/materials/components/Card/Card';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import ConPracticalRow from '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow';
 import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
+import ProgrammeItemDialog from '@/materials/dashboard/events/ProgrammeItemDialog/ProgrammeItemDialog';
 import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
-import Checkbox from '@/materials/forms/Checkbox/Checkbox';
+import DoneShiftCard from '@/materials/dashboard/start/DoneShiftCard/DoneShiftCard';
+import PackingNightCard from '@/materials/dashboard/start/PackingNightCard/PackingNightCard';
+import ShiftAskCard from '@/materials/dashboard/start/ShiftAskCard/ShiftAskCard';
+import ShiftCard from '@/materials/dashboard/start/ShiftCard/ShiftCard';
+import ShiftStatus from '@/materials/dashboard/start/ShiftStatus/ShiftStatus';
+import type { Tables } from '@/types/database.types';
 
 const MINUTE = 60 * 1000;
 
@@ -41,58 +46,6 @@ const formatDuration = (minutes: number): string => {
 	}
 
 	return rest === 0 ? `${hours} uur` : `${hours} uur ${rest}`;
-};
-
-// The staff who stand in the viewer's shift besides them, and when each first joins it.
-const findShiftCompany = (edition: LoadedConEdition, shift: OwnShift) => {
-	const company: { person: ConEditionStaff; joinsAt: Date }[] = [];
-
-	for (const block of shift.day.blocks) {
-		if (block.startsAt < shift.startsAt || block.endsAt > shift.endsAt) {
-			continue;
-		}
-
-		for (const staffId of block.staffIds) {
-			const person = edition.staff.find((item) => item.id === staffId);
-
-			if (person && !person.isMe && !company.some((item) => item.person.id === staffId)) {
-				company.push({
-					person,
-					joinsAt: block.startsAt,
-				});
-			}
-		}
-	}
-
-	return company;
-};
-
-// Who stands with the viewer, as a sentence: "Met Fleur, Sem en Yuki. Om 12:00 komen Robin en Eva erbij." Once the
-// shift is over everyone is named at once. Undefined when the viewer stands alone.
-const formatShiftCompany = (edition: LoadedConEdition, shift: OwnShift, isOver: boolean): string | undefined => {
-	const company = findShiftCompany(edition, shift);
-	const firstNames = (people: typeof company) => formatList(people.map((item) => getFirstName(item.person.name)));
-
-	if (company.length === 0) {
-		return undefined;
-	}
-
-	if (isOver) {
-		return `Met ${firstNames(company)}`;
-	}
-
-	const fromStart = company.filter((item) => item.joinsAt.getTime() === shift.startsAt.getTime());
-	const later = company.filter((item) => item.joinsAt.getTime() !== shift.startsAt.getTime());
-	const sentences = fromStart.length > 0 ? [`Met ${firstNames(fromStart)}.`] : [];
-	const joinTimes = [...new Set(later.map((item) => item.joinsAt.getTime()))];
-
-	for (const joinTime of joinTimes) {
-		const joining = later.filter((item) => item.joinsAt.getTime() === joinTime);
-
-		sentences.push(`Om ${formatDate(new Date(joinTime), 'time')} ${joining.length === 1 ? 'komt' : 'komen'} ${firstNames(joining)} erbij.`);
-	}
-
-	return sentences.join(' ');
 };
 
 // Where the shift is: the stand and the staff entrance ("Stand F12 · ingang staff Hal 7").
@@ -115,155 +68,6 @@ const formatShiftLabel = (shift: OwnShift, today: ConEditionDay, now: Date): str
 	return countDaysBetween(today.day, shift.day.day) === 1 ? `Morgen · ${date}` : date.charAt(0).toUpperCase() + date.slice(1);
 };
 
-type ShiftCardProps = {
-	// The con, for its stand, its staff and its "Praktisch".
-	edition: LoadedConEdition;
-	// The viewer's shift that is on now or still to come.
-	shift: OwnShift;
-	// Today among the con's days.
-	today: ConEditionDay;
-	// The moment the page shows.
-	now: Date;
-};
-
-// The viewer's shift on light yellow: when it starts or how long it still runs, its times, where, who stands with them, and
-// for a con that is an edition of a convention the way to its "Praktisch" ("Goed om te weten").
-const ShiftCard = ({
-	edition,
-	shift,
-	today,
-	now,
-}: ShiftCardProps) => {
-	const company = findShiftCompany(edition, shift);
-	const companyText = formatShiftCompany(edition, shift, false);
-
-	return (
-		<section
-			className="con-day-shift"
-			data-colorset="primary"
-		>
-			<p className="body is-small con-day-shift-label">{formatShiftLabel(shift, today, now)}</p>
-			<Title
-				value={formatTimeSpan(shift.startsAt, shift.endsAt)}
-				size={1}
-				element="p"
-			/>
-			<p className="body is-small con-day-shift-place">{formatShiftPlace(edition)}</p>
-			{companyText && (
-				<AvatarStack
-					items={company.map((item) => ({ src: item.person.avatarUrl }))}
-					value={companyText}
-				/>
-			)}
-			{edition.settings.convention_id !== null && <ConPracticalRow eventId={edition.loaded.event.id} />}
-		</section>
-	);
-};
-
-type TakeHomeListProps = {
-	// The con of today, whose loaded data the tick goes into.
-	edition: LoadedConEdition;
-	// The things the viewer brought, which go home with them.
-	items: LoadedConEdition['packing'];
-};
-
-// What goes home with the viewer at the end of their day, to tick once it is back in their bag. The tick shows at once
-// and is saved in the background (is_taken_home).
-const TakeHomeList = ({
-	edition,
-	items,
-}: TakeHomeListProps) => {
-	const tickItem = useTickTakeHomeItem(edition.loaded.event.id, edition.loaded.ownMemberId);
-
-	return (
-		<div className="con-day-take-home">
-			<p className="body is-small con-day-take-home-title">Mee naar huis</p>
-			{items.map((item) => (
-				<Checkbox
-					key={item.id}
-					variant="row"
-					label={item.name}
-					description="Bij jou"
-					checked={item.is_taken_home}
-					onCheckedChange={(checked) => tickItem.mutate({
-						itemId: item.id,
-						isTakenHome: checked,
-					})}
-				/>
-			))}
-		</div>
-	);
-};
-
-type DoneShiftCardProps = {
-	// The con of today, with its staff and what the viewer brought.
-	edition: LoadedConEdition;
-	// Today among the con's days.
-	today: ConEditionDay;
-	// Whether the viewer is back on a later day of the con: then the stand stays with their things in it.
-	hasNextDay: boolean;
-};
-
-// The viewer's shift once it is over: its times, the day and the stand, who stood with them, and what goes home with
-// them, or that nothing does.
-const DoneShiftCard = ({
-	edition,
-	today,
-	hasNextDay,
-}: DoneShiftCardProps) => {
-	const ownDay = buildStaffDay(edition, edition.ownStaffId ?? -1, today);
-	const first = ownDay.stretches[0];
-	const last = ownDay.stretches.at(-1);
-	const ownItems = edition.packing.filter((item) => item.staff_id === edition.ownStaffId);
-
-	if (!first || !last) {
-		return null;
-	}
-
-	const shift: OwnShift = {
-		day: today,
-		startsAt: first.startsAt,
-		endsAt: last.endsAt,
-	};
-	const company = findShiftCompany(edition, shift);
-	const companyText = formatShiftCompany(edition, shift, true);
-	const nextDay = edition.days.find((day) => day.day > today.day);
-
-	return (
-		<section
-			className="con-day-shift is-done"
-			data-colorset="light"
-		>
-			<p className="body is-small con-day-shift-label">Je shift zit erop · dank je!</p>
-			<Title
-				value={ownDay.text}
-				size={1}
-				element="p"
-			/>
-			<p className="body is-small con-day-shift-place">{[formatWeekday(today), edition.settings.stand && `Stand ${edition.settings.stand}`].filter(Boolean).join(' · ')}</p>
-			{companyText && (
-				<AvatarStack
-					items={company.map((item) => ({ src: item.person.avatarUrl }))}
-					value={companyText}
-				/>
-			)}
-			{ownItems.length > 0 && (
-				<TakeHomeList
-					edition={edition}
-					items={ownItems}
-				/>
-			)}
-			{ownItems.length === 0 && (
-				<p className="body is-small con-day-shift-note">
-					{hasNextDay && nextDay
-						? `Niets mee naar huis. De stand blijft staan tot ${formatWeekday(nextDay).toLowerCase()}, met jouw spullen erin.`
-						: 'Niets mee naar huis.'}
-				</p>
-			)}
-		</section>
-	);
-};
-
 type DayCardProps = {
 	// The con, with its roster and programme.
 	edition: LoadedConEdition;
@@ -275,31 +79,70 @@ type DayCardProps = {
 	isPhone: boolean;
 	// The moment the page shows, as a line on the day.
 	now: Date;
+	// Whether the viewer may change a part of the programme by pressing it.
+	canEdit: boolean;
 };
 
-// A day of the con as a calendar, with the programme and who stands on the stand, and the way to the whole roster.
+// A day of the con as a calendar, with the programme and who stands on the stand, and the way to the whole roster. The
+// event team presses a part of the programme to give it another time.
 const DayCard = ({
 	edition,
 	day,
 	title,
 	isPhone,
 	now,
-}: DayCardProps) => (
-	<Card
-		title={title}
-		link={{
-			value: 'Rooster',
-			url: buildEventPageUrl(edition.loaded.event.id, 'rooster'),
-		}}
-	>
-		<DayCalendar
-			{...buildRosterCalendar(edition, day, isPhone ? 'blocks' : 'people', {
-				now,
-				hasProgramme: true,
-			})}
-		/>
-	</Card>
-);
+	canEdit,
+}: DayCardProps) => {
+	const [openPart, setOpenPart] = useState<Tables<'programme_items'>>();
+	const eventId = edition.loaded.event.id;
+
+	return (
+		<Card
+			title={title}
+			link={{
+				value: 'Rooster',
+				url: buildEventPageUrl(eventId, 'rooster'),
+			}}
+		>
+			<DayCalendar
+				{...buildRosterCalendar(edition, day, isPhone ? 'blocks' : 'people', {
+					now,
+					hasProgramme: true,
+					onOpenPart: canEdit ? setOpenPart : undefined,
+				})}
+			/>
+			{openPart && (
+				<ProgrammeItemDialog
+					eventId={eventId}
+					item={openPart}
+					days={edition.days}
+					hostNames={new Map(edition.staff.flatMap((person) => (person.memberId === undefined ? [] : [[person.memberId, person.name]])))}
+					text="De host en wie er dan op de stand staat, horen een nieuwe tijd meteen. De site volgt na een paar minuten."
+					onClose={() => setOpenPart(undefined)}
+				/>
+			)}
+		</Card>
+	);
+};
+
+// The asks that still want something of the viewer, with their block and day: a question they have not answered, until
+// the block starts, or that someone else was first, until they have seen it. Whoever stands there by now has nothing left
+// to answer.
+const findOwnAsks = (edition: LoadedConEdition, now: Date) => edition.shiftAsks.flatMap((ask) => {
+	const day = edition.days.find((item) => item.blocks.some((block) => block.id === ask.blockId));
+	const block = day?.blocks.find((item) => item.id === ask.blockId);
+	const answer = ask.answers.find((item) => item.staffId === edition.ownStaffId);
+	const isWaiting = answer !== undefined && answer.canHelp === undefined && !answer.isRead;
+	const isStanding = block?.staffIds.includes(edition.ownStaffId ?? -1);
+
+	return day && block && isWaiting && block.startsAt > now && !isStanding
+		? [{
+			ask,
+			block,
+			day,
+		}]
+		: [];
+});
 
 export type ConDayProps = {
 	// The con of today, which the viewer is on the staff of.
@@ -326,10 +169,27 @@ const ConDay = ({
 	const isDone = !canEditEvents && isOwnDayDone(edition, today, now);
 	const nextShift = canEditEvents ? undefined : findNextOwnShift(edition, now);
 	const tomorrow = edition.days.find((day) => day.day > today.day);
-	const shownDay = isDone && tomorrow ? tomorrow : today;
+	const closesAt = today.blocks.at(-1)?.endsAt;
+	// For the event team the day is done once the con closes.
+	const isClosed = canEditEvents && closesAt !== undefined && now >= closesAt;
+	const shownDay = (isDone || isClosed) && tomorrow ? tomorrow : today;
+	// Who takes what home is chosen once the con closes, or before that from the list of what to arrange.
+	const [isNightOpen, setIsNightOpen] = useState(false);
+	const canArrangeNight = canEditEvents && tomorrow !== undefined && edition.packing.length > 0;
 	// The staff has no roster to see until the event team sends the one it deals out.
 	const hasRoster = canEditEvents || !isRosterHidden(edition.settings);
+	const ownAsks = findOwnAsks(edition, now);
 	const tasks = canEditEvents ? findConTasks(edition, isPhone) : [];
+
+	if (canArrangeNight && !isClosed && !isNightOpen && !today.nightArrangedAt) {
+		tasks.push({
+			key: 'night',
+			title: 'Vannacht mee naar huis',
+			sub: `Kies wie iets meeneemt${closesAt ? ` · voor ${formatDate(closesAt, 'time')}` : ''}`,
+			onClick: () => setIsNightOpen(true),
+		});
+	}
+
 	let dayTitle = 'Vandaag';
 
 	if (shownDay !== today) {
@@ -338,6 +198,20 @@ const ConDay = ({
 
 	return (
 		<Columns className="con-day">
+			{ownAsks.map(({ ask, block, day }) => (
+				<Column
+					key={ask.id}
+					span={12}
+				>
+					<ShiftAskCard
+						edition={edition}
+						ask={ask}
+						block={block}
+						day={day}
+					/>
+				</Column>
+			))}
+
 			{isDone && (
 				<Column span={12}>
 					<DoneShiftCard
@@ -353,9 +227,17 @@ const ConDay = ({
 					<ShiftCard
 						edition={edition}
 						shift={nextShift}
-						today={today}
-						now={now}
-					/>
+						label={formatShiftLabel(nextShift, today, now)}
+						text={formatShiftPlace(edition)}
+					>
+						{nextShift.day.id === today.id && nextShift.startsAt > now && (
+							<ShiftStatus
+								edition={edition}
+								shift={nextShift}
+							/>
+						)}
+						{edition.settings.convention_id !== null && <ConPracticalRow eventId={edition.loaded.event.id} />}
+					</ShiftCard>
 				</Column>
 			)}
 
@@ -365,6 +247,16 @@ const ConDay = ({
 						{tasks.length === 0 && <p className="body is-small">Niets te regelen. Alles staat klaar.</p>}
 						{tasks.length > 0 && <ConTaskList items={tasks} />}
 					</Card>
+				</Column>
+			)}
+
+			{canArrangeNight && (isClosed || isNightOpen) && (
+				<Column span={12}>
+					<PackingNightCard
+						edition={edition}
+						day={today}
+						nextDay={tomorrow}
+					/>
 				</Column>
 			)}
 
@@ -382,6 +274,7 @@ const ConDay = ({
 						title={dayTitle}
 						isPhone={isPhone}
 						now={now}
+						canEdit={canEditEvents}
 					/>
 				</Column>
 			)}
