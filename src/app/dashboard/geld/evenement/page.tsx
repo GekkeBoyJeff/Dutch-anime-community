@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/money/EventMoneyPage/EventMoneyPage';
+export { default } from '@/modules/money/pages/EventMoneyPage/EventMoneyPage';

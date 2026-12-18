@@ -15,10 +15,10 @@ import Link from '@/materials/basics/Link/Link';
 import Pill from '@/materials/basics/Pill/Pill';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
-import PostCard from '@/materials/components/PostCard/PostCard';
-import type { PostCardProps } from '@/materials/components/PostCard/PostCard';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import PostCard from '@/modules/content/components/PostCard/PostCard';
+import type { PostCardProps } from '@/modules/content/components/PostCard/PostCard';
 
 // The kinds of post, which the filters keep. A news post with a paid partner is still news, but lists call it
 // "Samenwerking"; the word "betaald" never shows on the site.

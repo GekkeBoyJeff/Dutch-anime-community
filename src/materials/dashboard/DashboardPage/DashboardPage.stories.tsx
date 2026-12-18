@@ -1,25 +1,48 @@
 // Storybook stories for DashboardPage: the "Meldingen" page in its frame, its header on the page colour above the white
 // panel, with its notifications loaded (Default); the same page with the member's name as its header, as "Jij" opens
 // (Hero); with a greeting there and part of the page under it on the page colour, as a member's Start has
-// (HeroWithContent); and with only the breadcrumb, for a page whose content names it (Breadcrumb). The query's status and data are in the
-// controls: without data and with status 'pending' it shows the shape of a page after 0.3 s, a few cards or, with
+// (HeroWithContent); with only the breadcrumb, for a page whose content names it (Breadcrumb); and when loading failed,
+// which every page shows the same way (Failed). The query's status and data are in the controls: without data and with status 'pending' it shows the shape of a page after 0.3 s, a few cards or, with
 // `loadingShape` 'inbox', the list and open conversation of "Berichten"; with status 'error' the retry; with data null
 // and a `missing` that empty state under the header.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
-import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
 
 import DashboardPage from './DashboardPage';
 import type { DashboardPageHeader, DashboardPageWithQuery } from './DashboardPage';
 
+// What the page in the frame shows: a few notifications.
+type StoryItem = {
+	id: number;
+	title: string;
+	when: string;
+	icon: IconName;
+	url: string;
+};
+
+const renderItems = (items: StoryItem[]) => (
+	<ul>
+		{items.map((item) => (
+			<ListItem
+				key={item.id}
+				title={item.title}
+				sub={item.when}
+				mark={{ icon: item.icon }}
+				url={item.url}
+				trailingIcon="arrow-right"
+			/>
+		))}
+	</ul>
+);
+
 // Typed with the props of a page with a query: Storybook cannot work out the args of a component whose props are a
 // union (with or without a query).
-const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<NotificationListItem[]>> = {
+const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<StoryItem[]>> = {
 	title: 'Dashboard/DashboardPage',
 	component: DashboardPage,
 	parameters: {
@@ -47,10 +70,8 @@ const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<NotificationListIt
 				{
 					id: 1,
 					title: 'Je declaratie is betaald',
-					text: '€ 24,50 voor de huur van het busje.',
 					icon: 'euro',
 					when: '10 min',
-					isToday: true,
 					url: '/dashboard/jij/declaraties/',
 				},
 				{
@@ -58,22 +79,15 @@ const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<NotificationListIt
 					title: 'Nieuw evenement: Watchparty in #cinema',
 					icon: 'calendar',
 					when: 'Gisteren',
-					isToday: false,
 					url: '/dashboard/evenementen/',
 				},
 			],
 		},
 	},
-	// The page in the frame is JSX, given its data, so the render puts a notification list there; everything else comes
-	// from args.
+	// The page in the frame is JSX, given its data, so the render puts a list there; everything else comes from args.
 	render: (args) => (
 		<DashboardPage {...args}>
-			{(items: NotificationListItem[]) => (
-				<NotificationList
-					items={items}
-					onItemOpen={fn()}
-				/>
-			)}
+			{renderItems}
 		</DashboardPage>
 	),
 };
@@ -130,29 +144,13 @@ export const HeroWithContent: Story = {
 	render: (args) => (
 		<DashboardPage
 			{...args}
-			heroContent={(items: NotificationListItem[]) => (
+			heroContent={(items: StoryItem[]) => (
 				<Card title="Nieuwste melding">
-					<ul>
-						{items.slice(0, 1).map((item) => (
-							<ListItem
-								key={item.id}
-								title={item.title}
-								sub={item.when}
-								mark={{ icon: item.icon }}
-								url={item.url}
-								trailingIcon="arrow-right"
-							/>
-						))}
-					</ul>
+					{renderItems(items.slice(0, 1))}
 				</Card>
 			)}
 		>
-			{(items: NotificationListItem[]) => (
-				<NotificationList
-					items={items}
-					onItemOpen={fn()}
-				/>
-			)}
+			{renderItems}
 		</DashboardPage>
 	),
 };
@@ -168,5 +166,15 @@ export const Breadcrumb: Story = {
 	args: {
 		variant: 'breadcrumb',
 		title: 'Supporter',
+	},
+};
+
+export const Failed: Story = {
+	args: {
+		query: {
+			status: 'error',
+			refetch: fn(),
+			data: undefined,
+		},
 	},
 };

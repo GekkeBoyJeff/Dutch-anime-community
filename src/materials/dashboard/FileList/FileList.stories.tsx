@@ -4,10 +4,17 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { STAFF_TAG } from '@/lib/cons/staffTag';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 
 import FileList from './FileList';
+
+// What marks a file that more people read.
+const STORY_TAG: TagProps = {
+	value: 'Staff ziet dit',
+	tone: 'good-text',
+	icon: 'eye',
+};
 
 // The ⋯ menu of a document.
 const ACTIONS: MenuItem[] = [
@@ -41,7 +48,7 @@ const meta: Meta<typeof FileList> = {
 				key: '1',
 				name: 'Handleiding standhouders 2027.pdf',
 				sub: '2,4 MB · Name · 4 dec',
-				tag: STAFF_TAG,
+				tag: STORY_TAG,
 				onOpen: fn(),
 				onDownload: fn(),
 				actions: ACTIONS,
@@ -50,7 +57,7 @@ const meta: Meta<typeof FileList> = {
 				key: '2',
 				name: 'Plattegrond hal 7.pdf',
 				sub: '880 kB · Name · 4 dec',
-				tag: STAFF_TAG,
+				tag: STORY_TAG,
 				onOpen: fn(),
 				onDownload: fn(),
 				actions: ACTIONS,

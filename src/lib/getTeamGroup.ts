@@ -6,8 +6,8 @@
 // the two must change together.
 // Use: const group = getTeamGroup(member.rank, member.roles); const title = group && TEAM_GROUP_TITLES[group];
 
-import type { InternalRole, RoleKey } from '@/lib/access/internalRoles';
 import type { Rank } from '@/lib/dashboardModules';
+import type { InternalRole, RoleKey } from '@/lib/internalRoles';
 
 // The groups of the team, each named after what it does: the leaders (oyabun, hoofd yakuza), the moderators
 // (yakuza, trial yakuza), the event team (event manager, stand-staff) and the site (redacteur, web-developer).

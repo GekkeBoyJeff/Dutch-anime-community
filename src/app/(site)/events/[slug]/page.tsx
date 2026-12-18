@@ -1,21 +1,21 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { loadPageFrame } from '@/data/content/livePage';
-import { loadPublishedEvents } from '@/data/events/siteEvents';
 import { buildShareMetadata } from '@/lib/buildShareMetadata';
 import { buildBreadcrumbs, buildGraph } from '@/lib/buildStructuredData';
-import { buildEventPageUrl, buildEventSitePath } from '@/lib/events/buildEventUrls';
+import { buildEventPageUrl, buildEventSitePath } from '@/lib/urls/buildEventUrls';
 import JsonLd from '@/materials/basics/JsonLd/JsonLd';
+import ConnectedEvent from '@/materials/contentBlocks/ConnectedEvent/ConnectedEvent';
 import EventGrid from '@/materials/contentBlocks/EventGrid/EventGrid';
 import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
-import ConnectedEvent from '@/materials/site/ConnectedEvent/ConnectedEvent';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
+import { loadPageFrame } from '@/modules/content/data/livePage';
+import { loadPublishedEvents } from '@/modules/events/data/siteEvents';
 
 // One event, at /events/<slug>: everything you need to decide whether to go, and one button to sign up. Then the
 // questions of someone who comes for the first time, and three other events from the agenda. The site is a static
-// export, so the build makes one page per published event (src/data/events/siteEvents.ts); publishing an event starts a
-// new build.
+// export, so the build makes one page per published event (src/modules/events/data/siteEvents.ts); publishing an event
+// starts a new build.
 
 type EventPageProps = {
 	// The [slug] part of the address. Next.js hands a page its address parts as a promise.

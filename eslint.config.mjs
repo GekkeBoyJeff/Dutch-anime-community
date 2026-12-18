@@ -85,7 +85,7 @@ const config = [
 	{
 		files: ['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}', 'src/modules/*/{lib,hooks}/**/*.{ts,tsx}'],
 		// src/lib/content has a block of its own below: one rule set twice for one file replaces instead of adding up.
-		ignores: ['src/lib/content/**/*.{ts,tsx}'],
+		ignores: ['src/modules/content/lib/**/*.{ts,tsx}'],
 		rules: {
 			'@typescript-eslint/no-restricted-imports': [
 				'error',
@@ -111,7 +111,7 @@ const config = [
 	// placing-code.md, "Who may import whom": src/lib/content may also use the block list and the *.editor.ts files at
 	// run time, because the page editor's knowledge of blocks is built from them. Otherwise it is held like src/lib.
 	{
-		files: ['src/lib/content/**/*.{ts,tsx}'],
+		files: ['src/modules/content/lib/**/*.{ts,tsx}'],
 		rules: {
 			'@typescript-eslint/no-restricted-imports': [
 				'error',
@@ -161,8 +161,6 @@ const config = [
 	{
 		files: [
 			'src/materials/contentBlocks/**/*.{ts,tsx}',
-			'src/materials/dashboard/[a-z]*/**/*.{ts,tsx}',
-			'src/materials/site/**/*.{ts,tsx}',
 			'src/modules/*/{pages,components}/**/*.{ts,tsx}',
 		],
 		rules: {
@@ -187,7 +185,7 @@ const config = [
 	// placing-code.md, "Who may import whom": src/data loads and saves; a component or a hook it may name only as a type.
 	{
 		files: ['src/data/**/*.{ts,tsx}', 'src/modules/*/data/**/*.{ts,tsx}'],
-		ignores: ['src/data/content/**/*.{ts,tsx}', 'src/data/events/**/*.{ts,tsx}'],
+		ignores: ['src/modules/{content,events}/data/**/*.{ts,tsx}'],
 		rules: {
 			'@typescript-eslint/no-restricted-imports': [
 				'error',
@@ -227,7 +225,7 @@ const config = [
 	// *.editor.ts files at run time, because the live page and the preview fill their blocks from it. Otherwise they are
 	// held like the rest of src/data.
 	{
-		files: ['src/data/content/**/*.{ts,tsx}', 'src/data/events/**/*.{ts,tsx}'],
+		files: ['src/modules/{content,events}/data/**/*.{ts,tsx}'],
 		rules: {
 			'@typescript-eslint/no-restricted-imports': [
 				'error',

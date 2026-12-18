@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/events/NewEditionPage/NewEditionPage';
+export { default } from '@/modules/events/pages/NewEditionPage/NewEditionPage';

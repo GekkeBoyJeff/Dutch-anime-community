@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/pictionary/PictionaryScreenPage/PictionaryScreenPage';
+export { default } from '@/modules/pictionary/pages/PictionaryScreenPage/PictionaryScreenPage';

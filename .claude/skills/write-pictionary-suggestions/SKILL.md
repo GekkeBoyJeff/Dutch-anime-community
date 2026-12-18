@@ -20,7 +20,7 @@ of suggestion.
 - **Drawable:** something you can see. A name alone is not a hint: say what marks it ("Gojo met zijn blinddoek", not
   "Gojo"). A feeling, a theme or a plot point is not one either.
 - **No spoiler:** nothing from after the first season's opening episodes; never an AniList tag marked as a spoiler.
-- **Short Dutch:** at most six words and 60 characters, as `isHintSavable` in `src/lib/pictionary/hintShape.ts` checks.
+- **Short Dutch:** at most six words and 60 characters, as `isHintSavable` in `src/modules/pictionary/lib/hintShape.ts` checks.
   Names stay as fans know them; the rest is Dutch ("De Survey Corps-cape", "Ryuk met een appel").
 - **One of the kinds** in `HINT_KINDS` (`hintShape.ts`), with their Dutch labels.
 - **Never the title,** not a word of it, and not inside a longer line: the audience has to guess the title. An anime
@@ -50,7 +50,7 @@ not look at.
 ## Steps
 
 1. **Which anime.** The ones the library lists under "Nog zonder hints" and "Half af": `isDeckWorthy` and not
-   `isInDeck` (`src/lib/pictionary/animeDeck.ts`), in the catalog's order (the best known first), in a batch of at most
+   `isInDeck` (`src/modules/pictionary/lib/animeDeck.ts`), in the catalog's order (the best known first), in a batch of at most
    50. The hints are in `pictionary_anime` of the project the stand plays on (live), read only, as
    `.claude/skills/write-migration/reference/projects.md` says ("Asking a project what it holds").
 2. **The facts, per anime:**

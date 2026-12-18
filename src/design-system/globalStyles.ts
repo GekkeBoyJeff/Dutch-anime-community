@@ -69,7 +69,7 @@ import '@/materials/forms/FieldWithButton/FieldWithButton.scss';
 // Components: pieces built from basics.
 import '@/materials/components/Accordion/Accordion.scss';
 import '@/modules/members/components/MemberCard/MemberCard.scss';
-import '@/materials/components/AmountPicker/AmountPicker.scss';
+import '@/modules/money/components/AmountPicker/AmountPicker.scss';
 import '@/materials/components/AnnouncementBar/AnnouncementBar.scss';
 import '@/materials/components/AvatarStack/AvatarStack.scss';
 import '@/materials/components/Card/Card.scss';
@@ -80,10 +80,10 @@ import '@/materials/components/ChatMessage/ChatMessage.scss';
 import '@/materials/components/Chat/Chat.scss';
 import '@/materials/components/CookieConsent/CookieConsent.scss';
 import '@/materials/components/PhotoPlaceholder/PhotoPlaceholder.scss';
-import '@/materials/components/EventCard/EventCard.scss';
-import '@/materials/components/EventRows/EventRows.scss';
+import '@/modules/events/components/EventCard/EventCard.scss';
+import '@/modules/events/components/EventRows/EventRows.scss';
 import '@/materials/components/FactList/FactList.scss';
-import '@/materials/components/PostCard/PostCard.scss';
+import '@/modules/content/components/PostCard/PostCard.scss';
 import '@/materials/components/Menu/Menu.scss';
 import '@/materials/components/ListItem/ListItem.scss';
 import '@/materials/components/TimelineItem/TimelineItem.scss';
@@ -141,9 +141,9 @@ import '@/materials/contentBlocks/TextWithContents/TextWithContents.scss';
 import '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs.scss';
 
 // Structures: the frame of the site.
-import '@/materials/structures/Article/MoreNews.scss';
-import '@/materials/structures/Article/PostAside.scss';
-import '@/materials/structures/Article/Article.scss';
+import '@/modules/content/components/Article/MoreNews.scss';
+import '@/modules/content/components/Article/PostAside.scss';
+import '@/modules/content/components/Article/Article.scss';
 import '@/materials/structures/Footer/Footer.scss';
 import '@/materials/structures/Navigation/Navigation.scss';
 import '@/materials/structures/SiteFrame/SiteFrame.scss';

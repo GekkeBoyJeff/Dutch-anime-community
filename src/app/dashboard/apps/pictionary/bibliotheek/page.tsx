@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/pictionary/AnimeLibraryPage/AnimeLibraryPage';
+export { default } from '@/modules/pictionary/pages/AnimeLibraryPage/AnimeLibraryPage';

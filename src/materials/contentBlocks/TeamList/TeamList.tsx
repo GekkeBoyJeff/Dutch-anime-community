@@ -10,11 +10,11 @@
 
 import { useState } from 'react';
 
-import { getRoleName } from '@/lib/access/internalRoles';
-import type { RoleKey } from '@/lib/access/internalRoles';
 import { formatPeople } from '@/lib/formatPeople';
 import { TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/getTeamGroup';
 import type { TeamGroup } from '@/lib/getTeamGroup';
+import type { RoleKey } from '@/lib/internalRoles';
+import { getRoleName } from '@/lib/internalRoles';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

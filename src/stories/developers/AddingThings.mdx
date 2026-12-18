@@ -76,7 +76,7 @@ use: a picture beside a heading and text is `MediaText`, never `WhoAmeliaIs`.
 
 - **Create** `src/materials/contentBlocks/<Name>/` with `<Name>.tsx`, `<Name>.scss`, `<Name>.editor.ts` (its label,
   its group in "Blok toevoegen", how a new block starts, and its fields) and `<Name>.stories.tsx`; for data from
-  Supabase, a loader in the topic file of its subject (`src/data/events/eventBlocks.ts`).
+  Supabase, a loader in the topic file of its subject (`src/modules/events/data/eventBlocks.ts`).
 - **Change** `src/materials/contentBlocks/contentBlocks.ts` (its entry) and `src/design-system/globalStyles.ts` (its
   stylesheet).
 
@@ -105,7 +105,7 @@ EventTimeline: {
 The order of work and the checks:
 [`content-blocks.md`, "Adding a block"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/content-blocks.md#adding-a-block);
 the kinds of field an editor file can hold:
-[`src/lib/content/blockEditor.ts`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/src/lib/content/blockEditor.ts).
+[`src/modules/content/lib/blockEditor.ts`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/src/modules/content/lib/blockEditor.ts).
 
 ## A page on the site
 
@@ -172,7 +172,7 @@ the rules: [`dashboard-pages.md`](https://github.com/GekkeBoyJeff/Dutch-anime-co
 - **Create or change** `src/data/<subject>/<topic>.ts`, named after the noun its exports share (`notes.ts`,
   `posts.ts`): the loader, its query and the saves on what it loads, in one file.
 
-From `src/data/notifications/notifications.ts`, shortened:
+From `src/modules/notifications/data/notifications.ts`, shortened:
 
 ```ts
 // The unread ones, newest first, shaped as rows for NotificationList. A notification goes once it is read: it leaves

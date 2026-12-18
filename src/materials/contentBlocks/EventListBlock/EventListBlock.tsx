@@ -9,11 +9,11 @@ import Container from '@/materials/basics/Container/Container';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
-import EventRows from '@/materials/components/EventRows/EventRows';
-import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { EventRowsItem } from '@/modules/events/components/EventRows/EventRows';
+import EventRows from '@/modules/events/components/EventRows/EventRows';
 
 export type EventListBlockProps = {
 	// The section head: the label, the title, the intro and the link to the whole agenda ("Hele agenda"). The link stands

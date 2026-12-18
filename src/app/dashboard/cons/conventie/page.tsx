@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/cons/ConventionPage/ConventionPage';
+export { default } from '@/modules/cons/pages/ConventionPage/ConventionPage';

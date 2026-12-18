@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/messages/MailClosingPage/MailClosingPage';
+export { default } from '@/modules/messages/pages/MailClosingPage/MailClosingPage';

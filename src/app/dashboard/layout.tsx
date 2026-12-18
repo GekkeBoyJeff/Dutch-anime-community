@@ -18,10 +18,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExte
 
 import { createQueryClient } from '@/data/createQueryClient';
 import { DASHBOARD_CACHE_OPTIONS, forgetDashboardCopy, KEPT_FOR, loadViewerAfterRestore } from '@/data/dashboardCache';
-import { ownCardQuery } from '@/data/me/ownCard';
-import { followSignOut, signOutEverywhere } from '@/data/me/session';
-import { viewerQuery } from '@/data/me/viewer';
-import type { LoadedViewer, OwnMember } from '@/data/me/viewer';
+import { followSignOut, signOutEverywhere } from '@/data/session';
+import { viewerQuery } from '@/data/viewer';
+import type { LoadedViewer, OwnMember } from '@/data/viewer';
 import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
@@ -44,12 +43,13 @@ import Notification from '@/materials/components/Notification/Notification';
 import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import DashboardShell, { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
-import NotificationsPanel from '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel';
 import type { MenuCounts } from '@/modules/dashboard/data/menuCounts';
 import { getMenuCounts, menuCountQueries } from '@/modules/dashboard/data/menuCounts';
 import { searchResultsQuery } from '@/modules/dashboard/data/search';
+import { ownCardQuery } from '@/modules/me/data/ownCard';
 import CardViewer from '@/modules/members/components/CardViewer/CardViewer';
 import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
+import NotificationsPanel from '@/modules/notifications/components/NotificationsPanel/NotificationsPanel';
 
 type DashboardLayoutProps = {
 	// The page that is open; Next.js passes it in.

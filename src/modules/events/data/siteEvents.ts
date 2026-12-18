@@ -1,0 +1,459 @@
+// What: loads the published events from Evenementen, each in every shape the site shows it: its own page at
+// /events/<slug>, a card, a day on the agenda and, for a weekly evening, its tab among the evenings of every week.
+// Why: the event pages and the blocks that show events (EventTimeline, EventDetail, EventListBlock, EventGrid,
+// WeeklyEventTabs) read one list, shaped in one place. Who goes and the places left change with every signup, so they
+// are not here: the agenda's loader adds the places left as they are at the build (loadEventTimeline, loadWhoGoes),
+// and the browser brings them up to date (useWhoGoes).
+// Use: const events = await loadSiteEvents(supabase); (the build's client, or the signed-in client in the preview)
+
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { cache } from 'react';
+
+import { getBuildSupabase } from '@/data/supabase';
+import { buildEvent } from '@/lib/buildStructuredData';
+import type { StructuredDataNode } from '@/lib/buildStructuredData';
+import { formatDate, formatDateTitle, getDutchDay, getLastDay } from '@/lib/formatDates';
+import { buildEventSitePath, EVENT_TERMS_URL } from '@/lib/urls/buildEventUrls';
+import type { MediaProps } from '@/materials/basics/Media/Media';
+import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+import type { EventFacts, EventHost, EventDetailProps, EventTicket } from '@/materials/contentBlocks/EventDetail/EventDetail';
+import type { WeeklyEvening } from '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs';
+import type { EventCardProps } from '@/modules/events/components/EventCard/EventCard';
+import type { EventRowsItem } from '@/modules/events/components/EventRows/EventRows';
+import { getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
+import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
+import { formatContribution } from '@/modules/events/lib/formatContribution';
+import { formatProgrammeTime, orderProgramme } from '@/modules/events/lib/orderProgramme';
+import type { Database, Enums, Tables } from '@/types/database.types';
+
+// The columns the build may read (the grant for anon leaves out who made it), so a Pick of the generated row.
+type EventRow = Pick<
+	Tables<'events'>,
+	'id' | 'slug' | 'kind' | 'photo_path' | 'name' | 'short_description' | 'description' | 'ends_at'
+	| 'place' | 'is_weekly' | 'signup_limit' | 'contribution' | 'contribution_cents' | 'bring_along' | 'age_note'
+> & {
+	// A published event always has a date; only a draft can be without.
+	starts_at: string;
+};
+
+type ProgrammeRow = Pick<Tables<'programme_items'>, 'event_id' | 'day' | 'starts_at' | 'title' | 'note'>;
+
+type HostRow = Database['public']['Functions']['event_hosts']['Returns'][number];
+
+// One published event, in every shape the site shows it.
+export type SiteEvent = {
+	// The number the dashboard knows it by, for signing up there.
+	id: number;
+	// The last part of the address: /events/<slug>.
+	slug: string;
+	// Online, meetup or con.
+	kind: Enums<'event_kind'>;
+	// When it starts; for a weekly event the next time.
+	startsAt: Date;
+	// One sentence for search engines and link previews.
+	description?: string;
+	// Whether it is still to come, and not an evening that comes back every week (those stand in Elke week).
+	isComing: boolean;
+	// Its page, without what the sign-up button does: the page adds that.
+	page: EventDetailProps;
+	// As a card: under "Ook in de agenda".
+	card: EventCardProps;
+	// As a day on the line of the agenda, and in the agenda of Home.
+	agendaItem: EventRowsItem;
+	// For a weekly event: its evening in Elke week.
+	evening?: WeeklyEvening;
+	// What it is for search engines, on its page (structured data).
+	structuredData: StructuredDataNode;
+};
+
+// When an event happens, worked out once and used by every shape.
+type EventTimes = {
+	startsAt: Date;
+	endsAt?: Date;
+	// A moment on its last day: an event that ends in the night ends on the day before (getLastDay).
+	lastDay?: Date;
+	// Whether it ends on another day than it starts, as a con does.
+	isMoreDays: boolean;
+	// The time it starts and ends, "20:00", from the first time it happened. A weekly event keeps its time of day across
+	// summer and winter time; adding weeks to the moment itself would move it an hour.
+	startTime: string;
+	endTime?: string;
+};
+
+// Elke week counts the days from Monday (1) to Sunday (7).
+const WEEKDAYS = ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
+
+// What the host's rank is called after their name: "Name Surname · eventmanager".
+const HOST_ROLES: Record<HostRow['rank'], string> = {
+	member: 'lid',
+	stand_staff: 'standcrew',
+	event_manager: 'eventmanager',
+	trial_yakuza: 'trial yakuza',
+	yakuza: 'yakuza',
+	head_yakuza: 'hoofd yakuza',
+	oyabun: 'oyabun',
+};
+
+// An online evening has no sign-up: its button opens the DAC server on Discord.
+const DISCORD_URL = 'https://discord.gg/dutchanimecommunity';
+
+// A con is run by the stand team, shown with the DAC logo instead of one person.
+const STAND_TEAM = 'Het standteam';
+const DAC_LOGO = '/media/dac-logo.svg';
+
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+// "dec." becomes "dec", as the DateTile writes it.
+const formatShortMonth = (date: Date): string => formatDate(date, 'shortMonth');
+
+// "Za", as the agenda writes a day.
+const formatShortWeekday = (date: Date): string => formatDateTitle(date, 'shortWeekday');
+
+// Two days are joined with "en", three or more with "t/m": "Za en zo", "Vr t/m zo".
+const getDayJoiner = (times: EventTimes): string => {
+	const isLong = times.endsAt !== undefined && times.endsAt.getTime() - times.startsAt.getTime() > 2 * DAY_IN_MS;
+
+	return isLong ? 't/m' : 'en';
+};
+
+// "Zaterdag 21 en zondag 22 november", or "Zaterdag 31 januari en zondag 1 februari" across two months.
+const formatDateRange = (startsAt: Date, lastDate: Date, joiner: string): string => {
+	const firstDay = `${formatDateTitle(startsAt, 'weekday')} ${formatDate(startsAt, 'dayNumber')}`;
+	const lastDay = `${formatDate(lastDate, 'weekday')} ${formatDate(lastDate, 'dayNumber')} ${formatDate(lastDate, 'month')}`;
+
+	if (formatDate(startsAt, 'month') === formatDate(lastDate, 'month')) {
+		return `${firstDay} ${joiner} ${lastDay}`;
+	}
+
+	return `${firstDay} ${formatDate(startsAt, 'month')} ${joiner} ${lastDay}`;
+};
+
+// The date and the time on the event's page: "Zaterdag 17 januari" and "13:00 tot 18:00", "Elke vrijdag" for a weekly
+// event, and the days with "Hele dag" for a con over more days.
+const buildDateLabels = (event: EventRow, times: EventTimes) => {
+	const { startsAt, lastDay, startTime, endTime } = times;
+
+	if (times.isMoreDays && lastDay) {
+		return {
+			dateLabel: formatDateRange(startsAt, lastDay, getDayJoiner(times)),
+			timeLabel: 'Hele dag',
+		};
+	}
+
+	return {
+		dateLabel: event.is_weekly
+			? `Elke ${formatDate(startsAt, 'weekday')}`
+			: formatDateTitle(startsAt, 'weekdayDay'),
+		timeLabel: endTime ? `${startTime} tot ${endTime}` : startTime,
+	};
+};
+
+// The soft colours an event without a photo gets on the site, each with its own Amelia.
+const SITE_PLACEHOLDERS: PhotoPlaceholderName[] = ['dusk', 'clay', 'butter', 'sage'];
+
+// The photo of an event, or the placeholder that shows where it has none.
+type EventPhoto = {
+	media?: MediaProps;
+	placeholder?: PhotoPlaceholderName;
+};
+
+// The photo from Storage (the bucket is public, so its address works for everyone), or, without one, Amelia on a soft
+// colour. The event's number picks the colour, so it keeps the same one on every page and in every build, and events
+// side by side in the agenda differ.
+const buildEventPhoto = (event: EventRow, supabase: SupabaseClient<Database>): EventPhoto => {
+	if (!event.photo_path) {
+		return { placeholder: SITE_PLACEHOLDERS[event.id % SITE_PLACEHOLDERS.length] };
+	}
+
+	return {
+		media: {
+			src: getEventPhotoUrl(event.photo_path, supabase),
+			alt: '',
+		},
+	};
+};
+
+// The link under the ticket of an event you sign up for: the terms that hold when you do.
+const TERMS_LINK = {
+	value: 'Voorwaarden voor events',
+	url: EVENT_TERMS_URL,
+};
+
+// What it takes to go, per kind, as the event form sets it: an online evening is free and has no sign-up, a con needs
+// your own con ticket when it costs something, a meetup has "Ik ga". The places left change live, so the page shows
+// the number of places the host set. A con and a meetup are signed up for, so their ticket links to the terms.
+const buildEventTicket = (event: EventRow, startTime: string): EventTicket => {
+	if (event.kind === 'online') {
+		return {
+			title: 'Gratis, zonder aanmelden',
+			note: `Om ${startTime} in ${event.place ?? 'Discord'}. Schuif gewoon aan.`,
+			action: {
+				value: 'Naar Discord',
+				url: DISCORD_URL,
+			},
+		};
+	}
+
+	if (event.kind === 'con') {
+		return {
+			title: event.contribution ? 'Eigen conticket nodig' : 'Gratis',
+			note: event.contribution ? `Het ticket koop je bij ${event.name} zelf. Langskomen bij de stand is gratis.` : undefined,
+			action: { value: 'Ik ga ook' },
+			link: TERMS_LINK,
+		};
+	}
+
+	return {
+		title: event.signup_limit ? `${event.signup_limit} plekken` : 'Iedereen is welkom',
+		note: 'Je meldt je aan met je Discord-account',
+		action: { value: 'Ik ga' },
+		link: TERMS_LINK,
+	};
+};
+
+// Who organises it: the stand team for a con, otherwise the member who made the event, when their account still exists.
+const buildEventHost = (event: EventRow, host: HostRow | undefined): EventHost | undefined => {
+	if (event.kind === 'con') {
+		return {
+			label: 'Georganiseerd door',
+			name: STAND_TEAM,
+			avatarUrl: DAC_LOGO,
+		};
+	}
+
+	if (!host) {
+		return undefined;
+	}
+
+	return {
+		label: 'Georganiseerd door',
+		name: `${host.name} · ${HOST_ROLES[host.rank]}`,
+		avatarUrl: host.photo_url ?? undefined,
+	};
+};
+
+// The programme and what is good to know, each left out when there is nothing in it.
+const buildEventFacts = (event: EventRow, programme: ProgrammeRow[], times: EventTimes) => {
+	const goodToKnow = [
+		{
+			label: 'Mee',
+			value: event.bring_along ?? '',
+		},
+		{
+			label: 'Leeftijd',
+			value: event.age_note ?? '',
+		},
+	].filter((fact) => fact.value);
+
+	const programmeFacts: EventFacts = {
+		title: 'Programma',
+		items: programme.map((item) => ({
+			label: formatProgrammeTime(item, times.isMoreDays),
+			value: item.note ? `${item.title} · ${item.note}` : item.title,
+		})),
+	};
+
+	return {
+		programme: programme.length > 0 ? programmeFacts : undefined,
+		goodToKnow: goodToKnow.length > 0
+			? {
+				title: 'Goed om te weten',
+				items: goodToKnow,
+			}
+			: undefined,
+	};
+};
+
+// The page of the event: everything that stays the same between two builds.
+const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRow | undefined, times: EventTimes, photo: EventPhoto): EventDetailProps => {
+	const { startsAt } = times;
+	const { dateLabel, timeLabel } = buildDateLabels(event, times);
+	const about = event.description ?? event.short_description;
+
+	return {
+		breadcrumb: [
+			{
+				value: 'Agenda',
+				url: '/agenda/',
+			},
+			{ value: event.name },
+		],
+		media: photo.media,
+		placeholder: photo.placeholder,
+		kind: EVENT_KIND_LABELS[event.kind],
+		price: formatContribution(event.contribution, event.contribution_cents),
+		title: event.name,
+		day: formatDate(startsAt, 'dayNumber'),
+		month: formatShortMonth(startsAt),
+		dateLabel,
+		timeLabel,
+		placeLabel: event.place ?? '',
+		placeNote: event.kind === 'meetup' ? 'Het adres zie je als je je hebt aangemeld' : undefined,
+		ticket: buildEventTicket(event, times.startTime),
+		host: buildEventHost(event, host),
+		about: about
+			? {
+				title: 'Wat we doen',
+				text: about,
+			}
+			: undefined,
+		...buildEventFacts(event, programme, times),
+		phoneBar: {
+			title: event.name,
+			line: event.is_weekly ? dateLabel : `${formatShortWeekday(startsAt)} ${formatDate(startsAt, 'dayNumber')} ${formatShortMonth(startsAt)}`,
+		},
+	};
+};
+
+// The event as a card and as a day on the agenda: the same facts, each in the words of its block.
+const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow | undefined, times: EventTimes) => {
+	const { startsAt, lastDay, isMoreDays, startTime } = times;
+	const url = buildEventSitePath(event.slug);
+	const cost = formatContribution(event.contribution, event.contribution_cents);
+	const days = lastDay ? `${formatShortWeekday(startsAt)} ${getDayJoiner(times)} ${formatDate(lastDay, 'shortWeekday')}` : '';
+
+	const card: EventCardProps = {
+		title: event.name,
+		dateLabel: `${formatDate(startsAt, 'dayNumber')} ${formatDate(startsAt, 'month')}`,
+		weekdayLabel: formatDate(startsAt, 'weekday'),
+		text: event.short_description ?? undefined,
+		timeLabel: isMoreDays ? `${days}, hele dag` : startTime,
+		placeLabel: event.place ?? undefined,
+		tag: cost,
+		media: page.media,
+		placeholder: page.placeholder,
+		hostLabel: event.kind === 'con' ? STAND_TEAM : host && `${host.name.split(/\s+/)[0]} organiseert`,
+		hostAvatarUrl: event.kind === 'con' ? DAC_LOGO : host?.photo_url ?? undefined,
+		url,
+		calendarUrl: url,
+	};
+
+	const agendaItem: EventRowsItem = {
+		kind: event.kind,
+		day: formatDate(startsAt, 'dayNumber'),
+		weekday: isMoreDays && lastDay ? `${formatShortWeekday(startsAt)}–${formatDate(lastDay, 'shortWeekday')}` : formatShortWeekday(startsAt),
+		month: formatDateTitle(startsAt, 'month'),
+		shortMonth: formatShortMonth(startsAt),
+		year: formatDate(startsAt, 'year'),
+		time: isMoreDays ? 'hele dag' : startTime,
+		title: event.name,
+		place: event.place ?? '',
+		cost,
+		media: page.media,
+		placeholder: page.placeholder,
+		url,
+	};
+
+	return {
+		card,
+		agendaItem,
+	};
+};
+
+// A weekly event in Elke week: the weekday and the time of its next evening.
+const buildWeeklyEvening = (event: EventRow, times: EventTimes): WeeklyEvening => {
+	const weekday = formatDate(times.startsAt, 'weekday');
+
+	return {
+		weekday: WEEKDAYS.indexOf(weekday) + 1,
+		time: times.startTime,
+		title: event.name,
+		place: event.place ?? '',
+		text: event.short_description ?? undefined,
+	};
+};
+
+// What it costs to come, for search engines, as the page says it: nothing for a free event, the amount the event team
+// gave its contribution, and no price for a con (it sells its tickets on its own site) or a contribution without an
+// amount.
+const getPriceCents = (event: EventRow): number | undefined => {
+	if (event.kind === 'con') {
+		return undefined;
+	}
+
+	if (!event.contribution) {
+		return 0;
+	}
+
+	return event.contribution_cents ?? undefined;
+};
+
+// One event in every shape. A weekly event is shown at its next time: a week further each time, until it is now or
+// later, as the dashboard does.
+const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow | undefined, photo: EventPhoto, now: Date): SiteEvent => {
+	const startsAt = new Date(event.starts_at);
+	const endsAt = event.ends_at ? new Date(event.ends_at) : undefined;
+
+	while (event.is_weekly && startsAt < now) {
+		startsAt.setTime(startsAt.getTime() + 7 * DAY_IN_MS);
+		endsAt?.setTime(endsAt.getTime() + 7 * DAY_IN_MS);
+	}
+
+	const lastDay = endsAt ? getLastDay(startsAt, endsAt) : undefined;
+	const times: EventTimes = {
+		startsAt,
+		endsAt,
+		lastDay,
+		isMoreDays: lastDay !== undefined && getDutchDay(startsAt) !== getDutchDay(lastDay),
+		startTime: formatDate(event.starts_at, 'time'),
+		endTime: event.ends_at ? formatDate(event.ends_at, 'time') : undefined,
+	};
+	const page = buildEventPage(event, programme, host, times, photo);
+
+	return {
+		id: event.id,
+		slug: event.slug,
+		kind: event.kind,
+		startsAt,
+		description: event.short_description ?? undefined,
+		isComing: !event.is_weekly && (endsAt ?? startsAt) >= now,
+		page,
+		...buildListShapes(event, page, host, times),
+		evening: event.is_weekly ? buildWeeklyEvening(event, times) : undefined,
+		structuredData: buildEvent({
+			path: buildEventSitePath(event.slug),
+			name: event.name,
+			description: event.short_description ?? undefined,
+			startsAt,
+			endsAt,
+			isOnline: event.kind === 'online',
+			place: event.place ?? undefined,
+			imageUrl: photo.media?.src,
+			priceCents: getPriceCents(event),
+			isOrganisedByDac: event.kind !== 'con',
+		}),
+	};
+};
+
+// Every published event, in the order they happen next. event_hosts() gives who made each one, because the build
+// (anon) may not read the members table. cache() (from React) keeps the result for one render, so generateMetadata and
+// the page share a single load.
+export const loadSiteEvents = cache(async (supabase: SupabaseClient<Database>): Promise<SiteEvent[]> => {
+	const [eventsResult, programmeResult, hostsResult] = await Promise.all([
+		supabase
+			.from('events')
+			.select('id, slug, kind, photo_path, name, short_description, description, starts_at, ends_at, place, is_weekly, signup_limit, contribution, contribution_cents, bring_along, age_note')
+			// RLS gives the build (anon) only published events. The preview runs signed in, as someone who may also see
+			// drafts and the parts of a programme for the staff only, so the site's rules are written out here as well.
+			.eq('status', 'published')
+			.not('starts_at', 'is', null)
+			.throwOnError(),
+		supabase.from('programme_items').select('event_id, day, starts_at, title, note').eq('is_staff_only', false).throwOnError(),
+		supabase.rpc('event_hosts').throwOnError(),
+	]);
+
+	const now = new Date();
+	const events: SiteEvent[] = [];
+
+	for (const event of eventsResult.data) {
+		const programme = orderProgramme(programmeResult.data.filter((item) => item.event_id === event.id));
+		const host = hostsResult.data.find((row) => row.event_id === event.id);
+
+		events.push(toSiteEvent(event, programme, host, buildEventPhoto(event, supabase), now));
+	}
+
+	return events.toSorted((first, second) => first.startsAt.getTime() - second.startsAt.getTime());
+});
+
+// The published events as the build reads them, signed out: what the event pages of the site are made from.
+export const loadPublishedEvents = () => loadSiteEvents(getBuildSupabase());

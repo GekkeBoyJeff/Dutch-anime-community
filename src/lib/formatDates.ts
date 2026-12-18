@@ -6,8 +6,8 @@
 // Use: formatDate(event.starts_at, 'weekdayDay') → "donderdag 5 maart"; formatWhen(media.created_at, 'dayTime') →
 // "Gisteren 18:02"; formatTimeOfDay(item.starts_at) → "9:40".
 
-import type { ConEditionDay } from '@/data/events/conEdition';
 import { capitalize } from '@/lib/capitalize';
+import type { ConEditionDay } from '@/modules/events/data/conEdition';
 
 const TIME_ZONE = 'Europe/Amsterdam';
 

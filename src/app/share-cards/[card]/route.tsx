@@ -10,11 +10,11 @@ import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import sharp from 'sharp';
 
-import { loadSiteAddresses, type SiteAddress } from '@/data/content/livePage';
-import { loadShareCardPhoto } from '@/data/content/shareCardPhotos';
-import { buildShareCardName, SHARE_CARD_SIZE } from '@/lib/content/buildContentUrls';
-import { fitShareCardTitle } from '@/lib/content/fitShareCardTitle';
-import ShareCard from '@/materials/components/ShareCard/ShareCard';
+import { buildShareCardName, SHARE_CARD_SIZE } from '@/lib/urls/buildContentUrls';
+import ShareCard from '@/modules/content/components/ShareCard/ShareCard';
+import { loadSiteAddresses, type SiteAddress } from '@/modules/content/data/livePage';
+import { loadShareCardPhoto } from '@/modules/content/data/shareCardPhotos';
+import { fitShareCardTitle } from '@/modules/content/lib/fitShareCardTitle';
 
 type ShareCardRouteContext = {
 	// The card's file name, such as home.jpg.

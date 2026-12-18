@@ -7,9 +7,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { matchesSearch } from '@/lib/matchesSearch';
-import AuditLogTable from '@/materials/dashboard/access/AuditLogTable/AuditLogTable';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
+import AuditLogTable from '@/modules/access/components/AuditLogTable/AuditLogTable';
 import type { MemberLogFilter } from '@/modules/members/data/log';
 import { logQuery } from '@/modules/members/data/log';
 

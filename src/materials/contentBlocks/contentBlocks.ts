@@ -4,12 +4,12 @@
 
 import type { ComponentType } from 'react';
 
-import { loadAllPosts, loadPostGrid } from '@/data/content/postBlocks';
-import { loadEvent, loadEventGrid, loadEventList, loadEventTimeline, loadWeeklyEventTabs } from '@/data/events/eventBlocks';
-import { loadSupporters } from '@/data/money/supporters';
-import type { BlockEditor } from '@/lib/content/blockEditor';
-import type { BlockLoader } from '@/lib/content/pageVersion';
+import { loadAllPosts, loadPostGrid } from '@/modules/content/data/postBlocks';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
+import type { BlockLoader } from '@/modules/content/lib/pageVersion';
+import { loadEvent, loadEventGrid, loadEventList, loadEventTimeline, loadWeeklyEventTabs } from '@/modules/events/data/eventBlocks';
 import { loadTeam } from '@/modules/members/data/team';
+import { loadSupporters } from '@/modules/money/data/supporters';
 
 import CardGrid from './CardGrid/CardGrid';
 import { cardGridEditor } from './CardGrid/CardGrid.editor';

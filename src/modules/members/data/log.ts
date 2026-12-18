@@ -5,7 +5,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { loadLogSteps } from '@/data/access/auditLog';
+import { loadLogSteps } from '@/modules/access/data/auditLog';
 
 // The filters of the log; a note belongs to none of them but "Alles".
 export type MemberLogFilter = 'all' | 'warns' | 'bans' | 'links';

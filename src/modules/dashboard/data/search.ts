@@ -6,22 +6,22 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { loadConsPeople } from '@/data/cons/consPeople';
-import { selectConventions, toListedConvention } from '@/data/cons/conventions';
-import type { ListedConvention } from '@/data/cons/conventions';
 import { getSupabase } from '@/data/supabase';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
-import { buildConventionContactUrl, buildConventionUrl } from '@/lib/cons/buildConsUrls';
-import { formatConventionActivities } from '@/lib/cons/conventionActivities';
-import { formatEditionCount } from '@/lib/cons/formatEditionCount';
-import { getEditionName } from '@/lib/cons/getEditionName';
 import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
-import { buildEventPageUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWhen } from '@/lib/formatDates';
+import { buildConventionContactUrl, buildConventionUrl } from '@/lib/urls/buildConsUrls';
+import { buildEventPageUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/urls/buildEventUrls';
 import { buildDossierUrl, buildGiveWarnUrl } from '@/lib/urls/buildMemberUrls';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
+import { loadConsPeople } from '@/modules/cons/data/consPeople';
+import type { ListedConvention } from '@/modules/cons/data/conventions';
+import { selectConventions, toListedConvention } from '@/modules/cons/data/conventions';
+import { formatConventionActivities } from '@/modules/cons/lib/conventionActivities';
+import { formatEditionCount } from '@/modules/cons/lib/formatEditionCount';
+import { getEditionName } from '@/modules/cons/lib/getEditionName';
 import { buildMemberNameFilter } from '@/modules/members/data/buildMemberNameFilter';
 import { MEMBER_ROW_COLUMNS } from '@/modules/members/data/members';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/modules/members/lib/getStanding';

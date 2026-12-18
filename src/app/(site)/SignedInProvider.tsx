@@ -25,7 +25,7 @@ const SignedInProvider = ({ children }: SignedInProviderProps) => {
 		// file: this layout is on every page, which would otherwise all load the whole client before they are ready.
 		// Following the session reports the one there is at once, and every change after it, such as signing out in
 		// another tab.
-		import('@/data/me/session').then(({ followSession }) => {
+		import('@/data/session').then(({ followSession }) => {
 			if (isClosed) {
 				return;
 			}

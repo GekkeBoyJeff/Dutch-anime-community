@@ -1,11 +1,11 @@
 import { Suspense } from 'react';
 
-import SurveyFill from '@/materials/site/SurveyFill/SurveyFill';
+import SurveyFill from '@/modules/surveys/components/SurveyFill/SurveyFill';
 
-import '@/materials/site/SurveyQuestionStep/SurveyQuestionStep.scss';
-import '@/materials/site/SurveyPageStep/SurveyPageStep.scss';
-import '@/materials/site/SurveyForm/SurveyForm.scss';
-import '@/materials/site/SurveyFill/SurveyFill.scss';
+import '@/modules/surveys/components/SurveyQuestionStep/SurveyQuestionStep.scss';
+import '@/modules/surveys/components/SurveyPageStep/SurveyPageStep.scss';
+import '@/modules/surveys/components/SurveyForm/SurveyForm.scss';
+import '@/modules/surveys/components/SurveyFill/SurveyFill.scss';
 
 // /enquete/?id=12: filling in a survey, for anyone with the link (see SurveyFill). It lives outside /dashboard/ on purpose:
 // the dashboard sends whoever is not signed in to /login/, and a survey can be filled in without an account. The page

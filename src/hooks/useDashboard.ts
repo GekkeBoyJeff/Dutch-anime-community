@@ -6,7 +6,7 @@
 
 import { createContext, useContext } from 'react';
 
-import type { OwnMember } from '@/data/me/viewer';
+import type { OwnMember } from '@/data/viewer';
 import type { ViewerMap } from '@/lib/dashboardModules';
 
 // What the layout hands to every page: the signed-in member's map of the dashboard (src/lib/dashboardModules.ts),

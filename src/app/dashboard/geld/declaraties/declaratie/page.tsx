@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/money/ClaimPage/ClaimPage';
+export { default } from '@/modules/money/pages/ClaimPage/ClaimPage';
