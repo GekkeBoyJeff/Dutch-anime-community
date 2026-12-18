@@ -1,15 +1,19 @@
 // Storybook stories for OwnBlocksPage: "Mijn blokken" of a con two weeks from now while the staff still chooses, with
 // the viewer's block ticked and every block that is not full open to tick (Default), once the roster is fixed, with
-// only the gap to join and "Ik kan toch niet" (Fixed), a con without days yet (Empty), a con the viewer is not on the
+// only the gap to join and "Ik kan toch niet" (Fixed), while a request waits (Asked), after an answer that asks them to
+// stay (Answered) and with a block the event team put them in (PlannedIn); on a con whose event team deals out the
+// roster while they pass on when they can (Passing), once they did (Passed) and with their blocks (Sent); a con without
+// days yet (Empty), a con the viewer is not on the
 // staff of (Missing), and the page when loading fails (Failed). The days are counted from the moment the story opens.
 // Mock Service Worker answers the con with its day, blocks, staff, roster and phase. Never press "Opslaan" or
-// "Versturen": they save (choose_blocks, request_withdrawal).
+// another button that saves: "Versturen", "Doorgeven", "Vraag intrekken", "Oké, ik blijf".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
+import type { ConEditionDay, ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { buildConAnswers, EVENT_LIST_ANSWERS } from '@/materials/dashboard/events/EventPage/EventPage.stories';
+import { DEALT_CON, OPEN_CON, ROSTER_REQUEST } from '@/materials/dashboard/events/RosterTab/RosterTab.stories';
 import { CON_TODAY, TODAY_DAY } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 
 import OwnBlocksPage from './OwnBlocksPage';
@@ -95,6 +99,123 @@ export const Fixed: Story = {
 				settings: {
 					...COMING_CON.settings,
 					signup_closes_at: new Date(NOW - DAY).toISOString(),
+				},
+				phase: 'fixed',
+			}),
+			...EVENT_LIST_ANSWERS,
+		],
+	},
+};
+
+// The viewer's request to get out of their last block of the second day, and the event team's answer to it.
+const OWN_BLOCK = OPEN_CON.days[1]?.blocks[0];
+const OWN_REQUEST: ConEditionWithdrawal = {
+	...ROSTER_REQUEST,
+	staff_id: 11,
+	starts_at: OWN_BLOCK?.startsAt.toISOString() ?? '',
+	ends_at: OWN_BLOCK?.endsAt.toISOString() ?? '',
+};
+
+const FIXED_CON: LoadedConEdition = {
+	...OPEN_CON,
+	settings: {
+		...OPEN_CON.settings,
+		signup_closes_at: new Date(NOW - DAY).toISOString(),
+	},
+	phase: 'fixed',
+};
+
+export const Asked: Story = {
+	parameters: {
+		msw: [
+			...buildConAnswers({
+				...FIXED_CON,
+				withdrawals: [OWN_REQUEST],
+			}),
+			...EVENT_LIST_ANSWERS,
+		],
+	},
+};
+
+export const Answered: Story = {
+	parameters: {
+		msw: [
+			...buildConAnswers({
+				...FIXED_CON,
+				ownAnswers: [
+					{
+						...OWN_REQUEST,
+						status: 'kept',
+						answer: 'We zijn met te weinig. Kun je tot 12:00 blijven?',
+						decided_at: new Date(NOW).toISOString(),
+					},
+				],
+			}),
+			...EVENT_LIST_ANSWERS,
+		],
+	},
+};
+
+export const PlannedIn: Story = {
+	parameters: {
+		msw: [
+			...buildConAnswers({
+				...FIXED_CON,
+				ownPlannedBlockIds: new Set([411]),
+			}),
+			...EVENT_LIST_ANSWERS,
+		],
+	},
+};
+
+const PASSING_CON: LoadedConEdition = {
+	...DEALT_CON,
+	settings: {
+		...DEALT_CON.settings,
+		signup_closes_at: new Date(NOW + 7 * DAY).toISOString(),
+	},
+	phase: 'passing',
+};
+
+export const Passing: Story = {
+	parameters: {
+		msw: [...buildConAnswers(PASSING_CON), ...EVENT_LIST_ANSWERS],
+	},
+};
+
+export const Passed: Story = {
+	parameters: {
+		msw: [
+			...buildConAnswers({
+				...PASSING_CON,
+				canCome: new Map([
+					['11:41', true],
+					['11:42', true],
+				]),
+				dayParts: new Map([
+					[
+						'11:42',
+						{
+							from: '12:00',
+							until: '16:00',
+						},
+					],
+				]),
+				passedNotes: new Map([[11, 'Ik kom met de trein, op de tweede dag pas om 12:00.']]),
+			}),
+			...EVENT_LIST_ANSWERS,
+		],
+	},
+};
+
+export const Sent: Story = {
+	parameters: {
+		msw: [
+			...buildConAnswers({
+				...DEALT_CON,
+				settings: {
+					...DEALT_CON.settings,
+					roster_sent_at: new Date(NOW).toISOString(),
 				},
 				phase: 'fixed',
 			}),

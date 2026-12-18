@@ -1,37 +1,43 @@
 // RosterTab is the "Rooster" tab of a con: one day at a time as a calendar. The event team sees the phase in a strip
-// above it, can open signing up again, and in a panel beside the day decides a request "Ik kan toch niet" or fills an
-// open place ("Inplannen"). Someone on the staff sees the day with the programme and their own blocks dark, and goes
-// from here to "Mijn blokken" and "Meenemen".
+// above it, with the step it asks (fix the roster, open it again, or send the one it deals out), and in a panel beside
+// the day, on a phone a sheet, puts people in a block, decides a request "Ik kan toch niet", or sees who has not chosen
+// yet. Someone on the staff sees the day with the programme and their own blocks dark, and goes from here to "Mijn
+// blokken" and "Meenemen"; while the event team deals out the roster there is no day to see yet.
 
 import { useState } from 'react';
 
-import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionWithdrawal, LoadedConEdition, RosterPhase } from '@/data/events/conEdition';
-import { useAssignToBlock, useDecideWithdrawal, useReopenRoster } from '@/data/events/roster';
+import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition, RosterPhase } from '@/data/events/conEdition';
+import { useAssignToBlock, useDecideWithdrawal, useFixRoster, useRemindStaff, useRemoveFromBlock, useReopenRoster, useSendRoster } from '@/data/events/roster';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildMyBlocksUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
 import { buildRosterCalendar } from '@/lib/events/buildRosterCalendar';
 import type { RosterCalendarOptions } from '@/lib/events/buildRosterCalendar';
+import { buildRosterNotice } from '@/lib/events/buildRosterNotice';
 import { findConDayOn } from '@/lib/events/calculateConDay';
-import { buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
-import { formatDate, formatDayTitle, formatTimeSpan, formatWeekday, parseDutchDateTime } from '@/lib/formatDates';
+import { canStandInBlock, countShortBy, findWaitingStaff, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
+import { formatSignupDeadline } from '@/lib/events/formatSignupDeadline';
+import { formatDate, formatTimeSpan, formatWeekday, formatWhen, parseDutchDateTime } from '@/lib/formatDates';
+import { formatList } from '@/lib/formatList';
+import { getFirstName } from '@/lib/members/getFirstName';
 import Alert from '@/materials/basics/Alert/Alert';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Tag from '@/materials/basics/Tag/Tag';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
+import BlockPanel from '@/materials/dashboard/events/BlockPanel/BlockPanel';
 import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
-import type { RosterNoticeProps } from '@/materials/dashboard/events/RosterNotice/RosterNotice';
-import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
+import RosterPanel from '@/materials/dashboard/events/RosterPanel/RosterPanel';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
-import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 export type RosterTabProps = {
@@ -44,8 +50,10 @@ export type RosterTabProps = {
 	contactName?: string;
 };
 
-// What the panel beside the roster shows: a request, or a gap being filled.
-type RosterSelection = { kind: 'request'; id: number } | { kind: 'gap'; blockId: number };
+// What the panel beside the roster shows: a request, or a block to put people in.
+type RosterSelection = { kind: 'request'; id: number } | { kind: 'block'; id: number };
+
+const HOURS_FORMAT = new Intl.NumberFormat('nl-NL');
 
 // The day after the closing date, from when the roster is fixed ("woensdag 19 nov").
 const formatFixedSince = (closesAt: string): string => {
@@ -75,12 +83,12 @@ const buildWithdrawalWarning = (edition: LoadedConEdition, request: ConEditionWi
 	}
 
 	if (worstShort === 0) {
-		return 'Haal je hem eruit, dan heeft het blok nog genoeg mensen.';
+		return 'Zeg je ja, dan heeft het blok nog genoeg mensen.';
 	}
 
-	return leftAlone
-		? `Haal je hem eruit, dan staat ${leftAlone} er alleen: ${worstShort} tekort. De staff ziet het gat in de app en kan het vullen.`
-		: `Haal je hem eruit, dan is het ${worstShort} tekort. De staff ziet het gat in de app en kan het vullen.`;
+	const left = leftAlone ? `staat ${leftAlone} er alleen: ${worstShort} tekort` : `is het ${worstShort} tekort`;
+
+	return `Zeg je ja, dan ${left}. De staff ziet het gat in de app en kan het vullen.`;
 };
 
 type RequestPanelProps = {
@@ -88,19 +96,27 @@ type RequestPanelProps = {
 	edition: LoadedConEdition;
 	// The request "Ik kan toch niet" to decide.
 	request: ConEditionWithdrawal;
-	// Called with true to take the person out of the roster, with false to leave them in.
-	onDecide: (isRemoved: boolean) => void;
+	// Whether the decision is being saved.
+	isPending: boolean;
+	// Called with true to take the person out of the roster, with false to leave them in, and the line for them.
+	onDecide: (isRemoved: boolean, answer: string) => void;
+	// Called when the sheet closes on a phone.
+	onClose: () => void;
 };
 
-// The panel beside the roster for a request: who asks, for which block, why, and the gap it would leave.
+// The panel for a request: who asks, for which blocks, why, the gap it would leave, and a line for who asked.
 const RequestPanel = ({
 	edition,
 	request,
+	isPending,
 	onDecide,
+	onClose,
 }: RequestPanelProps) => {
+	const [answer, setAnswer] = useState('');
 	const { days, staff } = edition;
 	const blocks = days.flatMap((day) => day.blocks);
 	const person = staff.find((item) => item.id === request.staff_id);
+	const firstName = getFirstName(person?.name ?? 'Iemand');
 	const startsAt = new Date(request.starts_at);
 	const endsAt = new Date(request.ends_at);
 	const requestBlocks = blocks.filter((block) => block.staffIds.includes(request.staff_id) && block.startsAt >= startsAt && block.endsAt <= endsAt);
@@ -108,247 +124,226 @@ const RequestPanel = ({
 	const span = `${day ? formatWeekday(day) : ''} ${formatTimeSpan(startsAt, endsAt)}`;
 
 	return (
-		<>
-			<div className="roster-tab-panel-head">
-				<div>
-					<Title
-						text={`${person?.name ?? 'Iemand'} kan toch niet`}
-						size={3}
-						element="h2"
-					/>
-					<p className="body is-caption roster-tab-panel-sub">{`${span} · ${formatDate(request.created_at, 'shortDayTime')}`}</p>
-				</div>
-				<Tag
-					value="Vraag"
-					tone="yellow"
-					isPill
-				/>
-			</div>
-			<div className="roster-tab-panel-person">
-				<Avatar
-					src={person?.avatarUrl}
-					size={32}
-				/>
-				<span className="roster-tab-panel-person-text">
-					<span className="body is-small">{person?.name}</span>
-					<span className="body is-caption roster-tab-panel-person-sub">{`Staat ${span.toLowerCase()} in het rooster`}</span>
-				</span>
-			</div>
+		<RosterPanel
+			title={`${person?.name ?? 'Iemand'} kan toch niet`}
+			text={`${span} · ${formatWhen(request.created_at, 'dayTime').toLowerCase()}`}
+			tag={{
+				value: 'Vraag',
+				tone: 'yellow',
+			}}
+			confirmLabel="Uit het rooster"
+			isConfirmPending={isPending}
+			onConfirm={() => onDecide(true, answer)}
+			action={{
+				value: 'Laten staan',
+				variant: 'outline',
+				disabled: isPending,
+				onClick: () => onDecide(false, answer),
+			}}
+			onClose={onClose}
+		>
 			{request.reason && <Quote text={request.reason} />}
 			<Alert
 				variant="warning"
 				value={buildWithdrawalWarning(edition, request, requestBlocks)}
 			/>
-			<div className="roster-tab-panel-actions">
-				<Button
-					variant="outline"
-					value="Laten staan"
-					onClick={() => onDecide(false)}
+			<Field
+				label={`Bericht aan ${firstName}`}
+				description="Niet verplicht. Het staat in de melding."
+			>
+				<TextInput
+					maxLength={300}
+					placeholder="Bijvoorbeeld: kun je tot 15:00 blijven?"
+					value={answer}
+					onChange={(change) => setAnswer(change.target.value)}
 				/>
-				<Button
-					value="Uit het rooster"
-					onClick={() => onDecide(true)}
-				/>
-			</div>
-		</>
+			</Field>
+		</RosterPanel>
 	);
 };
 
-// Who from the staff could fill a gap, with what they do that day: those standing right before or after it first ("een
-// blok langer"), then those with other blocks that day, then those with none. Only who is not in the block yet and can
-// come that day.
-const findGapCandidates = (edition: LoadedConEdition, gapBlock: ConEditionBlock, day: ConEditionDay | undefined) => {
-	const dayBlocks = day?.blocks ?? [];
-	const candidates = edition.staff.filter((person) => !gapBlock.staffIds.includes(person.id) && edition.canCome.get(`${person.id}:${gapBlock.dayId}`) !== false);
-	const unsortedCandidates = candidates.map((person) => {
-		const own = dayBlocks.filter((block) => block.staffIds.includes(person.id));
-		const isNext = own.some((block) => block.endsAt.getTime() === gapBlock.startsAt.getTime() || block.startsAt.getTime() === gapBlock.endsAt.getTime());
-		let description = `Nog niets op ${day ? formatWeekday(day).toLowerCase() : 'die dag'}`;
+// Who a reminder goes to: whoever still has to do something and has an account, but not the viewer themselves.
+const findReminded = (waiting: ConEditionStaff[]): ConEditionStaff[] => waiting.filter((person) => person.memberId !== undefined && !person.isMe);
 
-		if (day && own.length > 0) {
-			description = `Staat er ${buildStaffDay(edition, person.id, day).text}${isNext ? ' · een blok langer' : ''}`;
-		}
+// What someone who has not chosen or passed on yet did say, per day: "Kan zondag niet · zaterdag nog niets".
+const describeWaiting = (edition: LoadedConEdition, person: ConEditionStaff): string => {
+	if (person.memberId === undefined) {
+		return 'Geen account: jij zet diegene erin';
+	}
 
-		// Standing right before or after the gap first, then other blocks that day, then none.
-		const nextOrder = isNext ? 0 : 1;
-		const dayOrder = own.length > 0 ? 0 : 2;
+	const refused = edition.days.filter((day) => edition.canCome.get(`${person.id}:${day.id}`) === false);
 
-		return {
-			person,
-			description,
-			order: nextOrder + dayOrder,
-		};
-	});
+	if (edition.phase === 'passing') {
+		return 'Gaf nog niets door';
+	}
 
-	return unsortedCandidates.toSorted((first, second) => first.order - second.order);
+	if (refused.length === 0) {
+		return 'Nog niets gekozen';
+	}
+
+	return `Kan ${formatList(refused.map((day) => formatWeekday(day).toLowerCase()))} niet, verder nog niets gekozen`;
 };
 
-type GapPanelProps = {
-	// The con, for its staff, who can come which day, and the minimum per block.
+type WaitingPanelProps = {
+	// The con, for its phase and what everyone said.
 	edition: LoadedConEdition;
-	// The block that is short of people.
-	gapBlock: ConEditionBlock;
-	// The id of the staff member chosen to fill it, as text. Defaults to none chosen.
-	chosenStaffId?: string;
-	// Called when another staff member is chosen.
-	onChosenStaffChange: (staffId: string) => void;
-	// Called by "Inplannen".
-	onAssign: () => void;
+	// Who still has to choose or to pass on when they can, and who has no account and stands nowhere yet.
+	items: ConEditionStaff[];
+	// Whether the reminder is being sent.
+	isPending: boolean;
+	// Called by "Inplannen" beside someone without an account.
+	onPlan: (person: ConEditionStaff) => void;
+	// Called by "Herinnering sturen" with who it goes to.
+	onRemind: (people: ConEditionStaff[]) => void;
 };
 
-// The panel beside the roster for a gap: who stands there now, and who from the staff could, those who stand right
-// before or after first ("een blok langer").
-const GapPanel = ({
+// The panel while the staff still chooses, or passes on when they can: who has not, and a reminder for them once the con
+// is published.
+const WaitingPanel = ({
 	edition,
-	gapBlock,
-	chosenStaffId,
-	onChosenStaffChange,
-	onAssign,
-}: GapPanelProps) => {
-	const { settings, staff } = edition;
-	const day = findBlockDay(edition.days, gapBlock);
-	const sortedCandidates = findGapCandidates(edition, gapBlock, day);
+	items,
+	isPending,
+	onPlan,
+	onRemind,
+}: WaitingPanelProps) => {
+	const reminded = edition.loaded.event.status === 'published' ? findReminded(items) : [];
 
 	return (
-		<>
-			<div className="roster-tab-panel-head">
-				<div>
-					<Title
-						value={`${day ? formatWeekday(day) : ''} · ${formatTimeSpan(gapBlock.startsAt, gapBlock.endsAt)}`}
-						size={3}
-						element="h2"
-					/>
-					<p className="body is-caption roster-tab-panel-sub">{day ? formatDayTitle(day) : ''}</p>
-				</div>
-				<Tag
-					value={`${countShortBy(gapBlock, settings)} tekort`}
-					tone="red"
-					isPill
+		<Card variant="filled">
+			<div className="roster-tab-waiting-head">
+				<Title
+					value={edition.phase === 'passing' ? 'Nog niet doorgegeven' : 'Nog niet gekozen'}
+					size={4}
+					element="h2"
 				/>
+				<p className="body is-small roster-tab-hint">{`${items.length} van ${edition.staff.length} in de staff`}</p>
 			</div>
-			<p className="body is-small">Er staan nu</p>
-			<div className="roster-tab-panel-chips">
-				{gapBlock.staffIds.length === 0 && <span className="body is-small">Nog niemand</span>}
-				{gapBlock.staffIds.map((staffId) => {
-					const person = staff.find((item) => item.id === staffId);
+			<ul className="roster-tab-waiting-list">
+				{items.map((person) => {
+					const face = getStaffFace(person);
 
 					return (
-						<PersonChip
-							key={staffId}
-							name={person?.name ?? ''}
-							avatarUrl={person?.avatarUrl}
-						/>
+						<li
+							key={person.id}
+							className="roster-tab-waiting-person"
+						>
+							<Avatar
+								src={face.src}
+								name={face.name}
+								size={32}
+							/>
+							<span className="roster-tab-waiting-text">
+								<span className="body is-small roster-tab-waiting-name">{person.name}</span>
+								<span className="body is-caption roster-tab-hint">{describeWaiting(edition, person)}</span>
+							</span>
+							{person.memberId === undefined && (
+								<Button
+									variant="outline"
+									value="Inplannen"
+									ariaLabel={`${person.name} inplannen`}
+									onClick={() => onPlan(person)}
+								/>
+							)}
+						</li>
 					);
 				})}
-			</div>
-			<p className="body is-small">Uit de staff</p>
-			{sortedCandidates.length === 0 && <p className="body is-small">Iedereen uit de staff staat er al of kan die dag niet.</p>}
-			{sortedCandidates.length > 0 && (
-				<RadioGroup
-					variant="card"
-					ariaLabel="Uit de staff"
-					value={chosenStaffId ?? ''}
-					onValueChange={onChosenStaffChange}
-					items={sortedCandidates.map((candidate) => ({
-						value: String(candidate.person.id),
-						label: candidate.person.name,
-						description: candidate.description,
-					}))}
-				/>
+			</ul>
+			{reminded.length > 0 && (
+				<>
+					<p className="body is-caption roster-tab-hint">{`Een herinnering gaat alleen naar ${formatList(reminded.map((person) => getFirstName(person.name)))}.`}</p>
+					<Button
+						variant="outline"
+						value="Herinnering sturen"
+						isWide
+						isPending={isPending}
+						onClick={() => onRemind(reminded)}
+					/>
+				</>
 			)}
-			<p className="body is-caption">De staff ziet het gat ook in de app en kan zich zelf inschrijven.</p>
-			<Button
-				value="Inplannen"
-				isWide
-				disabled={!chosenStaffId}
-				onClick={onAssign}
-			/>
-		</>
+		</Card>
 	);
+};
+
+// What the strip above the roster says about a phase: its tag, and what it means.
+const describePhase = ({ settings, phase }: LoadedConEdition): { tag: TagProps; text: string } => {
+	const closesAt = settings.signup_closes_at;
+
+	switch (phase) {
+		case 'open':
+			return {
+				tag: {
+					value: 'Open',
+					tone: 'purple',
+				},
+				text: `Inschrijven kan ${formatSignupDeadline(settings)}. De staff kiest zelf; jij ziet het hier binnenkomen.`,
+			};
+		case 'passing':
+			return {
+				tag: {
+					value: 'Indelen',
+					tone: 'purple',
+				},
+				text: `De staff geeft ${formatSignupDeadline(settings)} door wanneer ze kunnen. Jij kunt ze al in blokken zetten; niemand ziet iets tot je verstuurt.`,
+			};
+		case 'dealing':
+			return {
+				tag: {
+					value: 'Indelen',
+					tone: 'purple',
+				},
+				text: 'De staff gaf door wanneer ze kunnen. Jij zet ze in blokken; niemand ziet iets tot je verstuurt.',
+			};
+		case 'fixed':
+			return settings.team_fills_roster
+				? {
+					tag: {
+						value: 'Verstuurd',
+						tone: 'good',
+					},
+					text: 'Iedereen kreeg zijn blokken. Wie toch niet kan, vraagt het jou.',
+				}
+				: {
+					tag: { value: 'Vast' },
+					text: `${closesAt ? `Sinds ${formatFixedSince(closesAt)}. ` : ''}De staff vult alleen nog een gat; eruit gaat via jou.`,
+				};
+		case 'on_the_day':
+			return {
+				tag: {
+					value: 'Con-dag',
+					tone: 'purple',
+				},
+				text: 'Wat begonnen of geweest is, ligt vast. Wat komt, pas jij nog aan.',
+			};
+	}
 };
 
 type RosterPhaseStripProps = {
-	// The con's roster settings: until when staff sign up, and the block length and limits.
-	settings: ConEditionSettings;
-	// Where the roster stands: open, fixed, or the con day itself.
-	phase: RosterPhase;
-	// Called by "Weer openzetten", which a fixed roster shows.
-	onReopen: () => void;
+	// The con, for its phase, its deadline and its block rules.
+	edition: LoadedConEdition;
+	// The step the phase asks of the event team, as a button at the end ("Versturen naar de staff"). Defaults to none.
+	action?: ButtonProps;
 };
 
-// The strip above the roster for the event team: the phase as a tag with what it means, the block rules, and for a
-// fixed roster "Weer openzetten".
+// The strip above the roster for the event team: the phase as a tag with what it means, the block rules, and the one
+// step it asks.
 const RosterPhaseStrip = ({
-	settings,
-	phase,
-	onReopen,
-}: RosterPhaseStripProps) => (
-	<div className="roster-tab-phase">
-		{phase === 'open' && (
-			<>
-				<Tag
-					value="Open"
-					tone="good"
-					isPill
-				/>
-				<p className="body is-small roster-tab-phase-text">
-					{settings.signup_closes_at
-						? `Inschrijven kan tot ${formatDate(settings.signup_closes_at, 'weekdayDayTime')}. De staff kiest en wijzigt zelf.`
-						: 'De staff kiest en wijzigt zelf, tot de con begint.'}
-				</p>
-			</>
-		)}
-		{phase === 'fixed' && (
-			<>
-				<Tag
-					value="Vast"
-					isPill
-				/>
-				<p className="body is-small roster-tab-phase-text">
-					{`Sinds ${settings.signup_closes_at ? formatFixedSince(settings.signup_closes_at) : ''}. De staff vult alleen nog een gat; eruit gaat via jou.`}
-				</p>
-			</>
-		)}
-		{phase === 'on_the_day' && (
-			<>
-				<Tag
-					value="Con-dag"
-					tone="purple"
-					isPill
-				/>
-				<p className="body is-small roster-tab-phase-text">Wat begonnen of geweest is, ligt vast. Wat komt, pas jij nog aan.</p>
-			</>
-		)}
-		<span className="body is-caption roster-tab-phase-rules">{`Blokken van ${new Intl.NumberFormat('nl-NL').format(settings.block_minutes / 60)} uur · min. ${settings.min_per_block}, max. ${settings.max_per_block}`}</span>
-		{phase === 'fixed' && (
-			<Button
-				variant="outline"
-				value="Weer openzetten"
-				onClick={onReopen}
+	edition,
+	action,
+}: RosterPhaseStripProps) => {
+	const { settings } = edition;
+	const { tag, text } = describePhase(edition);
+
+	return (
+		<div className="roster-tab-phase">
+			<Tag
+				{...tag}
+				isPill
 			/>
-		)}
-	</div>
-);
-
-// The notice above the roster for the con's staff: until when they choose their own blocks, that it is the con day, or
-// that the roster is fixed and whom to ask to get out.
-const buildStaffNotice = (settings: ConEditionSettings, phase: RosterPhase, contactName: string | undefined): RosterNoticeProps => {
-	const notice: RosterNoticeProps = {
-		icon: phase === 'open' ? 'clock' : 'lock',
-		title: 'Het rooster staat vast',
-		text: `Een gat vullen kan nog. Eruit? Dat vraag je ${contactName ?? 'het event-team'}.`,
-		isOpen: phase === 'open',
-	};
-
-	if (phase === 'open' && settings.signup_closes_at) {
-		notice.title = `Inschrijven kan tot ${formatDate(settings.signup_closes_at, 'weekdayDayTime')}`;
-		notice.text = 'Kies blokken van 2 uur. Tot dan wijzig je ze zelf; daarna staat het rooster vast.';
-	} else if (phase === 'on_the_day') {
-		notice.title = 'Het is con-dag';
-		notice.text = 'Wat begonnen of geweest is, ligt vast.';
-	}
-
-	return notice;
+			<p className="body is-small roster-tab-phase-text">{text}</p>
+			<span className="body is-caption roster-tab-phase-rules">{`Blokken van ${HOURS_FORMAT.format(settings.block_minutes / 60)} uur · min. ${settings.min_per_block}, max. ${settings.max_per_block}`}</span>
+			{action && <Button {...action} />}
+		</div>
+	);
 };
 
 type StaffRosterActionsProps = {
@@ -372,9 +367,74 @@ const StaffRosterActions = ({ eventId }: StaffRosterActionsProps) => (
 	</div>
 );
 
+type SendRosterDialogProps = {
+	// The con, for who hears it and which blocks are short.
+	edition: LoadedConEdition;
+	// Whether the roster is being sent.
+	isPending: boolean;
+	// Called by "Versturen".
+	onConfirm: () => void;
+	// Called by "Nog niet" and when it closes.
+	onClose: () => void;
+};
+
+// "Rooster versturen?": who hears their blocks, whom the event team has to tell itself, who said after being put in a
+// block that they cannot, and what is still short.
+const SendRosterDialog = ({
+	edition,
+	isPending,
+	onConfirm,
+	onClose,
+}: SendRosterDialogProps) => {
+	const { loaded, staff, days, settings } = edition;
+	const told = staff.filter((person) => person.memberId !== undefined);
+	const toTell = staff.filter((person) => person.memberId === undefined).map((person) => getFirstName(person.name));
+	const gaps = days.flatMap((day) => day.blocks.filter((block) => countShortBy(block, settings) > 0).map((block) => (
+		`${formatWeekday(day).toLowerCase()} ${formatTimeSpan(block.startsAt, block.endsAt)} (${block.staffIds.length} van min. ${settings.min_per_block})`
+	)));
+
+	const refused = days.flatMap((day) => day.blocks.flatMap((block) => {
+		const unable = staff.filter((person) => block.staffIds.includes(person.id) && !canStandInBlock(edition, person.id, day, block));
+
+		return unable.map((person) => `${getFirstName(person.name)} (${formatWeekday(day).toLowerCase()} ${formatTimeSpan(block.startsAt, block.endsAt)})`);
+	}));
+
+	return (
+		<Modal
+			open
+			title="Rooster versturen?"
+			text={loaded.event.name}
+			confirmLabel="Versturen"
+			cancelLabel="Nog niet"
+			isConfirmPending={isPending}
+			onConfirm={onConfirm}
+			onClose={onClose}
+		>
+			<p className="body is-small">
+				{`${told.length === 1 ? '1 persoon krijgt' : `${told.length} mensen krijgen`} een melding met hun blokken. Daarna staat het rooster vast; wie toch niet kan, vraagt het jou.`}
+				{toTell.length > 0 && ` ${formatList(toTell)} ${toTell.length === 1 ? 'heeft' : 'hebben'} geen account: laat het zelf weten.`}
+			</p>
+			{refused.length > 0 && (
+				<Alert
+					variant="warning"
+					value={`Ingedeeld op een tijd die niet kan: ${formatList(refused)}.`}
+				/>
+			)}
+			{gaps.length > 0 && (
+				<Alert
+					variant="warning"
+					value={`Nog niet vol: ${formatList(gaps)}. Versturen kan; een gat blijft open voor de staff.`}
+				/>
+			)}
+		</Modal>
+	);
+};
+
 type ReopenRosterDialogProps = {
 	// Whether the dialog is open.
 	open: boolean;
+	// Whether the event team fills the roster: then the blocks are hidden again until it is sent once more.
+	isTeamFillingRoster: boolean;
 	// Whether the roster is being opened: the button shows a spinner then.
 	isPending: boolean;
 	// Called when the dialog closes without opening the roster.
@@ -383,9 +443,11 @@ type ReopenRosterDialogProps = {
 	onConfirm: (until: Date) => void;
 };
 
-// "Weer openzetten": until when the staff choose and change their own blocks again. The moment must lie ahead.
+// "Weer openzetten": until when the staff choose and change their own blocks, or pass on when they can, again. The
+// moment must lie ahead.
 const ReopenRosterDialog = ({
 	open,
+	isTeamFillingRoster,
 	isPending,
 	onClose,
 	onConfirm,
@@ -397,13 +459,15 @@ const ReopenRosterDialog = ({
 			open={open}
 			onClose={onClose}
 			title="Weer openzetten"
-			text="De staff kiest en wijzigt de blokken weer zelf, tot het moment dat je kiest. Daarna staat het rooster weer vast."
+			text={isTeamFillingRoster
+				? 'De staff geeft weer door wanneer ze kunnen, tot het moment dat je kiest. De blokken ziet weer alleen het event-team, tot je opnieuw verstuurt.'
+				: 'De staff kiest en wijzigt de blokken weer zelf, tot het moment dat je kiest. Daarna staat het rooster weer vast.'}
 			confirmLabel="Openzetten"
 			isConfirmDisabled={!until || parseDutchDateTime(until) <= new Date()}
 			isConfirmPending={isPending}
 			onConfirm={() => onConfirm(parseDutchDateTime(until))}
 		>
-			<Field label="Inschrijven kan tot">
+			<Field label={isTeamFillingRoster ? 'Doorgeven kan tot' : 'Inschrijven kan tot'}>
 				<TextInput
 					type="datetime-local"
 					value={until}
@@ -468,24 +532,64 @@ const RosterDays = ({
 	);
 };
 
+// The step the phase asks of the event team, as the strip's button.
+type PhaseSteps = {
+	onFix: () => void;
+	onReopen: () => void;
+	onSend: () => void;
+	isFixing: boolean;
+};
+
+const buildPhaseAction = (phase: RosterPhase, isPublished: boolean, { onFix, onReopen, onSend, isFixing }: PhaseSteps): ButtonProps | undefined => {
+	switch (phase) {
+		case 'open':
+			return {
+				value: 'Nu vastzetten',
+				variant: 'outline',
+				isPending: isFixing,
+				onClick: onFix,
+			};
+		case 'fixed':
+			return {
+				value: 'Weer openzetten',
+				variant: 'outline',
+				onClick: onReopen,
+			};
+		case 'passing':
+		case 'dealing':
+			// The staff hears nothing about a con that is not published yet.
+			return {
+				value: 'Versturen naar de staff',
+				disabled: !isPublished,
+				onClick: onSend,
+			};
+		default:
+			return undefined;
+	}
+};
+
 type TeamRosterProps = {
 	// The con with its roster and the open requests.
 	edition: LoadedConEdition;
 };
 
-// The roster as the event team runs it: the phase strip, the day, and beside it the panel that decides a request or
-// fills an open place, and "Weer openzetten". It opens on the first request.
+// The roster as the event team runs it: the phase strip with its step, the day, and beside it the panel for what is
+// pressed: a block to put people in, or a request. From a tablet up it opens on the first request, and while the staff
+// still chooses on who has not.
 const TeamRoster = ({ edition }: TeamRosterProps) => {
 	const { loaded, settings, days, staff, withdrawals, phase } = edition;
+	const eventId = loaded.event.id;
+	const isPublished = loaded.event.status === 'published';
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const decideWithdrawal = useDecideWithdrawal();
 	const assignToBlock = useAssignToBlock();
+	const removeFromBlock = useRemoveFromBlock();
+	const fixRoster = useFixRoster();
 	const reopenRoster = useReopenRoster();
-	const [selection, setSelection] = useState<RosterSelection | undefined>(withdrawals[0]
-		? {
-			kind: 'request',
-			id: withdrawals[0].id,
-		}
-		: undefined);
+	const sendRoster = useSendRoster();
+	const remindStaff = useRemindStaff();
+	// What was pressed. Undefined until then: a sheet that comes up by itself on a phone would hide the day.
+	const [selection, setSelection] = useState<RosterSelection>();
 	// The day of the request the panel opens on, else the day the roster opens on.
 	const [dayIndex, setDayIndex] = useState(() => {
 		const firstRequest = withdrawals[0];
@@ -493,70 +597,82 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 
 		return requestDayIndex >= 0 ? requestDayIndex : findStartDayIndex(days);
 	});
-	const [chosenStaff, setChosenStaff] = useState<string>();
+	const [chosenIds, setChosenIds] = useState<string[]>([]);
 	const [newEntries, setNewEntries] = useState<Set<string>>(new Set());
 	const [isReopenOpen, setIsReopenOpen] = useState(false);
-	const blocks = days.flatMap((day) => day.blocks);
+	const [isSendOpen, setIsSendOpen] = useState(false);
+	const firstRequest = isPhone ? undefined : withdrawals[0];
 	const request = selection?.kind === 'request' ? withdrawals.find((item) => item.id === selection.id) : undefined;
-	const gapBlock = selection?.kind === 'gap' ? blocks.find((block) => block.id === selection.blockId) : undefined;
-	const hasPanel = request !== undefined || gapBlock !== undefined;
+	const shownRequest = selection ? request : firstRequest;
+	const blockDay = selection?.kind === 'block' ? days.find((day) => day.blocks.some((block) => block.id === selection.id)) : undefined;
+	const block = blockDay?.blocks.find((item) => selection?.kind === 'block' && item.id === selection.id);
+	const waiting = phase === 'open' || phase === 'passing' ? findWaitingStaff(edition) : [];
+	const isWaitingShown = waiting.length > 0 && !shownRequest && !block;
+	const hasPanel = shownRequest !== undefined || block !== undefined || isWaitingShown;
 
-	const handleOpenGap = (block: ConEditionBlock) => {
+	const handleOpenBlock = (opened: ConEditionBlock, chosen: string[] = []) => {
 		setSelection({
-			kind: 'gap',
-			blockId: block.id,
+			kind: 'block',
+			id: opened.id,
 		});
-		setChosenStaff(undefined);
+		setChosenIds(chosen);
 	};
 
-	const handleOpenRequest = (opened: ConEditionWithdrawal) => setSelection({
-		kind: 'request',
-		id: opened.id,
-	});
+	// Someone without an account goes in a block with room: the first one that is short, else the first with a place left.
+	const handlePlan = (person: ConEditionStaff) => {
+		const coming = days.flatMap((day) => day.blocks.filter((item) => !item.hasStarted && item.staffIds.length < settings.max_per_block && !item.staffIds.includes(person.id)));
+		const target = coming.find((item) => countShortBy(item, settings) > 0) ?? coming[0];
 
-	const handleDecide = (isRemoved: boolean) => {
-		if (!request) {
+		if (target) {
+			setDayIndex(days.findIndex((day) => day.id === target.dayId));
+			handleOpenBlock(target, [String(person.id)]);
+		}
+	};
+
+	const handleDecide = (isRemoved: boolean, answer: string) => {
+		if (!shownRequest) {
 			return;
 		}
 
 		decideWithdrawal.mutate({
-			request,
+			request: shownRequest,
 			isRemoved,
-			name: staff.find((item) => item.id === request.staff_id)?.name,
+			answer: answer.trim() || undefined,
+			name: staff.find((item) => item.id === shownRequest.staff_id)?.name,
 		}, { onSuccess: () => setSelection(undefined) });
 	};
 
-	const handleAssign = () => {
-		const person = staff.find((item) => String(item.id) === chosenStaff);
-
-		if (!gapBlock || !person) {
+	const handleAssign = (people: ConEditionStaff[]) => {
+		if (!block) {
 			return;
 		}
 
 		assignToBlock.mutate({
-			block: gapBlock,
-			person,
-			day: findBlockDay(days, gapBlock),
+			block,
+			people,
+			day: blockDay,
+			isHidden: isRosterHidden(settings),
 		}, {
 			onSuccess: () => {
-				setNewEntries((current) => new Set([...current, `${gapBlock.id}:${person.id}`]));
+				setNewEntries((current) => new Set([...current, ...people.map((person) => `${block.id}:${person.id}`)]));
 				setSelection(undefined);
-				setChosenStaff(undefined);
+				setChosenIds([]);
 			},
 		});
 	};
 
-	const handleReopen = (until: Date) => reopenRoster.mutate({
-		eventId: loaded.event.id,
-		until,
-	}, { onSuccess: () => setIsReopenOpen(false) });
+	const handleClose = () => setSelection(undefined);
 
 	return (
 		<>
 			<RosterPhaseStrip
-				settings={settings}
-				phase={phase}
-				onReopen={() => setIsReopenOpen(true)}
+				edition={edition}
+				action={buildPhaseAction(phase, isPublished, {
+					onFix: () => fixRoster.mutate(eventId),
+					onReopen: () => setIsReopenOpen(true),
+					onSend: () => setIsSendOpen(true),
+					isFixing: fixRoster.isPending,
+				})}
 			/>
 
 			{days.length === 0 && <NoDaysNote />}
@@ -577,12 +693,15 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 								now: new Date(),
 								hasProgramme: false,
 								selected: {
-									blockId: gapBlock?.id,
-									requestId: request?.id,
+									blockId: block?.id,
+									requestId: shownRequest?.id,
 								},
 								newEntries,
-								onOpenGap: handleOpenGap,
-								onOpenRequest: handleOpenRequest,
+								onOpenBlock: (opened) => handleOpenBlock(opened),
+								onOpenRequest: (opened) => setSelection({
+									kind: 'request',
+									id: opened.id,
+								}),
 							}}
 						/>
 					</Column>
@@ -594,34 +713,68 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 							}}
 							className="roster-tab-panel"
 						>
-							<Card variant="filled">
-								{request && (
-									<RequestPanel
-										edition={edition}
-										request={request}
-										onDecide={handleDecide}
-									/>
-								)}
-								{gapBlock && (
-									<GapPanel
-										edition={edition}
-										gapBlock={gapBlock}
-										chosenStaffId={chosenStaff}
-										onChosenStaffChange={setChosenStaff}
-										onAssign={handleAssign}
-									/>
-								)}
-							</Card>
+							{shownRequest && (
+								<RequestPanel
+									key={shownRequest.id}
+									edition={edition}
+									request={shownRequest}
+									isPending={decideWithdrawal.isPending}
+									onDecide={handleDecide}
+									onClose={handleClose}
+								/>
+							)}
+							{block && blockDay && (
+								<BlockPanel
+									edition={edition}
+									block={block}
+									day={blockDay}
+									chosenIds={chosenIds}
+									isPending={assignToBlock.isPending}
+									onChosenIdsChange={setChosenIds}
+									onAssign={handleAssign}
+									onRemove={isRosterHidden(settings)
+										? (person) => removeFromBlock.mutate({
+											block,
+											person,
+										})
+										: undefined}
+									onClose={handleClose}
+								/>
+							)}
+							{isWaitingShown && (
+								<WaitingPanel
+									edition={edition}
+									items={waiting}
+									isPending={remindStaff.isPending}
+									onPlan={handlePlan}
+									onRemind={(people) => remindStaff.mutate({
+										eventId,
+										people,
+									})}
+								/>
+							)}
 						</Column>
 					)}
 				</Columns>
 			)}
 
+			{isSendOpen && (
+				<SendRosterDialog
+					edition={edition}
+					isPending={sendRoster.isPending}
+					onConfirm={() => sendRoster.mutate(eventId, { onSuccess: () => setIsSendOpen(false) })}
+					onClose={() => setIsSendOpen(false)}
+				/>
+			)}
 			<ReopenRosterDialog
 				open={isReopenOpen}
+				isTeamFillingRoster={settings.team_fills_roster}
 				isPending={reopenRoster.isPending}
 				onClose={() => setIsReopenOpen(false)}
-				onConfirm={handleReopen}
+				onConfirm={(until) => reopenRoster.mutate({
+					eventId,
+					until,
+				}, { onSuccess: () => setIsReopenOpen(false) })}
 			/>
 		</>
 	);
@@ -634,22 +787,23 @@ type StaffRosterProps = {
 	contactName?: string;
 };
 
-// The roster as someone on the staff reads it: the notice about the phase, the day with the programme and their own
-// blocks dark, and the ways on to "Mijn blokken" and "Meenemen".
+// The roster as someone on the staff reads it: the notice about it, the day with the programme and their own blocks
+// dark, once there is a roster to read, and the ways on to "Mijn blokken" and "Meenemen".
 const StaffRoster = ({
 	edition,
 	contactName,
 }: StaffRosterProps) => {
-	const { loaded, settings, days, phase } = edition;
+	const { loaded, settings, days } = edition;
+	const contact = contactName ? getFirstName(contactName) : 'het event-team';
 	const [dayIndex, setDayIndex] = useState(() => findStartDayIndex(days));
 
 	return (
 		<>
-			<RosterNotice {...buildStaffNotice(settings, phase, contactName)} />
+			<RosterNotice {...buildRosterNotice(edition, contact)} />
 
 			{days.length === 0 && <NoDaysNote />}
 
-			{days.length > 0 && (
+			{days.length > 0 && !isRosterHidden(settings) && (
 				<RosterDays
 					edition={edition}
 					dayIndex={dayIndex}
@@ -657,6 +811,7 @@ const StaffRoster = ({
 					options={{
 						now: new Date(),
 						hasProgramme: true,
+						contactName: contact,
 					}}
 				/>
 			)}

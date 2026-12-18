@@ -1,8 +1,9 @@
 // Storybook stories for ConDay: "Start" on a con day for someone on the staff whose shift is on now, with their shift
 // and today as a calendar (Default); the same at a con that is an edition of a convention, with "Goed om te weten" under
-// the shift (AtConvention); the same day for the event team, with what to arrange and the day (EventTeam); and the end of
-// the viewer's day, with their shift that is over and what goes home (DayDone). The con day is today, so the times are
-// counted from the moment the story opens, its blocks on whole hours.
+// the shift (AtConvention); the same day for the event team, with what to arrange and the day (EventTeam); the end of the
+// viewer's day, with their shift that is over and what goes home (DayDone); and a con whose event team has not sent the
+// roster it deals out, so there is no day to see (RosterNotSent). The con day is today, so the times are counted from
+// the moment the story opens, its blocks on whole hours.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -130,6 +131,8 @@ export const CON_TODAY: LoadedConEdition = {
 		staff_entrance: 'hal 2, deur C',
 		stand: 'B12',
 		ticket_url: null,
+		team_fills_roster: false,
+		roster_sent_at: null,
 	},
 	days: [TODAY_DAY],
 	programme: [
@@ -172,7 +175,11 @@ export const CON_TODAY: LoadedConEdition = {
 		},
 	],
 	canCome: new Map(),
+	dayParts: new Map(),
+	passedNotes: new Map(),
 	withdrawals: [],
+	ownAnswers: [],
+	ownPlannedBlockIds: new Set(),
 	packing: [
 		{
 			id: 51,
@@ -262,5 +269,24 @@ export const DayDone: Story = {
 			days: [DONE_DAY],
 		},
 		today: DONE_DAY,
+	},
+};
+
+export const RosterNotSent: Story = {
+	args: {
+		edition: {
+			...CON_TODAY,
+			settings: {
+				...CON_TODAY.settings,
+				team_fills_roster: true,
+			},
+			days: [
+				{
+					...TODAY_DAY,
+					blocks: [],
+				},
+			],
+			phase: 'dealing',
+		},
 	},
 };

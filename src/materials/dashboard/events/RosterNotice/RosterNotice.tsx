@@ -1,9 +1,14 @@
-// RosterNotice is the line about a con's roster above it for the con's staff: an icon, a bold title and a sentence, such
-// as until when you choose your own blocks, or that the roster is fixed. While the roster is open it is purple.
+// RosterNotice is what there is to know about a con's roster, above it: an icon, a bold title and a sentence, such as
+// until when you choose your own blocks, what the event team answered, or that the roster is fixed. Its colour says what
+// it asks (see RosterNoticeTone).
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+
+// What the notice asks of its reader: nothing (neutral, cream), something to do or to wait for (open, purple), nothing
+// because it is good news (good, green), or to look again (attention, yellow).
+export type RosterNoticeTone = 'neutral' | 'open' | 'good' | 'attention';
 
 export type RosterNoticeProps = {
 	// The icon before the words: a clock while choosing is open, a lock once it is fixed.
@@ -12,17 +17,17 @@ export type RosterNoticeProps = {
 	title: string;
 	// The sentence after it.
 	text: string;
-	// Whether the roster is open for choosing: then the notice is purple. Defaults to false.
-	isOpen?: boolean;
+	// What it asks (see RosterNoticeTone). Defaults to neutral.
+	tone?: RosterNoticeTone;
 };
 
 const RosterNotice = ({
 	icon,
 	title,
 	text,
-	isOpen = false,
+	tone = 'neutral',
 }: RosterNoticeProps) => (
-	<div className={classNames('roster-notice', isOpen && 'is-open')}>
+	<div className={classNames('roster-notice', tone !== 'neutral' && `is-${tone}`)}>
 		<Icon name={icon} />
 		<p className="body is-small roster-notice-text">
 			<strong className="roster-notice-title">{title}</strong>

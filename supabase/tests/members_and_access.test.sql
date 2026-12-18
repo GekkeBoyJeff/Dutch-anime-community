@@ -179,7 +179,7 @@ select set_eq(
 		where pronamespace = 'private'::regnamespace
 			and has_function_privilege('authenticated', oid, 'execute')
 	$$,
-	array['current_member_id', 'current_rank', 'access_level', 'is_con_staff', 'can_see_con',
+	array['current_member_id', 'current_rank', 'access_level', 'is_con_staff', 'can_see_con', 'is_roster_hidden',
 		'is_web_developer', 'is_page_address', 'can_delete_notes',
 		'may_hold_mailbox', 'can_use_mailbox', 'can_use_forms', 'is_receipt_used', 'are_pictionary_hints_valid', 'are_pictionary_hint_texts_short',
 		'find_media_uses',

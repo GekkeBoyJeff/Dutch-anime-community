@@ -1,10 +1,28 @@
-// What: the sums over a con's roster: how short a block is, which blocks are short, one staff member's day, and a
-// member's next shift.
+// What: the sums over a con's roster: how short a block is, which blocks are short, one staff member's day, when someone
+// can come, who still has to choose or pass on when they can, and a member's next shift.
 // Why: the con's page, "Mijn blokken" and Start all count the roster the same way.
 // Use: const gaps = findRosterGaps(edition);
 
-import type { ConEditionBlock, ConEditionDay, ConEditionSettings, LoadedConEdition } from '@/data/events/conEdition';
-import { formatTimeSpan } from '@/lib/formatDates';
+import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionStaff, LoadedConEdition } from '@/data/events/conEdition';
+import { getConDayMoment } from '@/lib/events/calculateConDay';
+import { formatTimeOfDay, formatTimeSpan } from '@/lib/formatDates';
+import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
+
+// What tells whether a roster is hidden: the event team fills it, and when it was sent.
+type RosterSending = {
+	team_fills_roster: boolean;
+	roster_sent_at: string | null;
+};
+
+// Whether the event team is still dealing out the roster, as private.is_roster_hidden() in the database says it: then
+// nobody but the team sees who stands where.
+export const isRosterHidden = (settings: RosterSending): boolean => settings.team_fills_roster && settings.roster_sent_at === null;
+
+// The face of someone on the staff: a member's photo, or Amelia; someone without an account the letters of their name.
+export const getStaffFace = (person: ConEditionStaff): AvatarProps => ({
+	src: person.avatarUrl,
+	name: person.memberId === undefined ? person.name : undefined,
+});
 
 // How many people a block is short of the minimum: a block that has not started with fewer than the minimum is a gap
 // in the roster. 0 for a block with enough people or one that started.
@@ -31,6 +49,54 @@ export const findRosterGaps = (edition: LoadedConEdition): ConEditionBlock[] => 
 	return gaps;
 };
 
+// When someone can come on a day, in words: "Kan niet", "Kan 12:00 – 17:00", or "Kan de hele dag" once they passed it on.
+// Undefined while they said nothing.
+const formatDayAnswer = (edition: LoadedConEdition, staffId: number, day: ConEditionDay): string | undefined => {
+	const key = `${staffId}:${day.id}`;
+	const part = edition.dayParts.get(key);
+
+	if (edition.canCome.get(key) === false) {
+		return 'Kan niet';
+	}
+
+	if (part) {
+		return `Kan ${formatTimeOfDay(part.from)} – ${formatTimeOfDay(part.until)}`;
+	}
+
+	return edition.settings.team_fills_roster && edition.canCome.get(key) ? 'Kan de hele dag' : undefined;
+};
+
+// Whether someone can stand in a block, from what they said: not on a day they cannot come, nor outside the part of the
+// day they can. Who said nothing can. The database refuses only a no to the day; the part of a day is the event team's
+// to weigh, so this greys a choice on screen.
+export const canStandInBlock = (edition: LoadedConEdition, staffId: number, day: ConEditionDay, block: ConEditionBlock): boolean => {
+	const key = `${staffId}:${day.id}`;
+	const part = edition.dayParts.get(key);
+
+	if (edition.canCome.get(key) === false) {
+		return false;
+	}
+
+	return !part || (getConDayMoment(day.day, part.from) <= block.startsAt && getConDayMoment(day.day, part.until) >= block.endsAt);
+};
+
+// Who still has to do something, and whom remind_staff() in the database then reminds: while the staff chooses, whoever has no
+// block and did not say no to every day; while it passes on when it can, whoever did not. Someone without an account
+// cannot do it themselves, so they count until the event team put them in a block.
+export const findWaitingStaff = (edition: LoadedConEdition): ConEditionStaff[] => edition.staff.filter((person) => {
+	const hasBlock = edition.days.some((day) => day.blocks.some((block) => block.staffIds.includes(person.id)));
+
+	if (person.memberId === undefined) {
+		return !hasBlock;
+	}
+
+	if (edition.phase === 'passing') {
+		return !edition.passedNotes.has(person.id);
+	}
+
+	return !hasBlock && edition.days.some((day) => edition.canCome.get(`${person.id}:${day.id}`) !== false);
+});
+
 // What someone does on one day: the words, their blocks, the stretches those make, and their minutes.
 export type StaffDay = {
 	// The day in words: "10:00 – 14:00", "Hele dag", "Kan niet" or "Nog niets".
@@ -44,8 +110,8 @@ export type StaffDay = {
 };
 
 // What someone does on one day, in words, never as a bar per hour: their blocks as times ("10:00 – 14:00", two
-// stretches as "10:00 – 12:00 en 16:00 – 18:00"), "Hele dag" for every block of the day, "Kan niet" when they said so,
-// or "Nog niets". Blocks that follow each other are one stretch.
+// stretches as "10:00 – 12:00 en 16:00 – 18:00"), "Hele dag" for every block of the day, else when they can
+// (formatDayAnswer), or "Nog niets". Blocks that follow each other are one stretch.
 export const buildStaffDay = (edition: LoadedConEdition, staffId: number, day: ConEditionDay): StaffDay => {
 	const blocks = day.blocks.filter((block) => block.staffIds.includes(staffId));
 	const stretches: { startsAt: Date; endsAt: Date }[] = [];
@@ -69,8 +135,8 @@ export const buildStaffDay = (edition: LoadedConEdition, staffId: number, day: C
 		text = 'Hele dag';
 	} else if (blocks.length > 0) {
 		text = stretches.map((stretch) => formatTimeSpan(stretch.startsAt, stretch.endsAt)).join(' en ');
-	} else if (edition.canCome.get(`${staffId}:${day.id}`) === false) {
-		text = 'Kan niet';
+	} else {
+		text = formatDayAnswer(edition, staffId, day) ?? text;
 	}
 
 	let minutes = 0;

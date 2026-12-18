@@ -114,6 +114,7 @@ export const EMPTY_CON_DRAFT: ConDraft = {
 	stand: '',
 	isConTicketNeeded: false,
 	ticketUrl: '',
+	isTeamFillingRoster: false,
 };
 
 // "Leeftijd" in the form, from the age as it is stored ("18+"). A text typed before the age was a choice ("Vanaf 18
@@ -208,6 +209,7 @@ const loadConDraft = async (eventId: number): Promise<ConDraft> => {
 		staffEntrance: settings.staff_entrance ?? '',
 		stand: settings.stand ?? '',
 		isConTicketNeeded: settings.needs_con_ticket,
+		isTeamFillingRoster: settings.team_fills_roster,
 		ticketUrl: settings.ticket_url ?? '',
 	};
 };
@@ -562,6 +564,7 @@ const copyProgramme = async (eventId: number, programme: Tables<'programme_items
 		duration_minutes: item.duration_minutes,
 		title: item.title,
 		note: item.note,
+		is_staff_only: item.is_staff_only,
 		host_member_id: item.host_member_id,
 	}))).throwOnError();
 };
@@ -672,6 +675,7 @@ const saveConDraft = async (eventId: number, draft: ConDraft, saved: ConDraft | 
 			staff_entrance: draft.staffEntrance.trim() || null,
 			stand: draft.stand.trim() || null,
 			needs_con_ticket: draft.isConTicketNeeded,
+			team_fills_roster: draft.isTeamFillingRoster,
 			ticket_url: draft.isConTicketNeeded ? draft.ticketUrl.trim() || null : null,
 		})
 		.eq('event_id', eventId)

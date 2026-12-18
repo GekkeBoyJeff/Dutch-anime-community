@@ -400,7 +400,7 @@ select is(pg_temp.stands_in('pgtap-con-open', 1, 'co_staff_a'), false, 'and is o
 select throws_ok(
 	format('select public.request_withdrawal(array[%s], null)', pg_temp.block_id('pgtap-con-open', 2)),
 	'23514',
-	'request_withdrawal: the roster is still open; change your blocks yourself',
+	'request_withdrawal: the roster is not fixed yet',
 	'open: no request needed'
 );
 
@@ -436,6 +436,12 @@ select lives_ok(
 	format('select public.choose_blocks(%s, true, array[%s])', pg_temp.day_id('pgtap-con-fixed'), pg_temp.block_id('pgtap-con-fixed', 2)),
 	'fixed: a gap can be filled'
 );
+select throws_ok(
+	format('select public.request_withdrawal(array[%s], null)', pg_temp.block_id('pgtap-con-fixed', 1)),
+	'23514',
+	'request_withdrawal: pick your own blocks of one con',
+	'a request is only for your own blocks'
+);
 
 select pg_temp.sign_in('co_staff_a');
 select isnt(
@@ -446,12 +452,6 @@ select isnt(
 select is(pg_temp.notifications_of('co_manager'), 1, 'the event manager is told');
 select is(pg_temp.stands_in('pgtap-con-fixed', 1, 'co_staff_a'), true, 'until the event team decides, they stay on');
 select is((select count(*)::int from public.roster_withdrawals), 1, 'staff reads its own request');
-select throws_ok(
-	format('select public.request_withdrawal(array[%s], null)', pg_temp.block_id('pgtap-con-open', 3)),
-	'23514',
-	'request_withdrawal: pick your own blocks of one day',
-	'a request is only for your own blocks'
-);
 select throws_ok(
 	format('select public.decide_withdrawal(%s, true)', pg_temp.request_of('co_staff_a')),
 	'42501',
@@ -495,16 +495,16 @@ select is(pg_temp.stands_in('pgtap-con-fixed', 1, 'co_staff_b'), true, 'kept on,
 -- ---------------------------------------------------------------------------------------------------
 
 select lives_ok(
-	format('select public.assign_to_block(%s, %s)', pg_temp.block_id('pgtap-con-fixed', 1), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_a')),
+	format('select public.assign_to_block(%s, array[%s])', pg_temp.block_id('pgtap-con-fixed', 1), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_a')),
 	'the event team plans someone into a block (Inplannen)'
 );
 select is(pg_temp.notifications_of('co_staff_a'), 3, 'who is planned in gets a notification');
 select lives_ok(
-	format('select public.assign_to_block(%s, %s)', pg_temp.block_id('pgtap-con-fixed', 1), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_d')),
+	format('select public.assign_to_block(%s, array[%s])', pg_temp.block_id('pgtap-con-fixed', 1), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_d')),
 	'a third person, up to the maximum'
 );
 select throws_ok(
-	format('select public.assign_to_block(%s, %s)', pg_temp.block_id('pgtap-con-open', 3), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_a')),
+	format('select public.assign_to_block(%s, array[%s])', pg_temp.block_id('pgtap-con-open', 3), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_a')),
 	'P0002',
 	null,
 	'staff of another con cannot be planned in'
@@ -512,7 +512,7 @@ select throws_ok(
 
 select pg_temp.sign_in('co_staff_b');
 select throws_ok(
-	format('select public.assign_to_block(%s, %s)', pg_temp.block_id('pgtap-con-fixed', 2), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_b')),
+	format('select public.assign_to_block(%s, array[%s])', pg_temp.block_id('pgtap-con-fixed', 2), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_b')),
 	'42501',
 	null,
 	'staff cannot plan people in'

@@ -40,6 +40,7 @@ export const CON_DRAFT: ConDraft = {
 	stand: settings.stand ?? '',
 	isConTicketNeeded: settings.needs_con_ticket,
 	ticketUrl: settings.ticket_url ?? '',
+	isTeamFillingRoster: settings.team_fills_roster,
 };
 
 const meta: Meta<typeof ConPlanning> = {

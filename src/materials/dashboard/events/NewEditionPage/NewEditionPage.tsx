@@ -162,6 +162,8 @@ const formatConDays = (days: ConDayDraft[]): string | undefined => {
 	return first && last ? formatWeekdaysWithMonth(`${first.day}T12:00:00Z`, `${last.day}T12:00:00Z`) : undefined;
 };
 
+const formatRosterWay = ({ isTeamFillingRoster }: ConDraft): string => (isTeamFillingRoster ? 'Jij deelt iedereen in' : 'Iedereen kiest zelf');
+
 const formatPeople = (count: number): string => (count === 1 ? '1 persoon' : `${count} mensen`);
 
 // Something the edition still needs before it can be published: the step that asks for it, how the line beside
@@ -257,7 +259,7 @@ const buildStepSub = (step: NewEditionStep, form: EditionDraft, { convention }: 
 
 			return programme.length === 1 ? '1 onderdeel' : `${programme.length} onderdelen`;
 		case 'rooster':
-			return 'Iedereen kiest zelf';
+			return formatRosterWay(conDraft);
 		case 'staff':
 			return formatPeople(conDraft.staff.length);
 		default:
@@ -586,32 +588,38 @@ type DeadlineFieldProps = {
 	value: string;
 	// The days of the con, marked on the calendar; the deadline is before the first.
 	days: ConDayDraft[];
+	// Whether the event team fills the roster: then it is until when the staff passes on when they can.
+	isTeamFillingRoster: boolean;
 	// Called with the moment after another day or time is chosen.
 	onValueChange: (value: string) => void;
 };
 
-// "Inschrijven kan tot": the moment as a button that opens a calendar with the days of the con marked, and the time.
+// "Inschrijven kan tot", or "Doorgeven wanneer je kunt, tot": the moment as a button that opens a calendar with the days of the con marked, and the time.
 // Signing up closes from today to the day before the con: a moment that has passed would fix the roster before anyone
 // chose, and from the con's first day the roster runs as on the day anyway.
 const DeadlineField = ({
 	value,
 	days,
+	isTeamFillingRoster,
 	onValueChange,
 }: DeadlineFieldProps) => {
 	const [isOpen, setIsOpen] = useState(false);
+	const label = isTeamFillingRoster ? 'Doorgeven wanneer je kunt, tot' : 'Inschrijven kan tot';
 	const day = value.slice(0, 10);
 	const time = value.slice(11, 16) || DEFAULT_CLOSING_TIME;
 	const firstDay = days[0]?.day;
 
 	return (
 		<Field
-			label="Inschrijven kan tot"
-			description="Tot dan wijzigt de staff zelf; daarna staat het rooster vast."
+			label={label}
+			description={isTeamFillingRoster
+				? 'Daarna deel jij in. De staff ziet de blokken pas als jij het rooster verstuurt.'
+				: 'Tot dan wijzigt de staff zelf; daarna staat het rooster vast.'}
 		>
 			<Popover
 				open={isOpen}
 				onOpenChange={setIsOpen}
-				title="Inschrijven kan tot"
+				title={label}
 				confirmLabel="Klaar"
 				cancelLabel=""
 				onConfirm={() => setIsOpen(false)}
@@ -637,7 +645,7 @@ const DeadlineField = ({
 					marked={days.map((item) => item.day)}
 					min={getDutchDay(new Date())}
 					max={firstDay ? getDayBefore(firstDay) : undefined}
-					ariaLabel="Inschrijven kan tot"
+					ariaLabel={label}
 					onValueChange={([picked]) => onValueChange(picked ? `${picked}T${time}` : '')}
 				/>
 				<Field label="Om">
@@ -691,18 +699,18 @@ const RosterStep = ({
 						{
 							value: 'assign',
 							label: 'Ik deel iedereen in',
-							description: 'De staff geeft door wanneer ze kunnen. Jij zet ze in blokken en verstuurt het rooster. Dit kan binnenkort.',
-							disabled: true,
+							description: 'De staff geeft door wanneer ze kunnen. Jij zet ze in blokken en verstuurt het rooster; iedereen krijgt een melding.',
 						},
 					]}
-					value="choose"
-					onValueChange={() => {}}
+					value={conDraft.isTeamFillingRoster ? 'assign' : 'choose'}
+					onValueChange={(way) => changeCon({ isTeamFillingRoster: way === 'assign' })}
 				/>
 				<p className="body is-caption new-edition-note">Iemand zonder account zet jij altijd zelf in.</p>
 			</div>
 			<DeadlineField
 				value={conDraft.signupClosesAt}
 				days={conDraft.days}
+				isTeamFillingRoster={conDraft.isTeamFillingRoster}
 				onValueChange={(signupClosesAt) => changeCon({ signupClosesAt })}
 			/>
 			<Field
@@ -898,10 +906,10 @@ const buildEditionParts = (form: EditionDraft, start: NewEditionStart): EditionP
 			facts: [
 				{
 					label: 'Wie',
-					value: 'Iedereen kiest zelf',
+					value: formatRosterWay(conDraft),
 				},
 				{
-					label: 'Inschrijven tot',
+					label: conDraft.isTeamFillingRoster ? 'Doorgeven tot' : 'Inschrijven tot',
 					value: conDraft.signupClosesAt ? formatSignupClose(conDraft.signupClosesAt) : 'De con begint',
 				},
 				{
@@ -1083,7 +1091,7 @@ const StepButtons = ({
 );
 
 // The title of each step and what it asks. `latestName` is the newest edition the step takes over from.
-const getStepHead = (step: NewEditionStep, latestName: string | undefined): StepHeadProps => {
+const getStepHead = (step: NewEditionStep, latestName: string | undefined, isTeamFillingRoster: boolean): StepHeadProps => {
 	switch (step) {
 		case 'conventie':
 			return {
@@ -1117,7 +1125,9 @@ const getStepHead = (step: NewEditionStep, latestName: string | undefined): Step
 		case 'staff':
 			return {
 				title: 'Staff',
-				text: 'Wie je kiest, krijgt na het publiceren een melding en kiest zelf blokken.',
+				text: isTeamFillingRoster
+					? 'Wie je kiest, krijgt na het publiceren een melding en geeft door wanneer die kan.'
+					: 'Wie je kiest, krijgt na het publiceren een melding en kiest zelf blokken.',
 			};
 		case 'controleren':
 			return {
@@ -1317,10 +1327,12 @@ const NewEditionPage = () => {
 	];
 	let footNote: string | undefined;
 
-	if (step === 'controleren') {
-		footNote = missing.length > 0
-			? `Nog nodig om te publiceren: ${formatList(missing.map((part) => part.name))}. Opslaan als concept kan al.`
-			: 'Na het publiceren krijgt de staff een melding en kiest iedereen zelf blokken.';
+	if (step === 'controleren' && missing.length > 0) {
+		footNote = `Nog nodig om te publiceren: ${formatList(missing.map((part) => part.name))}. Opslaan als concept kan al.`;
+	} else if (step === 'controleren' && current.conDraft.isTeamFillingRoster) {
+		footNote = 'Na het publiceren krijgt de staff een melding en geeft iedereen door wanneer die kan.';
+	} else if (step === 'controleren') {
+		footNote = 'Na het publiceren krijgt de staff een melding en kiest iedereen zelf blokken.';
 	}
 
 	// The first step asks nothing that has to load, so the frame waits for the draft and the newest edition only in the
@@ -1386,7 +1398,7 @@ const NewEditionPage = () => {
 									}}
 									className="new-edition-step-content"
 								>
-									<StepHead {...getStepHead(step, latest?.name)} />
+									<StepHead {...getStepHead(step, latest?.name, current.conDraft.isTeamFillingRoster)} />
 									{step === 'conventie' && (
 										<div className="new-edition-fields is-narrow">
 											<ConventionPicker

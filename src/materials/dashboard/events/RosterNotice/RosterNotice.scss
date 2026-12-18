@@ -11,12 +11,22 @@
 		flex-direction: column;
 
 		.roster-notice-title {
-			font-weight: $weight-medium;
+			font-weight: $weight-semibold;
 		}
 	}
 
 	&.is-open {
 		background-color: $tint-purple;
 		color: $tint-purple-text;
+	}
+
+	&.is-good {
+		background-color: $status-success;
+		color: $status-success-text;
+	}
+
+	&.is-attention {
+		background-color: $status-warning;
+		color: $status-warning-text;
 	}
 }

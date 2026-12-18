@@ -99,10 +99,15 @@ const buildGoodToKnow = (bringAlong: string, ageNote: string, contribution: stri
 type ConDaysPreviewProps = {
 	// The con's days, each with its blocks.
 	items: EventPreviewDay[];
+	// Whether the event team fills the roster, instead of the staff choosing its own blocks.
+	isTeamFillingRoster: boolean;
 };
 
 // "Het rooster" under a con's preview: per day a small bar per block and how many there are.
-const ConDaysPreview = ({ items }: ConDaysPreviewProps) => (
+const ConDaysPreview = ({
+	items,
+	isTeamFillingRoster,
+}: ConDaysPreviewProps) => (
 	<section className="event-preview-roster">
 		<p className="body is-caption event-preview-roster-label">Het rooster</p>
 		<ul className="event-preview-roster-list">
@@ -127,7 +132,9 @@ const ConDaysPreview = ({ items }: ConDaysPreviewProps) => (
 				</li>
 			))}
 		</ul>
-		<p className="body is-caption event-preview-roster-note">Na het publiceren krijgt de staff een melding en kiest zelf blokken.</p>
+		<p className="body is-caption event-preview-roster-note">
+			{`Na het publiceren krijgt de staff een melding en ${isTeamFillingRoster ? 'geeft door wanneer ze kunnen' : 'kiest zelf blokken'}.`}
+		</p>
 	</section>
 );
 
@@ -216,7 +223,12 @@ const EventPreview = ({
 				)}
 			</article>
 
-			{days.length > 0 && <ConDaysPreview items={days} />}
+			{days.length > 0 && (
+				<ConDaysPreview
+					items={days}
+					isTeamFillingRoster={conDraft.isTeamFillingRoster}
+				/>
+			)}
 
 			{missing && (
 				<EventPublishChecklist

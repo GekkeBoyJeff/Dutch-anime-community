@@ -85,7 +85,7 @@ const AddStaffDialog = ({
 		text = `${typedName} staat zonder account in de staff. Jij zet hem in het rooster.`;
 	} else if (search.chosen) {
 		chosenName = search.chosen.name;
-		text = `${search.chosen.name} krijgt een melding en kiest daarna zelf zijn blokken.`;
+		text = `${search.chosen.name} krijgt een melding.`;
 	}
 
 	const handleConfirm = () => {

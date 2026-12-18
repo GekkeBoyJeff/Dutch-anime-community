@@ -271,6 +271,15 @@
 					}
 				}
 
+				&.is-free {
+					justify-content: center;
+					border: $line-strong dashed $border-strong;
+					background-color: $background;
+					color: $color-secondary;
+
+					--avatar-ring-color: #{$background};
+				}
+
 				&.is-selected {
 					box-shadow: 0 0 0 $ring $background, 0 0 0 calc(#{$ring} * 2) $color;
 				}

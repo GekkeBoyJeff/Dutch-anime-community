@@ -233,7 +233,7 @@ const StaffList = ({
 );
 
 const StaffTab = ({ edition }: StaffTabProps) => {
-	const { loaded, staff } = edition;
+	const { loaded, settings, staff } = edition;
 	const addStaff = useAddStaff();
 	const removeStaff = useRemoveStaff();
 	const [filter, setFilter] = useState<StaffFilter>('all');
@@ -285,8 +285,10 @@ const StaffTab = ({ edition }: StaffTabProps) => {
 			)}
 
 			<p className="body is-caption">
-				Wie hier staat, kiest zelf blokken van 2 uur en zegt op welke dagen dat kan. Een vaste plek op de stand is er niet: wie
-				er staat, helpt waar het nodig is.
+				{settings.team_fills_roster
+					? 'Wie hier staat, geeft door op welke dagen dat kan; daarna zet jij ze in blokken. '
+					: 'Wie hier staat, kiest zelf blokken en zegt op welke dagen dat kan. '}
+				Een vaste plek op de stand is er niet: wie er staat, helpt waar het nodig is.
 			</p>
 
 			<AddStaffDialog

@@ -153,10 +153,12 @@ export type Database = {
           max_per_block: number
           min_per_block: number
           needs_con_ticket: boolean
+          roster_sent_at: string | null
           setup_at: string | null
           signup_closes_at: string | null
           staff_entrance: string | null
           stand: string | null
+          team_fills_roster: boolean
           ticket_url: string | null
         }
         Insert: {
@@ -166,10 +168,12 @@ export type Database = {
           max_per_block?: number
           min_per_block?: number
           needs_con_ticket?: boolean
+          roster_sent_at?: string | null
           setup_at?: string | null
           signup_closes_at?: string | null
           staff_entrance?: string | null
           stand?: string | null
+          team_fills_roster?: boolean
           ticket_url?: string | null
         }
         Update: {
@@ -179,10 +183,12 @@ export type Database = {
           max_per_block?: number
           min_per_block?: number
           needs_con_ticket?: boolean
+          roster_sent_at?: string | null
           setup_at?: string | null
           signup_closes_at?: string | null
           staff_entrance?: string | null
           stand?: string | null
+          team_fills_roster?: boolean
           ticket_url?: string | null
         }
         Relationships: [
@@ -2241,6 +2247,7 @@ export type Database = {
       }
       roster_withdrawals: {
         Row: {
+          answer: string | null
           created_at: string
           decided_at: string | null
           decided_by: number | null
@@ -2252,6 +2259,7 @@ export type Database = {
           status: Database["public"]["Enums"]["withdrawal_status"]
         }
         Insert: {
+          answer?: string | null
           created_at?: string
           decided_at?: string | null
           decided_by?: number | null
@@ -2263,6 +2271,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["withdrawal_status"]
         }
         Update: {
+          answer?: string | null
           created_at?: string
           decided_at?: string | null
           decided_by?: number | null
@@ -2443,18 +2452,50 @@ export type Database = {
           },
         ]
       }
+      staff_availability: {
+        Row: {
+          note: string | null
+          passed_at: string
+          staff_id: number
+        }
+        Insert: {
+          note?: string | null
+          passed_at?: string
+          staff_id: number
+        }
+        Update: {
+          note?: string | null
+          passed_at?: string
+          staff_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_availability_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: true
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       staff_days: {
         Row: {
+          available_from: string | null
+          available_until: string | null
           can_come: boolean
           day_id: number
           staff_id: number
         }
         Insert: {
+          available_from?: string | null
+          available_until?: string | null
           can_come: boolean
           day_id: number
           staff_id: number
         }
         Update: {
+          available_from?: string | null
+          available_until?: string | null
           can_come?: boolean
           day_id?: number
           staff_id?: number
@@ -2712,7 +2753,7 @@ export type Database = {
         Returns: undefined
       }
       assign_to_block: {
-        Args: { target_block: number; target_staff: number }
+        Args: { target_block: number; target_staff: number[] }
         Returns: undefined
       }
       ban_member: {
@@ -2782,7 +2823,7 @@ export type Database = {
       }
       count_staff: { Args: { target_event?: number }; Returns: number }
       decide_withdrawal: {
-        Args: { remove: boolean; target_withdrawal: number }
+        Args: { answer?: string; remove: boolean; target_withdrawal: number }
         Returns: undefined
       }
       delete_event: {
@@ -3012,6 +3053,10 @@ export type Database = {
           reason: string
         }[]
       }
+      pass_availability: {
+        Args: { days: Json; note?: string; target_event: number }
+        Returns: undefined
+      }
       post_authors: {
         Args: never
         Returns: {
@@ -3026,6 +3071,10 @@ export type Database = {
       reject_expense_claim: {
         Args: { message?: string; reason: string; target_claim: number }
         Returns: undefined
+      }
+      remind_staff: {
+        Args: { target_event: number; target_staff: number[] }
+        Returns: number
       }
       remove_member_note: { Args: { target_note: number }; Returns: undefined }
       remove_vanished_mail: {
@@ -3155,6 +3204,7 @@ export type Database = {
         Args: { message?: string; target_version: number }
         Returns: undefined
       }
+      send_roster: { Args: { target_event: number }; Returns: number }
       send_survey: {
         Args: {
           audience: Database["public"]["Enums"]["survey_audience"]
