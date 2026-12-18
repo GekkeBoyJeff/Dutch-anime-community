@@ -74,3 +74,6 @@ public/media/_opt/
 
 # The answers of AniList the Pictionary catalog script keeps, so an interrupted run goes on where it stopped.
 scripts/.anilist-*.json
+
+# the copies of the project that agents work in: a search through them finds every file many times over
+/.claude/worktrees/

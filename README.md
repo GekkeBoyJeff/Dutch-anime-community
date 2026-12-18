@@ -275,8 +275,6 @@ co-author is named. After every file Claude writes or edits, the names check (`n
 shows Claude what it found. Commits and edits you make yourself are not checked by a hook; `npm run check` and the
 checks on a pull request still catch the names.
 
-**Plans** (`.claude/plans/`): the record of a large change: what is changed, why, in which phases, and how far it is.
-
 ## Checks and deploy
 
 - **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, the Vitest tests beside the files they
