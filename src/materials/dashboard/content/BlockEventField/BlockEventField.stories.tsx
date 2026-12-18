@@ -12,7 +12,7 @@ import BlockEventField from './BlockEventField';
 
 // The events "Inhoud" chooses from, newest first as eventChoicesQuery asks them: the events of "Evenementen", with a
 // meetup far ahead, a draft, and the cons and evenings that were.
-export const EVENT_CHOICES = EVENT_ROWS.toSorted((first, second) => second.starts_at.localeCompare(first.starts_at));
+export const EVENT_CHOICES = EVENT_ROWS.toSorted((first, second) => (second.starts_at ?? '').localeCompare(first.starts_at ?? ''));
 
 const meta: Meta<typeof BlockEventField> = {
 	title: 'Dashboard/Content/BlockEventField',

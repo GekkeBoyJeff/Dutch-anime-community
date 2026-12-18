@@ -87,7 +87,7 @@ export const loadNewConSurvey = async (client: QueryClient, event: EventRow, con
 		.eq('events.con_editions.convention_id', conventionId)
 		.lt('events.starts_at', event.starts_at)
 		.throwOnError();
-	const newestFirst = data.toSorted((first, second) => second.events.starts_at.localeCompare(first.events.starts_at));
+	const newestFirst = data.toSorted((first, second) => (second.events.starts_at ?? '').localeCompare(first.events.starts_at ?? ''));
 
 	return {
 		items,

@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 
+import { getConDayHours, getNextDay, hasConDayHours, isOpenIntoNight } from '@/lib/events/calculateConDay';
 import { formatDate, formatTimeOfDay, parseDutchDateTime } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Button from '@/materials/basics/Button/Button';
@@ -74,19 +75,18 @@ export type ConDraft = {
 // How many blocks a day of the con gets: its opening hours divided into blocks, a shorter one at the end counting as
 // one. The days of this form show it, and so does the preview beside the form.
 export const countBlocksInDay = (day: ConDayDraft, blockMinutes: number): number => {
-	if (!day.opensAt || !day.closesAt) {
+	if (!hasConDayHours(day)) {
 		return 0;
 	}
 
-	const [openHour = 0, openMinute = 0] = day.opensAt.split(':').map(Number);
-	const [closeHour = 0, closeMinute = 0] = day.closesAt.split(':').map(Number);
-	const minutes = (closeHour * 60 + closeMinute) - (openHour * 60 + openMinute);
+	const { opensAt, closesAt } = getConDayHours(day);
 
-	return minutes > 0 ? Math.ceil(minutes / blockMinutes) : 0;
+	return Math.ceil((closesAt.getTime() - opensAt.getTime()) / (blockMinutes * MILLISECONDS_PER_MINUTE));
 };
 
 // The first and last day of the con, with the first opening and the last closing time. A con takes its own date and
 // times from its days, which the agenda and the lists show; the form sets them when it saves and the preview shows them.
+// A last day that runs into the night ends on the day after it.
 export const getConDates = (draft: ConDraft) => {
 	const days = draft.days.filter((day) => day.day).toSorted((first, second) => first.day.localeCompare(second.day));
 	const first = days[0];
@@ -95,7 +95,7 @@ export const getConDates = (draft: ConDraft) => {
 	return {
 		date: first?.day ?? '',
 		startTime: first?.opensAt ?? '',
-		lastDate: last?.day ?? '',
+		lastDate: last && isOpenIntoNight(last) ? getNextDay(last.day) : last?.day ?? '',
 		endTime: last?.closesAt ?? '',
 	};
 };
@@ -133,7 +133,9 @@ export const BLOCK_LENGTHS = [
 
 const HOURS_FORMAT = new Intl.NumberFormat('nl-NL');
 
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+const MILLISECONDS_PER_MINUTE = 60 * 1000;
+
+const MILLISECONDS_PER_DAY = 24 * 60 * MILLISECONDS_PER_MINUTE;
 
 // "Zaterdag 21 nov" for a day field.
 const formatDayLabel = (day: string): string => {

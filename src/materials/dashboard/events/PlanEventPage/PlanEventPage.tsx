@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 
 import { EMPTY_CON_DRAFT, EMPTY_EVENT_DRAFT, EVENT_AGES, eventDraftQuery, useSaveEventDraft } from '@/data/events/eventDraft';
 import type { EventDraft } from '@/data/events/eventDraft';
-import { countEventList, useDeleteEvent } from '@/data/events/events';
+import { countEventList, toEventToDelete, useDeleteEvent } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
@@ -775,7 +775,7 @@ const PlanEventPage = () => {
 		}
 		: draft;
 
-	const existing = editId ? source?.loaded : undefined;
+	const existing = editId ? start?.loaded : undefined;
 	const listCount = existing ? countEventList(existing) : 0;
 	const missing = findMissingEventFields(effectiveDraft);
 	const isPublished = existing?.event.status === 'published';
@@ -827,7 +827,7 @@ const PlanEventPage = () => {
 		}
 
 		deleteEvent.mutate({
-			loaded: existing,
+			event: toEventToDelete(existing),
 			message,
 		}, { onSuccess: () => router.push(EVENTS_URL) });
 	};
@@ -886,8 +886,7 @@ const PlanEventPage = () => {
 								<EventPreview
 									draft={effectiveDraft}
 									conDraft={conDraft}
-									isPublished={isPublished}
-									missing={missing}
+									missing={isPublished ? undefined : missing}
 								/>
 							</Column>
 						</Columns>
@@ -901,7 +900,7 @@ const PlanEventPage = () => {
 						/>
 
 						<DeleteEventDialog
-							event={isDeleteOpen ? existing : undefined}
+							event={isDeleteOpen && existing ? toEventToDelete(existing) : undefined}
 							isPending={deleteEvent.isPending}
 							onClose={() => setIsDeleteOpen(false)}
 							onConfirm={handleDelete}

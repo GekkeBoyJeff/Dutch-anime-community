@@ -9,7 +9,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import type { LoadedEvent } from '@/data/events/events';
 import type { OwnShift } from '@/lib/events/calculateRoster';
-import { getDutchDay } from '@/lib/formatDates';
+import { getDutchDay, getDutchTime } from '@/lib/formatDates';
 
 import ConDay from './ConDay';
 
@@ -136,7 +136,9 @@ export const CON_TODAY: LoadedConEdition = {
 		{
 			id: 61,
 			event_id: 3,
-			starts_at: new Date(HOUR_NOW + HOUR).toISOString(),
+			day: TODAY_DAY.day,
+			is_staff_only: false,
+			starts_at: `${getDutchTime(new Date(HOUR_NOW + HOUR))}:00`,
 			duration_minutes: 45,
 			title: 'Anime Music Quiz',
 			note: 'Bij de stand',

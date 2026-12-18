@@ -167,7 +167,7 @@ const ConOverview = ({
 						action={{
 							icon: 'edit',
 							ariaLabel: 'Op de dag aanpassen',
-							url: buildEditEventUrl(eventId),
+							url: buildEditEventUrl(edition.loaded.event),
 						}}
 					>
 						{onTheDay.length > 0 && <FactList items={onTheDay} />}

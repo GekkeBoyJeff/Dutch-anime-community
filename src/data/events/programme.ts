@@ -12,6 +12,7 @@ const loadHostedProgramme = async (ownMemberId: number) => {
 		.from('programme_items')
 		.select('event_id, starts_at')
 		.eq('host_member_id', ownMemberId)
+		.order('day', { nullsFirst: true })
 		.order('starts_at')
 		.throwOnError();
 
@@ -27,6 +28,10 @@ export const hostedProgrammeQuery = (ownMemberId: number) => queryOptions({
 
 // The columns of a part that the dialog fills in.
 type ProgrammeItemFields = {
+	// The day of the con it is on; null for an event that is no con.
+	day: string | null;
+	// Whether only the con's staff and the event team read it.
+	is_staff_only: boolean;
 	starts_at: string;
 	duration_minutes: number | null;
 	title: string;

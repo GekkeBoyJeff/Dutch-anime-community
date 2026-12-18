@@ -78,7 +78,7 @@
 
 	&.is-filled {
 		overflow: visible;
-		background-color: $card;
+		background-color: var(--card-fill, #{$card});
 		box-shadow: none;
 	}
 

@@ -425,7 +425,7 @@ const SurveyReportCover = ({
 	filteredText,
 	madeOn,
 }: SurveyReportCoverProps) => {
-	const period = survey.sent_at ? formatDaysWithMonth(survey.sent_at, survey.closes_on, 'longWithYear') : '';
+	const period = survey.sent_at ? formatDaysWithMonth(survey.sent_at, `${survey.closes_on}T12:00:00Z`, 'longWithYear') : '';
 	const figures = [
 		...describeSurveyCounts(survey, numbers, filteredText),
 		...findSurveyReportQuestions(pages).map((question) => describeQuestionFigure(question, numbers)),

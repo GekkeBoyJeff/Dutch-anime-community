@@ -1,0 +1,64 @@
+.edition-days-step {
+	.edition-days-step-group {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		.edition-days-step-head {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: spacing(m);
+		}
+
+		.edition-days-step-title {
+			font-weight: $weight-semibold;
+		}
+
+		.edition-days-step-note {
+			color: $color-secondary;
+			font-weight: $weight-regular;
+
+			strong {
+				font-weight: $weight-semibold;
+				color: $color;
+			}
+		}
+
+		.edition-days-step-day {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			inline-size: 100%;
+			min-block-size: 3.75rem;
+			padding: spacing(s) spacing(m);
+			border-radius: $rounded-s;
+			background-color: $card;
+			text-align: start;
+
+			@include bp(tablet) {
+				padding-inline: spacing(l) spacing(xs);
+			}
+
+			.edition-days-step-name {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				min-inline-size: 0;
+			}
+
+			.edition-days-step-until {
+				color: $color-secondary;
+			}
+
+			.select {
+				flex: none;
+				inline-size: 6rem;
+			}
+
+			.icon {
+				color: $color-tertiary;
+			}
+		}
+	}
+}

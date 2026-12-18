@@ -42,16 +42,17 @@ export const loadUnlinkedConEditions = async (): Promise<UnlinkedConEdition[]> =
 		.select('event_id, events (name, starts_at, ends_at, place)')
 		.is('convention_id', null)
 		.throwOnError();
-	const newestFirst = data.toSorted((first, second) => (
-		new Date(second.events.starts_at).getTime() - new Date(first.events.starts_at).getTime()
-	));
+	const newestFirst = data.toSorted((first, second) => (second.events.starts_at ?? '').localeCompare(first.events.starts_at ?? ''));
 
-	return newestFirst.map(({ event_id: eventId, events: event }) => ({
-		eventId,
-		name: event.name,
-		days: formatDaysWithMonth(event.starts_at, event.ends_at ?? event.starts_at, 'shortWithYear'),
-		place: event.place ?? undefined,
-	}));
+	// A draft without a date has no days to tell it by; its convention is chosen in its own steps.
+	return newestFirst.flatMap(({ event_id: eventId, events: event }) => (event.starts_at === null
+		? []
+		: [{
+			eventId,
+			name: event.name,
+			days: formatDaysWithMonth(event.starts_at, event.ends_at ?? event.starts_at, 'shortWithYear'),
+			place: event.place ?? undefined,
+		}]));
 };
 
 // The cons to link, and the convention they become editions of.

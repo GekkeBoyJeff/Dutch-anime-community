@@ -329,12 +329,21 @@ const buildActions = ({ loaded, edition }: EventDetails, {
 	// the first thing people see in the agenda. An online event without a photo shows Amelia.
 	const isReadyToPublish = Boolean(event.place) && (event.kind === 'online' || Boolean(event.photo_path));
 
+	// A con that is still a draft is finished and published in its steps, which know what it still misses.
+	if (canEdit && event.kind === 'con' && event.status === 'concept') {
+		return [{
+			value: 'Verder in de stappen',
+			icon: 'arrow-right',
+			url: buildEditEventUrl(event),
+		}];
+	}
+
 	if (canEdit) {
 		actions.push({
 			value: 'Aanpassen',
 			variant: 'outline',
 			icon: 'edit',
-			url: buildEditEventUrl(event.id),
+			url: buildEditEventUrl(event),
 		});
 	}
 
@@ -397,7 +406,7 @@ type ProgrammeTabProps = {
 // "Programma" for the event team: the programme to change, and for a draft beside it what it still needs before it can
 // be published.
 const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
-	const { loaded, programme, names } = details;
+	const { loaded, programme, names, edition } = details;
 	const { event } = loaded;
 
 	if (event.status !== 'concept') {
@@ -405,6 +414,7 @@ const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
 			<ProgrammeCard
 				eventId={event.id}
 				items={programme}
+				days={edition?.days}
 				hostNames={names}
 				isEditable
 			/>
@@ -422,6 +432,7 @@ const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
 				<ProgrammeCard
 					eventId={event.id}
 					items={programme}
+					days={edition?.days}
 					hostNames={names}
 					isEditable
 				/>
@@ -543,6 +554,7 @@ const EventPage = () => {
 							<ProgrammeCard
 								eventId={event.id}
 								items={programme}
+								days={edition.days}
 								hostNames={names}
 							/>
 						)}

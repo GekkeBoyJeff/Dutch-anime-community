@@ -20,7 +20,7 @@ import type { LeadersStartData } from '@/data/start/leadersStart';
 import { getSupabase } from '@/data/supabase';
 import { combineQueries } from '@/lib/combineQueries';
 import type { ModuleKey } from '@/lib/dashboardModules';
-import { getDutchDay } from '@/lib/formatDates';
+import { findConDayOn } from '@/lib/events/calculateConDay';
 import { isPaidLately } from '@/lib/start/isPaidLately';
 import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
 import type { ConToday } from '@/materials/dashboard/start/ConDayNumbers/ConDayNumbers';
@@ -47,10 +47,10 @@ export type StartFrame = {
 // The events still to come, out of every event.
 const selectComingEvents = (events: LoadedEvent[]): LoadedEvent[] => events.filter((loaded) => !loaded.isPast);
 
-// The con among the member's cons whose day is today, with that day; undefined on any other day.
-const findConDay = (editions: LoadedConEdition[], today: string) => {
+// The con among the member's cons with a day that is on now, with that day; undefined on any other day.
+const findConDay = (editions: LoadedConEdition[], now: Date) => {
 	for (const edition of editions) {
-		const day = edition.days.find((item) => item.day === today);
+		const day = findConDayOn(edition.days, now);
 
 		if (day) {
 			return {
@@ -118,7 +118,7 @@ export const useStartFrame = (own: OwnMember, leadersAccess: LeadersAccess | und
 	// A con the member may not see (anymore) comes back null.
 	const loadedEditions = editionResults.map((result) => result.data);
 	const editions = loadedEditions.filter((edition) => edition !== undefined && edition !== null);
-	const conDay = findConDay(editions, getDutchDay(new Date()));
+	const conDay = findConDay(editions, new Date());
 	// Today's scans are only asked for on a con day: a list of that one day, or of none.
 	const scanDays = conDay ? [conDay.day] : [];
 	const scanResults = useQueries({ queries: scanDays.map((day) => todayScansQuery(day.id)) });

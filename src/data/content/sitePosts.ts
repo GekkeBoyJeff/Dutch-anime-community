@@ -98,7 +98,8 @@ const buildPostAside = (post: SitePostRow, isPaid: boolean, supabase: SupabaseCl
 		};
 	}
 
-	if (!event) {
+	// An event without a date is a draft, which the site does not show.
+	if (!event?.starts_at) {
 		return undefined;
 	}
 

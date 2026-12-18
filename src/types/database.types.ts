@@ -659,7 +659,7 @@ export type Database = {
           short_description: string | null
           signup_limit: number | null
           slug: string
-          starts_at: string
+          starts_at: string | null
           status: Database["public"]["Enums"]["event_status"]
         }
         Insert: {
@@ -681,7 +681,7 @@ export type Database = {
           short_description?: string | null
           signup_limit?: number | null
           slug: string
-          starts_at: string
+          starts_at?: string | null
           status?: Database["public"]["Enums"]["event_status"]
         }
         Update: {
@@ -703,7 +703,7 @@ export type Database = {
           short_description?: string | null
           signup_limit?: number | null
           slug?: string
-          starts_at?: string
+          starts_at?: string | null
           status?: Database["public"]["Enums"]["event_status"]
         }
         Relationships: [
@@ -2105,33 +2105,46 @@ export type Database = {
       }
       programme_items: {
         Row: {
+          day: string | null
           duration_minutes: number | null
           event_id: number
           host_member_id: number | null
           id: number
+          is_staff_only: boolean
           note: string | null
           starts_at: string
           title: string
         }
         Insert: {
+          day?: string | null
           duration_minutes?: number | null
           event_id: number
           host_member_id?: number | null
           id?: never
+          is_staff_only?: boolean
           note?: string | null
           starts_at: string
           title: string
         }
         Update: {
+          day?: string | null
           duration_minutes?: number | null
           event_id?: number
           host_member_id?: number | null
           id?: never
+          is_staff_only?: boolean
           note?: string | null
           starts_at?: string
           title?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "programme_items_day_fkey"
+            columns: ["event_id", "day"]
+            isOneToOne: false
+            referencedRelation: "con_edition_days"
+            referencedColumns: ["event_id", "day"]
+          },
           {
             foreignKeyName: "programme_items_event_id_fkey"
             columns: ["event_id"]
@@ -3099,8 +3112,10 @@ export type Database = {
         Args: { search: string }
         Returns: {
           avatar_url: string
+          handle: string
           member_id: number
           name: string
+          rank: Database["public"]["Enums"]["member_rank"]
         }[]
       }
       search_money_members: {

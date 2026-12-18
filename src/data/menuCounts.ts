@@ -54,7 +54,7 @@ const SOURCES: MenuCountSource[] = [
 		countRows: () => getSupabase().from('events').select('id', {
 			count: 'exact',
 			head: true,
-		}).eq('status', 'concept').gte('starts_at', new Date().toISOString()).throwOnError(),
+		}).eq('status', 'concept').or(`starts_at.is.null,starts_at.gte.${new Date().toISOString()}`).throwOnError(),
 	},
 	{
 		url: CLAIMS_URL,

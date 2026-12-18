@@ -1,16 +1,21 @@
 // EventsOverview is "Evenementen › Overzicht" and "Concepten": one row per event, what is coming and then what has been.
 // Everyone reads it, and a member sees how each event stands for them; with edit access the rows give the event team's
 // numbers, each gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and the header "Nieuw evenement". The kind
-// and the search narrow both lists. Drafts come back from the database only for the event team, and say "Concept".
+// and the search narrow both lists. Drafts come back from the database only for the event team, and say "Concept";
+// "Concepten" also lists the new editions whose days are not chosen yet.
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { eventsQuery, toEventListItem, useDeleteEvent } from '@/data/events/events';
-import type { EventListView, LoadedEvent } from '@/data/events/events';
+import { getEventPhotoUrl } from '@/data/events/eventPhotos';
+import { eventsQuery, toEventListItem, toEventToDelete, useDeleteEvent } from '@/data/events/events';
+import type { EventListView, EventToDelete, LoadedEvent } from '@/data/events/events';
+import { undatedDraftsQuery } from '@/data/events/undatedDrafts';
+import type { UndatedDraft } from '@/data/events/undatedDrafts';
 import { useDashboard } from '@/hooks/useDashboard';
+import { combineQueries } from '@/lib/combineQueries';
 import { hasEditAccess } from '@/lib/dashboardModules';
-import { buildCopyEventUrl, buildEditEventUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
+import { buildCopyEventUrl, buildEditEventUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { matchesSearch } from '@/lib/matchesSearch';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -57,11 +62,11 @@ const PAST_PREVIEW_COUNT = 3;
 
 // The ⋯ menu of one event, for whoever may change events. "Dupliceren" opens the form as a new draft, filled in from
 // this event; "Verwijderen" asks first.
-const buildEventActions = (loaded: LoadedEvent, onDelete: (loaded: LoadedEvent) => void): MenuItem[] => [
+const buildEventActions = (loaded: LoadedEvent, onDelete: (event: EventToDelete) => void): MenuItem[] => [
 	{
 		label: 'Aanpassen',
 		icon: 'edit',
-		url: buildEditEventUrl(loaded.event.id),
+		url: buildEditEventUrl(loaded.event),
 	},
 	{
 		label: 'Dupliceren',
@@ -72,9 +77,51 @@ const buildEventActions = (loaded: LoadedEvent, onDelete: (loaded: LoadedEvent) 
 		label: 'Verwijderen',
 		icon: 'trash',
 		isDanger: true,
-		onClick: () => onDelete(loaded),
+		onClick: () => onDelete(toEventToDelete(loaded)),
 	},
 ];
+
+// A new edition whose days are not chosen yet as a row of "Concepten": it opens in its steps, and can be deleted.
+const toUndatedItem = (draft: UndatedDraft, onDelete: (event: EventToDelete) => void): EventListItem => {
+	const url = buildNewEditionUrl({
+		eventId: draft.id,
+		step: 'controleren',
+	});
+
+	return {
+		id: String(draft.id),
+		title: draft.name,
+		kind: 'con',
+		place: draft.place ?? undefined,
+		photoUrl: draft.photo_path ? getEventPhotoUrl(draft.photo_path) : undefined,
+		status: {
+			value: 'Concept',
+			detail: 'De dagen ontbreken nog',
+			tone: 'muted',
+			icon: 'edit',
+		},
+		url,
+		actions: [
+			{
+				label: 'Aanpassen',
+				icon: 'edit',
+				url,
+			},
+			{
+				label: 'Verwijderen',
+				icon: 'trash',
+				isDanger: true,
+				onClick: () => onDelete({
+					id: draft.id,
+					name: draft.name,
+					photoPath: draft.photo_path,
+					place: draft.place,
+					listCount: 0,
+				}),
+			},
+		],
+	};
+};
 
 // How many of the coming events a filter holds.
 const countByKind = (coming: LoadedEvent[], filter: EventKindFilter): number => {
@@ -129,11 +176,19 @@ const buildEmptyState = ({ isDraftsOnly, search, onClearSearch }: EmptyListReaso
 const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 	const { modules, own } = useDashboard();
 	const events = useQuery(eventsQuery(own.id));
+	const undatedDrafts = useQuery({
+		...undatedDraftsQuery(),
+		enabled: isDraftsOnly,
+	});
+	const frame = combineQueries([events, undatedDrafts], {
+		loadedEvents: events.data ?? [],
+		undated: undatedDrafts.data ?? [],
+	});
 	const deleteEvent = useDeleteEvent();
 	const [filter, setFilter] = useState<EventKindFilter>('all');
 	const [query, setQuery] = useState('');
 	const [isAllPastShown, setIsAllPastShown] = useState(false);
-	const [eventToDelete, setEventToDelete] = useState<LoadedEvent>();
+	const [eventToDelete, setEventToDelete] = useState<EventToDelete>();
 	const canEdit = hasEditAccess(modules, 'events');
 	const view: EventListView = canEdit ? 'team' : 'member';
 	const search = query.trim();
@@ -146,7 +201,7 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 		}
 
 		deleteEvent.mutate({
-			loaded: eventToDelete,
+			event: eventToDelete,
 			message,
 		}, { onSuccess: () => setEventToDelete(undefined) });
 	};
@@ -165,14 +220,15 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 					},
 				]
 				: []}
-			query={events}
+			query={frame}
 			failedText="De evenementen zijn niet geladen."
 		>
-			{(loadedEvents) => {
+			{({ loadedEvents, undated }) => {
 				const isMatching = (loaded: LoadedEvent): boolean => (filter === 'all' || loaded.event.kind === filter)
 					&& matchesSearch([loaded.event.name, loaded.event.place], search);
 				const coming = loadedEvents.filter((loaded) => !loaded.isPast && (!isDraftsOnly || loaded.event.status === 'concept'));
 				const matching = coming.filter(isMatching);
+				const items = [...undated.map((draft) => toUndatedItem(draft, setEventToDelete)), ...matching.map(toItem)];
 				const thisYear = new Date().getFullYear();
 				// A search looks through every event that has been; without one "Geweest" is about this year.
 				const pastFromOldest = loadedEvents.filter((loaded) => loaded.isPast
@@ -205,11 +261,11 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 							/>
 						)}
 
-						{matching.length > 0 && (
-							<EventList items={matching.map(toItem)} />
+						{items.length > 0 && (
+							<EventList items={items} />
 						)}
 
-						{matching.length === 0 && (search === '' || past.length === 0) && (
+						{items.length === 0 && (search === '' || past.length === 0) && (
 							<Card variant="filled">
 								<EmptyState
 									{...buildEmptyState({

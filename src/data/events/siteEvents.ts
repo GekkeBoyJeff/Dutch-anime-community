@@ -16,7 +16,8 @@ import type { StructuredDataNode } from '@/lib/buildStructuredData';
 import { buildEventSitePath, EVENT_TERMS_URL } from '@/lib/events/buildEventUrls';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatContribution } from '@/lib/events/formatContribution';
-import { formatDate, formatTimeOfDay, getDutchDay } from '@/lib/formatDates';
+import { formatProgrammeTime, orderProgramme } from '@/lib/events/orderProgramme';
+import { formatDate, getDutchDay, getLastDay } from '@/lib/formatDates';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { EventCardProps } from '@/materials/components/EventCard/EventCard';
 import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
@@ -28,11 +29,14 @@ import type { Database, Enums, Tables } from '@/types/database.types';
 // The columns the build may read (the grant for anon leaves out who made it), so a Pick of the generated row.
 type EventRow = Pick<
 	Tables<'events'>,
-	'id' | 'slug' | 'kind' | 'photo_path' | 'name' | 'short_description' | 'description' | 'starts_at' | 'ends_at'
+	'id' | 'slug' | 'kind' | 'photo_path' | 'name' | 'short_description' | 'description' | 'ends_at'
 	| 'place' | 'is_weekly' | 'signup_limit' | 'contribution' | 'contribution_cents' | 'bring_along' | 'age_note'
->;
+> & {
+	// A published event always has a date; only a draft can be without.
+	starts_at: string;
+};
 
-type ProgrammeRow = Pick<Tables<'programme_items'>, 'event_id' | 'starts_at' | 'title' | 'note'>;
+type ProgrammeRow = Pick<Tables<'programme_items'>, 'event_id' | 'day' | 'starts_at' | 'title' | 'note'>;
 
 type HostRow = Database['public']['Functions']['event_hosts']['Returns'][number];
 
@@ -66,6 +70,8 @@ export type SiteEvent = {
 type EventTimes = {
 	startsAt: Date;
 	endsAt?: Date;
+	// A moment on its last day: an event that ends in the night ends on the day before (getLastDay).
+	lastDay?: Date;
 	// Whether it ends on another day than it starts, as a con does.
 	isMoreDays: boolean;
 	// The time it starts and ends, "20:00", from the first time it happened. A weekly event keeps its time of day across
@@ -113,11 +119,11 @@ const getDayJoiner = (times: EventTimes): string => {
 };
 
 // "Zaterdag 21 en zondag 22 november", or "Zaterdag 31 januari en zondag 1 februari" across two months.
-const formatDateRange = (startsAt: Date, endsAt: Date, joiner: string): string => {
+const formatDateRange = (startsAt: Date, lastDate: Date, joiner: string): string => {
 	const firstDay = `${capitalize(formatDate(startsAt, 'weekday'))} ${formatDate(startsAt, 'dayNumber')}`;
-	const lastDay = `${formatDate(endsAt, 'weekday')} ${formatDate(endsAt, 'dayNumber')} ${formatDate(endsAt, 'month')}`;
+	const lastDay = `${formatDate(lastDate, 'weekday')} ${formatDate(lastDate, 'dayNumber')} ${formatDate(lastDate, 'month')}`;
 
-	if (formatDate(startsAt, 'month') === formatDate(endsAt, 'month')) {
+	if (formatDate(startsAt, 'month') === formatDate(lastDate, 'month')) {
 		return `${firstDay} ${joiner} ${lastDay}`;
 	}
 
@@ -127,11 +133,11 @@ const formatDateRange = (startsAt: Date, endsAt: Date, joiner: string): string =
 // The date and the time on the event's page: "Zaterdag 17 januari" and "13:00 tot 18:00", "Elke vrijdag" for a weekly
 // event, and the days with "Hele dag" for a con over more days.
 const buildDateLabels = (event: EventRow, times: EventTimes) => {
-	const { startsAt, endsAt, startTime, endTime } = times;
+	const { startsAt, lastDay, startTime, endTime } = times;
 
-	if (times.isMoreDays && endsAt) {
+	if (times.isMoreDays && lastDay) {
 		return {
-			dateLabel: formatDateRange(startsAt, endsAt, getDayJoiner(times)),
+			dateLabel: formatDateRange(startsAt, lastDay, getDayJoiner(times)),
 			timeLabel: 'Hele dag',
 		};
 	}
@@ -229,7 +235,7 @@ const buildEventHost = (event: EventRow, host: HostRow | undefined): EventHost |
 };
 
 // The programme and what is good to know, each left out when there is nothing in it.
-const buildEventFacts = (event: EventRow, programme: ProgrammeRow[]) => {
+const buildEventFacts = (event: EventRow, programme: ProgrammeRow[], times: EventTimes) => {
 	const goodToKnow = [
 		{
 			label: 'Mee',
@@ -244,7 +250,7 @@ const buildEventFacts = (event: EventRow, programme: ProgrammeRow[]) => {
 	const programmeFacts: EventFacts = {
 		title: 'Programma',
 		items: programme.map((item) => ({
-			label: formatTimeOfDay(item.starts_at),
+			label: formatProgrammeTime(item, times.isMoreDays),
 			value: item.note ? `${item.title} · ${item.note}` : item.title,
 		})),
 	};
@@ -293,7 +299,7 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 				text: about,
 			}
 			: undefined,
-		...buildEventFacts(event, programme),
+		...buildEventFacts(event, programme, times),
 		phoneBar: {
 			title: event.name,
 			line: event.is_weekly ? dateLabel : `${formatShortWeekday(startsAt)} ${formatDate(startsAt, 'dayNumber')} ${formatShortMonth(startsAt)}`,
@@ -303,10 +309,10 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 
 // The event as a card and as a day on the agenda: the same facts, each in the words of its block.
 const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow | undefined, times: EventTimes) => {
-	const { startsAt, endsAt, isMoreDays, startTime } = times;
+	const { startsAt, lastDay, isMoreDays, startTime } = times;
 	const url = buildEventSitePath(event.slug);
 	const cost = formatContribution(event.contribution, event.contribution_cents);
-	const days = endsAt ? `${formatShortWeekday(startsAt)} ${getDayJoiner(times)} ${formatDate(endsAt, 'shortWeekday')}` : '';
+	const days = lastDay ? `${formatShortWeekday(startsAt)} ${getDayJoiner(times)} ${formatDate(lastDay, 'shortWeekday')}` : '';
 
 	const card: EventCardProps = {
 		title: event.name,
@@ -327,7 +333,7 @@ const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow 
 	const agendaItem: EventRowsItem = {
 		kind: event.kind,
 		day: formatDate(startsAt, 'dayNumber'),
-		weekday: isMoreDays && endsAt ? `${formatShortWeekday(startsAt)}–${formatDate(endsAt, 'shortWeekday')}` : formatShortWeekday(startsAt),
+		weekday: isMoreDays && lastDay ? `${formatShortWeekday(startsAt)}–${formatDate(lastDay, 'shortWeekday')}` : formatShortWeekday(startsAt),
 		month: capitalize(formatDate(startsAt, 'month')),
 		shortMonth: formatShortMonth(startsAt),
 		year: formatDate(startsAt, 'year'),
@@ -385,10 +391,12 @@ const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow |
 		endsAt?.setTime(endsAt.getTime() + 7 * DAY_IN_MS);
 	}
 
+	const lastDay = endsAt ? getLastDay(startsAt, endsAt) : undefined;
 	const times: EventTimes = {
 		startsAt,
 		endsAt,
-		isMoreDays: endsAt !== undefined && getDutchDay(startsAt) !== getDutchDay(endsAt),
+		lastDay,
+		isMoreDays: lastDay !== undefined && getDutchDay(startsAt) !== getDutchDay(lastDay),
 		startTime: formatDate(event.starts_at, 'time'),
 		endTime: event.ends_at ? formatDate(event.ends_at, 'time') : undefined,
 	};
@@ -428,10 +436,11 @@ export const loadSiteEvents = cache(async (supabase: SupabaseClient<Database>): 
 			.from('events')
 			.select('id, slug, kind, photo_path, name, short_description, description, starts_at, ends_at, place, is_weekly, signup_limit, contribution, contribution_cents, bring_along, age_note')
 			// RLS gives the build (anon) only published events. The preview runs signed in, as someone who may also see
-			// drafts, so the site's rule is written out here as well.
+			// drafts and the parts of a programme for the staff only, so the site's rules are written out here as well.
 			.eq('status', 'published')
+			.not('starts_at', 'is', null)
 			.throwOnError(),
-		supabase.from('programme_items').select('event_id, starts_at, title, note').order('starts_at').throwOnError(),
+		supabase.from('programme_items').select('event_id, day, starts_at, title, note').eq('is_staff_only', false).throwOnError(),
 		supabase.rpc('event_hosts').throwOnError(),
 	]);
 
@@ -439,7 +448,7 @@ export const loadSiteEvents = cache(async (supabase: SupabaseClient<Database>): 
 	const events: SiteEvent[] = [];
 
 	for (const event of eventsResult.data) {
-		const programme = programmeResult.data.filter((item) => item.event_id === event.id);
+		const programme = orderProgramme(programmeResult.data.filter((item) => item.event_id === event.id));
 		const host = hostsResult.data.find((row) => row.event_id === event.id);
 
 		events.push(toSiteEvent(event, programme, host, buildEventPhoto(event, supabase), now));

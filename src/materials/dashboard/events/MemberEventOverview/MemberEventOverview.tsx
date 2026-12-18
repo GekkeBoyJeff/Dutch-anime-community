@@ -110,7 +110,7 @@ const MemberEventOverview = ({
 	signUpSheet,
 	onSignUpSheetChange,
 }: MemberEventOverviewProps) => {
-	const { loaded, programme, people, names, address } = details;
+	const { loaded, programme, people, names, address, edition } = details;
 	const { event } = loaded;
 	const goodToKnow = buildGoodToKnow(event);
 
@@ -180,6 +180,7 @@ const MemberEventOverview = ({
 				<ProgrammeCard
 					eventId={event.id}
 					items={programme}
+					days={edition?.days}
 					hostNames={names}
 				/>
 			</Column>

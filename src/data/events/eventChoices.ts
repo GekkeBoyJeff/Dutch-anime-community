@@ -11,6 +11,8 @@ const loadEventChoices = async () => {
 	const { data } = await getSupabase()
 		.from('events')
 		.select('id, slug, name, kind, status, starts_at, ends_at, photo_path')
+		// A draft without a date is nothing to choose yet.
+		.not('starts_at', 'is', null)
 		.order('starts_at', { ascending: false })
 		.throwOnError();
 

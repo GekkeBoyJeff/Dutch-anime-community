@@ -18,7 +18,7 @@ import { formatConventionActivities } from '@/lib/cons/conventionActivities';
 import { getEditionName } from '@/lib/cons/getEditionName';
 import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
-import { buildEventPageUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
+import { buildEventPageUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { buildDossierUrl, buildGiveWarnUrl } from '@/lib/members/buildMemberUrls';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/lib/members/getStanding';
@@ -128,8 +128,9 @@ const searchEvents = async (query: string): Promise<SearchResult[]> => {
 		id: `event-${event.id}`,
 		kind: 'event',
 		title: event.name,
-		detail: `${formatDate(event.starts_at, 'shortWeekdayShortDay')} · ${EVENT_STATUS_WORDS[event.status]}`,
-		url: buildEventPageUrl(event.id),
+		detail: `${event.starts_at ? formatDate(event.starts_at, 'shortWeekdayShortDay') : 'Nog geen datum'} · ${EVENT_STATUS_WORDS[event.status]}`,
+		// A draft without a date has no page yet, only the steps it is made in.
+		url: event.starts_at ? buildEventPageUrl(event.id) : buildNewEditionUrl({ eventId: event.id }),
 		icon: 'calendar',
 	}));
 };

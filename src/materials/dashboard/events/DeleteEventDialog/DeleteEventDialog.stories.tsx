@@ -5,6 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
+import { toEventToDelete } from '@/data/events/events';
 import { MEETUP } from '@/materials/dashboard/events/SignUpCard/SignUpCard.stories';
 
 import DeleteEventDialog from './DeleteEventDialog';
@@ -25,7 +26,7 @@ const meta: Meta<typeof DeleteEventDialog> = {
 		},
 	},
 	args: {
-		event: MEETUP,
+		event: toEventToDelete(MEETUP),
 		isPending: false,
 		onClose: fn(),
 		onConfirm: fn(),

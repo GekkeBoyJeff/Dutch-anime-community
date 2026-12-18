@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { demoImage } from '@/materials/basics/Media/Media.stories';
+
 import RadioGroup from './RadioGroup';
 
 const meta: Meta<typeof RadioGroup> = {
@@ -55,6 +57,59 @@ export const Cards: Story = {
 				value: 'saturday',
 				label: 'Zaterdag 14:00 – 18:00',
 				description: 'Twee blokken',
+			},
+		],
+	},
+};
+
+// Cards with a picture: the one an event gets, or one still to upload, which says what is wrong with the last file.
+export const CardsWithMedia: Story = {
+	args: {
+		ariaLabel: 'Afbeelding',
+		variant: 'card',
+		value: 'convention',
+		items: [
+			{
+				value: 'convention',
+				label: 'De afbeelding van Dutch Comic Con',
+				description: 'Het logo van de conventie, op zijn kleur.',
+				media: { src: demoImage.src },
+			},
+			{
+				value: 'own',
+				label: 'Een eigen foto uploaden',
+				error: 'plattegrond.pdf is geen foto. Kies een JPG of PNG.',
+				icon: 'upload',
+			},
+		],
+	},
+};
+
+// Cards with the logo or the letters of a con before the text and the dot at the end.
+export const CardsWithLetterMark: Story = {
+	args: {
+		ariaLabel: 'Conventie',
+		variant: 'card',
+		dotPosition: 'end',
+		value: 'dcc',
+		items: [
+			{
+				value: 'dcc',
+				label: 'Dutch Comic Con',
+				description: '9 edities · Jaarbeurs Utrecht',
+				letterMark: {
+					value: 'DCC',
+					tone: 'plum',
+				},
+			},
+			{
+				value: 'abunai',
+				label: 'Abunai!',
+				description: '3 edities · Koningshof, Veldhoven',
+				letterMark: {
+					value: 'AB',
+					tone: 'teal',
+				},
 			},
 		],
 	},

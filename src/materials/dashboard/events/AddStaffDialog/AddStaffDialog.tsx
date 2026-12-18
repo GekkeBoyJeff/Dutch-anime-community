@@ -7,6 +7,7 @@ import { hostSearchQuery } from '@/data/members/memberSearches';
 import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import Modal from '@/materials/components/Modal/Modal';
 import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
+import type { Enums } from '@/types/database.types';
 
 // Who was picked: a member (with their id) or just a name.
 export type PickedStaff = {
@@ -16,6 +17,8 @@ export type PickedStaff = {
 	name: string;
 	// The member's Discord photo, when they have one.
 	avatarUrl?: string;
+	// The member's rank. Defaults to none: not loaded, or someone without an account.
+	rank?: Enums<'member_rank'>;
 };
 
 export type AddStaffDialogProps = {

@@ -4,13 +4,11 @@
 
 import { useRef } from 'react';
 
+import { EVENT_PHOTO_TYPES, MAX_EVENT_PHOTO_BYTES } from '@/data/events/eventPhotos';
 import type { PickedImage } from '@/data/uploadImage';
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
-
-// The largest photo the bucket event-photos accepts: 5 MB.
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 export type EventPhotoFieldProps = {
 	// The photo in the form now. Defaults to none: then the drop area shows.
@@ -39,8 +37,8 @@ const EventPhotoField = ({
 	if (!photo) {
 		return (
 			<FileUpload
-				accept="image/jpeg,image/png,image/webp"
-				maxSize={MAX_PHOTO_BYTES}
+				accept={EVENT_PHOTO_TYPES.join(',')}
+				maxSize={MAX_EVENT_PHOTO_BYTES}
 				label="Sleep een foto hierheen"
 				description="JPG, PNG of WebP, hooguit 5 MB. Bovenaan de eventpagina en in de agenda."
 				buttonLabel="Kies een foto"
@@ -75,9 +73,9 @@ const EventPhotoField = ({
 				<input
 					ref={inputRef}
 					type="file"
-					accept="image/jpeg,image/png,image/webp"
+					accept={EVENT_PHOTO_TYPES.join(',')}
 					hidden
-					onChange={(change) => handleFiles([...(change.target.files ?? [])].filter((file) => file.size <= MAX_PHOTO_BYTES))}
+					onChange={(change) => handleFiles([...(change.target.files ?? [])].filter((file) => file.size <= MAX_EVENT_PHOTO_BYTES))}
 				/>
 			</div>
 		</div>
