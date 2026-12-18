@@ -4,6 +4,8 @@
 // as wide as the longest label or of one fixed width, or stand above their values in two columns or in one.
 
 import { classNames } from '@/lib/classNames';
+import Button from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Link from '@/materials/basics/Link/Link';
 
 // One row: a short label and what it says.
@@ -19,6 +21,8 @@ export type Fact = {
 	// Colours the value in the 'end-value' list: green for a gain ('positive'), red for a loss ('negative'). Defaults to
 	// none.
 	tone?: 'positive' | 'negative';
+	// A button at the end of the row in the 'stacked' list, such as one that copies a phone number. Defaults to none.
+	action?: ButtonProps;
 };
 
 export type FactListProps = {
@@ -56,6 +60,14 @@ const FactList = ({
 						)}
 						{!fact.url && fact.value}
 					</dd>
+					{fact.action && (
+						<dd className="fact-list-action">
+							<Button
+								size="small"
+								{...fact.action}
+							/>
+						</dd>
+					)}
 				</div>
 			))}
 		</dl>

@@ -13,7 +13,6 @@ import { useSave } from '@/data/useSave';
 import { buildPageSitePath } from '@/lib/content/buildContentUrls';
 import { TOPICS } from '@/lib/messages/messageTopics';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
-import type { Fact } from '@/materials/components/FactList/FactList';
 import type { ConversationFormNotice, ConversationItem, ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // A form as the page shows it.
@@ -106,7 +105,7 @@ const loadForms = async (): Promise<FormMessage[]> => {
 	const forms = data.map(({ message, fields, conversation, page, discord_handle: handle, form_name: storedName, ...form }): FormMessage => {
 		// The column is jsonb, so the generated types call it Json; submit_form_message() only ever stores a list of
 		// {label, value}, in the order of the form.
-		const sentFields = fields as Fact[];
+		const sentFields = fields as { label: string; value: string }[];
 		// A message without a stored name (from a page that is gone, or a form whose name was emptied) is called after its
 		// topic, but only a stored name is compared with the forms on the site.
 		const formName = storedName ?? TOPICS.find((topic) => topic.value === form.topic)?.label ?? 'Contact';
