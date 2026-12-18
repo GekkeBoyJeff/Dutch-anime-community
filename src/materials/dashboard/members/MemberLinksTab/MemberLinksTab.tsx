@@ -133,7 +133,7 @@ const MemberLinksTab = ({
 				<Card title="Waar koppelingen voor zijn">
 					<p className="body is-small">
 						Context tussen leden: wie ruzie had met wie en waarom, wie iemand wegjoeg, of dat twee accounts dezelfde
-						persoon zijn. Zo zie je bij een nieuw ticket meteen wat er speelde.
+						persoon zijn. Zo zie je bij een nieuwe melding meteen wat er speelde.
 					</p>
 					<Hint
 						icon="users"
