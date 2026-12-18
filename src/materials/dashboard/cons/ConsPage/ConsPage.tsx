@@ -145,14 +145,16 @@ const ConsPage = () => {
 								text: 'De conventies waar DAC heen gaat, met hun edities',
 							},
 					]}
-					actions={[
-						{
-							value: 'Nieuwe conventie',
-							icon: 'plus',
-							mobilePlace: 'inline',
-							onClick: () => setIsNewOpen(true),
-						},
-					]}
+					actions={canEdit
+						? [
+							{
+								value: 'Nieuwe conventie',
+								icon: 'plus',
+								mobilePlace: 'inline',
+								onClick: () => setIsNewOpen(true),
+							},
+						]
+						: undefined}
 					query={conventions}
 					failedText="De conventies zijn niet geladen."
 				>
