@@ -20,6 +20,14 @@
 			padding: spacing(l) spacing(xl);
 		}
 
+		> .button {
+			@include bp(tablet) {
+				&.is-last {
+					order: 1;
+				}
+			}
+		}
+
 		.title {
 			@include bp(tablet, true) {
 				flex: 1;
@@ -255,7 +263,7 @@
 			position: fixed;
 			inset: 0;
 			z-index: $z-modal;
-			padding-block-start: env(safe-area-inset-top);
+			padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 			background-color: $background;
 		}
 
@@ -313,6 +321,10 @@
 				padding: spacing(s) spacing(m) spacing(m);
 				border-block-start: $line solid $border;
 				background-color: $background;
+
+				@include bp(tablet, true) {
+					padding-block-end: max(#{spacing(m)}, env(safe-area-inset-bottom));
+				}
 
 				@include bp(tablet) {
 					padding: spacing(s) spacing(l) spacing(m);

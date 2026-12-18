@@ -4,7 +4,8 @@
 // and what the sender wrote back by mail with a file (OpenedFromAddress); without any form (Empty); and the page when
 // loading fails (Failed). The forms show each way a form can stand on the site now: as it was, moved, changed and gone.
 // Mock Service Worker answers the forms with their conversations and who wrote the answers, the live pages with their
-// contact forms, the member who has a form's mail address, the closing in the answer field, and "Opnieuw versturen".
+// contact forms, the member who has a form's mail address, the closing in the answer field, sending an answer, and
+// "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -347,6 +348,7 @@ const meta: Meta<typeof FormsPage> = {
 			http.post('*/rest/v1/rpc/list_answer_writers', () => HttpResponse.json(ANSWER_WRITERS)),
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
 			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/reply_to_message', () => new HttpResponse(null, { status: 204 })),
 			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {

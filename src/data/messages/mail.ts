@@ -7,7 +7,8 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { mailOrganisationsQuery } from '@/data/cons/contacts';
 import type { MailOrganisation } from '@/data/cons/contacts';
-import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findPreviewAuthor, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
+import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findAnswerAuthor, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
+import type { ConversationMailRow } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { combineQueries } from '@/lib/combineQueries';
@@ -46,6 +47,18 @@ export type MailConversation = {
 
 // The newest conversations the page loads; the Filter, the archive and the search work on these in the browser.
 const CONVERSATION_LIMIT = 300;
+
+// Who wrote an answer, before its text in the list of conversations: "Jij" for the signed-in member, else the first
+// name of who wrote it ("Bram"), or "DAC" when the answer has no writer any more.
+const findPreviewAuthor = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): string => {
+	if (answer.sent_by === ownMemberId) {
+		return 'Jij';
+	}
+
+	const author = findAnswerAuthor(answer, writers);
+
+	return author.split(/\s+/)[0] ?? author;
+};
 
 const loadMail = async (ownMemberId: number) => {
 	const supabase = getSupabase();
@@ -118,12 +131,7 @@ export const mailQuery = (ownMemberId: number) => queryOptions({
 export type MailFrame = {
 	// The mailboxes the member may use; paused_until is set while mail-sync cannot sign in to one and skips it, and
 	// last_synced_at says when it last fetched its mail.
-	mailboxes: {
-		id: number;
-		address: string;
-		paused_until: string | null;
-		last_synced_at: string | null;
-	}[];
+	mailboxes: Awaited<ReturnType<typeof loadMail>>['mailboxes'];
 	// The mailboxes the member holds, which a new mail goes from, each with the names of the others who hold it.
 	ownMailboxes: ComposerMailbox[];
 	conversations: MailConversation[];
@@ -167,10 +175,13 @@ export const useMailFrame = (ownMemberId: number) => {
 	const organisationByAddress = new Map<string, string>();
 	const knownAddresses = new Map<string, string>();
 
+	// The organisations come by name: an address of contacts of several goes with the first, as the bell names it.
 	for (const organisation of organisationList) {
 		for (const entry of organisation.addresses) {
-			organisationByAddress.set(entry.address, organisation.name);
-			knownAddresses.set(entry.address, entry.name);
+			if (!organisationByAddress.has(entry.address)) {
+				organisationByAddress.set(entry.address, organisation.name);
+				knownAddresses.set(entry.address, entry.name);
+			}
 		}
 	}
 

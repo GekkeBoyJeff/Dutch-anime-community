@@ -17,6 +17,7 @@ import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
+import { isMailboxPaused } from '@/lib/messages/isMailboxPaused';
 import Alert from '@/materials/basics/Alert/Alert';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
@@ -43,11 +44,8 @@ type MailboxStatus = 'good' | 'failed' | 'never';
 // What mail-sync does after a refused sign-in, under the server's answer.
 const FAILED_SIGN_IN_TEXT = 'Mail-sync slaat deze mailbox over tot het wachtwoord in de instellingen van de mailserver klopt, en probeert het elk half uur opnieuw.';
 
-// Whether mail-sync skips the mailbox for now, after signing in failed.
-const isPaused = (mailbox: ManagedMailbox): boolean => mailbox.paused_until !== null && new Date(mailbox.paused_until) > new Date();
-
 const getMailboxStatus = (mailbox: ManagedMailbox): MailboxStatus => {
-	if (isPaused(mailbox)) {
+	if (isMailboxPaused(mailbox)) {
 		return 'failed';
 	}
 
@@ -62,7 +60,7 @@ const formatSyncTime = (value: string): string => `${formatWhen(value, 'day')} o
 const formatStatus = (mailbox: ManagedMailbox): string => {
 	const lastSynced = mailbox.last_synced_at ? formatSyncTime(mailbox.last_synced_at).toLowerCase() : undefined;
 
-	if (isPaused(mailbox)) {
+	if (isMailboxPaused(mailbox)) {
 		return lastSynced ? `Inloggen lukt niet sinds ${lastSynced}` : 'Inloggen lukt niet';
 	}
 
@@ -88,7 +86,7 @@ const formatInbox = (mailbox: ManagedMailbox): string => {
 // The facts under the title: how many mailboxes there are, and how many of them cannot sign in.
 const buildMailboxFacts = (mailboxes: ManagedMailbox[]): MetaItem[] => {
 	const count = mailboxes.length === 1 ? '1 mailbox' : `${mailboxes.length} mailboxen`;
-	const failedCount = mailboxes.filter(isPaused).length;
+	const failedCount = mailboxes.filter(isMailboxPaused).length;
 
 	return [{
 		icon: 'at-sign',
@@ -100,7 +98,7 @@ const buildMailboxFacts = (mailboxes: ManagedMailbox[]): MetaItem[] => {
 const buildSyncFacts = (mailboxes: ManagedMailbox[]) => {
 	const syncedTimes = mailboxes.flatMap((mailbox) => (mailbox.last_synced_at ? [mailbox.last_synced_at] : []));
 	const lastSynced = syncedTimes.toSorted().at(-1);
-	const workingCount = mailboxes.filter((mailbox) => !isPaused(mailbox)).length;
+	const workingCount = mailboxes.filter((mailbox) => !isMailboxPaused(mailbox)).length;
 
 	return [
 		{
@@ -280,7 +278,7 @@ const MailboxRow = ({
 					</Popover>
 				</div>
 			</div>
-			{isPaused(mailbox) && (
+			{isMailboxPaused(mailbox) && (
 				<Alert
 					variant="error"
 					icon="warning"
