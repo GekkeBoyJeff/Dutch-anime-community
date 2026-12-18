@@ -178,24 +178,8 @@
 							}
 						}
 
-						.message-conversation-form-notice {
-							display: flex;
-							flex-wrap: wrap;
-							align-items: center;
-							gap: spacing(s);
+						> .alert {
 							margin: spacing(m) spacing(l) 0;
-							padding: spacing(s) spacing(m);
-							border-radius: $rounded-xs;
-							background-color: $tint-yellow;
-
-							> .icon {
-								flex: none;
-							}
-
-							.message-conversation-form-notice-text {
-								flex: 1 1 12rem;
-								min-inline-size: 0;
-							}
 						}
 
 						> .fact-list {

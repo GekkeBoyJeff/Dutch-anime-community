@@ -23,12 +23,11 @@ import { formatDate, formatTimeSpan, formatWeekday, formatWhen, parseDutchDateTi
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Alert from '@/materials/basics/Alert/Alert';
+import type { AlertProps } from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
@@ -36,7 +35,6 @@ import Modal from '@/materials/components/Modal/Modal';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import BlockPanel from '@/materials/dashboard/events/BlockPanel/BlockPanel';
 import type { BlockPanelWay } from '@/materials/dashboard/events/BlockPanel/BlockPanel';
-import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import RosterPanel from '@/materials/dashboard/events/RosterPanel/RosterPanel';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
@@ -147,8 +145,8 @@ const RequestPanel = ({
 		>
 			{request.reason && <Quote text={request.reason} />}
 			<Alert
-				variant="warning"
-				value={buildWithdrawalWarning(edition, request, requestBlocks)}
+				tone="warning"
+				text={buildWithdrawalWarning(edition, request, requestBlocks)}
 			/>
 			<Field
 				label={`Bericht aan ${firstName}`}
@@ -255,86 +253,55 @@ const WaitingPanel = ({
 	);
 };
 
-// What the strip above the roster says about a phase: its tag, and what it means.
-const describePhase = ({ settings, phase }: LoadedConEdition): { tag: TagProps; text: string } => {
+// What the event team reads above the roster, for each phase: the phase, what it means and the rules of the blocks.
+const buildPhaseNotice = ({ settings, phase }: LoadedConEdition): AlertProps => {
 	const closesAt = settings.signup_closes_at;
+	const rules = `Blokken van ${HOURS_FORMAT.format(settings.block_minutes / 60)} uur, minstens ${settings.min_per_block} en hoogstens ${settings.max_per_block} mensen.`;
 
 	switch (phase) {
 		case 'open':
 			return {
-				tag: {
-					value: 'Open',
-					tone: 'purple',
-				},
-				text: `Inschrijven kan ${formatSignupDeadline(settings)}. De staff kiest zelf; jij ziet het hier binnenkomen.`,
+				tone: 'open',
+				icon: 'clock',
+				title: `Inschrijven kan ${formatSignupDeadline(settings)}`,
+				text: `De staff kiest zelf; jij ziet het hier binnenkomen. ${rules}`,
 			};
 		case 'passing':
 			return {
-				tag: {
-					value: 'Indelen',
-					tone: 'purple',
-				},
-				text: `De staff geeft ${formatSignupDeadline(settings)} door wanneer ze kunnen. Jij kunt ze al in blokken zetten; niemand ziet iets tot je verstuurt.`,
+				tone: 'open',
+				icon: 'clock',
+				title: `De staff geeft ${formatSignupDeadline(settings)} door wanneer ze kunnen`,
+				text: `Jij kunt ze al in blokken zetten; niemand ziet iets tot je verstuurt. ${rules}`,
 			};
 		case 'dealing':
 			return {
-				tag: {
-					value: 'Indelen',
-					tone: 'purple',
-				},
-				text: 'De staff gaf door wanneer ze kunnen. Jij zet ze in blokken; niemand ziet iets tot je verstuurt.',
+				tone: 'open',
+				icon: 'users',
+				title: 'De staff gaf door wanneer ze kunnen',
+				text: `Jij zet ze in blokken; niemand ziet iets tot je verstuurt. ${rules}`,
 			};
 		case 'fixed':
 			return settings.team_fills_roster
 				? {
-					tag: {
-						value: 'Verstuurd',
-						tone: 'good',
-					},
-					text: 'Iedereen kreeg zijn blokken. Wie toch niet kan, vraagt het jou.',
+					tone: 'good',
+					icon: 'check',
+					title: 'Het rooster is verstuurd',
+					text: `Iedereen kreeg zijn blokken. Wie toch niet kan, vraagt het jou. ${rules}`,
 				}
 				: {
-					tag: { value: 'Vast' },
-					text: `${closesAt ? `Sinds ${formatFixedSince(closesAt)}. ` : ''}De staff vult alleen nog een gat; eruit gaat via jou.`,
+					tone: 'neutral',
+					icon: 'lock',
+					title: 'Het rooster staat vast',
+					text: `${closesAt ? `Sinds ${formatFixedSince(closesAt)}. ` : ''}De staff vult alleen nog een gat; eruit gaat via jou. ${rules}`,
 				};
 		case 'on_the_day':
 			return {
-				tag: {
-					value: 'Con-dag',
-					tone: 'purple',
-				},
-				text: 'Wat begonnen of geweest is, ligt vast. Wat komt, pas jij nog aan.',
+				tone: 'open',
+				icon: 'calendar',
+				title: 'Het is con-dag',
+				text: `Wat begonnen of geweest is, ligt vast. Wat komt, pas jij nog aan. ${rules}`,
 			};
 	}
-};
-
-type RosterPhaseStripProps = {
-	// The con, for its phase, its deadline and its block rules.
-	edition: LoadedConEdition;
-	// The step the phase asks of the event team, as a button at the end ("Versturen naar de staff"). Defaults to none.
-	action?: ButtonProps;
-};
-
-// The strip above the roster for the event team: the phase as a tag with what it means, the block rules, and the one
-// step it asks.
-const RosterPhaseStrip = ({
-	edition,
-	action,
-}: RosterPhaseStripProps) => {
-	const { settings } = edition;
-	const { tag, text } = describePhase(edition);
-
-	return (
-		<div className="roster-tab-phase">
-			<Tag
-				{...tag}
-				isPill
-			/>
-			<p className="body is-small roster-tab-phase-text">{text}</p>
-			<span className="body is-caption roster-tab-phase-rules">{`Blokken van ${HOURS_FORMAT.format(settings.block_minutes / 60)} uur · min. ${settings.min_per_block}, max. ${settings.max_per_block}`}</span>
-			{action && <Button {...action} />}
-		</div>
-	);
 };
 
 type StaffRosterActionsProps = {
@@ -406,14 +373,14 @@ const SendRosterDialog = ({
 			</p>
 			{refused.length > 0 && (
 				<Alert
-					variant="warning"
-					value={`Ingedeeld op een tijd die niet kan: ${formatList(refused)}.`}
+					tone="warning"
+					text={`Ingedeeld op een tijd die niet kan: ${formatList(refused)}.`}
 				/>
 			)}
 			{gaps.length > 0 && (
 				<Alert
-					variant="warning"
-					value={`Nog niet vol: ${formatList(gaps)}. Versturen kan; een gat blijft open voor de staff.`}
+					tone="warning"
+					text={`Nog niet vol: ${formatList(gaps)}. Versturen kan; een gat blijft open voor de staff.`}
 				/>
 			)}
 		</Modal>
@@ -675,8 +642,8 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 
 	return (
 		<>
-			<RosterPhaseStrip
-				edition={edition}
+			<Alert
+				{...buildPhaseNotice(edition)}
 				action={buildPhaseAction(phase, isPublished, {
 					onFix: () => fixRoster.mutate(eventId),
 					onReopen: () => setIsReopenOpen(true),
@@ -816,7 +783,7 @@ const StaffRoster = ({
 
 	return (
 		<>
-			<RosterNotice {...buildRosterNotice(edition, contact)} />
+			<Alert {...buildRosterNotice(edition, contact)} />
 
 			{days.length === 0 && <NoDaysNote />}
 

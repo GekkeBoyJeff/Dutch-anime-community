@@ -104,8 +104,8 @@ const GiveRoleDialog = ({
 			/>
 			{role === 'web_developer' && (
 				<Alert
-					variant="warning"
-					value="Een web-developer voegt pagina’s toe en haalt ze weg, en keurt wat de redactie verandert goed. Geef het alleen aan wie de site echt bouwt."
+					tone="warning"
+					text="Een web-developer voegt pagina’s toe en haalt ze weg, en keurt wat de redactie verandert goed. Geef het alleen aan wie de site echt bouwt."
 				/>
 			)}
 		</Modal>

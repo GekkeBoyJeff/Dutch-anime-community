@@ -22,6 +22,7 @@ import { findContactName } from '@/lib/events/findContactName';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
 import { formatSignupDeadline } from '@/lib/events/formatSignupDeadline';
 import { formatDate, formatTimeOfDay, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
@@ -33,7 +34,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import AvailabilityForm from '@/materials/dashboard/events/AvailabilityForm/AvailabilityForm';
 import type { AvailabilityDraft, DayPresence } from '@/materials/dashboard/events/AvailabilityForm/AvailabilityForm';
-import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
@@ -307,7 +307,7 @@ const OwnBlocksDay = ({
 				/>
 			)}
 
-			<RosterNotice {...buildRosterNotice(edition, contactName)} />
+			<Alert {...buildRosterNotice(edition, contactName)} />
 
 			{(isOpen || !saved.canCome) && (
 				<Switch
@@ -569,7 +569,7 @@ const AvailabilityPart = ({
 	onDraftChange,
 }: AvailabilityPartProps) => (
 	<div className="own-blocks-stack is-narrow">
-		<RosterNotice {...buildRosterNotice(edition, contactName)} />
+		<Alert {...buildRosterNotice(edition, contactName)} />
 		{draft && (
 			<AvailabilityForm
 				days={edition.days}

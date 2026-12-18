@@ -12,10 +12,10 @@ import { buildTimeChoices } from '@/lib/events/buildTimeChoices';
 import { addMinutes, isLaterOnDay } from '@/lib/events/calculateConDay';
 import { formatDate, formatTimeOfDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
+import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import IconMark from '@/materials/basics/IconMark/IconMark';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
@@ -259,20 +259,17 @@ const EditionProgrammeStep = ({
 	return (
 		<div className="edition-programme-step">
 			{items.length === 0 && latest && latestItems.length > 0 && (
-				<div className="edition-programme-step-offer">
-					<IconMark icon="copy" shape="square" />
-					<div className="edition-programme-step-offer-text">
-						<p className="body is-small edition-programme-step-title">{`Het programma van ${latest.name} overnemen?`}</p>
-						<p className="body is-caption edition-programme-step-note">
-							{`${formatList([...new Set(latestItems.map((part) => part.title))])}, met dezelfde tijden. Daarna pas je aan wat anders is.`}
-						</p>
-					</div>
-					<Button
-						variant="outline"
-						value="Overnemen"
-						onClick={() => onItemsChange(latestItems)}
-					/>
-				</div>
+				<Alert
+					tone="neutral"
+					icon="copy"
+					title={`Het programma van ${latest.name} overnemen?`}
+					text={`${formatList([...new Set(latestItems.map((part) => part.title))])}, met dezelfde tijden. Daarna pas je aan wat anders is.`}
+					action={{
+						variant: 'outline',
+						value: 'Overnemen',
+						onClick: () => onItemsChange(latestItems),
+					}}
+				/>
 			)}
 
 			{isPhone && days.length > 1 && (

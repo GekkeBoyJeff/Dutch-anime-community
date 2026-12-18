@@ -324,9 +324,9 @@ const ScanResultSheet = ({
 		</div>
 		{result.is_banned && (
 			<Alert
-				variant="error"
+				tone="error"
 				title={`${result.name} is gebannen`}
-				value={`${result.banned_since ? `Gebannen sinds ${formatDate(result.banned_since, 'day')}. ` : ''}Het bezoek telt gewoon mee; je hoeft niets te doen.`}
+				text={`${result.banned_since ? `Gebannen sinds ${formatDate(result.banned_since, 'day')}. ` : ''}Het bezoek telt gewoon mee; je hoeft niets te doen.`}
 			/>
 		)}
 		<div className="badge-scan-sheet-actions">

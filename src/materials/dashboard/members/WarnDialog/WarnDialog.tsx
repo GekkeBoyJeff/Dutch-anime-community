@@ -117,15 +117,15 @@ const WarnDialog = ({
 
 			{isBecomingRed && (
 				<Alert
-					variant="warning"
-					value={`${member.name} heeft al een gele warn. Samen worden ze één rode, die telt tot ${formatDate(twoYearsAhead, 'monthWithYear')}.`}
+					tone="warning"
+					text={`${member.name} heeft al een gele warn. Samen worden ze één rode, die telt tot ${formatDate(twoYearsAhead, 'monthWithYear')}.`}
 				/>
 			)}
 
 			{(colour === 'red' || isBecomingRed) && standing.red > 0 && (
 				<Alert
-					variant="warning"
-					value={`${member.name} heeft al een rode warn. Een tweede rode is een ban: daarna opent het venster om te bannen.`}
+					tone="warning"
+					text={`${member.name} heeft al een rode warn. Een tweede rode is een ban: daarna opent het venster om te bannen.`}
 				/>
 			)}
 

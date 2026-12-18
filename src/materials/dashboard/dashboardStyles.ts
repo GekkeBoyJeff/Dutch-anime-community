@@ -103,7 +103,6 @@ import '@/materials/dashboard/members/MemberLinksTab/MemberLinksTab.scss';
 import '@/materials/dashboard/members/MemberList/MemberList.scss';
 import '@/materials/dashboard/events/EventPublishChecklist/EventPublishChecklist.scss';
 import '@/materials/dashboard/events/EventPhotoField/EventPhotoField.scss';
-import '@/materials/dashboard/events/RosterNotice/RosterNotice.scss';
 import '@/materials/dashboard/events/RosterPanel/RosterPanel.scss';
 import '@/materials/dashboard/events/BlockPanel/BlockPanel.scss';
 import '@/materials/dashboard/events/AvailabilityForm/AvailabilityForm.scss';

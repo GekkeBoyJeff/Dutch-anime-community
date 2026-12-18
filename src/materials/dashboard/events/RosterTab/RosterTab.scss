@@ -3,24 +3,6 @@
 	flex-direction: column;
 	gap: spacing(xl);
 
-	.roster-tab-phase {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: spacing(m) spacing(l);
-		padding: spacing(m) spacing(l);
-		border-radius: $rounded-s;
-		background-color: $card;
-
-		.roster-tab-phase-text {
-			flex: 1 1 20rem;
-		}
-
-		.roster-tab-phase-rules {
-			color: $color-secondary;
-		}
-	}
-
 	.roster-tab-days {
 		display: flex;
 		flex-direction: column;

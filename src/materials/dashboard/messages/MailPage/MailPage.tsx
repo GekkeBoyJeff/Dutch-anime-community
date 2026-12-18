@@ -153,10 +153,10 @@ const buildPausedAlerts = (mailboxes: MailFrame['mailboxes']): AlertProps[] => {
 	const pausedMailboxes = mailboxes.filter(isMailboxPaused);
 
 	return pausedMailboxes.map((mailbox) => ({
-		variant: 'error',
+		tone: 'error',
 		icon: 'warning',
 		title: `${formatMailboxName(mailbox.address)} haalt geen nieuwe mail op`,
-		value: [mailbox.last_synced_at && `Sinds ${formatWhen(mailbox.last_synced_at, 'dayTime').toLowerCase()}.`, 'De web-developers weten het.'].filter(Boolean).join(' '),
+		text: [mailbox.last_synced_at && `Sinds ${formatWhen(mailbox.last_synced_at, 'dayTime').toLowerCase()}.`, 'De web-developers weten het.'].filter(Boolean).join(' '),
 	}));
 };
 

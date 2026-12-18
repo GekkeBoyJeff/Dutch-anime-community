@@ -16,6 +16,7 @@ import { findContactName } from '@/lib/events/findContactName';
 import { findConTasks } from '@/lib/events/findConTasks';
 import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
 import { countDaysBetween, formatDate, formatWeekday } from '@/lib/formatDates';
+import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
@@ -23,7 +24,6 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import ConPracticalRow from '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow';
 import ProgrammeItemDialog from '@/materials/dashboard/events/ProgrammeItemDialog/ProgrammeItemDialog';
-import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import DoneShiftCard from '@/materials/dashboard/start/DoneShiftCard/DoneShiftCard';
 import PackingNightCard from '@/materials/dashboard/start/PackingNightCard/PackingNightCard';
 import ShiftAskCard from '@/materials/dashboard/start/ShiftAskCard/ShiftAskCard';
@@ -272,7 +272,7 @@ const ConDay = ({
 
 			{!hasRoster && (
 				<Column span={12}>
-					<RosterNotice {...buildRosterNotice(edition, findContactName(edition))} />
+					<Alert {...buildRosterNotice(edition, findContactName(edition))} />
 				</Column>
 			)}
 
