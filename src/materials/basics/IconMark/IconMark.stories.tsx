@@ -2,14 +2,11 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import IconMark from './IconMark';
-import type { IconMarkShape, IconMarkSize, IconMarkTone } from './IconMark';
+import IconMark, { ICON_MARK_TONES } from './IconMark';
+import type { IconMarkShape, IconMarkSize } from './IconMark';
 
 // The four sizes, smallest first, for the size control.
 const SIZES: IconMarkSize[] = ['s', 'm', 'l', 'xl'];
-
-// The tones, for the tone control.
-const TONES: IconMarkTone[] = ['default', 'muted', 'yellow', 'green', 'orange', 'red'];
 
 // The two outlines, for the shape control.
 const SHAPES: IconMarkShape[] = ['circle', 'square'];
@@ -31,7 +28,7 @@ const meta: Meta<typeof IconMark> = {
 		},
 		tone: {
 			control: 'inline-radio',
-			options: TONES,
+			options: ICON_MARK_TONES,
 		},
 		shape: {
 			control: 'inline-radio',
