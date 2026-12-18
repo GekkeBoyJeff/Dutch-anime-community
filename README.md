@@ -77,22 +77,22 @@ blurred (`.claude/rules/readable-code.md`, "Comments").
 ```mermaid
 flowchart LR
 	subgraph browser["In the browser"]
-		app["src/app<br/>addresses and layouts"] --> materials["src/materials<br/>components, blocks, pages"]
-		materials --> data["src/data<br/>loaders, queries, saves"]
-		materials --> hooks["src/hooks<br/>React hooks"]
-		data --> lib["src/lib<br/>plain functions"]
-		hooks --> lib
+		app["src/app<br/>addresses and layouts"] --> modules["src/modules<br/>per subject: screens, loading, rules"]
+		modules --> materials["src/materials<br/>shapes and blocks"]
+		modules --> shared["src/data, src/hooks, src/lib<br/>what every subject shares"]
+		materials --> shared
 	end
-	data <-->|"supabase-js<br/>RLS decides who may"| supabase[("Supabase<br/>database, sign-in, files")]
+	modules <-->|"supabase-js<br/>RLS decides who may"| supabase[("Supabase<br/>database, sign-in, files")]
 	supabase --> functions["Edge Functions<br/>Discord, Ko-fi, mail, push, starting a deploy"]
 	supabase -->|"published pages"| build["npm run build"]
 	functions -->|"trigger-deploy"| build
 	build --> out["out/<br/>HTML, CSS, JS"] -->|"rsync"| host["web host"]
 ```
 
-- **Imports flow one way:** `src/app` → `src/materials` → `src/data` → `src/lib`, with `src/hooks` beside `src/data`.
-  A component shows what it gets; the page loads it from `src/data` (`.claude/rules/placing-code.md`).
-- **Only `src/data` talks to the outside world.** Every screen reads through a query (`xQuery()`), whose key starts with
+- **Everything of one subject stands together** in `src/modules/<subject>/`. What knows no subject is shared: shapes in
+  `src/materials`, and loading, hooks and functions in `src/data`, `src/hooks` and `src/lib`. Each uses only what stands
+  before it: shared → `materials` → `modules` → `app` (`.claude/rules/placing-code.md`).
+- **Only a `data` folder talks to the outside world.** Every screen reads through a query (`xQuery()`), whose key starts with
   its subject (`['members', …]`), and every save in the dashboard goes through `useSave`, which loads again what it
   changed (`.claude/rules/dashboard-pages.md`).
 - **The database is the security.** Every table has row level security (RLS) policies, each with a pgTAP test: the
@@ -148,6 +148,8 @@ npm run db:types             # src/types/database.types.ts from the local databa
 | `npm run check` | TypeScript, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
 | `npm run lint`, `typecheck`, `unused`, `names` | one of those four alone |
 | `npm test` | the Vitest tests, each `*.test.ts` beside the file it tests |
+| `npm run test:stories` | every story once in Chrome, in about half a minute |
+| `npm run test:routes` | five routes a member walks through the real app, on the local Supabase (`supabase start` first) |
 | `npm run storybook` | Storybook on http://localhost:6006 |
 | `npm run build-storybook` | Storybook as a static site, as it is deployed |
 | `npm run images` | the widths of the photos in `public/media`, after adding or replacing one |
@@ -159,21 +161,21 @@ npm run db:types             # src/types/database.types.ts from the local databa
 
 | Folder | What is in it |
 | --- | --- |
-| `src/app/` | the addresses: a route file per page, of one line where its page is a component in `src/materials`; the layouts, with the query cache beside the root layout (`QueryCacheProvider.tsx`); the site's build routes |
+| `src/app/` | the addresses: a route file per page, of one line where its page is a component in a module; the layouts, with the query cache beside the root layout (`QueryCacheProvider.tsx`); the site's build routes |
 | `src/app/(site)/` | the public site. `[[...slug]]/page.tsx` builds every page made in the page editor, at its own address; a folder of its own only where the code makes the page (`login`, `events/[slug]`, `nieuws/[slug]`); `voorbeeld/` is the preview the page editor shows |
 | `src/app/dashboard/` | the dashboard's addresses, one folder per module (`evenementen`, `geld`, `leden`, `inhoud`, `berichten`, `beheer`, `jij` …); Start, at `/dashboard/`, in `(start)/` |
 | `src/app/enquete/` | a survey that anyone with the link fills in, also without an account |
-| `src/data/` | everything that talks to the outside world (Supabase, storage, Edge Functions), one folder per subject (`members`, `events`, `money` …): loaders, queries and saves; and the two Supabase clients, `useSave` |
-| `src/modules/<subject>/` | everything of one subject together: `pages/`, `components/`, `data/`, `lib/` and `hooks/`. So far `members`, and `dashboard` for the search, the counts in the menu and what a page loads ahead; the other subjects follow |
+| `src/data/` | the loading every subject shares: the Supabase clients, `useSave`, the cache and its copy on the device, who is signed in, uploading a picture |
+| `src/modules/<subject>/` | everything of one subject together (`members`, `events`, `money` …): its screens in `pages/`, its other components in `components/`, its loaders, queries and saves in `data/`, its functions in `lib/` and its hooks in `hooks/`. `dashboard` holds what brings them together: the search, the counts in the menu, what a page loads ahead |
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
 | `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamList …), each named after its form, and `contentBlocks.ts`, the list of them |
 | `src/materials/structures/` | the frame of the site: SiteFrame, Navigation, Footer, Article |
-| `src/materials/dashboard/` | pieces only the dashboard uses: DashboardShell (its frame), DashboardMenu, DashboardHeader, EventList …; and per subject (`members/`, `events/` …) the dashboard's pages and the parts written for them |
-| `src/materials/site/` | the public site's screens outside the blocks: signing in, filling in a survey, the preview, the page after deleting an account |
-| `src/lib/` | plain functions, constants and settings, a folder per subject for what is about one: dates, amounts, `dashboardModules.ts` (the dashboard's map), `notify` (a toast) |
-| `src/hooks/` | React hooks without markup and without data |
+| `src/materials/dashboard/` | shapes for any screen of the dashboard, which know no subject: DashboardPage (its frame), DashboardMenu, DataTable, FilterBar …; and `dashboardStyles.ts`, the stylesheets of the dashboard in order |
+| `src/lib/` | plain functions, constants and settings every subject shares: dates, amounts, `dashboardModules.ts` (the dashboard's menu), and every address in `urls/` |
+| `src/hooks/` | React hooks every subject shares, without markup and without loading |
+| `e2e/` | five routes a member walks through the real app, tested on the local Supabase |
 | `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, and `globalStyles.ts`: every stylesheet every page shares, in one fixed order |
 | `src/stories/` | the guides in Storybook (MDX): "Start here", "For designers" and, in `developers/`, the pages "For developers" |
 | `supabase/migrations/` | the database, one change per file, in date order |
@@ -202,7 +204,7 @@ The steps are in Storybook, on the page
   `crop`.
 - **…add a content block?** One folder in `src/materials/contentBlocks/`, with its editor file, and one line in
   `contentBlocks.ts`, named after its form (`MediaText`, not `WhoAmeliaIs`).
-- **…add a page to the dashboard?** A route file, its place in the menu, its data in `src/data/<subject>/` and the page
+- **…add a page to the dashboard?** A route file, its place in the menu, its data in `src/modules/<subject>/data/` and the page
   inside `DashboardPage`; the skill `.claude/skills/new-dashboard-page/` walks every step.
 - **…add a table?** A migration with the table and its RLS policies, a pgTAP test for every policy, and the regenerated
   types (the skill `.claude/skills/write-migration/`).
@@ -217,7 +219,7 @@ under "For developers", starting at
 
 1. **A branch per change**, from `develop`, named after what it does: `feature/<verb>-<what>-<kind>`, such as
    `feature/fix-survey-remove-error-page` (CLAUDE.md, "Git").
-2. **`npm run check`** before you call it done; a migration also gets `supabase test db`. A change that must look the
+2. **`npm run check`** once, just before the commit; a migration also gets its own pgTAP file. A change that must look the
    same is compared before and after (the skill `.claude/skills/compare-before-after/`).
 3. **A commit says What, How and Why**, each on a line of its own, then the text under it.
 4. **A pull request into `develop`.** What happens from there, to the test site and to live, is in "Checks and deploy"
@@ -279,7 +281,8 @@ checks on a pull request still catch the names.
 ## Checks and deploy
 
 - **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, the Vitest tests beside the files they
-  test (`npm test`), a build against the test project, and the pgTAP tests in a fresh local database.
+  test (`npm test`), every story once in Chrome, a build against the test project, the pgTAP tests in a fresh local
+  database, and five routes through the real app on a local Supabase.
 - **Deploy** (`.github/workflows/deploy-directadmin.yml`): builds one of the two sites and copies `out/` to the web host
   with rsync. Every push to `develop` (a merged pull request) builds the test site, and every build of the test site
   first pushes the new migrations to the test database. The Edge Function `trigger-deploy` starts it too, after

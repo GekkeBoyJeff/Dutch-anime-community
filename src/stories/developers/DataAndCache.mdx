@@ -14,7 +14,7 @@ this page shows how the parts fit together.
 
 ```
 loadNotifications()          →  notificationsQuery()        →  useQuery(…)          →  DashboardPage  →  NotificationList
-src/data/notifications/         queryKey ['notifications']      NotificationsPage       waits, fails       draws the rows
+modules/notifications/data/     queryKey ['notifications']      NotificationsPage       waits, fails       draws the rows
 ```
 
 The loader reads the rows and shapes them for the component that shows them; the query gives them a key in the cache;
@@ -22,7 +22,7 @@ the page reads the query and hands it to `DashboardPage`, which waits, shows the
 it did not load, with a retry. The code of each step, for "Meldingen":
 [3. Adding things](?path=/docs/for-developers-3-adding-things--docs), "A page in the dashboard" and "A data file with its
 query and save". What the frame does with one query, a combined one or a detail that may not exist:
-[`dashboard-pages.md`, "The frame: DashboardPage"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#the-frame-dashboardpage).
+[`dashboard-pages.md`, "A page"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#a-page).
 
 ## Keys by subject
 
@@ -43,7 +43,7 @@ After removing a note, every query about members loads again (the dossier, the l
 save stays pending until they have, so a form shows the saved data without flashing back to the old values. What each
 option of
 `useSave` does, and the saves it does not cover:
-[`dashboard-pages.md`, "The files in `src/data`"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#the-files-in-srcdata);
+[`dashboard-pages.md`, "A data file"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#a-data-file);
 the subjects:
 [`placing-code.md`, "The subjects"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/placing-code.md#the-subjects).
 
@@ -55,7 +55,7 @@ data leaves with them when they sign out. The dashboard's cache is also kept on 
 (`src/data/dashboardCache.ts`), so the app opens with the data it showed last time and loads it again behind it. Both
 come from `createQueryClient()` (`src/data/createQueryClient.ts`). How long data stays fresh, what happens when a load
 fails, and when a query may choose other options:
-[`dashboard-pages.md`, "The cache"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#the-cache).
+[`dashboard-pages.md`, "The cache on the device"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#the-cache-on-the-device).
 
 ## Fetching ahead
 

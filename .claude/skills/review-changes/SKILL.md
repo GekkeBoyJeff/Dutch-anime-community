@@ -31,4 +31,4 @@ The review judges how a change is built, never what it does: the behaviour and t
 4. **Act on what holds.** Fix the "must" and "should" findings that are plainly right. A judgement call, or anything
    that would change behaviour, goes to the owner: one question at a time, with your recommended choice.
 5. **Report:** the reviewer's verdict in one line, then per finding what was done (fixed, put to the owner, or dropped,
-   with the reason), and the checks run after the fixes (`npm run check`, with its output).
+   with the reason). `npm run check` runs once, just before the commit, not after every round of fixes.

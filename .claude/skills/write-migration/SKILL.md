@@ -21,7 +21,7 @@ The rules for the database (migrations never pushed by hand, RLS, naming, tests,
 
 ## A change to stored pages
 
-A renamed block, or a prop renamed, removed or reshaped (`content-blocks.md`, "Changing or removing a prop, or renaming a block"): the
+A renamed block, or a prop renamed, removed or reshaped (`content-blocks.md`, "Changing what is stored"): the
 rules, the template and how to check the result are in `reference/data-migration.md`.
 
 ## Before you rely on what a project holds
