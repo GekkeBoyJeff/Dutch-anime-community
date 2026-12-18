@@ -32,7 +32,7 @@
 		view-transition-name: dashboard-subject-picture;
 	}
 
-	.dashboard-page-hero {
+	.dashboard-page-head {
 		--enter-animation: dashboard-page-enter #{$speed} #{$ease} backwards;
 		--card-background: #{$card};
 
@@ -40,14 +40,20 @@
 		flex-direction: column;
 		gap: spacing(xl);
 
-		@include children-enter-in-turn(dashboard-page-hero, $first-child: 2);
+		@include children-enter-in-turn(dashboard-page-head, $first-child: 2);
 
 		@include bp(tablet) {
 			gap: spacing(2xl);
 		}
 
+		@include bp(desktop, true) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+
 		:root[data-page-transition-phase] & {
-			view-transition-name: dashboard-hero;
+			view-transition-name: dashboard-page-head;
 		}
 
 		> :not(.dashboard-header) {
@@ -59,6 +65,18 @@
 		&:has(> .dashboard-header:last-child) {
 			--dashboard-header-art-reach: var(--dashboard-shell-gap);
 		}
+
+		> .dashboard-header {
+			:root:is([data-page-transition='forward'], [data-page-transition='back'])[data-page-transition-phase] & {
+				@include bp(desktop, true) {
+					view-transition-name: dashboard-header;
+				}
+			}
+
+			:root[data-page-transition-phase]:is([data-page-transition='forward'], [data-page-transition='back']) & {
+				--tabs-marker-name: dashboard-tabs-marker;
+			}
+		}
 	}
 
 	.dashboard-page-body {
@@ -69,21 +87,7 @@
 		flex-direction: column;
 		gap: spacing(2xl);
 
-		@include children-enter-in-turn(dashboard-page-body, $first-child: 2);
-
-		&:not(:has(> .dashboard-header)) {
-			@include children-enter-in-turn(dashboard-page-body);
-		}
-
-		@include bp(desktop, true) {
-			&:has(> .dashboard-header.has-bottom-actions) {
-				padding-block-end: spacing(4xl);
-			}
-
-			&:has(> .dashboard-header.has-search) {
-				gap: spacing(m);
-			}
-		}
+		@include children-enter-in-turn(dashboard-page-body);
 
 		:root[data-page-transition-phase] & {
 			pointer-events: none;
@@ -92,26 +96,12 @@
 		:root[data-page-transition-phase='old'] & {
 			view-transition-name: dashboard-page;
 		}
+	}
 
-		> .dashboard-header {
-			:root[data-page-transition]:not([data-page-transition-phase='old']) & {
-				animation: dashboard-page-fade-in $speed-fast $ease var(--enter-delay) backwards;
-			}
-
-			:root:is([data-page-transition='forward'], [data-page-transition='back']):not([data-page-transition-phase='old']) & {
-				@include bp(desktop, true) {
-					animation: none;
-				}
-			}
-
-			:root[data-page-transition-phase='old']:is([data-page-transition='forward'], [data-page-transition='back']) & {
-				@include bp(desktop, true) {
-					view-transition-name: dashboard-header;
-				}
-			}
-
-			:root[data-page-transition-phase]:is([data-page-transition='forward'], [data-page-transition='back']) & {
-				--tabs-marker-name: dashboard-tabs-marker;
+	&:has(> .dashboard-page-head > .dashboard-header.has-bottom-actions) {
+		.dashboard-page-body {
+			@include bp(desktop, true) {
+				padding-block-end: spacing(4xl);
 			}
 		}
 	}
@@ -302,10 +292,15 @@
 		display: none;
 	}
 
+	&::view-transition-group(dashboard-header),
+	&::view-transition-new(dashboard-header) {
+		animation: none;
+	}
+
 	&::view-transition-group(dashboard-tabs-marker),
 	&::view-transition-group(dashboard-subject),
 	&::view-transition-group(dashboard-subject-picture),
-	&::view-transition-group(dashboard-hero) {
+	&::view-transition-group(dashboard-page-head) {
 		animation-duration: 0.3s;
 		animation-timing-function: $ease;
 	}
@@ -317,8 +312,8 @@
 
 	&::view-transition-old(dashboard-subject),
 	&::view-transition-new(dashboard-subject),
-	&::view-transition-old(dashboard-hero),
-	&::view-transition-new(dashboard-hero) {
+	&::view-transition-old(dashboard-page-head),
+	&::view-transition-new(dashboard-page-head) {
 		block-size: 100%;
 		object-fit: none;
 		object-position: left top;
@@ -326,16 +321,16 @@
 	}
 
 	&::view-transition-old(dashboard-subject),
-	&::view-transition-old(dashboard-hero) {
+	&::view-transition-old(dashboard-page-head) {
 		animation: var(--dashboard-page-leave-animation);
 	}
 
-	&::view-transition-old(dashboard-hero) {
-		clip-path: var(--dashboard-hero-clip, none);
+	&::view-transition-old(dashboard-page-head) {
+		clip-path: var(--dashboard-page-head-clip, none);
 	}
 
 	&::view-transition-new(dashboard-subject),
-	&::view-transition-new(dashboard-hero) {
+	&::view-transition-new(dashboard-page-head) {
 		animation: dashboard-page-fade-in 0.14s $ease 0.06s both;
 	}
 

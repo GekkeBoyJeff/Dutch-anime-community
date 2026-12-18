@@ -92,7 +92,8 @@ const INCOMES_HEADER: DashboardHeaderProps = {
 
 export const Default: Story = {};
 
-// The frame holds a page's header, so the render puts it in a page's white panel; the menu marks the same page.
+// The frame holds a page, so the render puts its header on the page colour above an empty white panel, as
+// DashboardPage places them; the menu marks the same page.
 export const WithActions: Story = {
 	args: {
 		menu: {
@@ -102,14 +103,19 @@ export const WithActions: Story = {
 	},
 	render: (args) => (
 		<DashboardShell {...args}>
+			<DashboardHeader {...COSTS_HEADER} />
 			<DashboardPanel>
-				<DashboardHeader {...COSTS_HEADER} />
+				<Title
+					value="Een pagina in het witte paneel"
+					size={2}
+				/>
 			</DashboardPanel>
 		</DashboardShell>
 	),
 };
 
-// The frame holds a page's header, so the render puts it in a page's white panel; the menu marks the same page.
+// The frame holds a page, so the render puts its header on the page colour above an empty white panel, as
+// DashboardPage places them; the menu marks the same page.
 export const WithFloatingAction: Story = {
 	args: {
 		menu: {
@@ -119,8 +125,12 @@ export const WithFloatingAction: Story = {
 	},
 	render: (args) => (
 		<DashboardShell {...args}>
+			<DashboardHeader {...INCOMES_HEADER} />
 			<DashboardPanel>
-				<DashboardHeader {...INCOMES_HEADER} />
+				<Title
+					value="Een pagina in het witte paneel"
+					size={2}
+				/>
 			</DashboardPanel>
 		</DashboardShell>
 	),
