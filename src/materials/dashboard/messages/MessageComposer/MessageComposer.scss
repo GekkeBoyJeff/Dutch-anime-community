@@ -40,7 +40,6 @@
 		gap: spacing(xs);
 		padding: spacing(xs) spacing(xs) spacing(xs) spacing(l);
 		border-radius: $rounded-full;
-		background-color: $background;
 		box-shadow: inset 0 0 0 $line $border-strong;
 
 		> .rich-text-field {
@@ -213,6 +212,7 @@
 			gap: 0;
 			padding: 0;
 			border-radius: $card-radius;
+			background-color: $background;
 			box-shadow: inset 0 0 0 1.5px $focus, $shadow-medium;
 
 			> .rich-text-field {
@@ -263,8 +263,8 @@
 
 		@include bp(tablet) {
 			overflow: hidden;
-			border: $line solid $border-strong;
 			border-radius: $card-radius;
+			background-color: $card;
 		}
 
 		.message-composer-box {
@@ -322,6 +322,7 @@
 
 				@include bp(tablet) {
 					padding: spacing(s) spacing(l) spacing(m);
+					background-color: $card;
 				}
 
 				.message-composer-tool {
