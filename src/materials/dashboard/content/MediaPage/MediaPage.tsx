@@ -17,13 +17,13 @@ import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
+import MediaTile from '@/materials/dashboard/content/MediaTile/MediaTile';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Field from '@/materials/forms/Field/Field';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
@@ -106,7 +106,7 @@ const MediaTiles = ({
 	onOpen,
 }: MediaTilesProps) => {
 	return (
-		<Columns className="media-tiles">
+		<Columns>
 			{items.map((media) => (
 				<Column
 					key={media.id}
@@ -116,17 +116,15 @@ const MediaTiles = ({
 						desktop: 3,
 					}}
 				>
-					<Interactive onClick={() => onOpen(media)}>
-						<Media
-							src={getMediaUrl(media.path)}
-							alt={media.alt ?? ''}
-							ratio="4by3"
-						/>
-						<span className="body is-small media-tiles-name">{media.file_name}</span>
-						<span className="body is-caption media-tiles-sub">
-							{[media.event_id === null ? undefined : events.get(media.event_id), formatWhen(media.created_at, 'dayTime')].filter(Boolean).join(' · ')}
-						</span>
-					</Interactive>
+					<MediaTile
+						media={{
+							src: getMediaUrl(media.path),
+							alt: media.alt ?? '',
+						}}
+						name={media.file_name}
+						sub={[media.event_id === null ? undefined : events.get(media.event_id), formatWhen(media.created_at, 'dayTime')].filter(Boolean).join(' · ')}
+						onClick={() => onOpen(media)}
+					/>
 				</Column>
 			))}
 		</Columns>
