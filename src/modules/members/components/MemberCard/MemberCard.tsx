@@ -8,20 +8,22 @@
 
 // 'use client' makes this component also run in the browser: the side that shows, the drag and the 3D scene are state
 // and effects that only exist there.
-import { create as createQrCode } from 'qrcode';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { AnimationEvent, KeyboardEvent, PointerEvent, ReactNode } from 'react';
+import type { AnimationEvent, KeyboardEvent, PointerEvent } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import type { CardMotion, CardScene } from '@/modules/members/lib/createCardScene';
-import { canUseWebGL, createCardScene, startCardLoop, VIEW_DISTANCE } from '@/modules/members/lib/createCardScene';
+import { VIEW_DISTANCE, canUseWebGL, createCardScene, startCardLoop } from '@/modules/members/lib/createCardScene';
 import { SUPPORTER_TIERS } from '@/modules/money/lib/supporterTiers';
+
+import MemberCardBack, { drawQrCode } from './MemberCardBack';
+import MemberCardFace from './MemberCardFace';
+import MemberCardFront from './MemberCardFront';
 
 // The ranks of DAC, which decide the card's colour, pattern and frame (the rank colours in theme.scss). Members
 // are light beige; the event team (stand staff, event manager) has its own colours; a trial yakuza, a moderator in
@@ -45,7 +47,7 @@ export type MemberCardTier = 'shatei' | 'kaikei' | 'kyoudai';
 export type MemberCardSize = 'l' | 'm';
 
 // How wide the photo is drawn on each size of card, measured on the site.
-const PHOTO_SIZES: Record<MemberCardSize, MediaSize> = {
+export const PHOTO_SIZES: Record<MemberCardSize, MediaSize> = {
 	l: 104,
 	m: {
 		default: 80,
@@ -62,7 +64,7 @@ export const hasOwnName = (card: MemberCardProps): boolean => {
 };
 
 // The two sides of the card: the front with the member, the back with the QR code.
-type MemberCardSide = 'front' | 'back';
+export type MemberCardSide = 'front' | 'back';
 
 export type MemberCardProps = {
 	// The rank, which decides how the card looks.
@@ -129,7 +131,7 @@ const SIDE_LABELS: Record<MemberCardSide, string> = {
 
 // The colours and lines of each rank come from a colorset, so the text on a dark card is light and on a light card
 // dark. The colorsets are the ones in theme.scss.
-const RANK_COLORSETS: Record<MemberCardRank, Colorset> = {
+export const RANK_COLORSETS: Record<MemberCardRank, Colorset> = {
 	member: 'secondary',
 	'stand-staff': 'primary',
 	'event-manager': 'primary',
@@ -178,268 +180,6 @@ type CardDrag = {
 	width: number;
 	// How far the pointer is from where it went down, horizontally.
 	distanceX: number;
-};
-
-// A QR code as one SVG path: `size` squares wide and high, the dark squares in `path`.
-type QrCodeDrawing = {
-	size: number;
-	path: string;
-};
-
-// Draws the QR code of a text, one unit per square.
-const drawQrCode = (text: string): QrCodeDrawing => {
-	const { modules } = createQrCode(text, { errorCorrectionLevel: 'M' });
-	const squares: string[] = [];
-
-	for (let row = 0; row < modules.size; row += 1) {
-		for (let column = 0; column < modules.size; column += 1) {
-			if (modules.get(row, column)) {
-				squares.push(`M${column} ${row}h1v1h-1z`);
-			}
-		}
-	}
-
-	return {
-		size: modules.size,
-		path: squares.join(''),
-	};
-};
-
-type CardFaceDecorationProps = {
-	// The rank: the oyabun's card has a second, inner frame.
-	rank: MemberCardRank;
-	// The rank as it is written in the corner, e.g. "Lid".
-	rankLabel: string;
-	// The supporter tier whose rim shows now. Defaults to none.
-	tier?: MemberCardTier;
-	// The rim the card had before a change of tier, which stays under the new rim (or fades out) until its animation
-	// ends. Defaults to none.
-	previousTier?: MemberCardTier;
-	// How many new tiers the card has shown; each one remounts the new rim, so its animation plays again.
-	tierReveals: number;
-	// Called when a rim's reveal or fade ends, so the old rim can go.
-	onRimAnimationEnd: (event: AnimationEvent<HTMLSpanElement>) => void;
-};
-
-// What both faces of the card share: the pattern and the mark of the rank, the frame, the supporter rim, the shine and
-// the light, and the head with the DAC logo and the rank.
-const CardFaceDecoration = ({
-	rank,
-	rankLabel,
-	tier,
-	previousTier,
-	tierReveals,
-	onRimAnimationEnd,
-}: CardFaceDecorationProps) => {
-	return (
-		<>
-			<span className="member-card-pattern" />
-			<span className="member-card-mark" />
-			<span className="member-card-frame" />
-			{rank === 'oyabun' && (
-				<span className="member-card-frame is-inner" />
-			)}
-			{previousTier && (
-				<span
-					className={classNames('member-card-rim', `is-${previousTier}`, !tier && 'is-leaving')}
-					onAnimationEnd={onRimAnimationEnd}
-				/>
-			)}
-			{tier && (
-				<span
-					key={tierReveals}
-					className={classNames('member-card-rim', `is-${tier}`, tierReveals > 0 && 'is-revealing')}
-					onAnimationEnd={onRimAnimationEnd}
-				/>
-			)}
-			<span className="member-card-shine" />
-			<span className="member-card-light" />
-
-			<div className="member-card-head">
-				<span className="member-card-brand">
-					<span className="member-card-logo" />
-					<span className="member-card-brand-text">Dutch Anime Community</span>
-				</span>
-				<span className="member-card-role">
-					<span className="member-card-role-dot" />
-					{rankLabel}
-				</span>
-			</div>
-		</>
-	);
-};
-
-type CardFaceProps = CardFaceDecorationProps & {
-	// Which side this is.
-	side: MemberCardSide;
-	// Whether this side faces the viewer now; the other side is hidden from screen readers and the keyboard.
-	isVisible: boolean;
-	// What is on this side.
-	children: ReactNode;
-};
-
-// One side of the card: the colours of the rank, what both sides share, and what is on this side.
-const CardFace = ({
-	side,
-	isVisible,
-	children,
-	...decoration
-}: CardFaceProps) => (
-	<div
-		className={classNames('member-card-face', `is-${side}`)}
-		data-colorset={RANK_COLORSETS[decoration.rank]}
-		aria-hidden={!isVisible}
-		inert={!isVisible}
-	>
-		<CardFaceDecoration {...decoration} />
-		{children}
-	</div>
-);
-
-type CardFrontProps = {
-	// The member's name as it shows on the card.
-	name: string;
-	// The Discord handle, with the @.
-	handle: string;
-	// The favourite anime. Empty: no line for it.
-	favoriteAnime: string;
-	// The photo the member picked. Without it the card shows Amelia.
-	photoUrl?: string;
-	// The empty card of the login page: no photo.
-	isEmpty: boolean;
-	// The group of the team, shown at the foot in place of the visits. Defaults to none.
-	teamGroup?: string;
-	// How many times the card was scanned at the DAC stand.
-	visits: number;
-	// The supporter tier's name, written at the foot: 'Kaikei'. Defaults to none.
-	tierLabel?: string;
-	// The card's size, which decides how wide the photo is drawn.
-	size: MemberCardSize;
-};
-
-// The front: the member's photo in its ring, name, handle and favourite anime, and at the foot the visits (or the group
-// of the team) and the supporter tier.
-const CardFront = ({
-	name,
-	handle,
-	favoriteAnime,
-	photoUrl,
-	isEmpty,
-	teamGroup,
-	visits,
-	tierLabel,
-	size,
-}: CardFrontProps) => (
-	<>
-		<div className="member-card-photo">
-			<span className="member-card-ring" />
-			{isEmpty ? (
-				<span className="member-card-photo-empty">
-					<Icon name="user" />
-				</span>
-			) : (
-				<Media
-					src={photoUrl || AMELIA_PHOTO}
-					alt=""
-					size={PHOTO_SIZES[size]}
-					ratio="1by1"
-				/>
-			)}
-		</div>
-
-		<p className="member-card-name">{name}</p>
-		<p className="member-card-handle">{handle}</p>
-
-		{favoriteAnime && (
-			<div className="member-card-favorite">
-				<p className="member-card-label">Favoriete anime</p>
-				<p className="member-card-favorite-title">{favoriteAnime}</p>
-			</div>
-		)}
-
-		<div className="member-card-foot">
-			{teamGroup ? (
-				<div className="member-card-team">
-					<p className="member-card-label">In het team</p>
-					<p className="member-card-team-title">{teamGroup}</p>
-				</div>
-			) : (
-				<p className="member-card-visits">
-					<span className="member-card-count">{visits}</span>
-					<span className="member-card-visits-text">
-						keer bij de
-						<br />
-						DAC-stand
-					</span>
-				</p>
-			)}
-			{tierLabel && (
-				<p className="member-card-supporter">
-					<span className="member-card-tier">{tierLabel}</span>
-					supporter
-				</p>
-			)}
-		</div>
-	</>
-);
-
-type CardBackProps = {
-	// The QR code of the member's own card. Defaults to none: someone else's card, which shows what they wrote.
-	qrCode?: QrCodeDrawing;
-	// The member's name, in the QR code's name for a screen reader.
-	name: string;
-	// The Discord handle, with the @.
-	handle: string;
-	// What the member wrote about themselves. Defaults to none.
-	about?: string;
-};
-
-// The back: on the member's own card the QR code that the stand scans; on anyone else's card (on Het team) what that
-// person wrote about themselves.
-const CardBack = ({
-	qrCode,
-	name,
-	handle,
-	about,
-}: CardBackProps) => {
-	if (!qrCode) {
-		return (
-			<>
-				<p className={classNames('member-card-about', !about && 'is-empty')}>
-					{about || 'Nog niets over zichzelf geschreven.'}
-				</p>
-				<p className="member-card-handle">{handle}</p>
-			</>
-		);
-	}
-
-	return (
-		<>
-			<div
-				className="member-card-qr"
-				data-colorset="white"
-			>
-				<svg
-					viewBox={`0 0 ${qrCode.size} ${qrCode.size}`}
-					role="img"
-					aria-label={`QR-code van de kaart van ${name}`}
-					className="member-card-qr-image"
-				>
-					<path
-						d={qrCode.path}
-						fill="currentColor"
-					/>
-				</svg>
-			</div>
-			<p className="member-card-scan">
-				Laat je kaart scannen bij de
-				{' '}
-				<span className="member-card-keep">DAC-stand.</span>
-			</p>
-			<p className="member-card-handle">{handle}</p>
-			<p className="member-card-scan-note">Elke scan telt als standbezoek.</p>
-		</>
-	);
 };
 
 const MemberCard = ({
@@ -846,12 +586,12 @@ const MemberCard = ({
 					style={turnIn === undefined ? undefined : { transform: `rotateY(${turnIn}deg)` }}
 				>
 					{isFrontShown && (
-						<CardFace
+						<MemberCardFace
 							side="front"
 							isVisible={visibleSide === 'front'}
 							{...faceDecoration}
 						>
-							<CardFront
+							<MemberCardFront
 								name={name}
 								handle={handle}
 								favoriteAnime={favoriteAnime}
@@ -862,22 +602,22 @@ const MemberCard = ({
 								tierLabel={tier && (tierLabel ?? tierName)}
 								size={size}
 							/>
-						</CardFace>
+						</MemberCardFace>
 					)}
 
 					{isBackShown && (
-						<CardFace
+						<MemberCardFace
 							side="back"
 							isVisible={visibleSide === 'back'}
 							{...faceDecoration}
 						>
-							<CardBack
+							<MemberCardBack
 								qrCode={qrCode}
 								name={name}
 								handle={handle}
 								about={about}
 							/>
-						</CardFace>
+						</MemberCardFace>
 					)}
 				</div>
 			</div>

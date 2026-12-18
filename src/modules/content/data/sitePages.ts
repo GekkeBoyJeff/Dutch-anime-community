@@ -267,6 +267,15 @@ export type SavedPageDraft = {
 // How long after the last change the draft is saved.
 const SAVE_DELAY = 800;
 
+// What the editor starts from: the open version holds what the page has now, also when it follows Home (null); without
+// one, the live page.
+export const getOpenedDraft = (page: LoadedPage): PageContent => ({
+	blocks: (page.open?.blocks ?? page.liveBlocks) as PageBlock[],
+	settings: getPageSettings(page.open ?? page.row),
+	navigation: page.open ? toPartProps(page.open.navigation) : page.liveNavigation,
+	footer: page.open ? toPartProps(page.open.footer) : page.liveFooter,
+});
+
 // The page editor's draft, saved as it is typed: a moment after the last change (SAVE_DELAY), and only when it differs
 // from what is saved, so undoing back to it saves again. Saves run one after the other, so a second save never makes a
 // second version while the first is on its way. A failed save shows as a line in the editor, not as a toast. A step

@@ -73,6 +73,7 @@ const loadAfterCon = async (event: EventRow): Promise<LoadedAfterCon> => {
 // hour in Dutch time (scans_per_hour()), its costs, its survey with whether it takes answers as it was when this
 // loaded, and the treasurer's first name, for who handles the open claims. The tab loads it beside the con the page
 // loads, so a failure shows a retry in the tab only; a sent survey or a saved cost loads it again under 'events'.
+// eslint-disable-next-line @tanstack/query/exhaustive-deps -- the key names the event; a save that changes it loads 'events' again
 export const afterConQuery = (event: EventRow) => queryOptions({
 	queryKey: ['events', event.id, 'after-con'],
 	queryFn: () => loadAfterCon(event),

@@ -123,6 +123,7 @@ const loadEventCostsTab = async (event: EventRow, client: QueryClient): Promise<
 // The "Kosten" tab: the event's costs and claims, what the event before it of the same kind cost (a con compares with the
 // con before it), and the events a cost can be booked on. The tab loads it beside the event, so a failure shows a retry
 // in the tab only; a saved cost loads it again under 'events'.
+// eslint-disable-next-line @tanstack/query/exhaustive-deps -- the key names the event; a save that changes it loads 'events' again
 export const eventCostsTabQuery = (event: EventRow) => queryOptions({
 	queryKey: ['events', event.id, 'costs'],
 	queryFn: ({ client }) => loadEventCostsTab(event, client),

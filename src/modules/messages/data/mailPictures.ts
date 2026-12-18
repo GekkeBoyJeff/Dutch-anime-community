@@ -48,6 +48,7 @@ const loadWebPicture = async (mailId: number, source: string): Promise<Blob | nu
 // One picture of the mail `mailId`, for its card: `source` is its address in the mail's HTML (cid: or https:), and
 // `pictures` the parts of the mail its HTML shows. Returns the picture, or null for one the card does not show; a
 // picture that could not be fetched fails, and its place stays empty.
+// eslint-disable-next-line @tanstack/query/exhaustive-deps -- the parts of a mail never change, and the key names the mail
 export const mailPictureQuery = (mailId: number, source: string, pictures: ConversationAttachment[]) => queryOptions({
 	queryKey: ['messages', 'mail-picture', mailId, source],
 	queryFn: () => (PART_PREFIX.test(source) ? loadMailPart(source, pictures) : loadWebPicture(mailId, source)),

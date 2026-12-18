@@ -60,12 +60,13 @@ const buildMembersQuery = (filter: MemberFilter, search: string, isCount: boolea
 };
 
 // One page of members, from `offset` on, with their status worked out. What was typed goes through cleanSearch, so the
-// search cannot change the filter.
-const loadMembers = async (filter: MemberFilter, search: string, offset: number) => {
+// search cannot change the filter. A newer search stops this one (`signal`).
+const loadMembers = async (filter: MemberFilter, search: string, offset: number, signal: AbortSignal) => {
 	const { data } = await buildMembersQuery(filter, cleanSearch(search), false)
 		.order('discord_name')
 		.order('id')
 		.range(offset, offset + PAGE_SIZE - 1)
+		.abortSignal(signal)
 		.throwOnError();
 
 	return data.map((member) => ({
@@ -101,7 +102,7 @@ const loadMemberCounts = async (): Promise<Record<MemberFilter, number>> => {
 // ("Meer laden" loads the next). While another filter or search loads, the list keeps the members it showed.
 export const membersQuery = (filter: MemberFilter, search: string) => infiniteQueryOptions({
 	queryKey: ['members', 'list', filter, search],
-	queryFn: ({ pageParam }) => loadMembers(filter, search, pageParam),
+	queryFn: ({ pageParam, signal }) => loadMembers(filter, search, pageParam, signal),
 	initialPageParam: 0,
 	// A full page means there may be more; the next page starts after every member loaded so far.
 	getNextPageParam: (lastPage, allPages) => (lastPage.length === PAGE_SIZE ? allPages.flat().length : undefined),

@@ -1,7 +1,9 @@
 // What: fails when a class or custom property in a stylesheet in src/, or the name of a file there, uses a Dutch word
-// from the glossary in .claude/rules/readable-code.md ("Language"), and prints each one with the English word to use.
+// from the glossary in .claude/rules/readable-code.md ("Language"), and prints each one with the English word to use; and
+// when two files in src/ have the same name.
 // Why: everything in the code is English and only what a visitor reads is Dutch, but the route folders keep their
-// Dutch names because a folder is the address. Without a check, those words spread into classes and files.
+// Dutch names because a folder is the address. Without a check, those words spread into classes and files. Every module
+// has the same folders (data, lib, components), so a file is found by its name, and only when that name is the only one.
 // Use: npm run names (also part of npm run check); the hook in .claude/settings.json runs it after every file Claude
 // writes or edits.
 
@@ -46,6 +48,7 @@ const splitWords = (name) => name
 
 const glossary = readGlossary();
 const problems = [];
+const pathsByName = new Map();
 
 const checkName = (name, place, kind) => {
 	for (const word of splitWords(name)) {
@@ -69,6 +72,11 @@ for (const entry of readdirSync('src', {
 
 	checkName(basename(entry.name, extension), path, 'file');
 
+	// The names in src/app are Next.js's own (page.tsx, layout.tsx).
+	if (!path.startsWith(join('src', 'app'))) {
+		pathsByName.set(entry.name, [...(pathsByName.get(entry.name) ?? []), path]);
+	}
+
 	if (extension !== '.scss') {
 		continue;
 	}
@@ -84,6 +92,14 @@ for (const entry of readdirSync('src', {
 			checkName(`--${property}`, `${path}:${index + 1}`, 'custom property');
 		}
 	});
+}
+
+const sameNames = [...pathsByName.values()].filter((paths) => paths.length > 1);
+
+if (sameNames.length > 0) {
+	console.error('Files with the same name: give one of them a name that says what is different about it.');
+	console.error(sameNames.map((paths) => paths.join(' and ')).join('\n'));
+	process.exitCode = 1;
 }
 
 if (problems.length > 0) {
