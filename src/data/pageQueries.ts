@@ -23,7 +23,8 @@ import { mediaWithEventsQuery } from '@/data/content/media';
 import { postQuery, postsQuery } from '@/data/content/posts';
 import { sitePagesQuery } from '@/data/content/sitePages';
 import { conEditionQuery } from '@/data/events/conEdition';
-import { eventDraftQuery, newEditionQuery } from '@/data/events/eventDraft';
+import { newEditionQuery } from '@/data/events/editionDraft';
+import { eventDraftQuery } from '@/data/events/eventDraft';
 import { eventDetailsQuery, eventsQuery } from '@/data/events/events';
 import { badgeScanQuery } from '@/data/events/scan';
 import { undatedDraftsQuery } from '@/data/events/undatedDrafts';
@@ -86,10 +87,11 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/evenementen/evenement/': (client, params, own) => client.prefetchQuery(eventDetailsQuery(getId(params), own.id)),
 	'/dashboard/evenementen/meenemen/': (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
 	'/dashboard/evenementen/mijn-blokken/': (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
-	// Without a convention or a draft in the address, "Nieuwe editie" opens on choosing one, which loads its own list.
-	'/dashboard/evenementen/nieuwe-editie/': (client, params) => (params.get('conventie') || params.get('id')
+	// Without a convention or a con in the address, "Nieuwe editie" opens on choosing one, which loads its own list.
+	'/dashboard/evenementen/nieuwe-editie/': (client, params) => (params.get('conventie') || params.get('id') || params.get('kopie')
 		? client.prefetchQuery(newEditionQuery({
 			eventId: getId(params) || undefined,
+			copyId: Number(params.get('kopie')) || undefined,
 			conventionId: Number(params.get('conventie')) || undefined,
 		}))
 		: client.prefetchQuery(conventionsQuery())),

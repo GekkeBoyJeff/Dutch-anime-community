@@ -8,13 +8,11 @@ import type { ProgrammePartDraft } from '@/materials/dashboard/events/EditionPro
 import { moveProgramme, pickConDays } from './planConDays';
 
 const SATURDAY = {
-	id: 1,
 	day: '2027-12-11',
 	opensAt: '09:00',
 	closesAt: '01:00',
 };
 const SUNDAY = {
-	id: 2,
 	day: '2027-12-12',
 	opensAt: '11:00',
 	closesAt: '16:00',
@@ -57,7 +55,6 @@ describe('pickConDays', () => {
 
 		expect(days).toEqual([
 			{
-				id: undefined,
 				day: '2027-12-10',
 				opensAt: '10:00',
 				closesAt: '18:00',
@@ -67,10 +64,10 @@ describe('pickConDays', () => {
 		]);
 	});
 
-	it('takes the hours along to other dates, as new days', () => {
+	it('takes the hours along to other dates', () => {
 		const days = pickConDays('2027-12-18', '2027-12-19', WEEKEND, LATEST_DAYS);
 
-		expect(days.map((day) => [day.id, day.opensAt])).toEqual([[undefined, '09:00'], [undefined, '11:00']]);
+		expect(days.map((day) => day.opensAt)).toEqual(['09:00', '11:00']);
 	});
 });
 

@@ -1,15 +1,15 @@
 'use client';
 
 // PlanEventPage is "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change
-// one, ?kopie= to start from a copy): the event form, with beside it how the event will look on the site and what is
-// still needed to publish. A new con is made in the steps of "Nieuwe editie", which choosing it here opens. Only the
-// event team gets here; the database refuses anyone else.
+// one, ?kopie= to start from a copy): the form of a meetup or an online event, with beside it how the event will look on
+// the site and what is still needed to publish. A con is made and changed in the steps of "Nieuwe editie", which
+// choosing it here opens. Only the event team gets here; the database refuses anyone else.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { EMPTY_CON_DRAFT, EMPTY_EVENT_DRAFT, EVENT_AGES, eventDraftQuery, useSaveEventDraft } from '@/data/events/eventDraft';
+import { EMPTY_EVENT_DRAFT, eventDraftQuery, useSaveEventDraft } from '@/data/events/eventDraft';
 import type { EventDraft } from '@/data/events/eventDraft';
 import { countEventList, toEventToDelete, useDeleteEvent } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
@@ -18,6 +18,8 @@ import { hasEditAccess } from '@/lib/dashboardModules';
 import { buildEventPageUrl, buildNewEditionUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { EVENT_KIND_ICONS, EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { findMissingEventFields } from '@/lib/events/findMissingEventFields';
+import { formatChangeNotice } from '@/lib/events/formatChangeNotice';
+import { getChangeEventHeader } from '@/lib/events/getChangeEventHeader';
 import { parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -28,13 +30,13 @@ import Divider from '@/materials/basics/Divider/Divider';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import ConventionPicker from '@/materials/dashboard/cons/ConventionPicker/ConventionPicker';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
-import ConPlanning, { getConDates } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
-import type { ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
 import DeleteEventDialog from '@/materials/dashboard/events/DeleteEventDialog/DeleteEventDialog';
+import EventAddressFields from '@/materials/dashboard/events/EventAddressFields/EventAddressFields';
+import EventDescriptionFields from '@/materials/dashboard/events/EventDescriptionFields/EventDescriptionFields';
+import EventGoodToKnowFields from '@/materials/dashboard/events/EventGoodToKnowFields/EventGoodToKnowFields';
 import EventPhotoField from '@/materials/dashboard/events/EventPhotoField/EventPhotoField';
 import EventPreview from '@/materials/dashboard/events/EventPreview/EventPreview';
 import PublishEventDialog from '@/materials/dashboard/events/PublishEventDialog/PublishEventDialog';
@@ -45,7 +47,6 @@ import NumberField from '@/materials/forms/NumberField/NumberField';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
-import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
 
@@ -94,21 +95,6 @@ const CONTRIBUTIONS = [
 	},
 ];
 
-// "Leeftijd": the ages to pick, then "Ouder" to type one in.
-const AGE_CHOICES = [
-	...EVENT_AGES.map((age) => ({
-		value: String(age),
-		label: `${age}+`,
-	})),
-	{
-		value: 'other',
-		label: 'Ouder',
-	},
-];
-
-// The age typed in under "Ouder" starts one year above the oldest age to pick.
-const OTHER_AGE_MIN = Math.max(...EVENT_AGES) + 1;
-
 const REPEATS = [
 	{
 		value: 'once',
@@ -120,63 +106,38 @@ const REPEATS = [
 	},
 ];
 
-// The header: "Nieuw evenement", or the event's name with its step. Changing a published event is a step under its page,
-// so the header shows "Aanpassen" under it.
+// The header: "Nieuw evenement", or the event's name. Changing a published event is a step under its page.
 const getPlanHeader = (existing: LoadedEvent | undefined): DashboardPageHeader => {
 	if (!existing) {
 		return { title: 'Nieuw evenement' };
 	}
 
-	if (existing.event.status !== 'published') {
-		return {
-			title: existing.event.name,
-			tag: { value: 'Concept' },
-		};
+	if (existing.event.status === 'published') {
+		return getChangeEventHeader(existing.event);
 	}
 
-	const eventUrl = buildEventPageUrl(existing.event.id);
-
 	return {
-		currentPath: eventUrl,
 		title: existing.event.name,
-		parent: {
-			value: existing.event.name,
-			url: eventUrl,
-		},
-		crumb: 'Aanpassen',
-		tag: {
-			value: 'Live',
-			tone: 'good',
-		},
+		tag: { value: 'Concept' },
 	};
 };
 
-// When the event starts and ends, from the form. A con ends on its last day.
-const buildDraftTimes = (draft: EventDraft) => {
-	const startsAt = parseDutchDateTime(`${draft.date}T${draft.startTime}`);
-	const endsAt = draft.endTime ? parseDutchDateTime(`${(draft.kind === 'con' && draft.lastDate) || draft.date}T${draft.endTime}`) : undefined;
-
-	return {
-		startsAt,
-		endsAt,
-	};
-};
+// When the event starts and ends, from the form.
+const buildDraftTimes = (draft: EventDraft) => ({
+	startsAt: parseDutchDateTime(`${draft.date}T${draft.startTime}`),
+	endsAt: draft.endTime ? parseDutchDateTime(`${draft.date}T${draft.endTime}`) : undefined,
+});
 
 // Why the form cannot be saved with this status yet, as the toast says it; undefined when it can. A draft needs a name,
-// a date and a time; publishing also needs the place and, for a meetup or a con, the photo. `draft` is what was typed,
-// `effectiveDraft` the same with a con's dates taken from its days.
-const findDraftProblem = (draft: EventDraft, effectiveDraft: EventDraft, status: Enums<'event_status'>): string | undefined => {
-	const missing = findMissingEventFields(effectiveDraft);
+// a date and a time; publishing also needs the place and, for a meetup, the photo.
+const findDraftProblem = (draft: EventDraft, status: Enums<'event_status'>): string | undefined => {
+	const missing = findMissingEventFields(draft);
 
-	if (missing.whenAndWhere && (status === 'published' || !draft.name.trim() || !effectiveDraft.date || !effectiveDraft.startTime)) {
-		if (draft.kind === 'con') {
-			return 'Vul eerst de naam, de plek en minstens één dag in.';
-		}
+	if (missing.whenAndWhere && status === 'published') {
+		return 'Vul eerst de naam, de datum, de tijd en de plek in.';
+	}
 
-		if (status === 'published') {
-			return 'Vul eerst de naam, de datum, de tijd en de plek in.';
-		}
-
+	if (!draft.name.trim() || !draft.date || !draft.startTime) {
 		return 'Vul eerst de naam, de datum en de tijd in.';
 	}
 
@@ -184,7 +145,7 @@ const findDraftProblem = (draft: EventDraft, effectiveDraft: EventDraft, status:
 		return 'Kies eerst een foto.';
 	}
 
-	const { startsAt, endsAt } = buildDraftTimes(effectiveDraft);
+	const { startsAt, endsAt } = buildDraftTimes(draft);
 
 	if (endsAt && endsAt <= startsAt) {
 		return 'Het einde moet na het begin liggen.';
@@ -316,32 +277,14 @@ const EventAboutSection = ({
 				onChange={(change) => onChange({ name: change.target.value })}
 			/>
 		</Field>
-		<Field
-			label="Korte beschrijving"
-			description="In de agenda, in lijsten en op Start. Hooguit 120 tekens."
-		>
-			<TextInput
-				maxLength={120}
-				value={draft.shortDescription}
-				onChange={(change) => onChange({ shortDescription: change.target.value })}
-			/>
-		</Field>
-		<Field
-			label="Beschrijving"
-			description="Op de eventpagina."
-		>
-			<TextArea
-				rows={4}
-				maxLength={4000}
-				value={draft.description}
-				onChange={(change) => onChange({ description: change.target.value })}
-			/>
-		</Field>
+		<EventDescriptionFields
+			value={draft}
+			onChange={onChange}
+		/>
 	</section>
 );
 
-// "Wanneer en waar": for a meetup or online the date and times, the place, the address after signing up and whether it
-// repeats. A con takes its dates from its days, so it has only the place and the address here.
+// "Wanneer en waar": the date and times, the place, for a meetup the address after signing up, and whether it repeats.
 const EventWhenWhereSection = ({
 	draft,
 	onChange,
@@ -352,37 +295,33 @@ const EventWhenWhereSection = ({
 			size={4}
 			element="h2"
 		/>
-		{draft.kind !== 'con' && (
-			<>
-				<Field label="Datum">
-					<TextInput
-						type="date"
-						required
-						value={draft.date}
-						onChange={(change) => onChange({ date: change.target.value })}
-					/>
-				</Field>
-				<FieldRow>
-					<Field label="Begint om">
-						<TextInput
-							type="time"
-							icon="clock"
-							required
-							value={draft.startTime}
-							onChange={(change) => onChange({ startTime: change.target.value })}
-						/>
-					</Field>
-					<Field label="Tot">
-						<TextInput
-							type="time"
-							icon="clock"
-							value={draft.endTime}
-							onChange={(change) => onChange({ endTime: change.target.value })}
-						/>
-					</Field>
-				</FieldRow>
-			</>
-		)}
+		<Field label="Datum">
+			<TextInput
+				type="date"
+				required
+				value={draft.date}
+				onChange={(change) => onChange({ date: change.target.value })}
+			/>
+		</Field>
+		<FieldRow>
+			<Field label="Begint om">
+				<TextInput
+					type="time"
+					icon="clock"
+					required
+					value={draft.startTime}
+					onChange={(change) => onChange({ startTime: change.target.value })}
+				/>
+			</Field>
+			<Field label="Tot">
+				<TextInput
+					type="time"
+					icon="clock"
+					value={draft.endTime}
+					onChange={(change) => onChange({ endTime: change.target.value })}
+				/>
+			</Field>
+		</FieldRow>
 		<Field
 			label="Plek"
 			description={draft.kind === 'online' ? 'Het kanaal, zoals Discord #bioscoop.' : 'Wat iedereen ziet, zoals Den Haag of Pathé Leiden.'}
@@ -395,38 +334,22 @@ const EventWhenWhereSection = ({
 			/>
 		</Field>
 		{draft.kind !== 'online' && (
-			<Switch
-				label="Het adres pas na aanmelden"
-				description="Wie nog niet is aangemeld, ziet alleen de plek"
-				checked={draft.hasPrivateAddress}
-				onCheckedChange={(hasPrivateAddress) => onChange({ hasPrivateAddress })}
+			<EventAddressFields
+				value={draft}
+				onChange={onChange}
 			/>
 		)}
-		{draft.kind !== 'online' && draft.hasPrivateAddress && (
-			<Field
-				label="Adres"
-				description="Alleen voor wie een plek heeft, en voor het event-team."
-			>
-				<TextInput
-					maxLength={200}
-					value={draft.address}
-					onChange={(change) => onChange({ address: change.target.value })}
-				/>
-			</Field>
-		)}
-		{draft.kind !== 'con' && (
-			<Field label="Herhalen">
-				<Select
-					items={REPEATS}
-					value={draft.isWeekly ? 'weekly' : 'once'}
-					onValueChange={(value) => onChange({ isWeekly: value === 'weekly' })}
-				/>
-			</Field>
-		)}
+		<Field label="Herhalen">
+			<Select
+				items={REPEATS}
+				value={draft.isWeekly ? 'weekly' : 'once'}
+				onValueChange={(value) => onChange({ isWeekly: value === 'weekly' })}
+			/>
+		</Field>
 	</section>
 );
 
-// "Aanmelden" for a meetup or online: the limit, what happens when it is full, and the contribution with its amount.
+// "Aanmelden": the limit, what happens when it is full, and the contribution with its amount.
 const EventSignUpSection = ({
 	draft,
 	onChange,
@@ -509,71 +432,22 @@ const EventSignUpSection = ({
 	);
 };
 
-// "Goed om te weten" (not required): what visitors bring, and from which age they may come. An event is for everyone
-// (16+) unless an older age is picked, or typed in under "Ouder".
+// "Goed om te weten" (not required): what visitors bring, and from which age they may come.
 const EventGoodToKnowSection = ({
 	draft,
 	onChange,
-}: EventSectionProps) => {
-	const handleAgeChange = (value: string) => {
-		if (value !== 'other') {
-			onChange({
-				isOtherAge: false,
-				minimumAge: Number(value),
-			});
-			return;
-		}
-
-		// Pressing "Ouder" again keeps the age typed in.
-		if (!draft.isOtherAge) {
-			onChange({
-				isOtherAge: true,
-				minimumAge: OTHER_AGE_MIN,
-			});
-		}
-	};
-
-	return (
-		<section className="plan-event-section">
-			<h2 className="title is-h4">
-				Goed om te weten
-				<span className="body is-caption plan-event-optional">Niet verplicht</span>
-			</h2>
-			<Field
-				label="Meenemen"
-				description="Wat bezoekers zelf meenemen."
-			>
-				<TextInput
-					maxLength={200}
-					placeholder="Een spel als je wilt; er zijn er genoeg"
-					value={draft.bringAlong}
-					onChange={(change) => onChange({ bringAlong: change.target.value })}
-				/>
-			</Field>
-			<Field
-				label="Leeftijd"
-				description="Iedereen bij DAC is 16+. Een hogere leeftijd staat op de eventpagina."
-			>
-				<SegmentedControl
-					items={AGE_CHOICES}
-					value={draft.isOtherAge ? 'other' : String(draft.minimumAge)}
-					ariaLabel="Leeftijd"
-					onValueChange={handleAgeChange}
-				/>
-			</Field>
-			{draft.isOtherAge && (
-				<Field label="Vanaf welke leeftijd">
-					<NumberField
-						min={OTHER_AGE_MIN}
-						max={99}
-						value={draft.minimumAge}
-						onValueChange={(minimumAge) => onChange({ minimumAge })}
-					/>
-				</Field>
-			)}
-		</section>
-	);
-};
+}: EventSectionProps) => (
+	<section className="plan-event-section">
+		<h2 className="title is-h4">
+			Goed om te weten
+			<span className="body is-caption plan-event-optional">Niet verplicht</span>
+		</h2>
+		<EventGoodToKnowFields
+			value={draft}
+			onChange={onChange}
+		/>
+	</section>
+);
 
 type DeleteEventSectionProps = {
 	// How many are on the event's list, who hear that it is deleted.
@@ -616,26 +490,20 @@ const DeleteEventSection = ({
 type PlanEventFormProps = {
 	// The form as it is filled in now.
 	draft: EventDraft;
-	// A con's part of the form.
-	conDraft: ConDraft;
 	// The event being changed. Defaults to none: a new event or a copy.
 	existing?: LoadedEvent;
 	// Called with what changed in the form.
 	onChange: (change: Partial<EventDraft>) => void;
-	// Called with a con's whole part after it changed.
-	onConDraftChange: (conDraft: ConDraft) => void;
 	// Called by "Verwijderen".
 	onDelete: () => void;
 };
 
-// The form itself, in one card: its sections one under the other, for a con its convention and its own part instead of
-// "Aanmelden", and for an event that exists "Evenement verwijderen" at the bottom.
+// The form itself, in one card: its sections one under the other, and for an event that exists "Evenement verwijderen" at
+// the bottom.
 const PlanEventForm = ({
 	draft,
-	conDraft,
 	existing,
 	onChange,
-	onConDraftChange,
 	onDelete,
 }: PlanEventFormProps) => (
 	<Card variant="outline">
@@ -644,26 +512,6 @@ const PlanEventForm = ({
 			isExisting={existing !== undefined}
 			onChange={onChange}
 		/>
-
-		{draft.kind === 'con' && (
-			<>
-				<Divider />
-				<section className="plan-event-section">
-					<Title
-						value="Conventie"
-						size={4}
-						element="h2"
-					/>
-					<ConventionPicker
-						value={conDraft.conventionId}
-						onValueChange={(conventionId) => onConDraftChange({
-							...conDraft,
-							conventionId,
-						})}
-					/>
-				</section>
-			</>
-		)}
 
 		<Divider />
 
@@ -693,25 +541,12 @@ const PlanEventForm = ({
 			onChange={onChange}
 		/>
 
-		{draft.kind === 'con' && (
-			<>
-				<Divider />
-				<ConPlanning
-					value={conDraft}
-					onValueChange={onConDraftChange}
-				/>
-			</>
-		)}
+		<Divider />
 
-		{draft.kind !== 'con' && (
-			<>
-				<Divider />
-				<EventSignUpSection
-					draft={draft}
-					onChange={onChange}
-				/>
-			</>
-		)}
+		<EventSignUpSection
+			draft={draft}
+			onChange={onChange}
+		/>
 
 		<Divider />
 
@@ -751,7 +586,6 @@ const PlanEventPage = () => {
 	});
 	// What the team typed, over the event the form starts from: undefined until they change something.
 	const [changedDraft, setChangedDraft] = useState<EventDraft>();
-	const [changedConDraft, setChangedConDraft] = useState<ConDraft>();
 	const [isPublishOpen, setIsPublishOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const start = plan.data ?? undefined;
@@ -759,7 +593,6 @@ const PlanEventPage = () => {
 	// Until something is typed the form shows the event it starts from, or for a new event its new form; until the event
 	// has loaded the header shows no buttons.
 	const draft = changedDraft ?? start?.draft ?? EMPTY_EVENT_DRAFT;
-	const conDraft = changedConDraft ?? source?.conDraft ?? EMPTY_CON_DRAFT;
 	// What is being saved, from the save until the browser has moved on to the event or to "Concepten".
 	const savingStatus = save.isPending || save.isSuccess ? save.variables?.status : undefined;
 
@@ -769,17 +602,9 @@ const PlanEventPage = () => {
 		...change,
 	}));
 
-	// A con takes its dates and times from its days: the first opening and the last closing.
-	const effectiveDraft: EventDraft = draft.kind === 'con'
-		? {
-			...draft,
-			...getConDates(conDraft),
-		}
-		: draft;
-
 	const existing = editId ? start?.loaded : undefined;
 	const listCount = existing ? countEventList(existing) : 0;
-	const missing = findMissingEventFields(effectiveDraft);
+	const missing = findMissingEventFields(draft);
 	const isPublished = existing?.event.status === 'published';
 	// The address of the event's own page, once it is published. Changing a published event is a step under that page.
 	const publishedUrl = isPublished ? buildEventPageUrl(existing.event.id) : undefined;
@@ -794,7 +619,7 @@ const PlanEventPage = () => {
 
 	// Saves the form as a draft or published, then goes to "Concepten" or to the event's page.
 	const handleSave = (status: Enums<'event_status'>) => {
-		const problem = findDraftProblem(draft, effectiveDraft, status);
+		const problem = findDraftProblem(draft, status);
 
 		if (problem) {
 			notify({
@@ -804,12 +629,11 @@ const PlanEventPage = () => {
 			return;
 		}
 
-		const { startsAt, endsAt } = buildDraftTimes(effectiveDraft);
+		const { startsAt, endsAt } = buildDraftTimes(draft);
 
 		save.mutate({
 			status,
 			draft,
-			conDraft,
 			startsAt,
 			endsAt,
 			source,
@@ -856,7 +680,7 @@ const PlanEventPage = () => {
 						{isPublished && listCount > 0 && (
 							<Alert
 								tone="info"
-								text={`Verander je de datum, de tijd of de plek, dan ${listCount === 1 ? 'krijgt de aanmelding' : `krijgen de ${listCount} aanmeldingen`} een melding.`}
+								text={formatChangeNotice(listCount)}
 							/>
 						)}
 
@@ -870,10 +694,8 @@ const PlanEventPage = () => {
 							>
 								<PlanEventForm
 									draft={draft}
-									conDraft={conDraft}
 									existing={existing}
 									onChange={updateDraft}
-									onConDraftChange={setChangedConDraft}
 									onDelete={() => setIsDeleteOpen(true)}
 								/>
 							</Column>
@@ -886,8 +708,7 @@ const PlanEventPage = () => {
 								className="plan-event-preview"
 							>
 								<EventPreview
-									draft={effectiveDraft}
-									conDraft={conDraft}
+									draft={draft}
 									missing={isPublished ? undefined : missing}
 								/>
 							</Column>

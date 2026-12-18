@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { ConDayDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
+import type { ConDayDraft } from '@/data/events/editionDraft';
 
 import EditionDaysStep from './EditionDaysStep';
 

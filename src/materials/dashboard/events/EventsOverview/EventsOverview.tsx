@@ -71,7 +71,7 @@ const buildEventActions = (loaded: LoadedEvent, onDelete: (event: EventToDelete)
 	{
 		label: 'Dupliceren',
 		icon: 'copy',
-		url: buildCopyEventUrl(loaded.event.id),
+		url: buildCopyEventUrl(loaded.event),
 	},
 	{
 		label: 'Verwijderen',

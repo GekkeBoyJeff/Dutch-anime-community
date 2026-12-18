@@ -98,13 +98,15 @@
 				flex-direction: column;
 				gap: spacing(s);
 
-				@include bp(desktop, true) {
-					display: none;
-				}
-
 				.new-edition-head-text {
 					max-inline-size: 38.75rem;
 					color: $color-secondary;
+				}
+
+				&.is-hidden {
+					@include bp(desktop, true) {
+						display: none;
+					}
 				}
 			}
 

@@ -1,16 +1,15 @@
 // Storybook stories for EventPreview: the side of the event form for the meetup, filled in but for its photo, with "Goed
-// om te weten" and what is still needed to publish (Default), and the con of today with its photo, its day and blocks and
-// the con-ticket note (Con).
+// om te weten" and what is still needed to publish (Default), and a con with its photo, its days, its stand and the
+// con-ticket note (Con).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { EMPTY_CON_DRAFT, EMPTY_EVENT_DRAFT } from '@/data/events/eventDraft';
+import { EMPTY_CON_DRAFT } from '@/data/events/editionDraft';
+import { EMPTY_EVENT_DRAFT } from '@/data/events/eventDraft';
 import { getDutchDay, getDutchTime } from '@/lib/formatDates';
 import { demoImage } from '@/materials/basics/Media/Media.stories';
-import { getConDates } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
-import { CON_DRAFT } from '@/materials/dashboard/events/ConPlanning/ConPlanning.stories';
 import { MEETUP } from '@/materials/dashboard/events/SignUpCard/SignUpCard.stories';
-import { CON_EVENT } from '@/materials/dashboard/start/ConDay/ConDay.stories';
+import { CON_EVENT, CON_TODAY } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 
 import EventPreview from './EventPreview';
 
@@ -22,7 +21,7 @@ const meta: Meta<typeof EventPreview> = {
 		column: 5,
 		docs: {
 			description: {
-				component: 'The side of the event form: how the event will look in the agenda while it is being filled in, for a con also its blocks per day, then what is still needed before it can be published.',
+				component: 'The side of the event form: how the event will look in the agenda while it is being filled in, then what is still needed before it can be published.',
 			},
 		},
 	},
@@ -44,7 +43,6 @@ const meta: Meta<typeof EventPreview> = {
 			bringAlong: 'Een spel dat je graag speelt',
 			minimumAge: 18,
 		},
-		conDraft: EMPTY_CON_DRAFT,
 		missing: {
 			whenAndWhere: false,
 			photo: true,
@@ -60,7 +58,7 @@ export const Default: Story = {};
 
 export const Con: Story = {
 	args: {
-		// The con of today as the form holds it, with a photo just picked and its dates taken from its day.
+		// The con of today as the steps hold it, with a photo just picked.
 		draft: {
 			...EMPTY_EVENT_DRAFT,
 			kind: 'con',
@@ -71,15 +69,13 @@ export const Con: Story = {
 				file: new File([], 'animecon.webp'),
 				previewUrl: demoImage.src,
 			},
-			...getConDates(CON_DRAFT),
 		},
 		conDraft: {
-			...CON_DRAFT,
+			...EMPTY_CON_DRAFT,
+			days: CON_TODAY.days,
+			stand: 'B12',
 			isConTicketNeeded: true,
 		},
-		missing: {
-			whenAndWhere: false,
-			photo: false,
-		},
+		missing: undefined,
 	},
 };

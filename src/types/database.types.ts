@@ -3311,6 +3311,14 @@ export type Database = {
         Returns: undefined
       }
       roster_phase: { Args: { target_event: number }; Returns: string }
+      save_con: {
+        Args: {
+          changes: Json
+          from_status: Database["public"]["Enums"]["event_status"]
+          target_event: number
+        }
+        Returns: undefined
+      }
       save_member_file: { Args: { entries: Json }; Returns: number }
       save_module_access: { Args: { changes: Json }; Returns: undefined }
       scan_member: {

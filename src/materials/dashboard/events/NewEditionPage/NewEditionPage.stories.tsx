@@ -2,10 +2,11 @@
 // choose from (Default); from a convention (?conventie=), on "Naam en foto" with its picture (FromConvention), on
 // "Dagen" before a day is picked (DaysEmpty) and on "Controleren", which says what is missing (CheckMissing); and a
 // draft to go on with (?id=) on each later step as its address names it (?stap=), filled in. "Naam en foto" of a con
-// without a convention asks its place and a photo (WithoutConvention), and a draft that is gone says so (Gone). A step's
-// links do not move a story, so each step has its own. Mock Service Worker answers the conventions, the newest edition
-// and the draft: its event, settings, days, programme and staff. Never press "Publiceren" or "Opslaan als concept":
-// they save.
+// without a convention asks its place and a photo (WithoutConvention). A published con is changed in the same steps, from
+// every part at once (Published) and in one of them (PublishedDays); another con to take over (Copy); and one that is
+// gone says so (Gone). A step's links do not move a story, so each step has its own. Mock Service Worker answers the
+// conventions, the newest edition and the draft: its event, settings, days, programme and staff. Never press
+// "Publiceren", "Opslaan" or "Opslaan als concept": they save.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -18,7 +19,6 @@ import { CON_EVENT, CON_TODAY } from '@/materials/dashboard/start/ConDay/ConDay.
 import NewEditionPage from './NewEditionPage';
 
 const DRAFT_ID = 40;
-const DRAFT_FILTER = `eq.${DRAFT_ID}`;
 
 // The Saturday two months ahead and the Sunday after it: the days of the draft, which have to lie ahead.
 const findSaturday = (): string => {
@@ -30,9 +30,9 @@ const findSaturday = (): string => {
 const SATURDAY = findSaturday();
 const SUNDAY = getNextDay(SATURDAY);
 
-// Answers a table for the draft only; every other event is left to the answers after these.
-const answerDraft = (table: string, filter: string, rows: unknown) => http.get(`*/rest/v1/${table}`, ({ request }) => {
-	if (new URL(request.url).searchParams.get(filter) !== DRAFT_FILTER) {
+// Answers a table for one event only; every other event is left to the answers after these.
+const answerEvent = (eventId: number, table: string, filter: string, rows: unknown) => http.get(`*/rest/v1/${table}`, ({ request }) => {
+	if (new URL(request.url).searchParams.get(filter) !== `eq.${eventId}`) {
 		return undefined;
 	}
 
@@ -41,7 +41,7 @@ const answerDraft = (table: string, filter: string, rows: unknown) => http.get(`
 
 // The draft as it is saved: two days, the first into the night, a programme, and three on its staff.
 const DRAFT_ANSWERS = [
-	answerDraft('events', 'id', [
+	answerEvent(DRAFT_ID, 'events', 'id', [
 		{
 			...CON_EVENT.event,
 			id: DRAFT_ID,
@@ -53,12 +53,12 @@ const DRAFT_ANSWERS = [
 			ends_at: `${SUNDAY}T16:00:00Z`,
 		},
 	]),
-	answerDraft('con_editions', 'event_id', {
+	answerEvent(DRAFT_ID, 'con_editions', 'event_id', {
 		...CON_TODAY.settings,
 		event_id: DRAFT_ID,
 		convention_id: 1,
 	}),
-	answerDraft('con_edition_days', 'event_id', [
+	answerEvent(DRAFT_ID, 'con_edition_days', 'event_id', [
 		{
 			id: 401,
 			event_id: DRAFT_ID,
@@ -74,7 +74,7 @@ const DRAFT_ANSWERS = [
 			closes_at: '17:00:00',
 		},
 	]),
-	answerDraft('programme_items', 'event_id', [
+	answerEvent(DRAFT_ID, 'programme_items', 'event_id', [
 		{
 			id: 411,
 			event_id: DRAFT_ID,
@@ -137,6 +137,16 @@ const DRAFT_ANSWERS = [
 	}),
 ];
 
+// The published con of today as an edition of the convention, with when setting up starts.
+const PUBLISHED_ANSWER = answerEvent(CON_EVENT.event.id, 'con_editions', 'event_id', {
+	...CON_TODAY.settings,
+	convention_id: 1,
+	setup_at: CON_EVENT.event.starts_at,
+});
+
+// How many signed up for a con: the steps only count them, so the number is in the header.
+const SIGNUP_COUNT_ANSWER = http.head('*/rest/v1/signups', () => new HttpResponse(null, { headers: { 'content-range': '*/5' } }));
+
 // The convention of the con the event answers hold, with its editions.
 const CONVENTION = {
 	name: 'Animecon',
@@ -185,6 +195,8 @@ const meta: Meta<typeof NewEditionPage> = {
 		dashboardFrame: true,
 		msw: [
 			...DRAFT_ANSWERS,
+			PUBLISHED_ANSWER,
+			SIGNUP_COUNT_ANSWER,
 			CONVENTION_ANSWER,
 			PACKING_ANSWER,
 			http.post('*/rest/v1/rpc/cons_people', () => HttpResponse.json(CONS_PEOPLE)),
@@ -192,7 +204,7 @@ const meta: Meta<typeof NewEditionPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Nieuwe editie": an edition of a con in seven steps. Which con, its name and picture, its days, its programme, the roster, who helps, and a check before it is published. It can be saved as a draft at every step, also while something is missing, and gone on with later.',
+				component: '"Nieuwe editie": an edition of a con in seven steps. Which con, its name and picture, its days, its programme, the roster, who helps, and a check before it is published. It can be saved as a draft at every step, also while something is missing, and gone on with later. A published con is changed in the same steps.',
 			},
 			story: {
 				inline: false,
@@ -319,12 +331,47 @@ export const CheckMissing: Story = {
 	},
 };
 
-// The published con of today has left the steps.
+export const Published: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: String(CON_EVENT.event.id),
+					stap: 'controleren',
+				},
+			},
+		},
+	},
+};
+
+export const PublishedDays: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					id: String(CON_EVENT.event.id),
+					stap: 'dagen',
+				},
+			},
+		},
+	},
+};
+
+export const Copy: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: { kopie: String(CON_EVENT.event.id) },
+			},
+		},
+	},
+};
+
 export const Gone: Story = {
 	parameters: {
 		nextjs: {
 			navigation: {
-				query: { id: String(CON_EVENT.event.id) },
+				query: { id: '99' },
 			},
 		},
 	},

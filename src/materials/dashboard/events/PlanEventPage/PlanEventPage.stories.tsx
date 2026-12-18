@@ -1,14 +1,10 @@
-// Storybook stories for PlanEventPage: the empty form of a new event, which loads nothing (Default), the form of the con
-// of today with its day, roster settings and staff and no convention (Con), the form of the published meetup with people
-// on its list and € 3 at the door (Published), an event that does not exist (Missing), and the form when loading fails (Failed). Mock Service Worker
-// answers the event, its address and programme, for the con its settings (.single(), one object), days and staff, and
-// the conventions to choose from. Never press "Opslaan", "Opslaan als concept", "Publiceren", "Verwijderen" or "Maken"
-// under "Nieuwe conventie": they save.
+// Storybook stories for PlanEventPage: the empty form of a new event, which loads nothing (Default), the form of the
+// published meetup with people on its list and € 3 at the door (Published), an event that does not exist (Missing), and
+// the form when loading fails (Failed). Mock Service Worker answers the event, its address and its programme. Never press
+// "Opslaan", "Opslaan als concept", "Publiceren" or "Verwijderen": they save.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { http, HttpResponse } from 'msw/http';
 
-import { CONS_PEOPLE, CONVENTIONS } from '@/materials/dashboard/cons/ConsPage/ConsPage.stories';
 import { EVENT_ANSWERS } from '@/materials/dashboard/events/EventPage/EventPage.stories';
 
 import PlanEventPage from './PlanEventPage';
@@ -26,14 +22,10 @@ const meta: Meta<typeof PlanEventPage> = {
 				query: {},
 			},
 		},
-		msw: [
-			...EVENT_ANSWERS,
-			http.get('*/rest/v1/conventions', () => HttpResponse.json(CONVENTIONS)),
-			http.post('*/rest/v1/rpc/cons_people', () => HttpResponse.json(CONS_PEOPLE)),
-		],
+		msw: EVENT_ANSWERS,
 		docs: {
 			description: {
-				component: '"Nieuw evenement" and "Aanpassen": the event form, with beside it how the event will look on the site and what is still needed to publish. ?id= changes an event, ?kopie= starts from a copy; choosing a con opens the steps of "Nieuwe editie". A con that exists also chooses its convention and plans its days, roster and staff here.',
+				component: '"Nieuw evenement" and "Aanpassen": the event form, with beside it how the event will look on the site and what is still needed to publish. ?id= changes an event, ?kopie= starts from a copy; a con is made and changed in the steps of "Nieuwe editie", which choosing it here opens.',
 			},
 			story: {
 				inline: false,
@@ -48,16 +40,6 @@ export default meta;
 type Story = StoryObj<typeof PlanEventPage>;
 
 export const Default: Story = {};
-
-export const Con: Story = {
-	parameters: {
-		nextjs: {
-			navigation: {
-				query: { id: '3' },
-			},
-		},
-	},
-};
 
 export const Published: Story = {
 	parameters: {
@@ -83,7 +65,7 @@ export const Failed: Story = {
 	parameters: {
 		nextjs: {
 			navigation: {
-				query: { id: '3' },
+				query: { id: '2' },
 			},
 		},
 		msw: [],

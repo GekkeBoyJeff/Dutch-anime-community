@@ -7,6 +7,9 @@ begin;
 
 select plan(46);
 
+-- These tests hide a roster people stand in to see that nothing tells the staff; the dashboard cannot switch it that way.
+alter table public.con_editions disable trigger keep_roster_way_in_use;
+
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('e9d00000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-asked-' || number || '@test.invalid', '{"provider": "email"}', '{}'
 from generate_series(1, 4) as number;
