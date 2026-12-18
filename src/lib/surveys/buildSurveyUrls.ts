@@ -1,14 +1,13 @@
 // What: the addresses of the surveys: their list in the dashboard, the editor of a draft, one sent survey's page with
 // each of its tabs and the filters on its results, the answers to one of its questions (with those filters), and the
-// page on the site where a member fills it in; and reading those filters back from an address.
+// page on the site where a member fills it in. readSurveyFilters reads those filters back from an address.
 // Why: the menu, "Inhoud › Enquêtes", a con's "Enquête" tab, Start and the site link to the same places, so each address
 // is built once; the filters live in the address, so going back from the answers to one question, or loading the page
-// again, keeps them, and both pages read them the way they were written.
+// again, keeps them.
 // Use: buildSurveyEditorUrl(survey.id), buildSurveyPageUrl(survey.id), buildSurveyPageUrl(survey.id, 'vragen'),
 // buildSurveyPageUrl(survey.id, 'resultaten', filters), buildSurveyAnswersUrl(survey.id, question.key, filters),
-// readSurveyFilters(searchParams), buildSiteUrl(buildSurveyFillUrl(survey.id)) for the link to share.
+// buildSiteUrl(buildSurveyFillUrl(survey.id)) for the link to share.
 
-import { SURVEY_CONDITION_OPERATORS } from '@/lib/surveys/surveyPages';
 import type { SurveyCondition } from '@/lib/surveys/surveyPages';
 
 // "Inhoud › Enquêtes": every survey.
@@ -20,7 +19,8 @@ export type SurveyResultsPart = 'resultaten' | 'vragen' | 'wie';
 // The address of a draft's editor, over the whole screen. One static page reads ?id=, as below.
 export const buildSurveyEditorUrl = (surveyId: number): string => `${SURVEYS_URL}bewerken/?id=${surveyId}`;
 
-// Filters in an address: each one &filter=<question key>:<operator>:<answers>, such as &filter=at-stand:is:0.
+// Filters in an address: each one &filter=<question key>:<operator>:<answers>, such as &filter=at-stand:is:0, as
+// readSurveyFilters reads them back.
 const writeSurveyFilters = (filters: SurveyCondition[]): string => filters
 	.map((filter) => `&filter=${encodeURIComponent(filter.questionKey)}:${filter.operator}:${filter.values.join(',')}`)
 	.join('');
@@ -40,24 +40,6 @@ export const buildSurveyPageUrl = (surveyId: number, part: SurveyResultsPart = '
 export const buildSurveyAnswersUrl = (surveyId: number, questionKey: string, filters: SurveyCondition[] = []): string => (
 	`${SURVEYS_URL}enquete/antwoorden/?id=${surveyId}&vraag=${encodeURIComponent(questionKey)}${writeSurveyFilters(filters)}`
 );
-
-// The filters an address of buildSurveyPageUrl() or buildSurveyAnswersUrl() holds. One written another way (typed by hand) is left out, so the
-// database only ever gets conditions in the shape it checks.
-export const readSurveyFilters = (searchParams: URLSearchParams): SurveyCondition[] => searchParams.getAll('filter').flatMap((written) => {
-	const [questionKey, operator, answers = ''] = written.split(':');
-	const knownOperator = SURVEY_CONDITION_OPERATORS.find((each) => each === operator);
-	const values = answers === '' ? [] : answers.split(',').map(Number);
-
-	if (!questionKey || !knownOperator || !values.every(Number.isInteger)) {
-		return [];
-	}
-
-	return [{
-		questionKey,
-		operator: knownOperator,
-		values,
-	}];
-});
 
 // The address on the site where a member fills the survey in; the database writes the same one into the notification
 // that send_survey() sends.

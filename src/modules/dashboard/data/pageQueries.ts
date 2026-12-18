@@ -26,7 +26,7 @@ import { undatedDraftsQuery } from '@/data/events/undatedDrafts';
 import { questionAnswersQuery, surveyQuery, surveyResultsQuery, surveysQuery } from '@/data/surveys/surveys';
 import type { OwnMember } from '@/data/viewer';
 import { isClosedToViewer, type ViewerMap } from '@/lib/dashboardModules';
-import { readSurveyFilters } from '@/lib/surveys/buildSurveyUrls';
+import { readSurveyFilters } from '@/lib/surveys/readSurveyFilters';
 import { auditLogQuery } from '@/modules/access/data/auditLog';
 import { internalRolesQuery } from '@/modules/access/data/internalRoleHolders';
 import { roleQuery, rolesQuery } from '@/modules/access/data/roles';
