@@ -1,6 +1,6 @@
 // ConOverview is the "Overzicht" tab of a con, for the event team: at a glance how full the roster is and how much is
 // packed, the facts of the day, what still needs arranging (a gap, a request, things not packed) and the first of the
-// staff. On a phone what to arrange comes first.
+// staff; for a draft also what it still needs before it can be published. On a phone what to arrange comes first.
 
 import type { LoadedConEdition } from '@/data/events/conEdition';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -11,12 +11,14 @@ import { findConTasks } from '@/lib/events/findConTasks';
 import { formatDate, formatTimeOfDay, formatWeekday } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import ConStaffPerson from '@/materials/dashboard/events/ConStaffPerson/ConStaffPerson';
 import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
+import EventPublishChecklist from '@/materials/dashboard/events/EventPublishChecklist/EventPublishChecklist';
 
 export type ConOverviewProps = {
 	// The con with its roster, staff and packing list.
@@ -96,8 +98,9 @@ const ConOverview = ({
 	contactName,
 }: ConOverviewProps) => {
 	const { loaded, settings, days, staff, packing } = edition;
+	const { event } = loaded;
 	const isPhone = useMediaQuery(PHONE_QUERY);
-	const eventId = loaded.event.id;
+	const eventId = event.id;
 	const blocks = days.flatMap((day) => day.blocks);
 	let enoughBlocks = 0;
 
@@ -148,18 +151,29 @@ const ConOverview = ({
 					desktop: 5,
 				}}
 			>
-				<Card
-					variant="outline"
-					title="Op de dag"
-					action={{
-						icon: 'edit',
-						ariaLabel: 'Op de dag aanpassen',
-						url: buildEditEventUrl(eventId),
-					}}
-				>
-					{onTheDay.length > 0 && <FactList items={onTheDay} />}
-					{onTheDay.length === 0 && <p className="body is-small">Nog niets ingevuld. Zet de dagen, de opbouw en de stand bij Aanpassen.</p>}
-				</Card>
+				<Stack>
+					{event.status === 'concept' && (
+						<EventPublishChecklist
+							kind={event.kind}
+							hasWhenAndWhere={Boolean(event.place)}
+							hasPhoto={Boolean(event.photo_path)}
+							photoName={event.photo_path?.split('/').at(-1)}
+						/>
+					)}
+
+					<Card
+						variant="outline"
+						title="Op de dag"
+						action={{
+							icon: 'edit',
+							ariaLabel: 'Op de dag aanpassen',
+							url: buildEditEventUrl(eventId),
+						}}
+					>
+						{onTheDay.length > 0 && <FactList items={onTheDay} />}
+						{onTheDay.length === 0 && <p className="body is-small">Nog niets ingevuld. Zet de dagen, de opbouw en de stand bij Aanpassen.</p>}
+					</Card>
+				</Stack>
 			</Column>
 
 			<Column

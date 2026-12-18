@@ -1,9 +1,10 @@
 // Storybook stories for NewEditionPage: "Nieuwe editie" from Evenementen, on the first step with the conventions to
 // choose from (Default), and from a convention (?conventie=), on "Naam en dagen" with its newest edition to take over
 // from (FromConvention), and on each later step as its address names it (?stap=), as after a reload, with the days not
-// chosen yet. A step's links do not move a story, so each step has its own. Mock Service Worker answers the
-// conventions, and the newest edition as the plan form loads it: its event, address, programme, settings, days and
-// staff. Never press "Publiceren" or "Opslaan als concept": they save.
+// chosen yet; in "Controleren" the newest edition has no photo, so the step asks for one. "Naam en dagen" of a con
+// without a convention also asks its place (WithoutConvention). A step's links do not move a story, so each step has
+// its own. Mock Service Worker answers the conventions, and the newest edition as the plan form loads it: its event,
+// address, programme, settings, days and staff. Never press "Publiceren" or "Opslaan als concept": they save.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -111,6 +112,16 @@ export const Check: Story = {
 					conventie: '1',
 					stap: 'controleren',
 				},
+			},
+		},
+	},
+};
+
+export const WithoutConvention: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: { stap: 'dagen' },
 			},
 		},
 	},
