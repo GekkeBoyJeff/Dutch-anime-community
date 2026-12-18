@@ -10,7 +10,7 @@ import { AUDIT_LOG_URL, INTERNAL_ROLES_URL, LINKS_URL, ROLES_URL } from '@/lib/a
 import { APPS_URL } from '@/lib/apps/buildAppsUrls';
 import { CONS_URL } from '@/lib/cons/buildConsUrls';
 import { MEDIA_URL, POSTS_URL, SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
-import { DRAFT_EVENTS_URL, EVENTS_URL, OWN_SIGNUPS_URL, PLAN_EVENT_URL, SCANNER_URL } from '@/lib/events/buildEventUrls';
+import { DRAFT_EVENTS_URL, EVENTS_URL, NEW_EDITION_URL, OWN_SIGNUPS_URL, PLAN_EVENT_URL, SCANNER_URL } from '@/lib/events/buildEventUrls';
 import { NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/me/buildOwnUrls';
 import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL } from '@/lib/members/buildMemberUrls';
 import { CLOSING_URL, FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/messages/buildMessageUrls';
@@ -259,7 +259,7 @@ export const MODULES: ModuleEntry[] = [
 				shows: (viewer) => viewer.access.events === 'edit',
 				// The plan form makes a new event or changes a draft, so it belongs under "Concepten"
 				// ("Evenementen › Concepten › Nieuw evenement"), and is closed to whoever does not see "Concepten".
-				otherUrls: [PLAN_EVENT_URL],
+				otherUrls: [PLAN_EVENT_URL, NEW_EDITION_URL],
 			},
 		],
 		fullScreenUrls: [SCANNER_URL],
