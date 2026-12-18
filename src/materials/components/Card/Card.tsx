@@ -10,7 +10,9 @@
 // has no surface); otherwise the design system's card padding, Card's own gap, the colorset's background and its border
 // colour apply, what it holds takes only its own height, and the head shows, with no space of its own around it. In
 // the inset card the surface is the positioning context of what it holds, so a link stretched over it covers the
-// surface, not the head.
+// surface, not the head. Inside an element marked data-cards="flat" (the dashboard's white panel) nothing gets a line
+// around it: the standard and the outline card draw no surface at all, so their head and what they hold line up with
+// the rest of the panel, and the inset card keeps its fill without the line.
 
 import type { ReactNode } from 'react';
 
