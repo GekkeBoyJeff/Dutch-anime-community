@@ -21,6 +21,14 @@
 		}
 	}
 
+	.card {
+		--card-content-flex: 1;
+
+		.survey-answer {
+			flex: 1;
+		}
+	}
+
 	.survey-result-card-skip {
 		display: flex;
 		align-items: flex-start;
@@ -85,8 +93,32 @@
 			}
 		}
 
+		.survey-result-card-answers {
+			display: flex;
+			flex-direction: column;
+
+			.survey-answer {
+				padding-block: spacing(m);
+				border-block-end: $line solid $border;
+			}
+		}
+
 		.link {
 			align-self: flex-start;
+		}
+
+		&.is-beside {
+			padding-block-start: 0;
+			border-block-start: 0;
+
+			.survey-result-card-follow-up-head {
+				flex-wrap: wrap;
+
+				.title {
+					flex-basis: 100%;
+					white-space: normal;
+				}
+			}
 		}
 	}
 }

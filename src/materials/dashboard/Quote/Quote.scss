@@ -1,18 +1,5 @@
 .quote {
-	display: flex;
-	flex-direction: column;
-	gap: spacing(xs);
 	padding-block: spacing(m);
 	color: $color;
 	@include type(body);
-
-	& + & {
-		border-block-start: $line solid $border;
-	}
-
-	.quote-caption {
-		margin-block-start: auto;
-		color: $color-tertiary;
-		@include type(caption);
-	}
 }

@@ -55,20 +55,23 @@ const STARS = 5;
 const describePeople = (count: number): string => (count === 1 ? '1 persoon' : `${NUMBER_FORMAT.format(count)} mensen`);
 
 // The note on the bar of each answer that opens a follow-up question: its title and how many answered it when that
-// answer alone opens it ("Waarom niet? · 14"), only its title when more answers do, because the count is theirs
-// together. A follow-up question shown when its answer is filled in or not, or at every answer but some, gets none.
+// answer alone opens it ("Waarom niet? · 14"), only the branch when more answers do, because the count is theirs
+// together and the follow-up question's own part under the chart names it. A follow-up question shown when its answer
+// is filled in or not, or at every answer but some, gets none.
 const buildNotes = (followUps: SurveyFollowUpCount[]): Map<number, AnswerBarNote> => {
 	const notes = new Map<number, AnswerBarNote>();
 
 	for (const { question, answered } of followUps) {
 		const { operator, values } = question.showWhen;
 		const title = getSurveyQuestionTitle(question);
+		const isOneAnswer = values.length === 1;
 
 		for (const place of operator === 'is' ? values : []) {
 			if (!notes.has(place)) {
 				notes.set(place, {
-					value: values.length === 1 ? `${title} · ${NUMBER_FORMAT.format(answered)}` : title,
+					value: isOneAnswer ? `${title} · ${NUMBER_FORMAT.format(answered)}` : title,
 					icon: 'branch',
+					isIconOnly: !isOneAnswer,
 				});
 			}
 		}
