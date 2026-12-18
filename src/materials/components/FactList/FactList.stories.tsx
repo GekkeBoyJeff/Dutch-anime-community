@@ -130,6 +130,11 @@ export const Stacked: Story = {
 				label: 'Bericht',
 				value: 'Ik kom al twee jaar naar de stand en wil graag helpen, vooral met de fotobooth.',
 			},
+			{
+				label: 'Website',
+				value: 'example.com',
+				url: 'https://example.com',
+			},
 		],
 	},
 };

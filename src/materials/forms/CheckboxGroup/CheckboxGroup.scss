@@ -8,6 +8,13 @@
 		gap: spacing(s);
 	}
 
+	&.is-side-by-side {
+		.checkbox-field {
+			align-items: flex-start;
+			block-size: 100%;
+		}
+	}
+
 	&.is-divided {
 		gap: 0;
 		border-block-start: $line solid $border;

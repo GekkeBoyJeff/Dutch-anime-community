@@ -1,5 +1,5 @@
 // What: puts images in Storage and takes them out. uploadImage uploads an image to a public bucket (the media library,
-// event photos) at most 2000 pixels large, together with the image in each width of IMAGE_WIDTHS, under a random name,
+// event photos, the logos of conventions) at most 2000 pixels large, together with the image in each width of IMAGE_WIDTHS, under a random name,
 // and returns the path of the image itself. storePickedImage
 // gives the path for what an image field holds (PickedImage), uploading a file just picked. removeImage removes an
 // image with its widths. uploadReceipt uploads a receipt or an invoice into the private bucket receipts, and
@@ -20,7 +20,7 @@ import { getImagePaths, getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidth
 import { resizeImage } from '@/lib/resizeImage';
 
 // The public buckets whose images have widths.
-type ImageBucket = 'media' | 'event-photos';
+type ImageBucket = 'media' | 'event-photos' | 'convention-logos';
 
 // An image in a form's image field: one already in Storage, or a file just picked that is not uploaded yet.
 export type PickedImage = {

@@ -129,12 +129,35 @@ export const Cards: Story = {
 	},
 };
 
-// A list of rows with a line above, between and below them, each with a line under its label, such as what DAC does at
-// a con.
+// A list of rows with a line above, between and below them, each with a line under its label, such as the cons to link
+// to a convention.
 export const Divided: Story = {
 	args: {
-		ariaLabel: 'Wat DAC er doet',
+		ariaLabel: 'Cons zonder conventie',
 		isDivided: true,
+		value: ['12'],
+		items: [
+			{
+				value: '11',
+				label: 'Dutch Comic Con Winter 2022',
+				description: '10 – 11 dec 2022 · Jaarbeurs Utrecht',
+			},
+			{
+				value: '12',
+				label: 'Comic Con Weekend',
+				description: '2 – 3 apr 2022 · Ahoy, Rotterdam',
+			},
+		],
+	},
+};
+
+// Two option cards side by side with the box at their end, such as what DAC does at a con.
+export const SideBySide: Story = {
+	args: {
+		ariaLabel: 'Wat DAC er doet',
+		variant: 'card',
+		boxPosition: 'end',
+		isSideBySide: true,
 		value: ['events'],
 		items: [
 			{

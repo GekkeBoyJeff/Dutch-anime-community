@@ -189,6 +189,7 @@ const toConventionResult = (convention: ListedConvention, contactCount: number):
 		letterMark: {
 			value: convention.shortName,
 			tone: convention.colour,
+			src: convention.logoUrl,
 		},
 		preview: {
 			subtitle: `${activities} · ${convention.place}`,

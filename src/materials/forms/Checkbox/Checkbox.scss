@@ -242,6 +242,12 @@
 		}
 	}
 
+	&.is-box-last {
+		.checkbox {
+			order: 1;
+		}
+	}
+
 	&.is-card {
 		@include choice-card('.checkbox');
 

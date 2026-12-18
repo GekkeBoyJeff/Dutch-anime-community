@@ -2,7 +2,8 @@
 
 // ConsPage is "Cons", at /dashboard/cons/: every convention DAC goes to, with what DAC does there, its place, its next
 // edition, how many editions it had and who at DAC keeps the contact, with a search and, from a tablet up, a filter on
-// what DAC does. A row opens the convention; "Nieuwe conventie" makes one and opens it.
+// what DAC does; on a phone each is a card with its mark, what DAC does there and its next edition. A row opens the
+// convention; "Nieuwe conventie" makes one and opens it.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -56,8 +57,7 @@ const formatFirstYear = (convention: ListedConvention): string => (
 );
 
 // One convention as a row: its mark and its name over its place, what DAC does there, its next edition, its editions
-// and who keeps the contact. On a phone the lines under the name say what DAC does and where, then the next edition
-// and how many editions there were.
+// and who keeps the contact. On a phone the lines under the name say what DAC does and where, then the next edition.
 const toConventionRow = (convention: ListedConvention): DataTableItem => {
 	const nextEdition = formatNextEdition(convention);
 	const editionCount = formatEditionCount(convention);
@@ -71,13 +71,11 @@ const toConventionRow = (convention: ListedConvention): DataTableItem => {
 				url: buildConventionUrl(convention.id),
 				sub: convention.place,
 				summary: `${formatConventionActivities(convention.activities)} · ${convention.place}`,
-				summaryHighlight: {
-					value: nextEdition ?? NOT_PLANNED,
-					note: editionCount ?? NO_EDITION,
-				},
+				summaryHighlight: nextEdition ?? NOT_PLANNED,
 				letterMark: {
 					value: convention.shortName,
 					tone: convention.colour,
+					src: convention.logoUrl,
 				},
 			},
 			{
@@ -122,8 +120,7 @@ const toConventionRow = (convention: ListedConvention): DataTableItem => {
 const ConsPage = () => {
 	const router = useRouter();
 	const { modules } = useDashboard();
-	// On a phone the list has only its search above it, and without a filter it shows every convention; the header has
-	// no line under its title there.
+	// On a phone the list has only its search above it, and without a filter it shows every convention.
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const conventions = useQuery(conventionsQuery());
 	const create = useCreateConvention();
@@ -140,18 +137,19 @@ const ConsPage = () => {
 		<>
 			<div className="cons">
 				<DashboardPage
-					facts={isPhone
-						? undefined
-						: [
-							{
+					facts={[
+						isPhone
+							? { text: 'De conventies waar DAC heen gaat' }
+							: {
 								icon: 'ticket',
 								text: 'De conventies waar DAC heen gaat, met hun edities',
 							},
-						]}
+					]}
 					actions={[
 						{
 							value: 'Nieuwe conventie',
 							icon: 'plus',
+							mobilePlace: 'inline',
 							onClick: () => setIsNewOpen(true),
 						},
 					]}
@@ -233,6 +231,7 @@ const ConsPage = () => {
 										]}
 										items={visibleConventions.map(toConventionRow)}
 										trailingIcon="chevron-right"
+										phoneLook="cards"
 									/>
 								)}
 							</>

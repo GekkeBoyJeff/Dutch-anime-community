@@ -1,4 +1,5 @@
-// The conventions of "Cons": the list, one convention with what its tabs show, and making, changing and removing one. Whoever has Cons reads them, and with edit access changes them (RLS); the event team reads the
+// The conventions of "Cons": the list, one convention with what its tabs show, and making, changing and removing one,
+// each with its logo. Whoever has Cons reads them, and with edit access changes them (RLS); the event team reads the
 // conventions too, and the editions of a convention are the cons under Evenementen that this member may see. The
 // members a page names come from consPeople.ts, the parts of its Praktisch from practicalParts.ts, the documents of
 // its editions from documents.ts and its mail from conventionMail.ts.
@@ -8,14 +9,16 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { loadConsPeople } from '@/data/cons/consPeople';
 import type { ConsPerson } from '@/data/cons/consPeople';
+import { CONVENTION_LOGO_BUCKET, getConventionLogoUrl } from '@/data/cons/conventionLogos';
 import { loadConventionMail, loadConventionMailAddresses } from '@/data/cons/conventionMail';
 import { loadConventionDocuments } from '@/data/cons/documents';
 import type { ConventionDocument } from '@/data/cons/documents';
 import { loadEditionNumbers } from '@/data/cons/editions';
 import type { EditionNumbers } from '@/data/cons/editions';
-import { loadPracticalParts } from '@/data/cons/practicalParts';
-import type { LoadedPracticalPart } from '@/data/cons/practicalParts';
+import { findLastChanged, loadPracticalParts, toPracticalChange } from '@/data/cons/practicalParts';
+import type { LoadedPracticalPart, PracticalChange } from '@/data/cons/practicalParts';
 import { getSupabase } from '@/data/supabase';
+import { removeImage, storePickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getConventionActivities } from '@/lib/cons/conventionActivities';
 import type { ConventionActivity } from '@/lib/cons/conventionActivities';
@@ -53,6 +56,8 @@ export type ListedConvention = {
 	shortName: string;
 	// The colour of its mark.
 	colour: Enums<'convention_colour'>;
+	// The address of its logo. Defaults to none: its mark shows its short name.
+	logoUrl?: string;
 	// What DAC does there: a stand, events or both.
 	activities: ConventionActivity[];
 	place: string;
@@ -100,6 +105,8 @@ export type ConventionMember = {
 // One convention with what its page shows.
 export type LoadedConvention = {
 	convention: Tables<'conventions'>;
+	// The address of its logo. Defaults to none: its mark shows its short name.
+	logoUrl?: string;
 	// Who at DAC keeps the contact. Defaults to none: nobody, or a member who is gone.
 	contact?: ConsPerson;
 	// Its editions, oldest first.
@@ -114,6 +121,8 @@ export type LoadedConvention = {
 	agreements: ConventionAgreement[];
 	// The parts of its Praktisch, in their order.
 	practicalParts: LoadedPracticalPart[];
+	// When and by whom those parts were changed last. Defaults to none: no parts.
+	practicalLastChange?: PracticalChange;
 	// The documents of its editions, newest first.
 	documents: ConventionDocument[];
 	// The mail from its addresses and its contacts in DAC's mailboxes, newest first, at most 50; empty for who may not
@@ -206,6 +215,7 @@ export const toListedConvention = (row: ConventionRow, people: Map<number, ConsP
 		name: row.name,
 		shortName: row.short_name,
 		colour: row.colour,
+		logoUrl: getConventionLogoUrl(row.logo_path),
 		activities: getConventionActivities(row),
 		place: row.place,
 		editionCount: editions.length,
@@ -254,9 +264,11 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 		...edition,
 		numbers: numbers.get(edition.eventId),
 	}));
+	const lastChanged = findLastChanged(practicalParts);
 	const [people, documents] = await Promise.all([
 		loadConsPeople([
 			row.contact_member_id,
+			lastChanged?.updatedById ?? null,
 			...contacts.map((contact) => contact.member_id),
 			...contacts.map((contact) => contact.added_by),
 			...agreements.map((agreement) => agreement.written_by),
@@ -268,6 +280,7 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 
 	return {
 		convention,
+		logoUrl: getConventionLogoUrl(row.logo_path),
 		contact: row.contact_member_id === null ? undefined : people.get(row.contact_member_id),
 		editions,
 		nextEdition: findNextEdition(editions),
@@ -280,6 +293,7 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 			writer: agreement.written_by === null ? undefined : people.get(agreement.written_by),
 		})),
 		practicalParts,
+		practicalLastChange: toPracticalChange(lastChanged, people),
 		documents,
 		mail,
 		mailAddresses,
@@ -327,45 +341,90 @@ const describeSaveFailure = (error: Error, name: string): string => {
 	return 'Opslaan lukte niet. Probeer het opnieuw.';
 };
 
+// Saves a convention together with its logo: a logo just picked goes up first, `save` writes the row with the column
+// that points at it, and then the logo it replaced goes. When the row is not saved, nothing points at the new file, so
+// that one goes. A logo that did not change is not written, so a save never undoes one someone else changed meanwhile.
+const saveWithLogo = async <T>(draft: ConventionDraft, savedLogoPath: string | null, save: (logoColumn: { logo_path?: string | null }) => Promise<T>): Promise<T> => {
+	const logoPath = await storePickedImage(CONVENTION_LOGO_BUCKET, draft.logo);
+	const isNewLogo = logoPath !== savedLogoPath;
+	let saved: T;
+
+	try {
+		saved = await save(isNewLogo ? { logo_path: logoPath } : {});
+	} catch (error) {
+		if (logoPath && isNewLogo) {
+			await removeImage(CONVENTION_LOGO_BUCKET, logoPath);
+		}
+
+		throw error;
+	}
+
+	if (savedLogoPath && isNewLogo) {
+		await removeImage(CONVENTION_LOGO_BUCKET, savedLogoPath);
+	}
+
+	return saved;
+};
+
 // "Nieuwe conventie" on Cons. Whoever makes it keeps the contact, through the column's default; returns its id, to open
 // its page.
 export const useCreateConvention = () => useSave({
-	save: async (draft: ConventionDraft): Promise<number> => {
-		const { data } = await getSupabase().from('conventions').insert(toConventionColumns(draft)).select('id').single().throwOnError();
+	save: (draft: ConventionDraft): Promise<number> => saveWithLogo(draft, null, async (logoColumn) => {
+		const { data } = await getSupabase()
+			.from('conventions')
+			.insert({
+				...toConventionColumns(draft),
+				...logoColumn,
+			})
+			.select('id')
+			.single()
+			.throwOnError();
 
 		return data.id;
-	},
+	}),
 	success: (draft) => `${draft.name.trim()} staat bij Cons.`,
 	failure: (error, draft) => describeSaveFailure(error, draft.name),
 	refresh: [['cons']],
 });
 
-// The convention and what was typed for it in "Aanpassen".
+// The convention as it was when "Aanpassen" opened, and what was typed for it there.
 type ConventionChange = {
-	conventionId: number;
+	convention: Tables<'conventions'>;
 	draft: ConventionDraft;
 };
 
 // "Aanpassen" on a convention: everything the dialog holds, and who at DAC keeps the contact.
 export const useChangeConvention = () => useSave({
-	save: ({ conventionId, draft }: ConventionChange) => getSupabase()
-		.from('conventions')
-		.update({
-			...toConventionColumns(draft),
-			contact_member_id: draft.contactMemberId,
-		})
-		.eq('id', conventionId)
-		.throwOnError(),
+	save: ({ convention, draft }: ConventionChange) => saveWithLogo(draft, convention.logo_path, async (logoColumn) => {
+		await getSupabase()
+			.from('conventions')
+			.update({
+				...toConventionColumns(draft),
+				contact_member_id: draft.contactMemberId,
+				...logoColumn,
+			})
+			.eq('id', convention.id)
+			.throwOnError();
+	}),
 	success: 'Opgeslagen.',
 	failure: (error, { draft }) => describeSaveFailure(error, draft.name),
 	refresh: [['cons']],
 });
 
+// Removes a convention, and then its logo, which nothing points at any more.
+const removeConvention = async (convention: Tables<'conventions'>): Promise<void> => {
+	await getSupabase().from('conventions').delete().eq('id', convention.id).throwOnError();
+
+	if (convention.logo_path) {
+		await removeImage(CONVENTION_LOGO_BUCKET, convention.logo_path);
+	}
+};
+
 // "Verwijderen" on a convention. Its contacts, what was agreed, Praktisch and the documents of its editions go with it
 // (the database removes their files the next night); its editions stay under Evenementen without a convention. Only the
 // list loads again: the page of the convention, which the screen then leaves, would load as "does not exist" first.
 export const useRemoveConvention = () => useSave({
-	save: (convention: Tables<'conventions'>) => getSupabase().from('conventions').delete().eq('id', convention.id).throwOnError(),
+	save: removeConvention,
 	success: (convention) => `${convention.name} is verwijderd.`,
 	failure: 'Verwijderen lukte niet. Probeer het opnieuw.',
 	refresh: [conventionsQuery().queryKey],

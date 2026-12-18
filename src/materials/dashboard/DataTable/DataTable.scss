@@ -197,10 +197,6 @@
 							@include bp(tablet) {
 								display: none;
 							}
-
-							.data-table-note {
-								color: $color-secondary;
-							}
 						}
 					}
 				}
@@ -244,6 +240,52 @@
 				min-inline-size: 0;
 				color: $color;
 				font-weight: $weight-medium;
+			}
+		}
+	}
+
+	&.is-cards {
+		@include bp(tablet, true) {
+			display: block;
+			border-radius: 0;
+			box-shadow: none;
+
+			.data-table-body {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+			}
+
+			.data-table-row {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				padding: spacing(m);
+				border-radius: $card-radius;
+				background-color: $card;
+
+				.data-table-cell {
+					padding: 0;
+					border-block-start: none;
+
+					&.is-title {
+						flex: 1;
+						inline-size: auto;
+						max-inline-size: none;
+						min-inline-size: 0;
+
+						.data-table-name {
+							.data-table-text {
+								gap: spacing(xs);
+								@include type(body);
+							}
+						}
+					}
+
+					&.is-trail {
+						inline-size: auto;
+					}
+				}
 			}
 		}
 	}

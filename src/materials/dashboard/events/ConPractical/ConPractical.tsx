@@ -8,13 +8,14 @@ import { useQuery } from '@tanstack/react-query';
 import { downloadConventionDocument, openConventionDocument } from '@/data/cons/documents';
 import { editionPracticalQuery } from '@/data/cons/practicalParts';
 import type { LoadedEditionPractical } from '@/data/cons/practicalParts';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildConventionUrl } from '@/lib/cons/buildConsUrls';
+import { formatPracticalChange } from '@/lib/cons/formatPracticalChange';
 import { STAFF_TAG } from '@/lib/cons/staffTag';
 import type { Access } from '@/lib/dashboardModules';
-import { formatShortDay } from '@/lib/formatDates';
 import { formatFileSize } from '@/lib/formatFileSize';
-import { getFirstName } from '@/lib/members/getFirstName';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
@@ -40,21 +41,7 @@ const formatSourceLine = (practical: LoadedEditionPractical, hasCons: boolean, o
 	const source = hasCons ? `Van ${practical.conventionName}, voor alle edities` : `Van ${practical.conventionName}`;
 	const { lastChange } = practical;
 
-	if (!lastChange) {
-		return source;
-	}
-
-	const day = formatShortDay(lastChange.at);
-
-	if (lastChange.memberId === ownMemberId) {
-		return `${source} · bijgewerkt door jou op ${day}`;
-	}
-
-	if (lastChange.person) {
-		return `${source} · bijgewerkt door ${getFirstName(lastChange.person.name)} op ${day}`;
-	}
-
-	return `${source} · bijgewerkt op ${day}`;
+	return lastChange ? `${source} · ${formatPracticalChange(lastChange, ownMemberId)}` : source;
 };
 
 type ConPracticalContentProps = {
@@ -75,6 +62,7 @@ const ConPracticalContent = ({
 	consAccess,
 	ownMemberId,
 }: ConPracticalContentProps) => {
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const hasCons = consAccess !== 'none';
 	const { contact, documents } = practical;
 
@@ -116,7 +104,7 @@ const ConPracticalContent = ({
 							}}
 						>
 							<Card
-								variant="outline"
+								variant={isPhone ? 'inset' : 'outline'}
 								title="Bestanden"
 							>
 								<FileList
@@ -139,7 +127,7 @@ const ConPracticalContent = ({
 							}}
 						>
 							<Card
-								variant="outline"
+								variant={isPhone ? 'inset' : 'outline'}
 								title="Vragen over de con"
 							>
 								<PeopleList

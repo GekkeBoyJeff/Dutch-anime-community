@@ -46,14 +46,16 @@ export type HeaderTab = {
 };
 
 // Where a button of the header goes below the desktop width, where the tab bar is (on a phone and a tablet): in the
-// row at the top of the tab bar's card ('bottom'); in the header, under the title on a phone and beside it on a
+// row at the top of the tab bar's card ('bottom'), where only the main one has its words; in that row with its words
+// too, beside the main one ('beside'), for a second way on that is used as much, such as "Mailen" beside "Bellen"; in
+// the header, under the title on a phone and beside it on a
 // tablet ('inline'); on a phone only, beside the title at the right ('title'), for a control the page shows in its own
 // place from the tablet up, such as the Filter of a list; or nowhere ('none'), for a button a phone does without, such
 // as "Annuleren" beside "Opslaan", whose changes the page's way back leaves behind.
-export type HeaderActionPlace = 'bottom' | 'inline' | 'title' | 'none';
+export type HeaderActionPlace = 'bottom' | 'beside' | 'inline' | 'title' | 'none';
 
 // One button of the header: everything a Button takes, plus where it goes below the desktop width. The main one in the
-// tab bar, the last, is wide unless its isWide is false: then it floats at the right above the tab bar, at its own
+// tab bar, the last that does not stand beside it, is wide unless its isWide is false: then it floats at the right above the tab bar, at its own
 // width, without the card behind it.
 export type HeaderAction = ButtonProps & {
 	// Where the button goes below the desktop width (see HeaderActionPlace); with 'title' it shows on a phone only, with
@@ -97,13 +99,14 @@ export type DashboardHeaderProps = {
 	tag?: TagProps;
 	// A photo before the title, such as the event's. Leave it out for a page.
 	media?: MediaProps;
-	// The face of the member the page is about (a member's dossier, Jij): their photo, or Amelia without one. Leave it
-	// out for any other page.
+	// The face of who the page is about: of a member (a member's dossier, Jij) their photo, or Amelia without one; of
+	// someone without an account, such as a contact at a con, the letters of their name, on a phone above the title. Leave
+	// it out for any other page.
 	avatar?: AvatarProps;
-	// For a detail without a picture, such as a con: its short name ('DCC') in a square of its colour before the title;
+	// For a con: its logo, or its short name ('DCC') in a square of its colour, before the title and on a phone above it;
 	// the header sets its size. Leave it out for any other page.
 	letterMark?: LetterMarkProps;
-	// The buttons on the right, the main one last. They only show with edit access to the module (or on a page that is
+	// The buttons on the right, the main one last, or before one that stands beside it. They only show with edit access to the module (or on a page that is
 	// the viewer's own, see isOwn); with read access the header says "Alleen lezen" instead. Below the desktop width
 	// each goes where its mobilePlace says, by default in the row at the top of the tab bar. Defaults to none.
 	actions?: HeaderAction[];
@@ -128,8 +131,8 @@ export type DashboardHeaderProps = {
 // The props of the Button itself: an action without where it goes below the desktop width.
 const getButtonProps = ({ mobilePlace, isMobileOnly, ...button }: HeaderAction): ButtonProps => button;
 
-// The props of a button beside the title or in the tab bar's card, where a button that is only a line would be the
-// faintest thing on the page colour or in the bar: it gets the fill of a control instead.
+// The props of a button beside the title, or of the main one in the tab bar's card, where one that is only a line would
+// be the faintest thing on the page colour or in the bar: it gets the fill of a control instead.
 const getFilledButtonProps = (action: HeaderAction): ButtonProps => {
 	const button = getButtonProps(action);
 
@@ -250,18 +253,23 @@ const HeroHeader = ({
 	</header>
 );
 
+// The main action in the tab bar's card: the last one that does not stand beside it.
+const findMainAction = (actions: HeaderAction[]): HeaderAction | undefined => actions.findLast((action) => action.mobilePlace !== 'beside');
+
 type BottomActionsProps = {
 	// The actions in the row at the top of the tab bar, the main one last.
 	actions: HeaderAction[];
 };
 
 // Below the desktop width the actions are the top row of the tab bar's card, above its tabs, where a thumb reaches
-// them. The main one, the last, is a wide button with its words; the others are in a ⋯ menu beside it, so the row stays
-// one button high however many there are. A main one that says it is not wide is a button of its own width that floats
+// them. The main one, the last, is a wide button with its words, and one that asks to stand beside it shares the row
+// with it, in the order the page gives them; the others are in a ⋯ menu at the end, so the row stays one button high
+// however many there are. A main one that says it is not wide is a button of its own width that floats
 // at the right above the tabs, over the page, without the card: data-floating tells the tab bar (useTabBarSlot).
 const BottomActions = ({ actions }: BottomActionsProps) => {
-	const mainAction = actions.at(-1);
-	const otherActions = actions.slice(0, -1);
+	const mainAction = findMainAction(actions);
+	const rowActions = actions.filter((action) => action === mainAction || action.mobilePlace === 'beside');
+	const otherActions = actions.filter((action) => !rowActions.includes(action));
 
 	if (!mainAction) {
 		return null;
@@ -274,10 +282,13 @@ const BottomActions = ({ actions }: BottomActionsProps) => {
 			className="dashboard-header-bottom"
 			data-floating={isWide ? undefined : true}
 		>
-			<Button
-				{...getFilledButtonProps(mainAction)}
-				isWide={isWide}
-			/>
+			{rowActions.map((action) => (
+				<Button
+					key={action.value}
+					{...(action === mainAction ? getFilledButtonProps(action) : getButtonProps(action))}
+					isWide={isWide}
+				/>
+			))}
 			{otherActions.length > 0 && (
 				<Menu items={otherActions.map(getMenuItem)} />
 			)}
@@ -316,7 +327,7 @@ const DashboardHeader = ({
 	const { titleActions, rowActions, bottomActions, hasInlineActions } = placeHeaderActions(actions, hasActions, isDesktopOnly);
 	const hasBottomActions = bottomActions.length > 0;
 	// A main button that is not wide floats over the foot of the page, which then keeps room for it (DashboardPage).
-	const hasFloatingAction = bottomActions.at(-1)?.isWide === false;
+	const hasFloatingAction = findMainAction(bottomActions)?.isWide === false;
 	// A module's pages are tabs under the title below the desktop width (the menu lists them on a desktop), except a
 	// page that is in the menu only: it has no tab to mark, so there it shows its own title, and the module in its
 	// breadcrumb leads back.
@@ -408,7 +419,7 @@ const DashboardHeader = ({
 			)}
 
 			<div className="dashboard-header-main">
-				<div className="dashboard-header-identity">
+				<div className={classNames('dashboard-header-identity', (letterMark || avatar?.name) && 'is-stacked')}>
 					{media && (
 						<Media
 							{...media}
@@ -420,13 +431,14 @@ const DashboardHeader = ({
 					{avatar && (
 						<Avatar
 							src={avatar.src}
+							name={avatar.name}
 							size={64}
 						/>
 					)}
 					{letterMark && (
 						<LetterMark
 							{...letterMark}
-							size={48}
+							size={56}
 						/>
 					)}
 					<div className="dashboard-header-text">

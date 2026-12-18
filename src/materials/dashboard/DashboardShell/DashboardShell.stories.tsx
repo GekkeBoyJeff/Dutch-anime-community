@@ -1,7 +1,7 @@
 // Storybook stories for DashboardShell: the dashboard's frame with its menu and a page in its white panel (Default),
 // with the header of a page with two buttons, which below the desktop width are the top row of the tab bar's card
-// (WithActions), and with the header of a page whose one button is not wide, which floats above the tab bar there
-// (WithFloatingAction). Its state, the network and whether the page is closed to the viewer are in the controls; resize the
+// (WithActions), with two buttons that share that row with their words (WithActionBeside), and with the header of a page
+// whose one button is not wide, which floats above the tab bar there (WithFloatingAction). Its state, the network and whether the page is closed to the viewer are in the controls; resize the
 // canvas to a phone or a tablet to see the bars at the top and the bottom.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -90,6 +90,34 @@ const INCOMES_HEADER: DashboardHeaderProps = {
 	],
 };
 
+// The header of someone at a con on a phone: "Bellen" and "Mailen" share the row in the tab bar.
+const CONTACT_HEADER: DashboardHeaderProps = {
+	modules: DASHBOARD_MENU.modules,
+	ownModule: DASHBOARD_MENU.ownModule,
+	currentPath: '/dashboard/geld/kosten/',
+	title: 'Name Surname',
+	avatar: {
+		name: 'Name Surname',
+	},
+	facts: [
+		{
+			text: 'Programma en panels',
+		},
+	],
+	actions: [
+		{
+			value: 'Bellen',
+			icon: 'phone',
+		},
+		{
+			value: 'Mailen',
+			variant: 'outline',
+			icon: 'mail',
+			mobilePlace: 'beside',
+		},
+	],
+};
+
 export const Default: Story = {};
 
 // The frame holds a page, so the render puts its header on the page colour above an empty white panel, as
@@ -104,6 +132,28 @@ export const WithActions: Story = {
 	render: (args) => (
 		<DashboardShell {...args}>
 			<DashboardHeader {...COSTS_HEADER} />
+			<DashboardPanel>
+				<Title
+					value="Een pagina in het witte paneel"
+					size={2}
+				/>
+			</DashboardPanel>
+		</DashboardShell>
+	),
+};
+
+// The frame holds a page, so the render puts its header on the page colour above an empty white panel, as
+// DashboardPage places them; the menu marks the same page.
+export const WithActionBeside: Story = {
+	args: {
+		menu: {
+			...DASHBOARD_MENU,
+			currentPath: CONTACT_HEADER.currentPath,
+		},
+	},
+	render: (args) => (
+		<DashboardShell {...args}>
+			<DashboardHeader {...CONTACT_HEADER} />
 			<DashboardPanel>
 				<Title
 					value="Een pagina in het witte paneel"

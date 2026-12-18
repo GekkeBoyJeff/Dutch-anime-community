@@ -15,7 +15,7 @@ const meta: Meta<typeof ConventionContactSheet> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'One person at a con, over the convention\'s page and on a phone as a sheet from the bottom: their face, name, role and organisation, "Bellen" and "Mailen" first, then what is known about them, with a button that copies their number and one that copies their address, and who added them when.',
+				component: 'One person at a con in a dialog over the convention\'s page, from a tablet up: their letters, name, role and organisation, "Bellen" and "Mailen" first, then what is known about them (ConventionContactFacts). On a phone the page shows them itself.',
 			},
 			story: {
 				inline: false,

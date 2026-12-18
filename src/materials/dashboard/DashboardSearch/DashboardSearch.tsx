@@ -63,7 +63,8 @@ export type SearchResult = {
 	url: string;
 	// For a member: their photo. Without it Amelia shows.
 	avatarUrl?: string;
-	// For a convention: its short name ('DCC') in a square of its colour, in place of an icon. The search sets its size.
+	// For a convention: its logo, or its short name ('DCC') in a square of its colour, in place of an icon. The search
+	// sets its size.
 	letterMark?: LetterMarkProps;
 	// For anything but a member, someone at a con or a convention: the icon, shown in a small coloured square. Defaults
 	// to a page icon ('file').
@@ -179,7 +180,7 @@ const SCOPES: SearchScope[] = [
 	},
 ];
 
-// The mark before a result: a member's photo, the letters of someone at a con, a convention's short name, or for
+// The mark before a result: a member's photo, the letters of someone at a con, a convention's logo or short name, or for
 // anything else its icon in a small square in the colour of its kind.
 const SearchResultMark = ({
 	result,
