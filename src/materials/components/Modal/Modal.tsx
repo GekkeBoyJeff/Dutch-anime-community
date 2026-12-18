@@ -3,10 +3,10 @@
 // Modal is a dialog over the page for a decision that needs a second look: a title, a line that says what happens
 // next, what the page puts in it, and two buttons, sometimes a third way out between them, or none when what it holds
 // acts by itself; on a phone a sheet from the bottom, its buttons stacked with the main one on top and the way back at
-// the bottom. A dialog with a cancel button has no cross: the cancel button, Escape and a click beside it close it; one
-// without has its cross, on a phone too. A dialog about one person shows their face above the title, with the head centred. As a
-// drawer (`isDrawer`) it is a panel from the right instead, for a form you fill without leaving the list behind it,
-// and it keeps its cross.
+// the bottom. Its cancel button takes the place of the cross where it is the obvious way back: in a yes/no question,
+// which holds nothing but its text and its two answers, and in the sheet on a phone. Every other dialog has its cross.
+// A dialog about one person shows their face above the title, with the head centred. As a drawer (`isDrawer`) it is a panel from the
+// right instead, for a form you fill without leaving the list behind it.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the dialog is open in React state,
 // and the component reads the screen's width there.
@@ -40,7 +40,8 @@ export type ModalProps = {
 	avatar?: AvatarProps;
 	// What the decision needs, between the title and the buttons: a field, the facts it affects. In a drawer, the
 	// form; it scrolls between the heading and the buttons when it is taller than the screen. Its parts stack with the
-	// dialog's own space between them: put them in directly, not in a wrapper of your own.
+	// dialog's own space between them: put them in directly, not in a wrapper of your own. Without it, a dialog with a
+	// cancel button and a main one is a yes/no question.
 	children?: ReactNode;
 	// 'danger' makes the main button red, for a dialog that removes or rejects something. Defaults to 'default'.
 	variant?: 'default' | 'danger';
@@ -61,9 +62,8 @@ export type ModalProps = {
 	isConfirmDisabled?: boolean;
 	// Shows a spinner on the main button while its save runs, so it cannot be pressed twice. Defaults to false.
 	isConfirmPending?: boolean;
-	// The text of the button that closes the dialog without doing anything, which takes the place of the cross.
-	// Defaults to 'Annuleren'. Empty for a dialog whose main button is the only way on, such as "Terug naar bewerken":
-	// that one keeps its cross. On a phone it stands at the bottom.
+	// The text of the button that closes the dialog without doing anything. Defaults to 'Annuleren'. Empty for a dialog
+	// whose main button is the only way on, such as "Terug naar bewerken". On a phone it stands at the bottom.
 	cancelLabel?: string;
 	// One more way out, between the cancel button and the main one, such as "Niet opslaan" beside "Verder bewerken" and
 	// "Opslaan", in the look it names ('outline-danger' for one that throws something away). Defaults to none.
@@ -86,7 +86,6 @@ const ModalBody = ({
 	avatar,
 	children,
 	variant = 'default',
-	isDrawer = false,
 	confirmLabel,
 	confirmIcon,
 	isConfirmDisabled = false,
@@ -94,9 +93,12 @@ const ModalBody = ({
 	cancelLabel = 'Annuleren',
 	action,
 	onConfirm,
-}: ModalProps) => {
+	isSheet,
+}: ModalProps & { isSheet: boolean }) => {
+	// The cancel button is the obvious way back in a yes/no question, which shows nothing else to look at, and in a
+	// sheet, where it stands full width at the bottom; a dialog with fields or facts in it keeps the cross beside it.
 	const hasCancelButton = Boolean(confirmLabel && cancelLabel);
-	const hasCross = isDrawer || !hasCancelButton;
+	const hasCross = !hasCancelButton || (Boolean(children) && !isSheet);
 
 	return (
 		<>
@@ -132,7 +134,7 @@ const ModalBody = ({
 
 			{confirmLabel && (
 				<div className="modal-actions">
-					{hasCancelButton && (
+					{cancelLabel && (
 						<Dialog.Close
 							render={(
 								<Button
@@ -170,7 +172,7 @@ const FIELD_SELECTOR = '.modal-content :is(input:not([type="hidden"], [hidden], 
 // 26, and through them the sheet is seen instead of the page. From the tablet up it is a dialog in the middle, which a
 // mouse drag must never close. A modal starts closed, so on the built site the switch to the sheet after loading
 // changes nothing on screen. The dialog and the drawer open with the focus in their first field, or, without one, on
-// their first button: the cross, or the cancel button of a dialog without a cross.
+// their first button: the cross, or the cancel button where it takes the place of the cross.
 const Modal = (props: ModalProps) => {
 	const {
 		open,
@@ -216,7 +218,10 @@ const Modal = (props: ModalProps) => {
 								className={popupClassName}
 								data-colorset="white"
 							>
-								<ModalBody {...props} />
+								<ModalBody
+									{...props}
+									isSheet
+								/>
 							</Drawer.Popup>
 						</Drawer.Viewport>
 					</Drawer.Portal>
@@ -240,7 +245,10 @@ const Modal = (props: ModalProps) => {
 						data-colorset="white"
 						initialFocus={findFirstField}
 					>
-						<ModalBody {...props} />
+						<ModalBody
+							{...props}
+							isSheet={false}
+						/>
 					</Dialog.Popup>
 				</Dialog.Viewport>
 			</Dialog.Portal>

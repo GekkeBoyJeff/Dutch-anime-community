@@ -110,12 +110,12 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 			{
 				label: 'Notities',
 				url: buildDossierUrl(member.id, 'notities'),
-				count: dossier.notes.length || undefined,
+				count: dossier.notes.length,
 			},
 			{
 				label: 'Koppelingen',
 				url: buildDossierUrl(member.id, 'koppelingen'),
-				count: dossier.links.length || undefined,
+				count: dossier.links.length,
 			},
 		],
 	};

@@ -70,7 +70,6 @@ const MemberLinkDialog = ({
 			open
 			onClose={onClose}
 			title="Koppeling toevoegen"
-			text={`Context tussen ${member.name} en een ander lid.`}
 			confirmLabel="Toevoegen"
 			isConfirmDisabled={!other || note.trim() === ''}
 			isConfirmPending={isPending}
