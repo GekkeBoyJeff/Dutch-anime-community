@@ -58,6 +58,7 @@ const meta: Meta<typeof ClaimPanel> = {
 		isPending: false,
 		onApprove: fn(),
 		onReject: fn(),
+		onClose: fn(),
 	},
 };
 

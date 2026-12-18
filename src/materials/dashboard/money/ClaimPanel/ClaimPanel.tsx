@@ -8,14 +8,11 @@ import { formatEuros } from '@/lib/formatEuros';
 import { buildClaimSteps } from '@/lib/money/buildClaimSteps';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import { maskIban } from '@/lib/money/maskIban';
-import Button from '@/materials/basics/Button/Button';
-import Tag from '@/materials/basics/Tag/Tag';
-import Title from '@/materials/basics/Title/Title';
-import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import ClaimReceipt from '@/materials/dashboard/money/ClaimReceipt/ClaimReceipt';
+import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 
 export type ClaimPanelProps = {
 	// The open claim chosen in the list.
@@ -30,6 +27,10 @@ export type ClaimPanelProps = {
 	onApprove: () => void;
 	// Opens "Declaratie afkeuren".
 	onReject: () => void;
+	// Shows it as a sheet over the list, where there is no room beside it. Defaults to false.
+	isSheet?: boolean;
+	// Called when the sheet closes.
+	onClose: () => void;
 };
 
 const ClaimPanel = ({
@@ -39,30 +40,33 @@ const ClaimPanel = ({
 	isPending,
 	onApprove,
 	onReject,
+	isSheet = false,
+	onClose,
 }: ClaimPanelProps) => {
 	// Nobody decides on their own claim; the database refuses it too.
 	const isOwn = claim.member_id === viewerMemberId;
 
 	return (
-		<Card
-			variant="filled"
-			className="claim-panel"
+		<SidePanel
+			title={formatEuros(claim.amount_cents)}
+			text={`${claim.description} · ${claim.claimantName}`}
+			tag={{
+				value: CLAIM_STATUSES[claim.status].label,
+				tone: CLAIM_STATUSES[claim.status].tone,
+			}}
+			confirmLabel={isOwn ? undefined : 'Goedkeuren'}
+			isConfirmPending={isPending}
+			onConfirm={onApprove}
+			action={isOwn
+				? undefined
+				: {
+					variant: 'outline',
+					value: 'Afkeuren',
+					onClick: onReject,
+				}}
+			isSheet={isSheet}
+			onClose={onClose}
 		>
-			<div className="claim-panel-head">
-				<div>
-					<Title
-						value={formatEuros(claim.amount_cents)}
-						size={3}
-						element="p"
-					/>
-					<p className="body is-small">{`${claim.description} · ${claim.claimantName}`}</p>
-				</div>
-				<Tag
-					value={CLAIM_STATUSES[claim.status].label}
-					tone={CLAIM_STATUSES[claim.status].tone}
-					isPill
-				/>
-			</div>
 			<ClaimReceipt path={claim.receipt_path} />
 			<FactList
 				variant="end-value"
@@ -94,21 +98,7 @@ const ClaimPanel = ({
 					text="Dit is je eigen declaratie. Iemand anders van Geld keurt hem goed of af."
 				/>
 			)}
-			{!isOwn && (
-				<div className="claim-panel-actions">
-					<Button
-						variant="outline"
-						value="Afkeuren"
-						onClick={onReject}
-					/>
-					<Button
-						value="Goedkeuren"
-						isPending={isPending}
-						onClick={onApprove}
-					/>
-				</div>
-			)}
-		</Card>
+		</SidePanel>
 	);
 };
 

@@ -1,21 +1,21 @@
-.roster-panel {
+.side-panel {
 	.card {
 		--card-content-gap: #{spacing(l)};
 	}
 
-	.roster-panel-head {
+	.side-panel-head {
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
 		gap: spacing(m);
 
-		.roster-panel-text {
+		.side-panel-text {
 			margin-block-start: spacing(xs);
 			color: $color-secondary;
 		}
 	}
 
-	.roster-panel-actions {
+	.side-panel-actions {
 		display: flex;
 		flex-wrap: wrap;
 		gap: spacing(s);

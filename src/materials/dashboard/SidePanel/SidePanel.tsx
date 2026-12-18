@@ -1,11 +1,9 @@
-// RosterPanel is the panel beside a con's roster for one thing to decide: who stands in a block, or a request to get out.
-// From a tablet up it is a card beside the day; on a phone the day takes the
-// whole width, so the panel comes up as a sheet.
+// SidePanel is one thing to look at and decide, beside the list or the roster it comes from: who stands in a block, a
+// request to get out, or an expense claim. It is a card beside the list, or a sheet from the bottom where the list
+// takes the whole width.
 
 import type { ReactNode } from 'react';
 
-import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -15,33 +13,36 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 
-export type RosterPanelProps = {
-	// What it is about ("Zondag 14:00 – 16:00", "Name Surname kan toch niet").
+export type SidePanelProps = {
+	// What it is about ("Zondag 14:00 – 16:00", "€ 18,99").
 	title: string;
 	// The line under the title ("2 van min. 3 · nog 1 nodig").
 	text: string;
-	// A tag beside the title ("1 tekort", "Vraag"); not on a phone, where the line says it. Defaults to none.
+	// A tag beside the title ("1 tekort", "Vraag"); not on the sheet, where the line says it. Defaults to none.
 	tag?: TagProps;
 	// What the decision needs: who to choose from, what it would leave, a field. They stack with the panel's own space
 	// between them: put them in directly, not in a wrapper of your own.
 	children: ReactNode;
-	// The text of the main button ("Inplannen").
-	confirmLabel: string;
+	// The text of the main button ("Inplannen"). Defaults to none: there is nothing to decide, only to look at.
+	confirmLabel?: string;
 	// Keeps the main button from being pressed until something is chosen. Defaults to false.
 	isConfirmDisabled?: boolean;
 	// Shows a spinner on the main button while its save runs. Defaults to false.
 	isConfirmPending?: boolean;
 	// Called when the main button is pressed.
-	onConfirm: () => void;
+	onConfirm?: () => void;
 	// The other way to decide, beside the main button ("Laten staan"). Defaults to none.
 	action?: ButtonProps;
-	// Called when the sheet closes on a phone; the card beside the day stays.
+	// Shows it as a sheet instead of a card: the page passes whether its screen has no room for the panel beside its list.
+	// Defaults to false.
+	isSheet?: boolean;
+	// Called when the sheet closes; the card beside the list stays.
 	onClose: () => void;
 	// Extra class names on the panel and on the sheet, for the consumer's own styling of what it puts in.
 	className?: string;
 };
 
-const RosterPanel = ({
+const SidePanel = ({
 	title,
 	text,
 	tag,
@@ -51,12 +52,11 @@ const RosterPanel = ({
 	isConfirmPending = false,
 	onConfirm,
 	action,
+	isSheet = false,
 	onClose,
 	className,
-}: RosterPanelProps) => {
-	const isPhone = useMediaQuery(PHONE_QUERY);
-
-	if (isPhone) {
+}: SidePanelProps) => {
+	if (isSheet) {
 		return (
 			<Modal
 				open
@@ -69,7 +69,7 @@ const RosterPanel = ({
 				action={action}
 				onConfirm={onConfirm}
 				onClose={onClose}
-				className={classNames('roster-panel', className)}
+				className={classNames('side-panel', className)}
 			>
 				{children}
 			</Modal>
@@ -77,16 +77,16 @@ const RosterPanel = ({
 	}
 
 	return (
-		<div className={classNames('roster-panel', className)}>
+		<div className={classNames('side-panel', className)}>
 			<Card variant="filled">
-				<div className="roster-panel-head">
+				<div className="side-panel-head">
 					<div>
 						<Title
 							value={title}
 							size={4}
 							element="h2"
 						/>
-						<p className="body is-small roster-panel-text">{text}</p>
+						<p className="body is-small side-panel-text">{text}</p>
 					</div>
 					{tag && (
 						<Tag
@@ -96,24 +96,28 @@ const RosterPanel = ({
 					)}
 				</div>
 				{children}
-				<div className="roster-panel-actions">
-					{action && (
-						<Button
-							{...action}
-							isWide
-						/>
-					)}
-					<Button
-						value={confirmLabel}
-						isWide
-						disabled={isConfirmDisabled}
-						isPending={isConfirmPending}
-						onClick={onConfirm}
-					/>
-				</div>
+				{(confirmLabel || action) && (
+					<div className="side-panel-actions">
+						{action && (
+							<Button
+								{...action}
+								isWide
+							/>
+						)}
+						{confirmLabel && (
+							<Button
+								value={confirmLabel}
+								isWide
+								disabled={isConfirmDisabled}
+								isPending={isConfirmPending}
+								onClick={onConfirm}
+							/>
+						)}
+					</div>
+				)}
 			</Card>
 		</div>
 	);
 };
 
-export default RosterPanel;
+export default SidePanel;
