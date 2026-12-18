@@ -48,8 +48,8 @@ export type ShiftLateDialogProps = {
 	shift: OwnShift;
 	// Whether they said before that they are later: then they can take it back. Defaults to false.
 	isLate?: boolean;
-	// Who hears it ("Name").
-	contactName: string;
+	// Who hears it. Defaults to none: the viewer made the con, so only the roster says it.
+	contactName?: string;
 	// Whether it is being sent.
 	isPending: boolean;
 	// Called by "Versturen" with from when they are there, or without a moment when they are on time after all.
@@ -79,7 +79,7 @@ const ShiftLateDialog = ({
 	const delayedStart = new Date(startsAt.getTime() + Number(delay) * MINUTE);
 	const otherStart = otherTime ? getConDayMoment(day.day, otherTime) : undefined;
 	const arrivesAt = delay === 'other' ? otherStart : delayedStart;
-	const contact = capitalize(contactName);
+	const contact = contactName && capitalize(contactName);
 
 	const handleConfirm = () => {
 		if (choice === 'absent') {
@@ -121,7 +121,7 @@ const ShiftLateDialog = ({
 					{
 						value: 'absent',
 						label: 'Ik kan vandaag niet',
-						description: `${contact} beslist, zoals bij “Ik kan toch niet”`,
+						description: contact ? `${contact} beslist, zoals bij “Ik kan toch niet”` : 'Dan staat het bij “Te regelen vandaag”',
 					},
 				]}
 			/>
@@ -149,17 +149,20 @@ const ShiftLateDialog = ({
 					{arrivesAt && <p className="body is-small">{`Je bent er rond ${formatDate(arrivesAt, 'time')}.`}</p>}
 				</>
 			)}
-			<Field
-				label={`Bericht aan ${contactName} (niet verplicht)`}
-				description={`${contact} krijgt een melding.`}
-			>
-				<TextInput
-					maxLength={200}
-					placeholder="Mijn trein heeft vertraging."
-					value={note}
-					onChange={(change) => setNote(change.target.value)}
-				/>
-			</Field>
+			{contactName && (
+				<Field
+					label={`Bericht aan ${contactName} (niet verplicht)`}
+					description={`${contact} krijgt een melding.`}
+				>
+					<TextInput
+						maxLength={200}
+						placeholder="Mijn trein heeft vertraging."
+						value={note}
+						onChange={(change) => setNote(change.target.value)}
+					/>
+				</Field>
+			)}
+			{!contactName && <p className="body is-small">Jij regelt deze con, dus niemand krijgt een melding. Het rooster laat het wel zien.</p>}
 		</Modal>
 	);
 };

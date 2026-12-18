@@ -18,8 +18,8 @@ type LateReport = {
 	arrivesAt?: Date;
 	// A line for who hears it. Defaults to none.
 	note?: string;
-	// Who hears it, for the toast.
-	contactName: string;
+	// Who hears it, for the toast. Defaults to none: the viewer made the con, so only the roster says it.
+	contactName?: string;
 };
 
 const reportLate = async ({ eventId, shiftStartsAt, arrivesAt, note }: LateReport): Promise<void> => {
@@ -34,9 +34,11 @@ const reportLate = async ({ eventId, shiftStartsAt, arrivesAt, note }: LateRepor
 // Says from when someone is there for their shift, or that they are on time after all: "Ik ben later" on Start.
 export const useReportLate = () => useSave({
 	save: reportLate,
-	success: ({ arrivesAt, contactName }) => (arrivesAt
-		? `Verstuurd: ${contactName} weet dat je rond ${formatDate(arrivesAt, 'time')} komt.`
-		: `Verstuurd: ${contactName} weet dat je op tijd bent.`),
+	success: ({ arrivesAt, contactName }) => {
+		const when = arrivesAt ? `rond ${formatDate(arrivesAt, 'time')} komt` : 'op tijd bent';
+
+		return contactName ? `Verstuurd: ${contactName} weet dat je ${when}.` : `In het rooster staat nu dat je ${when}.`;
+	},
 	failure: 'Versturen lukte niet. Misschien is je shift net begonnen.',
 	refresh: [['events']],
 	refreshAfterFailure: true,

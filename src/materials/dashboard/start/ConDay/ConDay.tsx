@@ -1,8 +1,8 @@
 // ConDay is "Start" on a con day, under the greeting: for someone on the con's staff first whether they can fill an open
 // place when the event team asks, then their shift with who stands with them, then the day as a calendar; once their
 // day is done, the shift that is over and the next one, and while the event team has not sent the roster only that. The
-// event team sees what to arrange today, then the day, and at the end of it who takes what home for the night and the
-// day after.
+// event team stands at the stand too, whatever their rank: they see the same about their own shift, then what to arrange
+// today and the day, and at the end of it who takes what home for the night and the day after.
 
 import { useState } from 'react';
 
@@ -147,8 +147,7 @@ export type ConDayProps = {
 	edition: LoadedConEdition;
 	// Today among the con's days.
 	today: ConEditionDay;
-	// Whether the viewer plans events (edit access to "Evenementen"): then what to arrange today, instead of their own
-	// shift.
+	// Whether the viewer plans events (edit access to "Evenementen"): then also what to arrange today.
 	canEditEvents: boolean;
 	// Whether the screen is a phone: then the day shows one item per block.
 	isPhone: boolean;
@@ -164,18 +163,20 @@ const ConDay = ({
 	isPhone,
 	now,
 }: ConDayProps) => {
-	const isDone = !canEditEvents && isOwnDayDone(edition, today, now);
-	const nextShift = canEditEvents ? undefined : findNextOwnShift(edition, now);
+	// Nobody has a shift until the event team sends the roster it deals out; only the team sees it before.
+	const isSent = !isRosterHidden(edition.settings);
+	const nextShift = isSent ? findNextOwnShift(edition, now) : undefined;
 	const tomorrow = edition.days.find((day) => day.day > today.day);
 	const closesAt = today.blocks.at(-1)?.endsAt;
 	// For the event team the day is done once the con closes.
 	const isClosed = canEditEvents && closesAt !== undefined && now >= closesAt;
+	// After their own shift the event team goes on with the day, so for them it is over once the con closes.
+	const isDone = isSent && isOwnDayDone(edition, today, now) && (!canEditEvents || isClosed);
 	const shownDay = (isDone || isClosed) && tomorrow ? tomorrow : today;
 	// Who takes what home is chosen once the con closes, or before that from the list of what to arrange.
 	const [isNightOpen, setIsNightOpen] = useState(false);
 	const canArrangeNight = canEditEvents && tomorrow !== undefined && edition.packing.length > 0;
-	// The staff has no roster to see until the event team sends the one it deals out.
-	const hasRoster = canEditEvents || !isRosterHidden(edition.settings);
+	const hasRoster = canEditEvents || isSent;
 	const ownAsks = findOwnAsks(edition, now);
 	const tasks = canEditEvents ? findConTasks(edition, isPhone) : [];
 
@@ -274,7 +275,7 @@ const ConDay = ({
 				</Column>
 			)}
 
-			{hasRoster && (!isDone || shownDay !== today) && (
+			{hasRoster && (canEditEvents || !isDone || shownDay !== today) && (
 				<Column span={12}>
 					<DayCard
 						edition={edition}
