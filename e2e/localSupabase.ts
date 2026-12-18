@@ -43,5 +43,12 @@ export const queryDatabase = <TRow>(sql: string): TRow[] => {
 	});
 
 	// A statement that returns no rows answers with a line such as "UPDATE 1".
-	return answer.trimStart().startsWith('{') ? (JSON.parse(answer) as { rows: TRow[] }).rows : [];
+	if (!/^\s*[[{]/.test(answer)) {
+		return [];
+	}
+
+	// The CLI gives a list of rows or, depending on where it runs, an object with a warning around that list.
+	const result = JSON.parse(answer) as TRow[] | { rows: TRow[] };
+
+	return Array.isArray(result) ? result : result.rows;
 };
