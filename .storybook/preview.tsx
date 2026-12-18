@@ -20,6 +20,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section, { COLORSETS, type Colorset } from '@/materials/basics/Section/Section';
+import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 import { DASHBOARD_BUTTONS } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
@@ -219,12 +220,22 @@ const withDashboardButtons: Decorator = (Story, context) => {
 // `fullScreenTool: true` gives a part of a tool that fills the screen (Anime Pictionary, "Kaart scannen") the room it
 // has there: a flex column as high as the story's frame, which the part grows into and measures, with the site's
 // buttons (withDashboardButtons).
+// `dashboardPanel: true` puts the part in the dashboard's white panel (DashboardPanel), where a card draws no surface of
+// its own.
 const withSetting: Decorator = (Story, context) => {
 	if (context.parameters.fullScreenTool) {
 		return (
 			<div className="story-full-screen-tool">
 				<Story />
 			</div>
+		);
+	}
+
+	if (context.parameters.dashboardPanel) {
+		return (
+			<DashboardPanel>
+				<Story />
+			</DashboardPanel>
 		);
 	}
 
