@@ -15,6 +15,7 @@ import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
+import Hint from '@/materials/dashboard/Hint/Hint';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { Enums } from '@/types/database.types';
 
@@ -60,7 +61,7 @@ type NewPostDialogProps = {
 };
 
 // "Nieuwe post" asks for the kind first: "Nieuws" (from DAC or with a partner, chosen in the post) or a "Bedankpost"
-// after an event.
+// after an event; under the two, how a post is written.
 const NewPostDialog = ({
 	open,
 	kind,
@@ -74,7 +75,6 @@ const NewPostDialog = ({
 			open={open}
 			onClose={onClose}
 			title="Nieuwe post"
-			text="Je schrijft de post zoals hij op de site komt: de foto, de titel, de korte beschrijving en de tekst, in die volgorde. Of hij van DAC is of met een partner, en of die ervoor betaalt, kies je naast de post."
 			confirmLabel="Verder"
 			isConfirmPending={isPending}
 			onConfirm={onConfirm}
@@ -100,6 +100,7 @@ const NewPostDialog = ({
 					},
 				]}
 			/>
+			<Hint text="Je schrijft de post zoals hij op de site komt: de foto, de titel, de korte beschrijving en de tekst, in die volgorde. Of hij van DAC is of met een partner, en of die ervoor betaalt, kies je naast de post." />
 		</Modal>
 	);
 };

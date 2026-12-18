@@ -82,7 +82,10 @@ const buildPostAside = (post: SitePostRow, isPaid: boolean, supabase: SupabaseCl
 			label: 'Over de partner',
 			title: post.partner_name,
 			text: post.partner_line ?? undefined,
-			logoUrl: post.partner_logo_path ? getMediaUrl(post.partner_logo_path, supabase) : undefined,
+			logo: {
+				src: post.partner_logo_path ? getMediaUrl(post.partner_logo_path, supabase) : undefined,
+				name: post.partner_name,
+			},
 			action: post.partner_button && post.partner_url
 				? {
 					value: post.partner_button,

@@ -65,7 +65,7 @@ type SitePageRowContext = {
 const buildSitePageRow = (page: PageListRow, context: SitePageRowContext): DataTableItem => {
 	const status = buildPageStatus(page, context.isWebDeveloper, context.webDeveloperName);
 	const person = page.editedBy === undefined ? undefined : context.people.get(page.editedBy);
-	const edited = page.editedAt ? formatWhen(page.editedAt, 'dayTime') : '';
+	const edited = page.editedAt ? formatWhen(page.editedAt, 'todayTime') : '';
 	const canDelete = context.isWebDeveloper && page.path !== '/';
 
 	return {
@@ -150,7 +150,6 @@ const NewSitePageDialog = ({
 			open={open}
 			onClose={onClose}
 			title="Nieuwe pagina"
-			text="Een titel en een adres. De blokken zet je er daarna in."
 			confirmLabel="Maken"
 			isConfirmDisabled={!title.trim() || !address || pathProblem !== undefined}
 			isConfirmPending={isPending}
