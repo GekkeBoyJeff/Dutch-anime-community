@@ -27,9 +27,6 @@ jobs:
       # The Vitest tests, each beside the file it tests: logic that must agree with the database, such as the rules of a
       # survey's pages.
       - run: npm test
-      # Every story once in Chrome, which the runner already has: a story fails when it throws, when its loader asks for
-      # something its rows do not have, or on a new accessibility problem.
-      - run: npm run test:stories
       # The site is built from the pages, events and posts in the hosted test project, the way `npm run build` does
       # with LOCAL_DEV=true. Without a database the build has nothing to render.
       - name: Build
@@ -39,6 +36,19 @@ jobs:
           # The pages' addresses in the sitemap, the structured data and the link previews are full addresses.
           NEXT_PUBLIC_SITE_URL: https://test.dutchanimecommunity.nl
         run: npm run build
+
+  # Every story once in Chrome, which the runner already has: a story fails when it throws, when its loader asks for
+  # something its rows do not have, or on a new accessibility problem. A job of its own, so it runs beside the others.
+  stories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run test:stories
 
   # The pgTAP tests of every RLS policy and SQL function, on a fresh local database built from supabase/migrations.
   # Each test file runs in one transaction that is rolled back, and makes its own rows, so no seed is needed.
