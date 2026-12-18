@@ -191,10 +191,12 @@
 	}
 
 	> .tabs {
-		margin-block-end: calc(-1 * var(--dashboard-shell-gap, 0px));
-
 		@include bp(tablet) {
 			margin-block-start: spacing(s);
+		}
+
+		&:last-child {
+			margin-block-end: calc(-1 * var(--dashboard-shell-gap, 0px));
 		}
 
 		@include bp(desktop) {
