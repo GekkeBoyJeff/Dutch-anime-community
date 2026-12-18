@@ -1,14 +1,12 @@
 .dashboard-header {
-	--dashboard-header-padding-inline: #{spacing(l)};
-
 	display: flex;
 	flex-direction: column;
 	gap: spacing(l);
-	padding: spacing(s) var(--dashboard-header-padding-inline) 0;
+	padding: spacing(s) spacing(l) 0;
 	overflow-wrap: anywhere;
 
 	@include bp(tablet) {
-		--dashboard-header-padding-inline: 0px;
+		padding-inline: 0;
 	}
 
 	@include bp(desktop) {
@@ -156,7 +154,10 @@
 
 		&:last-child {
 			margin-block-end: calc(-1 * var(--dashboard-shell-gap, 0px));
-			margin-inline: max(0px, var(--panel-radius) - var(--dashboard-header-padding-inline));
+
+			@include bp(tablet) {
+				margin-inline: var(--panel-radius);
+			}
 		}
 
 		@include bp(desktop) {

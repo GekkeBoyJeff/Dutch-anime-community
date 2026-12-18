@@ -86,6 +86,16 @@ body:has(.dashboard-shell) {
 	}
 }
 
+body:has(.dashboard-menu-tab-bar) {
+	@include bp(desktop, true) {
+		--tab-bar-room: calc(#{$tab-bar-clearance} + #{$tab-bar-inset});
+
+		&:has(.dashboard-menu-actions > :not([data-floating])) {
+			--tab-bar-room: calc(#{$tab-bar-clearance} + #{$tab-bar-actions-height} + #{$tab-bar-inset});
+		}
+	}
+}
+
 :where(html:has(.dashboard-shell, .tool-bar), html:has(.dashboard-shell, .tool-bar) *) {
 	touch-action: pan-x pan-y;
 }

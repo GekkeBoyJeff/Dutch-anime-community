@@ -3,8 +3,9 @@
 // ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its short name, what DAC does there, its place,
 // how often it comes back and its site in the header, with "Aanpassen" (which also holds "Conventie verwijderen") and "Nieuwe editie", and
 // under it its tabs "Overzicht", "Contacten", "Praktisch", "Documenten", "Edities" and, for whoever may change Cons,
-// "Mail" (&deel=), with someone at the con opened over them (&contact=). It is one static page for every convention,
-// because the site is a static export.
+// "Mail" (&deel=), with someone at the con opened over them (&contact=). A phone has room for four tabs: the first
+// three and "Meer", a list of the others. It is one static page for every convention, because the site is a static
+// export.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -14,7 +15,9 @@ import { conventionQuery, loadConsEditors, useChangeConvention, useRemoveConvent
 import type { LoadedConvention } from '@/data/cons/conventions';
 import { useSaveConventionPractical } from '@/data/cons/practicalParts';
 import type { LoadedPracticalPart } from '@/data/cons/practicalParts';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildConventionUrl, CONS_URL } from '@/lib/cons/buildConsUrls';
 import type { ConventionPart } from '@/lib/cons/buildConsUrls';
 import { CONVENTION_ACTIVITIES, getConventionActivities } from '@/lib/cons/conventionActivities';
@@ -32,18 +35,20 @@ import type { ConsEditor, ConventionDraft } from '@/materials/dashboard/cons/Con
 import ConventionDocuments from '@/materials/dashboard/cons/ConventionDocuments/ConventionDocuments';
 import ConventionEditions from '@/materials/dashboard/cons/ConventionEditions/ConventionEditions';
 import ConventionMail from '@/materials/dashboard/cons/ConventionMail/ConventionMail';
+import ConventionMore from '@/materials/dashboard/cons/ConventionMore/ConventionMore';
+import type { ConventionMoreItem } from '@/materials/dashboard/cons/ConventionMore/ConventionMore';
 import ConventionOverview from '@/materials/dashboard/cons/ConventionOverview/ConventionOverview';
 import ConventionPractical from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
 import type { PracticalPart } from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
 import ConventionPracticalEditor from '@/materials/dashboard/cons/ConventionPracticalEditor/ConventionPracticalEditor';
 import type { PracticalDraft } from '@/materials/dashboard/cons/ConventionPracticalEditor/ConventionPracticalEditor';
 import DeleteConventionDialog from '@/materials/dashboard/cons/DeleteConventionDialog/DeleteConventionDialog';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import type { HeaderAction, HeaderTab } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
 // The tabs that &deel= can name; without one the page shows "Overzicht". "Mail" comes after them for who may change
-// Cons only, because it shows who wrote to DAC.
+// Cons only, because it shows who wrote to DAC, and "Meer" on a phone only.
 const PARTS: ConventionPart[] = ['contacten', 'praktisch', 'documenten', 'edities'];
 
 // What the convention's header needs besides the convention.
@@ -51,6 +56,8 @@ type ConventionHeaderContext = {
 	part: ConventionPart;
 	// Shows the tab "Mail": who wrote to DAC is contact data, which only whoever may change Cons sees.
 	canEdit: boolean;
+	// Whether the screen is a phone's, which has room for four tabs.
+	isPhone: boolean;
 	isEditing: boolean;
 	// Shows "Nieuwe editie": the edition is a con under Evenementen, so it also takes edit access to Evenementen.
 	canCreateEdition: boolean;
@@ -92,15 +99,88 @@ const buildConventionActions = (loaded: LoadedConvention, {
 	];
 };
 
+// The parts after the first three tabs: the documents, the editions and, for whoever may change Cons, the mail, each with
+// how many there are. From the tablet up they are tabs too; a phone lists them under "Meer".
+const buildMoreItems = (loaded: LoadedConvention, canEdit: boolean): ConventionMoreItem[] => {
+	const { id } = loaded.convention;
+	const items: ConventionMoreItem[] = [
+		{
+			label: 'Documenten',
+			url: buildConventionUrl(id, 'documenten'),
+			count: loaded.documents.length || undefined,
+			icon: 'folder',
+			sub: 'Per editie; de plattegrond en de handleiding',
+		},
+		{
+			label: 'Edities',
+			url: buildConventionUrl(id, 'edities'),
+			count: loaded.editions.length || undefined,
+			icon: 'layers',
+			sub: 'Elke editie met stand, staff en kosten',
+		},
+	];
+
+	if (canEdit) {
+		items.push({
+			label: 'Mail',
+			url: buildConventionUrl(id, 'mail'),
+			count: loaded.mail.length || undefined,
+			icon: 'mail',
+			sub: 'Van de adressen van de con',
+		});
+	}
+
+	return items;
+};
+
+// The tabs: "Overzicht", "Contacten" with the number of people at the con, "Praktisch", and the other parts, which on a
+// phone are behind one tab, "Meer".
+const buildConventionTabs = (loaded: LoadedConvention, {
+	canEdit,
+	isPhone,
+}: ConventionHeaderContext): HeaderTab[] => {
+	const { id } = loaded.convention;
+	const tabs: HeaderTab[] = [
+		{
+			label: 'Overzicht',
+			url: buildConventionUrl(id),
+		},
+		{
+			label: 'Contacten',
+			url: buildConventionUrl(id, 'contacten'),
+			count: loaded.people.length || undefined,
+		},
+		{
+			label: 'Praktisch',
+			url: buildConventionUrl(id, 'praktisch'),
+		},
+	];
+
+	if (isPhone) {
+		return [
+			...tabs,
+			{
+				label: 'Meer',
+				url: buildConventionUrl(id, 'meer'),
+			},
+		];
+	}
+
+	return [...tabs, ...buildMoreItems(loaded, canEdit)];
+};
+
 // The header: "Conventie" until the convention has loaded, or when it does not exist; then its short name and name,
-// what DAC does there as tags, where it is, how often it comes back and its site, its buttons, and the tabs with the
-// number of people at the con, of documents, of editions and, for whoever may change Cons, of its mail.
+// what DAC does there as tags, where it is, how often it comes back and its site, its buttons and its tabs. On a phone
+// "Meer" is the tab marked on every part under it.
 const getConventionHeader = (loaded: LoadedConvention | undefined, context: ConventionHeaderContext): DashboardPageHeader => {
 	if (!loaded) {
 		return { title: 'Conventie' };
 	}
 
 	const { convention } = loaded;
+	const tabs = buildConventionTabs(loaded, context);
+	const partUrl = buildConventionUrl(convention.id, context.part);
+	const hasTab = tabs.some((tab) => tab.url === partUrl);
 	const activityFacts: MetaItem[] = getConventionActivities(convention).map((activity) => ({
 		text: CONVENTION_ACTIVITIES[activity].label,
 		tone: CONVENTION_ACTIVITIES[activity].tone,
@@ -125,7 +205,7 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, context: Conv
 	}
 
 	return {
-		currentPath: buildConventionUrl(convention.id, context.part),
+		currentPath: hasTab ? partUrl : buildConventionUrl(convention.id, 'meer'),
 		title: convention.name,
 		letterMark: {
 			value: convention.short_name,
@@ -133,38 +213,7 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, context: Conv
 		},
 		facts,
 		actions: buildConventionActions(loaded, context),
-		tabs: [
-			{
-				label: 'Overzicht',
-				url: buildConventionUrl(convention.id),
-			},
-			{
-				label: 'Contacten',
-				url: buildConventionUrl(convention.id, 'contacten'),
-				count: loaded.people.length || undefined,
-			},
-			{
-				label: 'Praktisch',
-				url: buildConventionUrl(convention.id, 'praktisch'),
-			},
-			{
-				label: 'Documenten',
-				url: buildConventionUrl(convention.id, 'documenten'),
-				count: loaded.documents.length || undefined,
-			},
-			{
-				label: 'Edities',
-				url: buildConventionUrl(convention.id, 'edities'),
-				count: loaded.editions.length || undefined,
-			},
-			...(context.canEdit
-				? [{
-					label: 'Mail',
-					url: buildConventionUrl(convention.id, 'mail'),
-					count: loaded.mail.length || undefined,
-				}]
-				: []),
-		],
+		tabs,
 	};
 };
 
@@ -251,7 +300,18 @@ const ConventionPage = () => {
 	const { modules } = useDashboard();
 	const canEdit = hasEditAccess(modules, 'cons');
 	const conventionId = Number(searchParams.get('id'));
-	const parts: ConventionPart[] = canEdit ? [...PARTS, 'mail'] : PARTS;
+	const isPhone = useMediaQuery(PHONE_QUERY);
+	const parts: ConventionPart[] = [...PARTS];
+
+	if (canEdit) {
+		parts.push('mail');
+	}
+
+	// From the tablet up "Meer" does not exist: its address then shows "Overzicht".
+	if (isPhone) {
+		parts.push('meer');
+	}
+
 	const part: ConventionPart = parts.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
 	const openContactId = Number(searchParams.get('contact'));
 	const convention = useQuery(conventionQuery(conventionId));
@@ -311,6 +371,7 @@ const ConventionPage = () => {
 			{...getConventionHeader(convention.data ?? undefined, {
 				part,
 				canEdit,
+				isPhone,
 				isEditing: part === 'praktisch' && isPracticalEditing,
 				canCreateEdition: hasEditAccess(modules, 'events'),
 				onEdit: handleEdit,
@@ -356,6 +417,8 @@ const ConventionPage = () => {
 					{part === 'edities' && <ConventionEditions convention={loaded} />}
 
 					{part === 'mail' && <ConventionMail convention={loaded} />}
+
+					{part === 'meer' && <ConventionMore items={buildMoreItems(loaded, canEdit)} />}
 
 					{openContact && (
 						<ConventionContactSheet

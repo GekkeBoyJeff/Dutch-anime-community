@@ -1,0 +1,10 @@
+.convention-more {
+	--card-padding: 0;
+	--card-content-gap: 0;
+
+	.list-item + .list-item {
+		border-start-start-radius: 0;
+		border-start-end-radius: 0;
+		box-shadow: inset 0 $line 0 $border;
+	}
+}

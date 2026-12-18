@@ -5,7 +5,7 @@
 	background-color: $page;
 
 	@include bp(desktop, true) {
-		padding-block-start: page-margin(top);
+		padding-block: page-margin(top) var(--tab-bar-room, #{page-margin(bottom)});
 	}
 
 	@include bp(desktop) {
@@ -97,6 +97,23 @@
 
 		.dashboard-panel {
 			flex: 1 0 auto;
+		}
+
+		&::after {
+			@include bp(desktop, true) {
+				content: '';
+				position: sticky;
+				inset-block-end: 0;
+				z-index: $z-base;
+				flex: none;
+				block-size: var(--panel-radius);
+				margin-block-start: calc(-1 * (var(--panel-radius) + var(--dashboard-shell-gap)));
+				border-end-start-radius: var(--panel-radius);
+				border-end-end-radius: var(--panel-radius);
+				box-shadow: 0 0 0 spacing(l) $page;
+				clip-path: inset(0 calc(-1 * #{spacing(l)}));
+				pointer-events: none;
+			}
 		}
 	}
 }

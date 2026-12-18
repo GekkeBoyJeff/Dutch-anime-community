@@ -227,6 +227,7 @@ $spacing: (
 $tab-bar-height: 3.5rem;
 $tab-bar-inset: spacing(m);
 $tab-bar-clearance: calc(max($tab-bar-inset, env(safe-area-inset-bottom)) + $tab-bar-height);
+$tab-bar-actions-height: 3.6rem + spacing(s);
 $tab-bar-max-width: 30rem;
 
 @mixin type($step) {

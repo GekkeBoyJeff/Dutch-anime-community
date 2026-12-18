@@ -2,8 +2,8 @@
 
 // DashboardShell is the frame around every page of the dashboard: the menu with the modules you may open, and beside it
 // the place of the open page, under a banner without a network, or "Deze pagina bestaat niet" for a page closed to you.
-// What stands in that place has the site's panel's measures (SiteFrame) at every screen width: the same page margin
-// from the screen's edges, and the same width in the same place. On a desktop the menu stands right beside it on its
+// What stands in that place has the site's panel's measures (SiteFrame): the same page margin from the top and the
+// sides of the screen, on a desktop from its foot too, and the same width in the same place. On a desktop the menu stands right beside it on its
 // left, a page margin away; on a screen too narrow for both, the place moves right and then narrows, and the menu stays
 // at the screen's edge. base.scss works out where the menu starts (--dashboard-menu-start), so the bell's panel opens
 // beside it too. With no bar above it, the place runs from the top. The page brings its own white panel (DashboardPage
@@ -11,8 +11,10 @@
 // one too. The place itself has the colorset of the page colour (Crème), so what stands on it beside the white panel
 // (that header, the offline banner) reads its roles. The frame stands still and only that place scrolls, at every
 // width, so the menu on a desktop and the top bar and the tab bar at the bottom on a phone and a tablet stay in place;
-// the place runs to the screen's edges, with the page margin inside it, so the wheel or a finger on the margin beside
-// the panel scrolls the page too. It hands the open page's
+// the place runs to the screen's sides, with the page margin inside it, so the wheel or a finger on the margin beside
+// the panel scrolls the page too. Below the desktop width it ends a little above the tab bar, also when the page's
+// buttons make that bar a row taller (--tab-bar-room in base.scss): the white panel shows there with round corners
+// wherever the page is scrolled, and reaches that far on a short page. It hands the open page's
 // header the place at the top of the tab bar for its buttons (useTabBarSlot). Behind the top of that place, on the page
 // colour, stand a field of gold dots and DAC's logo, faint, at the right, fading out downwards: they belong to the frame,
 // not to a page, so they stay where they are while one page gives way to the next. Until the dashboard knows who
