@@ -1,7 +1,7 @@
 // MessageConversation is an open conversation in "Berichten": on top its subject and the address it is with, whose click
 // shows the member who has it, whether a form was answered, the button to archive it and a ⋯ menu; under it all its
-// mails, each open, with what they sent on the left in white (a form of the site as a card of its questions, a mail with
-// HTML as its sender made it, MailHtml) and what DAC sent on the right in yellow, with who wrote it, where it went, its
+// mails, each open, as cards without a line: what they sent on the left (a form of the site as a card of its questions, a
+// mail with HTML as its sender made it, MailHtml) and what DAC sent on the right, with who wrote it, where it went, its
 // formatting, closing and files, how far sending got and a way to send a refused one again; and the field to answer
 // always at the bottom (MessageComposer). Below the desktop width it is a page of its own, with the way back to the list,
 // the button and the ⋯ menu above it. "Formulieren" and "Mail" both show their conversations with it.
@@ -384,7 +384,6 @@ const ConversationResend = ({ answerId }: ConversationResendProps) => {
 			icon="rotate"
 			iconPosition="start"
 			variant="outline"
-			size="compact"
 			isPending={resendAnswer.isPending}
 			onClick={() => resendAnswer.mutate(answerId)}
 		/>
@@ -419,8 +418,8 @@ const ConversationProblem = ({ item }: ConversationProblemProps) => {
 	}
 
 	return (
-		<div className="message-conversation-problem">
-			<p className={classNames('body is-caption message-conversation-reason', `is-${item.state}`)}>{reason}</p>
+		<div className={classNames('message-conversation-problem', `is-${item.state}`)}>
+			<p className="body is-caption message-conversation-reason">{reason}</p>
 			{item.state === 'failed' && item.answerId !== undefined && <ConversationResend answerId={item.answerId} />}
 		</div>
 	);
@@ -562,7 +561,7 @@ type ConversationMailsProps = {
 	isMailboxShort: boolean;
 };
 
-// The mails, oldest first, each open: what they sent on the left in white, what DAC sent on the right in yellow.
+// The mails, oldest first, each open: what they sent on the left, what DAC sent on the right.
 const ConversationMails = ({
 	items,
 	isMailboxShort,

@@ -162,9 +162,10 @@ const ConsPage = () => {
 						if (all.length === 0) {
 							return (
 								<EmptyState
-									amelia="peeking"
+									icon="ticket"
+									size="page"
 									title="Nog geen conventies"
-									text="Maak er een voor elke con waar DAC heen gaat."
+									text="Maak er een voor elke con waar DAC heen gaat. Bestaande cons onder Evenementen hang je er daarna aan als editie."
 								/>
 							);
 						}

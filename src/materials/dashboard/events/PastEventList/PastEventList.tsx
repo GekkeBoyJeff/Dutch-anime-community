@@ -1,5 +1,5 @@
 // PastEventList is the events that have been, under "Geweest", as short rows, with a button for more where there is
-// more; from a tablet up the list stands in a line-drawn box.
+// more.
 
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -10,7 +10,7 @@ import type { EventListItem } from '@/materials/dashboard/EventList/EventList';
 export type PastEventListProps = {
 	// The events that have been, newest first.
 	items: EventListItem[];
-	// A button beside "Geweest", such as "Alles uit 2026": its words, icon and click; it looks outline and small.
+	// A button beside "Geweest", such as "Alles uit 2026": its words, icon and click; it is drawn as words only.
 	// Defaults to none.
 	action?: ButtonProps;
 };
@@ -28,7 +28,7 @@ const PastEventList = ({
 			/>
 			{action && (
 				<Button
-					variant="outline"
+					variant="text"
 					{...action}
 				/>
 			)}
