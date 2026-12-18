@@ -9,8 +9,8 @@ import { formatNotified, formatToTell } from '@/lib/events/formatNotified';
 import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
+import Chip from '@/materials/components/Chip/Chip';
 import RosterPanel from '@/materials/dashboard/events/RosterPanel/RosterPanel';
-import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 
 // What ticking someone does: 'plan' puts them in the block, 'ask' asks them whether they can.
@@ -221,10 +221,10 @@ const BlockPanel = ({
 					<p className="body is-small block-panel-title">Er staan nu</p>
 					<div className="block-panel-chips">
 						{standing.map((person) => (
-							<PersonChip
+							<Chip
 								key={person.id}
-								name={getFirstName(person.name)}
-								avatarUrl={person.avatarUrl}
+								avatar={{ src: person.avatarUrl }}
+								value={getFirstName(person.name)}
 								onRemove={onRemove && (() => onRemove(person))}
 							/>
 						))}

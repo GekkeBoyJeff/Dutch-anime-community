@@ -12,14 +12,15 @@ import type { SurveyResultsPart } from '@/lib/surveys/buildSurveyUrls';
 import { describeSurveyAnswers, describeSurveyFilters, listSurveyQuestionChoices } from '@/lib/surveys/describeSurveyCondition';
 import { describeSurveyCounts } from '@/lib/surveys/describeSurveyCounts';
 import { describeFillMode, FILL_MODES } from '@/lib/surveys/fillModes';
+import { getSurveyKindTone } from '@/lib/surveys/getSurveyKindTone';
 import { getSurveyQuestionTitle, listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
 import type { StoredSurveyPage, SurveyCondition } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
+import Chip from '@/materials/components/Chip/Chip';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Popover from '@/materials/components/Popover/Popover';
 import AnswerBars from '@/materials/dashboard/AnswerBars/AnswerBars';
@@ -29,7 +30,6 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import SurveyPageList from '@/materials/dashboard/surveys/SurveyPageList/SurveyPageList';
-import SurveyQuestionNumber from '@/materials/dashboard/surveys/SurveyQuestionNumber/SurveyQuestionNumber';
 import SurveyResultCard, { isWideSurveyResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import SurveyResultPageHead from '@/materials/dashboard/surveys/SurveyResultPageHead/SurveyResultPageHead';
@@ -256,30 +256,21 @@ const SurveyResultsBar = ({
 					const number = questionNumbers.get(filter.questionKey);
 
 					return asked && (
-						<span
+						<Chip
 							key={filter.questionKey}
-							className="survey-results-chip"
-						>
-							{number !== undefined && (
-								<SurveyQuestionNumber
-									value={number}
-									kind={asked.kind}
-								/>
-							)}
-							{number === undefined && <Icon name="branch" />}
-							<span className="survey-results-chip-question">{getSurveyQuestionTitle(asked)}</span>
-							<span>
-								{'is '}
-								<strong className="survey-results-chip-answer">{describeSurveyAnswers(asked, filter.values)}</strong>
-							</span>
-							<Button
-								variant="text"
-								size="compact"
-								icon="close"
-								ariaLabel={`Filter op ${getSurveyQuestionTitle(asked)} weghalen`}
-								onClick={() => onRemoveFilter(filter)}
-							/>
-						</span>
+							icon={number === undefined ? 'branch' : undefined}
+							mark={number === undefined
+								? undefined
+								: {
+									value: number,
+									tone: getSurveyKindTone(asked.kind),
+									shape: 'square',
+								}}
+							value={getSurveyQuestionTitle(asked)}
+							sub={`is ${describeSurveyAnswers(asked, filter.values)}`}
+							tone="dark"
+							onRemove={() => onRemoveFilter(filter)}
+						/>
 					);
 				})}
 				<SurveyFilterPopover

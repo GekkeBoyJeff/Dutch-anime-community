@@ -14,10 +14,10 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
+import Chip from '@/materials/components/Chip/Chip';
 import Modal from '@/materials/components/Modal/Modal';
 import type { PickedStaff } from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog';
 import AddStaffDialog from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog';
-import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import NumberField from '@/materials/forms/NumberField/NumberField';
@@ -508,10 +508,10 @@ const ConStaffSection = ({
 				/>
 				<div className="con-planning-staff">
 					{value.staff.map((person, index) => (
-						<PersonChip
+						<Chip
 							key={person.id ?? `new-${person.memberId ?? person.name}`}
-							name={getFirstName(person.name)}
-							avatarUrl={person.avatarUrl}
+							avatar={{ src: person.avatarUrl }}
+							value={getFirstName(person.name)}
 							onRemove={() => onChange({ staff: value.staff.filter((_, staffIndex) => staffIndex !== index) })}
 						/>
 					))}

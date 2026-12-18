@@ -16,6 +16,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
+import Chip from '@/materials/components/Chip/Chip';
 import Popover from '@/materials/components/Popover/Popover';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
@@ -172,17 +173,12 @@ const FilterMenu = ({
 			{isChosen && (
 				<div className="filter-menu-chosen">
 					{chosenItems.map((item) => (
-						<Interactive
+						<Chip
 							key={item.value}
-							className="filter-menu-chip"
-							ariaLabel={`${getChoiceText(item)} niet meer filteren`}
-							onClick={() => onValueChange(value.filter((chosen) => chosen !== item.value))}
-						>
-							{item.chip ?? getChoiceText(item)}
-							<span className="filter-menu-chip-remove">
-								<Icon name="close" />
-							</span>
-						</Interactive>
+							value={item.chip ?? getChoiceText(item)}
+							tone="dark"
+							onRemove={() => onValueChange(value.filter((chosen) => chosen !== item.value))}
+						/>
 					))}
 					<Button
 						variant="text-underline"

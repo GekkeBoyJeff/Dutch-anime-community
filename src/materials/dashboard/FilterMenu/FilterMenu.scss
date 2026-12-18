@@ -49,29 +49,6 @@
 		gap: spacing(s);
 		@include type(small);
 
-		.filter-menu-chip {
-			display: inline-flex;
-			align-items: center;
-			gap: spacing(s);
-			padding-block: spacing(xs);
-			padding-inline: spacing(m) spacing(xs);
-			border-radius: $rounded-full;
-			background-color: $selected;
-			color: $on-selected;
-			@include type(small);
-			font-weight: $weight-medium;
-
-			@include press;
-
-			.filter-menu-chip-remove {
-				display: inline-flex;
-				padding: spacing(xs);
-				border-radius: $rounded-full;
-				background-color: color-mix(in srgb, $on-selected 16%, transparent);
-				@include type-size(caption);
-			}
-		}
-
 		> .button {
 			margin-inline-start: spacing(xs);
 		}

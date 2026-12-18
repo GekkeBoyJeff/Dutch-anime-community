@@ -1,15 +1,9 @@
 // SurveyQuestionNumber is the number of a question in a survey, in the colour of its kind: butter for a score, sage for
 // an open question and lilac for the other kinds, so the kinds stand apart at a glance.
 
+import { getSurveyKindTone } from '@/lib/surveys/getSurveyKindTone';
 import type { SurveyQuestionKind } from '@/lib/surveys/surveyPages';
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
-
-// The colours of the kinds that stand apart; every other kind is lilac.
-const KIND_TONES: Partial<Record<SurveyQuestionKind, IconMarkTone>> = {
-	rating: 'yellow',
-	open: 'green',
-};
 
 export type SurveyQuestionNumberProps = {
 	// The question's number in the survey, from 1.
@@ -25,7 +19,7 @@ const SurveyQuestionNumber = ({
 	<IconMark
 		value={value}
 		size="xs"
-		tone={KIND_TONES[kind] ?? 'purple'}
+		tone={getSurveyKindTone(kind)}
 		shape="square"
 	/>
 );

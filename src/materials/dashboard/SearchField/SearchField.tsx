@@ -20,6 +20,7 @@ import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import MarkedText from '@/materials/basics/MarkedText/MarkedText';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
+import Chip from '@/materials/components/Chip/Chip';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
 // One thing it found.
@@ -185,17 +186,12 @@ const SearchField = ({
 					<div className="search-field-box">
 						<Icon name="search" />
 						{chip && (
-							<span className="body is-small search-field-chip">
-								<Icon name={chip.icon} />
-								<span className="search-field-chip-value">{chip.value}</span>
-								<Interactive
-									className="search-field-chip-remove"
-									ariaLabel={`${chip.value} niet meer zoeken`}
-									onClick={chip.onRemove}
-								>
-									<Icon name="close" />
-								</Interactive>
-							</span>
+							<Chip
+								icon={chip.icon}
+								value={chip.value}
+								tone="dark"
+								onRemove={chip.onRemove}
+							/>
 						)}
 						{results && (
 							<Autocomplete.Input
