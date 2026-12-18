@@ -3,12 +3,13 @@
 
 import { useState } from 'react';
 
-import { classNames } from '@/lib/classNames';
 import type { PageChange } from '@/lib/content/pageChanges';
 import { findVersionChanges } from '@/lib/content/pageChanges';
 import type { PageBlock, PageSettings } from '@/lib/content/pageVersion';
 import { formatDate } from '@/lib/formatDates';
-import Interactive from '@/materials/basics/Interactive/Interactive';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
+import type { IconName } from '@/materials/basics/Icon/Icon';
+import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import PageDiff from '@/materials/dashboard/content/PageDiff/PageDiff';
 import PageEditorPanel from '@/materials/dashboard/content/PageEditorPanel/PageEditorPanel';
 
@@ -93,7 +94,9 @@ type PageVersionItemProps = {
 	what: string;
 	// Every change, shown under "Alles wat veranderde".
 	changes: PageChange[];
-	// Whether it is on the site now, or the draft on top: its dot is yellow.
+	// The icon in its circle: a pencil for the draft, a globe for what was live.
+	icon: IconName;
+	// Whether it is on the site now, or the draft on top: its circle is yellow.
 	isNow: boolean;
 	// Whether its changes are open.
 	isOpen: boolean;
@@ -103,41 +106,45 @@ type PageVersionItemProps = {
 	onRestore?: () => void;
 };
 
-// One version on the line: a dot, when, whose and what it changed, a link that opens every change, and "Terugzetten".
+// One version on the line: when, whose and what it changed, a button that opens every change, and "Terugzetten".
 const PageVersionItem = ({
 	when,
 	who,
 	what,
 	changes,
+	icon,
 	isNow,
 	isOpen,
 	onToggle,
 	onRestore,
 }: PageVersionItemProps) => {
+	const actions: ButtonProps[] = [{
+		variant: 'outline',
+		value: isOpen ? 'Minder' : 'Alles wat veranderde',
+		ariaExpanded: isOpen,
+		onClick: onToggle,
+	}];
+
+	if (onRestore) {
+		actions.push({
+			variant: 'outline',
+			value: 'Terugzetten',
+			ariaLabel: `Versie van ${when} terugzetten`,
+			onClick: onRestore,
+		});
+	}
+
 	return (
-		<li className={classNames('page-version-list-item', isNow && 'is-now')}>
-			<span className="page-version-list-dot" />
-			<span className="page-version-list-text">
-				<span className="body page-version-list-when">{when}</span>
-				<span className="body is-small">{who}</span>
-				<span className="body is-small">{what}</span>
-				<Interactive
-					value={isOpen ? 'Minder' : 'Alles wat veranderde'}
-					ariaExpanded={isOpen}
-					onClick={onToggle}
-				/>
-				{isOpen && (
-					<PageDiff items={changes} />
-				)}
-			</span>
-			{onRestore && (
-				<Interactive
-					value="Terugzetten"
-					ariaLabel={`Versie van ${when} terugzetten`}
-					onClick={onRestore}
-				/>
-			)}
-		</li>
+		<TimelineItem
+			icon={icon}
+			tone={isNow ? 'yellow' : 'muted'}
+			title={when}
+			sub={who}
+			text={what}
+			actions={actions}
+		>
+			{isOpen && <PageDiff items={changes} />}
+		</TimelineItem>
 	);
 };
 
@@ -164,15 +171,15 @@ const PageVersionList = ({
 			note={items.length > 0
 				? `Terugzetten maakt een nieuw concept van die versie. Het gaat pas live als ${developerName} het goedkeurt.`
 				: 'Deze pagina was nog nooit live.'}
-			className="page-version-list"
 		>
-			<ol className="page-version-list-line">
+			<ol className="page-version-list">
 				{draftAuthor && (
 					<PageVersionItem
 						when="Nu"
 						who={`Concept van ${draftAuthor}`}
 						what={summarizeChanges(changes)}
 						changes={changes}
+						icon="edit"
 						isNow
 						isOpen={openKey === 'now'}
 						onToggle={handleToggle('now')}
@@ -191,6 +198,7 @@ const PageVersionList = ({
 							who={`Live · goedgekeurd door ${version.approverName}`}
 							what={previous ? summarizeChanges(versionChanges) : 'De pagina gemaakt'}
 							changes={versionChanges}
+							icon="globe"
 							isNow={index === 0 && !draftAuthor}
 							isOpen={openKey === key}
 							onToggle={handleToggle(key)}

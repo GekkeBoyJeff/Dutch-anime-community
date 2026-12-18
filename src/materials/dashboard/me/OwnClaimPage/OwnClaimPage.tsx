@@ -9,14 +9,15 @@ import { useSearchParams } from 'next/navigation';
 
 import { ownClaimQuery } from '@/data/me/ownClaims';
 import { useDashboard } from '@/hooks/useDashboard';
+import { animateListRows } from '@/lib/animateListRows';
 import { formatEuros } from '@/lib/formatEuros';
 import { buildClaimAgainUrl, OWN_CLAIMS_URL } from '@/lib/me/buildOwnUrls';
 import { buildClaimSteps } from '@/lib/money/buildClaimSteps';
 import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
+import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
-import Timeline from '@/materials/dashboard/Timeline/Timeline';
 import type { Tables } from '@/types/database.types';
 
 // The header: "Declaratie" until the claim has loaded, or when it is not the member's own; then its amount, what it was
@@ -64,12 +65,17 @@ const OwnClaimPage = () => {
 							title="Status"
 							className="own-claim-status"
 						>
-							<Timeline
-								items={buildClaimSteps(loaded.claim, loaded.people, {
+							<ol ref={animateListRows}>
+								{buildClaimSteps(loaded.claim, loaded.people, {
 									kind: 'own',
 									treasurerName: loaded.treasurerName,
-								})}
-							/>
+								}).map(({ key, ...step }) => (
+									<TimelineItem
+										key={key}
+										{...step}
+									/>
+								))}
+							</ol>
 						</Card>
 
 						{loaded.claim.status === 'rejected' && (

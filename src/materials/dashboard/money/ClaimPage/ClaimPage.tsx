@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { claimQuery, useApproveClaim, usePayClaims, useRejectClaim } from '@/data/money/claims';
 import type { MoneyClaim } from '@/data/money/claims';
 import { useDashboard } from '@/hooks/useDashboard';
+import { animateListRows } from '@/lib/animateListRows';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { getFirstName } from '@/lib/members/getFirstName';
@@ -22,6 +23,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
+import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -29,7 +31,6 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import ClaimReceiptCard from '@/materials/dashboard/money/ClaimReceiptCard/ClaimReceiptCard';
 import RejectClaimDialog from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
 import type { ClaimRejection } from '@/materials/dashboard/money/RejectClaimDialog/RejectClaimDialog';
-import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
 // The header: "Declaratie" until the claim has loaded, or when it does not exist; then its amount, what it was for and
 // who claimed it, and its step.
@@ -234,12 +235,17 @@ const ClaimPage = () => {
 										variant="outline"
 										title="Stappen"
 									>
-										<Timeline
-											items={buildClaimSteps(claimData.claim, claimData.people, {
+										<ol ref={animateListRows}>
+											{buildClaimSteps(claimData.claim, claimData.people, {
 												kind: 'money',
 												memberId: own.id,
-											})}
-										/>
+											}).map(({ key, ...step }) => (
+												<TimelineItem
+													key={key}
+													{...step}
+												/>
+											))}
+										</ol>
 									</Card>
 								</div>
 							</Column>

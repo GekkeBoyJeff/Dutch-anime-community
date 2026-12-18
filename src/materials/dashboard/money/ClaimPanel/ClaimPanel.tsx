@@ -3,6 +3,7 @@
 
 import type { MoneyClaim } from '@/data/money/claims';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
+import { animateListRows } from '@/lib/animateListRows';
 import { formatEuros } from '@/lib/formatEuros';
 import { buildClaimSteps } from '@/lib/money/buildClaimSteps';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
@@ -12,9 +13,9 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
+import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import ClaimReceipt from '@/materials/dashboard/money/ClaimReceipt/ClaimReceipt';
-import Timeline from '@/materials/dashboard/Timeline/Timeline';
 
 export type ClaimPanelProps = {
 	// The open claim chosen in the list.
@@ -76,12 +77,17 @@ const ClaimPanel = ({
 					},
 				]}
 			/>
-			<Timeline
-				items={buildClaimSteps(claim, people, {
+			<ol ref={animateListRows}>
+				{buildClaimSteps(claim, people, {
 					kind: 'money',
 					memberId: viewerMemberId,
-				})}
-			/>
+				}).map(({ key, ...step }) => (
+					<TimelineItem
+						key={key}
+						{...step}
+					/>
+				))}
+			</ol>
 			{isOwn && (
 				<Hint
 					icon="lock"
