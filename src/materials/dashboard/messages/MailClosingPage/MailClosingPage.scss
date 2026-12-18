@@ -175,8 +175,7 @@
 		padding: spacing(l);
 		border-radius: $card-radius;
 		background-color: $page;
-		background-image: radial-gradient(color-mix(in srgb, #{$color} 6%, transparent) 1px, transparent 1px);
-		background-size: 1.125rem 1.125rem;
+		@include dot-grid(color-mix(in srgb, #{$color} 6%, transparent), 1.125rem);
 
 		@include bp(tablet) {
 			padding: spacing(xl);
