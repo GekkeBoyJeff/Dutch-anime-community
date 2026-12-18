@@ -47,6 +47,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: spacing(s);
+		@include type(small);
 
 		.filter-menu-chip {
 			display: inline-flex;
@@ -71,13 +72,8 @@
 			}
 		}
 
-		.filter-menu-clear {
+		> .button {
 			margin-inline-start: spacing(xs);
-			color: $color-secondary;
-			@include type(small);
-			font-weight: $weight-medium;
-			text-decoration: underline;
-			text-underline-offset: 0.1875rem;
 		}
 	}
 }
@@ -115,13 +111,6 @@
 		margin-block-start: spacing(xs);
 		padding: spacing(s) spacing(m) spacing(xs);
 		border-block-start: $line solid $border;
-
-		.filter-menu-clear {
-			color: $color-secondary;
-			@include type(small);
-			font-weight: $weight-medium;
-			text-decoration: underline;
-			text-underline-offset: 0.1875rem;
-		}
+		@include type(small);
 	}
 }
