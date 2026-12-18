@@ -1,5 +1,5 @@
-// PlannedEvents is "Op de planning" on a member's Start, on the page colour under the greeting: the coming events as
-// cards in a row you swipe or step through, with "Alles" to every event, or, with nothing planned, one card that says a
+// PlannedEvents is "Op de planning" on Start, on the page colour under the greeting: the coming events as cards in a
+// row you swipe or step through, with "Alles" to every event, or, with nothing planned, one card that says a
 // notification follows and leads to the events the member went to.
 
 import { EVENTS_URL, OWN_SIGNUPS_URL } from '@/lib/events/buildEventUrls';
@@ -11,7 +11,7 @@ import type { EventCardProps } from '@/materials/components/EventCard/EventCard'
 import Swiper from '@/materials/components/Swiper/Swiper';
 
 export type PlannedEventsProps = {
-	// The coming events, the member's own first, then by date.
+	// The coming events: a member's own first, then by date; the event team's by date.
 	items: EventCardProps[];
 };
 

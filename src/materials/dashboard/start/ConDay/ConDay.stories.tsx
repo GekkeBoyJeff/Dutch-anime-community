@@ -1,8 +1,8 @@
-// Storybook stories for ConDay: "Start" on a con day for someone on the staff whose shift is on now, with the con on
-// top, "Jouw shift" and today's roster (Default); the same at a con that is an edition of a convention, with "Goed om te
-// weten" under the shift (AtConvention); the same day for the event team, with the numbers, what to arrange and the plan
-// of the day (EventTeam); and the end of the viewer's day, with what goes home and what they did (DayDone).
-// The con day is today, so the times are counted from the moment the story opens.
+// Storybook stories for ConDay: "Start" on a con day for someone on the staff whose shift is on now, with their shift
+// and today as a calendar (Default); the same at a con that is an edition of a convention, with "Goed om te weten" under
+// the shift (AtConvention); the same day for the event team, with what to arrange and the day (EventTeam); and the end of
+// the viewer's day, with their shift that is over and what goes home (DayDone). The con day is today, so the times are
+// counted from the moment the story opens, its blocks on whole hours.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -15,6 +15,8 @@ import ConDay from './ConDay';
 
 const HOUR = 60 * 60 * 1000;
 const NOW = Date.now();
+// The whole hour the blocks are counted from.
+const HOUR_NOW = Math.floor(NOW / HOUR) * HOUR;
 
 // Today as the database writes a day ("2026-12-11").
 const TODAY = getDutchDay(new Date(NOW));
@@ -70,8 +72,8 @@ export const TODAY_DAY: ConEditionDay = {
 		{
 			id: 301,
 			dayId: 31,
-			startsAt: new Date(NOW - 3 * HOUR),
-			endsAt: new Date(NOW - HOUR),
+			startsAt: new Date(HOUR_NOW - 3 * HOUR),
+			endsAt: new Date(HOUR_NOW - HOUR),
 			staffIds: [12, 13],
 			hasStarted: true,
 			isOver: true,
@@ -79,8 +81,8 @@ export const TODAY_DAY: ConEditionDay = {
 		{
 			id: 302,
 			dayId: 31,
-			startsAt: new Date(NOW - HOUR),
-			endsAt: new Date(NOW + HOUR),
+			startsAt: new Date(HOUR_NOW - HOUR),
+			endsAt: new Date(HOUR_NOW + HOUR),
 			staffIds: [11, 12],
 			hasStarted: true,
 			isOver: false,
@@ -88,8 +90,8 @@ export const TODAY_DAY: ConEditionDay = {
 		{
 			id: 303,
 			dayId: 31,
-			startsAt: new Date(NOW + HOUR),
-			endsAt: new Date(NOW + 3 * HOUR),
+			startsAt: new Date(HOUR_NOW + HOUR),
+			endsAt: new Date(HOUR_NOW + 3 * HOUR),
 			staffIds: [13],
 			hasStarted: false,
 			isOver: false,
@@ -100,8 +102,8 @@ export const TODAY_DAY: ConEditionDay = {
 // The viewer's shift: the block on now.
 export const OWN_SHIFT: OwnShift = {
 	day: TODAY_DAY,
-	startsAt: new Date(NOW - HOUR),
-	endsAt: new Date(NOW + HOUR),
+	startsAt: new Date(HOUR_NOW - HOUR),
+	endsAt: new Date(HOUR_NOW + HOUR),
 };
 
 // The same day with the viewer only in the block that is over: their day is done.
@@ -130,6 +132,17 @@ export const CON_TODAY: LoadedConEdition = {
 		ticket_url: null,
 	},
 	days: [TODAY_DAY],
+	programme: [
+		{
+			id: 61,
+			event_id: 3,
+			starts_at: new Date(HOUR_NOW + HOUR).toISOString(),
+			duration_minutes: 45,
+			title: 'Anime Music Quiz',
+			note: 'Bij de stand',
+			host_member_id: null,
+		},
+	],
 	staff: [
 		{
 			id: 11,
@@ -199,7 +212,7 @@ const meta: Meta<typeof ConDay> = {
 		dashboard: true,
 		docs: {
 			description: {
-				component: '"Start" on a con day, for someone on the con\'s staff: the shift is the page. On top the con and how far the day is; under it the viewer\'s shift and today\'s roster, or for the event team the numbers, what to arrange and the plan of the day. Once the viewer\'s own day is done: what goes home with them and what they did.',
+				component: '"Start" on a con day under the greeting: for someone on the con\'s staff their shift with who stands with them, then the day as a calendar; once their day is done, the shift that is over with what goes home, and the next one. The event team sees what to arrange today, then the day.',
 			},
 			story: {
 				inline: false,
@@ -210,12 +223,6 @@ const meta: Meta<typeof ConDay> = {
 	args: {
 		edition: CON_TODAY,
 		today: TODAY_DAY,
-		scans: {
-			scanned: 214,
-			firstTime: 37,
-			scannedByMe: 18,
-			firstTimeByMe: 4,
-		},
 		canEditEvents: false,
 		isPhone: false,
 		now: new Date(NOW),

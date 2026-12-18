@@ -246,7 +246,7 @@
 		align-items: center;
 		gap: spacing(s);
 		margin-block-end: var(--page-margin);
-		padding: spacing(s) spacing(xs);
+		padding: spacing(s) calc(#{page-margin(right)} + #{spacing(xs)}) spacing(s) calc(#{page-margin(left)} + #{spacing(xs)});
 		background-color: $background;
 
 		@include bp(desktop) {

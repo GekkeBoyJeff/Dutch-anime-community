@@ -2765,16 +2765,6 @@ export type Database = {
         }[]
       }
       count_staff: { Args: { target_event?: number }; Returns: number }
-      create_convention_edition: {
-        Args: {
-          edition_name: string
-          edition_slug: string
-          first_day: string
-          last_day: string
-          source_edition: number
-        }
-        Returns: number
-      }
       decide_withdrawal: {
         Args: { remove: boolean; target_withdrawal: number }
         Returns: undefined

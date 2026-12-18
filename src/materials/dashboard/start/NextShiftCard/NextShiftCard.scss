@@ -1,22 +1,35 @@
 .next-shift-card {
 	display: flex;
 	flex-direction: column;
-	gap: spacing(s);
-	padding: $card-padding;
-	border-radius: $card-radius;
+	gap: spacing(m);
 
-	.next-shift-card-label {
-		color: $status-warning-text;
-		font-weight: $weight-medium;
+	> .title {
+		@include bp(desktop, true) {
+			display: none;
+		}
 	}
 
-	.next-shift-card-actions {
+	.next-shift-card-surface {
 		display: flex;
+		flex: 1;
+		flex-direction: column;
 		gap: spacing(s);
-		margin-block-start: spacing(m);
+		padding: $card-padding;
+		border-radius: $card-radius;
 
-		.button {
-			flex: 1;
+		.next-shift-card-label {
+			color: $status-warning-text;
+			font-weight: $weight-medium;
+		}
+
+		.next-shift-card-actions {
+			display: flex;
+			gap: spacing(s);
+			margin-block-start: spacing(m);
+
+			.button {
+				flex: 1;
+			}
 		}
 	}
 }

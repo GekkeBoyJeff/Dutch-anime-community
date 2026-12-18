@@ -141,8 +141,6 @@ const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenCon
 
 		remaining.push({
 			key: 'survey',
-			icon: 'list',
-			tone: 'plain',
 			title: 'Enquête',
 			sub: numbers.isSurveyOpen
 				? `Loopt tot ${formatDate(survey.closes_on, 'weekdayShortDay')}`
@@ -152,8 +150,6 @@ const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenCon
 	} else if (survey && canEditContent) {
 		remaining.push({
 			key: 'survey',
-			icon: 'list',
-			tone: 'plain',
 			title: 'Enquête',
 			sub: 'Concept · nog niet verstuurd',
 			url: buildSurveyEditorUrl(survey.id),
@@ -161,8 +157,6 @@ const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenCon
 	} else if (canEditContent) {
 		remaining.push({
 			key: 'new-survey',
-			icon: 'list',
-			tone: 'plain',
 			title: 'Een enquête?',
 			sub: 'Niet verplicht · een kopie van de vorige of leeg',
 			onClick: onOpenSurvey,
@@ -171,8 +165,6 @@ const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenCon
 
 	remaining.push({
 		key: 'claims',
-		icon: 'file',
-		tone: 'plain',
 		title: 'Declaraties',
 		sub: openClaimCount > 0
 			? `${openClaimCount} open bij ${numbers.treasurer ?? 'de penningmeester'}`
@@ -184,8 +176,6 @@ const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenCon
 	if (canOpenContent) {
 		remaining.push({
 			key: 'photos',
-			icon: 'image',
-			tone: 'plain',
 			title: 'Foto\'s',
 			sub: 'Voor de bedankpost van de redactie',
 			url: MEDIA_URL,

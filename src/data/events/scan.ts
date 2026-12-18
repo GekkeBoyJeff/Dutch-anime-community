@@ -12,7 +12,7 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
-import type { TodayScans } from '@/materials/dashboard/start/ConDay/ConDay';
+import type { TodayScans } from '@/materials/dashboard/start/ConDayNumbers/ConDayNumbers';
 import type { Database } from '@/types/database.types';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -143,32 +143,28 @@ export const badgeScanQuery = (eventId: number | undefined) => queryOptions({
 });
 
 // head: true only counts, without reading the rows.
-const loadTodayScans = async (dayId: number, ownMemberId: number): Promise<TodayScans> => {
+const loadTodayScans = async (dayId: number): Promise<TodayScans> => {
 	const supabase = getSupabase();
 	const countScans = () => supabase.from('scans').select('id', {
 		count: 'exact',
 		head: true,
 	}).eq('day_id', dayId);
-	const [scanned, firstTime, scannedByMe, firstTimeByMe] = await Promise.all([
+	const [scanned, firstTime] = await Promise.all([
 		countScans().throwOnError(),
 		countScans().eq('is_first_visit', true).throwOnError(),
-		countScans().eq('scanned_by', ownMemberId).throwOnError(),
-		countScans().eq('scanned_by', ownMemberId).eq('is_first_visit', true).throwOnError(),
 	]);
 
 	return {
 		scanned: scanned.count ?? 0,
 		firstTime: firstTime.count ?? 0,
-		scannedByMe: scannedByMe.count ?? 0,
-		firstTimeByMe: firstTimeByMe.count ?? 0,
 	};
 };
 
-// How many cards were scanned on a con day and how many of them for the first time, in all and by the member themselves
-// (scanned_by), for the hero and "Jij vandaag" on "Start" on that day.
-export const todayScansQuery = (dayId: number, ownMemberId: number) => queryOptions({
+// How many cards were scanned on a con day and how many of them for the first time, for the event team's numbers on
+// "Start" on that day.
+export const todayScansQuery = (dayId: number) => queryOptions({
 	queryKey: ['events', 'day-scans', dayId],
-	queryFn: () => loadTodayScans(dayId, ownMemberId),
+	queryFn: () => loadTodayScans(dayId),
 });
 
 // Who a scan counts, at which event: the visitor whose card's code was read, or one found by name.

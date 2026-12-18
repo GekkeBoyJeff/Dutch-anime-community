@@ -6,14 +6,8 @@
 		flex-direction: column;
 		gap: spacing(l);
 
-		.own-blocks-actions {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(s);
-
-			@include bp(tablet) {
-				flex-direction: row;
-			}
+		> .segmented-control {
+			align-self: flex-start;
 		}
 	}
 }

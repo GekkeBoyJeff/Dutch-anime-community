@@ -107,7 +107,8 @@ export type ConPlanningProps = {
 	onValueChange: (value: ConDraft) => void;
 };
 
-const BLOCK_LENGTHS = [
+// The lengths a block of the roster can have, to choose from.
+export const BLOCK_LENGTHS = [
 	{
 		value: '60',
 		label: '1 uur',

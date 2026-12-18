@@ -1,19 +1,13 @@
 // The editions of a convention: what the system counts of each (its staff, the members scanned there and its costs), for
-// the tab "Edities" and the card "Vorige keer", linking cons that are already under Evenementen to a convention, and
-// making its next edition ("Nieuwe editie"). The staff, the scans and the costs are not Cons' to read, so whoever has
-// Cons gets the numbers through convention_edition_numbers(); linking and making an edition are the event team's (RLS
-// on events and con_editions).
+// the tab "Edities" and the card "Vorige keer", and linking cons that are already under Evenementen to a convention. The
+// staff, the scans and the costs are not Cons' to read, so whoever has Cons gets the numbers through
+// convention_edition_numbers(); linking is the event team's (RLS on con_editions).
 
 import type { ConventionEdition } from '@/data/cons/conventions';
-import { insertUnderFreeSlug } from '@/data/events/eventDraft';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import type { UnlinkedConEdition } from '@/materials/dashboard/cons/LinkConEditionsDialog/LinkConEditionsDialog';
-import type {
-	LatestConventionEdition,
-	NewConventionEditionDraft,
-} from '@/materials/dashboard/cons/NewConventionEditionDialog/NewConventionEditionDialog';
 
 // What the system counts of one edition.
 export type EditionNumbers = {
@@ -84,58 +78,5 @@ export const useLinkConEditions = () => useSave({
 	},
 	success: ({ eventIds }) => (eventIds.length === 1 ? '1 editie gekoppeld.' : `${eventIds.length} edities gekoppeld.`),
 	failure: 'Koppelen lukte niet.',
-	refresh: [['cons'], ['events']],
-});
-
-// What "Nieuwe editie" takes over from the latest edition, with its name, for the dialog. Loaded when the button is
-// pressed, so the dialog does not change while it is open; create_convention_edition() takes over the same edition.
-export const loadLatestConventionEdition = async (edition: ConventionEdition): Promise<LatestConventionEdition> => {
-	const { data } = await getSupabase()
-		.from('con_editions')
-		.select('stand, staff_entrance, ticket_url, block_minutes, min_per_block, max_per_block')
-		.eq('event_id', edition.eventId)
-		.single()
-		.throwOnError();
-
-	return {
-		eventId: edition.eventId,
-		name: edition.name,
-		stand: data.stand ?? undefined,
-		staffEntrance: data.staff_entrance ?? undefined,
-		ticketUrl: data.ticket_url ?? undefined,
-		blockMinutes: data.block_minutes,
-		minPerBlock: data.min_per_block,
-		maxPerBlock: data.max_per_block,
-	};
-};
-
-// The edition "Nieuwe editie" takes over from, and what was typed for the new one.
-type ConventionEditionCreation = {
-	source: LatestConventionEdition;
-	draft: NewConventionEditionDraft;
-};
-
-// "Nieuwe editie" on a convention: create_convention_edition() makes the edition as a draft of the source's convention
-// under Evenementen, with its days, their blocks and what it takes over from the source, under the first free address
-// on the site. A source without days has no opening hours to take over, which the toast says. Returns the edition's
-// event id, to open its plan form.
-export const useCreateConventionEdition = () => useSave({
-	save: ({ source, draft }: ConventionEditionCreation) => insertUnderFreeSlug(draft.name, async (slug) => {
-		const { data } = await getSupabase()
-			.rpc('create_convention_edition', {
-				source_edition: source.eventId,
-				edition_name: draft.name.trim(),
-				edition_slug: slug,
-				first_day: draft.firstDay,
-				last_day: draft.lastDay,
-			})
-			.throwOnError();
-
-		return data;
-	}),
-	success: ({ draft }) => `${draft.name.trim()} staat als concept onder Evenementen.`,
-	failure: (error, { source }) => (error.message.startsWith('create_convention_edition: the source edition has no days')
-		? `${source.name} heeft geen dagen, dus geen openingstijden om over te nemen. Geef die editie eerst dagen onder Evenementen.`
-		: 'Maken lukte niet. Probeer het opnieuw.'),
 	refresh: [['cons'], ['events']],
 });
