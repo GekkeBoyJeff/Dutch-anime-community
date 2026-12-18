@@ -4,11 +4,10 @@
 
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
-import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
-import Tag from '@/materials/basics/Tag/Tag';
 import type { PreviewDevice } from '@/materials/dashboard/content/SitePreview/SitePreview';
 import SitePreview, { DEVICE_SIZES } from '@/materials/dashboard/content/SitePreview/SitePreview';
+import PreviewBar from '@/materials/dashboard/PreviewBar/PreviewBar';
 
 export type PreviewScreenProps = {
 	// The preview page of the site: /voorbeeld/?post=<id>.
@@ -55,29 +54,18 @@ const PreviewScreen = ({
 			aria-label={`Voorbeeld van ${title}`}
 			data-colorset="secondary"
 		>
-			<div
-				className="preview-screen-bar"
-				data-colorset="white"
-			>
-				<Tag
-					value="Voorbeeld · nog niet live"
-					tone="yellow"
-					isPill
-				/>
-				<div className="preview-screen-actions">
-					<Button
-						variant="outline"
-						value="Terug naar bewerken"
-						icon="arrow-left"
-						onClick={onClose}
-					/>
-					{action && (
-						<Button
-							{...action}
-						/>
-					)}
-				</div>
-			</div>
+			<PreviewBar
+				text="Voorbeeld · nog niet live"
+				actions={[
+					{
+						variant: 'outline',
+						icon: 'arrow-left',
+						value: 'Terug naar bewerken',
+						onClick: onClose,
+					},
+					...(action ? [action] : []),
+				]}
+			/>
 			<div className="preview-screen-screens">
 				{SCREENS.map((screen) => (
 					<div

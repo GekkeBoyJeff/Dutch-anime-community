@@ -12,23 +12,6 @@
 		max(#{spacing(m)}, env(safe-area-inset-left));
 	background-color: $background;
 
-	.preview-screen-bar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: spacing(m) spacing(l);
-		padding: spacing(m) spacing(l);
-		border-radius: $card-radius;
-		background-color: $background;
-
-		.preview-screen-actions {
-			display: flex;
-			flex-wrap: wrap;
-			gap: spacing(s);
-			margin-inline-start: auto;
-		}
-	}
-
 	.preview-screen-screens {
 		display: flex;
 		flex: 1 1 auto;

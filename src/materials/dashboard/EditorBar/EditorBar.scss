@@ -1,0 +1,131 @@
+.editor-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: spacing(m);
+	padding-block: spacing(m);
+
+	@include bp(desktop, true) {
+		@media (max-height: $short-screen-height) {
+			padding-block: spacing(xs);
+		}
+	}
+
+	.editor-bar-status {
+		overflow: hidden;
+		color: $color-secondary;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		animation: editor-bar-appear $speed $ease;
+	}
+
+	.editor-bar-start {
+		display: flex;
+		flex: 1 1 0;
+		align-items: center;
+		gap: spacing(m);
+		min-inline-size: 0;
+
+		> .button {
+			flex: none;
+		}
+
+		.editor-bar-name {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			min-inline-size: 0;
+
+			.title {
+				max-inline-size: 100%;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.editor-bar-status {
+				max-inline-size: 100%;
+
+				@include bp(desktop) {
+					display: none;
+				}
+			}
+		}
+	}
+
+	.editor-bar-end {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: flex-end;
+		gap: spacing(s);
+
+		@include bp(desktop) {
+			flex: 1 1 0;
+		}
+
+		> .editor-bar-status {
+			flex: none;
+			margin-inline-end: spacing(s);
+
+			@include bp(desktop, true) {
+				display: none;
+			}
+		}
+
+		.editor-bar-tool {
+			@include bp(desktop, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+		}
+
+		.editor-bar-menu {
+			@include bp(desktop) {
+				display: none;
+			}
+		}
+
+		.editor-bar-actions {
+			display: flex;
+			gap: spacing(s);
+
+			@include bp(desktop, true) {
+				--button-padding-inline: #{spacing(m)};
+
+				position: fixed;
+				inset-inline: 0;
+				inset-block-end: 0;
+				z-index: $z-base;
+				flex-wrap: wrap;
+				padding:
+					spacing(m)
+					max(#{spacing(m)}, env(safe-area-inset-right))
+					max(#{spacing(m)}, env(safe-area-inset-bottom))
+					max(#{spacing(m)}, env(safe-area-inset-left));
+				background-color: $background;
+
+				> * {
+					flex: 1 1 auto;
+				}
+
+				@media (max-height: $short-screen-height) {
+					position: static;
+					padding: 0;
+					background-color: transparent;
+
+					> * {
+						flex: none;
+					}
+				}
+			}
+		}
+	}
+}
+
+@keyframes editor-bar-appear {
+	from {
+		opacity: 0;
+	}
+}

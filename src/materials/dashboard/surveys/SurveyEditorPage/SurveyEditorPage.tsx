@@ -28,16 +28,13 @@ import { describeFillModes } from '@/lib/surveys/fillModes';
 import { findSurveyProblems, isSurveyRuleProblem } from '@/lib/surveys/findSurveyProblems';
 import type { SurveyProblem } from '@/lib/surveys/findSurveyProblems';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
-import Button from '@/materials/basics/Button/Button';
-import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
-import Menu from '@/materials/components/Menu/Menu';
+import EditorBar from '@/materials/dashboard/EditorBar/EditorBar';
 import SendSurveyDialog from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
 import type { SendSurveyAudience } from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
 import SurveyCanvas from '@/materials/dashboard/surveys/SurveyCanvas/SurveyCanvas';
@@ -51,17 +48,11 @@ import type { Enums, Tables } from '@/types/database.types';
 // through (the next change tries again).
 type SurveySaveState = 'saved' | 'saving' | 'failed';
 
-// The words and icon of each, beside the title.
-const SAVE_STATES: Record<SurveySaveState, { value: string; icon?: IconName }> = {
-	saved: {
-		value: 'Opgeslagen',
-		icon: 'check',
-	},
-	saving: { value: 'Opslaan…' },
-	failed: {
-		value: 'Niet opgeslagen',
-		icon: 'warning',
-	},
+// What the bar says of each.
+const SAVE_STATES: Record<SurveySaveState, string> = {
+	saved: 'Concept · opgeslagen',
+	saving: 'Concept · opslaan…',
+	failed: 'Concept · niet opgeslagen',
 };
 
 // What stops the draft from being sent, for the bar: how many rules no longer hold when only rules do ("1 regel klopt
@@ -113,9 +104,8 @@ type SurveyEditorBarProps = {
 	onSend: () => void;
 };
 
-// The bar on top: back to the surveys, the title as the page's heading with "Concept" and whether it is saved, what
-// stops the draft from being sent, and the steps. Below the desktop width the steps stand at the bottom of the screen,
-// and a ⋯ menu holds undo and redo, which the canvas has in its own bar.
+// The bar on top: back to the surveys, the title and whether it is saved, or what stops the draft from being sent, and
+// the steps. Below the desktop width a ⋯ menu holds undo and redo, which the canvas has in its own bar.
 const SurveyEditorBar = ({
 	title,
 	saveState,
@@ -128,83 +118,57 @@ const SurveyEditorBar = ({
 	onWalkThrough,
 	onSend,
 }: SurveyEditorBarProps) => {
-	const saved = SAVE_STATES[saveState];
+	const actions: ButtonProps[] = [{
+		variant: 'outline',
+		icon: 'play',
+		value: 'Doorlopen',
+		onClick: onWalkThrough,
+	}];
+
+	if (canEdit) {
+		actions.push({
+			value: 'Versturen',
+			disabled: problem !== undefined,
+			onClick: onSend,
+		});
+	}
 
 	return (
-		<header
+		<div
 			className="survey-editor-bar"
 			data-colorset="white"
 		>
-			<Button
-				variant="outline"
-				icon="arrow-left"
-				value="Enquêtes"
-				url={SURVEYS_URL}
+			<EditorBar
+				backUrl={SURVEYS_URL}
+				backLabel="Terug naar de enquêtes"
+				title={title}
+				status={canEdit ? SAVE_STATES[saveState] : 'Concept'}
+				tag={canEdit && problem
+					? {
+						value: problem,
+						tone: 'red',
+						icon: 'warning',
+					}
+					: undefined}
+				menuItems={canEdit
+					? [
+						{
+							label: 'Ongedaan maken',
+							icon: 'undo',
+							disabled: !canUndo,
+							onClick: onUndo,
+						},
+						{
+							label: 'Opnieuw',
+							icon: 'redo',
+							disabled: !canRedo,
+							onClick: onRedo,
+						},
+					]
+					: undefined}
+				actions={actions}
 			/>
-			<div className="survey-editor-bar-title">
-				<Title
-					value={title}
-					size={4}
-					element="h1"
-				/>
-				<Tag
-					value="Concept"
-					isPill
-				/>
-				{canEdit && (
-					<span className="body is-small survey-editor-bar-saved">
-						{saved.icon && (
-							<Icon name={saved.icon} />
-						)}
-						{saved.value}
-					</span>
-				)}
-			</div>
-			{canEdit && problem && (
-				<Tag
-					value={problem}
-					tone="red"
-					icon="warning"
-					isPill
-				/>
-			)}
-			{canEdit && (
-				<span className="survey-editor-bar-more">
-					<Menu
-						items={[
-							{
-								label: 'Ongedaan maken',
-								icon: 'undo',
-								disabled: !canUndo,
-								onClick: onUndo,
-							},
-							{
-								label: 'Opnieuw',
-								icon: 'redo',
-								disabled: !canRedo,
-								onClick: onRedo,
-							},
-						]}
-					/>
-				</span>
-			)}
-			<div className="survey-editor-bar-steps">
-				<Button
-					variant="outline"
-					icon="play"
-					value="Doorlopen"
-					onClick={onWalkThrough}
-				/>
-				{canEdit && (
-					<Button
-						className="survey-editor-bar-send"
-						value="Versturen"
-						disabled={problem !== undefined}
-						onClick={onSend}
-					/>
-				)}
-			</div>
-		</header>
+		</div>
 	);
 };
 

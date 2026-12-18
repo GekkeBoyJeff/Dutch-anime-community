@@ -12,32 +12,11 @@
 		padding: max(#{spacing(l)}, env(safe-area-inset-top)) spacing(l) spacing(xl);
 	}
 
-	.survey-walkthrough-bar {
-		position: relative;
-		z-index: $z-base;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: spacing(s);
-		padding: max(#{spacing(m)}, env(safe-area-inset-top)) spacing(l) spacing(m);
-		background-color: $background;
-		box-shadow: 0 $line 0 $border;
-
-		.survey-walkthrough-note {
-			flex: 1 1 100%;
-			font-weight: $weight-medium;
-
-			@include bp(tablet) {
-				flex: none;
-				margin-inline-end: spacing(xs);
-			}
-		}
-
-		@include bp(tablet) {
-			flex-wrap: nowrap;
-			padding: spacing(xs) spacing(xs) spacing(xs) spacing(l);
-			border-radius: $rounded-full;
-			box-shadow: none;
+	.preview-bar {
+		@include bp(tablet, true) {
+			padding-block-start: max(#{spacing(m)}, env(safe-area-inset-top));
+			border-radius: 0;
+			box-shadow: 0 $line 0 $border;
 		}
 	}
 
