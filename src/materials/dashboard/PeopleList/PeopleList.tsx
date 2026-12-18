@@ -33,6 +33,9 @@ export type PeopleListItem = {
 	value?: string;
 	// An icon at the very end of the row, such as 'chevron-right' for a row that opens. Defaults to none.
 	trailingIcon?: IconName;
+	// Whether this is the row just added, such as the visitor counted last: it stands out on a light green fill.
+	// Defaults to false.
+	isNew?: boolean;
 };
 
 export type PeopleListProps = {
@@ -45,7 +48,7 @@ const PeopleList = ({ items }: PeopleListProps) => (
 		{items.map((person) => (
 			<li
 				key={person.key}
-				className={classNames('people-list-item', person.url && 'has-link')}
+				className={classNames('people-list-item', person.url && 'has-link', person.isNew && 'is-new')}
 			>
 				<Avatar
 					src={person.avatar?.src}

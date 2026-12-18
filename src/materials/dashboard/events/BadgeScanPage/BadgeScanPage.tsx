@@ -3,17 +3,18 @@
 // BadgeScanPage is "Kaart scannen", at /dashboard/evenementen/scannen/: the camera over the whole screen, for whoever
 // may use Apps, for a con's own staff and for the event team at a meetup, on the day of a con or a meetup. Opened from
 // Apps it counts for the con of today, else the meetup of today; from an event's page (?id=) for that event. Every card
-// it reads counts a visit, once per event: a bar under the frame says for a few seconds what the scan did while the
-// camera reads on, and tapping a counted bar shows the visitor's whole card. "Vandaag" lists the day's visitors: beside
-// the camera on a laptop, under it on a tablet, as a second tab on a phone. A visitor whose card will not scan is found
-// by their username. Without internet a scan waits in the tab and counts as soon as it is back.
+// it reads counts a visit, once per event: a bar over the top of the frame says for a few seconds what the scan did
+// while the camera reads on, and tapping a counted bar shows the visitor's whole card. A visit counted by mistake is
+// taken back with "Ongedaan", on the bar, on the whole card or on the newest row of "Vandaag". "Vandaag" lists the day's
+// visitors: beside the camera on a laptop, under it on a tablet, as a second tab on a phone. A visitor whose card will
+// not scan is found by their username. Without internet a scan waits in the tab and counts as soon as it is back.
 
-import { onlineManager, useMutationState, useQuery } from '@tanstack/react-query';
+import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { badgeScanQuery, isUnknownCard, SCAN_MUTATION_KEY, useScanVisitor } from '@/data/events/scan';
-import type { BadgeScanEvent, EventScan, ScanResult } from '@/data/events/scan';
+import { badgeScanQuery, isUnknownCard, useDropWaitingScan, useScanVisitor, useUndoVisit, useWaitingScans } from '@/data/events/scan';
+import type { BadgeScanEvent, EventScan, ScanResult, ScanVisitor } from '@/data/events/scan';
 import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useCameraPermission } from '@/hooks/useCameraPermission';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -40,6 +41,7 @@ import type { MemberCardRank } from '@/materials/components/MemberCard/MemberCar
 import CameraScreen from '@/materials/dashboard/CameraScreen/CameraScreen';
 import ScanVisitorDialog from '@/materials/dashboard/events/ScanVisitorDialog/ScanVisitorDialog';
 import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
+import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Viewfinder from '@/materials/dashboard/Viewfinder/Viewfinder';
 import type { ViewfinderTone } from '@/materials/dashboard/Viewfinder/Viewfinder';
@@ -57,43 +59,62 @@ const NOTICE_SHOWN_MS = 5000;
 // The code behind a card's QR: the member's card_token, a UUID.
 const CARD_CODE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// The bar's words for a notice without a visitor: its icon, its title, its line and its colour.
-const NOTICE_TEXTS = {
-	'waiting': {
-		icon: 'clock',
-		title: '+1 bezoek',
-		text: 'Telt mee zodra er weer internet is.',
-		tone: 'good',
-	},
+// What the bar after a scan says, and what the frame's corners show: a visitor's scan with the event it counted at, a
+// scan that waits for the internet, a visit taken back (with the visitor's name, unknown for a card scanned offline), or
+// what went wrong without a visitor.
+type ScanNotice =
+	| { kind: 'result'; result: ScanResult; event: BadgeScanEvent }
+	| { kind: 'waiting'; visitor: ScanVisitor }
+	| { kind: 'undone'; name?: string }
+	| { kind: keyof typeof PROBLEM_TEXTS };
+
+// The colour of the bar, which also rings the visitor's face: green when a visit counts, red when it went wrong or the
+// visitor is banned, yellow when it did not count again or waits for the internet, purple when there is no event to
+// count at, grey for a visit taken back.
+type ScanBarTone = 'good' | 'red' | 'yellow' | 'purple' | 'grey';
+
+// What the bar shows for one notice: the visitor's face or an icon, its two lines, and its colour and that of the
+// frame's corners.
+type ScanBarContent = {
+	photoUrl?: string;
+	icon?: IconName;
+	title: string;
+	text: string;
+	tone: ScanBarTone;
+	frameTone: ViewfinderTone;
+};
+
+// The bar's words when nothing was counted and there is no visitor to show.
+const PROBLEM_TEXTS = {
 	'no-event': {
 		icon: 'info',
 		title: 'DAC-kaart · telt niet mee',
-		text: 'Vandaag is er geen evenement.',
-		tone: 'yellow',
+		text: 'Vandaag is er geen evenement. Bezoeken tellen alleen op een evenement.',
+		tone: 'purple',
+		frameTone: 'yellow',
 	},
 	'not-a-card': {
 		icon: 'error',
 		title: 'Dit is geen DAC-kaart',
 		text: 'Vraag naar de QR-code in de app of op papier.',
 		tone: 'red',
+		frameTone: 'red',
 	},
 	'unknown-card': {
 		icon: 'error',
 		title: 'Deze kaart kennen we niet',
 		text: 'Misschien is hij vernieuwd. Zoek de bezoeker op hun gebruikersnaam.',
 		tone: 'red',
+		frameTone: 'red',
 	},
 	'failed': {
 		icon: 'error',
 		title: 'Scannen lukte niet',
 		text: 'Houd de kaart nog een keer in het kader.',
 		tone: 'red',
+		frameTone: 'red',
 	},
-} satisfies Record<string, { icon: IconName; title: string; text: string; tone: ViewfinderTone }>;
-
-// What the last scan did, as the bar under the frame says it: the scan's answer with the event it counted at, or what
-// went wrong without one.
-type ScanNotice = { result: ScanResult; event: BadgeScanEvent } | { kind: keyof typeof NOTICE_TEXTS };
+} satisfies Record<string, { icon: IconName; title: string; text: string; tone: ScanBarTone; frameTone: ViewfinderTone }>;
 
 // The scanner's words that differ by the kind of event: the event in a sentence, what a visitor's visits are (a meetup
 // has no stand), and who may scan there.
@@ -110,18 +131,81 @@ const KIND_TEXTS: Record<BadgeScanEvent['kind'], { thisEvent: string; visits: st
 	},
 };
 
-// The colour of the frame's corners and of the bar for what the last scan did: green when it counts, red when there was
-// nothing to count, yellow while looking or when it did not count again.
-const getScanTone = (notice?: ScanNotice): ViewfinderTone => {
-	if (!notice) {
-		return 'yellow';
+// The line under a counted visitor's name: how often they came, or for a banned member that they are banned and that
+// the visit counts anyway.
+const getCountedText = (result: ScanResult, event: BadgeScanEvent): string => {
+	if (!result.is_banned) {
+		return `${result.visits}e ${KIND_TEXTS[event.kind].visits}`;
 	}
 
-	if ('result' in notice) {
-		return notice.result.is_counted ? 'good' : 'yellow';
+	const since = result.banned_since ? `Gebannen sinds ${formatDate(result.banned_since, 'day')}.` : 'Gebannen.';
+
+	return `${since} Het bezoek telt mee; je hoeft niets te doen.`;
+};
+
+// What the bar shows for a scan with a visitor: "+1 bezoek" with how often they came, or when they were counted at this
+// event before.
+const getResultBar = (result: ScanResult, event: BadgeScanEvent): ScanBarContent => {
+	const photoUrl = result.photo_url ?? undefined;
+
+	if (!result.is_counted) {
+		return {
+			photoUrl,
+			title: `Al gescand op ${KIND_TEXTS[event.kind].thisEvent} · ${result.name}`,
+			text: `${formatDate(result.scanned_at, 'weekday')} om ${formatDate(result.scanned_at, 'time')}. Een kaart telt één keer per evenement.`,
+			tone: 'yellow',
+			frameTone: 'yellow',
+		};
 	}
 
-	return NOTICE_TEXTS[notice.kind].tone;
+	return {
+		photoUrl,
+		title: `+1 bezoek · ${result.name}`,
+		text: getCountedText(result, event),
+		tone: result.is_banned ? 'red' : 'good',
+		frameTone: 'good',
+	};
+};
+
+// What the bar shows for any notice.
+const getScanBar = (notice: ScanNotice): ScanBarContent => {
+	if (notice.kind === 'result') {
+		return getResultBar(notice.result, notice.event);
+	}
+
+	if (notice.kind === 'waiting') {
+		return {
+			icon: 'clock',
+			title: '+1 bezoek',
+			text: 'Telt mee zodra er weer internet is.',
+			tone: 'yellow',
+			frameTone: 'good',
+		};
+	}
+
+	if (notice.kind === 'undone') {
+		return {
+			icon: 'undo',
+			title: notice.name ? `Bezoek van ${notice.name} teruggedraaid` : 'Bezoek teruggedraaid',
+			text: 'Het bezoek telt niet mee. Scan de kaart opnieuw om te tellen.',
+			tone: 'grey',
+			frameTone: 'yellow',
+		};
+	}
+
+	return PROBLEM_TEXTS[notice.kind];
+};
+
+// The line under the frame: the next card once a visitor's card was read, else how to hold a card. A laptop's camera
+// is not where the frame is drawn, so there the next card is held "voor de camera".
+const getHint = (notice: ScanNotice | undefined, isFilledByCamera: boolean): string => {
+	const isCardRead = notice?.kind === 'result' || notice?.kind === 'waiting';
+
+	if (!isCardRead) {
+		return 'Houd de QR-code van de kaart in het kader';
+	}
+
+	return isFilledByCamera ? 'Houd de volgende kaart in het kader' : 'Houd de volgende kaart voor de camera';
 };
 
 type ScanBarProps = {
@@ -131,54 +215,55 @@ type ScanBarProps = {
 	isShown: boolean;
 	// Opens the visitor's whole card, for a scan with a visitor.
 	onOpen: (result: ScanResult) => void;
+	// Takes back the visit the bar is about ("Ongedaan"). Defaults to none: there is nothing to take back.
+	onUndo?: () => void;
+	// Whether the visit is being taken back.
+	isUndoPending: boolean;
 };
 
-// The bar under the frame after a scan: the visitor with "+1 bezoek" or when they were counted at this event, or what
-// went wrong. A bar with a visitor opens their whole card.
+// The bar over the top of the frame after a scan: the visitor with "+1 bezoek" or when they were counted at this event,
+// a scan waiting for the internet, a visit taken back, or what went wrong. A visit that counted is taken back with
+// "Ongedaan"; tapping the rest of a bar with a visitor opens their whole card.
 const ScanBar = ({
 	notice,
 	isShown,
 	onOpen,
+	onUndo,
+	isUndoPending,
 }: ScanBarProps) => {
-	const className = classNames('badge-scan-bar', `is-${getScanTone(notice)}`, !isShown && 'is-invisible');
-
-	if ('result' in notice) {
-		const { result, event } = notice;
-		const title = result.is_counted ? `+1 bezoek · ${result.name}` : `Al gescand op ${KIND_TEXTS[event.kind].thisEvent} · ${result.name}`;
-		const text = result.is_counted
-			? `${result.visits}e ${KIND_TEXTS[event.kind].visits}`
-			: `${formatDate(result.scanned_at, 'weekday')} om ${formatDate(result.scanned_at, 'time')}. Een kaart telt één keer per evenement.`;
-
-		return (
-			<Interactive
-				ariaLabel={`${title}. Bekijk de hele kaart`}
-				onClick={() => onOpen(result)}
-				className={className}
-				data-colorset="white"
-			>
-				<Avatar src={result.photo_url ?? undefined} />
-				<span className="badge-scan-bar-text">
-					<span className="body is-small is-strong">{title}</span>
-					<span className="body is-small badge-scan-bar-line">{text}</span>
-				</span>
-			</Interactive>
-		);
-	}
-
-	const { icon, title, text } = NOTICE_TEXTS[notice.kind];
+	const bar = getScanBar(notice);
 
 	return (
 		<div
-			className={className}
+			className={classNames('badge-scan-bar', `is-${bar.tone}`, !isShown && 'is-invisible')}
 			data-colorset="white"
 		>
-			<span className="badge-scan-bar-icon">
-				<Icon name={icon} />
-			</span>
+			{bar.icon ? (
+				<span className="badge-scan-bar-icon">
+					<Icon name={bar.icon} />
+				</span>
+			) : <Avatar src={bar.photoUrl} />}
 			<span className="badge-scan-bar-text">
-				<span className="body is-small is-strong">{title}</span>
-				<span className="body is-small badge-scan-bar-line">{text}</span>
+				<span className="body is-small is-strong">
+					{notice.kind === 'result' ? (
+						<Interactive
+							ariaLabel={`${bar.title}. Bekijk de hele kaart`}
+							onClick={() => onOpen(notice.result)}
+							value={bar.title}
+						/>
+					) : bar.title}
+				</span>
+				<span className="body is-small badge-scan-bar-line">{bar.text}</span>
 			</span>
+			{onUndo && (
+				<Button
+					value="Ongedaan"
+					variant="secondary"
+					size="compact"
+					isPending={isUndoPending}
+					onClick={onUndo}
+				/>
+			)}
 		</div>
 	);
 };
@@ -190,14 +275,21 @@ type ScanResultSheetProps = {
 	event: BadgeScanEvent;
 	// Called by "Verder scannen": the sheet closes.
 	onNext: () => void;
+	// Called by "Ongedaan maken", for a visit that counted now: the visit is taken back.
+	onUndo: () => void;
+	// Whether the visit is being taken back.
+	isUndoPending: boolean;
 };
 
 // The visitor's whole card under the camera, from the bar: "+1 bezoek" or when they were counted at this event, when
-// it counted, and for a banned member that they are banned (the visit counts anyway).
+// it counted, and for a banned member that they are banned (the visit counts anyway). A visit that counted now can be
+// taken back from here.
 const ScanResultSheet = ({
 	result,
 	event,
 	onNext,
+	onUndo,
+	isUndoPending,
 }: ScanResultSheetProps) => (
 	<section
 		className="badge-scan-sheet"
@@ -237,12 +329,25 @@ const ScanResultSheet = ({
 				value={`${result.banned_since ? `Gebannen sinds ${formatDate(result.banned_since, 'day')}. ` : ''}Het bezoek telt gewoon mee; je hoeft niets te doen.`}
 			/>
 		)}
-		<Button
-			value="Verder scannen"
-			icon="scan-line"
-			isWide
-			onClick={onNext}
-		/>
+		<div className="badge-scan-sheet-actions">
+			<Button
+				value="Verder scannen"
+				icon="scan-line"
+				isWide
+				onClick={onNext}
+			/>
+			{result.is_counted && (
+				<Button
+					value="Ongedaan maken"
+					icon="undo"
+					iconPosition="start"
+					variant="outline"
+					isWide
+					isPending={isUndoPending}
+					onClick={onUndo}
+				/>
+			)}
+		</div>
 	</section>
 );
 
@@ -324,18 +429,58 @@ type TodayListProps = {
 	query: string;
 	// Called with what is typed in the search.
 	onQueryChange: (query: string) => void;
+	// Takes back the newest visit of today ("Ongedaan" on its row).
+	onUndo: (scan: EventScan) => void;
+	// Whether the newest visit is being taken back.
+	isUndoPending: boolean;
 };
 
-// "Vandaag": the day's visitors, newest first, with how many came today and at the whole event, and a search.
+// "Vandaag": the day's visitors, newest first, with how many came today and at the whole event, and a search. The
+// newest visit can be taken back on its row.
 const TodayList = ({
 	event,
 	scans,
 	eventCount,
 	query,
 	onQueryChange,
+	onUndo,
+	isUndoPending,
 }: TodayListProps) => {
+	const newestScan = scans[0];
 	const foundScans = scans.filter((scan) => matchesSearch([scan.name, scan.handle], query));
 	const emptyText = query.trim() ? 'Niemand gevonden.' : 'Nog niemand gescand vandaag.';
+
+	// A visitor's row: "+1", or on the newest, which stands out, "Ongedaan".
+	const toRow = (scan: EventScan): PeopleListItem => {
+		const row = {
+			key: String(scan.member_id),
+			avatar: { src: scan.photo_url ?? undefined },
+			name: scan.name,
+			sub: scan.handle ? `@${scan.handle} · ${formatDate(scan.scanned_at, 'time')}` : formatDate(scan.scanned_at, 'time'),
+		};
+
+		if (scan !== newestScan) {
+			return {
+				...row,
+				tag: {
+					value: '+1',
+					tone: 'good',
+					isPill: true,
+				},
+			};
+		}
+
+		return {
+			...row,
+			isNew: true,
+			actions: [{
+				value: 'Ongedaan',
+				variant: 'secondary',
+				isPending: isUndoPending,
+				onClick: () => onUndo(scan),
+			}],
+		};
+	};
 
 	return (
 		<>
@@ -354,21 +499,7 @@ const TodayList = ({
 				aria-label="Zoek een bezoeker van vandaag"
 				onChange={(change) => onQueryChange(change.target.value)}
 			/>
-			{foundScans.length > 0 ? (
-				<PeopleList
-					items={foundScans.map((scan) => ({
-						key: String(scan.member_id),
-						avatar: { src: scan.photo_url ?? undefined },
-						name: scan.name,
-						sub: scan.handle ? `@${scan.handle} · ${formatDate(scan.scanned_at, 'time')}` : formatDate(scan.scanned_at, 'time'),
-						tag: {
-							value: '+1',
-							tone: 'good',
-							isPill: true,
-						},
-					}))}
-				/>
-			) : <p className="body is-small badge-scan-today-empty">{emptyText}</p>}
+			{foundScans.length > 0 ? <PeopleList items={foundScans.map(toRow)} /> : <p className="body is-small badge-scan-today-empty">{emptyText}</p>}
 		</>
 	);
 };
@@ -383,12 +514,9 @@ const BadgeScanPage = () => {
 	const event = scanner.data?.event;
 	const canScan = scanner.data?.canScan === true;
 	const scanVisitor = useScanVisitor();
-	const waitingCount = useMutationState({
-		filters: {
-			mutationKey: SCAN_MUTATION_KEY,
-			predicate: (mutation) => mutation.state.isPaused,
-		},
-	}).length;
+	const waitingScans = useWaitingScans();
+	const dropWaitingScan = useDropWaitingScan();
+	const undoVisit = useUndoVisit();
 	const permission = useCameraPermission();
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const isFilledByCamera = useMediaQuery(BELOW_DESKTOP_QUERY);
@@ -430,8 +558,8 @@ const BadgeScanPage = () => {
 	const isReading = isCameraOn && !openResult && !isSearchOpen && !(isPhone && tab === 'today');
 	const [wasReading, setWasReading] = useState(isReading);
 	const todayScans = (scanner.data?.scans ?? []).filter((scan) => scan.scanned_on === event?.day);
-	const tone = getScanTone(notice);
-	const hint = tone === 'good' ? 'Houd de volgende kaart in het kader' : 'Houd de QR-code van de kaart in het kader';
+	const frameTone = notice ? getScanBar(notice).frameTone : 'yellow';
+	const hint = getHint(notice, isFilledByCamera);
 
 	// The bar leaves as soon as the camera stops reading: what it said belongs to the scan before. Setting state during
 	// the render, when the value changed, is React's way to follow a new value without an extra effect.
@@ -467,20 +595,23 @@ const BadgeScanPage = () => {
 			return;
 		}
 
+		const scan: ScanVisitor = {
+			eventId: event.id,
+			...visitor,
+		};
+
 		if (!onlineManager.isOnline()) {
-			showNotice({ kind: 'waiting' });
-			scanVisitor.mutate({
-				eventId: event.id,
-				...visitor,
+			showNotice({
+				kind: 'waiting',
+				visitor: scan,
 			});
+			scanVisitor.mutate(scan);
 			return;
 		}
 
-		scanVisitor.mutate({
-			eventId: event.id,
-			...visitor,
-		}, {
+		scanVisitor.mutate(scan, {
 			onSuccess: (result) => showNotice({
+				kind: 'result',
 				result,
 				event,
 			}),
@@ -514,6 +645,42 @@ const BadgeScanPage = () => {
 		count({ memberId });
 	};
 
+	// Takes back a visit that counted today, from the bar, the whole card or its row in "Vandaag", and says so in the bar.
+	const undo = (visit: { memberId: number; name: string }) => {
+		if (!event) {
+			return;
+		}
+
+		undoVisit.mutate({
+			eventId: event.id,
+			memberId: visit.memberId,
+		}, {
+			onSuccess: () => {
+				setOpenResult(undefined);
+				showNotice({
+					kind: 'undone',
+					name: visit.name,
+				});
+			},
+		});
+	};
+
+	// "Ongedaan" on the bar: a scan that still waits for the internet is not sent; a counted visit is taken back.
+	const handleUndoBar = () => {
+		if (notice?.kind === 'waiting') {
+			dropWaitingScan(notice.visitor);
+			showNotice({ kind: 'undone' });
+			return;
+		}
+
+		if (notice?.kind === 'result') {
+			undo({
+				memberId: notice.result.member_id,
+				name: notice.result.name,
+			});
+		}
+	};
+
 	// Back to where the scanner was opened from. Opened straight from a link, there is no page to go back to: a meetup's
 	// page for a meetup's scanner, the con's roster for a con's, Apps otherwise.
 	const handleClose = () => {
@@ -534,9 +701,9 @@ const BadgeScanPage = () => {
 	// which shows the counts itself. While the event of today loads it keeps its row in the bar.
 	let pill: TagProps = { value: 'Geen evenement vandaag' };
 
-	if (waitingCount > 0) {
+	if (waitingScans.length > 0) {
 		pill = {
-			value: `Geen internet · ${waitingCount} wachten`,
+			value: `Geen internet · ${waitingScans.length} wachten`,
 			tone: 'yellow',
 		};
 	} else if (scanner.isPending) {
@@ -550,9 +717,15 @@ const BadgeScanPage = () => {
 		};
 	}
 
-	// The faces of the last visitors counted, under the hint once a card has counted.
+	// The faces of the last visitors counted, under the hint once a card has counted; from a tablet up "Vandaag" stands
+	// beside or under the camera, so they are not needed there.
 	const recentFaces = todayScans.slice(0, RECENT_FACES).map((scan) => ({ src: scan.photo_url ?? undefined }));
-	const isJustCounted = notice !== undefined && 'result' in notice && notice.result.is_counted;
+	const isJustCounted = notice?.kind === 'result' && notice.result.is_counted;
+	// The visitor whose visit is being taken back, so only their "Ongedaan" turns.
+	const undoingMemberId = undoVisit.isPending ? undoVisit.variables.memberId : null;
+	// A visit that counted now can be taken back from the bar, and a scan made offline while it still waits; once sent,
+	// what it answers is the bar of the next scan.
+	const canUndoBar = isJustCounted || (notice?.kind === 'waiting' && waitingScans.includes(notice.visitor));
 
 	return (
 		<CameraScreen
@@ -592,7 +765,7 @@ const BadgeScanPage = () => {
 								videoRef={videoRef}
 								hint={hint}
 								icon={isCameraExpected ? undefined : cameraIcon}
-								tone={tone}
+								tone={frameTone}
 							>
 								<CameraHelp
 									isBlocked={isBlocked}
@@ -600,7 +773,7 @@ const BadgeScanPage = () => {
 									onSearch={() => setIsSearchOpen(true)}
 								/>
 							</Viewfinder>
-							{isJustCounted && recentFaces.length > 0 && (
+							{isPhone && isJustCounted && recentFaces.length > 0 && (
 								<AvatarStack
 									items={recentFaces}
 									value="Net gescand"
@@ -616,6 +789,8 @@ const BadgeScanPage = () => {
 										notice={notice}
 										isShown={isNoticeShown}
 										onOpen={setOpenResult}
+										onUndo={canUndoBar ? handleUndoBar : undefined}
+										isUndoPending={notice.kind === 'result' && notice.result.member_id === undoingMemberId}
 									/>
 								)}
 							</div>
@@ -632,6 +807,11 @@ const BadgeScanPage = () => {
 										eventCount={scanner.data?.scans.length ?? 0}
 										query={query}
 										onQueryChange={setQuery}
+										onUndo={(scan) => undo({
+											memberId: scan.member_id,
+											name: scan.name,
+										})}
+										isUndoPending={todayScans[0]?.member_id === undoingMemberId}
 									/>
 								)}
 							</section>
@@ -666,6 +846,11 @@ const BadgeScanPage = () => {
 					result={openResult}
 					event={event}
 					onNext={() => setOpenResult(undefined)}
+					onUndo={() => undo({
+						memberId: openResult.member_id,
+						name: openResult.name,
+					})}
+					isUndoPending={openResult.member_id === undoingMemberId}
 				/>
 			)}
 

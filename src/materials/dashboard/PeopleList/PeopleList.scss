@@ -12,6 +12,18 @@
 			border-block-start: $line solid $border;
 		}
 
+		&.is-new {
+			margin-inline: calc(-1 * #{spacing(s)});
+			padding-inline: spacing(s);
+			border-radius: $rounded-s;
+			background-color: $status-success;
+
+			&,
+			& + .people-list-item {
+				border-block-start-color: transparent;
+			}
+		}
+
 		&.has-link {
 			position: relative;
 
