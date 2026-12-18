@@ -18,8 +18,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import AnswerBars from '@/materials/dashboard/AnswerBars/AnswerBars';
-import type { AnswerBar } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
 import type { LoadedEvent } from '@/modules/events/data/events';
@@ -31,6 +29,8 @@ import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
 import NextShiftCard from '@/modules/start/components/NextShiftCard/NextShiftCard';
 import type { UpcomingShift } from '@/modules/start/components/NextShiftCard/NextShiftCard';
 import type { LeadersStartData } from '@/modules/start/data/leadersStart';
+import type { AnswerBar } from '@/modules/surveys/components/AnswerBars/AnswerBars';
+import AnswerBars from '@/modules/surveys/components/AnswerBars/AnswerBars';
 import type { MembersWish } from '@/modules/surveys/data/surveys';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 

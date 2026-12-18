@@ -4,7 +4,6 @@
 
 import { useState } from 'react';
 
-import { formatDayTitle } from '@/lib/formatDates';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
@@ -12,6 +11,7 @@ import ProgrammePartFields from '@/modules/events/components/ProgrammePartFields
 import type { ProgrammePartValue } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
 import type { ConEditionDay } from '@/modules/events/data/conEdition';
 import { toProgrammePartValue, useSaveProgrammeItem } from '@/modules/events/data/programme';
+import { formatDayTitle } from '@/modules/events/lib/formatDayTitle';
 import type { Tables } from '@/types/database.types';
 
 // A part nobody filled in yet.

@@ -31,8 +31,8 @@ stored data uses them.
 
 ## Comments
 
-- A file starts with what it is and why it exists, in **at most five lines**. A helper, hook or script has `What:`, `Why:` and
-  `Use:`. What does not fit belongs in a guide in Storybook.
+- A file starts with what it is and why it exists, in a few lines; a new one in **at most five**, and shorten an older one when you
+  work in it. A helper, hook or script has `What:`, `Why:` and `Use:`. What does not fit belongs in a guide in Storybook.
 - A prop gets one line: what it does, and its default. An export of a data file gets one to three sentences.
 - Elsewhere only the why of what is not obvious: security, accessibility, a browser quirk. Nothing that repeats the code or tells
   what changed, and none in the JSX or in SCSS.

@@ -1,6 +1,6 @@
 ---
 name: architecture-reviewer
-description: Reviews a planned or finished change in this project as its architect and lead senior developer — is this the simplest way to build it that fits Next.js (App Router, static export), React 19, Sass and Supabase the way this project uses them, does it keep one place and one source for everything, and does it follow the project's rules — and says honestly what a senior would build instead. Use after writing a plan for a change that adds or moves files, components, routes, rules, workflows or database objects, and before committing such a change. Read-only: it returns findings, it never edits.
+description: Reviews a planned or finished change in this project as its architect and lead senior developer — is this the simplest way to build it that fits Next.js (App Router, static export), React 19, Sass and Supabase the way this project uses them, does it keep one place and one source for everything, and does it follow the project's rules — and says honestly what a senior would build instead. Use after writing a plan for a change across several subjects, to the rules, the workflows or the database, and before committing such a change. Read-only: it returns findings, it never edits.
 tools: Read, Glob, Grep
 ---
 

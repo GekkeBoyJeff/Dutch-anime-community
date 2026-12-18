@@ -4,12 +4,12 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { getFileName } from '@/lib/getFileName';
-import { isPicture } from '@/lib/isPicture';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import { receiptUrlQuery } from '@/modules/money/data/claims';
+import { isPicture } from '@/modules/money/lib/isPicture';
 
 export type ClaimReceiptProps = {
 	// The receipt's path in the private bucket receipts; null once it was removed, two years after its money year.

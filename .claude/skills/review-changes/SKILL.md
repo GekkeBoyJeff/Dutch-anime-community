@@ -1,6 +1,6 @@
 ---
 name: review-changes
-description: Reviews changes against the project's rules and code conventions — collects what changed (the working tree, or a branch against develop), has the architecture-reviewer agent judge how it is built as architect and lead developer, checks every finding, and fixes or reports them. Use before a change that adds or moves files, components, routes, rules, workflows or database objects is called done or committed, when the owner asks to review a change or a branch, or says review, nakijken, "klopt dit volgens de regels", "is dit de schoonste manier".
+description: Reviews changes against the project's rules and code conventions — collects what changed (the working tree, or a branch against develop), has the architecture-reviewer agent judge how it is built as architect and lead developer, checks every finding, and fixes or reports them. Use before a change across several subjects, to the rules, the workflows or the database is committed (not for a change within one subject), when the owner asks to review a change or a branch, or says review, nakijken, "klopt dit volgens de regels", "is dit de schoonste manier".
 argument-hint: "[branch, or what to review]"
 ---
 

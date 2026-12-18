@@ -127,7 +127,8 @@ Never add a `.env.development.local`: Next.js reads it before `.env.local`, so i
 To try things signed in as any rank, use the form "Inloggen als testaccount" on `/login/` (with `LOCAL_DEV=true`):
 Storybook's "For developers › 3. Adding things", "Trying it with data", says how.
 
-**The local database** is only for the database tests and the generated types; the test data lives in the test project.
+**The local database** is for the database tests, the generated types and the route tests (`npm run test:routes`); the test
+data lives in the test project.
 It runs in Docker, here through [Colima](https://github.com/abiosoft/colima), with the
 [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started):
 
@@ -171,7 +172,7 @@ npm run db:types             # src/types/database.types.ts from the local databa
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
 | `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamList …), each named after its form, and `contentBlocks.ts`, the list of them |
-| `src/materials/structures/` | the frame of the site: SiteFrame, Navigation, Footer, Article |
+| `src/materials/structures/` | the frame of the site: SiteFrame, Navigation, Footer |
 | `src/materials/dashboard/` | shapes for any screen of the dashboard, which know no subject: DashboardPage (its frame), DashboardMenu, DataTable, FilterBar …; and `dashboardStyles.ts`, the stylesheets of the dashboard in order |
 | `src/lib/` | plain functions, constants and settings every subject shares: dates, amounts, `dashboardModules.ts` (the dashboard's menu), and every address in `urls/` |
 | `src/hooks/` | React hooks every subject shares, without markup and without loading |
@@ -181,7 +182,7 @@ npm run db:types             # src/types/database.types.ts from the local databa
 | `supabase/migrations/` | the database, one change per file, in date order |
 | `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
 | `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push, starting a deploy) |
-| `.claude/` | the working rules: rules, skills, the reviewer agent, the hooks and the plans (see "Rules" below) |
+| `.claude/` | the working rules: rules, skills, the reviewer agent and the hooks (see "Rules" below) |
 | `.github/` | the workflows (checks and deploys) and the pictures of this README |
 
 Where a file goes follows from what it is and what it is about, never from how many screens use it
@@ -229,7 +230,7 @@ under "For developers", starting at
 
 Stylesheets have no comments. Every `.scss` file gets `src/design-system/_tokens.scss` and `_interactions.scss` put in
 front of it by the build (`styles.config.mjs`), so no file writes `@use`. The tokens, the colorsets, the mixins and how
-a stylesheet is nested and loaded are all in one place: `.claude/rules/scss.md`.
+a stylesheet is nested and loaded are in `.claude/rules/scss.md`, and explained in Storybook, "For developers › 7. Styling".
 
 ## `npm run check`, and what to do when it fails
 
@@ -240,16 +241,15 @@ Run it before you call something done. It runs four tools after each other and s
 | `tsc` (TypeScript) | that every value has the type the code expects | `src/app/…/page.tsx(12,5): error TS2322: Type 'string' is not assignable to type 'number'.` | open that file at that line; pass the right type, or fix the type |
 | `eslint` | the code rules, among them the import rule below | `src/…/X.tsx  4:1  error  …  no-restricted-imports` | read the message; it says what to do |
 | `knip` | files, exports and packages that nothing uses | `Unused files (1)  src/lib/oldHelper.ts` or `Unused exports (1)` | remove what is unused, or use it where it was meant to be |
-| `scripts/checkNames.mjs` | that no class or custom property in a stylesheet, and no file name, in `src/` uses a Dutch word from the glossary in `.claude/rules/readable-code.md` | `src/…/x.scss:12: class "leden-row" uses the Dutch word "leden": use "members".` | rename it to the English word the message gives, in the stylesheet and the markup |
+| `scripts/checkNames.mjs` | that no class or custom property in a stylesheet, and no file name, in `src/` uses a Dutch word (`scripts/dutchWords.mjs`), and that no two files have the same name | `src/…/x.scss:12: class "leden-row" uses the Dutch word "leden": use "members".` | rename it to the English word the message gives, in the stylesheet and the markup |
 
 The rules that ESLint guards here:
 - **`no-restricted-imports`**: never import from `src/app`; a page never imports another page. Where a file goes
   instead: `.claude/rules/placing-code.md`.
 - **`import/order`**: imports sorted by where they come from (packages first, then `@/…`, then `./…`), with a page's
   own stylesheet last. Moving the line fixes it.
-- **`@typescript-eslint/no-restricted-imports`**: a component in `src/materials` never imports `@/data/supabase` (the page
-  loads, the component shows; a content block's own loader is the exception), and `src/lib` and `src/hooks` import only
-  the props type of a component (`import type`).
+- **`@typescript-eslint/no-restricted-imports`**: who may use whom. Shared code uses no module, only a `data` folder talks to
+  Supabase, and a function or a hook uses only the types of a component or a loader. The message says what to do instead.
 - **`no-nested-ternary`**, **`@typescript-eslint/consistent-type-definitions`** (`type`, never `interface`) and
   **`@next/next/no-img-element`** (every picture through Media) are errors.
 
@@ -259,8 +259,7 @@ The rules that ESLint guards here:
 The working rules live in `.claude/`, split the way Claude Code is built to use them; a person can read them as a
 handbook.
 
-**`CLAUDE.md`** (at the root): what is true everywhere. Its part "The rules in short" lists every rule in one line,
-with the file that works it out.
+**`CLAUDE.md`** (at the root): what is true everywhere. How to work, what to test, and when something is done.
 
 **Rules** (`.claude/rules/`): how code is written here, one file per topic. The `paths:` at the top of a rule say which
 files it is about; Claude Code loads it as soon as it reads or edits one of them.

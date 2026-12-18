@@ -26,7 +26,7 @@ where each file goes is in `.claude/rules/placing-code.md`. This skill is the or
    `DashboardPage`, as `dashboard-pages.md` says; its route file `page.tsx` is one line that re-exports it.
 5. **The saves**, each a `useSave` in the file of its topic, as `dashboard-pages.md` says.
 6. **The stylesheet**, only when the page has styles of its own: `<Name>Page.scss` in its folder, listed in
-   `dashboardStyles.ts` (`scss.md`), on a wrapper as `dashboard-pages.md` says.
+   `dashboardStyles.ts` (`scss.md`), on a wrapper as that rule says.
 7. **The story**: the page with its requests answered through `parameters.msw`, in the dashboard's frame
    (`dashboardFrame: true`), and one story per state it draws (`components.md`, "Stories"). Run `/component-docs` and
    `/write-stories` first (`AGENTS.md`).

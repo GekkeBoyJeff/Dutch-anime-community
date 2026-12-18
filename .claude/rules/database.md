@@ -39,7 +39,7 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 - Write an SQL function (RPC) only when a write has several steps that must succeed together, or needs a check RLS
   cannot express.
 - In an Edge Function, check `error` where you call Supabase (`const { data, error } = await …; if (error) throw
-  error;`); in `src`, a query ends in `.throwOnError()` (`placing-code.md`, "The page loads, the component shows"). No
+  error;`); in `src`, a query ends in `.throwOnError()` (`dashboard-pages.md`, "A data file"). No
   helper layers around the client.
 - One migration per change, named after what it does (`20261201000000_create_events.sql`), with a header comment that
   says what it changes and why. Database types come from `npm run db:types`, never a hand-written copy.

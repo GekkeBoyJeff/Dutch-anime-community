@@ -19,7 +19,7 @@ Who uses a file never matters, so a file never moves because a second screen use
 
 | Folder | What is in it |
 | --- | --- |
-| `pages/<Name>Page/` | a screen; its route in `src/app` is one line that re-exports it |
+| `pages/<Name>Page/` | a screen; its route in `src/app` is one line that re-exports it. A screen of the site whose route loads its data (`SignIn`, `Article`) is a component |
 | `components/<Name>/` | a part, dialog or card, also when other subjects use it (`MemberCard`) |
 | `data/<topic>.ts` | the loader, query and saves of one topic: the only code that talks to Supabase or the network |
 | `lib/<verbThing>.ts` | a plain function, a constant, a type |
@@ -33,7 +33,8 @@ without a story of its own (`BlockFields/BlockLinkField.tsx`). **One component p
 - `src/materials/`: `basics`, `components`, `forms`, `structures`, `dashboard` (shapes for any screen of the dashboard) and
   `contentBlocks` (`content-blocks.md`).
 - `src/data/`: the client, `useSave`, the cache, who is signed in. `src/lib/urls/`: every address, so subjects link to each
-  other without using each other's code. `src/lib/`: how a date, an amount, a list or a count reads (`formatDates`,
+  other without using each other's code. Who is signed in, the internal roles and the menu (`viewer`, `internalRoles`,
+  `dashboardModules`) are shared too, because every screen needs them. `src/lib/`: how a date, an amount, a list or a count reads (`formatDates`,
   `formatEuros` …), written once and never built with `Intl` anywhere else.
 - `src/app/`: addresses, layouts and their providers. `src/stories/`: the guides.
 
@@ -48,7 +49,7 @@ key. A new subject is one new folder, its menu entry in `src/lib/dashboardModule
 
 `data`, `hooks`, `lib` → `materials` → `modules` → `app`: each uses only what stands before it. ESLint holds this, and says
 what to do instead. A type may come from anywhere. Two exceptions: a content block loads through modules, and
-`modules/content` and `modules/events/data` read the list of blocks.
+`modules/content` reads the list of blocks, for the page editor and the site.
 
 A module may use another one. When both then use each other, or the reason is only that two things look alike, ask first.
 Copying from another module is never the way: what looks the same goes to `materials`, what calculates the same stays with the

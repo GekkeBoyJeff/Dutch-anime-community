@@ -22,7 +22,7 @@ is the component's header comment, and whatever does not fit it stays with the s
 - **Create** `src/materials/<tier>/<Name>/` with `<Name>.tsx` (the component and its `<Name>Props`), `<Name>.scss` and
   `<Name>.stories.tsx`; the tier is `basics`, `components`, `forms`, `structures`, or `dashboard` for a shape only the
   dashboard uses.
-- **Change** `src/design-system/globalStyles.ts`, or `src/materials/dashboard/dashboardStyles.ts` for a dashboard
+- **Change** `src/design-system/globalStyles.ts`, or `src/design-system/dashboardStyles.ts` for a dashboard
   shape: its stylesheet in the list.
 
 A story is data: its `args` are the component's props. From `Button.stories.tsx`:
@@ -122,7 +122,7 @@ starts that build.
 - **Change** the topic file in `src/modules/<subject>/data/` (its loader, query and saves), the subject's url file
   `src/lib/urls/build<Subject>Urls.ts` (its address), `MODULES` in `src/lib/dashboardModules.ts` (its place in the
   menu, with its url from that file), `PAGE_PREFETCHES` in `src/modules/dashboard/data/pageQueries.ts` (its data fetched ahead), and
-  `src/materials/dashboard/dashboardStyles.ts` for a stylesheet.
+  `src/design-system/dashboardStyles.ts` for a stylesheet.
 
 "Meldingen" (`src/modules/notifications/pages/NotificationsPage/`) is the smallest page in this shape:
 

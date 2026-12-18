@@ -5,12 +5,13 @@
 import { useState } from 'react';
 
 import { animateListRows } from '@/lib/animateListRows';
-import { formatDayTitle, formatTimeOfDay } from '@/lib/formatDates';
+import { formatTimeOfDay } from '@/lib/formatDates';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import ProgrammeItemDialog, { EVERY_DAY } from '@/modules/events/components/ProgrammeItemDialog/ProgrammeItemDialog';
 import type { ConEditionDay } from '@/modules/events/data/conEdition';
 import { useMoveProgrammeItem, useRemoveProgrammeItem } from '@/modules/events/data/programme';
+import { formatDayTitle } from '@/modules/events/lib/formatDayTitle';
 import type { Tables } from '@/types/database.types';
 
 export type ProgrammeCardProps = {

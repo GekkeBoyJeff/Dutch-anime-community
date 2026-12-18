@@ -2,102 +2,42 @@ import query from '@tanstack/eslint-plugin-query';
 import next from 'eslint-config-next/core-web-vitals';
 import storybook from 'eslint-plugin-storybook';
 
-// v16 ships a native flat config — spread it directly, no FlatCompat (that's what crashes on ESLint 9).
-// placing-code.md, "Who may use whom": only src/data talks to Supabase. A rule set twice for one file replaces
-// instead of adding up, so every import object outside src/data below takes these two bans into its own lists.
-const supabasePackageBan = {
-	group: ['@supabase/supabase-js'],
+// v16 ships a native flat config: spread it directly, no FlatCompat (that's what crashes on ESLint 9).
+// Who may use whom (.claude/rules/placing-code.md): shared code (data, hooks, lib) → materials → modules → app. Each ban below
+// is one thing a file may not import at run time; a type may come from anywhere, because it is gone once the site is built.
+const ban = (pattern, message) => ({
+	...pattern,
 	allowTypeImports: true,
-	message: 'Only src/data talks to Supabase; elsewhere only its types (import type, placing-code.md).',
+	message: `${message} A type is fine (import type). See placing-code.md, "Who may use whom".`,
+});
+
+const SUPABASE_PACKAGE = ban({ group: ['@supabase/supabase-js'] }, 'Only a data folder talks to Supabase.');
+const MODULES = ban({ group: ['@/modules/**'] }, 'Shared code knows no subject: what needs one belongs in that subject\'s module.');
+const MODULE_INSIDE = ban({ regex: '^@/modules/[a-z]+/(?:data|pages|components)/' }, 'A function or a hook loads nothing and draws nothing: give it what it needs as an argument.');
+const MODULE_SCREENS = ban({ regex: '^@/modules/[a-z]+/(?:pages|components|hooks)/' }, 'A loader returns data and draws nothing.');
+const MATERIALS = ban({ group: ['@/materials/**'] }, 'This file draws nothing, so it uses no component.');
+const MATERIALS_BUT_BLOCKS = ban({ regex: '^@/materials/(?!contentBlocks/contentBlocks$|.+\\.editor$)' }, 'This file draws nothing, so it uses no component; only the list of blocks and their editor files.');
+const DATA = ban({ group: ['@/data/**'] }, 'This file loads nothing: the page reads a query from a data folder and passes on what it gives.');
+const HOOKS = ban({ group: ['@/hooks/**'] }, 'A loader is no component, so it uses no hook.');
+const PAGES = {
+	regex: '^@/(?:materials|modules)/(?:[^/]+/)*(?!(?:Dashboard|Placeholder)Page/)[A-Z][A-Za-z]*Page/[A-Z][A-Za-z]*Page$',
+	caseSensitive: true,
+	message: 'Only a route in src/app imports a page. Share what both need as a component.',
 };
 
-const supabaseClientBan = {
+const SUPABASE_CLIENT = {
 	name: '@/data/supabase',
-	message: 'Only src/data calls Supabase: read a query or call a save from there (placing-code.md).',
+	message: 'Only a data folder talks to Supabase: read a query or call a save from the module\'s data/.',
 };
 
-// A module holds everything of one subject (src/modules/<subject>/). What is shared by all of them knows none of them.
-const moduleBan = {
-	group: ['@/modules/**'],
-	allowTypeImports: true,
-	message: 'Shared code knows no subject: only a module, a content block or a route uses src/modules (placing-code.md).',
-};
-
-// A plain function or a hook of a module loads nothing and draws nothing, also not through another module.
-const moduleDataBan = {
-	regex: '^@/modules/[a-z]+/(?:data|pages|components)/',
-	allowTypeImports: true,
-	message: 'A function or a hook uses only types from a module\'s data, pages and components (placing-code.md).',
-};
-
-// The files longer than 300 lines when that limit came. Split one when you work in it, and take it off this list.
-const TOO_LONG = [
-	'src/app/dashboard/layout.tsx',
-	'src/lib/dashboardModules.ts',
-	'src/materials/basics/Icon/Icon.tsx',
-	'src/materials/components/Menu/Menu.tsx',
-	'src/materials/components/MenuPanel/MenuPanel.tsx',
-	'src/materials/contentBlocks/EventDetail/EventDetail.tsx',
-	'src/materials/contentBlocks/PictureSteps/PictureSteps.editor.ts',
-	'src/materials/dashboard/DashboardHeader/DashboardHeader.tsx',
-	'src/materials/dashboard/DashboardMenu/DashboardMenu.tsx',
-	'src/materials/dashboard/DashboardSearch/DashboardSearch.tsx',
-	'src/materials/dashboard/DataTable/DataTable.tsx',
-	'src/materials/structures/Navigation/Navigation.tsx',
-	'src/modules/access/pages/InternalRolesPage/InternalRolesPage.tsx',
-	'src/modules/access/pages/RolePage/RolePage.tsx',
-	'src/modules/cons/components/ConventionContacts/ConventionContacts.tsx',
-	'src/modules/cons/components/ConventionDocuments/ConventionDocuments.tsx',
-	'src/modules/cons/components/ConventionOverview/ConventionOverview.tsx',
-	'src/modules/cons/data/conventions.ts',
-	'src/modules/cons/pages/ConventionPage/ConventionPage.tsx',
-	'src/modules/content/components/BlockList/BlockList.tsx',
-	'src/modules/content/components/PostBodyEditor/PostBodyEditor.tsx',
-	'src/modules/content/components/PostSettings/PostSettings.tsx',
-	'src/modules/content/data/sitePages.ts',
-	'src/modules/content/lib/pageChanges.ts',
-	'src/modules/content/pages/MediaPage/MediaPage.tsx',
-	'src/modules/content/pages/PageEditorPage/PageEditor.tsx',
-	'src/modules/content/pages/PostPage/PostPage.tsx',
-	'src/modules/content/pages/SitePagesPage/SitePagesPage.tsx',
-	'src/modules/events/components/AfterCon/AfterCon.tsx',
-	'src/modules/events/components/RosterTab/RosterTab.tsx',
-	'src/modules/events/components/SignUpCard/SignUpCard.tsx',
-	'src/modules/events/data/editionDraft.ts',
-	'src/modules/events/data/eventDraft.ts',
-	'src/modules/events/data/events.ts',
-	'src/modules/events/data/siteEvents.ts',
-	'src/modules/events/lib/buildRosterCalendar.ts',
-	'src/modules/events/pages/BadgeScanPage/BadgeScanPage.tsx',
-	'src/modules/events/pages/EventPage/EventPage.tsx',
-	'src/modules/events/pages/NewEditionPage/NewEditionPage.tsx',
-	'src/modules/events/pages/OwnBlocksPage/OwnBlocksPage.tsx',
-	'src/modules/events/pages/PackingPage/PackingPage.tsx',
-	'src/modules/events/pages/PlanEventPage/PlanEventPage.tsx',
-	'src/modules/me/pages/OwnSupportPage/OwnSupportPage.tsx',
-	'src/modules/members/components/CardViewer/CardViewer.tsx',
-	'src/modules/members/components/MemberCard/MemberCard.tsx',
-	'src/modules/messages/components/MessageComposer/MessageComposer.tsx',
-	'src/modules/messages/components/MessageConversation/MessageConversation.tsx',
-	'src/modules/messages/pages/MailClosingPage/MailClosingPage.tsx',
-	'src/modules/messages/pages/MailPage/MailPage.tsx',
-	'src/modules/money/components/CostsOfYear/CostsOfYear.tsx',
-	'src/modules/money/pages/ClaimsPage/ClaimsPage.tsx',
-	'src/modules/pictionary/components/AnimeChooser/AnimeChooser.tsx',
-	'src/modules/pictionary/components/PictionaryPublicScreen/PictionaryPublicScreen.tsx',
-	'src/modules/pictionary/components/RoundDrawing/RoundDrawing.tsx',
-	'src/modules/pictionary/lib/searchAnime.ts',
-	'src/modules/pictionary/pages/AnimeLibraryPage/AnimeLibraryPage.tsx',
-	'src/modules/pictionary/pages/PictionaryPage/PictionaryPage.tsx',
-	'src/modules/start/components/LeadersStart/LeadersStart.tsx',
-	'src/modules/start/pages/StartPage/StartPage.tsx',
-	'src/modules/surveys/components/SurveyForm/SurveyForm.tsx',
-	'src/modules/surveys/components/SurveyQuestionFields/SurveyQuestionFields.tsx',
-	'src/modules/surveys/components/SurveyReport/SurveyReport.tsx',
-	'src/modules/surveys/components/SurveyResults/SurveyResults.tsx',
-	'src/modules/surveys/data/surveys.ts',
-	'src/modules/surveys/pages/SurveyEditorPage/SurveyEditorPage.tsx',
-];
+// The bans for a set of files. ESLint takes only the last set that matches a file, so no file may be in two of them.
+const limitImports = (files, patterns, { ignores = [], paths = [] } = {}) => ({
+	files,
+	ignores,
+	rules: {
+		'@typescript-eslint/no-restricted-imports': ['error', { paths, patterns }],
+	},
+});
 
 const config = [
 	...next,
@@ -150,223 +90,23 @@ const config = [
 			],
 		},
 	},
-	// placing-code.md, "Who may use whom": src/lib and src/hooks never use a component or src/data at run time, only
-	// their types (`import type`): a plain function and a hook without data stay free of both.
-	{
-		files: ['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}', 'src/modules/*/{lib,hooks}/**/*.{ts,tsx}'],
-		// src/modules/content/lib has a block of its own below: one rule set twice for one file replaces instead of adding up.
-		ignores: ['src/modules/content/lib/**/*.{ts,tsx}'],
-		rules: {
-			'@typescript-eslint/no-restricted-imports': [
-				'error',
-				{
-					patterns: [
-						supabasePackageBan,
-						moduleDataBan,
-						{
-							group: ['@/materials/**'],
-							allowTypeImports: true,
-							message: 'src/lib and src/hooks import only the props type of a component (import type).',
-						},
-						{
-							group: ['@/data/**'],
-							allowTypeImports: true,
-							message: 'src/lib and src/hooks import only types from src/data; loading belongs in src/data (placing-code.md).',
-						},
-					],
-				},
-			],
-		},
-	},
-	// placing-code.md, "Who may use whom": src/modules/content/lib may also use the block list and the *.editor.ts files at
-	// run time, because the page editor's knowledge of blocks is built from them. Otherwise it is held like src/lib.
-	{
-		files: ['src/modules/content/lib/**/*.{ts,tsx}'],
-		rules: {
-			'@typescript-eslint/no-restricted-imports': [
-				'error',
-				{
-					patterns: [
-						supabasePackageBan,
-						moduleDataBan,
-						{
-							regex: '^@/materials/(?!contentBlocks/contentBlocks$|.+\\.editor$)',
-							caseSensitive: true,
-							allowTypeImports: true,
-							message: 'src/lib imports only the props type of a component (import type); src/modules/content/lib also the block list.',
-						},
-						{
-							group: ['@/data/**'],
-							allowTypeImports: true,
-							message: 'src/lib imports only types from src/data; loading belongs in src/data (placing-code.md).',
-						},
-					],
-				},
-			],
-		},
-	},
-	// The shared functions, hooks and addresses, held like the block above and kept apart from every module.
-	{
-		files: ['src/lib/*.{ts,tsx}', 'src/lib/urls/*.ts', 'src/hooks/*.{ts,tsx}'],
-		rules: {
-			'@typescript-eslint/no-restricted-imports': [
-				'error',
-				{
-					patterns: [
-						supabasePackageBan,
-						moduleBan,
-						{
-							group: ['@/materials/**', '@/data/**'],
-							allowTypeImports: true,
-							message: 'src/lib and src/hooks import only types from a component or from src/data (placing-code.md).',
-						},
-					],
-				},
-			],
-		},
-	},
-	// components.md, "A shape and a subject's part": only src/data calls Supabase. A content block, a subject's page or part and a site screen may
-	// read src/data, but never the client itself: a block's loader and every query live in src/data. Only a route
-	// imports a page component (placing-code.md, "Who may use whom"); DashboardPage and PlaceholderPage are frames.
-	{
-		files: [
-			'src/materials/contentBlocks/**/*.{ts,tsx}',
-			'src/modules/*/{pages,components}/**/*.{ts,tsx}',
-		],
-		rules: {
-			'@typescript-eslint/no-restricted-imports': [
-				'error',
-				{
-					paths: [
-						supabaseClientBan,
-					],
-					patterns: [
-						supabasePackageBan,
-						{
-							regex: '^@/(?:materials|modules)/(?:[^/]+/)*(?!(?:Dashboard|Placeholder)Page/)[A-Z][A-Za-z]*Page/[A-Z][A-Za-z]*Page$',
-							caseSensitive: true,
-							message: 'Only a route file imports a page component (placing-code.md, "Who may use whom").',
-						},
-					],
-				},
-			],
-		},
-	},
-	// placing-code.md, "Who may use whom": src/data loads and saves; a component or a hook it may name only as a type.
-	{
-		files: ['src/data/**/*.{ts,tsx}', 'src/modules/*/data/**/*.{ts,tsx}'],
-		ignores: ['src/modules/{content,events}/data/**/*.{ts,tsx}'],
-		rules: {
-			'@typescript-eslint/no-restricted-imports': [
-				'error',
-				{
-					patterns: [
-						{
-							group: ['@/materials/**', '@/hooks/**'],
-							allowTypeImports: true,
-							message: 'src/data imports a component or a hook only as a type (import type, placing-code.md).',
-						},
-					],
-				},
-			],
-		},
-	},
-	// The shared part of the data layer (the client, useSave, the cache), held like the block above and kept apart from
-	// every module.
-	{
-		files: ['src/data/*.{ts,tsx}'],
-		rules: {
-			'@typescript-eslint/no-restricted-imports': [
-				'error',
-				{
-					patterns: [
-						moduleBan,
-						{
-							group: ['@/materials/**', '@/hooks/**'],
-							allowTypeImports: true,
-							message: 'src/data imports a component or a hook only as a type (import type, placing-code.md).',
-						},
-					],
-				},
-			],
-		},
-	},
-	// placing-code.md, "Who may use whom": modules/content and modules/events may also use the block list and the
-	// *.editor.ts files at run time, because the live page and the preview fill their blocks from it. Otherwise they are
-	// held like the rest of src/data.
-	{
-		files: ['src/modules/{content,events}/data/**/*.{ts,tsx}'],
-		rules: {
-			'@typescript-eslint/no-restricted-imports': [
-				'error',
-				{
-					patterns: [
-						{
-							regex: '^@/materials/(?!contentBlocks/contentBlocks$|.+\\.editor$)',
-							caseSensitive: true,
-							allowTypeImports: true,
-							message: 'src/data imports a component only as a type (import type); modules/content and modules/events also the block list.',
-						},
-						{
-							group: ['@/hooks/**'],
-							allowTypeImports: true,
-							message: 'src/data imports a hook only as a type (import type, placing-code.md).',
-						},
-					],
-				},
-			],
-		},
-	},
-	// placing-code.md, "Who may use whom": a shape for any screen (the tiers, and a component folder directly in
-	// src/materials/dashboard) reads no data; it takes it as props, and may name a type from src/data. The content blocks
-	// are left out: a block's loader and the site's live numbers (useWhoGoes) come from src/data.
-	{
-		files: [
-			'src/materials/{basics,components,forms,structures}/**/*.{ts,tsx}',
-			'src/materials/dashboard/[A-Z]*/**/*.{ts,tsx}',
-		],
-		rules: {
-			'@typescript-eslint/no-restricted-imports': [
-				'error',
-				{
-					patterns: [
-						supabasePackageBan,
-						moduleBan,
-						{
-							group: ['@/data/**'],
-							allowTypeImports: true,
-							message: 'A component for any screen takes its data as props; only a subject\'s page or part reads src/data (placing-code.md).',
-						},
-						{
-							regex: '^@/materials/(dashboard/[a-z]|site/)',
-							caseSensitive: true,
-							message: 'A component for any screen never uses a subject\'s page or part or a site screen (placing-code.md).',
-						},
-					],
-				},
-			],
-		},
-	},
-	// placing-code.md, "Who may use whom": what lies outside src/data, src/lib, src/hooks and src/materials (the routes
-	// in src/app, the types, the design system, the service worker) never calls Supabase either.
-	{
-		files: ['src/**/*.{ts,tsx}'],
-		ignores: ['src/data/**', 'src/lib/**', 'src/hooks/**', 'src/materials/**', 'src/modules/**'],
-		rules: {
-			'@typescript-eslint/no-restricted-imports': [
-				'error',
-				{
-					paths: [
-						supabaseClientBan,
-					],
-					patterns: [
-						supabasePackageBan,
-					],
-				},
-			],
-		},
-	},
-	// Only src/data talks to the network: a request to an outside service is a loader in src/data (placing-code.md).
+	limitImports(['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULES, MATERIALS, DATA]),
+	limitImports(['src/data/**/*.{ts,tsx}'], [MODULES, MATERIALS, HOOKS]),
+	// The shapes; the blocks of the site are below, because they load through a module.
+	limitImports(['src/materials/{basics,components,forms,structures,dashboard}/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULES, DATA]),
+	limitImports(
+		['src/materials/contentBlocks/**/*.{ts,tsx}', 'src/modules/*/{pages,components}/**/*.{ts,tsx}'],
+		[SUPABASE_PACKAGE, PAGES],
+		{ paths: [SUPABASE_CLIENT] },
+	),
+	// "Inhoud" may read the list of blocks: the page editor and the site are built from it.
+	limitImports(['src/modules/*/{lib,hooks}/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULE_INSIDE, MATERIALS, DATA], { ignores: ['src/modules/content/lib/**'] }),
+	limitImports(['src/modules/content/lib/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULE_INSIDE, MATERIALS_BUT_BLOCKS, DATA]),
+	limitImports(['src/modules/*/data/**/*.{ts,tsx}'], [MODULE_SCREENS, MATERIALS, HOOKS], { ignores: ['src/modules/content/data/**'] }),
+	limitImports(['src/modules/content/data/**/*.{ts,tsx}'], [MODULE_SCREENS, MATERIALS_BUT_BLOCKS, HOOKS]),
+	// The routes, the types, the design system and the service worker.
+	limitImports(['src/{app,types,design-system}/**/*.{ts,tsx}', 'src/*.ts'], [SUPABASE_PACKAGE], { paths: [SUPABASE_CLIENT] }),
+	// Only a data folder talks to the network: a request to an outside service is a loader there (placing-code.md).
 	{
 		files: ['src/**/*.{ts,tsx}'],
 		ignores: ['src/data/**', 'src/modules/*/data/**'],
@@ -377,7 +117,7 @@ const config = [
 					globals: [
 						{
 							name: 'fetch',
-							message: 'Only src/data talks to the network: put the request in a loader there (placing-code.md).',
+							message: 'Only a data folder talks to the network: put the request in a loader there (placing-code.md).',
 						},
 					],
 					// Also window.fetch, self.fetch and globalThis.fetch.
@@ -387,10 +127,11 @@ const config = [
 		},
 	},
 	// placing-code.md, "In a module": one component per file, at most 300 lines, so a file can be read in one go. The files
-	// that were longer when this rule came are listed above; that list may only get shorter.
+	// that were longer when this rule came are in eslint-suppressions.json; `npm run lint -- --prune-suppressions` takes a file
+	// off it once it is short enough, and a new one never gets on it.
 	{
 		files: ['src/**/*.{ts,tsx}'],
-		ignores: ['**/*.stories.tsx', '**/*.test.ts', 'src/types/**', ...TOO_LONG],
+		ignores: ['**/*.stories.tsx', '**/*.test.ts', 'src/types/**'],
 		rules: {
 			'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
 		},

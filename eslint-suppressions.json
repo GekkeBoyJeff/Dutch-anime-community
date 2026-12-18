@@ -1,0 +1,327 @@
+{
+  "src/app/dashboard/layout.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/dashboardModules.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/materials/basics/Icon/Icon.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/materials/components/Menu/Menu.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/materials/components/MenuPanel/MenuPanel.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/materials/contentBlocks/EventDetail/EventDetail.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/materials/contentBlocks/PictureSteps/PictureSteps.editor.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/materials/dashboard/DashboardHeader/DashboardHeader.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/materials/dashboard/DashboardMenu/DashboardMenu.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/materials/dashboard/DataTable/DataTable.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/materials/structures/Navigation/Navigation.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/access/pages/InternalRolesPage/InternalRolesPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/access/pages/RolePage/RolePage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/cons/components/ConventionContacts/ConventionContacts.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/cons/components/ConventionDocuments/ConventionDocuments.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/cons/components/ConventionOverview/ConventionOverview.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/cons/data/conventions.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/cons/pages/ConventionPage/ConventionPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/content/components/BlockList/BlockList.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/content/components/PostBodyEditor/PostBodyEditor.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/content/components/PostSettings/PostSettings.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/content/data/sitePages.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/content/lib/pageChanges.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/content/pages/MediaPage/MediaPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/content/pages/PageEditorPage/PageEditor.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/content/pages/PostPage/PostPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/content/pages/SitePagesPage/SitePagesPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/dashboard/components/DashboardSearch/DashboardSearch.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/components/AfterCon/AfterCon.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/components/RosterTab/RosterTab.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/components/SignUpCard/SignUpCard.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/data/editionDraft.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/data/eventDraft.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/data/events.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/data/siteEvents.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/lib/buildRosterCalendar.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/pages/BadgeScanPage/BadgeScanPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/pages/EventPage/EventPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/pages/NewEditionPage/NewEditionPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/pages/OwnBlocksPage/OwnBlocksPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/pages/PackingPage/PackingPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/events/pages/PlanEventPage/PlanEventPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/me/pages/OwnSupportPage/OwnSupportPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/members/components/CardViewer/CardViewer.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/members/components/MemberCard/MemberCard.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/messages/components/MessageComposer/MessageComposer.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/messages/components/MessageConversation/MessageConversation.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/messages/pages/MailClosingPage/MailClosingPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/messages/pages/MailPage/MailPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/money/components/CostsOfYear/CostsOfYear.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/money/pages/ClaimsPage/ClaimsPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/pictionary/components/AnimeChooser/AnimeChooser.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/pictionary/components/PictionaryPublicScreen/PictionaryPublicScreen.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/pictionary/components/RoundDrawing/RoundDrawing.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/pictionary/lib/searchAnime.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/pictionary/pages/AnimeLibraryPage/AnimeLibraryPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/pictionary/pages/PictionaryPage/PictionaryPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/start/components/LeadersStart/LeadersStart.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/start/pages/StartPage/StartPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/surveys/components/SurveyForm/SurveyForm.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/surveys/components/SurveyQuestionFields/SurveyQuestionFields.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/surveys/components/SurveyReport/SurveyReport.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/surveys/components/SurveyResults/SurveyResults.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/surveys/data/surveys.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/surveys/pages/SurveyEditorPage/SurveyEditorPage.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  }
+}
