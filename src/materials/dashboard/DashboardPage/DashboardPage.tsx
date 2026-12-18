@@ -13,10 +13,9 @@
 // the page colour and the one in the panel, so the wave and the page transition (usePageTransition) reach every card of
 // the page; each part leaves as a picture of its own, so the transition can take the page on screen while the panel
 // stays. The part in the panel is at least as tall as what the panel leaves free, so a page can fill the screen (the
-// inbox of "Berichten"). Below the desktop width, when its header puts buttons in the tab bar, whose card then grows a
-// row taller, it keeps room for that row at its foot, on top of the panel's room for the tab bar, so the end of the
-// page never stays under the card; and a header shown only from the desktop width up leaves no room on the page colour
-// below it.
+// inbox of "Berichten"). Below the desktop width, when its header has one button that floats above the tab bar, it keeps
+// room for that button at its foot, so the end of the page never stays under it; and a header shown only from the
+// desktop width up leaves no room on the page colour below it.
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';

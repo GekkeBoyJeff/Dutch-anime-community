@@ -28,8 +28,10 @@ export type TabsProps = {
 	className?: string;
 };
 
-// On a phone and a tablet the row scrolls sideways and fades out at the edge, so you see there is more. When the page
-// opens and when you go to another tab, the row scrolls the tab you are on to its middle, so that tab is never hidden
+// On a phone and a tablet a row that does not fit scrolls sideways and fades out at the edge until you reach its end, so
+// you see there is more; a row that fits never fades. The browser works the fade out from how far the row is scrolled
+// (a scroll-driven animation); one that cannot shows no fade. When the page opens and when you go to another tab, the
+// row scrolls the tab you are on to its middle, so that tab is never hidden
 // past the edge; only the row scrolls, so nothing else on the page moves. A link that changes the address is not an
 // ARIA tab, so the row is a navigation of links that look like tabs. The line under the tab you are on is one marker
 // that slides to the next tab, so moving between the parts of a detail, which stay on one page, shows where you went;
