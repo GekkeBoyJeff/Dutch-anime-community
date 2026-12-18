@@ -50,6 +50,8 @@ Everything under "Git" in CLAUDE.md holds here too. On top of it:
    `gh pr create --base develop --head <branch> --title "<the commit's title>" --body-file <that file>`.
 8. **Wait for the checks.** `gh pr checks <number> --watch --interval 15`.
    - Red: read why with `gh run view <run id> --log-failed`, fix it on the same branch, commit, push, wait again.
+   - Red on "The types and supabase/database/ match the migrations": the workflow "Database files" adds a commit with them.
+     `git pull`, ask the owner to press "Approve workflows to run" in the pull request, and wait again.
    - A conflict with `develop`: on the branch, `git merge origin/develop` and solve it. Keep what both sides added, and
      drop what one side removed on purpose: "Accept both changes" brings back what the other side deleted. Then
      `npm run check`, commit, push, wait again.

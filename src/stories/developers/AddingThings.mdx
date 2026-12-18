@@ -215,7 +215,9 @@ how the cache around it works: [4. Data and the cache](?path=/docs/for-developer
 - **Create** a migration in `supabase/migrations/`, named after what it does, with the table and its RLS policies (row
   level security: the browser talks to the database directly, so a hidden button stops nobody), and a pgTAP test in
   `supabase/tests/` for every policy and SQL function.
-- **Change** `src/types/database.types.ts`, which `npm run db:types` writes again from the local database.
+- **Leave alone** `src/types/database.types.ts` and `supabase/database/`: GitHub writes them in your pull request. The check
+  `database` can be red until then. Press "Approve workflows to run" in the pull request, and `git pull` before you push
+  again. If your code needs the new types sooner, run `npm run db:types`.
 
 From the migration that made the notifications:
 

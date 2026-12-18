@@ -13,11 +13,13 @@ The rules for the database (migrations never pushed by hand, RLS, naming, tests,
 1. **The migration:** one file in `supabase/migrations/`, dated after the newest file there, named and headed as
    `database.md` says. A table comes with its RLS policies in the same file.
 2. **The tests:** a pgTAP test for every policy and SQL function, run locally (`database.md`, "Tests").
-3. **The types and the readable files:** `npm run db:types` and `npm run db:files`, then `npm run check`.
-4. **Merge it** with `/commit-and-merge`. The pull request's "database" check builds every migration in a fresh
-   database and runs the tests; the merge into `develop` brings it to the test project, and the merge into `main` to
-   live after the owner approves. If `develop` got a newer migration while yours waited, give yours a later date first:
-   `db push` refuses a migration dated before the newest one a database already ran.
+3. **The files that follow from it**, while the local database runs: `npm run db:types` and `npm run db:files`, then
+   `npm run check`.
+4. **Merge it** with `/commit-and-merge`. When step 3 was forgotten, GitHub adds the files itself. The pull request's
+   "database" check builds every migration in a fresh database and runs the tests; the merge into `develop` brings it
+   to the test project, and the merge into `main` to live after the owner approves. If `develop` got a newer migration
+   while yours waited, give yours a later date first: `db push` refuses a migration dated before the newest one a
+   database already ran.
 
 ## A change to stored pages
 

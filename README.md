@@ -210,8 +210,8 @@ The steps are in Storybook, on the page
   `contentBlocks.ts`, named after its form (`MediaText`, not `WhoAmeliaIs`).
 - **…add a page to the dashboard?** A route file, its place in the menu, its data in `src/modules/<subject>/data/` and the page
   inside `DashboardPage`; the skill `.claude/skills/new-dashboard-page/` walks every step.
-- **…add a table?** A migration with the table and its RLS policies, a pgTAP test for every policy, and the regenerated
-  types (the skill `.claude/skills/write-migration/`).
+- **…add a table?** A migration with the table and its RLS policies, and a pgTAP test for every policy (the skill
+  `.claude/skills/write-migration/`). GitHub writes the types and the readable files ("Checks and deploy").
 - **…try things with data?** `LOCAL_DEV=true` and `npm run dev` against the test project, the test accounts on
   `/login/`, Storybook for one component, and `supabase test db` for the database rules.
 
@@ -285,6 +285,9 @@ checks on a pull request still catch the names.
 - **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, the Vitest tests beside the files they
   test (`npm test`), every story once in Chrome, a build against the test project, the pgTAP tests in a fresh local
   database, and five routes through the real app on a local Supabase.
+- **Database files** (`.github/workflows/write-database-files.yml`, on a pull request with a migration): adds a commit with
+  the TypeScript types and `supabase/database/` when they do not match the migrations yet. GitHub holds the checks of its
+  own commit until someone presses "Approve workflows to run" in the pull request.
 - **Deploy** (`.github/workflows/deploy-directadmin.yml`): builds one of the two sites and copies `out/` to the web host
   with rsync. Every push to `develop` (a merged pull request) builds the test site, and every build of the test site
   first pushes the new migrations to the test database. The Edge Function `trigger-deploy` starts it too, after
