@@ -18,7 +18,7 @@ const meta: Meta<typeof ProgrammeItemDialog> = {
 		msw: HOST_SEARCH_ANSWERS,
 		docs: {
 			description: {
-				component: '"Onderdeel toevoegen" and "Onderdeel aanpassen": one part of an event\'s programme, with its time, how long it takes, what it is, a line and a host found by name.',
+				component: '"Onderdeel toevoegen" and "Onderdeel aanpassen": one part of an event\'s programme, for a con with the day it is on.',
 			},
 			story: {
 				inline: false,

@@ -1,10 +1,12 @@
-// The programme of an event: the parts the signed-in member hosts, adding or changing a part, moving it up or down, and
-// removing it. The programme of a published event is for everyone; the event team changes it (RLS).
+// The programme of an event: the parts the signed-in member hosts, a part as a form holds it and as it is stored, adding
+// or changing a part, moving it up or down, and removing it. The programme of a published event is for everyone; the event team changes it (RLS).
 
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { addMinutes, countMinutesUntil } from '@/lib/events/calculateConDay';
+import type { ProgrammePartValue } from '@/materials/dashboard/events/ProgrammePartFields/ProgrammePartFields';
 import type { Tables } from '@/types/database.types';
 
 const loadHostedProgramme = async (ownMemberId: number) => {
@@ -26,27 +28,51 @@ export const hostedProgrammeQuery = (ownMemberId: number) => queryOptions({
 	queryFn: () => loadHostedProgramme(ownMemberId),
 });
 
-// The columns of a part that the dialog fills in.
-type ProgrammeItemFields = {
-	// The day of the con it is on; null for an event that is no con.
-	day: string | null;
-	// Whether only the con's staff and the event team read it.
-	is_staff_only: boolean;
-	starts_at: string;
-	duration_minutes: number | null;
-	title: string;
-	note: string | null;
-	host_member_id: number | null;
+// A saved part as the fields of a form hold it. A host whose name is not known stays the host.
+export const toProgrammePartValue = (item: Tables<'programme_items'>, hostNames: Map<number, string>): ProgrammePartValue => {
+	const startsAt = item.starts_at.slice(0, 5);
+	const hostId = item.host_member_id;
+
+	return {
+		startsAt,
+		endsAt: item.duration_minutes === null ? '' : addMinutes(startsAt, item.duration_minutes),
+		title: item.title,
+		place: item.note ?? '',
+		isStaffOnly: item.is_staff_only,
+		host: hostId === null
+			? undefined
+			: {
+				id: hostId,
+				name: hostNames.get(hostId) ?? 'Een lid',
+			},
+	};
 };
 
-// A part to save: the id of the one to change, or none for a new one, the event, and its fields.
+// The columns of a part, from what the fields of a form hold.
+export const buildProgrammeRow = (value: ProgrammePartValue) => ({
+	starts_at: value.startsAt,
+	duration_minutes: value.endsAt ? countMinutesUntil(value.startsAt, value.endsAt) : null,
+	title: value.title.trim(),
+	note: value.place.trim() || null,
+	is_staff_only: value.isStaffOnly,
+	host_member_id: value.host?.id ?? null,
+});
+
+// A part to save: the id of the one to change, or none for a new one, the event, the day of the con it is on (null for
+// every day, or an event that is no con), and what its fields hold.
 type ProgrammeItemSave = {
 	id?: number;
 	eventId: number;
-	fields: ProgrammeItemFields;
+	day: string | null;
+	value: ProgrammePartValue;
 };
 
-const saveProgrammeItem = async ({ id, eventId, fields }: ProgrammeItemSave): Promise<void> => {
+const saveProgrammeItem = async ({ id, eventId, day, value }: ProgrammeItemSave): Promise<void> => {
+	const fields = {
+		...buildProgrammeRow(value),
+		day,
+	};
+
 	if (id === undefined) {
 		await getSupabase().from('programme_items').insert({
 			...fields,

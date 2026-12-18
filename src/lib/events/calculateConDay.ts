@@ -1,5 +1,5 @@
 // What: the moments a day of a con opens and closes, the moment of a time on its programme, which of two times on a day
-// comes first, whether its hours make sense, and which day of a con is on.
+// comes first, whether its hours make sense, how many blocks it gets, and which day of a con is on.
 // Why: a day can run into the night: one that closes at 1:00 closes the morning after, as private.con_day_closes_at() in
 // the database says, and a part of the programme at 0:30 is in the night after its day. The steps of a new edition, the
 // roster, Start and the scanner all have to count that night with the day before it.
@@ -8,6 +8,8 @@
 import { NIGHT_ENDS_AT, parseDutchDateTime } from '@/lib/formatDates';
 
 const MINUTES_PER_DAY = 24 * 60;
+
+const MILLISECONDS_PER_MINUTE = 60 * 1000;
 
 // A day of a con with its opening hours: the date as the database writes it ("2026-11-21") and times of day ("10:00").
 export type ConDayTimes = {
@@ -44,10 +46,8 @@ export const addMinutes = (time: string, minutes: number): string => {
 // Whether a day closes in the night after it.
 export const isOpenIntoNight = ({ opensAt, closesAt }: ConDayTimes): boolean => closesAt <= opensAt;
 
-// Whether a day has a date and hours that make sense: it closes after it opens, or in the night after it.
-export const hasConDayHours = ({ day, opensAt, closesAt }: ConDayTimes): boolean => (
-	day !== '' && opensAt !== '' && closesAt !== '' && (closesAt > opensAt || isInNight(closesAt))
-);
+// Whether the hours of a day make sense: it closes after it opens, or in the night after it.
+export const hasConDayHours = ({ opensAt, closesAt }: ConDayTimes): boolean => closesAt > opensAt || isInNight(closesAt);
 
 // When the day opens and closes.
 export const getConDayHours = (conDay: ConDayTimes) => ({
@@ -69,3 +69,22 @@ export const findConDayOn = <Day extends ConDayTimes>(days: Day[], moment: Date)
 
 	return dayStart <= moment && moment < (closesAt > nextDayStart ? closesAt : nextDayStart);
 });
+
+// How many blocks a day gets: its opening hours divided into blocks, a shorter one at the end counting as one.
+export const countBlocksInDay = (day: ConDayTimes, blockMinutes: number): number => {
+	if (!hasConDayHours(day)) {
+		return 0;
+	}
+
+	const { opensAt, closesAt } = getConDayHours(day);
+
+	return Math.ceil((closesAt.getTime() - opensAt.getTime()) / (blockMinutes * MILLISECONDS_PER_MINUTE));
+};
+
+// How many minutes there are between two times of day, on the clock: from 23:30 to 0:30 is 60.
+export const countMinutesUntil = (time: string, end: string): number => {
+	const [hour = 0, minute = 0] = time.split(':').map(Number);
+	const [endHour = 0, endMinute = 0] = end.split(':').map(Number);
+
+	return (endHour * 60 + endMinute - hour * 60 - minute + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+};

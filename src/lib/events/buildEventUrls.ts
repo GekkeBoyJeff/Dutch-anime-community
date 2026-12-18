@@ -27,22 +27,28 @@ export type NewEditionStep = 'conventie' | 'naam' | 'dagen' | 'programma' | 'roo
 
 // What "Nieuwe editie" opens with.
 type NewEditionPlace = {
-	// The draft to go on with. Defaults to none: a new edition.
+	// The con to go on with, a draft or a published one. Defaults to none: a new edition.
 	eventId?: number;
+	// The con a new edition takes over ("Dupliceren"). Defaults to none: the newest edition of its convention.
+	copyId?: number;
 	// The convention a new edition is of. Defaults to none: it is still to choose.
 	conventionId?: number;
 	// The step on screen. Defaults to the first: choosing the convention, or "Naam en foto" when it is chosen.
 	step?: NewEditionStep;
 };
 
-// "Nieuwe editie": an edition of a con in steps, new (?conventie=) or a draft to go on with (?id=), at one of its steps
-// (?stap=).
+// "Nieuwe editie": a con in steps, new (?conventie=), from another con (?kopie=) or one to go on with (?id=), at one of
+// its steps (?stap=).
 export const NEW_EDITION_URL = '/dashboard/evenementen/nieuwe-editie/';
-export const buildNewEditionUrl = ({ eventId, conventionId, step }: NewEditionPlace = {}): string => {
+export const buildNewEditionUrl = ({ eventId, copyId, conventionId, step }: NewEditionPlace = {}): string => {
 	const params = new URLSearchParams();
 
 	if (eventId !== undefined) {
 		params.set('id', String(eventId));
+	}
+
+	if (copyId !== undefined) {
+		params.set('kopie', String(copyId));
 	}
 
 	if (conventionId !== undefined) {
@@ -58,10 +64,10 @@ export const buildNewEditionUrl = ({ eventId, conventionId, step }: NewEditionPl
 	return query ? `${NEW_EDITION_URL}?${query}` : NEW_EDITION_URL;
 };
 
-// Where an event that exists is changed ("Aanpassen"): the plan form, and for a con that is still a draft the steps it
-// was made in, on the last one, which shows every part and what is still missing.
-export const buildEditEventUrl = ({ id, kind, status }: Pick<Tables<'events'>, 'id' | 'kind' | 'status'>): string => (
-	kind === 'con' && status === 'concept'
+// Where an event that exists is changed ("Aanpassen"): the plan form, and for a con the steps it was made in, on the last
+// one, which shows every part and what is still missing.
+export const buildEditEventUrl = ({ id, kind }: Pick<Tables<'events'>, 'id' | 'kind'>): string => (
+	kind === 'con'
 		? buildNewEditionUrl({
 			eventId: id,
 			step: 'controleren',
@@ -69,8 +75,11 @@ export const buildEditEventUrl = ({ id, kind, status }: Pick<Tables<'events'>, '
 		: `${PLAN_EVENT_URL}?id=${id}`
 );
 
-// The plan form filled in from an event, to save as a new draft ("Dupliceren").
-export const buildCopyEventUrl = (id: number): string => `${PLAN_EVENT_URL}?kopie=${id}`;
+// Where a new event starts from another ("Dupliceren"): the plan form filled in from it, and for a con the steps, which
+// take it over.
+export const buildCopyEventUrl = ({ id, kind }: Pick<Tables<'events'>, 'id' | 'kind'>): string => (
+	kind === 'con' ? buildNewEditionUrl({ copyId: id }) : `${PLAN_EVENT_URL}?kopie=${id}`
+);
 
 // A part of an event's page, as &deel= in its address says it; "overzicht" is the page without one.
 export type EventPart = 'overzicht' | 'programma' | 'aanmeldingen' | 'staff' | 'rooster' | 'praktisch' | 'kosten' | 'na-afloop' | 'enquete';

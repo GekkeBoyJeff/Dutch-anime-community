@@ -5,8 +5,8 @@
 // days, so that place has to follow.
 // Use: const days = pickConDays(first, last, before, latestDays); const programme = moveProgramme(parts, before, days);
 
+import type { ConDayDraft } from '@/data/events/editionDraft';
 import { getNextDay } from '@/lib/events/calculateConDay';
-import type { ConDayDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
 import type { ProgrammePartDraft } from '@/materials/dashboard/events/EditionProgrammeStep/EditionProgrammeStep';
 
 // The opening hours a day gets when there is no other day to take them from.
@@ -18,9 +18,8 @@ const DEFAULT_HOURS = {
 // Whether two lists of days have a date in common; without one the con moved to other dates.
 const hasSameDate = (days: ConDayDraft[], others: ConDayDraft[]): boolean => days.some((day) => others.some((other) => other.day === day.day));
 
-// Every day from the first to the last. A day that was there before keeps its hours, and its row in the database; a con
-// that moved to other dates takes its hours along day by day; another day gets the hours of the same day last time, or
-// of the last day then.
+// Every day from the first to the last. A day that was there before keeps its hours; a con that moved to other dates
+// takes its hours along day by day; another day gets the hours of the same day last time, or of the last day then.
 export const pickConDays = (first: string, last: string, before: ConDayDraft[], latestDays: ConDayDraft[]): ConDayDraft[] => {
 	const days: ConDayDraft[] = [];
 
@@ -38,7 +37,6 @@ export const pickConDays = (first: string, last: string, before: ConDayDraft[], 
 		const hours = same ?? (isMoved ? before[index] : undefined) ?? latestDays[index] ?? latestDays.at(-1) ?? day;
 
 		return {
-			id: same?.id,
 			day: day.day,
 			opensAt: hours.opensAt,
 			closesAt: hours.closesAt,

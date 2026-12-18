@@ -6,9 +6,9 @@
 import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
 
+import type { ConDayDraft } from '@/data/events/editionDraft';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { buildTimeChoices } from '@/lib/events/buildTimeChoices';
 import { addMinutes, isLaterOnDay } from '@/lib/events/calculateConDay';
 import { formatDate, formatTimeOfDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
@@ -19,32 +19,18 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
-import type { ConDayDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
+import ProgrammePartFields, { DEFAULT_PART_MINUTES } from '@/materials/dashboard/events/ProgrammePartFields/ProgrammePartFields';
+import type { ProgrammePartValue } from '@/materials/dashboard/events/ProgrammePartFields/ProgrammePartFields';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-import Field from '@/materials/forms/Field/Field';
-import FieldRow from '@/materials/forms/FieldRow/FieldRow';
-import Select from '@/materials/forms/Select/Select';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // A part of the programme as the steps hold it until the edition is saved.
-export type ProgrammePartDraft = {
-	// Tells the parts apart; one that is not saved has no id of its own yet.
+export type ProgrammePartDraft = ProgrammePartValue & {
+	// Tells the parts apart.
 	key: string;
+	// Its row, once it is saved.
+	id?: number;
 	// Which day of the con it is on, counted from 0, so it stays on that day when the dates move.
 	dayIndex: number;
-	// From when ("13:00"). A time before six is in the night after its day.
-	startsAt: string;
-	// Until when ("13:30"), or empty when nobody said.
-	endsAt: string;
-	// What happens ("Meet & greet").
-	title: string;
-	// Where ("Zaal 2"), or empty.
-	place: string;
-	// Whether only the staff and the event team see it, such as setting up.
-	isStaffOnly: boolean;
-	// The member who hosts it, taken over with the part. Defaults to none.
-	hostMemberId?: number;
 };
 
 // The newest edition, whose programme can be taken over.
@@ -79,7 +65,7 @@ const buildNewPart = (day: ConDayDraft, dayIndex: number, dayParts: ProgrammePar
 		key: crypto.randomUUID(),
 		dayIndex,
 		startsAt,
-		endsAt: addMinutes(startsAt, 60),
+		endsAt: addMinutes(startsAt, DEFAULT_PART_MINUTES),
 		title: '',
 		place: '',
 		isStaffOnly: false,
@@ -129,87 +115,6 @@ const buildDayLines = (day: ConDayDraft, dayParts: ProgrammePartDraft[]): Progra
 	];
 };
 
-type PartFieldsProps = {
-	// The day the part is on.
-	day: ConDayDraft;
-	// The part as it is filled in now.
-	value: ProgrammePartDraft;
-	// Called with the part after every change.
-	onValueChange: (value: ProgrammePartDraft) => void;
-};
-
-// The fields of a part: what, from when until when, where, and whether it is for the staff only.
-const PartFields = ({
-	day,
-	value,
-	onValueChange,
-}: PartFieldsProps) => {
-	const changeStart = (startsAt: string) => onValueChange({
-		...value,
-		startsAt,
-		// A part that would end before it starts takes an hour again.
-		endsAt: value.endsAt && !isLaterOnDay(value.endsAt, startsAt) ? addMinutes(startsAt, 60) : value.endsAt,
-	});
-
-	return (
-		<>
-			<Field label="Naam">
-				<TextInput
-					maxLength={100}
-					value={value.title}
-					onChange={(change) => onValueChange({
-						...value,
-						title: change.target.value,
-					})}
-				/>
-			</Field>
-			<FieldRow>
-				<Field label="Van">
-					<Select
-						items={buildTimeChoices(day.day, { value: value.startsAt })}
-						value={value.startsAt}
-						onValueChange={(startsAt) => changeStart(startsAt ?? value.startsAt)}
-					/>
-				</Field>
-				<Field label="Tot">
-					<Select
-						items={buildTimeChoices(day.day, {
-							after: value.startsAt,
-							value: value.endsAt,
-						})}
-						value={value.endsAt || null}
-						placeholder="Geen eindtijd"
-						onValueChange={(endsAt) => onValueChange({
-							...value,
-							endsAt: endsAt ?? '',
-						})}
-					/>
-				</Field>
-			</FieldRow>
-			<Field label="Waar">
-				<TextInput
-					maxLength={100}
-					placeholder="Mag leeg"
-					value={value.place}
-					onChange={(change) => onValueChange({
-						...value,
-						place: change.target.value,
-					})}
-				/>
-			</Field>
-			<Checkbox
-				label="Alleen voor de staff"
-				description="Zoals de opbouw: de bezoekers zien het niet"
-				checked={value.isStaffOnly}
-				onCheckedChange={(isStaffOnly) => onValueChange({
-					...value,
-					isStaffOnly,
-				})}
-			/>
-		</>
-	);
-};
-
 const EditionProgrammeStep = ({
 	days,
 	items,
@@ -229,6 +134,11 @@ const EditionProgrammeStep = ({
 	const shownDays = isPhone ? days.slice(shownIndex, shownIndex + 1) : days;
 	// Last time's parts on the days this edition has too.
 	const latestItems = (latest?.items ?? []).filter((part) => part.dayIndex < days.length);
+
+	const handleEditingChange = (value: ProgrammePartValue) => setEditing((current) => current && {
+		...current,
+		...value,
+	});
 
 	const handleConfirm = () => {
 		if (!editing || !canConfirm) {
@@ -339,10 +249,12 @@ const EditionProgrammeStep = ({
 											handleConfirm();
 										}}
 									>
-										<PartFields
-											day={day}
+										<ProgrammePartFields
+											key={editing.key}
 											value={editing}
-											onValueChange={setEditing}
+											day={day.day}
+											canBeStaffOnly
+											onValueChange={handleEditingChange}
 										/>
 										<div className="edition-programme-step-buttons">
 											<Button
@@ -385,10 +297,11 @@ const EditionProgrammeStep = ({
 					onConfirm={handleConfirm}
 					onClose={() => setEditing(undefined)}
 				>
-					<PartFields
-						day={editingDay}
+					<ProgrammePartFields
 						value={editing}
-						onValueChange={setEditing}
+						day={editingDay.day}
+						canBeStaffOnly
+						onValueChange={handleEditingChange}
 					/>
 				</Modal>
 			)}

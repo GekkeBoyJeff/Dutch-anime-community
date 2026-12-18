@@ -108,7 +108,6 @@ import '@/materials/dashboard/events/PastEventList/PastEventList.scss';
 import '@/materials/dashboard/events/ProgrammeCard/ProgrammeCard.scss';
 import '@/materials/dashboard/events/SignUpCard/SignUpCard.scss';
 import '@/materials/dashboard/events/EventPreview/EventPreview.scss';
-import '@/materials/dashboard/events/ConPlanning/ConPlanning.scss';
 import '@/materials/dashboard/events/EventTeamOverview/EventTeamOverview.scss';
 import '@/materials/dashboard/events/ConOverview/ConOverview.scss';
 import '@/materials/dashboard/events/MemberEventOverview/MemberEventOverview.scss';

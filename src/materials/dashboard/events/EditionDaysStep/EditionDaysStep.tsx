@@ -5,10 +5,11 @@
 
 import { useState } from 'react';
 
+import type { ConDayDraft } from '@/data/events/editionDraft';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildTimeChoices } from '@/lib/events/buildTimeChoices';
-import { addMinutes, getNextDay, isLaterOnDay, isOpenIntoNight } from '@/lib/events/calculateConDay';
+import { addMinutes, countBlocksInDay, getNextDay, isLaterOnDay, isOpenIntoNight } from '@/lib/events/calculateConDay';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
 import { formatDate, formatTimeOfDay, getDutchDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
@@ -17,8 +18,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
-import { countBlocksInDay } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
-import type { ConDayDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
 import DayPicker from '@/materials/forms/DayPicker/DayPicker';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';

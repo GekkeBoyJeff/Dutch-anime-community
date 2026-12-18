@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { findConDayOn, getConDayHours, getConDayMoment, hasConDayHours } from './calculateConDay';
+import { countBlocksInDay, countMinutesUntil, findConDayOn, getConDayHours, getConDayMoment, hasConDayHours } from './calculateConDay';
 
 const SATURDAY = {
 	day: '2027-12-11',
@@ -65,5 +65,19 @@ describe('findConDayOn', () => {
 	it('has no day on before the con and after it', () => {
 		expect(findConDayOn(days, new Date('2027-12-10T23:00:00+01:00'))).toBeUndefined();
 		expect(findConDayOn(days, new Date('2027-12-13T00:30:00+01:00'))).toBeUndefined();
+	});
+});
+
+describe('countBlocksInDay', () => {
+	it('counts a shorter block at the end, also in the night', () => {
+		expect(countBlocksInDay(SATURDAY, 120)).toBe(8);
+		expect(countBlocksInDay(SUNDAY, 120)).toBe(4);
+	});
+});
+
+describe('countMinutesUntil', () => {
+	it('counts on past midnight', () => {
+		expect(countMinutesUntil('13:00', '13:30')).toBe(30);
+		expect(countMinutesUntil('23:30', '00:30')).toBe(60);
 	});
 });
