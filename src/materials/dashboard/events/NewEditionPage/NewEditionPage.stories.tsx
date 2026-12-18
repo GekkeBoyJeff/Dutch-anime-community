@@ -1,7 +1,9 @@
 // Storybook stories for NewEditionPage: "Nieuwe editie" from Evenementen, on the first step with the conventions to
 // choose from (Default), and from a convention (?conventie=), on "Naam en dagen" with its newest edition to take over
-// from (FromConvention). Mock Service Worker answers the conventions, and the newest edition as the plan form loads it:
-// its event, address, programme, settings, days and staff. Never press "Publiceren" or "Opslaan als concept": they save.
+// from (FromConvention), and on each later step as its address names it (?stap=), as after a reload, with the days not
+// chosen yet. A step's links do not move a story, so each step has its own. Mock Service Worker answers the
+// conventions, and the newest edition as the plan form loads it: its event, address, programme, settings, days and
+// staff. Never press "Publiceren" or "Opslaan als concept": they save.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -70,6 +72,45 @@ export const FromConvention: Story = {
 		nextjs: {
 			navigation: {
 				query: { conventie: '1' },
+			},
+		},
+	},
+};
+
+export const Roster: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					conventie: '1',
+					stap: 'rooster',
+				},
+			},
+		},
+	},
+};
+
+export const Staff: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					conventie: '1',
+					stap: 'staff',
+				},
+			},
+		},
+	},
+};
+
+export const Check: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				query: {
+					conventie: '1',
+					stap: 'controleren',
+				},
 			},
 		},
 	},
