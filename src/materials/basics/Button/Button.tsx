@@ -34,6 +34,8 @@ import Spinner from '@/materials/basics/Spinner/Spinner';
 // text-danger: the same in red, for a quiet action that takes something away ("Weghalen").
 // text-strong: only its words, in the colour of the text and semibold, for adding one more at the end of a list in a
 // dense panel ("Regel", "Contact toevoegen"). It takes no size.
+// text-underline: only its words, underlined, in the quieter text colour and at the size of the line it stands in, for
+// clearing or putting back what is chosen ("Wissen", "Terugzetten"). It takes no size.
 export type ButtonVariant =
 	| 'primary'
 	| 'secondary'
@@ -45,7 +47,8 @@ export type ButtonVariant =
 	| 'dashed'
 	| 'text'
 	| 'text-danger'
-	| 'text-strong';
+	| 'text-strong'
+	| 'text-underline';
 
 // How tall a button is:
 // default: 52 high, everywhere on the site.
@@ -95,7 +98,7 @@ const Button = ({
 	const isIconOnly = Boolean(icon) && !value;
 	// The frame's size reaches only a button with words that takes a size: a text button has none, and an icon on its
 	// own stays as large as a thumb needs.
-	const takesFrameSize = !isIconOnly && variant !== 'text' && variant !== 'text-danger' && variant !== 'text-strong';
+	const takesFrameSize = !isIconOnly && !variant.startsWith('text');
 	const frameSize = takesFrameSize ? defaults.size : undefined;
 	const ownSize = size ?? frameSize ?? 'default';
 	const ownIconPosition = iconPosition ?? defaults.iconPosition ?? 'end';

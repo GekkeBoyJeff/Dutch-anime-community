@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
+import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -160,8 +161,8 @@ const FilterMenu = ({
 				))}
 				{(isChosen || isPhone) && (
 					<div className="filter-menu-foot">
-						<Interactive
-							className="filter-menu-clear"
+						<Button
+							variant="text-underline"
 							value="Filter wissen"
 							onClick={() => onValueChange([])}
 						/>
@@ -183,8 +184,8 @@ const FilterMenu = ({
 							</span>
 						</Interactive>
 					))}
-					<Interactive
-						className="filter-menu-clear"
+					<Button
+						variant="text-underline"
 						value="Wissen"
 						onClick={() => onValueChange([])}
 					/>
