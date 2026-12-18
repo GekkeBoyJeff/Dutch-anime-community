@@ -36,8 +36,8 @@ import Title from '@/materials/basics/Title/Title';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import PrintHead from '@/materials/dashboard/PrintHead/PrintHead';
-import Quote from '@/materials/dashboard/Quote/Quote';
-import type { QuoteProps } from '@/materials/dashboard/Quote/Quote';
+import SurveyAnswer from '@/materials/dashboard/surveys/SurveyAnswer/SurveyAnswer';
+import type { SurveyAnswerProps } from '@/materials/dashboard/surveys/SurveyAnswer/SurveyAnswer';
 import SurveyQuestionNumber from '@/materials/dashboard/surveys/SurveyQuestionNumber/SurveyQuestionNumber';
 import SurveyResultCard from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
 import type { SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
@@ -52,7 +52,7 @@ export type SurveyReportAnswers = {
 	parent?: SurveyQuestion;
 	// Every answer, with who gave it and, under a follow-up question that several answers open, the answer that opened
 	// it ("Gaf een 2 · Anoniem").
-	items: QuoteProps[];
+	items: SurveyAnswerProps[];
 };
 
 // How many sheets the pdf takes, and how many of those the open answers take, or would take when they are left out.
@@ -103,7 +103,7 @@ type SurveyReportBlock =
 	| { kind: 'page'; key: string; pageName: string; item: SurveyResultPageItem }
 	| { kind: 'question'; key: string; pageName: string; result: SurveyQuestionResult }
 	| { kind: 'answers'; key: string; group: SurveyReportAnswers }
-	| { kind: 'answer'; key: string; quote: QuoteProps };
+	| { kind: 'answer'; key: string; answer: SurveyAnswerProps };
 
 // The name of a page in a sheet's caption: its own, or "Pagina 2".
 const getPageName = (page: StoredSurveyPage, place: number): string => page.title || `Pagina ${place + 1}`;
@@ -147,10 +147,10 @@ const listAnswerBlocks = (answers: SurveyReportAnswers[]): SurveyReportBlock[] =
 		key: `answers-${group.asked.key}`,
 		group,
 	},
-	...group.items.map((quote, place) => ({
+	...group.items.map((answer, place) => ({
 		kind: 'answer' as const,
 		key: `answer-${group.asked.key}-${place}`,
-		quote,
+		answer,
 	})),
 ]);
 
@@ -302,9 +302,9 @@ const SurveyReportBlockView = ({
 
 	return (
 		<div className="survey-report-block is-answer">
-			<Quote
-				text={block.quote.text}
-				caption={block.quote.caption}
+			<SurveyAnswer
+				text={block.answer.text}
+				caption={block.answer.caption}
 			/>
 		</div>
 	);

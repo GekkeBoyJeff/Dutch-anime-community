@@ -1,7 +1,8 @@
 // SurveyResultCard is the results of one question of a survey in a card: its number, its title, its kind and how many
-// answered it; its chart, or the first open answers with a link to all of them; and under it each follow-up question
-// with its own small chart or first answers.
+// answered it; its chart, or the first open answers as cards with a link to all of them; and each follow-up question
+// with its own small chart or first answers, under the chart or beside the cards of answers.
 
+import { classNames } from '@/lib/classNames';
 import { describeSurveyCondition } from '@/lib/surveys/describeSurveyCondition';
 import type { SurveySkip } from '@/lib/surveys/describeSurveyCondition';
 import { getQuestionKind } from '@/lib/surveys/questionKinds';
@@ -11,10 +12,11 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
+import Stack from '@/materials/basics/Stack/Stack';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
-import type { QuoteProps } from '@/materials/dashboard/Quote/Quote';
-import QuoteList from '@/materials/dashboard/QuoteList/QuoteList';
+import SurveyAnswer from '@/materials/dashboard/surveys/SurveyAnswer/SurveyAnswer';
+import type { SurveyAnswerProps } from '@/materials/dashboard/surveys/SurveyAnswer/SurveyAnswer';
 import SurveyQuestionChart from '@/materials/dashboard/surveys/SurveyQuestionChart/SurveyQuestionChart';
 import type { SurveyFollowUpCount } from '@/materials/dashboard/surveys/SurveyQuestionChart/SurveyQuestionChart';
 import SurveyQuestionNumber from '@/materials/dashboard/surveys/SurveyQuestionNumber/SurveyQuestionNumber';
@@ -24,7 +26,7 @@ export type SurveyFollowUpResult = SurveyFollowUpCount & {
 	// How many gave each answer it can have, in order; none when it is open.
 	counts: number[];
 	// Its first answers with who gave them, when it is open; none otherwise.
-	firstAnswers: QuoteProps[];
+	firstAnswers: SurveyAnswerProps[];
 	// The page of all its answers, for "Alle 11" when it is open. Defaults to none: no link, as on paper.
 	answersUrl?: string;
 };
@@ -44,7 +46,7 @@ export type SurveyQuestionResult = {
 	// question.
 	counts: number[];
 	// The first answers to an open question with who gave them; none for any other question.
-	firstAnswers: QuoteProps[];
+	firstAnswers: SurveyAnswerProps[];
 	followUps: SurveyFollowUpResult[];
 	// For a yes-or-no question a later page's rule looks at: who that rule sent past the page. Defaults to none.
 	skip?: SurveySkip;
@@ -61,7 +63,7 @@ export type SurveyResultCardProps = {
 	onFilter?: (place: number) => void;
 };
 
-// Whether a card takes the whole width of the page: yes or no, beside who it sent past a page, and the grid of open
+// Whether a card takes the whole width of the page: yes or no, beside who it sent past a page, and the cards of open
 // answers. The other cards take half of it from the desktop width up, two side by side.
 export const isWideSurveyResult = (result: SurveyQuestionResult): boolean => result.question.kind === 'yes_no' || result.question.kind === 'open';
 
@@ -74,18 +76,22 @@ type SurveyFollowUpPartProps = {
 	// The question it hangs under, for when it shows ("Bij 1 of 2").
 	parent: SurveyQuestion;
 	followUp: SurveyFollowUpResult;
+	// Whether it stands in a card beside the cards of an open question's answers instead of under a chart: its title
+	// then takes a line of its own, without how many answered it. Defaults to false.
+	isBeside?: boolean;
 };
 
-// One follow-up question under its question's results: when it showed, its title and how many answered it; then its
-// first answers with "Alle 11", or a small chart.
+// One follow-up question of a question's results: when it showed, its title and how many answered it; then its first
+// answers, one under the other, with "Alle 11", or a small chart.
 const SurveyFollowUpPart = ({
 	parent,
 	followUp,
+	isBeside = false,
 }: SurveyFollowUpPartProps) => {
 	const { question, answered, counts, firstAnswers, answersUrl } = followUp;
 
 	return (
-		<section className="survey-result-card-follow-up">
+		<section className={classNames('survey-result-card-follow-up', isBeside && 'is-beside')}>
 			<header className="survey-result-card-follow-up-head">
 				<Icon name="branch" />
 				<span className="survey-result-card-condition">{describeSurveyCondition(parent, question.showWhen)}</span>
@@ -94,10 +100,20 @@ const SurveyFollowUpPart = ({
 					size="caption"
 					element="h4"
 				/>
-				<span className="survey-result-card-count">{describeAnswerCount(answered)}</span>
+				{!isBeside && (
+					<span className="survey-result-card-count">{describeAnswerCount(answered)}</span>
+				)}
 			</header>
 			{question.kind === 'open' && firstAnswers.length > 0 && (
-				<QuoteList items={firstAnswers} />
+				<div className="survey-result-card-answers">
+					{firstAnswers.map((answer, place) => (
+						<SurveyAnswer
+							key={place}
+							text={answer.text}
+							caption={answer.caption}
+						/>
+					))}
+				</div>
 			)}
 			{question.kind === 'open' && answered > 0 && answersUrl && (
 				<Link
@@ -117,6 +133,78 @@ const SurveyFollowUpPart = ({
 		</section>
 	);
 };
+
+type SurveyOpenQuestionPartProps = {
+	// The open question, for when its follow-up questions show ("Als ingevuld").
+	question: SurveyQuestion;
+	firstAnswers: SurveyAnswerProps[];
+	followUps: SurveyFollowUpResult[];
+};
+
+// An open question's first answers as cream cards, three in a row on a desktop, and its follow-up questions in cards
+// beside them.
+const SurveyOpenQuestionPart = ({
+	question,
+	firstAnswers,
+	followUps,
+}: SurveyOpenQuestionPartProps) => (
+	<Columns>
+		<Column
+			span={{
+				default: 12,
+				desktop: followUps.length > 0 ? 9 : 12,
+			}}
+		>
+			{firstAnswers.length > 0 && (
+				<Columns>
+					{firstAnswers.map((answer, place) => (
+						<Column
+							key={place}
+							span={{
+								default: 12,
+								tablet: 6,
+								desktop: 4,
+							}}
+						>
+							<Card variant="filled">
+								<SurveyAnswer
+									text={answer.text}
+									caption={answer.caption}
+								/>
+							</Card>
+						</Column>
+					))}
+				</Columns>
+			)}
+			{firstAnswers.length === 0 && (
+				<p className="body is-small">Nog geen antwoorden.</p>
+			)}
+		</Column>
+		{followUps.length > 0 && (
+			<Column
+				span={{
+					default: 12,
+					desktop: 3,
+				}}
+			>
+				<Stack>
+					{followUps.map((followUp) => (
+						<Card
+							key={followUp.question.key}
+							variant="filled"
+						>
+							<SurveyFollowUpPart
+								parent={question}
+								followUp={followUp}
+								isBeside
+							/>
+						</Card>
+					))}
+				</Stack>
+			</Column>
+		)}
+	</Columns>
+);
 
 // "148 antwoorden van 152" says how many of those its page showed to answered; when all did, only the count.
 const SurveyResultCard = ({
@@ -154,14 +242,12 @@ const SurveyResultCard = ({
 					/>
 				)}
 			</header>
-			{isOpenQuestion && firstAnswers.length > 0 && (
-				<QuoteList
-					items={firstAnswers}
-					variant="grid"
+			{isOpenQuestion && (
+				<SurveyOpenQuestionPart
+					question={question}
+					firstAnswers={firstAnswers}
+					followUps={followUps}
 				/>
-			)}
-			{isOpenQuestion && firstAnswers.length === 0 && (
-				<p className="body is-small">Nog geen antwoorden.</p>
 			)}
 			{!isOpenQuestion && (
 				<Columns>
@@ -198,7 +284,7 @@ const SurveyResultCard = ({
 					)}
 				</Columns>
 			)}
-			{followUps.map((followUp) => (
+			{!isOpenQuestion && followUps.map((followUp) => (
 				<SurveyFollowUpPart
 					key={followUp.question.key}
 					parent={question}

@@ -15,7 +15,7 @@ const meta: Meta<typeof AnswerBars> = {
 		column: 7,
 		docs: {
 			description: {
-				component: 'The answers to one survey question as rows, each filled as far as its share of the people who answered, the most picked in yellow, with its percentage and how many picked it. A row can have a quieter `detail` after its words, a `note` beside them (the follow-up question the answer opens) and an `action` that shows while the pointer is on the row. `size` small leaves the count out.',
+				component: 'The answers to one survey question as rows, each filled as far as its share of the people who answered, the most picked in yellow, with its percentage and how many picked it. A row can have a quieter `detail` after its words, a `note` beside them (the follow-up question the answer opens, as a pill or with `isIconOnly` only its icon) and an `action` that shows while the pointer is on the row. `size` small leaves the count out.',
 			},
 		},
 	},
