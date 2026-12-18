@@ -9,7 +9,7 @@
 
 begin;
 
-select plan(33);
+select plan(35);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
@@ -357,10 +357,12 @@ select throws_ok(
 
 
 -- ---------------------------------------------------------------------------------------------------
--- 6. Without an account (2)
+-- 6. Without an account (4)
 -- ---------------------------------------------------------------------------------------------------
 
 select throws_ok($$ select 1 from public.mail_closings $$, '42501', null, 'anon reads no closing');
+select throws_ok($$ select * from public.list_own_mail_closing_members() $$, '42501', null, 'nor lists who uses their own');
+select throws_ok($$ select * from public.list_mailbox_holders() $$, '42501', null, 'nor whose name the preview can show');
 
 select pg_temp.sign_in('mc_holder');
 select public.delete_my_account();

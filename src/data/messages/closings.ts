@@ -76,6 +76,7 @@ const addOwnPreviewMember = (holders: PossibleMailboxHolder[], own: OwnMember): 
 };
 
 const loadMailClosings = async (own: OwnMember): Promise<LoadedMailClosings> => {
+	// list_mailbox_holders() answers a web developer and the Oyabun alone.
 	const canViewAs = own.isWebDeveloper || own.isOyabun;
 	const [closingResult, ownClosingMemberResult, previewMemberResult] = await Promise.all([
 		selectClosings().throwOnError(),
