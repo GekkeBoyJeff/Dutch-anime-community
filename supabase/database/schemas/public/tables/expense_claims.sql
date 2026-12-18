@@ -1,0 +1,110 @@
+CREATE TABLE public.expense_claims (
+  id                bigint                      GENERATED ALWAYS AS IDENTITY NOT NULL,
+  member_id         bigint                      DEFAULT private.current_member_id(),
+  event_id          bigint,
+  description       text                        NOT NULL,
+  amount_cents      integer                     NOT NULL,
+  receipt_date      date                        NOT NULL,
+  receipt_path      text,
+  iban              text,
+  account_holder    text,
+  status            public.expense_claim_status DEFAULT 'open'::public.expense_claim_status NOT NULL,
+  submitted_at      timestamp with time zone    DEFAULT now() NOT NULL,
+  decided_by        bigint,
+  decided_at        timestamp with time zone,
+  rejection_reason  text,
+  rejection_message text,
+  paid_by           bigint,
+  paid_at           timestamp with time zone
+);
+
+CREATE INDEX expense_claims_event_id_idx ON public.expense_claims (event_id);
+
+CREATE INDEX expense_claims_paid_by_idx ON public.expense_claims (paid_by);
+
+CREATE INDEX expense_claims_decided_by_idx ON public.expense_claims (decided_by);
+
+CREATE INDEX expense_claims_status_idx ON public.expense_claims (status, submitted_at);
+
+CREATE INDEX expense_claims_member_id_idx ON public.expense_claims (member_id, submitted_at DESC);
+
+CREATE TRIGGER log_expense_claim_paid
+  AFTER UPDATE OF status ON public.expense_claims
+  FOR EACH ROW
+  EXECUTE FUNCTION private.log_expense_claim_paid();
+
+CREATE TRIGGER notify_new_expense_claim
+  AFTER INSERT ON public.expense_claims
+  FOR EACH ROW
+  EXECUTE FUNCTION private.notify_new_expense_claim();
+
+CREATE POLICY "Members read their own claims; Geld reads all" ON public.expense_claims
+  FOR SELECT
+  TO authenticated
+  USING
+    (((member_id = ( SELECT private.current_member_id() AS current_member_id)) OR (( SELECT private.access_level('money'::public.dashboard_module) AS access_level) <>
+    'none'::public.access)));
+
+CREATE POLICY "Staff submit their own claims" ON public.expense_claims
+  FOR INSERT
+  TO authenticated
+  WITH
+    CHECK
+    (((member_id = ( SELECT private.current_member_id() AS current_member_id)) AND (( SELECT private.current_rank() AS current_rank) <> 'member'::public.member_rank) AND
+    (receipt_path ~~ ((( SELECT private.current_member_id() AS current_member_id))::text || '/%'::text))));
+
+ALTER TABLE public.expense_claims
+  ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_account_holder_check CHECK (char_length(account_holder) >= 1 AND char_length(account_holder) <= 100);
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_amount_cents_check CHECK (amount_cents >= 1 AND amount_cents <= 10000000);
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_check CHECK (account_holder IS NULL OR iban IS NOT NULL);
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_check1 CHECK ((status = 'rejected'::public.expense_claim_status) = (rejection_reason IS NOT NULL));
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_check2 CHECK ((status = 'paid'::public.expense_claim_status) = (paid_at IS NOT NULL));
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_description_check CHECK (char_length(description) >= 1 AND char_length(description) <= 100);
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.events(id) ON DELETE SET NULL;
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_iban_check CHECK (iban ~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$'::text);
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_pkey PRIMARY KEY (id);
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_receipt_path_check CHECK (char_length(receipt_path) >= 1 AND char_length(receipt_path) <= 300);
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_receipt_until_done CHECK (receipt_path IS
+    NOT NULL OR (status = ANY (ARRAY['paid'::public.expense_claim_status, 'rejected'::public.expense_claim_status])));
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_rejection_message_check CHECK (char_length(rejection_message) >= 1 AND char_length(rejection_message) <= 1000);
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_rejection_reason_check CHECK (char_length(rejection_reason) >= 1 AND char_length(rejection_reason) <= 100);
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_decided_by_fkey FOREIGN KEY (decided_by) REFERENCES public.members(id) ON DELETE SET NULL;
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_member_id_fkey FOREIGN KEY (member_id) REFERENCES public.members(id);
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_paid_by_fkey FOREIGN KEY (paid_by) REFERENCES public.members(id) ON DELETE SET NULL;
+
+GRANT INSERT (account_holder, amount_cents, description, event_id, iban, receipt_date, receipt_path) ON public.expense_claims TO authenticated;
+
+GRANT SELECT ON public.expense_claims TO authenticated;

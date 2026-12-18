@@ -137,6 +137,7 @@ colima start                 # Docker, once after starting the computer
 supabase db start            # the database only, built from supabase/migrations
 supabase test db             # the pgTAP tests in supabase/tests
 npm run db:types             # src/types/database.types.ts from the local database
+npm run db:files             # supabase/database/, the database as it is now, from the local database
 ```
 
 ### Scripts
@@ -157,6 +158,7 @@ npm run db:types             # src/types/database.types.ts from the local databa
 | `npm run pictionary` | Anime Pictionary's catalog in `public/apps/pictionary`, from AniList |
 | `npm run mail-banner` | the picture with DAC's name under the closing of a mail from "Berichten" (then deploy mail-sync) |
 | `npm run db:types` | the database's TypeScript types, from the local database |
+| `npm run db:files` | `supabase/database/`, the database as it is now, from the local database |
 
 ## Where things are
 
@@ -180,6 +182,7 @@ npm run db:types             # src/types/database.types.ts from the local databa
 | `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, and `globalStyles.ts`: every stylesheet every page shares, in one fixed order |
 | `src/stories/` | the guides in Storybook (MDX): "Start here", "For designers" and, in `developers/`, the pages "For developers" |
 | `supabase/migrations/` | the database, one change per file, in date order |
+| `supabase/database/` | how the database is now, to read: a file per table (with who may see and change it), function and type, the rules on stored files (`storage.sql`) and what runs by itself (`jobs.sql`). Made by `npm run db:files`, never by hand |
 | `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
 | `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push, starting a deploy) |
 | `.claude/` | the working rules: rules, skills, the reviewer agent and the hooks (see "Rules" below) |

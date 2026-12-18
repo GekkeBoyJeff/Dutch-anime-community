@@ -104,6 +104,7 @@ npm run images            # make the widths of the photos in public/media, after
 npm run pictionary        # build Pictionary's anime catalog in public/apps/pictionary from AniList
 npm run mail-banner       # make the picture with DAC's name under a mail's closing, then deploy mail-sync
 npm run db:types          # the TypeScript types from the local database
+npm run db:files          # supabase/database/: the database as it is now, to read; after a migration
 supabase db start         # the local database only (after colima start)
 supabase db reset         # rebuild the local database from supabase/migrations
 supabase test db          # the pgTAP tests on the local database

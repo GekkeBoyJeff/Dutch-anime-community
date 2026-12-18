@@ -1,0 +1,31 @@
+CREATE FUNCTION private.link_member_to_auth_user()
+  RETURNS TRIGGER
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path TO ''
+  AS $function$
+declare
+	discord_id text := new.raw_user_meta_data ->> 'provider_id';
+begin
+	if new.raw_app_meta_data ->> 'provider' is distinct from 'discord' or discord_id is null then
+		return new;
+	end if;
+
+	-- Discord's display name is global_name; full_name holds the username (the handle).
+	insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, discord_avatar_url)
+	values (
+		discord_id,
+		new.id,
+		coalesce(new.raw_user_meta_data -> 'custom_claims' ->> 'global_name', new.raw_user_meta_data ->> 'full_name'),
+		new.raw_user_meta_data ->> 'full_name',
+		new.raw_user_meta_data ->> 'avatar_url'
+	)
+	on conflict on constraint members_discord_id_key do update set
+		auth_user_id = excluded.auth_user_id,
+		discord_name = excluded.discord_name,
+		discord_handle = excluded.discord_handle,
+		discord_avatar_url = excluded.discord_avatar_url,
+		deleted_at = null;
+	return new;
+end;
+$function$;
