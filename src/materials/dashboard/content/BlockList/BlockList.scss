@@ -111,8 +111,8 @@
 
 				.block-list-choose {
 					.block-icon {
-						background-color: $tag;
-						color: $color;
+						--icon-mark-background: #{$tag};
+						--icon-mark-color: #{$color};
 					}
 				}
 			}

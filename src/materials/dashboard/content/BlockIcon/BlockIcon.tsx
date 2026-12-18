@@ -2,9 +2,10 @@
 // light grey square for what is no block (the page itself, its versions, its changes), so the same kind of thing looks
 // the same in the list of blocks, above its fields and in "Blok toevoegen".
 
+import { classNames } from '@/lib/classNames';
 import type { BlockEditor, BlockGroup } from '@/lib/content/blockEditor';
-import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import type { CategoryColor } from '@/materials/dashboard/Category/Category';
 
 export type BlockIconProps = {
@@ -52,11 +53,14 @@ const BlockIcon = ({
 	icon,
 }: BlockIconProps) => {
 	const look = definition?.group ? GROUP_LOOKS[definition.group] : undefined;
-	const color = look?.color ?? 'light-grey';
 
 	return (
-		<span className={`block-icon is-${color}`}>
-			<Icon name={icon ?? definition?.icon ?? look?.icon ?? 'file'} />
+		<span className={classNames('block-icon', look && `is-${look.color}`)}>
+			<IconMark
+				icon={icon ?? definition?.icon ?? look?.icon ?? 'file'}
+				tone={look ? 'default' : 'muted'}
+				shape="square"
+			/>
 		</span>
 	);
 };

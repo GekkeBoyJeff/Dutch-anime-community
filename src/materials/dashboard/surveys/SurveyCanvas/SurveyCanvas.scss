@@ -37,15 +37,10 @@
 					background-color: $card;
 					box-shadow: $card-shadow;
 
-					.survey-canvas-begin-icon {
-						display: flex;
-						align-items: center;
-						justify-content: center;
-						inline-size: 2.125rem;
-						aspect-ratio: 1;
+					.icon-mark {
+						--icon-mark-background: #{$page};
+
 						margin-block-end: spacing(xs);
-						border-radius: $rounded-xs;
-						background-color: $page;
 					}
 
 					.survey-canvas-begin-text {

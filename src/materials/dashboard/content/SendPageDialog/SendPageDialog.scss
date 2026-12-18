@@ -13,22 +13,10 @@
 			background-color: $tag;
 
 			&.is-blocking {
-				.send-page-dialog-icon {
-					background-color: $status-error;
-					color: $status-error-text;
-				}
 			}
 
-			.send-page-dialog-icon {
-				display: flex;
-				flex: none;
-				align-items: center;
-				justify-content: center;
-				inline-size: spacing(2xl);
-				block-size: spacing(2xl);
-				border-radius: $rounded-xs;
-				background-color: $card;
-				color: $color-secondary;
+			.icon-mark {
+				--icon-mark-background: #{$card};
 			}
 
 			.send-page-dialog-text {

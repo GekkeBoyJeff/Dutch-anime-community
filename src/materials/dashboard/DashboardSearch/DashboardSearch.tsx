@@ -17,6 +17,7 @@ import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import LetterMark from '@/materials/basics/LetterMark/LetterMark';
 import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
@@ -214,9 +215,12 @@ const SearchResultMark = ({
 	}
 
 	return (
-		<span className={classNames('dashboard-search-tile', `is-${result.kind}`)}>
-			<Icon name={result.icon ?? 'file'} />
-		</span>
+		<IconMark
+			icon={result.icon ?? 'file'}
+			size="s"
+			tone={result.kind === 'event' ? 'purple' : 'muted'}
+			shape="square"
+		/>
 	);
 };
 

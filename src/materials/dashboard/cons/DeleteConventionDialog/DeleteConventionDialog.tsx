@@ -8,8 +8,8 @@ import { useState } from 'react';
 import type { LoadedConvention } from '@/data/cons/conventions';
 import { classNames } from '@/lib/classNames';
 import { formatList } from '@/lib/formatList';
-import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -116,9 +116,12 @@ const DeleteConventionDialog = ({
 						key={point.lead}
 						className="delete-convention-dialog-point"
 					>
-						<span className={classNames('delete-convention-dialog-icon', point.isGone && 'is-gone')}>
-							<Icon name={point.icon} />
-						</span>
+						<IconMark
+							icon={point.icon}
+							size="s"
+							tone={point.isGone ? 'red' : 'green'}
+							shape="square"
+						/>
 						<p className="delete-convention-dialog-text">
 							<strong className="delete-convention-dialog-lead">{point.lead}</strong>
 							{` ${point.text}`}

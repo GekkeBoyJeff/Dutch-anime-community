@@ -7,6 +7,7 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -44,6 +45,8 @@ export type ListItemProps = {
 
 // The icon, the text and the trailing icon of a row; the same whether the row is a link, a button or plain.
 const ListItemContent = ({
+	variant,
+	isDanger,
 	title,
 	sub,
 	icon,
@@ -53,10 +56,14 @@ const ListItemContent = ({
 }: ListItemProps) => {
 	return (
 		<>
-			{icon && (
-				<span className="list-item-icon">
-					<Icon name={icon} />
-				</span>
+			{icon && variant === 'quiet' && <Icon name={icon} />}
+			{icon && variant !== 'quiet' && (
+				<IconMark
+					icon={icon}
+					size="l"
+					tone={isDanger ? 'red' : 'default'}
+					shape="square"
+				/>
 			)}
 
 			<span className="list-item-text">
@@ -101,14 +108,22 @@ const ListItem = ({
 				onClick={onClick}
 				className={rootClassName}
 			>
-				<ListItemContent {...content} />
+				<ListItemContent
+				variant={variant}
+				isDanger={isDanger}
+				{...content}
+			/>
 			</Interactive>
 		);
 	}
 
 	return (
 		<div className={rootClassName}>
-			<ListItemContent {...content} />
+			<ListItemContent
+				variant={variant}
+				isDanger={isDanger}
+				{...content}
+			/>
 		</div>
 	);
 };

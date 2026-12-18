@@ -8,6 +8,7 @@ import type { HintKind } from '@/data/pictionary/animeHints';
 import { moveItem, useDragOrder } from '@/hooks/useDragOrder';
 import { classNames } from '@/lib/classNames';
 import { countHintWords, hasTooManyWords, HINT_KINDS, isHintKind, MAX_HINT_LENGTH, MAX_HINT_WORDS } from '@/lib/pictionary/hintShape';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
@@ -81,7 +82,7 @@ const HintFields = ({
 							ariaLabel={`Hint ${number} verplaatsen met de pijltjes`}
 							{...drag.getHandleProps(index, items.length)}
 						/>
-						<span className="hint-fields-number">{number}</span>
+						<IconMark value={number} size="s" />
 						<Select
 							variant="chip"
 							placeholder="Soort"

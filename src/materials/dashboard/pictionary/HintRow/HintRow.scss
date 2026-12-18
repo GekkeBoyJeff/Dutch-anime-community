@@ -7,19 +7,6 @@
 	border-radius: $rounded-s;
 	text-align: start;
 
-	.hint-row-number {
-		display: flex;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		inline-size: 1.75rem;
-		block-size: 1.75rem;
-		border-radius: $rounded-full;
-		background-color: $tag;
-		@include type(caption);
-		font-weight: $weight-semibold;
-	}
-
 	.hint-row-text {
 		display: flex;
 		flex: 1;
@@ -59,10 +46,5 @@
 
 	&.is-drawn {
 		background-color: $tint-yellow;
-
-		.hint-row-number {
-			background-color: $selected;
-			color: $on-selected;
-		}
 	}
 }

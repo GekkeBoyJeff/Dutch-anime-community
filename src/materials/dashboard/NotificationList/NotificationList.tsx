@@ -3,6 +3,7 @@
 import { animateListRows } from '@/lib/animateListRows';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 
@@ -84,9 +85,11 @@ const NotificationList = ({
 									url={item.url}
 									onClick={() => onItemOpen?.(item.id)}
 								>
-									<span className="notification-list-icon">
-										<Icon name={item.icon} />
-									</span>
+									<IconMark
+										icon={item.icon}
+										tone="muted"
+										shape="square"
+									/>
 									<span className="notification-list-text">
 										<span className="notification-list-title">{item.title}</span>
 										{item.text && <span className="notification-list-sub">{item.text}</span>}

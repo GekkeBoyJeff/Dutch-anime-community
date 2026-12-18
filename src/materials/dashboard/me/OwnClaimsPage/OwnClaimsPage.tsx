@@ -14,6 +14,7 @@ import { getMeHeader } from '@/lib/me/getMeHeader';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
@@ -81,9 +82,11 @@ const OwnClaimsPage = () => {
 												className="own-claims-row"
 											>
 												<Interactive url={buildOwnClaimUrl(claim.id)}>
-													<span className="own-claims-icon">
-														<Icon name="file" />
-													</span>
+													<IconMark
+														icon="file"
+														tone="muted"
+														shape="square"
+													/>
 													<span className="own-claims-text">
 														<span className="body">{claim.description}</span>
 														<span className="body is-caption own-claims-sub">

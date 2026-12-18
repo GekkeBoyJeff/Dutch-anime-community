@@ -25,6 +25,8 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
+import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
@@ -48,10 +50,10 @@ export type RoleHolder = {
 };
 
 // The colour of a role's tile under "Wat een interne rol geeft"; a role without one keeps the purple tile.
-const TILE_COLOURS: Record<InternalRole, 'yellow' | 'grey' | undefined> = {
-	editor: undefined,
+const ROLE_TONES: Record<InternalRole, IconMarkTone> = {
+	editor: 'purple',
 	treasurer: 'yellow',
-	web_developer: 'grey',
+	web_developer: 'muted',
 };
 
 // What taking a role away does, in words: "Name ziet Inhoud en Cons dan niet meer en kan Evenementen alleen nog lezen.
@@ -184,9 +186,11 @@ const RoleOverviewCard = ({ onOpen }: RoleOverviewCardProps) => (
 					className="internal-roles-list-row"
 				>
 					<Interactive onClick={() => onOpen(entry.key)}>
-						<span className={classNames('internal-roles-tile', TILE_COLOURS[entry.key] && `is-${TILE_COLOURS[entry.key]}`)}>
-							<Icon name={entry.icon} />
-						</span>
+						<IconMark
+							icon={entry.icon}
+							tone={ROLE_TONES[entry.key]}
+							shape="square"
+						/>
 						<span className="internal-roles-text">
 							<span className="internal-roles-name">{entry.label}</span>
 							<span className="body is-small internal-roles-sub">{entry.description}</span>
@@ -263,9 +267,11 @@ const RolePanel = ({
 								key={cell.module}
 								className="internal-roles-list-row is-static"
 							>
-								<span className="internal-roles-tile">
-									<Icon name={findModule(cell.module)?.icon ?? 'sliders'} />
-								</span>
+								<IconMark
+									icon={findModule(cell.module)?.icon ?? 'sliders'}
+									tone="purple"
+									shape="square"
+								/>
 								<span className="internal-roles-text">
 									<span className="internal-roles-name">{getModuleLabel(cell.module)}</span>
 									<span className="body is-small internal-roles-sub">{findModule(cell.module)?.description}</span>

@@ -9,23 +9,6 @@
 			padding-block: spacing(m);
 			border-block-end: $line solid $border;
 
-			.delete-convention-dialog-icon {
-				display: flex;
-				flex: none;
-				align-items: center;
-				justify-content: center;
-				inline-size: 2.125rem;
-				block-size: 2.125rem;
-				border-radius: $rounded-s;
-				background-color: $status-success;
-				color: $status-success-text;
-
-				&.is-gone {
-					background-color: $status-error;
-					color: $status-error-text;
-				}
-			}
-
 			.delete-convention-dialog-text {
 				color: $color-secondary;
 				@include type(small);

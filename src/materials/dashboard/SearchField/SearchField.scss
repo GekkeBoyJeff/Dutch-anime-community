@@ -200,21 +200,9 @@
 			}
 
 			.search-field-result {
-				.search-field-result-icon {
-					display: inline-flex;
-					flex: none;
-					align-items: center;
-					justify-content: center;
-					inline-size: 2rem;
-					block-size: 2rem;
-					border-radius: $rounded-xs;
-					background-color: $tag;
-					color: $color-secondary;
-				}
-
 				&[data-highlighted] {
-					.search-field-result-icon {
-						background-color: $background;
+					.icon-mark {
+						--icon-mark-background: #{$background};
 					}
 
 					.search-field-result-kind {

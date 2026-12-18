@@ -67,7 +67,7 @@ const OwnStatus = () => {
 							sub={`${formatStatusLine(card)} · ${isFine ? 'Huisregels' : 'Waarom'}`}
 							url={isFine ? '/regels/' : OWN_CARD_URL}
 							icon={icon}
-							tone={isFine ? 'good' : 'default'}
+							tone={isFine ? 'green' : 'default'}
 						/>
 					</Card>
 				);

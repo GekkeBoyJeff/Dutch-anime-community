@@ -7,6 +7,7 @@
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Spinner from '@/materials/basics/Spinner/Spinner';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -58,12 +59,15 @@ const FileList = ({
 				key={file.key}
 				className={classNames('file-list-item', file.isPending && 'is-pending')}
 			>
-				{file.isPending ? (
-					<Spinner ariaLabel={`${file.name} wordt opgehaald`} />
-				) : (
-					<span className="file-list-icon">
-						<Icon name={variant === 'tiles' ? 'file-text' : 'file'} />
-					</span>
+				{file.isPending && <Spinner ariaLabel={`${file.name} wordt opgehaald`} />}
+				{!file.isPending && variant === 'tiles' && <Icon name="file-text" />}
+				{!file.isPending && variant === 'rows' && (
+					<IconMark
+						icon="file"
+						size="s"
+						tone="orange"
+						shape="square"
+					/>
 				)}
 				<span className="file-list-name">
 					<Interactive

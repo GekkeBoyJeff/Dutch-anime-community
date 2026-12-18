@@ -9,17 +9,19 @@
 	block-size: var(--icon-mark-size);
 	border-radius: $rounded-full;
 	background-color: var(--icon-mark-background, #{$tag});
-	color: $color;
+	color: var(--icon-mark-color, #{$color});
 	font-size: 1.25rem;
 
+	&.is-xs {
+		--icon-mark-size: 1.5rem;
+
+		font-size: 0.875rem;
+	}
+
 	&.is-s {
-		--icon-mark-size: 1.875rem;
+		--icon-mark-size: 2rem;
 
 		font-size: 1rem;
-
-		@include bp(tablet) {
-			--icon-mark-size: 2.25rem;
-		}
 	}
 
 	&.is-l {
@@ -57,7 +59,30 @@
 		color: $tint-red-text;
 	}
 
+	&.is-purple {
+		background-color: $tint-purple;
+		color: $tint-purple-text;
+	}
+
+	&.is-dark {
+		background-color: $background;
+
+		.icon {
+			color: $primary-text;
+		}
+	}
+
 	&.is-square {
 		border-radius: $rounded-s;
+
+		&.is-xs,
+		&.is-s {
+			border-radius: $rounded-xs;
+		}
+	}
+
+	&.has-value {
+		@include type(caption);
+		font-weight: $weight-semibold;
 	}
 }

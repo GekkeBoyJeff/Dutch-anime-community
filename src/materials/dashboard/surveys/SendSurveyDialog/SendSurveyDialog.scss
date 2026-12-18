@@ -4,14 +4,6 @@
 		align-items: center;
 		gap: spacing(m);
 
-		.send-survey-dialog-icon {
-			display: inline-flex;
-			padding: spacing(s);
-			border-radius: $rounded-xs;
-			background-color: $tag;
-			color: $color-secondary;
-		}
-
 		.send-survey-dialog-text {
 			display: flex;
 			flex-direction: column;

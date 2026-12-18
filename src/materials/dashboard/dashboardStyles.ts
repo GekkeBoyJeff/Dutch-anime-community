@@ -41,7 +41,6 @@ import '@/materials/dashboard/WarnStatus/WarnStatus.scss';
 import '@/materials/dashboard/Viewfinder/Viewfinder.scss';
 import '@/materials/dashboard/ToolBar/ToolBar.scss';
 import '@/materials/dashboard/CameraScreen/CameraScreen.scss';
-import '@/materials/dashboard/surveys/SurveyQuestionNumber/SurveyQuestionNumber.scss';
 import '@/materials/dashboard/surveys/SurveyQuestionFields/SurveyQuestionFields.scss';
 import '@/materials/dashboard/surveys/SurveyConditionFields/SurveyConditionFields.scss';
 import '@/materials/dashboard/surveys/SurveyPageHead/SurveyPageHead.scss';

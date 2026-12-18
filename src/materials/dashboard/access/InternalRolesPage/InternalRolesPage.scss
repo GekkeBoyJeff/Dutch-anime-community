@@ -136,27 +136,6 @@
 						background: $hover;
 					}
 				}
-
-				.internal-roles-tile {
-					display: inline-flex;
-					flex: none;
-					align-items: center;
-					justify-content: center;
-					padding: spacing(m);
-					border-radius: $rounded-s;
-					background: $tint-purple;
-					color: $tint-purple-text;
-
-					&.is-yellow {
-						background: $status-warning;
-						color: $status-warning-text;
-					}
-
-					&.is-grey {
-						background: $tag;
-						color: $color-secondary;
-					}
-				}
 			}
 		}
 

@@ -38,39 +38,6 @@
 				opacity: $disabled-opacity;
 			}
 
-			.member-history-icon {
-				display: inline-flex;
-				flex: none;
-				align-items: center;
-				justify-content: center;
-				padding: spacing(s);
-				border-radius: $rounded-full;
-				background: $tag;
-				color: $color-secondary;
-			}
-
-			&.is-yellow .member-history-icon {
-				background: $status-warning;
-				color: $status-warning-text;
-			}
-
-			&.is-red .member-history-icon,
-			&.is-ban .member-history-icon {
-				background: $status-error;
-				color: $status-error-text;
-			}
-
-			&.is-note .member-history-icon,
-			&.is-link .member-history-icon {
-				background: $tint-purple;
-				color: $tint-purple-text;
-			}
-
-			&.is-joined .member-history-icon {
-				background: $tint-green;
-				color: $tint-green-text;
-			}
-
 			.member-history-body {
 				display: flex;
 				flex-direction: column;

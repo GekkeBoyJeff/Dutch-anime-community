@@ -14,14 +14,6 @@
 				padding-block: spacing(m);
 				color: $color;
 
-				.own-claims-icon {
-					display: inline-flex;
-					padding: spacing(m);
-					border-radius: $rounded-xs;
-					background-color: $tag;
-					color: $color-secondary;
-				}
-
 				.own-claims-text {
 					display: flex;
 					flex: 1 1 auto;

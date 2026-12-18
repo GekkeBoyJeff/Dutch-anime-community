@@ -2,16 +2,13 @@
 // few small stamps at the start, a title with one line under it, and an arrow. The title is the link, stretched over
 // the surface the row stands on (an inset Card's), so the whole surface leads there.
 
-import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
+import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Stamp from '@/materials/components/Stamp/Stamp';
 import type { StampProps } from '@/materials/components/Stamp/Stamp';
-
-// How the square around the icon looks: default white with the icon in the text colour, good green (all in order),
-// gold white with a gold icon, dark the dark surface with a gold icon (a supporter).
-export type SummaryRowTone = 'default' | 'good' | 'gold' | 'dark';
 
 export type SummaryRowProps = {
 	// The first line, in medium weight: 'Kaikei-supporter', '3 badges'.
@@ -22,8 +19,8 @@ export type SummaryRowProps = {
 	url: string;
 	// The icon in a square at the start: 'heart'. Defaults to none: the row starts with its stamps.
 	icon?: IconName;
-	// How the square around the icon looks (see SummaryRowTone). Defaults to 'default'.
-	tone?: SummaryRowTone;
+	// How the square around the icon looks (see ICON_MARK_TONES). Defaults to 'default'.
+	tone?: IconMarkTone;
 	// Small stamps at the start, each a little over the one before: one per badge, or empty ones where badges can come.
 	// Defaults to none.
 	stamps?: StampProps[];
@@ -39,12 +36,12 @@ const SummaryRow = ({
 }: SummaryRowProps) => (
 	<div className="summary-row">
 		{icon && (
-			<span
-				className={classNames('summary-row-icon', `is-${tone}`)}
-				data-colorset={tone === 'dark' ? 'dark' : undefined}
-			>
-				<Icon name={icon} />
-			</span>
+			<IconMark
+				icon={icon}
+				size="l"
+				tone={tone}
+				shape="square"
+			/>
 		)}
 		{stamps && (
 			<ul

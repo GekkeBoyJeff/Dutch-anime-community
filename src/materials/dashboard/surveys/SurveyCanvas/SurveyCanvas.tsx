@@ -31,6 +31,7 @@ import { getSurveyQuestionTitle, hasSurveyPageRule, listSurveyAnswers, numberSur
 import type { StoredSurveyPage, SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -203,9 +204,11 @@ const SurveyCanvasBeginContent = ({
 	closingDay,
 }: SurveyCanvasBeginContentProps) => (
 	<>
-		<span className="survey-canvas-begin-icon">
-			<Icon name="users" />
-		</span>
+		<IconMark
+			icon="users"
+			size="s"
+			shape="square"
+		/>
 		<Title
 			value="Begin"
 			size="card"

@@ -1,11 +1,8 @@
 .mailboxes {
-	--mailboxes-icon-size: 2.375rem;
+	--mailboxes-icon-size: 2.5rem;
 
 	display: contents;
 
-	@include bp(tablet) {
-		--mailboxes-icon-size: 2.75rem;
-	}
 
 	.mailboxes-list {
 		.mailboxes-row {
@@ -27,17 +24,6 @@
 
 				@include bp(tablet) {
 					flex-wrap: nowrap;
-				}
-
-				.mailboxes-row-icon {
-					display: grid;
-					flex: none;
-					place-items: center;
-					inline-size: var(--mailboxes-icon-size);
-					block-size: var(--mailboxes-icon-size);
-					border-radius: $rounded-s;
-					background-color: $tag;
-					color: $color-secondary;
 				}
 
 				.mailboxes-row-text {

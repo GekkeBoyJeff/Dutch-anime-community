@@ -11,6 +11,8 @@ import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
+import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import Link from '@/materials/basics/Link/Link';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
@@ -65,6 +67,16 @@ const ICONS: Record<HistoryKind, IconName> = {
 	note: 'file',
 	link: 'link',
 	joined: 'user',
+};
+
+// The colour of each kind's circle: what counts against a member in yellow and red, what the team wrote in purple.
+const TONES: Record<HistoryKind, IconMarkTone> = {
+	yellow: 'yellow',
+	red: 'red',
+	ban: 'red',
+	note: 'purple',
+	link: 'purple',
+	joined: 'green',
 };
 
 // "vandaag", or the day written out: "10 november 2026".
@@ -227,14 +239,13 @@ const MemberHistory = ({
 				{visibleItems.map((entry) => (
 					<li
 						key={entry.key}
-						className={classNames('member-history-entry', `is-${entry.kind}`, entry.isQuiet && 'is-quiet')}
+						className={classNames('member-history-entry', entry.isQuiet && 'is-quiet')}
 					>
-						<span
-							className="member-history-icon"
-							aria-hidden="true"
-						>
-							<Icon name={ICONS[entry.kind]} />
-						</span>
+						<IconMark
+							icon={ICONS[entry.kind]}
+							size="s"
+							tone={TONES[entry.kind]}
+						/>
 						<div className="member-history-body">
 							<p className="member-history-title">{entry.title}</p>
 							{entry.meta && (

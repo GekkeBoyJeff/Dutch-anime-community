@@ -6,6 +6,7 @@ import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { classNames } from '@/lib/classNames';
 import { HINT_KINDS } from '@/lib/pictionary/hintShape';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
@@ -35,7 +36,7 @@ const HintRow = ({
 				className="hint-row"
 				onClick={onOpen}
 			>
-				<span className="hint-row-number">{number}</span>
+				<IconMark value={number} size="s" />
 				<span className="hint-row-text">
 					<span className="body is-caption hint-row-kind">{`Hint ${number}`}</span>
 					<span className="body hint-row-closed">Tik om te openen</span>
@@ -47,7 +48,11 @@ const HintRow = ({
 
 	return (
 		<div className={classNames('hint-row', tag && 'is-drawn')}>
-			<span className="hint-row-number">{number}</span>
+			<IconMark
+				value={number}
+				size="s"
+				tone={tag ? 'dark' : 'default'}
+			/>
 			<span className="hint-row-text">
 				<span className="body is-caption hint-row-kind">
 					<Icon name={HINT_KINDS[hint.kind].icon} />
