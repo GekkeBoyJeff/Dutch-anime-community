@@ -2,9 +2,10 @@
 // by name or place, of which several are ticked at once to become its editions. It only picks them; the tab that opens
 // it links them.
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { matchesSearch } from '@/lib/matchesSearch';
+import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
@@ -42,6 +43,7 @@ const LinkConEditionsDialog = ({
 	onClose,
 	onConfirm,
 }: LinkConEditionsDialogProps) => {
+	const headingId = useId();
 	const [search, setSearch] = useState('');
 	// The ticked cons stay ticked while the search hides them.
 	const [chosen, setChosen] = useState<string[]>([]);
@@ -70,11 +72,17 @@ const LinkConEditionsDialog = ({
 						value={search}
 						onChange={(change) => setSearch(change.target.value)}
 					/>
-					<p className="body is-small">{`Cons zonder conventie · ${count}`}</p>
+					<Title
+						id={headingId}
+						text={`Cons zonder conventie · ${count}`}
+						size="caption-caps"
+						element="h3"
+					/>
 					{matching.length === 0 && <Hint text="Geen con gevonden met die naam of plek." />}
 					<CheckboxGroup
 						variant="row"
-						ariaLabel="Cons zonder conventie"
+						isDivided
+						aria-labelledby={headingId}
 						items={matching.map((edition) => ({
 							value: String(edition.eventId),
 							label: edition.name,
