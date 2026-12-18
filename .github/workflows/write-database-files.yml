@@ -1,0 +1,58 @@
+name: Database files
+
+# A pull request with a migration gets the files that follow from it: the TypeScript types and supabase/database/, the database
+# as it is now. So whoever writes a migration has nothing else to run. GitHub holds the checks of a commit it made itself until
+# someone presses "Approve workflows to run" in the pull request.
+on:
+  pull_request:
+    paths:
+      - supabase/migrations/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: database-files-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  write:
+    # A pull request from a fork may not write to this repository; there the check "database" says what is missing.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # The branch itself, not the merge with its base that a pull request gets by default: the commit has to land on it.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.109.1
+      - name: Build the database from the migrations
+        run: supabase db start
+      - run: npm run db:types
+      - run: npm run db:files
+      - name: Add what changed to the pull request
+        run: |
+          git add src/types/database.types.ts supabase/database
+          if git diff --cached --quiet; then
+            echo "The files already match the migrations."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --file - <<'MESSAGE'
+          Bring the database files up to date with the migrations
+
+          What:
+          The TypeScript types and supabase/database show the database as it is
+          after the migrations in this pull request.
+
+          How:
+          The workflow "Database files" built a database from the migrations and
+          wrote the files from it.
+
+          Why:
+          Nobody has to remember to do this after writing a migration.
+          MESSAGE
+          git push
