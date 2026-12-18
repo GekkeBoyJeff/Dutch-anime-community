@@ -37,7 +37,6 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildFilterMenuHeaderAction } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
-import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { InboxArchive } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
@@ -401,12 +400,10 @@ const MailPage = () => {
 							hasOpen={isOpenAlone}
 							pageUrl={MAIL_URL}
 							conversation={open && {
-								...buildConversationActions({
-									isArchived: open.archived_at !== null,
-									isPending: changeMessage.isPending,
-									onChange: (change) => handleChange(open, change),
-									onDelete: () => setConversationToDelete(open),
-								}),
+								isArchived: open.archived_at !== null,
+								isPending: changeMessage.isPending,
+								onChange: (change) => handleChange(open, change),
+								onDelete: () => setConversationToDelete(open),
 								back: {
 									value: 'Mail',
 									url: MAIL_URL,
