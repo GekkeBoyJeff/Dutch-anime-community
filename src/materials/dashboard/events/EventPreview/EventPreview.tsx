@@ -3,11 +3,12 @@
 // con-ticket note), then what is still needed before it can be published.
 
 import type { ConDraft } from '@/data/events/editionDraft';
-import { getStoredAgeNote, getStoredContribution } from '@/data/events/eventDraft';
+import { getStoredContribution } from '@/data/events/eventDraft';
 import type { EventDraft } from '@/data/events/eventDraft';
 import { getEventPlaceholder } from '@/lib/events/eventKinds';
 import { formatConDays } from '@/lib/events/formatConDays';
 import { formatContribution } from '@/lib/events/formatContribution';
+import { getStoredAgeNote } from '@/lib/events/getStoredAgeNote';
 import { formatDate, parseDutchDateTime } from '@/lib/formatDates';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';

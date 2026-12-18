@@ -1,0 +1,21 @@
+.edition-roster-step {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xl);
+	max-inline-size: 38.75rem;
+
+	.edition-roster-step-group {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		.edition-roster-step-group-title {
+			font-weight: $weight-semibold;
+		}
+
+		.edition-roster-step-note {
+			color: $color-secondary;
+			font-weight: $weight-regular;
+		}
+	}
+}
