@@ -227,7 +227,7 @@ type ComposerClosingPickerProps = {
 // The closing that goes out as one grey line under the text ("Groetjes, Yuki Tan · Dutch Anime Community", or "Geen
 // afsluiting"), which opens the choice of a closing. From the tablet up it is a menu at the line under the heading
 // "Afsluiting van deze mail": each closing with what it says, then "Aanpassen in deze mail" and "Naar Afsluiting". On a
-// phone it is a sheet from the bottom with the other closings and the same two actions.
+// phone the same choice is a sheet from the bottom.
 const ComposerClosingPicker = ({
 	isPhone,
 	choice,
@@ -259,23 +259,12 @@ const ComposerClosingPicker = ({
 			description: text ? toClosingLine(text) : NO_CLOSING_TEXT,
 		};
 	});
-	// A sheet shows its items as plain rows, without what each says or a tick: the closings it can change to, then the
-	// actions.
-	const otherChoices = choices.filter((other) => other !== choice);
-	const sheetItems: MenuItem[] = [
-		...otherChoices.map((other) => ({
-			label: CLOSING_LABELS[other],
-			icon: CLOSING_ICONS[other],
-			onClick: () => onPick(other),
-		})),
-		...actions,
-	];
 
 	return (
 		<Menu
 			heading={CLOSING_HEADING}
 			value={CLOSING_LABELS[choice]}
-			items={isPhone ? sheetItems : choiceItems}
+			items={choiceItems}
 			actions={actions}
 			triggerLabel={CLOSING_HEADING}
 			isSheet={isPhone}

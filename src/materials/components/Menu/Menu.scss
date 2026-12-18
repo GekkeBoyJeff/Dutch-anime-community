@@ -181,6 +181,51 @@
 			}
 		}
 	}
+
+	&.is-sheet {
+		display: flex;
+		flex-direction: column;
+		min-inline-size: 0;
+		max-inline-size: none;
+		@include bottom-sheet;
+
+		.menu-heading {
+			padding-inline: spacing(m);
+		}
+
+		.menu-item {
+			gap: spacing(m);
+			padding: spacing(l) spacing(m);
+			border-radius: $rounded-s;
+			@include type(body);
+			font-weight: $weight-medium;
+			white-space: normal;
+
+			> .icon {
+				color: inherit;
+			}
+
+			&:focus-visible {
+				@include focus-outline;
+			}
+
+			@include interactive {
+				background-color: $hover;
+			}
+		}
+
+		.menu-sheet-cancel {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin-block-start: spacing(s);
+			padding: spacing(l) spacing(m);
+			border-radius: $rounded-s;
+			background-color: $tag;
+			@include type(body);
+			font-weight: $weight-medium;
+		}
+	}
 }
 
 .menu-sheet-backdrop {
@@ -189,38 +234,4 @@
 
 .menu-sheet-viewport {
 	@include bottom-sheet-viewport;
-}
-
-.menu-sheet {
-	display: flex;
-	flex-direction: column;
-	@include bottom-sheet;
-
-	.menu-sheet-item,
-	.menu-sheet-cancel {
-		display: flex;
-		align-items: center;
-		padding: spacing(l) spacing(m);
-		border-radius: $rounded-s;
-		@include type(body);
-		font-weight: $weight-medium;
-	}
-
-	.menu-sheet-item {
-		gap: spacing(m);
-
-		&.is-danger {
-			color: $status-error-text;
-		}
-
-		@include interactive {
-			background-color: $hover;
-		}
-	}
-
-	.menu-sheet-cancel {
-		justify-content: center;
-		margin-block-start: spacing(s);
-		background-color: $tag;
-	}
 }

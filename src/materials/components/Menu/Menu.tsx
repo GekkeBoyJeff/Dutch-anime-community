@@ -5,15 +5,15 @@
 // words shows its icon on a tile; a setting that is on or off shows a switch ("Staff ziet dit"); a choice ticks the
 // picked item (the access of a role in "Beheer"); a choice of colours shows them as a grid of round swatches. Any of
 // them may have a small heading above its items ("Toevoegen aan pagina 3"), more actions after them below a line (the
-// closing of an answer in "Berichten"), and a grey line at the bottom ("Alleen de mailboxen die je hebt"). A menu of
-// actions can open as a sheet from the bottom instead, on a phone.
+// closing of an answer in "Berichten"), and a grey line at the bottom ("Alleen de mailboxen die je hebt"). On a phone
+// the same menu can open as a sheet from the bottom instead.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
 import { Drawer } from '@base-ui/react/drawer';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { useRef } from 'react';
-import type { MouseEventHandler, ReactElement } from 'react';
+import type { MouseEvent, MouseEventHandler, ReactElement } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
@@ -82,11 +82,9 @@ export type MenuProps = {
 	// at the pointer, whose trigger is an empty point there. It turns left or upwards only where there is no room.
 	// Defaults to false.
 	isAtPointer?: boolean;
-	// Opens the menu as a sheet from the bottom instead of a list under its trigger: each item a large row with its icon
-	// and words, an action or a link, and "Annuleren" under them. The sheet leaves out what only the list shows: a
-	// description, count, key, switch, colour, tick, heading, the actions after the items and the caption. For the ⋯
-	// menu of a page that stands on its own on a phone, such as an open conversation, whose page passes whether it is on
-	// a phone. Defaults to false.
+	// Opens the menu as a sheet from the bottom instead of a list under its trigger: the same heading, items, actions and
+	// caption, each item a larger row, and "Annuleren" under them. For a menu on a phone, whose page passes whether it is
+	// on one, such as the ⋯ of an open conversation or the choice of a closing. Defaults to false.
 	isSheet?: boolean;
 };
 
@@ -112,6 +110,11 @@ type MenuChoiceProps = {
 type MenuActionProps = {
 	// The action, link or setting to show.
 	item: MenuItem;
+};
+
+type MenuItemSwitchProps = {
+	// Whether the setting is on.
+	checked: boolean;
 };
 
 type MenuActionsProps = {
@@ -142,6 +145,14 @@ type MenuListProps = {
 
 // Whether a line shows its icon on a tile: an item with a line under its words.
 const hasIconTile = (item: MenuItem): boolean => item.icon !== undefined && item.description !== undefined;
+
+// The classes of an action, link or setting, the same in the list and the sheet.
+const buildItemClassName = (item: MenuItem): string => classNames(
+	'menu-item',
+	item.isDanger && 'is-danger',
+	item.checked !== undefined && 'has-switch',
+	hasIconTile(item) && 'has-tile',
+);
 
 // What a line of the menu shows, the same for an action, a link and a choice: its icon (on a tile with a description),
 // its text, how many things wait and its key; or for a colour only its swatch.
@@ -196,6 +207,21 @@ const MenuItemContent = ({ item }: MenuItemContentProps) => {
 	);
 };
 
+// The switch at the end of a setting, which shows whether it is on: in the list and in the sheet.
+const MenuItemSwitch = ({ checked }: MenuItemSwitchProps) => (
+	<span
+		className="menu-item-switch"
+		// Marked the way Base UI marks the track and thumb of Switch, so both share one look.
+		data-checked={checked ? '' : undefined}
+		aria-hidden="true"
+	>
+		<span
+			className="menu-item-switch-thumb"
+			data-checked={checked ? '' : undefined}
+		/>
+	</span>
+);
+
 // The items of a choice: picking one ticks it and closes the menu. Base UI ties the heading to the choice as its name.
 const MenuChoice = ({
 	heading,
@@ -232,12 +258,7 @@ const MenuChoice = ({
 // One item of a menu of actions and links: a link goes to its page, an action calls its onClick, and a setting flips
 // its switch.
 const MenuAction = ({ item }: MenuActionProps) => {
-	const className = classNames(
-		'menu-item',
-		item.isDanger && 'is-danger',
-		item.checked !== undefined && 'has-switch',
-		hasIconTile(item) && 'has-tile',
-	);
+	const className = buildItemClassName(item);
 
 	if (item.checked !== undefined) {
 		// Base UI's checkbox item has the menuitemcheckbox role, so a screen reader says whether it is on.
@@ -250,17 +271,7 @@ const MenuAction = ({ item }: MenuActionProps) => {
 				onClick={item.onClick}
 			>
 				<MenuItemContent item={item} />
-				<span
-					className="menu-item-switch"
-					// Marked the way Base UI marks the track and thumb of Switch, so both share one look.
-					data-checked={item.checked ? '' : undefined}
-					aria-hidden="true"
-				>
-					<span
-						className="menu-item-switch-thumb"
-						data-checked={item.checked ? '' : undefined}
-					/>
-				</span>
+				<MenuItemSwitch checked={item.checked} />
 			</BaseMenu.CheckboxItem>
 		);
 	}
@@ -374,8 +385,18 @@ const MenuList = ({
 };
 
 type MenuSheetProps = {
-	// The actions, top to bottom.
+	// The items, top to bottom.
 	items: MenuItem[];
+	// The label of the picked item, for a choice. Leave it out for a menu of actions or pages.
+	value?: string;
+	// The small heading above the items.
+	heading?: string;
+	// The actions after the items, below a line.
+	actions?: MenuItem[];
+	// The grey line at the bottom, below a line.
+	caption?: string;
+	// Called with the label of the item picked in a choice.
+	onValueChange?: (value: string) => void;
 	// The element that opens the sheet.
 	trigger: ReactElement;
 	// What the sheet is called for a screen reader: the name of its trigger.
@@ -386,49 +407,119 @@ type MenuSheetProps = {
 	onOpenChange?: (open: boolean) => void;
 };
 
-// The items as a sheet from the bottom (Base UI's Drawer, as Modal's sheet on a phone): each a large row that does its
-// action or goes to its page and closes the sheet, then "Annuleren". A finger drags it down to close it, as do Escape
-// and a tap beside it.
+type MenuSheetItemProps = {
+	// The line to show.
+	item: MenuItem;
+	// In a choice, whether it is the picked item, which gets a tick. Leave it out for an action, link or setting.
+	isChosen?: boolean;
+	// Called when it is chosen.
+	onClick: MouseEventHandler<HTMLElement>;
+};
+
+// One line of the sheet, drawn as in the list. Base UI marks a picked item and a setting that is on with data-checked
+// in the list, and the sheet marks them the same way, so both share one look; a screen reader hears a picked item as
+// pressed and a setting as a switch.
+const MenuSheetItem = ({
+	item,
+	isChosen,
+	onClick,
+}: MenuSheetItemProps) => {
+	const isChecked = isChosen === true || item.checked === true;
+
+	return (
+		<Interactive
+			className={buildItemClassName(item)}
+			url={item.url}
+			disabled={item.disabled}
+			ariaPressed={isChosen}
+			role={item.checked === undefined ? undefined : 'switch'}
+			aria-checked={item.checked}
+			data-checked={isChecked ? '' : undefined}
+			data-disabled={item.disabled ? '' : undefined}
+			onClick={onClick}
+		>
+			<MenuItemContent item={item} />
+			{isChosen && (
+				<span className="menu-item-tick">
+					<Icon name="check" />
+				</span>
+			)}
+			{item.checked !== undefined && <MenuItemSwitch checked={item.checked} />}
+		</Interactive>
+	);
+};
+
+// The menu as a sheet from the bottom (Base UI's Drawer, as Modal's sheet on a phone): its heading, items, actions and
+// caption as in the list, then "Annuleren". A finger drags it down to close it, as do Escape and a tap beside it.
 const MenuSheet = ({
 	items,
+	value,
+	heading,
+	actions,
+	caption,
+	onValueChange,
 	trigger,
 	label,
 	open,
 	onOpenChange,
 }: MenuSheetProps) => {
-	const actions = useRef<Drawer.Root.Actions>(null);
+	const sheet = useRef<Drawer.Root.Actions>(null);
+
+	// A choice picks its item and an action or link does its work, and both close the sheet; a setting flips its switch
+	// and stays open, so the switch is seen to move, as in the list. A row closes the sheet itself, a link too: Base
+	// UI's close button would give a link the role of a button.
+	const handleChoose = (item: MenuItem, event: MouseEvent<HTMLElement>, isChoice: boolean) => {
+		if (isChoice) {
+			onValueChange?.(item.label);
+		} else {
+			item.onClick?.(event);
+		}
+
+		if (item.checked === undefined) {
+			sheet.current?.close();
+		}
+	};
 
 	return (
 		<Drawer.Root
 			open={open}
 			onOpenChange={onOpenChange}
-			actionsRef={actions}
+			actionsRef={sheet}
 		>
 			<Drawer.Trigger render={trigger} />
 			<Drawer.Portal>
 				<Drawer.Backdrop className="menu-sheet-backdrop" />
 				<Drawer.Viewport className="menu-sheet-viewport">
 					<Drawer.Popup
-						className="menu-sheet"
+						className="menu is-sheet"
 						data-colorset="white"
 						aria-label={label}
 					>
+						{heading && <p className="menu-heading">{heading}</p>}
 						{items.map((item) => (
-							<Interactive
+							<MenuSheetItem
 								key={item.label}
-								className={classNames('menu-sheet-item', item.isDanger && 'is-danger')}
-								url={item.url}
-								disabled={item.disabled}
-								// Closes the sheet itself, a link too: Base UI's close button would give a link the role of a button.
-								onClick={(event) => {
-									item.onClick?.(event);
-									actions.current?.close();
-								}}
-							>
-								{item.icon && <Icon name={item.icon} />}
-								{item.label}
-							</Interactive>
+								item={item}
+								isChosen={value === undefined ? undefined : item.label === value}
+								onClick={(event) => handleChoose(item, event, value !== undefined)}
+							/>
 						))}
+						{actions && (
+							<>
+								<div
+									className="menu-separator"
+									role="separator"
+								/>
+								{actions.map((item) => (
+									<MenuSheetItem
+										key={item.label}
+										item={item}
+										onClick={(event) => handleChoose(item, event, false)}
+									/>
+								))}
+							</>
+						)}
+						{caption && <p className="body is-caption menu-caption">{caption}</p>}
 						<Drawer.Close
 							render={(
 								<Interactive
@@ -464,6 +555,11 @@ const Menu = ({
 		return (
 			<MenuSheet
 				items={items}
+				value={value}
+				heading={heading}
+				actions={actions}
+				caption={caption}
+				onValueChange={onValueChange}
 				trigger={children ?? (
 					<Button
 						variant="secondary"
