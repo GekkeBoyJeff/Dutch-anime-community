@@ -11,14 +11,19 @@ import { calculatePercent } from '@/lib/calculatePercent';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
+import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
+import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
-// A note beside the words of a row, in a small pill: the follow-up question the answer opens ("Waarom niet? · 14").
+// A note beside the words of a row, in a small pill: the follow-up question the answer opens ("Waarom niet? · 14"); or
+// only its icon, with its words read out, where the same note stands on several rows.
 export type AnswerBarNote = {
 	value: string;
 	// The icon before it. Defaults to none.
 	icon?: IconName;
+	// Shows only the icon, in the grey of a caption, and reads the words out. Needs an icon. Defaults to false: the pill.
+	isIconOnly?: boolean;
 };
 
 // One bar: what was picked and how often.
@@ -78,7 +83,13 @@ const AnswerBars = ({
 							{bar.label}
 							{bar.detail && <span className="answer-bars-detail">{bar.detail}</span>}
 						</span>
-						{bar.note && (
+						{bar.note?.isIconOnly && bar.note.icon && (
+							<span className="answer-bars-note-icon">
+								<Icon name={bar.note.icon} />
+								<VisuallyHidden value={bar.note.value} />
+							</span>
+						)}
+						{bar.note && !bar.note.isIconOnly && (
 							<Tag
 								value={bar.note.value}
 								icon={bar.note.icon}
