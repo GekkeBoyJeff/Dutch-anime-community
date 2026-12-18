@@ -4,7 +4,7 @@
 
 begin;
 
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('e9f00000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-night-' || number || '@test.invalid', '{"provider": "email"}', '{}'
@@ -77,20 +77,6 @@ as $$
 	where staff.event_id = pg_temp.event_id() and coalesce(member.discord_handle, 'nobody') = handle;
 $$;
 
--- How many rows a change touches for who is signed in: RLS leaves the others out without an error.
-create function pg_temp.rows_changed(command text)
-returns integer
-language plpgsql
-as $$
-declare
-	touched integer;
-begin
-	execute command;
-	get diagnostics touched = row_count;
-	return touched;
-end;
-$$;
-
 create function pg_temp.sign_in(handle text)
 returns void
 language plpgsql
@@ -103,17 +89,6 @@ begin
 	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
 	set local role authenticated;
 end;
-$$;
-
-create function pg_temp.notification_count(handle text, title_part text)
-returns integer
-language sql
-security definer
-as $$
-	select count(*)::integer
-	from public.notifications as notification
-	join public.members as member on member.id = notification.member_id
-	where member.discord_handle = handle and notification.title like '%' || title_part || '%';
 $$;
 
 insert into public.packing_list (event_id, name, staff_id)
@@ -179,6 +154,13 @@ select throws_ok(
 	$call$ select public.arrange_night(pg_temp.day_id(1), '[{"item_id": 0, "staff_id": 0}]') $call$,
 	'P0002', 'arrange_night: no such thing or staff on this con', 'Nor for a thing of another con'
 );
+
+reset role;
+update public.events set status = 'concept' where id = pg_temp.event_id();
+select pg_temp.sign_in('night_manager');
+select throws_ok($call$ select public.arrange_night(pg_temp.day_id(1), '[]') $call$, '23514', 'arrange_night: the con is not published', 'Nor on a con that is not published');
+reset role;
+update public.events set status = 'published' where id = pg_temp.event_id();
 
 select pg_temp.sign_in('night_first');
 select is((select count(*)::integer from public.packing_nights), 1, 'The staff reads who takes what');

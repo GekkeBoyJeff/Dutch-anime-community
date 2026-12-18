@@ -4,7 +4,7 @@
 
 begin;
 
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('e9e00000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-moved-' || number || '@test.invalid', '{"provider": "email"}', '{}'
@@ -31,7 +31,7 @@ as $$
 $$;
 
 insert into public.con_edition_days (event_id, day, opens_at, closes_at)
-select pg_temp.event_id(), ((now() at time zone 'Europe/Amsterdam') - interval '6 hours')::date + day_offset, '10:00', '18:00'
+select pg_temp.event_id(), (now() at time zone 'Europe/Amsterdam')::date + day_offset, '10:00', '18:00'
 from generate_series(0, 1) as day_offset;
 
 insert into public.blocks (day_id, starts_at, ends_at)
@@ -77,20 +77,6 @@ as $$
 	where staff.event_id = pg_temp.event_id() and coalesce(member.discord_handle, 'nobody') = handle;
 $$;
 
--- How many rows a change touches for who is signed in: RLS leaves the others out without an error.
-create function pg_temp.rows_changed(command text)
-returns integer
-language plpgsql
-as $$
-declare
-	touched integer;
-begin
-	execute command;
-	get diagnostics touched = row_count;
-	return touched;
-end;
-$$;
-
 create function pg_temp.sign_in(handle text)
 returns void
 language plpgsql
@@ -105,17 +91,6 @@ begin
 end;
 $$;
 
-create function pg_temp.notification_count(handle text, title_part text)
-returns integer
-language sql
-security definer
-as $$
-	select count(*)::integer
-	from public.notifications as notification
-	join public.members as member on member.id = notification.member_id
-	where member.discord_handle = handle and notification.title like '%' || title_part || '%';
-$$;
-
 -- The first stands in the first block of today, the second in the third; the third hosts the quiz.
 
 insert into public.roster_entries (block_id, staff_id)
@@ -127,7 +102,7 @@ create function pg_temp.today()
 returns date
 language sql
 as $$
-	select ((now() at time zone 'Europe/Amsterdam') - interval '6 hours')::date;
+	select (now() at time zone 'Europe/Amsterdam')::date;
 $$;
 
 insert into public.programme_items (event_id, day, starts_at, duration_minutes, title, host_member_id)
@@ -157,7 +132,15 @@ select is(pg_temp.told('moved_manager'), null, 'Nor who moved it');
 select lives_ok($call$ update public.programme_items set duration_minutes = 60 where title = 'Anime Quiz' $call$, 'A longer part');
 select ok(pg_temp.told('moved_third') like '%; Anime Quiz duurt tot 16:30 | Con met een quiz', 'Says until when');
 select lives_ok($call$ update public.programme_items set starts_at = '12:00' where title = 'Karaoke' $call$, 'A part of tomorrow');
-select ok(pg_temp.told('moved_third') not like '%Karaoke%', 'Tells nobody today');
+select matches(pg_temp.told('moved_third'), '; Karaoke begint [a-z]+ 12:00 \| Was [a-z]+ 10:30 · Con met een quiz$', 'Tells its host too, with the day');
+reset role;
+update public.con_edition_days set day = day - 30 where event_id = pg_temp.event_id();
+delete from public.notifications where href like '%deel=programma';
+select pg_temp.sign_in('moved_manager');
+select lives_ok($call$ update public.programme_items set starts_at = '13:00' where title = 'Anime Quiz' $call$, 'A part of a con that is not on now');
+select is(pg_temp.told('moved_third'), null, 'Tells nobody');
+reset role;
+update public.con_edition_days set day = day + 30 where event_id = pg_temp.event_id();
 
 -- A roster that is still dealt out tells nobody where they stand.
 

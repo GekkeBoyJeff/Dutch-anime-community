@@ -212,9 +212,9 @@ begin
 	select * into ask from public.shift_asks where id = target_ask;
 	select * into block from public.blocks where id = ask.block_id;
 
-	-- Someone else was first: there is nothing left to say yes or no to.
+	-- The place is filled: there is nothing left to say yes or no to. The event team may have put them there meanwhile.
 	if ask.filled_at is not null then
-		return ask.filled_by = own_staff.id;
+		return exists (select 1 from public.roster_entries as entry where entry.block_id = ask.block_id and entry.staff_id = own_staff.id);
 	end if;
 
 	if block.starts_at <= now() then
@@ -313,7 +313,11 @@ begin
 		'/dashboard/'
 	from public.shift_ask_answers as answer
 	join public.staff on staff.id = answer.staff_id
-	where answer.ask_id = open_ask_id and answer.can_help is null and answer.staff_id <> new.staff_id and staff.member_id is not null;
+	where answer.ask_id = open_ask_id
+		and answer.can_help is null
+		and staff.member_id is not null
+		-- Who was planned in meanwhile stands there too, so for them it is not arranged without them.
+		and not exists (select 1 from public.roster_entries as entry where entry.block_id = new.block_id and entry.staff_id = answer.staff_id);
 
 	return null;
 end;

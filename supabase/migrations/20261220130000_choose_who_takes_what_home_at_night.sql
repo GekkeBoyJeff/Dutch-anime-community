@@ -55,6 +55,10 @@ begin
 	select * into event from public.events where id = con_day.event_id for update;
 	select * into next_day from public.con_edition_days where event_id = con_day.event_id and day > con_day.day order by day limit 1;
 
+	if event.id is null or event.status <> 'published' then
+		raise exception 'arrange_night: the con is not published' using errcode = 'check_violation';
+	end if;
+
 	if next_day.id is null then
 		raise exception 'arrange_night: the con has no day after this one' using errcode = 'check_violation';
 	end if;

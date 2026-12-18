@@ -78,20 +78,6 @@ as $$
 	where staff.event_id = pg_temp.event_id() and coalesce(member.discord_handle, 'nobody') = handle;
 $$;
 
--- How many rows a change touches for who is signed in: RLS leaves the others out without an error.
-create function pg_temp.rows_changed(command text)
-returns integer
-language plpgsql
-as $$
-declare
-	touched integer;
-begin
-	execute command;
-	get diagnostics touched = row_count;
-	return touched;
-end;
-$$;
-
 create function pg_temp.sign_in(handle text)
 returns void
 language plpgsql
@@ -104,17 +90,6 @@ begin
 	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
 	set local role authenticated;
 end;
-$$;
-
-create function pg_temp.notification_count(handle text, title_part text)
-returns integer
-language sql
-security definer
-as $$
-	select count(*)::integer
-	from public.notifications as notification
-	join public.members as member on member.id = notification.member_id
-	where member.discord_handle = handle and notification.title like '%' || title_part || '%';
 $$;
 
 -- The first stands in the first two blocks of day one and in the last, the second in the first.

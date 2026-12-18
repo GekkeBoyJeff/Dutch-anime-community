@@ -5,7 +5,7 @@
 
 begin;
 
-select plan(39);
+select plan(46);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('e9d00000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-asked-' || number || '@test.invalid', '{"provider": "email"}', '{}'
@@ -106,17 +106,6 @@ begin
 end;
 $$;
 
-create function pg_temp.notification_count(handle text, title_part text)
-returns integer
-language sql
-security definer
-as $$
-	select count(*)::integer
-	from public.notifications as notification
-	join public.members as member on member.id = notification.member_id
-	where member.discord_handle = handle and notification.title like '%' || title_part || '%';
-$$;
-
 insert into public.staff_days (staff_id, day_id, can_come)
 select pg_temp.staff_id('asked_third'), day_id, false from public.blocks where id = pg_temp.block_id(2, 1);
 
@@ -212,6 +201,22 @@ select pg_temp.sign_in('asked_first');
 select throws_ok($call$ select public.answer_ask(pg_temp.ask_id(1, 4), true) $call$, '42501', null, 'Who was not asked cannot answer');
 select is((select count(*)::integer from public.shift_asks where block_id = pg_temp.block_id(1, 4)), 0, 'Nor read the ask');
 
+-- A block that needs two: one asked person is planned in, then another says yes.
+
+reset role;
+update public.con_editions set min_per_block = 2 where event_id = pg_temp.event_id();
+delete from public.staff_days where staff_id = pg_temp.staff_id('asked_third');
+select pg_temp.sign_in('asked_manager');
+select is(public.ask_staff(pg_temp.block_id(2, 3), array[pg_temp.staff_id('asked_second'), pg_temp.staff_id('asked_third'), pg_temp.staff_id('asked_first')]), 3, 'Three are asked for a block that needs two');
+select lives_ok($call$ select public.assign_to_block(pg_temp.block_id(2, 3), array[pg_temp.staff_id('asked_second')]) $call$, 'One of them is planned in');
+select is((select filled_at from public.shift_asks where block_id = pg_temp.block_id(2, 3)), null, 'One is not enough, so the ask stays open');
+select pg_temp.sign_in('asked_third');
+select is(public.answer_ask(pg_temp.ask_id(2, 3), true), true, 'Another says yes');
+select ok(pg_temp.told('asked_second') not like 'Al geregeld: Name staat er 14:00 – 16:00%', 'Who stands there already does not hear that there is nothing to do');
+select ok(pg_temp.told('asked_first') like 'Al geregeld: Name staat er 14:00 – 16:00%', 'Who does not, does');
+select pg_temp.sign_in('asked_second');
+select is(public.answer_ask(pg_temp.ask_id(2, 3), true), true, 'And a late yes of who stands there is still true');
+
 -- A roster that is dealt out again tells the staff nothing through an ask either.
 
 reset role;
@@ -220,13 +225,12 @@ select pg_temp.sign_in('asked_third');
 select is((select count(*)::integer from public.shift_asks), 0, 'Who was asked does not read the ask while the roster is dealt out');
 select throws_ok($call$ select public.answer_ask(pg_temp.ask_id(1, 3), true) $call$, '23514', 'answer_ask: there is no roster to join', 'Nor answers it');
 select pg_temp.sign_in('asked_manager');
-select is((select count(*)::integer from public.shift_asks), 3, 'The event team reads every ask');
+select is((select count(*)::integer from public.shift_asks), 4, 'The event team reads every ask');
 
 -- Filling the place closes the ask without a word while the roster is dealt out.
 
 reset role;
-update public.con_editions set team_fills_roster = false where event_id = pg_temp.event_id();
-delete from public.staff_days where staff_id = pg_temp.staff_id('asked_third');
+update public.con_editions set team_fills_roster = false, min_per_block = 1 where event_id = pg_temp.event_id();
 select pg_temp.sign_in('asked_manager');
 select is(public.ask_staff(pg_temp.block_id(2, 2), array[pg_temp.staff_id('asked_second')]), 1, 'Someone is asked about another block');
 reset role;
