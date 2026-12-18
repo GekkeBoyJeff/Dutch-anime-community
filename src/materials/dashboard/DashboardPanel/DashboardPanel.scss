@@ -1,5 +1,6 @@
 .dashboard-panel {
 	--dashboard-panel-padding-inline: #{spacing(l)};
+	--data-table-frame: none;
 
 	display: flex;
 	flex-direction: column;

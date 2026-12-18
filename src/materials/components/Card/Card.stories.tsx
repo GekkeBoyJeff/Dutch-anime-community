@@ -11,7 +11,7 @@ const meta: Meta<typeof Card> = {
 		docs: {
 			description: {
 				component:
-					'One surface for a part of a page: a head with its title and a link or one button beside it, and what the page puts in under it. Surfaces: standard, `outline`, `filled` in the card colour without a line, `inset` with the head above a surface in the card colour, and `plain` without a surface, with a small heading (grey capitals on a phone) for a page drawn without cards.',
+					'One surface for a part of a page: a head with its title and a link or one button beside it, and what the page puts in under it. Surfaces: standard, `outline`, `filled` in the card colour without a line, `inset` with the head above a surface in the card colour, and `plain` without a surface, with a small heading (grey capitals on a phone) for a page drawn without cards. In the dashboard\'s white panel (`InDashboardPanel`) nothing gets a line around it: the standard and the outline card draw no surface at all, and the inset card keeps its fill without the line.',
 			},
 		},
 	},
@@ -85,5 +85,12 @@ export const Plain: Story = {
 			value: 'Contact toevoegen',
 			icon: 'plus',
 		},
+	},
+};
+
+// In the dashboard's white panel, where the standard card draws no surface of its own.
+export const InDashboardPanel: Story = {
+	parameters: {
+		dashboardPanel: true,
 	},
 };
