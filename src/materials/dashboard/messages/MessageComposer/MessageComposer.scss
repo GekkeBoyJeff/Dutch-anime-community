@@ -343,22 +343,3 @@
 		}
 	}
 }
-
-.message-composer-sheet {
-	.message-composer-sheet-closing {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: spacing(xs);
-		padding: spacing(m) spacing(l);
-		border-radius: $rounded-s;
-		background-color: $card;
-		overflow-wrap: anywhere;
-	}
-
-	.message-composer-sheet-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: spacing(s);
-	}
-}
