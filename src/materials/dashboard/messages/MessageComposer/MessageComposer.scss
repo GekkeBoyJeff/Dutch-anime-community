@@ -151,12 +151,8 @@
 				gap: spacing(xs);
 				color: $color-tertiary;
 
-				.message-composer-changed-reset {
+				> .button {
 					margin-inline-start: auto;
-					color: $color-secondary;
-					font-weight: $weight-semibold;
-					text-decoration: underline;
-					text-underline-offset: 0.1875rem;
 				}
 			}
 		}

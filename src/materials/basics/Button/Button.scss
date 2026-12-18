@@ -168,6 +168,22 @@
 		}
 	}
 
+	&.is-text-underline {
+		padding: 0;
+		border-radius: 0;
+		box-shadow: none;
+		color: $color-secondary;
+		font-weight: $weight-medium;
+		text-decoration: underline;
+		text-underline-offset: 0.1875rem;
+
+		@include interactive {
+			box-shadow: none;
+			translate: none;
+			color: $color;
+		}
+	}
+
 	&.is-text-danger {
 		color: $status-error-text;
 

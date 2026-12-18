@@ -108,6 +108,13 @@ export const TextStrong: Story = {
 	},
 };
 
+export const TextUnderline: Story = {
+	args: {
+		value: 'Wissen',
+		variant: 'text-underline',
+	},
+};
+
 export const Small: Story = {
 	args: {
 		value: 'Opslaan',

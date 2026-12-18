@@ -191,8 +191,8 @@ const ChangedClosing = ({
 		<p className="body is-caption message-composer-changed-head">
 			<Icon name="edit" />
 			Afsluiting, alleen in deze mail
-			<Interactive
-				className="message-composer-changed-reset"
+			<Button
+				variant="text-underline"
 				value="Terugzetten"
 				onClick={onReset}
 			/>
