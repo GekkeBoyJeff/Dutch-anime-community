@@ -7,7 +7,7 @@ import { useTickTakeHomeItem } from '@/data/events/packing';
 import { buildStaffDay } from '@/lib/events/calculateRoster';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { formatDate, formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import ShiftCard from '@/materials/dashboard/start/ShiftCard/ShiftCard';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';

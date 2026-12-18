@@ -2,12 +2,12 @@
 // photos, each a square print with the person's first name and role under it, such as at the top of Het team. Who is
 // in the team comes from the roles (loadTeam); the words, the buttons and the picture are the editor's.
 
-import type { TeamPerson } from '@/data/members/team';
 import type { Action } from '@/materials/basics/Actions/Actions';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import CollageHeader from '@/materials/contentBlocks/CollageHeader/CollageHeader';
 import type { CollageHeaderPhoto } from '@/materials/contentBlocks/CollageHeader/CollageHeader';
+import type { TeamPerson } from '@/modules/members/data/team';
 
 export type TeamCollageHeaderProps = {
 	// The section's colour, one of the colorsets. Defaults to White ('white').

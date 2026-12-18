@@ -10,13 +10,13 @@ import { loadBlockFills } from '@/data/content/livePage';
 import { loadFramePages } from '@/data/content/pageFrame';
 import type { FramePage } from '@/data/content/pageFrame';
 import { SITE_POST_COLUMNS, toArticle } from '@/data/content/sitePosts';
-import { loadTeamFaces } from '@/data/members/team';
 import { getSupabase } from '@/data/supabase';
 import type { SiteNavigation } from '@/lib/content/buildNavigation';
 import { fillBlock } from '@/lib/content/pageVersion';
 import type { FillBlock, PageBlock } from '@/lib/content/pageVersion';
 import type { ArticlePost } from '@/materials/structures/Article/Article';
 import type { FooterProps } from '@/materials/structures/Footer/Footer';
+import { loadTeamFaces } from '@/modules/members/data/team';
 
 // What the preview shows: a page's blocks with what it holds for its frame (its address, its own menu bar and footer,
 // its current item), a post, or nothing (no such row, or not allowed to see it).

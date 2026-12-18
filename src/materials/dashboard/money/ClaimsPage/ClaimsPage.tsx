@@ -16,7 +16,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { formatList } from '@/lib/formatList';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import { buildClaimUrl } from '@/lib/money/buildMoneyUrls';
 import type { ClaimStatus } from '@/lib/money/claimStatuses';
 import { maskIban } from '@/lib/money/maskIban';

@@ -5,8 +5,6 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { getLogPerson, loadLogPeople } from '@/data/members/logPeople';
-import type { LogPerson } from '@/data/members/logPeople';
 import { getSupabase } from '@/data/supabase';
 import { getDetailText } from '@/lib/access/getDetailText';
 import type { InternalRole, RoleKey } from '@/lib/access/internalRoles';
@@ -14,9 +12,11 @@ import { ACCESS_LABELS, getRoleLabel } from '@/lib/access/internalRoles';
 import { getModuleLabel, RANK_LABELS } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
 import { formatEuros } from '@/lib/formatEuros';
-import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
-import type { LinkKind } from '@/lib/members/linkKinds';
 import type { AuditLogItem } from '@/materials/dashboard/access/AuditLogTable/AuditLogTable';
+import type { LogPerson } from '@/modules/members/data/logPeople';
+import { getLogPerson, loadLogPeople } from '@/modules/members/data/logPeople';
+import type { LinkKind } from '@/modules/members/lib/linkKinds';
+import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
 import type { Tables } from '@/types/database.types';
 
 // A step as AuditLogTable shows it, with the action it records and the module the database names for it, which the

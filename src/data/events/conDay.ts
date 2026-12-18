@@ -7,7 +7,7 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatDate } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 
 // The shift, and from when they are there.
 type LateReport = {

@@ -5,9 +5,6 @@
 
 import { useState } from 'react';
 
-import { memberWithAccountSearchQuery } from '@/data/members/memberSearches';
-import type { FoundMember } from '@/data/members/memberSearches';
-import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import type { InternalRole } from '@/lib/access/internalRoles';
 import { INTERNAL_ROLES } from '@/lib/access/internalRoles';
 import { RANK_LABELS } from '@/lib/dashboardModules';
@@ -15,6 +12,9 @@ import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
+import type { FoundMember } from '@/modules/members/data/memberSearches';
+import { memberWithAccountSearchQuery } from '@/modules/members/data/memberSearches';
+import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
 
 // A role to give: to whom, as the dialog found them, and which role.
 export type RoleGrant = {

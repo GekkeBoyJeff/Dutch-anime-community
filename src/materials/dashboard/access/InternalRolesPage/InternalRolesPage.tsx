@@ -19,7 +19,7 @@ import type { Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

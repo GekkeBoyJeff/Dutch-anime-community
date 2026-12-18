@@ -12,11 +12,11 @@ import { CONS_URL } from '@/lib/cons/buildConsUrls';
 import { MEDIA_URL, POSTS_URL, SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
 import { DRAFT_EVENTS_URL, EVENTS_URL, NEW_EDITION_URL, OWN_SIGNUPS_URL, PLAN_EVENT_URL, SCANNER_URL } from '@/lib/events/buildEventUrls';
 import { NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/me/buildOwnUrls';
-import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL } from '@/lib/members/buildMemberUrls';
 import { CLOSING_URL, FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/messages/buildMessageUrls';
 import { CLAIMS_URL, COSTS_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/money/buildMoneyUrls';
 import { PICTIONARY_ANIME_HINTS_URL, PICTIONARY_LIBRARY_URL, PICTIONARY_SCREEN_URL, PICTIONARY_URL } from '@/lib/pictionary/buildPictionaryUrls';
 import { SURVEYS_URL } from '@/lib/surveys/buildSurveyUrls';
+import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL } from '@/lib/urls/buildMemberUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Database } from '@/types/database.types';
@@ -62,7 +62,8 @@ export type DashboardModule = {
 	// Its pages, in menu order. Start, Cons and Apps have none: an empty list.
 	pages: ModulePage[];
 	// Whether something new waits in it for the viewer, shown as a red dot on its row and its tab: for a member, a
-	// notification about one of their events that they have not opened yet (src/data/menuCounts.ts). Defaults to false.
+	// notification about one of their events that they have not opened yet (src/modules/dashboard/data/menuCounts.ts).
+	// Defaults to false.
 	hasNews?: boolean;
 	// Where the icon stands on the buttons of its pages: after the words ('end') or before them ('start'). Defaults to
 	// the dashboard's own side (DASHBOARD_BUTTONS).

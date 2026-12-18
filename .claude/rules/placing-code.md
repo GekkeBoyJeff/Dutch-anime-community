@@ -14,16 +14,21 @@ Take the first row that fits:
 
 | What it is | Where it lives | Example |
 | --- | --- | --- |
-| It talks to anything outside the browser or the build (a Supabase table, RPC, storage, auth, an Edge Function, `fetch`); or it is a query (`xQuery()`), a save (`useX`), or a function that turns a stored row into what a component shows (`toX`) | `src/data/<subject>/<topic>.ts` | `src/data/members/notes.ts` |
+| It talks to anything outside the browser or the build (a Supabase table, RPC, storage, auth, an Edge Function, `fetch`); or it is a query (`xQuery()`), a save (`useX`), or a function that turns a stored row into what a component shows (`toX`) | `src/data/<subject>/<topic>.ts` | `src/data/money/claims.ts` |
 | The same, generic for the whole layer: the clients, `useSave`, image upload, paging, the menu counts, the search, the map of address to query | `src/data/<name>.ts` | `src/data/useSave.ts` |
-| A page, or a part written for one subject's screens: a section, tab, dialog or card | `src/materials/dashboard/<subject>/<Name>/` | `src/materials/dashboard/members/BanDialog/` |
+| A page, or a part written for one subject's screens: a section, tab, dialog or card | `src/materials/dashboard/<subject>/<Name>/` | `src/materials/dashboard/money/RejectClaimDialog/` |
 | A screen of the public site, outside the content blocks, that reads data or signs in | `src/materials/site/<Name>/` | `src/materials/site/SignIn/` |
 | A shape for any screen: it takes props and reads no data | `src/materials/<tier>/<Name>/` (`basics`, `components`, `forms`, `structures`, `contentBlocks`, `dashboard`) | `src/materials/dashboard/DataTable/` |
 | A React hook without markup and without data | `src/hooks/use<Thing>.ts`, or `src/hooks/<subject>/` when it is about one subject | `src/hooks/useDebouncedValue.ts` |
-| A plain function, a constant, settings, or a type that is not a stored row and not a component's props | `src/lib/<verbThing>.ts`, or `src/lib/<subject>/` when it is about one subject | `src/lib/formatDates.ts`, `src/lib/members/getStanding.ts` |
+| A plain function, a constant, settings, or a type that is not a stored row and not a component's props | `src/lib/<verbThing>.ts`, or `src/lib/<subject>/` when it is about one subject | `src/lib/formatDates.ts`, `src/lib/events/calculateConDay.ts` |
 | An address | `src/app/…/page.tsx`: one line that re-exports its page component | `src/app/dashboard/leden/bans/page.tsx` |
 | A page of the explanation in Storybook (how the framework works, for designers and developers) | `src/stories/<Name>.mdx`, the developers' pages in `src/stories/developers/` | `src/stories/developers/AddingThings.mdx` |
 
+- **A subject with a module** has everything in `src/modules/<subject>/`; so far `members`, and `dashboard` for what brings
+  all subjects together (the search, the counts in the menu, what a page loads ahead). Its screens are in `pages/`, its
+  other components in `components/`, and its `data/`, `lib/` and `hooks/` hold what the table gives to `src/data/<subject>/`,
+  `src/lib/<subject>/` and `src/hooks/<subject>/`. A component that knows something of the subject goes there too, also when
+  others use it (`MemberCard`). Addresses stay shared, in `src/lib/urls/`. The other subjects follow, one by one.
 - **A file never moves because a second screen uses it.** Something another subject needs is imported where it is.
 - **Generic, or about one subject,** is decided by what the file is about, not by who uses it: `useDragOrder` orders
   any list (generic), `useDrawingCanvas` draws a Pictionary drawing (`pictionary`).
@@ -47,7 +52,7 @@ Take the first row that fits:
 
 A subject is one English word: the folder name in `src/data`, `src/materials/dashboard`, `src/lib` and `src/hooks`,
 and in `src/data` the first word of every query key, the subject of the rows that file loads. So `refresh:
-[['money']]` refreshes everything about money and nothing else. Every member search lives in `src/data/members/`, also
+[['money']]` refreshes everything about money and nothing else. Every member search lives in `src/modules/members/data/`, also
 when another subject's screen uses it, because it loads members; `me` holds what only the signed-in member loads about
 themselves.
 
@@ -82,6 +87,7 @@ src/app  →  src/materials  →  src/data  →  src/lib
 | `src/app` | `materials`, `data`, `hooks`, `lib` | another route |
 | the tiers (`basics`, `components`, `forms`, `structures`, `contentBlocks`, `dashboard/<Name>`) | the tiers, `hooks`, `lib`, `import type` from `data` | `data` at run time, a subject folder, `site`, `app`; the content blocks are the exception: a block's `load`, `ContactForm`'s lazy submit and the live numbers of the site (`useWhoGoes`) |
 | `materials/dashboard/<subject>`, `materials/site` | `data`, `hooks`, `lib`, any `materials`, also another subject's component | a `…Page` component (only route files import pages; `DashboardPage` is a frame), `app` |
+| `modules/<subject>` | its `pages` and `components` what the row above may; its `data`, `lib` and `hooks` what `src/data`, `src/lib` and `src/hooks` may; another module | a page or a component, from its `data`, `lib` or `hooks`, at run time |
 | `src/data` | `data`, `lib`, `types`, `import type` from `materials` and `hooks`; `data/content` and `data/events` also the block list (`contentBlocks.ts`, `*.editor.ts`) | anything else from `materials` at run time, `app` |
 | `src/hooks` | `hooks`, `lib`, `types`, `import type` from `data` and `materials` | `data`, `materials`, `app` at run time |
 | `src/lib` | `lib`, `types`, `import type` from `data` and `materials`; `lib/content` also the block list | anything else at run time |

@@ -4,7 +4,7 @@
 
 import type { ConventionContact } from '@/data/cons/conventions';
 import { formatShortDay } from '@/lib/formatDates';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import { notify } from '@/lib/notify';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';

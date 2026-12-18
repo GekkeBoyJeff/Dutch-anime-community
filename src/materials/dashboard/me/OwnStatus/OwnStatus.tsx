@@ -9,11 +9,11 @@ import type { OwnCard } from '@/data/me/ownCard';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate } from '@/lib/formatDates';
 import { OWN_CARD_URL } from '@/lib/me/buildOwnUrls';
-import { getStandingTag } from '@/lib/members/getStanding';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
+import { getStandingTag } from '@/modules/members/lib/getStanding';
 
 // The line under the status: no warns, until when the last warn counts, or since when the member is banned.
 const formatStatusLine = (own: OwnCard): string => {

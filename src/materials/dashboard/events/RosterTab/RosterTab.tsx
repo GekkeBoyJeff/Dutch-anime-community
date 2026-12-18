@@ -23,7 +23,7 @@ import { formatDate, formatDateTitle, formatTimeSpan, formatWhen, parseDutchDate
 import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import Alert from '@/materials/basics/Alert/Alert';
 import type { AlertProps } from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';

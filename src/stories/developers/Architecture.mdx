@@ -72,24 +72,24 @@ The arrows are rules, and ESLint holds most of them in `npm run check`:
 
 ```
 src/app/dashboard/leden/bans/page.tsx                      the address
-src/materials/dashboard/members/BansPage/BansPage.tsx      the page
-src/materials/dashboard/members/BanDialog/BanDialog.tsx    a part written for the members' screens
+src/modules/members/pages/BansPage/BansPage.tsx      the page
+src/modules/members/components/BanDialog/BanDialog.tsx    a part written for the members' screens
 src/materials/dashboard/DataTable/DataTable.tsx            a shape any screen fills with props
-src/data/members/bans.ts                                   the loader, the query and the save
-src/lib/members/getStanding.ts                             a plain function about members
+src/modules/members/data/bans.ts                                   the loader, the query and the save
+src/modules/members/lib/getStanding.ts                             a plain function about members
 ```
 
-- **The address** is one line, `export { default } from '@/materials/dashboard/members/BansPage/BansPage';`. Its
+- **The address** is one line, `export { default } from '@/modules/members/pages/BansPage/BansPage';`. Its
   folder is Dutch because it is the address; the page it shows has an English name.
 - **The page**, `BansPage`, starts with `'use client'`, reads `useQuery(bansQuery())`, and draws the list inside
   `DashboardPage` with `FilterBar` and `DataTable`: shapes from the tiers, which take props and read no data.
 - **The dialog**, `BanDialog`, is written for the members' screens, so it lives in `members/` beside the pages; a
   member's dossier opens it. It gets `isPending` and `onConfirm`, and `DossierPage`, which opens it, calls the save.
-- **The data**, `src/data/members/bans.ts`, holds the topic: the loader, `bansQuery()` with the key
+- **The data**, `src/modules/members/data/bans.ts`, holds the topic: the loader, `bansQuery()` with the key
   `['members', 'bans']`, and `useBanMember()`, which bans through the database function `ban_member()` and then loads
   everything about members again.
 - **The logic**, `getStanding`, counts the warns that still count and whether a member is banned. The dossier, the list
-  of members and "Jij" all use it, and it stays in `src/lib/members/`: a file never moves because a second screen uses
+  of members and "Jij" all use it, and it stays in `src/modules/members/lib/`: a file never moves because a second screen uses
   it.
 
 Each of these took the first row that fits in

@@ -7,7 +7,7 @@ import type { ConEditionStaff, LoadedConEdition } from '@/data/events/conEdition
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { formatDate } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 
 // Someone who stands in the viewer's shift, and when they first join it.
 type ShiftCompany = { person: ConEditionStaff; joinsAt: Date };

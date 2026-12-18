@@ -28,7 +28,7 @@ query and save". What the frame does with one query, a combined one or a detail 
 
 A query's key starts with its subject, the same word as its folder in `src/data`: `['notifications']`,
 `['events', eventId]`, `['me', 'claims']`. TanStack Query matches a key by its start, so one word refreshes everything
-about a subject. From `src/data/members/notes.ts`:
+about a subject. From `src/modules/members/data/notes.ts`:
 
 ```ts
 export const useRemoveNote = () => useSave({
@@ -66,7 +66,7 @@ leads to before it is clicked:
    pointer rests on it for a moment, the moment a finger touches it, or when it gets the focus. A moment after the
    dashboard has opened, `usePrefetchModules` calls it for the first page of each module in the menu.
 2. The dashboard's layout provides that function: it looks the address up in `PAGE_PREFETCHES`
-   (`src/data/pageQueries.ts`) and fetches the query that page passes to `DashboardPage`, with the same arguments.
+   (`src/modules/dashboard/data/pageQueries.ts`) and fetches the query that page passes to `DashboardPage`, with the same arguments.
 3. `prefetchQuery` loads nothing while the cached data is still fresh, and nothing is fetched for a page closed to the
    member.
 

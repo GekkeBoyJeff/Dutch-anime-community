@@ -19,8 +19,8 @@ import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS, formatConventionActivi
 import type { ConventionActivity } from '@/lib/cons/conventionActivities';
 import { formatEditionCount } from '@/lib/cons/formatEditionCount';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { getFirstName } from '@/lib/getFirstName';
 import { matchesSearch } from '@/lib/matchesSearch';
-import { getFirstName } from '@/lib/members/getFirstName';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import ConventionDialog from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import type { ConventionDraft } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';

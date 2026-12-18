@@ -5,7 +5,7 @@ paths:
   - src/lib/content/**
   - src/data/content/**
   - src/data/events/**
-  - src/data/members/team.ts
+  - src/modules/members/data/team.ts
   - src/data/money/supporters.ts
   - src/materials/dashboard/content/**
   - src/materials/site/**

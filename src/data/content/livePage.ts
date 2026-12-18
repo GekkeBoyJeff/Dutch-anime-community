@@ -16,13 +16,13 @@ import { getMediaUrl } from '@/data/content/mediaPhotos';
 import { buildPageFrame, loadFramePages, type PageFrame } from '@/data/content/pageFrame';
 import { loadPublishedPosts } from '@/data/content/sitePosts';
 import { loadPublishedEvents } from '@/data/events/siteEvents';
-import { loadTeamFaces } from '@/data/members/team';
 import { getBuildSupabase } from '@/data/supabase';
 import { buildPageSitePath, buildPostSitePath } from '@/lib/content/buildContentUrls';
 import { fillBlock } from '@/lib/content/pageVersion';
 import type { FillBlock, PageBlock, PageSettings } from '@/lib/content/pageVersion';
 import { buildEventSitePath } from '@/lib/events/buildEventUrls';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
+import { loadTeamFaces } from '@/modules/members/data/team';
 import type { Database } from '@/types/database.types';
 
 // A page as the site builds it: its settings and its blocks without the hidden ones.

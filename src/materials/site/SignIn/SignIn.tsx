@@ -18,12 +18,12 @@ import Container from '@/materials/basics/Container/Container';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import CardStage from '@/materials/components/CardStage/CardStage';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import Field from '@/materials/forms/Field/Field';
 import Form from '@/materials/forms/Form/Form';
 import type { FormValues } from '@/materials/forms/Form/Form';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import CardStage from '@/modules/members/components/CardStage/CardStage';
 
 // The DAC server on Discord, for whoever is not a member yet.
 const DISCORD_URL = 'https://discord.gg/dutchanimecommunity';

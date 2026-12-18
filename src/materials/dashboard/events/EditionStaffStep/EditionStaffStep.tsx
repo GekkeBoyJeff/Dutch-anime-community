@@ -2,17 +2,17 @@
 // a search for anyone else: a member, or a name that is added as someone without an account, whom the event team plans
 // in. Only members hear that they are on the staff, once the edition is published.
 
-import { hostSearchQuery } from '@/data/members/memberSearches';
-import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { isSamePerson } from '@/lib/events/isSamePerson';
 import { formatList } from '@/lib/formatList';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import Button from '@/materials/basics/Button/Button';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import type { PickedStaff } from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import { hostSearchQuery } from '@/modules/members/data/memberSearches';
+import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
 
 // The newest edition, whose staff can be ticked.
 type LatestStaff = {

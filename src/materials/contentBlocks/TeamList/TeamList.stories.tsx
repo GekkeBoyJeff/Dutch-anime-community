@@ -3,7 +3,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { TeamPerson } from '@/data/members/team';
+import type { TeamPerson } from '@/modules/members/data/team';
 
 import TeamList from './TeamList';
 import { teamListEditor } from './TeamList.editor';

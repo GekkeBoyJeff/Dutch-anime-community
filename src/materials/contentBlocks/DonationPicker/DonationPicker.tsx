@@ -21,8 +21,8 @@ import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import AmountPicker, { getGivenTier } from '@/materials/components/AmountPicker/AmountPicker';
 import type { AmountChoice, AmountPickerContent } from '@/materials/components/AmountPicker/AmountPicker';
-import MemberCard from '@/materials/components/MemberCard/MemberCard';
 import type { NoteProps } from '@/materials/components/Note/Note';
+import MemberCard from '@/modules/members/components/MemberCard/MemberCard';
 
 // The example member card in the panel, as the page stores it. It is always a plain member's card ("Lid") with a
 // made-up code on its back, and it takes the rim and the name of the tier that is chosen.

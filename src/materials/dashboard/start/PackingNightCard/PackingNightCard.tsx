@@ -7,7 +7,7 @@ import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import { useArrangeNight } from '@/data/events/packing';
 import { formatNotified } from '@/lib/events/formatNotified';
 import { formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
 import Field from '@/materials/forms/Field/Field';

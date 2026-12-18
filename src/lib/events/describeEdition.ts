@@ -15,7 +15,7 @@ import { formatDateTitle, formatTimeOfDay, parseDutchDateTime } from '@/lib/form
 import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import type { ProgrammePartDraft } from '@/materials/dashboard/events/EditionProgrammeStep/EditionProgrammeStep';
 

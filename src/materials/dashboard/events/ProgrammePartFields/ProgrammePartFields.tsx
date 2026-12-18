@@ -5,7 +5,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { hostSearchQuery } from '@/data/members/memberSearches';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import { buildTimeChoices } from '@/lib/events/buildTimeChoices';
@@ -17,6 +16,7 @@ import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import { hostSearchQuery } from '@/modules/members/data/memberSearches';
 
 // What the fields hold.
 export type ProgrammePartValue = {

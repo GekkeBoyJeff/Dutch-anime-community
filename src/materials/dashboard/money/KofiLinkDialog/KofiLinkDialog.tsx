@@ -2,17 +2,17 @@
 // under that name, earlier and later, then counts for that member's supporter tier, which gives the rim of their member
 // card. This dialog only asks; the page links the name (useLinkKofiName).
 
-import { moneyMemberSearchQuery } from '@/data/members/memberSearches';
-import type { FoundMoneyMember } from '@/data/members/memberSearches';
 import type { IncomeRow } from '@/data/money/incomes';
-import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
+import type { FoundMoneyMember } from '@/modules/members/data/memberSearches';
+import { moneyMemberSearchQuery } from '@/modules/members/data/memberSearches';
+import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
 
 export type KofiLinkDialogProps = {
 	// The Ko-fi donation whose name is linked.

@@ -13,10 +13,10 @@ import { getSupabase } from '@/data/supabase';
 import { useSaveSwitch } from '@/data/useSave';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDateTitle } from '@/lib/formatDates';
-import { isCounting, getStanding } from '@/lib/members/getStanding';
-import type { Standing } from '@/lib/members/getStanding';
-import { TEAM_GROUP_TITLES } from '@/lib/members/getTeamGroup';
-import type { MemberCardProps, MemberCardRank, MemberCardTier } from '@/materials/components/MemberCard/MemberCard';
+import { TEAM_GROUP_TITLES } from '@/lib/getTeamGroup';
+import type { MemberCardProps, MemberCardRank, MemberCardTier } from '@/modules/members/components/MemberCard/MemberCard';
+import { isCounting, getStanding } from '@/modules/members/lib/getStanding';
+import type { Standing } from '@/modules/members/lib/getStanding';
 import type { Enums } from '@/types/database.types';
 
 // One of the member's own warns that counts now, for "Waarom" under Jij.

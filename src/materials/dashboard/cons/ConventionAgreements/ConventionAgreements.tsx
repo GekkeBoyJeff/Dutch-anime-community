@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useWriteConventionAgreement } from '@/data/cons/agreements';
 import type { Person } from '@/data/loadPeople';
 import { formatWhen } from '@/lib/formatDates';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import FieldWithButton from '@/materials/forms/FieldWithButton/FieldWithButton';
 import TextInput from '@/materials/forms/TextInput/TextInput';
