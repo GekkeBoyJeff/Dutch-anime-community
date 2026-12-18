@@ -8,10 +8,10 @@ const meta: Meta<typeof PastEventList> = {
 	title: 'Dashboard/Events/PastEventList',
 	component: PastEventList,
 	parameters: {
-		layout: 'padded',
+		dashboardPanel: true,
 		docs: {
 			description: {
-				component: 'The events that have been, under "Geweest", as short rows, with a button for more where there is more.',
+				component: 'The events that have been, under "Geweest", as rows with a line around them, with a button for more where there is more.',
 			},
 		},
 	},
@@ -30,7 +30,7 @@ export const Default: Story = {
 				kind: 'online',
 				startsAt: '2026-10-30T20:00:00+01:00',
 				place: 'Discord #bioscoop',
-				status: { text: '12 waren erbij' },
+				status: { value: '12 kwamen' },
 				url: '/dashboard/evenementen/evenement/?id=7',
 			},
 			{
@@ -39,7 +39,7 @@ export const Default: Story = {
 				kind: 'meetup',
 				startsAt: '2026-10-11T14:00:00+02:00',
 				place: 'Utrecht',
-				status: { text: '18 waren erbij' },
+				status: { value: '18 kwamen' },
 				url: '/dashboard/evenementen/evenement/?id=5',
 			},
 			{
@@ -54,8 +54,6 @@ export const Default: Story = {
 		],
 		action: {
 			value: 'Alles uit 2026',
-			icon: 'arrow-right',
-			iconPosition: 'end',
 		},
 	},
 };

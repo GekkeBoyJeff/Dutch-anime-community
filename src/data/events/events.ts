@@ -22,7 +22,7 @@ import { formatDate, formatDaysUntil, formatDaysWithMonth, formatTimeSpan, forma
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { EventCardProps } from '@/materials/components/EventCard/EventCard';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
-import type { EventListItem } from '@/materials/dashboard/EventList/EventList';
+import type { EventListItem, EventListStatus } from '@/materials/dashboard/EventList/EventList';
 import type { SignupPerson } from '@/materials/dashboard/events/SignupList/SignupList';
 import type { Enums, Tables } from '@/types/database.types';
 
@@ -59,6 +59,8 @@ export type LoadedEvent = {
 	conCounts?: ConCounts;
 	// For a con that is over, for everyone: how many visited the stand ("349 standbezoeken").
 	visits?: number;
+	// For a con, the number of DAC's stand ("F12"), once it is known.
+	stand?: string;
 };
 
 // Everyone on an event's list: with a spot, offered one, or waiting.
@@ -76,13 +78,14 @@ const WEEK_IN_DAYS = 7;
 const HOUR_IN_MS = 60 * 60 * 1000;
 
 // For the cons among the events: the size of the staff and the gaps in the roster (blocks to come with fewer people
-// than the minimum), and the cons the viewer is on the staff of. Only the event team and a con's own staff can read the
-// staff and the roster (RLS); for anyone else a con gets no counts.
+// than the minimum), the cons the viewer is on the staff of, and the number of each stand. Only the event team and a
+// con's own staff can read the staff and the roster (RLS), so for anyone else a con gets no counts; its stand is for
+// everyone who sees the con.
 const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [staffResult, settingsResult, blocksResult] = await Promise.all([
 		supabase.from('staff').select('event_id, member_id').in('event_id', eventIds).throwOnError(),
-		supabase.from('con_editions').select('event_id, min_per_block').in('event_id', eventIds).throwOnError(),
+		supabase.from('con_editions').select('event_id, min_per_block, stand').in('event_id', eventIds).throwOnError(),
 		supabase
 			.from('blocks')
 			.select('starts_at, con_edition_days!inner (event_id), roster_entries (count)')
@@ -92,6 +95,7 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 
 	const now = new Date();
 	const counts = new Map<number, ConCounts>();
+	const stands = new Map(settingsResult.data.map((row) => [row.event_id, row.stand ?? undefined]));
 	const ownStaffRows = staffResult.data.filter((row) => row.member_id === ownMemberId);
 	const ownStaffEventIds = new Set(ownStaffRows.map((row) => row.event_id));
 
@@ -128,6 +132,7 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 
 	return {
 		counts,
+		stands,
 		ownStaffEventIds,
 	};
 };
@@ -198,6 +203,7 @@ export const loadEvents = async (ownMemberId: number, eventId?: number): Promise
 			isOwnStaff: conStaffing?.ownStaffEventIds.has(event.id) ?? false,
 			conCounts: conStaffing?.counts.get(event.id),
 			visits: visitsResult?.data.find((row) => row.event_id === event.id)?.visits,
+			stand: conStaffing?.stands.get(event.id),
 		});
 	}
 
@@ -211,14 +217,25 @@ export const eventsQuery = (ownMemberId: number) => queryOptions({
 	queryFn: () => loadEvents(ownMemberId),
 });
 
-// The member's own place on a list they wait on: an offered spot with how long they have to take it ("Er is een plek
-// voor je · nog 23 uur", rounded up, so the last hour still says "nog 1 uur"), or their number on the waiting list
-// ("Wachtlijst · plek 3"). Undefined with a spot or without a place on the list.
+// The hours left until a moment, rounded up, so the last hour still says "nog 1 uur".
+const countHoursLeft = (until: Date): number => Math.max(Math.ceil((until.getTime() - Date.now()) / HOUR_IN_MS), 1);
+
+// How many spots are left: "Nog 6 plekken", "Nog 1 plek". An offered spot counts as taken, as it does in sign_up().
+const formatSpotsLeft = (limit: number, loaded: LoadedEvent): string => {
+	const spotsLeft = limit - loaded.signedUp - loaded.offered;
+
+	return spotsLeft === 1 ? 'Nog 1 plek' : `Nog ${spotsLeft} plekken`;
+};
+
+// "1 gat in het rooster", "3 gaten in het rooster".
+const formatRosterGaps = (gaps: number): string => `${gaps} ${gaps === 1 ? 'gat' : 'gaten'} in het rooster`;
+
+// The member's own place on a list they wait on, on a card of Start: an offered spot with how long they have to take it
+// ("Er is een plek voor je · nog 23 uur"), or their number on the waiting list ("Wachtlijst · plek 3"). Undefined with a
+// spot or without a place on the list.
 const formatWaitingPlace = (loaded: LoadedEvent): string | undefined => {
 	if (loaded.ownStatus === 'offered' && loaded.ownOfferExpiresAt) {
-		const hoursLeft = Math.max(Math.ceil((loaded.ownOfferExpiresAt.getTime() - Date.now()) / HOUR_IN_MS), 1);
-
-		return `Er is een plek voor je · nog ${hoursLeft} uur`;
+		return `Er is een plek voor je · nog ${countHoursLeft(loaded.ownOfferExpiresAt)} uur`;
 	}
 
 	if (loaded.ownStatus === 'waitlist') {
@@ -242,130 +259,171 @@ const formatConStaffing = (counts: ConCounts): string => {
 		return `${counts.staff} staff`;
 	}
 
-	return `${counts.staff} staff · ${counts.gaps} ${counts.gaps === 1 ? 'gat' : 'gaten'} in het rooster`;
+	return `${counts.staff} staff · ${formatRosterGaps(counts.gaps)}`;
 };
 
-// The line about who comes, and the bar for an event with a limit.
-type EventStatus = {
-	status?: EventListItem['status'];
-	filled?: EventListItem['filled'];
-};
+// Whose list it is, which decides how an event stands there: 'team' gives the event team's numbers ("14 van 20", "10
+// staff"), 'member' how it stands for the viewer ("Je bent aangemeld", "Kom langs"), and 'own' the same for the events
+// the viewer signed up for, where a past one says "Je was erbij" instead of how many came.
+export type EventListView = 'team' | 'member' | 'own';
 
-// What the line about who comes says, with its tone and the bar, for one event in a list. `isOwnList` is for Mijn
-// aanmeldingen and Jij, where a past event says "Je was erbij" instead of how many came.
-const buildEventStatus = (loaded: LoadedEvent, isOwnList: boolean): EventStatus => {
-	const { event, signedUp, waiting } = loaded;
-	const limit = event.signup_limit;
-
-	if (event.status === 'concept') {
-		return { status: { text: 'Concept · nog niet gepubliceerd' } };
-	}
-
-	// A con that is over says how many visited the stand ("349 standbezoeken"), for everyone. A con to come counts its
-	// staff and its roster ("10 staff · 1 gat in het rooster", "4 staff · rooster rond"), for who may see them; anyone
-	// else is asked to come by the stand ("Kom langs bij de stand"), as on Start.
-	if (event.kind === 'con') {
-		const counts = loaded.conCounts;
-
-		if (loaded.isPast) {
-			if (loaded.visits === undefined) {
-				return {};
-			}
-
-			return { status: { text: loaded.visits === 1 ? '1 standbezoek' : `${loaded.visits} standbezoeken` } };
-		}
-
-		if (!counts) {
-			return { status: { text: 'Kom langs bij de stand' } };
-		}
-
-		if (counts.isRosterComplete) {
-			return {
-				status: {
-					text: formatConStaffing(counts),
-					tone: 'good',
-				},
-			};
-		}
-
-		if (counts.gaps > 0) {
-			return {
-				status: {
-					text: formatConStaffing(counts),
-					tone: 'warning',
-				},
-			};
-		}
-
-		return { status: { text: formatConStaffing(counts) } };
-	}
+// How a con stands: when it is over how many visited the stand ("349 standbezoeken"), for everyone. Before that its
+// staff and its roster ("10 staff", "1 gat in het rooster"), for who may see them; anyone else is asked to come by the
+// stand.
+const buildConStatus = (loaded: LoadedEvent, view: EventListView): EventListStatus | undefined => {
+	const { conCounts: counts, visits, stand } = loaded;
 
 	if (loaded.isPast) {
-		if (isOwnList) {
-			return { status: { text: 'Je was erbij' } };
+		if (visits === undefined) {
+			return undefined;
 		}
 
-		return { status: { text: signedUp === 1 ? '1 kwam' : `${signedUp} kwamen` } };
+		return { value: visits === 1 ? '1 standbezoek' : `${visits} standbezoeken` };
 	}
 
-	if (loaded.ownStatus === 'signed_up') {
+	if (!counts && view === 'team') {
+		return { value: 'Nog geen staff' };
+	}
+
+	if (!counts) {
 		return {
-			status: {
-				text: 'Je bent aangemeld',
-				tone: 'good',
-			},
+			value: 'Kom langs',
+			detail: stand ? `Stand ${stand}` : 'Op de beursvloer',
 		};
 	}
 
-	const waitingPlace = formatWaitingPlace(loaded);
-
-	if (waitingPlace) {
+	if (counts.isRosterComplete) {
 		return {
-			status: {
-				text: waitingPlace,
-				tone: 'warning',
-			},
+			value: `${counts.staff} staff`,
+			detail: 'Rooster rond',
+			tone: 'good',
+			icon: 'success',
 		};
 	}
 
-	if (limit === null) {
-		return { status: { text: `${signedUp} aangemeld · geen limiet` } };
+	if (counts.gaps > 0) {
+		return {
+			value: `${counts.staff} staff`,
+			detail: formatRosterGaps(counts.gaps),
+			tone: 'warning',
+			icon: 'warning',
+		};
 	}
 
-	const filled = {
-		value: signedUp,
-		max: limit,
-	};
+	return { value: `${counts.staff} staff` };
+};
+
+// The viewer's own place at a coming event: their spot, the offer of one with how long they have to take it, or their
+// number on the waiting list. Undefined without a place on its list.
+const buildOwnStatus = (loaded: LoadedEvent): EventListStatus | undefined => {
+	const { ownStatus, ownOfferExpiresAt, ownPlace } = loaded;
+	const limit = loaded.event.signup_limit;
+
+	if (ownStatus === 'signed_up') {
+		return {
+			value: 'Je bent aangemeld',
+			detail: limit === null || loaded.isFull ? undefined : formatSpotsLeft(limit, loaded),
+			tone: 'good',
+			icon: 'success',
+		};
+	}
+
+	if (ownStatus === 'offered' && ownOfferExpiresAt) {
+		return {
+			value: 'Er is een plek voor je',
+			detail: `Nog ${countHoursLeft(ownOfferExpiresAt)} uur`,
+			tone: 'warning',
+			icon: 'clock',
+		};
+	}
+
+	if (ownStatus === 'waitlist') {
+		return {
+			value: 'Wachtlijst',
+			detail: `Jij bent plek ${ownPlace}`,
+			tone: 'warning',
+			icon: 'clock',
+		};
+	}
+
+	return undefined;
+};
+
+// How many come to a coming event: full with how many wait, the spots taken and left, or without a limit how many
+// signed up. A weekly event without a limit leaves its second line to the list, which says "Elke donderdag" there.
+const buildSignupStatus = (loaded: LoadedEvent, view: EventListView): EventListStatus => {
+	const { event, signedUp, offered, waiting } = loaded;
+	const limit = event.signup_limit;
 
 	if (loaded.isFull) {
 		return {
-			status: {
-				text: formatFull(waiting),
-				tone: 'warning',
+			value: 'Vol',
+			detail: waiting > 0 ? `${waiting} op de wachtlijst` : undefined,
+			tone: 'warning',
+			icon: 'warning',
+		};
+	}
+
+	if (limit !== null) {
+		const spotsTaken = signedUp + offered;
+
+		return {
+			value: `${spotsTaken} van ${limit}`,
+			detail: formatSpotsLeft(limit, loaded),
+			progress: {
+				value: spotsTaken,
+				max: limit,
+				ariaLabel: `${spotsTaken} van ${limit} plekken bezet`,
 			},
-			filled,
+		};
+	}
+
+	if (view === 'team') {
+		return {
+			value: `${signedUp} aangemeld`,
+			detail: event.is_weekly ? undefined : 'Geen limiet',
 		};
 	}
 
 	return {
-		status: { text: `${signedUp} van ${limit} aangemeld` },
-		filled,
+		value: signedUp === 1 ? '1 gaat' : `${signedUp} gaan`,
+		detail: event.is_weekly ? undefined : 'Aanmelden kan',
 	};
 };
 
-// One event as a row of EventList.
-export const toEventListItem = (loaded: LoadedEvent, isOwnList: boolean, actions?: MenuItem[]): EventListItem => {
-	const { event } = loaded;
-	let tag: EventListItem['tag'];
+// How one event stands in a list, for whoever's list it is.
+const buildEventStatus = (loaded: LoadedEvent, view: EventListView): EventListStatus | undefined => {
+	const { event, signedUp } = loaded;
 
 	if (event.status === 'concept') {
-		tag = { value: 'Concept' };
-	} else if (loaded.isFull && !loaded.isPast) {
-		tag = {
-			value: 'Vol',
-			tone: 'yellow',
+		return {
+			value: 'Concept',
+			detail: 'Nog niet gepubliceerd',
+			tone: 'muted',
+			icon: 'edit',
 		};
 	}
+
+	if (event.kind === 'con') {
+		return buildConStatus(loaded, view);
+	}
+
+	if (loaded.isPast && view === 'own') {
+		return { value: 'Je was erbij' };
+	}
+
+	if (loaded.isPast) {
+		return { value: signedUp === 1 ? '1 kwam' : `${signedUp} kwamen` };
+	}
+
+	const ownStatus = view === 'team' ? undefined : buildOwnStatus(loaded);
+
+	return ownStatus ?? buildSignupStatus(loaded, view);
+};
+
+// One event as a row of EventList.
+export const toEventListItem = (loaded: LoadedEvent, view: EventListView, actions?: MenuItem[]): EventListItem => {
+	const { event } = loaded;
 
 	return {
 		id: String(event.id),
@@ -376,10 +434,9 @@ export const toEventListItem = (loaded: LoadedEvent, isOwnList: boolean, actions
 		isWeekly: event.is_weekly,
 		place: event.place ?? undefined,
 		photoUrl: loaded.photoUrl,
-		tag,
+		status: buildEventStatus(loaded, view),
 		url: buildEventPageUrl(event.id),
 		actions,
-		...buildEventStatus(loaded, isOwnList),
 	};
 };
 
@@ -484,10 +541,7 @@ const buildMemberCardStatus = (loaded: LoadedEvent, ownShift: OwnShift | undefin
 		};
 	}
 
-	// An offered spot counts as taken, as it does in sign_up().
-	const spotsLeft = event.signup_limit - signedUp - loaded.offered;
-
-	return { value: spotsLeft === 1 ? 'Nog 1 plek' : `Nog ${spotsLeft} plekken` };
+	return { value: formatSpotsLeft(event.signup_limit, loaded) };
 };
 
 // One coming event as a card under "Op de planning" on Start: how soon ("Over 10 dagen"), when ("Zo 29 nov · 13:00 –

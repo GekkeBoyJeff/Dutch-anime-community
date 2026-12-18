@@ -1,272 +1,222 @@
 .event-list {
-	.event-list-date {
-		display: flex;
-		flex-direction: column;
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xl);
 
-		.event-list-date-day {
-			@include type(body);
-			font-weight: $weight-semibold;
-			white-space: nowrap;
-		}
-
-		.event-list-date-weekday {
-			color: $color-tertiary;
-			@include type(small);
-			white-space: nowrap;
-		}
+	@include bp(tablet) {
+		gap: spacing(2xl);
 	}
 
-	.event-list-month {
+	.event-list-group {
 		display: flex;
 		flex-direction: column;
 		gap: spacing(s);
 
-		& + .event-list-month {
-			margin-block-start: spacing(xl);
+		@include bp(tablet) {
+			gap: spacing(m);
 		}
 
-		.event-list-days {
+		> .title {
+			@include bp(tablet, true) {
+				color: $color-secondary;
+			}
+		}
+
+		.event-list-items {
 			display: flex;
 			flex-direction: column;
 			gap: spacing(s);
 
-			.event-list-day {
+			.event-list-event {
+				position: relative;
 				display: flex;
-				flex-direction: column;
+				align-items: center;
+				gap: spacing(m);
+				padding: spacing(m) spacing(m) spacing(m) spacing(l);
+				border-radius: $card-radius;
+				background-color: $card;
 
-				> .event-list-date {
-					display: none;
+				@include bp(tablet) {
+					display: grid;
+					grid-template-columns: 5.5rem minmax(0, 1fr) 10.5rem 4rem 2.5rem;
+					gap: spacing(l);
+					padding-inline-start: spacing(xl);
 				}
 
-				.event-list-items {
+				@include bp(desktop) {
+					grid-template-columns: 6.5rem minmax(0, 1fr) 13.75rem 4rem 2.5rem;
+					gap: spacing(xl);
+				}
+
+				.event-list-date {
 					display: flex;
 					flex-direction: column;
-					gap: spacing(s);
-				}
-			}
-		}
-	}
 
-	.event-list-event {
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: spacing(m);
-		padding: spacing(m) spacing(m) spacing(m) spacing(l);
-		border-radius: $rounded-s;
-		background-color: $card;
-
-		> .event-list-date {
-			flex: none;
-			inline-size: 4.125rem;
-		}
-
-		.event-list-text {
-			display: flex;
-			flex: 1;
-			flex-direction: column;
-			min-inline-size: 0;
-
-			.event-list-when,
-			.event-list-place {
-				display: none;
-			}
-
-			.event-list-when {
-				flex-wrap: wrap;
-				align-items: center;
-				gap: spacing(s);
-				color: $color-secondary;
-				@include type(caption);
-
-				.event-list-weekly {
-					display: inline-flex;
-					align-items: center;
-					gap: spacing(xs);
-					color: $tint-purple-text;
-				}
-			}
-
-			.event-list-title {
-				overflow: hidden;
-				@include type(body);
-				font-weight: $weight-medium;
-				text-overflow: ellipsis;
-				white-space: nowrap;
-
-				.interactive {
-					&::after {
-						content: '';
-						position: absolute;
-						inset: 0;
-						border-radius: inherit;
+					.event-list-date-day {
+						@include type(body);
+						font-weight: $weight-semibold;
 					}
 
-					&:focus-visible {
-						outline: none;
-
-						&::after {
-							@include focus-outline;
-						}
+					.event-list-date-weekday {
+						color: $color-tertiary;
+						@include type(small);
 					}
-				}
-			}
-
-			.event-list-place {
-				align-items: center;
-				gap: spacing(s);
-				color: $color-secondary;
-				@include type(small);
-			}
-
-			.event-list-short {
-				overflow: hidden;
-				color: $color-tertiary;
-				@include type(small);
-				text-overflow: ellipsis;
-				white-space: nowrap;
-			}
-
-			.event-list-status {
-				display: flex;
-				flex-wrap: wrap;
-				align-items: center;
-				gap: spacing(s);
-				color: $color-secondary;
-				@include type(caption);
-
-				> .icon {
-					display: none;
-				}
-
-				&.is-good {
-					color: $status-success-text;
-				}
-
-				&.is-warning {
-					color: $status-warning-text;
-				}
-
-				.progress {
-					--progress-color: #{$chart-plum};
-
-					display: none;
-					inline-size: 7.5rem;
-				}
-			}
-		}
-
-		> .media {
-			--media-radius: #{$rounded-s};
-
-			flex: none;
-			inline-size: 3.5rem;
-		}
-
-		.event-list-actions {
-			position: relative;
-			z-index: $z-base;
-			display: none;
-			align-self: flex-start;
-		}
-
-		&:hover {
-			.event-list-text {
-				.event-list-title {
-					text-decoration: underline;
-				}
-			}
-		}
-
-		@include bp(tablet) {
-			padding-inline-start: spacing(xl);
-
-			> .event-list-date {
-				inline-size: 4.75rem;
-			}
-		}
-	}
-
-	&.is-rows {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(s);
-	}
-
-	&.is-timeline {
-		@include bp(tablet) {
-			.event-list-month {
-				gap: spacing(l);
-
-				& + .event-list-month {
-					margin-block-start: spacing(2xl);
-				}
-
-				.event-list-days {
-					gap: spacing(xl);
-
-					.event-list-day {
-						gap: spacing(s);
-
-						> .event-list-date {
-							display: flex;
-							flex-direction: row;
-							align-items: baseline;
-							gap: spacing(s);
-						}
-					}
-				}
-			}
-
-			.event-list-event {
-				gap: spacing(l);
-				padding: spacing(l) spacing(m) spacing(l) spacing(xl);
-
-				> .event-list-date {
-					display: none;
 				}
 
 				.event-list-text {
+					display: flex;
+					flex: 1;
+					flex-direction: column;
 					gap: spacing(xs);
-
-					.event-list-when,
-					.event-list-place {
-						display: flex;
-					}
+					min-inline-size: 0;
+					overflow-wrap: anywhere;
 
 					.event-list-title {
-						overflow: visible;
-						@include type(title-4);
-						white-space: normal;
+						@include type(body);
+						font-weight: $weight-medium;
+
+						@include bp(tablet) {
+							@include type(title-4);
+						}
+
+						.interactive {
+							&::after {
+								content: '';
+								position: absolute;
+								inset: 0;
+								z-index: $z-base;
+								border-radius: $card-radius;
+							}
+
+							&:focus-visible {
+								outline: none;
+
+								&::after {
+									@include focus-outline;
+								}
+							}
+						}
 					}
 
-					.event-list-short {
-						display: none;
-					}
-
-					.event-list-status {
+					.event-list-line {
+						color: $color-secondary;
 						@include type(small);
-
-						> .icon {
-							display: inline-flex;
-						}
-
-						&.is-warning {
-							font-weight: $weight-medium;
-						}
-
-						.progress {
-							display: block;
-						}
 					}
 				}
 
-				> .media {
-					inline-size: 8.25rem;
+				.event-list-status {
+					color: $color;
+					@include type(small);
+					font-weight: $weight-medium;
+
+					@include bp(tablet) {
+						display: flex;
+						grid-column: 3;
+						flex-direction: column;
+						gap: spacing(xs);
+						min-inline-size: 0;
+					}
+
+					.event-list-status-value,
+					.event-list-status-detail {
+						display: flex;
+						align-items: center;
+						gap: spacing(s);
+
+						.icon {
+							flex: none;
+						}
+					}
+
+					.event-list-status-value {
+						font-weight: $weight-semibold;
+
+						.progress {
+							flex: none;
+							inline-size: 4.5rem;
+						}
+					}
+
+					.event-list-status-detail {
+						color: $color-tertiary;
+						font-weight: $weight-regular;
+					}
+
+					&.is-good {
+						color: $status-success-text;
+
+						.event-list-status-detail {
+							.icon {
+								color: $status-success-text;
+							}
+						}
+					}
+
+					&.is-warning {
+						color: $status-warning-text;
+
+						.event-list-status-detail {
+							color: $status-warning-text;
+						}
+					}
+
+					&.is-muted {
+						color: $color-secondary;
+					}
+				}
+
+				> .media,
+				.event-list-tile {
+					--media-radius: #{$rounded-s};
+
+					flex: none;
+					inline-size: 3.5rem;
+
+					@include bp(tablet) {
+						grid-column: 4;
+						inline-size: 4rem;
+					}
+				}
+
+				.event-list-tile {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					aspect-ratio: 1;
+					border-radius: $rounded-s;
+					background-color: $page;
+					color: $color-tertiary;
+					font-size: 1.25rem;
 				}
 
 				.event-list-actions {
-					display: block;
+					position: relative;
+					z-index: $z-base;
+					justify-self: center;
+				}
+
+				> .icon {
+					justify-self: center;
+					color: $color-tertiary;
+				}
+
+				&:hover {
+					.event-list-text {
+						.event-list-title {
+							text-decoration: underline;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	&.is-past {
+		.event-list-group {
+			.event-list-items {
+				.event-list-event {
+					background-color: transparent;
+					box-shadow: inset 0 0 0 $line $border;
 				}
 			}
 		}

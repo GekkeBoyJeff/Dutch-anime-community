@@ -11,21 +11,5 @@
 				display: none;
 			}
 		}
-
-		> .event-list {
-			&.is-timeline {
-				display: none;
-
-				@include bp(tablet) {
-					display: block;
-				}
-			}
-
-			&.is-rows {
-				@include bp(tablet) {
-					display: none;
-				}
-			}
-		}
 	}
 }
