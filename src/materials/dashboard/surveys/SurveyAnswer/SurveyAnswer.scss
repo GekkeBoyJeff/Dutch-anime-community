@@ -1,0 +1,19 @@
+.survey-answer {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xs);
+	margin: 0;
+
+	.survey-answer-text {
+		color: $color;
+		overflow-wrap: break-word;
+		@include type(small);
+	}
+
+	.survey-answer-caption {
+		margin-block-start: auto;
+		color: $color-tertiary;
+		@include type(caption);
+		font-weight: $weight-regular;
+	}
+}

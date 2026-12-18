@@ -55,7 +55,7 @@ const getOwnOverviewHeader = (own: OwnMember, openCard: () => void, now: Date): 
 			{
 				value: 'Kaart tonen',
 				variant: 'tertiary',
-				icon: 'id-card',
+				icon: 'qr-code',
 				onClick: openCard,
 			},
 		],
@@ -148,7 +148,8 @@ const OwnProfileCard = ({ ownCard }: OwnProfileCardProps) => (
 	</Card>
 );
 
-// The rows for your notifications, your data, signing out and deleting your account.
+// The rows for your notifications, your data, signing out and deleting your account, as one list with a line between
+// the rows.
 const OwnSettingsCard = () => {
 	// Whether this browser lets the dashboard send pushes; whether this device's subscription is stored is not checked.
 	const isPushOn = 'Notification' in window && Notification.permission === 'granted';
@@ -162,28 +163,38 @@ const OwnSettingsCard = () => {
 			ariaLabel="Instellingen"
 			className="own-overview-settings"
 		>
-			<ListItem
-				variant="quiet"
-				title="Meldingen"
-				value={isPushOn ? 'Push aan' : 'Push uit'}
-				icon="bell"
-				trailingIcon="chevron-right"
-				url={NOTIFICATION_SETTINGS_URL}
-			/>
-			<DownloadOwnData
-				variant="quiet"
-				title="Download je gegevens"
-			/>
-			<ListItem
-				variant="quiet"
-				title="Uitloggen"
-				icon="logout"
-				onClick={handleSignOut}
-			/>
-			<DeleteAccount
-				variant="quiet"
-				title="Account verwijderen"
-			/>
+			<ul className="own-overview-settings-list">
+				<li className="own-overview-settings-row">
+					<ListItem
+						variant="quiet"
+						title="Meldingen"
+						value={isPushOn ? 'Push aan' : 'Push uit'}
+						icon="bell"
+						trailingIcon="chevron-right"
+						url={NOTIFICATION_SETTINGS_URL}
+					/>
+				</li>
+				<li className="own-overview-settings-row">
+					<DownloadOwnData
+						variant="quiet"
+						title="Download je gegevens"
+					/>
+				</li>
+				<li className="own-overview-settings-row">
+					<ListItem
+						variant="quiet"
+						title="Uitloggen"
+						icon="logout"
+						onClick={handleSignOut}
+					/>
+				</li>
+				<li className="own-overview-settings-row">
+					<DeleteAccount
+						variant="quiet"
+						title="Account verwijderen"
+					/>
+				</li>
+			</ul>
 		</Card>
 	);
 };
