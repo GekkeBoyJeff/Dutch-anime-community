@@ -76,7 +76,7 @@ const ConventionMail = ({ convention }: ConventionMailProps) => {
 
 			<Hint
 				icon="mail"
-				text="Openen gaat in Berichten, voor wie de mailbox houdt."
+				text="Openen gaat in Berichten. Wie de mailbox niet houdt, ziet alleen het onderwerp."
 			/>
 
 			{typedAddresses !== undefined && (

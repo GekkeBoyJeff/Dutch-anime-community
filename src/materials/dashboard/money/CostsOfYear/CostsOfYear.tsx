@@ -1,6 +1,7 @@
 // CostsOfYear is one year on "Geld › Kosten": the year switch with the year's total and its bars per con, "Meetups" and
-// "Algemeen", the year in four numbers beside it, then every cost in a list. It loads the year itself, so a year that
-// fails to load keeps the switch on screen, with a retry under it. The switch sits in the year's own card.
+// "Algemeen", the year in four numbers beside it, then every cost in a list, chosen by group, by who paid and by a
+// search. It loads the year itself, so a year that fails to load keeps the switch on screen, with a retry under it. The
+// switch sits in the year's own card.
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -14,6 +15,8 @@ import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { formatEuros, formatSignedEuros } from '@/lib/formatEuros';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { buildEventMoneyUrl, YEAR_OVERVIEW_URL } from '@/lib/money/buildMoneyUrls';
+import { COST_PAYER_FILTERS, isPaidBy } from '@/lib/money/costPayers';
+import type { CostPayerFilter } from '@/lib/money/costPayers';
 import { getCostGroup } from '@/lib/money/getCostGroup';
 import type { CostGroupKey } from '@/lib/money/getCostGroup';
 import Button from '@/materials/basics/Button/Button';
@@ -235,27 +238,33 @@ type CostListProps = {
 	bars: CostBar[];
 	// The chosen group, or all of them.
 	group: CostGroupFilter;
+	// Who paid: DAC itself, a member through a claim, or both.
+	payer: CostPayerFilter;
 	// What is typed in the search box.
 	query: string;
-	// Changes whenever the list starts over: another year, group or search.
+	// Changes whenever the list starts over: another year, group, payer or search.
 	listKey: string;
 	// What the card says without a row: no costs in the year at all, or none that match.
 	emptyText: string;
 	// Chooses another group.
 	onGroupChange: (group: CostGroupFilter) => void;
+	// Chooses who paid.
+	onPayerChange: (payer: CostPayerFilter) => void;
 	// Takes what is typed in the search box.
 	onQueryChange: (query: string) => void;
 };
 
-// The card "Alle kosten": the filters per group and a search above every cost and claim of the year.
+// The card "Alle kosten": the filters per group, who paid and a search above every cost and claim of the year.
 const CostList = ({
 	items,
 	bars,
 	group,
+	payer,
 	query,
 	listKey,
 	emptyText,
 	onGroupChange,
+	onPayerChange,
 	onQueryChange,
 }: CostListProps) => (
 	<Card
@@ -277,6 +286,12 @@ const CostList = ({
 				value: group,
 				ariaLabel: 'Waarvoor',
 				onValueChange: onGroupChange,
+			}}
+			secondFilters={{
+				items: COST_PAYER_FILTERS,
+				value: payer,
+				ariaLabel: 'Wie betaalde',
+				onValueChange: onPayerChange,
 			}}
 			search={{
 				value: query,
@@ -313,6 +328,7 @@ const CostsOfYear = ({
 	const [year, setYear] = useState(thisYear);
 	const costsOfYear = useQuery(costsOfYearQuery(year));
 	const [group, setGroup] = useState<CostGroupFilter>('all');
+	const [payer, setPayer] = useState<CostPayerFilter>('all');
 	const [query, setQuery] = useState('');
 	const loaded = costsOfYear.data;
 
@@ -330,17 +346,17 @@ const CostsOfYear = ({
 		paidCents += cost.amount_cents;
 	}
 
-	// A cost or claim is in the list when it is in the chosen group and matches the search.
-	const isShown = (eventId: number | null, description: string): boolean => {
+	// A cost or claim is in the list when it is in the chosen group, was paid by the chosen payer and matches the search.
+	const isShown = (eventId: number | null, isClaim: boolean, description: string): boolean => {
 		const isInGroup = group === 'all' || getCostGroup(eventId, events).key === group;
 
-		return isInGroup && matchesSearch([description], query);
+		return isInGroup && isPaidBy(isClaim, payer) && matchesSearch([description], query);
 	};
 	const costRows = costs
-		.filter((cost) => isShown(cost.event_id, cost.description))
+		.filter((cost) => isShown(cost.event_id, cost.expense_claim_id !== null, cost.description))
 		.map((cost) => toCostRow(cost, events, people, true, () => onSelectCost(cost)));
 	const claimRows = (loaded?.pendingClaims ?? [])
-		.filter((claim) => isShown(claim.event_id, claim.description))
+		.filter((claim) => isShown(claim.event_id, true, claim.description))
 		.map((claim) => toClaimRow(claim, events, people, true));
 	// Newest first; on the same day the costs come before the claims still on their way.
 	const rows = [...costRows, ...claimRows].toSorted((first, second) => second.date.getTime() - first.date.getTime());
@@ -390,10 +406,12 @@ const CostsOfYear = ({
 						items={rows}
 						bars={bars}
 						group={group}
+						payer={payer}
 						query={query}
-						listKey={`${loadedYear}-${group}-${query.trim().toLowerCase()}`}
+						listKey={`${loadedYear}-${group}-${payer}-${query.trim().toLowerCase()}`}
 						emptyText={costs.length === 0 && loaded.pendingClaims.length === 0 ? `Nog geen kosten in ${loadedYear}.` : 'Geen kosten die hierbij passen.'}
 						onGroupChange={setGroup}
+						onPayerChange={setPayer}
 						onQueryChange={setQuery}
 					/>
 				</Column>
