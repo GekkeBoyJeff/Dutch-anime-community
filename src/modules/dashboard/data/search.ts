@@ -43,7 +43,7 @@ const EVENT_STATUS_WORDS: Record<Enums<'event_status'>, string> = {
 };
 
 // The members whose name or handle holds the query, with their standing as a tag and a preview.
-const searchMembers = async (query: string, canWarn: boolean): Promise<SearchResult[]> => {
+const searchMembers = async (query: string, canWarn: boolean, signal: AbortSignal): Promise<SearchResult[]> => {
 	const { data } = await getSupabase()
 		.from('members')
 		.select(MEMBER_COLUMNS)
@@ -51,6 +51,7 @@ const searchMembers = async (query: string, canWarn: boolean): Promise<SearchRes
 		// Only a ban that stands counts for the status.
 		.is('bans.lifted_at', null)
 		.limit(MAX_MEMBERS)
+		.abortSignal(signal)
 		.throwOnError();
 
 	return data.map((member) => {
@@ -116,13 +117,14 @@ const searchMembers = async (query: string, canWarn: boolean): Promise<SearchRes
 };
 
 // The events whose name holds the query, the latest date first.
-const searchEvents = async (query: string): Promise<SearchResult[]> => {
+const searchEvents = async (query: string, signal: AbortSignal): Promise<SearchResult[]> => {
 	const { data } = await getSupabase()
 		.from('events')
 		.select('id, name, starts_at, status')
 		.ilike('name', `*${query}*`)
 		.order('starts_at', { ascending: false })
 		.limit(MAX_EVENTS)
+		.abortSignal(signal)
 		.throwOnError();
 
 	return data.map((event) => ({
@@ -138,12 +140,13 @@ const searchEvents = async (query: string): Promise<SearchResult[]> => {
 
 // How many people at the con each of these conventions has, for the preview. RLS returns only the people the viewer
 // may read: with read access to Cons there are none, so the count is simply not there.
-const loadContactCounts = async (conventionIds: number[]): Promise<Map<number, number>> => {
+const loadContactCounts = async (conventionIds: number[], signal: AbortSignal): Promise<Map<number, number>> => {
 	const { data } = await getSupabase()
 		.from('convention_contacts')
 		.select('convention_id')
 		.in('convention_id', conventionIds)
 		.not('name', 'is', null)
+		.abortSignal(signal)
 		.throwOnError();
 
 	const counts = new Map<number, number>();
@@ -227,7 +230,7 @@ const buildNameOrIdFilter = (query: string, idColumn: string, ids: number[]): st
 
 // The people at the con whose name holds the query, or who are at one of the conventions found, by name. A member of
 // DAC around a con is found under Leden.
-const searchConventionContacts = async (query: string, conventionIds: number[]): Promise<SearchResult[]> => {
+const searchConventionContacts = async (query: string, conventionIds: number[], signal: AbortSignal): Promise<SearchResult[]> => {
 	const { data } = await getSupabase()
 		.from('convention_contacts')
 		.select('id, name, role, convention_id, conventions (name)')
@@ -235,6 +238,7 @@ const searchConventionContacts = async (query: string, conventionIds: number[]):
 		.not('name', 'is', null)
 		.order('name')
 		.limit(MAX_CONS)
+		.abortSignal(signal)
 		.throwOnError();
 
 	return data.map((contact) => ({
@@ -248,13 +252,14 @@ const searchConventionContacts = async (query: string, conventionIds: number[]):
 
 // The documents whose name holds the query, or that belong to an edition of one of the conventions found, newest first.
 // A document whose edition has no convention has no tab to open, and is left out.
-const searchConventionDocuments = async (query: string, eventIds: number[]): Promise<SearchResult[]> => {
+const searchConventionDocuments = async (query: string, eventIds: number[], signal: AbortSignal): Promise<SearchResult[]> => {
 	const { data } = await getSupabase()
 		.from('convention_documents')
 		.select('id, name, con_editions!inner (events!inner (name, starts_at), conventions!inner (id, name))')
 		.or(buildNameOrIdFilter(query, 'event_id', eventIds))
 		.order('created_at', { ascending: false })
 		.limit(MAX_CONS)
+		.abortSignal(signal)
 		.throwOnError();
 
 	return data.map((document) => {
@@ -272,19 +277,20 @@ const searchConventionDocuments = async (query: string, eventIds: number[]): Pro
 };
 
 // The conventions whose name holds the query, by name, and the people at the con and the documents found with them.
-const searchCons = async (query: string): Promise<SearchResult[]> => {
+const searchCons = async (query: string, signal: AbortSignal): Promise<SearchResult[]> => {
 	const { data } = await selectConventions()
 		.ilike('name', `*${query}*`)
 		.order('name')
 		.limit(MAX_CONS)
+		.abortSignal(signal)
 		.throwOnError();
 	const conventionIds = data.map((row) => row.id);
 	const eventIds = data.flatMap((row) => row.con_editions.map((edition) => edition.events.id));
 	const [people, contactCounts, contacts, documents] = await Promise.all([
 		loadConsPeople(data.map((row) => row.contact_member_id)),
-		loadContactCounts(conventionIds),
-		searchConventionContacts(query, conventionIds),
-		searchConventionDocuments(query, eventIds),
+		loadContactCounts(conventionIds, signal),
+		searchConventionContacts(query, conventionIds, signal),
+		searchConventionDocuments(query, eventIds, signal),
 	]);
 	const conventions = data.map((row) => toListedConvention(row, people));
 	const conventionResults = conventions.map((convention) => toConventionResult(convention, contactCounts.get(convention.id) ?? 0));
@@ -293,8 +299,9 @@ const searchCons = async (query: string): Promise<SearchResult[]> => {
 };
 
 // The members, events and cons that match the cleaned search, and under "Doen" what the viewer can do with them. A
-// search needs MIN_SEARCH_LENGTH letters or more, as every search of the dashboard does.
-const loadSearchResults = async (query: string, map: ViewerMap): Promise<SearchResult[]> => {
+// search needs MIN_SEARCH_LENGTH letters or more, as every search of the dashboard does. `signal` stops its requests once
+// something else is typed.
+const loadSearchResults = async (query: string, map: ViewerMap, signal: AbortSignal): Promise<SearchResult[]> => {
 	if (query.length < MIN_SEARCH_LENGTH) {
 		return [];
 	}
@@ -303,9 +310,9 @@ const loadSearchResults = async (query: string, map: ViewerMap): Promise<SearchR
 	const eventsAccess = getModuleAccess(map.modules, 'events');
 	const consAccess = getModuleAccess(map.modules, 'cons');
 	const [members, events, cons] = await Promise.all([
-		membersAccess === 'none' ? [] : searchMembers(query, membersAccess === 'edit'),
-		eventsAccess === 'none' ? [] : searchEvents(query),
-		consAccess === 'none' ? [] : searchCons(query),
+		membersAccess === 'none' ? [] : searchMembers(query, membersAccess === 'edit', signal),
+		eventsAccess === 'none' ? [] : searchEvents(query, signal),
+		consAccess === 'none' ? [] : searchCons(query, signal),
 	]);
 	const actions: SearchResult[] = [];
 	const firstMember = members[0];
@@ -346,7 +353,7 @@ export const searchResultsQuery = (typed: string, map: ViewerMap) => {
 
 	return queryOptions({
 		queryKey: ['search', search],
-		queryFn: () => loadSearchResults(search, map),
+		queryFn: ({ signal }) => loadSearchResults(search, map, signal),
 		// A save elsewhere (a warn, a ban) changes what a result shows, and no save refreshes the search: the same text
 		// shows its last results at once and loads them again behind them.
 		staleTime: 0,

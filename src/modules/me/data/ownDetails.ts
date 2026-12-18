@@ -24,12 +24,12 @@ export type OwnDetails = {
 	profile: OwnProfile;
 };
 
-const loadOwnDetails = async (memberId: number): Promise<OwnDetails> => {
+const loadOwnDetails = async (ownMemberId: number): Promise<OwnDetails> => {
 	const { data } = await getSupabase()
 		.from('members')
 		.select('discord_name, display_name, favourite_anime, card_photo, shows_in_who_goes, about')
 		// Filtered on the member's own id: with access to "Leden" the same select would return every member.
-		.eq('id', memberId)
+		.eq('id', ownMemberId)
 		.single()
 		.throwOnError();
 
@@ -46,9 +46,9 @@ const loadOwnDetails = async (memberId: number): Promise<OwnDetails> => {
 };
 
 // The member's own row as the form on "Jij › Gegevens" holds it: their name and the fields they may change.
-export const ownDetailsQuery = (memberId: number) => queryOptions({
+export const ownDetailsQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['me', 'details'],
-	queryFn: () => loadOwnDetails(memberId),
+	queryFn: () => loadOwnDetails(ownMemberId),
 });
 
 // What a save sends: whose row, and the fields as the form holds them.

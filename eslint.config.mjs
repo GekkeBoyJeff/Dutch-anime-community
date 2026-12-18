@@ -1,3 +1,4 @@
+import query from '@tanstack/eslint-plugin-query';
 import next from 'eslint-config-next/core-web-vitals';
 import storybook from 'eslint-plugin-storybook';
 
@@ -320,6 +321,18 @@ const config = [
 	// artifact has no author to fix its style. Same grouping as .gitignore:11-13.
 	{ ignores: ['.next/**', 'out/**', 'docs/**', 'storybook-static/**', 'supabase/functions/**'] },
 	...storybook.configs['flat/recommended'],
+	// Mistakes with TanStack Query that show only later, such as a value the loader uses but the query's key does not name:
+	// the cache then gives one person's answer for another.
+	...query.configs['flat/recommended'],
+	{
+		rules: {
+			// Who is signed in (own, ownMemberId, and the map of what they may open) is left out of the keys: the dashboard's
+			// cache belongs to one member and goes when they sign out, so it never holds another member's answer.
+			'@tanstack/query/exhaustive-deps': ['error', { allowlist: { variables: ['own', 'ownMemberId', 'map'] } }],
+			// Takes an object or a list that is spread for a query's result.
+			'@tanstack/query/no-rest-destructuring': 'off',
+		},
+	},
 ];
 
 export default config;
