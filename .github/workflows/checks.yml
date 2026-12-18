@@ -81,10 +81,12 @@ jobs:
         run: supabase db start
       - name: Database tests
         run: supabase test db
-      # supabase/database/ shows the database as it is now; without this it would quietly fall behind the migrations.
-      - name: Write the readable files again
-        run: node scripts/writeDatabaseFiles.mjs
-      - name: They match the migrations (if not, run npm run db:files and add what it changed)
+      # Without this they would quietly fall behind the migrations. The workflow "Database files" adds them when they are missing.
+      - name: Write the files that follow from the migrations again
+        run: |
+          npm run db:types
+          npm run db:files
+      - name: The types and supabase/database/ match the migrations
         run: |
           git add --intent-to-add supabase/database
-          git diff --exit-code -- supabase/database
+          git diff --exit-code -- src/types/database.types.ts supabase/database

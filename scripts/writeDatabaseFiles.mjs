@@ -2,7 +2,7 @@
 // and one each for the stored files (storage.sql) and for what runs by itself at a set time (jobs.sql).
 // Why: the migrations say what changed, step by step; to know how a function works now you had to find the last of them.
 // These files are only to read: a change is still a migration, and the checks refuse files that no longer match.
-// Use: npm run db:files, after a migration, with the local database running (supabase db start).
+// Use: GitHub runs it on a pull request with a migration. Yourself: npm run db:files, with the local database running.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
