@@ -1,5 +1,5 @@
 // Storybook stories for SegmentedControl: filters with counts (Default), the same as pills (Pills), two views of a flat
-// page on a phone with a line under the chosen one (Tabs), a switch between days (Days), the compact
+// page on a phone with a line under the chosen one, as Tabs looks (Tabs), a switch between days (Days), the compact
 // size of a narrow panel, whose choices go on to a second line (Compact), and choices with a line under the word, the
 // supporter tiers with the amount each starts at (Tiers).
 
@@ -14,7 +14,7 @@ const meta: Meta<typeof SegmentedControl> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The one control for filtering a list or switching between days: a track with the chosen choice as a white pill, each with an optional count or a line under the word.',
+				component: 'The one control for filtering a list, switching between days or between two views of a page: a track with the chosen choice as a white pill, each with an optional count or a line under the word; a row of pills; or a row of tabs that looks like Tabs, with a line under the chosen choice.',
 			},
 		},
 	},
