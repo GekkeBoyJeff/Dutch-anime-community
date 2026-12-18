@@ -14,6 +14,8 @@ const meta: Meta<typeof AnimeRow> = {
 	title: 'Dashboard/Pictionary/AnimeRow',
 	component: AnimeRow,
 	parameters: {
+		// Known: shown without the list it stands in (listitem).
+		a11y: { test: 'todo' },
 		layout: 'padded',
 		fullScreenTool: true,
 		column: 6,

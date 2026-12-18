@@ -53,6 +53,10 @@ export const Empty: Story = {
 
 export const Missing: Story = {
 	parameters: {
+		msw: [
+			http.get('*/rest/v1/programme_items', () => HttpResponse.json([])),
+			...EVENT_LIST_ANSWERS,
+		],
 		nextjs: {
 			navigation: {
 				query: { id: '99' },

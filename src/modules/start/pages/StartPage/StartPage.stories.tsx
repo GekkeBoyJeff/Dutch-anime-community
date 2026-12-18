@@ -327,6 +327,13 @@ export const OnConDay: Story = {
 			])),
 			...buildConAnswers(CON_TODAY),
 			...answerEvents([CON_EVENT.event], []),
+			// What stands under the shift for who leads: the members, and no new form, survey or part to host.
+			http.head('*/rest/v1/members', () => answerCount(MEMBER_NUMBERS.memberCount)),
+			http.get('*/rest/v1/form_messages', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/find_message_senders', () => HttpResponse.json([])),
+			http.get('*/rest/v1/pages', () => HttpResponse.json([])),
+			http.get('*/rest/v1/programme_items', () => HttpResponse.json([])),
+			http.get('*/rest/v1/surveys', () => HttpResponse.json([])),
 		],
 	},
 };

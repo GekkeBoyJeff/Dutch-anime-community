@@ -1,3 +1,4 @@
+import './storyClock';
 import '@/design-system/globalStyles';
 import '@/materials/dashboard/dashboardStyles';
 
@@ -7,7 +8,7 @@ import { setupWorker } from 'msw/browser';
 import { http, HttpResponse } from 'msw/http';
 import { mswLoader } from 'msw-storybook-addon/csf3';
 import { useEffect, useMemo } from 'storybook/preview-api';
-import { mocked, sb } from 'storybook/test';
+import { expect, mocked, sb, waitFor } from 'storybook/test';
 
 import { defaultFont } from '@/design-system/fonts';
 import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
@@ -136,8 +137,8 @@ const startStoryWorker = async () => {
 	// Started here rather than by the addon, so the refusal is the handler every story keeps; requests to anything else
 	// (Storybook's own files) go through untouched.
 	const worker = setupWorker(
-		http.all(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/*`, () => HttpResponse.json({
-			message: 'Storybook answers only what a story lists.',
+		http.all(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/*`, ({ request }) => HttpResponse.json({
+			message: `This story does not answer ${request.method} ${new URL(request.url).pathname}.`,
 		}, { status: 500 })),
 	);
 
@@ -149,10 +150,28 @@ const startStoryWorker = async () => {
 	return worker;
 };
 
+// Fails the test of a story (`npm run test:stories`) when something in it could not load, unless its name starts with
+// "Failed": the loaders really run on the rows a story answers, so this is how a story says that a loader asks for
+// something its rows do not have, instead of quietly showing "niet geladen".
+const expectLoaded = async (storyName: string) => {
+	await waitFor(() => expect(storyQueryClient?.isFetching() ?? 0).toBe(0), { timeout: 5000 });
+
+	const queries = storyQueryClient?.getQueryCache().getAll() ?? [];
+	const failures = queries
+		.filter((query) => query.state.status === 'error')
+		.map((query) => `${JSON.stringify(query.queryKey)}: ${query.state.error?.message}`);
+
+	if (!storyName.startsWith('Failed')) {
+		expect(failures).toEqual([]);
+	}
+};
+
 // Every story gets a query cache, as every screen of the app stands inside one (the root layout's, and the dashboard's
 // own): a new one per story (Storybook starts its hooks again for every story), so one story's data never shows in the
 // next. What a story loaded stays as it is, and a failed load is not tried again. Its own defaults rather than the app's
 // (createQueryClient): a story's data never goes stale, so nothing loads again behind it while someone looks.
+let storyQueryClient: QueryClient | undefined;
+
 const withQueryCache: Decorator = (Story) => {
 	// eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook's own useMemo, allowed in a decorator
 	const queryClient = useMemo(() => new QueryClient({
@@ -163,6 +182,8 @@ const withQueryCache: Decorator = (Story) => {
 			},
 		},
 	}), []);
+
+	storyQueryClient = queryClient;
 
 	return (
 		<QueryClientProvider client={queryClient}>
@@ -348,6 +369,20 @@ const preview: Preview = {
 	tags: ['autodocs'],
 	parameters: {
 		nextjs: { appDirectory: true },
+		// A story fails its test on a new accessibility problem; one that is known says so with `a11y: { test: 'todo' }`.
+		// Contrast is left out: twenty stories miss the norm with the colours of the design system, which a test cannot
+		// decide.
+		a11y: {
+			test: 'error',
+			config: {
+				rules: [
+					{
+						id: 'color-contrast',
+						enabled: false,
+					},
+				],
+			},
+		},
 		// The three widths the design is drawn at. Pick one in the toolbar; there is no story per screen.
 		viewport: {
 			options: {
@@ -400,6 +435,7 @@ const preview: Preview = {
 	beforeEach: () => {
 		mocked(openPublicScreen).mockImplementation(() => undefined);
 	},
+	afterEach: ({ name }) => expectLoaded(name),
 	decorators: [withDashboard, withDashboardButtons, withQueryCache, withSetting, withSiteFrame, withSiteStyles, withImageSizes],
 };
 

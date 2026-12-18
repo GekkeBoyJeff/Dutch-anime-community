@@ -1,7 +1,7 @@
 name: Checks
 
-# Every pull request runs the full check once: `npm run check`, the Vitest tests, a build and the database tests. While
-# working, you only run what your change touches (see CLAUDE.md); this is where everything is run together.
+# Every pull request runs the full check once: `npm run check`, the Vitest tests, every story, a build and the database
+# tests. While working, you only run what your change touches (see CLAUDE.md); this is where everything is run together.
 on:
   pull_request:
   workflow_dispatch:
@@ -27,6 +27,9 @@ jobs:
       # The Vitest tests, each beside the file it tests: logic that must agree with the database, such as the rules of a
       # survey's pages.
       - run: npm test
+      # Every story once in Chrome, which the runner already has: a story fails when it throws, when its loader asks for
+      # something its rows do not have, or on a new accessibility problem.
+      - run: npm run test:stories
       # The site is built from the pages, events and posts in the hosted test project, the way `npm run build` does
       # with LOCAL_DEV=true. Without a database the build has nothing to render.
       - name: Build

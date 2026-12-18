@@ -15,6 +15,8 @@ const meta: Meta<typeof SurveyRuleLabel> = {
 	title: 'Dashboard/Surveys/SurveyRuleLabel',
 	component: SurveyRuleLabel,
 	parameters: {
+		// Known: its Popover has no name for a screen reader (aria-dialog-name).
+		a11y: { test: 'todo' },
 		layout: 'padded',
 		docs: {
 			description: {

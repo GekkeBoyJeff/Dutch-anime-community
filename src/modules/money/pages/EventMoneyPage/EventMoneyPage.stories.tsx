@@ -21,6 +21,8 @@ const meta: Meta<typeof EventMoneyPage> = {
 	title: 'Dashboard/Money/EventMoneyPage',
 	component: EventMoneyPage,
 	parameters: {
+		// Known: a heading level is skipped (heading-order).
+		a11y: { test: 'todo' },
 		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
