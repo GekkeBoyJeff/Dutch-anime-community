@@ -1,6 +1,8 @@
 // SegmentedControl is a few choices of which one is chosen ("Alles 15 · Staff 10 · Met warn 3"): one track with the
-// chosen one white on it, or a row of Pills with the chosen one in ink. It is the dashboard's one control for filtering
-// a list, for switching between days and for one choice out of a few, so such a choice always looks the same.
+// chosen one white on it, a row of Pills with the chosen one in ink, or a row of tabs with a line under the chosen one,
+// which looks like Tabs but switches a view on the page instead of opening another. It is the dashboard's one control
+// for filtering a list, for switching between days and for one choice out of a few, so such a choice always looks the
+// same.
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -47,8 +49,8 @@ export type SegmentedControlSize = 'default' | 'compact';
 
 // How the choices look: track (one round track, the chosen choice white on it: a switch between days or between two
 // views of a page), pills (a row of Pills, the filter pills above a list, with the chosen one in ink) or tabs (words in
-// a row over a line, the chosen one dark with a line under it, as Tabs draws its links: two views of a flat page on a
-// phone). On a phone the pills scroll sideways when they have no room.
+// a row over a line, the chosen one dark with a line under it, drawn as Tabs draws its links, with the mixin tab-row:
+// two views of a flat page on a phone). On a phone the pills scroll sideways when they have no room.
 export type SegmentedControlVariant = 'track' | 'pills' | 'tabs';
 
 const COUNT_FORMAT = new Intl.NumberFormat('nl-NL');
