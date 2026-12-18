@@ -1,7 +1,7 @@
 // SaveAccessDialog is the question before "Opslaan" on a role's page in "Beheer › Rollen": per changed module what the
 // role gets or loses, how many people that reaches with a few of their faces, and who keeps what is taken away through
-// another role. The page loads who each change affects before it opens the dialog, and saves the changes
-// (useSaveAccess).
+// another role, then that it works at once. The page loads who each change affects before it opens the dialog, and
+// saves the changes (useSaveAccess).
 
 import type { AccessCell, AffectedMembers } from '@/data/access/access';
 import { ACCESS_LABELS } from '@/lib/access/internalRoles';
@@ -152,7 +152,6 @@ const SaveAccessDialog = ({
 			{...(isTakingAway ? TAKING_AWAY : CHANGING)}
 			open={items !== undefined}
 			onClose={onClose}
-			text="Het gaat meteen in. Niemand hoeft opnieuw in te loggen."
 			isConfirmPending={isPending}
 			onConfirm={onConfirm}
 			className="save-access-dialog"
@@ -181,6 +180,7 @@ const SaveAccessDialog = ({
 					);
 				})}
 			</ul>
+			<p className="body is-small save-access-dialog-note">Het gaat meteen in. Niemand hoeft opnieuw in te loggen.</p>
 		</Modal>
 	);
 };

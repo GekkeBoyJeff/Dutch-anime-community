@@ -21,6 +21,12 @@
 		flex-direction: column;
 		gap: spacing(l);
 
+		> .hint {
+			@include bp(tablet) {
+				display: none;
+			}
+		}
+
 		.internal-roles-holders {
 			@include bp(tablet, true) {
 				--card-padding: 0;

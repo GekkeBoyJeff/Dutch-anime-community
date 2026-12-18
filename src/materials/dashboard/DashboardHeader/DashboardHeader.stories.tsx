@@ -1,12 +1,12 @@
-// Storybook stories for DashboardHeader: the header of a detail (Default), of a module's page (Page), of a page with a
-// search beside its title and facts under it (PageWithSearch), of a list whose Filter is a round button beside its
-// title on a phone and whose main button floats above the tab bar there (TitleAction), of a detail inside a detail with
-// its parent in the breadcrumb (DetailInADetail), of a draft with two buttons (SeveralActions), of a convention with
-// its short name before its title and what DAC does there as tags among its facts (Convention), the member's name on
-// the page colour that "Jij" opens with (Hero), and only the breadcrumb, for a page whose content names it
-// (Breadcrumb). Below the desktop width the header puts its buttons in the tab bar, which only the dashboard's frame
-// draws, so a header on its own shows them on a desktop; DashboardShell's stories WithActions and WithFloatingAction
-// show them in the tab bar.
+// Storybook stories for DashboardHeader, each on the page colour where the dashboard's frame puts it: the header of a
+// detail (Default), of a module's page (Page), of a page with a search beside its title and facts under it
+// (PageWithSearch), of a list whose Filter is a round button beside its title on a phone and whose main button floats
+// above the tab bar there (TitleAction), of a detail inside a detail with its parent in the breadcrumb
+// (DetailInADetail), of a draft with two buttons (SeveralActions), of a convention with its short name before its title
+// and what DAC does there as tags among its facts (Convention), the member's name that "Jij" opens with (Hero), and
+// only the breadcrumb, for a page whose content names it (Breadcrumb). Below the desktop width the header puts its
+// buttons in the tab bar, which only the dashboard's frame draws, so a header on its own shows them on a desktop;
+// DashboardShell's stories WithActions and WithFloatingAction show them in the tab bar.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -17,10 +17,11 @@ const meta: Meta<typeof DashboardHeader> = {
 	title: 'Dashboard/DashboardHeader',
 	component: DashboardHeader,
 	parameters: {
-		layout: 'padded',
+		// The header stands on the page colour above a page's white panel, where the dashboard's frame puts a page.
+		dashboardFrame: true,
 		docs: {
 			description: {
-				component: 'The header of every dashboard page: on a detail back and the breadcrumb, then the title with its facts, the actions (only with edit access) and the tabs of a detail. Below the desktop width (on a phone and a tablet) the actions are the top row of the tab bar\'s card at the bottom: the main one, the last, as a wide button with its words, and the others in a ⋯ menu beside it; a main one that is not wide floats at its own width at the right above the tabs, without the card. An action placed inline stays in the header, and one placed by the title stands beside the title on a phone only. Only the dashboard\'s frame draws the tab bar, so DashboardShell\'s stories WithActions and WithFloatingAction show that row. It reads the same modules as the menu. In the look `hero` it stands on the page colour above the white panel: the title large and heavy, its facts as one line and its buttons under them at every width; in the look `breadcrumb` it shows only the way back and the breadcrumb, and its title is only read out.',
+				component: 'The header of every dashboard page, on the page colour above its white panel with gold dots and DAC\'s logo faint behind it: the breadcrumb (on a detail with the way back), then the title large and heavy with its facts, the actions (only with edit access) and the tabs of a detail. Below the desktop width (on a phone and a tablet) the actions are the top row of the tab bar\'s card at the bottom: the main one, the last, as a wide button with its words, and the others in a ⋯ menu beside it; a main one that is not wide floats at its own width at the right above the tabs, without the card. An action placed inline stays in the header, and one placed by the title stands beside the title on a phone only. Only the dashboard\'s frame draws the tab bar, so DashboardShell\'s stories WithActions and WithFloatingAction show that row. It reads the same modules as the menu. In the look `hero` it has no breadcrumb: the title, its facts as one line and its buttons under them at every width; in the look `breadcrumb` it shows only the way back and the breadcrumb, and its title is only read out.',
 			},
 		},
 	},
@@ -351,11 +352,7 @@ export const Convention: Story = {
 	},
 };
 
-// On the page colour, where the dashboard's frame puts a page, as the header stands there.
 export const Hero: Story = {
-	parameters: {
-		dashboardFrame: true,
-	},
 	args: {
 		currentPath: '/dashboard/jij/',
 		variant: 'hero',
