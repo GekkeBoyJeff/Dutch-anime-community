@@ -17,6 +17,7 @@
 		"names": "node scripts/checkNames.mjs",
 		"test": "vitest run --project unit",
 		"test:stories": "vitest run --project stories",
+		"test:routes": "playwright test",
 		"check": "tsc --noEmit && eslint . && knip && node scripts/checkNames.mjs",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build",
