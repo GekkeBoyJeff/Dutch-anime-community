@@ -42,7 +42,7 @@ import type { InboxArchive } from '@/materials/dashboard/messages/MessageInbox/M
 
 // The choices of the Filter: the mailboxes, for whoever may use more than one; the topics; and only the unread ones or
 // the ones with a file.
-const buildMailChoices = (mailboxes: { id: number; address: string }[]): FilterChoiceSection<MailConversation>[] => {
+const buildMailChoices = (mailboxes: MailFrame['mailboxes']): FilterChoiceSection<MailConversation>[] => {
 	const mailboxSection: FilterChoiceSection<MailConversation> = {
 		heading: 'Mailbox',
 		items: mailboxes.map((mailbox) => ({
@@ -70,6 +70,12 @@ const buildMailChoices = (mailboxes: { id: number; address: string }[]): FilterC
 
 	return [...(mailboxes.length > 1 ? [mailboxSection] : []), buildTopicChoices<MailConversation>(), onlySection];
 };
+
+// Who a conversation is with, as its row in the list and the question before deleting it name them: the organisation of
+// the cons its address belongs to, else the name they gave, else their address.
+const findConversationName = (conversation: MailConversation): string => (
+	conversation.organisation ?? conversation.contact_name ?? conversation.contact_address
+);
 
 // The line above the list: how many mails a chosen organisation or address has, also in the archive, or how many the
 // archive holds. None for the inbox.
@@ -201,16 +207,16 @@ const MailPage = () => {
 		isWide: false,
 		onClick: () => handleOpenNewMail(newMailTo ?? []),
 	};
+	const mailboxes = frame.data?.mailboxes ?? [];
 	// A member who may hold a mailbox but holds none yet sees no mail, and only the page that says so.
-	const hasNoMailbox = frame.data !== undefined && frame.data.mailboxes.length === 0;
-	// The Filter and the archive above the list, with the Filter's button beside the title on a phone: not while the
-	// search narrowed the list to an organisation or an address, which then holds all of its mail, nor without a
-	// mailbox. The Filter's choices narrow the list only while it shows.
-	const hasListControls = !hasNoMailbox && scope === undefined;
+	const hasNoMailbox = frame.data !== undefined && mailboxes.length === 0;
+	// The Filter and the archive above the list, with the Filter's button beside the title on a phone: once the mail has
+	// loaded with a mailbox, and not while the search narrowed the list to an organisation or an address, which then holds
+	// all of its mail. The Filter's choices narrow the list only while it shows.
+	const hasListControls = mailboxes.length > 0 && scope === undefined;
 	const chosenFilters = hasListControls ? filterValue : [];
 	const idInUrl = Number(searchParams.get('id'));
 
-	const mailboxes = frame.data?.mailboxes ?? [];
 	const hasMailboxChoice = mailboxes.length > 1;
 	const all = frame.data?.conversations ?? [];
 	const archived = all.filter((conversation) => conversation.archived_at !== null);
@@ -244,22 +250,17 @@ const MailPage = () => {
 	const filterActions = filter ? [buildFilterMenuHeaderAction(() => setIsFilterOpen(true))] : [];
 	const writeActions = canWriteMail ? [newMailAction] : [];
 	const searchHandlers: MailSearchHandlers = {
-		handleScopeChoose: (chosen) => {
+		onScopeChoose: (chosen) => {
 			setScope(chosen);
 			setQuery('');
 		},
-		handleConversationChoose: (conversationId) => {
+		onConversationChoose: (conversationId) => {
 			setQuery('');
 			router.push(`${MAIL_URL}?id=${conversationId}`);
 		},
-		handleShowAll: () => setListQuery(query.trim()),
+		onShowAll: () => setListQuery(query.trim()),
 	};
-	const searchResults = frame.data
-		? buildMailSearchResults(query, frame.data, searchHandlers)
-		: {
-			sections: [],
-			emptyText: MAIL_SEARCH_REACH,
-		};
+	const searchResults = buildMailSearchResults(query, frame.data, searchHandlers);
 
 	// An empty field also takes what "Alle … mails" put in the list off again.
 	const handleQueryChange = (typed: string) => {
@@ -385,7 +386,7 @@ const MailPage = () => {
 
 								return {
 									id: conversation.id,
-									sender: scope ? contact : conversation.organisation ?? conversation.contact_name ?? conversation.contact_address,
+									sender: scope ? contact : findConversationName(conversation),
 									at: conversation.last_message_at,
 									title: conversation.subject || NO_SUBJECT,
 									mailbox: hasMailboxChoice && !scope ? formatMailboxName(conversation.address) : undefined,
@@ -437,7 +438,7 @@ const MailPage = () => {
 				open={conversationToDelete !== undefined}
 				onClose={() => setConversationToDelete(undefined)}
 				title="Gesprek verwijderen?"
-				text={`Het gesprek met ${conversationToDelete?.organisation ?? conversationToDelete?.contact_name ?? conversationToDelete?.contact_address ?? ''} verdwijnt uit Mail, met alle mails en antwoorden erin. Dit kan niet terug.`}
+				text={`Het gesprek met ${conversationToDelete ? findConversationName(conversationToDelete) : ''} verdwijnt uit Mail, met alle mails en antwoorden erin. Dit kan niet terug.`}
 				variant="danger"
 				confirmLabel="Verwijderen"
 				isConfirmPending={deleteConversation.isPending}
