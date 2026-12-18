@@ -20,13 +20,38 @@
 		}
 	}
 
+	&.is-logo {
+		inline-size: var(--letter-mark-size);
+		padding: spacing(xs);
+		background-color: $control;
+		box-shadow: inset 0 0 0 $line $border;
+
+		> .media {
+			inline-size: 100%;
+			block-size: 100%;
+		}
+	}
+
 	&.is-32 {
 		--letter-mark-size: 2rem;
 	}
 
-	&.is-48 {
-		--letter-mark-size: 3rem;
+	&.is-48,
+	&.is-52,
+	&.is-56 {
 		border-radius: $rounded-s;
 		@include type-size(body);
+	}
+
+	&.is-48 {
+		--letter-mark-size: 3rem;
+	}
+
+	&.is-52 {
+		--letter-mark-size: 3.25rem;
+	}
+
+	&.is-56 {
+		--letter-mark-size: 3.5rem;
 	}
 }

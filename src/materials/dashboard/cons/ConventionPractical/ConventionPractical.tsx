@@ -1,9 +1,10 @@
 // ConventionPractical is a convention's "Praktisch" as it is read: a line on top that says where the con is or where
 // Praktisch comes from, with one button at its end, and under it the parts in two columns, each with its icon, its
-// title, a tag at the end of the title and its lines. On a phone the parts are one list, under small grey capitals,
-// without their tags, and the words of the line on top may stay out.
+// title, a tag at the end of the title and its lines. On a phone the parts stand under each other, each a heading with
+// its icon over a cream card with its lines, without their tags.
 
-import { classNames } from '@/lib/classNames';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -14,6 +15,7 @@ import Stack from '@/materials/basics/Stack/Stack';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
+import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 
@@ -41,9 +43,6 @@ export type ConventionPracticalProps = {
 	text?: string;
 	// One button at the end of the line on top, such as "Aanpassen", drawn outlined. Defaults to none.
 	action?: ButtonProps;
-	// Hides the words of the line on top below the tablet width, where the page's header already says where the con is;
-	// its button stays. Defaults to false.
-	isSourceHiddenOnPhone?: boolean;
 	// The parts, in their order: the first half in the left column, the rest in the right one, and on a phone one
 	// under the other. With none, only the line on top shows.
 	items: PracticalPart[];
@@ -54,20 +53,17 @@ const ConventionPractical = ({
 	title,
 	text,
 	action,
-	isSourceHiddenOnPhone,
 	items,
 }: ConventionPracticalProps) => {
 	// The parts read down the left column first, then down the right one, so a long part leaves no gap beside it.
 	const leftCount = Math.ceil(items.length / 2);
 	const columns = [items.slice(0, leftCount), items.slice(leftCount)];
-
-	// Without a button, hiding the words leaves nothing on the line, so the line itself goes too.
-	const isTopHiddenOnPhone = isSourceHiddenOnPhone && !action;
+	const isPhone = useMediaQuery(PHONE_QUERY);
 
 	return (
 		<Stack className="convention-practical">
-			<div className={classNames('convention-practical-top', isTopHiddenOnPhone && 'is-hidden')}>
-				<p className={classNames('body is-small convention-practical-source', isSourceHiddenOnPhone && 'is-hidden')}>
+			<div className="convention-practical-top">
+				<p className="body is-small convention-practical-source">
 					<Icon name={icon} />
 					<span>
 						{title && <strong className="convention-practical-place">{title}</strong>}
@@ -102,15 +98,25 @@ const ConventionPractical = ({
 											<Icon name={part.icon} />
 											<Title
 												text={part.title}
-												size="section"
+												size="card"
 												element="h2"
 											/>
 											{part.tag && <Tag {...part.tag} />}
 										</div>
-										<FactList
-											variant="label-column"
-											items={part.facts}
-										/>
+										{isPhone && (
+											<Card variant="filled">
+												<FactList
+													variant="stacked"
+													items={part.facts}
+												/>
+											</Card>
+										)}
+										{!isPhone && (
+											<FactList
+												variant="label-column"
+												items={part.facts}
+											/>
+										)}
 									</section>
 								))}
 							</Stack>

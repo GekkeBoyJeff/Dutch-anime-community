@@ -4,6 +4,7 @@
 // as wide as the longest label or of one fixed width, or stand above their values in two columns or in one.
 
 import { classNames } from '@/lib/classNames';
+import Link from '@/materials/basics/Link/Link';
 
 // One row: a short label and what it says.
 export type Fact = {
@@ -11,6 +12,8 @@ export type Fact = {
 	label: string;
 	// What it says: 'Iedereen, onder de 16 met toestemming van je ouders.'.
 	value: string;
+	// Where the value leads, such as the site of a con. Defaults to none.
+	url?: string;
 	// Marks the row as a total in the 'end-value' list: the label medium and as dark as the value. Defaults to false.
 	isTotal?: boolean;
 	// Colours the value in the 'end-value' list: green for a gain ('positive'), red for a loss ('negative'). Defaults to
@@ -44,7 +47,15 @@ const FactList = ({
 					className={classNames('fact-list-row', fact.isTotal && 'is-total')}
 				>
 					<dt className="fact-list-label">{fact.label}</dt>
-					<dd className={classNames('fact-list-value', fact.tone && `is-${fact.tone}`)}>{fact.value}</dd>
+					<dd className={classNames('fact-list-value', fact.tone && `is-${fact.tone}`)}>
+						{fact.url && (
+							<Link
+								value={fact.value}
+								url={fact.url}
+							/>
+						)}
+						{!fact.url && fact.value}
+					</dd>
 				</div>
 			))}
 		</dl>

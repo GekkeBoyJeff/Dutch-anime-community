@@ -1,24 +1,23 @@
-// ConventionDialog is the dialog "Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its name, its
-// short name and colour, what DAC does there, where it is, how often it comes back and its site, and when it is changed
-// also who at DAC keeps the contact and "Conventie verwijderen". A new convention is kept by whoever makes it. This
-// dialog only asks; the page saves.
+// ConventionDialog is the dialog "Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its logo or its
+// letters on a colour beside its name, what DAC does there, where it is, how often it comes back and its site, and when
+// it is changed also who at DAC keeps the contact and "Conventie verwijderen". A new convention is kept by whoever makes
+// it. This dialog only asks; the page saves.
 
 import { useState } from 'react';
 
+import type { PickedImage } from '@/data/uploadImage';
 import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS } from '@/lib/cons/conventionActivities';
 import type { ConventionActivity } from '@/lib/cons/conventionActivities';
 import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
 import Button from '@/materials/basics/Button/Button';
-import Interactive from '@/materials/basics/Interactive/Interactive';
-import LetterMark from '@/materials/basics/LetterMark/LetterMark';
 import Modal from '@/materials/components/Modal/Modal';
+import ConventionMarkField from '@/materials/dashboard/cons/ConventionMarkField/ConventionMarkField';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import { Constants } from '@/types/database.types';
 import type { Enums } from '@/types/database.types';
 
 // A convention as the dialog hands it back: what was typed and chosen.
@@ -28,6 +27,8 @@ export type ConventionDraft = {
 	shortName: string;
 	// The colour of the square with its short name and of its members' badges.
 	colour: Enums<'convention_colour'>;
+	// Its logo, stored or just picked. Defaults to none: the square shows the short name.
+	logo?: PickedImage;
 	// What DAC does there: a stand, events or both. At least one is needed.
 	activities: ConventionActivity[];
 	place: string;
@@ -69,16 +70,23 @@ const ACTIVITY_ITEMS = CONVENTION_ACTIVITY_KEYS.map((activity) => ({
 }));
 const EDITIONS_PER_YEAR = [1, 2, 3, 4];
 
-// The name a screen reader reads for each colour under "Kleur".
-const COLOUR_NAMES: Record<Enums<'convention_colour'>, string> = {
-	plum: 'Plum',
-	purple: 'Paars',
-	blue: 'Blauw',
-	teal: 'Petrol',
-	green: 'Groen',
-	yellow: 'Oker',
-	orange: 'Oranje',
-	red: 'Rood',
+// The short name a convention gets when nobody types one: the first letter of each word of its name ("DCC" for "Dutch
+// Comic Con", at most four), or for a single word its capitals ("AC" for "AnimeCon") or its first two letters ("CA" for
+// "Castlefest").
+const suggestShortName = (name: string): string => {
+	const words = name.match(/[\p{L}\p{N}]+/gu) ?? [];
+	const firstWord = words[0] ?? '';
+	const capitals = firstWord.match(/\p{Lu}/gu) ?? [];
+
+	if (words.length > 1) {
+		return words.slice(0, 4).map((word) => word.charAt(0)).join('').toUpperCase();
+	}
+
+	if (capitals.length > 1) {
+		return capitals.slice(0, 4).join('');
+	}
+
+	return firstWord.slice(0, 2).toUpperCase();
 };
 
 // What a new convention starts with.
@@ -103,6 +111,7 @@ const ConventionDialog = ({
 }: ConventionDialogProps) => {
 	const [draft, setDraft] = useState<ConventionDraft>(convention ?? NEW_CONVENTION);
 	const isNew = convention === undefined;
+	const suggestedShortName = suggestShortName(draft.name);
 	// The contact shows only when they may still be chosen; someone who lost Cons stays saved until another is picked.
 	const isContactChoosable = editors.some((editor) => editor.memberId === draft.contactMemberId);
 
@@ -121,67 +130,55 @@ const ConventionDialog = ({
 				? 'Jij wordt het contact bij DAC. Contacten, het praktische en edities voeg je daarna toe.'
 				: `Geldt voor alle edities van ${convention.name}.`}
 			confirmLabel={isNew ? 'Maken' : 'Opslaan'}
-			isConfirmDisabled={!draft.name.trim() || !draft.shortName.trim() || draft.activities.length === 0 || !draft.place.trim()}
+			isConfirmDisabled={!draft.name.trim() || draft.activities.length === 0 || !draft.place.trim()}
 			isConfirmPending={isPending}
-			onConfirm={() => onConfirm(draft)}
+			onConfirm={() => onConfirm({
+				...draft,
+				shortName: draft.shortName.trim() || suggestedShortName,
+			})}
 			className="convention-dialog"
 		>
-			<Field label="Naam">
-				<TextInput
-					value={draft.name}
-					maxLength={100}
-					onChange={(change) => setDraft({
-						...draft,
-						name: change.target.value,
-					})}
-				/>
-			</Field>
 			<Field
-				label="Afkorting"
-				description="Op de badges van leden"
+				label="Logo en naam"
+				description={draft.logo
+					? 'Tik op het logo om het te vervangen of weg te halen.'
+					: 'Zonder logo staan de beginletters op een kleur.'}
 			>
-				<TextInput
-					value={draft.shortName}
-					placeholder="Bijv. DCC"
-					maxLength={12}
-					onChange={(change) => setDraft({
-						...draft,
-						shortName: change.target.value,
-					})}
-				/>
-			</Field>
-			<Field
-				label="Kleur"
-				description="Van de afkorting en de badges van leden"
-			>
-				<div
-					className="convention-dialog-colours"
-					role="group"
-					aria-label="Kleur"
-				>
-					{Constants.public.Enums.convention_colour.map((colour) => (
-						<Interactive
-							key={colour}
-							ariaLabel={COLOUR_NAMES[colour]}
-							ariaPressed={draft.colour === colour}
-							onClick={() => setDraft({
-								...draft,
-								colour,
-							})}
-						>
-							<LetterMark
-								value={draft.shortName}
-								tone={colour}
-								size={32}
-							/>
-						</Interactive>
-					))}
+				<div className="convention-dialog-name">
+					<ConventionMarkField
+						shortName={draft.shortName}
+						suggestedShortName={suggestedShortName}
+						colour={draft.colour}
+						logo={draft.logo}
+						onShortNameChange={(shortName) => setDraft({
+							...draft,
+							shortName,
+						})}
+						onColourChange={(colour) => setDraft({
+							...draft,
+							colour,
+						})}
+						onLogoChange={(logo) => setDraft({
+							...draft,
+							logo,
+						})}
+					/>
+					<TextInput
+						value={draft.name}
+						maxLength={100}
+						onChange={(change) => setDraft({
+							...draft,
+							name: change.target.value,
+						})}
+					/>
 				</div>
 			</Field>
 			<FieldSet legend="Wat DAC er doet">
 				<CheckboxGroup
 					ariaLabel="Wat DAC er doet"
-					isDivided
+					variant="card"
+					boxPosition="end"
+					isSideBySide
 					value={draft.activities}
 					items={ACTIVITY_ITEMS}
 					onValueChange={handleActivitiesChange}

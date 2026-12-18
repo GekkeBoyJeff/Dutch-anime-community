@@ -5,8 +5,9 @@
 // acts by itself; on a phone a sheet from the bottom, its buttons stacked with the main one on top and the way back at
 // the bottom. Its cancel button takes the place of the cross where it is the obvious way back: in a yes/no question,
 // which holds nothing but its text and its two answers, and in the sheet on a phone. Every other dialog has its cross.
-// A dialog about one person shows their face above the title, with the head centred. As a drawer (`isDrawer`) it is a panel from the
-// right instead, for a form you fill without leaving the list behind it.
+// A dialog about one person shows their face above the title, with the head centred. As a drawer (`isDrawer`) it is a
+// panel from the right instead, for a form you fill without leaving the list behind it.
+// A consumer can change the room between the parts it puts in with --modal-content-gap; not set, spacing(l).
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the dialog is open in React state,
 // and the component reads the screen's width there.

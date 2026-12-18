@@ -30,6 +30,10 @@ export type CheckboxVariant = 'default' | 'row' | 'card';
 // type and less room around a row.
 export type CheckboxSize = 'default' | 'small';
 
+// On which side of its label the box of a card stands: before it, or at the end of the card, where the label and a face
+// come first, such as who to plan in a block.
+export type CheckboxBoxPosition = 'start' | 'end';
+
 export type CheckboxProps = {
 	// The key the checkbox is submitted under in a form; a CheckboxGroup passes it. Defaults to none.
 	name?: string;
@@ -50,9 +54,11 @@ export type CheckboxProps = {
 	variant?: CheckboxVariant;
 	// How large a checkbox with a label is (see CheckboxSize). Defaults to default.
 	size?: CheckboxSize;
+	// On which side of its label the box of a card stands (see CheckboxBoxPosition). Defaults to start.
+	boxPosition?: CheckboxBoxPosition;
 	// The text beside the box; leave it out for just the box. Defaults to none.
 	label?: string;
-	// A member's face between the box and the label, such as one of the people to choose. Defaults to none.
+	// A member's face before the label, such as one of the people to choose. Defaults to none.
 	avatar?: AvatarProps;
 	// A line under the label; on a disabled row, why it cannot be selected. Defaults to none.
 	description?: string;
@@ -74,6 +80,7 @@ const Checkbox = ({
 	disabled,
 	variant = 'default',
 	size = 'default',
+	boxPosition = 'start',
 	label,
 	avatar,
 	description,
@@ -129,7 +136,7 @@ const Checkbox = ({
 	}
 
 	return (
-		<label className={classNames('checkbox-field', `is-${variant}`, size !== 'default' && `is-${size}`, className)}>
+		<label className={classNames('checkbox-field', `is-${variant}`, size !== 'default' && `is-${size}`, boxPosition === 'end' && 'is-box-last', className)}>
 			{box}
 			{avatar && (
 				<Avatar

@@ -1,0 +1,38 @@
+.convention-contact-facts {
+	.convention-contact-facts-item {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding-block: spacing(m);
+
+		&:first-child {
+			padding-block-start: 0;
+		}
+
+		&:last-child {
+			padding-block-end: 0;
+		}
+
+		& + .convention-contact-facts-item {
+			border-block-start: $line solid $border;
+		}
+
+		.convention-contact-facts-text {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: spacing(xs);
+			min-inline-size: 0;
+
+			.convention-contact-facts-label {
+				color: $color-secondary;
+			}
+
+			.convention-contact-facts-value {
+				font-weight: $weight-medium;
+				overflow-wrap: anywhere;
+				white-space: pre-line;
+			}
+		}
+	}
+}

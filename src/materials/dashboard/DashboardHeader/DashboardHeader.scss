@@ -61,6 +61,13 @@
 			gap: spacing(l);
 			min-inline-size: 0;
 
+			@include bp(tablet, true) {
+				&.is-stacked {
+					flex-direction: column;
+					align-items: flex-start;
+				}
+			}
+
 			> .media {
 				--media-radius: #{$rounded-s};
 
@@ -98,6 +105,11 @@
 					row-gap: spacing(xs);
 					margin-block-start: spacing(m);
 					@include type(body);
+
+					@include bp(desktop) {
+						column-gap: spacing(xl);
+						margin-block-start: spacing(l);
+					}
 				}
 			}
 		}

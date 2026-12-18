@@ -20,6 +20,7 @@ export const LOADED_CONVENTION: LoadedConvention = {
 		name: 'Dutch Comic Con',
 		short_name: 'DCC',
 		colour: 'plum',
+		logo_path: null,
 		has_stand: true,
 		has_events: true,
 		place: 'Jaarbeurs Utrecht',

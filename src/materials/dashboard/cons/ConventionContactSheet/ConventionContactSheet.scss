@@ -3,36 +3,4 @@
 		display: flex;
 		gap: spacing(s);
 	}
-
-	.convention-contact-sheet-facts {
-		.convention-contact-sheet-fact {
-			display: flex;
-			align-items: center;
-			gap: spacing(m);
-			padding-block: spacing(m);
-			border-block-start: $line solid $border;
-
-			&:last-child {
-				border-block-end: $line solid $border;
-			}
-
-			.convention-contact-sheet-text {
-				display: flex;
-				flex: 1;
-				flex-direction: column;
-				gap: spacing(xs);
-				min-inline-size: 0;
-
-				.convention-contact-sheet-label {
-					color: $color-secondary;
-				}
-
-				.convention-contact-sheet-value {
-					font-weight: $weight-medium;
-					overflow-wrap: anywhere;
-					white-space: pre-line;
-				}
-			}
-		}
-	}
 }

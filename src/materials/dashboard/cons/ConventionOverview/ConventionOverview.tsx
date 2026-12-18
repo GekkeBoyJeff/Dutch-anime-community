@@ -1,25 +1,32 @@
 // ConventionOverview is the "Overzicht" of a convention: its next edition with the files of that edition and what was
 // agreed last, and beside them who at DAC keeps the contact, for whoever may change Cons the people at the con, each
 // opening their contact, with a button to mail and to call them, what the system counted of the last edition that is
-// over, and for whoever may change Cons its newest mail. On a phone it shows only the next edition, the people at the
-// con and the files, in that order.
+// over, and for whoever may change Cons its newest mail. On a phone it is one column of cream cards: the next edition,
+// the people at the con, what the header says on a wider screen, and the files.
 
 import type { ConventionContact, ConventionEdition, LoadedConvention } from '@/data/cons/conventions';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildPhoneUrl } from '@/lib/buildPhoneUrl';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/cons/buildConsUrls';
+import { formatConventionActivities, getConventionActivities } from '@/lib/cons/conventionActivities';
+import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { formatEuros } from '@/lib/formatEuros';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
 import Meta from '@/materials/basics/Meta/Meta';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Stack from '@/materials/basics/Stack/Stack';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
+import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import ConventionAgreements from '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements';
 import { buildContactKeeperItem } from '@/materials/dashboard/cons/ConventionContacts/ConventionContacts';
@@ -138,18 +145,184 @@ const buildPersonItem = (person: ConventionContact, conventionId: number): Peopl
 	};
 };
 
-// The sections stand without cards, the side column beyond a line. On a phone the two columns become one list, which
-// leaves out what was agreed, who at DAC keeps the contact, the last edition and the newest mail, and puts the files
-// last.
+// The address of a con's site as it was typed ("dutchcomiccon.com"), for a link.
+const buildWebsiteUrl = (website: string): string => (/^https?:\/\//.test(website) ? website : `https://${website}`);
+
+// What the header says on a wider screen: what DAC does there, where it is, how often it comes back, its site, and who
+// at DAC keeps the contact.
+const buildConventionFacts = ({ convention, contact }: LoadedConvention): Fact[] => {
+	const facts: Fact[] = [
+		{
+			label: 'Wat DAC er doet',
+			value: formatConventionActivities(getConventionActivities(convention)),
+		},
+		{
+			label: 'Waar',
+			value: convention.place,
+		},
+		{
+			label: 'Hoe vaak',
+			value: formatEditionsPerYear(convention.editions_per_year),
+		},
+	];
+
+	if (convention.website) {
+		facts.push({
+			label: 'Website',
+			value: convention.website,
+			url: buildWebsiteUrl(convention.website),
+		});
+	}
+
+	if (contact) {
+		facts.push({
+			label: 'Bij DAC',
+			value: contact.name,
+		});
+	}
+
+	return facts;
+};
+
+type OverviewCardProps = ConventionOverviewProps & {
+	// How the card looks: 'plain' beside the others from a tablet up, 'inset' on a phone, its rows in a cream card.
+	variant: 'plain' | 'inset';
+};
+
+// The people at the con, each opening their contact, with the way to all of them.
+const PeopleCard = ({
+	convention,
+	variant,
+}: OverviewCardProps) => {
+	const { people } = convention;
+	const conventionId = convention.convention.id;
+
+	return (
+		<Card
+			variant={variant}
+			title="Contacten"
+			link={people.length > 0
+				? {
+					value: `Alle ${people.length}`,
+					url: buildConventionUrl(conventionId, 'contacten'),
+				}
+				: undefined}
+		>
+			{people.length > 0 && <PeopleList items={people.map((person) => buildPersonItem(person, conventionId))} />}
+			{people.length === 0 && <p className="body is-small">Nog geen contacten bij de con.</p>}
+		</Card>
+	);
+};
+
+// The newest files of the next edition, with the way to all of them.
+const EditionFilesCard = ({
+	convention,
+	variant,
+}: OverviewCardProps) => {
+	const { nextEdition, documents } = convention;
+	const editionDocuments = documents.filter((document) => document.eventId === nextEdition?.eventId);
+
+	return (
+		<Card
+			variant={variant}
+			title={`Bestanden van ${nextEdition?.name}`}
+			link={editionDocuments.length > 0
+				? {
+					value: `Alle ${editionDocuments.length}`,
+					url: buildConventionUrl(convention.convention.id, 'documenten'),
+				}
+				: undefined}
+		>
+			{editionDocuments.length > 0 && (
+				<FileList items={editionDocuments.slice(0, DOCUMENTS_SHOWN).map((document) => buildConventionDocumentItem(document))} />
+			)}
+			{editionDocuments.length === 0 && <p className="body is-small">Nog geen bestanden.</p>}
+		</Card>
+	);
+};
+
+type PhoneOverviewProps = ConventionOverviewProps & {
+	// Whether the viewer may change Cons, and so sees the people at the con.
+	canEdit: boolean;
+};
+
+// The "Overzicht" on a phone: the next edition as a card that opens it, then each part under its heading.
+const PhoneOverview = ({
+	convention,
+	canEdit,
+}: PhoneOverviewProps) => {
+	const { nextEdition } = convention;
+
+	return (
+		<Stack className="convention-overview">
+			<Card
+				variant="filled"
+				ariaLabel="Volgende editie"
+			>
+				<div className="convention-overview-next">
+					<div className="convention-overview-next-text">
+						<p className="body is-caption convention-overview-next-label">Volgende editie</p>
+						{nextEdition && (
+							<h2 className="title is-h3">
+								<Interactive
+									value={nextEdition.name}
+									url={buildEventPageUrl(nextEdition.eventId)}
+								/>
+							</h2>
+						)}
+						<p className="body is-small">
+							{nextEdition
+								? [nextEdition.days, nextEdition.stand && `stand ${nextEdition.stand}`].filter(Boolean).join(' · ')
+								: 'Nog niet gepland.'}
+						</p>
+					</div>
+					{nextEdition && <Icon name="chevron-right" />}
+				</div>
+			</Card>
+			{canEdit && (
+				<PeopleCard
+					variant="inset"
+					convention={convention}
+				/>
+			)}
+			<Card
+				variant="inset"
+				title="Over de con"
+			>
+				<FactList
+					variant="stacked"
+					items={buildConventionFacts(convention)}
+				/>
+			</Card>
+			{nextEdition && (
+				<EditionFilesCard
+					variant="inset"
+					convention={convention}
+				/>
+			)}
+		</Stack>
+	);
+};
+
+// From a tablet up the sections stand without cards, the side column beyond a line.
 const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 	const { modules } = useDashboard();
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	// The people at the con and the newest mail are contact data, which only whoever may change Cons sees.
 	const canEdit = hasEditAccess(modules, 'cons');
-	const { nextEdition, contact, people } = convention;
+	const { nextEdition, contact } = convention;
 	const conventionId = convention.convention.id;
-	const nextDocuments = convention.documents.filter((document) => document.eventId === nextEdition?.eventId);
 	const previousEdition = convention.editions.findLast((edition) => edition.isPast);
 	const latestMail = convention.mail[0];
+
+	if (isPhone) {
+		return (
+			<PhoneOverview
+				convention={convention}
+				canEdit={canEdit}
+			/>
+		);
+	}
 
 	return (
 		<Columns className="convention-overview">
@@ -191,26 +364,13 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 						</div>
 					</Card>
 					{nextEdition && (
-						<Card
+						<EditionFilesCard
 							variant="plain"
-							className="is-last"
-							title={`Bestanden van ${nextEdition.name}`}
-							link={nextDocuments.length > 0
-								? {
-									value: `Alle ${nextDocuments.length}`,
-									url: buildConventionUrl(conventionId, 'documenten'),
-								}
-								: undefined}
-						>
-							{nextDocuments.length > 0 && (
-								<FileList items={nextDocuments.slice(0, DOCUMENTS_SHOWN).map((document) => buildConventionDocumentItem(document))} />
-							)}
-							{nextDocuments.length === 0 && <p className="body is-small">Nog geen bestanden.</p>}
-						</Card>
+							convention={convention}
+						/>
 					)}
 					<Card
 						variant="plain"
-						className="is-hidden"
 						title="Laatst afgesproken"
 						link={{
 							value: 'Contacten',
@@ -231,30 +391,19 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 				<Stack>
 					<Card
 						variant="plain"
-						className="is-hidden"
 						title="Bij DAC"
 					>
 						{contact && <PeopleList items={[buildContactKeeperItem(contact)]} />}
 						{!contact && <p className="body is-small">Nog niemand.</p>}
 					</Card>
 					{canEdit && (
-						<Card
+						<PeopleCard
 							variant="plain"
-							title="Contacten"
-							link={people.length > 0
-								? {
-									value: `Alle ${people.length}`,
-									url: buildConventionUrl(conventionId, 'contacten'),
-								}
-								: undefined}
-						>
-							{people.length > 0 && <PeopleList items={people.map((person) => buildPersonItem(person, conventionId))} />}
-							{people.length === 0 && <p className="body is-small">Nog geen contacten bij de con.</p>}
-						</Card>
+							convention={convention}
+						/>
 					)}
 					<Card
 						variant="plain"
-						className="is-hidden"
 						title={previousEdition ? `Vorige keer · ${previousEdition.name}` : 'Vorige keer'}
 						link={previousEdition && {
 							value: 'Edities',
@@ -279,7 +428,6 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 					{canEdit && (
 						<Card
 							variant="plain"
-							className="is-hidden"
 							title="Laatste mail"
 							link={{
 								value: 'Mail',

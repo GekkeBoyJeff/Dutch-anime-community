@@ -78,7 +78,7 @@ export const loadPracticalParts = async (conventionId: number): Promise<LoadedPr
 };
 
 // The last change of the parts of Praktisch someone reads, for "bijgewerkt door … op …".
-type PracticalChange = {
+export type PracticalChange = {
 	at: string;
 	// The member who made it. Defaults to none: a member who is gone.
 	memberId?: number;
@@ -102,7 +102,7 @@ export type LoadedEditionPractical = {
 };
 
 // The part changed last of these, or none when there are none.
-const findLastChanged = (parts: LoadedPracticalPart[]): LoadedPracticalPart | undefined => {
+export const findLastChanged = (parts: LoadedPracticalPart[]): LoadedPracticalPart | undefined => {
 	let last: LoadedPracticalPart | undefined;
 
 	for (const part of parts) {
@@ -112,6 +112,14 @@ const findLastChanged = (parts: LoadedPracticalPart[]): LoadedPracticalPart | un
 	}
 
 	return last;
+};
+
+// That part's change with the name of who made it, from the names cons_people() gave; none for a convention without
+// parts.
+export const toPracticalChange = (part: LoadedPracticalPart | undefined, people: Map<number, ConsPerson>): PracticalChange | undefined => part && {
+	at: part.updatedAt,
+	memberId: part.updatedById,
+	person: part.updatedById === undefined ? undefined : people.get(part.updatedById),
 };
 
 const loadEditionPractical = async (conventionId: number, eventId: number): Promise<LoadedEditionPractical> => {
@@ -127,11 +135,7 @@ const loadEditionPractical = async (conventionId: number, eventId: number): Prom
 		conventionName: convention.name,
 		contact: convention.contact_member_id === null ? undefined : people.get(convention.contact_member_id),
 		parts,
-		lastChange: lastChanged && {
-			at: lastChanged.updatedAt,
-			memberId: lastChanged.updatedById,
-			person: lastChanged.updatedById === undefined ? undefined : people.get(lastChanged.updatedById),
-		},
+		lastChange: toPracticalChange(lastChanged, people),
 		documents: documents.filter((document) => document.isForStaff),
 	};
 };

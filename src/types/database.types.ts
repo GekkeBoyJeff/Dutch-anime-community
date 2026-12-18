@@ -437,6 +437,7 @@ export type Database = {
           has_events: boolean
           has_stand: boolean
           id: number
+          logo_path: string | null
           name: string
           place: string
           short_name: string
@@ -451,6 +452,7 @@ export type Database = {
           has_events?: boolean
           has_stand?: boolean
           id?: never
+          logo_path?: string | null
           name: string
           place: string
           short_name: string
@@ -465,6 +467,7 @@ export type Database = {
           has_events?: boolean
           has_stand?: boolean
           id?: never
+          logo_path?: string | null
           name?: string
           place?: string
           short_name?: string

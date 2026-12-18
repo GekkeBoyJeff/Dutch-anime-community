@@ -37,14 +37,6 @@ export type DataTableColumn = {
 	isNowrap?: boolean;
 };
 
-// A line in the text colour with a note after it in the secondary colour.
-type DataTableHighlight = {
-	// What matters most: 'Zomer 2027 · 12 – 13 juni'.
-	value: string;
-	// What follows it, quieter: '9 edities'. Defaults to none.
-	note?: string;
-};
-
 // The name of the item, as a link: the whole row opens it.
 type DataTableTitleCell = {
 	kind: 'title';
@@ -58,14 +50,14 @@ type DataTableTitleCell = {
 	// 'Nieuws · 3 dec'. Defaults to none.
 	summary?: string;
 	// A second line under the summary below the tablet width, in the text colour, for what matters most in the row:
-	// 'Zomer 2027 · 12 – 13 juni', with its note after it in the secondary colour: '9 edities'. Defaults to none.
-	summaryHighlight?: DataTableHighlight;
+	// 'Zomer 2027 · 12 – 13 juni'. Defaults to none.
+	summaryHighlight?: string;
 	// An icon in a square before the name, from the tablet width up. Defaults to none.
 	icon?: IconName;
 	// A face before the name. Defaults to none.
 	avatar?: AvatarProps;
-	// For something without a picture, such as a con: its short name ('DCC') in a square of its colour before the name;
-	// the table sets its size. Defaults to none.
+	// For a con: its logo, or its short name ('DCC') in a square of its colour, before the name; the table sets its size.
+	// Defaults to none.
 	letterMark?: LetterMarkProps;
 };
 
@@ -160,6 +152,9 @@ export type DataTableProps = {
 	// An icon at the end of every row whose title links, such as 'chevron-right', to say that the row opens. Defaults to
 	// none.
 	trailingIcon?: IconName;
+	// How the rows look below the tablet width: 'lines', with a line between them, or 'cards', each a cream card of its
+	// own, for a short list of things to open, such as the conventions. Defaults to 'lines'.
+	phoneLook?: 'lines' | 'cards';
 };
 
 // Whether a row has a ⋯ menu: actions, at least one. A type guard (`item is …`), so where it is true TypeScript knows
@@ -204,14 +199,7 @@ const DataTableTitle = ({ cell }: DataTableTitleProps) => {
 				{!cell.url && <span className="data-table-label">{cell.value}</span>}
 				{cell.sub && <span className={classNames('data-table-sub', cell.summary && 'is-hidden')}>{cell.sub}</span>}
 				{cell.summary && <span className="data-table-summary">{cell.summary}</span>}
-				{cell.summaryHighlight && (
-					<span className="data-table-highlight">
-						{cell.summaryHighlight.value}
-						{cell.summaryHighlight.note && (
-							<span className="data-table-note">{` · ${cell.summaryHighlight.note}`}</span>
-						)}
-					</span>
-				)}
+				{cell.summaryHighlight && <span className="data-table-highlight">{cell.summaryHighlight}</span>}
 			</span>
 		</span>
 	);
@@ -421,6 +409,7 @@ const DataTable = ({
 	onSortChange,
 	pages,
 	trailingIcon,
+	phoneLook = 'lines',
 }: DataTableProps) => {
 	const hasActions = items.some(hasItemActions);
 	// The cells the columns do not count: the ⋯ menu's and the icon's at the end of a row.
@@ -428,7 +417,7 @@ const DataTable = ({
 	const visibleItems = pages ? items.slice((pages.page - 1) * pages.pageSize, pages.page * pages.pageSize) : items;
 
 	return (
-		<table className="data-table">
+		<table className={classNames('data-table', phoneLook === 'cards' && 'is-cards')}>
 			<thead className="data-table-head">
 				<tr>
 					{columns.map((column, place) => {
@@ -467,7 +456,7 @@ const DataTable = ({
 					)}
 				</tr>
 			</thead>
-			<tbody>
+			<tbody className="data-table-body">
 				{summaryRow && (
 					<DataTableRow
 						item={summaryRow}

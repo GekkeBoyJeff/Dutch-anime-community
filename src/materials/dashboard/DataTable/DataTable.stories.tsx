@@ -331,6 +331,7 @@ export const Editions: Story = {
 export const Conventions: Story = {
 	args: {
 		trailingIcon: 'chevron-right',
+		phoneLook: 'cards',
 		columns: [
 			{
 				heading: 'Conventie',
@@ -358,10 +359,7 @@ export const Conventions: Story = {
 						url: '/dashboard/cons/conventie/?id=1',
 						sub: 'Jaarbeurs Utrecht',
 						summary: 'Stand en events · Jaarbeurs Utrecht',
-						summaryHighlight: {
-							value: 'Zomer 2027 · 12 – 13 juni',
-							note: '9 edities',
-						},
+						summaryHighlight: 'Zomer 2027 · 12 – 13 juni',
 						letterMark: {
 							value: 'DCC',
 							tone: 'plum',
@@ -400,10 +398,7 @@ export const Conventions: Story = {
 						url: '/dashboard/cons/conventie/?id=2',
 						sub: 'World Forum, Den Haag',
 						summary: 'Events · World Forum, Den Haag',
-						summaryHighlight: {
-							value: 'Mei 2027 · 7 – 9 mei',
-							note: '4 edities',
-						},
+						summaryHighlight: 'Mei 2027 · 7 – 9 mei',
 						letterMark: {
 							value: 'AC',
 							tone: 'purple',

@@ -10,8 +10,10 @@ import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-grou
 
 import { classNames } from '@/lib/classNames';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-import type { CheckboxSize, CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
+import type { CheckboxBoxPosition, CheckboxSize, CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 
 // One checkbox in the group. Its value is added to the ticked list when the box is ticked.
@@ -37,8 +39,12 @@ export type CheckboxGroupProps = {
 	variant?: CheckboxVariant;
 	// How large every checkbox is (see CheckboxSize). Defaults to default.
 	size?: CheckboxSize;
-	// Draws a line above, between and below the checkboxes, so they read as one list of rows, such as what DAC does at
-	// a con. Defaults to false.
+	// On which side of its label the box of every card stands (see CheckboxBoxPosition). Defaults to start.
+	boxPosition?: CheckboxBoxPosition;
+	// Puts cards side by side, two in a row at every width, such as what DAC does at a con. Defaults to false: one under
+	// the other.
+	isSideBySide?: boolean;
+	// Draws a line above, between and below the checkboxes, so they read as one list of rows. Defaults to false.
 	isDivided?: boolean;
 	// Accessible name for the group; use this or aria-labelledby.
 	ariaLabel?: string;
@@ -55,6 +61,8 @@ const CheckboxGroup = ({
 	disabled,
 	variant = 'default',
 	size = 'default',
+	boxPosition = 'start',
+	isSideBySide = false,
 	isDivided = false,
 	ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
@@ -65,29 +73,44 @@ const CheckboxGroup = ({
 		console.warn('CheckboxGroup: provide an accessible name via ariaLabel or aria-labelledby.');
 	}
 
+	const renderOption = (option: CheckboxOption) => (
+		<Checkbox
+			key={option.value}
+			name={option.value}
+			value={option.value}
+			variant={variant}
+			size={size}
+			boxPosition={boxPosition}
+			disabled={option.disabled}
+			label={option.label}
+			avatar={option.avatar}
+			description={option.description}
+			detail={option.detail}
+		/>
+	);
+
 	return (
 		<BaseCheckboxGroup
-			className={classNames('checkbox-group', `is-${variant}`, isDivided && 'is-divided', className)}
+			className={classNames('checkbox-group', `is-${variant}`, isDivided && 'is-divided', isSideBySide && 'is-side-by-side', className)}
 			value={value}
 			onValueChange={onValueChange}
 			disabled={disabled}
 			aria-label={ariaLabel}
 			aria-labelledby={ariaLabelledBy}
 		>
-			{items.map((option) => (
-				<Checkbox
-					key={option.value}
-					name={option.value}
-					value={option.value}
-					variant={variant}
-					size={size}
-					disabled={option.disabled}
-					label={option.label}
-					avatar={option.avatar}
-					description={option.description}
-					detail={option.detail}
-				/>
-			))}
+			{isSideBySide && (
+				<Columns>
+					{items.map((option) => (
+						<Column
+							key={option.value}
+							span={6}
+						>
+							{renderOption(option)}
+						</Column>
+					))}
+				</Columns>
+			)}
+			{!isSideBySide && items.map(renderOption)}
 		</BaseCheckboxGroup>
 	);
 };
