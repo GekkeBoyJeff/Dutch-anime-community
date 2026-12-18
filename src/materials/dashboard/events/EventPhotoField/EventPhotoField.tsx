@@ -6,8 +6,7 @@ import { useRef } from 'react';
 
 import { EVENT_PHOTO_TYPES, MAX_EVENT_PHOTO_BYTES } from '@/data/events/eventPhotos';
 import type { PickedImage } from '@/data/uploadImage';
-import Button from '@/materials/basics/Button/Button';
-import Media from '@/materials/basics/Media/Media';
+import PhotoField from '@/materials/dashboard/PhotoField/PhotoField';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 
 export type EventPhotoFieldProps = {
@@ -48,37 +47,22 @@ const EventPhotoField = ({
 	}
 
 	return (
-		<div className="event-photo-field">
-			<Media
-				src={photo.previewUrl}
-				alt=""
-				ratio="4by3"
+		<>
+			<PhotoField
+				media={{ src: photo.previewUrl }}
+				name={photo.file?.name ?? 'De huidige foto'}
+				text="Bovenaan de eventpagina en in de agenda"
+				onReplace={() => inputRef.current?.click()}
+				onRemove={() => onChange(undefined)}
 			/>
-			<div className="event-photo-field-text">
-				<p className="body is-small">{photo.file?.name ?? 'De huidige foto'}</p>
-				<p className="body is-caption event-photo-field-hint">Bovenaan de eventpagina en in de agenda</p>
-				<div className="event-photo-field-actions">
-					<Button
-						variant="outline"
-						value="Vervangen"
-						icon="upload"
-						onClick={() => inputRef.current?.click()}
-					/>
-					<Button
-						variant="secondary"
-						value="Weghalen"
-						onClick={() => onChange(undefined)}
-					/>
-				</div>
-				<input
-					ref={inputRef}
-					type="file"
-					accept={EVENT_PHOTO_TYPES.join(',')}
-					hidden
-					onChange={(change) => handleFiles([...(change.target.files ?? [])].filter((file) => file.size <= MAX_EVENT_PHOTO_BYTES))}
-				/>
-			</div>
-		</div>
+			<input
+				ref={inputRef}
+				type="file"
+				accept={EVENT_PHOTO_TYPES.join(',')}
+				hidden
+				onChange={(change) => handleFiles([...(change.target.files ?? [])].filter((file) => file.size <= MAX_EVENT_PHOTO_BYTES))}
+			/>
+		</>
 	);
 };
 

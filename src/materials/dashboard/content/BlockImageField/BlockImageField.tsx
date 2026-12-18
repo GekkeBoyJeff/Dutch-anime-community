@@ -4,12 +4,9 @@
 
 import { useState } from 'react';
 
-import { classNames } from '@/lib/classNames';
 import { getFileName } from '@/lib/getFileName';
-import Button from '@/materials/basics/Button/Button';
-import Icon from '@/materials/basics/Icon/Icon';
-import Media from '@/materials/basics/Media/Media';
 import MediaPicker from '@/materials/dashboard/content/MediaPicker/MediaPicker';
+import PhotoField from '@/materials/dashboard/PhotoField/PhotoField';
 import Field from '@/materials/forms/Field/Field';
 
 export type BlockImageFieldProps = {
@@ -38,41 +35,19 @@ const BlockImageField = ({
 		<Field
 			label={label}
 			description={hint}
-			className={classNames('block-image-field', !value && 'is-empty')}
 		>
-			<span className="block-image-field-row">
-				<span className="block-image-field-thumb">
-					{value && (
-						<Media
-							src={value}
-							size={96}
-							ratio="4by3"
-							mode={value.endsWith('.svg') ? 'fit' : 'fill'}
-						/>
-					)}
-					{!value && <Icon name="image" />}
-				</span>
-				<span className="block-image-field-text">
-					<span className="body is-small block-image-field-name">{value ? getFileName(value) : 'Nog geen foto'}</span>
-					{!disabled && (
-						<Button
-							variant="outline"
-							size="compact"
-							value={value ? 'Vervangen' : 'Kiezen'}
-							icon="upload"
-							onClick={() => setIsPicking(true)}
-						/>
-					)}
-					{!disabled && value && (
-						<Button
-							variant="text-danger"
-							value="Weghalen"
-							className="block-image-field-remove"
-							onClick={() => onChange(undefined)}
-						/>
-					)}
-				</span>
-			</span>
+			<PhotoField
+				media={value
+					? {
+						src: value,
+						mode: value.endsWith('.svg') ? 'fit' : 'fill',
+					}
+					: undefined}
+				name={value ? getFileName(value) : 'Nog geen foto'}
+				disabled={disabled}
+				onReplace={() => setIsPicking(true)}
+				onRemove={() => onChange(undefined)}
+			/>
 			<MediaPicker
 				open={isPicking}
 				onClose={() => setIsPicking(false)}

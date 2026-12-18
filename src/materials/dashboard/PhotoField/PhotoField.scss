@@ -1,0 +1,60 @@
+.photo-field {
+	display: flex;
+	align-items: center;
+	gap: spacing(l);
+
+	.photo-field-frame {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: clamp(6rem, 30%, 9.5rem);
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		border-radius: $rounded-s;
+		background-color: $tag;
+		color: $color-tertiary;
+
+		.media {
+			--media-radius: #{$rounded-s};
+
+			inline-size: 100%;
+		}
+	}
+
+	.photo-field-body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: spacing(xs);
+		min-inline-size: 0;
+
+		.photo-field-name {
+			overflow: hidden;
+			font-weight: $weight-medium;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.photo-field-text {
+			color: $color-secondary;
+			font-weight: $weight-regular;
+		}
+
+		.photo-field-actions {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: spacing(xs);
+			margin-block-start: spacing(xs);
+		}
+	}
+
+	&.is-empty {
+		.photo-field-body {
+			.photo-field-name {
+				color: $color-tertiary;
+			}
+		}
+	}
+}
