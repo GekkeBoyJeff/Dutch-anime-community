@@ -1,13 +1,18 @@
-// RosterTab is the "Rooster" tab of a con. The event team sees the phase in a strip above the roster, can open signing
-// up again, and in a panel beside the roster decides a request "Ik kan toch niet" or fills a gap ("Inplannen"). Someone
-// on the staff sees the same roster with their own blocks in gold, and goes from here to "Mijn blokken" and "Meenemen".
+// RosterTab is the "Rooster" tab of a con: one day at a time as a calendar. The event team sees the phase in a strip
+// above it, can open signing up again, and in a panel beside the day decides a request "Ik kan toch niet" or fills an
+// open place ("Inplannen"). Someone on the staff sees the day with the programme and their own blocks dark, and goes
+// from here to "Mijn blokken" and "Meenemen".
 
 import { useState } from 'react';
 
 import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionWithdrawal, LoadedConEdition, RosterPhase } from '@/data/events/conEdition';
 import { useAssignToBlock, useDecideWithdrawal, useReopenRoster } from '@/data/events/roster';
-import { buildMyBlocksUrl, buildPackingUrl, buildScannerUrl } from '@/lib/events/buildEventUrls';
-import { buildRosterDays, buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { buildMyBlocksUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
+import { buildRosterCalendar } from '@/lib/events/buildRosterCalendar';
+import type { RosterCalendarOptions } from '@/lib/events/buildRosterCalendar';
+import { buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
 import { formatDate, formatDayTitle, formatTimeSpan, formatWeekday, getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import Alert from '@/materials/basics/Alert/Alert';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -18,11 +23,12 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
+import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import type { RosterNoticeProps } from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import Quote from '@/materials/dashboard/Quote/Quote';
-import Roster from '@/materials/dashboard/Roster/Roster';
+import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -347,23 +353,11 @@ const buildStaffNotice = (settings: ConEditionSettings, phase: RosterPhase, cont
 type StaffRosterActionsProps = {
 	// The con.
 	eventId: number;
-	// Whether today is one of the con's days: then "Kaart scannen" comes first.
-	isConToday: boolean;
 };
 
-// The ways on for someone on the staff, under the roster: the scanner on a con day, "Mijn blokken" and "Meenemen".
-const StaffRosterActions = ({
-	eventId,
-	isConToday,
-}: StaffRosterActionsProps) => (
+// The ways on for someone on the staff, under the roster: "Mijn blokken" and "Meenemen".
+const StaffRosterActions = ({ eventId }: StaffRosterActionsProps) => (
 	<div className="roster-tab-actions">
-		{isConToday && (
-			<Button
-				value="Kaart scannen"
-				icon="search"
-				url={buildScannerUrl(eventId)}
-			/>
-		)}
 		<Button
 			variant="outline"
 			value="Mijn blokken"
@@ -422,13 +416,64 @@ const ReopenRosterDialog = ({
 // The line under the roster's place while the con has no days yet.
 const NoDaysNote = () => <p className="body is-small">Nog geen dagen. Zet de dagen en openingstijden bij Aanpassen; daarna komen de blokken.</p>;
 
+// The day the roster opens on: today during the con, else its first day.
+const findStartDayIndex = (days: ConEditionDay[]): number => Math.max(days.findIndex((day) => day.day === getDutchDay(new Date())), 0);
+
+type RosterDaysProps = {
+	// The con with its roster.
+	edition: LoadedConEdition;
+	// The day shown, as its place among the con's days.
+	dayIndex: number;
+	// Called with another day from the day switch.
+	onDayIndexChange: (dayIndex: number) => void;
+	// How the day is drawn. Its layout follows the width: per person on a tablet and a computer, per block on a phone.
+	options: RosterCalendarOptions;
+};
+
+// The day switch, with how many open places each day has, and the day as a calendar.
+const RosterDays = ({
+	edition,
+	dayIndex,
+	onDayIndexChange,
+	options,
+}: RosterDaysProps) => {
+	const isPhone = useMediaQuery(PHONE_QUERY);
+	const day = edition.days[dayIndex];
+
+	if (!day) {
+		return null;
+	}
+
+	return (
+		<div className="roster-tab-days">
+			{edition.days.length > 1 && (
+				<SegmentedControl
+					items={edition.days.map((item, index) => {
+						const openCount = item.blocks.filter((block) => countShortBy(block, edition.settings) > 0).length;
+
+						return {
+							value: String(index),
+							label: formatWeekday(item),
+							count: openCount > 0 ? openCount : undefined,
+						};
+					})}
+					value={String(dayIndex)}
+					ariaLabel="Dag"
+					onValueChange={(index) => onDayIndexChange(Number(index))}
+				/>
+			)}
+			<DayCalendar {...buildRosterCalendar(edition, day, isPhone ? 'blocks' : 'people', options)} />
+		</div>
+	);
+};
+
 type TeamRosterProps = {
 	// The con with its roster and the open requests.
 	edition: LoadedConEdition;
 };
 
-// The roster as the event team runs it: the phase strip, the first gap, the roster with the panel beside it that
-// decides a request or fills a gap, "Inplannen" for the first gap, and "Weer openzetten". It opens on the first request.
+// The roster as the event team runs it: the phase strip, the day, and beside it the panel that decides a request or
+// fills an open place, and "Weer openzetten". It opens on the first request.
 const TeamRoster = ({ edition }: TeamRosterProps) => {
 	const { loaded, settings, days, staff, withdrawals, phase } = edition;
 	const decideWithdrawal = useDecideWithdrawal();
@@ -440,6 +485,13 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 			id: withdrawals[0].id,
 		}
 		: undefined);
+	// The day of the request the panel opens on, else the day the roster opens on.
+	const [dayIndex, setDayIndex] = useState(() => {
+		const firstRequest = withdrawals[0];
+		const requestDayIndex = firstRequest ? days.findIndex((day) => day.blocks.some((block) => block.startsAt >= new Date(firstRequest.starts_at) && block.startsAt < new Date(firstRequest.ends_at))) : -1;
+
+		return requestDayIndex >= 0 ? requestDayIndex : findStartDayIndex(days);
+	});
 	const [chosenStaff, setChosenStaff] = useState<string>();
 	const [newEntries, setNewEntries] = useState<Set<string>>(new Set());
 	const [isReopenOpen, setIsReopenOpen] = useState(false);
@@ -447,16 +499,19 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 	const request = selection?.kind === 'request' ? withdrawals.find((item) => item.id === selection.id) : undefined;
 	const gapBlock = selection?.kind === 'gap' ? blocks.find((block) => block.id === selection.blockId) : undefined;
 	const hasPanel = request !== undefined || gapBlock !== undefined;
-	const firstGap = blocks.find((block) => countShortBy(block, settings) > 0);
-	const firstGapDay = firstGap ? findBlockDay(days, firstGap) : undefined;
 
-	const handleAdd = (block: ConEditionBlock) => {
+	const handleOpenGap = (block: ConEditionBlock) => {
 		setSelection({
 			kind: 'gap',
 			blockId: block.id,
 		});
 		setChosenStaff(undefined);
 	};
+
+	const handleOpenRequest = (opened: ConEditionWithdrawal) => setSelection({
+		kind: 'request',
+		id: opened.id,
+	});
 
 	const handleDecide = (isRemoved: boolean) => {
 		if (!request) {
@@ -503,13 +558,6 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 				onReopen={() => setIsReopenOpen(true)}
 			/>
 
-			{firstGap && firstGapDay && (
-				<Alert
-					variant="error"
-					value={`${formatWeekday(firstGapDay)} ${formatTimeSpan(firstGap.startsAt, firstGap.endsAt)} heeft ${countShortBy(firstGap, settings) === 1 ? '1 persoon' : `${countShortBy(firstGap, settings)} mensen`} te weinig.`}
-				/>
-			)}
-
 			{days.length === 0 && <NoDaysNote />}
 
 			{days.length > 0 && (
@@ -520,7 +568,22 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 							desktop: hasPanel ? 8 : 12,
 						}}
 					>
-						<Roster items={buildRosterDays(edition, gapBlock?.id, newEntries, handleAdd)} />
+						<RosterDays
+							edition={edition}
+							dayIndex={dayIndex}
+							onDayIndexChange={setDayIndex}
+							options={{
+								now: new Date(),
+								hasProgramme: false,
+								selected: {
+									blockId: gapBlock?.id,
+									requestId: request?.id,
+								},
+								newEntries,
+								onOpenGap: handleOpenGap,
+								onOpenRequest: handleOpenRequest,
+							}}
+						/>
 					</Column>
 					{hasPanel && (
 						<Column
@@ -530,7 +593,7 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 							}}
 							className="roster-tab-panel"
 						>
-							<Card variant="outline">
+							<Card variant="filled">
 								{request && (
 									<RequestPanel
 										edition={edition}
@@ -553,14 +616,6 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 				</Columns>
 			)}
 
-			{!hasPanel && firstGap && (
-				<Button
-					value="Inplannen"
-					isWide
-					onClick={() => handleAdd(firstGap)}
-				/>
-			)}
-
 			<ReopenRosterDialog
 				open={isReopenOpen}
 				isPending={reopenRoster.isPending}
@@ -578,14 +633,14 @@ type StaffRosterProps = {
 	contactName?: string;
 };
 
-// The roster as someone on the staff reads it: the notice about the phase, the roster with their own blocks in gold,
-// and the ways on to the scanner, "Mijn blokken" and "Meenemen".
+// The roster as someone on the staff reads it: the notice about the phase, the day with the programme and their own
+// blocks dark, and the ways on to "Mijn blokken" and "Meenemen".
 const StaffRoster = ({
 	edition,
 	contactName,
 }: StaffRosterProps) => {
 	const { loaded, settings, days, phase } = edition;
-	const isConToday = days.some((day) => day.day === getDutchDay(new Date()));
+	const [dayIndex, setDayIndex] = useState(() => findStartDayIndex(days));
 
 	return (
 		<>
@@ -594,19 +649,18 @@ const StaffRoster = ({
 			{days.length === 0 && <NoDaysNote />}
 
 			{days.length > 0 && (
-				<Columns>
-					<Column span={12}>
-						<Roster items={buildRosterDays(edition, undefined, new Set())} />
-					</Column>
-				</Columns>
-			)}
-
-			{edition.ownStaffId !== undefined && (
-				<StaffRosterActions
-					eventId={loaded.event.id}
-					isConToday={isConToday}
+				<RosterDays
+					edition={edition}
+					dayIndex={dayIndex}
+					onDayIndexChange={setDayIndex}
+					options={{
+						now: new Date(),
+						hasProgramme: true,
+					}}
 				/>
 			)}
+
+			{edition.ownStaffId !== undefined && <StaffRosterActions eventId={loaded.event.id} />}
 		</>
 	);
 };

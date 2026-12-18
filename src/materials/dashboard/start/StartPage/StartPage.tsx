@@ -410,7 +410,6 @@ const StartPage = () => {
 							<ConDay
 								edition={conToday.edition}
 								today={conToday.day}
-								scans={conToday.scans}
 								canEditEvents={canEditEvents}
 								isPhone={isPhone}
 								now={now}

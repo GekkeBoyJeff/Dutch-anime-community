@@ -23,7 +23,7 @@ import type { ModuleKey } from '@/lib/dashboardModules';
 import { getDutchDay } from '@/lib/formatDates';
 import { isPaidLately } from '@/lib/start/isPaidLately';
 import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
-import type { ConToday } from '@/materials/dashboard/start/ConDay/ConDay';
+import type { ConToday } from '@/materials/dashboard/start/ConDayNumbers/ConDayNumbers';
 import type { LeadersAccess } from '@/materials/dashboard/start/LeadersStart/LeadersStart';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -121,7 +121,7 @@ export const useStartFrame = (own: OwnMember, leadersAccess: LeadersAccess | und
 	const conDay = findConDay(editions, getDutchDay(new Date()));
 	// Today's scans are only asked for on a con day: a list of that one day, or of none.
 	const scanDays = conDay ? [conDay.day] : [];
-	const scanResults = useQueries({ queries: scanDays.map((day) => todayScansQuery(day.id, own.id)) });
+	const scanResults = useQueries({ queries: scanDays.map((day) => todayScansQuery(day.id)) });
 	const scans = scanResults[0]?.data;
 	const newModuleKeys = useQuery(newModuleKeysQuery());
 	const leaders = useLeadersStart(leadersAccess, events.data ?? [], own.id);

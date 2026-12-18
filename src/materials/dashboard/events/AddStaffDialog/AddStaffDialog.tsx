@@ -1,16 +1,12 @@
-// AddStaffDialog is the dialog "Staff toevoegen" of a con: a member found by name, or someone without an account as just
-// a name. It only picks the person; the form or the "Staff" tab that opens it decides when they are saved.
+// AddStaffDialog is the dialog "Staff toevoegen" of a con: one search for a member by name, or the typed name as someone
+// without an account. It only picks the person; the form or the "Staff" tab that opens it decides when they are saved.
 
 import { useState } from 'react';
 
 import { hostSearchQuery } from '@/data/members/memberSearches';
 import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import Modal from '@/materials/components/Modal/Modal';
-import Hint from '@/materials/dashboard/Hint/Hint';
 import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import Field from '@/materials/forms/Field/Field';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 
 // Who was picked: a member (with their id) or just a name.
 export type PickedStaff = {
@@ -35,6 +31,11 @@ export type AddStaffDialogProps = {
 	onConfirm: (person: PickedStaff) => void;
 };
 
+// The value of the choice that adds the typed name as someone without an account.
+const NAME_CHOICE = 'name';
+
+// One search: a member found by name, or the typed name as someone without an account, the last choice under the
+// members. Only a member gets a notification and picks their own blocks.
 const AddStaffDialog = ({
 	open,
 	takenMemberIds,
@@ -42,34 +43,56 @@ const AddStaffDialog = ({
 	onClose,
 	onConfirm,
 }: AddStaffDialogProps) => {
-	const [mode, setMode] = useState<'member' | 'name'>('member');
 	const search = useMemberSearch(hostSearchQuery, (person) => ({
 		value: String(person.memberId),
 		label: person.name,
 		description: takenMemberIds.includes(person.memberId) ? 'Staat al in de staff' : undefined,
 		disabled: takenMemberIds.includes(person.memberId),
 	}));
-	const [newName, setNewName] = useState('');
+	const [isNameChosen, setIsNameChosen] = useState(false);
 	const [wasOpen, setWasOpen] = useState(open);
+	const typedName = search.query.trim();
 
-	// Once the dialog closes, the search, the choice and the name start empty for the next time. Setting state during
-	// the render, when `open` changed, is React's way to follow a new value without an extra effect.
+	// Once the dialog closes, the search and the choice start empty for the next time. Setting state during the render,
+	// when `open` changed, is React's way to follow a new value without an extra effect.
 	if (open !== wasOpen) {
 		setWasOpen(open);
 
 		if (!open) {
 			search.changeQuery('');
-			setNewName('');
+			setIsNameChosen(false);
 		}
 	}
 
+	const items = typedName
+		? [
+			...search.items,
+			{
+				value: NAME_CHOICE,
+				label: `“${typedName}” toevoegen zonder account`,
+				description: 'Voor iemand zonder account, zoals een vriend van de stand. Krijgt geen melding: jij zet hem in het rooster.',
+			},
+		]
+		: search.items;
+	let chosenName: string | undefined;
+	let text = 'Zoek een lid, of typ de naam van iemand zonder account.';
+
+	if (isNameChosen && typedName) {
+		chosenName = typedName;
+		text = `${typedName} staat zonder account in de staff. Jij zet hem in het rooster.`;
+	} else if (search.chosen) {
+		chosenName = search.chosen.name;
+		text = `${search.chosen.name} krijgt een melding en kiest daarna zelf zijn blokken.`;
+	}
+
 	const handleConfirm = () => {
-		if (mode === 'member' && search.chosen) {
-			onConfirm(search.chosen);
+		if (isNameChosen && typedName) {
+			onConfirm({ name: typedName });
+			return;
 		}
 
-		if (mode === 'name' && newName.trim()) {
-			onConfirm({ name: newName.trim() });
+		if (search.chosen) {
+			onConfirm(search.chosen);
 		}
 	};
 
@@ -78,57 +101,29 @@ const AddStaffDialog = ({
 			open={open}
 			onClose={onClose}
 			title="Staff toevoegen"
-			text={mode === 'member'
-				? 'Een lid krijgt een melding en kiest daarna zelf blokken.'
-				: 'Iemand zonder account staat als naam in de staff.'}
-			confirmLabel="Toevoegen"
-			isConfirmDisabled={mode === 'member' ? !search.chosen : !newName.trim()}
+			text={text}
+			confirmLabel={chosenName ? `${chosenName} toevoegen` : 'Toevoegen'}
+			isConfirmDisabled={!chosenName}
 			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 		>
-			<SegmentedControl
-				items={[
-					{
-						value: 'member',
-						label: 'Een lid',
-					},
-					{
-						value: 'name',
-						label: 'Alleen een naam',
-					},
-				]}
-				value={mode}
-				ariaLabel="Wie"
-				onValueChange={setMode}
+			<MemberSearch
+				label="Leden"
+				placeholder="Zoek een lid, of typ een naam"
+				query={search.query}
+				items={items}
+				value={isNameChosen ? NAME_CHOICE : search.chosenId}
+				status={search.status}
+				onQueryChange={(query) => {
+					search.changeQuery(query);
+					setIsNameChosen(false);
+				}}
+				onValueChange={(value) => {
+					setIsNameChosen(value === NAME_CHOICE);
+					search.choose(value === NAME_CHOICE ? undefined : value);
+				}}
+				onRetry={search.retry}
 			/>
-			{mode === 'member' && (
-				<MemberSearch
-					label="Wie"
-					placeholder="Zoek op naam"
-					query={search.query}
-					items={search.items}
-					value={search.chosenId}
-					status={search.status}
-					onQueryChange={search.changeQuery}
-					onValueChange={search.choose}
-					onRetry={search.retry}
-				/>
-			)}
-			{mode === 'name' && (
-				<>
-					<Field label="Naam">
-						<TextInput
-							maxLength={60}
-							value={newName}
-							onChange={(change) => setNewName(change.target.value)}
-						/>
-					</Field>
-					<Hint
-						icon="user"
-						text="Voor iemand zonder account, zoals een vriend van de stand of iemand van de organisatie. Zo iemand krijgt geen meldingen: jij plant de blokken in het rooster."
-					/>
-				</>
-			)}
 		</Modal>
 	);
 };

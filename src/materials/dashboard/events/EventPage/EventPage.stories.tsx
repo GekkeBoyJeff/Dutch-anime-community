@@ -288,6 +288,8 @@ export const buildConAnswers = (edition: LoadedConEdition) => {
 		http.get('*/rest/v1/roster_entries', () => HttpResponse.json(entryRows)),
 		http.get('*/rest/v1/roster_withdrawals', () => HttpResponse.json(withdrawalRows)),
 		http.get('*/rest/v1/packing_list', () => HttpResponse.json(edition.packing)),
+		// Another event's programme is left to the answers after these.
+		http.get('*/rest/v1/programme_items', ({ request }) => (new URL(request.url).searchParams.get('event_id') === `eq.${eventId}` ? HttpResponse.json(edition.programme) : undefined)),
 		http.post('*/rest/v1/rpc/roster_phase', () => HttpResponse.json(edition.phase)),
 		http.get('*/rest/v1/staff', () => HttpResponse.json(staffRows.map(() => ({ event_id: eventId })))),
 		http.get('*/rest/v1/blocks', () => HttpResponse.json(blocks.map((block) => ({
@@ -332,20 +334,6 @@ export const EVENT_LIST_ANSWERS = [
 	...buildConAnswers(EVENT_CON),
 ];
 
-// The parts of the meetup's programme, and the con's.
-const PROGRAMME_ROWS: Tables<'programme_items'>[] = [
-	...PROGRAMME,
-	{
-		id: 84,
-		event_id: CON_EVENT.event.id,
-		starts_at: '14:00:00',
-		duration_minutes: 60,
-		title: 'Cosplaywedstrijd',
-		note: 'Hoofdpodium',
-		host_member_id: 2,
-	},
-];
-
 // Everyone on an event, as event_people() gives them: who made it, the hosts and who signed up. These are the con's
 // staff with an account, and Fourth Member, who waits for the meetup.
 const EVENT_PEOPLE = [
@@ -370,7 +358,7 @@ export const EVENT_ANSWERS = [
 	http.get('*/rest/v1/programme_items', ({ request }) => {
 		const eventId = new URL(request.url).searchParams.get('event_id');
 
-		return HttpResponse.json(PROGRAMME_ROWS.filter((item) => `eq.${item.event_id}` === eventId));
+		return HttpResponse.json(PROGRAMME.filter((item) => `eq.${item.event_id}` === eventId));
 	}),
 	http.post('*/rest/v1/rpc/event_people', () => HttpResponse.json(EVENT_PEOPLE)),
 	http.get('*/rest/v1/event_addresses', ({ request }) => {
