@@ -65,6 +65,7 @@ const MemberOverviewTab = ({
 							className="is-hidden"
 						>
 							<FactList
+								variant="end-value"
 								items={[
 									{
 										label: 'Discord',
@@ -78,12 +79,10 @@ const MemberOverviewTab = ({
 										label: 'Laatst gezien',
 										value: member.lastSeenAt ? formatWhen(member.lastSeenAt, 'day') : 'Onbekend',
 									},
-									...(linkedNames
-										? [{
-											label: 'Gekoppeld',
-											value: linkedNames,
-										}]
-										: []),
+									{
+										label: 'Gekoppeld',
+										value: linkedNames || 'Niemand',
+									},
 								]}
 							/>
 						</Card>

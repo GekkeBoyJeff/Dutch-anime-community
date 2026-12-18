@@ -59,7 +59,6 @@ const WarnDialog = ({
 			open
 			onClose={onClose}
 			title={`Warn geven aan ${member.name}`}
-			text={`De warn telt meteen. ${member.name} krijgt een push en ziet de warn onder Jij.`}
 			confirmLabel={colour === 'yellow' ? 'Gele warn geven' : 'Rode warn geven'}
 			isConfirmDisabled={reason.trim() === ''}
 			isConfirmPending={isPending}
