@@ -78,23 +78,23 @@ const getClipInMain = (element: Element, main: Element): string => {
 	return `inset(${mainBox.top - elementBox.top}px ${elementBox.right - mainBox.right}px ${elementBox.bottom - mainBox.bottom}px ${mainBox.left - elementBox.left}px)`;
 };
 
-// Gets the page on screen ready for its picture, and its part on the page colour when it has one (a 'hero' header and
-// what stands under it, above the page's white panel), which leaves as a picture of its own. The kind stays on <html>
+// Gets the page on screen ready for its picture, and its part on the page colour (its header, and under a 'hero' header
+// what the page puts there, above its white panel), which leaves as a picture of its own. The kind stays on <html>
 // until the next navigation, because the new page's wave reads it, and taking it off while the wave still runs would
 // make the wave jump. The phase "old" names the page for the picture that leaves; the update turns it into "new" once
 // the picture is taken.
 const markOldPage = (kind: PageTransition) => {
 	const root = document.documentElement;
 	const page = document.querySelector('.dashboard-page-body');
-	const hero = document.querySelector('.dashboard-page-hero');
+	const head = document.querySelector('.dashboard-page-head');
 	const main = page?.closest('.dashboard-shell-main');
 
 	if (page && main) {
 		root.style.setProperty('--dashboard-page-clip', getClipInMain(page, main));
 	}
 
-	if (hero && main) {
-		root.style.setProperty('--dashboard-hero-clip', getClipInMain(hero, main));
+	if (head && main) {
+		root.style.setProperty('--dashboard-page-head-clip', getClipInMain(head, main));
 	}
 
 	root.dataset.pageTransition = kind;
@@ -148,7 +148,7 @@ const getSubject = (box: HTMLElement): PageTransitionSubject => {
 
 // The detail's header on the page on screen, when it shows whole.
 const findHeaderSubject = (): PageTransitionSubject | undefined => {
-	const header = document.querySelector<HTMLElement>('.dashboard-page-body > .dashboard-header');
+	const header = document.querySelector<HTMLElement>('.dashboard-page-head > .dashboard-header');
 
 	return header && isShownWhole(header) ? getSubject(header) : undefined;
 };
@@ -327,7 +327,7 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 			if (currentTransition.current === transition) {
 				delete document.documentElement.dataset.pageTransitionPhase;
 				document.documentElement.style.removeProperty('--dashboard-page-clip');
-				document.documentElement.style.removeProperty('--dashboard-hero-clip');
+				document.documentElement.style.removeProperty('--dashboard-page-head-clip');
 				clearSubjects();
 			}
 		});
