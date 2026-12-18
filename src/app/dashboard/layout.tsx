@@ -8,7 +8,7 @@
 // it showed last time on this device (src/data/dashboardCache.ts) and loads it again behind it.
 
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
-import '@/materials/dashboard/dashboardStyles';
+import '@/design-system/dashboardStyles';
 
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
@@ -40,9 +40,9 @@ import type { DashboardModule, ViewerMap } from '@/lib/dashboardModules';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { notify } from '@/lib/notify';
 import Notification from '@/materials/components/Notification/Notification';
-import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSearch';
-import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import DashboardShell, { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
+import DashboardSearch from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
+import type { SearchResult } from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
 import type { MenuCounts } from '@/modules/dashboard/data/menuCounts';
 import { getMenuCounts, menuCountQueries } from '@/modules/dashboard/data/menuCounts';
 import { searchResultsQuery } from '@/modules/dashboard/data/search';

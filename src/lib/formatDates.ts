@@ -7,8 +7,6 @@
 // "Gisteren 18:02"; formatTimeOfDay(item.starts_at) → "9:40".
 
 import { capitalize } from '@/lib/capitalize';
-import type { ConEditionDay } from '@/modules/events/data/conEdition';
-
 const TIME_ZONE = 'Europe/Amsterdam';
 
 const MILLISECONDS_PER_MINUTE = 60 * 1000;
@@ -351,6 +349,3 @@ export const formatTimeSpan = (startsAt: Date, endsAt: Date): string => `${forma
 // A time of day as a time column ("09:40:00") or a time field ("09:40") holds it, without the leading zero of its hour
 // as every time reads: "9:40". A time field's own value keeps its two digits.
 export const formatTimeOfDay = (time: string): string => `${Number(time.slice(0, 2))}${time.slice(2, 5)}`;
-
-// "Zaterdag 21 nov".
-export const formatDayTitle = (day: ConEditionDay): string => formatDateTitle(day.date, 'weekdayShortDay');

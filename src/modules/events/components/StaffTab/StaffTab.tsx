@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { RANK_LABELS } from '@/lib/dashboardModules';
-import { formatDate, formatDayTitle } from '@/lib/formatDates';
+import { formatDate } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import { matchesSearch } from '@/lib/matchesSearch';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -21,6 +21,7 @@ import { useAddStaff, useRemoveStaff } from '@/modules/events/data/staff';
 import type { StaffDay } from '@/modules/events/lib/calculateRoster';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
 import { formatBlockCount } from '@/modules/events/lib/formatBlockCount';
+import { formatDayTitle } from '@/modules/events/lib/formatDayTitle';
 
 export type StaffTabProps = {
 	// The con with its staff and roster.

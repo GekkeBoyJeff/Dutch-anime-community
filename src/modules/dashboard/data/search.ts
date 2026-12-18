@@ -15,13 +15,13 @@ import { buildConventionContactUrl, buildConventionUrl } from '@/lib/urls/buildC
 import { buildEventPageUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/urls/buildEventUrls';
 import { buildDossierUrl, buildGiveWarnUrl } from '@/lib/urls/buildMemberUrls';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
-import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import { loadConsPeople } from '@/modules/cons/data/consPeople';
 import type { ListedConvention } from '@/modules/cons/data/conventions';
 import { selectConventions, toListedConvention } from '@/modules/cons/data/conventions';
 import { formatConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionCount } from '@/modules/cons/lib/formatEditionCount';
 import { getEditionName } from '@/modules/cons/lib/getEditionName';
+import type { SearchResult } from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
 import { buildMemberNameFilter } from '@/modules/members/data/buildMemberNameFilter';
 import { MEMBER_ROW_COLUMNS } from '@/modules/members/data/members';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/modules/members/lib/getStanding';

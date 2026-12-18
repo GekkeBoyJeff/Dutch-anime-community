@@ -39,7 +39,7 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 - Write an SQL function (RPC) only when a write has several steps that must succeed together, or needs a check RLS
   cannot express.
 - In an Edge Function, check `error` where you call Supabase (`const { data, error } = await …; if (error) throw
-  error;`); in `src`, a query ends in `.throwOnError()` (`placing-code.md`, "The page loads, the component shows"). No
+  error;`); in `src`, a query ends in `.throwOnError()` (`dashboard-pages.md`, "A data file"). No
   helper layers around the client.
 - One migration per change, named after what it does (`20261201000000_create_events.sql`), with a header comment that
   says what it changes and why. Database types come from `npm run db:types`, never a hand-written copy.
@@ -53,10 +53,6 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 
 ## Trying things with data
 
-How (the dev server against test, the test accounts per rank, Storybook): `src/stories/developers/AddingThings.mdx`,
-"Trying it with data". The rules around it:
-- One place for each kind of check, and nothing else: no mock server, no Express, no seed file to keep in sync.
-- Test accounts exist only in the test project. Never write their addresses or password into code, a story, a rule, a
-  skill or a doc that goes into git.
-- `LOCAL_DEV` works through `${…}` expansion in `@next/env`, without code; test the nested `${${PROJECT}_…}` form again
-  after a big Next.js upgrade.
+- `npm run dev` with `LOCAL_DEV=true` works on the test project. The steps are in Storybook, "3. Adding things › Trying it with data".
+- The route tests (`e2e/`) run on the local Supabase (`supabase start`) and make their own members and pages.
+- Test accounts exist only in the test project. Their addresses and password never go into anything that is in git.

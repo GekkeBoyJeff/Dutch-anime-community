@@ -1,6 +1,7 @@
 // The global styles: every stylesheet that every page shares, in the order the browser reads them. First the design
 // system (the colour palette, then the reset and the type classes), then the stylesheet of every component in
-// src/materials except the dashboard's own, which the dashboard's layout adds (materials/dashboard/dashboardStyles.ts).
+// src/materials except the dashboard's own, which the dashboard's layout adds (dashboardStyles.ts),
+// and of the cards of a module that the site shows too, such as MemberCard.
 // The root layout imports this once, and so does Storybook's preview. One list makes one fixed cascade: when two rules
 // are equally specific, the later one wins, and here that is decided by this list instead of by how the bundler happens
 // to split files.

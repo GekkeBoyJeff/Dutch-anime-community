@@ -1,0 +1,74 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="For developers/6. Movement" />
+
+# Movement
+
+How a screen waits and moves, and where each movement is built. The rule is short: no component adds one of its own
+(`components.md`). This page is for whoever changes one of the places below.
+
+How a screen waits and moves is built once, where every page or picture already passes through: `DashboardPage` (the
+wait before a page's data is there, the page entering, and the move from one page to the next), `Media` (a picture
+fading in once it has loaded), `Avatar` (a face drawn at once from the cache), `Link`/`Interactive` (fetching a page's
+data ahead when the pointer rests on it or a finger touches it) and `Viewfinder` (a camera: its frame and the text under
+it entering, the frame opening from the small, dim frame of a camera that is off and breathing with a spinner while the
+camera starts, and the live picture fading in, as the spinner fades out, once it has played a moment without changing
+size: a stream, which Media does not show). The other entering movements are those of "Kaart scannen" (`BadgeScanPage`):
+the bar that slides in over the top of the frame after a scan and fades out a few seconds later, so the scanner's answer is
+noticed without the frame moving, and its tabs rising in once its camera is on; in `ToolBar`, each of the bar's own
+round buttons fades and grows in when it is drawn; and the tab bar at the bottom (`DashboardMenu`), whose card grows
+upward when the open page's header puts its buttons in it (`DashboardHeader`, through a portal) and shrinks back
+without them, the buttons fading and rising in as it grows; a main button of its own width (`isWide: false`) floats at
+the right above the tabs instead, without the card (`data-floating`). No
+other component shows its own spinner, skeleton or entering movement for these. The search (⌘K, `DashboardSearch`)
+shows a spinner with "Zoeken…" while what was typed is looked up, in place of the results of the text typed before.
+A dashboard page enters as a wave in reading order. DashboardPage sets the entrance on its root (`--enter-animation`,
+and `--enter-step`, 40 ms, only when the system allows motion) and, with the mixin `children-enter-in-turn`, passes it
+to its sections and to what the Columns, Column and Stack in the page hold.
+A card's turn (`--enter-turn`) is its section's place plus its cell's
+place plus its own place, up to the eighth, so cards in neighbouring cells can share a turn. Each layout piece copies
+its own turn to `--<name>-enter-turn` for its children to add to, because a custom property cannot be computed from
+itself; so never place a Stack after another child inside a Stack (its turns would fall back to 0). A layout piece
+never moves itself (`animation: none`), so no fade is doubled. The entrance stops at what enters (`--enter-animation`
+does not inherit), so nothing inside a card or in a dialog moves, and its rule has no weight (`:where`), so a
+component's own animation, such as a skeleton's shimmer, wins. A list enters as one, and `animateListRows` moves its
+rows after that.
+The move from one dashboard page to the next is the page transition. A link of the dashboard (Interactive's
+`onNavigate`) hands its navigation to `usePageTransition`, which the dashboard's layout provides; all of its CSS is in
+`DashboardPage.scss`. The page on screen leaves as a picture (`document.startViewTransition`; React's
+`<ViewTransition>` does not start one here); the new page is the real page underneath, and its wave waits
+`--enter-delay`, with its header fading in. How the old page leaves follows the kind of move (`getPageTransition`, from
+the map of modules): to another module, or into or out of a detail, it fades out quickly; to a page beside it in the
+same module it also slides aside while the new cards come from the other side (`--dashboard-page-leave-to` and
+`--dashboard-page-enter-from`), and below the desktop width, where the header shows the module's tabs, the header stands
+still and only the tab's marker slides (Tabs' `--tabs-marker-name`). Into a detail, the row or card of the tapped link
+grows into the detail's header, and its face or photo flies into the header's; out of it, the header shrinks into the
+row whose link opens that detail; when there is no such pair, both fade with their pages (usePageTransition says when).
+No list or page says anything about it: a row or card that opens a detail is a stretched link (an absolutely placed
+`::after` over a placed box) or the link itself, with at most one Avatar or Media. Nothing else is in the picture: the root has no picture of its
+own (`view-transition-name: none`) and the overlay lets taps through, so the menu and the bars can be tapped
+throughout. The tab bar at the bottom (on a phone and a tablet), with the page's buttons in its card or floating above
+it, and the toasts are named in their own stylesheets and held still above the leaving page; like the new page, they cannot be tapped while the transition runs, which ends at the latest
+when the new page is shown or after `UPDATE_TIMEOUT_MS` (usePageTransition), whichever comes first. There is no
+transition for a part of a detail (`&deel=`), a link in a dialog or a menu (the search, the notifications), the
+browser's back and forward, a full-screen tool, under "reduce motion" or without view transitions in the browser: the
+new page then appears at once with its wave. DashboardPage's own root has no box (`display: contents`), so it cannot be
+taken as a picture: its head is one, and of the page under it the panel, or beside a page of the same module what stands
+in the panel, so the white stays.
+A button that saves shows Button's spinner while it saves (`isPending`; a dialog's main button `isConfirmPending`),
+never a disabled look.
+A control's feedback (a press, a toggle, a popup opening and closing, a toast, the marker of the chosen item, a row that
+enters, leaves or moves) is built once, in the shared component that draws that control; a page adds none of its own.
+Movement uses only `opacity` and the transform properties (`transform`, `translate`, `scale`, `rotate`), never a
+property that moves other content, and stops under `prefers-reduced-motion`; movement made in JavaScript respects it
+too. A marker that CSS anchor positioning places on the chosen item (SegmentedControl, Tabs, the tab bar at the bottom in
+DashboardMenu) moves by its inset, which the anchor sets; it is absolutely placed, so it moves nothing else. For rows that leave or move, which CSS cannot
+animate, the owner allowed the small library `@formkit/auto-animate`, through one function, `animateListRows`
+(`src/lib`), on the element whose direct children are the rows, and on one level of a list only: the level whose rows
+come and go (in EventList the events of a month, or on a phone the days, not both), because each list it is on keeps
+measuring its rows. Besides fading and sliding the rows, it eases the list's own height while rows come and go,
+so what stands below follows instead of jumping.
+
+---
+
+**Next:** [7. Styling](?path=/docs/for-developers-7-styling--docs): the tools a stylesheet has, and the traps of nesting.

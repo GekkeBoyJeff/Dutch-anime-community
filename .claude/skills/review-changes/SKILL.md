@@ -1,6 +1,6 @@
 ---
 name: review-changes
-description: Reviews changes against the project's rules and code conventions — collects what changed (the working tree, or a branch against develop), has the architecture-reviewer agent judge how it is built as architect and lead developer, checks every finding, and fixes or reports them. Use before a change that adds or moves files, components, routes, rules, workflows or database objects is called done or committed, when the owner asks to review a change or a branch, or says review, nakijken, "klopt dit volgens de regels", "is dit de schoonste manier".
+description: Reviews changes against the project's rules and code conventions — collects what changed (the working tree, or a branch against develop), has the architecture-reviewer agent judge how it is built as architect and lead developer, checks every finding, and fixes or reports them. Use before a change across several subjects, to the rules, the workflows or the database is committed (not for a change within one subject), when the owner asks to review a change or a branch, or says review, nakijken, "klopt dit volgens de regels", "is dit de schoonste manier".
 argument-hint: "[branch, or what to review]"
 ---
 
@@ -31,4 +31,4 @@ The review judges how a change is built, never what it does: the behaviour and t
 4. **Act on what holds.** Fix the "must" and "should" findings that are plainly right. A judgement call, or anything
    that would change behaviour, goes to the owner: one question at a time, with your recommended choice.
 5. **Report:** the reviewer's verdict in one line, then per finding what was done (fixed, put to the owner, or dropped,
-   with the reason), and the checks run after the fixes (`npm run check`, with its output).
+   with the reason). `npm run check` runs once, just before the commit, not after every round of fixes.

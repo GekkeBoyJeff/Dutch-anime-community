@@ -1,6 +1,6 @@
 import './storyClock';
 import '@/design-system/globalStyles';
-import '@/materials/dashboard/dashboardStyles';
+import '@/design-system/dashboardStyles';
 
 import type { Decorator, Preview } from '@storybook/nextjs-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

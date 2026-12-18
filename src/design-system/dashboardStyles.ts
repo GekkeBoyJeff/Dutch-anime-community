@@ -5,7 +5,7 @@
 // The order: a component after the components it uses, so its own rules win over theirs. A new dashboard component
 // adds its stylesheet here, after what it uses. A screen of the site that a dashboard part shows is listed here too,
 // right before that part: its route imports it for the site, and this list for the dashboard.
-import '@/materials/dashboard/AnswerBars/AnswerBars.scss';
+import '@/modules/surveys/components/AnswerBars/AnswerBars.scss';
 import '@/materials/dashboard/Category/Category.scss';
 import '@/materials/dashboard/CopyLink/CopyLink.scss';
 import '@/materials/dashboard/Hint/Hint.scss';
@@ -17,7 +17,7 @@ import '@/materials/dashboard/DashboardPanel/DashboardPanel.scss';
 import '@/materials/dashboard/DashboardPage/DashboardPage.scss';
 import '@/materials/dashboard/DashboardMenu/DashboardMenu.scss';
 import '@/materials/dashboard/DashboardShell/DashboardShell.scss';
-import '@/materials/dashboard/DashboardSearch/DashboardSearch.scss';
+import '@/modules/dashboard/components/DashboardSearch/DashboardSearch.scss';
 import '@/materials/dashboard/DataTable/DataTable.scss';
 import '@/modules/events/components/EventList/EventList.scss';
 import '@/modules/messages/components/MessageList/MessageList.scss';

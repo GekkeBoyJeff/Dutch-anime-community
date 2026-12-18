@@ -12,7 +12,7 @@ section ends at the rule or the skill that holds the order of work and the check
 
 Look first whether it exists: search this Storybook (the field above the sidebar) and the folders of `src/materials`,
 the other subjects' folders too. Then place it by what it is and what it is about:
-[`placing-code.md`, "Before you create or move a file"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/placing-code.md#before-you-create-or-move-a-file).
+[`placing-code.md`, "Before you make something"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/placing-code.md#before-you-make-something).
 
 ## A basic or a component
 
@@ -22,7 +22,7 @@ is the component's header comment, and whatever does not fit it stays with the s
 - **Create** `src/materials/<tier>/<Name>/` with `<Name>.tsx` (the component and its `<Name>Props`), `<Name>.scss` and
   `<Name>.stories.tsx`; the tier is `basics`, `components`, `forms`, `structures`, or `dashboard` for a shape only the
   dashboard uses.
-- **Change** `src/design-system/globalStyles.ts`, or `src/materials/dashboard/dashboardStyles.ts` for a dashboard
+- **Change** `src/design-system/globalStyles.ts`, or `src/design-system/dashboardStyles.ts` for a dashboard
   shape: its stylesheet in the list.
 
 A story is data: its `args` are the component's props. From `Button.stories.tsx`:
@@ -103,7 +103,7 @@ EventTimeline: {
 ```
 
 The order of work and the checks:
-[`content-blocks.md`, "Adding a block"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/content-blocks.md#adding-a-block);
+[`content-blocks.md`, "One folder, one line"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/content-blocks.md#one-folder-one-line);
 the kinds of field an editor file can hold:
 [`src/modules/content/lib/blockEditor.ts`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/src/modules/content/lib/blockEditor.ts).
 
@@ -117,14 +117,14 @@ starts that build.
 ## A page in the dashboard
 
 - **Create** the route file `src/app/dashboard/<module>/<page>/page.tsx` (one line), the page component
-  `src/materials/dashboard/<subject>/<Name>Page/<Name>Page.tsx` with its story, and `<Name>Page.scss` only when it has
+  `src/modules/<subject>/pages/<Name>Page/<Name>Page.tsx` with its story, and `<Name>Page.scss` only when it has
   styles of its own.
-- **Change** the topic file in `src/data/<subject>/` (its loader, query and saves), the subject's url file
-  `src/lib/<subject>/build<Subject>Urls.ts` (its address), `MODULES` in `src/lib/dashboardModules.ts` (its place in the
+- **Change** the topic file in `src/modules/<subject>/data/` (its loader, query and saves), the subject's url file
+  `src/lib/urls/build<Subject>Urls.ts` (its address), `MODULES` in `src/lib/dashboardModules.ts` (its place in the
   menu, with its url from that file), `PAGE_PREFETCHES` in `src/modules/dashboard/data/pageQueries.ts` (its data fetched ahead), and
-  `src/materials/dashboard/dashboardStyles.ts` for a stylesheet.
+  `src/design-system/dashboardStyles.ts` for a stylesheet.
 
-"Meldingen" (`src/materials/dashboard/notifications/NotificationsPage/`) is the smallest page in this shape:
+"Meldingen" (`src/modules/notifications/pages/NotificationsPage/`) is the smallest page in this shape:
 
 ```tsx
 const NotificationsPage = () => {
@@ -169,7 +169,7 @@ the rules: [`dashboard-pages.md`](https://github.com/GekkeBoyJeff/Dutch-anime-co
 
 ## A data file with its query and save
 
-- **Create or change** `src/data/<subject>/<topic>.ts`, named after the noun its exports share (`notes.ts`,
+- **Create or change** `src/modules/<subject>/data/<topic>.ts`, named after the noun its exports share (`notes.ts`,
   `posts.ts`): the loader, its query and the saves on what it loads, in one file.
 
 From `src/modules/notifications/data/notifications.ts`, shortened:
@@ -207,7 +207,7 @@ export const useMarkNotificationsRead = () => useSave({
 
 The loader returns rows in the shape of the component that shows them (`NotificationListItem`), the key starts with the
 subject, and the save loads that key again. The rules:
-[`dashboard-pages.md`, "The files in `src/data`"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#the-files-in-srcdata);
+[`dashboard-pages.md`, "A data file"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#a-data-file);
 how the cache around it works: [4. Data and the cache](?path=/docs/for-developers-4-data-and-the-cache--docs).
 
 ## A table, with its RLS policies and test
