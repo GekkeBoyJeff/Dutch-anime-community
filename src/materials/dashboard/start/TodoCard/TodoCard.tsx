@@ -11,11 +11,11 @@ import { buildCountTag } from '@/lib/buildCountTag';
 import { buildPackingUrl } from '@/lib/events/buildEventUrls';
 import { countOwnPacking } from '@/lib/events/countOwnPacking';
 import { formatDate } from '@/lib/formatDates';
-import { buildOwnClaimUrl } from '@/lib/me/buildOwnUrls';
-import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
+import { buildOwnClaimUrl } from '@/lib/urls/buildOwnUrls';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
+import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
 
 export type TodoCardProps = {
 	// The con of the member's next shift, for "Meenemen voor zaterdag". Defaults to none: no coming shift.

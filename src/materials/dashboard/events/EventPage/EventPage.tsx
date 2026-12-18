@@ -12,10 +12,8 @@ import { useState } from 'react';
 import type { LoadedConEdition } from '@/data/events/conEdition';
 import { eventDetailsQuery, usePublishEvent } from '@/data/events/events';
 import type { EventDetails, EventRow, LoadedEvent } from '@/data/events/events';
-import { useMarkEventNotificationsRead } from '@/data/notifications/notifications';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
-import { buildConventionUrl } from '@/lib/cons/buildConsUrls';
 import { getModuleAccess, hasEditAccess } from '@/lib/dashboardModules';
 import { buildEditEventUrl, buildEventPageUrl, buildScannerUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import type { EventPart } from '@/lib/events/buildEventUrls';
@@ -24,6 +22,7 @@ import { formatEventPlace } from '@/lib/events/eventKinds';
 import { formatEventDateLine } from '@/lib/events/formatEventDateLine';
 import { formatDate, formatDaysWithMonth, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
+import { buildConventionUrl } from '@/lib/urls/buildConsUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
@@ -46,6 +45,7 @@ import type { SignUpSheet } from '@/materials/dashboard/events/SignUpCard/SignUp
 import SignupList from '@/materials/dashboard/events/SignupList/SignupList';
 import StaffTab from '@/materials/dashboard/events/StaffTab/StaffTab';
 import ConSurvey from '@/materials/dashboard/surveys/ConSurvey/ConSurvey';
+import { useMarkEventNotificationsRead } from '@/modules/notifications/data/notifications';
 
 // The parts &deel= can name; without one the page shows "Overzicht". A con has "Staff", "Rooster" and "Na afloop"
 // instead of "Aanmeldingen", and "Praktisch" when it is an edition of a convention. "Enquête" is no tab: it is the con's

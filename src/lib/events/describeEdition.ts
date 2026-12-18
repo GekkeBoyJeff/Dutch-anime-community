@@ -4,7 +4,6 @@
 // Use: const missing = findMissingParts(edition, hasConvention); const parts = buildEditionParts(edition, start);
 
 import type { ConDraft, EditionDraft, NewEditionStart } from '@/data/events/editionDraft';
-import { getEditionName } from '@/lib/cons/getEditionName';
 import type { NewEditionStep } from '@/lib/events/buildEventUrls';
 import { countBlocksInDay, hasConDayHours } from '@/lib/events/calculateConDay';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
@@ -18,6 +17,7 @@ import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/getFirstName';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import type { ProgrammePartDraft } from '@/materials/dashboard/events/EditionProgrammeStep/EditionProgrammeStep';
+import { getEditionName } from '@/modules/cons/lib/getEditionName';
 
 // The con as it is saved and published, which the steps then change; undefined for a draft and a new edition.
 export const getPublishedEvent = ({ saved }: NewEditionStart) => (saved?.event.status === 'published' ? saved.event : undefined);

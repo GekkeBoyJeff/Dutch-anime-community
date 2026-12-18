@@ -5,7 +5,6 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { getConventionLogoUrl } from '@/data/cons/conventionLogos';
 import { drawConventionPicture } from '@/data/events/conventionPicture';
 import { buildEventRow, getSavedText, getStoredAddress, insertEvent, loadEventDraftSource, saveWithPhoto, toEventDraft } from '@/data/events/eventDraft';
 import type { EventDraft } from '@/data/events/eventDraft';
@@ -13,12 +12,13 @@ import { buildProgrammeRow, toProgrammePartValue } from '@/data/events/programme
 import { getSupabase } from '@/data/supabase';
 import type { PickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
-import { getEditionName } from '@/lib/cons/getEditionName';
 import { getConDayHours } from '@/lib/events/calculateConDay';
 import { isSamePerson } from '@/lib/events/isSamePerson';
 import { getDutchMoment, parseDutchDateTime } from '@/lib/formatDates';
 import type { PickedStaff } from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog';
 import type { ProgrammePartDraft } from '@/materials/dashboard/events/EditionProgrammeStep/EditionProgrammeStep';
+import { getConventionLogoUrl } from '@/modules/cons/data/conventionLogos';
+import { getEditionName } from '@/modules/cons/lib/getEditionName';
 import type { Enums, Tables } from '@/types/database.types';
 
 // One day of a con while it is made or changed: its date, and its opening hours as the fields give them.

@@ -8,8 +8,8 @@ import type { Query, QueryClient } from '@tanstack/react-query';
 import type { PersistedClient, Persister, PersistQueryClientProviderProps } from '@tanstack/react-query-persist-client';
 import { createStore, del, get, set } from 'idb-keyval';
 
-import { getSession } from '@/data/me/session';
-import { viewerQuery } from '@/data/me/viewer';
+import { getSession } from '@/data/session';
+import { viewerQuery } from '@/data/viewer';
 
 // How long the copy lasts: an older one is thrown away instead of shown. The dashboard's cache keeps data no page shows
 // as long, so a page restored from the copy is still there when it is opened (createQueryClient).

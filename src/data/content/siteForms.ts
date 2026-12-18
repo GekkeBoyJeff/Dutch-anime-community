@@ -4,8 +4,8 @@
 
 import { getSupabase } from '@/data/supabase';
 import type { PageBlock } from '@/lib/content/pageVersion';
-import { listAddedQuestions } from '@/lib/messages/contactFormFields';
 import type { ContactFormContent } from '@/materials/contentBlocks/ContactForm/ContactForm';
+import { listAddedQuestions } from '@/modules/messages/lib/contactFormFields';
 
 // A contact form on a live page: its name, the page's own address ("/help-mee") and the labels of its added questions.
 export type SiteForm = {

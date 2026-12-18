@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/access/RolesPage/RolesPage';
+export { default } from '@/modules/access/pages/RolesPage/RolesPage';

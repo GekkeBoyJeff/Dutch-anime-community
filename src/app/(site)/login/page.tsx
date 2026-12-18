@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 
 import { loadPageFrame } from '@/data/content/livePage';
 import MediaText from '@/materials/contentBlocks/MediaText/MediaText';
-import SignIn from '@/materials/site/SignIn/SignIn';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
+import SignIn from '@/modules/me/components/SignIn/SignIn';
 
-import '@/materials/site/SignIn/SignIn.scss';
+import '@/modules/me/components/SignIn/SignIn.scss';
 
 // "Inloggen", at /login/: signing in with Discord beside the empty member card, then "Tot zo op Discord." for whoever
 // is not a member yet. The dashboard sends you here when you are not signed in, with ?terug= to come back.

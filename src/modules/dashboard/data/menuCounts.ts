@@ -11,8 +11,8 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { getSupabase } from '@/data/supabase';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
-import { FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/messages/buildMessageUrls';
-import { CLAIMS_URL } from '@/lib/money/buildMoneyUrls';
+import { FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/urls/buildMessageUrls';
+import { CLAIMS_URL } from '@/lib/urls/buildMoneyUrls';
 
 // The count of one page.
 type MenuCount = {

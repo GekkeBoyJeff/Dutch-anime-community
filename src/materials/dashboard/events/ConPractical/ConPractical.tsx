@@ -5,25 +5,25 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { downloadConventionDocument, openConventionDocument } from '@/data/cons/documents';
-import { editionPracticalQuery } from '@/data/cons/practicalParts';
-import type { LoadedEditionPractical } from '@/data/cons/practicalParts';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { buildConventionUrl } from '@/lib/cons/buildConsUrls';
-import { formatPracticalChange } from '@/lib/cons/formatPracticalChange';
-import { STAFF_TAG } from '@/lib/cons/staffTag';
 import type { Access } from '@/lib/dashboardModules';
 import { formatFileSize } from '@/lib/formatFileSize';
+import { buildConventionUrl } from '@/lib/urls/buildConsUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import ConventionPractical from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
 import FileList from '@/materials/dashboard/FileList/FileList';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
+import ConventionPractical from '@/modules/cons/components/ConventionPractical/ConventionPractical';
+import { downloadConventionDocument, openConventionDocument } from '@/modules/cons/data/documents';
+import type { LoadedEditionPractical } from '@/modules/cons/data/practicalParts';
+import { editionPracticalQuery } from '@/modules/cons/data/practicalParts';
+import { formatPracticalChange } from '@/modules/cons/lib/formatPracticalChange';
+import { STAFF_TAG } from '@/modules/cons/lib/staffTag';
 
 export type ConPracticalProps = {
 	// The con under Evenementen, whose files for the staff show.

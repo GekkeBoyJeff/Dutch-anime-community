@@ -21,7 +21,6 @@ import { EMPTY_EVENT_DRAFT } from '@/data/events/eventDraft';
 import { useDashboard } from '@/hooks/useDashboard';
 import { classNames } from '@/lib/classNames';
 import { combineQueries } from '@/lib/combineQueries';
-import { buildConventionUrl } from '@/lib/cons/buildConsUrls';
 import { buildEventPageUrl, buildNewEditionUrl, DRAFT_EVENTS_URL, NEW_EDITION_URL } from '@/lib/events/buildEventUrls';
 import type { NewEditionStep } from '@/lib/events/buildEventUrls';
 import { buildStepSub, findMissingParts, findPackingToCopy, getPublishedEvent } from '@/lib/events/describeEdition';
@@ -31,6 +30,7 @@ import { getChangeEventHeader } from '@/lib/events/getChangeEventHeader';
 import { moveProgramme, pickConDays } from '@/lib/events/planConDays';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
+import { buildConventionUrl } from '@/lib/urls/buildConsUrls';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -39,7 +39,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
-import ConventionPicker from '@/materials/dashboard/cons/ConventionPicker/ConventionPicker';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -49,6 +48,7 @@ import EditionNameStep from '@/materials/dashboard/events/EditionNameStep/Editio
 import EditionProgrammeStep from '@/materials/dashboard/events/EditionProgrammeStep/EditionProgrammeStep';
 import EditionRosterStep from '@/materials/dashboard/events/EditionRosterStep/EditionRosterStep';
 import EditionStaffStep from '@/materials/dashboard/events/EditionStaffStep/EditionStaffStep';
+import ConventionPicker from '@/modules/cons/components/ConventionPicker/ConventionPicker';
 import type { Enums } from '@/types/database.types';
 
 // The steps, in their order, each with its value of ?stap= in the address.

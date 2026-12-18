@@ -7,7 +7,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import { MONEY_PEOPLE } from '@/materials/dashboard/money/CostsPage/CostsPage.stories';
+import { MONEY_PEOPLE } from '@/modules/money/pages/CostsPage/CostsPage.stories';
 
 import SitePagesPage from './SitePagesPage';
 

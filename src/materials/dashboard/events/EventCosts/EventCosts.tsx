@@ -8,20 +8,20 @@ import { useState } from 'react';
 import type { LoadedEventCostsTab } from '@/data/events/eventCosts';
 import { eventCostsTabQuery } from '@/data/events/eventCosts';
 import type { LoadedEvent } from '@/data/events/events';
-import { toClaimRow } from '@/data/money/claims';
-import type { CostRow } from '@/data/money/costs';
-import { toCostRow, useRemoveCost, useSaveCost } from '@/data/money/costs';
 import { formatEuros } from '@/lib/formatEuros';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import CostDrawer from '@/materials/dashboard/money/CostDrawer/CostDrawer';
-import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
-import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
+import CostDrawer from '@/modules/money/components/CostDrawer/CostDrawer';
+import MoneyList from '@/modules/money/components/MoneyList/MoneyList';
+import type { MoneyListRow } from '@/modules/money/components/MoneyList/MoneyList';
+import { toClaimRow } from '@/modules/money/data/claims';
+import { toCostRow, useRemoveCost, useSaveCost } from '@/modules/money/data/costs';
+import type { CostRow } from '@/modules/money/data/costs';
 
 export type EventCostsProps = {
 	// The event whose costs these are.

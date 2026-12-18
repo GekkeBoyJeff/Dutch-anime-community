@@ -14,11 +14,6 @@
 
 import type { QueryClient } from '@tanstack/react-query';
 
-import { auditLogQuery } from '@/data/access/auditLog';
-import { internalRolesQuery } from '@/data/access/internalRoles';
-import { roleQuery, rolesQuery } from '@/data/access/roles';
-import { mailOrganisationsQuery } from '@/data/cons/contacts';
-import { conventionQuery, conventionsQuery } from '@/data/cons/conventions';
 import { mediaWithEventsQuery } from '@/data/content/media';
 import { postQuery, postsQuery } from '@/data/content/posts';
 import { sitePagesQuery } from '@/data/content/sitePages';
@@ -28,28 +23,33 @@ import { eventDraftQuery } from '@/data/events/eventDraft';
 import { eventDetailsQuery, eventsQuery } from '@/data/events/events';
 import { badgeScanQuery } from '@/data/events/scan';
 import { undatedDraftsQuery } from '@/data/events/undatedDrafts';
-import { ownBadgesQuery } from '@/data/me/ownBadges';
-import { ownCardQuery } from '@/data/me/ownCard';
-import { claimFormQuery, ownClaimQuery, ownClaimsQuery } from '@/data/me/ownClaims';
-import { ownDetailsQuery } from '@/data/me/ownDetails';
-import { pushChoicesQuery } from '@/data/me/push';
-import type { OwnMember } from '@/data/me/viewer';
-import { closingsQuery } from '@/data/messages/closings';
-import { formsQuery } from '@/data/messages/forms';
-import { mailQuery } from '@/data/messages/mail';
-import { mailboxesQuery } from '@/data/messages/mailboxes';
-import { claimQuery, claimsQuery } from '@/data/money/claims';
-import { moneyEventCostsQuery } from '@/data/money/costsOfYear';
-import { incomesQuery } from '@/data/money/incomes';
-import { moneyEventsQuery } from '@/data/money/moneyEvents';
-import { notificationsQuery } from '@/data/notifications/notifications';
 import { questionAnswersQuery, surveyQuery, surveyResultsQuery, surveysQuery } from '@/data/surveys/surveys';
+import type { OwnMember } from '@/data/viewer';
 import { isClosedToViewer, type ViewerMap } from '@/lib/dashboardModules';
 import { readSurveyFilters } from '@/lib/surveys/buildSurveyUrls';
+import { auditLogQuery } from '@/modules/access/data/auditLog';
+import { internalRolesQuery } from '@/modules/access/data/internalRoleHolders';
+import { roleQuery, rolesQuery } from '@/modules/access/data/roles';
+import { mailOrganisationsQuery } from '@/modules/cons/data/contacts';
+import { conventionQuery, conventionsQuery } from '@/modules/cons/data/conventions';
+import { ownBadgesQuery } from '@/modules/me/data/ownBadges';
+import { ownCardQuery } from '@/modules/me/data/ownCard';
+import { claimFormQuery, ownClaimQuery, ownClaimsQuery } from '@/modules/me/data/ownClaims';
+import { ownDetailsQuery } from '@/modules/me/data/ownDetails';
+import { pushChoicesQuery } from '@/modules/me/data/push';
 import { bansQuery } from '@/modules/members/data/bans';
 import { dossierQuery } from '@/modules/members/data/dossier';
 import { logQuery } from '@/modules/members/data/log';
 import { memberCountsQuery } from '@/modules/members/data/members';
+import { closingsQuery } from '@/modules/messages/data/closings';
+import { formsQuery } from '@/modules/messages/data/forms';
+import { mailQuery } from '@/modules/messages/data/mail';
+import { mailboxesQuery } from '@/modules/messages/data/mailboxes';
+import { claimQuery, claimsQuery } from '@/modules/money/data/claims';
+import { moneyEventCostsQuery } from '@/modules/money/data/costsOfYear';
+import { incomesQuery } from '@/modules/money/data/incomes';
+import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
+import { notificationsQuery } from '@/modules/notifications/data/notifications';
 
 // Fetches a page's query ahead into the cache, from the address's search parameters and the signed-in member.
 // prefetchQuery loads nothing while the cached data is still fresh.

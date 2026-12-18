@@ -8,12 +8,6 @@ import { useQuery } from '@tanstack/react-query';
 
 import type { LoadedEvent } from '@/data/events/events';
 import { hostedProgrammeQuery } from '@/data/events/programme';
-import { ownClaimsQuery } from '@/data/me/ownClaims';
-import { formsQuery } from '@/data/messages/forms';
-import type { FormMessage } from '@/data/messages/forms';
-import { claimsQuery } from '@/data/money/claims';
-import type { ClaimRow, MoneyClaim } from '@/data/money/claims';
-import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { membersWishQuery } from '@/data/surveys/surveys';
 import type { MembersWish } from '@/data/surveys/surveys';
 import { combineQueries } from '@/lib/combineQueries';
@@ -21,7 +15,13 @@ import type { CombinedQuery } from '@/lib/combineQueries';
 import { formatTimeOfDay } from '@/lib/formatDates';
 import { isPaidLately } from '@/lib/start/isPaidLately';
 import type { ClaimToPay, LeadersAccess, NewForm, OwnThing } from '@/materials/dashboard/start/LeadersStart/LeadersStart';
+import { ownClaimsQuery } from '@/modules/me/data/ownClaims';
 import { memberNumbersQuery } from '@/modules/members/data/members';
+import type { FormMessage } from '@/modules/messages/data/forms';
+import { formsQuery } from '@/modules/messages/data/forms';
+import type { ClaimRow, MoneyClaim } from '@/modules/money/data/claims';
+import { claimsQuery } from '@/modules/money/data/claims';
+import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
 
 export type LeadersStartData = {
 	// "Leden": members in the server, and how many joined this month.

@@ -7,8 +7,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import { CONS_PEOPLE, CONVENTIONS } from '@/materials/dashboard/cons/ConsPage/ConsPage.stories';
-import { DOCUMENTS, PRACTICAL_PARTS } from '@/materials/dashboard/cons/ConventionPage/ConventionPage.stories';
+import { CONS_PEOPLE, CONVENTIONS } from '@/modules/cons/pages/ConsPage/ConsPage.stories';
+import { DOCUMENTS, PRACTICAL_PARTS } from '@/modules/cons/pages/ConventionPage/ConventionPage.stories';
 
 import ConPractical from './ConPractical';
 

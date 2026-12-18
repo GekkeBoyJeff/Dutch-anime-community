@@ -9,7 +9,6 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { HttpResponse } from 'msw/http';
 
 import type { LeadersStartData } from '@/data/start/leadersStart';
-import { APPROVED_CLAIM, OWN_OPEN_CLAIM } from '@/materials/dashboard/money/ClaimsPage/ClaimsPage.stories';
 import { CON_EVENT, CON_TODAY, OWN_SHIFT } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 import {
 	CHOICE_QUESTION,
@@ -17,6 +16,7 @@ import {
 	OPEN_QUESTION,
 	SURVEY,
 } from '@/materials/dashboard/surveys/SurveyPage/SurveyPage.stories';
+import { APPROVED_CLAIM, OWN_OPEN_CLAIM } from '@/modules/money/pages/ClaimsPage/ClaimsPage.stories';
 
 import LeadersStart from './LeadersStart';
 import type { NewForm } from './LeadersStart';

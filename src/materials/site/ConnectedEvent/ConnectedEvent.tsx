@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 
 import { useWhoGoes } from '@/data/events/useWhoGoes';
 import type { WhoGoes } from '@/data/events/whoGoes';
-import { getSession } from '@/data/me/session';
+import { getSession } from '@/data/session';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
 import type { EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';

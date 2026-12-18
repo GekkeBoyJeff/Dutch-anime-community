@@ -1,16 +1,16 @@
 // What an event cost, on its "Kosten" tab and in "Na afloop", in the shapes Geld's rows take. The event team reads the
 // costs (RLS) and the claims through event_claims(), which leaves out the account number and the rejected claims; it
-// may not read the claims or the members themselves. Changing a cost stays with Geld (src/data/money/costs.ts).
+// may not read the claims or the members themselves. Changing a cost stays with Geld (src/modules/money/data/costs.ts).
 
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
 import type { EventRow } from '@/data/events/events';
-import type { ClaimSummary } from '@/data/money/claims';
-import type { CostRow } from '@/data/money/costs';
-import { moneyEventsQuery } from '@/data/money/moneyEvents';
-import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { getSupabase } from '@/data/supabase';
+import type { ClaimSummary } from '@/modules/money/data/claims';
+import type { CostRow } from '@/modules/money/data/costs';
+import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
+import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 
 export type EventCosts = {
 	costs: CostRow[];

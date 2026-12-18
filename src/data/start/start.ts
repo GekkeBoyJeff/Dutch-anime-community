@@ -10,14 +10,10 @@ import type { LoadedConEdition } from '@/data/events/conEdition';
 import { eventsQuery } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { todayScansQuery } from '@/data/events/scan';
-import { ownBadgesQuery } from '@/data/me/ownBadges';
-import { ownCardQuery } from '@/data/me/ownCard';
-import { ownClaimsQuery } from '@/data/me/ownClaims';
-import type { OwnMember } from '@/data/me/viewer';
-import type { ClaimRow } from '@/data/money/claims';
 import { useLeadersStart } from '@/data/start/leadersStart';
 import type { LeadersStartData } from '@/data/start/leadersStart';
 import { getSupabase } from '@/data/supabase';
+import type { OwnMember } from '@/data/viewer';
 import { combineQueries } from '@/lib/combineQueries';
 import type { ModuleKey } from '@/lib/dashboardModules';
 import { findConDayOn } from '@/lib/events/calculateConDay';
@@ -25,6 +21,10 @@ import { isPaidLately } from '@/lib/start/isPaidLately';
 import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
 import type { ConToday } from '@/materials/dashboard/start/ConDayNumbers/ConDayNumbers';
 import type { LeadersAccess } from '@/materials/dashboard/start/LeadersStart/LeadersStart';
+import { ownBadgesQuery } from '@/modules/me/data/ownBadges';
+import { ownCardQuery } from '@/modules/me/data/ownCard';
+import { ownClaimsQuery } from '@/modules/me/data/ownClaims';
+import type { ClaimRow } from '@/modules/money/data/claims';
 
 const DAY = 24 * 60 * 60 * 1000;
 

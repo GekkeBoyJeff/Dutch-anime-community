@@ -69,7 +69,7 @@ import '@/materials/forms/FieldWithButton/FieldWithButton.scss';
 // Components: pieces built from basics.
 import '@/materials/components/Accordion/Accordion.scss';
 import '@/modules/members/components/MemberCard/MemberCard.scss';
-import '@/materials/components/AmountPicker/AmountPicker.scss';
+import '@/modules/money/components/AmountPicker/AmountPicker.scss';
 import '@/materials/components/AnnouncementBar/AnnouncementBar.scss';
 import '@/materials/components/AvatarStack/AvatarStack.scss';
 import '@/materials/components/Card/Card.scss';

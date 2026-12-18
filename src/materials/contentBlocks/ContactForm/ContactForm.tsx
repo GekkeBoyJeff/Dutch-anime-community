@@ -7,8 +7,6 @@
 
 import { useRef, useState } from 'react';
 
-import { submitFormMessage } from '@/data/messages/contactForm';
-import { isOwnFormField } from '@/lib/messages/contactFormFields';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -28,6 +26,8 @@ import Select from '@/materials/forms/Select/Select';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import { submitFormMessage } from '@/modules/messages/data/contactForm';
+import { isOwnFormField } from '@/modules/messages/lib/contactFormFields';
 import type { Database } from '@/types/database.types';
 
 // One field of the contact form.

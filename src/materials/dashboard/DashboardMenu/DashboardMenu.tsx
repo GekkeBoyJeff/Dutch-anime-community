@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { classNames } from '@/lib/classNames';
 import { DASHBOARD_URL, findPlace, getPagePath } from '@/lib/dashboardModules';
 import type { DashboardLink, DashboardModule, ModulePage, DashboardPlace } from '@/lib/dashboardModules';
-import { NOTIFICATIONS_URL } from '@/lib/notifications/buildNotificationUrls';
+import { NOTIFICATIONS_URL } from '@/lib/urls/buildNotificationUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';

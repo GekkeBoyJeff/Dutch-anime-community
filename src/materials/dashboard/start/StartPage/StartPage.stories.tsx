@@ -15,9 +15,6 @@ import { http, HttpResponse } from 'msw/http';
 import type { LoadedConEdition } from '@/data/events/conEdition';
 import { getDutchDay } from '@/lib/formatDates';
 import { buildConAnswers, EVENTS, SIGNUPS } from '@/materials/dashboard/events/EventPage/EventPage.stories';
-import { BADGES, NEXT_CON } from '@/materials/dashboard/me/BadgeStamps/BadgeStamps.stories';
-import { countScans, OWN_MEMBER } from '@/materials/dashboard/me/OwnOverviewPage/OwnOverviewPage.stories';
-import { MONEY_PEOPLE } from '@/materials/dashboard/money/CostsPage/CostsPage.stories';
 import { CON_EVENT, CON_TODAY, TODAY_DAY } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 import {
 	answerCount,
@@ -25,6 +22,9 @@ import {
 	MEMBER_NUMBERS,
 	NEW_FORM_ROW,
 } from '@/materials/dashboard/start/LeadersStart/LeadersStart.stories';
+import { BADGES, NEXT_CON } from '@/modules/me/components/BadgeStamps/BadgeStamps.stories';
+import { countScans, OWN_MEMBER } from '@/modules/me/pages/OwnOverviewPage/OwnOverviewPage.stories';
+import { MONEY_PEOPLE } from '@/modules/money/pages/CostsPage/CostsPage.stories';
 
 import StartPage from './StartPage';
 

@@ -12,9 +12,9 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { getNextDay } from '@/lib/events/calculateConDay';
-import { CONS_PEOPLE, CONVENTIONS } from '@/materials/dashboard/cons/ConsPage/ConsPage.stories';
 import { EVENT_ANSWERS } from '@/materials/dashboard/events/EventPage/EventPage.stories';
 import { CON_EVENT, CON_TODAY } from '@/materials/dashboard/start/ConDay/ConDay.stories';
+import { CONS_PEOPLE, CONVENTIONS } from '@/modules/cons/pages/ConsPage/ConsPage.stories';
 
 import NewEditionPage from './NewEditionPage';
 

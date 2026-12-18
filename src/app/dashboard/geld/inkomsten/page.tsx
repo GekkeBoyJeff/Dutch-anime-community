@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/money/IncomesPage/IncomesPage';
+export { default } from '@/modules/money/pages/IncomesPage/IncomesPage';

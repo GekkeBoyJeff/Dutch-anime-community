@@ -4,8 +4,6 @@
 // rest of its first screen (useLeadersStart) and passes it in as `data`.
 
 import type { LoadedEvent } from '@/data/events/events';
-import type { ClaimRow } from '@/data/money/claims';
-import type { MoneyPerson } from '@/data/money/moneyPeople';
 import type { LeadersStartData } from '@/data/start/leadersStart';
 import type { MembersWish } from '@/data/surveys/surveys';
 import { useDashboard } from '@/hooks/useDashboard';
@@ -13,15 +11,12 @@ import { buildEventPageUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { formatCount } from '@/lib/formatCount';
 import { formatDate, formatDateTitle, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import { OWN_CLAIMS_URL } from '@/lib/me/buildOwnUrls';
-import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
-import { TOPICS } from '@/lib/messages/messageTopics';
-import type { MessageTopic } from '@/lib/messages/messageTopics';
-import { CLAIMS_URL } from '@/lib/money/buildMoneyUrls';
-import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import { buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import { formatAnswerCount } from '@/lib/surveys/formatAnswerCount';
 import { MEMBERS_URL } from '@/lib/urls/buildMemberUrls';
+import { FORMS_URL } from '@/lib/urls/buildMessageUrls';
+import { CLAIMS_URL } from '@/lib/urls/buildMoneyUrls';
+import { OWN_CLAIMS_URL } from '@/lib/urls/buildOwnUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -33,6 +28,11 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
 import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 import type { UpcomingShift } from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
+import type { MessageTopic } from '@/modules/messages/lib/messageTopics';
+import { TOPICS } from '@/modules/messages/lib/messageTopics';
+import type { ClaimRow } from '@/modules/money/data/claims';
+import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
+import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
 
 // How many rows the lists on "Start" show; the rest is one click away.
 const LIST_LENGTH = 3;

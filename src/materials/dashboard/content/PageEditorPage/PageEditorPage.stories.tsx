@@ -12,7 +12,7 @@ import { http, HttpResponse } from 'msw/http';
 import { DRAFT_BLOCKS, HEADER_BLOCK, HOME_FOOTER, HOME_NAVIGATION, LIVE_BLOCKS } from '@/materials/dashboard/content/BlockList/BlockList.stories';
 import { MEDIA } from '@/materials/dashboard/content/MediaPage/MediaPage.stories';
 import { ABOUT_PAGE, LIVE_PARTS, PAGES } from '@/materials/dashboard/content/SitePagesPage/SitePagesPage.stories';
-import { MONEY_PEOPLE } from '@/materials/dashboard/money/CostsPage/CostsPage.stories';
+import { MONEY_PEOPLE } from '@/modules/money/pages/CostsPage/CostsPage.stories';
 import type { Tables } from '@/types/database.types';
 
 import PageEditorPage from './PageEditorPage';

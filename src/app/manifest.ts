@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
-import { OWN_CARD_URL } from '@/lib/me/buildOwnUrls';
+import { OWN_CARD_URL } from '@/lib/urls/buildOwnUrls';
 
 // The web app manifest, at /manifest.webmanifest: what a phone or computer needs to install the site and the dashboard
 // as one app, and the shortcuts that holding down or right-clicking the app's icon shows. Next.js links it from every

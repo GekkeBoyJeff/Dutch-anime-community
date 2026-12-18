@@ -1,3 +1,3 @@
-import '@/materials/site/AccountDeletedPage/AccountDeletedPage.scss';
+import '@/modules/me/pages/AccountDeletedPage/AccountDeletedPage.scss';
 
-export { default } from '@/materials/site/AccountDeletedPage/AccountDeletedPage';
+export { default } from '@/modules/me/pages/AccountDeletedPage/AccountDeletedPage';

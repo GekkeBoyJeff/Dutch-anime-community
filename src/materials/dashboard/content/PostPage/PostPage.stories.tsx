@@ -11,8 +11,8 @@ import { http, HttpResponse } from 'msw/http';
 import { EVENT_CHOICES } from '@/materials/dashboard/content/BlockEventField/BlockEventField.stories';
 import { MEDIA } from '@/materials/dashboard/content/MediaPage/MediaPage.stories';
 import { buildConAnswers } from '@/materials/dashboard/events/EventPage/EventPage.stories';
-import { MONEY_PEOPLE } from '@/materials/dashboard/money/CostsPage/CostsPage.stories';
 import { CON_EVENT, CON_TODAY } from '@/materials/dashboard/start/ConDay/ConDay.stories';
+import { MONEY_PEOPLE } from '@/modules/money/pages/CostsPage/CostsPage.stories';
 import type { Tables } from '@/types/database.types';
 
 import PostPage from './PostPage';
