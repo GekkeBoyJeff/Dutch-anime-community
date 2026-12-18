@@ -2,9 +2,10 @@
 // fading out, or sliding aside on the way to a page beside it in the same module, while the new page is already
 // there underneath and enters with its wave (DashboardPage.scss). Into a detail, the row or card that was tapped grows
 // into the detail's header, its face or photo into the header's; out of it, the header shrinks back into that row when
-// the list shows it. The dashboard's layout makes the function (useCreatePageTransition) and hands it to the links
-// through PageTransitionContext; Interactive calls it when Next.js is about to navigate and the leave guard
-// (useLeaveGuard) lets the move go.
+// the list shows it. Every new page starts at its top, unless the link that opened it keeps the scroll position. The
+// dashboard's layout makes the function (useCreatePageTransition) and hands it to the links through
+// PageTransitionContext; Interactive calls it when Next.js is about to navigate and the leave guard (useLeaveGuard)
+// lets the move go.
 // Why: only the page moves, and how it moves says where you went: to another module, to a page beside this one, or
 // into a detail and back, where the row you tapped and the detail you see are one thing. The menu and the bars are
 // never part of the picture, so they can be tapped throughout, and the new page is the real page, not a picture of
@@ -68,9 +69,8 @@ const isTransitionShown = (kind: PageTransition, link: HTMLElement): boolean => 
 };
 
 // The part of an element of the page that the frame's main shows, as the clip of the element's picture when it leaves.
-// A picture is never cut off by a parent that scrolls, so on a phone and a tablet, where the main scrolls, the whole
-// page would show over the bar at the top and below the screen. On a desktop the window scrolls, and the clip only
-// follows the main's edges.
+// A picture is never cut off by a parent that scrolls, so without it the whole page, which scrolls inside the main,
+// would show over the bar at the top on a phone and a tablet, and above and below the screen.
 const getClipInMain = (element: Element, main: Element): string => {
 	const elementBox = element.getBoundingClientRect();
 	const mainBox = main.getBoundingClientRect();
@@ -79,13 +79,16 @@ const getClipInMain = (element: Element, main: Element): string => {
 };
 
 // Gets the page on screen ready for its picture, and its part on the page colour (its header, and under a 'hero' header
-// what the page puts there, above its white panel), which leaves as a picture of its own. The kind stays on <html>
-// until the next navigation, because the new page's wave reads it, and taking it off while the wave still runs would
-// make the wave jump. The phase "old" names the page for the picture that leaves; the update turns it into "new" once
-// the picture is taken.
+// what the page puts there, above its white panel), which leaves as a picture of its own. To a page beside it in the
+// same module only what the white panel holds leaves, as the panel stays where it is; on any other move the panel
+// leaves with it, since the new page's header, of another height, puts its panel higher or lower (DashboardPage.scss).
+// The kind stays on <html> until the next navigation, because the new page's wave reads it, and taking it off while
+// the wave still runs would make the wave jump. The phase "old" names the page for the picture that leaves; the update
+// turns it into "new" once the picture is taken.
 const markOldPage = (kind: PageTransition) => {
 	const root = document.documentElement;
-	const page = document.querySelector('.dashboard-page-body');
+	const isBeside = kind === 'forward' || kind === 'back';
+	const page = document.querySelector(isBeside ? '.dashboard-page-body' : '.dashboard-page > .dashboard-panel');
 	const head = document.querySelector('.dashboard-page-head');
 	const main = page?.closest('.dashboard-shell-main');
 
@@ -118,8 +121,8 @@ const getLinkBox = (link: HTMLElement): HTMLElement => {
 	return box ?? link;
 };
 
-// Whether a box shows whole, inside the window and inside the frame's main, which scrolls on a phone and a tablet. Its
-// picture is never cut off by the main, so a box scrolled partly out of it would show over the bar at the top.
+// Whether a box shows whole, inside the window and inside the frame's main, which scrolls. Its picture is never cut off
+// by the main, so a box scrolled partly out of it would show over the bar at the top.
 const isShownWhole = (box: HTMLElement): boolean => {
 	const main = box.closest('.dashboard-shell-main');
 
@@ -262,6 +265,10 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 	// The newest transition: only it takes its attributes off <html> when it ends, as a quick second click may already
 	// have started the next one.
 	const currentTransition = useRef<ViewTransition>(undefined);
+	// Whether the link that started the move under way keeps the scroll position (Interactive's isScrollKept), so the
+	// new page does not start at its top. A move no link started (a page that sends you on after a save, the browser's
+	// back and forward) starts at the top.
+	const isMoveScrollKept = useRef(false);
 
 	// The update of a transition, which the browser calls once it has the picture of the old page, and until whose
 	// promise resolves it keeps the screen as it is. Next.js navigates only now, so the new page can never be drawn
@@ -300,6 +307,8 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 	}), [router]);
 
 	const startPageTransition = useCallback<StartPageTransition>((url, link, isScrollKept) => {
+		isMoveScrollKept.current = isScrollKept;
+
 		const from = new URL(window.location.href);
 		const to = new URL(url, from);
 		const kind = map ? getPageTransition([...map.modules, map.ownModule], from, to) : 'none';
@@ -335,10 +344,18 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 		return true;
 	}, [map, showNewPage]);
 
-	// A transition that waits for the new page goes on. After a navigation that no transition started (the browser's
-	// back button, the search, a page that sends you on after a save), the new page enters as it always does, so the kind
-	// of an earlier move goes.
+	// The new page starts at the top of the frame's main, which scrolls, unless its link kept the scroll position: Next.js
+	// scrolls only the window and an element it finds in view, and so leaves the main where the page before it was. A
+	// transition that waits for the new page goes on. After a navigation that no transition started (the browser's back
+	// button, the search, a page that sends you on after a save), the new page enters as it always does, so the kind of
+	// an earlier move goes.
 	const finishPageUpdate = useCallback(() => {
+		if (!isMoveScrollKept.current) {
+			document.querySelector('.dashboard-shell-main')?.scrollTo({ top: 0 });
+		}
+
+		isMoveScrollKept.current = false;
+
 		if (resolvePendingUpdate.current) {
 			resolvePendingUpdate.current();
 			return;

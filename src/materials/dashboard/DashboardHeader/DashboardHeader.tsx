@@ -1,8 +1,8 @@
 'use client';
 
 // DashboardHeader is the same header on every page of the dashboard, so it always says where you are: on the page
-// colour above the page's white panel, with gold dots and DAC's logo faint behind it at the right, the breadcrumb (with
-// a way back on a detail), then the title large and heavy with its facts, the actions, a search over the page and the
+// colour above the page's white panel (where the frame draws gold dots and DAC's logo faint behind it at the right),
+// the breadcrumb (with a way back on a detail), then the title large and heavy with its facts, the actions, a search over the page and the
 // tabs of a detail. It reads the same modules and path as DashboardMenu (through findPlace), so the two can never say
 // different things. Below the desktop width it puts its buttons in the tab bar at the bottom instead (useTabBarSlot). A
 // page that opens with a name or a greeting has no breadcrumb and its buttons under its title, and a page whose content
@@ -212,24 +212,6 @@ const HeaderTrail = ({
 	</div>
 );
 
-// The field of gold dots and DAC's logo, faint, behind every header at the right.
-const HeaderArt = () => (
-	<div className="dashboard-header-art">
-		<Media
-			variant="plain"
-			src="/media/dac-logo-cutout.svg"
-			alt=""
-			size={{
-				default: 280,
-				tablet: 320,
-				desktop: 420,
-			}}
-			ratio="1by1"
-			mode="fit"
-		/>
-	</div>
-);
-
 type HeroHeaderProps = {
 	// The title: the member's name, or a greeting.
 	title?: string;
@@ -247,7 +229,6 @@ const HeroHeader = ({
 	actions,
 }: HeroHeaderProps) => (
 	<header className="dashboard-header is-hero">
-		<HeaderArt />
 		<Title
 			text={title}
 			size="headline"
@@ -391,7 +372,6 @@ const DashboardHeader = ({
 	if (variant === 'breadcrumb') {
 		return (
 			<header className="dashboard-header">
-				<HeaderArt />
 				{trail.length > 0 && (
 					<HeaderTrail
 						items={trail}
@@ -418,7 +398,6 @@ const DashboardHeader = ({
 				titleActions.length > 0 && 'has-title-actions',
 			)}
 		>
-			<HeaderArt />
 			{trail.length > 0 && (
 				<HeaderTrail
 					items={trail}
