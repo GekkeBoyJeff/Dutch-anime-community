@@ -2,9 +2,11 @@
 
 // Modal is a dialog over the page for a decision that needs a second look: a title, a line that says what happens
 // next, what the page puts in it, and two buttons, sometimes a third way out between them, or none when what it holds
-// acts by itself; on a phone a sheet from the bottom. A dialog about one person shows their face above the title, with
-// the head centred. As a drawer (`isDrawer`) it is a panel from the right instead, for a form you fill without leaving
-// the list behind it.
+// acts by itself; on a phone a sheet from the bottom, its buttons stacked with the main one on top and the way back at
+// the bottom. A dialog with a cancel button has no cross: the cancel button, Escape and a click beside it close it; one
+// without has its cross, on a phone too. A dialog about one person shows their face above the title, with the head centred. As a
+// drawer (`isDrawer`) it is a panel from the right instead, for a form you fill without leaving the list behind it,
+// and it keeps its cross.
 
 // 'use client' makes this component also run in the browser: Base UI keeps whether the dialog is open in React state,
 // and the component reads the screen's width there.
@@ -50,7 +52,7 @@ export type ModalProps = {
 	// false.
 	isDrawer?: boolean;
 	// The text of the main button ("Publiceren", "Verwijderen"). Defaults to none: what the dialog holds acts by itself
-	// (a "Tellen" on each row), so it has no buttons of its own and closes with its cross.
+	// (a "Tellen" on each row), so it has no buttons of its own and closes with its cross. On a phone it stands on top.
 	confirmLabel?: string;
 	// An icon after the text of the main button, such as a paper plane on "Versturen".
 	confirmIcon?: IconName;
@@ -59,11 +61,12 @@ export type ModalProps = {
 	isConfirmDisabled?: boolean;
 	// Shows a spinner on the main button while its save runs, so it cannot be pressed twice. Defaults to false.
 	isConfirmPending?: boolean;
-	// The text of the button that closes the dialog without doing anything. Defaults to 'Annuleren'. Empty for a
-	// dialog whose main button is the only way on, such as "Terug naar bewerken".
+	// The text of the button that closes the dialog without doing anything, which takes the place of the cross.
+	// Defaults to 'Annuleren'. Empty for a dialog whose main button is the only way on, such as "Terug naar bewerken":
+	// that one keeps its cross. On a phone it stands at the bottom.
 	cancelLabel?: string;
 	// One more way out, between the cancel button and the main one, such as "Niet opslaan" beside "Verder bewerken" and
-	// "Opslaan". Defaults to none.
+	// "Opslaan", in the look it names ('outline-danger' for one that throws something away). Defaults to none.
 	action?: ButtonProps;
 	// Called when the main button is pressed. The dialog stays open until the parent closes it.
 	onConfirm?: () => void;
@@ -74,13 +77,16 @@ export type ModalProps = {
 };
 
 // The title, the line under it, what the page puts in, and the buttons: the same inside the sheet on a phone and the
-// dialog elsewhere. Base UI's Drawer uses Dialog's own title, description and close, so these parts serve both.
+// dialog elsewhere. Base UI's Drawer uses Dialog's own title, description and close, so these parts serve both. The
+// buttons stand in the order a row reads (cancel, the third way out, the main one); the sheet stacks them the other
+// way round, so the main button is on top.
 const ModalBody = ({
 	title,
 	text,
 	avatar,
 	children,
 	variant = 'default',
+	isDrawer = false,
 	confirmLabel,
 	confirmIcon,
 	isConfirmDisabled = false,
@@ -88,62 +94,69 @@ const ModalBody = ({
 	cancelLabel = 'Annuleren',
 	action,
 	onConfirm,
-}: ModalProps) => (
-	<>
-		<div className="modal-head">
-			<div className="modal-heading">
-				{avatar && (
-					<Avatar
-						src={avatar.src}
-						name={avatar.name}
-						alt={avatar.alt}
-						size={64}
-					/>
-				)}
-				<Dialog.Title className="modal-title">{title}</Dialog.Title>
-				{text && (
-					<Dialog.Description className="modal-description">{text}</Dialog.Description>
-				)}
-			</div>
-			<Dialog.Close
-				render={(
-					<Button
-						variant="secondary"
-						icon="close"
-						ariaLabel="Sluiten"
-					/>
-				)}
-			/>
-		</div>
+}: ModalProps) => {
+	const hasCancelButton = Boolean(confirmLabel && cancelLabel);
+	const hasCross = isDrawer || !hasCancelButton;
 
-		{children && <div className="modal-content">{children}</div>}
-
-		{confirmLabel && (
-			<div className="modal-actions">
-				{cancelLabel && (
+	return (
+		<>
+			<div className="modal-head">
+				<div className="modal-heading">
+					{avatar && (
+						<Avatar
+							src={avatar.src}
+							name={avatar.name}
+							alt={avatar.alt}
+							size={64}
+						/>
+					)}
+					<Dialog.Title className="modal-title">{title}</Dialog.Title>
+					{text && (
+						<Dialog.Description className="modal-description">{text}</Dialog.Description>
+					)}
+				</div>
+				{hasCross && (
 					<Dialog.Close
 						render={(
 							<Button
-								variant="outline"
-								value={cancelLabel}
+								variant="secondary"
+								icon="close"
+								ariaLabel="Sluiten"
 							/>
 						)}
 					/>
 				)}
-				{action && <Button {...action} />}
-				<Button
-					variant={variant === 'danger' ? 'danger' : 'primary'}
-					value={confirmLabel}
-					icon={confirmIcon}
-					iconPosition="end"
-					disabled={isConfirmDisabled}
-					isPending={isConfirmPending}
-					onClick={onConfirm}
-				/>
 			</div>
-		)}
-	</>
-);
+
+			{children && <div className="modal-content">{children}</div>}
+
+			{confirmLabel && (
+				<div className="modal-actions">
+					{hasCancelButton && (
+						<Dialog.Close
+							render={(
+								<Button
+									variant="outline"
+									value={cancelLabel}
+								/>
+							)}
+						/>
+					)}
+					{action && <Button {...action} />}
+					<Button
+						variant={variant === 'danger' ? 'danger' : 'primary'}
+						value={confirmLabel}
+						icon={confirmIcon}
+						iconPosition="end"
+						disabled={isConfirmDisabled}
+						isPending={isConfirmPending}
+						onClick={onConfirm}
+					/>
+				</div>
+			)}
+		</>
+	);
+};
 
 // The fields a dialog can open with the focus in, so typing can start at once: a text field, a text area or a select,
 // never a hidden input, such as the ones Base UI keeps beside its checkboxes and selects for a form, or a file input
@@ -157,7 +170,7 @@ const FIELD_SELECTOR = '.modal-content :is(input:not([type="hidden"], [hidden], 
 // 26, and through them the sheet is seen instead of the page. From the tablet up it is a dialog in the middle, which a
 // mouse drag must never close. A modal starts closed, so on the built site the switch to the sheet after loading
 // changes nothing on screen. The dialog and the drawer open with the focus in their first field, or, without one, on
-// the cross.
+// their first button: the cross, or the cancel button of a dialog without a cross.
 const Modal = (props: ModalProps) => {
 	const {
 		open,
@@ -178,7 +191,7 @@ const Modal = (props: ModalProps) => {
 		className,
 	);
 
-	// The first field of what the page put in; without one, true leaves it to Base UI, which picks the cross.
+	// The first field of what the page put in; without one, true leaves it to Base UI, which picks the first button.
 	const findFirstField = () => popupRef.current?.querySelector<HTMLElement>(FIELD_SELECTOR) ?? true;
 
 	// Base UI reports every change of `open`; with no button of its own that opens it, only a close ever comes in.
