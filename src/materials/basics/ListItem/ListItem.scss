@@ -37,6 +37,10 @@
 		}
 	}
 
+	.tag {
+		flex: none;
+	}
+
 	.list-item-value {
 		flex: none;
 		@include type(small);

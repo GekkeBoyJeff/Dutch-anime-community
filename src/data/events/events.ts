@@ -15,9 +15,10 @@ import { getSupabase } from '@/data/supabase';
 import { removeImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import type { OwnShift } from '@/lib/events/calculateRoster';
 import { formatEventPlace, getEventPlaceholder } from '@/lib/events/eventKinds';
 import { formatEventDateLine } from '@/lib/events/formatEventDateLine';
-import { formatDate, formatDaysUntil, formatDaysWithMonth } from '@/lib/formatDates';
+import { formatDate, formatDaysUntil, formatDaysWithMonth, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { EventCardProps } from '@/materials/components/EventCard/EventCard';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -230,6 +231,20 @@ const formatWaitingPlace = (loaded: LoadedEvent): string | undefined => {
 // A full event: "Vol · 3 op de wachtlijst", or "Vol" when nobody waits.
 const formatFull = (waiting: number): string => (waiting > 0 ? `Vol · ${waiting} op de wachtlijst` : 'Vol');
 
+// A con's staff and roster: "10 staff · 1 gat in het rooster", "4 staff · rooster rond", or "10 staff" while the roster
+// is not filled in but has no gaps.
+const formatConStaffing = (counts: ConCounts): string => {
+	if (counts.isRosterComplete) {
+		return `${counts.staff} staff · rooster rond`;
+	}
+
+	if (counts.gaps === 0) {
+		return `${counts.staff} staff`;
+	}
+
+	return `${counts.staff} staff · ${counts.gaps} ${counts.gaps === 1 ? 'gat' : 'gaten'} in het rooster`;
+};
+
 // The line about who comes, and the bar for an event with a limit.
 type EventStatus = {
 	status?: EventListItem['status'];
@@ -266,22 +281,22 @@ const buildEventStatus = (loaded: LoadedEvent, isOwnList: boolean): EventStatus 
 		if (counts.isRosterComplete) {
 			return {
 				status: {
-					text: `${counts.staff} staff · rooster rond`,
+					text: formatConStaffing(counts),
 					tone: 'good',
 				},
 			};
 		}
 
-		if (counts.gaps === 0) {
-			return { status: { text: `${counts.staff} staff` } };
+		if (counts.gaps > 0) {
+			return {
+				status: {
+					text: formatConStaffing(counts),
+					tone: 'warning',
+				},
+			};
 		}
 
-		return {
-			status: {
-				text: `${counts.staff} staff · ${counts.gaps} ${counts.gaps === 1 ? 'gat' : 'gaten'} in het rooster`,
-				tone: 'warning',
-			},
-		};
+		return { status: { text: formatConStaffing(counts) } };
 	}
 
 	if (loaded.isPast) {
@@ -367,12 +382,69 @@ export const toEventListItem = (loaded: LoadedEvent, isOwnList: boolean, actions
 	};
 };
 
-// Who comes, as the pill on a card under "Op de planning" on Start: the member's own place first ("Aangemeld" with a
-// check, "Wachtlijst · plek 3" with a clock), at a con the stand ("Kom langs bij de stand", not for its own staff, who
-// have their shift), otherwise how many come ("23 aangemeld") or how many spots are left ("Nog 5 plekken", "Vol · 3 op
-// de wachtlijst" with a clock).
-const buildEventCardStatus = (loaded: LoadedEvent): TagProps | undefined => {
+// Whose card it is, which decides what its pill says.
+export type EventCardViewer = {
+	// Whether the viewer plans events (edit access to "Evenementen"): then the pill gives the event team's numbers
+	// instead of the viewer's own place.
+	isEventTeam: boolean;
+	// The viewer's first shift still to come, when the event is a con they stand at. Defaults to none.
+	ownShift?: OwnShift;
+};
+
+// The event team's pill: a draft says so ("Concept · nog niet gepubliceerd"), a con its staff and roster ("10 staff · 1
+// gat in het rooster" with a clock), a full event its waiting list, any other how many signed up ("14 van 20
+// aangemeld", "31 aangemeld").
+const buildEventTeamCardStatus = (loaded: LoadedEvent): TagProps | undefined => {
 	const { event, signedUp, waiting } = loaded;
+
+	if (event.status === 'concept') {
+		return { value: 'Concept · nog niet gepubliceerd' };
+	}
+
+	if (event.kind === 'con') {
+		const counts = loaded.conCounts;
+
+		if (!counts) {
+			return undefined;
+		}
+
+		if (counts.gaps > 0) {
+			return {
+				value: formatConStaffing(counts),
+				tone: 'yellow',
+				icon: 'clock',
+			};
+		}
+
+		return {
+			value: formatConStaffing(counts),
+			icon: 'users',
+		};
+	}
+
+	if (loaded.isFull) {
+		return {
+			value: formatFull(waiting),
+			tone: 'yellow',
+			icon: 'clock',
+		};
+	}
+
+	return {
+		value: event.signup_limit === null ? `${signedUp} aangemeld` : `${signedUp} van ${event.signup_limit} aangemeld`,
+		icon: 'users',
+	};
+};
+
+// A member's pill: their own place first ("Aangemeld" with a check, "Wachtlijst · plek 3" with a clock), at a con their
+// shift ("Je shift za 10:00 – 14:00") or else the stand ("Kom langs bij de stand"), otherwise how many come ("23
+// aangemeld") or how many spots are left ("Nog 5 plekken", "Vol · 3 op de wachtlijst" with a clock).
+const buildMemberCardStatus = (loaded: LoadedEvent, ownShift: OwnShift | undefined): TagProps | undefined => {
+	const { event, signedUp, waiting } = loaded;
+
+	if (event.kind === 'con' && ownShift) {
+		return { value: `Je shift ${formatWeekday(ownShift.day, true)} ${formatTimeSpan(ownShift.startsAt, ownShift.endsAt)}` };
+	}
 
 	if (event.kind === 'con') {
 		return loaded.isOwnStaff ? undefined : { value: 'Kom langs bij de stand' };
@@ -419,8 +491,8 @@ const buildEventCardStatus = (loaded: LoadedEvent): TagProps | undefined => {
 
 // One coming event as a card under "Op de planning" on Start: how soon ("Over 10 dagen"), when ("Zo 29 nov · 13:00 –
 // 18:00", every week "Elke donderdag · 20:00", for a con its days "21 – 22 november"), where, its photo or the picture
-// of its kind, and who comes. `now` is the moment the page shows.
-export const toEventCard = (loaded: LoadedEvent, now: Date): EventCardProps => {
+// of its kind, and its pill, for the event team or for a member (`viewer`). `now` is the moment the page shows.
+export const toEventCard = (loaded: LoadedEvent, now: Date, viewer: EventCardViewer): EventCardProps => {
 	const { event, startsAt, endsAt } = loaded;
 	const countdown = formatDaysUntil(startsAt, now);
 	let timeLabel: string;
@@ -441,7 +513,7 @@ export const toEventCard = (loaded: LoadedEvent, now: Date): EventCardProps => {
 		media: loaded.photoUrl ? { src: loaded.photoUrl } : undefined,
 		placeholder: getEventPlaceholder(event.kind),
 		url: buildEventPageUrl(event.id),
-		status: buildEventCardStatus(loaded),
+		status: viewer.isEventTeam ? buildEventTeamCardStatus(loaded) : buildMemberCardStatus(loaded, viewer.ownShift),
 	};
 };
 

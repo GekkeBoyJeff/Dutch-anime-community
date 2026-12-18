@@ -1,13 +1,12 @@
-// Storybook stories for StartPage: "Start" as the Oyabun of the story dashboard sees it, with the four numbers, the
-// coming events, the new messages and the claims to pay (Default); a member's Start, greeted on the page colour with
-// what is planned under the greeting, their own events first, and their status, supporter tier and badges in the white
-// panel (Member), with nothing signed up (MemberNothingSignedUp), with nothing planned (MemberNothingPlanned) and with
-// a shift at a con in two days above what is planned (MemberWithShift); and the page when loading fails (Failed). Mock
-// Service Worker answers the queries Start reads: the events, the own card and badges, the new roles, the member's
-// claims, and the queries of "Leden", "Geld", "Berichten", "Jij", "Evenementen" and "Inhoud" the leaders' blocks read.
-// The yakuza's version is in LeadersStart's stories and the con day in ConDay's.
-// The event team's (EventTeamStart in StartPage.tsx) shows only for someone with edit access to "Evenementen" and
-// without access to "Leden", which no story dashboard is.
+// Storybook stories for StartPage: "Start" as the Oyabun of the story dashboard sees it, greeted on the page colour with
+// what is planned under the greeting, the event team's numbers on the cards, and in the white panel the four numbers,
+// the claims to pay and the new messages (Default); a member's Start, with their own events first and their status,
+// supporter tier and badges in the panel (Member), with nothing signed up (MemberNothingSignedUp), with nothing planned
+// (MemberNothingPlanned) and with a shift at a con in two days, which the panel then holds with "Te doen"
+// (MemberWithShift); and the page when loading fails (Failed). Mock Service Worker answers the queries Start reads: the
+// events, the own card and badges, the new roles, the member's claims, and the queries of "Leden", "Geld", "Berichten",
+// "Jij", "Evenementen" and "Inhoud" the leaders' parts read. The yakuza's panel is in LeadersStart's stories and the
+// con day in ConDay's.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -241,12 +240,14 @@ const meta: Meta<typeof StartPage> = {
 			http.get('*/rest/v1/expense_claims', ({ request }) => HttpResponse.json(new URL(request.url).searchParams.has('member_id') ? [] : [CLAIM_TO_PAY])),
 			http.post('*/rest/v1/rpc/money_people', () => HttpResponse.json(MONEY_PEOPLE)),
 			http.get('*/rest/v1/form_messages', () => HttpResponse.json([NEW_FORM_ROW])),
+			// No member has a site account with the address of the new form.
+			http.post('*/rest/v1/rpc/find_message_senders', () => HttpResponse.json([])),
 			http.get('*/rest/v1/programme_items', () => HttpResponse.json([])),
 			http.get('*/rest/v1/surveys', () => HttpResponse.json([])),
 		],
 		docs: {
 			description: {
-				component: '"Start": "what do I need to do now?". Everyone gets their own version, built from blocks that follow their access: a member\'s, an event planner\'s, the yakuza\'s and the Oyabun\'s, and on a con day the shift of someone on the con\'s staff. The story dashboard is an Oyabun with access to every module; the member\'s stories use a member\'s dashboard.',
+				component: '"Start": "what do I need to do now?". Everyone is greeted on the page colour with what is planned under the greeting; the white panel holds what belongs to their role: a member\'s status, the next shift of someone on a con\'s staff, the yakuza\'s and the Oyabun\'s parts, and on a con day the shift. The story dashboard is an Oyabun with access to every module; the member\'s stories use a member\'s dashboard.',
 			},
 			story: {
 				inline: false,

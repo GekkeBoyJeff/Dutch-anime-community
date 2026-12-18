@@ -1,5 +1,5 @@
-// What "Start" shows the yakuza and the Oyabun above the events: the numbers of "Leden", the claims to pay, the new
-// forms, the member's own things ("Van jou") and what members want according to the newest survey. Each part comes
+// What "Start" shows the yakuza and the Oyabun under "Op de planning": the numbers of "Leden", the claims to pay, the
+// new forms, the member's own things ("Van jou") and what members want according to the newest survey. Each part comes
 // from the query of its subject, narrowed with `select` where that query holds more, so it shares the cache with the
 // pages of that subject and their saves keep it current. Each part is only asked for with access to its module, so
 // nobody waits for a request the database would refuse anyway; RLS still decides what each request returns.
