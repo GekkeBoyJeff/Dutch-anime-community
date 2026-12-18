@@ -142,6 +142,7 @@ import '@/materials/dashboard/cons/ConsPage/ConsPage.scss';
 import '@/materials/dashboard/cons/DeleteConventionDialog/DeleteConventionDialog.scss';
 import '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow.scss';
 import '@/materials/dashboard/start/NextShiftCard/NextShiftCard.scss';
+import '@/materials/dashboard/start/TodoCard/TodoCard.scss';
 import '@/materials/dashboard/start/LeadersStart/LeadersStart.scss';
 import '@/materials/dashboard/start/ConDay/ConDay.scss';
 import '@/materials/dashboard/start/PlannedEvents/PlannedEvents.scss';

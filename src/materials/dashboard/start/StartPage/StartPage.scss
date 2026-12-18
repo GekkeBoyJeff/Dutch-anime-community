@@ -1,10 +1,6 @@
 .start {
 	display: contents;
 
-	.start-grid {
-		align-items: start;
-	}
-
 	.start-own {
 		.column {
 			@include bp(tablet, true) {
