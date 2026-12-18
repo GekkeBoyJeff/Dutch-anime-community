@@ -8,7 +8,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import type { LoadedConEdition } from '@/data/events/conEdition';
+import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import type { LoadedEvent } from '@/data/events/events';
 import { toEventCard } from '@/data/events/events';
 import { ownCardQuery } from '@/data/me/ownCard';
@@ -41,7 +41,6 @@ import OwnStatus from '@/materials/dashboard/me/OwnStatus/OwnStatus';
 import SupporterTier from '@/materials/dashboard/me/SupporterTier/SupporterTier';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import ConDay from '@/materials/dashboard/start/ConDay/ConDay';
-import type { ConToday } from '@/materials/dashboard/start/ConDay/ConDay';
 import LeadersStart from '@/materials/dashboard/start/LeadersStart/LeadersStart';
 import type { LeadersAccess } from '@/materials/dashboard/start/LeadersStart/LeadersStart';
 import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
@@ -130,28 +129,28 @@ type StartViewer = {
 
 // When the viewer is back at the stand on a later day of the con: "morgen weer om 10:00", "zondag weer om 12:00".
 // Undefined when they have no shift left on a later day.
-const formatBackAgain = (conToday: ConToday, now: Date): string | undefined => {
-	const shift = findNextOwnShift(conToday.edition, now);
+const formatBackAgain = (edition: LoadedConEdition, today: ConEditionDay, now: Date): string | undefined => {
+	const shift = findNextOwnShift(edition, now);
 
-	if (!shift || shift.day.id === conToday.day.id) {
+	if (!shift || shift.day.id === today.id) {
 		return undefined;
 	}
 
-	const when = countDaysBetween(conToday.day.day, shift.day.day) === 1 ? 'morgen' : formatWeekday(shift.day).toLowerCase();
+	const when = countDaysBetween(today.day, shift.day.day) === 1 ? 'morgen' : formatWeekday(shift.day).toLowerCase();
 
 	return `${when} weer om ${formatDate(shift.startsAt, 'time')}`;
 };
 
 // When the con opens on its next day: "morgen open van 10:00 tot 17:00". Undefined on its last day.
-const formatNextOpening = (conToday: ConToday): string | undefined => {
-	const { days } = conToday.edition;
-	const nextDay = days[days.findIndex((day) => day.id === conToday.day.id) + 1];
+const formatNextOpening = (edition: LoadedConEdition, today: ConEditionDay): string | undefined => {
+	const { days } = edition;
+	const nextDay = days[days.findIndex((day) => day.id === today.id) + 1];
 
 	if (!nextDay) {
 		return undefined;
 	}
 
-	const when = countDaysBetween(conToday.day.day, nextDay.day) === 1 ? 'morgen' : formatWeekday(nextDay).toLowerCase();
+	const when = countDaysBetween(today.day, nextDay.day) === 1 ? 'morgen' : formatWeekday(nextDay).toLowerCase();
 
 	return `${when} open van ${formatTimeOfDay(nextDay.opensAt)} tot ${formatTimeOfDay(nextDay.closesAt)}`;
 };
@@ -169,8 +168,7 @@ const buildHeroHeader = (title: string, facts: string[], actions?: HeaderAction[
 // that the day is done ("Dag 1 zit erop, Fleur"), with when the con opens next. While the day runs the line says which
 // day of the con it is and when the doors open, or until when they are open; on a computer the event team, whose
 // numbers say how long it is still open, reads where the stand is instead.
-const getConDayHeader = (firstName: string, today: string, conToday: ConToday, viewer: StartViewer, now: Date): DashboardPageHeader => {
-	const { edition, day } = conToday;
+const getConDayHeader = (firstName: string, today: string, edition: LoadedConEdition, day: ConEditionDay, viewer: StartViewer, now: Date): DashboardPageHeader => {
 	const dayNumber = edition.days.findIndex((item) => item.id === day.id) + 1;
 	const isMultiDay = edition.days.length > 1;
 	const opensAt = parseDutchDateTime(`${day.day}T${day.opensAt}`);
@@ -178,7 +176,7 @@ const getConDayHeader = (firstName: string, today: string, conToday: ConToday, v
 	const facts = [today];
 
 	if (viewer.canEditEvents && now >= closesAt) {
-		const nextOpening = formatNextOpening(conToday);
+		const nextOpening = formatNextOpening(edition, day);
 
 		if (nextOpening) {
 			facts.push(nextOpening);
@@ -188,7 +186,7 @@ const getConDayHeader = (firstName: string, today: string, conToday: ConToday, v
 	}
 
 	if (!viewer.canEditEvents && isOwnDayDone(edition, day, now)) {
-		const backAgain = formatBackAgain(conToday, now);
+		const backAgain = formatBackAgain(edition, day, now);
 
 		if (backAgain) {
 			facts.push(backAgain);
@@ -253,7 +251,7 @@ const getStartHeader = (name: string, frame: StartFrame | undefined, viewer: Sta
 	const firstName = getFirstName(name);
 
 	if (frame?.conToday) {
-		return getConDayHeader(firstName, today, frame.conToday, viewer, now);
+		return getConDayHeader(firstName, today, frame.conToday.edition, frame.conToday.day, viewer, now);
 	}
 
 	const title = viewer.isMember || viewer.isPhone ? `Hoi ${firstName}` : `${getGreeting(now)}, ${firstName}`;
