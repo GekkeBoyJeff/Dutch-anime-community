@@ -18,15 +18,15 @@ CREATE TABLE public.expense_claims (
   paid_at           timestamp with time zone
 );
 
+CREATE INDEX expense_claims_decided_by_idx ON public.expense_claims (decided_by);
+
 CREATE INDEX expense_claims_event_id_idx ON public.expense_claims (event_id);
+
+CREATE INDEX expense_claims_member_id_idx ON public.expense_claims (member_id, submitted_at DESC);
 
 CREATE INDEX expense_claims_paid_by_idx ON public.expense_claims (paid_by);
 
-CREATE INDEX expense_claims_decided_by_idx ON public.expense_claims (decided_by);
-
 CREATE INDEX expense_claims_status_idx ON public.expense_claims (status, submitted_at);
-
-CREATE INDEX expense_claims_member_id_idx ON public.expense_claims (member_id, submitted_at DESC);
 
 CREATE TRIGGER log_expense_claim_paid
   AFTER UPDATE OF status ON public.expense_claims

@@ -11,14 +11,14 @@ CREATE TABLE public.incomes (
   created_at          timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE INDEX incomes_received_on_idx ON public.incomes (received_on DESC);
+CREATE INDEX incomes_created_by_idx ON public.incomes (created_by);
 
 CREATE INDEX incomes_event_id_idx ON public.incomes (event_id);
 
-CREATE INDEX incomes_created_by_idx ON public.incomes (created_by);
-
 CREATE INDEX incomes_kofi_source_idx ON public.incomes (source)
   WHERE kind = 'kofi'::public.income_kind;
+
+CREATE INDEX incomes_received_on_idx ON public.incomes (received_on DESC);
 
 CREATE POLICY "Geld adds incomes, except Ko-fi" ON public.incomes
   FOR INSERT

@@ -13,9 +13,9 @@ CREATE INDEX scans_day_id_idx ON public.scans (day_id);
 
 CREATE INDEX scans_event_id_scanned_at_idx ON public.scans (event_id, scanned_at);
 
-CREATE INDEX scans_scanned_by_idx ON public.scans (scanned_by);
-
 CREATE INDEX scans_member_id_idx ON public.scans (member_id);
+
+CREATE INDEX scans_scanned_by_idx ON public.scans (scanned_by);
 
 CREATE POLICY "Staff, event team and the member read scans" ON public.scans
   FOR SELECT

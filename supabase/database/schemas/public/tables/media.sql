@@ -8,11 +8,11 @@ CREATE TABLE public.media (
   created_at  timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE INDEX media_uploaded_by_idx ON public.media (uploaded_by);
+CREATE INDEX media_created_at_idx ON public.media (created_at DESC);
 
 CREATE INDEX media_event_id_idx ON public.media (event_id);
 
-CREATE INDEX media_created_at_idx ON public.media (created_at DESC);
+CREATE INDEX media_uploaded_by_idx ON public.media (uploaded_by);
 
 CREATE TRIGGER refuse_removing_used_media
   BEFORE DELETE ON public.media

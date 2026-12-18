@@ -12,9 +12,9 @@ CREATE TABLE public.convention_contacts (
   created_at    timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE INDEX convention_contacts_member_id_idx ON public.convention_contacts (member_id);
-
 CREATE INDEX convention_contacts_added_by_idx ON public.convention_contacts (added_by);
+
+CREATE INDEX convention_contacts_member_id_idx ON public.convention_contacts (member_id);
 
 CREATE POLICY "Cons adds contacts" ON public.convention_contacts
   FOR INSERT

@@ -15,9 +15,9 @@ CREATE TABLE public.surveys (
   audience_count integer
 );
 
-CREATE INDEX surveys_sent_by_idx ON public.surveys (sent_by);
-
 CREATE INDEX surveys_created_by_idx ON public.surveys (created_by);
+
+CREATE INDEX surveys_sent_by_idx ON public.surveys (sent_by);
 
 CREATE TRIGGER log_survey_sent
   AFTER UPDATE OF status ON public.surveys

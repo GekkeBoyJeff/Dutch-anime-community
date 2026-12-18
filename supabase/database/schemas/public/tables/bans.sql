@@ -8,12 +8,12 @@ CREATE TABLE public.bans (
   lifted_at       timestamp with time zone
 );
 
-CREATE UNIQUE INDEX bans_one_standing_per_member_idx ON public.bans (member_id)
-  WHERE lifted_at IS NULL;
+CREATE INDEX bans_banned_by_idx ON public.bans (banned_by);
 
 CREATE INDEX bans_member_id_idx ON public.bans (member_id);
 
-CREATE INDEX bans_banned_by_idx ON public.bans (banned_by);
+CREATE UNIQUE INDEX bans_one_standing_per_member_idx ON public.bans (member_id)
+  WHERE lifted_at IS NULL;
 
 CREATE TRIGGER log_moderation_step
   AFTER INSERT OR UPDATE ON public.bans

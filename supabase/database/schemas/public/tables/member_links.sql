@@ -9,11 +9,11 @@ CREATE TABLE public.member_links (
   discord_message_url text
 );
 
+CREATE INDEX member_links_added_by_idx ON public.member_links (added_by);
+
 CREATE INDEX member_links_member_id_idx ON public.member_links (member_id);
 
 CREATE INDEX member_links_other_member_id_idx ON public.member_links (other_member_id);
-
-CREATE INDEX member_links_added_by_idx ON public.member_links (added_by);
 
 CREATE TRIGGER log_moderation_step
   AFTER INSERT OR DELETE ON public.member_links

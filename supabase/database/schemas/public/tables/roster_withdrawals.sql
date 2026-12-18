@@ -11,9 +11,9 @@ CREATE TABLE public.roster_withdrawals (
   answer     text
 );
 
-CREATE INDEX roster_withdrawals_staff_id_idx ON public.roster_withdrawals (staff_id);
-
 CREATE INDEX roster_withdrawals_decided_by_idx ON public.roster_withdrawals (decided_by);
+
+CREATE INDEX roster_withdrawals_staff_id_idx ON public.roster_withdrawals (staff_id);
 
 CREATE POLICY "Members read their own requests; the event team reads all" ON public.roster_withdrawals
   FOR SELECT

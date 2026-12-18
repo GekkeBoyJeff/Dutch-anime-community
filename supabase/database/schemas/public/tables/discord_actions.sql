@@ -12,10 +12,10 @@ CREATE TABLE public.discord_actions (
 
 CREATE INDEX discord_actions_ban_id_idx ON public.discord_actions (ban_id);
 
-CREATE INDEX discord_actions_warn_id_idx ON public.discord_actions (warn_id);
-
 CREATE INDEX discord_actions_open_idx ON public.discord_actions (created_at)
   WHERE done_at IS NULL;
+
+CREATE INDEX discord_actions_warn_id_idx ON public.discord_actions (warn_id);
 
 ALTER TABLE public.discord_actions
   ENABLE ROW LEVEL SECURITY;

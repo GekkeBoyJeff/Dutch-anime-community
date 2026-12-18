@@ -34,16 +34,16 @@ CREATE TABLE public.mail_messages (
 
 CREATE INDEX mail_messages_conversation_id_idx ON public.mail_messages (conversation_id, sent_or_received_at);
 
-CREATE INDEX mail_messages_reply_to_mail_id_idx ON public.mail_messages (reply_to_mail_id);
-
 CREATE INDEX mail_messages_form_message_id_idx ON public.mail_messages (form_message_id);
 
 CREATE INDEX mail_messages_inbox_idx ON public.mail_messages (direction, sent_or_received_at DESC);
 
-CREATE INDEX mail_messages_waiting_idx ON public.mail_messages (created_at)
-  WHERE direction = 'out'::public.mail_direction AND sent_at IS NULL;
+CREATE INDEX mail_messages_reply_to_mail_id_idx ON public.mail_messages (reply_to_mail_id);
 
 CREATE INDEX mail_messages_sent_by_idx ON public.mail_messages (sent_by);
+
+CREATE INDEX mail_messages_waiting_idx ON public.mail_messages (created_at)
+  WHERE direction = 'out'::public.mail_direction AND sent_at IS NULL;
 
 CREATE TRIGGER notify_new_mail
   AFTER INSERT ON public.mail_messages

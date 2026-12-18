@@ -8,11 +8,11 @@ CREATE TABLE public.member_notes (
   archived_by bigint
 );
 
+CREATE INDEX member_notes_archived_by_idx ON public.member_notes (archived_by);
+
 CREATE INDEX member_notes_member_id_idx ON public.member_notes (member_id);
 
 CREATE INDEX member_notes_written_by_idx ON public.member_notes (written_by);
-
-CREATE INDEX member_notes_archived_by_idx ON public.member_notes (archived_by);
 
 CREATE TRIGGER log_moderation_step
   AFTER INSERT ON public.member_notes

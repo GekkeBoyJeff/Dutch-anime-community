@@ -5,7 +5,8 @@
 // Use: npm run db:files, after a migration, with the local database running (supabase db start).
 
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const FOLDER = 'supabase/database';
 
@@ -23,6 +24,24 @@ const readRows = (sql) => {
 
 // The tables, functions and types, as the Supabase CLI writes them.
 runSupabase(['db', 'schema', 'declarative', 'generate', '--local', '--overwrite']);
+
+// The CLI writes a table's indexes in an order that differs per computer, so they are put in order of their name.
+const isIndex = (part) => /^CREATE (UNIQUE )?INDEX /.test(part);
+
+const sortIndexes = (sql) => {
+	const parts = sql.split('\n\n');
+	const indexes = parts.filter(isIndex).sort();
+
+	return parts.map((part) => (isIndex(part) ? indexes.shift() : part)).join('\n\n');
+};
+
+for (const file of readdirSync(FOLDER, { recursive: true })) {
+	if (/\/tables\/[^/]+\.sql$/.test(file)) {
+		const path = join(FOLDER, file);
+
+		writeFileSync(path, sortIndexes(readFileSync(path, 'utf8')));
+	}
+}
 
 // The CLI leaves out the two parts below, because they stand in schemas of Supabase itself.
 const buckets = readRows(`

@@ -9,10 +9,10 @@ CREATE TABLE public.signups (
 
 CREATE INDEX signups_event_id_status_idx ON public.signups (event_id, status, created_at);
 
+CREATE INDEX signups_member_id_idx ON public.signups (member_id);
+
 CREATE INDEX signups_offer_expires_at_idx ON public.signups (offer_expires_at)
   WHERE offer_expires_at IS NOT NULL;
-
-CREATE INDEX signups_member_id_idx ON public.signups (member_id);
 
 CREATE TRIGGER notify_event_full
   AFTER INSERT OR UPDATE OF status ON public.signups

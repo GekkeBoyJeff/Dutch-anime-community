@@ -4,9 +4,9 @@ CREATE TABLE public.packing_nights (
   staff_id bigint NOT NULL
 );
 
-CREATE INDEX packing_nights_staff_id_idx ON public.packing_nights (staff_id);
-
 CREATE INDEX packing_nights_day_id_idx ON public.packing_nights (day_id);
+
+CREATE INDEX packing_nights_staff_id_idx ON public.packing_nights (staff_id);
 
 CREATE POLICY "The event team and the staff read who takes what home" ON public.packing_nights
   FOR SELECT

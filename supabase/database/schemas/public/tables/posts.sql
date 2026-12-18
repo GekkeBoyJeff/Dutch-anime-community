@@ -28,11 +28,11 @@ CREATE TABLE public.posts (
 
 CREATE INDEX posts_created_by_idx ON public.posts (created_by);
 
-CREATE INDEX posts_status_published_at_idx ON public.posts (status, published_at DESC);
-
 CREATE INDEX posts_event_id_idx ON public.posts (event_id);
 
 CREATE INDEX posts_published_by_idx ON public.posts (published_by);
+
+CREATE INDEX posts_status_published_at_idx ON public.posts (status, published_at DESC);
 
 CREATE TRIGGER log_post_published
   AFTER INSERT OR UPDATE OF status ON public.posts

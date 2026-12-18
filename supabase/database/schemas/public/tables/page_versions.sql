@@ -21,16 +21,16 @@ CREATE TABLE public.page_versions (
   active_menu_url  text
 );
 
+CREATE INDEX page_versions_decided_by_idx ON public.page_versions (decided_by);
+
+CREATE INDEX page_versions_edited_by_idx ON public.page_versions (edited_by);
+
 CREATE INDEX page_versions_page_id_idx ON public.page_versions (page_id);
 
 CREATE INDEX page_versions_sent_by_idx ON public.page_versions (sent_by);
 
-CREATE INDEX page_versions_decided_by_idx ON public.page_versions (decided_by);
-
 CREATE UNIQUE INDEX page_versions_one_open_idx ON public.page_versions (page_id)
   WHERE status = ANY (ARRAY['draft'::public.page_version_status, 'waiting'::public.page_version_status, 'returned'::public.page_version_status]);
-
-CREATE INDEX page_versions_edited_by_idx ON public.page_versions (edited_by);
 
 CREATE TRIGGER check_page_version_change
   BEFORE INSERT OR UPDATE OF blocks, title, path, description, share_image_path, is_visible, navigation, footer, active_menu_url ON public.page_versions

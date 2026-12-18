@@ -7,9 +7,9 @@ CREATE TABLE public.staff (
   created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE INDEX staff_member_id_idx ON public.staff (member_id);
-
 CREATE INDEX staff_added_by_idx ON public.staff (added_by);
+
+CREATE INDEX staff_member_id_idx ON public.staff (member_id);
 
 CREATE TRIGGER notify_new_staff
   AFTER INSERT ON public.staff

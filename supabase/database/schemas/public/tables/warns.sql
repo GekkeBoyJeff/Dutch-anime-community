@@ -14,9 +14,9 @@ CREATE TABLE public.warns (
   discord_message_url text
 );
 
-CREATE INDEX warns_member_id_idx ON public.warns (member_id);
-
 CREATE INDEX warns_given_by_idx ON public.warns (given_by);
+
+CREATE INDEX warns_member_id_idx ON public.warns (member_id);
 
 CREATE INDEX warns_merged_into_idx ON public.warns (merged_into);
 

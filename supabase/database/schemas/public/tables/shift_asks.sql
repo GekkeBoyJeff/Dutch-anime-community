@@ -8,10 +8,10 @@ CREATE TABLE public.shift_asks (
   filled_at   timestamp with time zone
 );
 
+CREATE INDEX shift_asks_block_id_idx ON public.shift_asks (block_id);
+
 CREATE UNIQUE INDEX shift_asks_one_open_per_block ON public.shift_asks (block_id)
   WHERE filled_at IS NULL;
-
-CREATE INDEX shift_asks_block_id_idx ON public.shift_asks (block_id);
 
 CREATE POLICY "The event team and who was asked read the ask" ON public.shift_asks
   FOR SELECT
