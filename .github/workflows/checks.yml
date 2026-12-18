@@ -85,4 +85,6 @@ jobs:
       - name: Write the readable files again
         run: node scripts/writeDatabaseFiles.mjs
       - name: They match the migrations (if not, run npm run db:files and add what it changed)
-        run: git status --short supabase/database && test -z "$(git status --porcelain supabase/database)"
+        run: |
+          git add --intent-to-add supabase/database
+          git diff --exit-code -- supabase/database
