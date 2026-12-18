@@ -39,7 +39,7 @@ const APPS: AppCardProps[] = [
 		},
 		screen: 'phone',
 		title: 'Kaart scannen',
-		text: 'Scan de DAC-kaart van een bezoeker. Het bezoek telt meteen mee.',
+		text: 'Scan de DAC-kaart van een bezoeker. Het bezoek telt mee voor vandaag.',
 		facts: [
 			{
 				icon: 'smartphone',

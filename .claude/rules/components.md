@@ -146,7 +146,7 @@ data ahead when the pointer rests on it or a finger touches it) and `Viewfinder`
 it entering, the frame opening from the small, dim frame of a camera that is off and breathing with a spinner while the
 camera starts, and the live picture fading in, as the spinner fades out, once it has played a moment without changing
 size: a stream, which Media does not show). The other entering movements are those of "Kaart scannen" (`BadgeScanPage`):
-the bar that slides in under the frame after a scan and fades out a few seconds later, so the scanner's answer is
+the bar that slides in over the top of the frame after a scan and fades out a few seconds later, so the scanner's answer is
 noticed without the frame moving, and its tabs rising in once its camera is on; in `ToolBar`, each of the bar's own
 round buttons fades and grows in when it is drawn; and the tab bar at the bottom (`DashboardMenu`), whose card grows
 upward when the open page's header puts its buttons in it (`DashboardHeader`, through a portal) and shrinks back

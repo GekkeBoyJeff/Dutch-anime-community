@@ -8,7 +8,7 @@ const meta: Meta<typeof ListItem> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'One row of a list: an icon, a title with a line under it, and at the end a short text (value) and an icon, such as an arrow when the row leads somewhere. The quiet variant is a smaller row with the icon on its own, for a row at the foot of a card.',
+				component: 'One row of a list: an icon, a title with a line under it, and at the end a tag, a short text (value) and an icon, such as an arrow when the row leads somewhere. The quiet variant is a smaller row with the icon on its own, for a row at the foot of a card.',
 			},
 		},
 	},
@@ -36,5 +36,18 @@ export const Quiet: Story = {
 		icon: 'info',
 		trailingIcon: 'chevron-right',
 		url: '/dashboard/evenementen/',
+	},
+};
+
+export const WithTag: Story = {
+	args: {
+		title: 'Hosting, november',
+		sub: 'Declaratie · € 24,00',
+		tag: {
+			value: 'Te betalen',
+			tone: 'yellow',
+		},
+		trailingIcon: 'chevron-right',
+		url: '/dashboard/jij/declaraties/',
 	},
 };

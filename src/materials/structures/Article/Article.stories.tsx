@@ -149,6 +149,9 @@ export const Partnership: Story = {
 			aside: {
 				label: 'Over de partner',
 				title: 'Dutch Comic Con',
+				logo: {
+					name: 'Dutch Comic Con',
+				},
 				text: 'De grootste comic con van Nederland, twee keer per jaar in de Jaarbeurs.',
 				action: {
 					value: 'Naar Dutch Comic Con',

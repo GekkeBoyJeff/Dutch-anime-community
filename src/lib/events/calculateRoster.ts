@@ -1,13 +1,10 @@
-// What: the sums over a con's roster: how short a block is, which blocks are short, one staff member's day, the roster
-// per day as Roster draws it, and a member's next shift.
+// What: the sums over a con's roster: how short a block is, which blocks are short, one staff member's day, and a
+// member's next shift.
 // Why: the con's page, "Mijn blokken" and Start all count the roster the same way.
 // Use: const gaps = findRosterGaps(edition);
 
 import type { ConEditionBlock, ConEditionDay, ConEditionSettings, LoadedConEdition } from '@/data/events/conEdition';
-import { formatBlockCount } from '@/lib/events/formatBlockCount';
-import { formatDayTitle, formatTimeOfDay, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
-import type { PersonChipVariant } from '@/materials/dashboard/PersonChip/PersonChip';
-import type { RosterDay } from '@/materials/dashboard/Roster/Roster';
+import { formatTimeSpan } from '@/lib/formatDates';
 
 // How many people a block is short of the minimum: a block that has not started with fewer than the minimum is a gap
 // in the roster. 0 for a block with enough people or one that started.
@@ -89,60 +86,6 @@ export const buildStaffDay = (edition: LoadedConEdition, staffId: number, day: C
 		minutes,
 	};
 };
-
-// The days as the Roster shows them, for the viewer (a con's Rooster tab and the con day on Start): their own blocks
-// gold with "Jij" first, a gap red, the block going on now with a ring and one that is over grey. With `onAdd` a gap
-// gets the chip "Inplannen".
-export const buildRosterDays = (
-	edition: LoadedConEdition,
-	selectedBlockId: number | undefined,
-	newEntries: Set<string>,
-	onAdd?: (block: ConEditionBlock) => void,
-): RosterDay[] => edition.days.map((day) => ({
-	title: formatDayTitle(day),
-	sub: `${formatTimeOfDay(day.opensAt)} – ${formatTimeOfDay(day.closesAt)} · ${formatBlockCount(day.blocks.length)}`,
-	label: formatWeekday(day),
-	blocks: day.blocks.map((block) => {
-		const blockStaff = block.staffIds
-			.map((staffId) => edition.staff.find((person) => person.id === staffId))
-			.filter((person) => person !== undefined);
-		// The signed-in member first.
-		const people = blockStaff.toSorted((first, second) => Number(second.isMe) - Number(first.isMe));
-		const shortBy = countShortBy(block, edition.settings);
-		let period: 'now' | 'past' | undefined;
-
-		if (block.isOver) {
-			period = 'past';
-		} else if (block.hasStarted) {
-			period = 'now';
-		}
-
-		return {
-			id: String(block.id),
-			time: formatTimeSpan(block.startsAt, block.endsAt),
-			isMine: people.some((person) => person.isMe),
-			shortBy,
-			period,
-			isSelected: block.id === selectedBlockId,
-			people: people.map((person) => {
-				let variant: PersonChipVariant = 'default';
-
-				if (person.isMe) {
-					variant = 'me';
-				} else if (newEntries.has(`${block.id}:${person.id}`)) {
-					variant = 'new';
-				}
-
-				return {
-					name: person.isMe ? 'Jij' : person.name,
-					variant,
-					avatarUrl: person.avatarUrl,
-				};
-			}),
-			onAdd: onAdd && shortBy > 0 ? () => onAdd(block) : undefined,
-		};
-	}),
-}));
 
 // One stretch of blocks the viewer stands in, with its day.
 export type OwnShift = {

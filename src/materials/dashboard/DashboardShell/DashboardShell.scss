@@ -1,27 +1,21 @@
 .dashboard-shell {
 	display: grid;
-	grid-template-rows: auto 1fr;
-	min-block-size: 100dvh;
+	grid-template-rows: auto minmax(0, 1fr);
+	block-size: 100dvh;
 	background-color: $page;
 
 	@include bp(desktop, true) {
-		block-size: 100dvh;
 		padding-block-start: page-margin(top);
-		padding-inline: page-margin(left) page-margin(right);
 	}
 
 	@include bp(desktop) {
 		grid-template-columns: panel-width(sidebar) minmax(0, 1fr);
-		grid-template-rows: none;
-		column-gap: var(--page-margin);
-		padding-inline: var(--dashboard-menu-start) max(#{page-margin(right)}, 100% - var(--dashboard-menu-start) - #{panel-width(sidebar)} - var(--page-margin) - var(--dashboard-frame-size));
+		grid-template-rows: minmax(0, 1fr);
+		padding-inline-start: var(--dashboard-menu-start);
 	}
 
 	> .dashboard-menu {
 		@include bp(desktop) {
-			position: sticky;
-			inset-block-start: 0;
-			block-size: 100dvh;
 			padding-block-start: env(safe-area-inset-top);
 			overflow-y: auto;
 			scrollbar-width: none;
@@ -32,16 +26,64 @@
 		--grid-gap: #{spacing(l)};
 		--dashboard-shell-gap: #{spacing(2xl)};
 
+		position: relative;
+		isolation: isolate;
 		display: flex;
 		flex-direction: column;
 		gap: var(--dashboard-shell-gap);
 		min-inline-size: 0;
-		border-start-start-radius: var(--panel-radius);
-		border-start-end-radius: var(--panel-radius);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+
+		.dashboard-shell-art {
+			position: absolute;
+			inset: 0 0 auto;
+			z-index: -1;
+			block-size: 20rem;
+			overflow: hidden;
+			mask-image: linear-gradient($color 40%, transparent);
+			pointer-events: none;
+
+			@include bp(tablet) {
+				block-size: 24rem;
+			}
+
+			&::before {
+				content: '';
+				position: absolute;
+				inset: 0;
+				@include dot-grid($metal-gold-text-on-light);
+				opacity: 0.26;
+				mask-image: radial-gradient(90% 60% at 80% 20%, $color, transparent 70%);
+
+				@include bp(tablet) {
+					mask-image: radial-gradient(55% 75% at 88% 8%, $color, transparent 70%);
+				}
+			}
+
+			> .media {
+				position: absolute;
+				inset-block-start: calc(-1 * #{spacing(4xl)});
+				inset-inline-end: calc(-1 * #{spacing(4xl)});
+				inline-size: 17.5rem;
+				opacity: 0.07;
+
+				@include bp(tablet) {
+					inset-block-start: calc(-1 * #{spacing(3xl)});
+					inset-inline-end: calc(-1 * #{spacing(3xl)});
+					inline-size: 20rem;
+				}
+
+				@include bp(desktop) {
+					inset-block-start: calc(-1 * #{spacing(4xl)});
+					inset-inline-end: calc(-1 * #{spacing(2xl)});
+					inline-size: 26.25rem;
+				}
+			}
+		}
 
 		@include bp(desktop, true) {
-			overflow-y: auto;
-			overscroll-behavior: contain;
+			padding-inline: page-margin(left) page-margin(right);
 		}
 
 		@include bp(tablet) {
@@ -50,7 +92,7 @@
 
 		@include bp(desktop) {
 			grid-column: 2;
-			margin-block: page-margin(top) page-margin(bottom);
+			padding: page-margin(top) max(#{page-margin(right)}, 100% - var(--page-margin) - var(--dashboard-frame-size)) page-margin(bottom) var(--page-margin);
 		}
 
 		.dashboard-panel {

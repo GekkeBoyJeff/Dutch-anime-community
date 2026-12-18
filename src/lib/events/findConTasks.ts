@@ -40,8 +40,6 @@ export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTa
 			key: `request-${request.id}`,
 			title: `${person?.name ?? 'Iemand'} kan ${formatDate(startsAt, 'weekday')} toch niet`,
 			sub: isPhone ? timeSpan : `${timeSpan} · gevraagd ${formatAskedWhen(request.created_at)}`,
-			icon: 'rotate',
-			tone: 'purple',
 			url: buildEventPageUrl(eventId, 'rooster'),
 			count: 1,
 		});
@@ -55,8 +53,6 @@ export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTa
 			key: `gap-${block.id}`,
 			title: 'Gat in het rooster',
 			sub: `${day ? formatWeekday(day) : ''} ${formatTimeSpan(block.startsAt, block.endsAt)} · ${shortBy} tekort`,
-			icon: 'users',
-			tone: 'red',
 			url: buildEventPageUrl(eventId, 'rooster'),
 			count: shortBy,
 		});
@@ -69,8 +65,6 @@ export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTa
 			key: 'packing',
 			title: 'Meenemen',
 			sub: `${unpacked[0]?.name} nog niet ingepakt`,
-			icon: 'list',
-			tone: 'plain',
 			url: buildPackingUrl(eventId),
 		});
 	}
@@ -80,8 +74,6 @@ export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTa
 			key: 'packing',
 			title: 'Meenemen',
 			sub: `${unpacked.length} dingen nog niet ingepakt`,
-			icon: 'list',
-			tone: 'plain',
 			url: buildPackingUrl(eventId),
 			count: unpacked.length,
 		});

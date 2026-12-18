@@ -1,6 +1,6 @@
 // What: hands every Button inside a frame the size and the icon side it takes when it names none of its own: the
-// dashboard's layout gives its frame small buttons with the icon before the words; outside a frame that sets them (the
-// site, a tool that fills the screen) a button keeps default and end.
+// dashboard's layout gives its frame small buttons with the icon before the words, and the open page the icon side of
+// its module; outside a frame that sets them (the site, a tool that fills the screen) a button keeps default and end.
 // Why: the dashboard's buttons differ from the site's in one place, instead of a size and a side on every button.
 // Use: const defaults = useButtonDefaults(); <ButtonDefaultsContext.Provider value={DASHBOARD_BUTTONS}>…</…>
 

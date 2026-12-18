@@ -4,6 +4,7 @@
 import { useState } from 'react';
 
 import { getFileName } from '@/lib/getFileName';
+import { getInitials } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Pill from '@/materials/basics/Pill/Pill';
 import Card from '@/materials/components/Card/Card';
@@ -89,6 +90,16 @@ type PostFromCardProps = {
 	onChooseEvent: (eventId: number | null) => void;
 };
 
+// What the partner's card on the site shows without a logo: the first letters of their name, as its avatar draws them
+// ("Zonder logo staan hun letters er: CC.").
+const describeLetters = (partnerName: string | null): string => {
+	if (!partnerName?.trim()) {
+		return 'Zonder logo staan hun letters er.';
+	}
+
+	return `Zonder logo staan hun letters er: ${getInitials(partnerName)}.`;
+};
+
 // "Van wie" of a news post: "Van DAC", with an optional event, or "Met een partner" with their name, logo, one line,
 // button and link.
 const PostFromCard = ({
@@ -106,7 +117,7 @@ const PostFromCard = ({
 
 	return (
 		<Card
-			variant="outline"
+			variant="filled"
 			title="Van wie"
 		>
 			<div
@@ -157,7 +168,7 @@ const PostFromCard = ({
 					</Field>
 					<Field
 						label="Logo · niet verplicht"
-						description="Zonder logo staat alleen de naam er."
+						description={describeLetters(post.partner_name)}
 					>
 						<span className="post-settings-logo">
 							<Button
@@ -221,7 +232,7 @@ const PostFromCard = ({
 							}}
 						/>
 					</Field>
-					<p className="body is-small post-settings-hint">Hun kaart met de knop staat naast de tekst, onder “Over de partner”.</p>
+					<p className="body is-small post-settings-hint">Hun kaart staat naast de tekst, onder “Over de partner”: het logo, de naam, de site uit de link, de regel en de knop.</p>
 				</>
 			)}
 		</Card>
@@ -253,7 +264,7 @@ const PaidPartnershipCard = ({
 	onPartnershipChange,
 }: PaidPartnershipCardProps) => {
 	return (
-		<Card variant="outline">
+		<Card variant="filled">
 			<Switch
 				label="Betaalde samenwerking"
 				description="Ze betalen DAC om dit te plaatsen"
@@ -328,7 +339,7 @@ const ThankYouCards = ({
 	return (
 		<>
 			<Card
-				variant="outline"
+				variant="filled"
 				title="Evenement"
 			>
 				<Field
@@ -344,7 +355,7 @@ const ThankYouCards = ({
 				</Field>
 			</Card>
 			<Card
-				variant="outline"
+				variant="filled"
 				title="Op de post"
 				className="post-settings-switches"
 			>
@@ -378,7 +389,7 @@ const ThankYouCards = ({
 const PostPlacesCard = () => {
 	return (
 		<Card
-			variant="outline"
+			variant="filled"
 			title="Waar hij staat"
 		>
 			<div className="post-settings-pills">

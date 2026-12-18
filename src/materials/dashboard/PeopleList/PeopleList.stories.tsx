@@ -1,7 +1,8 @@
 // Storybook stories for PeopleList: the waiting list of a meetup, names with a tag (Default), what others bring to a
 // con, things with who brings them (WithLine), visitors found in the scanner, each counted or with "Tellen"
-// (WithButton), the people at a con, each opening their contact, with their initials and a button to mail and to call
-// them (WithLink), and the mail of a con, each with its mailbox, when it came and an arrow when it opens (WithValue).
+// (WithButton), the day's visitors in the scanner, the newest standing out with "Ongedaan" (WithNewRow), the people at
+// a con, each opening their contact, with their initials and a button to mail and to call them (WithLink), and the
+// mail of a con, each with its mailbox, when it came and an arrow when it opens (WithValue).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -109,6 +110,46 @@ export const WithButton: Story = {
 						onClick: fn(),
 					},
 				],
+			},
+		],
+	},
+};
+
+export const WithNewRow: Story = {
+	args: {
+		items: [
+			{
+				key: '7',
+				name: 'Third Member',
+				sub: '@third.member · 11:45',
+				isNew: true,
+				actions: [
+					{
+						value: 'Ongedaan',
+						variant: 'secondary',
+						onClick: fn(),
+					},
+				],
+			},
+			{
+				key: '8',
+				name: 'Second Member',
+				sub: '@second.member · 11:42',
+				tag: {
+					value: '+1',
+					tone: 'good',
+					isPill: true,
+				},
+			},
+			{
+				key: '9',
+				name: 'Fourth Member',
+				sub: '@fourth.member · 11:38',
+				tag: {
+					value: '+1',
+					tone: 'good',
+					isPill: true,
+				},
 			},
 		],
 	},

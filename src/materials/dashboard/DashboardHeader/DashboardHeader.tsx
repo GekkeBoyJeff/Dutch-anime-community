@@ -1,8 +1,8 @@
 'use client';
 
 // DashboardHeader is the same header on every page of the dashboard, so it always says where you are: on the page
-// colour above the page's white panel, with gold dots and DAC's logo faint behind it at the right, the breadcrumb (with
-// a way back on a detail), then the title large and heavy with its facts, the actions, a search over the page and the
+// colour above the page's white panel (where the frame draws gold dots and DAC's logo faint behind it at the right),
+// the breadcrumb (with a way back on a detail), then the title large and heavy with its facts, the actions, a search over the page and the
 // tabs of a detail. It reads the same modules and path as DashboardMenu (through findPlace), so the two can never say
 // different things. Below the desktop width it puts its buttons in the tab bar at the bottom instead (useTabBarSlot). A
 // page that opens with a name or a greeting has no breadcrumb and its buttons under its title, and a page whose content
@@ -47,16 +47,17 @@ export type HeaderTab = {
 
 // Where a button of the header goes below the desktop width, where the tab bar is (on a phone and a tablet): in the
 // row at the top of the tab bar's card ('bottom'); in the header, under the title on a phone and beside it on a
-// tablet ('inline'); or, on a phone only, beside the title at the right ('title'), for a control the page shows in
-// its own place from the tablet up, such as the Filter of a list.
-export type HeaderActionPlace = 'bottom' | 'inline' | 'title';
+// tablet ('inline'); on a phone only, beside the title at the right ('title'), for a control the page shows in its own
+// place from the tablet up, such as the Filter of a list; or nowhere ('none'), for a button a phone does without, such
+// as "Annuleren" beside "Opslaan", whose changes the page's way back leaves behind.
+export type HeaderActionPlace = 'bottom' | 'inline' | 'title' | 'none';
 
 // One button of the header: everything a Button takes, plus where it goes below the desktop width. The main one in the
 // tab bar, the last, is wide unless its isWide is false: then it floats at the right above the tab bar, at its own
 // width, without the card behind it.
 export type HeaderAction = ButtonProps & {
-	// Where the button goes below the desktop width (see HeaderActionPlace); with 'title' it shows on a phone only.
-	// Defaults to 'bottom'.
+	// Where the button goes below the desktop width (see HeaderActionPlace); with 'title' it shows on a phone only, with
+	// 'none' only from the desktop width up. Defaults to 'bottom'.
 	mobilePlace?: HeaderActionPlace;
 	// Shows the button only below the desktop width, for one a computer does not need, such as "Instellingen" for a
 	// post, which a computer shows beside the editor. Defaults to false.
@@ -162,11 +163,12 @@ const placeHeaderActions = (actions: HeaderAction[], hasActions: boolean, isDesk
 
 	const otherActions = actions.filter((action) => action.mobilePlace !== 'title');
 	const rowActions = otherActions.filter((action) => !action.isMobileOnly);
+	const bottomActions = otherActions.filter((action) => action.mobilePlace !== 'inline' && action.mobilePlace !== 'none');
 
 	return {
 		titleActions: actions.filter((action) => action.mobilePlace === 'title'),
 		rowActions,
-		bottomActions: isDesktopOnly ? [] : otherActions.filter((action) => action.mobilePlace !== 'inline'),
+		bottomActions: isDesktopOnly ? [] : bottomActions,
 		hasInlineActions: rowActions.some((action) => action.mobilePlace === 'inline'),
 	};
 };
@@ -210,24 +212,6 @@ const HeaderTrail = ({
 	</div>
 );
 
-// The field of gold dots and DAC's logo, faint, behind every header at the right.
-const HeaderArt = () => (
-	<div className="dashboard-header-art">
-		<Media
-			variant="plain"
-			src="/media/dac-logo-cutout.svg"
-			alt=""
-			size={{
-				default: 280,
-				tablet: 320,
-				desktop: 420,
-			}}
-			ratio="1by1"
-			mode="fit"
-		/>
-	</div>
-);
-
 type HeroHeaderProps = {
 	// The title: the member's name, or a greeting.
 	title?: string;
@@ -245,7 +229,6 @@ const HeroHeader = ({
 	actions,
 }: HeroHeaderProps) => (
 	<header className="dashboard-header is-hero">
-		<HeaderArt />
 		<Title
 			text={title}
 			size="headline"
@@ -389,7 +372,6 @@ const DashboardHeader = ({
 	if (variant === 'breadcrumb') {
 		return (
 			<header className="dashboard-header">
-				<HeaderArt />
 				{trail.length > 0 && (
 					<HeaderTrail
 						items={trail}
@@ -416,7 +398,6 @@ const DashboardHeader = ({
 				titleActions.length > 0 && 'has-title-actions',
 			)}
 		>
-			<HeaderArt />
 			{trail.length > 0 && (
 				<HeaderTrail
 					items={trail}

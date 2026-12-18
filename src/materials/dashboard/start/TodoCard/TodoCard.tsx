@@ -1,6 +1,6 @@
-// TodoCard is "Te doen" on "Start": before a con how many of the member's own things to bring are packed, and each
-// declaration the treasurer paid out lately. It loads the declarations itself, from the member's claims, and stays away
-// while they load and when there is nothing to do.
+// TodoCard is "Te doen" on "Start", as plain rows on a cream surface: before a con how many of the member's own things
+// to bring are packed, with how many are left, and each declaration the treasurer paid out lately. It loads the
+// declarations itself, from the member's claims, and stays away while they load and when there is nothing to do.
 
 import { useQuery } from '@tanstack/react-query';
 
@@ -11,6 +11,7 @@ import { buildPackingUrl } from '@/lib/events/buildEventUrls';
 import { countOwnPacking } from '@/lib/events/countOwnPacking';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
 import { buildOwnClaimUrl } from '@/lib/me/buildOwnUrls';
+import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import ListItem from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
@@ -33,14 +34,23 @@ const TodoCard = ({ edition }: TodoCardProps) => {
 			failedText="Te doen is niet geladen."
 		>
 			{(claims) => (hasPacking || claims.length > 0) && (
-				<Card title="Te doen">
+				<Card
+					variant="inset"
+					title="Te doen"
+					className="todo-card"
+				>
 					{hasPacking && (
 						<ListItem
 							title={`Meenemen voor ${formatWeekday(firstDay).toLowerCase()}`}
 							sub={`${packing.packed} van ${packing.total} klaar`}
-							icon="list"
+							tag={packing.packed < packing.total
+								? {
+									value: String(packing.total - packing.packed),
+									tone: 'count',
+								}
+								: undefined}
 							url={buildPackingUrl(edition.loaded.event.id)}
-							trailingIcon="arrow-right"
+							trailingIcon="chevron-right"
 						/>
 					)}
 					{claims.map((claim) => (
@@ -48,9 +58,12 @@ const TodoCard = ({ edition }: TodoCardProps) => {
 							key={claim.id}
 							title="Declaratie"
 							sub={`${claim.description} van ${formatDate(claim.receipt_date, 'shortDay')} is uitbetaald`}
-							icon="file"
+							tag={{
+								value: CLAIM_STATUSES.paid.label,
+								tone: CLAIM_STATUSES.paid.tone,
+							}}
 							url={buildOwnClaimUrl(claim.id)}
-							trailingIcon="arrow-right"
+							trailingIcon="chevron-right"
 						/>
 					))}
 				</Card>

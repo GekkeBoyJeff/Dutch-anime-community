@@ -30,8 +30,9 @@ export type AvatarProps = {
 };
 
 // The first letter of each word that starts with a capital, at most two: 'Lotte van Dijk' gives "LD". A name without
-// capitals, such as a Discord name 'yuki_chan', gives its first letter: "Y".
-const getInitials = (name: string): string => {
+// capitals, such as a Discord name 'yuki_chan', gives its first letter: "Y". Exported for a text that names the letters
+// an avatar shows, such as the hint under a partner's logo.
+export const getInitials = (name: string): string => {
 	const words = name.trim().split(/\s+/);
 	let initials = '';
 

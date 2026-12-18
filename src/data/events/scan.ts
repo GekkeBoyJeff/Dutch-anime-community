@@ -1,17 +1,18 @@
 // Scanning member cards at the stand of a con or at a meetup ("Kaart scannen"): the event the scanner counts for today
-// with its scans, counting a visitor (by the code on their card, or found by name), and the numbers of a con day on
-// "Start". Whoever may use Apps scans on the day of a published con or meetup, beside the con's own staff and, at a
+// with its scans, counting a visitor (by the code on their card, or found by name), taking a visit back, and the
+// numbers of a con day on "Start". Whoever may use Apps scans on the day of a published con or meetup, beside the con's own staff and, at a
 // meetup, the event team; a visitor counts once per event: the database decides both (can_scan(), count_visit()). The
 // con's staff and the event team read the scans table itself (RLS); the scanner reads them through event_scans(), with
 // names.
 
 import type { PostgrestError } from '@supabase/supabase-js';
-import { onlineManager, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { onlineManager, queryOptions, useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
-import type { TodayScans } from '@/materials/dashboard/start/ConDay/ConDay';
+import type { TodayScans } from '@/materials/dashboard/start/ConDayNumbers/ConDayNumbers';
 import type { Database } from '@/types/database.types';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -142,32 +143,28 @@ export const badgeScanQuery = (eventId: number | undefined) => queryOptions({
 });
 
 // head: true only counts, without reading the rows.
-const loadTodayScans = async (dayId: number, ownMemberId: number): Promise<TodayScans> => {
+const loadTodayScans = async (dayId: number): Promise<TodayScans> => {
 	const supabase = getSupabase();
 	const countScans = () => supabase.from('scans').select('id', {
 		count: 'exact',
 		head: true,
 	}).eq('day_id', dayId);
-	const [scanned, firstTime, scannedByMe, firstTimeByMe] = await Promise.all([
+	const [scanned, firstTime] = await Promise.all([
 		countScans().throwOnError(),
 		countScans().eq('is_first_visit', true).throwOnError(),
-		countScans().eq('scanned_by', ownMemberId).throwOnError(),
-		countScans().eq('scanned_by', ownMemberId).eq('is_first_visit', true).throwOnError(),
 	]);
 
 	return {
 		scanned: scanned.count ?? 0,
 		firstTime: firstTime.count ?? 0,
-		scannedByMe: scannedByMe.count ?? 0,
-		firstTimeByMe: firstTimeByMe.count ?? 0,
 	};
 };
 
-// How many cards were scanned on a con day and how many of them for the first time, in all and by the member themselves
-// (scanned_by), for the hero and "Jij vandaag" on "Start" on that day.
-export const todayScansQuery = (dayId: number, ownMemberId: number) => queryOptions({
+// How many cards were scanned on a con day and how many of them for the first time, for the event team's numbers on
+// "Start" on that day.
+export const todayScansQuery = (dayId: number) => queryOptions({
 	queryKey: ['events', 'day-scans', dayId],
-	queryFn: () => loadTodayScans(dayId, ownMemberId),
+	queryFn: () => loadTodayScans(dayId),
 });
 
 // Who a scan counts, at which event: the visitor whose card's code was read, or one found by name.
@@ -178,8 +175,8 @@ type ScanMoment = {
 	isQueued: boolean;
 };
 
-// The key of every scan, so the page can count the scans that wait for the internet.
-export const SCAN_MUTATION_KEY = ['events', 'scan'];
+// The key of every scan, so the scans that wait for the internet can be found.
+const SCAN_MUTATION_KEY = ['events', 'scan'];
 
 // scan_member_card raises P0002 (no_data_found) for a card it does not know, such as one that was renewed.
 export const isUnknownCard = (error: unknown): boolean => (error as Partial<PostgrestError>).code === 'P0002';
@@ -244,3 +241,43 @@ export const useScanVisitor = () => {
 		},
 	});
 };
+
+// The scans that wait for the internet, each as the object the scan was made with, so the scanner counts them and can
+// tell whether the one it shows is still waiting.
+export const useWaitingScans = () => useMutationState({
+	filters: {
+		mutationKey: SCAN_MUTATION_KEY,
+		predicate: (mutation) => mutation.state.isPaused,
+	},
+	select: (mutation) => mutation.state.variables as ScanVisitor,
+});
+
+// Takes back a scan that waits for the internet ("Ongedaan" while offline), found by the object it was made with: its
+// paused save leaves TanStack Query's list of saves, so it is never sent once the internet is back.
+export const useDropWaitingScan = () => {
+	const queryClient = useQueryClient();
+
+	return (visitor: ScanVisitor) => {
+		const saves = queryClient.getMutationCache();
+		const waitingScan = saves.find({
+			mutationKey: SCAN_MUTATION_KEY,
+			predicate: (mutation) => mutation.state.isPaused && mutation.state.variables === visitor,
+		});
+
+		if (waitingScan) {
+			saves.remove(waitingScan);
+		}
+	};
+};
+
+// Takes back a visit counted today ("Ongedaan" in "Kaart scannen"): undo_visit() removes the scan for whoever may scan
+// at the event, so the visit counts nowhere and the card counts again when it is scanned. The scanner's list and the
+// numbers of the con day on "Start" load again.
+export const useUndoVisit = () => useSave({
+	save: ({ eventId, memberId }: { eventId: number; memberId: number }) => getSupabase().rpc('undo_visit', {
+		target_event: eventId,
+		target_member: memberId,
+	}).throwOnError(),
+	failure: 'Ongedaan maken lukte niet. Probeer het opnieuw.',
+	refresh: [['events', 'badge-scan'], ['events', 'day-scans']],
+});

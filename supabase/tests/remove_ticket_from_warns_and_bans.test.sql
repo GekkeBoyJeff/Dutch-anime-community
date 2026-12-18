@@ -1,8 +1,8 @@
--- pgTAP tests for warns and bans without a ticket or a link (migration remove_ticket_from_warns_and_bans): the columns
--- are gone, give_warn and ban_member take only what a warn or ban is about now and only a signed-in member may call
--- them, the old calls with a ticket and a link no longer exist, and the log keeps what each step said. What the log
--- says of a member link is tested with migration remove_tickets. Everything runs in one transaction that is rolled back
--- at the end.
+-- pgTAP tests for warns and bans without a ticket (migration remove_ticket_from_warns_and_bans): the columns are gone,
+-- give_warn and ban_member take only what a warn or ban is about now and only a signed-in member may call them, the
+-- old calls with a ticket and a link no longer exist, and the log keeps what each step said. What the log says of a
+-- member link is tested with migration remove_tickets, and the message in Discord a warn may point at again with
+-- migration add_discord_message_to_warns_and_links. Everything runs in one transaction that is rolled back at the end.
 
 begin;
 
@@ -55,12 +55,12 @@ $$;
 -- ---------------------------------------------------------------------------------------------------
 
 select hasnt_column('public', 'warns', 'ticket_id', 'a warn points at no ticket');
-select hasnt_column('public', 'warns', 'discord_link', 'nor at a message in Discord');
+select hasnt_column('public', 'warns', 'discord_link', 'nor has the old column for a link');
 select hasnt_column('public', 'bans', 'ticket_id', 'a ban points at no ticket');
 
 select results_eq(
 	$$
-		select role, has_function_privilege(role, 'public.give_warn(bigint, public.warn_colour, text)', 'execute'),
+		select role, has_function_privilege(role, 'public.give_warn(bigint, public.warn_colour, text, text)', 'execute'),
 			has_function_privilege(role, 'public.ban_member(bigint, text, boolean)', 'execute')
 		from (values ('anon'), ('authenticated'), ('service_role')) as caller (role)
 		order by role

@@ -24,9 +24,8 @@
 	}
 
 	.own-badges-next {
-		display: flex;
-		flex-direction: column;
-		gap: spacing(xs);
+		--card-content-flex: 1;
+		--card-content-gap: #{spacing(xs)};
 
 		.own-badges-next-label {
 			color: $status-warning-text;
@@ -34,11 +33,12 @@
 		}
 
 		.own-badges-next-when {
+			margin-block-end: spacing(m);
 			color: $color-secondary;
 		}
 
 		.button {
-			margin-block-start: spacing(m);
+			margin-block-start: auto;
 		}
 	}
 }
