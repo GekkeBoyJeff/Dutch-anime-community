@@ -240,8 +240,9 @@ const meta: Meta<typeof StartPage> = {
 			http.get('*/rest/v1/expense_claims', ({ request }) => HttpResponse.json(new URL(request.url).searchParams.has('member_id') ? [] : [CLAIM_TO_PAY])),
 			http.post('*/rest/v1/rpc/money_people', () => HttpResponse.json(MONEY_PEOPLE)),
 			http.get('*/rest/v1/form_messages', () => HttpResponse.json([NEW_FORM_ROW])),
-			// No member has a site account with the address of the new form.
+			// No member has a site account with the address of the new form, and no page of the site holds a form.
 			http.post('*/rest/v1/rpc/find_message_senders', () => HttpResponse.json([])),
+			http.get('*/rest/v1/pages', () => HttpResponse.json([])),
 			http.get('*/rest/v1/programme_items', () => HttpResponse.json([])),
 			http.get('*/rest/v1/surveys', () => HttpResponse.json([])),
 		],
