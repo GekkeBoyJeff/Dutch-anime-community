@@ -44,7 +44,7 @@ const ClaimPanel = ({
 
 	return (
 		<Card
-			variant="outline"
+			variant="filled"
 			className="claim-panel"
 		>
 			<div className="claim-panel-head">

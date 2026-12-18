@@ -4,8 +4,7 @@
 	block-size: 100%;
 	padding: $card-padding;
 	border-radius: $card-radius;
-	background-color: $control;
-	box-shadow: inset 0 0 0 $line $border;
+	background-color: $card;
 
 	.number-tile-label {
 		color: $color-secondary;
