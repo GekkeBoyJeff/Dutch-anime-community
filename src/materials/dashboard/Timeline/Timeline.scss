@@ -18,38 +18,6 @@
 			content: '';
 		}
 
-		.timeline-circle {
-			display: inline-flex;
-			flex: none;
-			align-items: center;
-			justify-content: center;
-			padding: spacing(s);
-			border-radius: $rounded-full;
-			background-color: $tag;
-			color: $color-secondary;
-		}
-
-		&.is-done {
-			.timeline-circle {
-				background-color: $status-success;
-				color: $status-success-text;
-			}
-		}
-
-		&.is-waiting {
-			.timeline-circle {
-				background-color: $status-warning;
-				color: $status-warning-text;
-			}
-		}
-
-		&.is-stopped {
-			.timeline-circle {
-				background-color: $status-error;
-				color: $status-error-text;
-			}
-		}
-
 		.timeline-text {
 			display: flex;
 			flex-direction: column;

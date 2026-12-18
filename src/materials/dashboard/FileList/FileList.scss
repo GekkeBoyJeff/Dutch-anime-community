@@ -12,15 +12,6 @@
 			border-block-start: $line solid $border;
 		}
 
-		.file-list-icon {
-			display: inline-flex;
-			flex: none;
-			padding: spacing(s);
-			border-radius: $rounded-xs;
-			background-color: $tint-orange;
-			color: $tint-orange-text;
-		}
-
 		.spinner {
 			--spinner-size: 1.25rem;
 
@@ -95,9 +86,8 @@
 				border-block-start: 0;
 			}
 
-			.file-list-icon {
-				padding: 0;
-				background: none;
+			> .icon {
+				color: $tint-orange-text;
 				font-size: 1.25rem;
 			}
 

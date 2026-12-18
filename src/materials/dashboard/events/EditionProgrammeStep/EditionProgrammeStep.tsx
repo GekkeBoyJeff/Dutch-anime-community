@@ -16,6 +16,7 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
@@ -260,9 +261,7 @@ const EditionProgrammeStep = ({
 		<div className="edition-programme-step">
 			{items.length === 0 && latest && latestItems.length > 0 && (
 				<div className="edition-programme-step-offer">
-					<span className="edition-programme-step-offer-icon">
-						<Icon name="copy" />
-					</span>
+					<IconMark icon="copy" shape="square" />
 					<div className="edition-programme-step-offer-text">
 						<p className="body is-small edition-programme-step-title">{`Het programma van ${latest.name} overnemen?`}</p>
 						<p className="body is-caption edition-programme-step-note">

@@ -9,6 +9,7 @@ import { formatDate } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Link from '@/materials/basics/Link/Link';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
@@ -108,9 +109,11 @@ const SharedCard = ({ siteUrl }: SharedCardProps) => (
 		title="Gedeeld"
 	>
 		<div className="event-team-overview-shared">
-			<span className="event-team-overview-shared-icon">
-				<Icon name="monitor" />
-			</span>
+			<IconMark
+				icon="monitor"
+				tone="purple"
+				shape="square"
+			/>
 			<span className="event-team-overview-shared-text">
 				<span className="body is-small event-team-overview-shared-title">Op de site</span>
 				<span className="body is-caption event-team-overview-shared-sub">{siteUrl.replace(/^https:\/\//, '').replace(/\/$/, '')}</span>

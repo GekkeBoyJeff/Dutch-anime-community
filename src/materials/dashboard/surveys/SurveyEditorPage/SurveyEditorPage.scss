@@ -112,15 +112,8 @@
 			background-color: $card;
 			box-shadow: $card-shadow;
 
-			.survey-editor-begin-icon {
-				display: flex;
-				flex: none;
-				align-items: center;
-				justify-content: center;
-				inline-size: 2.125rem;
-				aspect-ratio: 1;
-				border-radius: $rounded-xs;
-				background-color: $page;
+			.icon-mark {
+				--icon-mark-background: #{$page};
 			}
 
 			.survey-editor-begin-text {

@@ -55,7 +55,7 @@ const SupporterTier = ({
 				sub={lines.sub}
 				url={OWN_SUPPORT_URL}
 				icon="heart"
-				tone={ownTier ? 'dark' : 'gold'}
+				tone={ownTier ? 'dark' : 'yellow'}
 			/>
 			{layout === 'path' && (
 				<ol

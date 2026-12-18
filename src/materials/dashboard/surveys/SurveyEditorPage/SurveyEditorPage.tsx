@@ -31,6 +31,7 @@ import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
@@ -226,9 +227,11 @@ const SurveyEditorBegin = ({
 		disabled={!canEdit}
 		onClick={onOpenSettings}
 	>
-		<span className="survey-editor-begin-icon">
-			<Icon name="users" />
-		</span>
+		<IconMark
+			icon="users"
+			size="s"
+			shape="square"
+		/>
 		<span className="survey-editor-begin-text">
 			<Title
 				value="Begin"

@@ -4,11 +4,20 @@
 
 import { animateListRows } from '@/lib/animateListRows';
 import { classNames } from '@/lib/classNames';
-import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
+import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 
 // Where a step stands: done (green), waiting for someone (yellow), stopped (red), or still to come (quiet).
 export type TimelineState = 'done' | 'waiting' | 'stopped' | 'next';
+
+// The colour of the circle for each state.
+const STATE_TONES: Record<TimelineState, IconMarkTone> = {
+	done: 'green',
+	waiting: 'yellow',
+	stopped: 'red',
+	next: 'muted',
+};
 
 // One step.
 export type TimelineStep = {
@@ -41,14 +50,13 @@ const Timeline = ({
 			{items.map((step) => (
 				<li
 					key={step.title}
-					className={`timeline-step is-${step.state}`}
+					className="timeline-step"
 				>
-					<span
-						className="timeline-circle"
-						aria-hidden="true"
-					>
-						<Icon name={step.icon} />
-					</span>
+					<IconMark
+						icon={step.icon}
+						size="s"
+						tone={STATE_TONES[step.state]}
+					/>
 					<span className="timeline-text">
 						<span className="timeline-title body">{step.title}</span>
 						{step.sub && <span className="timeline-sub body is-small">{step.sub}</span>}

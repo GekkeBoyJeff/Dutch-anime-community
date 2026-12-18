@@ -8,6 +8,8 @@ import type { PageChange, PageChangeGroup } from '@/lib/content/pageChanges';
 import { groupChanges } from '@/lib/content/pageChanges';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
+import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 
 export type PageDiffProps = {
@@ -28,6 +30,16 @@ const KIND_ICONS: Record<PageChange['kind'], IconName> = {
 	moved: 'grip',
 	hidden: 'eye-off',
 	shown: 'eye',
+};
+
+// The colour of that icon: green for what came, red for what went, and grey for a block that only changed.
+const KIND_TONES: Record<PageChange['kind'], IconMarkTone> = {
+	added: 'green',
+	removed: 'red',
+	changed: 'muted',
+	moved: 'muted',
+	hidden: 'muted',
+	shown: 'muted',
 };
 
 // One line for a change that is not a field: "Erbij, na Lijst van evenementen", "Verplaatst van plek 6 naar 4".
@@ -76,12 +88,11 @@ const PageDiffBlock = ({
 
 	return (
 		<li className={classNames('page-diff-block', `is-${kind}`)}>
-			<span
-				className="page-diff-icon"
-				aria-hidden="true"
-			>
-				<Icon name={KIND_ICONS[kind]} />
-			</span>
+			<IconMark
+				icon={KIND_ICONS[kind]}
+				size="xs"
+				tone={KIND_TONES[kind]}
+			/>
 			<div className="page-diff-body">
 				<p className="body page-diff-head">
 					{onGoTo && blockId ? (

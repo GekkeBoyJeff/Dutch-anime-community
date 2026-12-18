@@ -16,6 +16,7 @@ import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import MarkedText from '@/materials/basics/MarkedText/MarkedText';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
@@ -318,9 +319,12 @@ const SearchFieldList = ({
 								className="search-field-result"
 								onClick={() => onChoose(item)}
 							>
-								<span className="search-field-result-icon">
-									<Icon name={item.icon} />
-								</span>
+								<IconMark
+									icon={item.icon}
+									size="s"
+									tone="muted"
+									shape="square"
+								/>
 								<span className="search-field-result-text">
 									<span className="body is-small search-field-result-title">
 										<MarkedText

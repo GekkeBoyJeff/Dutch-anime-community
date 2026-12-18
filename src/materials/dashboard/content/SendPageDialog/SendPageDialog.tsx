@@ -5,6 +5,7 @@ import { classNames } from '@/lib/classNames';
 import type { PageChange } from '@/lib/content/pageChanges';
 import type { PageProblem } from '@/lib/content/pageProblems';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
@@ -67,9 +68,12 @@ const PageProblemList = ({
 					key={problem.key}
 					className={classNames('send-page-dialog-row', problem.isBlocking && 'is-blocking')}
 				>
-					<span className="send-page-dialog-icon">
-						<Icon name={problem.isBlocking ? 'warning' : 'eye-off'} />
-					</span>
+					<IconMark
+						icon={problem.isBlocking ? 'warning' : 'eye-off'}
+						size="s"
+						tone={problem.isBlocking ? 'red' : 'muted'}
+						shape="square"
+					/>
 					<span className="send-page-dialog-text">
 						<span className="body">{problem.title}</span>
 						<span className="body is-small">{problem.detail}</span>

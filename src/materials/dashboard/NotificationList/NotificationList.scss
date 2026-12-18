@@ -36,19 +36,6 @@
 						background-color: $hover;
 					}
 
-					.notification-list-icon {
-						display: flex;
-						flex: none;
-						align-items: center;
-						justify-content: center;
-						inline-size: 2.5rem;
-						block-size: 2.5rem;
-						border-radius: $rounded-s;
-						background-color: $tag;
-						color: $color-secondary;
-						font-size: 1rem;
-					}
-
 					.notification-list-text {
 						display: flex;
 						flex: 1;

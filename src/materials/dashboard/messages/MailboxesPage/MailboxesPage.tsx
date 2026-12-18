@@ -23,6 +23,7 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Stack from '@/materials/basics/Stack/Stack';
@@ -186,9 +187,11 @@ const MailboxRow = ({
 	return (
 		<li className="mailboxes-row">
 			<div className="mailboxes-row-main">
-				<span className="mailboxes-row-icon">
-					<Icon name="at-sign" />
-				</span>
+				<IconMark
+					icon="at-sign"
+					tone="muted"
+					shape="square"
+				/>
 				<div className="mailboxes-row-text">
 					<p className="body is-small mailboxes-row-address">{mailbox.address}</p>
 					<p className={classNames('body is-small mailboxes-row-status', `is-${getMailboxStatus(mailbox)}`)}>{formatStatus(mailbox)}</p>

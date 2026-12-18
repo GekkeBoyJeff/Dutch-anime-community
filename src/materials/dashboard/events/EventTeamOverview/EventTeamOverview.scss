@@ -4,15 +4,6 @@
 		align-items: center;
 		gap: spacing(m);
 
-		.event-team-overview-shared-icon {
-			display: inline-flex;
-			flex: none;
-			padding: spacing(m);
-			border-radius: $rounded-xs;
-			background-color: $tint-purple;
-			color: $tint-purple-text;
-		}
-
 		.event-team-overview-shared-text {
 			display: flex;
 			flex: 1;

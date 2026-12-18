@@ -43,19 +43,6 @@
 			}
 		}
 
-		.hint-fields-number {
-			display: flex;
-			flex: none;
-			align-items: center;
-			justify-content: center;
-			inline-size: 1.75rem;
-			block-size: 1.75rem;
-			border-radius: $rounded-full;
-			background-color: $tag;
-			@include type(caption);
-			font-weight: $weight-semibold;
-		}
-
 		> .select {
 			flex: none;
 			inline-size: auto;

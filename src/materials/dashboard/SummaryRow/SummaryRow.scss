@@ -3,36 +3,6 @@
 	align-items: center;
 	gap: spacing(m);
 
-	.summary-row-icon {
-		display: flex;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		inline-size: 2.875rem;
-		aspect-ratio: 1;
-		border-radius: $rounded-s;
-		background-color: $control;
-		box-shadow: $control-shadow;
-		color: $color;
-		font-size: 1.25rem;
-
-		&.is-good {
-			background-color: $status-success;
-			box-shadow: none;
-			color: $status-success-text;
-		}
-
-		&.is-gold {
-			color: $tint-yellow-text;
-		}
-
-		&.is-dark {
-			background-color: $background;
-			box-shadow: none;
-			color: $primary-text;
-		}
-	}
-
 	.summary-row-stamps {
 		display: flex;
 		flex: none;

@@ -162,23 +162,6 @@
 				box-shadow: none;
 			}
 
-			.dashboard-search-tile {
-				display: flex;
-				flex: none;
-				align-items: center;
-				justify-content: center;
-				inline-size: 2rem;
-				block-size: 2rem;
-				border-radius: $rounded-xs;
-				background-color: $tag;
-				color: $color-secondary;
-
-				&.is-event {
-					background-color: $tint-purple;
-					color: $tint-purple-text;
-				}
-			}
-
 			.dashboard-search-detail {
 				color: $color-tertiary;
 				@include type(caption);
