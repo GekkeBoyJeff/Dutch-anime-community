@@ -22,9 +22,7 @@
 
 		> .button {
 			@include bp(tablet) {
-				&.is-last {
-					order: 1;
-				}
+				order: 1;
 			}
 		}
 
@@ -201,7 +199,7 @@
 		}
 	}
 
-	&.is-open {
+	&.is-expanded {
 		padding: spacing(s);
 		border-block-start: 0;
 
@@ -337,5 +335,9 @@
 				}
 			}
 		}
+	}
+
+	&.is-hidden {
+		display: none;
 	}
 }

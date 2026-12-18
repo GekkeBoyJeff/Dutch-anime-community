@@ -1,7 +1,8 @@
 // What: for anything that covers the page, such as a dialog, drawer or full-screen menu: while `isOpen` is true the
 // page behind it cannot scroll, and Escape calls `onClose`. Everything is put back when it closes.
-// Why: the menu below the desktop width (MenuPanel) and the dashboard search both cover the page, and must lock the
-// same scroller and keep the page from shifting sideways the same way.
+// Why: everything that covers the page (the menu below the desktop width, the dashboard search, a search field and a new
+// mail on a phone, a page's preview, a survey's walkthrough) must lock the same scroller and keep the page from shifting
+// sideways the same way.
 // Use: useOverlay(isMenuOpen, handleCloseMenu);
 
 import { useEffect, useEffectEvent } from 'react';
