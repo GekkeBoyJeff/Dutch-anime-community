@@ -3240,6 +3240,10 @@ export type Database = {
         }[]
       }
       treasurer_name: { Args: never; Returns: string }
+      undo_visit: {
+        Args: { target_event: number; target_member: number }
+        Returns: undefined
+      }
       web_developer_name: { Args: never; Returns: string }
       who_goes: {
         Args: { target_slugs: string[] }

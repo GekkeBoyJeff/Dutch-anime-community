@@ -23,6 +23,7 @@
 			align-items: center;
 			gap: spacing(l);
 			min-block-size: 0;
+			padding-block-start: spacing(4xl);
 
 			@include bp(tablet, true) {
 				&.is-hidden {
@@ -32,6 +33,7 @@
 
 			@include bp(desktop) {
 				flex: 3;
+				padding-block-start: 0;
 			}
 
 			.badge-scan-help {
@@ -90,32 +92,28 @@
 				border-radius: $rounded-full;
 				background-color: $control;
 				color: $color-secondary;
-
-				@include bp(desktop) {
-					position: absolute;
-					inset-block-start: spacing(l);
-				}
 			}
 
 			.badge-scan-status {
 				position: absolute;
 				inset-inline: 0;
-				inset-block-end: 0;
+				inset-block-start: 0;
 				z-index: 1;
 				display: flex;
 				justify-content: center;
 				pointer-events: none;
 
-				@include bp(tablet) {
-					inset-block-end: max(#{spacing(l)}, env(safe-area-inset-bottom));
+				@include bp(desktop) {
+					inset-block-start: spacing(l);
 				}
 
 				.badge-scan-bar {
+					position: relative;
 					display: flex;
 					align-items: center;
 					gap: spacing(m);
 					inline-size: min(100%, 26rem);
-					padding: spacing(s) spacing(l) spacing(s) spacing(s);
+					padding: spacing(s);
 					border-radius: $rounded-m;
 					text-align: start;
 					box-shadow: $shadow-medium;
@@ -127,7 +125,7 @@
 
 					@starting-style {
 						opacity: 0;
-						translate: 0 spacing(s);
+						translate: 0 calc(-1 * #{spacing(s)});
 					}
 
 					.avatar {
@@ -146,12 +144,36 @@
 
 					.badge-scan-bar-text {
 						display: flex;
+						flex: 1;
 						flex-direction: column;
 						min-inline-size: 0;
+						padding-inline-end: spacing(s);
+
+						.interactive {
+							&::after {
+								content: '';
+								position: absolute;
+								inset: 0;
+								border-radius: inherit;
+							}
+
+							&:focus-visible {
+								outline: none;
+							}
+						}
 
 						.badge-scan-bar-line {
 							color: $color-secondary;
 						}
+					}
+
+					> .button {
+						position: relative;
+						flex: none;
+					}
+
+					&:has(.badge-scan-bar-text .interactive:focus-visible) {
+						@include focus-outline;
 					}
 
 					&.is-good {
@@ -187,10 +209,26 @@
 						}
 					}
 
+					&.is-purple {
+						.avatar {
+							box-shadow: 0 0 0 $line-strong $tint-purple-text;
+						}
+
+						.badge-scan-bar-icon {
+							background-color: $tint-purple;
+							color: $tint-purple-text;
+						}
+					}
+
+					&.is-grey .badge-scan-bar-icon {
+						background-color: $tag;
+						color: $color-secondary;
+					}
+
 					&.is-invisible {
 						visibility: hidden;
 						opacity: 0;
-						translate: 0 spacing(s);
+						translate: 0 calc(-1 * #{spacing(s)});
 					}
 				}
 			}
@@ -325,6 +363,13 @@
 		}
 
 		.alert {
+			align-self: stretch;
+		}
+
+		.badge-scan-sheet-actions {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
 			align-self: stretch;
 		}
 	}
