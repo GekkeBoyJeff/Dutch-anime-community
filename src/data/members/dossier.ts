@@ -48,6 +48,8 @@ export type DossierWarn = {
 	// Whether it counts right now (getStanding's rule): not revoked, not merged, and before its end date.
 	isCounting: boolean;
 	givenBy?: string;
+	// The link to the message in Discord the warn is about, when the moderator pasted one.
+	messageUrl?: string;
 };
 
 type DossierBan = {
@@ -122,7 +124,7 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 	const [warnsResult, bansResult, notesResult, linksResult] = await Promise.all([
 		supabase
 			.from('warns')
-			.select('id, colour, reason, created_at, counts_until, is_combined, merged_into, revoked_at, revoke_reason, giver:members!warns_given_by_fkey(display_name, discord_name)')
+			.select('id, colour, reason, discord_message_url, created_at, counts_until, is_combined, merged_into, revoked_at, revoke_reason, giver:members!warns_given_by_fkey(display_name, discord_name)')
 			.eq('member_id', memberId)
 			.order('created_at', { ascending: false })
 			.throwOnError(),
@@ -140,7 +142,7 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 			.throwOnError(),
 		supabase
 			.from('member_links')
-			.select(`id, kind, note, created_at, member_id, first:members!member_links_member_id_fkey(${LINKED_MEMBER_COLUMNS}), second:members!member_links_other_member_id_fkey(${LINKED_MEMBER_COLUMNS}), adder:members!member_links_added_by_fkey(display_name, discord_name)`)
+			.select(`id, kind, note, discord_message_url, created_at, member_id, first:members!member_links_member_id_fkey(${LINKED_MEMBER_COLUMNS}), second:members!member_links_other_member_id_fkey(${LINKED_MEMBER_COLUMNS}), adder:members!member_links_added_by_fkey(display_name, discord_name)`)
 			// A link stands at both members, so it is found from either side.
 			.or(`member_id.eq.${memberId},other_member_id.eq.${memberId}`)
 			.order('created_at', { ascending: false })
@@ -173,6 +175,7 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 			note: link.note,
 			createdAt: link.created_at,
 			addedBy: getDisplayName(link.adder),
+			messageUrl: link.discord_message_url ?? undefined,
 		});
 	}
 
@@ -212,6 +215,7 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 			revokeReason: warn.revoke_reason,
 			isCounting: isCounting(warn),
 			givenBy: getDisplayName(warn.giver),
+			messageUrl: warn.discord_message_url ?? undefined,
 		})),
 		bans,
 		standingBan,

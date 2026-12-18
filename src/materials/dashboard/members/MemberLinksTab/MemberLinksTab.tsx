@@ -23,6 +23,8 @@ export type DossierLink = {
 	note: string;
 	createdAt: string;
 	addedBy?: string;
+	// The link to the message in Discord the link is about, when the moderator pasted one.
+	messageUrl?: string;
 };
 
 export type MemberLinksTabProps = {
@@ -99,6 +101,14 @@ const MemberLinksTab = ({
 									<p className="body is-small">{link.note}</p>
 									<p className="body is-small member-links-tab-meta">
 										{[link.addedBy, formatDate(link.createdAt, 'day')].filter(Boolean).join(' · ')}
+										{link.messageUrl && ' · '}
+										{link.messageUrl && (
+											<Link
+												url={link.messageUrl}
+												value="Bericht in Discord"
+												target="_blank"
+											/>
+										)}
 									</p>
 								</div>
 								{canEdit && (
