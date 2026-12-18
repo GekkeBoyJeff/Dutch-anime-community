@@ -12,7 +12,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import MessageConversation, { buildConversationActions } from './MessageConversation';
+import MessageConversation from './MessageConversation';
 
 // DAC's closing, which goes under the answers of member 1, the story dashboard, as the closings table gives it.
 const MAIL_CLOSINGS = [
@@ -52,12 +52,10 @@ const meta: Meta<typeof MessageConversation> = {
 		title: 'Standplaats op Voorbeeldcon 2027',
 		contactName: 'Voorbeeldcon',
 		contactAddress: 'organisatie@example.com',
-		...buildConversationActions({
-			isArchived: false,
-			isPending: false,
-			onChange: fn(),
-			onDelete: fn(),
-		}),
+		isArchived: false,
+		isPending: false,
+		onChange: fn(),
+		onDelete: fn(),
 		menuLabel: 'Meer acties voor [Cons] Standplaats op Voorbeeldcon 2027',
 		items: [
 			{

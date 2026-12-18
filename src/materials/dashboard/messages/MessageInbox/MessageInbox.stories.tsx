@@ -119,28 +119,11 @@ const meta: Meta<typeof MessageInbox> = {
 			title: 'Helpen bij de stand',
 			contactName: 'Name Surname',
 			contactAddress: 'naam@example.com',
-			action: {
-				value: 'Archiveren',
-				icon: 'archive',
-				variant: 'outline',
-				onClick: fn(),
-			},
+			isArchived: false,
+			isPending: false,
+			onChange: fn(),
+			onDelete: fn(),
 			menuLabel: 'Meer acties voor het bericht van Name Surname',
-			menuItems: [
-				{
-					label: 'Markeren als ongelezen',
-					description: 'Komt weer vet in de lijst',
-					icon: 'mail-unread',
-					onClick: fn(),
-				},
-				{
-					label: 'Verwijderen',
-					description: 'Voor spam, of als iemand erom vraagt',
-					icon: 'trash',
-					isDanger: true,
-					onClick: fn(),
-				},
-			],
 			items: [
 				{
 					key: 'form',

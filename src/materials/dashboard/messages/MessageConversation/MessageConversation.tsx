@@ -20,7 +20,6 @@ import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -41,8 +40,9 @@ import MailHtml from '@/materials/dashboard/messages/MailHtml/MailHtml';
 import type { MailHtmlProps } from '@/materials/dashboard/messages/MailHtml/MailHtml';
 import MessageComposer from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
 
-// A file that came with a mail or went with an answer. It stays in the mailbox until it is opened (openAttachment);
-// the file of an answer that is not sent yet waits in the bucket mail-answer-files.
+// A file that came with a mail or went with an answer. It stays in the mailbox, which the Edge Function mail-attachment
+// fetches it from when it is opened (useOpenAttachment); the file of an answer that is not sent yet waits in the bucket
+// mail-answer-files.
 export type ConversationAttachment = {
 	// The file's row, to open it from the mailbox.
 	id: number;
@@ -159,17 +159,20 @@ export type MessageConversationProps = {
 	// Whether a form was answered, as a tag beside the button ("Nog niet beantwoord", "Beantwoord"); below the desktop
 	// width under the address. Defaults to none: a mail conversation.
 	tag?: TagProps;
-	// The button beside the head, "Archiveren" or "Terug naar de inbox" (buildConversationActions); below the desktop
-	// width beside the way back, on a phone as its icon alone.
-	action: ButtonProps;
+	// Whether the conversation is in the archive: the button beside the head then says "Terug naar de inbox" instead of
+	// "Archiveren".
+	isArchived: boolean;
+	// Whether a change is being saved, which the button beside the head shows with its spinner.
+	isPending: boolean;
+	// Called with the change to save: "Archiveren" or "Terug naar de inbox", or "Markeren als ongelezen" in the ⋯ menu.
+	onChange: (change: MessageChange) => void;
+	// Called by "Verwijderen" in the ⋯ menu; the page asks before it deletes.
+	onDelete: () => void;
 	// What the ⋯ menu is called for a screen reader.
 	menuLabel: string;
-	// The choices of the ⋯ menu, "Markeren als ongelezen" and "Verwijderen" (buildConversationActions); on a phone a
-	// sheet with the button among them.
-	menuItems: MenuItem[];
 	// The mails, oldest first.
 	items: ConversationItem[];
-	// What an answer goes to; the conversation sends it.
+	// What an answer goes to; the answer field sends it.
 	target: MessageTarget;
 	// What the fields Aan, Cc and Bcc of the answer suggest while typing. Defaults to none: they take a typed address.
 	addressSections?: AddressFieldSection[];
@@ -192,81 +195,6 @@ const STATE_ICONS: Record<ConversationAnswerState, IconName> = {
 	failed: 'warning',
 	delayed: 'warning',
 	undelivered: 'error',
-};
-
-// The button beside the head and the items of the ⋯ menu, as buildConversationActions makes them.
-type ConversationActions = {
-	action: ButtonProps;
-	menuItems: MenuItem[];
-};
-
-// What the button and the ⋯ menu of a conversation need from its page.
-type ConversationActionsInput = {
-	// Whether the conversation is in the archive: the button then puts it back in the inbox.
-	isArchived: boolean;
-	// Whether a change is being saved, which the button shows with its spinner.
-	isPending: boolean;
-	// Called with the change to save: into the archive or out of it, or unread again.
-	onChange: (change: MessageChange) => void;
-	// Called by "Verwijderen"; the page asks before it deletes.
-	onDelete: () => void;
-};
-
-// The button and the ⋯ menu that a form and a mail conversation share: "Archiveren" (or "Terug naar de inbox" in the
-// archive) as a button beside the head, and "Markeren als ongelezen" and "Verwijderen" in the ⋯ menu, each with what it
-// does. The page saves the change on its own rows, and asks before it deletes.
-export const buildConversationActions = ({
-	isArchived,
-	isPending,
-	onChange,
-	onDelete,
-}: ConversationActionsInput): ConversationActions => {
-	const archiveChange: MessageChange = isArchived ? 'unarchive' : 'archive';
-	const archiveLabel = isArchived ? 'Terug naar de inbox' : 'Archiveren';
-	const archiveIcon: IconName = isArchived ? 'inbox' : 'archive';
-
-	return {
-		action: {
-			value: archiveLabel,
-			icon: archiveIcon,
-			variant: 'outline',
-			isPending,
-			onClick: () => onChange(archiveChange),
-		},
-		menuItems: [
-			{
-				label: 'Markeren als ongelezen',
-				description: 'Komt weer vet in de lijst',
-				icon: 'mail-unread',
-				onClick: () => onChange('unread'),
-			},
-			{
-				label: 'Verwijderen',
-				description: 'Voor spam, of als iemand erom vraagt',
-				icon: 'trash',
-				isDanger: true,
-				onClick: onDelete,
-			},
-		],
-	};
-};
-
-// The ⋯ menu as its sheet on a phone shows it: each item as a plain row with its icon and words, without the line under
-// them, and the button beside the head ("Archiveren") among them, before what removes something.
-const buildSheetItems = (action: ButtonProps, menuItems: MenuItem[]): MenuItem[] => {
-	const plainItems = menuItems.map((item) => ({
-		label: item.label,
-		icon: item.icon,
-		isDanger: item.isDanger,
-		onClick: item.onClick,
-	}));
-	const actionItem: MenuItem = {
-		label: action.value ?? '',
-		icon: action.icon,
-		onClick: action.onClick,
-	};
-
-	return [...plainItems.filter((item) => !item.isDanger), actionItem, ...plainItems.filter((item) => item.isDanger)];
 };
 
 // The line under the writer of an open mail, where it went: of an answer "vanaf info@ · aan …", of a mail that came in
@@ -363,37 +291,81 @@ const ConversationContact = ({
 };
 
 type ConversationButtonsProps = {
-	// The button, such as "Archiveren".
-	action: ButtonProps;
+	// Whether the conversation is in the archive.
+	isArchived: boolean;
+	// Whether a change is being saved.
+	isPending: boolean;
 	// Shows the button as its icon alone, with its words for a screen reader, and opens the ⋯ menu as a sheet with the
 	// button among its items: on a phone, where the words do not fit.
 	isPhone: boolean;
 	// What the ⋯ menu is called for a screen reader.
 	menuLabel: string;
-	// The choices of the ⋯ menu.
-	menuItems: MenuItem[];
+	// Called with the change to save.
+	onChange: (change: MessageChange) => void;
+	// Called by "Verwijderen".
+	onDelete: () => void;
 };
 
-// The button and the ⋯ menu: beside the head on a computer, beside the way back below the desktop width.
+// The button and the ⋯ menu: beside the head on a computer, beside the way back below the desktop width. The button puts
+// the conversation in the archive, or back in the inbox; the menu marks it unread or deletes it, each with what it does.
+// On a phone the menu is a sheet of plain rows with the button among them, before what removes something.
 const ConversationButtons = ({
-	action,
+	isArchived,
+	isPending,
 	isPhone,
 	menuLabel,
-	menuItems,
-}: ConversationButtonsProps) => (
-	<div className="message-conversation-buttons">
-		<Button
-			{...action}
-			value={isPhone ? '' : action.value}
-			ariaLabel={isPhone ? action.value : undefined}
-		/>
-		<Menu
-			triggerLabel={menuLabel}
-			items={isPhone ? buildSheetItems(action, menuItems) : menuItems}
-			isSheet={isPhone}
-		/>
-	</div>
-);
+	onChange,
+	onDelete,
+}: ConversationButtonsProps) => {
+	const archiveChange: MessageChange = isArchived ? 'unarchive' : 'archive';
+	const archiveLabel = isArchived ? 'Terug naar de inbox' : 'Archiveren';
+	const archiveIcon: IconName = isArchived ? 'inbox' : 'archive';
+	const unreadItem: MenuItem = {
+		label: 'Markeren als ongelezen',
+		icon: 'mail-unread',
+		onClick: () => onChange('unread'),
+	};
+	const deleteItem: MenuItem = {
+		label: 'Verwijderen',
+		icon: 'trash',
+		isDanger: true,
+		onClick: onDelete,
+	};
+	const archiveItem: MenuItem = {
+		label: archiveLabel,
+		icon: archiveIcon,
+		onClick: () => onChange(archiveChange),
+	};
+	const sheetItems = [unreadItem, archiveItem, deleteItem];
+	const menuItems: MenuItem[] = [
+		{
+			...unreadItem,
+			description: 'Komt weer vet in de lijst',
+		},
+		{
+			...deleteItem,
+			description: 'Voor spam, of als iemand erom vraagt',
+		},
+	];
+
+	return (
+		<div className="message-conversation-buttons">
+			<Button
+				value={isPhone ? '' : archiveLabel}
+				ariaLabel={isPhone ? archiveLabel : undefined}
+				icon={archiveIcon}
+				variant="outline"
+				isPending={isPending}
+				onClick={() => onChange(archiveChange)}
+			/>
+			<Menu
+				triggerLabel={menuLabel}
+				items={isPhone ? sheetItems : menuItems}
+				isSheet={isPhone}
+			/>
+		</div>
+	);
+};
 
 type ConversationResendProps = {
 	// The row of the refused answer.
@@ -620,9 +592,11 @@ const MessageConversation = ({
 	contactAddress,
 	mailboxAddress,
 	member,
-	action,
+	isArchived,
+	isPending,
+	onChange,
+	onDelete,
 	menuLabel,
-	menuItems,
 	items,
 	target,
 	addressSections = [],
@@ -646,10 +620,12 @@ const MessageConversation = ({
 						variant="outline"
 					/>
 					<ConversationButtons
-						action={action}
+						isArchived={isArchived}
+						isPending={isPending}
 						isPhone={isPhone}
 						menuLabel={menuLabel}
-						menuItems={menuItems}
+						onChange={onChange}
+						onDelete={onDelete}
 					/>
 				</div>
 			)}
@@ -671,10 +647,12 @@ const MessageConversation = ({
 					{!isBelowDesktop && tag && <Tag {...tag} />}
 					{!isBelowDesktop && (
 						<ConversationButtons
-							action={action}
+							isArchived={isArchived}
+							isPending={isPending}
 							isPhone={false}
 							menuLabel={menuLabel}
-							menuItems={menuItems}
+							onChange={onChange}
+							onDelete={onDelete}
 						/>
 					)}
 				</div>
