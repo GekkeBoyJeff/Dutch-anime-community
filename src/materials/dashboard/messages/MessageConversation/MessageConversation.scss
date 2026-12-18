@@ -24,8 +24,8 @@
 		min-block-size: 0;
 
 		@include bp(desktop) {
-			border: $line solid $border;
 			border-radius: $card-radius;
+			background-color: $card;
 		}
 
 		.message-conversation-head {
@@ -134,16 +134,12 @@
 						.avatar {
 							--avatar-fill: #{$selected};
 							--avatar-color: #{$on-selected};
-							--avatar-ring-color: #{$tint-yellow};
 						}
 
 						.message-conversation-mail {
 							margin-inline: var(--message-conversation-indent) 0;
-							background-color: $tint-yellow;
-							box-shadow: none;
 
 							.file-list {
-								--file-list-tile-background: #{$background};
 								--file-list-tile-outline: none;
 							}
 						}
@@ -154,8 +150,7 @@
 						flex-direction: column;
 						overflow: hidden;
 						border-radius: $rounded-s;
-						background-color: $background;
-						box-shadow: inset 0 0 0 $line $border-strong;
+						background-color: $card;
 
 						.message-conversation-form-head {
 							display: flex;
@@ -217,7 +212,6 @@
 						padding: spacing(l) spacing(xl) spacing(l) spacing(l);
 						border-radius: $rounded-s;
 						background-color: $background;
-						box-shadow: inset 0 0 0 $line $border-strong;
 
 						.message-conversation-mail-head {
 							display: flex;
@@ -307,19 +301,26 @@
 							gap: spacing(s) spacing(m);
 							padding: spacing(s) spacing(m);
 							border-radius: $rounded-xs;
-							background-color: $background;
 
 							.message-conversation-reason {
 								flex: 1 1 12rem;
 								min-inline-size: 0;
 								overflow-wrap: anywhere;
+							}
 
-								&.is-delayed {
+							&.is-delayed {
+								background-color: $status-warning;
+
+								.message-conversation-reason {
 									color: $status-warning-text;
 								}
+							}
 
-								&.is-failed,
-								&.is-undelivered {
+							&.is-failed,
+							&.is-undelivered {
+								background-color: $status-error;
+
+								.message-conversation-reason {
 									color: $status-error-text;
 								}
 							}
