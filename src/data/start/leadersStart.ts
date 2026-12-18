@@ -19,6 +19,7 @@ import { membersWishQuery } from '@/data/surveys/surveys';
 import type { MembersWish } from '@/data/surveys/surveys';
 import { combineQueries } from '@/lib/combineQueries';
 import type { CombinedQuery } from '@/lib/combineQueries';
+import { formatTimeOfDay } from '@/lib/formatDates';
 import { isPaidLately } from '@/lib/start/isPaidLately';
 import type { ClaimToPay, LeadersAccess, NewForm, OwnThing } from '@/materials/dashboard/start/LeadersStart/LeadersStart';
 
@@ -91,7 +92,7 @@ const buildOwnThings = (claims: ClaimRow[], hosting: { event_id: number; starts_
 			things.push({
 				kind: 'host',
 				event,
-				time: item.starts_at.slice(0, 5),
+				time: formatTimeOfDay(item.starts_at),
 			});
 		}
 	}

@@ -7,7 +7,8 @@
 // but holds none yet (WithoutMailbox), and the page when loading fails (Failed).
 // Mock Service Worker answers the mailboxes (and those the member holds, for "Nieuwe mail") and the conversations with
 // their mails and files, who wrote the answers, the member who has a conversation's mail address, the organisations of
-// the cons that the search finds, the closing in the answer field, deleting one, and "Opnieuw versturen".
+// the cons that the search finds, the closing in the answer field, deleting one, sending an answer or a new mail, and
+// "Opnieuw versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -287,6 +288,8 @@ const meta: Meta<typeof MailPage> = {
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
 			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
 			http.delete('*/rest/v1/mail_conversations', () => new HttpResponse(null, { status: 204 })),
+			http.post('*/rest/v1/rpc/reply_to_message', () => new HttpResponse(null, { status: 204 })),
+			http.post('*/rest/v1/rpc/send_new_mail', () => HttpResponse.json(11)),
 			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {

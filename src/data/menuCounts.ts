@@ -83,7 +83,8 @@ const SOURCES: MenuCountSource[] = [
 			head: true,
 		}).is('archived_at', null).is('form_message_id', null).eq('mail_messages.direction', 'in').is('mail_messages.read_at', null).throwOnError(),
 	},
-	// Mailboxes that mail-sync skips for now because signing in failed (paused_until), as "Mailboxen" says "lukt niet".
+	// Mailboxes that mail-sync skips for now because signing in failed: paused_until lies ahead, as isMailboxPaused reads
+	// it for "Mailboxen", which says "lukt niet".
 	{
 		url: MAILBOXES_URL,
 		queryKey: ['messages', 'mailboxes'],
@@ -113,7 +114,8 @@ const SOURCES: MenuCountSource[] = [
 // refreshes that data refreshes its count too: a mail you open leaves the count at once. Besides that it loads again
 // every minute, not while the tab is in the background. A count that fails is left out.
 export const menuCountQueries = (map: ViewerMap) => {
-	const inMenu = new Set(map.modules.flatMap((module) => module.pages).map((page) => page.url));
+	const menuModules = map.modules.filter((module) => module.access !== 'none');
+	const inMenu = new Set(menuModules.flatMap((module) => module.pages).map((page) => page.url));
 	const counted = SOURCES.filter((source) => inMenu.has(source.url) && (!source.isDot || !map.hasNotificationList));
 
 	return counted.map((source) => queryOptions({

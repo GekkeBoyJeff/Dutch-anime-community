@@ -16,7 +16,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { AUDIT_LOG_URL, ROLES_URL } from '@/lib/access/buildAccessUrls';
 import { ACCESS_LABELS } from '@/lib/access/internalRoles';
 import { findModule, hasEditAccess, MODULES } from '@/lib/dashboardModules';
-import type { Access, ModuleEntry, ModuleKey } from '@/lib/dashboardModules';
+import type { Access, ModuleEntry } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import Column from '@/materials/basics/Column/Column';
@@ -50,9 +50,8 @@ const CHOICE_LABELS: Record<Access, string> = {
 	none: 'Geen',
 };
 
-// The choices of a module, from most to least. Berichten has no "Lezen": Bewerken there means that someone may hold a
-// mailbox, and reading it gives nothing.
-const getAccessChoices = (module: ModuleKey): Access[] => (module === 'messages' ? ['edit', 'none'] : ['edit', 'read', 'none']);
+// The choices beside a module, from most to least.
+const ACCESS_CHOICES: Access[] = ['edit', 'read', 'none'];
 
 // What a choice gives, under it in the sheet on a phone.
 const describeChoice = (access: Access, module: ModuleEntry): string => {
@@ -64,7 +63,7 @@ const describeChoice = (access: Access, module: ModuleEntry): string => {
 		return 'Alles zien, niets aanpassen';
 	}
 
-	return module.key === 'messages' ? 'Een mailbox houden en de mail ervan beantwoorden' : 'Alles zien en aanpassen';
+	return 'Alles zien en aanpassen';
 };
 
 // The header: "Rol" until the role has loaded (or when it does not exist), then its name, where it comes from and how
@@ -190,7 +189,7 @@ const ModuleRow = ({
 				<SegmentedControl
 					ariaLabel={`Toegang tot ${module.label}`}
 					value={access}
-					items={getAccessChoices(module.key).map((choice) => ({
+					items={ACCESS_CHOICES.map((choice) => ({
 						value: choice,
 						label: CHOICE_LABELS[choice],
 					}))}
@@ -370,6 +369,7 @@ const RolePage = () => {
 										{MODULES.map((module) => {
 											const cell = roleCells.find((item) => item.module === module.key);
 
+											// Berichten has no cell: the database decides who opens it (private.may_open_messages()).
 											if (!cell) {
 												return null;
 											}
@@ -422,14 +422,14 @@ const RolePage = () => {
 									ariaLabel={`Toegang tot ${pickedModule.label}`}
 									variant="card"
 									value={picking.access}
-									items={getAccessChoices(pickedModule.key).map((choice) => ({
+									items={ACCESS_CHOICES.map((choice) => ({
 										value: choice,
 										label: ACCESS_LABELS[choice],
 										description: describeChoice(choice, pickedModule),
 									}))}
 									onValueChange={(value) => setPicking({
 										cell: picking.cell,
-										access: getAccessChoices(pickedModule.key).find((choice) => choice === value) ?? picking.access,
+										access: ACCESS_CHOICES.find((choice) => choice === value) ?? picking.access,
 									})}
 								/>
 							)}

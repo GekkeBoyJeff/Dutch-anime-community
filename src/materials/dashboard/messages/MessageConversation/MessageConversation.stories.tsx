@@ -5,13 +5,14 @@
 // server refused, open with its closing, why, and "Opnieuw versturen" (NotSent); and an open form of the site, sent
 // from the address of a member, whom a click on it shows, as a card of its questions with the message last, the notice
 // that the form moved since, and "Beantwoord" beside the head (Form). Mock Service Worker answers the closing that the
-// answer field shows once something is typed. The pictures of a mail are MailHtml's stories.
+// answer field shows once something is typed, and stores an answer on "Versturen". The pictures of a mail are MailHtml's
+// stories.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import MessageConversation from './MessageConversation';
+import MessageConversation, { buildConversationActions } from './MessageConversation';
 
 // DAC's closing, which goes under the answers of member 1, the story dashboard, as the closings table gives it.
 const MAIL_CLOSINGS = [
@@ -35,6 +36,7 @@ const meta: Meta<typeof MessageConversation> = {
 		msw: [
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
 			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/reply_to_message', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
 			description: {
@@ -50,28 +52,13 @@ const meta: Meta<typeof MessageConversation> = {
 		title: 'Standplaats op Voorbeeldcon 2027',
 		contactName: 'Voorbeeldcon',
 		contactAddress: 'organisatie@example.com',
-		action: {
-			value: 'Archiveren',
-			icon: 'archive',
-			variant: 'outline',
-			onClick: fn(),
-		},
+		...buildConversationActions({
+			isArchived: false,
+			isPending: false,
+			onChange: fn(),
+			onDelete: fn(),
+		}),
 		menuLabel: 'Meer acties voor [Cons] Standplaats op Voorbeeldcon 2027',
-		menuItems: [
-			{
-				label: 'Markeren als ongelezen',
-				description: 'Komt weer vet in de lijst',
-				icon: 'mail-unread',
-				onClick: fn(),
-			},
-			{
-				label: 'Verwijderen',
-				description: 'Voor spam, of als iemand erom vraagt',
-				icon: 'trash',
-				isDanger: true,
-				onClick: fn(),
-			},
-		],
 		items: [
 			{
 				key: 'mail-801',
@@ -214,28 +201,7 @@ export const Form: Story = {
 			memberSince: '2025-03-14T18:00:00Z',
 			standVisits: 4,
 		},
-		action: {
-			value: 'Terug naar de inbox',
-			icon: 'arrow-left',
-			variant: 'outline',
-			onClick: fn(),
-		},
 		menuLabel: 'Meer acties voor het bericht van Name Surname',
-		menuItems: [
-			{
-				label: 'Markeren als ongelezen',
-				description: 'Komt weer vet in de lijst',
-				icon: 'mail-unread',
-				onClick: fn(),
-			},
-			{
-				label: 'Verwijderen',
-				description: 'Voor spam, of als iemand erom vraagt',
-				icon: 'trash',
-				isDanger: true,
-				onClick: fn(),
-			},
-		],
 		items: [
 			{
 				key: 'form',

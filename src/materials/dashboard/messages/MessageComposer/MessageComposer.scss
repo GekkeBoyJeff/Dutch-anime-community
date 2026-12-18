@@ -20,6 +20,14 @@
 			padding: spacing(l) spacing(xl);
 		}
 
+		> .button {
+			@include bp(tablet) {
+				&.is-last {
+					order: 1;
+				}
+			}
+		}
+
 		.title {
 			@include bp(tablet, true) {
 				flex: 1;
@@ -151,13 +159,6 @@
 					text-underline-offset: 0.1875rem;
 				}
 			}
-
-			.media {
-				flex: none;
-				inline-size: 21.8125rem;
-				max-inline-size: 100%;
-				aspect-ratio: 349 / 80;
-			}
 		}
 
 		> .file-list {
@@ -262,7 +263,7 @@
 			position: fixed;
 			inset: 0;
 			z-index: $z-modal;
-			padding-block-start: env(safe-area-inset-top);
+			padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 			background-color: $background;
 		}
 
@@ -321,6 +322,10 @@
 				border-block-start: $line solid $border;
 				background-color: $background;
 
+				@include bp(tablet, true) {
+					padding-block-end: max(#{spacing(m)}, env(safe-area-inset-bottom));
+				}
+
 				@include bp(tablet) {
 					padding: spacing(s) spacing(l) spacing(m);
 				}
@@ -349,13 +354,6 @@
 		border-radius: $rounded-s;
 		background-color: $card;
 		overflow-wrap: anywhere;
-
-		.media {
-			flex: none;
-			inline-size: 21.8125rem;
-			max-inline-size: 100%;
-			aspect-ratio: 349 / 80;
-		}
 	}
 
 	.message-composer-sheet-actions {

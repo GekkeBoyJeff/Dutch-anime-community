@@ -9,10 +9,9 @@
 import { useState } from 'react';
 
 import type { MessageChange, MessageTarget } from '@/data/messages/messages';
-import { useResendAnswer, useSendReply } from '@/data/messages/messages';
+import { useResendAnswer } from '@/data/messages/messages';
 import { useOpenAttachment } from '@/data/messages/openAttachment';
 import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
-import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { formatDate, formatWhen } from '@/lib/formatDates';
@@ -196,19 +195,32 @@ const STATE_ICONS: Record<ConversationAnswerState, IconName> = {
 };
 
 // The button beside the head and the items of the ⋯ menu, as buildConversationActions makes them.
-export type ConversationActions = {
+type ConversationActions = {
 	action: ButtonProps;
 	menuItems: MenuItem[];
+};
+
+// What the button and the ⋯ menu of a conversation need from its page.
+type ConversationActionsInput = {
+	// Whether the conversation is in the archive: the button then puts it back in the inbox.
+	isArchived: boolean;
+	// Whether a change is being saved, which the button shows with its spinner.
+	isPending: boolean;
+	// Called with the change to save: into the archive or out of it, or unread again.
+	onChange: (change: MessageChange) => void;
+	// Called by "Verwijderen"; the page asks before it deletes.
+	onDelete: () => void;
 };
 
 // The button and the ⋯ menu that a form and a mail conversation share: "Archiveren" (or "Terug naar de inbox" in the
 // archive) as a button beside the head, and "Markeren als ongelezen" and "Verwijderen" in the ⋯ menu, each with what it
 // does. The page saves the change on its own rows, and asks before it deletes.
-export const buildConversationActions = (
-	isArchived: boolean,
-	onChange: (change: MessageChange) => void,
-	onDelete: () => void,
-): ConversationActions => {
+export const buildConversationActions = ({
+	isArchived,
+	isPending,
+	onChange,
+	onDelete,
+}: ConversationActionsInput): ConversationActions => {
 	const archiveChange: MessageChange = isArchived ? 'unarchive' : 'archive';
 	const archiveLabel = isArchived ? 'Terug naar de inbox' : 'Archiveren';
 	const archiveIcon: IconName = isArchived ? 'inbox' : 'archive';
@@ -218,6 +230,7 @@ export const buildConversationActions = (
 			value: archiveLabel,
 			icon: archiveIcon,
 			variant: 'outline',
+			isPending,
 			onClick: () => onChange(archiveChange),
 		},
 		menuItems: [
@@ -371,7 +384,7 @@ const ConversationButtons = ({
 		<Menu
 			triggerLabel={menuLabel}
 			items={isPhone ? addActionToMenu(action, menuItems) : menuItems}
-			isSheetOnPhone
+			isSheet={isPhone}
 		/>
 	</div>
 );
@@ -609,10 +622,8 @@ const MessageConversation = ({
 	addressSections = [],
 	tag,
 }: MessageConversationProps) => {
-	const { own } = useDashboard();
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
 	const isPhone = useMediaQuery(PHONE_QUERY);
-	const sendReply = useSendReply();
 
 	return (
 		<article
@@ -672,13 +683,9 @@ const MessageConversation = ({
 						address: contactAddress,
 						name: contactName,
 					}]}
+					target={target}
 					mailboxAddress={mailboxAddress}
 					addressSections={addressSections}
-					onSend={(draft) => sendReply.mutateAsync({
-						target,
-						ownMemberId: own.id,
-						draft,
-					})}
 				/>
 			</div>
 		</article>

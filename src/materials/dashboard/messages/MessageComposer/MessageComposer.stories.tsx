@@ -1,13 +1,21 @@
 // Storybook stories for MessageComposer: the answer to a mail conversation, which names the mailbox it goes out from,
 // with DAC's closing once it has the focus (Default), to a form by a member who chose their own closing (OwnClosing),
 // without a closing when the closings did not load (Failed), and a new mail from one of the two mailboxes the member holds,
-// with Van, Aan, Onderwerp and its cross (NewMail). Mock Service Worker answers the closings.
+// with Van, Aan, Onderwerp and its cross (NewMail). Mock Service Worker answers the closings, and stores the files, an
+// answer and a new mail on "Versturen".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
 import MessageComposer from './MessageComposer';
+
+// What "Versturen" sends: the files into their bucket, then the answer or the new mail, which returns its conversation.
+const SEND = [
+	http.post('*/storage/v1/object/mail-answer-files/*', () => HttpResponse.json({ Key: 'mail-answer-files/1/file' })),
+	http.post('*/rest/v1/rpc/reply_to_message', () => new HttpResponse(null, { status: 204 })),
+	http.post('*/rest/v1/rpc/send_new_mail', () => HttpResponse.json(1)),
+];
 
 // DAC's closing, as the closings table gives it.
 const EVERYONE_CLOSING = {
@@ -25,6 +33,7 @@ const meta: Meta<typeof MessageComposer> = {
 		msw: [
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json([EVERYONE_CLOSING])),
 			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
+			...SEND,
 		],
 		docs: {
 			story: {
@@ -59,7 +68,10 @@ const meta: Meta<typeof MessageComposer> = {
 				],
 			},
 		],
-		onSend: fn(() => Promise.resolve()),
+		target: {
+			kind: 'conversation',
+			id: 1,
+		},
 	},
 };
 
@@ -76,6 +88,10 @@ export const Default: Story = {
 export const OwnClosing: Story = {
 	args: {
 		to: [{ address: 'naam@example.com' }],
+		target: {
+			kind: 'form',
+			id: 1,
+		},
 	},
 	parameters: {
 		msw: [
@@ -88,6 +104,7 @@ export const OwnClosing: Story = {
 				},
 			])),
 			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
+			...SEND,
 		],
 	},
 };
@@ -114,6 +131,8 @@ export const NewMail: Story = {
 				otherHolders: [],
 			},
 		],
+		target: undefined,
+		onSent: fn(),
 		onClose: fn(),
 	},
 };

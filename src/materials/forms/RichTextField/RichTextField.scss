@@ -66,12 +66,6 @@
 		padding-block-start: spacing(m);
 		border-block-start: $line dashed $border-strong;
 
-		.media {
-			inline-size: var(--rich-text-field-media-width, auto);
-			max-inline-size: 100%;
-			aspect-ratio: var(--rich-text-field-media-ratio, auto);
-		}
-
 		.rich-text-field-media-caption {
 			display: flex;
 			align-items: center;

@@ -11,7 +11,7 @@ import { getSupabase } from '@/data/supabase';
 import { removeImage, storePickedImage } from '@/data/uploadImage';
 import type { PickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
-import { getDutchDay, getDutchTime, parseDutchDateTime } from '@/lib/formatDates';
+import { getDutchDay, getDutchMoment, getDutchTime, parseDutchDateTime } from '@/lib/formatDates';
 import { getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
 import type { ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
 import type { Enums, Tables, TablesInsert } from '@/types/database.types';
@@ -158,7 +158,7 @@ const toMomentField = (value: string | null): string => {
 		return '';
 	}
 
-	return `${getDutchDay(value)}T${getDutchTime(value)}`;
+	return getDutchMoment(value);
 };
 
 // Loads a con's settings, days and staff into the form. The save compares the form with them, to know which days and

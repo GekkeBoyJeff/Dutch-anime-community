@@ -3,12 +3,13 @@
 -- own; that list_own_mail_closing_members() is for the web developers alone, and list_mailbox_holders() for them and the
 -- Oyabun ("Bekijk als"); that list_answer_writers() names only who wrote
 -- an answer the caller may read; that reply_to_message() stores the closing of an answer; and that removing a site
--- account removes the member's own closing. Everything runs in one transaction that is rolled back at the end; it makes
+-- account removes the member's own closing. A member who may open Berichten without a mailbox, and one below yakuza:
+-- give_messages_one_access_rule.test.sql. Everything runs in one transaction that is rolled back at the end; it makes
 -- its own people, mailboxes and mail.
 
 begin;
 
-select plan(35);
+select plan(33);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
@@ -16,7 +17,7 @@ select plan(35);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('ec000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-closing-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 6) as number;
+from generate_series(1, 5) as number;
 
 insert into public.members (discord_id, auth_user_id, discord_name, display_name, discord_handle, rank)
 select '7960000000000000' || person.number,
@@ -31,15 +32,13 @@ from (
 		(2, 'mc_other_holder', null, 'yakuza'),
 		(3, 'mc_developer', null, 'member'),
 		(4, 'mc_oyabun', null, 'oyabun'),
-		(5, 'mc_member', null, 'member'),
-		(6, 'mc_yakuza', null, 'yakuza')
+		(5, 'mc_member', null, 'member')
 ) as person (number, handle, display_name, rank);
 
 insert into public.member_internal_roles (member_id, internal_role)
 select id, 'web_developer' from public.members where discord_handle = 'mc_developer';
 
--- mc_holder holds mailbox a, mc_other_holder mailbox b. mc_yakuza may hold a mailbox but holds none, so answers
--- nothing.
+-- mc_holder holds mailbox a, mc_other_holder mailbox b.
 insert into public.mailboxes (address)
 values
 	('pgtap-mc-a@dutchanimecommunity.nl'),
@@ -159,7 +158,7 @@ select public.submit_form_message('contact', 'Name Surname', 'formulier-mc@pgtap
 
 
 -- ---------------------------------------------------------------------------------------------------
--- 1. The closing for everyone (10)
+-- 1. The closing for everyone (9)
 -- ---------------------------------------------------------------------------------------------------
 
 select is(
@@ -196,12 +195,9 @@ select throws_ok(
 select pg_temp.sign_in('mc_member');
 select is_empty($$ select 1 from public.mail_closings $$, 'a member without Berichten reads no closing');
 
-select pg_temp.sign_in('mc_yakuza');
-select is_empty($$ select 1 from public.mail_closings $$, 'nor does someone who may hold a mailbox but holds none');
-
 
 -- ---------------------------------------------------------------------------------------------------
--- 2. A member's own closing (8)
+-- 2. A member's own closing (7)
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('mc_holder');
@@ -240,14 +236,6 @@ select is_empty(
 );
 update public.mail_closings set body = '<p>Overschreven</p>' where member_id = pg_temp.member_id('mc_holder');
 select is(pg_temp.own_closing('mc_holder'), '<p>Liefs,<br>{name}</p>', 'nor changes it');
-
-select pg_temp.sign_in('mc_yakuza');
-select throws_ok(
-	format($$ insert into public.mail_closings (member_id, body) values (%s, '<p>Groet</p>') $$, pg_temp.member_id('mc_yakuza')),
-	'42501',
-	null,
-	'someone who answers nothing writes no closing'
-);
 
 
 -- ---------------------------------------------------------------------------------------------------

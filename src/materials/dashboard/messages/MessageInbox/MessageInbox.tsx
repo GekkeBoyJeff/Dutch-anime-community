@@ -1,13 +1,13 @@
 // MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with
-// its chosen filters and, on the right, the archive with how much is in it (on a phone a choice in the Filter); what
-// the search narrowed the list to, such as an organisation, with "Mail sturen"; the list; and beside it the open
-// conversation, or a new mail in its place.
+// its chosen filters and, on the right, the archive with how much is in it (on a phone a choice in the Filter), or in
+// their place what the search narrowed the list to, such as an organisation, with "Mail sturen"; the list; and beside
+// it the open conversation, or a new mail in its place.
 // Where nothing is open and the list is empty, one card over the whole width says so. The search over it stands in the
 // page's header. On a computer the list and the conversation fill the rest of the screen's height, each scrolling on
 // its own. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says
 // which one is open, and the conversation then fills the screen above the tab bar.
 
-import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -54,10 +54,11 @@ export type InboxNewMail = MessageComposerProps & {
 };
 
 export type MessageInboxProps = {
-	// The Filter button above the list and its choices. Defaults to none: the bar names the inbox ("Inbox") instead.
+	// The Filter button above the list and its choices; only with the archive. Defaults to none: the bar names the inbox
+	// ("Inbox") instead.
 	filter?: FilterMenuProps;
-	// The archive at the right of the filter. Defaults to none: no bar above the list at all, for a member who has no
-	// mailbox yet.
+	// The archive at the right of the filter. Defaults to none: no bar above the list at all, as while the search narrowed
+	// the list (summary) or for a member who has no mailbox yet.
 	archive?: InboxArchive;
 	// Warnings above the list, such as a mailbox whose new mail cannot be fetched. Defaults to none.
 	alerts?: AlertProps[];
@@ -70,7 +71,7 @@ export type MessageInboxProps = {
 	empty: EmptyStateProps;
 	// The conversations that the archive's choice, the search and the filter leave, newest first.
 	items: MessageRow[];
-	// The conversation open beside the list. Defaults to none.
+	// The conversation open beside the list, whose row the list marks on a computer. Defaults to none.
 	openId?: number;
 	// Whether the address opens a conversation (?id=): a phone and a tablet then show only that one.
 	hasOpen: boolean;
@@ -91,6 +92,7 @@ const InboxNewMailPane = ({
 		<MessageComposer
 			{...composer}
 			variant="new"
+			open={open}
 		/>
 	</div>
 );
@@ -154,26 +156,29 @@ type InboxBarProps = {
 };
 
 // The bar above the list: the Filter, or "Inbox" without one, and the archive at the right with how much is in it. On a
-// phone the archive is the last choice of the Filter's sheet instead of a button of its own.
+// phone with a Filter the archive is the last choice of the Filter's sheet instead of a button of its own.
 const InboxBar = ({
 	filter,
 	archive,
 }: InboxBarProps) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
+	const isArchiveInFilter = isPhone && filter !== undefined;
 
 	return (
 		<div className="message-inbox-bar">
-			{filter && <FilterMenu {...(isPhone ? addArchiveChoice(filter, archive) : filter)} />}
+			{filter && <FilterMenu {...(isArchiveInFilter ? addArchiveChoice(filter, archive) : filter)} />}
 			{!filter && <p className="body is-small message-inbox-bar-label">Inbox</p>}
-			<Interactive
-				className={classNames('message-inbox-archive', archive.open && 'is-active', filter && 'is-hidden')}
-				ariaPressed={archive.open}
-				onClick={() => archive.onOpenChange(!archive.open)}
-			>
-				<Icon name="archive" />
-				Archief
-				<span className="message-inbox-archive-count">{archive.count}</span>
-			</Interactive>
+			{!isArchiveInFilter && (
+				<Interactive
+					className={classNames('message-inbox-archive', archive.open && 'is-active')}
+					ariaPressed={archive.open}
+					onClick={() => archive.onOpenChange(!archive.open)}
+				>
+					<Icon name="archive" />
+					Archief
+					<span className="message-inbox-archive-count">{archive.count}</span>
+				</Interactive>
+			)}
 		</div>
 	);
 };
@@ -193,6 +198,8 @@ const MessageInbox = ({
 	newMail,
 }: MessageInboxProps) => {
 	const isEmpty = items.length === 0 && !conversation && !newMail;
+	// Below the desktop width the list and the open conversation are never side by side, so no row is marked as open.
+	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
 
 	return (
 		<div className={classNames('message-inbox', hasOpen && 'has-open')}>
@@ -228,7 +235,7 @@ const MessageInbox = ({
 						}}
 						className="message-inbox-list"
 					>
-						{!summary && archive && (
+						{archive && (
 							<InboxBar
 								filter={filter}
 								archive={archive}
@@ -246,7 +253,7 @@ const MessageInbox = ({
 						{items.length > 0 && (
 							<MessageList
 								pageUrl={pageUrl}
-								selectedId={openId}
+								selectedId={isBelowDesktop ? undefined : openId}
 								items={items}
 							/>
 						)}

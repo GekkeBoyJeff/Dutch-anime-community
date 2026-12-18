@@ -1,5 +1,5 @@
 // The closing under every answer from "Berichten": DAC's, the one for everyone, and each member's own. RLS gives DAC's
-// closing to everyone who answers forms or mail and lets only the web developers change it; a member reads and writes
+// closing to everyone who may open Berichten and lets only the web developers change it; each of them reads and writes
 // only their own. "Berichten › Afsluiting" changes them, and the answer field puts the one that applies under every
 // answer, with the name of who answers filled in (src/lib/messages/fillClosing.ts). list_own_mail_closing_members()
 // tells the web developers who uses a closing of their own, and list_mailbox_holders() gives them and the Oyabun the
@@ -66,8 +66,8 @@ const loadMailClosings = async (own: OwnMember): Promise<LoadedMailClosings> => 
 	]);
 	const everyone = closingResult.data.find((closing) => closing.member_id === null);
 
-	// The migration makes DAC's closing, and RLS gives it to everyone who answers; nobody else opens this page or an
-	// answer field.
+	// The migration makes DAC's closing, and RLS gives it to everyone who may open Berichten; nobody else opens this page
+	// or an answer field.
 	if (!everyone) {
 		throw new Error('The closing for everyone is not readable.');
 	}

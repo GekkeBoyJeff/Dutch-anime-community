@@ -85,24 +85,12 @@ export const loadAnswerWriters = async (answers: ConversationMailRow[]): Promise
 	return new Map(data.map((writer) => [writer.id, writer.name]));
 };
 
-// Who wrote an answer, on its mail: their name, the signed-in member's own too, or "DAC" when the answer has no writer
-// any more.
-const findAnswerAuthor = (answer: ConversationMailRow, writers: Map<number, string>): string => {
+// Who wrote an answer, on its mail and before its text in the list of "Mail": their name (loadAnswerWriters gives the
+// names), the signed-in member's own too, or "DAC" when the answer has no writer any more.
+export const findAnswerAuthor = (answer: ConversationMailRow, writers: Map<number, string>): string => {
 	const writerName = answer.sent_by === null ? undefined : writers.get(answer.sent_by);
 
 	return writerName ?? 'DAC';
-};
-
-// Who wrote an answer, before its text in the list of conversations: "Jij" for the signed-in member, else the first
-// name of who wrote it ("Bram"), or "DAC" when the answer has no writer any more.
-export const findPreviewAuthor = (answer: ConversationMailRow, ownMemberId: number, writers: Map<number, string>): string => {
-	if (answer.sent_by === ownMemberId) {
-		return 'Jij';
-	}
-
-	const author = findAnswerAuthor(answer, writers);
-
-	return author.split(/\s+/)[0] ?? author;
 };
 
 // How far sending an answer got: refused by the mail server, or once it went out, what a delivery report said about it
