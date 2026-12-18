@@ -1,7 +1,7 @@
 'use client';
 
 // OwnSignupsPage is "Evenementen › Mijn aanmeldingen", at /dashboard/evenementen/aanmeldingen/: the events you signed
-// up for or wait for, per month, then the ones you went to.
+// up for or wait for, per month, then the ones you went to; without any, a cream card that leads to the overview.
 
 import { useQuery } from '@tanstack/react-query';
 
@@ -9,6 +9,7 @@ import { eventsQuery, toEventListItem } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { EVENTS_URL } from '@/lib/events/buildEventUrls';
 import Title from '@/materials/basics/Title/Title';
+import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
@@ -48,16 +49,18 @@ const OwnSignupsPage = () => {
 							)}
 
 							{ownEvents.length === 0 && (
-								<EmptyState
-									amelia="waving"
-									title="Je bent nog nergens voor aangemeld"
-									text="Meld je aan voor een meetup of watchparty, dan staat hij hier en bovenaan Start."
-									action={{
-										value: 'Naar het overzicht',
-										url: EVENTS_URL,
-										variant: 'tertiary',
-									}}
-								/>
+								<Card variant="filled">
+									<EmptyState
+										amelia="waving"
+										title="Je bent nog nergens voor aangemeld"
+										text="Meld je aan voor een meetup of watchparty, dan staat hij hier en bovenaan Start."
+										action={{
+											value: 'Naar het overzicht',
+											url: EVENTS_URL,
+											variant: 'tertiary',
+										}}
+									/>
+								</Card>
 							)}
 
 							{past.length > 0 && <PastEventList items={past.map((loaded) => toEventListItem(loaded, true))} />}

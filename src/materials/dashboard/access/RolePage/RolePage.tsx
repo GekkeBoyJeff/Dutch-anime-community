@@ -22,6 +22,7 @@ import { notify } from '@/lib/notify';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
@@ -52,6 +53,13 @@ const CHOICE_LABELS: Record<Access, string> = {
 
 // The choices beside a module, from most to least.
 const ACCESS_CHOICES: Access[] = ['edit', 'read', 'none'];
+
+// The icon before the access a module shows on a phone; no access has none.
+const LEVEL_ICONS: Record<Access, IconName | undefined> = {
+	edit: 'success',
+	read: 'eye',
+	none: undefined,
+};
 
 // What a choice gives, under it in the sheet on a phone.
 const describeChoice = (access: Access, module: ModuleEntry): string => {
@@ -85,11 +93,12 @@ type RolePeopleCardProps = {
 	role: LoadedRole;
 };
 
-// The card "Wie": the first few people with the role, and where the role is given.
+// The card "Wie": how many have the role and the first few of them, and where the role is given.
 const RolePeopleCard = ({ role }: RolePeopleCardProps) => (
 	<Card
 		variant="outline"
 		title="Wie"
+		note={role.countText}
 	>
 		{role.people.length === 0 && <p className="body is-small role-empty">Nog niemand heeft deze rol.</p>}
 		<PeopleList items={role.people} />
@@ -166,7 +175,7 @@ const ModuleRow = ({
 
 	return (
 		<li className="role-module">
-			<span className="role-module-tile">
+			<span className="role-module-icon">
 				<Icon name={module.icon} />
 			</span>
 			<span className="role-module-text">
@@ -198,7 +207,12 @@ const ModuleRow = ({
 				/>
 			)}
 
-			{!isEveryone && <span className={`role-module-level is-${access}`}>{ACCESS_LABELS[access]}</span>}
+			{!isEveryone && (
+				<span className={`role-module-level is-${access}`}>
+					{LEVEL_ICONS[access] && <Icon name={LEVEL_ICONS[access]} />}
+					{ACCESS_LABELS[access]}
+				</span>
+			)}
 
 			{canPick && <Icon name="chevron-right" />}
 
@@ -364,6 +378,7 @@ const RolePage = () => {
 								<Card
 									variant="outline"
 									title="Toegang per module"
+									className="role-access"
 								>
 									<ul className="role-modules">
 										{MODULES.map((module) => {

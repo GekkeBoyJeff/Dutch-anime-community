@@ -36,6 +36,7 @@ const RoleGroup = ({
 					className="roles-list-row"
 				>
 					<ListItem
+						variant="quiet"
 						title={item.title}
 						sub={item.sub}
 						value={item.value}

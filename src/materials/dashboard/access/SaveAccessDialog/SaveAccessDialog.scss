@@ -19,8 +19,12 @@
 			}
 
 			.save-access-dialog-kept {
-				color: $color-secondary;
+				color: $color-tertiary;
 			}
 		}
+	}
+
+	.save-access-dialog-note {
+		color: $color-tertiary;
 	}
 }

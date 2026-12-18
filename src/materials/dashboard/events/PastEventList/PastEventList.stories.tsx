@@ -55,6 +55,7 @@ export const Default: Story = {
 		action: {
 			value: 'Alles uit 2026',
 			icon: 'arrow-right',
+			iconPosition: 'end',
 		},
 	},
 };

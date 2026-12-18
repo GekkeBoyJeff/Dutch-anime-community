@@ -18,19 +18,16 @@
 
 		.event-preview-head {
 			display: flex;
-			align-items: center;
-			gap: spacing(m);
+			flex-direction: column;
+			gap: spacing(xs);
 			padding-inline: spacing(l);
 
-			.event-preview-text {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(xs);
-				min-inline-size: 0;
+			.event-preview-when {
+				color: $color-secondary;
+			}
 
-				.event-preview-when {
-					color: $color-tertiary;
-				}
+			.event-preview-where {
+				color: $color-tertiary;
 			}
 		}
 
