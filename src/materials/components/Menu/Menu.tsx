@@ -124,7 +124,8 @@ type MenuActionsProps = {
 	items: MenuItem[];
 };
 
-type MenuListProps = {
+// What the list and the sheet both show.
+type MenuContentProps = {
 	// The items, top to bottom.
 	items: MenuItem[];
 	// The label of the picked item, for a choice. Leave it out for a menu of actions or pages.
@@ -137,6 +138,9 @@ type MenuListProps = {
 	caption?: string;
 	// Called with the label of the item picked in a choice.
 	onValueChange?: (value: string) => void;
+};
+
+type MenuListProps = MenuContentProps & {
 	// Where the list opens along its trigger.
 	align: 'start' | 'center' | 'end';
 	// Whether the list opens at the pointer, against it.
@@ -146,7 +150,7 @@ type MenuListProps = {
 // Whether a line shows its icon on a tile: an item with a line under its words.
 const hasIconTile = (item: MenuItem): boolean => item.icon !== undefined && item.description !== undefined;
 
-// The classes of an action, link or setting, the same in the list and the sheet.
+// The classes of a line, the same in the list and the sheet.
 const buildItemClassName = (item: MenuItem): string => classNames(
 	'menu-item',
 	item.isDanger && 'is-danger',
@@ -244,7 +248,7 @@ const MenuChoice = ({
 				label={item.label}
 				// A choice is done once picked, so it closes; Base UI's default keeps a radio item's menu open.
 				closeOnClick
-				className={classNames('menu-item', hasIconTile(item) && 'has-tile')}
+				className={buildItemClassName(item)}
 			>
 				<MenuItemContent item={item} />
 				<BaseMenu.RadioItemIndicator className="menu-item-tick">
@@ -384,19 +388,7 @@ const MenuList = ({
 	);
 };
 
-type MenuSheetProps = {
-	// The items, top to bottom.
-	items: MenuItem[];
-	// The label of the picked item, for a choice. Leave it out for a menu of actions or pages.
-	value?: string;
-	// The small heading above the items.
-	heading?: string;
-	// The actions after the items, below a line.
-	actions?: MenuItem[];
-	// The grey line at the bottom, below a line.
-	caption?: string;
-	// Called with the label of the item picked in a choice.
-	onValueChange?: (value: string) => void;
+type MenuSheetProps = MenuContentProps & {
 	// The element that opens the sheet.
 	trigger: ReactElement;
 	// What the sheet is called for a screen reader: the name of its trigger.

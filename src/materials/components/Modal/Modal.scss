@@ -22,15 +22,10 @@
 		content: '';
 		flex: 0 0 spacing(2xl);
 	}
+}
 
-	@include bp(tablet, true) {
-		@include bottom-sheet-viewport;
-
-		&::before,
-		&::after {
-			display: none;
-		}
-	}
+.modal-sheet-viewport {
+	@include bottom-sheet-viewport;
 }
 
 .modal {
