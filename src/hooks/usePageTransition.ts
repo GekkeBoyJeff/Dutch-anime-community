@@ -2,9 +2,9 @@
 // fading out, or sliding aside on the way to a page beside it in the same module, while the new page is already
 // there underneath and enters with its wave (DashboardPage.scss). Into a detail, the row or card that was tapped grows
 // into the detail's header, its face or photo into the header's; out of it, the header shrinks back into that row when
-// the list shows it. The dashboard's layout makes the function (useCreatePageTransition), puts the leave guard in front
-// of it (useLeaveGuard) and hands it to the links through PageTransitionContext; Interactive calls it when Next.js is
-// about to navigate.
+// the list shows it. The dashboard's layout makes the function (useCreatePageTransition) and hands it to the links
+// through PageTransitionContext; Interactive calls it when Next.js is about to navigate and the leave guard
+// (useLeaveGuard) lets the move go.
 // Why: only the page moves, and how it moves says where you went: to another module, to a page beside this one, or
 // into a detail and back, where the row you tapped and the detail you see are one thing. The menu and the bars are
 // never part of the picture, so they can be tapped throughout, and the new page is the real page, not a picture of
@@ -19,7 +19,7 @@ import { getPageTransition } from '@/lib/getPageTransition';
 import type { PageTransition } from '@/lib/getPageTransition';
 
 // Starts the move to `url` after a click on `link`, and says whether it took the move over: then the transition
-// navigates, or the leave guard holds the move back (useLeaveGuard), not the link.
+// navigates, not the link.
 export type StartPageTransition = (url: string, link: HTMLElement, isScrollKept: boolean) => boolean;
 
 // The function the links call. Without the dashboard's layout around them it starts nothing, so the link navigates.
