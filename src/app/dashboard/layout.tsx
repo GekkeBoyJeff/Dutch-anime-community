@@ -48,7 +48,7 @@ import type { MemberCardProps } from '@/materials/components/MemberCard/MemberCa
 import Notification from '@/materials/components/Notification/Notification';
 import DashboardSearch from '@/materials/dashboard/DashboardSearch/DashboardSearch';
 import type { SearchResult } from '@/materials/dashboard/DashboardSearch/DashboardSearch';
-import DashboardShell, { DASHBOARD_BUTTONS } from '@/materials/dashboard/DashboardShell/DashboardShell';
+import DashboardShell, { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import NotificationsPanel from '@/materials/dashboard/notifications/NotificationsPanel/NotificationsPanel';
 
 type DashboardLayoutProps = {
@@ -397,6 +397,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	}
 
 	const { member, map } = loaded.data;
+	const pageButtons = getPageButtons([...dashboard.modules, dashboard.ownModule], menuPath);
 
 	// A tool that fills the screen gets only the dashboard's context and the toasts, once the session and the access are
 	// known.
@@ -415,7 +416,8 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	}
 
 	// The frame and what opens over it (the search, the bell's panel, the card, the toasts) take the dashboard's buttons
-	// (DASHBOARD_BUTTONS); a full-screen tool, returned above, keeps the site's.
+	// (DASHBOARD_BUTTONS), and the open page those of its module (getPageButtons); a full-screen tool, returned above,
+	// keeps the site's.
 	return (
 		<DashboardProviders
 			dashboard={dashboard}
@@ -441,7 +443,9 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 					isOnline={isOnline}
 					isClosed={isClosed}
 				>
-					{children}
+					<ButtonDefaultsContext.Provider value={pageButtons}>
+						{children}
+					</ButtonDefaultsContext.Provider>
 				</DashboardShell>
 
 				<PageCommit onCommit={finishPageUpdate} />
