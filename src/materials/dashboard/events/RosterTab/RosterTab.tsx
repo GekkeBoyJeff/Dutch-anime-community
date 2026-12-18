@@ -20,6 +20,7 @@ import { canStandInBlock, countShortBy, findWaitingStaff, getStaffFace, isRoster
 import { formatToTell } from '@/lib/events/formatNotified';
 import { formatSignupDeadline } from '@/lib/events/formatSignupDeadline';
 import { formatDate, formatTimeSpan, formatWeekday, formatWhen, parseDutchDateTime } from '@/lib/formatDates';
+import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -53,8 +54,6 @@ export type RosterTabProps = {
 
 // What the panel beside the roster shows: a request, or a block to put people in.
 type RosterSelection = { kind: 'request'; id: number } | { kind: 'block'; id: number };
-
-const HOURS_FORMAT = new Intl.NumberFormat('nl-NL');
 
 // The day after the closing date, from when the roster is fixed ("woensdag 19 nov").
 const formatFixedSince = (closesAt: string): string => {
@@ -258,7 +257,7 @@ const WaitingPanel = ({
 // What the event team reads above the roster, for each phase: the phase, what it means and the rules of the blocks.
 const buildPhaseNotice = ({ settings, phase }: LoadedConEdition): AlertProps => {
 	const closesAt = settings.signup_closes_at;
-	const rules = `Blokken van ${HOURS_FORMAT.format(settings.block_minutes / 60)} uur, minstens ${settings.min_per_block} en hoogstens ${settings.max_per_block} mensen.`;
+	const rules = `Blokken van ${formatHours(settings.block_minutes)}, minstens ${settings.min_per_block} en hoogstens ${settings.max_per_block} mensen.`;
 
 	switch (phase) {
 		case 'open':

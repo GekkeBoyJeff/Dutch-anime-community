@@ -12,6 +12,7 @@ import { buildTimeChoices } from '@/lib/events/buildTimeChoices';
 import { addMinutes, countBlocksInDay, getNextDay, isLaterOnDay, isOpenIntoNight } from '@/lib/events/calculateConDay';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
 import { formatDate, formatTimeOfDay, getDutchDay } from '@/lib/formatDates';
+import { formatHours } from '@/lib/formatHours';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -38,8 +39,6 @@ export type EditionDaysStepProps = {
 	// Called with the day to take out.
 	onRemove: (item: ConDayDraft) => void;
 };
-
-const HOURS_FORMAT = new Intl.NumberFormat('nl-NL');
 
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -266,7 +265,7 @@ const EditionDaysStep = ({
 							<p className="body is-caption edition-days-step-note">
 								{items.some(isOpenIntoNight)
 									? 'Na 23:30 gaat de lijst door in de nacht: een dag kan tot de volgende ochtend duren.'
-									: `Een dag die niet uitkomt op ${HOURS_FORMAT.format(blockMinutes / 60)} uur, krijgt aan het eind een korter blok.`}
+									: `Een dag die niet uitkomt op ${formatHours(blockMinutes)}, krijgt aan het eind een korter blok.`}
 							</p>
 						)}
 					</div>
@@ -276,7 +275,7 @@ const EditionDaysStep = ({
 			{isPhone && openDay && (
 				<DaySheet
 					item={openDay}
-					blocks={`${formatBlocks(openDay)} van ${HOURS_FORMAT.format(blockMinutes / 60)} uur`}
+					blocks={`${formatBlocks(openDay)} van ${formatHours(blockMinutes)}`}
 					onChange={onItemChange}
 					onRemove={() => {
 						onRemove(openDay);

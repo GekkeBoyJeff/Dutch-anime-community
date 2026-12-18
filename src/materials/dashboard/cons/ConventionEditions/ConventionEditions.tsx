@@ -11,6 +11,7 @@ import type { EditionNumbers } from '@/data/cons/editions';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { formatCount } from '@/lib/formatCount';
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { notify } from '@/lib/notify';
@@ -39,8 +40,6 @@ const NEWEST_FIRST: DataTableSort = {
 	direction: 'descending',
 };
 
-const COUNT_FORMAT = new Intl.NumberFormat('nl-NL');
-
 // The members scanned at an edition once it is over; none before that, because its scans are not final yet (its row
 // says "Komt eraan").
 const getScannedMembers = (edition: ConventionEdition): number | undefined => (
@@ -48,6 +47,9 @@ const getScannedMembers = (edition: ConventionEdition): number | undefined => (
 );
 
 // A column of the table with what it sorts by.
+// A count as the table writes it ("1.204"), or none.
+const formatKnownCount = (count: number | undefined): string | undefined => (count === undefined ? undefined : formatCount(count));
+
 type EditionColumn = DataTableColumn & {
 	// The value of an edition the column sorts by; none ("—", "Komt eraan") sorts last either way.
 	getSortValue: (edition: ConventionEdition) => number | string | undefined;
@@ -115,9 +117,6 @@ const sortEditions = (editions: ConventionEdition[], sort: DataTableSort): Conve
 	});
 };
 
-// A count as the table writes it ("1.204"), or none.
-const formatCount = (count: number | undefined): string | undefined => (count === undefined ? undefined : COUNT_FORMAT.format(count));
-
 // A value in its column or, when there is none, "—" in the quiet colour.
 const buildValueCell = (value: string | undefined) => {
 	if (value === undefined) {
@@ -155,8 +154,8 @@ const buildScannedCell = (edition: ConventionEdition, scanned: string | undefine
 // ("Komt eraan" while it is still to come) and costs; on a phone the numbers stand under the name instead.
 const buildEditionRow = (edition: ConventionEdition): DataTableItem => {
 	const days = formatDaysWithMonth(edition.startsAt, edition.endsAt, 'shortWithYear');
-	const staff = formatCount(edition.numbers?.staffCount);
-	const scanned = formatCount(getScannedMembers(edition));
+	const staff = formatKnownCount(edition.numbers?.staffCount);
+	const scanned = formatKnownCount(getScannedMembers(edition));
 	const scannedFact = edition.isPast ? scanned && `${scanned} gescand` : UPCOMING;
 	const costsCents = edition.numbers?.costsCents;
 	const costs = costsCents === undefined ? undefined : formatEuros(costsCents);
@@ -204,8 +203,8 @@ const buildAverageRow = (editions: ConventionEdition[]): DataTableItem | undefin
 	}
 
 	const editionCount = formatEditionCount(countedNumbers.length);
-	const staff = COUNT_FORMAT.format(Math.round(staffTotal / countedNumbers.length));
-	const scanned = COUNT_FORMAT.format(Math.round(scannedTotal / countedNumbers.length));
+	const staff = formatCount(Math.round(staffTotal / countedNumbers.length));
+	const scanned = formatCount(Math.round(scannedTotal / countedNumbers.length));
 	// In whole euros, as an average is rounded.
 	const costs = costedCount > 0 ? formatEuros(Math.round(costsTotal / costedCount / 100) * 100) : undefined;
 

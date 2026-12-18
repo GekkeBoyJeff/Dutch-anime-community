@@ -79,7 +79,8 @@ const EventCostOverview = ({
 			>
 				<NumberTile
 					label="Kosten"
-					value={formatEuros(costs.totalCents)}
+					value={costs.totalCents}
+					format={formatEuros}
 					context={costCount}
 				/>
 			</Column>
@@ -91,7 +92,7 @@ const EventCostOverview = ({
 			>
 				<NumberTile
 					label="Declaraties open"
-					value={String(costs.openClaims.length)}
+					value={costs.openClaims.length}
 					context={costs.openClaims.length > 0 ? `Samen ${formatEuros(openCents)}` : 'Niets open'}
 				/>
 			</Column>
@@ -104,7 +105,8 @@ const EventCostOverview = ({
 				>
 					<NumberTile
 						label="Vorige keer"
-						value={formatEuros(previous.totalCents)}
+						value={previous.totalCents}
+						format={formatEuros}
 						context={previous.name}
 					/>
 				</Column>

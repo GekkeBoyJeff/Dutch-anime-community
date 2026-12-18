@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { loadResponses, surveyReportAnswersQuery, surveyResultsQuery } from '@/data/surveys/surveys';
 import { classNames } from '@/lib/classNames';
 import { downloadCsv } from '@/lib/downloadCsv';
+import { formatCount } from '@/lib/formatCount';
 import { formatList } from '@/lib/formatList';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
@@ -47,9 +48,6 @@ type SurveyExportFormat = 'pdf' | 'csv';
 // Everyone who answered, when "Alleen het filter" is off.
 const NO_FILTERS: SurveyCondition[] = [];
 
-// A count with a dot per thousand: "1.204".
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
 const describeSheets = (count: number): string => (count === 1 ? '1 pagina' : `${count} pagina’s`);
 
 // How many more sheets the open answers take, after the questions they belong to: " Dat zijn 4 pagina’s meer.", or
@@ -79,7 +77,7 @@ const describeExport = (format: SurveyExportFormat, pages: StoredSurveyPage[], s
 	const questions = questionCount === 1 ? '1 vraag' : `alle ${questionCount} vragen`;
 
 	if (format === 'csv') {
-		const rowsText = rows === 1 ? '1 rij' : `${NUMBER_FORMAT.format(rows ?? 0)} rijen`;
+		const rowsText = rows === 1 ? '1 rij' : `${formatCount(rows ?? 0)} rijen`;
 
 		return rows === undefined ? `Csv · ${questions}` : `Csv · ${rowsText} · ${questions}`;
 	}

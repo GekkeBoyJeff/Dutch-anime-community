@@ -6,6 +6,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { openAnswersQuery } from '@/data/surveys/surveys';
 import type { SurveyAnswerSelection } from '@/data/surveys/surveys';
+import { formatCount } from '@/lib/formatCount';
 import type { SurveyAsked, SurveyQuestion } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -41,9 +42,6 @@ export type SurveyOpenAnswerListProps = {
 	endText?: string;
 };
 
-// A count with a dot per thousand: "1.204".
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
 // One answer per card, three in a row on a desktop, two on a tablet, one on a phone; the last card takes a cell too.
 const ANSWER_SPAN: ResponsiveSpan = {
 	default: 12,
@@ -52,7 +50,7 @@ const ANSWER_SPAN: ResponsiveSpan = {
 };
 
 // What the last card says once every answer shows.
-const describeAllShown = (count: number): string => (count === 1 ? 'Dat was het enige antwoord.' : `Dat waren ze, alle ${NUMBER_FORMAT.format(count)}.`);
+const describeAllShown = (count: number): string => (count === 1 ? 'Dat was het enige antwoord.' : `Dat waren ze, alle ${formatCount(count)}.`);
 
 // Why no answer shows: none holds the searched words, none came from who gave the filtered answers, or none came yet.
 const describeNoAnswers = (selection: SurveyAnswerSelection): string => {
@@ -137,7 +135,7 @@ const SurveyOpenAnswerList = ({
 				<Card variant="filled">
 					<div className="survey-open-answer-list-end">
 						<Title
-							value={answers.hasNextPage ? `${items.length} van ${NUMBER_FORMAT.format(count)}` : describeAllShown(count)}
+							value={answers.hasNextPage ? `${items.length} van ${formatCount(count)}` : describeAllShown(count)}
 							size="card"
 							element="p"
 						/>

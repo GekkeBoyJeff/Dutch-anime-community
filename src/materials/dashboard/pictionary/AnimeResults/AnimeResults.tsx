@@ -4,6 +4,7 @@
 // nothing is found it offers to search in every kind, to go back to the stack, or to draw an idea of one's own.
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
+import { formatCount } from '@/lib/formatCount';
 import { TYPE_BUCKETS } from '@/lib/pictionary/animeFilters';
 import type { AnimeTypeBucket } from '@/lib/pictionary/animeFilters';
 import { canDrawAnime } from '@/lib/pictionary/findAnimeHints';
@@ -123,7 +124,7 @@ const AnimeResults = ({
 	onOwnIdea,
 }: AnimeResultsProps) => {
 	if (isSearching) {
-		const searchingText = `Zoeken in ${new Intl.NumberFormat('nl-NL').format(catalogCount)} anime`;
+		const searchingText = `Zoeken in ${formatCount(catalogCount)} anime`;
 
 		return (
 			<Card

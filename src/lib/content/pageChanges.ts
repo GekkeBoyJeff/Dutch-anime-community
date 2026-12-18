@@ -12,6 +12,7 @@ import { formatItemCount, getBlockTitle, getItemLine } from '@/lib/content/block
 import { getItemsAt, getTextValue, getValueAt, isShown } from '@/lib/content/blockValues';
 import { getBlocksWithOwnParts } from '@/lib/content/pageVersion';
 import type { PageBlock, PageContent, PageSettings } from '@/lib/content/pageVersion';
+import { formatCount } from '@/lib/formatCount';
 import { getFileName } from '@/lib/getFileName';
 import type { Colorset } from '@/materials/basics/Section/Section';
 
@@ -75,8 +76,6 @@ export type PageChange = {
 	after?: string;
 };
 
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
 // A value of a field as the list of changes shows it: the words, "Aan", the name of a choice, "Help mee → /help-mee",
 // the file name of a photo as its field shows it.
 const formatFieldValue = (blockField: BlockField, value: unknown): string => {
@@ -87,7 +86,7 @@ const formatFieldValue = (blockField: BlockField, value: unknown): string => {
 	}
 
 	if (blockField.kind === 'number') {
-		return typeof value === 'number' ? NUMBER_FORMAT.format(value) : '';
+		return typeof value === 'number' ? formatCount(value) : '';
 	}
 
 	if (blockField.kind === 'toggle') {

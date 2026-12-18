@@ -7,13 +7,13 @@ import type { ReactNode, RefObject } from 'react';
 
 import type { SurveyNumbers } from '@/data/surveys/surveys';
 import { getSiteHost, SITE_NAME } from '@/lib/buildSiteUrl';
-import { calculatePercent } from '@/lib/calculatePercent';
+import { formatShare } from '@/lib/calculatePercent';
 import { classNames } from '@/lib/classNames';
+import { formatCount } from '@/lib/formatCount';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { describeSurveyCondition } from '@/lib/surveys/describeSurveyCondition';
 import { describeSurveyCounts, SURVEY_COUNT_LABELS } from '@/lib/surveys/describeSurveyCounts';
-import type { SurveyCount } from '@/lib/surveys/describeSurveyCounts';
 import { describeFillMode, FILL_MODES } from '@/lib/surveys/fillModes';
 import { SURVEY_AUDIENCE_LABELS } from '@/lib/surveys/surveyAudiences';
 import {
@@ -86,9 +86,6 @@ export type SurveyReportProps = {
 	onSheetCountChange?: (count: SurveyReportSheetCount) => void;
 };
 
-// A count with a dot per thousand: "1.204".
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
 // No open answers: one list for every render, because the report measures again when the answers it holds change.
 const NO_ANSWERS: SurveyReportAnswers[] = [];
 
@@ -96,7 +93,7 @@ const NO_ANSWERS: SurveyReportAnswers[] = [];
 // takes as many lines there as on the sheets that print.
 const MEASURED_PLACE = '00 van 00';
 
-const describeAnswerCount = (count: number): string => (count === 1 ? '1 antwoord' : `${NUMBER_FORMAT.format(count)} antwoorden`);
+const describeAnswerCount = (count: number): string => (count === 1 ? '1 antwoord' : `${formatCount(count)} antwoorden`);
 
 // What a sheet can hold: a page's head, a question's card, the head of an open question's answers, or one answer.
 type SurveyReportBlock =
@@ -215,9 +212,16 @@ export const listSurveyReportFigures = (pages: StoredSurveyPage[]): string[] => 
 	...findSurveyReportQuestions(pages).map(getSurveyQuestionTitle),
 ];
 
+// A figure on the cover: its name, the number as written, and the line under it.
+type SurveyFigure = {
+	label: string;
+	value: string;
+	context?: string;
+};
+
 // One question's figure on the cover: a score's average, or the share of the answer most given to a question with one
 // choice, with the next one under it ("zei Ja · 26% Misschien").
-const describeQuestionFigure = (question: SurveyQuestion, numbers: SurveyNumbers): SurveyCount => {
+const describeQuestionFigure = (question: SurveyQuestion, numbers: SurveyNumbers): SurveyFigure => {
 	const counted = numbers.questions.find((entry) => entry.key === question.key);
 	const counts = counted?.counts ?? [];
 	const answered = counted?.answered ?? 0;
@@ -238,8 +242,8 @@ const describeQuestionFigure = (question: SurveyQuestion, numbers: SurveyNumbers
 
 	return {
 		label: getSurveyQuestionTitle(question),
-		value: calculatePercent(top?.count ?? 0, answered),
-		context: second ? `zei ${top?.word} · ${calculatePercent(second.count, answered)} ${second.word}` : `zei ${top?.word}`,
+		value: formatShare(top?.count ?? 0, answered),
+		context: second ? `zei ${top?.word} · ${formatShare(second.count, answered)} ${second.word}` : `zei ${top?.word}`,
 	};
 };
 
@@ -371,14 +375,14 @@ const SurveyReportSheet = ({
 const buildAboutFacts = (survey: Tables<'surveys'>, pages: StoredSurveyPage[], numbers: SurveyNumbers, period: string, filteredText?: string): Fact[] => {
 	const facts: Fact[] = [];
 	const surveyFillModes = FILL_MODES.filter((fillMode) => survey.fill_modes.includes(fillMode.value));
-	const fillModeShares = surveyFillModes.map((fillMode) => `${describeFillMode(fillMode.value)} ${calculatePercent(numbers.modes[fillMode.value], numbers.responses)}`);
+	const fillModeShares = surveyFillModes.map((fillMode) => `${describeFillMode(fillMode.value)} ${formatShare(numbers.modes[fillMode.value], numbers.responses)}`);
 
 	if (survey.audience) {
 		facts.push({
 			label: 'Gestuurd naar',
 			value: survey.audience_count === null
 				? SURVEY_AUDIENCE_LABELS[survey.audience]
-				: `${SURVEY_AUDIENCE_LABELS[survey.audience]} · ${NUMBER_FORMAT.format(survey.audience_count)}`,
+				: `${SURVEY_AUDIENCE_LABELS[survey.audience]} · ${formatCount(survey.audience_count)}`,
 		});
 	}
 
@@ -427,7 +431,10 @@ const SurveyReportCover = ({
 }: SurveyReportCoverProps) => {
 	const period = survey.sent_at ? formatDaysWithMonth(survey.sent_at, `${survey.closes_on}T12:00:00Z`, 'longWithYear') : '';
 	const figures = [
-		...describeSurveyCounts(survey, numbers, filteredText),
+		...describeSurveyCounts(survey, numbers, filteredText).map(({ format, ...count }) => ({
+			...count,
+			value: format(count.value),
+		})),
 		...findSurveyReportQuestions(pages).map((question) => describeQuestionFigure(question, numbers)),
 	];
 

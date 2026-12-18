@@ -10,6 +10,7 @@ import { flushSync } from 'react-dom';
 
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { classNames } from '@/lib/classNames';
+import { formatCount } from '@/lib/formatCount';
 import {
 	countActiveFilters,
 	DEFAULT_ANIME_FILTERS,
@@ -92,7 +93,7 @@ const getStackStatus = (
 	isLoading: boolean,
 ): string | null => {
 	if (cardCount > 0) {
-		return `Kaart ${cardNumber} van ${new Intl.NumberFormat('nl-NL').format(cardCount)} · ${TYPE_BUCKETS[typeBucket].label}`;
+		return `Kaart ${cardNumber} van ${formatCount(cardCount)} · ${TYPE_BUCKETS[typeBucket].label}`;
 	}
 
 	return isLoading ? 'De stapel wordt geschud' : null;

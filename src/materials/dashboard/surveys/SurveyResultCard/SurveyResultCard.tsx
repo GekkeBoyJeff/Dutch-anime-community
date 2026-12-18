@@ -3,6 +3,7 @@
 // with its own small chart or first answers, under the chart or beside the cards of answers.
 
 import { classNames } from '@/lib/classNames';
+import { formatCount } from '@/lib/formatCount';
 import { describeSurveyCondition } from '@/lib/surveys/describeSurveyCondition';
 import type { SurveySkip } from '@/lib/surveys/describeSurveyCondition';
 import { getQuestionKind } from '@/lib/surveys/questionKinds';
@@ -67,10 +68,7 @@ export type SurveyResultCardProps = {
 // answers. The other cards take half of it from the desktop width up, two side by side.
 export const isWideSurveyResult = (result: SurveyQuestionResult): boolean => result.question.kind === 'yes_no' || result.question.kind === 'open';
 
-// A count with a dot per thousand: "1.204".
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
-const describeAnswerCount = (count: number): string => (count === 1 ? '1 antwoord' : `${NUMBER_FORMAT.format(count)} antwoorden`);
+const describeAnswerCount = (count: number): string => (count === 1 ? '1 antwoord' : `${formatCount(count)} antwoorden`);
 
 type SurveyFollowUpPartProps = {
 	// The question it hangs under, for when it shows ("Bij 1 of 2").
@@ -117,7 +115,7 @@ const SurveyFollowUpPart = ({
 			)}
 			{question.kind === 'open' && answered > 0 && answersUrl && (
 				<Link
-					value={`Alle ${NUMBER_FORMAT.format(answered)}`}
+					value={`Alle ${formatCount(answered)}`}
 					url={answersUrl}
 					icon="arrow-right"
 				/>
@@ -213,7 +211,7 @@ const SurveyResultCard = ({
 }: SurveyResultCardProps) => {
 	const { answersUrl, number, question, answered, shownTo, counts, firstAnswers, followUps, skip, isEveryChoiceShown } = result;
 	const isOpenQuestion = question.kind === 'open';
-	const answeredText = answered < shownTo ? `${describeAnswerCount(answered)} van ${NUMBER_FORMAT.format(shownTo)}` : describeAnswerCount(answered);
+	const answeredText = answered < shownTo ? `${describeAnswerCount(answered)} van ${formatCount(shownTo)}` : describeAnswerCount(answered);
 
 	return (
 		<Card
@@ -236,7 +234,7 @@ const SurveyResultCard = ({
 				</div>
 				{isOpenQuestion && answered > 0 && answersUrl && (
 					<Link
-						value={`Alle ${NUMBER_FORMAT.format(answered)}`}
+						value={`Alle ${formatCount(answered)}`}
 						url={answersUrl}
 						icon="arrow-right"
 					/>

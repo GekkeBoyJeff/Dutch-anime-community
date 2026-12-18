@@ -2,6 +2,7 @@
 // without a url is a toggle button, so a screen reader hears whether it is on.
 
 import { classNames } from '@/lib/classNames';
+import { formatCount } from '@/lib/formatCount';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -21,8 +22,6 @@ export type PillProps = InteractiveProps & {
 	// Marks the pill as the chosen filter: it fills in with the surface's selected colour. Defaults to false.
 	isActive?: boolean;
 };
-
-const COUNT_FORMAT = new Intl.NumberFormat('nl-NL');
 
 const Pill = ({
 	value,
@@ -54,7 +53,7 @@ const Pill = ({
 					key={count}
 					className="pill-count"
 				>
-					{COUNT_FORMAT.format(count)}
+					{formatCount(count)}
 				</span>
 			)}
 		</Interactive>

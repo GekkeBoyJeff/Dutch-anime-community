@@ -12,6 +12,7 @@ import { buildStaffDay } from '@/lib/events/calculateRoster';
 import type { StaffDay } from '@/lib/events/calculateRoster';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
 import { formatDayTitle, formatWeekday } from '@/lib/formatDates';
+import { formatHours } from '@/lib/formatHours';
 import { matchesSearch } from '@/lib/matchesSearch';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -59,9 +60,6 @@ const findOnlyDay = (edition: LoadedConEdition, person: ConEditionStaff): string
 
 	return undefined;
 };
-
-// "8 uur", "7,5 uur".
-const formatHours = (minutes: number): string => `${new Intl.NumberFormat('nl-NL').format(minutes / 60)} uur`;
 
 // Who someone is under their name: their rank, or that they have no account.
 const formatStaffSub = (person: ConEditionStaff, isNew: boolean): string => {

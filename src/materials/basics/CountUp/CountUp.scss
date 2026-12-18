@@ -1,0 +1,19 @@
+.count-up {
+	display: inline-grid;
+	grid-template-columns: minmax(0, auto);
+	max-inline-size: 100%;
+	font-variant-numeric: tabular-nums;
+
+	&::before {
+		content: attr(data-value);
+		visibility: hidden;
+	}
+
+	&::before,
+	.count-up-number {
+		grid-area: 1 / 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}

@@ -8,6 +8,7 @@ import { useState } from 'react';
 
 import { surveyResultsQuery } from '@/data/surveys/surveys';
 import type { SurveyNumbers } from '@/data/surveys/surveys';
+import { formatCount } from '@/lib/formatCount';
 import type { SurveyResultsPart } from '@/lib/surveys/buildSurveyUrls';
 import { describeSurveyAnswers, describeSurveyFilters, listSurveyQuestionChoices } from '@/lib/surveys/describeSurveyCondition';
 import { describeSurveyCounts } from '@/lib/surveys/describeSurveyCounts';
@@ -53,9 +54,6 @@ export type SurveyResultsProps = {
 	onFiltersChange: (filters: SurveyCondition[]) => void;
 };
 
-// A count with a dot per thousand: "1.204".
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
 // The choice in the page picker that shows every page.
 const ALL_PAGES = 'all';
 
@@ -94,6 +92,7 @@ const SurveyResultTiles = ({
 				<NumberTile
 					label={count.label}
 					value={count.value}
+					format={count.format}
 					context={count.context}
 				/>
 			</Column>
@@ -346,7 +345,7 @@ type SurveyPeopleTableProps = {
 const SurveyPeopleTable = ({ numbers }: SurveyPeopleTableProps) => (
 	<>
 		<p className="body">
-			{numbers.modes.anonymous === 1 ? '1 persoon vulde hem anoniem in.' : `${NUMBER_FORMAT.format(numbers.modes.anonymous)} mensen vulden hem anoniem in.`}
+			{numbers.modes.anonymous === 1 ? '1 persoon vulde hem anoniem in.' : `${formatCount(numbers.modes.anonymous)} mensen vulden hem anoniem in.`}
 		</p>
 		{numbers.people.length > 0 && (
 			<DataTable

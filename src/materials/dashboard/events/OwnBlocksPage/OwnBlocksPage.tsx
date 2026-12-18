@@ -22,6 +22,7 @@ import { findContactName } from '@/lib/events/findContactName';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
 import { formatSignupDeadline } from '@/lib/events/formatSignupDeadline';
 import { formatDate, formatTimeOfDay, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { formatHours } from '@/lib/formatHours';
 import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -40,8 +41,6 @@ import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-const HOURS_FORMAT = new Intl.NumberFormat('nl-NL');
 
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -393,7 +392,7 @@ const buildOwnBlocksActions = (edition: LoadedConEdition, day: ConEditionDay, cu
 
 	if (isOpen || hasChanged) {
 		actions.push({
-			value: current.canCome && minutes > 0 ? `Opslaan · ${HOURS_FORMAT.format(minutes / 60)} uur op ${formatWeekday(day).toLowerCase()}` : 'Opslaan',
+			value: current.canCome && minutes > 0 ? `Opslaan · ${formatHours(minutes)} op ${formatWeekday(day).toLowerCase()}` : 'Opslaan',
 			disabled: !hasChanged,
 			isPending: isSaving,
 			onClick: onSave,
@@ -462,7 +461,7 @@ const OwnBlocksPanel = ({
 							};
 						})}
 					/>
-					<p className="body is-small own-blocks-note">{`${HOURS_FORMAT.format(minutes / 60)} uur op ${formatWeekday(day).toLowerCase()}.`}</p>
+					<p className="body is-small own-blocks-note">{`${formatHours(minutes)} op ${formatWeekday(day).toLowerCase()}.`}</p>
 				</>
 			)}
 		</Card>
@@ -624,7 +623,7 @@ const OwnBlocksPage = () => {
 	let factText = eventName;
 
 	if (edition && eventName && day) {
-		factText = `${eventName} · blokken van ${HOURS_FORMAT.format(edition.settings.block_minutes / 60)} uur`;
+		factText = `${eventName} · blokken van ${formatHours(edition.settings.block_minutes)}`;
 	}
 
 	const handlePass = () => {

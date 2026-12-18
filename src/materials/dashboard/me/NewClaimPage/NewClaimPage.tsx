@@ -13,6 +13,7 @@ import type { ClaimDraft } from '@/data/me/ownClaims';
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { formatFileSize } from '@/lib/formatFileSize';
 import { buildOwnClaimUrl } from '@/lib/me/buildOwnUrls';
 import { GENERAL } from '@/lib/money/getCostGroup';
 import { notify } from '@/lib/notify';
@@ -38,8 +39,6 @@ const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
 // An IBAN without spaces: two letters, two digits, then 11 to 30 letters or digits ("NL91ABNA0417164300"). The
 // database checks the same.
 const IBAN_PATTERN = /^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/;
-
-const SIZE = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
 
 type ReceiptCardProps = {
 	// Where the camera stands: open over the page, closed, or unavailable.
@@ -131,7 +130,7 @@ const ClaimForm = ({
 			</span>
 			<span className="new-claim-form-file-text">
 				<span className="body">{file.name}</span>
-				<span className="body is-caption new-claim-form-file-sub">{`Foto van je bon · ${SIZE.format(file.size / 1024 / 1024)} MB`}</span>
+				<span className="body is-caption new-claim-form-file-sub">{`Foto van je bon · ${formatFileSize(file.size)}`}</span>
 			</span>
 			<Button
 				variant="outline"

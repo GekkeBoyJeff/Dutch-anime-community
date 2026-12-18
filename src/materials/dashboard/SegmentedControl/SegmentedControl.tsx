@@ -5,6 +5,7 @@
 // same.
 
 import { classNames } from '@/lib/classNames';
+import { formatCount } from '@/lib/formatCount';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -52,8 +53,6 @@ export type SegmentedControlSize = 'default' | 'compact';
 // a row over a line, the chosen one dark with a line under it, drawn as Tabs draws its links, with the mixin tab-row:
 // two views of a flat page on a phone). On a phone the pills scroll sideways when they have no room.
 export type SegmentedControlVariant = 'track' | 'pills' | 'tabs';
-
-const COUNT_FORMAT = new Intl.NumberFormat('nl-NL');
 
 // Each choice is a toggle button (ariaPressed), so a screen reader hears which one is on. On a phone that has no room
 // for all choices the track scrolls sideways.
@@ -114,7 +113,7 @@ const SegmentedControl = <Value extends string>({
 								key={item.count}
 								className="segmented-control-count"
 							>
-								{COUNT_FORMAT.format(item.count)}
+								{formatCount(item.count)}
 							</span>
 						)}
 						{item.sub && <span className="segmented-control-sub">{item.sub}</span>}

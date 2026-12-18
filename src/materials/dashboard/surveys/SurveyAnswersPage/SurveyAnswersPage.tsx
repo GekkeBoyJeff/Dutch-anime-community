@@ -15,6 +15,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { downloadCsv } from '@/lib/downloadCsv';
+import { formatCount } from '@/lib/formatCount';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
 import { buildSurveyCsv } from '@/lib/surveys/buildSurveyCsv';
@@ -31,13 +32,10 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import SurveyOpenAnswerList from '@/materials/dashboard/surveys/SurveyOpenAnswerList/SurveyOpenAnswerList';
 
-// A count with a dot per thousand: "1.204".
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
 // How long after the last keystroke the search runs.
 const SEARCH_DELAY = 300;
 
-const describeAnswerCount = (count: number): string => (count === 1 ? '1 antwoord' : `${NUMBER_FORMAT.format(count)} antwoorden`);
+const describeAnswerCount = (count: number): string => (count === 1 ? '1 antwoord' : `${formatCount(count)} antwoorden`);
 
 // What the question is, under its title: the question it hangs under and when it shows ("Vervolgvraag bij Hoe vond je
 // de stand?, bij 1 of 2"), or its number and its kind ("Vraag 6 · Open vraag").

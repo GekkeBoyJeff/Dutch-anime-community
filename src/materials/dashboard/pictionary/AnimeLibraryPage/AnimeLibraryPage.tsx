@@ -15,6 +15,7 @@ import type { AnimeCatalogAndHints, CatalogAnime } from '@/data/pictionary/anime
 import { useWaitingPublicScreen } from '@/hooks/pictionary/useWaitingPublicScreen';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { formatCount } from '@/lib/formatCount';
 import { isDeckWorthy, isInDeck } from '@/lib/pictionary/animeDeck';
 import { DEFAULT_ANIME_FILTERS } from '@/lib/pictionary/animeFilters';
 import type { AnimeFilters } from '@/lib/pictionary/animeFilters';
@@ -156,8 +157,6 @@ const SEARCH_FILTERS: AnimeFilters = {
 // How many anime show at first, and how many more each "Meer laden" adds.
 const PAGE_SIZE = 60;
 
-const COUNT_FORMAT = new Intl.NumberFormat('nl-NL');
-
 const TITLE_ORDER = new Intl.Collator('nl');
 
 // The key of the choice whose value in the address is `value`, or the fallback for another value or none.
@@ -281,7 +280,7 @@ const getEmptyState = (group: AnimeLibraryGroup, searchedText: string, foundCoun
 // What the library says under its title: how many of its anime are in the stack and, when there are any, how many have
 // a hint to shorten.
 const getLibraryText = (doneCount: number, total: number, longHintCount: number): string => {
-	const stackText = `${COUNT_FORMAT.format(doneCount)} van de ${COUNT_FORMAT.format(total)} anime ${doneCount === 1 ? 'staat' : 'staan'} in de stapel. Een anime komt erin zodra hij drie hints heeft.`;
+	const stackText = `${formatCount(doneCount)} van de ${formatCount(total)} anime ${doneCount === 1 ? 'staat' : 'staan'} in de stapel. Een anime komt erin zodra hij drie hints heeft.`;
 
 	if (longHintCount === 0) {
 		return stackText;
@@ -289,7 +288,7 @@ const getLibraryText = (doneCount: number, total: number, longHintCount: number)
 
 	const longHintText = longHintCount === 1
 		? '1 anime heeft een hint van meer dan zes woorden; die staat bovenaan in zijn groep.'
-		: `${COUNT_FORMAT.format(longHintCount)} anime hebben een hint van meer dan zes woorden; die staan bovenaan in hun groep.`;
+		: `${formatCount(longHintCount)} anime hebben een hint van meer dan zes woorden; die staan bovenaan in hun groep.`;
 
 	return `${stackText} ${longHintText}`;
 };
@@ -321,7 +320,7 @@ const AnimeLibraryHead = ({ items }: AnimeLibraryHeadProps) => {
 				<div className="anime-library-progress">
 					<p className="anime-library-count">
 						<Title
-							text={COUNT_FORMAT.format(doneCount)}
+							text={formatCount(doneCount)}
 							size={3}
 							element="span"
 						/>
@@ -460,7 +459,7 @@ const AnimeLibraryItems = ({
 					<AnimePoster
 						anime={item.anime}
 						tag={{
-							value: `#${COUNT_FORMAT.format(item.rank)}`,
+							value: `#${formatCount(item.rank)}`,
 							tone: 'glass',
 						}}
 						hintCount={item.hintCount}
