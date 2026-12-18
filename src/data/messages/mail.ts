@@ -131,12 +131,7 @@ export const mailQuery = (ownMemberId: number) => queryOptions({
 export type MailFrame = {
 	// The mailboxes the member may use; paused_until is set while mail-sync cannot sign in to one and skips it, and
 	// last_synced_at says when it last fetched its mail.
-	mailboxes: {
-		id: number;
-		address: string;
-		paused_until: string | null;
-		last_synced_at: string | null;
-	}[];
+	mailboxes: Awaited<ReturnType<typeof loadMail>>['mailboxes'];
 	// The mailboxes the member holds, which a new mail goes from, each with the names of the others who hold it.
 	ownMailboxes: ComposerMailbox[];
 	conversations: MailConversation[];
