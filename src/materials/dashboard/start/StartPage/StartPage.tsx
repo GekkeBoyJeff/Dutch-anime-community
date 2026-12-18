@@ -360,8 +360,8 @@ const StartPage = () => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	// Which blocks show follows the access that my_access() gives per module, never a rank name. Access to "Leden"
 	// makes the yakuza's version; "Berichten › Formulieren", which only the Oyabun opens, the Oyabun's. That is the
-	// page, not the module: whoever holds a mailbox opens "Berichten" for its mail alone. The database still decides
-	// what each block may read.
+	// page, not the module: whoever may hold a mailbox, and every web developer, opens "Berichten" without "Formulieren".
+	// The database still decides what each block may read.
 	const canOpenMembers = getModuleAccess(modules, 'members') !== 'none';
 	const leadersAccess: LeadersAccess | undefined = canOpenMembers
 		? {

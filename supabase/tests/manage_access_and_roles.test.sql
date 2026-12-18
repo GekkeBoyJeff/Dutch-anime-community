@@ -321,8 +321,8 @@ select is(
 		join public.members as member on member.id = notification.member_id
 		where member.discord_handle = 'manage_member' and notification.kind = 'internal_roles'
 	),
-	'Name gaf je de rol Web-developer. Je ziet nu Inhoud en Berichten.',
-	'the web developer is told about Inhoud and Berichten'
+	'Name gaf je de rol Web-developer. Je ziet nu Inhoud.',
+	'the web developer is told about Inhoud, the module whose cell the role opens'
 );
 select is(
 	(

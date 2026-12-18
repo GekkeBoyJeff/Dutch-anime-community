@@ -1,7 +1,7 @@
 -- pgTAP tests for who opens "Berichten" (migration give_messages_one_access_rule): that private.may_open_messages()
 -- lets in the Oyabun, whoever may hold a mailbox and the web developers, and nobody else; that my_access() gives Berichten
--- by that rule; that the access table holds no Berichten cell and takes none, while the notification of a new internal
--- role still names Berichten only when the role opens it; and that whoever may open Berichten reads
+-- by that rule; that the access table holds no Berichten cell and takes none, and the notification of a new internal
+-- role does not name it; and that whoever may open Berichten reads
 -- DAC's closing and writes their own, also without a mailbox, while the contacts of the cons stay with who answers.
 -- Everything runs in one transaction that is rolled back at the end; it makes its own people.
 
@@ -146,7 +146,7 @@ select is(
 		where notification.member_id = pg_temp.member_id('om_head') and notification.kind = 'internal_roles'
 	),
 	'Name gaf je de rol Web-developer.',
-	'a head yakuza who becomes web developer is told of no new module: they open Berichten already'
+	'a head yakuza who becomes web developer is told of no new module'
 );
 
 
