@@ -1,6 +1,7 @@
 // Storybook stories for DashboardShell: the dashboard's frame with its menu and a page in its white panel (Default),
-// and with the header of a page with two buttons, which below the desktop width are the top row of the tab bar's card
-// (WithActions). Its state, the network and whether the page is closed to the viewer are in the controls; resize the
+// with the header of a page with two buttons, which below the desktop width are the top row of the tab bar's card
+// (WithActions), and with the header of a page whose one button is not wide, which floats above the tab bar there
+// (WithFloatingAction). Its state, the network and whether the page is closed to the viewer are in the controls; resize the
 // canvas to a phone or a tablet to see the bars at the top and the bottom.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -27,7 +28,7 @@ const meta: Meta<typeof DashboardShell> = {
 				height: '40rem',
 			},
 			description: {
-				component: 'The frame around every page of the dashboard: the menu with the modules you may open, and beside it the place of the open page, which brings its own white panel (DashboardPanel) so its header can stand on the page colour above it. On a phone and a tablet only that place scrolls, between the bar at the top and the tab bar at the bottom, whose card grows a row on a page with buttons of its own: the main one wide, the others in a ⋯ menu beside it. Without a network a banner says so; a page closed to the viewer says it does not exist. Before it knows who you are, the frame is empty, or says in the panel that it did not load.',
+				component: 'The frame around every page of the dashboard: the menu with the modules you may open, and beside it the place of the open page, which brings its own white panel (DashboardPanel) so its header can stand on the page colour above it. On a phone and a tablet only that place scrolls, between the bar at the top and the tab bar at the bottom, whose card grows a row on a page with buttons of its own: the main one wide, the others in a ⋯ menu beside it; a single button that is not wide floats at the right above the tabs instead. Without a network a banner says so; a page closed to the viewer says it does not exist. Before it knows who you are, the frame is empty, or says in the panel that it did not load.',
 			},
 		},
 	},
@@ -74,6 +75,21 @@ const COSTS_HEADER: DashboardHeaderProps = {
 	],
 };
 
+// The header of "Geld › Inkomsten" with one button that is not wide: below the desktop width "Inkomst toevoegen" floats
+// at the right above the tab bar.
+const INCOMES_HEADER: DashboardHeaderProps = {
+	modules: DASHBOARD_MENU.modules,
+	ownModule: DASHBOARD_MENU.ownModule,
+	currentPath: '/dashboard/geld/inkomsten/',
+	actions: [
+		{
+			value: 'Inkomst toevoegen',
+			icon: 'plus',
+			isWide: false,
+		},
+	],
+};
+
 export const Default: Story = {};
 
 // The frame holds a page's header, so the render puts it in a page's white panel; the menu marks the same page.
@@ -88,6 +104,23 @@ export const WithActions: Story = {
 		<DashboardShell {...args}>
 			<DashboardPanel>
 				<DashboardHeader {...COSTS_HEADER} />
+			</DashboardPanel>
+		</DashboardShell>
+	),
+};
+
+// The frame holds a page's header, so the render puts it in a page's white panel; the menu marks the same page.
+export const WithFloatingAction: Story = {
+	args: {
+		menu: {
+			...DASHBOARD_MENU,
+			currentPath: INCOMES_HEADER.currentPath,
+		},
+	},
+	render: (args) => (
+		<DashboardShell {...args}>
+			<DashboardPanel>
+				<DashboardHeader {...INCOMES_HEADER} />
 			</DashboardPanel>
 		</DashboardShell>
 	),

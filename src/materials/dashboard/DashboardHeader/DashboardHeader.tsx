@@ -50,9 +50,12 @@ export type HeaderTab = {
 // its own place from the tablet up, such as the Filter of a list.
 export type HeaderActionPlace = 'bottom' | 'inline' | 'title';
 
-// One button of the header: everything a Button takes, plus where it goes below the desktop width.
+// One button of the header: everything a Button takes, plus where it goes below the desktop width. The main one in the
+// tab bar, the last, is wide unless its isWide is false: then it floats at the right above the tab bar, at its own
+// width, without the card behind it.
 export type HeaderAction = ButtonProps & {
-	// Where the button goes below the desktop width (see HeaderActionPlace). Defaults to 'bottom'.
+	// Where the button goes below the desktop width (see HeaderActionPlace); with 'title' it shows on a phone only.
+	// Defaults to 'bottom'.
 	mobilePlace?: HeaderActionPlace;
 	// Shows the button only below the desktop width, for one a computer does not need, such as "Instellingen" for a
 	// post, which a computer shows beside the editor. Defaults to false.
@@ -123,6 +126,39 @@ export type DashboardHeaderProps = {
 
 // The props of the Button itself: an action without where it goes below the desktop width.
 const getButtonProps = ({ mobilePlace, isMobileOnly, ...button }: HeaderAction): ButtonProps => button;
+
+// The actions in each of their places: beside the title on a phone, in the header's row of buttons (every other action
+// on a desktop, below it only the inline ones) and in the tab bar below the desktop width.
+type PlacedHeaderActions = {
+	titleActions: HeaderAction[];
+	rowActions: HeaderAction[];
+	bottomActions: HeaderAction[];
+	// Whether the header's row of buttons shows below the desktop width too, for its inline actions.
+	hasInlineActions: boolean;
+};
+
+// Where each action goes (HeaderActionPlace). None shows for whoever may not change the page, and none goes to the tab
+// bar while the header stands only from the desktop width up.
+const placeHeaderActions = (actions: HeaderAction[], hasActions: boolean, isDesktopOnly: boolean): PlacedHeaderActions => {
+	if (!hasActions) {
+		return {
+			titleActions: [],
+			rowActions: [],
+			bottomActions: [],
+			hasInlineActions: false,
+		};
+	}
+
+	const otherActions = actions.filter((action) => action.mobilePlace !== 'title');
+	const rowActions = otherActions.filter((action) => !action.isMobileOnly);
+
+	return {
+		titleActions: actions.filter((action) => action.mobilePlace === 'title'),
+		rowActions,
+		bottomActions: isDesktopOnly ? [] : otherActions.filter((action) => action.mobilePlace !== 'inline'),
+		hasInlineActions: rowActions.some((action) => action.mobilePlace === 'inline'),
+	};
+};
 
 // An action as an item of the ⋯ menu beside the main button: its name, its icon, red when it removes something. An
 // item has no spinner, so an action whose save runs is off there until it is done.
@@ -222,8 +258,9 @@ type BottomActionsProps = {
 };
 
 // Below the desktop width the actions are the top row of the tab bar's card, above its tabs, where a thumb reaches
-// them. The main one, the last, is a wide button with its words, or, when it says it is not wide, a button of its own
-// width at the right; the others are in a ⋯ menu beside it, so the row stays one button high however many there are.
+// them. The main one, the last, is a wide button with its words; the others are in a ⋯ menu beside it, so the row stays
+// one button high however many there are. A main one that says it is not wide is a button of its own width that floats
+// at the right above the tabs, over the page, without the card: data-floating tells the tab bar (useTabBarSlot).
 const BottomActions = ({ actions }: BottomActionsProps) => {
 	const mainAction = actions.at(-1);
 	const otherActions = actions.slice(0, -1);
@@ -235,13 +272,17 @@ const BottomActions = ({ actions }: BottomActionsProps) => {
 	// A button that is only a line would be the faintest thing in the bar, so it gets the fill of a control, as the ⋯
 	// beside it has.
 	const mainVariant = mainAction.variant === 'outline' ? 'secondary' : mainAction.variant;
+	const isWide = mainAction.isWide ?? true;
 
 	return (
-		<div className="dashboard-header-bottom">
+		<div
+			className="dashboard-header-bottom"
+			data-floating={isWide ? undefined : true}
+		>
 			<Button
 				{...getButtonProps(mainAction)}
 				variant={mainVariant}
-				isWide={mainAction.isWide ?? true}
+				isWide={isWide}
 			/>
 			{otherActions.length > 0 && (
 				<Menu items={otherActions.map(getMenuItem)} />
@@ -278,14 +319,8 @@ const DashboardHeader = ({
 	// Buttons are only for those who may change the module, or the page. Hiding them protects nothing; the database
 	// does that.
 	const hasActions = (module?.access === 'edit' || isOwn) && actions.length > 0;
-	// The header holds every action on a desktop, and below the desktop width only the inline ones; the rest are in the
-	// tab bar there.
-	const titleActions = hasActions ? actions.filter((action) => action.mobilePlace === 'title') : [];
-	const otherActions = actions.filter((action) => action.mobilePlace !== 'title');
-	const wideActions = otherActions.filter((action) => !action.isMobileOnly);
-	const bottomActions = otherActions.filter((action) => action.mobilePlace !== 'inline');
-	const hasInlineActions = wideActions.some((action) => action.mobilePlace === 'inline');
-	const hasBottomActions = hasActions && bottomActions.length > 0 && !isDesktopOnly;
+	const { titleActions, rowActions, bottomActions, hasInlineActions } = placeHeaderActions(actions, hasActions, isDesktopOnly);
+	const hasBottomActions = bottomActions.length > 0;
 	// A module's pages are tabs under the title below the desktop width (the menu lists them on a desktop), except a
 	// page that is in the menu only. Such a page has no tab to mark, so there it shows its own title and, below the
 	// desktop width, a button back that names the module it goes to.
@@ -449,9 +484,9 @@ const DashboardHeader = ({
 					</div>
 				)}
 
-				{hasActions && wideActions.length > 0 && (
+				{rowActions.length > 0 && (
 					<div className={classNames('dashboard-header-actions', !hasInlineActions && 'is-hidden')}>
-						{wideActions.map((action) => (
+						{rowActions.map((action) => (
 							<Button
 								key={action.value}
 								{...getButtonProps(action)}

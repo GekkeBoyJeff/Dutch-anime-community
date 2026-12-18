@@ -195,7 +195,7 @@ const MailPage = () => {
 		router.replace(MAIL_URL);
 	};
 
-	// Below the desktop width "Nieuwe mail" is a button of its own width at the right of the tab bar.
+	// Below the desktop width "Nieuwe mail" is a button of its own width that floats at the right above the tab bar.
 	const newMailAction: HeaderAction = {
 		value: 'Nieuwe mail',
 		icon: 'edit',
