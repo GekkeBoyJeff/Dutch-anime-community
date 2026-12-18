@@ -16,6 +16,7 @@ import { getSupabase } from '@/data/supabase';
 import { removeImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { buildEditEventUrl, buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { isRosterHidden } from '@/lib/events/calculateRoster';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { formatEventPlace, getEventPlaceholder } from '@/lib/events/eventKinds';
 import { formatEventDateLine } from '@/lib/events/formatEventDateLine';
@@ -88,7 +89,7 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [staffResult, settingsResult, blocksResult] = await Promise.all([
 		supabase.from('staff').select('event_id, member_id').in('event_id', eventIds).throwOnError(),
-		supabase.from('con_editions').select('event_id, min_per_block, stand').in('event_id', eventIds).throwOnError(),
+		supabase.from('con_editions').select('event_id, min_per_block, stand, team_fills_roster, roster_sent_at').in('event_id', eventIds).throwOnError(),
 		supabase
 			.from('blocks')
 			.select('starts_at, con_edition_days!inner (event_id), roster_entries (count)')
@@ -104,7 +105,10 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 
 	for (const eventId of eventIds) {
 		const staff = staffResult.data.filter((row) => row.event_id === eventId).length;
-		const minimum = settingsResult.data.find((row) => row.event_id === eventId)?.min_per_block ?? 1;
+		const settings = settingsResult.data.find((row) => row.event_id === eventId);
+		const minimum = settings?.min_per_block ?? 1;
+		// A roster the event team still deals out has no gaps to warn about yet, and the staff would read it as empty.
+		const isDealtOut = settings !== undefined && isRosterHidden(settings);
 		let blocksToCome = 0;
 		let gaps = 0;
 
@@ -115,7 +119,7 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 		for (const block of blocksResult.data) {
 			const standing = block.roster_entries[0]?.count ?? 0;
 
-			if (block.con_edition_days.event_id !== eventId || new Date(block.starts_at) <= now) {
+			if (isDealtOut || block.con_edition_days.event_id !== eventId || new Date(block.starts_at) <= now) {
 				continue;
 			}
 

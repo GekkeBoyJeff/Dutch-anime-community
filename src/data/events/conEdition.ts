@@ -20,8 +20,15 @@ export type ConEditionSettings = Tables<'con_editions'>;
 export type ConEditionWithdrawal = Tables<'roster_withdrawals'>;
 
 // The phase of the roster, as roster_phase() in the database says it: open (staff choose), fixed (only a gap can be
-// filled) or on the day (what started is fixed for everyone).
-export type RosterPhase = 'open' | 'fixed' | 'on_the_day';
+// filled) or on the day (what started is fixed for everyone); and before that on a con whose event team fills the
+// roster: passing (the staff passes on when they can) and dealing (the team deals out, until it sends the roster).
+export type RosterPhase = 'passing' | 'dealing' | 'open' | 'fixed' | 'on_the_day';
+
+// The part of a day someone can come, as times of day ("12:00").
+export type ConDayPart = {
+	from: string;
+	until: string;
+};
 
 // Someone on the staff: a member, or someone without an account as just a name.
 export type ConEditionStaff = {
@@ -74,8 +81,18 @@ export type LoadedConEdition = {
 	staff: ConEditionStaff[];
 	// Whether someone can come on a day: `${staffId}:${dayId}` → true or false. No entry: they said nothing yet.
 	canCome: Map<string, boolean>;
-	// The requests the viewer may see: their own, or all for the event team. Only the open ones.
+	// The part of a day someone can come, by the same key. No entry: the whole day, or they said nothing yet.
+	dayParts: Map<string, ConDayPart>;
+	// Who passed on when they can, by staff id, with their line for the event team, empty without one. The event team
+	// sees everyone, someone on the staff only themselves (RLS).
+	passedNotes: Map<number, string>;
+	// The requests the viewer may see: their own, or all for the event team. Only the open ones, on a roster that is out:
+	// while it is open again, or dealt out, everyone's blocks can still change without one.
 	withdrawals: ConEditionWithdrawal[];
+	// The viewer's own requests that the event team answered, about blocks still to come, the newest first.
+	ownAnswers: ConEditionWithdrawal[];
+	// The blocks still to come that the event team put the viewer in, on a con whose staff chooses.
+	ownPlannedBlockIds: Set<number>;
 	packing: Tables<'packing_list'>[];
 	phase: RosterPhase;
 	// The viewer's own place on the staff, when they are on it.
@@ -86,7 +103,7 @@ export type LoadedConEdition = {
 // the viewer's member id, from useDashboard().own.
 export const loadConEdition = async (eventId: number, ownMemberId: number): Promise<LoadedConEdition | undefined> => {
 	const supabase = getSupabase();
-	const [events, settingsResult, daysResult, programmeResult, staffResult, staffDaysResult, entriesResult, withdrawalsResult, packingResult, phaseResult] = await Promise.all([
+	const [events, settingsResult, daysResult, programmeResult, staffResult, staffDaysResult, passedResult, entriesResult, withdrawalsResult, packingResult, phaseResult] = await Promise.all([
 		loadEvents(ownMemberId, eventId),
 		supabase.from('con_editions').select('*, conventions (name)').eq('event_id', eventId).maybeSingle().throwOnError(),
 		supabase.from('con_edition_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
@@ -94,12 +111,13 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
 		supabase
 			.from('staff_days')
-			.select('staff_id, day_id, can_come, staff!inner (event_id)')
+			.select('staff_id, day_id, can_come, available_from, available_until, staff!inner (event_id)')
 			.eq('staff.event_id', eventId)
 			.throwOnError(),
+		supabase.from('staff_availability').select('staff_id, note, staff!inner (event_id)').eq('staff.event_id', eventId).throwOnError(),
 		supabase
 			.from('roster_entries')
-			.select('block_id, staff_id, created_at, staff!inner (event_id)')
+			.select('block_id, staff_id, assigned_by, created_at, staff!inner (event_id)')
 			.eq('staff.event_id', eventId)
 			.order('created_at')
 			.throwOnError(),
@@ -107,7 +125,6 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 			.from('roster_withdrawals')
 			.select('*, staff!inner (event_id)')
 			.eq('staff.event_id', eventId)
-			.eq('status', 'open')
 			.order('created_at')
 			.throwOnError(),
 		supabase.from('packing_list').select('*').eq('event_id', eventId).order('id').throwOnError(),
@@ -162,6 +179,35 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		isMe: person.member_id === loaded.ownMemberId,
 	}));
 
+	const ownStaffId = staff.find((person) => person.isMe)?.id;
+	const dayParts = new Map<string, ConDayPart>();
+
+	for (const row of staffDaysResult.data) {
+		if (row.available_from && row.available_until) {
+			dayParts.set(`${row.staff_id}:${row.day_id}`, {
+				from: row.available_from.slice(0, 5),
+				until: row.available_until.slice(0, 5),
+			});
+		}
+	}
+
+	// A block someone ticked themselves was assigned by them.
+	const plannedEntries = settings.team_fills_roster ? [] : entriesResult.data.filter((entry) => (
+		entry.staff_id === ownStaffId && entry.assigned_by !== null && entry.assigned_by !== loaded.ownMemberId
+	));
+	const comingBlockIds = new Set(days.flatMap((day) => day.blocks.filter((block) => !block.hasStarted).map((block) => block.id)));
+	const phase = (phaseResult.data ?? 'open') as RosterPhase;
+	const requests = phase === 'fixed' || phase === 'on_the_day' ? withdrawalsResult.data : [];
+	// A request or an answer from before the roster was opened again may be about blocks the person has left since.
+	const isStanding = (request: ConEditionWithdrawal): boolean => days.some((day) => day.blocks.some((block) => (
+		block.staffIds.includes(request.staff_id) && block.startsAt >= new Date(request.starts_at) && block.endsAt <= new Date(request.ends_at)
+	)));
+	const answered = requests.filter((request) => (
+		request.staff_id === ownStaffId
+		&& new Date(request.starts_at) > now
+		&& ((request.status === 'kept' && isStanding(request)) || (request.status === 'removed' && !isStanding(request)))
+	));
+
 	return {
 		loaded,
 		settings,
@@ -170,10 +216,14 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		programme: orderProgramme(programmeResult.data),
 		staff,
 		canCome: new Map(staffDaysResult.data.map((row) => [`${row.staff_id}:${row.day_id}`, row.can_come])),
-		withdrawals: withdrawalsResult.data,
+		dayParts,
+		passedNotes: new Map(passedResult.data.map((row) => [row.staff_id, row.note ?? ''])),
+		withdrawals: requests.filter((request) => request.status === 'open' && isStanding(request)),
+		ownAnswers: answered.toReversed(),
+		ownPlannedBlockIds: new Set(plannedEntries.map((entry) => entry.block_id).filter((blockId) => comingBlockIds.has(blockId))),
 		packing: packingResult.data,
-		phase: (phaseResult.data ?? 'open') as RosterPhase,
-		ownStaffId: staff.find((person) => person.isMe)?.id,
+		phase,
+		ownStaffId,
 	};
 };
 

@@ -1,0 +1,23 @@
+.block-panel {
+	.block-panel-group {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		.block-panel-title {
+			font-weight: $weight-semibold;
+			color: $color-secondary;
+		}
+
+		.block-panel-chips {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+		}
+	}
+
+	.block-panel-hint {
+		color: $color-secondary;
+		font-weight: $weight-regular;
+	}
+}

@@ -19,7 +19,7 @@ import { buildConventionUrl } from '@/lib/cons/buildConsUrls';
 import { getModuleAccess, hasEditAccess } from '@/lib/dashboardModules';
 import { buildEditEventUrl, buildEventPageUrl, buildScannerUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import type { EventPart } from '@/lib/events/buildEventUrls';
-import { findRosterGaps } from '@/lib/events/calculateRoster';
+import { findRosterGaps, isRosterHidden } from '@/lib/events/calculateRoster';
 import { formatEventPlace } from '@/lib/events/eventKinds';
 import { formatEventDateLine } from '@/lib/events/formatEventDateLine';
 import { formatDate, formatDaysWithMonth, getDutchDay } from '@/lib/formatDates';
@@ -187,7 +187,7 @@ const buildTabs = ({ loaded, edition }: EventDetails, canEdit: boolean): HeaderT
 	const roster = {
 		label: 'Rooster',
 		url: buildEventPageUrl(eventId, 'rooster'),
-		count: edition ? findRosterGaps(edition).length || undefined : undefined,
+		count: edition && (canEdit || !isRosterHidden(edition.settings)) ? findRosterGaps(edition).length || undefined : undefined,
 	};
 	const practical: HeaderTab[] = edition?.settings.convention_id
 		? [{

@@ -70,6 +70,9 @@ export type ConDraft = {
 	isConTicketNeeded: boolean;
 	// Where the con tickets are sold, or empty.
 	ticketUrl: string;
+	// Whether the event team puts everyone in the roster, instead of the staff choosing its own blocks. The steps of a
+	// new edition ask it; this form keeps it as it is.
+	isTeamFillingRoster: boolean;
 };
 
 // How many blocks a day of the con gets: its opening hours divided into blocks, a shorter one at the end counting as
@@ -182,8 +185,8 @@ const RosterFields = ({
 				/>
 			</Field>
 			<Field
-				label="Inschrijven kan tot"
-				description="Daarna staat het rooster vast."
+				label={value.isTeamFillingRoster ? 'Doorgeven kan tot' : 'Inschrijven kan tot'}
+				description={value.isTeamFillingRoster ? 'Daarna deel jij het rooster in.' : 'Daarna staat het rooster vast.'}
 			>
 				<TextInput
 					type="datetime-local"
@@ -242,7 +245,7 @@ const ConDayDialog = ({
 		open={day !== undefined}
 		onClose={onClose}
 		title={day ? formatDayLabel(day.day) : 'Dag'}
-		text="De staff kiest blokken binnen de openingstijden van deze dag."
+		text="De blokken vallen binnen de openingstijden van deze dag."
 		confirmLabel="Klaar"
 		cancelLabel=""
 		onConfirm={onClose}
@@ -446,7 +449,7 @@ const ConRosterSection = ({
 					</li>
 					<li className="con-planning-item">
 						<Interactive onClick={() => setIsRosterOpen(true)}>
-							<span className="body is-small con-planning-row-name">Inschrijven tot</span>
+							<span className="body is-small con-planning-row-name">{value.isTeamFillingRoster ? 'Doorgeven tot' : 'Inschrijven tot'}</span>
 							<span className="body is-small con-planning-row-value">{formatSignupCloses(value.signupClosesAt)}</span>
 							<Icon name="chevron-right" />
 						</Interactive>
@@ -472,7 +475,9 @@ const ConRosterSection = ({
 				open={isRosterOpen}
 				onClose={() => setIsRosterOpen(false)}
 				title="Rooster"
-				text="De staff kiest zelf blokken; daarna staat het rooster vast."
+				text={value.isTeamFillingRoster
+					? 'De staff geeft door wanneer ze kunnen; daarna deel jij het rooster in.'
+					: 'De staff kiest zelf blokken; daarna staat het rooster vast.'}
 				confirmLabel="Klaar"
 				cancelLabel=""
 				onConfirm={() => setIsRosterOpen(false)}
@@ -569,7 +574,9 @@ const ConDayInfoSection = ({
 				onChange={(change) => onChange({ stand: change.target.value })}
 			/>
 		</Field>
-		<p className="body is-caption con-planning-hint">Na het publiceren kiest de staff zelf blokken.</p>
+		<p className="body is-caption con-planning-hint">
+			{value.isTeamFillingRoster ? 'Na het publiceren geeft de staff door wanneer ze kunnen.' : 'Na het publiceren kiest de staff zelf blokken.'}
+		</p>
 	</section>
 );
 

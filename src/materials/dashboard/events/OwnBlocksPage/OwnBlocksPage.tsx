@@ -2,31 +2,48 @@
 
 // OwnBlocksPage is "Evenementen › Mijn blokken", at /dashboard/evenementen/mijn-blokken/?id=…, for someone on a con's
 // staff: per day, can you come, and which blocks. While the roster is open you choose and change freely (a full block
-// cannot be picked); once it is fixed you can only fill a gap, and getting out is a request ("Ik kan toch niet").
+// cannot be picked); once it is fixed you can only fill a gap, and getting out is a request ("Ik kan toch niet"), which
+// you can take back until it is answered. On a con whose event team deals out the roster you pass on when you can
+// instead, and see your blocks once the roster is sent.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { conEditionQuery } from '@/data/events/conEdition';
-import type { ConEditionBlock, ConEditionDay, ConEditionSettings, LoadedConEdition } from '@/data/events/conEdition';
-import { useChooseBlocks, useRequestWithdrawal } from '@/data/events/roster';
+import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
+import { useChooseBlocks, usePassAvailability, useRemoveRequest, useRequestWithdrawal } from '@/data/events/roster';
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildEventPageUrl, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { buildRosterCalendar } from '@/lib/events/buildRosterCalendar';
-import { buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
-import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { buildRosterNotice } from '@/lib/events/buildRosterNotice';
+import { buildStaffDay, countShortBy, isRosterHidden } from '@/lib/events/calculateRoster';
+import { findContactName } from '@/lib/events/findContactName';
+import { formatBlockCount } from '@/lib/events/formatBlockCount';
+import { formatSignupDeadline } from '@/lib/events/formatSignupDeadline';
+import { formatDate, formatTimeOfDay, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
+import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import FactList from '@/materials/components/FactList/FactList';
 import Modal from '@/materials/components/Modal/Modal';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
+import AvailabilityForm from '@/materials/dashboard/events/AvailabilityForm/AvailabilityForm';
+import type { AvailabilityDraft, DayPresence } from '@/materials/dashboard/events/AvailabilityForm/AvailabilityForm';
 import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
+import Quote from '@/materials/dashboard/Quote/Quote';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Field from '@/materials/forms/Field/Field';
-import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+
+const HOURS_FORMAT = new Intl.NumberFormat('nl-NL');
+
+const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 // What the viewer is choosing for one day before saving.
 type OwnShiftDraft = {
@@ -42,7 +59,7 @@ type BlockStretch = {
 	key: string;
 	// When it is ("Zaterdag 10:00 – 14:00").
 	label: string;
-	// How many blocks ("Eén blok", "2 blokken").
+	// How many blocks ("1 blok", "2 blokken").
 	description: string;
 	// The blocks of the stretch.
 	blockIds: number[];
@@ -125,7 +142,7 @@ const findOwnStretches = (edition: LoadedConEdition): BlockStretch[] => {
 			stretches.push({
 				key: `${day.id}-${first.id}`,
 				label: `${formatWeekday(day)} ${formatTimeSpan(first.startsAt, last.endsAt)}`,
-				description: inside.length === 1 ? 'Eén blok' : `${inside.length} blokken`,
+				description: formatBlockCount(inside.length),
 				blockIds: inside.map((block) => block.id),
 				isAsked: edition.withdrawals.some((request) => new Date(request.starts_at) <= first.startsAt && new Date(request.ends_at) >= last.endsAt),
 			});
@@ -148,8 +165,8 @@ type WithdrawalDialogProps = {
 	onSent: () => void;
 };
 
-// "Toch niet kunnen?": which stretch of blocks, and why (not required). The event team decides; until then the viewer
-// stays on the roster.
+// "Toch niet kunnen?": which stretches of blocks, one or more and also of several days, and why (not required). The event
+// team decides about each; until then the viewer stays on the roster.
 const WithdrawalDialog = ({
 	open,
 	stretches,
@@ -158,45 +175,38 @@ const WithdrawalDialog = ({
 	onSent,
 }: WithdrawalDialogProps) => {
 	const requestWithdrawal = useRequestWithdrawal();
-	const [askedStretch, setAskedStretch] = useState<string>();
+	const [askedKeys, setAskedKeys] = useState<string[]>([]);
 	const [reason, setReason] = useState('');
+	const asked = stretches.filter((stretch) => askedKeys.includes(stretch.key));
 
-	const handleAsk = () => {
-		const stretch = stretches.find((item) => item.key === askedStretch);
-
-		if (!stretch) {
-			return;
-		}
-
-		requestWithdrawal.mutate({
-			blockIds: stretch.blockIds,
-			reason: reason.trim() || undefined,
-			contactName,
-		}, {
-			onSuccess: () => {
-				setReason('');
-				setAskedStretch(undefined);
-				onSent();
-			},
-		});
-	};
+	const handleAsk = () => requestWithdrawal.mutate({
+		blockIds: asked.flatMap((stretch) => stretch.blockIds),
+		reason: reason.trim() || undefined,
+		contactName,
+	}, {
+		onSuccess: () => {
+			setReason('');
+			setAskedKeys([]);
+			onSent();
+		},
+	});
 
 	return (
 		<Modal
 			open={open}
 			onClose={onClose}
 			title="Toch niet kunnen?"
-			text={`${contactName} krijgt het te zien. Tot het geregeld is, sta je erop.`}
+			text="Vink aan welke blokken niet lukken. Meer tegelijk mag."
 			confirmLabel="Versturen"
-			isConfirmDisabled={!askedStretch}
+			isConfirmDisabled={asked.length === 0}
 			isConfirmPending={requestWithdrawal.isPending}
 			onConfirm={handleAsk}
 		>
-			<RadioGroup
+			<CheckboxGroup
 				variant="card"
 				ariaLabel="Welke blokken"
-				value={askedStretch ?? ''}
-				onValueChange={setAskedStretch}
+				value={askedKeys}
+				onValueChange={setAskedKeys}
 				items={stretches.map((stretch) => ({
 					value: stretch.key,
 					label: stretch.label,
@@ -204,7 +214,10 @@ const WithdrawalDialog = ({
 					disabled: stretch.isAsked,
 				}))}
 			/>
-			<Field label="Waarom (niet verplicht)">
+			<Field
+				label="Waarom (niet verplicht)"
+				description={`${capitalize(contactName)} krijgt het te zien. Tot het geregeld is, sta je erop.`}
+			>
 				<TextInput
 					maxLength={200}
 					value={reason}
@@ -215,8 +228,19 @@ const WithdrawalDialog = ({
 	);
 };
 
-// Who decides a request to get out: the con's maker when they are on its staff, else the event team.
-const findContactName = (edition: LoadedConEdition): string => edition.staff.find((person) => person.memberId === edition.loaded.event.created_by)?.name ?? 'het event-team';
+// The viewer's first request the event team has not answered yet.
+const findOwnRequest = (edition: LoadedConEdition): ConEditionWithdrawal | undefined => edition.withdrawals.find((request) => request.staff_id === edition.ownStaffId);
+
+// The day the page opens on: the one the notice is about (a request, its answer, a block the viewer was put in), else
+// the first.
+const findFirstDayIndex = (edition: LoadedConEdition): number => {
+	const request = findOwnRequest(edition) ?? edition.ownAnswers[0];
+	const isNoticeDay = (block: ConEditionBlock): boolean => (request
+		? block.startsAt.getTime() === new Date(request.starts_at).getTime()
+		: edition.ownPlannedBlockIds.has(block.id));
+
+	return Math.max(edition.days.findIndex((day) => day.blocks.some(isNoticeDay)), 0);
+};
 
 type OwnBlocksDayProps = {
 	// The con, with the viewer on its staff.
@@ -233,8 +257,8 @@ type OwnBlocksDayProps = {
 	onDraftChange: (draft: OwnShiftDraft) => void;
 };
 
-// One day of "Mijn blokken": the day switch, the notice about the roster, "Ik kan op <dag>", and the day as a calendar
-// with the programme beside the blocks to tick.
+// One day of "Mijn blokken": the day switch, the notice about the roster, "Ik kan op <dag>" (once the roster is fixed
+// only for who said no, to say yes after all), and the day as a calendar with the programme beside the blocks to tick.
 const OwnBlocksDay = ({
 	edition,
 	dayIndex,
@@ -253,7 +277,6 @@ const OwnBlocksDay = ({
 	}
 
 	const weekday = formatWeekday(day).toLowerCase();
-	const hasOwnBlocksSaved = day.blocks.some((block) => saved.blockIds.has(block.id));
 
 	const handleToggle = (block: ConEditionBlock, checked: boolean) => {
 		const blockIds = new Set(current.blockIds);
@@ -284,32 +307,19 @@ const OwnBlocksDay = ({
 				/>
 			)}
 
-			{isOpen && (
-				<RosterNotice
-					icon="clock"
-					title={settings.signup_closes_at ? `Inschrijven kan tot ${formatDate(settings.signup_closes_at, 'weekdayDayTime')}` : 'Inschrijven kan tot de con begint'}
-					text="Kies blokken van 2 uur. Tot dan wijzig je ze zelf; daarna staat het rooster vast."
-					isOpen
-				/>
-			)}
-			{!isOpen && (
-				<RosterNotice
-					icon="lock"
-					title="Het rooster staat vast"
-					text={`Een gat vullen kan nog. Eruit? Dat vraag je ${contactName}.`}
-				/>
-			)}
+			<RosterNotice {...buildRosterNotice(edition, contactName)} />
 
-			<Switch
-				label={`Ik kan op ${weekday}`}
-				description={current.canCome ? 'Uit: je staat die dag niet in het rooster' : `${contactName} ziet in Staff dat je ${weekday} niet kunt`}
-				checked={current.canCome}
-				disabled={!isOpen && hasOwnBlocksSaved}
-				onCheckedChange={(canCome) => onDraftChange({
-					canCome,
-					blockIds: canCome ? current.blockIds : new Set(),
-				})}
-			/>
+			{(isOpen || !saved.canCome) && (
+				<Switch
+					label={`Ik kan op ${weekday}`}
+					description={current.canCome ? 'Uit: je staat die dag niet in het rooster' : `${capitalize(contactName)} ziet in Staff dat je ${weekday} niet kunt`}
+					checked={current.canCome}
+					onCheckedChange={(canCome) => onDraftChange({
+						canCome,
+						blockIds: canCome ? current.blockIds : new Set(),
+					})}
+				/>
+			)}
 
 			{!current.canCome && <p className="body is-small">Kun je toch? Zet hem weer aan en kies je blokken.</p>}
 
@@ -318,6 +328,7 @@ const OwnBlocksDay = ({
 					{...buildRosterCalendar(edition, day, 'blocks', {
 						now: new Date(),
 						hasProgramme: true,
+						contactName,
 						choice: {
 							blockIds: current.blockIds,
 							canToggle: (block) => canToggleBlock(block, current, saved, isOpen, settings),
@@ -330,26 +341,34 @@ const OwnBlocksDay = ({
 	);
 };
 
-// The header's buttons for the day: "Opslaan" with the hours ticked while the roster is open or something changed, and
-// "Ik kan toch niet" once it is fixed and the viewer still has blocks to come.
-const buildOwnBlocksActions = (
-	edition: LoadedConEdition,
-	day: ConEditionDay,
-	current: OwnShiftDraft,
-	saved: OwnShiftDraft,
-	isSaving: boolean,
-	onSave: () => void,
-	onAsk: () => void,
-): HeaderAction[] => {
-	const ownId = edition.ownStaffId ?? -1;
+// What the page can do, for its buttons.
+type OwnBlocksSteps = {
+	isSaving: boolean;
+	isRemovingRequest: boolean;
+	onSave: () => void;
+	onAsk: () => void;
+	onRemoveRequest: (requestId: number) => void;
+};
+
+// The buttons for the day: "Opslaan" with the hours ticked while the roster is open or something changed; once it is
+// fixed "Ik kan toch niet" while there are blocks to ask out of, "Vraag intrekken" while a request waits, and "Oké, ik
+// blijf" under an answer that asks the viewer to stay.
+const buildOwnBlocksActions = (edition: LoadedConEdition, day: ConEditionDay, current: OwnShiftDraft, saved: OwnShiftDraft, {
+	isSaving,
+	isRemovingRequest,
+	onSave,
+	onAsk,
+	onRemoveRequest,
+}: OwnBlocksSteps): HeaderAction[] => {
 	const isOpen = edition.phase === 'open';
 	const hasChanged = isShiftDraftChanged(current, saved);
 	const minutes = countDraftMinutes(day, current);
-	const hours = new Intl.NumberFormat('nl-NL').format(minutes / 60);
-	const hasOwnFutureBlocks = edition.days.some((item) => item.blocks.some((block) => block.staffIds.includes(ownId) && !block.hasStarted));
+	const ownRequest = findOwnRequest(edition);
+	const answer = edition.ownAnswers[0];
+	const canAsk = findOwnStretches(edition).some((stretch) => !stretch.isAsked);
 	const actions: HeaderAction[] = [];
 
-	if (!isOpen && hasOwnFutureBlocks) {
+	if (!isOpen && canAsk) {
 		actions.push({
 			value: 'Ik kan toch niet',
 			variant: 'outline',
@@ -357,9 +376,24 @@ const buildOwnBlocksActions = (
 		});
 	}
 
+	if (!isOpen && ownRequest) {
+		actions.push({
+			value: 'Vraag intrekken',
+			variant: 'outline',
+			isPending: isRemovingRequest,
+			onClick: () => onRemoveRequest(ownRequest.id),
+		});
+	} else if (!isOpen && answer) {
+		actions.push({
+			value: answer.status === 'kept' ? 'Oké, ik blijf' : 'Oké',
+			isPending: isRemovingRequest,
+			onClick: () => onRemoveRequest(answer.id),
+		});
+	}
+
 	if (isOpen || hasChanged) {
 		actions.push({
-			value: current.canCome && minutes > 0 ? `Opslaan · ${hours} uur op ${formatWeekday(day).toLowerCase()}` : 'Opslaan',
+			value: current.canCome && minutes > 0 ? `Opslaan · ${HOURS_FORMAT.format(minutes / 60)} uur op ${formatWeekday(day).toLowerCase()}` : 'Opslaan',
 			disabled: !hasChanged,
 			isPending: isSaving,
 			onClick: onSave,
@@ -368,6 +402,190 @@ const buildOwnBlocksActions = (
 
 	return actions;
 };
+
+type OwnBlocksPanelProps = {
+	// The con, with the viewer on its staff.
+	edition: LoadedConEdition;
+	// The day shown.
+	day: ConEditionDay;
+	// The day as the viewer has it now.
+	current: OwnShiftDraft;
+	// Whether the viewer changed the day since it was saved.
+	hasChanged: boolean;
+};
+
+// Beside the day on a computer: the viewer's request while it waits, else the blocks they have on this day, also the
+// ones ticked but not saved yet.
+const OwnBlocksPanel = ({
+	edition,
+	day,
+	current,
+	hasChanged,
+}: OwnBlocksPanelProps) => {
+	const request = findOwnRequest(edition);
+	const blocks = day.blocks.filter((block) => current.blockIds.has(block.id));
+	const ownId = edition.ownStaffId ?? -1;
+	const minutes = countDraftMinutes(day, current);
+
+	if (request) {
+		const startsAt = new Date(request.starts_at);
+
+		return (
+			<Card
+				variant="filled"
+				title="Je vraag"
+				note={capitalize(`${formatDate(startsAt, 'shortWeekday')} ${formatTimeSpan(startsAt, new Date(request.ends_at))}`)}
+			>
+				{request.reason && <Quote text={request.reason} />}
+				<p className="body is-small own-blocks-note">Tot er een antwoord is, sta je erop. Je krijgt een melding.</p>
+			</Card>
+		);
+	}
+
+	return (
+		<Card
+			variant="filled"
+			title="Jouw blokken"
+			note={hasChanged ? 'Nog niet opgeslagen' : undefined}
+		>
+			{blocks.length === 0 && <p className="body is-small own-blocks-note">{`Nog geen blok op ${formatWeekday(day).toLowerCase()}.`}</p>}
+			{blocks.length > 0 && (
+				<>
+					<FactList
+						variant="stacked"
+						items={blocks.map((block) => {
+							const others = block.staffIds.filter((staffId) => staffId !== ownId).length;
+
+							return {
+								label: `${formatWeekday(day)} ${formatTimeSpan(block.startsAt, block.endsAt)}`,
+								value: others === 0 ? 'Alleen jij' : `${others + 1} op de stand`,
+							};
+						})}
+					/>
+					<p className="body is-small own-blocks-note">{`${HOURS_FORMAT.format(minutes / 60)} uur op ${formatWeekday(day).toLowerCase()}.`}</p>
+				</>
+			)}
+		</Card>
+	);
+};
+
+// What the viewer passed on, as the form holds it; a day they said nothing about starts as the whole day.
+const buildAvailabilityDraft = (edition: LoadedConEdition): AvailabilityDraft => {
+	const ownId = edition.ownStaffId ?? -1;
+
+	return {
+		days: edition.days.map((day) => {
+			const key = `${ownId}:${day.id}`;
+			const part = edition.dayParts.get(key);
+			let presence: DayPresence = part ? 'part' : 'whole';
+
+			if (edition.canCome.get(key) === false) {
+				presence = 'none';
+			}
+
+			return {
+				dayId: day.id,
+				presence,
+				part: part ?? {
+					from: day.opensAt,
+					until: day.closesAt,
+				},
+			};
+		}),
+		note: edition.passedNotes.get(ownId) ?? '',
+	};
+};
+
+type PassedCardProps = {
+	// The con, with what the viewer passed on.
+	edition: LoadedConEdition;
+	// Who reads the line.
+	contactName: string;
+};
+
+// "Wanneer je kunt": what the viewer passed on, per day, with their line, and until when they can change it. A day the
+// con got later has no answer yet.
+const PassedCard = ({
+	edition,
+	contactName,
+}: PassedCardProps) => {
+	const { settings, phase, days, canCome, ownStaffId } = edition;
+	const draft = buildAvailabilityDraft(edition);
+	const words: Record<DayPresence, string> = {
+		whole: 'De hele dag',
+		part: '',
+		none: 'Kan niet',
+	};
+	return (
+		<div className="own-blocks-passed">
+			<Card
+				variant="filled"
+				title="Wanneer je kunt"
+			>
+				<FactList
+					variant="label-column"
+					items={[
+						...days.map((day, index) => {
+							const { presence = 'whole', part } = draft.days[index] ?? {};
+							const answer = presence === 'part' && part ? `${formatTimeOfDay(part.from)} – ${formatTimeOfDay(part.until)}` : words[presence];
+
+							return {
+								label: formatWeekday(day),
+								value: canCome.has(`${ownStaffId}:${day.id}`) ? answer : 'Nog niets',
+							};
+						}),
+						...(draft.note
+							? [{
+								label: `Voor ${contactName}`,
+								value: draft.note,
+							}]
+							: []),
+					]}
+				/>
+			</Card>
+			<p className="body is-small own-blocks-note">
+				{phase === 'passing' ? `Aanpassen kan ${formatSignupDeadline(settings)}.` : 'Aanpassen kan niet meer: het rooster wordt ingedeeld.'}
+			</p>
+		</div>
+	);
+};
+
+type AvailabilityPartProps = {
+	// The con, with the viewer on its staff.
+	edition: LoadedConEdition;
+	// The form while it is filled in. Defaults to none: what was passed on shows, or that it is too late.
+	draft?: AvailabilityDraft;
+	// Who deals out the roster.
+	contactName: string;
+	// Called with the form after every change.
+	onDraftChange: (draft: AvailabilityDraft) => void;
+};
+
+// The page while the event team fills the roster: the notice, and the form or what was passed on.
+const AvailabilityPart = ({
+	edition,
+	draft,
+	contactName,
+	onDraftChange,
+}: AvailabilityPartProps) => (
+	<div className="own-blocks-stack is-narrow">
+		<RosterNotice {...buildRosterNotice(edition, contactName)} />
+		{draft && (
+			<AvailabilityForm
+				days={edition.days}
+				value={draft}
+				contactName={contactName}
+				onValueChange={onDraftChange}
+			/>
+		)}
+		{!draft && edition.passedNotes.has(edition.ownStaffId ?? -1) && (
+			<PassedCard
+				edition={edition}
+				contactName={contactName}
+			/>
+		)}
+	</div>
+);
 
 // The event team decides a request "Ik kan toch niet". The database checks every choice again (choose_blocks,
 // request_withdrawal), so the rules on this page only shape the screen.
@@ -382,20 +600,48 @@ const OwnBlocksPage = () => {
 		// "Mijn blokken" is for the con's staff: for anyone else the con counts as missing.
 		select: (edition) => (edition?.ownStaffId === undefined ? null : edition),
 	});
-	const [dayIndex, setDayIndex] = useState(0);
+	const passAvailability = usePassAvailability();
+	const removeRequest = useRemoveRequest();
+	// The day picked on the switch. Undefined until then: the page opens on the day its notice is about.
+	const [pickedDayIndex, setPickedDayIndex] = useState<number>();
 	const [draft, setDraft] = useState<OwnShiftDraft>();
 	const [isAskOpen, setIsAskOpen] = useState(false);
+	// What the viewer fills in on a con whose event team deals out the roster. Undefined until they change something, or
+	// press "Aanpassen" on what they passed on.
+	const [availability, setAvailability] = useState<AvailabilityDraft>();
 	const edition = ownBlocks.data ?? undefined;
+	const dayIndex = pickedDayIndex ?? (edition ? findFirstDayIndex(edition) : 0);
 	const day = edition?.days[dayIndex];
 	const saved = edition && day ? buildShiftDraft(edition, day) : undefined;
 	const current = draft ?? saved;
 	const eventName = edition?.loaded.event.name;
+	const isDealtOut = edition !== undefined && isRosterHidden(edition.settings);
+	const hasPassed = edition?.ownStaffId !== undefined && edition.passedNotes.has(edition.ownStaffId);
+	const canPass = edition?.phase === 'passing' && day !== undefined;
+	// The form stands open until something is passed on, and goes once the deadline is there.
+	const shownAvailability = canPass ? availability ?? (hasPassed ? undefined : buildAvailabilityDraft(edition)) : undefined;
 	// The line under the title: the con, and once it has days how long its blocks are.
 	let factText = eventName;
 
 	if (edition && eventName && day) {
-		factText = `${eventName} · blokken van ${new Intl.NumberFormat('nl-NL').format(edition.settings.block_minutes / 60)} uur`;
+		factText = `${eventName} · blokken van ${HOURS_FORMAT.format(edition.settings.block_minutes / 60)} uur`;
 	}
+
+	const handlePass = () => {
+		if (!edition || !shownAvailability) {
+			return;
+		}
+
+		passAvailability.mutate({
+			eventId: edition.loaded.event.id,
+			days: shownAvailability.days.map(({ dayId, presence, part }) => ({
+				dayId,
+				canCome: presence !== 'none',
+				part: presence === 'part' ? part : undefined,
+			})),
+			note: shownAvailability.note,
+		}, { onSuccess: () => setAvailability(undefined) });
+	};
 
 	// Saving while the viewer can come goes on to the roster.
 	const handleSave = () => {
@@ -421,6 +667,30 @@ const OwnBlocksPage = () => {
 		});
 	};
 
+	let actions: HeaderAction[] = [];
+
+	if (edition && shownAvailability) {
+		actions = [{
+			value: 'Doorgeven',
+			isPending: passAvailability.isPending,
+			onClick: handlePass,
+		}];
+	} else if (canPass) {
+		actions = [{
+			value: 'Aanpassen',
+			variant: 'outline',
+			onClick: () => setAvailability(buildAvailabilityDraft(edition)),
+		}];
+	} else if (edition && !isDealtOut && day && current && saved) {
+		actions = buildOwnBlocksActions(edition, day, current, saved, {
+			isSaving: chooseBlocks.isPending,
+			isRemovingRequest: removeRequest.isPending,
+			onSave: handleSave,
+			onAsk: () => setIsAskOpen(true),
+			onRemoveRequest: (requestId) => removeRequest.mutate(requestId),
+		});
+	}
+
 	return (
 		<div className="own-blocks">
 			<DashboardPage
@@ -429,7 +699,7 @@ const OwnBlocksPage = () => {
 				isOwn
 				query={ownBlocks}
 				failedText="Je blokken zijn niet geladen."
-				actions={edition && day && current && saved ? buildOwnBlocksActions(edition, day, current, saved, chooseBlocks.isPending, handleSave, () => setIsAskOpen(true)) : []}
+				actions={actions}
 				missing={{
 					title: 'Je staat niet in de staff van deze con',
 					text: 'Wil je helpen op de stand? Vraag het de event manager.',
@@ -448,18 +718,49 @@ const OwnBlocksPage = () => {
 								text="De event manager zet de dagen en de blokken klaar. Je krijgt een melding."
 							/>
 						)}
-						{current && saved && (
-							<OwnBlocksDay
+						{current && saved && isDealtOut && (
+							<AvailabilityPart
 								edition={loadedEdition}
-								dayIndex={dayIndex}
-								onDayIndexChange={(index) => {
-									setDayIndex(index);
-									setDraft(undefined);
-								}}
-								current={current}
-								saved={saved}
-								onDraftChange={setDraft}
+								draft={shownAvailability}
+								contactName={findContactName(loadedEdition)}
+								onDraftChange={setAvailability}
 							/>
+						)}
+						{day && current && saved && !isDealtOut && (
+							<Columns>
+								<Column
+									span={{
+										default: 12,
+										desktop: 8,
+									}}
+								>
+									<OwnBlocksDay
+										edition={loadedEdition}
+										dayIndex={dayIndex}
+										onDayIndexChange={(index) => {
+											setPickedDayIndex(index);
+											setDraft(undefined);
+										}}
+										current={current}
+										saved={saved}
+										onDraftChange={setDraft}
+									/>
+								</Column>
+								<Column
+									span={{
+										default: 12,
+										desktop: 4,
+									}}
+									className="own-blocks-side"
+								>
+									<OwnBlocksPanel
+										edition={loadedEdition}
+										day={day}
+										current={current}
+										hasChanged={isShiftDraftChanged(current, saved)}
+									/>
+								</Column>
+							</Columns>
 						)}
 						<WithdrawalDialog
 							open={isAskOpen}

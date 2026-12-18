@@ -1,0 +1,26 @@
+.roster-panel {
+	.card {
+		--card-content-gap: #{spacing(l)};
+	}
+
+	.roster-panel-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: spacing(m);
+
+		.roster-panel-text {
+			margin-block-start: spacing(xs);
+			color: $color-secondary;
+		}
+	}
+
+	.roster-panel-actions {
+		display: flex;
+		gap: spacing(s);
+
+		.button {
+			flex: 1;
+		}
+	}
+}

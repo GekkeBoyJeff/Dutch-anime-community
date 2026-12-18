@@ -15,8 +15,8 @@ const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 
 // How an item looks: plain, yours (dark), over (faded), new (green), asked about (yellow), an open place (a dashed red
-// edge) or full (faded, nothing to tick).
-export type DayCalendarLook = 'default' | 'mine' | 'past' | 'new' | 'asked' | 'open' | 'full';
+// edge), a place that may stay empty (a dashed grey edge) or full (faded, nothing to tick).
+export type DayCalendarLook = 'default' | 'mine' | 'past' | 'new' | 'asked' | 'open' | 'free' | 'full';
 
 // One thing on the day.
 export type DayCalendarItem = {
@@ -271,7 +271,7 @@ const DayCalendarHeading = ({
 
 // Overlapping items in a column stand side by side in lanes; a column with as many lanes as the most people a block
 // may have stays as wide whatever the size of the staff. The stretches of the counts get a firmer line across the
-// columns.
+// columns, which stands before them so the items cover it.
 const DayCalendar = ({
 	startsAt,
 	endsAt,
@@ -317,6 +317,14 @@ const DayCalendar = ({
 						</span>
 					))}
 				</div>
+				{counts?.items.map((count) => (
+					<span
+						key={count.id}
+						className="day-calendar-stretch"
+						style={buildPlace(count.startsAt, startsAt)}
+						aria-hidden="true"
+					/>
+				))}
 				{side && (
 					<DayCalendarLaneColumn
 						column={side}
@@ -343,14 +351,6 @@ const DayCalendar = ({
 						))}
 					</div>
 				)}
-				{counts?.items.map((count) => (
-					<span
-						key={count.id}
-						className="day-calendar-stretch"
-						style={buildPlace(count.startsAt, startsAt)}
-						aria-hidden="true"
-					/>
-				))}
 				{isNowShown && (
 					<span
 						className="day-calendar-now"

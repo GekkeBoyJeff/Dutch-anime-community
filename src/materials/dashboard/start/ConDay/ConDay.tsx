@@ -1,13 +1,15 @@
 // ConDay is "Start" on a con day, under the greeting: for someone on the con's staff their shift with who stands with
-// them, then the day as a calendar; once their day is done, the shift that is over and the next one. The event team
-// sees what to arrange today, then the day.
+// them, then the day as a calendar; once their day is done, the shift that is over and the next one, and while the event
+// team has not sent the roster only that. The event team sees what to arrange today, then the day.
 
 import type { ConEditionDay, ConEditionStaff, LoadedConEdition } from '@/data/events/conEdition';
 import { useTickTakeHomeItem } from '@/data/events/packing';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { buildRosterCalendar } from '@/lib/events/buildRosterCalendar';
-import { buildStaffDay, findNextOwnShift } from '@/lib/events/calculateRoster';
+import { buildRosterNotice } from '@/lib/events/buildRosterNotice';
+import { buildStaffDay, findNextOwnShift, isRosterHidden } from '@/lib/events/calculateRoster';
 import type { OwnShift } from '@/lib/events/calculateRoster';
+import { findContactName } from '@/lib/events/findContactName';
 import { findConTasks } from '@/lib/events/findConTasks';
 import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
 import { countDaysBetween, formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
@@ -21,6 +23,7 @@ import Card from '@/materials/components/Card/Card';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import ConPracticalRow from '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow';
 import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
+import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
 const MINUTE = 60 * 1000;
@@ -324,6 +327,8 @@ const ConDay = ({
 	const nextShift = canEditEvents ? undefined : findNextOwnShift(edition, now);
 	const tomorrow = edition.days.find((day) => day.day > today.day);
 	const shownDay = isDone && tomorrow ? tomorrow : today;
+	// The staff has no roster to see until the event team sends the one it deals out.
+	const hasRoster = canEditEvents || !isRosterHidden(edition.settings);
 	const tasks = canEditEvents ? findConTasks(edition, isPhone) : [];
 	let dayTitle = 'Vandaag';
 
@@ -363,7 +368,13 @@ const ConDay = ({
 				</Column>
 			)}
 
-			{(!isDone || shownDay !== today) && (
+			{!hasRoster && (
+				<Column span={12}>
+					<RosterNotice {...buildRosterNotice(edition, findContactName(edition))} />
+				</Column>
+			)}
+
+			{hasRoster && (!isDone || shownDay !== today) && (
 				<Column span={12}>
 					<DayCard
 						edition={edition}

@@ -254,16 +254,25 @@ export const buildConAnswers = (edition: LoadedConEdition) => {
 			staff_id: Number(staffId),
 			day_id: Number(dayId),
 			can_come: canCome,
+			available_from: edition.dayParts.get(key)?.from ?? null,
+			available_until: edition.dayParts.get(key)?.until ?? null,
 			staff: { event_id: eventId },
 		};
 	});
+	const passedRows = [...edition.passedNotes].map(([staffId, note]) => ({
+		staff_id: staffId,
+		note: note || null,
+		staff: { event_id: eventId },
+	}));
 	const entryRows = blocks.flatMap((block) => block.staffIds.map((staffId) => ({
 		block_id: block.id,
 		staff_id: staffId,
+		// Everyone ticked their own blocks, but for those the event team put the viewer in.
+		assigned_by: edition.ownPlannedBlockIds.has(block.id) && staffId === edition.ownStaffId ? 99 : edition.loaded.ownMemberId,
 		created_at: edition.loaded.event.created_at,
 		staff: { event_id: eventId },
 	})));
-	const withdrawalRows = edition.withdrawals.map((withdrawal) => ({
+	const withdrawalRows = [...edition.withdrawals, ...edition.ownAnswers].map((withdrawal) => ({
 		...withdrawal,
 		staff: { event_id: eventId },
 	}));
@@ -285,6 +294,7 @@ export const buildConAnswers = (edition: LoadedConEdition) => {
 		http.get('*/rest/v1/con_edition_days', () => HttpResponse.json(dayRows)),
 		http.post('*/rest/v1/rpc/con_staff', () => HttpResponse.json(staffRows)),
 		http.get('*/rest/v1/staff_days', () => HttpResponse.json(staffDayRows)),
+		http.get('*/rest/v1/staff_availability', () => HttpResponse.json(passedRows)),
 		http.get('*/rest/v1/roster_entries', () => HttpResponse.json(entryRows)),
 		http.get('*/rest/v1/roster_withdrawals', () => HttpResponse.json(withdrawalRows)),
 		http.get('*/rest/v1/packing_list', () => HttpResponse.json(edition.packing)),

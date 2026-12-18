@@ -5,7 +5,7 @@
 
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
 import { getConDayHours, getConDayMoment } from '@/lib/events/calculateConDay';
-import { buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
+import { buildStaffDay, countShortBy, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
 import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
@@ -40,10 +40,14 @@ export type RosterCalendarOptions = {
 	selected?: { blockId?: number; requestId?: number };
 	// The places planned in during this visit, as `${blockId}:${staffId}`: their person is green. Defaults to none.
 	newEntries?: Set<string>;
-	// Called by an open place, to fill it. Defaults to none: an open place cannot be pressed.
-	onOpenGap?: (block: ConEditionBlock) => void;
+	// Called by a block that has not started, to see who can stand in it: an open place in it, on a phone the block
+	// itself, and while the roster is dealt out also someone who stands in it. Defaults to none: nothing can be pressed.
+	onOpenBlock?: (block: ConEditionBlock) => void;
 	// Called by a person who asked to get out, to decide it. Defaults to none: the request cannot be pressed.
 	onOpenRequest?: (request: ConEditionWithdrawal) => void;
+	// Who decides a request to get out ("Name"), in the viewer's own block that they asked out of. Defaults to none: the
+	// block does not say so.
+	contactName?: string;
 	// Choosing blocks: the blocks get a box to tick and say how many places are left. Defaults to none.
 	choice?: RosterChoice;
 };
@@ -141,9 +145,15 @@ const buildPersonItem = (
 		endsAt: stretch.endsAt,
 		title: person.isMe ? 'Jij' : getFirstName(person.name),
 		text: span,
-		face: { src: person.avatarUrl },
+		face: getStaffFace(person),
 		look: person.isMe ? 'mine' : 'default',
 	};
+	const nextBlock = stretchBlocks.find((block) => !block.hasStarted);
+
+	// While the roster is dealt out, pressing someone opens their block, where they can be taken out again.
+	if (nextBlock && options.onOpenBlock && isRosterHidden(edition.settings)) {
+		item.onClick = () => options.onOpenBlock?.(nextBlock);
+	}
 
 	if (stretch.endsAt <= options.now) {
 		item.look = 'past';
@@ -158,6 +168,13 @@ const buildPersonItem = (
 	}
 
 	return item;
+};
+
+// What an open place is called while the roster is still being filled; after that it is an open place to fill.
+const OPEN_PLACE_TITLES: Partial<Record<LoadedConEdition['phase'], string>> = {
+	open: 'Nog open',
+	passing: 'Nog leeg',
+	dealing: 'Nog leeg',
 };
 
 // Everyone's stretches that day, longest first where they start together and the viewer first among equals, then an
@@ -183,18 +200,27 @@ const buildPeopleItems = (edition: LoadedConEdition, day: ConEditionDay, options
 		|| Number(second.isMe) - Number(first.isMe)
 		|| first.order - second.order
 	));
-	const openPlaces: DayCalendarItem[] = day.blocks
-		.filter((block) => countShortBy(block, edition.settings) > 0)
-		.map((block) => ({
+	const isDealtOut = isRosterHidden(edition.settings);
+	const openPlaces = day.blocks.flatMap((block): DayCalendarItem[] => {
+		const shortBy = countShortBy(block, edition.settings);
+		// While the event team deals out the roster, a block with enough people still shows that more fit in it.
+		const hasRoom = isDealtOut && !block.hasStarted && block.staffIds.length < edition.settings.max_per_block;
+
+		if (shortBy === 0 && !hasRoom) {
+			return [];
+		}
+
+		return [{
 			id: `open-${block.id}`,
 			startsAt: block.startsAt,
 			endsAt: block.endsAt,
-			title: 'Open plek',
-			text: `Nog ${countShortBy(block, edition.settings)} nodig`,
-			look: 'open',
+			title: OPEN_PLACE_TITLES[edition.phase] ?? 'Open plek',
+			text: shortBy > 0 ? `Nog ${shortBy} nodig` : 'Mag nog iemand bij',
+			look: shortBy > 0 ? 'open' : 'free',
 			isSelected: options.selected?.blockId === block.id,
-			onClick: options.onOpenGap ? () => options.onOpenGap?.(block) : undefined,
-		}));
+			onClick: options.onOpenBlock ? () => options.onOpenBlock?.(block) : undefined,
+		}];
+	});
 
 	return [...sortedPeople.map((person) => person.item), ...openPlaces];
 };
@@ -236,9 +262,15 @@ const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, optio
 		endsAt: block.endsAt,
 		title: formatTimeSpan(block.startsAt, block.endsAt),
 		text: `${count} op de stand`,
-		faces: (choice ? others : blockStaff).map((person) => ({ src: person.avatarUrl })),
+		faces: (choice ? others : blockStaff).map(getStaffFace),
 		look: isMine ? 'mine' : 'default',
 	};
+	const ownRequest = edition.ownStaffId === undefined ? undefined : findStretchRequest(edition, edition.ownStaffId, block.startsAt, block.endsAt);
+
+	if (options.onOpenBlock && !block.hasStarted) {
+		item.isSelected = options.selected?.blockId === block.id;
+		item.onClick = () => options.onOpenBlock?.(block);
+	}
 
 	if (choice) {
 		const canToggle = choice.canToggle(block);
@@ -259,12 +291,16 @@ const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, optio
 
 	if (block.isOver) {
 		item.look = 'past';
+	} else if (ownRequest && isMine && options.contactName) {
+		item.look = 'asked';
+		item.text = `Je vraag ligt bij ${options.contactName}`;
+	} else if (edition.ownPlannedBlockIds.has(block.id) || blockStaff.some((person) => options.newEntries?.has(`${block.id}:${person.id}`))) {
+		item.look = 'new';
+		item.title = `${item.title} · nieuw`;
 	} else if (shortBy > 0 && !isMine) {
 		item.look = 'open';
 		item.text = `${count} van min. ${settings.min_per_block} · nog ${shortBy} nodig`;
 		item.openPlaces = shortBy;
-		item.isSelected = options.selected?.blockId === block.id;
-		item.onClick = options.onOpenGap ? () => options.onOpenGap?.(block) : undefined;
 	}
 
 	return item;

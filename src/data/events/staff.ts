@@ -24,13 +24,13 @@ const addStaff = async ({ eventId, person }: StaffAddition): Promise<void> => {
 	await getSupabase().from('staff').insert(toStaffRow(eventId, person)).throwOnError();
 };
 
-// Adds someone to the staff: "Staff toevoegen" on a con's "Staff" tab. A member gets a notification and picks blocks;
+// Adds someone to the staff: "Staff toevoegen" on a con's "Staff" tab. A member gets a notification;
 // someone without an account is planned in the roster.
 export const useAddStaff = () => useSave({
 	save: addStaff,
 	success: ({ person }) => (person.memberId === undefined
 		? `${person.name} staat in de staff, zonder blokken. Plan de blokken in het rooster.`
-		: `${person.name} staat in de staff. Die krijgt een melding en kiest zelf blokken.`),
+		: `${person.name} staat in de staff. Die krijgt een melding.`),
 	failure: 'Toevoegen lukte niet. Probeer het opnieuw.',
 	refresh: [['events']],
 });
