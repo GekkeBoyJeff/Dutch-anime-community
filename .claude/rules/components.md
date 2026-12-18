@@ -43,8 +43,8 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
    Title (a heading), the two places that clean and render HTML. A mail that came in is the third: MailHtml shows it in
    its own layout, in a sandboxed frame where no script can run, its HTML cleaned once by mail-sync when it is stored.
    The exception is a component whose job is to hold other components (Section, Container, Columns, Column, Stack, Card,
-   Form, Field, FieldSet, Swiper, Modal, Popover, PrintSheet, DashboardPanel): it takes them as `children`, its only
-   prop that takes markup, so it can hold whatever a page puts in it. Menu and Popover take the one element that opens
+   Form, Field, FieldSet, Swiper, Modal, Popover, PrintSheet, DashboardPanel, TimelineItem): it takes them as
+   `children`, its only prop that takes markup, so it can hold whatever a page puts in it. Menu and Popover take the one element that opens
    them, because Base UI gives that element the popup's behaviour: Menu as `children`, because it holds no markup of its
    own; Popover as `trigger`, because its `children` are the fields it holds, as Modal's are.
    CameraScreen holds what its camera shows, and Viewfinder what stands under its frame while the camera is off.
@@ -70,9 +70,9 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
     on your own: the owner decides per item to remove it, keep it, or use it where it was meant to be.
 14. **What shows in many places is drawn once.** Every row of a list goes through ListItem (a face, an icon or a time, a
     title with a line under it, and what stands at its end), every icon or number on a coloured square or circle through
-    IconMark, every message that stays in the page through Alert, and every person, address or filter in a small pill
-    through Chip; never drawn by hand, so they are as high, as large and as easy to press everywhere. A row with a field
-    in it is a part of a form.
+    IconMark, every message that stays in the page through Alert, every person, address or filter in a small pill
+    through Chip, and every moment on a line through time through TimelineItem; never drawn by hand, so they are as
+    high, as large and as easy to press everywhere. A row with a field in it is a part of a form.
 
 ## Before adding a prop, variant, default or fallback
 

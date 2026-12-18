@@ -86,6 +86,7 @@ import '@/materials/components/FactList/FactList.scss';
 import '@/materials/components/PostCard/PostCard.scss';
 import '@/materials/components/Menu/Menu.scss';
 import '@/materials/components/ListItem/ListItem.scss';
+import '@/materials/components/TimelineItem/TimelineItem.scss';
 import '@/materials/components/MenuFeatured/MenuFeatured.scss';
 import '@/materials/components/MenuPanel/MenuPanel.scss';
 import '@/materials/components/Modal/Modal.scss';

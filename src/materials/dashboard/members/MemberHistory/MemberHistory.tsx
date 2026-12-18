@@ -5,16 +5,13 @@
 import { useState } from 'react';
 
 import type { Dossier, DossierWarn } from '@/data/members/dossier';
-import { classNames } from '@/lib/classNames';
+import { animateListRows } from '@/lib/animateListRows';
 import { countDaysAgo, formatDate } from '@/lib/formatDates';
 import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
-import Button from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import IconMark from '@/materials/basics/IconMark/IconMark';
 import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
-import Link from '@/materials/basics/Link/Link';
 import Card from '@/materials/components/Card/Card';
-import Menu from '@/materials/components/Menu/Menu';
+import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import type { DossierNote } from '@/materials/dashboard/members/MemberNotesTab/MemberNotesTab';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 
@@ -234,56 +231,36 @@ const MemberHistory = ({
 				/>
 			)}
 			{visibleItems.length === 0 && <p className="body is-small member-history-empty">Hier staat nog niets.</p>}
-			<ol className="member-history-list">
+			<ol ref={animateListRows}>
 				{visibleItems.map((entry) => (
-					<li
+					<TimelineItem
 						key={entry.key}
-						className={classNames('member-history-entry', entry.isQuiet && 'is-quiet')}
-					>
-						<IconMark
-							icon={ICONS[entry.kind]}
-							size="s"
-							tone={TONES[entry.kind]}
-						/>
-						<div className="member-history-body">
-							<p className="member-history-title">{entry.title}</p>
-							{entry.meta && (
-								<p className="body is-small member-history-meta">
-									{entry.meta}
-									{entry.messageUrl && ' · '}
-									{entry.messageUrl && (
-										<Link
-											url={entry.messageUrl}
-											value="Bericht in Discord"
-											target="_blank"
-										/>
-									)}
-								</p>
-							)}
-							{entry.status && <p className="body is-small member-history-status">{entry.status}</p>}
-							{entry.quote && <p className="body is-small member-history-quote">{entry.quote}</p>}
-							{entry.onRevoke && (
-								<Button
-									variant="outline"
-									value="Intrekken"
-									onClick={entry.onRevoke}
-								/>
-							)}
-						</div>
-						{entry.onRemove && (
-							<Menu
-								triggerLabel="Meer over de notitie"
-								items={[
-									{
-										label: 'Verwijderen',
-										icon: 'trash',
-										isDanger: true,
-										onClick: entry.onRemove,
-									},
-								]}
-							/>
-						)}
-					</li>
+						icon={ICONS[entry.kind]}
+						tone={TONES[entry.kind]}
+						title={entry.title}
+						sub={entry.meta}
+						link={entry.messageUrl
+							? {
+								url: entry.messageUrl,
+								value: 'Bericht in Discord',
+								target: '_blank',
+							}
+							: undefined}
+						text={entry.status}
+						quote={entry.quote}
+						isQuiet={entry.isQuiet}
+						actions={entry.onRevoke && [{
+							variant: 'outline',
+							value: 'Intrekken',
+							onClick: entry.onRevoke,
+						}]}
+						menuItems={entry.onRemove && [{
+							label: 'Verwijderen',
+							icon: 'trash',
+							isDanger: true,
+							onClick: entry.onRemove,
+						}]}
+					/>
 				))}
 			</ol>
 		</Card>

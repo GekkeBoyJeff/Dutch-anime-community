@@ -25,6 +25,7 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import ListItem from '@/materials/components/ListItem/ListItem';
+import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
@@ -32,7 +33,6 @@ import BadgeStamps from '@/materials/dashboard/me/BadgeStamps/BadgeStamps';
 import DeleteAccount from '@/materials/dashboard/me/DeleteAccount/DeleteAccount';
 import DownloadOwnData from '@/materials/dashboard/me/DownloadOwnData/DownloadOwnData';
 import OwnStatus from '@/materials/dashboard/me/OwnStatus/OwnStatus';
-import StandingHistory from '@/materials/dashboard/me/StandingHistory/StandingHistory';
 import SupporterTier from '@/materials/dashboard/me/SupporterTier/SupporterTier';
 
 // How long someone counts as new: "Lid sinds deze week".
@@ -70,25 +70,27 @@ type OwnReasonsCardProps = {
 // The card "Waarom": the ban and each warn that counts, and where to go when you do not agree.
 const OwnReasonsCard = ({ ownCard }: OwnReasonsCardProps) => (
 	<Card title="Waarom">
-		<StandingHistory
-			items={[
-				...(ownCard.ban
-					? [{
-						kind: 'ban' as const,
-						date: formatDate(ownCard.ban.since, 'shortDayWithYear'),
-						title: ownCard.ban.reason,
-						meta: 'Wil je terug? Vraag het aan op de unban-server.',
-					}]
-					: []),
-				...ownCard.countingWarns.map((warn) => ({
-					kind: warn.colour,
-					date: formatDate(warn.createdAt, 'shortDayWithYear'),
-					title: warn.reason,
-					text: warn.isCombined ? 'Je tweede gele warn; samen werden ze één rode.' : undefined,
-					meta: `Telt tot ${formatDate(warn.countsUntil, 'monthWithYear')}`,
-				})),
-			]}
-		/>
+		<ol>
+			{ownCard.ban && (
+				<TimelineItem
+					icon="ban"
+					tone="red"
+					title={`Ban · ${ownCard.ban.reason}`}
+					sub={formatDate(ownCard.ban.since, 'shortDayWithYear')}
+					text="Wil je terug? Vraag het aan op de unban-server."
+				/>
+			)}
+			{ownCard.countingWarns.map((warn) => (
+				<TimelineItem
+					key={warn.createdAt}
+					icon="flag"
+					tone={warn.colour}
+					title={`${warn.colour === 'yellow' ? 'Gele' : 'Rode'} warn · ${warn.reason}`}
+					sub={`${formatDate(warn.createdAt, 'shortDayWithYear')} · telt tot ${formatDate(warn.countsUntil, 'monthWithYear')}`}
+					text={warn.isCombined ? 'Je tweede gele warn; samen werden ze één rode.' : undefined}
+				/>
+			))}
+		</ol>
 		<p className="body is-small">Niet eens? Open een ticket in Discord.</p>
 	</Card>
 );

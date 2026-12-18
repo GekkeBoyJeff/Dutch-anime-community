@@ -1,0 +1,57 @@
+.timeline-item {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: spacing(l);
+
+	&:not(:last-child) {
+		padding-block-end: spacing(l);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: spacing(2xl) 0;
+			inset-inline-start: spacing(l);
+			border-inline-start: $line solid $border-strong;
+		}
+	}
+
+	.timeline-item-body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(xs);
+		min-inline-size: 0;
+		padding-block-start: spacing(xs);
+
+		.timeline-item-title {
+			font-weight: $weight-medium;
+		}
+
+		.timeline-item-sub {
+			color: $color-secondary;
+		}
+
+		.timeline-item-quote {
+			align-self: stretch;
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-s;
+			background-color: $card;
+		}
+
+		.timeline-item-actions {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: spacing(s) spacing(m);
+			margin-block-start: spacing(xs);
+		}
+	}
+
+	&.is-quiet {
+		.timeline-item-body {
+			opacity: $disabled-opacity;
+		}
+	}
+}
