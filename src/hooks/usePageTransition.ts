@@ -2,7 +2,10 @@
 // fading out, or sliding aside on the way to a page beside it in the same module, while the new page is already
 // there underneath and enters with its wave (DashboardPage.scss). Into a detail, the row or card that was tapped grows
 // into the detail's header, its face or photo into the header's; out of it, the header shrinks back into that row when
-// the list shows it. Every new page starts at its top, unless the link that opened it keeps the scroll position. The
+// the list shows it. Every move starts at the top of the page, also a link that only changes the query (?id=, a step),
+// unless the link keeps the scroll position (Interactive's isScrollKept); a page that changes only its own query
+// without a link (a filter it writes in the address) keeps it too, and the browser's back and forward bring back where
+// the page stood when it was left. The
 // dashboard's layout makes the function (useCreatePageTransition) and hands it to the links through
 // PageTransitionContext; Interactive calls it when Next.js is about to navigate and the leave guard (useLeaveGuard)
 // lets the move go.
@@ -13,7 +16,7 @@
 // Use: const startPageTransition = usePageTransition(); if (startPageTransition?.(url, link, isScrollKept)) { event.preventDefault(); }
 
 import { useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useRef } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { getPageTransition } from '@/lib/getPageTransition';
@@ -265,10 +268,40 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 	// The newest transition: only it takes its attributes off <html> when it ends, as a quick second click may already
 	// have started the next one.
 	const currentTransition = useRef<ViewTransition>(undefined);
-	// Whether the link that started the move under way keeps the scroll position (Interactive's isScrollKept), so the
-	// new page does not start at its top. A move no link started (a page that sends you on after a save, the browser's
-	// back and forward) starts at the top.
+	// Whether a link started the move under way, and whether it keeps the scroll position (Interactive's isScrollKept),
+	// so the new page does not start at its top; and the path of the page on screen before it.
+	const isLinkMove = useRef(false);
 	const isMoveScrollKept = useRef(false);
+	const lastPathname = useRef<string>(undefined);
+	// Whether the move under way is the browser's back or forward, and where the frame's main stood on each address of
+	// this visit when it was left, so such a move brings the page back to where it was.
+	const isHistoryMove = useRef(false);
+	const scrollPositions = useRef(new Map<string, number>());
+
+	// The browser's back and forward fire popstate before Next.js draws the page they lead to. The frame's main is the
+	// one element that scrolls, and scroll events do not bubble, so its position is read while it scrolls, in the capture
+	// phase.
+	useEffect(() => {
+		const handlePopState = () => {
+			isHistoryMove.current = true;
+		};
+		const handleScroll = (event: Event) => {
+			if (event.target instanceof Element && event.target.matches('.dashboard-shell-main')) {
+				scrollPositions.current.set(`${window.location.pathname}${window.location.search}`, event.target.scrollTop);
+			}
+		};
+
+		window.addEventListener('popstate', handlePopState);
+		document.addEventListener('scroll', handleScroll, {
+			capture: true,
+			passive: true,
+		});
+
+		return () => {
+			window.removeEventListener('popstate', handlePopState);
+			document.removeEventListener('scroll', handleScroll, { capture: true });
+		};
+	}, []);
 
 	// The update of a transition, which the browser calls once it has the picture of the old page, and until whose
 	// promise resolves it keeps the screen as it is. Next.js navigates only now, so the new page can never be drawn
@@ -307,6 +340,7 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 	}), [router]);
 
 	const startPageTransition = useCallback<StartPageTransition>((url, link, isScrollKept) => {
+		isLinkMove.current = true;
 		isMoveScrollKept.current = isScrollKept;
 
 		const from = new URL(window.location.href);
@@ -344,16 +378,27 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 		return true;
 	}, [map, showNewPage]);
 
-	// The new page starts at the top of the frame's main, which scrolls, unless its link kept the scroll position: Next.js
-	// scrolls only the window and an element it finds in view, and so leaves the main where the page before it was. A
-	// transition that waits for the new page goes on. After a navigation that no transition started (the browser's back
-	// button, the search, a page that sends you on after a save), the new page enters as it always does, so the kind of
-	// an earlier move goes.
+	// Puts the new page at the top of the frame's main, which scrolls, or keeps or brings back its place (see the header
+	// of this file): Next.js scrolls only the window and an element it finds in view, and so leaves the main where the
+	// page before it was. A transition that waits for the new page goes on. After a navigation that no transition
+	// started (the browser's back button, the search, a page that sends you on after a save), the new page enters as it
+	// always does, so the kind of an earlier move goes.
 	const finishPageUpdate = useCallback(() => {
-		if (!isMoveScrollKept.current) {
-			document.querySelector('.dashboard-shell-main')?.scrollTo({ top: 0 });
+		const main = document.querySelector('.dashboard-shell-main');
+		const { pathname, search } = window.location;
+		const isQueryOnly = pathname === lastPathname.current;
+		// A link says itself whether it keeps the place; a move without one keeps it when it changes only the query.
+		const isToTop = isLinkMove.current ? !isMoveScrollKept.current : !isQueryOnly;
+
+		if (isHistoryMove.current) {
+			main?.scrollTo({ top: scrollPositions.current.get(`${pathname}${search}`) ?? 0 });
+		} else if (isToTop) {
+			main?.scrollTo({ top: 0 });
 		}
 
+		lastPathname.current = pathname;
+		isHistoryMove.current = false;
+		isLinkMove.current = false;
 		isMoveScrollKept.current = false;
 
 		if (resolvePendingUpdate.current) {

@@ -171,6 +171,7 @@ const SaveAccessDialog = ({
 							/>
 							<AvatarStack
 								items={change.affected.people}
+								moreCount={change.affected.count - change.affected.people.length}
 								value={describeReach(change, moduleLabel)}
 							/>
 							{change.affected.kept.length > 0 && (
