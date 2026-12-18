@@ -142,6 +142,11 @@ Its save is a `useSave` as above, which stays pending until the queries in `refr
 shows the saved data without flashing back to the old values. The header's button shows its spinner while it saves
 (`isPending: save.isPending`). No `useEffect` copies loaded data into state.
 
+A form that asks before its unsaved changes are lost ("Berichten › Afsluiting") turns the guard on with
+`useLeaveGuard(draft !== undefined)` (`src/hooks/useLeaveGuard.ts`): while there is a draft, a link of the dashboard
+does not move, and the page asks in a Modal (`open={leaveGuard.isAsking}`, `onClose={leaveGuard.stay}`) whose save and
+"Niet opslaan" call `leaveGuard.leave()` once the draft is saved or dropped.
+
 ## The cache
 
 - One TanStack Query cache in the dashboard's layout holds the data of every page. Data counts as fresh for 30 seconds:

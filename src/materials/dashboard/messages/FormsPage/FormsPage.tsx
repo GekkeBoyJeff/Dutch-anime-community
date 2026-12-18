@@ -27,7 +27,6 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildFilterMenuHeaderAction } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
-import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 
 // The pages a form was filled in on, each once, in the order they first came.
@@ -256,12 +255,10 @@ const FormsPage = () => {
 						hasOpen={openedFromUrl !== undefined}
 						pageUrl={FORMS_URL}
 						conversation={open && {
-							...buildConversationActions({
-								isArchived: open.archived_at !== null,
-								isPending: changeMessage.isPending,
-								onChange: (change) => handleChange(open, change),
-								onDelete: () => setFormToDelete(open),
-							}),
+							isArchived: open.archived_at !== null,
+							isPending: changeMessage.isPending,
+							onChange: (change) => handleChange(open, change),
+							onDelete: () => setFormToDelete(open),
 							back: {
 								value: 'Formulieren',
 								url: FORMS_URL,

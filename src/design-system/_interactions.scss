@@ -343,11 +343,7 @@
 		align-items: center;
 		gap: spacing(s);
 		padding-block: spacing(m);
-		padding-inline: 0;
-		border: 0;
-		background: none;
 		color: $color-secondary;
-		font: inherit;
 		@include type(small);
 		font-weight: $weight-medium;
 		white-space: nowrap;
@@ -424,9 +420,9 @@
 	}
 }
 
-@mixin dot-grid($color) {
+@mixin dot-grid($color, $size: 1rem) {
 	background-image: radial-gradient(circle, $color $line, transparent $line-strong);
-	background-size: 1rem 1rem;
+	background-size: $size $size;
 }
 
 @mixin soft-lines($size) {
