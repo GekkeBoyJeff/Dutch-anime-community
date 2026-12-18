@@ -424,9 +424,9 @@
 	}
 }
 
-@mixin dot-grid($color) {
+@mixin dot-grid($color, $size: 1rem) {
 	background-image: radial-gradient(circle, $color $line, transparent $line-strong);
-	background-size: 1rem 1rem;
+	background-size: $size $size;
 }
 
 @mixin soft-lines($size) {

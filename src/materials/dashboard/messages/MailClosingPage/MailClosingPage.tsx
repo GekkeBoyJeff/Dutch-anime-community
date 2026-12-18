@@ -301,8 +301,8 @@ type MailClosingPreviewProps = {
 	// The closing under the mail, with the name filled in.
 	closing: string;
 	// For a web developer and the Oyabun looking at DAC's closing, the members whose name can fill it in ("Bekijk
-	// als"). Defaults to none: no choice.
-	members?: PossibleMailboxHolder[];
+	// als"); null for anyone else, who gets no choice.
+	members: PossibleMailboxHolder[] | null;
 	// Which of them fills it in now. Defaults to none.
 	member?: PossibleMailboxHolder;
 	// Called with the id of the member chosen.
@@ -628,7 +628,7 @@ const MailClosingPage = () => {
 								>
 									<MailClosingPreview
 										closing={previewClosing}
-										members={previewMembers ?? undefined}
+										members={previewMembers}
 										member={previewMember}
 										onMemberChange={setPreviewMemberId}
 									/>

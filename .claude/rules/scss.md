@@ -100,7 +100,8 @@ piece holds entering one after another), `field-control` (the look every text fi
 popup list of options, with each option's row and its check: Select and Combobox), `switch-control` (the track and
 thumb of every switch: Switch and the switch row in Menu), `choice-card` (the bordered card of a choice: RadioGroup's
 card and box, Checkbox's card), `tab-row` (a row of tabs over a line, the chosen one dark: Tabs and SegmentedControl's
-tabs) and `soft-lines` (the gold lines behind a member card).
+tabs), `dot-grid` (the background of small dots in one colour, 1rem apart or as far apart as the component says) and
+`soft-lines` (the gold lines behind a member card).
 
 - **Logical properties:** `inline-size`, `block-size`, `margin-block`, `padding-inline`, `inset-inline-start` …, not
   `width`, `height`, `margin-top` or `left`. They follow the direction of the text; the physical ones only where no
