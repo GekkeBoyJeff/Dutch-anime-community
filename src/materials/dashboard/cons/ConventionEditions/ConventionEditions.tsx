@@ -291,7 +291,7 @@ const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
 				/>
 			)}
 			{editions.length > 0 && (
-				<Stack className="convention-editions">
+				<Stack>
 					<FilterBar
 						filters={groups.length > 1
 							? {
