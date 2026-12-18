@@ -83,7 +83,11 @@ const cleanHtml = (html: string): string => DOMPurify.sanitize(html, {
 	ALLOWED_URI_REGEXP: RICH_TEXT_LINK_PATTERN,
 });
 
-// A token's chip: one piece the cursor steps over, which keeps what it stands for.
+// A token's chip: one piece the cursor steps over, which keeps what it stands for. It is plain DOM, made here and read
+// back by readFieldHtml, because the browser edits the field's text and React does not draw it; so the face before the
+// word cannot be an Icon, and the stylesheet draws it as a mask on the chip's ::before. That face is lucide's user-round
+// (a round head over round shoulders) at a stroke of 2, not Icon's user at 1.8: at 13 px, smaller than the word, the
+// thicker line keeps it as heavy as the semibold word beside it.
 const createTokenChip = (token: RichTextToken): HTMLElement => {
 	const chip = document.createElement('span');
 
