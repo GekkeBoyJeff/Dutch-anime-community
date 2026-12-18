@@ -13,8 +13,7 @@ the guides in Storybook (`src/stories/`) and the README.
   asks in that message. One approval is not a standing mandate.
 - Committing, pushing and merging go through `/commit-and-merge`, which only the owner starts: a feature branch, a
   pull request into `develop`, green checks, a merge. Never commit on `develop` or `main`, and never merge into `main`
-  unless the owner asks for it. Only the steps of the move to `src/modules/` go through `/commit-and-merge-breaking`, into
-  `feature/change-src-structure`, until that branch lands in `develop`.
+  unless the owner asks for it.
 - A branch is named after what it does: `feature/<verb>-<what>-<kind>`, in lower case with hyphens. The verb says what
   happens (`add`, `change`, `remove`, `fix`), then the part by its own name, then the kind of part in this project's
   word for it (`content-block`, `component`, `page`, `rule`, `skill`, `workflow`, `migration` …); a change across
