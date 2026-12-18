@@ -251,16 +251,22 @@ export const buildConversationActions = ({
 	};
 };
 
-// The ⋯ menu as its sheet on a phone shows it: the button beside the head ("Archiveren") among its items, before what
-// removes something.
-const addActionToMenu = (action: ButtonProps, menuItems: MenuItem[]): MenuItem[] => {
+// The ⋯ menu as its sheet on a phone shows it: each item as a plain row with its icon and words, without the line under
+// them, and the button beside the head ("Archiveren") among them, before what removes something.
+const buildSheetItems = (action: ButtonProps, menuItems: MenuItem[]): MenuItem[] => {
+	const plainItems = menuItems.map((item) => ({
+		label: item.label,
+		icon: item.icon,
+		isDanger: item.isDanger,
+		onClick: item.onClick,
+	}));
 	const actionItem: MenuItem = {
 		label: action.value ?? '',
 		icon: action.icon,
 		onClick: action.onClick,
 	};
 
-	return [...menuItems.filter((item) => !item.isDanger), actionItem, ...menuItems.filter((item) => item.isDanger)];
+	return [...plainItems.filter((item) => !item.isDanger), actionItem, ...plainItems.filter((item) => item.isDanger)];
 };
 
 // The line under the writer of an open mail, where it went: of an answer "vanaf info@ · aan …", of a mail that came in
@@ -383,7 +389,7 @@ const ConversationButtons = ({
 		/>
 		<Menu
 			triggerLabel={menuLabel}
-			items={isPhone ? addActionToMenu(action, menuItems) : menuItems}
+			items={isPhone ? buildSheetItems(action, menuItems) : menuItems}
 			isSheet={isPhone}
 		/>
 	</div>

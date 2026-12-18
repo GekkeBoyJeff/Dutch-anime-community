@@ -15,7 +15,7 @@ const meta: Meta<typeof Menu> = {
 		docs: {
 			description: {
 				component:
-					'The ⋯ menu with the actions on a row, the last one red when it removes something, each with the key that does the same on the right when there is one. An item with a `description` has that line under its words and its icon on a tile. An item with `checked` is a setting with a switch. A `heading` stands above the items, `actions` follow them below a line, and a `caption` stands at the bottom in grey, when given. With a `value` it is a choice, the picked item with a tick. With `isAtPointer` it opens from its top-left corner, like the menu of a right-click. Items with a `color` are round swatches in a grid, for a choice of colours. With `isSheet` the items open as a sheet from the bottom, each a large row, with "Annuleren" under them: for a phone, whose page passes it.',
+					'The ⋯ menu with the actions on a row, the last one red when it removes something, each with the key that does the same on the right when there is one. An item with a `description` has that line under its words and its icon on a tile. An item with `checked` is a setting with a switch. A `heading` stands above the items, `actions` follow them below a line, and a `caption` stands at the bottom in grey, when given. With a `value` it is a choice, the picked item with a tick. With `isAtPointer` it opens from its top-left corner, like the menu of a right-click. Items with a `color` are round swatches in a grid, for a choice of colours. With `isSheet` the same menu opens as a sheet from the bottom, each item a larger row, with "Annuleren" under them: for a phone, whose page passes it.',
 			},
 			// An open menu floats over the page, so each story gets its own frame on the docs page.
 			story: {
