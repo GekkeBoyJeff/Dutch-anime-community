@@ -1427,6 +1427,7 @@ export type Database = {
         Row: {
           added_by: number | null
           created_at: string
+          discord_message_url: string | null
           id: number
           kind: Database["public"]["Enums"]["link_kind"]
           member_id: number
@@ -1436,6 +1437,7 @@ export type Database = {
         Insert: {
           added_by?: number | null
           created_at?: string
+          discord_message_url?: string | null
           id?: never
           kind: Database["public"]["Enums"]["link_kind"]
           member_id: number
@@ -1445,6 +1447,7 @@ export type Database = {
         Update: {
           added_by?: number | null
           created_at?: string
+          discord_message_url?: string | null
           id?: never
           kind?: Database["public"]["Enums"]["link_kind"]
           member_id?: number
@@ -2607,6 +2610,7 @@ export type Database = {
           colour: Database["public"]["Enums"]["warn_colour"]
           counts_until: string
           created_at: string
+          discord_message_url: string | null
           given_by: number | null
           id: number
           is_combined: boolean
@@ -2621,6 +2625,7 @@ export type Database = {
           colour: Database["public"]["Enums"]["warn_colour"]
           counts_until: string
           created_at?: string
+          discord_message_url?: string | null
           given_by?: number | null
           id?: never
           is_combined?: boolean
@@ -2635,6 +2640,7 @@ export type Database = {
           colour?: Database["public"]["Enums"]["warn_colour"]
           counts_until?: string
           created_at?: string
+          discord_message_url?: string | null
           given_by?: number | null
           id?: never
           is_combined?: boolean
@@ -2843,6 +2849,7 @@ export type Database = {
       generate_blocks: { Args: { target_day: number }; Returns: number }
       give_warn: {
         Args: {
+          discord_message_url?: string
           reason: string
           target_member: number
           warn_colour: Database["public"]["Enums"]["warn_colour"]

@@ -1,6 +1,6 @@
 // Stamp is a round stamp, such as the badge of a con where a member's card was scanned: a short name in a circle with
-// two rings in its colour, with what it stands for under it; the circle is dashed for a stamp that is still to come, and
-// empty for a place where a stamp can come.
+// two rings in its colour, with what it stands for under it; the circle is dashed in grey for a stamp that is still to
+// come, and empty for a place where a stamp can come.
 
 import { classNames } from '@/lib/classNames';
 import type { LetterMarkTone } from '@/materials/basics/LetterMark/LetterMark';
@@ -22,9 +22,9 @@ export type StampProps = {
 	title?: string;
 	// One line under the title, usually when: '14 dec 2025'. Defaults to none.
 	sub?: string;
-	// The colour of the stamp, one of the colours of a letter mark, so a con's mark and its badges match: its rings and
-	// name in the tint's dark shade, its inside in the light one; a stamp still to come takes it only for its dashed
-	// ring. Defaults to none, for the empty circle.
+	// The colour of a stamp that was collected, one of the colours of a letter mark, so a con's mark and its badges
+	// match: its rings and name in the tint's dark shade, its inside in the light one. A stamp still to come and the
+	// empty circle have none. Defaults to none.
 	tone?: LetterMarkTone;
 	// Draws the circle dashed and empty, for a stamp that is still to come. Defaults to false.
 	isUpcoming?: boolean;

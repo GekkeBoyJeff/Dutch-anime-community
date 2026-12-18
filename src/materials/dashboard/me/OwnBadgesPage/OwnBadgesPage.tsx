@@ -68,26 +68,28 @@ type OwnNextConCardProps = {
 	next: OwnNextCon;
 };
 
-// "Volgende kans": the next con, its days and its place, and the way to its page.
+// "Volgende kans", a cream block: the next con, its days and its place, and at its foot the way to its page.
 const OwnNextConCard = ({ next }: OwnNextConCardProps) => (
-	<Card ariaLabel="Volgende kans">
-		<div className="own-badges-next">
-			<p className="own-badges-next-label">Volgende kans</p>
-			<Title
-				text={next.eventName}
-				size={4}
-				element="p"
-			/>
-			<p className="body is-small own-badges-next-when">{`${next.days} · ${next.place}`}</p>
-			<Button
-				value="Naar het event"
-				variant="outline"
-				icon="arrow-right"
-				iconPosition="end"
-				url={buildEventPageUrl(next.eventId)}
-				isWide
-			/>
-		</div>
+	<Card
+		variant="filled"
+		ariaLabel="Volgende kans"
+		className="own-badges-next"
+	>
+		<p className="own-badges-next-label">Volgende kans</p>
+		<Title
+			text={next.eventName}
+			size={4}
+			element="p"
+		/>
+		<p className="body is-small own-badges-next-when">{`${next.days} · ${next.place}`}</p>
+		<Button
+			value="Naar het event"
+			variant="outline"
+			icon="arrow-right"
+			iconPosition="end"
+			url={buildEventPageUrl(next.eventId)}
+			isWide
+		/>
 	</Card>
 );
 
@@ -132,7 +134,6 @@ const OwnBadgeYear = ({ year, items, next }: OwnBadgeYearProps) => (
 					<Stamp
 						label="Volgende"
 						value={next.shortName}
-						tone={next.tone}
 						text={next.firstDay}
 						title={next.name}
 						sub={next.days}
@@ -163,12 +164,14 @@ const OwnBadgesContent = ({ badges }: OwnBadgesContentProps) => {
 				}}
 			>
 				{items.length === 0 ? (
-					<Card ariaLabel="Nog geen badges">
+					<Card
+						variant="filled"
+						ariaLabel="Nog geen badges"
+					>
 						{next && (
 							<Stamp
 								label="Volgende"
 								value={next.shortName}
-								tone={next.tone}
 								text={next.firstDay}
 								isUpcoming
 							/>

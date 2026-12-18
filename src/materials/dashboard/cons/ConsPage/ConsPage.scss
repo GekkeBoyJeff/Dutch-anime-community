@@ -2,7 +2,6 @@
 	display: contents;
 
 	.data-table {
-		--data-table-frame: none;
 		--data-table-cell-padding: #{spacing(l)};
 
 		@include bp(tablet, true) {

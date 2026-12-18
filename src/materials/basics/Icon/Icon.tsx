@@ -95,6 +95,7 @@ import {
 	PlugZap,
 	Plus,
 	Presentation,
+	QrCode,
 	Redo2,
 	RefreshCw,
 	Reply,
@@ -367,6 +368,8 @@ const ICONS = {
 	rotate: RefreshCw,
 	// A screen on a stand, for showing something to a room: the stand and the podium.
 	presentation: Presentation,
+	// Shows the member card with its QR code, to be scanned at the stand.
+	'qr-code': QrCode,
 	// Does again the change that undo took back.
 	redo: Redo2,
 	// Answers a message.

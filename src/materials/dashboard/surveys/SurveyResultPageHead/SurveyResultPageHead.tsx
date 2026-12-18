@@ -1,11 +1,13 @@
-// SurveyResultPageHead is the head of one page of a sent survey's results: its number and name, the rule that can skip
-// it ("Alleen bij Ja op vraag 1"), and how many people it showed to. The results and the survey's pdf both draw it.
+// SurveyResultPageHead is the head of one page of a sent survey's results: "Pagina 2" in a dark pill and the page's
+// name, the rule that can skip it ("Alleen bij Ja op vraag 1"), and how many people it showed to. The results and the
+// survey's pdf both draw it.
 
+import { describeSurveyRule } from '@/lib/surveys/describeSurveyCondition';
 import { hasSurveyPageRule } from '@/lib/surveys/surveyPages';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
-import SurveyPageHead from '@/materials/dashboard/surveys/SurveyPageHead/SurveyPageHead';
+import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
 import type { SurveyResultPageItem } from '@/materials/dashboard/surveys/SurveyResults/SurveyResults';
-import SurveyRuleLabel from '@/materials/dashboard/surveys/SurveyRuleLabel/SurveyRuleLabel';
 
 export type SurveyResultPageHeadProps = {
 	// The page with how many it showed to.
@@ -24,17 +26,23 @@ const SurveyResultPageHead = ({
 	pages,
 }: SurveyResultPageHeadProps) => (
 	<div className="survey-result-page-head">
-		<SurveyPageHead
-			page={item.page}
-			pages={pages}
-			place={item.place}
+		<Tag
+			value={`Pagina ${item.place + 1}`}
+			tone="ink"
+			isPill
 		/>
+		{item.page.title && (
+			<Title
+				text={item.page.title}
+				size="card"
+				element="h2"
+			/>
+		)}
 		{hasSurveyPageRule(item.page) && (
-			<SurveyRuleLabel
-				page={item.page}
-				pages={pages}
-				wording="only"
-				problems={[]}
+			<Tag
+				value={describeSurveyRule(pages, item.page, 'only')}
+				icon="branch"
+				isPill
 			/>
 		)}
 		<span className="survey-result-page-head-people">{describePeople(item.people)}</span>

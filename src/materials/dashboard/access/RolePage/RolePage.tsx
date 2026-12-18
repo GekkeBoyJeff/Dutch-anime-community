@@ -331,6 +331,7 @@ const RolePage = () => {
 				value: 'Annuleren',
 				variant: 'outline',
 				icon: 'close',
+				mobilePlace: 'none',
 				onClick: () => setDraft({}),
 			},
 			{

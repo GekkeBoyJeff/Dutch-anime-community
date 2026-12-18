@@ -1,10 +1,12 @@
-// WarnDialog is the dialog "Warn geven", from a dossier: yellow or red, and the reason.
+// WarnDialog is the dialog "Warn geven", from a dossier: yellow or red, the reason, and the message in Discord it is
+// about when there is one.
 
 import { useState } from 'react';
 
 import type { DossierMember } from '@/data/members/dossier';
 import { formatDate } from '@/lib/formatDates';
 import type { Standing } from '@/lib/members/getStanding';
+import { isDiscordMessageUrl } from '@/lib/members/isDiscordMessageUrl';
 import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
@@ -13,11 +15,13 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
 
-// A warn as the dialog sends it: who gets it, its colour and the reason.
+// A warn as the dialog sends it: who gets it, its colour, the reason, and the link to the message in Discord it is
+// about, or none.
 export type NewWarn = {
 	member: DossierMember;
 	colour: Enums<'warn_colour'>;
 	reason: string;
+	messageUrl?: string;
 };
 
 export type WarnDialogProps = {
@@ -43,6 +47,8 @@ const WarnDialog = ({
 }: WarnDialogProps) => {
 	const [colour, setColour] = useState<Enums<'warn_colour'>>('yellow');
 	const [reason, setReason] = useState('');
+	const [messageUrl, setMessageUrl] = useState('');
+	const isMessageUrlWrong = messageUrl.trim() !== '' && !isDiscordMessageUrl(messageUrl.trim());
 	const isBecomingRed = colour === 'yellow' && standing.yellow > 0;
 	const twoYearsAhead = new Date();
 
@@ -52,6 +58,7 @@ const WarnDialog = ({
 		member,
 		colour,
 		reason: reason.trim(),
+		messageUrl: messageUrl.trim() || undefined,
 	});
 
 	return (
@@ -60,7 +67,7 @@ const WarnDialog = ({
 			onClose={onClose}
 			title={`Warn geven aan ${member.name}`}
 			confirmLabel={colour === 'yellow' ? 'Gele warn geven' : 'Rode warn geven'}
-			isConfirmDisabled={reason.trim() === ''}
+			isConfirmDisabled={reason.trim() === '' || isMessageUrlWrong}
 			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 		>
@@ -92,6 +99,19 @@ const WarnDialog = ({
 					placeholder="Bijvoorbeeld: Spoilers zonder spoilertag"
 					value={reason}
 					onChange={(change) => setReason(change.target.value)}
+				/>
+			</Field>
+
+			<Field
+				label="Bericht in Discord"
+				error="Plak de link van een bericht in Discord."
+				isInvalid={isMessageUrlWrong}
+			>
+				<TextInput
+					type="url"
+					placeholder="https://discord.com/channels/…"
+					value={messageUrl}
+					onChange={(change) => setMessageUrl(change.target.value)}
 				/>
 			</Field>
 

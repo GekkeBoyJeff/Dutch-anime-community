@@ -64,6 +64,11 @@
 			.tag {
 				margin-block: calc(-1 * #{spacing(xs)});
 			}
+
+			.answer-bars-note-icon {
+				display: inline-flex;
+				color: $color-tertiary;
+			}
 		}
 
 		.answer-bars-action {
