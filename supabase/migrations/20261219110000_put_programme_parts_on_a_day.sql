@@ -5,6 +5,8 @@
 --   is on every day.
 -- - programme_items.is_staff_only: the part is for the con's staff and the event team; visitors and the site do not read
 --   it.
+-- - public.event_people(): gives the host of such a part only to who reads the part. It runs past RLS, so it names them
+--   itself.
 
 alter table public.programme_items
 	add column day date,
@@ -37,3 +39,30 @@ create policy "The site reads the programme for visitors" on public.programme_it
 		not is_staff_only
 		and exists (select 1 from public.events as event where event.id = programme_items.event_id)
 	);
+
+create or replace function public.event_people(target_event bigint)
+returns table (member_id bigint, name text, avatar_url text, rank public.member_rank)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+	select member.id, coalesce(member.display_name, member.discord_name), member.discord_avatar_url, member.rank
+	from public.members as member
+	where private.current_member_id() is not null
+		and exists (
+			select 1
+			from public.events as event
+			where event.id = target_event
+				and (event.status = 'published' or private.access_level('events') = 'edit')
+		)
+		and (
+			member.id in (select signup.member_id from public.signups as signup where signup.event_id = target_event)
+			or member.id in (
+				select item.host_member_id
+				from public.programme_items as item
+				where item.event_id = target_event and (not item.is_staff_only or private.can_see_con(target_event))
+			)
+			or member.id = (select event.created_by from public.events as event where event.id = target_event)
+		);
+$$;
