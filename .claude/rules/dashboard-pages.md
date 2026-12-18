@@ -73,9 +73,9 @@ restates a function's own `return`.
 
 ## The frame: DashboardPage
 
-`DashboardPage` draws the header with the modules from the layout and the address, and under it the page once its data
-has loaded, or the same "niet geladen" with a retry when loading failed (`failedText`), all in the page's white panel
-(`DashboardPanel`); the dashboard's frame (`DashboardShell`) only gives that panel its place. The page passes its query
+`DashboardPage` draws the header with the modules from the layout and the address, on the page colour, and under it,
+in the page's white panel (`DashboardPanel`), the page once its data has loaded, or the same "niet geladen" with a retry
+when loading failed (`failedText`); the dashboard's frame (`DashboardShell`) only gives the page its place. The page passes its query
 as `useQuery` gives it, its header's props (`title`, `tabs`, `actions` …), and the page itself as `children`, given
 the data. A page whose header has the look `hero` may also pass `heroContent`, given the same data, for what stands on
 the page colour under that header; the frame draws it there once the data has loaded, and the shape of a page there
@@ -112,9 +112,10 @@ panel.
 - **The same header on every page of a module** comes from one helper in `src/lib/<subject>/`, spread into the frame
   beside the page's own `actions`: `<DashboardPage {...getMeHeader(own)} actions={…}>` on every page in the menu of
   "Jij" (a detail such as one claim has its own title).
-- **A header on the page colour, or only a breadcrumb**: the header's `variant` (`DashboardHeaderVariant`). `'hero'`
-  stands on the page colour above the white panel, with the title large and heavy (Title's `headline`), its facts as
-  one line and its buttons under them, for a page that opens with the member's name or a greeting ("Jij › Overzicht").
+- **A greeting, or only a breadcrumb**: the header's `variant` (`DashboardHeaderVariant`). Every header stands on the
+  page colour above the white panel, with the title large and heavy (Title's `headline`). `'hero'` has no breadcrumb,
+  its facts as one line and its buttons under them, for a page that opens with the member's name or a greeting
+  ("Jij › Overzicht").
   What the page puts on the page colour under it comes in as `heroContent` (a member's Start: the next shift, "Te doen"
   and "Op de planning"); a standard card there is white (`--card-background`), and its cards enter in reading order
   like the panel's. `'breadcrumb'` shows only the way back and the breadcrumb, for a page whose own content names it ("Jij › Supporter",
