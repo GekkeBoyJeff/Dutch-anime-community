@@ -7,7 +7,8 @@ import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
 import { TYPE_BUCKETS } from '@/lib/pictionary/animeFilters';
 import type { AnimeTypeBucket } from '@/lib/pictionary/animeFilters';
 import { canDrawAnime } from '@/lib/pictionary/findAnimeHints';
-import { TYPE_NAMES, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
+import { getHintTag } from '@/lib/pictionary/getHintTag';
+import { TYPE_NAMES, getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import { SEARCH_TIP } from '@/lib/pictionary/searchAnime';
 import Button from '@/materials/basics/Button/Button';
 import IconMark from '@/materials/basics/IconMark/IconMark';
@@ -245,8 +246,10 @@ const AnimeResults = ({
 					<li key={item.anime.mal_id}>
 						<AnimePoster
 							anime={item.anime}
-							hintCount={item.hintCount}
-							onChoose={onChoose}
+							tag={getHintTag(item.hintCount)}
+							text={getAnimeFacts(item.anime)}
+							disabled={!canDrawAnime(item.hintCount)}
+							onClick={() => onChoose(item.anime)}
 						/>
 					</li>
 				))}

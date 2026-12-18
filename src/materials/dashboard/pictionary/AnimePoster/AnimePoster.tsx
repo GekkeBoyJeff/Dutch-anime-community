@@ -1,11 +1,9 @@
-// AnimePoster is one anime to choose in a grid of covers, such as what a search found: its cover with how many of its
-// three hints it has, and under it its title and facts. Without all three hints it is grey and cannot be chosen, as a
-// round needs them.
+// AnimePoster is one anime in a grid of covers, such as the library or what a search found: its cover with a label on
+// it, its title, and under it its facts, how many of its hints are written, or labels. With a url or onClick the whole
+// poster can be pressed.
 
 import type { CatalogAnime } from '@/data/pictionary/animeCatalog';
-import { canDrawAnime } from '@/lib/pictionary/findAnimeHints';
-import { MAX_HINTS } from '@/lib/pictionary/hintShape';
-import { getAnimeFacts, getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
+import { getDisplayTitle } from '@/lib/pictionary/readAnimeCatalog';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
@@ -13,14 +11,25 @@ import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+import HintCount from '@/materials/dashboard/pictionary/HintCount/HintCount';
 
 export type AnimePosterProps = {
 	// The anime the poster shows.
 	anime: CatalogAnime;
-	// How many hand-written hints it has, from 0 to 3; only with all three can it be chosen.
-	hintCount: number;
-	// Called with the anime when the poster is pressed.
-	onChoose: (anime: CatalogAnime) => void;
+	// The label on the cover: its place on AniList, or how many hints it has.
+	tag: TagProps;
+	// The line under the title, such as its year and kind. Defaults to none.
+	text?: string;
+	// How many of its own hand-written hints it has, from 0 to 3, as dots under the title. Defaults to none: no dots.
+	hintCount?: number;
+	// Labels under the dots. Defaults to none.
+	tags?: TagProps[];
+	// Where the poster goes. Defaults to none.
+	url?: string;
+	// What pressing the poster does, when it goes nowhere. Defaults to none.
+	onClick?: () => void;
+	// Shows it in grey, for an anime that cannot be chosen yet. Defaults to false.
+	disabled?: boolean;
 };
 
 // The widest a cover is drawn: two in a row on a phone, three on a tablet, five on a computer.
@@ -30,33 +39,15 @@ const COVER_SIZE: MediaSize = {
 	desktop: 260,
 };
 
-// The label on the cover: "✓ 3 hints" in green once it can be drawn, otherwise how far its hints are, in grey. A row
-// of the library shows the same label.
-export const getHintTag = (hintCount: number): TagProps => {
-	if (canDrawAnime(hintCount)) {
-		return {
-			value: `${MAX_HINTS} hints`,
-			tone: 'good',
-			icon: 'check',
-		};
-	}
-
-	return {
-		value: hintCount === 0 ? 'Nog geen hints' : `${hintCount} van ${MAX_HINTS} hints`,
-		tone: 'expired',
-	};
-};
-
-const AnimePoster = ({
+// The cover, the title and what stands under it; the same whether the poster can be pressed or not.
+const AnimePosterContent = ({
 	anime,
+	tag,
+	text,
 	hintCount,
-	onChoose,
+	tags = [],
 }: AnimePosterProps) => (
-	<Interactive
-		className="anime-poster"
-		disabled={!canDrawAnime(hintCount)}
-		onClick={() => onChoose(anime)}
-	>
+	<>
 		<span className="anime-poster-cover">
 			{anime.picture ? (
 				<Media
@@ -72,7 +63,7 @@ const AnimePoster = ({
 				/>
 			)}
 			<Tag
-				{...getHintTag(hintCount)}
+				{...tag}
 				isPill
 			/>
 		</span>
@@ -81,8 +72,41 @@ const AnimePoster = ({
 			size="card"
 			element="span"
 		/>
-		<span className="body is-small anime-poster-facts">{getAnimeFacts(anime)}</span>
-	</Interactive>
+		{text && <span className="body is-small anime-poster-text">{text}</span>}
+		{hintCount !== undefined && <HintCount value={hintCount} />}
+		{tags.map((item) => (
+			<Tag
+				key={item.value}
+				{...item}
+			/>
+		))}
+	</>
 );
+
+const AnimePoster = ({
+	url,
+	onClick,
+	disabled = false,
+	...content
+}: AnimePosterProps) => {
+	if (url || onClick) {
+		return (
+			<Interactive
+				url={url}
+				onClick={onClick}
+				disabled={disabled}
+				className="anime-poster"
+			>
+				<AnimePosterContent {...content} />
+			</Interactive>
+		);
+	}
+
+	return (
+		<div className="anime-poster">
+			<AnimePosterContent {...content} />
+		</div>
+	);
+};
 
 export default AnimePoster;
