@@ -29,10 +29,12 @@ import Card from '@/materials/components/Card/Card';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import ConPracticalRow from '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow';
 import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
+import ProgrammeItemDialog from '@/materials/dashboard/events/ProgrammeItemDialog/ProgrammeItemDialog';
 import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import LateDialog from '@/materials/dashboard/start/LateDialog/LateDialog';
 import ShiftAskCard from '@/materials/dashboard/start/ShiftAskCard/ShiftAskCard';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
+import type { Tables } from '@/types/database.types';
 
 const MINUTE = 60 * 1000;
 
@@ -366,31 +368,51 @@ type DayCardProps = {
 	isPhone: boolean;
 	// The moment the page shows, as a line on the day.
 	now: Date;
+	// Whether the viewer may change a part of the programme by pressing it.
+	canEdit: boolean;
 };
 
-// A day of the con as a calendar, with the programme and who stands on the stand, and the way to the whole roster.
+// A day of the con as a calendar, with the programme and who stands on the stand, and the way to the whole roster. The
+// event team presses a part of the programme to give it another time.
 const DayCard = ({
 	edition,
 	day,
 	title,
 	isPhone,
 	now,
-}: DayCardProps) => (
+	canEdit,
+}: DayCardProps) => {
+	const [openPart, setOpenPart] = useState<Tables<'programme_items'>>();
+	const eventId = edition.loaded.event.id;
+
+	return (
 	<Card
 		title={title}
 		link={{
 			value: 'Rooster',
-			url: buildEventPageUrl(edition.loaded.event.id, 'rooster'),
+			url: buildEventPageUrl(eventId, 'rooster'),
 		}}
 	>
 		<DayCalendar
 			{...buildRosterCalendar(edition, day, isPhone ? 'blocks' : 'people', {
 				now,
 				hasProgramme: true,
+				onOpenPart: canEdit ? setOpenPart : undefined,
 			})}
 		/>
+		{openPart && (
+			<ProgrammeItemDialog
+				eventId={eventId}
+				item={openPart}
+				days={edition.days}
+				hostNames={new Map(edition.staff.flatMap((person) => (person.memberId === undefined ? [] : [[person.memberId, person.name]])))}
+				text="De host en wie er dan op de stand staat, horen een nieuwe tijd meteen. De site volgt na een paar minuten."
+				onClose={() => setOpenPart(undefined)}
+			/>
+		)}
 	</Card>
-);
+	);
+};
 
 // The asks that still want something of the viewer, with their block and day: a question they have not answered, until
 // the block starts, or that someone else was first, until they have seen it.
@@ -505,6 +527,7 @@ const ConDay = ({
 						title={dayTitle}
 						isPhone={isPhone}
 						now={now}
+						canEdit={canEditEvents}
 					/>
 				</Column>
 			)}

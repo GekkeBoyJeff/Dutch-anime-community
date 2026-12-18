@@ -10,6 +10,7 @@ import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import type { DayCalendarCount, DayCalendarItem, DayCalendarProps } from '@/materials/dashboard/DayCalendar/DayCalendar';
+import type { Tables } from '@/types/database.types';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -45,6 +46,8 @@ export type RosterCalendarOptions = {
 	onOpenBlock?: (block: ConEditionBlock) => void;
 	// Called by a person who asked to get out, to decide it. Defaults to none: the request cannot be pressed.
 	onOpenRequest?: (request: ConEditionWithdrawal) => void;
+	// Called by a part of the programme that is not over, to change it. Defaults to none: it cannot be pressed.
+	onOpenPart?: (part: Tables<'programme_items'>) => void;
 	// Who decides a request to get out ("Name"), in the viewer's own block that they asked out of. Defaults to none: the
 	// block does not say so.
 	contactName?: string;
@@ -69,7 +72,7 @@ const findBlockStaff = (edition: LoadedConEdition, block: ConEditionBlock): ConE
 
 // The setting up, the doors opening, the parts of the programme that day and closing, each faded once it is over. The
 // setting up names who stands in the first block.
-const buildProgrammeItems = (edition: LoadedConEdition, day: ConEditionDay, now: Date): DayCalendarItem[] => {
+const buildProgrammeItems = (edition: LoadedConEdition, day: ConEditionDay, { now, onOpenPart }: RosterCalendarOptions): DayCalendarItem[] => {
 	const { opensAt, closesAt } = findDayHours(day);
 	const setupAt = edition.settings.setup_at ? new Date(edition.settings.setup_at) : undefined;
 	const items: DayCalendarItem[] = [];
@@ -107,6 +110,7 @@ const buildProgrammeItems = (edition: LoadedConEdition, day: ConEditionDay, now:
 			title: `${formatDate(startsAt, 'time')} ${part.title}`,
 			text: part.note ?? undefined,
 			look: endsAt <= now ? 'past' : 'default',
+			onClick: onOpenPart && endsAt > now ? () => onOpenPart(part) : undefined,
 		});
 	}
 
@@ -373,7 +377,7 @@ export const buildRosterCalendar = (
 	options: RosterCalendarOptions,
 ): DayCalendarProps => {
 	const { settings } = edition;
-	const programme = options.hasProgramme ? buildProgrammeItems(edition, day, options.now) : [];
+	const programme = options.hasProgramme ? buildProgrammeItems(edition, day, options) : [];
 	const isPeople = layout === 'people';
 
 	return {
