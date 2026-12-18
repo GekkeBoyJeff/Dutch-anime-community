@@ -31,9 +31,9 @@ export type LoadedMailClosings = {
 	own: MailClosing | null;
 	// For a web developer, the members whose answers get their own closing; null for anyone else.
 	ownClosingMembers: OwnClosingMember[] | null;
-	// For a web developer and the Oyabun, the members whose name the preview can show ("Bekijk als"); empty for anyone
-	// else.
-	previewMembers: PossibleMailboxHolder[];
+	// For a web developer and the Oyabun, the members whose name the preview can show ("Bekijk als"), the member first
+	// when they may not hold a mailbox themselves; null for anyone else.
+	previewMembers: PossibleMailboxHolder[] | null;
 };
 
 // What "Opslaan" on "Berichten › Afsluiting" saves: DAC's closing when a web developer changed it, the member's own
@@ -57,6 +57,24 @@ type OwnMailClosingChange = {
 	isStored: boolean;
 };
 
+// Who may hold a mailbox, with the member added first when they are not one of them, so their own name is always a
+// choice in the preview.
+const addOwnPreviewMember = (holders: PossibleMailboxHolder[], own: OwnMember): PossibleMailboxHolder[] => {
+	if (holders.some((holder) => holder.id === own.id)) {
+		return holders;
+	}
+
+	return [
+		{
+			id: own.id,
+			name: own.name,
+			avatar_url: own.avatarUrl ?? '',
+			rank: own.rank,
+		},
+		...holders,
+	];
+};
+
 const loadMailClosings = async (own: OwnMember): Promise<LoadedMailClosings> => {
 	const canViewAs = own.isWebDeveloper || own.isOyabun;
 	const [closingResult, ownClosingMemberResult, previewMemberResult] = await Promise.all([
@@ -76,7 +94,7 @@ const loadMailClosings = async (own: OwnMember): Promise<LoadedMailClosings> => 
 		everyone: everyone.body,
 		own: closingResult.data.find((closing) => closing.member_id !== null) ?? null,
 		ownClosingMembers: ownClosingMemberResult?.data ?? null,
-		previewMembers: previewMemberResult?.data ?? [],
+		previewMembers: previewMemberResult ? addOwnPreviewMember(previewMemberResult.data, own) : null,
 	};
 };
 

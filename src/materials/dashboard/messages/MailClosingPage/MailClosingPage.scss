@@ -67,6 +67,12 @@
 				gap: spacing(s);
 				color: $color-secondary;
 
+				@include bp(tablet) {
+					&.is-last {
+						order: 1;
+					}
+				}
+
 				.icon {
 					flex: none;
 					margin-block-start: spacing(xs);
@@ -78,8 +84,6 @@
 					font-weight: $weight-semibold;
 				}
 			}
-
-
 
 			.mail-closing-name-steps {
 				border-radius: $rounded-s;
@@ -262,7 +266,7 @@
 				}
 			}
 
-			.mail-closing-mail-text {
+			> .content {
 				padding-block-start: spacing(m);
 				border-block-start: $line solid $border;
 			}
