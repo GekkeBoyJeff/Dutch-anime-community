@@ -648,7 +648,7 @@ const MailClosingPage = () => {
 				cancelLabel="Verder bewerken"
 				action={{
 					value: 'Niet opslaan',
-					variant: 'text-danger',
+					variant: 'outline-danger',
 					onClick: () => {
 						setDraft(undefined);
 						leaveGuard.leave();

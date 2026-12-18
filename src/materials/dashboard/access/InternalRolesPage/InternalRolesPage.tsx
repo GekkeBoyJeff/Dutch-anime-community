@@ -54,9 +54,9 @@ const TILE_COLOURS: Record<InternalRole, 'yellow' | 'grey' | undefined> = {
 	web_developer: 'grey',
 };
 
-// What taking a role away does, in words: "Name kan dan Inhoud en Evenementen alleen nog lezen. Wat Name maakte blijft
-// staan." It compares, per module the role gives, the role's access with what the member keeps through their rank and
-// other roles.
+// What taking a role away does, in words: "Name ziet Inhoud en Cons dan niet meer en kan Evenementen alleen nog lezen.
+// Wat Name maakte blijft staan." It compares, per module the role gives, the role's access with what the member keeps
+// through their rank and other roles.
 const describeRemoval = (holder: RoleHolder, loaded: LoadedInternalRoles): string => {
 	const firstName = getFirstName(holder.name);
 	const otherRoles = loaded.holders
@@ -84,23 +84,21 @@ const describeRemoval = (holder: RoleHolder, loaded: LoadedInternalRoles): strin
 		}
 	}
 
-	const sentences: string[] = [];
+	const made = `Wat ${firstName} maakte blijft staan.`;
 
-	if (onlyRead.length > 0) {
-		sentences.push(`${firstName} kan dan ${formatList(onlyRead)} alleen nog lezen.`);
+	if (gone.length > 0 && onlyRead.length > 0) {
+		return `${firstName} ziet ${formatList(gone)} dan niet meer en kan ${formatList(onlyRead)} alleen nog lezen. ${made}`;
 	}
 
 	if (gone.length > 0) {
-		sentences.push(`${firstName} ziet ${formatList(gone)} dan niet meer.`);
+		return `${firstName} ziet ${formatList(gone)} dan niet meer. ${made}`;
 	}
 
-	if (sentences.length === 0) {
-		sentences.push(`${firstName} houdt dezelfde toegang via de rang.`);
+	if (onlyRead.length > 0) {
+		return `${firstName} kan ${formatList(onlyRead)} dan alleen nog lezen. ${made}`;
 	}
 
-	sentences.push(`Wat ${firstName} maakte blijft staan.`);
-
-	return sentences.join(' ');
+	return `${firstName} houdt dezelfde toegang via de rang. ${made}`;
 };
 
 type RoleHoldersCardProps = {
@@ -150,7 +148,7 @@ const RoleHoldersCard = ({
 						/>
 						{canChange(holder.role) && (
 							<Button
-								variant="outline"
+								variant="text"
 								value="Afhalen"
 								onClick={() => onRemove(holder)}
 							/>

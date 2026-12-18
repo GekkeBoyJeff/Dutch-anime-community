@@ -35,8 +35,8 @@ export const INTERNAL_ROLES: InternalRoleEntry[] = [
 		key: 'editor',
 		label: 'Redacteur',
 		icon: 'layers',
-		description: 'Inhoud en Evenementen bewerken; pagina’s ter goedkeuring',
-		short: 'Inhoud en Evenementen',
+		description: 'Inhoud, Evenementen en Cons bewerken; pagina’s ter goedkeuring',
+		short: 'Inhoud, Evenementen, Cons',
 	},
 	{
 		key: 'treasurer',
