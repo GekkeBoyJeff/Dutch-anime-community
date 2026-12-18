@@ -5,7 +5,8 @@ CREATE TABLE public.bans (
   also_in_discord boolean                  DEFAULT true NOT NULL,
   banned_by       bigint,
   created_at      timestamp with time zone DEFAULT now() NOT NULL,
-  lifted_at       timestamp with time zone
+  lifted_at       timestamp with time zone,
+  trial_note      text
 );
 
 CREATE INDEX bans_banned_by_idx ON public.bans (banned_by);
@@ -24,6 +25,8 @@ CREATE POLICY "Leden reads bans" ON public.bans
   FOR SELECT
   TO authenticated
   USING ((( SELECT private.access_level('members'::public.dashboard_module) AS access_level) <> 'none'::public.access));
+
+COMMENT ON COLUMN public.bans.trial_note IS 'Only for a trial of a workflow.';
 
 ALTER TABLE public.bans
   ENABLE ROW LEVEL SECURITY;

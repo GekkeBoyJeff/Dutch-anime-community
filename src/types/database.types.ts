@@ -48,6 +48,7 @@ export type Database = {
           lifted_at: string | null
           member_id: number
           reason: string
+          trial_note: string | null
         }
         Insert: {
           also_in_discord?: boolean
@@ -57,6 +58,7 @@ export type Database = {
           lifted_at?: string | null
           member_id: number
           reason: string
+          trial_note?: string | null
         }
         Update: {
           also_in_discord?: boolean
@@ -66,6 +68,7 @@ export type Database = {
           lifted_at?: string | null
           member_id?: number
           reason?: string
+          trial_note?: string | null
         }
         Relationships: [
           {
