@@ -145,20 +145,9 @@
 	.message-inbox-open {
 		min-block-size: 0;
 
-		> .message-conversation {
+		> .message-conversation,
+		> .message-composer {
 			block-size: 100%;
-		}
-
-		.message-inbox-new-mail {
-			block-size: 100%;
-
-			&.is-hidden {
-				display: none;
-			}
-
-			> .message-composer {
-				block-size: 100%;
-			}
 		}
 	}
 }

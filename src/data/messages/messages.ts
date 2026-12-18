@@ -14,7 +14,6 @@ import { buildDossierUrl } from '@/lib/members/buildMemberUrls';
 import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import { cutQuotedHtml, cutQuotedReply } from '@/lib/messages/replyMarker';
 import { toPlainText } from '@/lib/messages/toPlainText';
-import type { MessageDraft } from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
 import type { ConversationItem, ConversationItemState, ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // What a menu item does.
@@ -33,8 +32,20 @@ type MessageChangeRequest = {
 	title: string;
 };
 
-// An answer as the field sends it: its HTML, the closing under it as it goes out (the name filled in) or null for none,
-// and the files chosen for it. The files go into the folder of the member who answers.
+// A mail as "Versturen" stores it, an answer or a new mail: who it goes to, its text with its formatting, the closing
+// under it as it goes out (the name filled in) or null for none, and the files chosen for it.
+export type MessageDraft = {
+	to: string;
+	cc: string[];
+	bcc: string[];
+	// Empty for an answer, which keeps the subject of its conversation.
+	subject: string;
+	html: string;
+	closing: string | null;
+	files: File[];
+};
+
+// An answer as the field sends it. The files go into the folder of the member who answers.
 type NewReply = {
 	target: MessageTarget;
 	ownMemberId: number;

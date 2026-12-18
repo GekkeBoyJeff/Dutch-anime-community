@@ -8,14 +8,14 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import { mailOrganisationsQuery } from '@/data/cons/contacts';
 import type { MailOrganisation } from '@/data/cons/contacts';
 import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findAnswerAuthor, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/data/messages/messages';
-import type { ConversationMailRow } from '@/data/messages/messages';
+import type { ConversationMailRow, MessageDraft } from '@/data/messages/messages';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { combineQueries } from '@/lib/combineQueries';
 import { removeTopicMarker } from '@/lib/messages/messageTopics';
 import type { MessageTopic } from '@/lib/messages/messageTopics';
 import type { AddressFieldSection } from '@/materials/dashboard/AddressField/AddressField';
-import type { ComposerMailbox, MessageDraft } from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
+import type { ComposerMailbox } from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
 import type { ConversationItem, ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // A conversation as the page shows it.
