@@ -198,7 +198,7 @@ const Modal = (props: ModalProps) => {
 					<Drawer.Portal>
 						<Drawer.Backdrop className="modal-backdrop" />
 
-						<Drawer.Viewport className="modal-viewport">
+						<Drawer.Viewport className="modal-sheet-viewport">
 							<Drawer.Popup
 								className={popupClassName}
 								data-colorset="white"
