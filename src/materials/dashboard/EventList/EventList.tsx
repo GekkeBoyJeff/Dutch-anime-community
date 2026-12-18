@@ -1,21 +1,26 @@
-// EventList is a list of events for the dashboard, each event a cream block of its own: "Overzicht", "Mijn
-// aanmeldingen", "Concepten", "Geweest" and Start all show events this way, so an event looks the same wherever it
-// appears. The page decides what each block says about who comes (it knows the viewer and the sign-ups); this list
-// only lays it out.
+'use client';
 
+// EventList is a list of events for the dashboard, one row per event: "Overzicht", "Mijn aanmeldingen", "Concepten" and
+// "Geweest" all show events this way, so an event looks the same wherever it appears. From a tablet up a row has fixed
+// columns (the date, what it is, how it stands, its picture and at the end the ⋯ menu or an arrow) and the rows stand
+// per month; on a phone the date is a heading above the events of that day. How an event stands comes with it
+// (toEventListItem knows the viewer and the sign-ups); this list only lays it out.
+
+// 'use client' makes this component also run in the browser: useMediaQuery reads the width of the screen there.
+
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { animateListRows } from '@/lib/animateListRows';
 import { classNames } from '@/lib/classNames';
-import { EVENT_KIND_LABELS, formatEventPlace } from '@/lib/events/eventKinds';
-import { formatDate, formatDaySpan, getDutchDay } from '@/lib/formatDates';
-import type { Responsive } from '@/lib/responsive';
+import { EVENT_KIND_ICONS, EVENT_KIND_LABELS, formatEventPlace } from '@/lib/events/eventKinds';
+import { formatDate, formatDaySpan, formatShortDay, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
-import Tag from '@/materials/basics/Tag/Tag';
-import type { TagTone } from '@/materials/basics/Tag/Tag';
+import type { ProgressProps } from '@/materials/basics/Progress/Progress';
 import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -23,9 +28,25 @@ import type { MenuItem } from '@/materials/components/Menu/Menu';
 // The kind of an event: online (in Discord), a meetup (somewhere in the country) or a con (the DAC stand).
 export type EventKind = 'online' | 'meetup' | 'con';
 
-// How the line about who comes reads: plain, good news (green, "Je bent aangemeld") or something to watch
-// (yellow, "Vol · 3 op de wachtlijst").
-export type EventListTone = 'default' | 'good' | 'warning';
+// How a status reads: plain, good news (green, "Je bent aangemeld"), something to watch (warm yellow, "Vol"), or not
+// there yet (muted, "Concept").
+export type EventListTone = 'default' | 'good' | 'warning' | 'muted';
+
+// How an event stands, in two short lines; on a phone one line joined by a dot ("Vol · 3 op de wachtlijst").
+export type EventListStatus = {
+	// The first line: "23 aangemeld", "Je bent aangemeld".
+	value: string;
+	// The line under it: "Geen limiet", "Nog 6 plekken". Defaults to none: a weekly event then says "Elke donderdag"
+	// there, from a tablet up.
+	detail?: string;
+	// How it reads (see EventListTone). Defaults to 'default'.
+	tone?: EventListTone;
+	// An icon, so a colour never stands alone: before the second line, or without one before the first; not on a phone.
+	// Defaults to none.
+	icon?: IconName;
+	// How full the event is, as a thin bar beside the first line ("14 van 20"); not on a phone. Defaults to none.
+	progress?: ProgressProps;
+};
 
 // One event in the list.
 export type EventListItem = {
@@ -43,226 +64,244 @@ export type EventListItem = {
 	isWeekly?: boolean;
 	// Where it is, as everyone may see it ("Den Haag", "Discord #bioscoop").
 	place?: string;
-	// The photo. Without one the block has no picture.
+	// The photo. Without one the row has a cream tile with the icon of its kind.
 	photoUrl?: string;
-	// A short tag beside the time, such as "Vol" or "Concept".
-	tag?: {
-		// The word on the tag.
-		value: string;
-		// How the tag looks (see TagTone). Defaults to 'default'.
-		tone?: TagTone;
-	};
-	// The line about who comes ("14 van 20 aangemeld", "Je bent aangemeld").
-	status?: {
-		// The words of the line.
-		text: string;
-		// How the line reads (see EventListTone). Defaults to 'default': plain.
-		tone?: EventListTone;
-	};
-	// How full it is, as a bar after the status line, for an event with a limit.
-	filled?: {
-		// The spots taken.
-		value: number;
-		// The number of spots.
-		max: number;
-	};
-	// Where the block leads: the event's page.
+	// How it stands (see EventListStatus). Defaults to none.
+	status?: EventListStatus;
+	// Where the row leads: the event's page.
 	url: string;
-	// The ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen"), for those who may change events. Defaults to none.
+	// The ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen"), for those who may change events; not on a phone. Defaults
+	// to none: the row then ends with an arrow.
 	actions?: MenuItem[];
 };
 
 export type EventListProps = {
-	// The events, in the order they happen.
+	// The events, in the order they are shown.
 	items: EventListItem[];
-	// 'timeline' groups the events per month, and within a month per day, as on "Overzicht": from a tablet up the day
-	// stands above its events and each event is a large block with its photo; on a phone each event is a short row with
-	// its date beside it, still per month. 'rows' is a plain list of short rows, as under "Geweest" and on Start.
-	// Defaults to 'timeline'.
-	layout?: 'timeline' | 'rows';
+	// Which events these are: 'coming', cream rows per month; or 'past', rows with a line around them and no months, as
+	// under "Geweest". On a phone both stand per day. Defaults to 'coming'.
+	variant?: 'coming' | 'past';
 };
 
-// The events of one day, under one date in the timeline.
-type EventDay = {
+// The events under one heading: a month, on a phone a day, or all of what has been, which has no heading.
+type EventGroup = {
 	key: string;
-	date: Date;
+	label?: string;
 	items: EventListItem[];
 };
 
-// The days of one month, under one heading in the timeline.
-type EventMonth = {
-	key: string;
-	label: string;
-	days: EventDay[];
+// The widths the photo is drawn at.
+const PHOTO_SIZE = {
+	default: 56,
+	tablet: 64,
 };
 
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-// When it is, as the first line of a block: the time ("20:00"), the hours ("13:00 – 18:00"), or the days of a con
-// ("za en zo", "vr t/m zo").
-const formatWhen = (item: EventListItem): string => {
-	const start = new Date(item.startsAt);
+const uncapitalize = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 
-	if (!item.endsAt) {
-		return formatDate(start, 'time');
+// Whether an event has its days instead of a time: a con of more than one day.
+const hasMoreDays = (item: EventListItem): boolean => item.endsAt !== undefined && getDutchDay(item.startsAt) !== getDutchDay(item.endsAt);
+
+// The weekday of an event ("zaterdag"), or the days of a con ("za en zo", "vr t/m zo").
+const formatWeekdays = (item: EventListItem): string => {
+	if (item.endsAt && hasMoreDays(item)) {
+		return formatDaySpan(new Date(item.startsAt), new Date(item.endsAt));
 	}
 
-	const end = new Date(item.endsAt);
-
-	if (getDutchDay(start) === getDutchDay(end)) {
-		return `${formatDate(start, 'time')} – ${formatDate(end, 'time')}`;
-	}
-
-	return formatDaySpan(start, end);
+	return formatDate(item.startsAt, 'weekday');
 };
 
-// Groups the events per month, and within a month per day, keeping their order.
-const groupByMonth = (items: EventListItem[]): EventMonth[] => {
-	const months: EventMonth[] = [];
-
-	for (const item of items) {
-		const start = new Date(item.startsAt);
-		const monthKey = getDutchDay(start).slice(0, 7);
-		const dayKey = getDutchDay(start);
-		let month = months.at(-1);
-
-		if (month?.key !== monthKey) {
-			month = {
-				key: monthKey,
-				label: capitalize(formatDate(start, 'monthWithYear')),
-				days: [],
-			};
-			months.push(month);
-		}
-
-		let day = month.days.at(-1);
-
-		if (day?.key !== dayKey) {
-			day = {
-				key: dayKey,
-				date: start,
-				items: [],
-			};
-			month.days.push(day);
-		}
-
-		day.items.push(item);
-	}
-
-	return months;
-};
-
-// The largest the photo is drawn, measured in the story: a small square in a short row, a wide photo in a large block
-// from a tablet up.
-const ROW_IMAGE_SIZE: MediaSize = 56;
-const TIMELINE_IMAGE_SIZE: MediaSize = {
-	default: 56,
-	tablet: 132,
-};
-const TIMELINE_IMAGE_RATIO: Responsive<MediaRatio> = {
-	default: '1by1',
-	tablet: '16by10',
-};
-
-// A date in words: the day and the month ("21 nov") with the weekday ("Zaterdag") beside or under it.
-const EventDate = ({ date }: { date: Date }) => (
-	<p className="event-list-date">
-		<span className="event-list-date-day">{formatDate(date, 'shortDay')}</span>
-		<span className="event-list-date-weekday">{capitalize(formatDate(date, 'weekday'))}</span>
-	</p>
+// The time of an event ("20:00"), or from when to when ("13:00 – 18:00").
+const formatHours = (item: EventListItem): string => (
+	item.endsAt ? formatTimeSpan(new Date(item.startsAt), new Date(item.endsAt)) : formatDate(item.startsAt, 'time')
 );
 
-type EventBlockProps = {
-	// The event.
-	item: EventListItem;
-	// The photo's sizes: the short row's, or the timeline's, which grows into a large block from a tablet up.
-	imageSize: MediaSize;
-	// The photo's frame, per screen width.
-	imageRatio: Responsive<MediaRatio>;
+// The line "Elke donderdag" of a weekly event.
+const formatWeekly = (item: EventListItem): string | undefined => (item.isWeekly ? `Elke ${formatDate(item.startsAt, 'weekday')}` : undefined);
+
+// What has been can be of another year, which no heading then says: its date names the year itself.
+const isOfAnotherYear = (item: EventListItem): boolean => getDutchDay(item.startsAt).slice(0, 4) !== getDutchDay(new Date()).slice(0, 4);
+
+// Puts the events that share a heading together, keeping their order.
+const groupEvents = (items: EventListItem[], getKey: (item: EventListItem) => string, getLabel: (item: EventListItem) => string): EventGroup[] => {
+	const groups: EventGroup[] = [];
+
+	for (const item of items) {
+		const key = getKey(item);
+		let group = groups.at(-1);
+
+		if (group?.key !== key) {
+			group = {
+				key,
+				label: capitalize(getLabel(item)),
+				items: [],
+			};
+			groups.push(group);
+		}
+
+		group.items.push(item);
+	}
+
+	return groups;
 };
 
-// One event: as a short row its date, the title, one line with kind, time and place, who comes and a small photo; as a
-// large block (the timeline from a tablet up) the time and kind, the title, the place, who comes with the bar, the photo
-// and the ⋯ menu.
-const EventBlock = ({
-	item,
-	imageSize,
-	imageRatio,
-}: EventBlockProps) => {
-	const start = new Date(item.startsAt);
-	const when = formatWhen(item);
-	const place = formatEventPlace(item.kind, item.place);
-	const weekly = item.isWeekly ? `Elke ${formatDate(start, 'weekday')}` : undefined;
-	// The short line names the kind first ("Meetup · 13:00 – 18:00 · Den Haag"); an online event's place already says
-	// "Online", so it starts with the time. A weekly event says so in front ("Elke donderdag · 20:00 · Online").
-	const kind = item.kind === 'online' ? undefined : EVENT_KIND_LABELS[item.kind];
-	const shortLine = [weekly, kind, when, place].filter(Boolean).join(' · ');
+const groupByDay = (items: EventListItem[], isPast: boolean): EventGroup[] => groupEvents(
+	items,
+	(item) => getDutchDay(item.startsAt),
+	(item) => formatDate(item.startsAt, isPast && isOfAnotherYear(item) ? 'weekdayDayWithYear' : 'weekdayDay'),
+);
+
+const groupByMonth = (items: EventListItem[]): EventGroup[] => groupEvents(
+	items,
+	(item) => getDutchDay(item.startsAt).slice(0, 7),
+	(item) => formatDate(item.startsAt, 'monthWithYear'),
+);
+
+type EventStatusProps = {
+	// How the event stands.
+	status: EventListStatus;
+	// "Elke donderdag" for a weekly event, which takes the second line when the status has none. Defaults to none.
+	weekly?: string;
+};
+
+// How an event stands from a tablet up: its two lines, with the bar beside the first and the icon before the second.
+// Without a second line of its own the icon stands before the first.
+const EventStatus = ({
+	status,
+	weekly,
+}: EventStatusProps) => (
+	<div className={classNames('event-list-status', status.tone && `is-${status.tone}`)}>
+		<div className="event-list-status-value">
+			{status.icon && !status.detail && <Icon name={status.icon} />}
+			{status.value}
+			{status.progress && <Progress {...status.progress} />}
+		</div>
+		{status.detail && (
+			<p className="event-list-status-detail">
+				{status.icon && <Icon name={status.icon} />}
+				{status.detail}
+			</p>
+		)}
+		{!status.detail && weekly && (
+			<p className="event-list-status-detail">
+				<Icon name="rotate" />
+				{weekly}
+			</p>
+		)}
+	</div>
+);
+
+type EventItemProps = {
+	// The event.
+	item: EventListItem;
+};
+
+// The photo of an event, or a tile with the icon of its kind.
+const EventPicture = ({ item }: EventItemProps) => {
+	if (item.photoUrl) {
+		return (
+			<Media
+				src={item.photoUrl}
+				alt=""
+				size={PHOTO_SIZE}
+				ratio="1by1"
+			/>
+		);
+	}
+
+	return (
+		<span className="event-list-tile">
+			<Icon name={EVENT_KIND_ICONS[item.kind]} />
+		</span>
+	);
+};
+
+// One event on a phone: its name, one line that starts with what the date above it does not say (its kind, the days of
+// a con, every which day), how it stands in one line, and its picture at the right. Its text runs on over more lines.
+const PhoneEventRow = ({ item }: EventItemProps) => {
+	const { status } = item;
+	// An event online says so as its place, so only the other kinds are named in front.
+	const line = [
+		formatWeekly(item),
+		item.kind === 'online' ? undefined : EVENT_KIND_LABELS[item.kind],
+		hasMoreDays(item) ? formatWeekdays(item) : formatHours(item),
+		formatEventPlace(item.kind, item.place),
+	].filter(Boolean).join(' · ');
 
 	return (
 		<article className="event-list-event">
-			<EventDate date={start} />
-
 			<div className="event-list-text">
-				<p className="event-list-when">
-					<span>{`${when} · ${EVENT_KIND_LABELS[item.kind]}`}</span>
-					{weekly && (
-						<span className="event-list-weekly">
-							<Icon name="rotate" />
-							{weekly}
-						</span>
-					)}
-					{item.tag && (
-						<Tag
-							value={item.tag.value}
-							tone={item.tag.tone}
-							isPill
-						/>
-					)}
-				</p>
-
 				<h3 className="event-list-title">
 					<Interactive
 						url={item.url}
 						value={item.title}
 					/>
 				</h3>
-
-				{place && (
-					<p className="event-list-place">
-						<Icon name="map-pin" />
-						{place}
+				<p className="event-list-line">{line}</p>
+				{status && (
+					<p className={classNames('event-list-status', status.tone && `is-${status.tone}`)}>
+						{status.detail ? `${status.value} · ${uncapitalize(status.detail)}` : status.value}
 					</p>
 				)}
+			</div>
+			<EventPicture item={item} />
+		</article>
+	);
+};
 
-				<p className="event-list-short">{shortLine}</p>
+type WideEventRowProps = EventItemProps & {
+	// Whether it has been: then its date names its year when that is not this year.
+	isPast: boolean;
+};
 
-				{item.status && (
-					<div className={classNames('event-list-status', item.status.tone && `is-${item.status.tone}`)}>
-						<Icon name="users" />
-						{item.status.text}
-						{item.filled && (
-							<Progress
-								value={Math.min(item.filled.value, item.filled.max)}
-								max={item.filled.max}
-								ariaLabel={`${item.filled.value} van ${item.filled.max} plekken bezet`}
-							/>
-						)}
-					</div>
-				)}
+// One event from a tablet up, in fixed columns: the date with its weekday, the name with its time, kind and place, how
+// it stands, its picture, and the ⋯ menu or an arrow. A weekly event says so as the second line of its status, or in
+// front of its time when that line says something else.
+const WideEventRow = ({
+	item,
+	isPast,
+}: WideEventRowProps) => {
+	const { status } = item;
+	const weekly = formatWeekly(item);
+	const isWeeklyInStatus = status !== undefined && status.detail === undefined;
+	const line = [
+		isWeeklyInStatus ? undefined : weekly,
+		hasMoreDays(item) ? undefined : formatHours(item),
+		item.kind === 'online' ? undefined : EVENT_KIND_LABELS[item.kind],
+		formatEventPlace(item.kind, item.place),
+	].filter(Boolean).join(' · ');
+	const actions = item.actions ?? [];
+
+	return (
+		<article className="event-list-event">
+			<p className="event-list-date">
+				<span className="event-list-date-day">{isPast ? formatShortDay(item.startsAt) : formatDate(item.startsAt, 'shortDay')}</span>
+				<span className="event-list-date-weekday">{capitalize(formatWeekdays(item))}</span>
+			</p>
+
+			<div className="event-list-text">
+				<h3 className="event-list-title">
+					<Interactive
+						url={item.url}
+						value={item.title}
+					/>
+				</h3>
+				<p className="event-list-line">{line}</p>
 			</div>
 
-			{item.photoUrl && (
-				<Media
-					src={item.photoUrl}
-					alt=""
-					size={imageSize}
-					ratio={imageRatio}
+			{status && (
+				<EventStatus
+					status={status}
+					weekly={weekly}
 				/>
 			)}
 
-			{item.actions && item.actions.length > 0 && (
+			<EventPicture item={item} />
+
+			{actions.length > 0 && (
 				<div className="event-list-actions">
-					<Menu items={item.actions}>
+					<Menu items={actions}>
 						<Button
 							variant="text"
 							icon="dots"
@@ -271,73 +310,66 @@ const EventBlock = ({
 					</Menu>
 				</div>
 			)}
+			{actions.length === 0 && <Icon name="chevron-right" />}
 		</article>
 	);
 };
 
 const EventList = ({
 	items,
-	layout = 'timeline',
+	variant = 'coming',
 }: EventListProps) => {
-	if (layout === 'rows') {
-		return (
-			<ul
-				ref={animateListRows}
-				className="event-list is-rows"
-			>
-				{items.map((item) => (
-					<li key={item.id}>
-						<EventBlock
-							item={item}
-							imageSize={ROW_IMAGE_SIZE}
-							imageRatio="1by1"
-						/>
-					</li>
-				))}
-			</ul>
-		);
+	const isPhone = useMediaQuery(PHONE_QUERY);
+	const isPast = variant === 'past';
+	let groups: EventGroup[];
+
+	if (isPhone) {
+		groups = groupByDay(items, isPast);
+	} else if (isPast) {
+		groups = [
+			{
+				key: 'past',
+				items,
+			},
+		];
+	} else {
+		groups = groupByMonth(items);
 	}
 
-	// Only a month's days glide (animateListRows), in an element of their own under the month's title: an event comes or
-	// goes with its day, as a day seldom holds two. The months and a day's events do not glide as well, because every
-	// list animateListRows is on keeps measuring its rows.
+	// One level glides (animateListRows): the events of a month, or on a phone the days, because a day seldom holds two.
 	return (
-		<div className="event-list is-timeline">
-			{groupByMonth(items).map((month) => (
+		<div
+			ref={isPhone ? animateListRows : undefined}
+			className={classNames('event-list', isPast && 'is-past')}
+		>
+			{groups.map((group) => (
 				<section
-					key={month.key}
-					className="event-list-month"
+					key={group.key}
+					className="event-list-group"
 				>
-					<Title
-						value={month.label}
-						size={4}
-						element="h2"
-					/>
-
-					<div
-						ref={animateListRows}
-						className="event-list-days"
+					{group.label && (
+						<Title
+							value={group.label}
+							size={isPhone ? 'caption' : 'part'}
+							element="h2"
+						/>
+					)}
+					<ul
+						ref={isPhone ? undefined : animateListRows}
+						className="event-list-items"
 					>
-						{month.days.map((day) => (
-							<div
-								key={day.key}
-								className="event-list-day"
-							>
-								<EventDate date={day.date} />
-								<ul className="event-list-items">
-									{day.items.map((item) => (
-										<li key={item.id}>
-											<EventBlock
-												item={item}
-												imageSize={TIMELINE_IMAGE_SIZE}
-												imageRatio={TIMELINE_IMAGE_RATIO}
-											/>
-										</li>
-									))}
-								</ul>
-							</div>
+						{group.items.map((item) => (
+							<li key={item.id}>
+								{isPhone && <PhoneEventRow item={item} />}
+								{!isPhone && (
+									<WideEventRow
+										item={item}
+										isPast={isPast}
+									/>
+								)}
+							</li>
 						))}
-					</div>
+					</ul>
 				</section>
 			))}
 		</div>

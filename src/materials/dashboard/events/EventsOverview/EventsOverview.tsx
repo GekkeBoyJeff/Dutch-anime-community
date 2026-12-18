@@ -1,22 +1,24 @@
-// EventsOverview is "Evenementen › Overzicht" and "Concepten": what is coming per month as a timeline, then what has
-// been. Everyone reads it; with edit access each event gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and
-// the header "Nieuw evenement". Drafts come back from the database only for the event team, and show with a "Concept"
-// tag.
+// EventsOverview is "Evenementen › Overzicht" and "Concepten": one row per event, what is coming and then what has been.
+// Everyone reads it, and a member sees how each event stands for them; with edit access the rows give the event team's
+// numbers, each gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and the header "Nieuw evenement". The kind
+// and the search narrow both lists. Drafts come back from the database only for the event team, and say "Concept".
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { eventsQuery, toEventListItem, useDeleteEvent } from '@/data/events/events';
-import type { LoadedEvent } from '@/data/events/events';
+import type { EventListView, LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { buildCopyEventUrl, buildEditEventUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { matchesSearch } from '@/lib/matchesSearch';
+import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventList from '@/materials/dashboard/EventList/EventList';
-import type { EventKind } from '@/materials/dashboard/EventList/EventList';
+import type { EventKind, EventListItem } from '@/materials/dashboard/EventList/EventList';
 import DeleteEventDialog from '@/materials/dashboard/events/DeleteEventDialog/DeleteEventDialog';
 import PastEventList from '@/materials/dashboard/events/PastEventList/PastEventList';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
@@ -83,6 +85,47 @@ const countByKind = (coming: LoadedEvent[], filter: EventKindFilter): number => 
 	return coming.filter((loaded) => loaded.event.kind === filter).length;
 };
 
+// What the page says when no event is left to show.
+type EmptyListReason = {
+	// Whether it is the page "Concepten".
+	isDraftsOnly: boolean;
+	// What was typed in the search, without spaces around it.
+	search: string;
+	// Empties the search.
+	onClearSearch: () => void;
+};
+
+// Nothing found says what was searched and offers to empty the search; without a search nothing is planned yet, or on
+// "Concepten" nothing is being planned.
+const buildEmptyState = ({ isDraftsOnly, search, onClearSearch }: EmptyListReason): EmptyStateProps => {
+	if (isDraftsOnly) {
+		return {
+			icon: 'edit',
+			title: 'Geen concepten',
+			text: 'Een evenement dat je als concept bewaart, staat hier.',
+		};
+	}
+
+	if (search) {
+		return {
+			icon: 'search',
+			title: `Niets gevonden voor ‘${search}’`,
+			text: 'Zoek op een andere naam of plek. Ook wat geweest is, wordt doorzocht.',
+			action: {
+				value: 'Zoeken wissen',
+				variant: 'outline',
+				onClick: onClearSearch,
+			},
+		};
+	}
+
+	return {
+		icon: 'calendar',
+		title: 'Er staat nog niets gepland',
+		text: 'Zodra er een meetup, een avond online of een con bij komt, staat hij hier. Je krijgt er ook een melding van.',
+	};
+};
+
 const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 	const { modules, own } = useDashboard();
 	const events = useQuery(eventsQuery(own.id));
@@ -92,6 +135,10 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 	const [isAllPastShown, setIsAllPastShown] = useState(false);
 	const [eventToDelete, setEventToDelete] = useState<LoadedEvent>();
 	const canEdit = hasEditAccess(modules, 'events');
+	const view: EventListView = canEdit ? 'team' : 'member';
+	const search = query.trim();
+
+	const toItem = (loaded: LoadedEvent): EventListItem => toEventListItem(loaded, view, canEdit ? buildEventActions(loaded, setEventToDelete) : undefined);
 
 	const handleDelete = (message?: string) => {
 		if (!eventToDelete) {
@@ -114,6 +161,7 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 						value: 'Nieuw evenement',
 						icon: 'plus',
 						url: PLAN_EVENT_URL,
+						mobilePlace: 'inline',
 					},
 				]
 				: []}
@@ -121,14 +169,19 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 			failedText="De evenementen zijn niet geladen."
 		>
 			{(loadedEvents) => {
+				const isMatching = (loaded: LoadedEvent): boolean => (filter === 'all' || loaded.event.kind === filter)
+					&& matchesSearch([loaded.event.name, loaded.event.place], search);
 				const coming = loadedEvents.filter((loaded) => !loaded.isPast && (!isDraftsOnly || loaded.event.status === 'concept'));
-				const matching = coming.filter((loaded) => (filter === 'all' || loaded.event.kind === filter)
-					&& matchesSearch([loaded.event.name], query));
+				const matching = coming.filter(isMatching);
 				const thisYear = new Date().getFullYear();
-				const pastThisYear = loadedEvents
-					.filter((loaded) => loaded.isPast && loaded.event.status === 'published' && loaded.startsAt.getFullYear() === thisYear)
-					.toReversed();
-				const pastShown = isAllPastShown ? pastThisYear : pastThisYear.slice(0, PAST_PREVIEW_COUNT);
+				// A search looks through every event that has been; without one "Geweest" is about this year.
+				const pastFromOldest = loadedEvents.filter((loaded) => loaded.isPast
+					&& loaded.event.status === 'published'
+					&& (search !== '' || loaded.startsAt.getFullYear() === thisYear)
+					&& isMatching(loaded));
+				const past = isDraftsOnly ? [] : pastFromOldest.toReversed();
+				const hasMorePast = past.length > PAST_PREVIEW_COUNT && !isAllPastShown && search === '';
+				const visiblePast = hasMorePast ? past.slice(0, PAST_PREVIEW_COUNT) : past;
 
 				return (
 					<>
@@ -153,26 +206,27 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 						)}
 
 						{matching.length > 0 && (
-							<EventList items={matching.map((loaded) => toEventListItem(loaded, false, canEdit ? buildEventActions(loaded, setEventToDelete) : undefined))} />
+							<EventList items={matching.map(toItem)} />
 						)}
 
-						{matching.length === 0 && (
-							<EmptyState
-								amelia="peeking"
-								text={isDraftsOnly
-									? 'Geen concepten. Een evenement dat je als concept bewaart, staat hier.'
-									: 'Er staat nu niets in de agenda.'}
-							/>
+						{matching.length === 0 && (search === '' || past.length === 0) && (
+							<Card variant="filled">
+								<EmptyState
+									{...buildEmptyState({
+										isDraftsOnly,
+										search,
+										onClearSearch: () => setQuery(''),
+									})}
+								/>
+							</Card>
 						)}
 
-						{!isDraftsOnly && pastThisYear.length > 0 && (
+						{visiblePast.length > 0 && (
 							<PastEventList
-								items={pastShown.map((loaded) => toEventListItem(loaded, false))}
-								action={pastThisYear.length > PAST_PREVIEW_COUNT && !isAllPastShown
+								items={visiblePast.map(toItem)}
+								action={hasMorePast
 									? {
 										value: `Alles uit ${thisYear}`,
-										icon: 'arrow-right',
-										iconPosition: 'end',
 										onClick: () => setIsAllPastShown(true),
 									}
 									: undefined}
