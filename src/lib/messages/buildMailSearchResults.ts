@@ -3,7 +3,7 @@
 // typed word; and the line that puts every mail it found in the list.
 // Why: finding is a job of its own beside the page that shows the list, and the list ("Alle … mails") must match a mail
 // the same way the search does.
-// Use: results: buildMailSearchResults(query, frame, { handleScopeChoose, handleConversationChoose, handleShowAll })
+// Use: results: buildMailSearchResults(query, frame.data, { onScopeChoose, onConversationChoose, onShowAll })
 
 import type { MailOrganisation } from '@/data/cons/contacts';
 import type { MailConversation, MailFrame } from '@/data/messages/mail';
@@ -26,9 +26,9 @@ export type MailScope = {
 // What choosing in the search does: narrowing the list to an organisation or an address, opening a mail, or putting
 // every mail it found in the list.
 export type MailSearchHandlers = {
-	handleScopeChoose: (scope: MailScope) => void;
-	handleConversationChoose: (conversationId: number) => void;
-	handleShowAll: () => void;
+	onScopeChoose: (scope: MailScope) => void;
+	onConversationChoose: (conversationId: number) => void;
+	onShowAll: () => void;
 };
 
 // What the search in the header looks through, under "Niets gevonden".
@@ -163,9 +163,9 @@ const findMailResults = (found: MailConversation[], query: string, onOpen: (conv
 }));
 
 // What the search finds as you type, through the inbox and the archive, and the line that puts every mail it found in
-// the list. Nothing while nothing is typed.
-export const buildMailSearchResults = (query: string, frame: MailFrame, handlers: MailSearchHandlers): SearchFieldResults => {
-	if (!query.trim()) {
+// the list. Nothing while nothing is typed, or while the mail has not loaded.
+export const buildMailSearchResults = (query: string, frame: MailFrame | undefined, handlers: MailSearchHandlers): SearchFieldResults => {
+	if (!query.trim() || !frame) {
 		return {
 			sections: [],
 			emptyText: MAIL_SEARCH_REACH,
@@ -177,13 +177,13 @@ export const buildMailSearchResults = (query: string, frame: MailFrame, handlers
 		{
 			heading: 'Organisaties en adressen',
 			items: [
-				...findOrganisationResults(query, frame.organisations, frame.conversations, handlers.handleScopeChoose),
-				...findAddressResults(query, frame.knownAddresses, handlers.handleScopeChoose),
+				...findOrganisationResults(query, frame.organisations, frame.conversations, handlers.onScopeChoose),
+				...findAddressResults(query, frame.knownAddresses, handlers.onScopeChoose),
 			],
 		},
 		{
 			heading: 'Mails',
-			items: findMailResults(foundMails, query, handlers.handleConversationChoose),
+			items: findMailResults(foundMails, query, handlers.onConversationChoose),
 		},
 	];
 	const showAllText = foundMails.length === 1 ? `De mail met ‘${query.trim()}’` : `Alle ${foundMails.length} mails met ‘${query.trim()}’`;
@@ -194,7 +194,7 @@ export const buildMailSearchResults = (query: string, frame: MailFrame, handlers
 		action: foundMails.length > 0
 			? {
 				value: showAllText,
-				onClick: handlers.handleShowAll,
+				onClick: handlers.onShowAll,
 			}
 			: undefined,
 	};
