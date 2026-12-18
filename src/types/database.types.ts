@@ -119,6 +119,7 @@ export type Database = {
           day: string
           event_id: number
           id: number
+          night_arranged_at: string | null
           opens_at: string
         }
         Insert: {
@@ -126,6 +127,7 @@ export type Database = {
           day: string
           event_id: number
           id?: never
+          night_arranged_at?: string | null
           opens_at: string
         }
         Update: {
@@ -133,6 +135,7 @@ export type Database = {
           day?: string
           event_id?: number
           id?: never
+          night_arranged_at?: string | null
           opens_at?: string
         }
         Relationships: [
@@ -1812,6 +1815,46 @@ export type Database = {
           },
         ]
       }
+      packing_nights: {
+        Row: {
+          day_id: number
+          item_id: number
+          staff_id: number
+        }
+        Insert: {
+          day_id: number
+          item_id: number
+          staff_id: number
+        }
+        Update: {
+          day_id?: number
+          item_id?: number
+          staff_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packing_nights_day_id_fkey"
+            columns: ["day_id"]
+            isOneToOne: false
+            referencedRelation: "con_edition_days"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "packing_nights_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "packing_list"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "packing_nights_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       page_versions: {
         Row: {
           active_menu_url: string | null
@@ -2874,6 +2917,10 @@ export type Database = {
       }
       approve_page_version: {
         Args: { seen_at?: string; target_version: number }
+        Returns: undefined
+      }
+      arrange_night: {
+        Args: { picks: Json; target_day: number }
         Returns: undefined
       }
       ask_staff: {

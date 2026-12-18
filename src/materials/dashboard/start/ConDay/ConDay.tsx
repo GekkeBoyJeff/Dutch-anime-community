@@ -1,7 +1,8 @@
 // ConDay is "Start" on a con day, under the greeting: for someone on the con's staff first whether they can fill an open
 // place when the event team asks, then their shift with who stands with
 // them, then the day as a calendar; once their day is done, the shift that is over and the next one, and while the event
-// team has not sent the roster only that. The event team sees what to arrange today, then the day.
+// team has not sent the roster only that. The event team sees what to arrange today, then the day, and at the end of it
+// who takes what home for the night and the day after.
 
 import { useState } from 'react';
 
@@ -17,12 +18,13 @@ import type { OwnShift } from '@/lib/events/calculateRoster';
 import { findContactName } from '@/lib/events/findContactName';
 import { findConTasks } from '@/lib/events/findConTasks';
 import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
-import { countDaysBetween, formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { countDaysBetween, formatDate, formatTimeOfDay, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import ListItem from '@/materials/basics/ListItem/ListItem';
 import Title from '@/materials/basics/Title/Title';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Card from '@/materials/components/Card/Card';
@@ -32,6 +34,7 @@ import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 import ProgrammeItemDialog from '@/materials/dashboard/events/ProgrammeItemDialog/ProgrammeItemDialog';
 import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import LateDialog from '@/materials/dashboard/start/LateDialog/LateDialog';
+import NightCard from '@/materials/dashboard/start/NightCard/NightCard';
 import ShiftAskCard from '@/materials/dashboard/start/ShiftAskCard/ShiftAskCard';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import type { Tables } from '@/types/database.types';
@@ -297,8 +300,42 @@ type DoneShiftCardProps = {
 	hasNextDay: boolean;
 };
 
+type TonightListProps = {
+	// The con, for who brought each thing.
+	edition: LoadedConEdition;
+	// What the viewer takes home tonight.
+	items: LoadedConEdition['packing'];
+	// The con's next day, when it has to be back.
+	nextDay: ConEditionDay;
+};
+
+// What the viewer takes home tonight because it cannot stay at the stand, with whose it is and when it has to be back.
+const TonightList = ({
+	edition,
+	items,
+	nextDay,
+}: TonightListProps) => (
+	<div className="con-day-take-home">
+		<p className="body is-small con-day-take-home-title">Neem vannacht mee</p>
+		{items.map((item) => {
+			const owner = edition.staff.find((person) => person.id === item.staff_id);
+			const back = `${formatWeekday(nextDay).toLowerCase()} ${formatTimeOfDay(nextDay.opensAt)} terug`;
+
+			return (
+				<ListItem
+					key={item.id}
+					variant="quiet"
+					icon="box"
+					title={item.name}
+					sub={[owner && !owner.isMe && `Van ${getFirstName(owner.name)}`, back].filter(Boolean).join(' · ')}
+				/>
+			);
+		})}
+	</div>
+);
+
 // The viewer's shift once it is over: its times, the day and the stand, who stood with them, and what goes home with
-// them, or that nothing does.
+// them: what they take for the night, on their last day their own things, or that nothing does.
 const DoneShiftCard = ({
 	edition,
 	today,
@@ -307,7 +344,11 @@ const DoneShiftCard = ({
 	const ownDay = buildStaffDay(edition, edition.ownStaffId ?? -1, today);
 	const first = ownDay.stretches[0];
 	const last = ownDay.stretches.at(-1);
-	const ownItems = edition.packing.filter((item) => item.staff_id === edition.ownStaffId);
+	const nextDay = edition.days.find((day) => day.day > today.day);
+	const tonightIds = edition.packingNights.filter((night) => night.day_id === today.id && night.staff_id === edition.ownStaffId).map((night) => night.item_id);
+	const tonightItems = edition.packing.filter((item) => tonightIds.includes(item.id));
+	// Whoever is back on a later day leaves their own things at the stand until then.
+	const ownItems = hasNextDay ? [] : edition.packing.filter((item) => item.staff_id === edition.ownStaffId);
 
 	if (!first || !last) {
 		return null;
@@ -320,7 +361,13 @@ const DoneShiftCard = ({
 	};
 	const company = findShiftCompany(edition, shift);
 	const companyText = formatShiftCompany(edition, shift, true);
-	const nextDay = edition.days.find((day) => day.day > today.day);
+	let nothingText = 'Niets mee naar huis.';
+
+	if (hasNextDay && nextDay) {
+		nothingText = today.nightArrangedAt
+			? `Niets mee naar huis. De stand blijft staan tot ${formatWeekday(nextDay).toLowerCase()}, met jouw spullen erin.`
+			: `De stand blijft staan tot ${formatWeekday(nextDay).toLowerCase()}, met jouw spullen erin. Moet er iets mee naar huis, dan krijg je een melding.`;
+	}
 
 	return (
 		<section
@@ -340,19 +387,20 @@ const DoneShiftCard = ({
 					value={companyText}
 				/>
 			)}
+			{tonightItems.length > 0 && nextDay && (
+				<TonightList
+					edition={edition}
+					items={tonightItems}
+					nextDay={nextDay}
+				/>
+			)}
 			{ownItems.length > 0 && (
 				<TakeHomeList
 					edition={edition}
 					items={ownItems}
 				/>
 			)}
-			{ownItems.length === 0 && (
-				<p className="body is-small con-day-shift-note">
-					{hasNextDay && nextDay
-						? `Niets mee naar huis. De stand blijft staan tot ${formatWeekday(nextDay).toLowerCase()}, met jouw spullen erin.`
-						: 'Niets mee naar huis.'}
-				</p>
-			)}
+			{ownItems.length === 0 && tonightItems.length === 0 && <p className="body is-small con-day-shift-note">{nothingText}</p>}
 		</section>
 	);
 };
@@ -456,11 +504,26 @@ const ConDay = ({
 	const isDone = !canEditEvents && isOwnDayDone(edition, today, now);
 	const nextShift = canEditEvents ? undefined : findNextOwnShift(edition, now);
 	const tomorrow = edition.days.find((day) => day.day > today.day);
-	const shownDay = isDone && tomorrow ? tomorrow : today;
+	const closesAt = today.blocks.at(-1)?.endsAt;
+	// For the event team the day is done once the con closes.
+	const isClosed = canEditEvents && closesAt !== undefined && now >= closesAt;
+	const shownDay = (isDone || isClosed) && tomorrow ? tomorrow : today;
+	// Who takes what home is chosen once the con closes, or before that from the list of what to arrange.
+	const [isNightOpen, setIsNightOpen] = useState(false);
+	const canArrangeNight = canEditEvents && tomorrow !== undefined && edition.packing.length > 0;
 	// The staff has no roster to see until the event team sends the one it deals out.
 	const hasRoster = canEditEvents || !isRosterHidden(edition.settings);
 	const ownAsks = findOwnAsks(edition, now);
 	const tasks = canEditEvents ? findConTasks(edition, isPhone) : [];
+
+	if (canArrangeNight && !isClosed && !isNightOpen && !today.nightArrangedAt) {
+		tasks.push({
+			key: 'night',
+			title: 'Vannacht mee naar huis',
+			sub: `Kies wie iets meeneemt${closesAt ? ` · voor ${formatDate(closesAt, 'time')}` : ''}`,
+			onClick: () => setIsNightOpen(true),
+		});
+	}
 	let dayTitle = 'Vandaag';
 
 	if (shownDay !== today) {
@@ -510,6 +573,16 @@ const ConDay = ({
 						{tasks.length === 0 && <p className="body is-small">Niets te regelen. Alles staat klaar.</p>}
 						{tasks.length > 0 && <ConTaskList items={tasks} />}
 					</Card>
+				</Column>
+			)}
+
+			{canArrangeNight && (isClosed || isNightOpen) && (
+				<Column span={12}>
+					<NightCard
+						edition={edition}
+						day={today}
+						nextDay={tomorrow}
+					/>
 				</Column>
 			)}
 

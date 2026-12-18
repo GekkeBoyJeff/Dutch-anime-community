@@ -4,7 +4,9 @@
 // fill an open place (Asked); the same at a con that is an edition of a convention, with "Goed om te weten" under
 // the shift (AtConvention); the same day for the event team, with what to arrange and the day (EventTeam); the end of the
 // viewer's day, with their shift that is over and what goes home (DayDone); and a con whose event team has not sent the
-// roster it deals out, so there is no day to see (RosterNotSent). The con day is today, so the times are counted from
+// roster it deals out, so there is no day to see (RosterNotSent). On a con
+// of two days, the viewer's day done with something to take home tonight (DayDoneNight), and for the event team the first
+// day closed, with who takes what home (EventTeamClosed). The con day is today, so the times are counted from
 // the moment the story opens, its blocks on whole hours.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -225,15 +227,41 @@ export const CON_TODAY: LoadedConEdition = {
 			is_taken_home: false,
 		},
 	],
+	packingNights: [],
 	phase: 'on_the_day',
 	ownStaffId: 11,
+};
+
+const DAY = 24 * HOUR;
+
+// The same con with a second day tomorrow, on which the viewer stands at the stand again.
+export const TWO_DAY_CON: LoadedConEdition = {
+	...CON_TODAY,
+	days: [
+		TODAY_DAY,
+		{
+			...TODAY_DAY,
+			id: TODAY_DAY.id + 1,
+			day: getDutchDay(new Date(NOW + DAY)),
+			date: new Date(TODAY_DAY.date.getTime() + DAY),
+			blocks: TODAY_DAY.blocks.map((block) => ({
+				...block,
+				id: block.id + 100,
+				dayId: TODAY_DAY.id + 1,
+				startsAt: new Date(block.startsAt.getTime() + DAY),
+				endsAt: new Date(block.endsAt.getTime() + DAY),
+				hasStarted: false,
+				isOver: false,
+			})),
+		},
+	],
 };
 
 const meta: Meta<typeof ConDay> = {
 	title: 'Dashboard/Start/ConDay',
 	component: ConDay,
 	// The con, its day and the viewer's shift are shared data, not stories: the other stories of Start show the same con.
-	excludeStories: ['CON_EVENT', 'TODAY_DAY', 'OWN_SHIFT', 'CON_TODAY', 'STAY_ASK'],
+	excludeStories: ['CON_EVENT', 'TODAY_DAY', 'OWN_SHIFT', 'CON_TODAY', 'TWO_DAY_CON', 'STAY_ASK'],
 	parameters: {
 		layout: 'padded',
 		// "Mee naar huis" saves a tick by itself, so it needs the dashboard's query cache.
@@ -358,5 +386,32 @@ export const RosterNotSent: Story = {
 			],
 			phase: 'dealing',
 		},
+	},
+};
+
+// What goes home tonight: the viewer takes Second Member's thing.
+const NIGHT_CON: LoadedConEdition = {
+	...TWO_DAY_CON,
+	packingNights: [
+		{
+			item_id: 53,
+			day_id: DONE_DAY.id,
+			staff_id: 11,
+		},
+	],
+};
+
+export const DayDoneNight: Story = {
+	args: {
+		edition: NIGHT_CON,
+		today: DONE_DAY,
+	},
+};
+
+export const EventTeamClosed: Story = {
+	args: {
+		edition: TWO_DAY_CON,
+		canEditEvents: true,
+		now: new Date(HOUR_NOW + 4 * HOUR),
 	},
 };

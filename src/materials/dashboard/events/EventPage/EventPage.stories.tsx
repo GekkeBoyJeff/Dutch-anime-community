@@ -318,6 +318,7 @@ export const buildConAnswers = (edition: LoadedConEdition) => {
 		http.get('*/rest/v1/staff_availability', () => HttpResponse.json(passedRows)),
 		http.get('*/rest/v1/late_arrivals', () => HttpResponse.json(lateRows)),
 		http.get('*/rest/v1/shift_asks', () => HttpResponse.json(askRows)),
+		http.get('*/rest/v1/packing_nights', () => HttpResponse.json(edition.packingNights)),
 		http.get('*/rest/v1/roster_entries', () => HttpResponse.json(entryRows)),
 		http.get('*/rest/v1/roster_withdrawals', () => HttpResponse.json(withdrawalRows)),
 		http.get('*/rest/v1/packing_list', () => HttpResponse.json(edition.packing)),

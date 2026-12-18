@@ -67,6 +67,8 @@ export type ConEditionDay = {
 	opensAt: string;
 	closesAt: string;
 	blocks: ConEditionBlock[];
+	// When the event team said what goes home with whom the night after this day. Defaults to none: not yet.
+	nightArrangedAt?: Date;
 };
 
 // Someone who is there later than their shift starts ("Ik ben later").
@@ -127,6 +129,8 @@ export type LoadedConEdition = {
 	// The blocks still to come that the event team put the viewer in, on a con whose staff chooses.
 	ownPlannedBlockIds: Set<number>;
 	packing: Tables<'packing_list'>[];
+	// What goes home with whom the night after a day. What is not in it stays at the stand.
+	packingNights: Tables<'packing_nights'>[];
 	phase: RosterPhase;
 	// The viewer's own place on the staff, when they are on it.
 	ownStaffId?: number;
@@ -136,7 +140,7 @@ export type LoadedConEdition = {
 // the viewer's member id, from useDashboard().own.
 export const loadConEdition = async (eventId: number, ownMemberId: number): Promise<LoadedConEdition | undefined> => {
 	const supabase = getSupabase();
-	const [events, settingsResult, daysResult, programmeResult, staffResult, staffDaysResult, passedResult, entriesResult, withdrawalsResult, lateResult, asksResult, packingResult, phaseResult] = await Promise.all([
+	const [events, settingsResult, daysResult, programmeResult, staffResult, staffDaysResult, passedResult, entriesResult, withdrawalsResult, lateResult, asksResult, packingResult, nightsResult, phaseResult] = await Promise.all([
 		loadEvents(ownMemberId, eventId),
 		supabase.from('con_editions').select('*, conventions (name)').eq('event_id', eventId).maybeSingle().throwOnError(),
 		supabase.from('con_edition_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
@@ -168,6 +172,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 			.order('asked_at', { ascending: false })
 			.throwOnError(),
 		supabase.from('packing_list').select('*').eq('event_id', eventId).order('id').throwOnError(),
+		supabase.from('packing_nights').select('item_id, day_id, staff_id, packing_list!inner (event_id)').eq('packing_list.event_id', eventId).throwOnError(),
 		supabase.rpc('roster_phase', { target_event: eventId }).throwOnError(),
 	]);
 	const loaded = events[0];
@@ -191,6 +196,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		date: parseDutchDateTime(`${day.day}T12:00`),
 		opensAt: day.opens_at.slice(0, 5),
 		closesAt: day.closes_at.slice(0, 5),
+		nightArrangedAt: day.night_arranged_at ? new Date(day.night_arranged_at) : undefined,
 		blocks: day.blocks
 			.map((block) => {
 				const startsAt = new Date(block.starts_at);
@@ -288,6 +294,11 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		ownAnswers: answered.toReversed(),
 		ownPlannedBlockIds: new Set(plannedEntries.map((entry) => entry.block_id).filter((blockId) => comingBlockIds.has(blockId))),
 		packing: packingResult.data,
+		packingNights: nightsResult.data.map(({ item_id, day_id, staff_id }) => ({
+			item_id,
+			day_id,
+			staff_id,
+		})),
 		phase,
 		ownStaffId,
 	};

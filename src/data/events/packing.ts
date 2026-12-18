@@ -1,12 +1,14 @@
 // The packing list of a con on "Meenemen": adding what to bring, removing it, and ticking it off, and on "Start" at the
-// end of a con day ticking off what went home again. The staff of the con changes it, and everyone ticks only their own
-// things: only who brings a thing knows it is packed (RLS).
+// end of a con day ticking off what went home again, and on a con of more days who takes what home for the night. The
+// staff of the con changes it, and everyone ticks only their own things: only who brings a thing knows it is packed
+// (RLS). The event team arranges the nights (arrange_night).
 
 import { useQueryClient } from '@tanstack/react-query';
 
 import { conEditionQuery } from '@/data/events/conEdition';
 import { getSupabase } from '@/data/supabase';
 import { useSave, useSaveSwitch } from '@/data/useSave';
+import { formatList } from '@/lib/formatList';
 
 // The thing to add: on which con's list, what it is, and who on the staff brings it.
 type NewPackingItem = {
@@ -115,3 +117,36 @@ export const useTickTakeHomeItem = (eventId: number, ownMemberId: number) => {
 		refresh: queryKey,
 	});
 };
+
+// What goes home with whom the night after a day of the con.
+type NightChoice = {
+	dayId: number;
+	// Only what goes home: the rest stays at the stand.
+	picks: { itemId: number; staffId: number }[];
+	// The first names of who takes something, for the toast.
+	names: string[];
+};
+
+const arrangeNight = async ({ dayId, picks }: NightChoice): Promise<void> => {
+	await getSupabase().rpc('arrange_night', {
+		target_day: dayId,
+		picks: picks.map((pick) => ({
+			item_id: pick.itemId,
+			staff_id: pick.staffId,
+		})),
+	}).throwOnError();
+};
+
+// Says who takes what home tonight, and tells them: "Laten weten" on Start on a con day.
+export const useArrangeNight = () => useSave({
+	save: arrangeNight,
+	success: ({ names }) => {
+		if (names.length === 0) {
+			return 'Opgeslagen. Alles blijft vannacht op de stand.';
+		}
+
+		return `${formatList(names)} ${names.length === 1 ? 'weet wat mee moet' : 'weten wat ze meenemen'}.`;
+	},
+	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	refresh: [['events']],
+});
