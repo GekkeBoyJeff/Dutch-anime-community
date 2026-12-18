@@ -164,8 +164,9 @@ npm run db:types             # src/types/database.types.ts from the local databa
 | `src/app/dashboard/` | the dashboard's addresses, one folder per module (`evenementen`, `geld`, `leden`, `inhoud`, `berichten`, `beheer`, `jij` …); Start, at `/dashboard/`, in `(start)/` |
 | `src/app/enquete/` | a survey that anyone with the link fills in, also without an account |
 | `src/data/` | everything that talks to the outside world (Supabase, storage, Edge Functions), one folder per subject (`members`, `events`, `money` …): loaders, queries and saves; and the two Supabase clients, `useSave` |
+| `src/modules/<subject>/` | everything of one subject together: `pages/`, `components/`, `data/`, `lib/` and `hooks/`. So far `members`, and `dashboard` for the search, the counts in the menu and what a page loads ahead; the other subjects follow |
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
-| `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs, MemberCard … |
+| `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
 | `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamList …), each named after its form, and `contentBlocks.ts`, the list of them |
 | `src/materials/structures/` | the frame of the site: SiteFrame, Navigation, Footer, Article |

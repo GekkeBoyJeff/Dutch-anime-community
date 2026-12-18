@@ -8,7 +8,7 @@ import { getConDayHours, getConDayMoment } from '@/lib/events/calculateConDay';
 import { buildStaffDay, countShortBy, findLateArrival, findLateInBlock, findOpenAsk, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
 import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import type { DayCalendarCount, DayCalendarItem, DayCalendarProps } from '@/materials/dashboard/DayCalendar/DayCalendar';
 import type { Tables } from '@/types/database.types';
 

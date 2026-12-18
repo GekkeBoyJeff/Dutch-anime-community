@@ -7,8 +7,8 @@
 // `const fill = await loadSupporters(supabase);`, then `fill(block.props)` for each SupporterList block.
 
 import type { BlockLoader } from '@/lib/content/pageVersion';
-import type { MemberCardTier } from '@/materials/components/MemberCard/MemberCard';
 import type { SupporterPerson } from '@/materials/contentBlocks/SupporterList/SupporterList';
+import type { MemberCardTier } from '@/modules/members/components/MemberCard/MemberCard';
 
 export const loadSupporters: BlockLoader = async (supabase) => {
 	const { data } = await supabase.rpc('thank_you_wall').throwOnError();

@@ -10,10 +10,10 @@ import type { QueryData } from '@supabase/supabase-js';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { buildDossierUrl } from '@/lib/members/buildMemberUrls';
 import { formatMailboxName } from '@/lib/messages/formatMailboxName';
 import { cutQuotedHtml, cutQuotedReply } from '@/lib/messages/replyMarker';
 import { toPlainText } from '@/lib/messages/toPlainText';
+import { buildDossierUrl } from '@/lib/urls/buildMemberUrls';
 import type { ConversationItem, ConversationItemState, ConversationMember } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
 // What a menu item does.

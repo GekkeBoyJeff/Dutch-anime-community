@@ -9,7 +9,7 @@ import { useSave } from '@/data/useSave';
 import { formatDate, formatTimeSpan } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 
 // The block, who goes in it, and its day, for the toast.
 type BlockAssignment = {

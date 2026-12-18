@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/members/MembersPage/MembersPage';
+export { default } from '@/modules/members/pages/MembersPage/MembersPage';

@@ -8,7 +8,7 @@ import { buildStaffDay, countShortBy, getShiftChange, getStaffFace } from '@/lib
 import type { ShiftChange } from '@/lib/events/calculateRoster';
 import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';

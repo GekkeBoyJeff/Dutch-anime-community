@@ -3,10 +3,10 @@
 
 import { useState } from 'react';
 
-import { hostSearchQuery } from '@/data/members/memberSearches';
-import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import Modal from '@/materials/components/Modal/Modal';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
+import { hostSearchQuery } from '@/modules/members/data/memberSearches';
+import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
 import type { Enums } from '@/types/database.types';
 
 // Who was picked: a member (with their id) or just a name.

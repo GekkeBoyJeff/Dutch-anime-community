@@ -15,7 +15,7 @@ import { classNames } from '@/lib/classNames';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import { FORMS_MAILBOX_ADDRESS } from '@/lib/messages/formsMailbox';
 import { isMailboxPaused } from '@/lib/messages/isMailboxPaused';
 import Alert from '@/materials/basics/Alert/Alert';

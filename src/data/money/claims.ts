@@ -12,7 +12,7 @@ import { loadMoneyPeople } from '@/data/money/moneyPeople';
 import type { MoneyPerson, PeopleNames } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import { buildClaimUrl } from '@/lib/money/buildMoneyUrls';
 import type { ClaimStatus } from '@/lib/money/claimStatuses';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';

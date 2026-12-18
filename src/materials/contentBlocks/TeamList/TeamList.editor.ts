@@ -5,8 +5,8 @@
 
 import { getRoleName } from '@/lib/access/internalRoles';
 import type { BlockEditor, BlockField, FieldSection } from '@/lib/content/blockEditor';
-import { TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/members/getTeamGroup';
-import type { TeamGroup } from '@/lib/members/getTeamGroup';
+import { TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/getTeamGroup';
+import type { TeamGroup } from '@/lib/getTeamGroup';
 import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
 

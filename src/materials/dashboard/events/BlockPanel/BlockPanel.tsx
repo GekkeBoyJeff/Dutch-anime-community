@@ -11,7 +11,7 @@ import { buildStaffDay, canStandInBlock, countShortBy, findOpenAsk, getStaffFace
 import { formatNotified, formatToTell } from '@/lib/events/formatNotified';
 import { formatDate, formatDateTitle, formatTimeSpan } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import Chip from '@/materials/components/Chip/Chip';
 import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';

@@ -9,7 +9,6 @@ import { useQuery } from '@tanstack/react-query';
 import type { LoadedEvent } from '@/data/events/events';
 import { hostedProgrammeQuery } from '@/data/events/programme';
 import { ownClaimsQuery } from '@/data/me/ownClaims';
-import { memberNumbersQuery } from '@/data/members/members';
 import { formsQuery } from '@/data/messages/forms';
 import type { FormMessage } from '@/data/messages/forms';
 import { claimsQuery } from '@/data/money/claims';
@@ -22,6 +21,7 @@ import type { CombinedQuery } from '@/lib/combineQueries';
 import { formatTimeOfDay } from '@/lib/formatDates';
 import { isPaidLately } from '@/lib/start/isPaidLately';
 import type { ClaimToPay, LeadersAccess, NewForm, OwnThing } from '@/materials/dashboard/start/LeadersStart/LeadersStart';
+import { memberNumbersQuery } from '@/modules/members/data/members';
 
 export type LeadersStartData = {
 	// "Leden": members in the server, and how many joined this month.

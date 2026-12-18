@@ -100,7 +100,7 @@ export const useMarkNotificationsRead = () => useSave({
 });
 
 // Marks read the notifications about one event (notifications.event_id), when a member opens that event: a member has
-// no bell, so the dot on "Evenementen" stays until then (src/data/menuCounts.ts).
+// no bell, so the dot on "Evenementen" stays until then (src/modules/dashboard/data/menuCounts.ts).
 export const useMarkEventNotificationsRead = () => useSave({
 	save: (eventId: number) => markRead({ eventId }),
 	refresh: [notificationsQuery().queryKey],

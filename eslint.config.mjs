@@ -15,6 +15,20 @@ const supabaseClientBan = {
 	message: 'Only src/data calls Supabase: read a query or call a save from there (placing-code.md).',
 };
 
+// A module holds everything of one subject (src/modules/<subject>/). What is shared by all of them knows none of them.
+const moduleBan = {
+	group: ['@/modules/**'],
+	allowTypeImports: true,
+	message: 'Shared code knows no subject: only a module, a content block or a route uses src/modules (placing-code.md).',
+};
+
+// A plain function or a hook of a module loads nothing and draws nothing, also not through another module.
+const moduleDataBan = {
+	regex: '^@/modules/[a-z]+/(?:data|pages|components)/',
+	allowTypeImports: true,
+	message: 'A function or a hook uses only types from a module\'s data, pages and components (placing-code.md).',
+};
+
 const config = [
 	...next,
 	{
@@ -69,7 +83,7 @@ const config = [
 	// placing-code.md, "Who may import whom": src/lib and src/hooks never use a component or src/data at run time, only
 	// their types (`import type`): a plain function and a hook without data stay free of both.
 	{
-		files: ['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}'],
+		files: ['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}', 'src/modules/*/{lib,hooks}/**/*.{ts,tsx}'],
 		// src/lib/content has a block of its own below: one rule set twice for one file replaces instead of adding up.
 		ignores: ['src/lib/content/**/*.{ts,tsx}'],
 		rules: {
@@ -78,6 +92,7 @@ const config = [
 				{
 					patterns: [
 						supabasePackageBan,
+						moduleDataBan,
 						{
 							group: ['@/materials/**'],
 							allowTypeImports: true,
@@ -103,6 +118,7 @@ const config = [
 				{
 					patterns: [
 						supabasePackageBan,
+						moduleDataBan,
 						{
 							regex: '^@/materials/(?!contentBlocks/contentBlocks$|.+\\.editor$)',
 							caseSensitive: true,
@@ -119,6 +135,26 @@ const config = [
 			],
 		},
 	},
+	// The shared functions, hooks and addresses, held like the block above and kept apart from every module.
+	{
+		files: ['src/lib/*.{ts,tsx}', 'src/lib/urls/*.ts', 'src/hooks/*.{ts,tsx}'],
+		rules: {
+			'@typescript-eslint/no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						supabasePackageBan,
+						moduleBan,
+						{
+							group: ['@/materials/**', '@/data/**'],
+							allowTypeImports: true,
+							message: 'src/lib and src/hooks import only types from a component or from src/data (placing-code.md).',
+						},
+					],
+				},
+			],
+		},
+	},
 	// components.md rule 5: only src/data calls Supabase. A content block, a subject's page or part and a site screen may
 	// read src/data, but never the client itself: a block's loader and every query live in src/data. Only a route
 	// imports a page component (placing-code.md, "Who may import whom"); DashboardPage and PlaceholderPage are frames.
@@ -127,6 +163,7 @@ const config = [
 			'src/materials/contentBlocks/**/*.{ts,tsx}',
 			'src/materials/dashboard/[a-z]*/**/*.{ts,tsx}',
 			'src/materials/site/**/*.{ts,tsx}',
+			'src/modules/*/{pages,components}/**/*.{ts,tsx}',
 		],
 		rules: {
 			'@typescript-eslint/no-restricted-imports': [
@@ -138,7 +175,7 @@ const config = [
 					patterns: [
 						supabasePackageBan,
 						{
-							regex: '^@/materials/(?:[^/]+/)*(?!(?:Dashboard|Placeholder)Page/)[A-Z][A-Za-z]*Page/[A-Z][A-Za-z]*Page$',
+							regex: '^@/(?:materials|modules)/(?:[^/]+/)*(?!(?:Dashboard|Placeholder)Page/)[A-Z][A-Za-z]*Page/[A-Z][A-Za-z]*Page$',
 							caseSensitive: true,
 							message: 'Only a route file imports a page component (placing-code.md, "Who may import whom").',
 						},
@@ -149,13 +186,33 @@ const config = [
 	},
 	// placing-code.md, "Who may import whom": src/data loads and saves; a component or a hook it may name only as a type.
 	{
-		files: ['src/data/**/*.{ts,tsx}'],
+		files: ['src/data/**/*.{ts,tsx}', 'src/modules/*/data/**/*.{ts,tsx}'],
 		ignores: ['src/data/content/**/*.{ts,tsx}', 'src/data/events/**/*.{ts,tsx}'],
 		rules: {
 			'@typescript-eslint/no-restricted-imports': [
 				'error',
 				{
 					patterns: [
+						{
+							group: ['@/materials/**', '@/hooks/**'],
+							allowTypeImports: true,
+							message: 'src/data imports a component or a hook only as a type (import type, placing-code.md).',
+						},
+					],
+				},
+			],
+		},
+	},
+	// The shared part of the data layer (the client, useSave, the cache), held like the block above and kept apart from
+	// every module.
+	{
+		files: ['src/data/*.{ts,tsx}'],
+		rules: {
+			'@typescript-eslint/no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						moduleBan,
 						{
 							group: ['@/materials/**', '@/hooks/**'],
 							allowTypeImports: true,
@@ -206,6 +263,7 @@ const config = [
 				{
 					patterns: [
 						supabasePackageBan,
+						moduleBan,
 						{
 							group: ['@/data/**'],
 							allowTypeImports: true,
@@ -225,7 +283,7 @@ const config = [
 	// in src/app, the types, the design system, the service worker) never calls Supabase either.
 	{
 		files: ['src/**/*.{ts,tsx}'],
-		ignores: ['src/data/**', 'src/lib/**', 'src/hooks/**', 'src/materials/**'],
+		ignores: ['src/data/**', 'src/lib/**', 'src/hooks/**', 'src/materials/**', 'src/modules/**'],
 		rules: {
 			'@typescript-eslint/no-restricted-imports': [
 				'error',
@@ -243,7 +301,7 @@ const config = [
 	// Only src/data talks to the network: a request to an outside service is a loader in src/data (placing-code.md).
 	{
 		files: ['src/**/*.{ts,tsx}'],
-		ignores: ['src/data/**'],
+		ignores: ['src/data/**', 'src/modules/*/data/**'],
 		rules: {
 			'no-restricted-globals': [
 				'error',

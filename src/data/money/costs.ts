@@ -10,7 +10,7 @@ import type { PeopleNames } from '@/data/money/moneyPeople';
 import { getSupabase } from '@/data/supabase';
 import { removeReceipt, uploadReceipt } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import { buildClaimUrl } from '@/lib/money/buildMoneyUrls';
 import { COST_CATEGORIES } from '@/lib/money/costCategories';
 import type { CostSave } from '@/materials/dashboard/money/CostDrawer/CostDrawer';

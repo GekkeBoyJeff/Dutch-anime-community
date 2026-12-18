@@ -11,7 +11,7 @@ import type { ChangeEvent, FocusEvent } from 'react';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { MemberCardTier } from '@/materials/components/MemberCard/MemberCard';
+import type { MemberCardTier } from '@/modules/members/components/MemberCard/MemberCard';
 
 // One of the fixed amounts to choose.
 export type AmountTier = {

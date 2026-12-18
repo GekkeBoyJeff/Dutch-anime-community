@@ -38,14 +38,14 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
-import MemberCard from '@/materials/components/MemberCard/MemberCard';
-import type { MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 import CameraScreen from '@/materials/dashboard/CameraScreen/CameraScreen';
 import ScanVisitorDialog from '@/materials/dashboard/events/ScanVisitorDialog/ScanVisitorDialog';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Viewfinder from '@/materials/dashboard/Viewfinder/Viewfinder';
 import type { ViewfinderTone } from '@/materials/dashboard/Viewfinder/Viewfinder';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { MemberCardRank } from '@/modules/members/components/MemberCard/MemberCard';
+import MemberCard from '@/modules/members/components/MemberCard/MemberCard';
 
 // The phone's two tabs: the camera, or the day's visitors.
 type ScanTab = 'scan' | 'today';

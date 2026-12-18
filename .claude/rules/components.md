@@ -1,6 +1,8 @@
 ---
 paths:
   - src/materials/**
+  - src/modules/*/pages/**
+  - src/modules/*/components/**
 ---
 
 # Components

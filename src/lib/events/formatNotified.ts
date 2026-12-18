@@ -6,7 +6,7 @@
 
 import type { ConEditionStaff } from '@/data/events/conEdition';
 import { formatList } from '@/lib/formatList';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 
 const listFirstNames = (people: ConEditionStaff[]): string => formatList(people.map((person) => getFirstName(person.name)));
 

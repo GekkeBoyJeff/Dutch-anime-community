@@ -15,7 +15,7 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
 import type { PageBlock, PageContent, PageSettings } from '@/lib/content/pageVersion';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import { notify } from '@/lib/notify';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { LivePageVersion } from '@/materials/dashboard/content/PageVersionList/PageVersionList';

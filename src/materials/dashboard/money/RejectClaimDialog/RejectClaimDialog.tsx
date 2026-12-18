@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import type { MoneyClaim } from '@/data/money/claims';
 import { formatEuros } from '@/lib/formatEuros';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';

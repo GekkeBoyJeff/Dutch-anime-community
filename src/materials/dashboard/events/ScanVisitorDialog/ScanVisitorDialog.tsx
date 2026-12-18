@@ -6,14 +6,14 @@
 import { useState } from 'react';
 
 import type { EventScan } from '@/data/events/scan';
-import { visitorSearchQuery } from '@/data/members/memberSearches';
-import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import { formatDate } from '@/lib/formatDates';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import { visitorSearchQuery } from '@/modules/members/data/memberSearches';
+import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
 
 export type ScanVisitorDialogProps = {
 	// Whether the dialog is open.

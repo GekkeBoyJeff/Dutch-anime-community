@@ -27,7 +27,7 @@ import { findNextOwnShift } from '@/lib/events/calculateRoster';
 import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
 import { countDaysBetween, formatDate, formatDateTitle } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import { buildSurveyAnswersUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';

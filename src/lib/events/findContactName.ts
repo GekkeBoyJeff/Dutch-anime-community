@@ -4,7 +4,7 @@
 // Use: <Alert {...buildRosterNotice(edition, findContactName(edition))} />
 
 import type { LoadedConEdition } from '@/data/events/conEdition';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 
 export const findContactName = (edition: LoadedConEdition): string => {
 	const contact = edition.staff.find((person) => person.memberId === edition.loaded.event.created_by);

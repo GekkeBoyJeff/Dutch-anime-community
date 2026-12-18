@@ -14,7 +14,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { animateListRows } from '@/lib/animateListRows';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import { buildClaimSteps } from '@/lib/money/buildClaimSteps';
 import { CLAIMS_URL } from '@/lib/money/buildMoneyUrls';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';

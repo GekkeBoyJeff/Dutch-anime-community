@@ -5,7 +5,7 @@
 import type { ClaimRow } from '@/data/money/claims';
 import type { MoneyPerson } from '@/data/money/moneyPeople';
 import { formatDate, formatWhen } from '@/lib/formatDates';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 import type { KeyedTimelineItem } from '@/materials/components/TimelineItem/TimelineItem';
 
 // Who looks at a claim's steps: Geld (the treasurer and the others who decide), or the member whose claim it is.

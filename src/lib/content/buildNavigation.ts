@@ -13,7 +13,8 @@ import type { NavBrand, NavigationProps, NavLink } from '@/materials/structures/
 
 // The card beside a menu as stored: what Navigation shows (see MenuFeaturedProps), and whether it gets the team's faces.
 type SiteNavFeatured = MenuFeaturedProps & {
-	// Shows the first faces of Het team on the card (loadTeamFaces in src/data/members/team.ts). Defaults to no faces.
+	// Shows the first faces of Het team on the card (loadTeamFaces in src/modules/members/data/team.ts). Defaults to no
+	// faces.
 	hasTeamFaces?: boolean;
 };
 

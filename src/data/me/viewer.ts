@@ -10,8 +10,8 @@ import { getRoleLabel } from '@/lib/access/internalRoles';
 import type { InternalRole } from '@/lib/access/internalRoles';
 import { RANK_LABELS, buildViewerMap } from '@/lib/dashboardModules';
 import type { Access, ModuleKey, Rank, ViewerMap } from '@/lib/dashboardModules';
-import { getTeamGroup } from '@/lib/members/getTeamGroup';
-import type { TeamGroup } from '@/lib/members/getTeamGroup';
+import { getTeamGroup } from '@/lib/getTeamGroup';
+import type { TeamGroup } from '@/lib/getTeamGroup';
 import type { DashboardMember } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 
 // The signed-in member: as the header of "Jij" shows them, and their member id, rank, roles and team group, which every

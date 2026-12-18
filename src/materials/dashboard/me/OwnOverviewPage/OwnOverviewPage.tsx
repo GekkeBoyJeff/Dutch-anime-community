@@ -17,7 +17,6 @@ import { formatDate } from '@/lib/formatDates';
 import { NOTIFICATION_SETTINGS_URL, OWN_DETAILS_URL } from '@/lib/me/buildOwnUrls';
 import { CARD_PHOTO_LABELS } from '@/lib/me/cardPhotoLabels';
 import { getMeHeader } from '@/lib/me/getMeHeader';
-import { getStandingTag } from '@/lib/members/getStanding';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -34,6 +33,7 @@ import DeleteAccount from '@/materials/dashboard/me/DeleteAccount/DeleteAccount'
 import DownloadOwnData from '@/materials/dashboard/me/DownloadOwnData/DownloadOwnData';
 import OwnStatus from '@/materials/dashboard/me/OwnStatus/OwnStatus';
 import SupporterTier from '@/materials/dashboard/me/SupporterTier/SupporterTier';
+import { getStandingTag } from '@/modules/members/lib/getStanding';
 
 // How long someone counts as new: "Lid sinds deze week".
 const NEW_MEMBER_MS = 7 * 24 * 60 * 60 * 1000;

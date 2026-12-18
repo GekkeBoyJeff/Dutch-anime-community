@@ -5,7 +5,7 @@
 
 import type { PracticalChange } from '@/data/cons/practicalParts';
 import { formatShortDay } from '@/lib/formatDates';
-import { getFirstName } from '@/lib/members/getFirstName';
+import { getFirstName } from '@/lib/getFirstName';
 
 export const formatPracticalChange = (change: PracticalChange, ownMemberId: number): string => {
 	const day = formatShortDay(change.at);

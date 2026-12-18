@@ -6,7 +6,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
-import type { FoundMoneyMember } from '@/data/members/memberSearches';
 import { moneyEventsQuery } from '@/data/money/moneyEvents';
 import type { MoneyEvent } from '@/data/money/moneyEvents';
 import { loadMoneyPeople } from '@/data/money/moneyPeople';
@@ -16,6 +15,7 @@ import { useSave } from '@/data/useSave';
 import { INCOME_KINDS } from '@/lib/money/incomeKinds';
 import type { IncomeKind } from '@/lib/money/incomeKinds';
 import type { MoneyListRow } from '@/materials/dashboard/MoneyList/MoneyList';
+import type { FoundMoneyMember } from '@/modules/members/data/memberSearches';
 import type { Tables } from '@/types/database.types';
 
 export type IncomeRow = Tables<'incomes'>;
