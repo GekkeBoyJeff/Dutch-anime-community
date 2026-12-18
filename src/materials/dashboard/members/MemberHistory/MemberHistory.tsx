@@ -9,7 +9,6 @@ import { classNames } from '@/lib/classNames';
 import { countDaysAgo, formatDate } from '@/lib/formatDates';
 import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
 import Button from '@/materials/basics/Button/Button';
-import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';

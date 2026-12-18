@@ -9,10 +9,10 @@ import type { OwnBadges } from '@/data/me/ownBadges';
 import { classNames } from '@/lib/classNames';
 import { OWN_BADGES_URL } from '@/lib/me/buildOwnUrls';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Stamp from '@/materials/components/Stamp/Stamp';
 import type { StampProps } from '@/materials/components/Stamp/Stamp';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
-import SummaryRow from '@/materials/dashboard/SummaryRow/SummaryRow';
 
 // How the badges show: 'stamps' large from the laptop width up and as the row of small stamps below it (Jij), 'row'
 // the row of small stamps at every width (Start).
@@ -113,12 +113,34 @@ const BadgeStampsContent = ({
 					</div>
 				</div>
 			)}
-			<SummaryRow
-				title={lines.title}
-				sub={lines.sub}
-				url={OWN_BADGES_URL}
-				stamps={items.length > 0 ? smallStamps : EMPTY_STAMPS}
-			/>
+			<div className="badge-stamps-row">
+				<ul
+					className="badge-stamps-small"
+					// The stamps only repeat what the title says ("3 badges"), so a screen reader skips them.
+					aria-hidden="true"
+				>
+					{(items.length > 0 ? smallStamps : EMPTY_STAMPS).map((stamp, index) => (
+						<li
+							// The stamps have no id of their own and keep their order.
+							key={index}
+							className="badge-stamps-small-stamp"
+						>
+							<Stamp
+								{...stamp}
+								size="s"
+							/>
+						</li>
+					))}
+				</ul>
+				<ul className="badge-stamps-total-row">
+					<ListItem
+						title={lines.title}
+						sub={lines.sub}
+						trailingIcon="chevron-right"
+						url={OWN_BADGES_URL}
+					/>
+				</ul>
+			</div>
 		</>
 	);
 };

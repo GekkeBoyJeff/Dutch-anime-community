@@ -5,10 +5,11 @@
 // Use: const tasks = findConTasks(edition, isPhone);
 
 import type { LoadedConEdition } from '@/data/events/conEdition';
+import { buildCountTag } from '@/lib/buildCountTag';
 import { buildEventPageUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
 import { buildStaffDay, countShortBy, findOpenAsk, findRosterGaps } from '@/lib/events/calculateRoster';
 import { countDaysAgo, formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
-import type { ConTask } from '@/materials/dashboard/events/ConTaskList/ConTaskList';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 
 // When someone asked to get out of the roster: "vandaag", "gisteren" or "op 18 november".
 const formatAskedWhen = (createdAt: string): string => {
@@ -27,9 +28,9 @@ const formatAskedWhen = (createdAt: string): string => {
 
 // The requests, then who is later, then the gaps, then the packing. On a phone a request leaves out when it was asked, so the row stays
 // short.
-export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTask[] => {
+export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): KeyedListItem[] => {
 	const eventId = edition.loaded.event.id;
-	const tasks: ConTask[] = [];
+	const tasks: KeyedListItem[] = [];
 
 	for (const request of edition.withdrawals) {
 		const person = edition.staff.find((item) => item.id === request.staff_id);
@@ -41,7 +42,7 @@ export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTa
 			title: `${person?.name ?? 'Iemand'} kan ${formatDate(startsAt, 'weekday')} toch niet`,
 			sub: isPhone ? timeSpan : `${timeSpan} · gevraagd ${formatAskedWhen(request.created_at)}`,
 			url: buildEventPageUrl(eventId, 'rooster'),
-			count: 1,
+			tag: buildCountTag(1),
 		});
 	}
 
@@ -75,7 +76,7 @@ export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTa
 				findOpenAsk(edition, block) && 'gevraagd, wacht op ja',
 			].filter(Boolean).join(' · '),
 			url: buildEventPageUrl(eventId, 'rooster'),
-			count: shortBy,
+			tag: buildCountTag(shortBy),
 		});
 	}
 
@@ -96,7 +97,7 @@ export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTa
 			title: 'Meenemen',
 			sub: `${unpacked.length} dingen nog niet ingepakt`,
 			url: buildPackingUrl(eventId),
-			count: unpacked.length,
+			tag: buildCountTag(unpacked.length),
 		});
 	}
 

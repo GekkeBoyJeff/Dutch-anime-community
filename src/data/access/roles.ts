@@ -16,10 +16,9 @@ import type { InternalRole, RoleKey } from '@/lib/access/internalRoles';
 import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
 import type { ModuleKey, Rank } from '@/lib/dashboardModules';
 import { formatList } from '@/lib/formatList';
-import type { ListItemProps } from '@/materials/basics/ListItem/ListItem';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import type { AuditLogItem } from '@/materials/dashboard/access/AuditLogTable/AuditLogTable';
 import type { RoleHolder } from '@/materials/dashboard/access/InternalRolesPage/InternalRolesPage';
-import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 
 // The ranks from "Lid" to "Oyabun", in the order of RANK_LABELS.
 const RANKS = Object.keys(RANK_LABELS) as Rank[];
@@ -95,7 +94,8 @@ const loadRoles = async () => {
 		loadInternalRoles(),
 		Promise.all(RANKS.map(countRank)),
 	]);
-	const toItem = (role: RoleKey, name: string, count: number): ListItemProps => ({
+	const toItem = (role: RoleKey, name: string, count: number): KeyedListItem => ({
+		key: role,
 		title: name,
 		sub: describeRoleAccess(filterRoleCells(cells, role), isRank(role)),
 		value: formatPeopleCount(count),
@@ -126,7 +126,7 @@ export type LoadedRole = LoadedInternalRoles & {
 	roleCells: AccessCell[];
 	// "3 mensen".
 	countText: string;
-	people: PeopleListItem[];
+	people: KeyedListItem[];
 	lastChange?: AuditLogItem;
 };
 
@@ -164,9 +164,9 @@ const findRolePeople = (role: InternalRole, holders: RoleHolder[]) => {
 
 	return {
 		countText: formatPeopleCount(roleHolders.length),
-		people: roleHolders.slice(0, PEOPLE_SHOWN).map((held): PeopleListItem => ({
+		people: roleHolders.slice(0, PEOPLE_SHOWN).map((held): KeyedListItem => ({
 			key: String(held.memberId),
-			name: held.name,
+			title: held.name,
 			avatar: { src: held.avatarUrl },
 			sub: `${RANK_LABELS[held.rank]} in Discord`,
 		})),
@@ -186,9 +186,9 @@ const loadRole = async (key: string): Promise<LoadedRole | null> => {
 			...roles,
 			roleCells: filterRoleCells(roles.cells, key),
 			countText: rankPeople.countText,
-			people: rankPeople.members.map((member): PeopleListItem => ({
+			people: rankPeople.members.map((member): KeyedListItem => ({
 				key: String(member.id),
-				name: member.name,
+				title: member.name,
 				avatar: { src: member.avatarUrl },
 				sub: describeOtherRoles(member.id, roles.holders),
 			})),

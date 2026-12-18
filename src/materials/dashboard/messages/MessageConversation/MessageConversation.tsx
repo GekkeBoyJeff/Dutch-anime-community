@@ -35,7 +35,7 @@ import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Popover from '@/materials/components/Popover/Popover';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
 import type { AddressFieldSection } from '@/materials/dashboard/AddressField/AddressField';
-import FileList from '@/materials/dashboard/FileList/FileList';
+import FileTiles from '@/materials/dashboard/FileTiles/FileTiles';
 import MailHtml from '@/materials/dashboard/messages/MailHtml/MailHtml';
 import type { MailHtmlProps } from '@/materials/dashboard/messages/MailHtml/MailHtml';
 import MessageComposer from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
@@ -538,9 +538,8 @@ const ConversationMail = ({
 				/>
 			)}
 			{fileCount > 0 && (
-				<FileList
-					variant="tiles"
-					items={(item.attachments ?? []).map((attachment) => ({
+				<FileTiles
+								items={(item.attachments ?? []).map((attachment) => ({
 						key: String(attachment.id),
 						name: attachment.file_name,
 						sub: `${formatFileSize(attachment.size_bytes)} · Openen`,

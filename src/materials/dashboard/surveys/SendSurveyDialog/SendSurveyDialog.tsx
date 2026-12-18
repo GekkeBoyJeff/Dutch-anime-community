@@ -8,7 +8,7 @@ import { describeFillModes } from '@/lib/surveys/fillModes';
 import { describeSurveySize } from '@/lib/surveys/surveyPages';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
 import Icon from '@/materials/basics/Icon/Icon';
-import IconMark from '@/materials/basics/IconMark/IconMark';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
@@ -80,18 +80,16 @@ const SendSurveyDialog = ({
 			size="wide"
 			className="send-survey-dialog"
 		>
-			<p className="send-survey-dialog-summary">
-				<IconMark
-					icon="list"
-					size="s"
-					tone="muted"
-					shape="square"
+			<ul>
+				<ListItem
+					mark={{
+						icon: 'list',
+						tone: 'muted',
+					}}
+					title={title}
+					sub={describeSurveySize(pages)}
 				/>
-				<span className="send-survey-dialog-text">
-					<span className="body">{title}</span>
-					<span className="body is-small">{describeSurveySize(pages)}</span>
-				</span>
-			</p>
+			</ul>
 
 			<div className="send-survey-dialog-part">
 				<p className="send-survey-dialog-label">Een push naar</p>

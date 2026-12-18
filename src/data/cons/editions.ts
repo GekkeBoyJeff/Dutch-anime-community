@@ -3,7 +3,6 @@
 // staff, the scans and the costs are not Cons' to read, so whoever has Cons gets the numbers through
 // convention_edition_numbers(); linking is the event team's (RLS on con_editions).
 
-import type { ConventionEdition } from '@/data/cons/conventions';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatDaysWithMonth } from '@/lib/formatDates';

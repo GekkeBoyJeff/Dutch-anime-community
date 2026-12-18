@@ -6,8 +6,7 @@ import { useState } from 'react';
 import { downloadOwnData } from '@/data/me/account';
 import { useDashboard } from '@/hooks/useDashboard';
 import { notify } from '@/lib/notify';
-import ListItem from '@/materials/basics/ListItem/ListItem';
-import type { ListItemVariant } from '@/materials/basics/ListItem/ListItem';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 
 export type DownloadOwnDataProps = {
@@ -15,15 +14,11 @@ export type DownloadOwnDataProps = {
 	title: string;
 	// One line under the title, about what the file holds. Defaults to none.
 	sub?: string;
-	// How the row looks (see ListItemVariant): 'quiet' in the list of settings on "Jij › Overzicht". Defaults to
-	// 'default'.
-	variant?: ListItemVariant;
 };
 
 const DownloadOwnData = ({
 	title,
 	sub,
-	variant,
 }: DownloadOwnDataProps) => {
 	const { own } = useDashboard();
 	const [isOpen, setIsOpen] = useState(false);
@@ -44,7 +39,6 @@ const DownloadOwnData = ({
 	return (
 		<>
 			<ListItem
-				variant={variant}
 				title={title}
 				sub={sub}
 				icon="download"

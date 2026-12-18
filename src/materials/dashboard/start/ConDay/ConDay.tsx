@@ -19,9 +19,9 @@ import { countDaysBetween, formatDate, formatWeekday } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import ConPracticalRow from '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow';
-import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 import ProgrammeItemDialog from '@/materials/dashboard/events/ProgrammeItemDialog/ProgrammeItemDialog';
 import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import DoneShiftCard from '@/materials/dashboard/start/DoneShiftCard/DoneShiftCard';
@@ -245,7 +245,17 @@ const ConDay = ({
 				<Column span={12}>
 					<Card title="Te regelen vandaag">
 						{tasks.length === 0 && <p className="body is-small">Niets te regelen. Alles staat klaar.</p>}
-						{tasks.length > 0 && <ConTaskList items={tasks} />}
+						{tasks.length > 0 && (
+							<ul>
+								{tasks.map(({ key, ...item }) => (
+									<ListItem
+										key={key}
+										{...item}
+										trailingIcon="chevron-right"
+									/>
+								))}
+							</ul>
+						)}
 					</Card>
 				</Column>
 			)}

@@ -18,10 +18,10 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import FilterMenu from '@/materials/dashboard/FilterMenu/FilterMenu';
 import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import MessageList from '@/materials/dashboard/MessageList/MessageList';
@@ -92,18 +92,16 @@ const InboxSummaryCard = ({
 	action,
 }: InboxSummary) => (
 	<div className="message-inbox-summary">
-		<div className="message-inbox-summary-head">
-			<IconMark
-				icon={icon}
-				size="s"
-				tone="muted"
-				shape="square"
+		<ul>
+			<ListItem
+				mark={{
+					icon,
+					tone: 'muted',
+				}}
+				title={title}
+				sub={text}
 			/>
-			<div className="message-inbox-summary-text">
-				<p className="body is-small message-inbox-summary-title">{title}</p>
-				<p className="body is-caption message-inbox-summary-line">{text}</p>
-			</div>
-		</div>
+		</ul>
 		{action && (
 			<Button
 				{...action}

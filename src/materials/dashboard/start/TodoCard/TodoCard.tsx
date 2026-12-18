@@ -7,13 +7,14 @@ import { useQuery } from '@tanstack/react-query';
 import type { LoadedConEdition } from '@/data/events/conEdition';
 import { paidClaimsQuery } from '@/data/start/start';
 import { useDashboard } from '@/hooks/useDashboard';
+import { buildCountTag } from '@/lib/buildCountTag';
 import { buildPackingUrl } from '@/lib/events/buildEventUrls';
 import { countOwnPacking } from '@/lib/events/countOwnPacking';
 import { formatDate, formatWeekday } from '@/lib/formatDates';
 import { buildOwnClaimUrl } from '@/lib/me/buildOwnUrls';
 import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
-import ListItem from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 
 export type TodoCardProps = {
@@ -37,35 +38,31 @@ const TodoCard = ({ edition }: TodoCardProps) => {
 				<Card
 					variant="inset"
 					title="Te doen"
-					className="todo-card"
 				>
-					{hasPacking && (
-						<ListItem
-							title={`Meenemen voor ${formatWeekday(firstDay).toLowerCase()}`}
-							sub={`${packing.packed} van ${packing.total} klaar`}
-							tag={packing.packed < packing.total
-								? {
-									value: String(packing.total - packing.packed),
-									tone: 'count',
-								}
-								: undefined}
-							url={buildPackingUrl(edition.loaded.event.id)}
-							trailingIcon="chevron-right"
-						/>
-					)}
-					{claims.map((claim) => (
-						<ListItem
-							key={claim.id}
-							title="Declaratie"
-							sub={`${claim.description} van ${formatDate(claim.receipt_date, 'shortDay')} is uitbetaald`}
-							tag={{
-								value: CLAIM_STATUSES.paid.label,
-								tone: CLAIM_STATUSES.paid.tone,
-							}}
-							url={buildOwnClaimUrl(claim.id)}
-							trailingIcon="chevron-right"
-						/>
-					))}
+					<ul>
+						{hasPacking && (
+							<ListItem
+								title={`Meenemen voor ${formatWeekday(firstDay).toLowerCase()}`}
+								sub={`${packing.packed} van ${packing.total} klaar`}
+								tag={buildCountTag(packing.total - packing.packed)}
+								url={buildPackingUrl(edition.loaded.event.id)}
+								trailingIcon="chevron-right"
+							/>
+						)}
+						{claims.map((claim) => (
+							<ListItem
+								key={claim.id}
+								title="Declaratie"
+								sub={`${claim.description} van ${formatDate(claim.receipt_date, 'shortDay')} is uitbetaald`}
+								tag={{
+									value: CLAIM_STATUSES.paid.label,
+									tone: CLAIM_STATUSES.paid.tone,
+								}}
+								url={buildOwnClaimUrl(claim.id)}
+								trailingIcon="chevron-right"
+							/>
+						))}
+					</ul>
 				</Card>
 			)}
 		</QueryContent>

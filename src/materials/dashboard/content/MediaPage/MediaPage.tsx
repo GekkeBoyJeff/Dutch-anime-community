@@ -18,11 +18,11 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import ListItem from '@/materials/basics/ListItem/ListItem';
-import type { ListItemProps } from '@/materials/basics/ListItem/ListItem';
 import Media from '@/materials/basics/Media/Media';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import ListItem from '@/materials/components/ListItem/ListItem';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Field from '@/materials/forms/Field/Field';
@@ -135,7 +135,7 @@ const MediaTiles = ({
 
 type MediaUsesDialogProps = {
 	// The pages and posts that still show the photo, each a link to its editor. Defaults to none: the dialog is closed.
-	items?: ListItemProps[];
+	items?: KeyedListItem[];
 	// Called when it closes.
 	onClose: () => void;
 };
@@ -156,16 +156,15 @@ const MediaUsesDialog = ({
 			title="Nog in gebruik"
 			text={items && `Deze foto staat nog op ${countInWords}. Haal hem daar eerst weg.`}
 		>
-			{items?.map((item) => (
-				<ListItem
-					key={item.url}
-					title={item.title}
-					sub={item.sub}
-					icon={item.icon}
-					url={item.url}
-					trailingIcon="arrow-right"
-				/>
-			))}
+			<ul>
+				{items?.map(({ key, ...item }) => (
+					<ListItem
+						key={key}
+						{...item}
+						trailingIcon="arrow-right"
+					/>
+				))}
+			</ul>
 		</Modal>
 	);
 };
@@ -175,7 +174,7 @@ type MediaDrawerProps = {
 	media?: Tables<'media'>;
 	// The pages and posts that still show it, once "Verwijderen" was refused, in a dialog over the drawer. Defaults to
 	// none.
-	uses?: ListItemProps[];
+	uses?: KeyedListItem[];
 	// The choices of the event field.
 	eventItems: SelectOption[];
 	// Whether the photo can be changed and removed.
@@ -285,7 +284,7 @@ const MediaPage = () => {
 	// The photo open in the drawer, with what is typed into it.
 	const [opened, setOpened] = useState<Tables<'media'>>();
 	// The pages and posts that still show it, once "Verwijderen" was refused.
-	const [uses, setUses] = useState<ListItemProps[]>();
+	const [uses, setUses] = useState<KeyedListItem[]>();
 
 	const handleFiles = (files: File[]) => upload.mutate({
 		files,

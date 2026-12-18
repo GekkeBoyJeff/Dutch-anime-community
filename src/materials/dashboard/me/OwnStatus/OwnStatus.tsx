@@ -12,8 +12,8 @@ import { OWN_CARD_URL } from '@/lib/me/buildOwnUrls';
 import { getStandingTag } from '@/lib/members/getStanding';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
-import SummaryRow from '@/materials/dashboard/SummaryRow/SummaryRow';
 
 // The line under the status: no warns, until when the last warn counts, or since when the member is banned.
 const formatStatusLine = (own: OwnCard): string => {
@@ -60,15 +60,19 @@ const OwnStatus = () => {
 					<Card
 						variant="inset"
 						title="Je status"
-						className="own-status"
 					>
-						<SummaryRow
-							title={status.value}
-							sub={`${formatStatusLine(card)} · ${isFine ? 'Huisregels' : 'Waarom'}`}
-							url={isFine ? '/regels/' : OWN_CARD_URL}
-							icon={icon}
-							tone={isFine ? 'green' : 'default'}
-						/>
+						<ul>
+							<ListItem
+								mark={{
+									icon,
+									tone: isFine ? 'green' : 'default',
+								}}
+								title={status.value}
+								sub={`${formatStatusLine(card)} · ${isFine ? 'Huisregels' : 'Waarom'}`}
+								trailingIcon="chevron-right"
+								url={isFine ? '/regels/' : OWN_CARD_URL}
+							/>
+						</ul>
 					</Card>
 				);
 			}}

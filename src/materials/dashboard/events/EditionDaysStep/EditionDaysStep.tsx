@@ -14,9 +14,8 @@ import { formatDate, formatTimeOfDay, getDutchDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import { countBlocksInDay } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
 import type { ConDayDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
@@ -176,6 +175,8 @@ const EditionDaysStep = ({
 	const pickedDays = [...new Set([firstDay, lastDay])].filter((day) => day !== undefined);
 
 	const formatBlocks = (day: ConDayDraft): string => formatBlockCount(countBlocksInDay(day, blockMinutes));
+	// The line under a day: how many blocks it has, and the day it ends on when it runs into the night.
+	const describeDay = (day: ConDayDraft): string => (isOpenIntoNight(day) ? `${formatBlocks(day)}, tot ${formatNextWeekday(day.day)}` : formatBlocks(day));
 
 	return (
 		<>
@@ -227,49 +228,41 @@ const EditionDaysStep = ({
 								</p>
 							</Card>
 						)}
-						{items.map((item) => {
-							const blocks = formatBlocks(item);
-							const sub = isOpenIntoNight(item) ? `${blocks}, tot ${formatNextWeekday(item.day)}` : blocks;
-
-							if (isPhone) {
-								return (
-									<Interactive
+						{isPhone && items.length > 0 && (
+							<ul className="edition-days-step-list">
+								{items.map((item) => (
+									<ListItem
 										key={item.day}
-										className="edition-days-step-day"
+										title={formatShortDayName(item.day)}
+										sub={describeDay(item)}
+										value={`${formatTimeOfDay(item.opensAt)} – ${formatTimeOfDay(item.closesAt)}`}
+										trailingIcon="chevron-right"
 										onClick={() => setOpenDate(item.day)}
-									>
-										<span className="edition-days-step-name">
-											<span className="body is-small edition-days-step-title">{formatShortDayName(item.day)}</span>
-											<span className="body is-caption edition-days-step-note">{sub}</span>
-										</span>
-										<span className="body is-small">{`${formatTimeOfDay(item.opensAt)} – ${formatTimeOfDay(item.closesAt)}`}</span>
-										<Icon name="chevron-right" />
-									</Interactive>
-								);
-							}
-
-							return (
-								<div
-									key={item.day}
-									className="edition-days-step-day"
-								>
-									<span className="edition-days-step-name">
-										<span className="body is-small edition-days-step-title">{formatShortDayName(item.day)}</span>
-										<span className="body is-caption edition-days-step-note">{sub}</span>
-									</span>
-									<DayHours
-										item={item}
-										onChange={onItemChange}
 									/>
-									<Button
-										variant="text"
-										icon="close"
-										ariaLabel={`${formatShortDayName(item.day)} weghalen`}
-										onClick={() => onRemove(item)}
-									/>
-								</div>
-							);
-						})}
+								))}
+							</ul>
+						)}
+						{!isPhone && items.map((item) => (
+							<div
+								key={item.day}
+								className="edition-days-step-day"
+							>
+								<span className="edition-days-step-name">
+									<span className="body is-small edition-days-step-title">{formatShortDayName(item.day)}</span>
+									<span className="body is-caption edition-days-step-note">{describeDay(item)}</span>
+								</span>
+								<DayHours
+									item={item}
+									onChange={onItemChange}
+								/>
+								<Button
+									variant="text"
+									icon="close"
+									ariaLabel={`${formatShortDayName(item.day)} weghalen`}
+									onClick={() => onRemove(item)}
+								/>
+							</div>
+						))}
 						{items.length > 0 && (
 							<p className="body is-caption edition-days-step-note">
 								{items.some(isOpenIntoNight)

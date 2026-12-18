@@ -150,49 +150,6 @@
 		.page-editor-left {
 			gap: spacing(l);
 			padding: spacing(l) spacing(m);
-
-			.page-editor-more {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(xs);
-
-				.page-editor-more-row {
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					gap: spacing(m);
-					padding: spacing(s);
-					border-radius: $rounded-s;
-					color: $color;
-					text-align: start;
-
-					@include interactive {
-						background-color: $hover;
-					}
-
-					@include bp(desktop) {
-						&.is-hidden {
-							display: none;
-						}
-					}
-
-					.page-editor-more-text {
-						display: flex;
-						flex: 1;
-						flex-direction: column;
-						min-inline-size: 0;
-
-						.body.is-small {
-							color: $color-secondary;
-						}
-					}
-
-					> .icon {
-						margin-inline-start: auto;
-						color: $color-tertiary;
-					}
-				}
-			}
 		}
 
 		.page-editor-middle {

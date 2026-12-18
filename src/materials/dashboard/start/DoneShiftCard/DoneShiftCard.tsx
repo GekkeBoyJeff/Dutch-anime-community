@@ -8,7 +8,7 @@ import { buildStaffDay } from '@/lib/events/calculateRoster';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { formatTimeOfDay, formatWeekday } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/members/getFirstName';
-import ListItem from '@/materials/basics/ListItem/ListItem';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import ShiftCard from '@/materials/dashboard/start/ShiftCard/ShiftCard';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
@@ -64,20 +64,21 @@ const TonightList = ({
 }: TonightListProps) => (
 	<div className="done-shift-card-list">
 		<p className="body is-small done-shift-card-title">Neem vannacht mee</p>
-		{items.map((item) => {
-			const owner = edition.staff.find((person) => person.id === item.staff_id);
-			const back = `${formatWeekday(nextDay).toLowerCase()} ${formatTimeOfDay(nextDay.opensAt)} terug`;
+		<ul>
+			{items.map((item) => {
+				const owner = edition.staff.find((person) => person.id === item.staff_id);
+				const back = `${formatWeekday(nextDay).toLowerCase()} ${formatTimeOfDay(nextDay.opensAt)} terug`;
 
-			return (
-				<ListItem
-					key={item.id}
-					variant="quiet"
-					icon="box"
-					title={item.name}
-					sub={[owner && !owner.isMe && `Van ${getFirstName(owner.name)}`, back].filter(Boolean).join(' · ')}
-				/>
-			);
-		})}
+				return (
+					<ListItem
+						key={item.id}
+						icon="box"
+						title={item.name}
+						sub={[owner && !owner.isMe && `Van ${getFirstName(owner.name)}`, back].filter(Boolean).join(' · ')}
+					/>
+				);
+			})}
+		</ul>
 	</div>
 );
 

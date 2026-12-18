@@ -11,7 +11,7 @@ import type { ListedConvention } from '@/data/cons/conventions';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { matchesSearch } from '@/lib/matchesSearch';
-import ListItem from '@/materials/basics/ListItem/ListItem';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import ConventionDialog from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import type { ConventionDraft } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
 import Hint from '@/materials/dashboard/Hint/Hint';
@@ -91,12 +91,14 @@ const ConventionChoices = ({
 				/>
 			)}
 			{onCreate && (
-				<ListItem
-					title="Nieuwe conventie"
-					sub="Een con waar DAC nog niet heen ging"
-					icon="plus"
-					onClick={onCreate}
-				/>
+				<ul>
+					<ListItem
+						title="Nieuwe conventie"
+						sub="Een con waar DAC nog niet heen ging"
+						mark={{ icon: 'plus' }}
+						onClick={onCreate}
+					/>
+				</ul>
 			)}
 			{matching.length === 0 && items.length > 0 && (
 				<Hint text="Geen conventie gevonden met die naam of plek." />

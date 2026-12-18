@@ -13,12 +13,9 @@ import { buildOwnClaimUrl, NEW_CLAIM_URL } from '@/lib/me/buildOwnUrls';
 import { getMeHeader } from '@/lib/me/getMeHeader';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
-import IconMark from '@/materials/basics/IconMark/IconMark';
-import Interactive from '@/materials/basics/Interactive/Interactive';
-import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 
@@ -75,31 +72,23 @@ const OwnClaimsPage = () => {
 						>
 							{loaded.items.length > 0 && (
 								<Card variant="outline">
-									<ul className="own-claims-list">
+									<ul>
 										{loaded.items.map((claim) => (
-											<li
+											<ListItem
 												key={claim.id}
-												className="own-claims-row"
-											>
-												<Interactive url={buildOwnClaimUrl(claim.id)}>
-													<IconMark
-														icon="file"
-														tone="muted"
-														shape="square"
-													/>
-													<span className="own-claims-text">
-														<span className="body">{claim.description}</span>
-														<span className="body is-caption own-claims-sub">
-															{claim.eventName}
-														</span>
-													</span>
-													<Tag
-														value={claim.status.label}
-														tone={claim.status.tone}
-														isPill
-													/>
-												</Interactive>
-											</li>
+												mark={{
+													icon: 'file',
+													tone: 'muted',
+												}}
+												title={claim.description}
+												sub={claim.eventName}
+												tag={{
+													value: claim.status.label,
+													tone: claim.status.tone,
+													isPill: true,
+												}}
+												url={buildOwnClaimUrl(claim.id)}
+											/>
 										))}
 									</ul>
 								</Card>

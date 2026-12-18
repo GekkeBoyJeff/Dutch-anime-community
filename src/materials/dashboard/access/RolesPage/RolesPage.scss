@@ -15,14 +15,6 @@
 				color: $color-tertiary;
 			}
 		}
-
-		.roles-list {
-			.roles-list-row {
-				& + .roles-list-row {
-					border-block-start: $line solid $border;
-				}
-			}
-		}
 	}
 
 	.roles-note {

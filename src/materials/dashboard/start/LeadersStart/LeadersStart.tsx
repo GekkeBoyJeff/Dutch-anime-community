@@ -22,14 +22,13 @@ import { CLAIM_STATUSES } from '@/lib/money/claimStatuses';
 import { buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import ListItem from '@/materials/basics/ListItem/ListItem';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import AnswerBars from '@/materials/dashboard/AnswerBars/AnswerBars';
 import type { AnswerBar } from '@/materials/dashboard/AnswerBars/AnswerBars';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 import type { UpcomingShift } from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
 
@@ -58,32 +57,33 @@ const QuickLinksCard = ({
 	<Card
 		variant="inset"
 		title="Snel naar"
-		className="leaders-start-list"
 	>
-		<ListItem
-			title="Een lid zoeken"
-			sub="Op naam of Discord-naam"
-			value="⌘K"
-			trailingIcon="chevron-right"
-			onClick={onSearchMember}
-		/>
-		{canPlanEvent && (
+		<ul>
 			<ListItem
-				title="Nieuw evenement"
-				sub="Meetup of online"
+				title="Een lid zoeken"
+				sub="Op naam of Discord-naam"
+				value="⌘K"
 				trailingIcon="chevron-right"
-				url={PLAN_EVENT_URL}
+				onClick={onSearchMember}
 			/>
-		)}
-		{!canPlanEvent && (
-			<ListItem
-				title="Leden"
-				sub="Iedereen bij DAC"
-				value={NUMBER_FORMAT.format(memberCount)}
-				trailingIcon="chevron-right"
-				url={MEMBERS_URL}
-			/>
-		)}
+			{canPlanEvent && (
+				<ListItem
+					title="Nieuw evenement"
+					sub="Meetup of online"
+					trailingIcon="chevron-right"
+					url={PLAN_EVENT_URL}
+				/>
+			)}
+			{!canPlanEvent && (
+				<ListItem
+					title="Leden"
+					sub="Iedereen bij DAC"
+					value={NUMBER_FORMAT.format(memberCount)}
+					trailingIcon="chevron-right"
+					url={MEMBERS_URL}
+				/>
+			)}
+		</ul>
 	</Card>
 );
 
@@ -121,39 +121,40 @@ const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
 			value: 'Jij',
 			url: OWN_CLAIMS_URL,
 		}}
-		className="leaders-start-list"
 	>
-		{items.length === 0 && <p className="body is-small leaders-start-empty">Niets dat op je wacht.</p>}
-		{items.map((thing) => {
-			if (thing.kind === 'claim') {
-				const status = CLAIM_STATUSES[thing.claim.status];
+		{items.length === 0 && <p className="body is-small leaders-start-note">Niets dat op je wacht.</p>}
+		<ul>
+			{items.map((thing) => {
+				if (thing.kind === 'claim') {
+					const status = CLAIM_STATUSES[thing.claim.status];
+
+					return (
+						<ListItem
+							key={`claim-${thing.claim.id}`}
+							title={thing.claim.description}
+							sub={`Declaratie · ${formatEuros(thing.claim.amount_cents)}`}
+							tag={{
+								value: status.label,
+								tone: status.tone,
+							}}
+							trailingIcon="chevron-right"
+							url={OWN_CLAIMS_URL}
+						/>
+					);
+				}
 
 				return (
 					<ListItem
-						key={`claim-${thing.claim.id}`}
-						title={thing.claim.description}
-						sub={`Declaratie · ${formatEuros(thing.claim.amount_cents)}`}
-						tag={{
-							value: status.label,
-							tone: status.tone,
-						}}
+						key={`host-${thing.event.event.id}`}
+						title={thing.event.event.name}
+						sub={`Jij bent host · ${formatDate(thing.event.startsAt, 'weekday')} ${thing.time}`}
+						tag={buildHostTag(thing.event)}
 						trailingIcon="chevron-right"
-						url={OWN_CLAIMS_URL}
+						url={buildEventPageUrl(thing.event.event.id)}
 					/>
 				);
-			}
-
-			return (
-				<ListItem
-					key={`host-${thing.event.event.id}`}
-					title={thing.event.event.name}
-					sub={`Jij bent host · ${formatDate(thing.event.startsAt, 'weekday')} ${thing.time}`}
-					tag={buildHostTag(thing.event)}
-					trailingIcon="chevron-right"
-					url={buildEventPageUrl(thing.event.event.id)}
-				/>
-			);
-		})}
+			})}
+		</ul>
 	</Card>
 );
 
@@ -287,19 +288,20 @@ const NewMessagesCard = ({ items }: NewMessagesCardProps) => (
 			value: 'Berichten',
 			url: FORMS_URL,
 		}}
-		className="leaders-start-list"
 	>
-		{items.length === 0 && <p className="body is-small leaders-start-empty">Geen nieuwe berichten.</p>}
-		{items.slice(0, LIST_LENGTH).map((form) => (
-			<ListItem
-				key={form.id}
-				title={form.message}
-				sub={`${TOPICS.find((topic) => topic.value === form.topic)?.label ?? ''} · ${form.name}`}
-				value={formatWhen(form.created_at, 'time')}
-				trailingIcon="chevron-right"
-				url={`${FORMS_URL}?id=${form.id}`}
-			/>
-		))}
+		{items.length === 0 && <p className="body is-small leaders-start-note">Geen nieuwe berichten.</p>}
+		<ul>
+			{items.slice(0, LIST_LENGTH).map((form) => (
+				<ListItem
+					key={form.id}
+					title={form.message}
+					sub={`${TOPICS.find((topic) => topic.value === form.topic)?.label ?? ''} · ${form.name}`}
+					value={formatWhen(form.created_at, 'time')}
+					trailingIcon="chevron-right"
+					url={`${FORMS_URL}?id=${form.id}`}
+				/>
+			))}
+		</ul>
 	</Card>
 );
 
@@ -328,19 +330,21 @@ const ClaimsToPayCard = ({ items }: ClaimsToPayCardProps) => (
 	>
 		{items.length === 0 && <p className="body is-small leaders-start-note">Er wacht niets op betaling.</p>}
 		{items.length > 0 && (
-			<PeopleList
-				items={items.slice(0, LIST_LENGTH).map(({ claim, person, group }) => ({
-					key: String(claim.id),
-					avatar: {
-						src: person?.avatarUrl,
-						name: person?.name,
-					},
-					name: person?.name ?? 'Onbekend',
-					sub: `${claim.description} · ${group}`,
-					value: formatEuros(claim.amount_cents),
-					url: CLAIMS_URL,
-				}))}
-			/>
+			<ul>
+				{items.slice(0, LIST_LENGTH).map(({ claim, person, group }) => (
+					<ListItem
+						key={claim.id}
+						avatar={{
+							src: person?.avatarUrl,
+							name: person?.name,
+						}}
+						title={person?.name ?? 'Onbekend'}
+						sub={`${claim.description} · ${group}`}
+						value={formatEuros(claim.amount_cents)}
+						url={CLAIMS_URL}
+					/>
+				))}
+			</ul>
 		)}
 	</Card>
 );

@@ -36,12 +36,12 @@ import Title from '@/materials/basics/Title/Title';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
+import ListItem from '@/materials/components/ListItem/ListItem';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import MemberCard from '@/materials/components/MemberCard/MemberCard';
 import type { MemberCardRank } from '@/materials/components/MemberCard/MemberCard';
 import CameraScreen from '@/materials/dashboard/CameraScreen/CameraScreen';
 import ScanVisitorDialog from '@/materials/dashboard/events/ScanVisitorDialog/ScanVisitorDialog';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
-import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Viewfinder from '@/materials/dashboard/Viewfinder/Viewfinder';
 import type { ViewfinderTone } from '@/materials/dashboard/Viewfinder/Viewfinder';
@@ -451,11 +451,11 @@ const TodayList = ({
 	const emptyText = query.trim() ? 'Niemand gevonden.' : 'Nog niemand gescand vandaag.';
 
 	// A visitor's row: "+1", or on the newest, which stands out, "Ongedaan".
-	const toRow = (scan: EventScan): PeopleListItem => {
+	const toRow = (scan: EventScan): KeyedListItem => {
 		const row = {
 			key: String(scan.member_id),
 			avatar: { src: scan.photo_url ?? undefined },
-			name: scan.name,
+			title: scan.name,
 			sub: scan.handle ? `@${scan.handle} · ${formatDate(scan.scanned_at, 'time')}` : formatDate(scan.scanned_at, 'time'),
 		};
 
@@ -499,7 +499,17 @@ const TodayList = ({
 				aria-label="Zoek een bezoeker van vandaag"
 				onChange={(change) => onQueryChange(change.target.value)}
 			/>
-			{foundScans.length > 0 ? <PeopleList items={foundScans.map(toRow)} /> : <p className="body is-small badge-scan-today-empty">{emptyText}</p>}
+			{foundScans.length > 0 && (
+				<ul>
+					{foundScans.map(toRow).map(({ key, ...item }) => (
+						<ListItem
+							key={key}
+							{...item}
+						/>
+					))}
+				</ul>
+			)}
+			{foundScans.length === 0 && <p className="body is-small badge-scan-today-empty">{emptyText}</p>}
 		</>
 	);
 };

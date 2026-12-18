@@ -1,18 +1,4 @@
 .leaders-start {
-	.leaders-start-list {
-		--card-padding: 0;
-		--card-content-gap: 0;
-
-		.list-item + .list-item {
-			box-shadow: inset 0 $line 0 $border;
-		}
-
-		.leaders-start-empty {
-			padding: spacing(m) spacing(l);
-			color: $color-secondary;
-		}
-	}
-
 	.leaders-start-note {
 		color: $color-secondary;
 	}

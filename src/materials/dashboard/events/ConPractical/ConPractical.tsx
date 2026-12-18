@@ -20,9 +20,9 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import ConventionPractical from '@/materials/dashboard/cons/ConventionPractical/ConventionPractical';
 import FileList from '@/materials/dashboard/FileList/FileList';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 
 export type ConPracticalProps = {
@@ -130,16 +130,13 @@ const ConPracticalContent = ({
 								variant={isPhone ? 'inset' : 'outline'}
 								title="Vragen over de con"
 							>
-								<PeopleList
-									items={[
-										{
-											key: 'contact',
-											avatar: { src: contact.avatarUrl },
-											name: contact.name,
-											sub: 'Regelt het contact met de con; vraag het in Discord',
-										},
-									]}
-								/>
+								<ul>
+									<ListItem
+										avatar={{ src: contact.avatarUrl }}
+										title={contact.name}
+										sub="Regelt het contact met de con; vraag het in Discord"
+									/>
+								</ul>
 							</Card>
 						</Column>
 					)}

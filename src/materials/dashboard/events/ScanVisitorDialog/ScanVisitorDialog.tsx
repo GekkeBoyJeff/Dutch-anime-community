@@ -10,8 +10,8 @@ import { visitorSearchQuery } from '@/data/members/memberSearches';
 import { useMemberSearch } from '@/hooks/members/useMemberSearch';
 import { formatDate } from '@/lib/formatDates';
 import InlineError from '@/materials/components/InlineError/InlineError';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
@@ -57,7 +57,7 @@ const ScanVisitorDialog = ({
 		return {
 			key: String(visitor.memberId),
 			avatar: { src: visitor.photoUrl },
-			name: visitor.name,
+			title: visitor.name,
 			sub: `@${visitor.handle}`,
 			tag: counted
 				? {
@@ -97,7 +97,16 @@ const ScanVisitorDialog = ({
 					onRetry={search.retry}
 				/>
 			)}
-			{visitors.length > 0 && <PeopleList items={visitors} />}
+			{visitors.length > 0 && (
+				<ul>
+					{visitors.map(({ key, ...item }) => (
+						<ListItem
+							key={key}
+							{...item}
+						/>
+					))}
+				</ul>
+			)}
 			{search.status === 'none' && <p className="body is-small">Niemand gevonden.</p>}
 		</Modal>
 	);

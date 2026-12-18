@@ -98,33 +98,6 @@
 			padding: spacing(m);
 			border-radius: $rounded-s;
 			background-color: $card;
-
-			.message-inbox-summary-head {
-				display: flex;
-				align-items: center;
-				gap: spacing(m);
-
-				.icon-mark {
-					--icon-mark-background: #{$background};
-				}
-
-				.message-inbox-summary-text {
-					display: flex;
-					flex-direction: column;
-					min-inline-size: 0;
-					overflow-wrap: anywhere;
-
-					.message-inbox-summary-title {
-						@include type-size(body);
-						font-weight: $weight-semibold;
-					}
-
-					.message-inbox-summary-line {
-						color: $color-tertiary;
-						font-weight: $weight-regular;
-					}
-				}
-			}
 		}
 
 		.message-inbox-caption {

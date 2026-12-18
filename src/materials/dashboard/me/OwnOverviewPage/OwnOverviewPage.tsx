@@ -21,10 +21,10 @@ import { getStandingTag } from '@/lib/members/getStanding';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import ListItem from '@/materials/basics/ListItem/ListItem';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
@@ -161,39 +161,22 @@ const OwnSettingsCard = () => {
 		<Card
 			variant="inset"
 			ariaLabel="Instellingen"
-			className="own-overview-settings"
 		>
-			<ul className="own-overview-settings-list">
-				<li className="own-overview-settings-row">
-					<ListItem
-						variant="quiet"
-						title="Meldingen"
-						value={isPushOn ? 'Push aan' : 'Push uit'}
-						icon="bell"
-						trailingIcon="chevron-right"
-						url={NOTIFICATION_SETTINGS_URL}
-					/>
-				</li>
-				<li className="own-overview-settings-row">
-					<DownloadOwnData
-						variant="quiet"
-						title="Download je gegevens"
-					/>
-				</li>
-				<li className="own-overview-settings-row">
-					<ListItem
-						variant="quiet"
-						title="Uitloggen"
-						icon="logout"
-						onClick={handleSignOut}
-					/>
-				</li>
-				<li className="own-overview-settings-row">
-					<DeleteAccount
-						variant="quiet"
-						title="Account verwijderen"
-					/>
-				</li>
+			<ul>
+				<ListItem
+					icon="bell"
+					title="Meldingen"
+					value={isPushOn ? 'Push aan' : 'Push uit'}
+					trailingIcon="chevron-right"
+					url={NOTIFICATION_SETTINGS_URL}
+				/>
+				<DownloadOwnData title="Download je gegevens" />
+				<ListItem
+					icon="logout"
+					title="Uitloggen"
+					onClick={handleSignOut}
+				/>
+				<DeleteAccount title="Account verwijderen" />
 			</ul>
 		</Card>
 	);

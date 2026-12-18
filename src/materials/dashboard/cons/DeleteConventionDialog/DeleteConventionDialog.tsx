@@ -6,7 +6,6 @@
 import { useState } from 'react';
 
 import type { LoadedConvention } from '@/data/cons/conventions';
-import { classNames } from '@/lib/classNames';
 import { formatList } from '@/lib/formatList';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';

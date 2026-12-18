@@ -25,9 +25,9 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Divider from '@/materials/basics/Divider/Divider';
-import ListItem from '@/materials/basics/ListItem/ListItem';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import ConventionPicker from '@/materials/dashboard/cons/ConventionPicker/ConventionPicker';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -268,11 +268,13 @@ const EventKindSection = ({
 				element="h2"
 			/>
 			{isExisting && (
-				<ListItem
-					title={EVENT_KIND_LABELS[draft.kind]}
-					sub="Ligt vast nadat het evenement gemaakt is. Iets anders nodig? Maak een nieuw evenement."
-					icon="lock"
-				/>
+				<ul>
+					<ListItem
+						title={EVENT_KIND_LABELS[draft.kind]}
+						sub="Ligt vast nadat het evenement gemaakt is. Iets anders nodig? Maak een nieuw evenement."
+						mark={{ icon: 'lock' }}
+					/>
+				</ul>
 			)}
 			{!isExisting && (
 				<RadioGroup

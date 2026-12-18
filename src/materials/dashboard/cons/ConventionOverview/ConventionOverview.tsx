@@ -28,12 +28,12 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
+import ListItem from '@/materials/components/ListItem/ListItem';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import ConventionAgreements from '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements';
 import { buildContactKeeperItem } from '@/materials/dashboard/cons/ConventionContacts/ConventionContacts';
 import { buildConventionDocumentItem } from '@/materials/dashboard/cons/ConventionDocuments/ConventionDocuments';
 import FileList from '@/materials/dashboard/FileList/FileList';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
-import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 
 export type ConventionOverviewProps = {
 	// The convention with its editions, the people around it and what was agreed, as its page loaded it.
@@ -112,7 +112,7 @@ const buildEditionNumbers = (edition: ConventionEdition): Fact[] => {
 
 // The row of someone at the con: it opens their contact over the "Overzicht", with a round button to mail and one to
 // call them for the ways they can be reached.
-const buildPersonItem = (person: ConventionContact, conventionId: number): PeopleListItem => {
+const buildPersonItem = (person: ConventionContact, conventionId: number): KeyedListItem => {
 	const actions: ButtonProps[] = [];
 
 	if (person.email) {
@@ -138,7 +138,7 @@ const buildPersonItem = (person: ConventionContact, conventionId: number): Peopl
 	return {
 		key: String(person.id),
 		avatar: { name: person.name },
-		name: person.name,
+		title: person.name,
 		sub: [person.role, person.organisation].filter(Boolean).join(' · '),
 		url: buildConventionContactUrl(conventionId, person.id, 'overzicht'),
 		actions,
@@ -208,7 +208,16 @@ const PeopleCard = ({
 				}
 				: undefined}
 		>
-			{people.length > 0 && <PeopleList items={people.map((person) => buildPersonItem(person, conventionId))} />}
+			{people.length > 0 && (
+				<ul>
+					{people.map((person) => buildPersonItem(person, conventionId)).map(({ key, ...item }) => (
+						<ListItem
+							key={key}
+							{...item}
+						/>
+					))}
+				</ul>
+			)}
 			{people.length === 0 && <p className="body is-small">Nog geen contacten bij de con.</p>}
 		</Card>
 	);
@@ -393,7 +402,11 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 						variant="plain"
 						title="Bij DAC"
 					>
-						{contact && <PeopleList items={[buildContactKeeperItem(contact)]} />}
+						{contact && (
+							<ul>
+								<ListItem {...buildContactKeeperItem(contact)} />
+							</ul>
+						)}
 						{!contact && <p className="body is-small">Nog niemand.</p>}
 					</Card>
 					{canEdit && (
@@ -434,7 +447,11 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 								url: buildConventionUrl(conventionId, 'mail'),
 							}}
 						>
-							{latestMail && <PeopleList items={[latestMail]} />}
+							{latestMail && (
+								<ul>
+									<ListItem {...latestMail} />
+								</ul>
+							)}
 							{!latestMail && <p className="body is-small">Nog geen mail.</p>}
 						</Card>
 					)}

@@ -13,6 +13,7 @@ const meta: Meta<typeof DownloadOwnData> = {
 	title: 'Dashboard/Me/DownloadOwnData',
 	component: DownloadOwnData,
 	parameters: {
+		list: true,
 		layout: 'padded',
 		dashboard: true,
 		msw: [

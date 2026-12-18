@@ -39,18 +39,5 @@
 				border-block-start: $line solid $border;
 			}
 		}
-
-		.own-overview-settings {
-			--card-padding: 0;
-			--card-content-gap: 0;
-
-			.own-overview-settings-list {
-				.own-overview-settings-row {
-					& + .own-overview-settings-row {
-						border-block-start: $line solid $border;
-					}
-				}
-			}
-		}
 	}
 }

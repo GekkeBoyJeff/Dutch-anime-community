@@ -11,7 +11,6 @@ import type { KeyboardEvent } from 'react';
 
 import { useHotkey } from '@/hooks/useHotkey';
 import { useOverlay } from '@/hooks/useOverlay';
-import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';

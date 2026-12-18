@@ -35,7 +35,7 @@ import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import AddressField from '@/materials/dashboard/AddressField/AddressField';
 import type { AddressChoice, AddressFieldSection, AddressFieldTaken } from '@/materials/dashboard/AddressField/AddressField';
-import FileList from '@/materials/dashboard/FileList/FileList';
+import FileTiles from '@/materials/dashboard/FileTiles/FileTiles';
 import MailBanner from '@/materials/dashboard/messages/MailBanner/MailBanner';
 import RichTextField from '@/materials/forms/RichTextField/RichTextField';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -147,8 +147,7 @@ const ComposerFiles = ({
 	files,
 	onRemove,
 }: ComposerFilesProps) => (
-	<FileList
-		variant="tiles"
+	<FileTiles
 		items={files.map((file, index) => ({
 			key: `${index}-${file.name}`,
 			name: file.name,

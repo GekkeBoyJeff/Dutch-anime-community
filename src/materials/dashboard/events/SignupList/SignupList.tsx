@@ -8,10 +8,10 @@ import { formatDate } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
-import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 import type { Enums } from '@/types/database.types';
 
 // One person on the list, with what event_people gives about them.
@@ -76,20 +76,20 @@ const WaitingListCard = ({
 	offered,
 	waiting,
 }: WaitingListCardProps) => {
-	const offeredPeople: PeopleListItem[] = offered.map((person) => ({
+	const offeredPeople: KeyedListItem[] = offered.map((person) => ({
 		key: String(person.id),
 		avatar: { src: person.avatarUrl },
-		name: person.name,
+		title: person.name,
 		tag: {
 			value: 'Plek aangeboden',
 			tone: 'good',
 			isPill: true,
 		},
 	}));
-	const waitingPeople: PeopleListItem[] = waiting.map((person, index) => ({
+	const waitingPeople: KeyedListItem[] = waiting.map((person, index) => ({
 		key: String(person.id),
 		avatar: { src: person.avatarUrl },
-		name: person.name,
+		title: person.name,
 		tag: {
 			value: `Plek ${index + 1}`,
 			tone: 'yellow',
@@ -106,7 +106,14 @@ const WaitingListCard = ({
 
 			{(waiting.length > 0 || offered.length > 0) && (
 				<>
-					<PeopleList items={[...offeredPeople, ...waitingPeople]} />
+					<ul>
+						{[...offeredPeople, ...waitingPeople].map(({ key, ...item }) => (
+							<ListItem
+								key={key}
+								{...item}
+							/>
+						))}
+					</ul>
 					{waiting[0] && (
 						<p className="body is-small">{`Komt er een plek vrij, dan krijgt ${waiting[0].name} 24 uur om hem te nemen.`}</p>
 					)}

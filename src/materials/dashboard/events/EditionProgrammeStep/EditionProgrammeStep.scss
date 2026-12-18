@@ -53,49 +53,9 @@
 		}
 
 		.edition-programme-step-list {
-			padding-inline: spacing(l) spacing(s);
+			padding: spacing(m) spacing(l);
 			border-radius: $rounded-s;
 			background-color: $card;
-
-			.edition-programme-step-line {
-				display: flex;
-				align-items: center;
-				gap: spacing(m);
-				min-block-size: 3.75rem;
-				padding-block: spacing(s);
-
-				&:not(:last-child) {
-					border-block-end: $line solid $border;
-				}
-
-				.edition-programme-step-times {
-					display: flex;
-					flex: none;
-					flex-direction: column;
-					inline-size: 3.5rem;
-					font-variant-numeric: tabular-nums;
-				}
-
-				.edition-programme-step-text {
-					display: flex;
-					flex: 1;
-					flex-direction: column;
-					min-inline-size: 0;
-				}
-
-				&.is-fixed {
-					padding-inline-end: spacing(m);
-					color: $color-tertiary;
-
-					.edition-programme-step-title {
-						font-weight: $weight-regular;
-					}
-
-					.edition-programme-step-note {
-						color: $color-tertiary;
-					}
-				}
-			}
 		}
 
 		.edition-programme-step-form {

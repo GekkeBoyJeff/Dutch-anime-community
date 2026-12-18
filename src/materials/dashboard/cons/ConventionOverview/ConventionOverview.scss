@@ -28,7 +28,7 @@
 			}
 		}
 
-		&.is-inset {
+		&.is-inset:has(.fact-list) {
 			--card-padding: #{spacing(xs)} #{spacing(l)};
 		}
 	}

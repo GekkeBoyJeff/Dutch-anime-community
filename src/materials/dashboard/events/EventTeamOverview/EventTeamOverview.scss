@@ -1,25 +1,2 @@
 .event-team-overview {
-	.event-team-overview-shared {
-		display: flex;
-		align-items: center;
-		gap: spacing(m);
-
-		.event-team-overview-shared-text {
-			display: flex;
-			flex: 1;
-			flex-direction: column;
-			min-inline-size: 0;
-
-			.event-team-overview-shared-sub {
-				overflow: hidden;
-				color: $color-secondary;
-				text-overflow: ellipsis;
-				white-space: nowrap;
-			}
-
-			.event-team-overview-shared-title {
-				font-weight: $weight-medium;
-			}
-		}
-	}
 }

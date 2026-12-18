@@ -26,6 +26,7 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import type { AuditLogItem } from '@/materials/dashboard/access/AuditLogTable/AuditLogTable';
 import SaveAccessDialog from '@/materials/dashboard/access/SaveAccessDialog/SaveAccessDialog';
@@ -34,7 +35,6 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 
@@ -101,7 +101,14 @@ const RolePeopleCard = ({ role }: RolePeopleCardProps) => (
 		note={role.countText}
 	>
 		{role.people.length === 0 && <p className="body is-small role-empty">Nog niemand heeft deze rol.</p>}
-		<PeopleList items={role.people} />
+		<ul>
+			{role.people.map(({ key, ...item }) => (
+				<ListItem
+					key={key}
+					{...item}
+				/>
+			))}
+		</ul>
 		<Hint
 			icon={role.isRank ? 'discord' : 'id-card'}
 			text={role.isRank ? `Wie ${role.name} is, komt uit Discord.` : `Wie ${role.name} is, geef je onder Interne rollen.`}
@@ -126,16 +133,13 @@ const RoleChangeCard = ({ item }: RoleChangeCardProps) => (
 		className="role-last-change"
 	>
 		{item && (
-			<PeopleList
-				items={[
-					{
-						key: String(item.id),
-						name: item.who,
-						sub: `${item.what} · ${formatWhen(item.createdAt, 'day').toLowerCase()}`,
-						avatar: { src: item.whoAvatarUrl },
-					},
-				]}
-			/>
+			<ul>
+				<ListItem
+					avatar={{ src: item.whoAvatarUrl }}
+					title={item.who}
+					sub={`${item.what} · ${formatWhen(item.createdAt, 'day').toLowerCase()}`}
+				/>
+			</ul>
 		)}
 		{!item && <p className="body is-small role-empty">Nog nooit aangepast.</p>}
 	</Card>

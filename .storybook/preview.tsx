@@ -223,6 +223,7 @@ const withDashboardButtons: Decorator = (Story, context) => {
 // `grid: true` puts the story in a 12-column row and tints every Column cell, so spans and offsets show.
 // `column: 4` shows the part as wide as one cell of that many columns on a desktop (6 on a tablet, the full
 // width on a phone), the width a card has on the pages.
+// `list: true` puts a row in a list, for a part that is an li (ListItem) or ends in one.
 // `fullScreenTool: true` gives a part of a tool that fills the screen (Anime Pictionary, "Kaart scannen") the room it
 // has there: a flex column as high as the story's frame, which the part grows into and measures, with the site's
 // buttons (withDashboardButtons).
@@ -250,6 +251,14 @@ const withSetting: Decorator = (Story, context) => {
 			<div className="story-on-photo">
 				<Story />
 			</div>
+		);
+	}
+
+	if (context.parameters.list) {
+		return (
+			<ul>
+				<Story />
+			</ul>
 		);
 	}
 

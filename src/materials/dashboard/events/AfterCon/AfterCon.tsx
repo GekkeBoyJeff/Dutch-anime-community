@@ -14,6 +14,7 @@ import { loadNewConSurvey } from '@/data/surveys/conSurvey';
 import type { NewConSurvey } from '@/data/surveys/conSurvey';
 import { useCreateSurvey } from '@/data/surveys/surveys';
 import type { LoadedSurvey } from '@/data/surveys/surveys';
+import { buildCountTag } from '@/lib/buildCountTag';
 import { classNames } from '@/lib/classNames';
 import { MEDIA_URL } from '@/lib/content/buildContentUrls';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
@@ -26,8 +27,8 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
-import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
-import type { ConTask } from '@/materials/dashboard/events/ConTaskList/ConTaskList';
+import ListItem from '@/materials/components/ListItem/ListItem';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileChange } from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
@@ -136,10 +137,10 @@ const formatScanChange = (numbers: LoadedAfterCon): NumberTileChange | undefined
 // The rows of "Nog te doen": each a link, or a button that opens "Nieuwe enquête". The survey and the photos are only
 // for who has access to "Inhoud"; the open claims are for the whole event team, as "Kosten" is. A draft about the con
 // leads to its editor, because a con has one survey.
-const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenContent: boolean, canEditContent: boolean, onOpenSurvey: () => void): ConTask[] => {
+const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenContent: boolean, canEditContent: boolean, onOpenSurvey: () => void): KeyedListItem[] => {
 	const { costs, survey } = numbers;
 	const openClaimCount = costs.openClaims.length;
-	const remaining: ConTask[] = [];
+	const remaining: KeyedListItem[] = [];
 
 	if (survey && survey.status !== 'draft' && canOpenContent) {
 		const answersWord = survey.response_count === 1 ? 'antwoord' : 'antwoorden';
@@ -174,7 +175,7 @@ const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenCon
 		sub: openClaimCount > 0
 			? `${openClaimCount} open bij ${numbers.treasurer ?? 'de penningmeester'}`
 			: 'Niets open voor deze con',
-		count: openClaimCount || undefined,
+		tag: buildCountTag(openClaimCount),
 		url: buildEventPageUrl(eventId, 'kosten'),
 	});
 
@@ -374,7 +375,15 @@ const AfterConReport = ({
 					variant="outline"
 					title="Nog te doen"
 				>
-					<ConTaskList items={buildAfterConTasks(numbers, eventId, canOpenContent, canEditContent, onOpenSurvey)} />
+					<ul>
+						{buildAfterConTasks(numbers, eventId, canOpenContent, canEditContent, onOpenSurvey).map(({ key, ...item }) => (
+							<ListItem
+								key={key}
+								{...item}
+								trailingIcon="chevron-right"
+							/>
+						))}
+					</ul>
 				</Card>
 			</Column>
 		</Columns>

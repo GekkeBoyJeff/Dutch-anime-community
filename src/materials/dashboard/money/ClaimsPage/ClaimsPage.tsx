@@ -25,6 +25,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
@@ -267,23 +268,14 @@ const PayClaimsDialog = ({
 			isConfirmPending={isPending}
 			onConfirm={onConfirm}
 		>
-			<ul className="claims-pay-list">
+			<ul>
 				{items.map((claim) => (
-					<li
+					<ListItem
 						key={claim.id}
-						className="claims-pay-list-row"
-					>
-						<Avatar
-							src={claim.claimant?.avatarUrl}
-							size={32}
-						/>
-						<span className="claims-pay-list-text">
-							<span className="body">{claim.claimantName}</span>
-							<span className="claims-pay-list-sub body is-caption">
-								{`${claim.description} · ${formatEuros(claim.amount_cents)}${claim.iban ? '' : ' · contant'}`}
-							</span>
-						</span>
-					</li>
+						avatar={{ src: claim.claimant?.avatarUrl }}
+						title={claim.claimantName}
+						sub={`${claim.description} · ${formatEuros(claim.amount_cents)}${claim.iban ? '' : ' · contant'}`}
+					/>
 				))}
 			</ul>
 		</Modal>
