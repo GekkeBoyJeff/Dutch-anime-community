@@ -1,16 +1,16 @@
-// Storybook stories for LeadersStart: the yakuza's Start in a week with a con, with "Komend", "Snel naar" as tiles and
-// "Van jou" (Default); the yakuza's Start in a quiet week, with Amelia's nudge, what members want and "Snel naar" as rows
-// (QuietWeek); and the Oyabun's, with four numbers, "Komend", the new messages and the claims to pay (Oyabun). Start
-// loads what the blocks show, so the stories pass it in as data: the numbers of "Leden", a claim to pay, a new form,
-// the member's own open claim and the newest survey. The rows and answerCount in this file are what StartPage's story
-// answers its requests with.
+// Storybook stories for LeadersStart, the white sheet of Start for the yakuza and the Oyabun: the yakuza's in a week with
+// a con, with their next shift, "Van jou" and "Snel naar" (Default); the yakuza's in a quiet week, with what members
+// want, "Snel naar" with "Leden", and "Van jou" (QuietWeek); and the Oyabun's, with four numbers, the claims to pay and
+// the new messages (Oyabun). Start loads what the parts show, so the stories pass it in as data: the numbers of
+// "Leden", a claim to pay, a new form, the member's own open claim and the newest survey. The rows and answerCount in
+// this file are what StartPage's story answers its requests with.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { HttpResponse } from 'msw/http';
 
 import type { LeadersStartData } from '@/data/start/leadersStart';
 import { APPROVED_CLAIM, OWN_OPEN_CLAIM } from '@/materials/dashboard/money/ClaimsPage/ClaimsPage.stories';
-import { CON_EVENT } from '@/materials/dashboard/start/ConDay/ConDay.stories';
+import { CON_EVENT, CON_TODAY, OWN_SHIFT } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 import {
 	CHOICE_QUESTION,
 	NUMBERS,
@@ -106,7 +106,7 @@ const meta: Meta<typeof LeadersStart> = {
 		dashboard: true,
 		docs: {
 			description: {
-				component: '"Start" for the yakuza and the Oyabun. The yakuza sees what is coming, their shift, quick ways into "Leden" and their own things; in a week without a con or a shift a nudge to organise something, with what members want. The Oyabun sees four numbers first, then the coming events, the new messages and the claims to pay.',
+				component: 'The white sheet of "Start" for the yakuza and the Oyabun, under the band with the greeting and "Op de planning". The yakuza sees their shift, their own things and quick ways into "Leden"; in a week without a con or a shift what members want, while the band asks them to organise something. The Oyabun sees four numbers first, then the claims to pay and the new messages.',
 			},
 			story: {
 				inline: false,
@@ -123,8 +123,13 @@ const meta: Meta<typeof LeadersStart> = {
 		},
 		data: LEADERS_DATA,
 		events: [CON_EVENT],
+		upcoming: {
+			edition: CON_TODAY,
+			shift: OWN_SHIFT,
+		},
 		now: new Date(),
 		canEditEvents: true,
+		isQuietWeek: false,
 		isPhone: false,
 	},
 };
@@ -138,6 +143,8 @@ export const Default: Story = {};
 export const QuietWeek: Story = {
 	args: {
 		events: [],
+		upcoming: undefined,
+		isQuietWeek: true,
 	},
 };
 
