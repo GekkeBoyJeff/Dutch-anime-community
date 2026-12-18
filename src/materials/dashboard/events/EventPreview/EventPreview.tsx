@@ -1,5 +1,5 @@
 // EventPreview is the side of the event form: how the event will look in the agenda while it is being filled in (the
-// photo, a DateTile, the name with where and when, the short description and "Goed om te weten"; for a con the
+// photo, the date in words above the name, where, the short description and "Goed om te weten"; for a con the
 // con-ticket note and its blocks per day), then what is still needed before it can be published.
 
 import { getStoredAgeNote, getStoredContribution } from '@/data/events/eventDraft';
@@ -7,7 +7,6 @@ import type { EventDraft } from '@/data/events/eventDraft';
 import { getEventPlaceholder } from '@/lib/events/eventKinds';
 import { formatContribution } from '@/lib/events/formatContribution';
 import { formatDate, formatDaySpan, parseDutchDateTime } from '@/lib/formatDates';
-import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
@@ -135,10 +134,16 @@ const EventPreview = ({
 	const isConOverDays = isCon && startsAt && endsAt && startsAt.toDateString() !== endsAt.toDateString();
 	// The start time as the site writes it ("9:30"), once the day is filled in too.
 	const startTime = startsAt && draft.startTime ? formatDate(startsAt, 'time') : '';
+	const startDay = startsAt ? formatDate(startsAt, 'weekdayDay') : '';
+	// "Zondag 6 december · 14:30"; a con's days are counted on the line under the name instead.
+	const when = [
+		startDay.charAt(0).toUpperCase() + startDay.slice(1),
+		isCon ? '' : startTime,
+	].filter(Boolean).join(' · ');
 	const limit = draft.hasLimit ? draft.limit : null;
-	const whenAndWhere = [
+	const where = [
 		draft.place,
-		isConOverDays ? formatDaySpan(startsAt, endsAt) : startTime,
+		isConOverDays ? formatDaySpan(startsAt, endsAt) : '',
 		limit !== null && !isCon ? `${limit} plekken` : '',
 	].filter(Boolean).join(' · ');
 	// What it costs, as the site will show it once saved; nothing while no contribution is filled in.
@@ -168,21 +173,13 @@ const EventPreview = ({
 				)}
 
 				<div className="event-preview-head">
-					{startsAt && (
-						<DateTile
-							day={formatDate(startsAt, 'dayNumber')}
-							month={formatDate(startsAt, 'shortMonth')}
-							weekday={formatDate(startsAt, 'shortWeekday')}
-						/>
-					)}
-					<div className="event-preview-text">
-						<Title
-							value={draft.name.trim() || 'Naam van het evenement'}
-							size={4}
-							element="p"
-						/>
-						{whenAndWhere && <p className="body is-small event-preview-when">{whenAndWhere}</p>}
-					</div>
+					{when && <p className="body is-caption event-preview-when">{when}</p>}
+					<Title
+						value={draft.name.trim() || 'Naam van het evenement'}
+						size={4}
+						element="p"
+					/>
+					{where && <p className="body is-small event-preview-where">{where}</p>}
 				</div>
 
 				{draft.shortDescription.trim() && <p className="body is-small event-preview-description">{draft.shortDescription}</p>}

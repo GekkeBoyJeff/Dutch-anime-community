@@ -54,7 +54,6 @@ const BanDialog = ({
 			open
 			onClose={onClose}
 			title={`${member.name} bannen`}
-			text="De ban geldt meteen."
 			variant="danger"
 			confirmLabel="Bannen"
 			isConfirmDisabled={reason.trim() === ''}
