@@ -128,7 +128,6 @@ import '@/materials/dashboard/events/PackingPage/PackingPage.scss';
 import '@/materials/dashboard/events/BadgeScanPage/BadgeScanPage.scss';
 import '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements.scss';
 import '@/materials/dashboard/cons/ConventionContacts/ConventionContacts.scss';
-import '@/materials/dashboard/cons/ConventionContactFacts/ConventionContactFacts.scss';
 import '@/materials/dashboard/cons/ConventionContactSheet/ConventionContactSheet.scss';
 import '@/materials/dashboard/cons/ConventionDocuments/ConventionDocuments.scss';
 import '@/materials/dashboard/cons/ConventionMail/ConventionMail.scss';

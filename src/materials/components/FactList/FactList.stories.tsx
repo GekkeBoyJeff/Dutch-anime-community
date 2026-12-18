@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import FactList from './FactList';
 
@@ -134,6 +135,28 @@ export const Stacked: Story = {
 				label: 'Website',
 				value: 'example.com',
 				url: 'https://example.com',
+			},
+		],
+	},
+};
+
+export const WithAction: Story = {
+	args: {
+		variant: 'stacked',
+		items: [
+			{
+				label: 'Organisatie',
+				value: 'Jaarbeurs',
+			},
+			{
+				label: 'E-mail',
+				value: 'name@example.com',
+				action: {
+					variant: 'outline',
+					icon: 'copy',
+					ariaLabel: 'E-mailadres kopiëren',
+					onClick: fn(),
+				},
 			},
 		],
 	},

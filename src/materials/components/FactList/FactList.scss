@@ -193,6 +193,19 @@
 
 			.fact-list-value {
 				color: $color;
+				overflow-wrap: anywhere;
+				white-space: pre-line;
+			}
+
+			.fact-list-action {
+				grid-row: 1 / span 2;
+				grid-column: 2;
+				align-self: center;
+			}
+
+			&:has(.fact-list-action) {
+				grid-template-columns: minmax(0, 1fr) auto;
+				column-gap: spacing(m);
 			}
 		}
 	}
