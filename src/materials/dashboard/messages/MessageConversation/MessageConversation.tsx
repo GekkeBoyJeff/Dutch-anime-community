@@ -17,6 +17,7 @@ import { classNames } from '@/lib/classNames';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatFileSize } from '@/lib/formatFileSize';
 import { formatMailboxName } from '@/lib/messages/formatMailboxName';
+import Alert from '@/materials/basics/Alert/Alert';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -452,19 +453,18 @@ const ConversationFormCard = ({
 			</div>
 		</div>
 		{form.notice && (
-			<div className="message-conversation-form-notice">
-				<Icon name="info" />
-				<p className="body is-caption message-conversation-form-notice-text">{form.notice.text}</p>
-				{form.notice.action && (
-					<Button
-						value={form.notice.action.value}
-						url={form.notice.action.url}
-						icon="external-link"
-						iconPosition="end"
-						variant="text-strong"
-					/>
-				)}
-			</div>
+			<Alert
+				tone="warning"
+				icon="info"
+				text={form.notice.text}
+				action={form.notice.action && {
+					value: form.notice.action.value,
+					url: form.notice.action.url,
+					icon: 'external-link',
+					iconPosition: 'end',
+					variant: 'text-strong',
+				}}
+			/>
 		)}
 		<FactList
 			items={form.facts}

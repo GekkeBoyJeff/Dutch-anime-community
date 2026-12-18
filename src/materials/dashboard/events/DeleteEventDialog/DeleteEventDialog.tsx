@@ -59,8 +59,8 @@ const DeleteEventDialog = ({
 			onConfirm={() => onConfirm(message.trim() || undefined)}
 		>
 			<Alert
-				variant="error"
-				value={listCount > 0
+				tone="error"
+				text={listCount > 0
 					? `${whoIsTold} Het verdwijnt van de site en uit de agenda. Dit kan niet terug.`
 					: 'Het verdwijnt van de site en uit de agenda. Dit kan niet terug.'}
 			/>

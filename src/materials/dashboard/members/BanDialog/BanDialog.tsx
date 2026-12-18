@@ -76,8 +76,8 @@ const BanDialog = ({
 			/>
 
 			<Alert
-				variant="info"
-				value={`Een ban heeft geen einddatum. Wil ${member.name} terug, dan vraagt die dat aan op de unban-server.`}
+				tone="info"
+				text={`Een ban heeft geen einddatum. Wil ${member.name} terug, dan vraagt die dat aan op de unban-server.`}
 			/>
 		</Modal>
 	);

@@ -13,29 +13,6 @@
 		font-weight: $weight-regular;
 	}
 
-	.edition-programme-step-offer {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: spacing(m);
-		padding: spacing(m) spacing(l);
-		border-radius: $rounded-s;
-		background-color: $card;
-
-		@include bp(tablet) {
-			flex-wrap: nowrap;
-		}
-
-		.icon-mark {
-			--icon-mark-background: #{$control};
-		}
-
-		.edition-programme-step-offer-text {
-			flex: 1;
-			min-inline-size: 12rem;
-		}
-	}
-
 	.edition-programme-step-day {
 		display: flex;
 		flex-direction: column;

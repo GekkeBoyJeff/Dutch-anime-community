@@ -260,10 +260,10 @@ const MailboxRow = ({
 			</div>
 			{isMailboxPaused(mailbox) && (
 				<Alert
-					variant="error"
+					tone="error"
 					icon="warning"
 					title="De mailserver weigert het wachtwoord"
-					value={mailbox.last_error ? `${mailbox.last_error} ${FAILED_SIGN_IN_TEXT}` : FAILED_SIGN_IN_TEXT}
+					text={mailbox.last_error ? `${mailbox.last_error} ${FAILED_SIGN_IN_TEXT}` : FAILED_SIGN_IN_TEXT}
 				/>
 			)}
 		</li>

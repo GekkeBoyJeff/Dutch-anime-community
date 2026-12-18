@@ -154,8 +154,8 @@ const DashboardShell = (props: DashboardShellProps) => {
 					</div>
 					{!isOnline && (
 						<Alert
-							variant="warning"
-							value="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
+							tone="warning"
+							text="Je bent offline. Je ziet wat al geladen was; opslaan lukt weer als je internet hebt."
 						/>
 					)}
 					{isClosed && (

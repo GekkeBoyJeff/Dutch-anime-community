@@ -3,14 +3,14 @@
 // that the roster is fixed.
 // Why: "Mijn blokken" and the tab "Rooster" show the same notice, and only one at a time: what is about the member
 // themselves comes before what holds for everyone.
-// Use: <RosterNotice {...buildRosterNotice(edition, contactName)} />
+// Use: <Alert {...buildRosterNotice(edition, contactName)} />
 
 import type { ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
 import { buildStaffDay } from '@/lib/events/calculateRoster';
 import { formatSignupDeadline } from '@/lib/events/formatSignupDeadline';
 import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
-import type { RosterNoticeProps } from '@/materials/dashboard/events/RosterNotice/RosterNotice';
+import type { AlertProps } from '@/materials/basics/Alert/Alert';
 
 const HOURS_FORMAT = new Intl.NumberFormat('nl-NL');
 
@@ -35,7 +35,7 @@ const listOwnStretches = (edition: LoadedConEdition, blockIds?: Set<number>): st
 });
 
 // What the event team answered: yes, and they are out of the block, or no, with its own line.
-const buildAnswerNotice = (answer: ConEditionWithdrawal, contactName: string): RosterNoticeProps => {
+const buildAnswerNotice = (answer: ConEditionWithdrawal, contactName: string): AlertProps => {
 	if (answer.status === 'removed') {
 		return {
 			icon: 'check',
@@ -49,12 +49,12 @@ const buildAnswerNotice = (answer: ConEditionWithdrawal, contactName: string): R
 		icon: 'chat',
 		title: `${capitalize(contactName)} heeft je nodig`,
 		text: `${answer.answer ? `“${answer.answer}” ` : ''}Je staat ${formatRequestTime(answer)} nog op de stand.`,
-		tone: 'attention',
+		tone: 'warning',
 	};
 };
 
 // While the event team fills the roster: until when the member passes on when they can, and that they did.
-const buildPassingNotice = (edition: LoadedConEdition, contactName: string): RosterNoticeProps => {
+const buildPassingNotice = (edition: LoadedConEdition, contactName: string): AlertProps => {
 	const { settings, phase, passedNotes, ownStaffId } = edition;
 	const hasPassed = ownStaffId !== undefined && passedNotes.has(ownStaffId);
 
@@ -72,6 +72,7 @@ const buildPassingNotice = (edition: LoadedConEdition, contactName: string): Ros
 			icon: 'clock',
 			title: `${capitalize(contactName)} deelt het rooster in`,
 			text: 'Doorgeven kan niet meer. Je hoort het als je blokken er zijn.',
+			tone: 'neutral',
 		};
 	}
 
@@ -83,7 +84,7 @@ const buildPassingNotice = (edition: LoadedConEdition, contactName: string): Ros
 	};
 };
 
-export const buildRosterNotice = (edition: LoadedConEdition, contactName: string): RosterNoticeProps => {
+export const buildRosterNotice = (edition: LoadedConEdition, contactName: string): AlertProps => {
 	const { settings, phase, withdrawals, ownAnswers, ownPlannedBlockIds, ownStaffId } = edition;
 	const ownRequest = withdrawals.find((request) => request.staff_id === ownStaffId);
 	const answer = ownAnswers[0];
@@ -139,6 +140,7 @@ export const buildRosterNotice = (edition: LoadedConEdition, contactName: string
 			icon: 'lock',
 			title: 'Het is con-dag',
 			text: `Wat begonnen of geweest is, ligt vast. Kun je iets niet? Dat vraag je ${contactName}.`,
+			tone: 'neutral',
 		};
 	}
 
@@ -146,5 +148,6 @@ export const buildRosterNotice = (edition: LoadedConEdition, contactName: string
 		icon: 'lock',
 		title: 'Het rooster staat vast',
 		text: `Een gat vullen kan nog. Eruit? Dat vraag je ${contactName}.`,
+		tone: 'neutral',
 	};
 };

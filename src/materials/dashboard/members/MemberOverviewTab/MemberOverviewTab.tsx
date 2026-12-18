@@ -35,9 +35,9 @@ const MemberOverviewTab = ({
 		<Stack className="member-overview-tab">
 			{standingBan && (
 				<Alert
-					variant="error"
+					tone="error"
 					title={`Gebannen sinds ${formatDate(standingBan.createdAt, 'dayWithYear')}`}
-					value={[
+					text={[
 						standingBan.isAlsoInDiscord ? 'In Discord' : 'Alleen in het dashboard',
 						standingBan.bannedBy && `door ${standingBan.bannedBy}`,
 						standingBan.reason.charAt(0).toLowerCase() + standingBan.reason.slice(1),

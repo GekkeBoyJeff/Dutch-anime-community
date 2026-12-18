@@ -855,8 +855,8 @@ const PlanEventPage = () => {
 					<>
 						{isPublished && listCount > 0 && (
 							<Alert
-								variant="info"
-								value={`Verander je de datum, de tijd of de plek, dan ${listCount === 1 ? 'krijgt de aanmelding' : `krijgen de ${listCount} aanmeldingen`} een melding.`}
+								tone="info"
+								text={`Verander je de datum, de tijd of de plek, dan ${listCount === 1 ? 'krijgt de aanmelding' : `krijgen de ${listCount} aanmeldingen`} een melding.`}
 							/>
 						)}
 
