@@ -50,6 +50,13 @@ export const Outline: Story = {
 	},
 };
 
+export const OutlineDanger: Story = {
+	args: {
+		value: 'Niet opslaan',
+		variant: 'outline-danger',
+	},
+};
+
 export const OutlineOnPhoto: Story = {
 	args: {
 		value: 'Meer info',
