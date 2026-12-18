@@ -1,11 +1,29 @@
 import type { MetadataRoute } from 'next';
 
+import { DASHBOARD_URL } from '@/lib/dashboardModules';
+import { OWN_CARD_URL } from '@/lib/me/buildOwnUrls';
+
 // The web app manifest, at /manifest.webmanifest: what a phone or computer needs to install the site and the dashboard
-// as one app. Next.js links it from every page.
+// as one app, and the shortcuts that holding down or right-clicking the app's icon shows. Next.js links it from every
+// page.
 
 // The page background colour of the design system (`--secondary` in src/design-system/theme.scss).
 // A manifest cannot read CSS, so the value is repeated here; change both together.
 const CANVAS_COLOUR = '#f2ebd7';
+
+// A shortcut with its own icon in public/shortcuts: a full square in DAC's yellow with the icon well inside it, so
+// a phone can cut a circle out of it.
+const buildShortcut = (name: string, url: string, icon: string) => ({
+	name,
+	url,
+	icons: [
+		{
+			src: `/shortcuts/${icon}.png`,
+			sizes: '192x192',
+			type: 'image/png',
+		},
+	],
+});
 
 // The static export writes the manifest to a file once, at build time.
 export const dynamic = 'force-static';
@@ -32,6 +50,13 @@ const manifest = (): MetadataRoute.Manifest => {
 				sizes: '512x512',
 				type: 'image/png',
 			},
+		],
+		// In order of importance: Android shows the first three, a computer all of them, an iPhone none.
+		shortcuts: [
+			buildShortcut('Dashboard', DASHBOARD_URL, 'dashboard'),
+			buildShortcut('Nieuws', '/nieuws/', 'news'),
+			buildShortcut('Profiel', OWN_CARD_URL, 'profile'),
+			buildShortcut('Contact', '/contact/', 'contact'),
 		],
 	};
 };
