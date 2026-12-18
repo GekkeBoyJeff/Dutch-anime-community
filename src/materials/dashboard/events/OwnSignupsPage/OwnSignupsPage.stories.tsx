@@ -25,7 +25,7 @@ const meta: Meta<typeof OwnSignupsPage> = {
 		msw: EVENT_LIST_ANSWERS,
 		docs: {
 			description: {
-				component: '"Evenementen › Mijn aanmeldingen": the events the viewer signed up for or waits for, per month as a timeline (as rows on a phone), then the ones they went to.',
+				component: '"Evenementen › Mijn aanmeldingen": the events the viewer signed up for or waits for, one row each, per month (on a phone per day), then the ones they went to.',
 			},
 			story: {
 				inline: false,

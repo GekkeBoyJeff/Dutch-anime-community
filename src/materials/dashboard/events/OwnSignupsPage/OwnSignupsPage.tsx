@@ -37,14 +37,10 @@ const OwnSignupsPage = () => {
 								<section className="own-signups-coming">
 									<Title
 										value="Komend"
-										size={4}
+										size="part"
 										element="h2"
 									/>
-									<EventList items={coming.map((loaded) => toEventListItem(loaded, true))} />
-									<EventList
-										layout="rows"
-										items={coming.map((loaded) => toEventListItem(loaded, true))}
-									/>
+									<EventList items={coming.map((loaded) => toEventListItem(loaded, 'own'))} />
 								</section>
 							)}
 
@@ -63,7 +59,7 @@ const OwnSignupsPage = () => {
 								</Card>
 							)}
 
-							{past.length > 0 && <PastEventList items={past.map((loaded) => toEventListItem(loaded, true))} />}
+							{past.length > 0 && <PastEventList items={past.map((loaded) => toEventListItem(loaded, 'own'))} />}
 						</>
 					);
 				}}

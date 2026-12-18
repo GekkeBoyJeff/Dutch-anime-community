@@ -1,4 +1,4 @@
-// Storybook stories for EventsOverview: the list of "Overzicht", with filters, what is coming per month and "Geweest"
+// Storybook stories for EventsOverview: the list of "Overzicht", with filters, what is coming and "Geweest"
 // (Default), the same list narrowed to the drafts, as "Concepten" shows it (DraftsOnly), and the list when loading
 // fails (Failed). Mock Service Worker answers the events, the sign-ups, and for the cons their staff, roster and visits.
 
@@ -23,7 +23,7 @@ const meta: Meta<typeof EventsOverview> = {
 		msw: EVENT_LIST_ANSWERS,
 		docs: {
 			description: {
-				component: '"Evenementen › Overzicht" and "Concepten": what is coming per month as a timeline, then what has been. Everyone reads it; with edit access each event gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and the header "Nieuw evenement".',
+				component: '"Evenementen › Overzicht" and "Concepten": one row per event, what is coming and then what has been. Everyone reads it; with edit access each event gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and the header "Nieuw evenement".',
 			},
 			story: {
 				inline: false,

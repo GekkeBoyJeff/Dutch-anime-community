@@ -16,7 +16,7 @@ import type { LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { buildEventPageUrl, buildNewEditionUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
-import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
+import { EVENT_KIND_ICONS, EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { findMissingEventFields } from '@/lib/events/findMissingEventFields';
 import { parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
@@ -54,19 +54,19 @@ const EVENT_KINDS = [
 		value: 'online',
 		label: EVENT_KIND_LABELS.online,
 		description: 'In Discord',
-		icon: 'tv' as const,
+		icon: EVENT_KIND_ICONS.online,
 	},
 	{
 		value: 'meetup',
 		label: EVENT_KIND_LABELS.meetup,
 		description: 'Ergens in het land',
-		icon: 'users' as const,
+		icon: EVENT_KIND_ICONS.meetup,
 	},
 	{
 		value: 'con',
 		label: 'Editie van een con',
 		description: 'Opent de stappen',
-		icon: 'ticket' as const,
+		icon: EVENT_KIND_ICONS.con,
 	},
 ];
 
