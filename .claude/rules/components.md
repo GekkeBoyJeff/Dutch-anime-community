@@ -184,8 +184,9 @@ it, and the toasts are named in their own stylesheets and held still above the l
 when the new page is shown or after `UPDATE_TIMEOUT_MS` (usePageTransition), whichever comes first. There is no
 transition for a part of a detail (`&deel=`), a link in a dialog or a menu (the search, the notifications), the
 browser's back and forward, a full-screen tool, under "reduce motion" or without view transitions in the browser: the
-new page then appears at once with its wave. DashboardPage's root is a box (a flex column with the panel's gap), not
-`display: contents`, because an element without a box cannot be taken as a picture.
+new page then appears at once with its wave. DashboardPage's own root has no box (`display: contents`), so it cannot be
+taken as a picture: its head is one, and of the page under it the panel, or beside a page of the same module what stands
+in the panel, so the white stays.
 A button that saves shows Button's spinner while it saves (`isPending`; a dialog's main button `isConfirmPending`),
 never a disabled look.
 A control's feedback (a press, a toggle, a popup opening and closing, a toast, the marker of the chosen item, a row that
@@ -196,8 +197,8 @@ too. A marker that CSS anchor positioning places on the chosen item (SegmentedCo
 DashboardMenu) moves by its inset, which the anchor sets; it is absolutely placed, so it moves nothing else. For rows that leave or move, which CSS cannot
 animate, the owner allowed the small library `@formkit/auto-animate`, through one function, `animateListRows`
 (`src/lib`), on the element whose direct children are the rows, and on one level of a list only: the level whose rows
-come and go (in EventList's timeline the days, not the months or a day's events as well), because each list it is on
-keeps measuring its rows. Besides fading and sliding the rows, it eases the list's own height while rows come and go,
+come and go (in EventList the events of a month, or on a phone the days, not both), because each list it is on keeps
+measuring its rows. Besides fading and sliding the rows, it eases the list's own height while rows come and go,
 so what stands below follows instead of jumping.
 
 ## Done when
