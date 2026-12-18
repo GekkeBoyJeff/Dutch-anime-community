@@ -8,9 +8,9 @@
 
 import { useState } from 'react';
 
+import { useOpenAttachment } from '@/data/messages/attachments';
 import type { MessageChange, MessageTarget } from '@/data/messages/messages';
 import { useResendAnswer } from '@/data/messages/messages';
-import { useOpenAttachment } from '@/data/messages/openAttachment';
 import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';

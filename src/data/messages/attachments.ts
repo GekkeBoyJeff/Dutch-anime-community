@@ -1,12 +1,7 @@
-// What: opens a file of a conversation: a PDF, a picture or plain text in a new tab, anything else saved as a download.
-// A file that came with a mail, or of an answer already in Sent, is fetched from the mailbox on the spot by the Edge
-// Function mail-attachment; a file of an answer that is not sent yet comes from the Storage bucket mail-answer-files; a
-// file chosen in the answer field is still on the device (openChosenFile). A toast says when it could not.
-// useOpenAttachment also says which files are on their way, for the list that shows "Wordt opgehaald…" on them.
-// Why: a file's name in a mail of an open conversation in "Berichten" (a form's or a mail's) opens it, and so does a
-// file chosen for an answer. A file of a mail is kept nowhere else: it stays in the mailbox, and its row only says where.
-// Use: const files = useOpenAttachment(); onOpen: () => files.open(attachment), isPending:
-// files.fetchingIds.includes(attachment.id); or onOpen: () => openChosenFile(file)
+// The files of a conversation in "Berichten", a form's or a mail's: opening one that came with a mail or went with an
+// answer, and one chosen for an answer that is still on the device. A file of a mail is kept nowhere else: it stays in
+// the mailbox, and the Edge Function mail-attachment fetches it on the spot with the member's own session, so RLS
+// decides who finds it. A file of an answer that is not sent yet waits in the Storage bucket mail-answer-files.
 
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { useState } from 'react';
@@ -80,7 +75,9 @@ export const fetchAttachment = async (attachment: ConversationAttachment): Promi
 	return data;
 };
 
-export const openAttachment = async (attachment: ConversationAttachment): Promise<void> => {
+// Opens a file of a conversation: a PDF, a picture or plain text in a new tab, anything else saved as a download. A
+// toast says when it could not.
+const openAttachment = async (attachment: ConversationAttachment): Promise<void> => {
 	const type = toBareType(attachment.content_type);
 	// The tab opens at the click itself, while the file is still on its way: a browser lets only a click open a tab.
 	const tab = TAB_TYPES.includes(type) ? window.open('', '_blank') : null;

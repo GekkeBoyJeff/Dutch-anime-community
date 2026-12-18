@@ -8,11 +8,11 @@ import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 
 import type { OwnMember } from '@/data/me/viewer';
+import { openChosenFile } from '@/data/messages/attachments';
 import { closingsQuery } from '@/data/messages/closings';
 import { useSendNewMail } from '@/data/messages/mail';
 import { useSendReply } from '@/data/messages/messages';
 import type { MessageTarget } from '@/data/messages/messages';
-import { openChosenFile } from '@/data/messages/openAttachment';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
