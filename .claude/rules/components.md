@@ -68,9 +68,11 @@ five jobs nobody can follow (Media did; see "Media, the worked example" at the b
     A component that only adds styling to another component is not a component: its consumer styles it.
 13. **Unused is a signal, not an automatic delete.** It usually means something was forgotten. Never remove a component
     on your own: the owner decides per item to remove it, keep it, or use it where it was meant to be.
-14. **Every row of a list goes through ListItem** (a face, an icon or a time, a title with a line under it, and what
-    stands at its end), **and every icon or number on a coloured square or circle through IconMark**, never drawn by
-    hand, so they are as high, as large and as easy to press everywhere. A row with a field in it is a part of a form.
+14. **What shows in many places is drawn once.** Every row of a list goes through ListItem (a face, an icon or a time, a
+    title with a line under it, and what stands at its end), every icon or number on a coloured square or circle through
+    IconMark, every message that stays in the page through Alert, and every person, address or filter in a small pill
+    through Chip; never drawn by hand, so they are as high, as large and as easy to press everywhere. A row with a field
+    in it is a part of a form.
 
 ## Before adding a prop, variant, default or fallback
 

@@ -6,58 +6,6 @@
 	gap: spacing(xs);
 	min-inline-size: 0;
 
-	.address-field-chip {
-		display: inline-flex;
-		align-items: center;
-		gap: spacing(s);
-		min-inline-size: 0;
-		max-inline-size: 100%;
-		min-block-size: 2rem;
-		padding-inline: spacing(xs);
-		overflow: hidden;
-		border-radius: $rounded-full;
-		background-color: $tag;
-		white-space: nowrap;
-
-		.avatar {
-			flex: none;
-		}
-
-		.address-field-chip-name {
-			min-inline-size: 0;
-			overflow: hidden;
-			font-weight: $weight-medium;
-			text-overflow: ellipsis;
-		}
-
-		.address-field-chip-address {
-			min-inline-size: 0;
-			overflow: hidden;
-			color: $color-tertiary;
-			text-overflow: ellipsis;
-
-			@include bp(tablet, true) {
-				display: none;
-			}
-		}
-
-		.address-field-chip-remove {
-			display: inline-flex;
-			flex: none;
-			align-items: center;
-			justify-content: center;
-			inline-size: 1.375rem;
-			block-size: 1.375rem;
-			border-radius: $rounded-full;
-			color: $color-tertiary;
-
-			@include interactive {
-				background-color: $background;
-				color: $color;
-			}
-		}
-	}
-
 	.address-field-input {
 		flex: 1;
 		min-inline-size: 8rem;

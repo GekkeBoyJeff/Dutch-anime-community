@@ -8,12 +8,11 @@ import { Combobox } from '@base-ui/react/combobox';
 import { useState } from 'react';
 
 import { matchesSearch } from '@/lib/matchesSearch';
-import Avatar from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import MarkedText from '@/materials/basics/MarkedText/MarkedText';
+import Chip from '@/materials/components/Chip/Chip';
 
 // A mail address, with the name of whom it belongs to.
 export type AddressChoice = {
@@ -146,25 +145,15 @@ const AddressField = ({
 					{(chosen: AddressChoice[]) => chosen.map((choice) => (
 						<Combobox.Chip
 							key={choice.address}
-							className="body is-small address-field-chip"
-						>
-							<Avatar
-								name={choice.name ?? choice.address}
-								size={24}
-							/>
-							<span className="address-field-chip-name">{choice.name ?? choice.address}</span>
-							{choice.name && <span className="address-field-chip-address">{choice.address}</span>}
-							<Combobox.ChipRemove
-								render={(
-									<Interactive
-										className="address-field-chip-remove"
-										ariaLabel={`${choice.name ?? choice.address} weghalen`}
-									>
-										<Icon name="close" />
-									</Interactive>
-								)}
-							/>
-						</Combobox.Chip>
+							render={(
+								<Chip
+									avatar={{ name: choice.name ?? choice.address }}
+									value={choice.name ?? choice.address}
+									sub={choice.name && choice.address}
+									onRemove={() => onValueChange(value.filter((chosen) => chosen.address !== choice.address))}
+								/>
+							)}
+						/>
 					))}
 				</Combobox.Value>
 				{!isFull && (

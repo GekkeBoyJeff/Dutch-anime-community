@@ -32,6 +32,7 @@ import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
+import Chip from '@/materials/components/Chip/Chip';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
@@ -42,7 +43,6 @@ import PostSettings from '@/materials/dashboard/content/PostSettings/PostSetting
 import PreviewScreen from '@/materials/dashboard/content/PreviewScreen/PreviewScreen';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import PersonChip from '@/materials/dashboard/PersonChip/PersonChip';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { ArticleFigure } from '@/materials/structures/Article/Article';
 import type { Tables, TablesUpdate } from '@/types/database.types';
@@ -228,9 +228,9 @@ const PostThanksNames = ({
 							className="post-editor-thanks-name"
 						>
 							{isOn && (
-								<PersonChip
-									name={name}
-									avatarUrl={person?.avatarUrl}
+								<Chip
+									value={name}
+									avatar={{ src: person?.avatarUrl }}
 									onRemove={canEdit
 										? () => onChange({ thanks_names: post.thanks_names.filter((thanked) => thanked !== name) })
 										: undefined}
@@ -242,9 +242,10 @@ const PostThanksNames = ({
 									disabled={!canEdit}
 									onClick={() => onChange({ thanks_names: [...post.thanks_names, name] })}
 								>
-									<PersonChip
-										name={name}
-										variant="off"
+									<Chip
+										avatar={{ src: person?.avatarUrl }}
+										value={name}
+										isOff
 									/>
 								</Interactive>
 							)}

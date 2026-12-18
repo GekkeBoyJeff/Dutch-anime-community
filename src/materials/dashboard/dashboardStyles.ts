@@ -29,7 +29,6 @@ import '@/materials/dashboard/FilterMenu/FilterMenu.scss';
 import '@/materials/dashboard/NotificationList/NotificationList.scss';
 import '@/materials/dashboard/NumberTile/NumberTile.scss';
 import '@/materials/dashboard/FileTiles/FileTiles.scss';
-import '@/materials/dashboard/PersonChip/PersonChip.scss';
 import '@/materials/dashboard/PrintHead/PrintHead.scss';
 import '@/materials/dashboard/PrintSheet/PrintSheet.scss';
 import '@/materials/dashboard/Quote/Quote.scss';

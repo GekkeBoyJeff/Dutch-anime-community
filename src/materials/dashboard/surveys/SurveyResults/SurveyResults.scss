@@ -24,22 +24,6 @@
 			justify-content: flex-end;
 			gap: spacing(s);
 			margin-inline-start: auto;
-
-			.survey-results-chip {
-				display: inline-flex;
-				align-items: center;
-				gap: spacing(s);
-				padding-block: spacing(xs);
-				padding-inline: spacing(s) spacing(xs);
-				border-radius: $rounded-full;
-				background-color: $tint-yellow;
-				box-shadow: inset 0 0 0 $line $border-strong;
-				@include type(small);
-
-				.survey-results-chip-answer {
-					font-weight: $weight-semibold;
-				}
-			}
 		}
 	}
 

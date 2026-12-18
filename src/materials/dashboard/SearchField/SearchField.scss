@@ -24,34 +24,10 @@
 				color: $color-secondary;
 			}
 
-			.search-field-chip {
-				display: inline-flex;
+			.chip {
 				flex: none;
-				align-items: center;
-				gap: spacing(s);
 				max-inline-size: 70%;
-				margin-block: calc(-1 * spacing(xs));
-				padding-block: spacing(xs);
-				padding-inline: spacing(m) spacing(xs);
-				border-radius: $rounded-full;
-				background-color: $selected;
-				color: $on-selected;
-				font-weight: $weight-medium;
-				white-space: nowrap;
-
-				.search-field-chip-value {
-					min-inline-size: 0;
-					overflow: hidden;
-					text-overflow: ellipsis;
-				}
-
-				.search-field-chip-remove {
-					display: inline-flex;
-					flex: none;
-					padding: spacing(xs);
-					border-radius: $rounded-full;
-					background-color: color-mix(in srgb, $on-selected 16%, transparent);
-				}
+				margin-block: calc(-1 * #{spacing(s)});
 			}
 
 			.search-field-input {
