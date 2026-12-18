@@ -93,6 +93,10 @@ body:has(.dashboard-menu-tab-bar) {
 		&:has(.dashboard-menu-actions > :not([data-floating])) {
 			--tab-bar-room: calc(#{$tab-bar-clearance} + #{$tab-bar-actions-height} + #{$tab-bar-inset});
 		}
+
+		&:has(.dashboard-menu-actions > [data-floating]) {
+			--tab-bar-floating-room: calc(#{spacing(2xl)} + #{$tap-target});
+		}
 	}
 }
 

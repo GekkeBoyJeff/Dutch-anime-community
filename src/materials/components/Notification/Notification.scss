@@ -7,7 +7,7 @@
 	view-transition-name: notification;
 
 	@include bp(desktop, true) {
-		inset-block-end: calc(var(--tab-bar-room, #{spacing(5xl)}) + #{spacing(m)});
+		inset-block-end: calc(var(--tab-bar-room, #{spacing(5xl)}) + var(--tab-bar-floating-room, 0rem) + #{spacing(m)});
 	}
 
 	.notification-toast {
