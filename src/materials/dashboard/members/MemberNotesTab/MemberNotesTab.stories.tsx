@@ -29,7 +29,7 @@ const meta: Meta<typeof MemberNotesTab> = {
 			},
 			{
 				id: 16,
-				body: 'Wil graag helpen bij de stand op de volgende con; vroeg het in ticket-0388.',
+				body: 'Wil graag helpen bij de stand op de volgende con; vroeg het in #algemeen.',
 				createdAt: '2026-09-18T14:10:00Z',
 				writtenBy: 'Name Surname',
 				writerId: 1,

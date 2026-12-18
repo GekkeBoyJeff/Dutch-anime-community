@@ -30,16 +30,14 @@
 .sign-up-card-sheet {
 	.sign-up-card-sheet-when {
 		display: flex;
-		align-items: center;
-		gap: spacing(l);
+		flex-direction: column;
 
-		.sign-up-card-sheet-when-text {
-			display: flex;
-			flex-direction: column;
+		.sign-up-card-sheet-when-day {
+			font-weight: $weight-medium;
+		}
 
-			.sign-up-card-sheet-when-sub {
-				color: $color-secondary;
-			}
+		.sign-up-card-sheet-when-sub {
+			color: $color-secondary;
 		}
 	}
 
