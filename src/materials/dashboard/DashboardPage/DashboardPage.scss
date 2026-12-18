@@ -202,8 +202,8 @@
 					display: flex;
 					flex-direction: column;
 					overflow: hidden;
-					border: $line solid $border;
 					border-radius: $card-radius;
+					background-color: $card;
 				}
 
 				.dashboard-page-loading-head {
@@ -227,7 +227,6 @@
 						padding: spacing(l);
 						border-radius: $rounded-s;
 						background-color: $background;
-						box-shadow: inset 0 0 0 $line $border-strong;
 
 						.dashboard-page-loading-from {
 							display: flex;
