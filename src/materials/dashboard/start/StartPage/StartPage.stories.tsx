@@ -3,7 +3,8 @@
 // the claims to pay and the new messages (Default); a member's Start, with their own events first and their status,
 // supporter tier and badges in the panel (Member), with nothing signed up (MemberNothingSignedUp), with nothing planned
 // (MemberNothingPlanned) and with a shift at a con in two days, which the panel then holds with "Te doen"
-// (MemberWithShift); and the page when loading fails (Failed). Mock Service Worker answers the queries Start reads: the
+// (MemberWithShift); the Oyabun on the staff of the con of today, greeted with luck and the con's numbers under the
+// greeting (OnConDay); and the page when loading fails (Failed). Mock Service Worker answers the queries Start reads: the
 // events, the own card and badges, the new roles, the member's claims, and the queries of "Leden", "Geld", "Berichten",
 // "Jij", "Evenementen" and "Inhoud" the leaders' parts read. The yakuza's panel is in LeadersStart's stories and the
 // con day in ConDay's.
@@ -309,6 +310,23 @@ export const MemberWithShift: Story = {
 			])),
 			...buildConAnswers(COMING_CON),
 			...answerEvents([...MEMBER_EVENTS, COMING_CON_ROW], MEMBER_SIGNUPS),
+		],
+	},
+};
+
+export const OnConDay: Story = {
+	parameters: {
+		msw: [
+			...MEMBER_ANSWERS,
+			// The Oyabun is on the staff of the con of today: listed before buildConAnswers, whose staff rows leave out who.
+			http.get('*/rest/v1/staff', () => HttpResponse.json([
+				{
+					event_id: CON_EVENT.event.id,
+					member_id: 1,
+				},
+			])),
+			...buildConAnswers(CON_TODAY),
+			...answerEvents([CON_EVENT.event], []),
 		],
 	},
 };

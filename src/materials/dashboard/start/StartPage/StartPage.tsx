@@ -3,8 +3,9 @@
 // StartPage is "Start", at /dashboard/: "what do I need to do now?". Everyone is greeted on the page colour above the
 // white panel, with what is planned ("Op de planning") under the greeting; the panel holds what belongs to their role,
 // built from parts that follow their access: a member's status, the next shift of someone on a con's staff, the yakuza's
-// and the Oyabun's (LeadersStart). On a con day the greeting wishes luck and the shift is the panel (ConDay). The page
-// loads in one round and enters at once (useStartFrame).
+// and the Oyabun's (LeadersStart). On a con day the greeting wishes luck, with the con's numbers under it for the event
+// team (ConDayNumbers), and the day is the panel (ConDay). The page loads in one round and enters at once
+// (useStartFrame).
 
 import { useQuery } from '@tanstack/react-query';
 
@@ -24,7 +25,7 @@ import { filterModulesByKeys, getModuleAccess, hasEditAccess, isClosedToViewer }
 import { PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
 import { findNextOwnShift } from '@/lib/events/calculateRoster';
 import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
-import { countDaysBetween, formatDate, formatTimeOfDay, formatWeekday, parseDutchDateTime } from '@/lib/formatDates';
+import { countDaysBetween, formatDate, formatWeekday } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
@@ -41,6 +42,7 @@ import OwnStatus from '@/materials/dashboard/me/OwnStatus/OwnStatus';
 import SupporterTier from '@/materials/dashboard/me/SupporterTier/SupporterTier';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import ConDay from '@/materials/dashboard/start/ConDay/ConDay';
+import ConDayNumbers from '@/materials/dashboard/start/ConDayNumbers/ConDayNumbers';
 import LeadersStart from '@/materials/dashboard/start/LeadersStart/LeadersStart';
 import type { LeadersAccess } from '@/materials/dashboard/start/LeadersStart/LeadersStart';
 import NextShiftCard from '@/materials/dashboard/start/NextShiftCard/NextShiftCard';
@@ -141,18 +143,21 @@ const formatBackAgain = (edition: LoadedConEdition, today: ConEditionDay, now: D
 	return `${when} weer om ${formatDate(shift.startsAt, 'time')}`;
 };
 
-// When the con opens on its next day: "morgen open van 10:00 tot 17:00". Undefined on its last day.
+// When the con opens on its next day, from the start of its first block to the end of its last: "morgen open van 10:00
+// tot 17:00". Undefined on its last day, or when that day has no blocks yet.
 const formatNextOpening = (edition: LoadedConEdition, today: ConEditionDay): string | undefined => {
 	const { days } = edition;
 	const nextDay = days[days.findIndex((day) => day.id === today.id) + 1];
+	const opensAt = nextDay?.blocks[0]?.startsAt;
+	const closesAt = nextDay?.blocks.at(-1)?.endsAt;
 
-	if (!nextDay) {
+	if (!nextDay || !opensAt || !closesAt) {
 		return undefined;
 	}
 
 	const when = countDaysBetween(today.day, nextDay.day) === 1 ? 'morgen' : formatWeekday(nextDay).toLowerCase();
 
-	return `${when} open van ${formatTimeOfDay(nextDay.opensAt)} tot ${formatTimeOfDay(nextDay.closesAt)}`;
+	return `${when} open van ${formatDate(opensAt, 'time')} tot ${formatDate(closesAt, 'time')}`;
 };
 
 // The header on the page colour above the white panel: the title large, its facts as one line, and its buttons.
@@ -167,15 +172,16 @@ const buildHeroHeader = (title: string, facts: string[], actions?: HeaderAction[
 // the day are over ("Goed gedaan, Daan!"), with when they are back; and for the event team, once the doors have closed,
 // that the day is done ("Dag 1 zit erop, Fleur"), with when the con opens next. While the day runs the line says which
 // day of the con it is and when the doors open, or until when they are open; on a computer the event team, whose
-// numbers say how long it is still open, reads where the stand is instead.
+// numbers say how long it is still open, reads where the stand is instead. The day runs from the start of its first
+// block to the end of its last, as the con's numbers count it.
 const getConDayHeader = (firstName: string, today: string, edition: LoadedConEdition, day: ConEditionDay, viewer: StartViewer, now: Date): DashboardPageHeader => {
 	const dayNumber = edition.days.findIndex((item) => item.id === day.id) + 1;
 	const isMultiDay = edition.days.length > 1;
-	const opensAt = parseDutchDateTime(`${day.day}T${day.opensAt}`);
-	const closesAt = parseDutchDateTime(`${day.day}T${day.closesAt}`);
+	const opensAt = day.blocks[0]?.startsAt;
+	const closesAt = day.blocks.at(-1)?.endsAt;
 	const facts = [today];
 
-	if (viewer.canEditEvents && now >= closesAt) {
+	if (viewer.canEditEvents && closesAt && now >= closesAt) {
 		const nextOpening = formatNextOpening(edition, day);
 
 		if (nextOpening) {
@@ -201,14 +207,18 @@ const getConDayHeader = (firstName: string, today: string, edition: LoadedConEdi
 
 	const stand = [edition.loaded.event.place, edition.settings.stand && `stand ${edition.settings.stand}`].filter(Boolean).join(', ');
 
+	if (!opensAt || !closesAt) {
+		return buildHeroHeader(`Succes vandaag, ${firstName}!`, facts);
+	}
+
 	if (now < opensAt) {
-		facts.push(`de deuren gaan om ${formatTimeOfDay(day.opensAt)} open`);
+		facts.push(`de deuren gaan om ${formatDate(opensAt, 'time')} open`);
 	} else if (now >= closesAt) {
-		facts.push(`dicht sinds ${formatTimeOfDay(day.closesAt)}`);
+		facts.push(`dicht sinds ${formatDate(closesAt, 'time')}`);
 	} else if (viewer.canEditEvents && !viewer.isPhone && stand) {
 		facts.push(stand);
 	} else {
-		facts.push(`open tot ${formatTimeOfDay(day.closesAt)}`);
+		facts.push(`open tot ${formatDate(closesAt, 'time')}`);
 	}
 
 	return buildHeroHeader(`Succes vandaag, ${firstName}!`, facts);
@@ -418,7 +428,7 @@ const OwnStart = ({
 // cards for whoever plans events (edit access to "Evenementen"), otherwise the member's own events first. In the
 // panel a member and the event team see their next shift and "Te doen", or their status; with access to "Leden" (the
 // yakuza) and to "Berichten" (the Oyabun) the panel is LeadersStart: what they can arrange. On the con day itself the
-// shift is the page (ConDay). The events and cons come from the same queries as "Evenementen", so the numbers agree.
+// event team sees the con's numbers under the greeting, and the day is the panel (ConDay). The events and cons come from the same queries as "Evenementen", so the numbers agree.
 const StartPage = () => {
 	const dashboard = useDashboard();
 	const { modules, own } = dashboard;
@@ -454,9 +464,22 @@ const StartPage = () => {
 	};
 	const header = getStartHeader(ownCard.data?.name ?? own.name, frame.data, viewer, now);
 
-	// What stands on the page colour under the greeting: on a normal day what is planned, the event team's in date order
-	// with their numbers, a member's with their own events first and their shift on a con of theirs.
-	const renderPlanned = ({ events, editions, conToday }: StartFrame) => {
+	// What stands on the page colour under the greeting: on a con day the con's numbers for the event team; on any other
+	// day what is planned, the event team's in date order with their numbers, a member's with their own events first and
+	// their shift on a con of theirs.
+	const renderBand = ({ events, editions, conToday }: StartFrame) => {
+		if (conToday && canEditEvents) {
+			return (
+				<ConDayNumbers
+					edition={conToday.edition}
+					today={conToday.day}
+					scans={conToday.scans}
+					isPhone={isPhone}
+					now={now}
+				/>
+			);
+		}
+
 		if (conToday) {
 			return null;
 		}
@@ -485,7 +508,7 @@ const StartPage = () => {
 				{...header}
 				query={frame}
 				failedText="Start is niet geladen."
-				heroContent={renderPlanned}
+				heroContent={renderBand}
 			>
 				{({ events, conToday, newModuleKeys, leaders }) => {
 					// On a con day the shift is the page.
