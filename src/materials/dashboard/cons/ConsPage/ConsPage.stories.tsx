@@ -1,6 +1,7 @@
 // Storybook stories for ConsPage: "Cons" with four conventions, with a stand, events or both, and with and without a
-// next edition, as the conventions table answers with their editions (Default), without any convention (Empty), and when loading fails
-// (Failed). Mock Service Worker answers the page's requests.
+// next edition, as the conventions table answers with their editions (Default), for who may read "Cons" but not change
+// it, so without "Nieuwe conventie" (ReadOnly), without any convention (Empty), and when loading fails (Failed). Mock
+// Service Worker answers the page's requests.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -146,6 +147,12 @@ export default meta;
 type Story = StoryObj<typeof ConsPage>;
 
 export const Default: Story = {};
+
+export const ReadOnly: Story = {
+	parameters: {
+		dashboard: 'member',
+	},
+};
 
 export const Empty: Story = {
 	parameters: {
