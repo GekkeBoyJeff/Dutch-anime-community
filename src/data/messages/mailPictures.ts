@@ -6,7 +6,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
-import { fetchAttachment, PICTURE_TYPES, toBareType } from '@/data/messages/openAttachment';
+import { fetchAttachment, PICTURE_TYPES, toBareType } from '@/data/messages/attachments';
 import { getSupabase } from '@/data/supabase';
 import type { ConversationAttachment } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 
