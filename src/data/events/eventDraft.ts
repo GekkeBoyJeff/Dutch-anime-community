@@ -1,5 +1,6 @@
-// The form that plans an event or changes one ("Plannen"): loading it from an event, and saving it. The event team
-// plans (RLS); a con also saves its convention, days, roster settings and staff.
+// The form that plans an event or changes one ("Plannen"), and the steps of a new edition of a con ("Nieuwe editie"):
+// loading them from an event, and saving them. The event team plans (RLS); a con also saves its convention, days,
+// roster settings and staff.
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -11,6 +12,7 @@ import { getSupabase } from '@/data/supabase';
 import { removeImage, storePickedImage } from '@/data/uploadImage';
 import type { PickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
+import { getEditionName } from '@/lib/cons/getEditionName';
 import { getDutchDay, getDutchMoment, getDutchTime, parseDutchDateTime } from '@/lib/formatDates';
 import { getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
 import type { ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
@@ -241,6 +243,62 @@ export const eventDraftQuery = (eventId: number | undefined, ownMemberId: number
 	queryFn: () => loadEventDraft(eventId, ownMemberId),
 });
 
+// What "Nieuwe editie" starts from for a convention: its name and place, and its newest edition as the plan form loads
+// it (the event with its photo and texts, its days with their hours, its staff and its roster settings), which the new
+// edition takes over.
+export type NewEditionStart = {
+	conventionName: string;
+	conventionPlace: string;
+	// The newest edition. Defaults to none: the convention has no edition yet.
+	latest?: {
+		// Its name without the convention's: "Zomer 2027".
+		name: string;
+		draft: EventDraft;
+		source: EventDraftSource;
+	};
+};
+
+const loadNewEditionStart = async (conventionId: number, ownMemberId: number): Promise<NewEditionStart | null> => {
+	const { data: convention } = await getSupabase()
+		.from('conventions')
+		.select('name, place, con_editions (events (id, name, starts_at))')
+		.eq('id', conventionId)
+		.maybeSingle()
+		.throwOnError();
+
+	if (!convention) {
+		return null;
+	}
+
+	const newestFirst = convention.con_editions.toSorted((first, second) => second.events.starts_at.localeCompare(first.events.starts_at));
+	const newest = newestFirst[0];
+	const start: NewEditionStart = {
+		conventionName: convention.name,
+		conventionPlace: convention.place,
+	};
+	const loaded = newest ? await loadEventDraft(newest.events.id, ownMemberId) : null;
+
+	if (!newest || !loaded?.source) {
+		return start;
+	}
+
+	return {
+		...start,
+		latest: {
+			name: getEditionName(newest.events.name, convention.name, newest.events.starts_at),
+			draft: loaded.draft,
+			source: loaded.source,
+		},
+	};
+};
+
+// What "Nieuwe editie" of a convention starts from; null when the convention does not exist or the viewer may not see
+// it. RLS leaves out the editions this member may not see.
+export const newEditionQuery = (conventionId: number, ownMemberId: number) => queryOptions({
+	queryKey: ['events', 'new-edition', conventionId],
+	queryFn: () => loadNewEditionStart(conventionId, ownMemberId),
+});
+
 // The last part of the event's address on the site, from its name: "Samen naar de bios" → "samen-naar-de-bios".
 // Accents go ("café" → "cafe"), everything else that is not a letter or digit becomes a dash.
 const makeSlug = (name: string): string => name
@@ -285,7 +343,7 @@ const storePhoto = async (photo: PickedImage | undefined, isCopy: boolean): Prom
 // "-2", "-3" … A taken address is refused by the unique slug (error 23505), and the next one is tried. Returns the new
 // event's id, which `insert` returns. The plan form adds an event through it, and so does "Nieuwe editie" on a
 // convention.
-export const insertUnderFreeSlug = async (name: string, insert: (slug: string) => Promise<number>): Promise<number> => {
+const insertUnderFreeSlug = async (name: string, insert: (slug: string) => Promise<number>): Promise<number> => {
 	const base = makeSlug(name);
 
 	for (let attempt = 1; attempt <= 20; attempt += 1) {

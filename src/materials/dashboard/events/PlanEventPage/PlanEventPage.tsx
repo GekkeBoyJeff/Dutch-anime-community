@@ -1,9 +1,9 @@
 'use client';
 
 // PlanEventPage is "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change
-// one, ?kopie= to start from a copy, ?conventie= for a new con of that convention): the event form, with beside it how
-// the event will look on the site and what is still needed to publish. Only the event team gets here; the database
-// refuses anyone else.
+// one, ?kopie= to start from a copy): the event form, with beside it how the event will look on the site and what is
+// still needed to publish. A new con is made in the steps of "Nieuwe editie", which choosing it here opens. Only the
+// event team gets here; the database refuses anyone else.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -15,7 +15,7 @@ import { countEventList, useDeleteEvent } from '@/data/events/events';
 import type { LoadedEvent } from '@/data/events/events';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
-import { buildEventPageUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
+import { buildEventPageUrl, buildNewEditionUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
@@ -64,8 +64,8 @@ const EVENT_KINDS = [
 	},
 	{
 		value: 'con',
-		label: EVENT_KIND_LABELS.con,
-		description: 'Een stand, meer dagen',
+		label: 'Editie van een con',
+		description: 'Opent de stappen',
 		icon: 'ticket' as const,
 	},
 ];
@@ -126,28 +126,6 @@ const findMissingFields = (draft: EventDraft): MissingEventFields => ({
 	whenAndWhere: !draft.name.trim() || !draft.date || !draft.startTime || !draft.place.trim(),
 	photo: draft.kind !== 'online' && !draft.photo,
 });
-
-// The form of a new event before anything is typed: a con of one convention when its address names that convention
-// (?conventie=), else the empty form.
-const buildNewEventForm = (conventionId: number | undefined) => {
-	if (!conventionId) {
-		return {
-			draft: EMPTY_EVENT_DRAFT,
-			conDraft: EMPTY_CON_DRAFT,
-		};
-	}
-
-	return {
-		draft: {
-			...EMPTY_EVENT_DRAFT,
-			kind: 'con' as const,
-		},
-		conDraft: {
-			...EMPTY_CON_DRAFT,
-			conventionId,
-		},
-	};
-};
 
 // The header: "Nieuw evenement", or the event's name with its step. Changing a published event is a step under its page,
 // so the header shows "Aanpassen" under it.
@@ -280,37 +258,49 @@ type EventKindSectionProps = EventSectionProps & {
 	isExisting: boolean;
 };
 
-// "Soort": online, a meetup or a con, chosen once; after that it is fixed.
+// "Soort": online, a meetup or a con, chosen once; after that it is fixed. Choosing a con opens the steps of "Nieuwe
+// editie" instead.
 const EventKindSection = ({
 	draft,
 	isExisting,
 	onChange,
-}: EventKindSectionProps) => (
-	<section className="plan-event-section">
-		<Title
-			value="Soort"
-			size={4}
-			element="h2"
-		/>
-		{isExisting && (
-			<ListItem
-				title={EVENT_KIND_LABELS[draft.kind]}
-				sub="Ligt vast nadat het evenement gemaakt is. Iets anders nodig? Maak een nieuw evenement."
-				icon="lock"
+}: EventKindSectionProps) => {
+	const router = useRouter();
+
+	return (
+		<section className="plan-event-section">
+			<Title
+				value="Soort"
+				size={4}
+				element="h2"
 			/>
-		)}
-		{!isExisting && (
-			<RadioGroup
-				variant="card"
-				columns={3}
-				ariaLabel="Soort"
-				items={EVENT_KINDS}
-				value={draft.kind}
-				onValueChange={(kind) => onChange({ kind: kind as Enums<'event_kind'> })}
-			/>
-		)}
-	</section>
-);
+			{isExisting && (
+				<ListItem
+					title={EVENT_KIND_LABELS[draft.kind]}
+					sub="Ligt vast nadat het evenement gemaakt is. Iets anders nodig? Maak een nieuw evenement."
+					icon="lock"
+				/>
+			)}
+			{!isExisting && (
+				<RadioGroup
+					variant="card"
+					columns={3}
+					ariaLabel="Soort"
+					items={EVENT_KINDS}
+					value={draft.kind}
+					onValueChange={(kind) => {
+						if (kind === 'con') {
+							router.push(buildNewEditionUrl());
+							return;
+						}
+
+						onChange({ kind: kind as Enums<'event_kind'> });
+					}}
+				/>
+			)}
+		</section>
+	);
+};
 
 // "Wat het is": the name, the short description for lists and the description for the event's page.
 const EventAboutSection = ({
@@ -752,7 +742,6 @@ const PlanEventPage = () => {
 	const searchParams = useSearchParams();
 	const editId = Number(searchParams.get('id')) || undefined;
 	const copyId = Number(searchParams.get('kopie')) || undefined;
-	const newForm = buildNewEventForm(Number(searchParams.get('conventie')) || undefined);
 	const { modules, own, setMenuPath } = useDashboard();
 	const canEdit = hasEditAccess(modules, 'events');
 	const deleteEvent = useDeleteEvent();
@@ -774,8 +763,8 @@ const PlanEventPage = () => {
 	const source = start?.source;
 	// Until something is typed the form shows the event it starts from, or for a new event its new form; until the event
 	// has loaded the header shows no buttons.
-	const draft = changedDraft ?? (start?.source ? start.draft : newForm.draft);
-	const conDraft = changedConDraft ?? source?.conDraft ?? newForm.conDraft;
+	const draft = changedDraft ?? start?.draft ?? EMPTY_EVENT_DRAFT;
+	const conDraft = changedConDraft ?? source?.conDraft ?? EMPTY_CON_DRAFT;
 	// What is being saved, from the save until the browser has moved on to the event or to "Concepten".
 	const savingStatus = save.isPending || save.isSuccess ? save.variables?.status : undefined;
 
