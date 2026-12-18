@@ -9,10 +9,13 @@
 // beside it too. With no bar above it, the place runs from the top. The page brings its own white panel (DashboardPage
 // draws a DashboardPanel), so a page's header can stand on the page colour above it; the frame's own messages stand in
 // one too. The place itself has the colorset of the page colour (Crème), so what stands on it beside the white panel
-// (that header, the offline banner) reads its roles. On a phone and a tablet the frame stands still and only that place
-// scrolls, so the top bar and the tab bar at the bottom stay in place; it runs from edge to edge of the screen, with
-// the page margin inside it, so a finger on the margin beside the panel scrolls the page too. It hands the open page's
-// header the place at the top of the tab bar for its buttons (useTabBarSlot). Until the dashboard knows who
+// (that header, the offline banner) reads its roles. The frame stands still and only that place scrolls, at every
+// width, so the menu on a desktop and the top bar and the tab bar at the bottom on a phone and a tablet stay in place;
+// the place runs to the screen's edges, with the page margin inside it, so the wheel or a finger on the margin beside
+// the panel scrolls the page too. It hands the open page's
+// header the place at the top of the tab bar for its buttons (useTabBarSlot). Behind the top of that place, on the page
+// colour, stand a field of gold dots and DAC's logo, faint, at the right, fading out downwards: they belong to the frame,
+// not to a page, so they stay where they are while one page gives way to the next. Until the dashboard knows who
 // you are, the frame has no menu: it is empty while that loads, and says in the panel, with a retry, when it did not
 // load.
 // While the frame is on the page, base.scss gives the body the page colour, which Safari on a phone takes for its status
@@ -27,6 +30,7 @@ import { TabBarSlotContext } from '@/hooks/useTabBarSlot';
 import { DASHBOARD_URL, findPlace } from '@/lib/dashboardModules';
 import type { DashboardModule } from '@/lib/dashboardModules';
 import Alert from '@/materials/basics/Alert/Alert';
+import Media from '@/materials/basics/Media/Media';
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -132,6 +136,20 @@ const DashboardShell = (props: DashboardShellProps) => {
 					className="dashboard-shell-main"
 					data-colorset="secondary"
 				>
+					<div className="dashboard-shell-art">
+						<Media
+							variant="plain"
+							src="/media/dac-logo-cutout.svg"
+							alt=""
+							size={{
+								default: 280,
+								tablet: 320,
+								desktop: 420,
+							}}
+							ratio="1by1"
+							mode="fit"
+						/>
+					</div>
 					{!isOnline && (
 						<Alert
 							variant="warning"
