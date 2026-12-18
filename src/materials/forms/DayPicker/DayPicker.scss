@@ -55,8 +55,12 @@
 				font-variant-numeric: tabular-nums;
 				color: $color;
 
-				&:hover {
+				&:hover:not(:disabled) {
 					background-color: $hover;
+				}
+
+				&:disabled {
+					opacity: $disabled-opacity;
 				}
 
 				&.is-outside {

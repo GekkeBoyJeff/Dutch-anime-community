@@ -17,6 +17,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { buildEventPageUrl, buildNewEditionUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/events/buildEventUrls';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
+import { findMissingEventFields } from '@/lib/events/findMissingEventFields';
 import { parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -36,7 +37,6 @@ import type { ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlann
 import DeleteEventDialog from '@/materials/dashboard/events/DeleteEventDialog/DeleteEventDialog';
 import EventPhotoField from '@/materials/dashboard/events/EventPhotoField/EventPhotoField';
 import EventPreview from '@/materials/dashboard/events/EventPreview/EventPreview';
-import type { MissingEventFields } from '@/materials/dashboard/events/EventPreview/EventPreview';
 import PublishEventDialog from '@/materials/dashboard/events/PublishEventDialog/PublishEventDialog';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
@@ -120,13 +120,6 @@ const REPEATS = [
 	},
 ];
 
-// What still has to be filled in before the event can be published: when and where, and for a meetup or a con the
-// photo (it is the first thing people see in the agenda). An online event without a photo shows Amelia.
-const findMissingFields = (draft: EventDraft): MissingEventFields => ({
-	whenAndWhere: !draft.name.trim() || !draft.date || !draft.startTime || !draft.place.trim(),
-	photo: draft.kind !== 'online' && !draft.photo,
-});
-
 // The header: "Nieuw evenement", or the event's name with its step. Changing a published event is a step under its page,
 // so the header shows "Aanpassen" under it.
 const getPlanHeader = (existing: LoadedEvent | undefined): DashboardPageHeader => {
@@ -173,7 +166,7 @@ const buildDraftTimes = (draft: EventDraft) => {
 // a date and a time; publishing also needs the place and, for a meetup or a con, the photo. `draft` is what was typed,
 // `effectiveDraft` the same with a con's dates taken from its days.
 const findDraftProblem = (draft: EventDraft, effectiveDraft: EventDraft, status: Enums<'event_status'>): string | undefined => {
-	const missing = findMissingFields(effectiveDraft);
+	const missing = findMissingEventFields(effectiveDraft);
 
 	if (missing.whenAndWhere && (status === 'published' || !draft.name.trim() || !effectiveDraft.date || !effectiveDraft.startTime)) {
 		if (draft.kind === 'con') {
@@ -784,7 +777,7 @@ const PlanEventPage = () => {
 
 	const existing = editId ? source?.loaded : undefined;
 	const listCount = existing ? countEventList(existing) : 0;
-	const missing = findMissingFields(effectiveDraft);
+	const missing = findMissingEventFields(effectiveDraft);
 	const isPublished = existing?.event.status === 'published';
 	// The address of the event's own page, once it is published. Changing a published event is a step under that page.
 	const publishedUrl = isPublished ? buildEventPageUrl(existing.event.id) : undefined;

@@ -4,8 +4,9 @@
 // convention chosen): a new edition of a con in five steps. Which con, then its name and days with the opening hours of
 // last time, the roster taken over from last time with until when the staff signs up, who helps (last time's staff to
 // tick), and a check of it all before it is published or saved as a draft. The new edition takes over the photo, the
-// texts, the stand and the ticket link of the convention's newest edition. Only the event team gets here; the database
-// refuses anyone else.
+// texts, the place, the stand and the ticket link of the convention's newest edition (without one, the convention's
+// place); what publishing needs and nothing gives (a photo, the place of a con without a convention), the steps ask for.
+// Only the event team gets here; the database refuses anyone else.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -15,8 +16,9 @@ import { EMPTY_CON_DRAFT, EMPTY_EVENT_DRAFT, newEditionQuery, useSaveEventDraft 
 import type { EventDraft, NewEditionStart } from '@/data/events/eventDraft';
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildEventPageUrl, DRAFT_EVENTS_URL } from '@/lib/events/buildEventUrls';
+import { findMissingEventFields } from '@/lib/events/findMissingEventFields';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
-import { formatDate, formatDaysWithMonth, parseDutchDateTime } from '@/lib/formatDates';
+import { formatDate, formatDaysWithMonth, getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Button from '@/materials/basics/Button/Button';
@@ -34,7 +36,9 @@ import AddStaffDialog from '@/materials/dashboard/events/AddStaffDialog/AddStaff
 import type { PickedStaff } from '@/materials/dashboard/events/AddStaffDialog/AddStaffDialog';
 import { BLOCK_LENGTHS, countBlocksInDay, getConDates } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
 import type { ConDayDraft, ConDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
+import EventPhotoField from '@/materials/dashboard/events/EventPhotoField/EventPhotoField';
 import EventPreview from '@/materials/dashboard/events/EventPreview/EventPreview';
+import type { MissingEventFields } from '@/materials/dashboard/events/EventPreview/EventPreview';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import DayPicker from '@/materials/forms/DayPicker/DayPicker';
 import Field from '@/materials/forms/Field/Field';
@@ -161,6 +165,9 @@ const buildDays = (first: string, last: string, sourceDays: ConDayDraft[]): ConD
 
 	return days;
 };
+
+// The day before a day, as the database writes a date ("2027-12-10" for "2027-12-11").
+const getDayBefore = (day: string): string => new Date(new Date(`${day}T12:00:00Z`).getTime() - DAY).toISOString().slice(0, 10);
 
 // "Za 11 dec" for a day of the con.
 const formatShortDay = (day: string): string => {
@@ -345,15 +352,18 @@ type FormStepProps = {
 type DaysStepProps = FormStepProps & {
 	// The days of the newest edition, whose opening hours the days take over, day by day. Empty without one.
 	sourceDays: ConDayDraft[];
+	// Whether the step asks where the con is: a con without a convention has no place to take over.
+	isPlaceAsked: boolean;
 };
 
-// "Naam en dagen": the name, the first and the last day on a calendar, and per day its opening hours, taken over from
-// last time, as half hours to choose. A day can go again.
+// "Naam en dagen": the name, for a con without a convention the place, the first and the last day on a calendar from
+// today on, and per day its opening hours, taken over from last time, as half hours to choose. A day can go again.
 const DaysStep = ({
 	form,
 	onFormChange,
 	latestName,
 	sourceDays,
+	isPlaceAsked,
 }: DaysStepProps) => {
 	const { draft, conDraft } = form;
 	const dates = getConDates(conDraft);
@@ -387,6 +397,25 @@ const DaysStep = ({
 					})}
 				/>
 			</Field>
+			{isPlaceAsked && (
+				<Field
+					label="Plek"
+					description="Wat iedereen ziet, zoals Jaarbeurs Utrecht."
+				>
+					<TextInput
+						icon="map-pin"
+						maxLength={200}
+						value={draft.place}
+						onChange={(change) => onFormChange({
+							...form,
+							draft: {
+								...draft,
+								place: change.target.value,
+							},
+						})}
+					/>
+				</Field>
+			)}
 			<Columns>
 				<Column
 					span={{
@@ -399,6 +428,7 @@ const DaysStep = ({
 						<DayPicker
 							value={pickedDays}
 							mode="stretch"
+							min={getDutchDay(new Date())}
 							ariaLabel="Welke dagen?"
 							onValueChange={([first, last]) => onFormChange({
 								...form,
@@ -477,12 +507,15 @@ const DaysStep = ({
 };
 
 // "Rooster": until when the staff signs up, on the same calendar with the con's days marked, and the blocks: their
-// length and how many stand in one, taken over from last time.
+// length and how many stand in one, taken over from last time. Signing up closes from today to the day before the con:
+// a moment that has passed would fix the roster before anyone chose, and from the con's first day the roster runs as
+// on the day anyway.
 const RosterStep = ({
 	form,
 	onFormChange,
 }: FormStepProps) => {
 	const { conDraft } = form;
+	const firstDay = getConDates(conDraft).date;
 	const closesOn = conDraft.signupClosesAt.slice(0, 10);
 	const closesAt = conDraft.signupClosesAt.slice(11, 16) || '23:59';
 
@@ -509,6 +542,8 @@ const RosterStep = ({
 						value={closesOn ? [closesOn] : []}
 						mode="day"
 						marked={conDraft.days.map((day) => day.day)}
+						min={getDutchDay(new Date())}
+						max={firstDay ? getDayBefore(firstDay) : undefined}
 						ariaLabel="Inschrijven kan tot"
 						onValueChange={([day]) => changeCon({ signupClosesAt: day ? `${day}T${closesAt}` : '' })}
 					/>
@@ -649,20 +684,23 @@ const StaffStep = ({
 	);
 };
 
-type CheckStepProps = {
-	// The form as it will be saved.
-	form: NewEditionForm;
-	// The newest edition's name ("Zomer 2027"). Defaults to none.
-	latestName?: string;
+type CheckStepProps = FormStepProps & {
+	// What the edition still needs before it can be published, which the preview lists.
+	missing: MissingEventFields;
+	// Whether the photo is the newest edition's. Without one the step asks for a photo.
+	isPhotoTakenOver: boolean;
 	// Called by a part's "Aanpassen" with its step.
 	onStepChange: (step: NewEditionStep) => void;
 };
 
-// "Controleren": every part with "Aanpassen", what comes from last time, and beside it how the edition will stand in
-// the agenda.
+// "Controleren": every part with "Aanpassen", what comes from last time, a photo to choose when last time gave none,
+// and beside it how the edition will stand in the agenda, with what it still needs before it can be published.
 const CheckStep = ({
 	form,
+	onFormChange,
 	latestName,
+	missing,
+	isPhotoTakenOver,
 	onStepChange,
 }: CheckStepProps) => {
 	const { draft, conDraft } = form;
@@ -748,6 +786,23 @@ const CheckStep = ({
 							]}
 						/>
 					</Card>
+					{!isPhotoTakenOver && (
+						<Card
+							variant="filled"
+							title="Foto"
+						>
+							<EventPhotoField
+								photo={draft.photo}
+								onChange={(photo) => onFormChange({
+									...form,
+									draft: {
+										...draft,
+										photo,
+									},
+								})}
+							/>
+						</Card>
+					)}
 					{latestName && (
 						<Card
 							variant="filled"
@@ -765,7 +820,7 @@ const CheckStep = ({
 										value: conDraft.ticketUrl || 'Geen',
 									},
 									{
-										label: 'Foto en tekst',
+										label: isPhotoTakenOver ? 'Foto en tekst' : 'Tekst',
 										value: 'Van de vorige editie',
 									},
 								]}
@@ -784,10 +839,7 @@ const CheckStep = ({
 					draft={effectiveDraft}
 					conDraft={conDraft}
 					isPublished={false}
-					missing={{
-						whenAndWhere: !draft.name.trim() || conDraft.days.length === 0 || !draft.place.trim(),
-						photo: !draft.photo,
-					}}
+					missing={missing}
 				/>
 			</Column>
 		</Columns>
@@ -835,6 +887,10 @@ const NewEditionSteps = ({
 		avatarUrl: person.avatarUrl,
 	}));
 	const staffCount = form.conDraft.staff.length;
+	const missing = findMissingEventFields({
+		...form.draft,
+		...getConDates(form.conDraft),
+	});
 
 	return (
 		<Columns className="new-edition-layout">
@@ -886,6 +942,7 @@ const NewEditionSteps = ({
 								onFormChange={onFormChange}
 								latestName={latestName}
 								sourceDays={sourceCon?.days ?? []}
+								isPlaceAsked={conventionId === null}
 							/>
 							<StepButtons
 								nextLabel="Verder: rooster"
@@ -941,13 +998,16 @@ const NewEditionSteps = ({
 							/>
 							<CheckStep
 								form={form}
+								onFormChange={onFormChange}
 								latestName={latestName}
+								missing={missing}
+								isPhotoTakenOver={start?.latest?.draft.photo !== undefined}
 								onStepChange={onStepChange}
 							/>
 							<p className="body is-small new-edition-note">Na het publiceren krijgt de staff een melding en kiest iedereen zelf blokken.</p>
 							<StepButtons
 								nextLabel="Publiceren"
-								canGoOn={hasNameAndDays(form) && hasRosterNumbers(form) && form.draft.place.trim() !== '' && form.draft.photo !== undefined}
+								canGoOn={hasNameAndDays(form) && hasRosterNumbers(form) && !missing.whenAndWhere && !missing.photo}
 								isPending={isPublishing}
 								onBack={() => onStepChange('staff')}
 								onNext={onPublish}
