@@ -240,8 +240,8 @@ type WithdrawalRequest = {
 	blockIds: number[];
 	// Why, in the viewer's own words. Defaults to none.
 	reason?: string;
-	// Who on the event team decides, for the toast.
-	contactName: string;
+	// Who on the event team decides, for the toast. Defaults to none: the viewer made the con and decides it.
+	contactName?: string;
 };
 
 const requestWithdrawal = async ({ blockIds, reason }: WithdrawalRequest): Promise<void> => {
@@ -255,7 +255,9 @@ const requestWithdrawal = async ({ blockIds, reason }: WithdrawalRequest): Promi
 // blocks becomes a request of its own, and until the event team decides it, the member stays in.
 export const useRequestWithdrawal = () => useSave({
 	save: requestWithdrawal,
-	success: ({ contactName }) => `Verstuurd: ${contactName} beslist; tot dan sta je erop.`,
+	success: ({ contactName }) => (contactName
+		? `Verstuurd: ${contactName} beslist; tot dan sta je erop.`
+		: 'Het staat bij “Te regelen vandaag”; tot je het regelt, sta je erop.'),
 	failure: 'Versturen lukte niet. Probeer het opnieuw.',
 	refresh: [['events']],
 });

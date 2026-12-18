@@ -2,8 +2,8 @@
 // and today as a calendar (Default); half an hour before it starts, with "Ik ben later" (BeforeShift), and once they said
 // so (Later), which the event team sees too (EventTeamLater); asked to
 // fill an open place (Asked); the same at a con that is an edition of a convention, with "Goed om te weten" under
-// the shift (AtConvention); the same day for the event team, with what to arrange and the day (EventTeam); the end of the
-// viewer's day, with their shift that is over and what goes home (DayDone); and a con whose event team has not sent the
+// the shift (AtConvention); the same day for the event team, with their own shift, what to arrange and the day (EventTeam), and half an hour before
+// the shift of who made the con, whom nobody has to tell (EventTeamBeforeShift); the end of the viewer's day, with their shift that is over and what goes home (DayDone); and a con whose event team has not sent the
 // roster it deals out, so there is no day to see (RosterNotSent). On a con
 // of two days, the viewer's day done with something to take home tonight (DayDoneNight), and for the event team the first
 // day closed, with who takes what home (EventTeamClosed). The con day is today, so the times are counted from
@@ -48,7 +48,7 @@ export const CON_EVENT: LoadedEvent = {
 		age_note: null,
 		bring_along: null,
 		created_at: '2026-09-01T12:00:00Z',
-		created_by: 1,
+		created_by: 2,
 	},
 	startsAt: new Date(NOW - 4 * HOUR),
 	endsAt: new Date(NOW + 4 * HOUR),
@@ -357,6 +357,23 @@ export const Asked: Story = {
 export const EventTeam: Story = {
 	args: {
 		canEditEvents: true,
+	},
+};
+
+export const EventTeamBeforeShift: Story = {
+	args: {
+		edition: {
+			...CON_TODAY,
+			loaded: {
+				...CON_EVENT,
+				event: {
+					...CON_EVENT.event,
+					created_by: 1,
+				},
+			},
+		},
+		canEditEvents: true,
+		now: BEFORE_SHIFT,
 	},
 };
 

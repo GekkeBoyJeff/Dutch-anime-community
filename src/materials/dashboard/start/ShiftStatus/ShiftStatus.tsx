@@ -29,7 +29,9 @@ const ShiftStatus = ({
 	const requestWithdrawal = useRequestWithdrawal();
 	const [isLateOpen, setIsLateOpen] = useState(false);
 	const ownId = edition.ownStaffId ?? -1;
-	const contactName = findContactName(edition);
+	// Who made the con arranges it, so they have nobody to tell: the roster says it.
+	const isMaker = edition.loaded.event.created_by === edition.loaded.ownMemberId;
+	const contactName = isMaker ? undefined : findContactName(edition);
 	const late = findLateArrival(edition, ownId, shift.startsAt);
 	const ownRequests = edition.withdrawals.filter((item) => item.staff_id === ownId);
 	const hasAskedOut = (from: Date, to: Date): boolean => ownRequests.some((item) => new Date(item.starts_at) < to && new Date(item.ends_at) > from);
@@ -41,7 +43,13 @@ const ShiftStatus = ({
 	const handleSent = () => setIsLateOpen(false);
 
 	if (hasAskedOut(shift.startsAt, shift.endsAt)) {
-		return <p className="body is-small shift-status">{`Je vroeg eruit. Je krijgt een melding zodra ${contactName} beslist; tot dan sta je erop.`}</p>;
+		return (
+			<p className="body is-small shift-status">
+				{contactName
+					? `Je vroeg eruit. Je krijgt een melding zodra ${contactName} beslist; tot dan sta je erop.`
+					: 'Je vroeg eruit. Het staat bij “Te regelen vandaag”; tot je het regelt, sta je erop.'}
+			</p>
+		);
 	}
 
 	return (
@@ -58,7 +66,7 @@ const ShiftStatus = ({
 				<div className="shift-status-late">
 					<div>
 						<p className="body shift-status-arrival">{`Rond ${formatDate(late.arrivesAt, 'time')}`}</p>
-						<p className="body is-small shift-status-note">{`Gemeld om ${formatDate(late.saidAt, 'time')} aan ${contactName}`}</p>
+						<p className="body is-small shift-status-note">{[`Gemeld om ${formatDate(late.saidAt, 'time')}`, contactName && `aan ${contactName}`].filter(Boolean).join(' ')}</p>
 					</div>
 					<Button
 						variant="outline"
