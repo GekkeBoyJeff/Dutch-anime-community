@@ -1,8 +1,9 @@
 'use client';
 
 // EventMoneyPage is "Geld › Kosten" › one event, at /dashboard/geld/evenement/?id=…: every cost of one event (a con, a
-// meetup), with the total, opened from its bar on "Kosten". A claim for the event shows from the moment it is
-// submitted, but counts in "Samen" only once it is paid: then it is a cost.
+// meetup), with the total, opened from its bar on "Kosten", and above it who paid: everything, what DAC paid itself or
+// the claims, each with how many rows it shows. A claim for the event shows from the moment it is submitted, but
+// counts in "Samen" only once it is paid: then it is a cost.
 
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
@@ -16,11 +17,14 @@ import type { LoadedMoneyEventCosts } from '@/data/money/costsOfYear';
 import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { COSTS_URL } from '@/lib/money/buildMoneyUrls';
+import { COST_PAYER_FILTERS, isPaidBy } from '@/lib/money/costPayers';
+import type { CostPayerFilter } from '@/lib/money/costPayers';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
+import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import CostDrawer from '@/materials/dashboard/money/CostDrawer/CostDrawer';
 import MoneyList from '@/materials/dashboard/MoneyList/MoneyList';
@@ -74,6 +78,7 @@ const EventMoneyPage = () => {
 	const removeCost = useRemoveCost();
 	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
 	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
+	const [payer, setPayer] = useState<CostPayerFilter>('all');
 
 	return (
 		<DashboardPage
@@ -91,24 +96,47 @@ const EventMoneyPage = () => {
 			}}
 		>
 			{(costsData) => {
+				// How many rows each choice of who paid shows: the claims still on their way count as claims.
+				const countRows = (choice: CostPayerFilter) => {
+					const costCount = costsData.costs.filter((cost) => isPaidBy(cost.expense_claim_id !== null, choice)).length;
+
+					return isPaidBy(true, choice) ? costCount + costsData.pendingClaims.length : costCount;
+				};
+				const costs = costsData.costs.filter((cost) => isPaidBy(cost.expense_claim_id !== null, payer));
+				const pendingClaims = isPaidBy(true, payer) ? costsData.pendingClaims : [];
 				// The costs and the claims still on their way, newest first; on the same day the costs come first.
-				const costRows = costsData.costs.map((cost) => toCostRow(cost, costsData.events, costsData.people, false, () => setCostInPanel(cost)));
-				const claimRows = costsData.pendingClaims.map((claim) => toClaimRow(claim, costsData.events, costsData.people, false));
+				const costRows = costs.map((cost) => toCostRow(cost, costsData.events, costsData.people, false, () => setCostInPanel(cost)));
+				const claimRows = pendingClaims.map((claim) => toClaimRow(claim, costsData.events, costsData.people, false));
 				const rows = [...costRows, ...claimRows].toSorted((first, second) => second.date.getTime() - first.date.getTime());
+				const hasRows = costsData.costs.length + costsData.pendingClaims.length > 0;
 
 				return (
 					<>
 						<Card variant="outline">
+							{hasRows && (
+								<FilterBar
+									filters={{
+										items: COST_PAYER_FILTERS.map((choice) => ({
+											...choice,
+											count: countRows(choice.value),
+										})),
+										value: payer,
+										variant: 'track',
+										ariaLabel: 'Wie betaalde',
+										onValueChange: setPayer,
+									}}
+								/>
+							)}
 							{rows.length > 0 && (
 								<MoneyList
 									items={rows}
-									total={`Samen · ${costsData.costs.length} ${costsData.costs.length === 1 ? 'kost' : 'kosten'}`}
+									total={`Samen · ${costs.length} ${costs.length === 1 ? 'kost' : 'kosten'}`}
 								/>
 							)}
 							{rows.length === 0 && (
 								<EmptyState
 									icon="euro"
-									text="Nog geen kosten voor dit evenement."
+									text={hasRows ? 'Geen kosten die hierbij passen.' : 'Nog geen kosten voor dit evenement.'}
 								/>
 							)}
 						</Card>
