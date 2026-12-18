@@ -3,9 +3,11 @@
 // NewEditionPage is "Evenementen › Nieuwe editie", at /dashboard/evenementen/nieuwe-editie/ (?conventie= to start with a
 // convention chosen): a new edition of a con in five steps. Which con, then its name and days with the opening hours of
 // last time, the roster taken over from last time with until when the staff signs up, who helps (last time's staff to
-// tick), and a check of it all before it is published or saved as a draft. The new edition takes over the photo, the
-// texts, the stand and the ticket link of the convention's newest edition. Only the event team gets here; the database
-// refuses anyone else.
+// tick), and a check of it all before it is published or saved as a draft. The step on screen is in the address
+// (?stap=), so every step is a move of the dashboard: it starts at its top and enters as a page does, and the browser's
+// back button goes to the step before. What was filled in stays while you go back and forth, because the page stays on
+// screen while only its address changes. The new edition takes over the photo, the texts, the stand and the ticket link
+// of the convention's newest edition. Only the event team gets here; the database refuses anyone else.
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -14,12 +16,14 @@ import { useState } from 'react';
 import { EMPTY_CON_DRAFT, EMPTY_EVENT_DRAFT, newEditionQuery, useSaveEventDraft } from '@/data/events/eventDraft';
 import type { EventDraft, NewEditionStart } from '@/data/events/eventDraft';
 import { useDashboard } from '@/hooks/useDashboard';
-import { buildEventPageUrl, DRAFT_EVENTS_URL } from '@/lib/events/buildEventUrls';
+import { buildEventPageUrl, buildNewEditionUrl, DRAFT_EVENTS_URL } from '@/lib/events/buildEventUrls';
+import type { NewEditionStep } from '@/lib/events/buildEventUrls';
 import { formatBlockCount } from '@/lib/events/formatBlockCount';
 import { formatDate, formatDaysWithMonth, parseDutchDateTime } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Button from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -43,18 +47,21 @@ import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
 
-// The steps, in their order.
-const STEPS = [
+// The steps, in their order, each with its value of ?stap= in the address.
+const STEPS: {
+	key: NewEditionStep;
+	label: string;
+}[] = [
 	{
-		key: 'convention',
+		key: 'conventie',
 		label: 'Conventie',
 	},
 	{
-		key: 'days',
+		key: 'dagen',
 		label: 'Naam en dagen',
 	},
 	{
-		key: 'roster',
+		key: 'rooster',
 		label: 'Rooster',
 	},
 	{
@@ -62,12 +69,10 @@ const STEPS = [
 		label: 'Staff',
 	},
 	{
-		key: 'check',
+		key: 'controleren',
 		label: 'Controleren',
 	},
-] as const;
-
-type NewEditionStep = (typeof STEPS)[number]['key'];
+];
 
 // The new edition as the steps fill it in: the event's part and the con's part of the plan form.
 type NewEditionForm = {
@@ -188,20 +193,24 @@ const hasRosterNumbers = ({ conDraft }: NewEditionForm): boolean => (
 	(conDraft.minPerBlock ?? 0) >= 1 && (conDraft.maxPerBlock ?? 0) >= (conDraft.minPerBlock ?? 0)
 );
 
+// The address of a step, with the convention chosen in it, so the step starts from that convention again after a
+// reload. A con without convention has none.
+const buildStepUrl = (conventionId: number | null, step: NewEditionStep): string => buildNewEditionUrl(conventionId ?? undefined, step);
+
 // The line under a step that is done, in the list of steps.
 const buildStepSub = (step: NewEditionStep, form: NewEditionForm, conventionName: string | undefined): string | undefined => {
 	const { conDraft } = form;
 	const dates = getConDates(conDraft);
 
-	if (step === 'convention') {
+	if (step === 'conventie') {
 		return conventionName ?? 'Eenmalig, zonder conventie';
 	}
 
-	if (step === 'days' && dates.date) {
+	if (step === 'dagen' && dates.date) {
 		return formatDaysWithMonth(`${dates.date}T12:00:00Z`, `${dates.lastDate}T12:00:00Z`);
 	}
 
-	if (step === 'roster') {
+	if (step === 'rooster') {
 		return `${HOURS_FORMAT.format(conDraft.blockMinutes / 60)} uur · ${conDraft.minPerBlock} tot ${conDraft.maxPerBlock} per blok`;
 	}
 
@@ -217,19 +226,20 @@ type StepListProps = {
 	step: NewEditionStep;
 	// The form so far, for the line under each step that is done.
 	form: NewEditionForm;
+	// The convention chosen, which the address of a step that is done keeps; null for a con without one.
+	conventionId: number | null;
 	// The convention's name, under "Conventie". Defaults to none: a con without convention.
 	conventionName?: string;
-	// Called with a step that is done, to go back to it.
-	onStepChange: (step: NewEditionStep) => void;
 };
 
-// The five steps down the side from a tablet up: a done step with a check and what was chosen, which it opens again;
-// the step on screen marked; the steps to come with their number. On a phone a line names the step on screen instead.
+// The five steps down the side from a tablet up: a done step with a check and what was chosen, a link that opens it
+// again; the step on screen marked; the steps to come with their number. On a phone a line names the step on screen
+// instead.
 const StepList = ({
 	step,
 	form,
+	conventionId,
 	conventionName,
-	onStepChange,
 }: StepListProps) => {
 	const current = STEPS.findIndex((item) => item.key === step);
 
@@ -258,8 +268,8 @@ const StepList = ({
 						>
 							{index < current && (
 								<Interactive
+									url={buildStepUrl(conventionId, item.key)}
 									className="new-edition-step-button"
-									onClick={() => onStepChange(item.key)}
 								>
 									{content}
 								</Interactive>
@@ -296,40 +306,27 @@ const StepHead = ({
 );
 
 type StepButtonsProps = {
-	// The text of the button that goes on ("Verder: rooster").
-	nextLabel: string;
-	// Whether the step is filled in far enough to go on.
-	canGoOn: boolean;
-	// Whether going on saves: the button shows a spinner then.
-	isPending?: boolean;
-	// Called by "Terug". Defaults to none: the first step has no way back.
-	onBack?: () => void;
-	// Called by the button that goes on.
-	onNext: () => void;
+	// The address of the step before, for "Terug". Defaults to none: the first step has no way back.
+	backUrl?: string;
+	// The button that goes on: a link to the next step ("Verder: rooster"), disabled until the step is filled in far
+	// enough, or "Publiceren".
+	action: ButtonProps;
 };
 
 // "Terug" and the button that goes on, at the foot of a step.
 const StepButtons = ({
-	nextLabel,
-	canGoOn,
-	isPending = false,
-	onBack,
-	onNext,
+	backUrl,
+	action,
 }: StepButtonsProps) => (
 	<div className="new-edition-buttons">
-		{onBack && (
+		{backUrl && (
 			<Button
 				variant="outline"
 				value="Terug"
-				onClick={onBack}
+				url={backUrl}
 			/>
 		)}
-		<Button
-			value={nextLabel}
-			disabled={!canGoOn}
-			isPending={isPending}
-			onClick={onNext}
-		/>
+		<Button {...action} />
 	</div>
 );
 
@@ -652,18 +649,18 @@ const StaffStep = ({
 type CheckStepProps = {
 	// The form as it will be saved.
 	form: NewEditionForm;
+	// The convention chosen, which the address of a part's "Aanpassen" keeps; null for a con without one.
+	conventionId: number | null;
 	// The newest edition's name ("Zomer 2027"). Defaults to none.
 	latestName?: string;
-	// Called by a part's "Aanpassen" with its step.
-	onStepChange: (step: NewEditionStep) => void;
 };
 
 // "Controleren": every part with "Aanpassen", what comes from last time, and beside it how the edition will stand in
 // the agenda.
 const CheckStep = ({
 	form,
+	conventionId,
 	latestName,
-	onStepChange,
 }: CheckStepProps) => {
 	const { draft, conDraft } = form;
 	const effectiveDraft = {
@@ -673,7 +670,7 @@ const CheckStep = ({
 	const withoutAccount = conDraft.staff.filter((person) => person.memberId === undefined);
 	const edit = (step: NewEditionStep) => ({
 		value: 'Aanpassen',
-		onClick: () => onStepChange(step),
+		url: buildStepUrl(conventionId, step),
 	});
 
 	return (
@@ -688,7 +685,7 @@ const CheckStep = ({
 					<Card
 						variant="filled"
 						title="Naam en dagen"
-						action={edit('days')}
+						action={edit('dagen')}
 					>
 						<FactList
 							variant="label-column"
@@ -707,7 +704,7 @@ const CheckStep = ({
 					<Card
 						variant="filled"
 						title="Rooster"
-						action={edit('roster')}
+						action={edit('rooster')}
 					>
 						<FactList
 							variant="label-column"
@@ -797,8 +794,6 @@ const CheckStep = ({
 type NewEditionStepsProps = {
 	// The step on screen.
 	step: NewEditionStep;
-	// Called with the step to show.
-	onStepChange: (step: NewEditionStep) => void;
 	// The convention chosen; null for a con without one.
 	conventionId: number | null;
 	// Called with another convention, or null for a con without one.
@@ -815,10 +810,10 @@ type NewEditionStepsProps = {
 	onPublish: () => void;
 };
 
-// The steps down the side and the step on screen with its buttons.
+// The steps down the side and the step on screen with its buttons. The parts of the step on screen stand in their column
+// themselves, so the parts of a step that opens are new there and enter in reading order, as a page's do.
 const NewEditionSteps = ({
 	step,
-	onStepChange,
 	conventionId,
 	onConventionChange,
 	start,
@@ -835,6 +830,7 @@ const NewEditionSteps = ({
 		avatarUrl: person.avatarUrl,
 	}));
 	const staffCount = form.conDraft.staff.length;
+	const canPublish = hasNameAndDays(form) && hasRosterNumbers(form) && form.draft.place.trim() !== '' && form.draft.photo !== undefined;
 
 	return (
 		<Columns className="new-edition-layout">
@@ -847,8 +843,8 @@ const NewEditionSteps = ({
 				<StepList
 					step={step}
 					form={form}
+					conventionId={conventionId}
 					conventionName={start?.conventionName}
-					onStepChange={onStepChange}
 				/>
 			</Column>
 			<Column
@@ -856,105 +852,112 @@ const NewEditionSteps = ({
 					default: 12,
 					desktop: 9,
 				}}
+				className="new-edition-step-content"
 			>
-				<div className="new-edition-step-content">
-					{step === 'convention' && (
-						<>
-							<StepHead
-								title="Van welke con?"
-								text="Een editie hoort bij een conventie. De stand, de kaartverkoop en wat er mee moet, komen dan van de vorige editie."
-							/>
-							<ConventionPicker
-								value={conventionId}
-								onValueChange={onConventionChange}
-							/>
-							<StepButtons
-								nextLabel="Verder: naam en dagen"
-								canGoOn
-								onNext={() => onStepChange('days')}
-							/>
-						</>
-					)}
-					{step === 'days' && (
-						<>
-							<StepHead
-								title="Naam en dagen"
-								text={latestName ? 'Kies de dagen van de con. Elke dag krijgt de tijden van vorige keer; pas ze aan waar het anders is.' : 'Kies de dagen van de con en wanneer de stand open is.'}
-							/>
-							<DaysStep
-								form={form}
-								onFormChange={onFormChange}
-								latestName={latestName}
-								sourceDays={sourceCon?.days ?? []}
-							/>
-							<StepButtons
-								nextLabel="Verder: rooster"
-								canGoOn={hasNameAndDays(form)}
-								onBack={() => onStepChange('convention')}
-								onNext={() => onStepChange('roster')}
-							/>
-						</>
-					)}
-					{step === 'roster' && (
-						<>
-							<StepHead
-								title="Rooster"
-								text={latestName ? `Overgenomen van ${latestName}. Kies alleen nog tot wanneer de staff zich kan inschrijven.` : 'Kies tot wanneer de staff zich kan inschrijven, en hoe de blokken zijn.'}
-							/>
-							<RosterStep
-								form={form}
-								onFormChange={onFormChange}
-							/>
-							<StepButtons
-								nextLabel="Verder: staff"
-								canGoOn={hasRosterNumbers(form)}
-								onBack={() => onStepChange('days')}
-								onNext={() => onStepChange('staff')}
-							/>
-						</>
-					)}
-					{step === 'staff' && (
-						<>
-							<StepHead
-								title="Staff"
-								text="Wie je kiest, krijgt na het publiceren een melding en kiest zelf blokken."
-							/>
-							<StaffStep
-								form={form}
-								onFormChange={onFormChange}
-								latestName={latestName}
-								sourceStaff={sourceStaff}
-							/>
-							<StepButtons
-								nextLabel={staffCount === 1 ? 'Verder met 1 persoon' : `Verder met ${staffCount} mensen`}
-								canGoOn
-								onBack={() => onStepChange('roster')}
-								onNext={() => onStepChange('check')}
-							/>
-						</>
-					)}
-					{step === 'check' && (
-						<>
-							<StepHead
-								title="Controleren"
-								text="Klopt het? Pas een deel aan, of publiceer. Opslaan als concept kan ook, bovenaan."
-							/>
-							<CheckStep
-								form={form}
-								latestName={latestName}
-								onStepChange={onStepChange}
-							/>
-							<p className="body is-small new-edition-note">Na het publiceren krijgt de staff een melding en kiest iedereen zelf blokken.</p>
-							<StepButtons
-								nextLabel="Publiceren"
-								canGoOn={hasNameAndDays(form) && hasRosterNumbers(form) && form.draft.place.trim() !== '' && form.draft.photo !== undefined}
-								isPending={isPublishing}
-								onBack={() => onStepChange('staff')}
-								onNext={onPublish}
-							/>
-						</>
-					)}
-				</div>
+				{step === 'conventie' && (
+					<>
+						<StepHead
+							title="Van welke con?"
+							text="Een editie hoort bij een conventie. De stand, de kaartverkoop en wat er mee moet, komen dan van de vorige editie."
+						/>
+						<ConventionPicker
+							value={conventionId}
+							onValueChange={onConventionChange}
+						/>
+						<StepButtons
+							action={{
+								value: 'Verder: naam en dagen',
+								url: buildStepUrl(conventionId, 'dagen'),
+							}}
+						/>
+					</>
+				)}
+				{step === 'dagen' && (
+					<>
+						<StepHead
+							title="Naam en dagen"
+							text={latestName ? 'Kies de dagen van de con. Elke dag krijgt de tijden van vorige keer; pas ze aan waar het anders is.' : 'Kies de dagen van de con en wanneer de stand open is.'}
+						/>
+						<DaysStep
+							form={form}
+							onFormChange={onFormChange}
+							latestName={latestName}
+							sourceDays={sourceCon?.days ?? []}
+						/>
+						<StepButtons
+							backUrl={buildStepUrl(conventionId, 'conventie')}
+							action={{
+								value: 'Verder: rooster',
+								url: buildStepUrl(conventionId, 'rooster'),
+								disabled: !hasNameAndDays(form),
+							}}
+						/>
+					</>
+				)}
+				{step === 'rooster' && (
+					<>
+						<StepHead
+							title="Rooster"
+							text={latestName ? `Overgenomen van ${latestName}. Kies alleen nog tot wanneer de staff zich kan inschrijven.` : 'Kies tot wanneer de staff zich kan inschrijven, en hoe de blokken zijn.'}
+						/>
+						<RosterStep
+							form={form}
+							onFormChange={onFormChange}
+						/>
+						<StepButtons
+							backUrl={buildStepUrl(conventionId, 'dagen')}
+							action={{
+								value: 'Verder: staff',
+								url: buildStepUrl(conventionId, 'staff'),
+								disabled: !hasRosterNumbers(form),
+							}}
+						/>
+					</>
+				)}
+				{step === 'staff' && (
+					<>
+						<StepHead
+							title="Staff"
+							text="Wie je kiest, krijgt na het publiceren een melding en kiest zelf blokken."
+						/>
+						<StaffStep
+							form={form}
+							onFormChange={onFormChange}
+							latestName={latestName}
+							sourceStaff={sourceStaff}
+						/>
+						<StepButtons
+							backUrl={buildStepUrl(conventionId, 'rooster')}
+							action={{
+								value: staffCount === 1 ? 'Verder met 1 persoon' : `Verder met ${staffCount} mensen`,
+								url: buildStepUrl(conventionId, 'controleren'),
+							}}
+						/>
+					</>
+				)}
+				{step === 'controleren' && (
+					<>
+						<StepHead
+							title="Controleren"
+							text="Klopt het? Pas een deel aan, of publiceer. Opslaan als concept kan ook, bovenaan."
+						/>
+						<CheckStep
+							form={form}
+							conventionId={conventionId}
+							latestName={latestName}
+						/>
+						<p className="body is-small new-edition-note">Na het publiceren krijgt de staff een melding en kiest iedereen zelf blokken.</p>
+						<StepButtons
+							backUrl={buildStepUrl(conventionId, 'staff')}
+							action={{
+								value: 'Publiceren',
+								disabled: !canPublish,
+								isPending: isPublishing,
+								onClick: onPublish,
+							}}
+						/>
+					</>
+				)}
 			</Column>
 		</Columns>
 	);
@@ -968,10 +971,13 @@ const NewEditionPage = () => {
 	const save = useSaveEventDraft();
 	const conventionFromAddress = Number(searchParams.get('conventie')) || undefined;
 	const [conventionId, setConventionId] = useState<number | null>(conventionFromAddress ?? null);
-	const [step, setStep] = useState<NewEditionStep>(conventionFromAddress === undefined ? 'convention' : 'days');
+	// Without a step in the address the steps open on choosing the convention, or on "Naam en dagen" when the address
+	// names one.
+	const firstStep: NewEditionStep = conventionFromAddress === undefined ? 'conventie' : 'dagen';
+	const step = STEPS.find((item) => item.key === searchParams.get('stap'))?.key ?? firstStep;
 	const [form, setForm] = useState<NewEditionForm>();
 	const [savingStatus, setSavingStatus] = useState<Enums<'event_status'>>();
-	const isLoadingStart = conventionId !== null && step !== 'convention';
+	const isLoadingStart = conventionId !== null && step !== 'conventie';
 	const start = useQuery({
 		...newEditionQuery(conventionId ?? 0, own.id),
 		enabled: conventionId !== null,
@@ -1006,7 +1012,7 @@ const NewEditionPage = () => {
 		});
 	};
 
-	const actions: HeaderAction[] = step === 'convention'
+	const actions: HeaderAction[] = step === 'conventie'
 		? []
 		: [{
 			value: 'Opslaan als concept',
@@ -1018,7 +1024,6 @@ const NewEditionPage = () => {
 	const steps = (loadedStart?: NewEditionStart) => (
 		<NewEditionSteps
 			step={step}
-			onStepChange={setStep}
 			conventionId={conventionId}
 			onConventionChange={(id) => {
 				setConventionId(id);
@@ -1032,18 +1037,11 @@ const NewEditionPage = () => {
 		/>
 	);
 
+	// With a convention, the steps after the first wait for its newest edition, in the frame's query. Both frames take
+	// the same place, so the header stays on screen between the first step and the next.
 	return (
 		<div className="new-edition">
-			{!isLoadingStart && (
-				<DashboardPage
-					title="Nieuwe editie"
-					facts={facts}
-					actions={actions}
-				>
-					{steps(conventionId === null ? undefined : startData)}
-				</DashboardPage>
-			)}
-			{isLoadingStart && (
+			{isLoadingStart ? (
 				<DashboardPage
 					title="Nieuwe editie"
 					facts={facts}
@@ -1060,6 +1058,14 @@ const NewEditionPage = () => {
 					}}
 				>
 					{(loadedStart) => steps(loadedStart)}
+				</DashboardPage>
+			) : (
+				<DashboardPage
+					title="Nieuwe editie"
+					facts={facts}
+					actions={actions}
+				>
+					{steps(conventionId === null ? undefined : startData)}
 				</DashboardPage>
 			)}
 		</div>

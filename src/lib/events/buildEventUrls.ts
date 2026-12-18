@@ -25,10 +25,28 @@ export const PLAN_EVENT_URL = '/dashboard/evenementen/plannen/';
 export const buildEditEventUrl = (id: number): string => `${PLAN_EVENT_URL}?id=${id}`;
 export const buildCopyEventUrl = (id: number): string => `${PLAN_EVENT_URL}?kopie=${id}`;
 
+// A step of "Nieuwe editie", as ?stap= in its address says it.
+export type NewEditionStep = 'conventie' | 'dagen' | 'rooster' | 'staff' | 'controleren';
+
 // "Nieuwe editie": a new edition of a con in steps, from its convention (?conventie=) or with the convention still to
-// choose.
+// choose, at one of its steps (?stap=). Without a step it opens on the first: choosing the convention, or with one
+// already chosen on "Naam en dagen".
 export const NEW_EDITION_URL = '/dashboard/evenementen/nieuwe-editie/';
-export const buildNewEditionUrl = (conventionId?: number): string => (conventionId === undefined ? NEW_EDITION_URL : `${NEW_EDITION_URL}?conventie=${conventionId}`);
+export const buildNewEditionUrl = (conventionId?: number, step?: NewEditionStep): string => {
+	const params = new URLSearchParams();
+
+	if (conventionId !== undefined) {
+		params.set('conventie', String(conventionId));
+	}
+
+	if (step) {
+		params.set('stap', step);
+	}
+
+	const query = params.toString();
+
+	return query ? `${NEW_EDITION_URL}?${query}` : NEW_EDITION_URL;
+};
 
 // A part of an event's page, as &deel= in its address says it; "overzicht" is the page without one.
 export type EventPart = 'overzicht' | 'programma' | 'aanmeldingen' | 'staff' | 'rooster' | 'praktisch' | 'kosten' | 'na-afloop' | 'enquete';
