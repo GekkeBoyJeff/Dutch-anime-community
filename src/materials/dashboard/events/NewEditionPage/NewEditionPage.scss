@@ -110,51 +110,8 @@
 				}
 			}
 
-			.new-edition-fields {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(xl);
-
-				&.is-narrow {
-					max-inline-size: 38.75rem;
-				}
-
-				.new-edition-group {
-					display: flex;
-					flex-direction: column;
-					gap: spacing(s);
-
-					.new-edition-group-title {
-						font-weight: $weight-semibold;
-					}
-				}
-			}
-
-			.new-edition-preview {
-				@include bp(desktop, true) {
-					display: none;
-				}
-			}
-
-			.new-edition-note {
-				color: $color-secondary;
-				font-weight: $weight-regular;
-			}
-
-			.new-edition-parts {
-				display: flex;
-				flex-direction: column;
-				gap: spacing(m);
-
-				.new-edition-part {
-					.new-edition-problem {
-						color: $status-error-text;
-					}
-
-					&.is-missing {
-						--card-fill: #{$status-error};
-					}
-				}
+			.new-edition-convention {
+				max-inline-size: 38.75rem;
 			}
 
 			.new-edition-foot {
@@ -166,6 +123,11 @@
 					flex-direction: row;
 					align-items: center;
 					justify-content: space-between;
+				}
+
+				.new-edition-note {
+					color: $color-secondary;
+					font-weight: $weight-regular;
 				}
 
 				.new-edition-buttons {

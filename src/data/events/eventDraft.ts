@@ -11,6 +11,7 @@ import { getSupabase } from '@/data/supabase';
 import { removeImage, storePickedImage } from '@/data/uploadImage';
 import type { PickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
+import { EVERYONE_AGE, getStoredAgeNote } from '@/lib/events/getStoredAgeNote';
 import { orderProgramme } from '@/lib/events/orderProgramme';
 import { getDutchDay, getDutchTime } from '@/lib/formatDates';
 import { getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
@@ -45,9 +46,6 @@ export type EventDraft = {
 	isOtherAge: boolean;
 	photo?: PickedImage;
 };
-
-// Everyone at DAC is 16 or older, so an event for everyone is for 16 and up, and the event's page names no age.
-const EVERYONE_AGE = 16;
 
 // The ages "Leeftijd" offers to pick, youngest first. Any other age is typed in under "Ouder".
 export const EVENT_AGES = [EVERYONE_AGE, 18, 21, 24];
@@ -343,16 +341,6 @@ export const getStoredContribution = (draft: EventDraft) => {
 		contribution,
 		contribution_cents: contribution && draft.contributionEuros !== null ? Math.round(draft.contributionEuros * 100) : null,
 	};
-};
-
-// The age as it is stored, and as the event's page and the form's preview show it under "Goed om te weten": "18+", or
-// null for an event for everyone, which names no age.
-export const getStoredAgeNote = (draft: EventDraft): string | null => {
-	if (draft.minimumAge === null || draft.minimumAge <= EVERYONE_AGE) {
-		return null;
-	}
-
-	return `${draft.minimumAge}+`;
 };
 
 // The columns a form fills in of an event of any kind.
