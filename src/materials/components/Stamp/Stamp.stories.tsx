@@ -48,7 +48,6 @@ export const Upcoming: Story = {
 		text: '21 nov',
 		title: 'DCC winter',
 		sub: '21 – 22 nov',
-		tone: 'plum',
 		isUpcoming: true,
 	},
 };

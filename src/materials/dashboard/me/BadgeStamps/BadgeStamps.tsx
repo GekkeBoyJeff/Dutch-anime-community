@@ -86,7 +86,6 @@ const BadgeStampsContent = ({
 							<Stamp
 								label="Volgende"
 								value={next.shortName}
-								tone={next.tone}
 								text={next.firstDay}
 								title={next.name}
 								sub={next.days}
@@ -103,7 +102,6 @@ const BadgeStampsContent = ({
 						<Stamp
 							label="Volgende"
 							value={next.shortName}
-							tone={next.tone}
 							text={next.firstDay}
 							size="m"
 							isUpcoming

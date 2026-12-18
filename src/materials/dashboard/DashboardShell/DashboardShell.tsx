@@ -23,7 +23,8 @@ import { useState } from 'react';
 
 import type { ButtonDefaults } from '@/hooks/useButtonDefaults';
 import { TabBarSlotContext } from '@/hooks/useTabBarSlot';
-import { DASHBOARD_URL } from '@/lib/dashboardModules';
+import { DASHBOARD_URL, findPlace } from '@/lib/dashboardModules';
+import type { DashboardModule } from '@/lib/dashboardModules';
 import Alert from '@/materials/basics/Alert/Alert';
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -69,6 +70,18 @@ export type DashboardShellProps = DashboardShellPending | DashboardShellError | 
 export const DASHBOARD_BUTTONS: ButtonDefaults = {
 	size: 'small',
 	iconPosition: 'start',
+};
+
+// The buttons of a page of the dashboard: the dashboard's, with the icon on the side the page's module puts it
+// (buttonIconPosition in the map of modules). The dashboard's layout hands them to the open page, and Storybook to a
+// page's story.
+export const getPageButtons = (modules: DashboardModule[], path: string): ButtonDefaults => {
+	const { module } = findPlace(modules, path);
+
+	return {
+		...DASHBOARD_BUTTONS,
+		iconPosition: module?.buttonIconPosition ?? DASHBOARD_BUTTONS.iconPosition,
+	};
 };
 
 const DashboardShell = (props: DashboardShellProps) => {
