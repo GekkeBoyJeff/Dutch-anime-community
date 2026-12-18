@@ -15,6 +15,7 @@ export const useAddLink = () => useSave({
 		other_member_id: link.other.id,
 		kind: link.kind,
 		note: link.note,
+		discord_message_url: link.messageUrl ?? null,
 	}).throwOnError(),
 	success: (link) => `De koppeling staat bij ${link.member.name} en bij ${link.other.name}.`,
 	failure: 'De koppeling is niet toegevoegd. Probeer het opnieuw.',

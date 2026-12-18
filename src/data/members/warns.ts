@@ -19,6 +19,7 @@ export const useGiveWarn = () => useSave({
 			target_member: warn.member.id,
 			warn_colour: warn.colour,
 			reason: warn.reason,
+			discord_message_url: warn.messageUrl,
 		}).throwOnError();
 
 		return data[0]?.suggests_ban ?? false;

@@ -27,9 +27,9 @@ import type {
 	SurveyFollowUp,
 	SurveyQuestion,
 } from '@/lib/surveys/surveyPages';
-import type { QuoteProps } from '@/materials/dashboard/Quote/Quote';
 import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import type { SendSurveyAudience } from '@/materials/dashboard/surveys/SendSurveyDialog/SendSurveyDialog';
+import type { SurveyAnswerProps } from '@/materials/dashboard/surveys/SurveyAnswer/SurveyAnswer';
 import type { SurveyOpenAnswerItem } from '@/materials/dashboard/surveys/SurveyOpenAnswerList/SurveyOpenAnswerList';
 import type { SurveyReportAnswers } from '@/materials/dashboard/surveys/SurveyReport/SurveyReport';
 import type { SurveyFollowUpResult, SurveyQuestionResult } from '@/materials/dashboard/surveys/SurveyResultCard/SurveyResultCard';
@@ -327,8 +327,8 @@ const toAnswerItem = (answer: SurveyOpenAnswer, asked: SurveyAsked, parent?: Sur
 	openingAnswer: parent && 'showWhen' in asked ? describeOpeningAnswer(parent, asked, answer.opened_by) : undefined,
 });
 
-// The same answer as a quote under its question's results, all on one line: "Gaf een 2 · Anoniem".
-const toAnswerQuote = (answer: SurveyOpenAnswer, asked: SurveyAsked, parent?: SurveyQuestion): QuoteProps => {
+// The same answer under its question's results, with who gave it all on one line: "Gaf een 2 · Anoniem".
+const toResultAnswer = (answer: SurveyOpenAnswer, asked: SurveyAsked, parent?: SurveyQuestion): SurveyAnswerProps => {
 	const { text, answeredBy, openingAnswer } = toAnswerItem(answer, asked, parent);
 
 	return {
@@ -337,22 +337,22 @@ const toAnswerQuote = (answer: SurveyOpenAnswer, asked: SurveyAsked, parent?: Su
 	};
 };
 
-// The first answers to an open question or follow-up question, for its card, in the order "Alle N" lists them, as
-// quotes. None for another kind, and no request before anyone answered.
+// The first answers to an open question or follow-up question, for its card, in the order "Alle N" lists them, each
+// with who gave it. None for another kind, and no request before anyone answered.
 const loadFirstAnswers = async (
 	surveyId: number,
 	asked: SurveyAsked,
 	answered: number,
 	filters: SurveyCondition[],
 	parent?: SurveyQuestion,
-): Promise<QuoteProps[]> => {
+): Promise<SurveyAnswerProps[]> => {
 	if (asked.kind !== 'open' || answered === 0) {
 		return [];
 	}
 
 	const page = await loadOpenAnswerPage(surveyId, asked.key, { ...EVERY_ANSWER, filters }, 0, parent ? FOLLOW_UP_ANSWERS_SHOWN : OPEN_ANSWERS_SHOWN);
 
-	return page.answers.map((answer) => toAnswerQuote(answer, asked, parent));
+	return page.answers.map((answer) => toResultAnswer(answer, asked, parent));
 };
 
 // Every page of a survey with how many it showed to and its questions with their numbers: the results page by page, and
@@ -533,7 +533,7 @@ export const loadAllOpenAnswers = (surveyId: number, questionKey: string, select
 	};
 });
 
-// Every answer to each open question and open follow-up question that has any, in the order of the survey, as quotes
+// Every answer to each open question and open follow-up question that has any, in the order of the survey, each
 // with who gave it and, under a follow-up question that several answers open, the answer that opened it ("Gaf een 2 ·
 // Anoniem"); with filters, only of the responses that gave those answers. The pages come from the survey's own query.
 const loadReportAnswers = async (surveyId: number, filters: SurveyCondition[], client: QueryClient): Promise<SurveyReportAnswers[]> => {
@@ -548,7 +548,7 @@ const loadReportAnswers = async (surveyId: number, filters: SurveyCondition[], c
 		return {
 			asked,
 			parent,
-			items: answers.map((answer) => toAnswerQuote(answer, asked, parent)),
+			items: answers.map((answer) => toResultAnswer(answer, asked, parent)),
 		};
 	}));
 
