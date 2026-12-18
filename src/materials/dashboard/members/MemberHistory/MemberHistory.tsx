@@ -11,6 +11,7 @@ import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import Link from '@/materials/basics/Link/Link';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import type { DossierNote } from '@/materials/dashboard/members/MemberNotesTab/MemberNotesTab';
@@ -31,6 +32,9 @@ export type HistoryEntry = {
 	title: string;
 	// Who and when: "Name Surname · 10 november 2026". Defaults to none.
 	meta?: string;
+	// The message in Discord it is about, as the link "Bericht in Discord" after the meta; it opens in a new tab. Defaults
+	// to none.
+	messageUrl?: string;
 	// Whether it still counts: "Telt tot 10 november 2027", or who removed a note and when. Defaults to none.
 	status?: string;
 	// The text that came with it, in a box: the note, the reason of a ban. Defaults to none.
@@ -118,6 +122,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 			at: warn.createdAt,
 			title: `${warn.colour === 'yellow' ? 'Gele' : 'Rode'} warn · ${lowerFirst(warn.reason)}`,
 			meta: joinMeta([warn.givenBy, formatDay(warn.createdAt)]),
+			messageUrl: warn.messageUrl,
 			status: warn.isCombined ? undefined : formatWarnStatus(warn),
 			quote: warn.isCombined ? `Twee gele samen · telt tot ${formatDate(warn.countsUntil, 'monthWithYear')}` : undefined,
 			isQuiet: !warn.isCounting && warn.mergedInto === null,
@@ -149,6 +154,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 			at: link.createdAt,
 			title: `Koppeling met ${link.other.name} · ${lowerFirst(LINK_KIND_LABELS[link.kind])}`,
 			meta: joinMeta([link.addedBy, formatDay(link.createdAt)]),
+			messageUrl: link.messageUrl,
 			quote: link.note,
 		});
 	}
@@ -231,7 +237,19 @@ const MemberHistory = ({
 						</span>
 						<div className="member-history-body">
 							<p className="member-history-title">{entry.title}</p>
-							{entry.meta && <p className="body is-small member-history-meta">{entry.meta}</p>}
+							{entry.meta && (
+								<p className="body is-small member-history-meta">
+									{entry.meta}
+									{entry.messageUrl && ' · '}
+									{entry.messageUrl && (
+										<Link
+											url={entry.messageUrl}
+											value="Bericht in Discord"
+											target="_blank"
+										/>
+									)}
+								</p>
+							)}
 							{entry.status && <p className="body is-small member-history-status">{entry.status}</p>}
 							{entry.quote && <p className="body is-small member-history-quote">{entry.quote}</p>}
 							{entry.onRevoke && (
