@@ -1,12 +1,12 @@
 name: Database files
 
 # A pull request with a migration gets the files that follow from it: the TypeScript types and supabase/database/, the database
-# as it is now. So whoever writes a migration has nothing else to run. GitHub holds the checks of a commit it made itself until
-# someone presses "Approve workflows to run" in the pull request.
+# as it is now. So whoever writes a migration has nothing else to remember. What happens next is in the README, "Checks and deploy".
 on:
   pull_request:
     paths:
       - supabase/migrations/**
+      - scripts/writeDatabaseFiles.mjs
 
 permissions:
   contents: write
@@ -25,7 +25,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref }}
-      - uses: supabase/setup-cli@v3
+      # One exact commit, because this workflow may write: a tag can later point at other code.
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 2.109.1
       - name: Build the database from the migrations
