@@ -12,61 +12,9 @@
 		flex-direction: column;
 
 		.notification-list-group-label {
-			margin: spacing(s) spacing(xs) spacing(xs);
+			margin-block: spacing(s) spacing(m);
 			color: $color-tertiary;
 			@include type(caption);
-		}
-
-		.notification-list-rows {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(xs);
-
-			.notification-list-row {
-				> .interactive {
-					display: inline-flex;
-					align-items: flex-start;
-					gap: spacing(m);
-					inline-size: 100%;
-					padding: spacing(m);
-					border-radius: $rounded-s;
-					text-align: start;
-
-					@include interactive {
-						background-color: $hover;
-					}
-
-					.notification-list-text {
-						display: flex;
-						flex: 1;
-						flex-direction: column;
-						gap: spacing(xs);
-						min-inline-size: 0;
-						padding-inline-end: spacing(l);
-
-						.notification-list-title {
-							color: $color;
-							@include type(small);
-							font-weight: $weight-medium;
-						}
-
-						.notification-list-sub {
-							color: $color-tertiary;
-							@include type(caption);
-							font-weight: $weight-regular;
-						}
-					}
-
-					.notification-list-when {
-						flex: none;
-						align-self: flex-end;
-						color: $color-tertiary;
-						@include type(caption);
-						font-weight: $weight-regular;
-						white-space: nowrap;
-					}
-				}
-			}
 		}
 	}
 }

@@ -16,7 +16,7 @@ import { useSave } from '@/data/useSave';
 import { buildPageEditorUrl, buildPostUrl, POSTS_URL, SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
 import { findModule } from '@/lib/dashboardModules';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { ListItemProps } from '@/materials/basics/ListItem/ListItem';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import type { Tables } from '@/types/database.types';
 
 // The photo types the media bucket takes.
@@ -129,23 +129,25 @@ const getContentPageIcon = (url: string): IconName | undefined => findModule('co
 
 // The pages and posts that show a photo, as rows of the dialog after "Verwijderen": the title, what it is with the icon
 // of "Pagina’s" or "Posts" in the menu of "Inhoud", and the link to its editor.
-const loadMediaUses = async (mediaId: number): Promise<ListItemProps[]> => {
+const loadMediaUses = async (mediaId: number): Promise<KeyedListItem[]> => {
 	const { data } = await getSupabase().rpc('media_uses', { target_media: mediaId }).throwOnError();
 
-	return data.map((use): ListItemProps => {
+	return data.map((use): KeyedListItem => {
 		if (use.kind === 'page') {
 			return {
+				key: `page-${use.id}`,
 				title: use.title,
 				sub: 'Pagina',
-				icon: getContentPageIcon(SITE_PAGES_URL),
+				mark: { icon: getContentPageIcon(SITE_PAGES_URL) ?? 'file' },
 				url: buildPageEditorUrl(use.id),
 			};
 		}
 
 		return {
+			key: `post-${use.id}`,
 			title: use.title || UNTITLED_POST,
 			sub: 'Post',
-			icon: getContentPageIcon(POSTS_URL),
+			mark: { icon: getContentPageIcon(POSTS_URL) ?? 'file' },
 			url: buildPostUrl(use.id),
 		};
 	});
@@ -158,7 +160,7 @@ const MEDIA_IN_USE = '23503';
 // The row goes first and the files after it. While a page or a post shows the photo the database refuses the row, out
 // loud, and the bucket its files, so a refused photo keeps both. A refusal returns the pages and posts that show the
 // photo; when they were all taken out in the meantime it fails like any other error, and trying again works.
-const removeMedia = async (media: Tables<'media'>): Promise<ListItemProps[]> => {
+const removeMedia = async (media: Tables<'media'>): Promise<KeyedListItem[]> => {
 	try {
 		await getSupabase().from('media').delete().eq('id', media.id).throwOnError();
 	} catch (error) {

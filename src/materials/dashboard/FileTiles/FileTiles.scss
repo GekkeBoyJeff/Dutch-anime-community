@@ -1,0 +1,82 @@
+.file-tiles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: spacing(s);
+
+	.file-tiles-item {
+		position: relative;
+		display: flex;
+		flex: 0 1 auto;
+		align-items: center;
+		gap: spacing(m);
+		min-inline-size: min(15rem, 100%);
+		padding: spacing(s) spacing(m);
+		border-radius: $rounded-s;
+		background-color: var(--file-tiles-background, #{$card});
+		box-shadow: var(--file-tiles-outline, inset 0 0 0 #{$line} #{$border-strong});
+
+		> .icon {
+			color: $tint-orange-text;
+			font-size: 1.25rem;
+		}
+
+		.spinner {
+			--spinner-size: 1.25rem;
+
+			flex: none;
+		}
+
+		.file-tiles-name {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			min-inline-size: 0;
+
+			.interactive {
+				overflow: hidden;
+				color: $color;
+				font-weight: $weight-medium;
+				text-align: start;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				@include type-size(small);
+
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+				}
+			}
+
+			.file-tiles-sub {
+				color: $color-tertiary;
+			}
+		}
+
+		.file-tiles-remove {
+			position: relative;
+			flex: none;
+			inline-size: 1.625rem;
+			block-size: 1.625rem;
+			border-radius: $rounded-full;
+			color: $color-tertiary;
+
+			@include interactive {
+				background-color: $tag;
+				color: $color;
+			}
+		}
+
+		&:has(.file-tiles-name .interactive:hover) {
+			box-shadow: inset 0 0 0 $line $color-tertiary;
+		}
+
+		&.is-pending {
+			.file-tiles-name {
+				.file-tiles-sub {
+					color: $color-secondary;
+				}
+			}
+		}
+	}
+}

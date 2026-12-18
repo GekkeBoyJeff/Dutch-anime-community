@@ -29,6 +29,8 @@
 	> .notification-list {
 		flex: 1;
 		min-block-size: 0;
+		margin-inline: calc(-1 * #{spacing(s)});
+		padding-inline: spacing(s);
 		overflow-y: auto;
 		scrollbar-width: thin;
 	}

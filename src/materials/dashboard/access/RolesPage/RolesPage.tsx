@@ -7,16 +7,16 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { rolesQuery } from '@/data/access/roles';
-import ListItem from '@/materials/basics/ListItem/ListItem';
-import type { ListItemProps } from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
 type RoleGroupProps = {
 	// The name of the group ("Rangen uit Discord").
 	title: string;
 	// The roles in it, in order, each as its row.
-	items: ListItemProps[];
+	items: KeyedListItem[];
 };
 
 // One group of roles under its name and how many there are.
@@ -29,21 +29,13 @@ const RoleGroup = ({
 			{title}
 			<span className="roles-group-count">{items.length}</span>
 		</h2>
-		<ul className="roles-list">
-			{items.map((item) => (
-				<li
-					key={item.url}
-					className="roles-list-row"
-				>
-					<ListItem
-						variant="quiet"
-						title={item.title}
-						sub={item.sub}
-						value={item.value}
-						trailingIcon="chevron-right"
-						url={item.url}
-					/>
-				</li>
+		<ul>
+			{items.map(({ key, ...item }) => (
+				<ListItem
+					key={key}
+					{...item}
+					trailingIcon="chevron-right"
+				/>
 			))}
 		</ul>
 	</div>

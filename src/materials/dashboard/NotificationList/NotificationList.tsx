@@ -1,11 +1,9 @@
 // NotificationList is the signed-in member's unread notifications, under the bell and on the "Meldingen" page.
 
 import { animateListRows } from '@/lib/animateListRows';
-import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import IconMark from '@/materials/basics/IconMark/IconMark';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import ListItem from '@/materials/components/ListItem/ListItem';
 
 // One notification in the list.
 export type NotificationListItem = {
@@ -72,31 +70,20 @@ const NotificationList = ({
 					className="notification-list-group"
 				>
 					<h2 className="notification-list-group-label">{group.label}</h2>
-					<ul
-						ref={animateListRows}
-						className="notification-list-rows"
-					>
+					<ul ref={animateListRows}>
 						{groupItems.map((item) => (
-							<li
+							<ListItem
 								key={item.id}
-								className="notification-list-row"
-							>
-								<Interactive
-									url={item.url}
-									onClick={() => onItemOpen?.(item.id)}
-								>
-									<IconMark
-										icon={item.icon}
-										tone="muted"
-										shape="square"
-									/>
-									<span className="notification-list-text">
-										<span className="notification-list-title">{item.title}</span>
-										{item.text && <span className="notification-list-sub">{item.text}</span>}
-									</span>
-									<span className="notification-list-when">{item.when}</span>
-								</Interactive>
-							</li>
+								mark={{
+									icon: item.icon,
+									tone: 'muted',
+								}}
+								title={item.title}
+								sub={item.text}
+								value={item.when}
+								url={item.url}
+								onClick={() => onItemOpen?.(item.id)}
+							/>
 						))}
 					</ul>
 				</section>

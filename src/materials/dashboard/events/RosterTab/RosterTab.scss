@@ -41,27 +41,7 @@
 		}
 
 		.roster-tab-waiting-list {
-			display: flex;
-			flex-direction: column;
-			gap: spacing(m);
-			padding-block: spacing(s);
-
-			.roster-tab-waiting-person {
-				display: flex;
-				align-items: center;
-				gap: spacing(m);
-
-				.roster-tab-waiting-text {
-					display: flex;
-					flex: 1;
-					flex-direction: column;
-					min-inline-size: 0;
-
-					.roster-tab-waiting-name {
-						font-weight: $weight-semibold;
-					}
-				}
-			}
+			margin-block-start: spacing(s);
 		}
 
 		.roster-tab-hint {

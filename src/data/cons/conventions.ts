@@ -24,9 +24,9 @@ import { getConventionActivities } from '@/lib/cons/conventionActivities';
 import type { ConventionActivity } from '@/lib/cons/conventionActivities';
 import { getEditionName } from '@/lib/cons/getEditionName';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import type { ConventionAgreement } from '@/materials/dashboard/cons/ConventionAgreements/ConventionAgreements';
 import type { ConsEditor, ConventionDraft } from '@/materials/dashboard/cons/ConventionDialog/ConventionDialog';
-import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 import type { Enums, Tables } from '@/types/database.types';
 
 // One edition of a convention: a con under Evenementen.
@@ -127,7 +127,7 @@ export type LoadedConvention = {
 	documents: ConventionDocument[];
 	// The mail from its addresses and its contacts in DAC's mailboxes, newest first, at most 50; empty for who may not
 	// change Cons.
-	mail: PeopleListItem[];
+	mail: KeyedListItem[];
 	// The addresses and whole domains whose mail belongs to it, in alphabetical order; empty for who may not change Cons.
 	mailAddresses: string[];
 };

@@ -8,13 +8,11 @@ import { formatContribution } from '@/lib/events/formatContribution';
 import { formatDate } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
-import IconMark from '@/materials/basics/IconMark/IconMark';
-import Link from '@/materials/basics/Link/Link';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import EventPublishChecklist from '@/materials/dashboard/events/EventPublishChecklist/EventPublishChecklist';
@@ -108,22 +106,22 @@ const SharedCard = ({ siteUrl }: SharedCardProps) => (
 		variant="outline"
 		title="Gedeeld"
 	>
-		<div className="event-team-overview-shared">
-			<IconMark
-				icon="monitor"
-				tone="purple"
-				shape="square"
+		<ul>
+			<ListItem
+				mark={{
+					icon: 'monitor',
+					tone: 'purple',
+				}}
+				title="Op de site"
+				sub={siteUrl.replace(/^https:\/\//, '').replace(/\/$/, '')}
+				actions={[{
+					value: 'Open',
+					variant: 'text',
+					url: siteUrl,
+					target: '_blank',
+				}]}
 			/>
-			<span className="event-team-overview-shared-text">
-				<span className="body is-small event-team-overview-shared-title">Op de site</span>
-				<span className="body is-caption event-team-overview-shared-sub">{siteUrl.replace(/^https:\/\//, '').replace(/\/$/, '')}</span>
-			</span>
-			<Link
-				value="Open"
-				url={siteUrl}
-				target="_blank"
-			/>
-		</div>
+		</ul>
 		<CopyLink url={siteUrl} />
 	</Card>
 );

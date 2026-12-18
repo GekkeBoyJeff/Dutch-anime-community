@@ -49,9 +49,8 @@ const AGREEMENTS_SHOWN = 5;
 // Who at DAC keeps the contact with the organisation: a row of the list under "Bij DAC" on the "Overzicht", and the first
 // person in the band "Bij DAC" here.
 export const buildContactKeeperItem = (keeper: ConsPerson) => ({
-	key: 'keeper',
 	avatar: { src: keeper.avatarUrl },
-	name: keeper.name,
+	title: keeper.name,
 	sub: 'Contact met de organisatie',
 });
 
@@ -392,12 +391,13 @@ const ConventionMembersBand = ({
 	const memberItems = convention.members.map((member) => ({
 		key: String(member.id),
 		avatar: { src: member.avatarUrl },
-		name: member.name,
+		title: member.name,
 		sub: member.role,
 		actions: canEdit ? buildMemberMenu(member) : undefined,
 	}));
 	const keeperItems = convention.contact
 		? [{
+			key: 'keeper',
 			...buildContactKeeperItem(convention.contact),
 			actions: undefined,
 		}]
@@ -429,12 +429,12 @@ const ConventionMembersBand = ({
 										size={32}
 									/>
 									<span className="convention-contacts-dac-text">
-										<span className="body is-small convention-contacts-dac-name">{person.name}</span>
+										<span className="body is-small convention-contacts-dac-name">{person.title}</span>
 										{person.sub && <span className="body is-caption convention-contacts-dac-sub">{person.sub}</span>}
 									</span>
 									{person.actions && (
 										<Menu
-											triggerLabel={`Meer acties voor ${person.name}`}
+											triggerLabel={`Meer acties voor ${person.title}`}
 											items={person.actions}
 										/>
 									)}

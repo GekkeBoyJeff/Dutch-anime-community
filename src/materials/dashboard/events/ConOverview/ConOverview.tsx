@@ -15,9 +15,8 @@ import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
-import ConStaffPerson from '@/materials/dashboard/events/ConStaffPerson/ConStaffPerson';
-import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 import EventPublishChecklist from '@/materials/dashboard/events/EventPublishChecklist/EventPublishChecklist';
 
 export type ConOverviewProps = {
@@ -189,7 +188,15 @@ const ConOverview = ({
 				>
 					{tasks.length === 0 && <p className="body is-small">Niets te regelen: elk blok heeft genoeg mensen en alles is ingepakt.</p>}
 					{tasks.length > 0 && (
-						<ConTaskList items={tasks} />
+						<ul>
+							{tasks.map(({ key, ...item }) => (
+								<ListItem
+									key={key}
+									{...item}
+									trailingIcon="chevron-right"
+								/>
+							))}
+						</ul>
 					)}
 				</Card>
 			</Column>
@@ -209,14 +216,16 @@ const ConOverview = ({
 					}}
 				>
 					{staff.length === 0 && <p className="body is-small">Nog niemand. Voeg staff toe onder Staff.</p>}
-					{staff.slice(0, STAFF_PREVIEW).map((person) => (
-						<ConStaffPerson
-							key={person.id}
-							name={person.name}
-							avatarUrl={person.avatarUrl}
-							role={formatStaffDays(edition, person.id)}
-						/>
-					))}
+					<ul>
+						{staff.slice(0, STAFF_PREVIEW).map((person) => (
+							<ListItem
+								key={person.id}
+								avatar={{ src: person.avatarUrl }}
+								title={person.name}
+								sub={formatStaffDays(edition, person.id)}
+							/>
+						))}
+					</ul>
 				</Card>
 			</Column>
 		</Columns>

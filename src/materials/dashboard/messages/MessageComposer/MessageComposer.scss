@@ -154,7 +154,7 @@
 			}
 		}
 
-		> .file-list {
+		> .file-tiles {
 			padding-inline: spacing(m);
 			margin-block-start: spacing(s);
 
@@ -302,7 +302,7 @@
 				}
 			}
 
-			> .file-list {
+			> .file-tiles {
 				@include bp(tablet) {
 					padding-inline: spacing(xl);
 				}

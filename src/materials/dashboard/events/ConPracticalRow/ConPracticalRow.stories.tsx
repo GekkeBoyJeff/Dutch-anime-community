@@ -12,7 +12,7 @@ const meta: Meta<typeof ConPracticalRow> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: '"Goed om te weten" at the foot of a shift card: the row, across the card\'s whole width under a line, that opens "Praktisch" of the con (the way in, the wristbands, parking and the con\'s rules).',
+				component: '"Goed om te weten" at the foot of a shift card: the row, under a line, that opens "Praktisch" of the con (the way in, the wristbands, parking and the con\'s rules).',
 			},
 		},
 	},

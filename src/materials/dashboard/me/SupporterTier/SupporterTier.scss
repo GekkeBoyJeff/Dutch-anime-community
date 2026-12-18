@@ -1,10 +1,5 @@
 .supporter-tier {
-	--card-padding: #{spacing(m)} #{spacing(l)} #{spacing(m)} #{spacing(m)};
 	--card-content-gap: #{spacing(l)};
-
-	&.is-path {
-		--card-padding: #{spacing(m)} #{spacing(l)} #{spacing(l)} #{spacing(m)};
-	}
 
 	.supporter-tier-path {
 		--supporter-tier-dot: 1rem;

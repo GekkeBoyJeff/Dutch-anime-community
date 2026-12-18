@@ -12,9 +12,9 @@ import Button from '@/materials/basics/Button/Button';
 import Stack from '@/materials/basics/Stack/Stack';
 import Tag from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
@@ -72,7 +72,16 @@ const ConventionMail = ({ convention }: ConventionMailProps) => {
 				/>
 			)}
 
-			{convention.mail.length > 0 && <PeopleList items={convention.mail} />}
+			{convention.mail.length > 0 && (
+				<ul>
+					{convention.mail.map(({ key, ...item }) => (
+						<ListItem
+							key={key}
+							{...item}
+						/>
+					))}
+				</ul>
+			)}
 
 			<Hint
 				icon="mail"

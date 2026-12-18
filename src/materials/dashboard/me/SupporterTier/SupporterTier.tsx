@@ -9,7 +9,7 @@ import { formatEuros } from '@/lib/formatEuros';
 import { OWN_SUPPORT_URL } from '@/lib/me/buildOwnUrls';
 import { SUPPORTER_TIERS } from '@/lib/money/supporterTiers';
 import Card from '@/materials/components/Card/Card';
-import SummaryRow from '@/materials/dashboard/SummaryRow/SummaryRow';
+import ListItem from '@/materials/components/ListItem/ListItem';
 
 // How the card shows: 'path' the row with the three tiers under it as a path (Jij), 'row' only the row (Start).
 type SupporterTierLayout = 'path' | 'row';
@@ -50,13 +50,18 @@ const SupporterTier = ({
 			title="Supporter"
 			className={classNames('supporter-tier', `is-${layout}`)}
 		>
-			<SummaryRow
-				title={lines.title}
-				sub={lines.sub}
-				url={OWN_SUPPORT_URL}
-				icon="heart"
-				tone={ownTier ? 'dark' : 'yellow'}
-			/>
+			<ul>
+				<ListItem
+					mark={{
+						icon: 'heart',
+						tone: ownTier ? 'dark' : 'yellow',
+					}}
+					title={lines.title}
+					sub={lines.sub}
+					trailingIcon="chevron-right"
+					url={OWN_SUPPORT_URL}
+				/>
+			</ul>
 			{layout === 'path' && (
 				<ol
 					className="supporter-tier-path"

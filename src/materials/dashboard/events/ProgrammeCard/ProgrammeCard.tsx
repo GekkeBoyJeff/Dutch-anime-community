@@ -9,7 +9,7 @@ import { useMoveProgrammeItem, useRemoveProgrammeItem } from '@/data/events/prog
 import { animateListRows } from '@/lib/animateListRows';
 import { formatDayTitle, formatTimeOfDay } from '@/lib/formatDates';
 import Card from '@/materials/components/Card/Card';
-import Menu from '@/materials/components/Menu/Menu';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import ProgrammeItemDialog, { EVERY_DAY } from '@/materials/dashboard/events/ProgrammeItemDialog/ProgrammeItemDialog';
 import type { Tables } from '@/types/database.types';
 
@@ -77,10 +77,7 @@ const ProgrammeList = ({
 	onMove,
 	onRemove,
 }: ProgrammeListProps) => (
-	<ul
-		ref={animateListRows}
-		className="programme-card-list"
-	>
+	<ul ref={animateListRows}>
 		{items.map((item, index) => {
 			const host = item.host_member_id ? hostNames.get(item.host_member_id) : undefined;
 			const sub = [item.note, item.is_staff_only && 'alleen de staff', host && `Host: ${host}`].filter(Boolean).join(' · ');
@@ -88,46 +85,39 @@ const ProgrammeList = ({
 			const next = items[index + 1];
 
 			return (
-				<li
+				<ListItem
 					key={item.id}
-					className="programme-card-row"
-				>
-					<span className="programme-card-time">{formatTimeOfDay(item.starts_at)}</span>
-					<span className="programme-card-text">
-						<span className="programme-card-title">{item.title}</span>
-						{sub && <span className="programme-card-sub">{sub}</span>}
-					</span>
-					{isEditable && (
-						<Menu
-							triggerLabel={`Acties voor ${item.title}`}
-							items={[
-								{
-									label: 'Aanpassen',
-									icon: 'edit',
-									onClick: () => onEdit(item),
-								},
-								{
-									label: 'Eerder',
-									icon: 'arrow-up',
-									disabled: !previous,
-									onClick: () => previous && onMove(item, previous),
-								},
-								{
-									label: 'Later',
-									icon: 'arrow-down',
-									disabled: !next,
-									onClick: () => next && onMove(item, next),
-								},
-								{
-									label: 'Verwijderen',
-									icon: 'trash',
-									isDanger: true,
-									onClick: () => onRemove(item),
-								},
-							]}
-						/>
-					)}
-				</li>
+					time={{ from: formatTimeOfDay(item.starts_at) }}
+					title={item.title}
+					sub={sub || undefined}
+					menuItems={isEditable
+						? [
+							{
+								label: 'Aanpassen',
+								icon: 'edit',
+								onClick: () => onEdit(item),
+							},
+							{
+								label: 'Eerder',
+								icon: 'arrow-up',
+								disabled: !previous,
+								onClick: () => previous && onMove(item, previous),
+							},
+							{
+								label: 'Later',
+								icon: 'arrow-down',
+								disabled: !next,
+								onClick: () => next && onMove(item, next),
+							},
+							{
+								label: 'Verwijderen',
+								icon: 'trash',
+								isDanger: true,
+								onClick: () => onRemove(item),
+							},
+						]
+						: undefined}
+				/>
 			);
 		})}
 	</ul>

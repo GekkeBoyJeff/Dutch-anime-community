@@ -20,10 +20,10 @@ import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
-import type { PeopleListItem } from '@/materials/dashboard/PeopleList/PeopleList';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
@@ -184,13 +184,13 @@ const OthersPackingCard = ({
 	items,
 	staff,
 }: OthersPackingCardProps) => {
-	const people: PeopleListItem[] = items.map((item) => {
+	const people: KeyedListItem[] = items.map((item) => {
 		const bringer = staff.find((person) => person.id === item.staff_id);
 
 		return {
 			key: String(item.id),
 			avatar: { src: bringer?.avatarUrl },
-			name: item.name,
+			title: item.name,
 			sub: `Bij ${bringer?.name ?? 'iemand'}`,
 			tag: toPackingTag(item.is_packed),
 		};
@@ -202,7 +202,14 @@ const OthersPackingCard = ({
 			title="Bij de anderen"
 			className="is-hidden"
 		>
-			<PeopleList items={people} />
+			<ul>
+				{people.map(({ key, ...item }) => (
+					<ListItem
+						key={key}
+						{...item}
+					/>
+				))}
+			</ul>
 		</Card>
 	);
 };

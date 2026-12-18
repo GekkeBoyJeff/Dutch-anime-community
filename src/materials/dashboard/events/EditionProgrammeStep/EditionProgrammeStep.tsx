@@ -15,10 +15,9 @@ import { formatList } from '@/lib/formatList';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Card from '@/materials/components/Card/Card';
-import Menu from '@/materials/components/Menu/Menu';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import type { ConDayDraft } from '@/materials/dashboard/events/ConPlanning/ConPlanning';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
@@ -309,38 +308,30 @@ const EditionProgrammeStep = ({
 								</div>
 								<ul className="edition-programme-step-list">
 									{buildDayLines(day, dayParts).map(({ part, ...line }) => (
-										<li
+										<ListItem
 											key={line.key}
-											className={part ? 'edition-programme-step-line' : 'edition-programme-step-line is-fixed'}
-										>
-											<span className="edition-programme-step-times">
-												<span className="body is-small edition-programme-step-title">{formatTimeOfDay(line.startsAt)}</span>
-												{line.endsAt && <span className="body is-caption edition-programme-step-note">{formatTimeOfDay(line.endsAt)}</span>}
-											</span>
-											<span className="edition-programme-step-text">
-												<span className="body is-small edition-programme-step-title">{line.title}</span>
-												{line.sub && <span className="body is-caption edition-programme-step-note">{line.sub}</span>}
-											</span>
-											{!part && <Icon name="lock" />}
-											{part && (
-												<Menu
-													triggerLabel={`Acties voor ${part.title}`}
-													items={[
-														{
-															label: 'Aanpassen',
-															icon: 'edit',
-															onClick: () => setEditing(part),
-														},
-														{
-															label: 'Weghalen',
-															icon: 'trash',
-															isDanger: true,
-															onClick: () => onItemsChange(items.filter((item) => item.key !== part.key)),
-														},
-													]}
-												/>
-											)}
-										</li>
+											time={{
+												from: formatTimeOfDay(line.startsAt),
+												until: line.endsAt && formatTimeOfDay(line.endsAt),
+											}}
+											title={line.title}
+											sub={line.sub}
+											isMuted={!part}
+											trailingIcon={part ? undefined : 'lock'}
+											menuItems={part && [
+												{
+													label: 'Aanpassen',
+													icon: 'edit',
+													onClick: () => setEditing(part),
+												},
+												{
+													label: 'Weghalen',
+													icon: 'trash',
+													isDanger: true,
+													onClick: () => onItemsChange(items.filter((item) => item.key !== part.key)),
+												},
+											]}
+										/>
 									))}
 								</ul>
 								{isEditingHere && (

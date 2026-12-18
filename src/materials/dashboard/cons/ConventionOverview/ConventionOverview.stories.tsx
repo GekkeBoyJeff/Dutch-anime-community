@@ -181,7 +181,7 @@ export const LOADED_CONVENTION: LoadedConvention = {
 		{
 			key: '21',
 			avatar: { name: 'Name Surname' },
-			name: 'Name Surname',
+			title: 'Name Surname',
 			sub: 'Standhuur F12, Comic Con zomer · Ja, vrijdag vanaf 14:00. Meld je bij de ingang van Hal 7.',
 			url: '/dashboard/berichten/mail/?id=21',
 			tag: {
@@ -194,7 +194,7 @@ export const LOADED_CONVENTION: LoadedConvention = {
 		{
 			key: '22',
 			avatar: { name: 'Facturen' },
-			name: 'Facturen',
+			title: 'Facturen',
 			sub: 'Factuur standplaats winter · In de bijlage de factuur voor stand F12 in december.',
 			url: '/dashboard/berichten/mail/?id=22',
 			tag: {
@@ -207,7 +207,7 @@ export const LOADED_CONVENTION: LoadedConvention = {
 		{
 			key: '23',
 			avatar: { name: 'Another Name' },
-			name: 'Another Name',
+			title: 'Another Name',
 			sub: 'Panels aanmelden voor de zomer',
 			tag: {
 				value: 'cons',

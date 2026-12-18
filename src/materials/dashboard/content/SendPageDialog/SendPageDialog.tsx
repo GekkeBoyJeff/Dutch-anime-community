@@ -1,13 +1,10 @@
 // SendPageDialog is what "Ter goedkeuring" opens: first what must be fixed before the page can be sent, otherwise what
 // changes and a word for the web developer, who approves it. The web developer publishes their own change the same way.
 
-import { classNames } from '@/lib/classNames';
 import type { PageChange } from '@/lib/content/pageChanges';
 import type { PageProblem } from '@/lib/content/pageProblems';
-import Icon from '@/materials/basics/Icon/Icon';
-import IconMark from '@/materials/basics/IconMark/IconMark';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import PageDiff from '@/materials/dashboard/content/PageDiff/PageDiff';
 import Field from '@/materials/forms/Field/Field';
@@ -62,27 +59,20 @@ const PageProblemList = ({
 	onGoTo,
 }: PageProblemListProps) => {
 	return (
-		<ul className="send-page-dialog-rows">
+		<ul>
 			{items.map((problem) => (
-				<li
+				<ListItem
 					key={problem.key}
-					className={classNames('send-page-dialog-row', problem.isBlocking && 'is-blocking')}
-				>
-					<IconMark
-						icon={problem.isBlocking ? 'warning' : 'eye-off'}
-						size="s"
-						tone={problem.isBlocking ? 'red' : 'muted'}
-						shape="square"
-					/>
-					<span className="send-page-dialog-text">
-						<span className="body">{problem.title}</span>
-						<span className="body is-small">{problem.detail}</span>
-					</span>
-					<Interactive onClick={() => onGoTo(problem)}>
-						Ga erheen
-						<Icon name="arrow-right" />
-					</Interactive>
-				</li>
+					mark={{
+						icon: problem.isBlocking ? 'warning' : 'eye-off',
+						tone: problem.isBlocking ? 'red' : 'muted',
+					}}
+					title={problem.title}
+					sub={problem.detail}
+					value="Ga erheen"
+					trailingIcon="arrow-right"
+					onClick={() => onGoTo(problem)}
+				/>
 			))}
 		</ul>
 	);

@@ -49,20 +49,18 @@ import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import type { ResponsiveSpan } from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import Skeleton from '@/materials/basics/Skeleton/Skeleton';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import AddBlockDialog from '@/materials/dashboard/content/AddBlockDialog/AddBlockDialog';
 import BlockContextMenu from '@/materials/dashboard/content/BlockContextMenu/BlockContextMenu';
 import type { BlockFieldFocusRequest } from '@/materials/dashboard/content/BlockFields/BlockFields';
 import BlockFields from '@/materials/dashboard/content/BlockFields/BlockFields';
-import BlockIcon from '@/materials/dashboard/content/BlockIcon/BlockIcon';
 import type { BlockDrop, BlockListPart } from '@/materials/dashboard/content/BlockList/BlockList';
 import BlockList from '@/materials/dashboard/content/BlockList/BlockList';
 import PageDiff from '@/materials/dashboard/content/PageDiff/PageDiff';
@@ -250,34 +248,38 @@ type PageEditorMoreRow = {
 	icon: IconName;
 	value: string;
 	text: string;
-	// On a computer the gear opens "Pagina" and "Versies", so only "Wijzigingen" shows there.
-	isHidden: boolean;
 };
 
-// "Pagina", "Versies" and "Wijzigingen" under the blocks, each with the line that says what it holds now.
-const buildMoreRows = (liveSince: string | undefined, changesLine: string): PageEditorMoreRow[] => [
-	{
-		panel: 'page',
-		icon: 'settings',
-		value: 'Pagina',
-		text: 'Titel, adres, menu, delen',
-		isHidden: true,
-	},
-	{
-		panel: 'versions',
-		icon: 'history',
-		value: 'Versies',
-		text: liveSince ?? 'Nog nooit live',
-		isHidden: true,
-	},
-	{
+// "Pagina", "Versies" and "Wijzigingen" under the blocks, each with the line that says what it holds now. On a computer
+// the gear opens "Pagina" and "Versies", so only "Wijzigingen" shows there.
+const buildMoreRows = (liveSince: string | undefined, changesLine: string, isBelowDesktop: boolean): PageEditorMoreRow[] => {
+	const changesRow: PageEditorMoreRow = {
 		panel: 'changes',
 		icon: 'edit',
 		value: 'Wijzigingen',
 		text: changesLine,
-		isHidden: false,
-	},
-];
+	};
+
+	if (!isBelowDesktop) {
+		return [changesRow];
+	}
+
+	return [
+		{
+			panel: 'page',
+			icon: 'settings',
+			value: 'Pagina',
+			text: 'Titel, adres, menu, delen',
+		},
+		{
+			panel: 'versions',
+			icon: 'history',
+			value: 'Versies',
+			text: liveSince ?? 'Nog nooit live',
+		},
+		changesRow,
+	];
+};
 
 type PageEditorMoreRowsProps = {
 	// The rows, in order.
@@ -292,24 +294,22 @@ const PageEditorMoreRows = ({
 	onOpen,
 }: PageEditorMoreRowsProps) => {
 	return (
-		<nav
-			className="page-editor-more"
-			aria-label="De pagina zelf"
-		>
-			{items.map((row) => (
-				<Interactive
-					key={row.panel}
-					onClick={() => onOpen(row.panel)}
-					className={classNames('page-editor-more-row', row.isHidden && 'is-hidden')}
-				>
-					<BlockIcon icon={row.icon} />
-					<span className="page-editor-more-text">
-						<span className="body">{row.value}</span>
-						<span className="body is-small">{row.text}</span>
-					</span>
-					<Icon name="chevron-right" />
-				</Interactive>
-			))}
+		<nav aria-label="De pagina zelf">
+			<ul>
+				{items.map((row) => (
+					<ListItem
+						key={row.panel}
+						mark={{
+							icon: row.icon,
+							tone: 'muted',
+						}}
+						title={row.value}
+						sub={row.text}
+						trailingIcon="chevron-right"
+						onClick={() => onOpen(row.panel)}
+					/>
+				))}
+			</ul>
 		</nav>
 	);
 };
@@ -1031,7 +1031,7 @@ const PageEditor = ({
 						onDropChange={setDrop}
 					/>
 					<PageEditorMoreRows
-						items={buildMoreRows(liveSince, formatChangesLine(groupChanges(changes).length))}
+						items={buildMoreRows(liveSince, formatChangesLine(groupChanges(changes).length), isBelowDesktop)}
 						onOpen={choice.openPanel}
 					/>
 				</Column>

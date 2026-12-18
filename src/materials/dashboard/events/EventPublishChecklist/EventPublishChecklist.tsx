@@ -2,11 +2,9 @@
 // ticked once it is there. It shows in the event form and beside a draft, and follows the same rule as the "Publiceren"
 // button: a place, and for a meetup or a con a photo, which is the first thing people see in the agenda.
 
-import { classNames } from '@/lib/classNames';
-import Icon from '@/materials/basics/Icon/Icon';
 import Title from '@/materials/basics/Title/Title';
-import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import type { Enums } from '@/types/database.types';
 
 export type EventPublishChecklistProps = {
@@ -22,8 +20,8 @@ export type EventPublishChecklistProps = {
 	// are listed so the team sees them once more before it goes out. Leave it out in the form, whose preview shows the
 	// spots in its head already. Defaults to none.
 	spots?: string;
-	// 'card' is a card with a heading, where a ticked line is struck through (beside a draft); 'list' is the list under a
-	// small caption, where a ticked line stays as it is (in the form). Defaults to 'card'.
+	// 'card' is a card with a heading (beside a draft); 'list' is the list under a small caption (in the form). Defaults
+	// to 'card'.
 	layout?: 'card' | 'list';
 };
 
@@ -33,7 +31,7 @@ type PublishRequirement = {
 	label: string;
 	// What is filled in, such as the number of spots or the photo's file name. Defaults to none.
 	sub?: string;
-	// Whether it is there: then its box is ticked.
+	// Whether it is there: then it shows a tick and "Klaar".
 	isDone: boolean;
 };
 
@@ -42,23 +40,20 @@ type RequirementListProps = {
 	items: PublishRequirement[];
 };
 
-// The requirements as a list, each with a box that is ticked once it is there.
+// The requirements as a list, each with a tick once it is there and a clock until then.
 const RequirementList = ({ items }: RequirementListProps) => (
-	<ul className="event-publish-checklist-list">
+	<ul>
 		{items.map((requirement) => (
-			<li
+			<ListItem
 				key={requirement.label}
-				className={classNames('event-publish-checklist-item', requirement.isDone && 'is-done')}
-			>
-				<span className="event-publish-checklist-box">
-					{requirement.isDone && <Icon name="check" />}
-				</span>
-				<span className="event-publish-checklist-text">
-					<span className="body is-small event-publish-checklist-label">{requirement.label}</span>
-					{requirement.sub && <span className="body is-caption event-publish-checklist-sub">{requirement.sub}</span>}
-				</span>
-				<VisuallyHidden value={requirement.isDone ? 'klaar' : 'nog nodig'} />
-			</li>
+				mark={{
+					icon: requirement.isDone ? 'check' : 'clock',
+					tone: requirement.isDone ? 'green' : 'muted',
+				}}
+				title={requirement.label}
+				sub={requirement.sub}
+				value={requirement.isDone ? 'Klaar' : 'Nog nodig'}
+			/>
 		))}
 	</ul>
 );

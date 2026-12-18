@@ -10,6 +10,7 @@ const meta: Meta<typeof DeleteAccount> = {
 	title: 'Dashboard/Me/DeleteAccount',
 	component: DeleteAccount,
 	parameters: {
+		list: true,
 		layout: 'padded',
 		dashboard: true,
 		msw: [

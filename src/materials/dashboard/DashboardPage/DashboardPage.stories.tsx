@@ -9,8 +9,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import ListItem from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import NotificationList from '@/materials/dashboard/NotificationList/NotificationList';
 import type { NotificationListItem } from '@/materials/dashboard/NotificationList/NotificationList';
 
@@ -132,16 +132,18 @@ export const HeroWithContent: Story = {
 			{...args}
 			heroContent={(items: NotificationListItem[]) => (
 				<Card title="Nieuwste melding">
-					{items.slice(0, 1).map((item) => (
-						<ListItem
-							key={item.id}
-							title={item.title}
-							sub={item.when}
-							icon={item.icon}
-							url={item.url}
-							trailingIcon="arrow-right"
-						/>
-					))}
+					<ul>
+						{items.slice(0, 1).map((item) => (
+							<ListItem
+								key={item.id}
+								title={item.title}
+								sub={item.when}
+								mark={{ icon: item.icon }}
+								url={item.url}
+								trailingIcon="arrow-right"
+							/>
+						))}
+					</ul>
 				</Card>
 			)}
 		>

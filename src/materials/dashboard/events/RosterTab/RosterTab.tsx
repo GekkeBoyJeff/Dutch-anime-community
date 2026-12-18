@@ -23,7 +23,6 @@ import { formatDate, formatTimeSpan, formatWeekday, formatWhen, parseDutchDateTi
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Alert from '@/materials/basics/Alert/Alert';
-import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -32,6 +31,7 @@ import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import BlockPanel from '@/materials/dashboard/events/BlockPanel/BlockPanel';
@@ -222,34 +222,22 @@ const WaitingPanel = ({
 				<p className="body is-small roster-tab-hint">{`${items.length} van ${edition.staff.length} in de staff`}</p>
 			</div>
 			<ul className="roster-tab-waiting-list">
-				{items.map((person) => {
-					const face = getStaffFace(person);
-
-					return (
-						<li
-							key={person.id}
-							className="roster-tab-waiting-person"
-						>
-							<Avatar
-								src={face.src}
-								name={face.name}
-								size={32}
-							/>
-							<span className="roster-tab-waiting-text">
-								<span className="body is-small roster-tab-waiting-name">{person.name}</span>
-								<span className="body is-caption roster-tab-hint">{describeWaiting(edition, person)}</span>
-							</span>
-							{person.memberId === undefined && (
-								<Button
-									variant="outline"
-									value="Inplannen"
-									ariaLabel={`${person.name} inplannen`}
-									onClick={() => onPlan(person)}
-								/>
-							)}
-						</li>
-					);
-				})}
+				{items.map((person) => (
+					<ListItem
+						key={person.id}
+						avatar={getStaffFace(person)}
+						title={person.name}
+						sub={describeWaiting(edition, person)}
+						actions={person.memberId === undefined
+							? [{
+								variant: 'outline',
+								value: 'Inplannen',
+								ariaLabel: `${person.name} inplannen`,
+								onClick: () => onPlan(person),
+							}]
+							: undefined}
+					/>
+				))}
 			</ul>
 			{reminded.length > 0 && (
 				<>

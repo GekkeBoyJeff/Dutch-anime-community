@@ -2,7 +2,7 @@
 // appear (the agenda, and a notification for whoever has those switched on). Nothing is posted in Discord, so it says
 // to share the link yourself.
 
-import ListItem from '@/materials/basics/ListItem/ListItem';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 
 export type PublishEventDialogProps = {
@@ -36,20 +36,16 @@ const PublishEventDialog = ({
 			onConfirm={onConfirm}
 		>
 			<ul>
-				<li>
-					<ListItem
-						title="Op de site, in de agenda"
-						sub="Iedereen kan zich aanmelden"
-						icon="calendar"
-					/>
-				</li>
-				<li>
-					<ListItem
-						title="Een melding"
-						sub="Voor wie meldingen voor evenementen aan heeft"
-						icon="bell"
-					/>
-				</li>
+				<ListItem
+					title="Op de site, in de agenda"
+					sub="Iedereen kan zich aanmelden"
+					mark={{ icon: 'calendar' }}
+				/>
+				<ListItem
+					title="Een melding"
+					sub="Voor wie meldingen voor evenementen aan heeft"
+					mark={{ icon: 'bell' }}
+				/>
 			</ul>
 		</Modal>
 	);

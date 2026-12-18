@@ -1,30 +1,3 @@
 .own-claims {
 	display: contents;
-
-	.own-claims-list {
-		.own-claims-row {
-			& + .own-claims-row {
-				box-shadow: inset 0 $line 0 $border;
-			}
-
-			.interactive {
-				display: flex;
-				align-items: center;
-				gap: spacing(l);
-				padding-block: spacing(m);
-				color: $color;
-
-				.own-claims-text {
-					display: flex;
-					flex: 1 1 auto;
-					flex-direction: column;
-					min-inline-size: 0;
-
-					.own-claims-sub {
-						color: $color-secondary;
-					}
-				}
-			}
-		}
-	}
 }

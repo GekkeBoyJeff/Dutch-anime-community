@@ -1,0 +1,153 @@
+.list-item {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: spacing(xs) spacing(m);
+	min-block-size: 3.5rem;
+	margin-inline: calc(-1 * #{spacing(s)});
+	padding: spacing(m) spacing(s);
+	border-radius: $rounded-s;
+	color: $color;
+	text-align: start;
+
+	&:first-child {
+		margin-block-start: calc(-1 * #{spacing(m)});
+	}
+
+	&:last-child {
+		margin-block-end: calc(-1 * #{spacing(m)});
+	}
+
+	& + &::before {
+		content: '';
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline: spacing(s);
+		border-block-start: $line solid $border;
+	}
+
+	> .icon {
+		color: $color-secondary;
+		font-size: 1.25rem;
+	}
+
+	.list-item-time {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		inline-size: 3rem;
+		font-variant-numeric: tabular-nums;
+
+		.list-item-until {
+			color: $color-secondary;
+			font-weight: $weight-regular;
+		}
+	}
+
+	.list-item-text {
+		display: flex;
+		flex: 1 1 35%;
+		flex-direction: column;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+
+		.list-item-title {
+			font-weight: $weight-medium;
+
+			.interactive {
+				text-align: start;
+
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+					z-index: $z-base;
+					border-radius: $rounded-s;
+				}
+
+				&:focus-visible {
+					outline: none;
+
+					&::after {
+						@include focus-outline;
+					}
+				}
+			}
+		}
+
+		.list-item-sub {
+			color: $color-secondary;
+			font-weight: $weight-regular;
+		}
+	}
+
+	.list-item-end {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: spacing(s);
+		margin-inline-start: auto;
+
+		.button {
+			position: relative;
+			z-index: $z-base;
+		}
+
+		.list-item-value {
+			color: $color-secondary;
+			font-weight: $weight-regular;
+			white-space: nowrap;
+		}
+
+		> .icon {
+			color: $color-tertiary;
+		}
+	}
+
+	&.is-interactive {
+		@include interactive {
+			background-color: $hover;
+
+			.list-item-end > .icon {
+				--icon-translate: 0.1875rem 0;
+			}
+
+			&::before,
+			& + .list-item::before {
+				border-color: transparent;
+			}
+		}
+	}
+
+	&.is-danger {
+		color: $status-error-text;
+
+		> .icon {
+			color: $status-error-text;
+		}
+	}
+
+	&.is-muted {
+		color: $color-tertiary;
+
+		.list-item-text {
+			.list-item-title {
+				font-weight: $weight-regular;
+			}
+
+			.list-item-sub {
+				color: $color-tertiary;
+			}
+		}
+	}
+
+	&.is-new {
+		background-color: $status-success;
+
+		&::before,
+		& + .list-item::before {
+			border-color: transparent;
+		}
+	}
+}

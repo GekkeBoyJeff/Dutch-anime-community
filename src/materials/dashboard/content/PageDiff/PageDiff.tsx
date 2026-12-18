@@ -6,7 +6,6 @@
 import { classNames } from '@/lib/classNames';
 import type { PageChange, PageChangeGroup } from '@/lib/content/pageChanges';
 import { groupChanges } from '@/lib/content/pageChanges';
-import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';

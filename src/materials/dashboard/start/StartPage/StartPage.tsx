@@ -32,8 +32,8 @@ import { FORMS_URL } from '@/lib/messages/buildMessageUrls';
 import { buildSurveyAnswersUrl, buildSurveyPageUrl } from '@/lib/surveys/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import ListItem from '@/materials/basics/ListItem/ListItem';
 import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -315,16 +315,18 @@ const NewForYouCard = ({ items }: NewForYouCardProps) => (
 			}}
 		>
 			<Card title="Nieuw voor jou">
-				{items.map((module) => (
-					<ListItem
-						key={module.url}
-						title={module.label}
-						sub={formatModulePages(module)}
-						icon={module.icon}
-						url={module.url}
-						trailingIcon="arrow-right"
-					/>
-				))}
+				<ul>
+					{items.map((module) => (
+						<ListItem
+							key={module.url}
+							title={module.label}
+							sub={formatModulePages(module)}
+							mark={{ icon: module.icon }}
+							url={module.url}
+							trailingIcon="arrow-right"
+						/>
+					))}
+				</ul>
 			</Card>
 		</Column>
 	</Columns>

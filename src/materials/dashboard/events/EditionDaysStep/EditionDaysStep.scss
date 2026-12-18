@@ -25,6 +25,12 @@
 			}
 		}
 
+		.edition-days-step-list {
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-s;
+			background-color: $card;
+		}
+
 		.edition-days-step-day {
 			display: flex;
 			align-items: center;

@@ -13,7 +13,6 @@ import type {
 	SurveyAsked,
 	SurveyCondition,
 	SurveyConditionOperator,
-	SurveyListedQuestion,
 	SurveyPageRule,
 } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';

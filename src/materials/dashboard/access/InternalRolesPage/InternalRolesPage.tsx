@@ -14,30 +14,25 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { getHighestAccess } from '@/lib/access/getHighestAccess';
 import type { InternalRole } from '@/lib/access/internalRoles';
 import { INTERNAL_ROLES, getRoleLabel } from '@/lib/access/internalRoles';
-import { classNames } from '@/lib/classNames';
 import { ACCESS_ORDER, findModule, getModuleLabel, RANK_LABELS, hasEditAccess } from '@/lib/dashboardModules';
 import type { Rank } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
-import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Icon from '@/materials/basics/Icon/Icon';
-import IconMark from '@/materials/basics/IconMark/IconMark';
 import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
-import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import GiveRoleDialog from '@/materials/dashboard/access/GiveRoleDialog/GiveRoleDialog';
 import type { RoleGrant } from '@/materials/dashboard/access/GiveRoleDialog/GiveRoleDialog';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import PeopleList from '@/materials/dashboard/PeopleList/PeopleList';
 
 // One role held by one member.
 export type RoleHolder = {
@@ -129,40 +124,27 @@ const RoleHoldersCard = ({
 				text="Nog niemand heeft een interne rol."
 			/>
 		)}
-		<ul className="internal-roles-people">
+		<ul>
 			{items.map((holder) => (
-				<li
+				<ListItem
 					key={`${holder.memberId}-${holder.role}`}
-					className="internal-roles-people-row"
-				>
-					<Avatar
-						src={holder.avatarUrl}
-					/>
-					<span className="internal-roles-text">
-						<span className="internal-roles-name">{holder.name}</span>
-						<span className="body is-small internal-roles-sub">{`${RANK_LABELS[holder.rank]} in Discord`}</span>
-					</span>
-					<span className="internal-roles-people-actions">
-						<Tag
-							value={getRoleLabel(holder.role)}
-							tone="purple"
-							isPill
-						/>
-						{canChange(holder.role) && (
-							<Button
-								variant="text"
-								value="Afhalen"
-								onClick={() => onRemove(holder)}
-							/>
-						)}
-					</span>
-					{canChange(holder.role) && (
-						<Interactive
-							ariaLabel={`${getRoleLabel(holder.role)} afhalen bij ${holder.name}`}
-							onClick={() => onRemove(holder)}
-						/>
-					)}
-				</li>
+					avatar={{ src: holder.avatarUrl }}
+					title={holder.name}
+					sub={`${RANK_LABELS[holder.rank]} in Discord`}
+					tag={{
+						value: getRoleLabel(holder.role),
+						tone: 'purple',
+						isPill: true,
+					}}
+					actions={canChange(holder.role)
+						? [{
+							variant: 'text',
+							value: 'Afhalen',
+							ariaLabel: `${getRoleLabel(holder.role)} afhalen bij ${holder.name}`,
+							onClick: () => onRemove(holder),
+						}]
+						: undefined}
+				/>
 			))}
 		</ul>
 	</Card>
@@ -179,25 +161,19 @@ const RoleOverviewCard = ({ onOpen }: RoleOverviewCardProps) => (
 		variant="outline"
 		title="Wat een interne rol geeft"
 	>
-		<ul className="internal-roles-list">
+		<ul>
 			{INTERNAL_ROLES.map((entry) => (
-				<li
+				<ListItem
 					key={entry.key}
-					className="internal-roles-list-row"
-				>
-					<Interactive onClick={() => onOpen(entry.key)}>
-						<IconMark
-							icon={entry.icon}
-							tone={ROLE_TONES[entry.key]}
-							shape="square"
-						/>
-						<span className="internal-roles-text">
-							<span className="internal-roles-name">{entry.label}</span>
-							<span className="body is-small internal-roles-sub">{entry.description}</span>
-						</span>
-						<Icon name="chevron-right" />
-					</Interactive>
-				</li>
+					mark={{
+						icon: entry.icon,
+						tone: ROLE_TONES[entry.key],
+					}}
+					title={entry.label}
+					sub={entry.description}
+					trailingIcon="chevron-right"
+					onClick={() => onOpen(entry.key)}
+				/>
 			))}
 		</ul>
 	</Card>
@@ -261,22 +237,17 @@ const RolePanel = ({
 					className="internal-roles-panel-part"
 				>
 					<p className="body is-small internal-roles-panel-label">{level === 'edit' ? 'Geeft Bewerken op' : 'Geeft Lezen op'}</p>
-					<ul className="internal-roles-list">
+					<ul>
 						{levelCells.map((cell) => (
-							<li
+							<ListItem
 								key={cell.module}
-								className="internal-roles-list-row is-static"
-							>
-								<IconMark
-									icon={findModule(cell.module)?.icon ?? 'sliders'}
-									tone="purple"
-									shape="square"
-								/>
-								<span className="internal-roles-text">
-									<span className="internal-roles-name">{getModuleLabel(cell.module)}</span>
-									<span className="body is-small internal-roles-sub">{findModule(cell.module)?.description}</span>
-								</span>
-							</li>
+								mark={{
+									icon: findModule(cell.module)?.icon ?? 'sliders',
+									tone: 'purple',
+								}}
+								title={getModuleLabel(cell.module)}
+								sub={findModule(cell.module)?.description}
+							/>
 						))}
 					</ul>
 				</div>
@@ -286,14 +257,16 @@ const RolePanel = ({
 		<div className="internal-roles-panel-part">
 			<p className="body is-small internal-roles-panel-label">Wie</p>
 			{holders.length === 0 && <p className="body is-small">Nog niemand.</p>}
-			<PeopleList
-				items={holders.map((holder) => ({
-					key: String(holder.memberId),
-					name: holder.name,
-					sub: `Sinds ${formatWhen(holder.grantedAt, 'day').toLowerCase()}`,
-					avatar: { src: holder.avatarUrl },
-				}))}
-			/>
+			<ul>
+				{holders.map((holder) => (
+					<ListItem
+						key={holder.memberId}
+						avatar={{ src: holder.avatarUrl }}
+						title={holder.name}
+						sub={`Sinds ${formatWhen(holder.grantedAt, 'day').toLowerCase()}`}
+					/>
+				))}
+			</ul>
 		</div>
 
 		{canGive && (
@@ -308,10 +281,9 @@ const RolePanel = ({
 	</Card>
 );
 
-// "Rol geven" opens a dialog with a member search; "Afhalen" asks first and says what the member loses. On a phone a
-// row is only the person and their role, and tapping it asks the same question as "Afhalen". Only the Oyabun gives or
-// takes away "Web-developer". The database checks all of it (RLS on member_internal_roles), writes every step in the
-// log and tells the member about a new role.
+// "Rol geven" opens a dialog with a member search; "Afhalen" asks first and says what the member loses. Only the Oyabun
+// gives or takes away "Web-developer". The database checks all of it (RLS on member_internal_roles), writes every step
+// in the log and tells the member about a new role.
 const InternalRolesPage = () => {
 	const { modules, own } = useDashboard();
 	const internalRoles = useQuery(internalRolesQuery());

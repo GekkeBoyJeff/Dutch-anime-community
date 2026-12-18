@@ -11,8 +11,8 @@ import { hostSearchQuery } from '@/data/members/memberSearches';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import { formatDayTitle } from '@/lib/formatDates';
-import ListItem from '@/materials/basics/ListItem/ListItem';
 import InlineError from '@/materials/components/InlineError/InlineError';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import Field from '@/materials/forms/Field/Field';
@@ -288,19 +288,18 @@ const ProgrammeItemDialog = ({
 			{!draft.host && cleanSearch(hostQuery).length >= MIN_SEARCH_LENGTH && hostResults.length > 0 && (
 				<ul>
 					{hostResults.map((host) => (
-						<li key={host.memberId}>
-							<ListItem
-								title={host.name}
-								icon="user"
-								onClick={() => setDraft({
-									...draft,
-									host: {
-										id: host.memberId,
-										name: host.name,
-									},
-								})}
-							/>
-						</li>
+						<ListItem
+							key={host.memberId}
+							avatar={{ name: host.name }}
+							title={host.name}
+							onClick={() => setDraft({
+								...draft,
+								host: {
+									id: host.memberId,
+									name: host.name,
+								},
+							})}
+						/>
 					))}
 				</ul>
 			)}
