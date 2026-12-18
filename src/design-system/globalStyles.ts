@@ -58,6 +58,7 @@ import '@/materials/forms/FieldSet/FieldSet.scss';
 import '@/materials/forms/FileUpload/FileUpload.scss';
 import '@/materials/forms/Form/Form.scss';
 import '@/materials/forms/NumberField/NumberField.scss';
+import '@/materials/forms/DayPicker/DayPicker.scss';
 import '@/materials/forms/RadioGroup/RadioGroup.scss';
 import '@/materials/forms/Switch/Switch.scss';
 import '@/materials/forms/TextArea/TextArea.scss';

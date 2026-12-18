@@ -23,7 +23,7 @@ import { mediaWithEventsQuery } from '@/data/content/media';
 import { postQuery, postsQuery } from '@/data/content/posts';
 import { sitePagesQuery } from '@/data/content/sitePages';
 import { conEditionQuery } from '@/data/events/conEdition';
-import { eventDraftQuery } from '@/data/events/eventDraft';
+import { eventDraftQuery, newEditionQuery } from '@/data/events/eventDraft';
 import { eventDetailsQuery, eventsQuery } from '@/data/events/events';
 import { badgeScanQuery } from '@/data/events/scan';
 import { ownBadgesQuery } from '@/data/me/ownBadges';
@@ -80,6 +80,10 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/evenementen/evenement/': (client, params, own) => client.prefetchQuery(eventDetailsQuery(getId(params), own.id)),
 	'/dashboard/evenementen/meenemen/': (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
 	'/dashboard/evenementen/mijn-blokken/': (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
+	// Without a convention in the address, "Nieuwe editie" opens on choosing one, which loads its own list.
+	'/dashboard/evenementen/nieuwe-editie/': (client, params, own) => (params.get('conventie')
+		? client.prefetchQuery(newEditionQuery(Number(params.get('conventie')), own.id))
+		: client.prefetchQuery(conventionsQuery())),
 	'/dashboard/evenementen/plannen/': (client, params, own) => client.prefetchQuery(eventDraftQuery(getId(params) || Number(params.get('kopie')) || undefined, own.id)),
 	// Opened from Apps there is no ?id=: the scanner then counts for the con of today.
 	'/dashboard/evenementen/scannen/': (client, params) => client.prefetchQuery(badgeScanQuery(getId(params) || undefined)),
