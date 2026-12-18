@@ -12,12 +12,11 @@ import { formatConDays } from '@/lib/events/formatConDays';
 import { getStoredAgeNote } from '@/lib/events/getStoredAgeNote';
 import { isSamePerson } from '@/lib/events/isSamePerson';
 import { formatDate, formatTimeOfDay, parseDutchDateTime } from '@/lib/formatDates';
+import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import type { ProgrammePartDraft } from '@/materials/dashboard/events/EditionProgrammeStep/EditionProgrammeStep';
-
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
 
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -222,7 +221,7 @@ export const buildEditionParts = (form: EditionDraft, start: NewEditionStart): E
 				},
 				{
 					label: 'Blokken',
-					value: `${NUMBER_FORMAT.format(conDraft.blockMinutes / 60)} uur · ${conDraft.minPerBlock} tot ${conDraft.maxPerBlock} per blok`,
+					value: `${formatHours(conDraft.blockMinutes)} · ${conDraft.minPerBlock} tot ${conDraft.maxPerBlock} per blok`,
 				},
 			],
 		},

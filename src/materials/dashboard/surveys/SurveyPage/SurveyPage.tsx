@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { surveyQuery, useCloseSurvey } from '@/data/surveys/surveys';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { formatCount } from '@/lib/formatCount';
 import { formatDate } from '@/lib/formatDates';
 import { buildSurveyEditorUrl, buildSurveyPageUrl, readSurveyFilters } from '@/lib/surveys/buildSurveyUrls';
 import type { SurveyResultsPart } from '@/lib/surveys/buildSurveyUrls';
@@ -28,9 +29,6 @@ import type { Tables } from '@/types/database.types';
 
 // The tabs of a sent survey, as ?deel= names them.
 const RESULTS_PARTS: SurveyResultsPart[] = ['resultaten', 'vragen', 'wie'];
-
-// A count with a dot per thousand: "1.204".
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
 // The dialogs the buttons in the header open.
 type SurveyDialog = 'export' | 'close';
@@ -65,7 +63,7 @@ const getSurveyHeader = (
 	};
 	const audienceFact: MetaItem | undefined = survey.audience && survey.audience_count !== null
 		? {
-			text: `${SURVEY_AUDIENCE_LABELS[survey.audience]} · ${NUMBER_FORMAT.format(survey.audience_count)}`,
+			text: `${SURVEY_AUDIENCE_LABELS[survey.audience]} · ${formatCount(survey.audience_count)}`,
 			icon: 'users',
 		}
 		: undefined;
@@ -158,7 +156,7 @@ const SentSurveyScreen = ({
 				open={dialog === 'close'}
 				onClose={() => onDialogChange(undefined)}
 				title="Enquête sluiten?"
-				text={`Er komen geen antwoorden meer bij. De ${NUMBER_FORMAT.format(survey.response_count)} antwoorden blijven staan, en wie de link nog opent ziet dat hij gesloten is.`}
+				text={`Er komen geen antwoorden meer bij. De ${formatCount(survey.response_count)} antwoorden blijven staan, en wie de link nog opent ziet dat hij gesloten is.`}
 				confirmLabel="Sluiten"
 				isConfirmPending={close.isPending}
 				onConfirm={() => close.mutate(survey.id, { onSuccess: () => onDialogChange(undefined) })}

@@ -9,10 +9,9 @@ import type { ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEd
 import { buildStaffDay } from '@/lib/events/calculateRoster';
 import { formatSignupDeadline } from '@/lib/events/formatSignupDeadline';
 import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
+import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
 import type { AlertProps } from '@/materials/basics/Alert/Alert';
-
-const HOURS_FORMAT = new Intl.NumberFormat('nl-NL');
 
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -119,7 +118,7 @@ export const buildRosterNotice = (edition: LoadedConEdition, contactName: string
 		return {
 			icon: 'clock',
 			title: `Inschrijven kan ${formatSignupDeadline(settings)}`,
-			text: `Kies blokken van ${HOURS_FORMAT.format(settings.block_minutes / 60)} uur. Tot dan wijzig je ze zelf; daarna staat het rooster vast.`,
+			text: `Kies blokken van ${formatHours(settings.block_minutes)}. Tot dan wijzig je ze zelf; daarna staat het rooster vast.`,
 			tone: 'open',
 		};
 	}

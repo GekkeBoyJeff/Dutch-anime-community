@@ -10,6 +10,7 @@ import type { LeadersStartData } from '@/data/start/leadersStart';
 import type { MembersWish } from '@/data/surveys/surveys';
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildEventPageUrl, PLAN_EVENT_URL } from '@/lib/events/buildEventUrls';
+import { formatCount } from '@/lib/formatCount';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { OWN_CLAIMS_URL } from '@/lib/me/buildOwnUrls';
@@ -34,8 +35,6 @@ import type { UpcomingShift } from '@/materials/dashboard/start/NextShiftCard/Ne
 
 // How many rows the lists on "Start" show; the rest is one click away.
 const LIST_LENGTH = 3;
-
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
 type QuickLinksCardProps = {
 	// The number of members, for the row "Leden".
@@ -78,7 +77,7 @@ const QuickLinksCard = ({
 				<ListItem
 					title="Leden"
 					sub="Iedereen bij DAC"
-					value={NUMBER_FORMAT.format(memberCount)}
+					value={formatCount(memberCount)}
 					trailingIcon="chevron-right"
 					url={MEMBERS_URL}
 				/>
@@ -189,7 +188,7 @@ const MembersWishCard = ({ wish }: MembersWishCardProps) => (
 			total={wish.answered}
 		/>
 		<p className="body is-small leaders-start-note">
-			{`Uit de enquête ${wish.surveyTitle} · ${NUMBER_FORMAT.format(wish.responses)} antwoorden`}
+			{`Uit de enquête ${wish.surveyTitle} · ${formatCount(wish.responses)} antwoorden`}
 		</p>
 	</Card>
 );
@@ -228,7 +227,7 @@ const buildOyabunNumbers = (data: LeadersStartData, events: LoadedEvent[], isPho
 	const claims = data.claimsToPay ?? [];
 	const forms = data.newForms ?? [];
 	const helpOutCount = forms.filter((form) => form.topic === 'help_mee').length;
-	const newMembers = `+${NUMBER_FORMAT.format(data.newMembersThisMonth ?? 0)}`;
+	const newMembers = `+${formatCount(data.newMembersThisMonth ?? 0)}`;
 	let claimsTotal = 0;
 	let claimsContext = 'Niets te betalen';
 
@@ -242,7 +241,7 @@ const buildOyabunNumbers = (data: LeadersStartData, events: LoadedEvent[], isPho
 
 	const members: NumberTileProps = {
 		label: 'Leden',
-		value: NUMBER_FORMAT.format(data.memberCount ?? 0),
+		value: data.memberCount ?? 0,
 		change: data.newMembersThisMonth
 			? {
 				value: isPhone ? newMembers : `${newMembers} deze maand`,
@@ -253,12 +252,12 @@ const buildOyabunNumbers = (data: LeadersStartData, events: LoadedEvent[], isPho
 	const nextEvent = buildNextEventTile(events[0], isPhone);
 	const claimsTile: NumberTileProps = {
 		label: 'Declaraties',
-		value: NUMBER_FORMAT.format(claims.length),
+		value: claims.length,
 		context: claimsContext,
 	};
 	const messages: NumberTileProps = {
 		label: 'Berichten',
-		value: NUMBER_FORMAT.format(forms.length),
+		value: forms.length,
 		context: helpOutCount > 0 && !isPhone ? `Nieuw · ${helpOutCount} voor Help mee` : 'Nieuw',
 	};
 

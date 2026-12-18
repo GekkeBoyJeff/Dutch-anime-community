@@ -1,8 +1,13 @@
-// NumberTile is one number at the top of an overview page ("Start", "Geld › Kosten") that answers part of the page's
-// question: a label, the number, and a change in a pill or one line of context. Three or four stand in a row; alone in
-// a Column, a tile fills the column's height, so tiles side by side end level.
+// NumberTile is one number that answers part of a page's question: at the top of an overview page ("Start", "Geld ›
+// Kosten") with a label above it, and a change in a pill or one line of context; without a label it is the small white
+// tile of a con day, where the context says what the number counts. Three or four stand in a row; alone in a Column, a
+// tile fills the column's height, so tiles side by side end level.
 
 import { classNames } from '@/lib/classNames';
+import CountUp from '@/materials/basics/CountUp/CountUp';
+import type { CountUpProps } from '@/materials/basics/CountUp/CountUp';
+import Progress from '@/materials/basics/Progress/Progress';
+import type { ProgressProps } from '@/materials/basics/Progress/Progress';
 
 // Whether a change is good news, bad news or neither: green, red or quiet.
 export type NumberTileTone = 'good' | 'bad' | 'neutral';
@@ -15,17 +20,19 @@ export type NumberTileChange = {
 	tone?: NumberTileTone;
 };
 
-export type NumberTileProps = {
-	// What the number counts ("Leden").
-	label: string;
-	// The number as written, with a euro sign and decimals where it is money ("4.512", "€ 1.320,00").
-	value: string;
+export type NumberTileProps = Pick<CountUpProps, 'format'> & {
+	// What the number counts ("Leden"), above it. Defaults to none: the small white tile, which says it in `context`.
+	label?: string;
+	// The number, which counts up as CountUp does, written by `format`; or a text that is no single number ("4 van 6",
+	// "za 12 dec").
+	value: number | string;
 	// How the number changed, in a pill beside it. Defaults to none.
 	change?: NumberTileChange;
-	// One line under the number that says more ("Samen € 97,75"). Defaults to none.
+	// One line under the number that says more ("Samen € 97,75"), or without a label what it counts ("kaarten
+	// gescand"). Defaults to none.
 	context?: string;
-	// Extra classes on the root element.
-	className?: string;
+	// A bar under the context for how far along it is, such as the day of a con. Defaults to none.
+	progress?: ProgressProps;
 };
 
 // There is no sparkline on purpose: a line without axes answers nothing. A value too long for the tile is cut off with
@@ -33,30 +40,29 @@ export type NumberTileProps = {
 const NumberTile = ({
 	label,
 	value,
+	format,
 	change,
 	context,
-	className,
-}: NumberTileProps) => {
-	return (
-		<section className={classNames('number-tile', className)}>
-			<p className="number-tile-label">{label}</p>
-			<p className="number-tile-row">
-				<span
-					// A new value is a new element, so it enters with the tick in the stylesheet.
-					key={value}
-					className="number-tile-value"
-				>
-					{value}
-				</span>
-				{change && (
-					<span className={classNames('number-tile-change', `is-${change.tone ?? 'neutral'}`)}>{change.value}</span>
-				)}
-			</p>
-			{context && (
-				<p className="number-tile-context">{context}</p>
+	progress,
+}: NumberTileProps) => (
+	<section className={classNames('number-tile', label !== undefined && 'has-label')}>
+		{label && <p className="number-tile-label">{label}</p>}
+		<p className="number-tile-row">
+			<span className="number-tile-value">
+				{typeof value === 'number' ? (
+					<CountUp
+						value={value}
+						format={format}
+					/>
+				) : value}
+			</span>
+			{change && (
+				<span className={classNames('number-tile-change', `is-${change.tone ?? 'neutral'}`)}>{change.value}</span>
 			)}
-		</section>
-	);
-};
+		</p>
+		{context && <p className="number-tile-context">{context}</p>}
+		{progress && <Progress {...progress} />}
+	</section>
+);
 
 export default NumberTile;

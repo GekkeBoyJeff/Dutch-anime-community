@@ -15,6 +15,7 @@
 // answer.opened_by); listOpeningAnswers(question, followUp); describeSurveySkip(pages, question, counts);
 // describeSurveyFilters(pages, filters)
 
+import { formatCount } from '@/lib/formatCount';
 import { formatList } from '@/lib/formatList';
 import { isSurveyConditionMet } from '@/lib/surveys/findShownSurveyPages';
 import { getSurveyQuestionTitle, listSurveyAnswers, numberSurveyQuestions } from '@/lib/surveys/surveyPages';
@@ -246,9 +247,6 @@ export type SurveySkip = {
 	text: string;
 };
 
-// A count with a dot per thousand: "1.204".
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
 // What a yes-or-no question decided about the pages after it: when a later page shows only at one of its answers (its
 // rule is that one condition), whoever gave the other answer skipped that page, and any after it up to the page the
 // rule leads to, as describeSurveyRule() says it with 'skip'. counts are how many gave each answer. Undefined when no
@@ -278,7 +276,7 @@ export const describeSurveySkip = (pages: StoredSurveyPage[], question: SurveyAs
 	const nextPage = pages[nextPlace];
 	const nextName = nextPage?.title || `pagina ${nextPlace + 1}`;
 	const isOne = count === 1;
-	const said = isOne ? '1 zei' : `${NUMBER_FORMAT.format(count)} zeiden`;
+	const said = isOne ? '1 zei' : `${formatCount(count)} zeiden`;
 	const skipped = isOne ? 'sloeg' : 'sloegen';
 	const went = isOne ? 'Die ging' : 'Zij gingen';
 	const ended = isOne ? 'Die was' : 'Zij waren';

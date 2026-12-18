@@ -8,8 +8,9 @@ import { useQuery } from '@tanstack/react-query';
 
 import { conSurveyQuery } from '@/data/surveys/conSurvey';
 import type { LoadedConSurvey } from '@/data/surveys/conSurvey';
-import { calculatePercent } from '@/lib/calculatePercent';
+import { calculatePercent, formatPercent, formatShare } from '@/lib/calculatePercent';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { formatCount } from '@/lib/formatCount';
 import { formatDate } from '@/lib/formatDates';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -29,8 +30,6 @@ export type ConSurveyProps = {
 
 // How many single-choice questions get a NumberTile, with the share of their first choice.
 const CHOICE_TILES = 2;
-
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
 // The tag beside the title: whether the survey still takes answers.
 const buildSurveyTag = (isOpen: boolean): TagProps => {
@@ -111,8 +110,8 @@ const ConSurvey = ({
 						>
 							<NumberTile
 								label="Antwoorden"
-								value={NUMBER_FORMAT.format(numbers.responses)}
-								context={`van ${NUMBER_FORMAT.format(scannedPeople)} die gescand werden`}
+								value={numbers.responses}
+								context={`van ${formatCount(scannedPeople)} die gescand werden`}
 							/>
 						</Column>
 						{tileResults.map(({ question, answered, counts }) => {
@@ -129,7 +128,8 @@ const ConSurvey = ({
 									<NumberTile
 										label={question.title}
 										value={calculatePercent(counts[0] ?? 0, answered)}
-										context={second ? `${calculatePercent(counts[1] ?? 0, answered)} ${second.toLowerCase()}` : undefined}
+										format={formatPercent}
+										context={second ? `${formatShare(counts[1] ?? 0, answered)} ${second.toLowerCase()}` : undefined}
 									/>
 								</Column>
 							);

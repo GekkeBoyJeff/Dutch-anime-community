@@ -7,7 +7,7 @@
 
 import type { CSSProperties } from 'react';
 
-import { calculatePercent } from '@/lib/calculatePercent';
+import { formatShare } from '@/lib/calculatePercent';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -76,7 +76,7 @@ const AnswerBars = ({
 				<li
 					key={bar.label}
 					className={classNames('answer-bars-row', mostPicked > 0 && bar.count === mostPicked && 'is-top', bar.action && 'has-action')}
-					style={{ '--answer-bars-share': calculatePercent(bar.count, total) } as CSSProperties}
+					style={{ '--answer-bars-share': formatShare(bar.count, total) } as CSSProperties}
 				>
 					<span className="answer-bars-label">
 						<span className="answer-bars-words">
@@ -102,7 +102,7 @@ const AnswerBars = ({
 							<Button {...bar.action} />
 						</span>
 					)}
-					<span className="answer-bars-percent">{calculatePercent(bar.count, total)}</span>
+					<span className="answer-bars-percent">{formatShare(bar.count, total)}</span>
 					<span className="answer-bars-count">{bar.count}</span>
 				</li>
 			))}

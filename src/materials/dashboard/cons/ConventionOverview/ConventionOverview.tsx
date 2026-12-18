@@ -14,6 +14,7 @@ import { formatConventionActivities, getConventionActivities } from '@/lib/cons/
 import { formatEditionsPerYear } from '@/lib/cons/formatEditionsPerYear';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
+import { formatCount } from '@/lib/formatCount';
 import { formatEuros } from '@/lib/formatEuros';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -46,8 +47,6 @@ const AGREEMENTS_SHOWN = 3;
 // How many files of the next edition show, newest first.
 const DOCUMENTS_SHOWN = 3;
 
-const COUNT_FORMAT = new Intl.NumberFormat('nl-NL');
-
 // The facts of the next edition: its days, its stand when it is known, and how many are on its staff.
 const buildEditionFacts = (edition: ConventionEdition): MetaItem[] => {
 	const facts: MetaItem[] = [
@@ -67,7 +66,7 @@ const buildEditionFacts = (edition: ConventionEdition): MetaItem[] => {
 	if (edition.numbers) {
 		facts.push({
 			icon: 'users',
-			text: `${COUNT_FORMAT.format(edition.numbers.staffCount)} staff`,
+			text: `${formatCount(edition.numbers.staffCount)} staff`,
 		});
 	}
 
@@ -84,11 +83,11 @@ const buildEditionNumbers = (edition: ConventionEdition): Fact[] => {
 		editionNumbers.push(
 			{
 				label: 'gescande leden',
-				value: COUNT_FORMAT.format(numbers.scannedMembers),
+				value: formatCount(numbers.scannedMembers),
 			},
 			{
 				label: 'staff',
-				value: COUNT_FORMAT.format(numbers.staffCount),
+				value: formatCount(numbers.staffCount),
 			},
 		);
 	}

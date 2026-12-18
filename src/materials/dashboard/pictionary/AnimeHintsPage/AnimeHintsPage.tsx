@@ -17,6 +17,7 @@ import type { AnimeHint } from '@/data/pictionary/animeHints';
 import { useWaitingPublicScreen } from '@/hooks/pictionary/useWaitingPublicScreen';
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
+import { formatCount } from '@/lib/formatCount';
 import { isDeckWorthy } from '@/lib/pictionary/animeDeck';
 import { getGenreLabels } from '@/lib/pictionary/animeFilters';
 import { BACK_TO_GAME, buildLibraryUrl } from '@/lib/pictionary/buildPictionaryUrls';
@@ -56,8 +57,6 @@ const COVER_SIZE: MediaSize = {
 	tablet: 112,
 	desktop: 340,
 };
-
-const RANK_FORMAT = new Intl.NumberFormat('nl-NL');
 
 // The anime the address names (?id=), with its place and its own hints; null when the catalog holds no such anime or
 // the library does not list it, because the stack would never deal it.
@@ -182,7 +181,7 @@ const AnimeHintsAnime = ({
 			/>
 		)}
 		<div className="anime-hints-facts">
-			<p className="body is-caption anime-hints-rank">{`#${RANK_FORMAT.format(edited.rank)} op AniList`}</p>
+			<p className="body is-caption anime-hints-rank">{`#${formatCount(edited.rank)} op AniList`}</p>
 			<Title
 				text={getDisplayTitle(edited.anime)}
 				size={3}

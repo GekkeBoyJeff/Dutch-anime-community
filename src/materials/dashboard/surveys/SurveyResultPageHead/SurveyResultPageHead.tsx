@@ -2,6 +2,7 @@
 // name, the rule that can skip it ("Alleen bij Ja op vraag 1"), and how many people it showed to. The results and the
 // survey's pdf both draw it.
 
+import { formatCount } from '@/lib/formatCount';
 import { describeSurveyRule } from '@/lib/surveys/describeSurveyCondition';
 import { hasSurveyPageRule } from '@/lib/surveys/surveyPages';
 import type { StoredSurveyPage } from '@/lib/surveys/surveyPages';
@@ -16,10 +17,7 @@ export type SurveyResultPageHeadProps = {
 	pages: StoredSurveyPage[];
 };
 
-// A count with a dot per thousand: "1.204".
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
-const describePeople = (count: number): string => (count === 1 ? '1 persoon' : `${NUMBER_FORMAT.format(count)} mensen`);
+const describePeople = (count: number): string => (count === 1 ? '1 persoon' : `${formatCount(count)} mensen`);
 
 const SurveyResultPageHead = ({
 	item,

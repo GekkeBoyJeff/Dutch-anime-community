@@ -50,7 +50,8 @@ const OwnClaimsPage = () => {
 						>
 							<NumberTile
 								label="Nog te ontvangen"
-								value={formatEuros(loaded.toReceiveCents)}
+								value={loaded.toReceiveCents}
+								format={formatEuros}
 							/>
 						</Column>
 						<Column
@@ -61,7 +62,8 @@ const OwnClaimsPage = () => {
 						>
 							<NumberTile
 								label={`Uitbetaald ${thisYear}`}
-								value={formatEuros(loaded.paidThisYearCents)}
+								value={loaded.paidThisYearCents}
+								format={formatEuros}
 							/>
 						</Column>
 						<Column

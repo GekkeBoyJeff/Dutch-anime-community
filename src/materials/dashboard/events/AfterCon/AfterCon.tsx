@@ -45,8 +45,6 @@ export type AfterConProps = {
 	canEditContent: boolean;
 };
 
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
 // The numbers on the axis of the chart: 0 and a few round steps up to at least the busiest hour, such as 0, 20, 40,
 // 60, 80. A step is 1, 2 or 5 times a power of ten, and at least 1 (a card is scanned or not), so the lines fall on
 // numbers people read at a glance.
@@ -323,7 +321,7 @@ const AfterConReport = ({
 			>
 				<NumberTile
 					label="Kaarten gescand"
-					value={NUMBER_FORMAT.format(numbers.scanned)}
+					value={numbers.scanned}
 					change={change}
 					context={change ? undefined : 'Elke kaart telt één keer per dag'}
 				/>
@@ -336,7 +334,7 @@ const AfterConReport = ({
 			>
 				<NumberTile
 					label="Eerste keer bij de stand"
-					value={NUMBER_FORMAT.format(numbers.firstVisits)}
+					value={numbers.firstVisits}
 					context="Kaarten die nog nooit gescand waren"
 				/>
 			</Column>
@@ -348,7 +346,8 @@ const AfterConReport = ({
 			>
 				<NumberTile
 					label="Kosten"
-					value={formatEuros(costs.totalCents)}
+					value={costs.totalCents}
+					format={formatEuros}
 					context={costsContext}
 				/>
 			</Column>

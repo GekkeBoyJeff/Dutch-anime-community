@@ -153,9 +153,11 @@ a change looks again.
   `groupBy.ts`, `plural.ts` or `capitalize.ts`.
 - **A call whose options must be the same wherever it shows is written once, as a function in `src/lib`:** how a date
   reads and in which time zone (`formatDates.ts`), how an amount reads (`formatEuros.ts`), how a list reads in a
-  sentence (`formatList.ts`), how a file is downloaded (`downloadFile.ts`). Nothing else in `src` builds an
-  `Intl.DateTimeFormat`, an `Intl.ListFormat` or a currency format; a count (`new Intl.NumberFormat('nl-NL')`) and the
-  number in an amount field are written where they stand.
+  sentence (`formatList.ts`), how a count reads (`formatCount.ts`), how a file is downloaded (`downloadFile.ts`).
+  Nothing else in `src` builds an `Intl.DateTimeFormat`, an `Intl.ListFormat`, a currency format or a plain number
+  format; only the number in an amount field and an average are written where they stand.
+- **A number that stands by itself is drawn by CountUp** (NumberTile does), with `format` for an amount or a share; a
+  number in a sentence or a list is `formatCount`.
 - **A subject's dashboard addresses**, and the builders of its details (`?id=`, `&deel=`), are
   `src/lib/<subject>/build<Subject>Urls.ts`; `MODULES` imports them. The map itself keeps only what belongs to no
   subject: Start (`DASHBOARD_URL`), Help and the handbook.

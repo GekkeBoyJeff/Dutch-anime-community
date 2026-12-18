@@ -7,8 +7,9 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 
-import { calculatePercent } from '@/lib/calculatePercent';
+import { formatShare } from '@/lib/calculatePercent';
 import { classNames } from '@/lib/classNames';
+import { formatCount } from '@/lib/formatCount';
 import { calculateSurveyAverage, DEFAULT_SCALE_MAX, formatSurveyAverage, getSurveyQuestionTitle, listSurveyAnswers } from '@/lib/surveys/surveyPages';
 import type { SurveyAnswerOption, SurveyAsked, SurveyFollowUp } from '@/lib/surveys/surveyPages';
 import Button from '@/materials/basics/Button/Button';
@@ -43,16 +44,13 @@ export type SurveyQuestionChartProps = {
 	isEveryChoiceShown?: boolean;
 };
 
-// A count with a dot per thousand: "1.204".
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
-
 // How many answers of a list show before the rest are taken together.
 const LIST_SHOWN = 5;
 
 // How many stars the average of a score shows, whatever its scale.
 const STARS = 5;
 
-const describePeople = (count: number): string => (count === 1 ? '1 persoon' : `${NUMBER_FORMAT.format(count)} mensen`);
+const describePeople = (count: number): string => (count === 1 ? '1 persoon' : `${formatCount(count)} mensen`);
 
 // The note on the bar of each answer that opens a follow-up question: its title and how many answered it when that
 // answer alone opens it ("Waarom niet? · 14"), only the branch when more answers do, because the count is theirs
@@ -69,7 +67,7 @@ const buildNotes = (followUps: SurveyFollowUpCount[]): Map<number, AnswerBarNote
 		for (const place of operator === 'is' ? values : []) {
 			if (!notes.has(place)) {
 				notes.set(place, {
-					value: isOneAnswer ? `${title} · ${NUMBER_FORMAT.format(answered)}` : title,
+					value: isOneAnswer ? `${title} · ${formatCount(answered)}` : title,
 					icon: 'branch',
 					isIconOnly: !isOneAnswer,
 				});
@@ -101,14 +99,14 @@ const SurveyYesNoChart = ({
 					className="survey-question-chart-share"
 				>
 					<span className="survey-question-chart-word">{answer.word}</span>
-					<span className="survey-question-chart-percent">{calculatePercent(counts[index] ?? 0, answered)}</span>
+					<span className="survey-question-chart-percent">{formatShare(counts[index] ?? 0, answered)}</span>
 					<span className="survey-question-chart-people">{describePeople(counts[index] ?? 0)}</span>
 				</p>
 			))}
 		</div>
 		<span
 			className="survey-question-chart-split"
-			style={{ '--survey-question-chart-first-share': calculatePercent(counts[0] ?? 0, answered) } as CSSProperties}
+			style={{ '--survey-question-chart-first-share': formatShare(counts[0] ?? 0, answered) } as CSSProperties}
 		/>
 	</>
 );
@@ -164,7 +162,7 @@ const SurveyRatingChart = ({
 					max={STARS}
 					ariaLabel={`Gemiddeld ${averageText} van ${scaleMax}`}
 				/>
-				<span className="survey-question-chart-people">{answered === 1 ? '1 antwoord' : `${NUMBER_FORMAT.format(answered)} antwoorden`}</span>
+				<span className="survey-question-chart-people">{answered === 1 ? '1 antwoord' : `${formatCount(answered)} antwoorden`}</span>
 			</div>
 			<AnswerBars
 				items={bars.toReversed()}

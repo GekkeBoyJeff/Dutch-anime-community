@@ -5,7 +5,8 @@
 // SURVEY_COUNT_LABELS for their names alone.
 
 import type { SurveyNumbers } from '@/data/surveys/surveys';
-import { calculatePercent } from '@/lib/calculatePercent';
+import { calculatePercent, formatPercent, formatShare } from '@/lib/calculatePercent';
+import { formatCount } from '@/lib/formatCount';
 import type { Tables } from '@/types/database.types';
 
 // The names of the two numbers, in the order they show.
@@ -14,32 +15,32 @@ export const SURVEY_COUNT_LABELS = {
 	complete: 'Helemaal ingevuld',
 };
 
-// One of the two numbers: its name, the number, and the line under it.
-export type SurveyCount = {
+// One of the two numbers: its name, the number with how it is written, and the line under it.
+type SurveyCount = {
 	label: string;
-	value: string;
+	value: number;
+	format: (value: number) => string;
 	context?: string;
 };
-
-// A count with a dot per thousand: "1.204".
-const NUMBER_FORMAT = new Intl.NumberFormat('nl-NL');
 
 // "214", "van 1.240 die hem kregen · 17%" (nothing when nobody counted who got it), or while the numbers are narrowed
 // "van 214 · alleen wie Nee zei op vraag 4"; then "92%", "197 van 214".
 export const describeSurveyCounts = (survey: Tables<'surveys'>, numbers: SurveyNumbers, filteredText?: string): SurveyCount[] => {
 	const { responses, complete, audience_count: audienceCount } = numbers;
-	const gotItText = audienceCount === null ? undefined : `van ${NUMBER_FORMAT.format(audienceCount)} die hem kregen · ${calculatePercent(responses, audienceCount)}`;
+	const gotItText = audienceCount === null ? undefined : `van ${formatCount(audienceCount)} die hem kregen · ${formatShare(responses, audienceCount)}`;
 
 	return [
 		{
 			label: SURVEY_COUNT_LABELS.responses,
-			value: NUMBER_FORMAT.format(responses),
-			context: filteredText ? `van ${NUMBER_FORMAT.format(survey.response_count)} · ${filteredText}` : gotItText,
+			value: responses,
+			format: formatCount,
+			context: filteredText ? `van ${formatCount(survey.response_count)} · ${filteredText}` : gotItText,
 		},
 		{
 			label: SURVEY_COUNT_LABELS.complete,
 			value: calculatePercent(complete, responses),
-			context: `${NUMBER_FORMAT.format(complete)} van ${NUMBER_FORMAT.format(responses)}`,
+			format: formatPercent,
+			context: `${formatCount(complete)} van ${formatCount(responses)}`,
 		},
 	];
 };

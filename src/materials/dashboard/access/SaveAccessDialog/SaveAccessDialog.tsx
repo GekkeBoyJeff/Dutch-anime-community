@@ -7,6 +7,7 @@ import type { AccessCell, AffectedMembers } from '@/data/access/access';
 import { ACCESS_LABELS } from '@/lib/access/internalRoles';
 import { ACCESS_ORDER, getModuleLabel } from '@/lib/dashboardModules';
 import type { Access } from '@/lib/dashboardModules';
+import { formatCount } from '@/lib/formatCount';
 import { formatList } from '@/lib/formatList';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Modal from '@/materials/components/Modal/Modal';
@@ -44,8 +45,6 @@ export type SaveAccessDialogProps = {
 	onConfirm: () => void;
 };
 
-const COUNT_FORMAT = new Intl.NumberFormat('nl-NL');
-
 const isLowered = (change: AccessChange): boolean => ACCESS_ORDER.indexOf(change.to) < ACCESS_ORDER.indexOf(change.cell.access);
 
 // An access level inside a sentence: "Bewerken", "Lezen", or "geen toegang".
@@ -61,7 +60,7 @@ const describeReach = (change: AccessChange, moduleLabel: string): string => {
 	}
 
 	const isOne = count === 1;
-	const people = isOne ? '1 persoon' : `${COUNT_FORMAT.format(count)} mensen`;
+	const people = isOne ? '1 persoon' : `${formatCount(count)} mensen`;
 	const can = isOne ? 'kan' : 'kunnen';
 
 	if (change.to === 'none') {

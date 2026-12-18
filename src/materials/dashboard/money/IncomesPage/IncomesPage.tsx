@@ -87,7 +87,8 @@ const IncomeTiles = ({
 		>
 			<NumberTile
 				label={`Ko-fi ${year}`}
-				value={formatEuros(kofiCents)}
+				value={kofiCents}
+				format={formatEuros}
 				context={`${kofiCount} ${kofiCount === 1 ? 'donatie' : 'donaties'}, komt vanzelf binnen`}
 			/>
 		</Column>
@@ -99,7 +100,8 @@ const IncomeTiles = ({
 		>
 			<NumberTile
 				label={`Overig ${year}`}
-				value={formatEuros(otherCents)}
+				value={otherCents}
+				format={formatEuros}
 				context="De stand, sponsors, bijdragen"
 			/>
 		</Column>
@@ -112,7 +114,8 @@ const IncomeTiles = ({
 		>
 			<NumberTile
 				label="Samen"
-				value={formatEuros(kofiCents + otherCents)}
+				value={kofiCents + otherCents}
+				format={formatEuros}
 			/>
 		</Column>
 	</>

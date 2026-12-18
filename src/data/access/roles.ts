@@ -15,6 +15,7 @@ import { getRoleLabel, INTERNAL_ROLES } from '@/lib/access/internalRoles';
 import type { InternalRole, RoleKey } from '@/lib/access/internalRoles';
 import { MODULES, RANK_LABELS } from '@/lib/dashboardModules';
 import type { ModuleKey, Rank } from '@/lib/dashboardModules';
+import { formatCount } from '@/lib/formatCount';
 import { formatList } from '@/lib/formatList';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import type { AuditLogItem } from '@/materials/dashboard/access/AuditLogTable/AuditLogTable';
@@ -26,8 +27,6 @@ const RANKS = Object.keys(RANK_LABELS) as Rank[];
 // How many people "Wie" on a role's page shows.
 const PEOPLE_SHOWN = 4;
 
-const COUNT_FORMAT = new Intl.NumberFormat('nl-NL');
-
 const isRank = (key: string): key is Rank => RANKS.some((rank) => rank === key);
 
 const isInternalRole = (key: string): key is InternalRole => INTERNAL_ROLES.some((entry) => entry.key === key);
@@ -38,7 +37,7 @@ const formatPeopleCount = (count: number): string => {
 		return 'Nog niemand';
 	}
 
-	return count === 1 ? '1 persoon' : `${COUNT_FORMAT.format(count)} mensen`;
+	return count === 1 ? '1 persoon' : `${formatCount(count)} mensen`;
 };
 
 // The cells of one role, one per module.
