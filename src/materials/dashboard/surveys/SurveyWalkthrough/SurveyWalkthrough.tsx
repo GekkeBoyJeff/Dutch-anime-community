@@ -9,10 +9,10 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { useOverlay } from '@/hooks/useOverlay';
 import { findShownSurveyPageKeys } from '@/lib/surveys/findShownSurveyPages';
 import type { StoredSurveyPage, SurveyAnswers } from '@/lib/surveys/surveyPages';
-import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Steps from '@/materials/components/Steps/Steps';
+import PreviewBar from '@/materials/dashboard/PreviewBar/PreviewBar';
 import SurveyForm from '@/materials/site/SurveyForm/SurveyForm';
 import type { SurveyFormProgress } from '@/materials/site/SurveyForm/SurveyForm';
 import type { Tables } from '@/types/database.types';
@@ -101,22 +101,21 @@ const SurveyWalkthrough = ({
 			aria-label={`${survey.title} doorlopen`}
 			data-colorset="dark"
 		>
-			<div
-				className="survey-walkthrough-bar"
-				data-colorset="white"
-			>
-				<p className="body is-small survey-walkthrough-note">Zo loopt een lid hem door. Antwoorden worden niet bewaard.</p>
-				<Button
-					variant="outline"
-					icon="rotate"
-					value="Opnieuw"
-					onClick={handleRestart}
-				/>
-				<Button
-					value="Stoppen"
-					onClick={onClose}
-				/>
-			</div>
+			<PreviewBar
+				text="Zo loopt een lid hem door. Antwoorden worden niet bewaard."
+				actions={[
+					{
+						variant: 'outline',
+						icon: 'rotate',
+						value: 'Opnieuw',
+						onClick: handleRestart,
+					},
+					{
+						value: 'Stoppen',
+						onClick: onClose,
+					},
+				]}
+			/>
 
 			<Steps
 				ariaLabel="Pagina's van de enquête"

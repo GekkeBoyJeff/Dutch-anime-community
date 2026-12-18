@@ -6,10 +6,10 @@ import { SITE_PAGES_URL } from '@/lib/content/buildContentUrls';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
-import Title from '@/materials/basics/Title/Title';
 import type { PreviewDevice } from '@/materials/dashboard/content/SitePreview/SitePreview';
+import EditorBar from '@/materials/dashboard/EditorBar/EditorBar';
+import type { EditorBarTool } from '@/materials/dashboard/EditorBar/EditorBar';
 
 export type PageEditorBarProps = {
 	// The name of the page ("Over DAC").
@@ -78,25 +78,56 @@ const PageEditorBar = ({
 	onPageOnlyChange,
 	actions,
 }: PageEditorBarProps) => {
-	return (
-		<header className="page-editor-bar">
-			<div className="page-editor-bar-page">
-				<Button
-					variant="outline"
-					icon="arrow-left"
-					url={SITE_PAGES_URL}
-					ariaLabel="Terug naar de pagina’s"
-				/>
-				<span className="page-editor-bar-title">
-					<Title
-						value={title}
-						size={4}
-						element="span"
-					/>
-					<span className="body is-small page-editor-bar-title-status">{status.value}</span>
-				</span>
-			</div>
+	const tools: EditorBarTool[] = [{
+		variant: 'outline',
+		icon: isPageOnly ? 'eye-off' : 'eye',
+		ariaLabel: 'Alleen de pagina tonen',
+		ariaPressed: isPageOnly,
+		onClick: () => onPageOnlyChange(!isPageOnly),
+	}];
 
+	if (onSettings) {
+		tools.unshift({
+			variant: 'outline',
+			icon: 'settings',
+			ariaLabel: 'De pagina zelf: titel, adres, menu en delen',
+			ariaPressed: isSettingsOpen,
+			isDesktopOnly: true,
+			onClick: onSettings,
+		});
+	}
+
+	if (onUndo) {
+		tools.unshift(
+			{
+				variant: 'secondary',
+				icon: 'undo',
+				ariaLabel: 'Ongedaan maken',
+				disabled: !canUndo,
+				isDesktopOnly: true,
+				onClick: onUndo,
+			},
+			{
+				variant: 'secondary',
+				icon: 'redo',
+				ariaLabel: 'Opnieuw',
+				disabled: !canRedo,
+				isDesktopOnly: true,
+				onClick: onRedo,
+			},
+		);
+	}
+
+	return (
+		<EditorBar
+			backUrl={SITE_PAGES_URL}
+			backLabel="Terug naar de pagina’s"
+			title={title}
+			status={status.value}
+			tag={status.tone ? status : undefined}
+			tools={tools}
+			actions={actions}
+		>
 			<div
 				className="page-editor-bar-devices"
 				role="group"
@@ -113,69 +144,7 @@ const PageEditorBar = ({
 					/>
 				))}
 			</div>
-
-			<div className="page-editor-bar-steps">
-				{status.tone && (
-					<Tag
-						key={status.value}
-						value={status.value}
-						tone={status.tone}
-						isPill
-					/>
-				)}
-				{!status.tone && (
-					<span
-						key={status.value}
-						className="body is-small page-editor-bar-status"
-					>
-						{status.value}
-					</span>
-				)}
-				{onUndo && (
-					<span className="page-editor-bar-history">
-						<Button
-							variant="secondary"
-							icon="undo"
-							ariaLabel="Ongedaan maken"
-							disabled={!canUndo}
-							onClick={onUndo}
-						/>
-						<Button
-							variant="secondary"
-							icon="redo"
-							ariaLabel="Opnieuw"
-							disabled={!canRedo}
-							onClick={onRedo}
-						/>
-					</span>
-				)}
-				{onSettings && (
-					<Button
-						variant="outline"
-						icon="settings"
-						ariaLabel="De pagina zelf: titel, adres, menu en delen"
-						ariaPressed={isSettingsOpen}
-						onClick={onSettings}
-						className="is-hidden"
-					/>
-				)}
-				<Button
-					variant="outline"
-					icon={isPageOnly ? 'eye-off' : 'eye'}
-					ariaLabel="Alleen de pagina tonen"
-					ariaPressed={isPageOnly}
-					onClick={() => onPageOnlyChange(!isPageOnly)}
-				/>
-				<span className="page-editor-bar-actions">
-					{actions.map((action) => (
-						<Button
-							key={action.value}
-							{...action}
-						/>
-					))}
-				</span>
-			</div>
-		</header>
+		</EditorBar>
 	);
 };
 
