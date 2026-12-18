@@ -126,8 +126,8 @@ select is(
 		-- put_survey_questions_on_pages).
 		where table_name not in ('pages', 'page_versions', 'posts', 'post_partnerships', 'surveys')
 			-- And reading these columns of the published events and their programme, which the build reads for the agenda
-			-- (migrations site_reads_events_and_team and add_contribution_amount): never who made an event or who runs a
-			-- part of its programme.
+			-- (migrations site_reads_events_and_team, add_contribution_amount and put_programme_parts_on_a_day): never who
+			-- made an event or who runs a part of its programme.
 			and not (
 				table_name = 'events'
 				and privilege_type = 'SELECT'
@@ -140,7 +140,7 @@ select is(
 			and not (
 				table_name = 'programme_items'
 				and privilege_type = 'SELECT'
-				and column_name in ('id', 'event_id', 'starts_at', 'duration_minutes', 'title', 'note')
+				and column_name in ('id', 'event_id', 'day', 'is_staff_only', 'starts_at', 'duration_minutes', 'title', 'note')
 			)
 	),
 	0,

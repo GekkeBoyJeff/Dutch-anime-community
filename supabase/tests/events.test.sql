@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(57);
+select plan(58);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and events, created as the database owner so RLS does not get in the way here.
@@ -223,6 +223,10 @@ select lives_ok(
 select ok(
 	(select count(*)::int from public.search_hosts('Name Surname')) > 0,
 	'the event manager finds hosts by name'
+);
+select ok(
+	(select bool_and(handle is not null and rank is not null) from public.search_hosts('Name Surname')),
+	'each with their Discord name and rank'
 );
 select pg_temp.sign_out();
 
