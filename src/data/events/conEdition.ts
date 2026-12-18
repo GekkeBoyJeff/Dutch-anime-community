@@ -69,6 +69,17 @@ export type ConEditionDay = {
 	blocks: ConEditionBlock[];
 };
 
+// Someone who is there later than their shift starts ("Ik ben later").
+export type LateArrival = {
+	staffId: number;
+	// When the shift starts: the first block of a stretch.
+	shiftStartsAt: Date;
+	// From when they are there.
+	arrivesAt: Date;
+	// When they said so.
+	saidAt: Date;
+};
+
 export type LoadedConEdition = {
 	loaded: LoadedEvent;
 	settings: ConEditionSettings;
@@ -86,6 +97,8 @@ export type LoadedConEdition = {
 	// Who passed on when they can, by staff id, with their line for the event team, empty without one. The event team
 	// sees everyone, someone on the staff only themselves (RLS).
 	passedNotes: Map<number, string>;
+	// Who is later than their shift starts, as they said themselves.
+	lateArrivals: LateArrival[];
 	// The requests the viewer may see: their own, or all for the event team. Only the open ones, on a roster that is out:
 	// while it is open again, or dealt out, everyone's blocks can still change without one.
 	withdrawals: ConEditionWithdrawal[];
@@ -103,7 +116,7 @@ export type LoadedConEdition = {
 // the viewer's member id, from useDashboard().own.
 export const loadConEdition = async (eventId: number, ownMemberId: number): Promise<LoadedConEdition | undefined> => {
 	const supabase = getSupabase();
-	const [events, settingsResult, daysResult, programmeResult, staffResult, staffDaysResult, passedResult, entriesResult, withdrawalsResult, packingResult, phaseResult] = await Promise.all([
+	const [events, settingsResult, daysResult, programmeResult, staffResult, staffDaysResult, passedResult, entriesResult, withdrawalsResult, lateResult, packingResult, phaseResult] = await Promise.all([
 		loadEvents(ownMemberId, eventId),
 		supabase.from('con_editions').select('*, conventions (name)').eq('event_id', eventId).maybeSingle().throwOnError(),
 		supabase.from('con_edition_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
@@ -127,6 +140,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 			.eq('staff.event_id', eventId)
 			.order('created_at')
 			.throwOnError(),
+		supabase.from('late_arrivals').select('*, staff!inner (event_id)').eq('staff.event_id', eventId).order('arrives_at').throwOnError(),
 		supabase.from('packing_list').select('*').eq('event_id', eventId).order('id').throwOnError(),
 		supabase.rpc('roster_phase', { target_event: eventId }).throwOnError(),
 	]);
@@ -196,6 +210,16 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		entry.staff_id === ownStaffId && entry.assigned_by !== null && entry.assigned_by !== loaded.ownMemberId
 	));
 	const comingBlockIds = new Set(days.flatMap((day) => day.blocks.filter((block) => !block.hasStarted).map((block) => block.id)));
+	const lateArrivals: LateArrival[] = lateResult.data.map((row) => ({
+		staffId: row.staff_id,
+		shiftStartsAt: new Date(row.shift_starts_at),
+		arrivesAt: new Date(row.arrives_at),
+		saidAt: new Date(row.said_at),
+	}));
+	// Someone may have left the shift since they said it.
+	const isInShift = ({ staffId, shiftStartsAt }: LateArrival): boolean => days.some((day) => day.blocks.some((block) => (
+		block.startsAt.getTime() === shiftStartsAt.getTime() && block.staffIds.includes(staffId)
+	)));
 	const phase = (phaseResult.data ?? 'open') as RosterPhase;
 	const requests = phase === 'fixed' || phase === 'on_the_day' ? withdrawalsResult.data : [];
 	// A request or an answer from before the roster was opened again may be about blocks the person has left since.
@@ -218,6 +242,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		canCome: new Map(staffDaysResult.data.map((row) => [`${row.staff_id}:${row.day_id}`, row.can_come])),
 		dayParts,
 		passedNotes: new Map(passedResult.data.map((row) => [row.staff_id, row.note ?? ''])),
+		lateArrivals: lateArrivals.filter(isInShift),
 		withdrawals: requests.filter((request) => request.status === 'open' && isStanding(request)),
 		ownAnswers: answered.toReversed(),
 		ownPlannedBlockIds: new Set(plannedEntries.map((entry) => entry.block_id).filter((blockId) => comingBlockIds.has(blockId))),

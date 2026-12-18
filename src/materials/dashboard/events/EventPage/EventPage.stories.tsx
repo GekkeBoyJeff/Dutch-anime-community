@@ -259,6 +259,13 @@ export const buildConAnswers = (edition: LoadedConEdition) => {
 			staff: { event_id: eventId },
 		};
 	});
+	const lateRows = edition.lateArrivals.map((late) => ({
+		staff_id: late.staffId,
+		shift_starts_at: late.shiftStartsAt.toISOString(),
+		arrives_at: late.arrivesAt.toISOString(),
+		said_at: late.saidAt.toISOString(),
+		staff: { event_id: eventId },
+	}));
 	const passedRows = [...edition.passedNotes].map(([staffId, note]) => ({
 		staff_id: staffId,
 		note: note || null,
@@ -295,6 +302,7 @@ export const buildConAnswers = (edition: LoadedConEdition) => {
 		http.post('*/rest/v1/rpc/con_staff', () => HttpResponse.json(staffRows)),
 		http.get('*/rest/v1/staff_days', () => HttpResponse.json(staffDayRows)),
 		http.get('*/rest/v1/staff_availability', () => HttpResponse.json(passedRows)),
+		http.get('*/rest/v1/late_arrivals', () => HttpResponse.json(lateRows)),
 		http.get('*/rest/v1/roster_entries', () => HttpResponse.json(entryRows)),
 		http.get('*/rest/v1/roster_withdrawals', () => HttpResponse.json(withdrawalRows)),
 		http.get('*/rest/v1/packing_list', () => HttpResponse.json(edition.packing)),

@@ -1,5 +1,6 @@
 // Storybook stories for ConDay: "Start" on a con day for someone on the staff whose shift is on now, with their shift
-// and today as a calendar (Default); the same at a con that is an edition of a convention, with "Goed om te weten" under
+// and today as a calendar (Default); half an hour before it starts, with "Ik ben later" (BeforeShift), and once they said
+// so (Later), which the event team sees too (EventTeamLater); the same at a con that is an edition of a convention, with "Goed om te weten" under
 // the shift (AtConvention); the same day for the event team, with what to arrange and the day (EventTeam); the end of the
 // viewer's day, with their shift that is over and what goes home (DayDone); and a con whose event team has not sent the
 // roster it deals out, so there is no day to see (RosterNotSent). The con day is today, so the times are counted from
@@ -176,6 +177,7 @@ export const CON_TODAY: LoadedConEdition = {
 	],
 	canCome: new Map(),
 	dayParts: new Map(),
+	lateArrivals: [],
 	passedNotes: new Map(),
 	withdrawals: [],
 	ownAnswers: [],
@@ -253,6 +255,48 @@ export const AtConvention: Story = {
 				convention_id: 1,
 			},
 		},
+	},
+};
+
+// Half an hour before the viewer's shift starts.
+const BEFORE_SHIFT = new Date(OWN_SHIFT.startsAt.getTime() - HOUR / 2);
+
+// The viewer and Third Member both said they come half an hour later.
+const LATE_CON: LoadedConEdition = {
+	...CON_TODAY,
+	lateArrivals: [
+		{
+			staffId: 11,
+			shiftStartsAt: OWN_SHIFT.startsAt,
+			arrivesAt: new Date(OWN_SHIFT.startsAt.getTime() + HOUR / 2),
+			saidAt: new Date(OWN_SHIFT.startsAt.getTime() - HOUR),
+		},
+		{
+			staffId: 13,
+			shiftStartsAt: new Date(HOUR_NOW + HOUR),
+			arrivesAt: new Date(HOUR_NOW + 1.5 * HOUR),
+			saidAt: new Date(HOUR_NOW),
+		},
+	],
+};
+
+export const BeforeShift: Story = {
+	args: {
+		now: BEFORE_SHIFT,
+	},
+};
+
+export const Later: Story = {
+	args: {
+		edition: LATE_CON,
+		now: BEFORE_SHIFT,
+	},
+};
+
+export const EventTeamLater: Story = {
+	args: {
+		edition: LATE_CON,
+		canEditEvents: true,
 	},
 };
 

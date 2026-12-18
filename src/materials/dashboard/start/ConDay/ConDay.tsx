@@ -2,12 +2,16 @@
 // them, then the day as a calendar; once their day is done, the shift that is over and the next one, and while the event
 // team has not sent the roster only that. The event team sees what to arrange today, then the day.
 
+import { useState } from 'react';
+
+import { useReportLate } from '@/data/events/conDay';
 import type { ConEditionDay, ConEditionStaff, LoadedConEdition } from '@/data/events/conEdition';
 import { useTickTakeHomeItem } from '@/data/events/packing';
+import { useRequestWithdrawal } from '@/data/events/roster';
 import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { buildRosterCalendar } from '@/lib/events/buildRosterCalendar';
 import { buildRosterNotice } from '@/lib/events/buildRosterNotice';
-import { buildStaffDay, findNextOwnShift, isRosterHidden } from '@/lib/events/calculateRoster';
+import { buildStaffDay, findLateArrival, findNextOwnShift, isRosterHidden } from '@/lib/events/calculateRoster';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { findContactName } from '@/lib/events/findContactName';
 import { findConTasks } from '@/lib/events/findConTasks';
@@ -15,6 +19,7 @@ import { isOwnDayDone } from '@/lib/events/isOwnDayDone';
 import { countDaysBetween, formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
+import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Title from '@/materials/basics/Title/Title';
@@ -24,6 +29,7 @@ import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import ConPracticalRow from '@/materials/dashboard/events/ConPracticalRow/ConPracticalRow';
 import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
+import LateDialog from '@/materials/dashboard/start/LateDialog/LateDialog';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
 const MINUTE = 60 * 1000;
@@ -115,6 +121,83 @@ const formatShiftLabel = (shift: OwnShift, today: ConEditionDay, now: Date): str
 	return countDaysBetween(today.day, shift.day.day) === 1 ? `Morgen · ${date}` : date.charAt(0).toUpperCase() + date.slice(1);
 };
 
+type ShiftStatusProps = {
+	// The con, for what the viewer said about their shift and who hears it.
+	edition: LoadedConEdition;
+	// The viewer's shift, which starts later today.
+	shift: OwnShift;
+};
+
+// Before a shift of today starts: "Ik ben later", or once that is said from when they are there with "Aanpassen", or
+// that they asked out of it. Its dialog saves from here.
+const ShiftStatus = ({
+	edition,
+	shift,
+}: ShiftStatusProps) => {
+	const reportLate = useReportLate();
+	const requestWithdrawal = useRequestWithdrawal();
+	const [isLateOpen, setIsLateOpen] = useState(false);
+	const ownId = edition.ownStaffId ?? -1;
+	const contactName = findContactName(edition);
+	const late = findLateArrival(edition, ownId, shift.startsAt);
+	const request = edition.withdrawals.find((item) => (
+		item.staff_id === ownId && new Date(item.starts_at) < shift.endsAt && new Date(item.ends_at) > shift.startsAt
+	));
+	const handleSent = () => setIsLateOpen(false);
+
+	if (request) {
+		return <p className="body is-small con-day-shift-note">{`Je vroeg eruit. Je krijgt een melding zodra ${contactName} beslist; tot dan sta je erop.`}</p>;
+	}
+
+	return (
+		<>
+			{!late && (
+				<Button
+					variant="outline"
+					value="Ik ben later"
+					isWide
+					onClick={() => setIsLateOpen(true)}
+				/>
+			)}
+			{late && (
+				<div className="con-day-shift-late">
+					<div>
+						<p className="body con-day-shift-arrival">{`Rond ${formatDate(late.arrivesAt, 'time')}`}</p>
+						<p className="body is-small con-day-shift-note">{`Gemeld om ${formatDate(late.saidAt, 'time')} aan ${contactName}`}</p>
+					</div>
+					<Button
+						variant="outline"
+						value="Aanpassen"
+						onClick={() => setIsLateOpen(true)}
+					/>
+				</div>
+			)}
+			{isLateOpen && (
+				<LateDialog
+					shift={shift}
+					isLate={late !== undefined}
+					contactName={contactName}
+					isPending={reportLate.isPending || requestWithdrawal.isPending}
+					onReport={(arrivesAt, note) => reportLate.mutate({
+						eventId: edition.loaded.event.id,
+						shiftStartsAt: shift.startsAt,
+						arrivesAt,
+						note: note.trim() || undefined,
+						contactName: contactName.charAt(0).toUpperCase() + contactName.slice(1),
+					}, { onSuccess: handleSent })}
+					onAskOut={(reason) => requestWithdrawal.mutate({
+						// This shift, and a later one on the same day.
+						blockIds: shift.day.blocks.filter((block) => block.startsAt >= shift.startsAt && block.staffIds.includes(ownId)).map((block) => block.id),
+						reason: reason.trim() || undefined,
+						contactName,
+					}, { onSuccess: handleSent })}
+					onClose={() => setIsLateOpen(false)}
+				/>
+			)}
+		</>
+	);
+};
+
 type ShiftCardProps = {
 	// The con, for its stand, its staff and its "Praktisch".
 	edition: LoadedConEdition;
@@ -126,8 +209,8 @@ type ShiftCardProps = {
 	now: Date;
 };
 
-// The viewer's shift on light yellow: when it starts or how long it still runs, its times, where, who stands with them, and
-// for a con that is an edition of a convention the way to its "Praktisch" ("Goed om te weten").
+// The viewer's shift on light yellow: when it starts or how long it still runs, its times, where, who stands with them,
+// today until it starts "Ik ben later", and for a con that is an edition of a convention the way to its "Praktisch" ("Goed om te weten").
 const ShiftCard = ({
 	edition,
 	shift,
@@ -153,6 +236,12 @@ const ShiftCard = ({
 				<AvatarStack
 					items={company.map((item) => ({ src: item.person.avatarUrl }))}
 					value={companyText}
+				/>
+			)}
+			{shift.day.id === today.id && shift.startsAt > now && (
+				<ShiftStatus
+					edition={edition}
+					shift={shift}
 				/>
 			)}
 			{edition.settings.convention_id !== null && <ConPracticalRow eventId={edition.loaded.event.id} />}

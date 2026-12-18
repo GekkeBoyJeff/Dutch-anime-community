@@ -5,7 +5,7 @@
 
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
 import { getConDayHours, getConDayMoment } from '@/lib/events/calculateConDay';
-import { buildStaffDay, countShortBy, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
+import { buildStaffDay, countShortBy, findLateArrival, findLateInBlock, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
 import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
@@ -127,7 +127,7 @@ const findStretchRequest = (edition: LoadedConEdition, staffId: number, startsAt
 
 // One person's stretch of blocks: their first name ("Jij" for the viewer) and its times, dark for the viewer, green when
 // a block of it was planned in during this visit ("langer" when it made the stretch longer), yellow when they asked to
-// get out, faded once it is over.
+// get out, faded once it is over. Someone who comes later stands in it from then, with the time before hatched.
 const buildPersonItem = (
 	edition: LoadedConEdition,
 	person: ConEditionStaff,
@@ -138,11 +138,13 @@ const buildPersonItem = (
 	const request = findStretchRequest(edition, person.id, stretch.startsAt, stretch.endsAt);
 	const stretchBlocks = blocks.filter((block) => block.startsAt >= stretch.startsAt && block.endsAt <= stretch.endsAt);
 	const newCount = stretchBlocks.filter((block) => options.newEntries?.has(`${block.id}:${person.id}`)).length;
-	const span = formatTimeSpan(stretch.startsAt, stretch.endsAt);
+	const late = findLateArrival(edition, person.id, stretch.startsAt);
+	const span = late ? `rond ${formatTimeSpan(late.arrivesAt, stretch.endsAt)}` : formatTimeSpan(stretch.startsAt, stretch.endsAt);
 	const item: DayCalendarItem = {
 		id: `person-${person.id}-${stretch.startsAt.getTime()}`,
 		startsAt: stretch.startsAt,
 		endsAt: stretch.endsAt,
+		presentFrom: late?.arrivesAt,
 		title: person.isMe ? 'Jij' : getFirstName(person.name),
 		text: span,
 		face: getStaffFace(person),
@@ -245,6 +247,15 @@ const formatChoiceText = (othersCount: number, isChosen: boolean, max: number): 
 	return `${othersCount} staan erin · nog ${left === 1 ? '1 plek' : `${left} plekken`}`;
 };
 
+// How many stand in a block, and who of them comes later: "5 op de stand · Name rond 12:30".
+const formatStanding = (edition: LoadedConEdition, block: ConEditionBlock, count: number): string => {
+	const late = findLateInBlock(edition, block).map(({ person, arrivesAt }) => (
+		`${person.isMe ? 'jij' : getFirstName(person.name)} rond ${formatDate(arrivesAt, 'time')}`
+	));
+
+	return [`${count} op de stand`, formatList(late)].filter(Boolean).join(' · ');
+};
+
 // One block as one item: its times, how many stand in it and their faces. Dark when the viewer stands in it (or ticked
 // it), an open place with a dashed edge when it is short, faded when it is full or over. While choosing it gets a box
 // to tick where the viewer may change it, and shows the others' faces.
@@ -261,7 +272,7 @@ const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, optio
 		startsAt: block.startsAt,
 		endsAt: block.endsAt,
 		title: formatTimeSpan(block.startsAt, block.endsAt),
-		text: `${count} op de stand`,
+		text: formatStanding(edition, block, count),
 		faces: (choice ? others : blockStaff).map(getStaffFace),
 		look: isMine ? 'mine' : 'default',
 	};

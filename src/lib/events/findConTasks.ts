@@ -1,12 +1,12 @@
-// What: what the event team of a con still has to arrange, as the rows of a to-do list: each request "Ik kan toch
-// niet", each gap in the roster with how many people are short, and what is not packed yet.
+// What: what the event team of a con still has to arrange, or to know, as the rows of a to-do list: each request "Ik
+// kan toch niet", whoever is later than their shift starts and is not there yet, each gap in the roster with how many people are short, and what is not packed yet.
 // Why: "Start" on a con day ("Te regelen vandaag") and a con's "Overzicht" ("Te regelen") show the same list, so it is
 // worded and counted the same way in both.
 // Use: const tasks = findConTasks(edition, isPhone);
 
 import type { LoadedConEdition } from '@/data/events/conEdition';
 import { buildEventPageUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
-import { countShortBy, findRosterGaps } from '@/lib/events/calculateRoster';
+import { buildStaffDay, countShortBy, findRosterGaps } from '@/lib/events/calculateRoster';
 import { countDaysAgo, formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import type { ConTask } from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 
@@ -25,7 +25,7 @@ const formatAskedWhen = (createdAt: string): string => {
 	return `op ${formatDate(createdAt, 'day')}`;
 };
 
-// The requests, then the gaps, then the packing. On a phone a request leaves out when it was asked, so the row stays
+// The requests, then who is later, then the gaps, then the packing. On a phone a request leaves out when it was asked, so the row stays
 // short.
 export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTask[] => {
 	const eventId = edition.loaded.event.id;
@@ -42,6 +42,23 @@ export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTa
 			sub: isPhone ? timeSpan : `${timeSpan} · gevraagd ${formatAskedWhen(request.created_at)}`,
 			url: buildEventPageUrl(eventId, 'rooster'),
 			count: 1,
+		});
+	}
+
+	for (const late of edition.lateArrivals.filter((item) => item.arrivesAt > new Date())) {
+		const person = edition.staff.find((item) => item.id === late.staffId);
+		const shifts = edition.days.flatMap((day) => buildStaffDay(edition, late.staffId, day).stretches);
+		const shift = shifts.find((item) => item.startsAt.getTime() === late.shiftStartsAt.getTime());
+
+		tasks.push({
+			key: `late-${late.staffId}-${late.shiftStartsAt.getTime()}`,
+			title: `${person?.name ?? 'Iemand'} is later`,
+			sub: [
+				shift && formatTimeSpan(shift.startsAt, shift.endsAt),
+				`rond ${formatDate(late.arrivesAt, 'time')}`,
+				`gemeld om ${formatDate(late.saidAt, 'time')}`,
+			].filter(Boolean).join(' · '),
+			url: buildEventPageUrl(eventId, 'rooster'),
 		});
 	}
 

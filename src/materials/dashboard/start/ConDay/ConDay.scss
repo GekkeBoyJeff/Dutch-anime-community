@@ -23,6 +23,26 @@
 			margin-block-start: spacing(s);
 		}
 
+		> .button {
+			margin-block-start: spacing(s);
+		}
+
+		.con-day-shift-late {
+			display: flex;
+			align-items: center;
+			align-self: stretch;
+			justify-content: space-between;
+			gap: spacing(m);
+			margin-block-start: spacing(s);
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-s;
+			background-color: $control;
+
+			.con-day-shift-arrival {
+				font-weight: $weight-medium;
+			}
+		}
+
 		.con-day-take-home {
 			display: flex;
 			flex-direction: column;

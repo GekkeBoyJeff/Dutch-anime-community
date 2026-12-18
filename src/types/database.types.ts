@@ -949,6 +949,35 @@ export type Database = {
           },
         ]
       }
+      late_arrivals: {
+        Row: {
+          arrives_at: string
+          said_at: string
+          shift_starts_at: string
+          staff_id: number
+        }
+        Insert: {
+          arrives_at: string
+          said_at?: string
+          shift_starts_at: string
+          staff_id: number
+        }
+        Update: {
+          arrives_at?: string
+          said_at?: string
+          shift_starts_at?: string
+          staff_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "late_arrivals_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mail_attachments: {
         Row: {
           content_id: string | null
@@ -3098,6 +3127,15 @@ export type Database = {
           to_address?: string
         }
         Returns: number
+      }
+      report_late: {
+        Args: {
+          arrival?: string
+          note?: string
+          shift_start: string
+          target_event: number
+        }
+        Returns: undefined
       }
       report_mail_delivery: {
         Args: {
