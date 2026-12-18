@@ -68,7 +68,7 @@ const loadPosts = async (): Promise<PostListRow[]> => {
 			title: post.title || UNTITLED_POST,
 			kind,
 			status,
-			date: formatWhen(post.published_at ?? post.updated_at, 'dayTime'),
+			date: formatWhen(post.published_at ?? post.updated_at, 'day'),
 		};
 	});
 };

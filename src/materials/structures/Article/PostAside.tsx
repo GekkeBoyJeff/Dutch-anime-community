@@ -1,8 +1,9 @@
 // PostAside is what a post is about, beside its text on columns 10–12 (under the text on a tablet and a phone): the
-// partner it is with, with their logo, one line and their button, or the event it is about, with its date and a link to
-// the agenda. Each post shows only what it has.
+// partner it is with, with their logo (or their first letters), one line and their button, or the event it is about,
+// with its date and a link to the agenda. Each post shows only what it has.
 
 import Avatar from '@/materials/basics/Avatar/Avatar';
+import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import DateTile from '@/materials/basics/DateTile/DateTile';
@@ -21,8 +22,9 @@ export type PostAsideProps = {
 	detail?: string;
 	// One line about the partner. Defaults to none.
 	text?: string;
-	// The partner's logo, round before the name. Defaults to none: only the name shows.
-	logoUrl?: string;
+	// The partner's logo, round before the name, or without a logo the first letters of their name (`name`). Defaults to
+	// none, as for an event.
+	logo?: AvatarProps;
 	// The event's date before the name, as a DateTile: day and short month. Defaults to none.
 	date?: DateTileProps;
 	// The partner's button, an outline button on every partner post. Defaults to none.
@@ -36,7 +38,7 @@ const PostAside = ({
 	title,
 	detail,
 	text,
-	logoUrl,
+	logo,
 	date,
 	action,
 	link,
@@ -46,10 +48,11 @@ const PostAside = ({
 			<p className="post-aside-label">{label}</p>
 
 			<div className="post-aside-head">
-				{logoUrl && (
+				{logo && (
 					<Avatar
 						size={48}
-						src={logoUrl}
+						src={logo.src}
+						name={logo.name}
 					/>
 				)}
 				{date && (

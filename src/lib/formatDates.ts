@@ -207,9 +207,11 @@ export const formatShortDay = (value: Date | string): string => {
 };
 
 // How formatWhen writes it: with the time, "Vandaag 9:07", "Gisteren 18:02" and "1 dec, 14:20" ('dayTime'); the day
-// alone, "Vandaag", "Gisteren" and "1 dec" ('day'); the time alone today, "9:07", "Gisteren" and "1 dec" ('time', for a
-// list of messages); or how long ago today, "10 min" and "3 uur", "Gisteren" and "1 dec" ('ago', for the bell).
-type WhenLook = 'dayTime' | 'day' | 'time' | 'ago';
+// alone, "Vandaag", "Gisteren" and "1 dec" ('day'); the day with the time only today, "Vandaag 9:07", "Gisteren" and
+// "1 dec" ('todayTime', for a list of what was changed last); the time alone today, "9:07", "Gisteren" and "1 dec"
+// ('time', for a list of messages); or how long ago today, "10 min" and "3 uur", "Gisteren" and "1 dec" ('ago', for the
+// bell).
+type WhenLook = 'dayTime' | 'day' | 'todayTime' | 'time' | 'ago';
 
 // When something happened, as the lists, a conversation and the bell write it: in every look but 'day', "Nu" for less
 // than a minute ago, also for a moment still ahead on the browser's clock, as the database's clock and the browser's
@@ -237,7 +239,7 @@ export const formatWhen = (value: Date | string, look: WhenLook): string => {
 	}
 
 	if (days === 0) {
-		return look === 'dayTime' ? `Vandaag ${time}` : 'Vandaag';
+		return look === 'dayTime' || look === 'todayTime' ? `Vandaag ${time}` : 'Vandaag';
 	}
 
 	if (days === 1) {
