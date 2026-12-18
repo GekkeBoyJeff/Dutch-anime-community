@@ -1,0 +1,32 @@
+.con-day-numbers {
+	display: flex;
+	gap: spacing(s);
+
+	@include bp(tablet) {
+		gap: spacing(m);
+	}
+
+	.con-day-number {
+		display: flex;
+		flex: 1 1 0;
+		flex-direction: column;
+		gap: spacing(xs);
+		min-inline-size: 0;
+		padding: spacing(m);
+		border-radius: $rounded-s;
+		background-color: $control;
+		box-shadow: $card-shadow-hover;
+
+		@include bp(tablet) {
+			padding: spacing(l);
+		}
+
+		.con-day-number-label {
+			color: $color-secondary;
+		}
+
+		.progress {
+			margin-block-start: spacing(s);
+		}
+	}
+}

@@ -3,13 +3,6 @@
 	flex-direction: column;
 	gap: spacing(xl);
 
-	> .alert,
-	> .button {
-		@include bp(tablet) {
-			display: none;
-		}
-	}
-
 	.roster-tab-phase {
 		display: flex;
 		flex-wrap: wrap;
@@ -25,6 +18,16 @@
 
 		.roster-tab-phase-rules {
 			color: $color-secondary;
+		}
+	}
+
+	.roster-tab-days {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		> .segmented-control {
+			align-self: flex-start;
 		}
 	}
 

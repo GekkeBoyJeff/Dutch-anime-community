@@ -1,0 +1,337 @@
+// What: one day of a con's roster as DayCalendar draws it: the programme beside it, and who stands on the stand, either
+// per person in lanes with how many stand per block, or per block with its faces, to look at or to tick.
+// Why: the con's "Rooster", "Mijn blokken" and Start on the con day show the same day, and must count it the same way.
+// Use: <DayCalendar {...buildRosterCalendar(edition, day, 'people', { now, hasProgramme: true })} />
+
+import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
+import { buildStaffDay, countShortBy } from '@/lib/events/calculateRoster';
+import { formatDate, formatTimeSpan, getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
+import { formatList } from '@/lib/formatList';
+import { getFirstName } from '@/lib/members/getFirstName';
+import type { DayCalendarCount, DayCalendarItem, DayCalendarProps } from '@/materials/dashboard/DayCalendar/DayCalendar';
+
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+
+// How long a part of the programme without a length of its own stands on the day.
+const PROGRAMME_MINUTES = 30;
+
+// Choosing blocks ("Mijn blokken"): what the viewer ticked so far, and what they may change.
+export type RosterChoice = {
+	// The blocks the viewer ticked.
+	blockIds: Set<number>;
+	// Whether a block can be ticked or unticked now.
+	canToggle: (block: ConEditionBlock) => boolean;
+	// Called when a block is ticked or unticked.
+	onToggle: (block: ConEditionBlock, checked: boolean) => void;
+};
+
+// 'people': each person's stretch of blocks in lanes, as many lanes as a block may hold, and how many stand per block at
+// the end; 'blocks': one item per block with its faces, for a phone and for choosing blocks.
+export type RosterCalendarLayout = 'people' | 'blocks';
+
+export type RosterCalendarOptions = {
+	// The moment shown: what is over fades, and the day gets a line for now.
+	now: Date;
+	// Whether the programme stands beside the roster.
+	hasProgramme: boolean;
+	// The gap or the request worked on beside the calendar: its item gets a ring. Defaults to none.
+	selected?: { blockId?: number; requestId?: number };
+	// The places planned in during this visit, as `${blockId}:${staffId}`: their person is green. Defaults to none.
+	newEntries?: Set<string>;
+	// Called by an open place, to fill it. Defaults to none: an open place cannot be pressed.
+	onOpenGap?: (block: ConEditionBlock) => void;
+	// Called by a person who asked to get out, to decide it. Defaults to none: the request cannot be pressed.
+	onOpenRequest?: (request: ConEditionWithdrawal) => void;
+	// Choosing blocks: the blocks get a box to tick and say how many places are left. Defaults to none.
+	choice?: RosterChoice;
+};
+
+// When the day opens and closes: its first and last block, or its opening hours while it has no blocks.
+const findDayHours = (day: ConEditionDay) => ({
+	opensAt: day.blocks[0]?.startsAt ?? parseDutchDateTime(`${day.day}T${day.opensAt}`),
+	closesAt: day.blocks.at(-1)?.endsAt ?? parseDutchDateTime(`${day.day}T${day.closesAt}`),
+});
+
+// The people who stand in a block, in the order they joined.
+const findBlockStaff = (edition: LoadedConEdition, block: ConEditionBlock): ConEditionStaff[] => block.staffIds
+	.map((staffId) => edition.staff.find((person) => person.id === staffId))
+	.filter((person) => person !== undefined);
+
+// The setting up, the doors opening, the parts of the programme that day and closing, each faded once it is over. The
+// setting up names who stands in the first block.
+const buildProgrammeItems = (edition: LoadedConEdition, day: ConEditionDay, now: Date): DayCalendarItem[] => {
+	const { opensAt, closesAt } = findDayHours(day);
+	const setupAt = edition.settings.setup_at ? new Date(edition.settings.setup_at) : undefined;
+	const items: DayCalendarItem[] = [];
+
+	if (setupAt && getDutchDay(setupAt) === day.day && setupAt < opensAt) {
+		const firstBlock = day.blocks[0];
+		const names = firstBlock ? findBlockStaff(edition, firstBlock).map((person) => getFirstName(person.name)) : [];
+
+		items.push({
+			id: 'setup',
+			startsAt: setupAt,
+			endsAt: opensAt,
+			title: `${formatDate(setupAt, 'time')} Opbouw`,
+			text: names.length > 0 ? formatList(names) : undefined,
+			look: opensAt <= now ? 'past' : 'default',
+		});
+	}
+
+	items.push({
+		id: 'opens',
+		startsAt: opensAt,
+		title: `${formatDate(opensAt, 'time')} Deuren open`,
+		look: opensAt <= now ? 'past' : 'default',
+	});
+
+	for (const part of edition.programme) {
+		const startsAt = new Date(part.starts_at);
+
+		if (getDutchDay(startsAt) !== day.day) {
+			continue;
+		}
+
+		const endsAt = new Date(startsAt.getTime() + (part.duration_minutes ?? PROGRAMME_MINUTES) * MINUTE);
+
+		items.push({
+			id: `part-${part.id}`,
+			startsAt,
+			endsAt,
+			title: `${formatDate(startsAt, 'time')} ${part.title}`,
+			text: part.note ?? undefined,
+			look: endsAt <= now ? 'past' : 'default',
+		});
+	}
+
+	items.push({
+		id: 'closes',
+		startsAt: closesAt,
+		title: `${formatDate(closesAt, 'time')} Dicht`,
+		look: closesAt <= now ? 'past' : 'default',
+	});
+
+	return items;
+};
+
+// The open request of someone to get out of a stretch, when there is one.
+const findStretchRequest = (edition: LoadedConEdition, staffId: number, startsAt: Date, endsAt: Date) => edition.withdrawals.find((request) => (
+	request.staff_id === staffId && new Date(request.starts_at) < endsAt && new Date(request.ends_at) > startsAt
+));
+
+// One person's stretch of blocks: their first name ("Jij" for the viewer) and its times, dark for the viewer, green when
+// a block of it was planned in during this visit ("langer" when it made the stretch longer), yellow when they asked to
+// get out, faded once it is over.
+const buildPersonItem = (
+	edition: LoadedConEdition,
+	person: ConEditionStaff,
+	stretch: { startsAt: Date; endsAt: Date },
+	blocks: ConEditionBlock[],
+	options: RosterCalendarOptions,
+): DayCalendarItem => {
+	const request = findStretchRequest(edition, person.id, stretch.startsAt, stretch.endsAt);
+	const stretchBlocks = blocks.filter((block) => block.startsAt >= stretch.startsAt && block.endsAt <= stretch.endsAt);
+	const newCount = stretchBlocks.filter((block) => options.newEntries?.has(`${block.id}:${person.id}`)).length;
+	const span = formatTimeSpan(stretch.startsAt, stretch.endsAt);
+	const item: DayCalendarItem = {
+		id: `person-${person.id}-${stretch.startsAt.getTime()}`,
+		startsAt: stretch.startsAt,
+		endsAt: stretch.endsAt,
+		title: person.isMe ? 'Jij' : getFirstName(person.name),
+		text: span,
+		face: { src: person.avatarUrl },
+		look: person.isMe ? 'mine' : 'default',
+	};
+
+	if (stretch.endsAt <= options.now) {
+		item.look = 'past';
+	} else if (request) {
+		item.look = 'asked';
+		item.text = 'Wil eruit';
+		item.isSelected = options.selected?.requestId === request.id;
+		item.onClick = options.onOpenRequest ? () => options.onOpenRequest?.(request) : undefined;
+	} else if (newCount > 0) {
+		item.look = 'new';
+		item.text = newCount < stretchBlocks.length ? `${span} · langer` : span;
+	}
+
+	return item;
+};
+
+// Everyone's stretches that day, longest first where they start together and the viewer first among equals, then an
+// open place in every block that is short, so the people keep the first lanes.
+const buildPeopleItems = (edition: LoadedConEdition, day: ConEditionDay, options: RosterCalendarOptions): DayCalendarItem[] => {
+	const people: { item: DayCalendarItem; isMe: boolean; order: number }[] = [];
+
+	edition.staff.forEach((person, order) => {
+		const { stretches, blocks } = buildStaffDay(edition, person.id, day);
+
+		for (const stretch of stretches) {
+			people.push({
+				item: buildPersonItem(edition, person, stretch, blocks, options),
+				isMe: person.isMe,
+				order,
+			});
+		}
+	});
+
+	const sortedPeople = people.toSorted((first, second) => (
+		first.item.startsAt.getTime() - second.item.startsAt.getTime()
+		|| (second.item.endsAt?.getTime() ?? 0) - (first.item.endsAt?.getTime() ?? 0)
+		|| Number(second.isMe) - Number(first.isMe)
+		|| first.order - second.order
+	));
+	const openPlaces: DayCalendarItem[] = day.blocks
+		.filter((block) => countShortBy(block, edition.settings) > 0)
+		.map((block) => ({
+			id: `open-${block.id}`,
+			startsAt: block.startsAt,
+			endsAt: block.endsAt,
+			title: 'Open plek',
+			text: `Nog ${countShortBy(block, edition.settings)} nodig`,
+			look: 'open',
+			isSelected: options.selected?.blockId === block.id,
+			onClick: options.onOpenGap ? () => options.onOpenGap?.(block) : undefined,
+		}));
+
+	return [...sortedPeople.map((person) => person.item), ...openPlaces];
+};
+
+// What a block says while the viewer chooses in an open roster: "Jij en 3 anderen" when they ticked it, else how many
+// stand in it and how many places are left, or that it is full.
+const formatChoiceText = (othersCount: number, isChosen: boolean, max: number): string => {
+	if (isChosen) {
+		if (othersCount === 0) {
+			return 'Alleen jij';
+		}
+
+		return othersCount === 1 ? 'Jij en 1 ander' : `Jij en ${othersCount} anderen`;
+	}
+
+	if (othersCount >= max) {
+		return 'Vol';
+	}
+
+	const left = max - othersCount;
+
+	return `${othersCount} staan erin · nog ${left === 1 ? '1 plek' : `${left} plekken`}`;
+};
+
+// One block as one item: its times, how many stand in it and their faces. Dark when the viewer stands in it (or ticked
+// it), an open place with a dashed edge when it is short, faded when it is full or over. While choosing it gets a box
+// to tick where the viewer may change it, and shows the others' faces.
+const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, options: RosterCalendarOptions): DayCalendarItem => {
+	const { settings } = edition;
+	const { choice } = options;
+	const blockStaff = findBlockStaff(edition, block);
+	const others = blockStaff.filter((person) => !person.isMe);
+	const isMine = choice ? choice.blockIds.has(block.id) : blockStaff.some((person) => person.isMe);
+	const count = others.length + Number(isMine);
+	const shortBy = block.hasStarted ? 0 : Math.max(settings.min_per_block - count, 0);
+	const item: DayCalendarItem = {
+		id: `block-${block.id}`,
+		startsAt: block.startsAt,
+		endsAt: block.endsAt,
+		title: formatTimeSpan(block.startsAt, block.endsAt),
+		text: `${count} op de stand`,
+		faces: (choice ? others : blockStaff).map((person) => ({ src: person.avatarUrl })),
+		look: isMine ? 'mine' : 'default',
+	};
+
+	if (choice) {
+		const canToggle = choice.canToggle(block);
+		const isFull = others.length >= settings.max_per_block;
+
+		item.isChecked = isMine;
+		item.onCheckedChange = canToggle ? (checked: boolean) => choice.onToggle(block, checked) : undefined;
+
+		// While the roster is open the blocks say how many places are left; once it is fixed, how many stand there.
+		if (edition.phase === 'open') {
+			item.text = formatChoiceText(others.length, isMine, settings.max_per_block);
+		}
+
+		if (!isMine && isFull) {
+			item.look = 'full';
+		}
+	}
+
+	if (block.isOver) {
+		item.look = 'past';
+	} else if (shortBy > 0 && !isMine) {
+		item.look = 'open';
+		item.text = `${count} van min. ${settings.min_per_block} · nog ${shortBy} nodig`;
+		item.openPlaces = shortBy;
+		item.isSelected = options.selected?.blockId === block.id;
+		item.onClick = options.onOpenGap ? () => options.onOpenGap?.(block) : undefined;
+	}
+
+	return item;
+};
+
+// How many stand in each block, at the end of the day: "4 van 6", or red "1 tekort".
+const buildCounts = (edition: LoadedConEdition, day: ConEditionDay): DayCalendarCount[] => day.blocks.map((block) => {
+	const shortBy = countShortBy(block, edition.settings);
+
+	return {
+		id: String(block.id),
+		startsAt: block.startsAt,
+		endsAt: block.endsAt,
+		value: String(block.staffIds.length),
+		text: shortBy > 0 ? `${shortBy} tekort` : `van ${edition.settings.max_per_block}`,
+		isShort: shortBy > 0,
+		isPast: block.isOver,
+	};
+});
+
+// The day from the whole hour before it opens (or the setting up, or the first part of the programme, when earlier)
+// to half an hour after it closes.
+const findCalendarRange = (edition: LoadedConEdition, day: ConEditionDay, programme: DayCalendarItem[]) => {
+	const { opensAt, closesAt } = findDayHours(day);
+	let earliest = opensAt.getTime() - HOUR;
+	let latest = closesAt.getTime() + HOUR / 2;
+
+	for (const item of programme) {
+		earliest = Math.min(earliest, item.startsAt.getTime());
+		latest = Math.max(latest, (item.endsAt ?? item.startsAt).getTime());
+	}
+
+	return {
+		startsAt: new Date(Math.floor(earliest / HOUR) * HOUR),
+		endsAt: new Date(latest),
+	};
+};
+
+export const buildRosterCalendar = (
+	edition: LoadedConEdition,
+	day: ConEditionDay,
+	layout: RosterCalendarLayout,
+	options: RosterCalendarOptions,
+): DayCalendarProps => {
+	const { settings } = edition;
+	const programme = options.hasProgramme ? buildProgrammeItems(edition, day, options.now) : [];
+	const isPeople = layout === 'people';
+
+	return {
+		...findCalendarRange(edition, day, programme),
+		side: options.hasProgramme
+			? {
+				heading: 'Programma',
+				items: programme,
+			}
+			: undefined,
+		main: {
+			heading: 'Op de stand',
+			sub: isPeople ? `${settings.max_per_block} plekken · min. ${settings.min_per_block}` : undefined,
+			items: isPeople ? buildPeopleItems(edition, day, options) : day.blocks.map((block) => buildBlockItem(edition, block, options)),
+			lanes: isPeople ? settings.max_per_block : 1,
+		},
+		counts: isPeople
+			? {
+				heading: 'Staan er',
+				items: buildCounts(edition, day),
+			}
+			: undefined,
+		now: options.now,
+	};
+};

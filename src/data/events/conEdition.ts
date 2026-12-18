@@ -1,5 +1,6 @@
 // One edition of a con as its pages show it: its settings (its row in con_editions) and the name of its convention, its
-// days with their blocks, its staff with who stands where, the requests to step out of a block, and the packing list.
+// days with their blocks, its programme, its staff with who stands where, the requests to step out of a block, and the
+// packing list.
 // The staff, the roster and the packing list come back only for the event team and the con's own staff (RLS and
 // con_staff()); for anyone else those lists are empty, and so is the convention's name (RLS on conventions). Every
 // save about a con loads everything under 'events' again.
@@ -67,6 +68,8 @@ export type LoadedConEdition = {
 	// member may not read.
 	conventionName?: string;
 	days: ConEditionDay[];
+	// The parts of its programme, in time order, which its days show beside the roster.
+	programme: Tables<'programme_items'>[];
 	staff: ConEditionStaff[];
 	// Whether someone can come on a day: `${staffId}:${dayId}` → true or false. No entry: they said nothing yet.
 	canCome: Map<string, boolean>;
@@ -82,10 +85,11 @@ export type LoadedConEdition = {
 // the viewer's member id, from useDashboard().own.
 export const loadConEdition = async (eventId: number, ownMemberId: number): Promise<LoadedConEdition | undefined> => {
 	const supabase = getSupabase();
-	const [events, settingsResult, daysResult, staffResult, staffDaysResult, entriesResult, withdrawalsResult, packingResult, phaseResult] = await Promise.all([
+	const [events, settingsResult, daysResult, programmeResult, staffResult, staffDaysResult, entriesResult, withdrawalsResult, packingResult, phaseResult] = await Promise.all([
 		loadEvents(ownMemberId, eventId),
 		supabase.from('con_editions').select('*, conventions (name)').eq('event_id', eventId).maybeSingle().throwOnError(),
 		supabase.from('con_edition_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
+		supabase.from('programme_items').select('*').eq('event_id', eventId).order('starts_at').order('id').throwOnError(),
 		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
 		supabase
 			.from('staff_days')
@@ -162,6 +166,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		settings,
 		conventionName: convention?.name,
 		days,
+		programme: programmeResult.data,
 		staff,
 		canCome: new Map(staffDaysResult.data.map((row) => [`${row.staff_id}:${row.day_id}`, row.can_come])),
 		withdrawals: withdrawalsResult.data,
