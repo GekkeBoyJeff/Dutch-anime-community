@@ -247,7 +247,8 @@ const buildEventStatus = (loaded: LoadedEvent, isOwnList: boolean): EventStatus 
 	}
 
 	// A con that is over says how many visited the stand ("349 standbezoeken"), for everyone. A con to come counts its
-	// staff and its roster ("10 staff · 1 gat in het rooster", "4 staff · rooster rond"), for who may see them.
+	// staff and its roster ("10 staff · 1 gat in het rooster", "4 staff · rooster rond"), for who may see them; anyone
+	// else is asked to come by the stand ("Kom langs bij de stand"), as on Start.
 	if (event.kind === 'con') {
 		const counts = loaded.conCounts;
 
@@ -260,7 +261,7 @@ const buildEventStatus = (loaded: LoadedEvent, isOwnList: boolean): EventStatus 
 		}
 
 		if (!counts) {
-			return {};
+			return { status: { text: 'Kom langs bij de stand' } };
 		}
 
 		if (counts.isRosterComplete) {
