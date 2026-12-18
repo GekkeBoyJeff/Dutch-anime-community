@@ -6,10 +6,10 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
-import PostCard from '@/materials/components/PostCard/PostCard';
-import type { PostCardProps } from '@/materials/components/PostCard/PostCard';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import PostCard from '@/modules/content/components/PostCard/PostCard';
+import type { PostCardProps } from '@/modules/content/components/PostCard/PostCard';
 
 export type PostGridProps = {
 	// The section head: the label, the title, the intro and the link to all news.

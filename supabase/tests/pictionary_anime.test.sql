@@ -4,7 +4,7 @@
 -- that editor reads but saves nothing; nobody removes a row or changes the anime a sequel shares. An anime has one to
 -- three hints, each a known kind and a text with something in it, and a new save keeps every text to at most 60
 -- characters and six words; the words are counted with the same cases as countHintWords in
--- src/lib/pictionary/hintShape.test.ts.
+-- src/modules/pictionary/lib/hintShape.test.ts.
 -- Everything runs in one transaction that is rolled back at the end. The migrations' own rows are already there, so the
 -- test rows use MAL ids no anime has (900000001 and up).
 

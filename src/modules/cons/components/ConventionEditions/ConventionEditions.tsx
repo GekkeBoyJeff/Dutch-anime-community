@@ -7,11 +7,11 @@ import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { hasEditAccess } from '@/lib/dashboardModules';
-import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { formatCount } from '@/lib/formatCount';
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { notify } from '@/lib/notify';
+import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import Stack from '@/materials/basics/Stack/Stack';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';

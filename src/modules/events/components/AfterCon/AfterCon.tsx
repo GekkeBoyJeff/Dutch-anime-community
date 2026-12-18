@@ -1,0 +1,452 @@
+// AfterCon is the "Na afloop" tab of a con, for the event team: only what can be counted. The cards scanned (compared
+// with the con before), the cards scanned for the first time, what it cost, and per day the scans per hour as a chart,
+// for the roster of the next con. Beside it what is left to do: the survey, the open claims and the photos. It loads
+// itself, and shows nothing while it loads.
+
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+import { buildCountTag } from '@/lib/buildCountTag';
+import { classNames } from '@/lib/classNames';
+import { formatDate, formatDateTitle, getDutchMoment } from '@/lib/formatDates';
+import { formatEuros } from '@/lib/formatEuros';
+import { notify } from '@/lib/notify';
+import { MEDIA_URL } from '@/lib/urls/buildContentUrls';
+import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
+import { buildSurveyEditorUrl } from '@/lib/urls/buildSurveyUrls';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
+import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import Card from '@/materials/components/Card/Card';
+import ListItem from '@/materials/components/ListItem/ListItem';
+import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
+import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
+import type { NumberTileChange } from '@/materials/dashboard/NumberTile/NumberTile';
+import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
+import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import { afterConQuery } from '@/modules/events/data/afterCon';
+import type { LoadedAfterCon } from '@/modules/events/data/afterCon';
+import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
+import { getConDayHours } from '@/modules/events/lib/calculateConDay';
+import NewSurveyDialog from '@/modules/surveys/components/NewSurveyDialog/NewSurveyDialog';
+import type { NewConSurvey } from '@/modules/surveys/data/conSurvey';
+import { loadNewConSurvey } from '@/modules/surveys/data/conSurvey';
+import type { LoadedSurvey } from '@/modules/surveys/data/surveys';
+import { useCreateSurvey } from '@/modules/surveys/data/surveys';
+import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
+
+export type AfterConProps = {
+	// The con with its days.
+	edition: LoadedConEdition;
+	// Whether the viewer may open "Inhoud": the survey's results and the photos for the thank-you post. Without it those
+	// rows are not there.
+	canOpenContent: boolean;
+	// Whether the viewer may make a survey: edit access to "Inhoud".
+	canEditContent: boolean;
+};
+
+// The numbers on the axis of the chart: 0 and a few round steps up to at least the busiest hour, such as 0, 20, 40,
+// 60, 80. A step is 1, 2 or 5 times a power of ten, and at least 1 (a card is scanned or not), so the lines fall on
+// numbers people read at a glance.
+const calculateAxisSteps = (top: number): number[] => {
+	const roughStep = Math.max(top / 4, 1);
+	const power = 10 ** Math.floor(Math.log10(roughStep));
+	let step = power * 10;
+
+	for (const factor of [1, 2, 5]) {
+		if (power * factor >= roughStep) {
+			step = power * factor;
+			break;
+		}
+	}
+
+	const ticks = [0];
+
+	// At least one line above 0, also on a day without scans.
+	while (ticks.length < 2 || (ticks.at(-1) ?? 0) < top) {
+		ticks.push(ticks.length * step);
+	}
+
+	return ticks;
+};
+
+const HOUR = 60 * 60 * 1000;
+
+// One hour the stand was open, with the cards scanned in it.
+type ScanHour = {
+	// The hour of the day (14 for 14:00 – 15:00).
+	hour: number;
+	// The cards scanned in it.
+	scans: number;
+};
+
+// Every hour the stand is open on a day, also an hour without scans, so the bars line up with the clock.
+const buildScanHours = (day: ConEditionDay | undefined, perHour: LoadedAfterCon['perHour']): ScanHour[] => {
+	const hours: ScanHour[] = [];
+
+	if (!day) {
+		return hours;
+	}
+
+	const { opensAt, closesAt } = getConDayHours(day);
+
+	// Every hour from the one it opens in until it closes, also after midnight, when the scans are of the next date.
+	for (let time = Math.floor(opensAt.getTime() / HOUR) * HOUR; time < closesAt.getTime(); time += HOUR) {
+		const moment = getDutchMoment(new Date(time));
+		const hour = Number(moment.slice(11, 13));
+		const found = perHour.find((row) => row.day === moment.slice(0, 10) && row.hour === hour);
+
+		hours.push({
+			hour,
+			scans: found?.scans ?? 0,
+		});
+	}
+
+	return hours;
+};
+
+// The hour with the most scans; the first hour when none has more.
+const findBusiestHour = (hours: ScanHour[]): ScanHour | undefined => {
+	let busiest = hours[0];
+
+	for (const hour of hours) {
+		if (hour.scans > (busiest?.scans ?? 0)) {
+			busiest = hour;
+		}
+	}
+
+	return busiest;
+};
+
+// "+12% op Animecon": the cards scanned compared with the con before, when that con scanned any.
+const formatScanChange = (numbers: LoadedAfterCon): NumberTileChange | undefined => {
+	if (!numbers.previous || numbers.previous.scanned === 0) {
+		return undefined;
+	}
+
+	const percent = Math.round(((numbers.scanned - numbers.previous.scanned) / numbers.previous.scanned) * 100);
+
+	return {
+		value: `${percent >= 0 ? '+' : ''}${percent}% op ${numbers.previous.name}`,
+		tone: percent >= 0 ? 'good' : 'bad',
+	};
+};
+
+// The rows of "Nog te doen": each a link, or a button that opens "Nieuwe enquête". The survey and the photos are only
+// for who has access to "Inhoud"; the open claims are for the whole event team, as "Kosten" is. A draft about the con
+// leads to its editor, because a con has one survey.
+const buildAfterConTasks = (numbers: LoadedAfterCon, eventId: number, canOpenContent: boolean, canEditContent: boolean, onOpenSurvey: () => void): KeyedListItem[] => {
+	const { costs, survey } = numbers;
+	const openClaimCount = costs.openClaims.length;
+	const remaining: KeyedListItem[] = [];
+
+	if (survey && survey.status !== 'draft' && canOpenContent) {
+		remaining.push({
+			key: 'survey',
+			title: 'Enquête',
+			sub: numbers.isSurveyOpen
+				? `Loopt tot ${formatDate(survey.closes_on, 'weekdayShortDay')}`
+				: `Gesloten · ${formatAnswerCount(survey.response_count)}`,
+			url: buildEventPageUrl(eventId, 'enquete'),
+		});
+	} else if (survey && canEditContent) {
+		remaining.push({
+			key: 'survey',
+			title: 'Enquête',
+			sub: 'Concept · nog niet verstuurd',
+			url: buildSurveyEditorUrl(survey.id),
+		});
+	} else if (canEditContent) {
+		remaining.push({
+			key: 'new-survey',
+			title: 'Een enquête?',
+			sub: 'Niet verplicht · een kopie van de vorige of leeg',
+			onClick: onOpenSurvey,
+		});
+	}
+
+	remaining.push({
+		key: 'claims',
+		title: 'Declaraties',
+		sub: openClaimCount > 0
+			? `${openClaimCount} open bij ${numbers.treasurer ?? 'de penningmeester'}`
+			: 'Niets open voor deze con',
+		tag: buildCountTag(openClaimCount),
+		url: buildEventPageUrl(eventId, 'kosten'),
+	});
+
+	if (canOpenContent) {
+		remaining.push({
+			key: 'photos',
+			title: 'Foto\'s',
+			sub: 'Voor de bedankpost van de redactie',
+			url: MEDIA_URL,
+		});
+	}
+
+	return remaining;
+};
+
+type ScansPerHourCardProps = {
+	// The con's days, for the day switch.
+	days: ConEditionDay[];
+	// The cards scanned per hour, over all days.
+	perHour: LoadedAfterCon['perHour'];
+};
+
+// "Drukste uren": per day of the con the cards scanned per hour as bars, the busiest one darker, with a line saying when
+// it was busiest, for the roster of the next con.
+const ScansPerHourCard = ({
+	days,
+	perHour,
+}: ScansPerHourCardProps) => {
+	const [dayIndex, setDayIndex] = useState(0);
+	const day = days[dayIndex];
+	const hours = buildScanHours(day, perHour);
+	const busiest = findBusiestHour(hours);
+	const ticks = calculateAxisSteps(busiest?.scans ?? 0);
+	const axisTop = ticks.at(-1) || 1;
+
+	return (
+		<Card
+			variant="outline"
+			title={`Drukste uren${day ? ` · ${formatDate(day.date, 'weekday')}` : ''}`}
+		>
+			{days.length > 1 && (
+				<SegmentedControl
+					ariaLabel="Dag"
+					value={String(dayIndex)}
+					onValueChange={(value) => setDayIndex(Number(value))}
+					items={days.map((item, index) => ({
+						value: String(index),
+						label: formatDateTitle(item.date, 'shortWeekday'),
+					}))}
+				/>
+			)}
+			<div className="after-con-chart">
+				<div className="after-con-chart-plot">
+					{ticks.map((tick) => (
+						<span
+							key={tick}
+							className="after-con-chart-line"
+							style={{ insetBlockEnd: `${(tick / axisTop) * 100}%` }}
+							aria-hidden="true"
+						>
+							<span className="body is-caption after-con-chart-label">{tick}</span>
+						</span>
+					))}
+					<ol
+						className="after-con-chart-bars"
+						aria-label="Gescande kaarten per uur"
+					>
+						{hours.map((hour) => (
+							<li
+								key={hour.hour}
+								className="after-con-chart-slot"
+								title={`${hour.hour}:00 – ${hour.hour + 1}:00 · ${hour.scans} gescand`}
+							>
+								<span
+									className={classNames('after-con-chart-bar', hour === busiest && hour.scans > 0 && 'is-busiest')}
+									style={{ blockSize: `${(hour.scans / axisTop) * 100}%` }}
+								/>
+								<VisuallyHidden value={`${hour.hour}:00, ${hour.scans} gescand`} />
+							</li>
+						))}
+					</ol>
+				</div>
+				<ol
+					className="after-con-chart-hours"
+					aria-hidden="true"
+				>
+					{hours.map((hour) => (
+						<li
+							key={hour.hour}
+							className="body is-caption after-con-chart-hour"
+						>
+							{hour.hour}
+						</li>
+					))}
+				</ol>
+			</div>
+			<p className="body is-small">
+				{busiest && busiest.scans > 0
+					? `Gescande kaarten per uur. Voor het rooster van de volgende keer: het drukst om ${busiest.hour}:00.`
+					: 'Gescande kaarten per uur. Deze dag is er nog niets gescand.'}
+			</p>
+		</Card>
+	);
+};
+
+type AfterConReportProps = {
+	// The loaded numbers of the con.
+	numbers: LoadedAfterCon;
+	// The con's days, for the day switch of the chart.
+	days: ConEditionDay[];
+	// The con, for the rows that lead to its "Kosten" and its "Enquête".
+	eventId: number;
+	// Whether the viewer may open "Inhoud": the rows "Enquête" and "Foto's".
+	canOpenContent: boolean;
+	// Whether the viewer may make a survey: the row "Een enquête?", or the row of a draft that leads to its editor.
+	canEditContent: boolean;
+	// Called by the row "Een enquête?": opens "Nieuwe enquête".
+	onOpenSurvey: () => void;
+};
+
+// The loaded numbers of a con: the three counts, the busiest hours per day and "Nog te doen".
+const AfterConReport = ({
+	numbers,
+	days,
+	eventId,
+	canOpenContent,
+	canEditContent,
+	onOpenSurvey,
+}: AfterConReportProps) => {
+	const { costs } = numbers;
+	const change = formatScanChange(numbers);
+	const openClaimCount = costs.openClaims.length;
+	const costsContext = [
+		costs.costs.length === 1 ? '1 kost' : `${costs.costs.length} kosten`,
+		openClaimCount > 0 && `${openClaimCount} ${openClaimCount === 1 ? 'declaratie' : 'declaraties'} open`,
+	].filter(Boolean).join(', ');
+
+	return (
+		<Columns className="after-con">
+			<Column
+				span={{
+					default: 6,
+					tablet: 4,
+				}}
+			>
+				<NumberTile
+					label="Kaarten gescand"
+					value={numbers.scanned}
+					change={change}
+					context={change ? undefined : 'Elke kaart telt één keer per dag'}
+				/>
+			</Column>
+			<Column
+				span={{
+					default: 6,
+					tablet: 4,
+				}}
+			>
+				<NumberTile
+					label="Eerste keer bij de stand"
+					value={numbers.firstVisits}
+					context="Kaarten die nog nooit gescand waren"
+				/>
+			</Column>
+			<Column
+				span={{
+					default: 12,
+					tablet: 4,
+				}}
+			>
+				<NumberTile
+					label="Kosten"
+					value={costs.totalCents}
+					format={formatEuros}
+					context={costsContext}
+				/>
+			</Column>
+
+			<Column
+				span={{
+					default: 12,
+					desktop: 7,
+				}}
+			>
+				<ScansPerHourCard
+					days={days}
+					perHour={numbers.perHour}
+				/>
+			</Column>
+
+			<Column
+				span={{
+					default: 12,
+					desktop: 5,
+				}}
+			>
+				<Card
+					variant="outline"
+					title="Nog te doen"
+				>
+					<ul>
+						{buildAfterConTasks(numbers, eventId, canOpenContent, canEditContent, onOpenSurvey).map(({ key, ...item }) => (
+							<ListItem
+								key={key}
+								{...item}
+								trailingIcon="chevron-right"
+							/>
+						))}
+					</ul>
+				</Card>
+			</Column>
+		</Columns>
+	);
+};
+
+const AfterCon = ({
+	edition,
+	canOpenContent,
+	canEditContent,
+}: AfterConProps) => {
+	const { days } = edition;
+	const { event } = edition.loaded;
+	const router = useRouter();
+	const queryClient = useQueryClient();
+	const afterCon = useQuery(afterConQuery(event));
+	const createSurvey = useCreateSurvey();
+	const [newSurvey, setNewSurvey] = useState<NewConSurvey>();
+
+	// What the dialog offers is loaded by the click, so it does not change while the dialog is open.
+	const handleOpenSurvey = async () => {
+		try {
+			setNewSurvey(await loadNewConSurvey(queryClient, event, edition.settings.convention_id));
+		} catch {
+			notify({
+				type: 'error',
+				title: 'De enquêtes zijn niet geladen. Probeer het opnieuw.',
+			});
+		}
+	};
+
+	const handleCreateSurvey = (source?: LoadedSurvey) => createSurvey.mutate({
+		source,
+		eventId: event.id,
+	}, { onSuccess: (surveyId) => router.push(buildSurveyEditorUrl(surveyId)) });
+
+	return (
+		<>
+			<QueryContent
+				query={afterCon}
+				failedText="De cijfers zijn niet geladen."
+			>
+				{(numbers) => (
+					<AfterConReport
+						numbers={numbers}
+						days={days}
+						eventId={event.id}
+						canOpenContent={canOpenContent}
+						canEditContent={canEditContent}
+						onOpenSurvey={handleOpenSurvey}
+					/>
+				)}
+			</QueryContent>
+
+			{newSurvey && (
+				<NewSurveyDialog
+					items={newSurvey.items}
+					chosenId={newSurvey.chosenId}
+					isPending={createSurvey.isPending}
+					onClose={() => setNewSurvey(undefined)}
+					onConfirm={handleCreateSurvey}
+				/>
+			)}
+		</>
+	);
+};
+
+export default AfterCon;

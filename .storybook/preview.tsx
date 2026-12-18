@@ -15,7 +15,6 @@ import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
 import { buildViewerMap } from '@/lib/dashboardModules';
 import type { InternalRole } from '@/lib/internalRoles';
-import { openPublicScreen } from '@/lib/pictionary/publicScreen';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -23,13 +22,14 @@ import Section, { COLORSETS, type Colorset } from '@/materials/basics/Section/Se
 import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 import { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
+import { openPublicScreen } from '@/modules/pictionary/lib/publicScreen';
 
 import './docs.css';
 import { withImageSizes } from './withImageSizes';
 
 // Anime Pictionary opens its "Publieksscherm" in a second window at the first click, at an address Storybook does not
 // have; every story keeps that window closed (beforeEach below), and the rest of the file works as it is.
-sb.mock('../src/lib/pictionary/publicScreen.ts', { spy: true });
+sb.mock('../src/modules/pictionary/lib/publicScreen.ts', { spy: true });
 
 // What the design calls each colorset; the code keeps its own names.
 const COLORSET_NAMES: Record<Colorset, string> = {

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 
-import { loadPage, loadPageFrame, loadPagePaths } from '@/data/content/livePage';
 import { buildShareMetadata } from '@/lib/buildShareMetadata';
 import { SITE_NAME } from '@/lib/buildSiteUrl';
 import { buildGraph, buildOrganization, buildWebSite } from '@/lib/buildStructuredData';
 import JsonLd from '@/materials/basics/JsonLd/JsonLd';
-import PageBlocks from '@/materials/site/PageBlocks/PageBlocks';
+import PageBlocks from '@/materials/contentBlocks/PageBlocks/PageBlocks';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
+import { loadPage, loadPageFrame, loadPagePaths } from '@/modules/content/data/livePage';
 
 // Every page of the site made in the page editor ("Inhoud › Pagina's"), at its own address: /, /agenda,
 // /over-dac/geschiedenis. Its blocks, title and description come from Supabase (livePage.ts), and so do its menu bar

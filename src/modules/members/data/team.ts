@@ -13,13 +13,13 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { BlockLoader } from '@/lib/content/pageVersion';
 import { RANK_LABELS } from '@/lib/dashboardModules';
 import { getTeamGroup, TEAM_GROUP_TITLES } from '@/lib/getTeamGroup';
 import type { TeamGroup } from '@/lib/getTeamGroup';
 import type { InternalRole, RoleKey } from '@/lib/internalRoles';
 import { getRoleName } from '@/lib/internalRoles';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
+import type { BlockLoader } from '@/modules/content/lib/pageVersion';
 import type { MemberCardProps, MemberCardRank } from '@/modules/members/components/MemberCard/MemberCard';
 import type { Database } from '@/types/database.types';
 

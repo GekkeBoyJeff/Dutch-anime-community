@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-import { loadPageFrame } from '@/data/content/livePage';
 import MediaText from '@/materials/contentBlocks/MediaText/MediaText';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
+import { loadPageFrame } from '@/modules/content/data/livePage';
 import SignIn from '@/modules/me/components/SignIn/SignIn';
 
 import '@/modules/me/components/SignIn/SignIn.scss';

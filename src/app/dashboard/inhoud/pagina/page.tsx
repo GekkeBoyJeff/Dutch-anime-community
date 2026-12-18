@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/content/PageEditorPage/PageEditorPage';
+export { default } from '@/modules/content/pages/PageEditorPage/PageEditorPage';

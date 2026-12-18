@@ -9,7 +9,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { EVENT_KIND_LABELS } from '@/lib/events/eventKinds';
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { COSTS_URL } from '@/lib/urls/buildMoneyUrls';
 import Card from '@/materials/components/Card/Card';
@@ -19,6 +18,7 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
+import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
 import CostDrawer from '@/modules/money/components/CostDrawer/CostDrawer';
 import MoneyList from '@/modules/money/components/MoneyList/MoneyList';
 import { toClaimRow } from '@/modules/money/data/claims';

@@ -8,7 +8,7 @@
 import type { Metadata } from 'next';
 
 import { SITE_NAME } from '@/lib/buildSiteUrl';
-import { buildShareCardImage } from '@/lib/content/buildContentUrls';
+import { buildShareCardImage } from '@/lib/urls/buildContentUrls';
 
 type SharePage = {
 	// The page's path ('/', '/agenda'). Next.js makes it a full address, with the slash the site's addresses end in.

@@ -6,8 +6,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { buildEventPageUrl } from '@/lib/events/buildEventUrls';
 import { formatDate } from '@/lib/formatDates';
+import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

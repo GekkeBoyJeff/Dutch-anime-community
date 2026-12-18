@@ -14,24 +14,22 @@
 
 import type { QueryClient } from '@tanstack/react-query';
 
-import { mediaWithEventsQuery } from '@/data/content/media';
-import { postQuery, postsQuery } from '@/data/content/posts';
-import { sitePagesQuery } from '@/data/content/sitePages';
-import { conEditionQuery } from '@/data/events/conEdition';
-import { newEditionQuery } from '@/data/events/editionDraft';
-import { eventDraftQuery } from '@/data/events/eventDraft';
-import { eventDetailsQuery, eventsQuery } from '@/data/events/events';
-import { badgeScanQuery } from '@/data/events/scan';
-import { undatedDraftsQuery } from '@/data/events/undatedDrafts';
-import { questionAnswersQuery, surveyQuery, surveyResultsQuery, surveysQuery } from '@/data/surveys/surveys';
 import type { OwnMember } from '@/data/viewer';
 import { isClosedToViewer, type ViewerMap } from '@/lib/dashboardModules';
-import { readSurveyFilters } from '@/lib/surveys/readSurveyFilters';
 import { auditLogQuery } from '@/modules/access/data/auditLog';
 import { internalRolesQuery } from '@/modules/access/data/internalRoleHolders';
 import { roleQuery, rolesQuery } from '@/modules/access/data/roles';
 import { mailOrganisationsQuery } from '@/modules/cons/data/contacts';
 import { conventionQuery, conventionsQuery } from '@/modules/cons/data/conventions';
+import { mediaWithEventsQuery } from '@/modules/content/data/media';
+import { postQuery, postsQuery } from '@/modules/content/data/posts';
+import { sitePagesQuery } from '@/modules/content/data/sitePages';
+import { conEditionQuery } from '@/modules/events/data/conEdition';
+import { newEditionQuery } from '@/modules/events/data/editionDraft';
+import { eventDraftQuery } from '@/modules/events/data/eventDraft';
+import { eventDetailsQuery, eventsQuery } from '@/modules/events/data/events';
+import { badgeScanQuery } from '@/modules/events/data/scan';
+import { undatedDraftsQuery } from '@/modules/events/data/undatedDrafts';
 import { ownBadgesQuery } from '@/modules/me/data/ownBadges';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import { claimFormQuery, ownClaimQuery, ownClaimsQuery } from '@/modules/me/data/ownClaims';
@@ -50,6 +48,8 @@ import { moneyEventCostsQuery } from '@/modules/money/data/costsOfYear';
 import { incomesQuery } from '@/modules/money/data/incomes';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
 import { notificationsQuery } from '@/modules/notifications/data/notifications';
+import { questionAnswersQuery, surveyQuery, surveyResultsQuery, surveysQuery } from '@/modules/surveys/data/surveys';
+import { readSurveyFilters } from '@/modules/surveys/lib/readSurveyFilters';
 
 // Fetches a page's query ahead into the cache, from the address's search parameters and the signed-in member.
 // prefetchQuery loads nothing while the cached data is still fresh.

@@ -1,1 +1,1 @@
-export { default } from '@/materials/dashboard/events/BadgeScanPage/BadgeScanPage';
+export { default } from '@/modules/events/pages/BadgeScanPage/BadgeScanPage';

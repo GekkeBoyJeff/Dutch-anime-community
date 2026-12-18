@@ -2,13 +2,10 @@
 paths:
   - src/materials/contentBlocks/**
   - src/**/*.editor.ts
-  - src/lib/content/**
-  - src/data/content/**
-  - src/data/events/**
+  - src/modules/content/**
+  - src/modules/events/data/**
   - src/modules/members/data/team.ts
-  - src/data/money/supporters.ts
-  - src/materials/dashboard/content/**
-  - src/materials/site/**
+  - src/modules/money/data/supporters.ts
   - src/app/[(]site[)]/**
 ---
 
