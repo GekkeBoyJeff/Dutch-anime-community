@@ -38,6 +38,7 @@ const DOSSIER: Dossier = {
 			revokeReason: null,
 			isCounting: true,
 			givenBy: 'Name Surname',
+			messageUrl: 'https://discord.com/channels/100000000000000001/100000000000000002/100000000000000003',
 		},
 		{
 			id: 7,

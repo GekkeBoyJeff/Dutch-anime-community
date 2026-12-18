@@ -28,8 +28,8 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
+import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
@@ -50,8 +50,8 @@ import type { Tables, TablesUpdate } from '@/types/database.types';
 // The longest short description: what fits on a card (the counter "119 / 160").
 const INTRO_LIMIT = 160;
 
-// The header of a post: its title as typed, its step with the time it was saved last, and its kind. Until the post has
-// loaded, or when it does not exist, only "Post".
+// The header of a post: its title as typed, and under it its step, with the time it was saved last while it is a
+// draft, and its kind, both as tags. Until the post has loaded, or when it does not exist, only "Post".
 const getPostHeader = (edited: PostDraft | undefined): DashboardPageHeader => {
 	if (!edited) {
 		return { title: 'Post' };
@@ -68,27 +68,32 @@ const getPostHeader = (edited: PostDraft | undefined): DashboardPageHeader => {
 		kindLabel = 'Nieuws · met een partner';
 	}
 
-	let status: TagProps = {
-		value: `Concept · opgeslagen ${formatDate(post.updated_at, 'time')}`,
-		tone: 'default',
+	let step: MetaItem = {
+		text: `Concept · opgeslagen ${formatDate(post.updated_at, 'time')}`,
+		tone: 'expired',
 	};
 
 	if (post.status === 'published') {
-		status = {
-			value: 'Live',
+		step = {
+			text: 'Live',
 			tone: 'good',
 		};
 	} else if (post.status === 'ended') {
-		status = {
-			value: 'Offline',
+		step = {
+			text: 'Offline',
 			tone: 'expired',
 		};
 	}
 
 	return {
 		title: post.title || 'Nieuwe post',
-		tag: status,
-		facts: [{ text: kindLabel }],
+		facts: [
+			step,
+			{
+				text: kindLabel,
+				tone: 'purple',
+			},
+		],
 	};
 };
 

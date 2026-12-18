@@ -20,7 +20,8 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section, { COLORSETS, type Colorset } from '@/materials/basics/Section/Section';
-import { DASHBOARD_BUTTONS } from '@/materials/dashboard/DashboardShell/DashboardShell';
+import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
+import { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
 import './docs.css';
@@ -194,17 +195,21 @@ const withDashboard: Decorator = (Story, context) => {
 };
 
 // A part of the dashboard has the buttons the dashboard's layout gives its frame (DASHBOARD_BUTTONS): small, with the
-// icon before the words where a button names neither. A part of a full-screen tool (`fullScreenTool: true`) keeps the
+// icon before the words where a button names neither; a page's story, which names its address, those of its module
+// (getPageButtons), as the layout gives the open page. A part of a full-screen tool (`fullScreenTool: true`) keeps the
 // site's, as the layout draws those tools outside its frame.
 const withDashboardButtons: Decorator = (Story, context) => {
 	const isFramedDashboard = context.title.startsWith('Dashboard/') && !context.parameters.fullScreenTool;
+	const pathname: string | undefined = context.parameters.nextjs?.navigation?.pathname;
 
 	if (!isFramedDashboard) {
 		return <Story />;
 	}
 
+	const buttons = pathname ? getPageButtons([...STORY_DASHBOARD.modules, STORY_DASHBOARD.ownModule], pathname) : DASHBOARD_BUTTONS;
+
 	return (
-		<ButtonDefaultsContext.Provider value={DASHBOARD_BUTTONS}>
+		<ButtonDefaultsContext.Provider value={buttons}>
 			<Story />
 		</ButtonDefaultsContext.Provider>
 	);
@@ -219,12 +224,22 @@ const withDashboardButtons: Decorator = (Story, context) => {
 // `fullScreenTool: true` gives a part of a tool that fills the screen (Anime Pictionary, "Kaart scannen") the room it
 // has there: a flex column as high as the story's frame, which the part grows into and measures, with the site's
 // buttons (withDashboardButtons).
+// `dashboardPanel: true` puts the part in the dashboard's white panel (DashboardPanel), where a card draws no surface of
+// its own.
 const withSetting: Decorator = (Story, context) => {
 	if (context.parameters.fullScreenTool) {
 		return (
 			<div className="story-full-screen-tool">
 				<Story />
 			</div>
+		);
+	}
+
+	if (context.parameters.dashboardPanel) {
+		return (
+			<DashboardPanel>
+				<Story />
+			</DashboardPanel>
 		);
 	}
 

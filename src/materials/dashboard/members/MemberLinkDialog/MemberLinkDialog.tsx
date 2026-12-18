@@ -1,11 +1,12 @@
 // MemberLinkDialog is the dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by
-// name), what kind, and a note.
+// name), what kind, a note, and the message in Discord it is about when there is one.
 
 import { useState } from 'react';
 
 import type { DossierMember, LinkedMember } from '@/data/members/dossier';
 import { linkedMemberSearchQuery } from '@/data/members/memberSearches';
 import { useMemberSearch } from '@/hooks/members/useMemberSearch';
+import { isDiscordMessageUrl } from '@/lib/members/isDiscordMessageUrl';
 import { LINK_KIND_LABELS } from '@/lib/members/linkKinds';
 import type { LinkKind } from '@/lib/members/linkKinds';
 import Pill from '@/materials/basics/Pill/Pill';
@@ -14,13 +15,16 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import MemberSearch from '@/materials/dashboard/MemberSearch/MemberSearch';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
+import TextInput from '@/materials/forms/TextInput/TextInput';
 
-// A link as the dialog sends it: from the member of the dossier to the other member.
+// A link as the dialog sends it: from the member of the dossier to the other member, with the link to the message in
+// Discord it is about, or none.
 export type NewLink = {
 	member: DossierMember;
 	other: LinkedMember;
 	kind: LinkKind;
 	note: string;
+	messageUrl?: string;
 };
 
 export type MemberLinkDialogProps = {
@@ -50,6 +54,8 @@ const MemberLinkDialog = ({
 	}));
 	const [kind, setKind] = useState<LinkKind>('fight');
 	const [note, setNote] = useState('');
+	const [messageUrl, setMessageUrl] = useState('');
+	const isMessageUrlWrong = messageUrl.trim() !== '' && !isDiscordMessageUrl(messageUrl.trim());
 	const other = search.chosen;
 
 	const handleConfirm = () => {
@@ -62,6 +68,7 @@ const MemberLinkDialog = ({
 			other,
 			kind,
 			note: note.trim(),
+			messageUrl: messageUrl.trim() || undefined,
 		});
 	};
 
@@ -71,7 +78,7 @@ const MemberLinkDialog = ({
 			onClose={onClose}
 			title="Koppeling toevoegen"
 			confirmLabel="Toevoegen"
-			isConfirmDisabled={!other || note.trim() === ''}
+			isConfirmDisabled={!other || note.trim() === '' || isMessageUrlWrong}
 			isConfirmPending={isPending}
 			onConfirm={handleConfirm}
 			className="member-link-dialog"
@@ -111,6 +118,19 @@ const MemberLinkDialog = ({
 					maxLength={1000}
 					value={note}
 					onChange={(change) => setNote(change.target.value)}
+				/>
+			</Field>
+
+			<Field
+				label="Bericht in Discord (niet verplicht)"
+				error="Plak de link van een bericht in Discord."
+				isInvalid={isMessageUrlWrong}
+			>
+				<TextInput
+					type="url"
+					placeholder="https://discord.com/channels/…"
+					value={messageUrl}
+					onChange={(change) => setMessageUrl(change.target.value)}
 				/>
 			</Field>
 

@@ -106,7 +106,7 @@ const SurveyResultTiles = ({
 			className="is-hidden"
 		>
 			<Card
-				variant="outline"
+				variant="filled"
 				title="Zo ingevuld"
 			>
 				<AnswerBars

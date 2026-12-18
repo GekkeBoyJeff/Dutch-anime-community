@@ -43,6 +43,7 @@ const meta: Meta<typeof MemberHistory> = {
 				at: '2026-11-10T21:45:00Z',
 				title: 'Gele warn · spoilers zonder spoilertag',
 				meta: 'Name Surname · 10 november 2026',
+				messageUrl: 'https://discord.com/channels/100000000000000001/100000000000000002/100000000000000003',
 				status: 'Telt tot 10 november 2027',
 				onRevoke: fn(),
 			},
