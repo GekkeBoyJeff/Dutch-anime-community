@@ -5,7 +5,8 @@
 // server refused, open with its closing, why, and "Opnieuw versturen" (NotSent); and an open form of the site, sent
 // from the address of a member, whom a click on it shows, as a card of its questions with the message last, the notice
 // that the form moved since, and "Beantwoord" beside the head (Form). Mock Service Worker answers the closing that the
-// answer field shows once something is typed. The pictures of a mail are MailHtml's stories.
+// answer field shows once something is typed, and stores an answer on "Versturen". The pictures of a mail are MailHtml's
+// stories.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -35,6 +36,7 @@ const meta: Meta<typeof MessageConversation> = {
 		msw: [
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
 			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/reply_to_message', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
 			description: {
