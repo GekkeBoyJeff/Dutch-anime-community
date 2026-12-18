@@ -12,7 +12,6 @@ import { EVENT_TERMS_URL } from '@/lib/events/buildEventUrls';
 import { formatContribution } from '@/lib/events/formatContribution';
 import { formatDate } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
-import DateTile from '@/materials/basics/DateTile/DateTile';
 import Icon from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -155,7 +154,7 @@ const SignUpSheets = ({
 	const cancelSheet = buildCancelSheet(loadedEvent);
 	// What it costs, as a reminder in the sheets; nothing when it is free.
 	const contribution = event.contribution && formatContribution(event.contribution, event.contribution_cents);
-	const day = formatDate(loadedEvent.startsAt, 'weekdayShortDay');
+	const day = formatDate(loadedEvent.startsAt, 'weekdayDay');
 	const times = loadedEvent.endsAt
 		? `${formatDate(loadedEvent.startsAt, 'time')} – ${formatDate(loadedEvent.endsAt, 'time')}`
 		: formatDate(loadedEvent.startsAt, 'time');
@@ -198,14 +197,8 @@ const SignUpSheets = ({
 				onConfirm={handleSignUp}
 			>
 				<p className="sign-up-card-sheet-when">
-					<DateTile
-						day={formatDate(loadedEvent.startsAt, 'dayNumber')}
-						month={formatDate(loadedEvent.startsAt, 'shortMonth')}
-					/>
-					<span className="sign-up-card-sheet-when-text">
-						<span className="body">{day.charAt(0).toUpperCase() + day.slice(1)}</span>
-						<span className="body is-small sign-up-card-sheet-when-sub">{[event.place, times].filter(Boolean).join(' · ')}</span>
-					</span>
+					<span className="body sign-up-card-sheet-when-day">{day.charAt(0).toUpperCase() + day.slice(1)}</span>
+					<span className="body is-small sign-up-card-sheet-when-sub">{[event.place, times].filter(Boolean).join(' · ')}</span>
 				</p>
 				{contribution && <ContributionNote contribution={contribution} />}
 				<TermsLink />
