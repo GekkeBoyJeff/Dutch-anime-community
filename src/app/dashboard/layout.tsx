@@ -291,9 +291,9 @@ type DashboardProvidersProps = {
 	dashboard: DashboardValue;
 	// Fetches the data of a page ahead (usePagePrefetch).
 	prefetchPage: (url: string) => void;
-	// Opens a page with the page transition (usePageTransition), or holds the move back while a page guards it.
+	// Opens a page with the page transition (usePageTransition).
 	startPageTransition: StartPageTransition;
-	// The guard a page with unsaved changes turns on (useLeaveGuard).
+	// The guard a page with unsaved changes turns on, which every link asks before it moves (useLeaveGuard).
 	leaveGuard: LeaveGuard;
 	// The page, with the frame and the toasts around it.
 	children: ReactNode;
@@ -370,7 +370,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	});
 	const prefetchPage = useCreatePagePrefetch(readyMap, readyOwn);
 	const { startPageTransition, finishPageUpdate } = useCreatePageTransition(readyMap);
-	const leaveGuard = useCreateLeaveGuard(startPageTransition);
+	const leaveGuard = useCreateLeaveGuard();
 
 	useSessionCheck(loaded.data);
 	// A tool that fills the screen has no menu to open a module from, so nothing is fetched ahead while it is open.
@@ -405,8 +405,8 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 			<DashboardProviders
 				dashboard={dashboard}
 				prefetchPage={prefetchPage}
-				startPageTransition={leaveGuard.startPageTransition}
-				leaveGuard={leaveGuard.guard}
+				startPageTransition={startPageTransition}
+				leaveGuard={leaveGuard}
 			>
 				{children}
 				<Notification />
@@ -420,8 +420,8 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 		<DashboardProviders
 			dashboard={dashboard}
 			prefetchPage={prefetchPage}
-			startPageTransition={leaveGuard.startPageTransition}
-			leaveGuard={leaveGuard.guard}
+			startPageTransition={startPageTransition}
+			leaveGuard={leaveGuard}
 		>
 			<ButtonDefaultsContext.Provider value={DASHBOARD_BUTTONS}>
 				<DashboardShell
