@@ -4,9 +4,8 @@
 
 	display: flex;
 	flex-direction: column;
-	padding: spacing(xl) var(--dashboard-panel-padding-inline) spacing(5xl);
-	border-start-start-radius: var(--panel-radius);
-	border-start-end-radius: var(--panel-radius);
+	padding: spacing(xl) var(--dashboard-panel-padding-inline) spacing(2xl);
+	border-radius: var(--panel-radius);
 
 	@include bp(tablet) {
 		--dashboard-panel-padding-inline: #{spacing(2xl)};
@@ -16,6 +15,5 @@
 
 	@include bp(desktop) {
 		padding-block-end: spacing(3xl);
-		border-radius: var(--panel-radius);
 	}
 }

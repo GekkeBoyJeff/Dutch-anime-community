@@ -100,7 +100,7 @@
 		}
 	}
 
-	&:has(> .dashboard-page-head > .dashboard-header.has-bottom-actions) {
+	&:has(> .dashboard-page-head > .dashboard-header.has-floating-action) {
 		.dashboard-page-body {
 			@include bp(desktop, true) {
 				padding-block-end: spacing(4xl);

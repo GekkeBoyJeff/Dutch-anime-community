@@ -1,6 +1,5 @@
 .dashboard-menu {
 	--dashboard-menu-logo: 2.5rem;
-	--dashboard-menu-button: 3.6rem;
 
 	color: $color;
 
@@ -273,7 +272,7 @@
 		}
 
 		> .button {
-			padding: calc((var(--dashboard-menu-button) - 1em) / 2);
+			padding: calc((3.6rem - 1em) / 2);
 		}
 	}
 
@@ -304,7 +303,7 @@
 
 		.dashboard-menu-actions {
 			position: relative;
-			block-size: calc(var(--dashboard-menu-button) + #{spacing(s)});
+			block-size: $tab-bar-actions-height;
 			padding: spacing(xs);
 			pointer-events: auto;
 			transition:

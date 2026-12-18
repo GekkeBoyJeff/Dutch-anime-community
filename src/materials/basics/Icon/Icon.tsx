@@ -54,6 +54,7 @@ import {
 	FileText,
 	Film,
 	Flag,
+	Folder,
 	Funnel,
 	GalleryVerticalEnd,
 	Gamepad2,
@@ -311,6 +312,8 @@ const ICONS = {
 	// Shows only part of a list or of numbers, such as the results of who gave one answer.
 	filter: Funnel,
 	flag: Flag,
+	// The documents of a con, kept per edition.
+	folder: Folder,
 	gamepad: Gamepad2,
 	// Something agreed with a con.
 	gem: Gem,

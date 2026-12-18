@@ -1,3 +1,9 @@
+@property --tabs-fade {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
 .tabs {
 	display: flex;
 	flex-direction: column;
@@ -9,9 +15,16 @@
 		overflow-x: auto;
 		scrollbar-width: none;
 
+		@include bp(tablet, true) {
+			gap: spacing(l);
+		}
+
 		@include bp(desktop, true) {
-			padding-inline-end: spacing(3xl);
-			mask-image: linear-gradient(to right, $color calc(100% - #{spacing(3xl)}), transparent);
+			@supports (animation-timeline: scroll()) {
+				mask-image: linear-gradient(to right, $color calc(100% - var(--tabs-fade)), transparent);
+				animation: tabs-fade linear both;
+				animation-timeline: scroll(self inline);
+			}
 		}
 
 		.interactive {
@@ -56,5 +69,15 @@
 				transition: inset $speed $ease;
 			}
 		}
+	}
+}
+
+@keyframes tabs-fade {
+	from {
+		--tabs-fade: #{spacing(3xl)};
+	}
+
+	to {
+		--tabs-fade: 0px;
 	}
 }

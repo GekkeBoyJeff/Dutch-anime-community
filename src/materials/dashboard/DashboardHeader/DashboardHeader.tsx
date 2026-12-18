@@ -315,6 +315,8 @@ const DashboardHeader = ({
 	const hasActions = (module?.access === 'edit' || isOwn) && actions.length > 0;
 	const { titleActions, rowActions, bottomActions, hasInlineActions } = placeHeaderActions(actions, hasActions, isDesktopOnly);
 	const hasBottomActions = bottomActions.length > 0;
+	// A main button that is not wide floats over the foot of the page, which then keeps room for it (DashboardPage).
+	const hasFloatingAction = bottomActions.at(-1)?.isWide === false;
 	// A module's pages are tabs under the title below the desktop width (the menu lists them on a desktop), except a
 	// page that is in the menu only: it has no tab to mark, so there it shows its own title, and the module in its
 	// breadcrumb leads back.
@@ -391,7 +393,7 @@ const DashboardHeader = ({
 		<header
 			className={classNames(
 				'dashboard-header',
-				hasBottomActions && 'has-bottom-actions',
+				hasFloatingAction && 'has-floating-action',
 				isDesktopOnly && 'is-hidden',
 				search && 'has-search',
 				hasModuleTitle && 'has-module-title',
