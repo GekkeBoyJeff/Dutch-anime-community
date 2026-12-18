@@ -110,14 +110,8 @@
 		max-inline-size: none;
 		@include bottom-sheet;
 
-		.modal-head {
-			.button {
-				display: none;
-			}
-		}
-
 		.modal-actions {
-			flex-direction: column;
+			flex-direction: column-reverse;
 			gap: spacing(s);
 
 			.button {

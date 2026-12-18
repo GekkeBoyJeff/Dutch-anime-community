@@ -25,6 +25,8 @@ import Spinner from '@/materials/basics/Spinner/Spinner';
 // tertiary: a firm action without the yellow, filled in the colour of the text with the surface's colour as its words:
 // dark on a light surface, light on a dark one ("Kaart tonen").
 // outline: only a line, for an action next to a more important one.
+// outline-danger: the same line with red words, for a way out next to a more important action that throws something
+// away ("Niet opslaan").
 // outline-on-photo: a light line, only on top of a photo, beside a primary button.
 // discord: sign in with Discord, the one place Discord's own colour is used.
 // danger: an action that removes something for good.
@@ -41,6 +43,7 @@ export type ButtonVariant =
 	| 'secondary'
 	| 'tertiary'
 	| 'outline'
+	| 'outline-danger'
 	| 'outline-on-photo'
 	| 'discord'
 	| 'danger'
