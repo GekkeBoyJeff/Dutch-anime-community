@@ -127,7 +127,7 @@ export const STAY_ASK: ShiftAsk = {
 };
 
 // The same day with the viewer only in the block that is over: their day is done.
-const DONE_DAY: ConEditionDay = {
+export const DONE_DAY: ConEditionDay = {
 	...TODAY_DAY,
 	blocks: TODAY_DAY.blocks.map((block) => ({
 		...block,
@@ -261,7 +261,7 @@ const meta: Meta<typeof ConDay> = {
 	title: 'Dashboard/Start/ConDay',
 	component: ConDay,
 	// The con, its day and the viewer's shift are shared data, not stories: the other stories of Start show the same con.
-	excludeStories: ['CON_EVENT', 'TODAY_DAY', 'OWN_SHIFT', 'CON_TODAY', 'TWO_DAY_CON', 'STAY_ASK'],
+	excludeStories: ['CON_EVENT', 'TODAY_DAY', 'OWN_SHIFT', 'CON_TODAY', 'TWO_DAY_CON', 'STAY_ASK', 'DONE_DAY', 'LATE_CON', 'NIGHT_CON'],
 	parameters: {
 		layout: 'padded',
 		// "Mee naar huis" saves a tick by itself, so it needs the dashboard's query cache.
@@ -307,7 +307,7 @@ export const AtConvention: Story = {
 const BEFORE_SHIFT = new Date(OWN_SHIFT.startsAt.getTime() - HOUR / 2);
 
 // The viewer and Third Member both said they come half an hour later.
-const LATE_CON: LoadedConEdition = {
+export const LATE_CON: LoadedConEdition = {
 	...CON_TODAY,
 	lateArrivals: [
 		{
@@ -390,7 +390,7 @@ export const RosterNotSent: Story = {
 };
 
 // What goes home tonight: the viewer takes Second Member's thing.
-const NIGHT_CON: LoadedConEdition = {
+export const NIGHT_CON: LoadedConEdition = {
 	...TWO_DAY_CON,
 	packingNights: [
 		{

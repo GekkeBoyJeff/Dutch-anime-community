@@ -248,10 +248,13 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		arrivesAt: new Date(row.arrives_at),
 		saidAt: new Date(row.said_at),
 	}));
-	// Someone may have left the shift since they said it.
-	const isInShift = ({ staffId, shiftStartsAt }: LateArrival): boolean => days.some((day) => day.blocks.some((block) => (
-		block.startsAt.getTime() === shiftStartsAt.getTime() && block.staffIds.includes(staffId)
-	)));
+	// Someone may have left the shift since they said it, or stand there from an earlier block now.
+	const isShiftStart = ({ staffId, shiftStartsAt }: LateArrival): boolean => days.some(({ blocks }) => {
+		const ownBlocks = blocks.filter((block) => block.staffIds.includes(staffId));
+
+		return ownBlocks.some((block) => block.startsAt.getTime() === shiftStartsAt.getTime())
+			&& !ownBlocks.some((block) => block.endsAt.getTime() === shiftStartsAt.getTime());
+	});
 	const shiftAsks: ShiftAsk[] = asksResult.data.map((row) => ({
 		id: row.id,
 		blockId: row.block_id,
@@ -288,7 +291,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		canCome: new Map(staffDaysResult.data.map((row) => [`${row.staff_id}:${row.day_id}`, row.can_come])),
 		dayParts,
 		passedNotes: new Map(passedResult.data.map((row) => [row.staff_id, row.note ?? ''])),
-		lateArrivals: lateArrivals.filter(isInShift),
+		lateArrivals: lateArrivals.filter(isShiftStart),
 		shiftAsks,
 		withdrawals: requests.filter((request) => request.status === 'open' && isStanding(request)),
 		ownAnswers: answered.toReversed(),

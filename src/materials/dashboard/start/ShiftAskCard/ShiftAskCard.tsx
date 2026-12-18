@@ -5,6 +5,7 @@
 import { useAnswerAsk, useReadAsk } from '@/data/events/conDay';
 import type { ConEditionBlock, ConEditionDay, LoadedConEdition, ShiftAsk } from '@/data/events/conEdition';
 import { buildStaffDay, countShortBy, getShiftChange, getStaffFace } from '@/lib/events/calculateRoster';
+import type { ShiftChange } from '@/lib/events/calculateRoster';
 import { formatDate, formatTimeSpan, formatWeekday, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
@@ -24,7 +25,7 @@ export type ShiftAskCardProps = {
 };
 
 // The question, the word for yes and what to say after it, by what the block does to the viewer's day.
-const buildQuestion = (change: 'longer' | 'earlier' | 'apart', block: ConEditionBlock, when: string) => {
+const buildQuestion = (change: ShiftChange, block: ConEditionBlock, when: string) => {
 	const startsAt = formatDate(block.startsAt, 'time');
 	const endsAt = formatDate(block.endsAt, 'time');
 

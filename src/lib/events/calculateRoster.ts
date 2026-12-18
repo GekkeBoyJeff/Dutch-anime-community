@@ -165,7 +165,9 @@ export const findOpenAsk = (edition: LoadedConEdition, block: ConEditionBlock): 
 
 // What a block does to someone's day: it makes their shift longer, starts it earlier, or stands on its own. The
 // database words its notifications by the same three (private.describe_shift_change).
-export const getShiftChange = (staffId: number, day: ConEditionDay, block: ConEditionBlock): 'longer' | 'earlier' | 'apart' => {
+export type ShiftChange = 'longer' | 'earlier' | 'apart';
+
+export const getShiftChange = (staffId: number, day: ConEditionDay, block: ConEditionBlock): ShiftChange => {
 	const own = day.blocks.filter((item) => item.staffIds.includes(staffId));
 
 	if (own.some((item) => item.endsAt.getTime() === block.startsAt.getTime())) {

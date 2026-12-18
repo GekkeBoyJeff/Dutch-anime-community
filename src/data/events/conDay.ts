@@ -35,8 +35,8 @@ const reportLate = async ({ eventId, shiftStartsAt, arrivesAt, note }: LateRepor
 export const useReportLate = () => useSave({
 	save: reportLate,
 	success: ({ arrivesAt, contactName }) => (arrivesAt
-		? `Verstuurd. ${contactName} weet dat je rond ${formatDate(arrivesAt, 'time')} komt.`
-		: `Verstuurd. ${contactName} weet dat je op tijd bent.`),
+		? `Verstuurd: ${contactName} weet dat je rond ${formatDate(arrivesAt, 'time')} komt.`
+		: `Verstuurd: ${contactName} weet dat je op tijd bent.`),
 	failure: 'Versturen lukte niet. Misschien is je shift net begonnen.',
 	refresh: [['events']],
 	refreshAfterFailure: true,

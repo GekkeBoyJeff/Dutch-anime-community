@@ -1,4 +1,4 @@
-// LateDialog is "Lukt 10:00 niet?" on Start on a con day: someone on the staff says how much later they are for their
+// ShiftLateDialog is "Lukt 10:00 niet?" on Start on a con day: someone on the staff says how much later they are for their
 // shift, that they are on time after all, or that they cannot come today, with a line for who hears it. It only asks;
 // the card of the shift saves.
 
@@ -42,7 +42,7 @@ const DELAYS: { value: Delay; label: string }[] = [
 	},
 ];
 
-export type LateDialogProps = {
+export type ShiftLateDialogProps = {
 	// The shift, which has not started.
 	shift: OwnShift;
 	// Whether they said before that they are later: then they can take it back. Defaults to false.
@@ -59,7 +59,7 @@ export type LateDialogProps = {
 	onClose: () => void;
 };
 
-const LateDialog = ({
+const ShiftLateDialog = ({
 	shift,
 	isLate = false,
 	contactName,
@@ -67,10 +67,12 @@ const LateDialog = ({
 	onReport,
 	onAskOut,
 	onClose,
-}: LateDialogProps) => {
+}: ShiftLateDialogProps) => {
 	const { day, startsAt, endsAt } = shift;
 	const [choice, setChoice] = useState<LateChoice>('later');
-	const [delay, setDelay] = useState<Delay>('30');
+	// The choices that fall within the shift: a short one has no room for an hour.
+	const delays = DELAYS.filter((item) => item.value === 'other' || startsAt.getTime() + Number(item.value) * MINUTE < endsAt.getTime());
+	const [delay, setDelay] = useState<Delay>(() => (delays.some((item) => item.value === '30') ? '30' : 'other'));
 	const [otherTime, setOtherTime] = useState('');
 	const [note, setNote] = useState('');
 	const delayedStart = new Date(startsAt.getTime() + Number(delay) * MINUTE);
@@ -125,7 +127,7 @@ const LateDialog = ({
 			{choice === 'later' && (
 				<>
 					<SegmentedControl
-						items={DELAYS.filter((item) => item.value === 'other' || startsAt.getTime() + Number(item.value) * MINUTE < endsAt.getTime())}
+						items={delays}
 						value={delay}
 						ariaLabel="Hoeveel later"
 						onValueChange={setDelay}
@@ -161,4 +163,4 @@ const LateDialog = ({
 	);
 };
 
-export default LateDialog;
+export default ShiftLateDialog;

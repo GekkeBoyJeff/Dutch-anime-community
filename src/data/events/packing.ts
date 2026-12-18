@@ -145,7 +145,7 @@ export const useArrangeNight = () => useSave({
 			return 'Opgeslagen. Alles blijft vannacht op de stand.';
 		}
 
-		return `${formatList(names)} ${names.length === 1 ? 'weet wat mee moet' : 'weten wat ze meenemen'}.`;
+		return `Opgeslagen. ${formatList(names)} ${names.length === 1 ? 'neemt' : 'nemen'} iets mee naar huis.`;
 	},
 	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
 	refresh: [['events']],

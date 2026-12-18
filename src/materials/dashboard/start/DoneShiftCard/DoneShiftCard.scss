@@ -1,0 +1,24 @@
+.done-shift-card {
+	display: contents;
+
+	.done-shift-card-list {
+		display: flex;
+		flex-direction: column;
+		align-self: stretch;
+		gap: spacing(xs);
+		margin-block-start: spacing(s);
+
+		.done-shift-card-title {
+			font-weight: $weight-semibold;
+		}
+
+		.checkbox-field:has([data-checked]) {
+			--checkbox-label-color: #{$color-secondary};
+			--checkbox-label-decoration: line-through;
+		}
+	}
+
+	.done-shift-card-note {
+		color: $color-secondary;
+	}
+}

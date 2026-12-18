@@ -1,4 +1,4 @@
-// Storybook stories for LateDialog: how much later someone on the staff is for their shift (Default), and the same once
+// Storybook stories for ShiftLateDialog: how much later someone on the staff is for their shift (Default), and the same once
 // they said so before, when they can also be on time after all (SaidBefore). It only asks, so "Versturen" saves nothing.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -6,11 +6,11 @@ import { fn } from 'storybook/test';
 
 import { OWN_SHIFT } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 
-import LateDialog from './LateDialog';
+import ShiftLateDialog from './ShiftLateDialog';
 
-const meta: Meta<typeof LateDialog> = {
-	title: 'Dashboard/Start/LateDialog',
-	component: LateDialog,
+const meta: Meta<typeof ShiftLateDialog> = {
+	title: 'Dashboard/Start/ShiftLateDialog',
+	component: ShiftLateDialog,
 	parameters: {
 		docs: {
 			description: {
@@ -34,7 +34,7 @@ const meta: Meta<typeof LateDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof LateDialog>;
+type Story = StoryObj<typeof ShiftLateDialog>;
 
 export const Default: Story = {};
 

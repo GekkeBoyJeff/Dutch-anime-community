@@ -1,15 +1,15 @@
-// Storybook stories for NightCard: nothing chosen yet (Default), and one thing that goes home with Second Member
+// Storybook stories for PackingNightCard: nothing chosen yet (Default), and one thing that goes home with Second Member
 // (Arranged). Never press "Laten weten": it saves.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { TODAY_DAY, TWO_DAY_CON } from '@/materials/dashboard/start/ConDay/ConDay.stories';
 
-import NightCard from './NightCard';
+import PackingNightCard from './PackingNightCard';
 
-const meta: Meta<typeof NightCard> = {
-	title: 'Dashboard/Start/NightCard',
-	component: NightCard,
+const meta: Meta<typeof PackingNightCard> = {
+	title: 'Dashboard/Start/PackingNightCard',
+	component: PackingNightCard,
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
@@ -29,7 +29,7 @@ const meta: Meta<typeof NightCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof NightCard>;
+type Story = StoryObj<typeof PackingNightCard>;
 
 export const Default: Story = {};
 

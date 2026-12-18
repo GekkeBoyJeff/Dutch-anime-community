@@ -5,6 +5,7 @@
 
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, LoadedConEdition } from '@/data/events/conEdition';
 import { buildStaffDay, canStandInBlock, countShortBy, findOpenAsk, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
+import { formatNotified, formatToTell } from '@/lib/events/formatNotified';
 import { formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
@@ -93,6 +94,37 @@ const findAskObstacle = (edition: LoadedConEdition, person: ConEditionStaff, blo
 	return day.blocks.some((item) => item.staffIds.includes(person.id)) ? undefined : `Staat ${formatWeekday(day).toLowerCase()} niet op de con`;
 };
 
+// What the panel says above the choices, on its button and under them, for each way and for who is ticked.
+const getPanelWords = (way: BlockPanelWay, isHidden: boolean, block: ConEditionBlock, chosen: ConEditionStaff[]) => {
+	const names = formatList(chosen.map((person) => getFirstName(person.name)));
+
+	if (way === 'ask') {
+		const asked = chosen.length === 1 ? names : `${chosen.length} mensen`;
+
+		return {
+			choiceTitle: 'Wie kan misschien · kies er één of meer',
+			confirmLabel: chosen.length > 0 ? `Vraag ${asked}` : 'Vragen',
+			hint: 'Ze krijgen een melding. Wie het eerst ja zegt, staat erin; de anderen horen dat het geregeld is.',
+		};
+	}
+
+	const confirmLabel = chosen.length > 0 ? `${names} inplannen` : 'Inplannen';
+
+	if (isHidden) {
+		return {
+			choiceTitle: 'Kan dan · kies er één of meer',
+			confirmLabel,
+			hint: ['Ze zien het pas als jij het rooster verstuurt.', formatToTell(chosen)].filter(Boolean).join(' '),
+		};
+	}
+
+	return {
+		choiceTitle: `Vrij om ${formatDate(block.startsAt, 'time')} · kies er één of meer`,
+		confirmLabel,
+		hint: formatNotified(chosen) || 'De staff ziet een gat ook in de app en kan zich zelf inschrijven.',
+	};
+};
+
 export type BlockPanelProps = {
 	// The con, for its staff, who can come when, and the minimum and the maximum per block.
 	edition: LoadedConEdition;
@@ -154,29 +186,11 @@ const BlockPanel = ({
 	// Asking has no limit: only who says yes first gets the place.
 	const isFull = !isAsking && standing.length + chosen.length >= settings.max_per_block;
 	const shortBy = countShortBy(block, settings);
-	const told = chosen.filter((person) => person.memberId !== undefined).map((person) => getFirstName(person.name));
-	const toTell = chosen.filter((person) => person.memberId === undefined).map((person) => getFirstName(person.name));
-	const chosenNames = formatList(chosen.map((person) => getFirstName(person.name)));
-	let confirmLabel = isAsking ? 'Vragen' : 'Inplannen';
-	let choiceTitle = isRosterHidden(settings) ? 'Kan dan · kies er één of meer' : `Vrij om ${formatDate(block.startsAt, 'time')} · kies er één of meer`;
-	let hint = 'De staff ziet een gat ook in de app en kan zich zelf inschrijven.';
-
-	if (chosen.length > 0) {
-		confirmLabel = isAsking ? `Vraag ${chosen.length === 1 ? chosenNames : `${chosen.length} mensen`}` : `${chosenNames} inplannen`;
-	}
-
-	if (isAsking) {
-		choiceTitle = 'Wie kan misschien · kies er één of meer';
-		hint = 'Ze krijgen een melding. Wie het eerst ja zegt, staat erin; de anderen horen dat het geregeld is.';
-	} else if (isRosterHidden(settings)) {
-		hint = 'Ze zien het pas als jij het rooster verstuurt.';
-	} else if (told.length > 0) {
-		hint = `${formatList(told)} ${told.length === 1 ? 'krijgt' : 'krijgen'} een melding.`;
-	}
-
-	if (toTell.length > 0) {
-		hint = `${hint} ${formatList(toTell)} ${toTell.length === 1 ? 'heeft' : 'hebben'} geen account: laat het zelf weten.`;
-	}
+	const {
+		confirmLabel,
+		choiceTitle,
+		hint,
+	} = getPanelWords(way, isRosterHidden(settings), block, chosen);
 
 	return (
 		<RosterPanel

@@ -1,0 +1,29 @@
+.shift-card {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: spacing(s);
+	padding: $card-padding;
+	border-radius: $card-radius;
+	background-color: $background;
+	color: $color;
+
+	.shift-card-label {
+		font-weight: $weight-semibold;
+		color: $tint-yellow-text;
+	}
+
+	.shift-card-text {
+		color: $color-secondary;
+	}
+
+	.avatar-stack {
+		margin-block-start: spacing(s);
+	}
+
+	&.is-done {
+		.shift-card-label {
+			color: $color-secondary;
+		}
+	}
+}

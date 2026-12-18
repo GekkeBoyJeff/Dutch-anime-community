@@ -17,6 +17,7 @@ import type { RosterCalendarOptions } from '@/lib/events/buildRosterCalendar';
 import { buildRosterNotice } from '@/lib/events/buildRosterNotice';
 import { findConDayOn } from '@/lib/events/calculateConDay';
 import { canStandInBlock, countShortBy, findWaitingStaff, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
+import { formatToTell } from '@/lib/events/formatNotified';
 import { formatSignupDeadline } from '@/lib/events/formatSignupDeadline';
 import { formatDate, formatTimeSpan, formatWeekday, formatWhen, parseDutchDateTime } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
@@ -390,7 +391,6 @@ const SendRosterDialog = ({
 }: SendRosterDialogProps) => {
 	const { loaded, staff, days, settings } = edition;
 	const told = staff.filter((person) => person.memberId !== undefined);
-	const toTell = staff.filter((person) => person.memberId === undefined).map((person) => getFirstName(person.name));
 	const gaps = days.flatMap((day) => day.blocks.filter((block) => countShortBy(block, settings) > 0).map((block) => (
 		`${formatWeekday(day).toLowerCase()} ${formatTimeSpan(block.startsAt, block.endsAt)} (${block.staffIds.length} van min. ${settings.min_per_block})`
 	)));
@@ -414,7 +414,7 @@ const SendRosterDialog = ({
 		>
 			<p className="body is-small">
 				{`${told.length === 1 ? '1 persoon krijgt' : `${told.length} mensen krijgen`} een melding met hun blokken. Daarna staat het rooster vast; wie toch niet kan, vraagt het jou.`}
-				{toTell.length > 0 && ` ${formatList(toTell)} ${toTell.length === 1 ? 'heeft' : 'hebben'} geen account: laat het zelf weten.`}
+				{` ${formatToTell(staff)}`}
 			</p>
 			{refused.length > 0 && (
 				<Alert

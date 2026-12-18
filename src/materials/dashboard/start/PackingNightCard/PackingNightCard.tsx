@@ -1,19 +1,19 @@
-// NightCard is "Vannacht mee naar huis" on Start for the event team, on a con of more days: per thing on the packing list
+// PackingNightCard is "Vannacht mee naar huis" on Start for the event team, on a con of more days: per thing on the packing list
 // who takes it home tonight, or that it stays at the stand. "Laten weten" saves it and tells them.
 
 import { useState } from 'react';
 
 import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
 import { useArrangeNight } from '@/data/events/packing';
+import { formatNotified } from '@/lib/events/formatNotified';
 import { formatTimeOfDay, formatWeekday } from '@/lib/formatDates';
-import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
 import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 
-export type NightCardProps = {
+export type PackingNightCardProps = {
 	// The con, with its packing list and its staff.
 	edition: LoadedConEdition;
 	// The day the night comes after.
@@ -25,11 +25,11 @@ export type NightCardProps = {
 // What stays at the stand in the choice of who takes a thing.
 const AT_STAND = '';
 
-const NightCard = ({
+const PackingNightCard = ({
 	edition,
 	day,
 	nextDay,
-}: NightCardProps) => {
+}: PackingNightCardProps) => {
 	const arrangeNight = useArrangeNight();
 	const { packing, packingNights, staff } = edition;
 	const savedPicks = new Map(packingNights.filter((night) => night.day_id === day.id).map((night) => [night.item_id, night.staff_id]));
@@ -37,20 +37,7 @@ const NightCard = ({
 	const [draft, setDraft] = useState<Map<number, number>>();
 	const picks = draft ?? savedPicks;
 	const takers = staff.filter((person) => [...picks.values()].includes(person.id));
-	const names = takers.map((person) => getFirstName(person.name));
-	const told = takers.filter((person) => person.memberId !== undefined && !person.isMe).map((person) => getFirstName(person.name));
-	const toTell = takers.filter((person) => person.memberId === undefined).map((person) => getFirstName(person.name));
-	let hint = 'Alles blijft op de stand.';
-
-	if (told.length > 0) {
-		hint = `${formatList(told)} ${told.length === 1 ? 'krijgt' : 'krijgen'} een melding.`;
-	} else if (takers.length > 0) {
-		hint = 'Er gaat iets mee naar huis.';
-	}
-
-	if (toTell.length > 0) {
-		hint = `${hint} ${formatList(toTell)} ${toTell.length === 1 ? 'heeft' : 'hebben'} geen account: laat het zelf weten.`;
-	}
+	const hint = formatNotified(takers) || (takers.length > 0 ? 'Jij neemt iets mee.' : 'Alles blijft op de stand.');
 
 	const handleChange = (itemId: number, staffId: string | null) => {
 		const next = new Map(picks);
@@ -111,7 +98,7 @@ const NightCard = ({
 							itemId,
 							staffId,
 						})),
-						names,
+						names: takers.map((person) => getFirstName(person.name)),
 					}, { onSuccess: () => setDraft(undefined) })}
 				/>
 			</div>
@@ -119,4 +106,4 @@ const NightCard = ({
 	);
 };
 
-export default NightCard;
+export default PackingNightCard;
