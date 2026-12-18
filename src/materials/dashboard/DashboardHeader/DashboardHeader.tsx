@@ -1,11 +1,12 @@
 'use client';
 
-// DashboardHeader is the same header on every page of the dashboard, so it always says where you are: on a detail a way
-// back and the breadcrumb, then the title with its facts, the actions, a search over the page and the tabs of a detail.
-// It reads the same modules and path as DashboardMenu (through findPlace), so the two can never say different things.
-// Below the desktop width it puts its buttons in the tab bar at the bottom instead (useTabBarSlot). A page that opens
-// with a name or a greeting has it on the page colour above its white panel instead, and a page whose content names
-// itself has only the breadcrumb (DashboardHeaderVariant).
+// DashboardHeader is the same header on every page of the dashboard, so it always says where you are: on the page
+// colour above the page's white panel, with gold dots and DAC's logo faint behind it at the right, the breadcrumb (with
+// a way back on a detail), then the title large and heavy with its facts, the actions, a search over the page and the
+// tabs of a detail. It reads the same modules and path as DashboardMenu (through findPlace), so the two can never say
+// different things. Below the desktop width it puts its buttons in the tab bar at the bottom instead (useTabBarSlot). A
+// page that opens with a name or a greeting has no breadcrumb and its buttons under its title, and a page whose content
+// names itself has only the breadcrumb (DashboardHeaderVariant).
 
 import { createPortal } from 'react-dom';
 
@@ -62,16 +63,15 @@ export type HeaderAction = ButtonProps & {
 	isMobileOnly?: boolean;
 };
 
-// How the header looks and where it stands:
-// default: at the top of the page's white panel: the way back and the breadcrumb, the title with its facts, the
-// actions and the tabs.
-// hero: on the page colour above the white panel (DashboardPage places it there), for a page that opens with the
-// member's name or a greeting: the title large and heavy, its facts as one line joined by a dot (without their icons),
-// and the actions under them, in the header at every width, with gold dots and DAC's logo faint behind it at the
-// right. It has no breadcrumb, tag, photo, face or tabs.
-// breadcrumb: at the top of the white panel, only the way back and the breadcrumb, for a page whose content names it
-// itself (a dark block with the page's word in it): the title is only read out, as the page's heading. It has no
-// facts, tag, photo, face, actions or tabs.
+// How the header looks. Each stands on the page colour above the white panel (DashboardPage places it there):
+// default: the breadcrumb (on a detail with the way back before it), the title with its facts, the actions at its
+// right and the tabs at its foot.
+// hero: for a page that opens with the member's name or a greeting: the title, its facts as one line joined by a dot
+// (without their icons), and the actions under them, in the header at every width. It has no breadcrumb, tag, photo,
+// face or tabs.
+// breadcrumb: only the way back and the breadcrumb, for a page whose content names it itself (a dark block with the
+// page's word in it): the title is only read out, as the page's heading. It has no facts, tag, photo, face, actions or
+// tabs.
 export type DashboardHeaderVariant = 'default' | 'hero' | 'breadcrumb';
 
 export type DashboardHeaderProps = {
@@ -127,6 +127,17 @@ export type DashboardHeaderProps = {
 // The props of the Button itself: an action without where it goes below the desktop width.
 const getButtonProps = ({ mobilePlace, isMobileOnly, ...button }: HeaderAction): ButtonProps => button;
 
+// The props of a button beside the title or in the tab bar's card, where a button that is only a line would be the
+// faintest thing on the page colour or in the bar: it gets the fill of a control instead.
+const getFilledButtonProps = (action: HeaderAction): ButtonProps => {
+	const button = getButtonProps(action);
+
+	return {
+		...button,
+		variant: button.variant === 'outline' ? 'secondary' : button.variant,
+	};
+};
+
 // The actions in each of their places: beside the title on a phone, in the header's row of buttons (every other action
 // on a desktop, below it only the inline ones) and in the tab bar below the desktop width.
 type PlacedHeaderActions = {
@@ -178,7 +189,7 @@ type HeaderTrailProps = {
 	backUrl?: string;
 };
 
-// The way back and the breadcrumb, which stand only above a detail.
+// The way back, on a detail, and the breadcrumb.
 const HeaderTrail = ({
 	items,
 	backUrl,
@@ -186,7 +197,7 @@ const HeaderTrail = ({
 	<div className="dashboard-header-trail">
 		{backUrl && (
 			<Button
-				variant="outline"
+				variant="secondary"
 				icon="arrow-left"
 				ariaLabel="Terug"
 				url={backUrl}
@@ -195,6 +206,24 @@ const HeaderTrail = ({
 		<Breadcrumb
 			items={items}
 			icon="chevron-right"
+		/>
+	</div>
+);
+
+// The field of gold dots and DAC's logo, faint, behind every header at the right.
+const HeaderArt = () => (
+	<div className="dashboard-header-art">
+		<Media
+			variant="plain"
+			src="/media/dac-logo-cutout.svg"
+			alt=""
+			size={{
+				default: 280,
+				tablet: 320,
+				desktop: 420,
+			}}
+			ratio="1by1"
+			mode="fit"
 		/>
 	</div>
 );
@@ -208,29 +237,15 @@ type HeroHeaderProps = {
 	actions: HeaderAction[];
 };
 
-// The header on the page colour above the white panel ('hero'): the title large and heavy, its facts as one line
-// joined by a dot, and the buttons under them, with a field of gold dots and DAC's logo, faint, behind it at the right.
-// It reads the roles of the page colour from the frame's place it stands in (DashboardShell).
+// The header of a page that opens with the member's name or a greeting ('hero'): the title, its facts as one line
+// joined by a dot, and the buttons under them.
 const HeroHeader = ({
 	title,
 	facts,
 	actions,
 }: HeroHeaderProps) => (
 	<header className="dashboard-header is-hero">
-		<div className="dashboard-header-art">
-			<Media
-				variant="plain"
-				src="/media/dac-logo-cutout.svg"
-				alt=""
-				size={{
-					default: 280,
-					tablet: 320,
-					desktop: 420,
-				}}
-				ratio="1by1"
-				mode="fit"
-			/>
-		</div>
+		<HeaderArt />
 		<Title
 			text={title}
 			size="headline"
@@ -269,9 +284,6 @@ const BottomActions = ({ actions }: BottomActionsProps) => {
 		return null;
 	}
 
-	// A button that is only a line would be the faintest thing in the bar, so it gets the fill of a control, as the ⋯
-	// beside it has.
-	const mainVariant = mainAction.variant === 'outline' ? 'secondary' : mainAction.variant;
 	const isWide = mainAction.isWide ?? true;
 
 	return (
@@ -280,8 +292,7 @@ const BottomActions = ({ actions }: BottomActionsProps) => {
 			data-floating={isWide ? undefined : true}
 		>
 			<Button
-				{...getButtonProps(mainAction)}
-				variant={mainVariant}
+				{...getFilledButtonProps(mainAction)}
 				isWide={isWide}
 			/>
 			{otherActions.length > 0 && (
@@ -313,8 +324,8 @@ const DashboardHeader = ({
 	const tabBarSlot = useTabBarSlot();
 	const { module, page, isDetail } = findPlace([...modules, ownModule], currentPath);
 	const pages = module?.pages ?? [];
-	// The way back leads one level up: to the detail a detail belongs to, else to the list.
-	const backUrl = parent?.url ?? page?.url ?? module?.url;
+	// The way back stands only on a detail, and leads one level up: to the detail a detail belongs to, else to the list.
+	const backUrl = isDetail ? parent?.url ?? page?.url ?? module?.url : undefined;
 	const isReadOnly = module?.access === 'read' && !isOwn;
 	// Buttons are only for those who may change the module, or the page. Hiding them protects nothing; the database
 	// does that.
@@ -322,41 +333,41 @@ const DashboardHeader = ({
 	const { titleActions, rowActions, bottomActions, hasInlineActions } = placeHeaderActions(actions, hasActions, isDesktopOnly);
 	const hasBottomActions = bottomActions.length > 0;
 	// A module's pages are tabs under the title below the desktop width (the menu lists them on a desktop), except a
-	// page that is in the menu only. Such a page has no tab to mark, so there it shows its own title and, below the
-	// desktop width, a button back that names the module it goes to.
+	// page that is in the menu only: it has no tab to mark, so there it shows its own title, and the module in its
+	// breadcrumb leads back.
 	const tabPages = pages.filter((item) => !item.isMenuOnly);
 	const isMenuOnlyPage = !isDetail && page?.isMenuOnly === true;
 	const hasModuleTabs = tabs.length === 0 && !isDetail && !isMenuOnlyPage && tabPages.length > 1;
 	// Where the pages are tabs, the title is the module and the tab marks the page; on a desktop it is the page. The facts
 	// are about the page, so they show only where its title does.
 	const hasModuleTitle = hasModuleTabs && !title;
-	// The breadcrumb stands only above a detail: a module's own page says where you are with its title and the menu (below
-	// the desktop width with its tabs). The first page of a module is where the module itself opens, so on a detail under
-	// it the module's name already leads there and the page is not named twice ("Leden › Name Surname", not
-	// "Leden › Iedereen › Name Surname").
+	// The breadcrumb names the module and the page of a module with pages ("Geld › Declaraties"), and on a detail the
+	// detail after them; a module without pages (Cons, Apps) has none on its own page. The first page of a module is
+	// where the module itself opens, so on a detail under it the module's name already leads there and the page is not
+	// named twice ("Leden › Name Surname", not "Leden › Iedereen › Name Surname").
 	const crumbs: Crumb[] = [];
 	const detailName = crumb ?? title;
 
-	if (isDetail && module) {
+	if (module && (isDetail || page)) {
 		crumbs.push({
 			value: module.label,
 			url: module.url,
 		});
+	}
 
-		if (page && page !== pages[0]) {
-			crumbs.push({
-				value: page.label,
-				url: page.url,
-			});
-		}
+	if (page && (!isDetail || page !== pages[0])) {
+		crumbs.push({
+			value: page.label,
+			url: page.url,
+		});
+	}
 
-		if (parent) {
-			crumbs.push(parent);
-		}
+	if (isDetail && parent) {
+		crumbs.push(parent);
+	}
 
-		if (detailName) {
-			crumbs.push({ value: detailName });
-		}
+	if (isDetail && detailName) {
+		crumbs.push({ value: detailName });
 	}
 
 	// The last step is the page you are on, so it is not a link.
@@ -378,6 +389,7 @@ const DashboardHeader = ({
 	if (variant === 'breadcrumb') {
 		return (
 			<header className="dashboard-header">
+				<HeaderArt />
 				{trail.length > 0 && (
 					<HeaderTrail
 						items={trail}
@@ -404,19 +416,11 @@ const DashboardHeader = ({
 				titleActions.length > 0 && 'has-title-actions',
 			)}
 		>
+			<HeaderArt />
 			{trail.length > 0 && (
 				<HeaderTrail
 					items={trail}
 					backUrl={backUrl}
-				/>
-			)}
-			{isMenuOnlyPage && module && (
-				<Button
-					variant="outline"
-					icon="arrow-left"
-					value={module.label}
-					url={module.url}
-					className="is-hidden"
 				/>
 			)}
 
@@ -444,7 +448,7 @@ const DashboardHeader = ({
 					)}
 					<div className="dashboard-header-text">
 						<div className="dashboard-header-title">
-							<h1 className="title is-h2">
+							<h1 className="title is-headline">
 								{hasModuleTitle && (
 									<>
 										<span className="dashboard-header-page-title">{page?.label}</span>
@@ -478,7 +482,7 @@ const DashboardHeader = ({
 						{titleActions.map((action) => (
 							<Button
 								key={action.ariaLabel ?? action.value}
-								{...getButtonProps(action)}
+								{...getFilledButtonProps(action)}
 							/>
 						))}
 					</div>
@@ -489,7 +493,7 @@ const DashboardHeader = ({
 						{rowActions.map((action) => (
 							<Button
 								key={action.value}
-								{...getButtonProps(action)}
+								{...getFilledButtonProps(action)}
 								className={classNames(action.className, action.mobilePlace !== 'inline' && 'is-hidden')}
 							/>
 						))}
