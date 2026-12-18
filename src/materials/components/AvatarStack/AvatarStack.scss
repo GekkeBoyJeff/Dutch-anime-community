@@ -12,6 +12,21 @@
 				margin-inline-start: calc(-1 * #{spacing(s)});
 			}
 		}
+
+		.avatar-stack-more {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			min-inline-size: spacing(2xl);
+			block-size: spacing(2xl);
+			margin-inline-start: calc(-1 * #{spacing(s)});
+			padding-inline: spacing(s);
+			border-radius: $rounded-full;
+			background-color: $tag;
+			color: $color-secondary;
+			@include type(caption);
+			font-weight: $weight-semibold;
+		}
 	}
 
 	.avatar-stack-text {
