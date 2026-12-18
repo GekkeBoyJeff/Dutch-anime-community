@@ -36,7 +36,7 @@ export type PickedImage = {
 const LONGEST_SIDE = 2000;
 
 export const uploadImage = async (bucket: ImageBucket, file: File): Promise<string> => {
-	const storage = getSupabase().storage.from(bucket);
+	const storage = getSupabase().storage.from(bucket).throwOnError();
 	const image = await resizeImage(file, LONGEST_SIDE, LONGEST_SIDE);
 	const extension = image.name.split('.').pop()?.toLowerCase() ?? 'webp';
 	const path = `${crypto.randomUUID()}.${extension}`;
@@ -53,12 +53,14 @@ export const uploadImage = async (bucket: ImageBucket, file: File): Promise<stri
 		}
 	}
 
-	for (const upload of uploads) {
-		const { error } = await storage.upload(upload.path, upload.file, { contentType: upload.file.type });
-
-		if (error) {
-			throw error;
+	try {
+		for (const upload of uploads) {
+			await storage.upload(upload.path, upload.file, { contentType: upload.file.type });
 		}
+	} catch (error) {
+		// The caller never gets the path of an image that is only partly there, so it is taken out here.
+		await removeImage(bucket, path);
+		throw error;
 	}
 
 	return path;
@@ -74,8 +76,8 @@ export const storePickedImage = async (bucket: ImageBucket, picked: PickedImage 
 	return picked?.path ?? null;
 };
 
-// Removes an image with its widths, once no row points at it: the one a save replaced, or the one a failed save had
-// just uploaded. Its error is not checked: no row points at the file, and a file left in Storage is shown nowhere, so
+// Removes an image with its widths, once no row points at it: the one a save replaced, the one a failed save had just
+// uploaded, or the part of one that did go up before its upload failed. Its error is not checked: no row points at the file, and a file left in Storage is shown nowhere, so
 // saying the save or the removal failed would be wrong.
 export const removeImage = async (bucket: ImageBucket, path: string): Promise<void> => {
 	await getSupabase().storage.from(bucket).remove(getImagePaths(path));

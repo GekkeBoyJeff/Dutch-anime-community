@@ -489,8 +489,14 @@ const storePhoto = async (photo: PickedImage | undefined, isCopy: boolean): Prom
 			})),
 		];
 
-		for (const copy of copies) {
-			await bucket.copy(copy.from, copy.to);
+		try {
+			for (const copy of copies) {
+				await bucket.copy(copy.from, copy.to);
+			}
+		} catch (error) {
+			// No event ever points at a copy that is only partly there.
+			await removeImage(EVENT_PHOTO_BUCKET, path);
+			throw error;
 		}
 
 		return path;
