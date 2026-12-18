@@ -13,7 +13,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import type { MailOrganisation } from '@/data/cons/contacts';
-import { useDeleteConversation, useMailFrame, useMarkMailRead, useSendNewMail } from '@/data/messages/mail';
+import { useDeleteConversation, useMailFrame, useMarkMailRead } from '@/data/messages/mail';
 import type { MailConversation, MailFrame } from '@/data/messages/mail';
 import { useChangeMessage } from '@/data/messages/messages';
 import type { MessageChange } from '@/data/messages/messages';
@@ -39,7 +39,6 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildFilterMenuHeaderAction } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
-import type { MessageDraft } from '@/materials/dashboard/messages/MessageComposer/MessageComposer';
 import { buildConversationActions } from '@/materials/dashboard/messages/MessageConversation/MessageConversation';
 import MessageInbox from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
 import type { InboxArchive } from '@/materials/dashboard/messages/MessageInbox/MessageInbox';
@@ -370,7 +369,6 @@ const MailPage = () => {
 	// that.
 	const [newMailTo, setNewMailTo] = useState<AddressChoice[]>();
 	const isNewMailOpen = searchParams.has(NEW_MAIL_PARAM) && canWriteMail;
-	const sendNewMail = useSendNewMail();
 
 	// Opens the new mail in the address, so the back button closes it; a mail already started keeps what was written.
 	const handleOpenNewMail = (to: AddressChoice[]) => {
@@ -378,7 +376,7 @@ const MailPage = () => {
 		router.push(NEW_MAIL_URL);
 	};
 
-	// Thrown away (after "Mail weggooien?") or sent: the new mail is gone, and the address goes back to the list.
+	// Thrown away (after "Mail weggooien?"): the new mail is gone, and the address goes back to the list.
 	const handleCloseNewMail = () => {
 		setNewMailTo(undefined);
 		router.replace(MAIL_URL);
@@ -487,19 +485,8 @@ const MailPage = () => {
 		},
 	});
 
-	// The new mail is sent from the mailbox chosen in it, which "Versturen" waits for; once stored, its conversation
-	// opens in its place.
-	const handleSendNewMail = async (draft: MessageDraft) => {
-		if (draft.mailboxId === undefined) {
-			throw new Error('A new mail goes from a mailbox.');
-		}
-
-		const conversationId = await sendNewMail.mutateAsync({
-			mailboxId: draft.mailboxId,
-			ownMemberId: own.id,
-			draft,
-		});
-
+	// Once the new mail is stored, the conversation it started opens in its place.
+	const handleNewMailSent = (conversationId: number) => {
 		setNewMailTo(undefined);
 		router.replace(`${MAIL_URL}?id=${conversationId}`);
 	};
@@ -629,7 +616,7 @@ const MailPage = () => {
 								to: newMailTo ?? [],
 								mailboxes: data.ownMailboxes,
 								addressSections: data.addressSections,
-								onSend: handleSendNewMail,
+								onSent: handleNewMailSent,
 								onClose: handleCloseNewMail,
 							} : undefined}
 						/>
