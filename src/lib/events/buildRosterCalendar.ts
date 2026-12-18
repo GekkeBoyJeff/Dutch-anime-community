@@ -5,7 +5,7 @@
 
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition } from '@/data/events/conEdition';
 import { getConDayHours, getConDayMoment } from '@/lib/events/calculateConDay';
-import { buildStaffDay, countShortBy, findLateArrival, findLateInBlock, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
+import { buildStaffDay, countShortBy, findLateArrival, findLateInBlock, findOpenAsk, getStaffFace, isRosterHidden } from '@/lib/events/calculateRoster';
 import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/members/getFirstName';
@@ -125,8 +125,14 @@ const findStretchRequest = (edition: LoadedConEdition, staffId: number, startsAt
 	request.staff_id === staffId && new Date(request.starts_at) < endsAt && new Date(request.ends_at) > startsAt
 ));
 
+// Whether someone is new in a block: planned in during this visit, or the one who said yes when the staff was asked.
+const isNewInBlock = (edition: LoadedConEdition, block: ConEditionBlock, staffId: number, options: RosterCalendarOptions): boolean => (
+	options.newEntries?.has(`${block.id}:${staffId}`) === true
+	|| edition.shiftAsks.some((ask) => ask.blockId === block.id && ask.filledBy === staffId)
+);
+
 // One person's stretch of blocks: their first name ("Jij" for the viewer) and its times, dark for the viewer, green when
-// a block of it was planned in during this visit ("langer" when it made the stretch longer), yellow when they asked to
+// a block of it is new (isNewInBlock; "langer" when it made the stretch longer), yellow when they asked to
 // get out, faded once it is over. Someone who comes later stands in it from then, with the time before hatched.
 const buildPersonItem = (
 	edition: LoadedConEdition,
@@ -137,7 +143,7 @@ const buildPersonItem = (
 ): DayCalendarItem => {
 	const request = findStretchRequest(edition, person.id, stretch.startsAt, stretch.endsAt);
 	const stretchBlocks = blocks.filter((block) => block.startsAt >= stretch.startsAt && block.endsAt <= stretch.endsAt);
-	const newCount = stretchBlocks.filter((block) => options.newEntries?.has(`${block.id}:${person.id}`)).length;
+	const newCount = stretchBlocks.filter((block) => isNewInBlock(edition, block, person.id, options)).length;
 	const late = findLateArrival(edition, person.id, stretch.startsAt);
 	const span = late ? `rond ${formatTimeSpan(late.arrivesAt, stretch.endsAt)}` : formatTimeSpan(stretch.startsAt, stretch.endsAt);
 	const item: DayCalendarItem = {
@@ -179,6 +185,9 @@ const OPEN_PLACE_TITLES: Partial<Record<LoadedConEdition['phase'], string>> = {
 	dealing: 'Nog leeg',
 };
 
+// What an open place says while the staff is asked to fill it.
+const ASKED_TEXT = 'Gevraagd · wacht op ja';
+
 // Everyone's stretches that day, longest first where they start together and the viewer first among equals, then an
 // open place in every block that is short, so the people keep the first lanes.
 const buildPeopleItems = (edition: LoadedConEdition, day: ConEditionDay, options: RosterCalendarOptions): DayCalendarItem[] => {
@@ -212,13 +221,17 @@ const buildPeopleItems = (edition: LoadedConEdition, day: ConEditionDay, options
 			return [];
 		}
 
+		const isAsked = findOpenAsk(edition, block) !== undefined;
+		const text = shortBy > 0 ? `Nog ${shortBy} nodig` : 'Mag nog iemand bij';
+		const look = shortBy > 0 ? 'open' : 'free';
+
 		return [{
 			id: `open-${block.id}`,
 			startsAt: block.startsAt,
 			endsAt: block.endsAt,
 			title: OPEN_PLACE_TITLES[edition.phase] ?? 'Open plek',
-			text: shortBy > 0 ? `Nog ${shortBy} nodig` : 'Mag nog iemand bij',
-			look: shortBy > 0 ? 'open' : 'free',
+			text: isAsked ? ASKED_TEXT : text,
+			look: isAsked ? 'asked' : look,
 			isSelected: options.selected?.blockId === block.id,
 			onClick: options.onOpenBlock ? () => options.onOpenBlock?.(block) : undefined,
 		}];
@@ -305,7 +318,10 @@ const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, optio
 	} else if (ownRequest && isMine && options.contactName) {
 		item.look = 'asked';
 		item.text = `Je vraag ligt bij ${options.contactName}`;
-	} else if (edition.ownPlannedBlockIds.has(block.id) || blockStaff.some((person) => options.newEntries?.has(`${block.id}:${person.id}`))) {
+	} else if (findOpenAsk(edition, block)) {
+		item.look = 'asked';
+		item.text = ASKED_TEXT;
+	} else if (edition.ownPlannedBlockIds.has(block.id) || blockStaff.some((person) => isNewInBlock(edition, block, person.id, options))) {
 		item.look = 'new';
 		item.title = `${item.title} · nieuw`;
 	} else if (shortBy > 0 && !isMine) {

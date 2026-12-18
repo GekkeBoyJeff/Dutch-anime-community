@@ -1,4 +1,5 @@
-// ConDay is "Start" on a con day, under the greeting: for someone on the con's staff their shift with who stands with
+// ConDay is "Start" on a con day, under the greeting: for someone on the con's staff first whether they can fill an open
+// place when the event team asks, then their shift with who stands with
 // them, then the day as a calendar; once their day is done, the shift that is over and the next one, and while the event
 // team has not sent the roster only that. The event team sees what to arrange today, then the day.
 
@@ -30,6 +31,7 @@ import ConPracticalRow from '@/materials/dashboard/events/ConPracticalRow/ConPra
 import ConTaskList from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import LateDialog from '@/materials/dashboard/start/LateDialog/LateDialog';
+import ShiftAskCard from '@/materials/dashboard/start/ShiftAskCard/ShiftAskCard';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
 const MINUTE = 60 * 1000;
@@ -390,6 +392,23 @@ const DayCard = ({
 	</Card>
 );
 
+// The asks that still want something of the viewer, with their block and day: a question they have not answered, until
+// the block starts, or that someone else was first, until they have seen it.
+const findOwnAsks = (edition: LoadedConEdition, now: Date) => edition.shiftAsks.flatMap((ask) => {
+	const day = edition.days.find((item) => item.blocks.some((block) => block.id === ask.blockId));
+	const block = day?.blocks.find((item) => item.id === ask.blockId);
+	const answer = ask.answers.find((item) => item.staffId === edition.ownStaffId);
+	const isWaiting = answer !== undefined && answer.canHelp === undefined && !answer.isRead;
+
+	return day && block && isWaiting && block.startsAt > now && ask.filledBy !== edition.ownStaffId
+		? [{
+			ask,
+			block,
+			day,
+		}]
+		: [];
+});
+
 export type ConDayProps = {
 	// The con of today, which the viewer is on the staff of.
 	edition: LoadedConEdition;
@@ -418,6 +437,7 @@ const ConDay = ({
 	const shownDay = isDone && tomorrow ? tomorrow : today;
 	// The staff has no roster to see until the event team sends the one it deals out.
 	const hasRoster = canEditEvents || !isRosterHidden(edition.settings);
+	const ownAsks = findOwnAsks(edition, now);
 	const tasks = canEditEvents ? findConTasks(edition, isPhone) : [];
 	let dayTitle = 'Vandaag';
 
@@ -427,6 +447,20 @@ const ConDay = ({
 
 	return (
 		<Columns className="con-day">
+			{ownAsks.map(({ ask, block, day }) => (
+				<Column
+					key={ask.id}
+					span={12}
+				>
+					<ShiftAskCard
+						edition={edition}
+						ask={ask}
+						block={block}
+						day={day}
+					/>
+				</Column>
+			))}
+
 			{isDone && (
 				<Column span={12}>
 					<DoneShiftCard

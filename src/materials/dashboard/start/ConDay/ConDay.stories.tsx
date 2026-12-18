@@ -1,6 +1,7 @@
 // Storybook stories for ConDay: "Start" on a con day for someone on the staff whose shift is on now, with their shift
 // and today as a calendar (Default); half an hour before it starts, with "Ik ben later" (BeforeShift), and once they said
-// so (Later), which the event team sees too (EventTeamLater); the same at a con that is an edition of a convention, with "Goed om te weten" under
+// so (Later), which the event team sees too (EventTeamLater); asked to
+// fill an open place (Asked); the same at a con that is an edition of a convention, with "Goed om te weten" under
 // the shift (AtConvention); the same day for the event team, with what to arrange and the day (EventTeam); the end of the
 // viewer's day, with their shift that is over and what goes home (DayDone); and a con whose event team has not sent the
 // roster it deals out, so there is no day to see (RosterNotSent). The con day is today, so the times are counted from
@@ -8,7 +9,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { ConEditionDay, LoadedConEdition } from '@/data/events/conEdition';
+import type { ConEditionDay, LoadedConEdition, ShiftAsk } from '@/data/events/conEdition';
 import type { LoadedEvent } from '@/data/events/events';
 import type { OwnShift } from '@/lib/events/calculateRoster';
 import { getDutchDay, getDutchTime } from '@/lib/formatDates';
@@ -108,6 +109,21 @@ export const OWN_SHIFT: OwnShift = {
 	endsAt: new Date(HOUR_NOW + HOUR),
 };
 
+// The event team asks three people whether they can stand in the last block of today, which is a person short.
+export const STAY_ASK: ShiftAsk = {
+	id: 81,
+	blockId: 303,
+	askedBy: 1,
+	askedAt: new Date(HOUR_NOW),
+	askedCount: 3,
+	answers: [
+		{
+			staffId: 11,
+			isRead: false,
+		},
+	],
+};
+
 // The same day with the viewer only in the block that is over: their day is done.
 const DONE_DAY: ConEditionDay = {
 	...TODAY_DAY,
@@ -178,6 +194,7 @@ export const CON_TODAY: LoadedConEdition = {
 	canCome: new Map(),
 	dayParts: new Map(),
 	lateArrivals: [],
+	shiftAsks: [],
 	passedNotes: new Map(),
 	withdrawals: [],
 	ownAnswers: [],
@@ -216,7 +233,7 @@ const meta: Meta<typeof ConDay> = {
 	title: 'Dashboard/Start/ConDay',
 	component: ConDay,
 	// The con, its day and the viewer's shift are shared data, not stories: the other stories of Start show the same con.
-	excludeStories: ['CON_EVENT', 'TODAY_DAY', 'OWN_SHIFT', 'CON_TODAY'],
+	excludeStories: ['CON_EVENT', 'TODAY_DAY', 'OWN_SHIFT', 'CON_TODAY', 'STAY_ASK'],
 	parameters: {
 		layout: 'padded',
 		// "Mee naar huis" saves a tick by itself, so it needs the dashboard's query cache.
@@ -297,6 +314,15 @@ export const EventTeamLater: Story = {
 	args: {
 		edition: LATE_CON,
 		canEditEvents: true,
+	},
+};
+
+export const Asked: Story = {
+	args: {
+		edition: {
+			...CON_TODAY,
+			shiftAsks: [STAY_ASK],
+		},
 	},
 };
 

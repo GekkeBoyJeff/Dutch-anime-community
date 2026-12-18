@@ -3,7 +3,7 @@
 // Why: the con's page, "Mijn blokken" and Start all count the roster the same way.
 // Use: const gaps = findRosterGaps(edition);
 
-import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionStaff, LateArrival, LoadedConEdition } from '@/data/events/conEdition';
+import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionStaff, LateArrival, LoadedConEdition, ShiftAsk } from '@/data/events/conEdition';
 import { getConDayMoment } from '@/lib/events/calculateConDay';
 import { formatTimeOfDay, formatTimeSpan } from '@/lib/formatDates';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
@@ -157,6 +157,23 @@ export const buildStaffDay = (edition: LoadedConEdition, staffId: number, day: C
 export const findLateArrival = (edition: LoadedConEdition, staffId: number, shiftStartsAt: Date): LateArrival | undefined => (
 	edition.lateArrivals.find((late) => late.staffId === staffId && late.shiftStartsAt.getTime() === shiftStartsAt.getTime())
 );
+
+// The ask to the staff about a block that still waits for a yes. None once it is filled or the block has started.
+export const findOpenAsk = (edition: LoadedConEdition, block: ConEditionBlock): ShiftAsk | undefined => (
+	block.hasStarted ? undefined : edition.shiftAsks.find((ask) => ask.blockId === block.id && ask.filledAt === undefined)
+);
+
+// What a block does to someone's day: it makes their shift longer, starts it earlier, or stands on its own. The
+// database words its notifications by the same three (private.describe_shift_change).
+export const getShiftChange = (staffId: number, day: ConEditionDay, block: ConEditionBlock): 'longer' | 'earlier' | 'apart' => {
+	const own = day.blocks.filter((item) => item.staffIds.includes(staffId));
+
+	if (own.some((item) => item.endsAt.getTime() === block.startsAt.getTime())) {
+		return 'longer';
+	}
+
+	return own.some((item) => item.startsAt.getTime() === block.endsAt.getTime()) ? 'earlier' : 'apart';
+};
 
 // Who is not there yet when a block starts, with from when they are: "Name rond 12:30" in the roster per block. Someone
 // later than an hour into a long shift can miss the start of more than one block.

@@ -2390,6 +2390,97 @@ export type Database = {
           },
         ]
       }
+      shift_ask_answers: {
+        Row: {
+          answered_at: string | null
+          ask_id: number
+          can_help: boolean | null
+          read_at: string | null
+          staff_id: number
+        }
+        Insert: {
+          answered_at?: string | null
+          ask_id: number
+          can_help?: boolean | null
+          read_at?: string | null
+          staff_id: number
+        }
+        Update: {
+          answered_at?: string | null
+          ask_id?: number
+          can_help?: boolean | null
+          read_at?: string | null
+          staff_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_ask_answers_ask_id_fkey"
+            columns: ["ask_id"]
+            isOneToOne: false
+            referencedRelation: "shift_asks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_ask_answers_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_asks: {
+        Row: {
+          asked_at: string
+          asked_by: number | null
+          asked_count: number
+          block_id: number
+          filled_at: string | null
+          filled_by: number | null
+          id: number
+        }
+        Insert: {
+          asked_at?: string
+          asked_by?: number | null
+          asked_count: number
+          block_id: number
+          filled_at?: string | null
+          filled_by?: number | null
+          id?: never
+        }
+        Update: {
+          asked_at?: string
+          asked_by?: number | null
+          asked_count?: number
+          block_id?: number
+          filled_at?: string | null
+          filled_by?: number | null
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_asks_asked_by_fkey"
+            columns: ["asked_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_asks_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_asks_filled_by_fkey"
+            columns: ["filled_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       signups: {
         Row: {
           created_at: string
@@ -2773,6 +2864,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      answer_ask: {
+        Args: { can_help: boolean; target_ask: number }
+        Returns: boolean
+      }
       approve_expense_claim: {
         Args: { target_claim: number }
         Returns: undefined
@@ -2780,6 +2875,10 @@ export type Database = {
       approve_page_version: {
         Args: { seen_at?: string; target_version: number }
         Returns: undefined
+      }
+      ask_staff: {
+        Args: { target_block: number; target_staff: number[] }
+        Returns: number
       }
       assign_to_block: {
         Args: { target_block: number; target_staff: number[] }

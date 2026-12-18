@@ -6,6 +6,7 @@
 
 import { useState } from 'react';
 
+import { useAskStaff } from '@/data/events/conDay';
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition, RosterPhase } from '@/data/events/conEdition';
 import { useAssignToBlock, useDecideWithdrawal, useFixRoster, useRemindStaff, useRemoveFromBlock, useReopenRoster, useSendRoster } from '@/data/events/roster';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -33,6 +34,7 @@ import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import BlockPanel from '@/materials/dashboard/events/BlockPanel/BlockPanel';
+import type { BlockPanelWay } from '@/materials/dashboard/events/BlockPanel/BlockPanel';
 import RosterNotice from '@/materials/dashboard/events/RosterNotice/RosterNotice';
 import RosterPanel from '@/materials/dashboard/events/RosterPanel/RosterPanel';
 import Quote from '@/materials/dashboard/Quote/Quote';
@@ -583,6 +585,7 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const decideWithdrawal = useDecideWithdrawal();
 	const assignToBlock = useAssignToBlock();
+	const askStaff = useAskStaff();
 	const removeFromBlock = useRemoveFromBlock();
 	const fixRoster = useFixRoster();
 	const reopenRoster = useReopenRoster();
@@ -598,6 +601,9 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 		return requestDayIndex >= 0 ? requestDayIndex : findStartDayIndex(days);
 	});
 	const [chosenIds, setChosenIds] = useState<string[]>([]);
+	// On a con day the panel of a block first asks who can, and puts someone in itself when the event team wants to.
+	const canAsk = phase === 'on_the_day';
+	const [way, setWay] = useState<BlockPanelWay>(canAsk ? 'ask' : 'plan');
 	const [newEntries, setNewEntries] = useState<Set<string>>(new Set());
 	const [isReopenOpen, setIsReopenOpen] = useState(false);
 	const [isSendOpen, setIsSendOpen] = useState(false);
@@ -655,6 +661,22 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 		}, {
 			onSuccess: () => {
 				setNewEntries((current) => new Set([...current, ...people.map((person) => `${block.id}:${person.id}`)]));
+				setSelection(undefined);
+				setChosenIds([]);
+			},
+		});
+	};
+
+	const handleAsk = (people: ConEditionStaff[]) => {
+		if (!block) {
+			return;
+		}
+
+		askStaff.mutate({
+			block,
+			people,
+		}, {
+			onSuccess: () => {
 				setSelection(undefined);
 				setChosenIds([]);
 			},
@@ -728,10 +750,17 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 									edition={edition}
 									block={block}
 									day={blockDay}
+									way={way}
 									chosenIds={chosenIds}
-									isPending={assignToBlock.isPending}
+									isPending={assignToBlock.isPending || askStaff.isPending}
 									onChosenIdsChange={setChosenIds}
-									onAssign={handleAssign}
+									onConfirm={way === 'ask' ? handleAsk : handleAssign}
+									onWayChange={canAsk
+										? (nextWay) => {
+											setWay(nextWay);
+											setChosenIds([]);
+										}
+										: undefined}
 									onRemove={isRosterHidden(settings)
 										? (person) => removeFromBlock.mutate({
 											block,

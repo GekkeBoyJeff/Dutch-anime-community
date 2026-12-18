@@ -154,6 +154,7 @@ import '@/materials/dashboard/start/NextShiftCard/NextShiftCard.scss';
 import '@/materials/dashboard/start/TodoCard/TodoCard.scss';
 import '@/materials/dashboard/start/LeadersStart/LeadersStart.scss';
 import '@/materials/dashboard/start/ConDay/ConDay.scss';
+import '@/materials/dashboard/start/ShiftAskCard/ShiftAskCard.scss';
 import '@/materials/dashboard/start/ConDayNumbers/ConDayNumbers.scss';
 import '@/materials/dashboard/start/PlannedEvents/PlannedEvents.scss';
 import '@/materials/dashboard/start/StartPage/StartPage.scss';

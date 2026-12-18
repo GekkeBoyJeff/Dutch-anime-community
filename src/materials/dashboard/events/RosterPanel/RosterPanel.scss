@@ -17,10 +17,12 @@
 
 	.roster-panel-actions {
 		display: flex;
+		flex-wrap: wrap;
 		gap: spacing(s);
 
 		.button {
-			flex: 1;
+			flex: 1 1 auto;
+			inline-size: auto;
 		}
 	}
 }

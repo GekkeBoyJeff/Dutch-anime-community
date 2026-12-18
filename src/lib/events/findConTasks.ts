@@ -6,7 +6,7 @@
 
 import type { LoadedConEdition } from '@/data/events/conEdition';
 import { buildEventPageUrl, buildPackingUrl } from '@/lib/events/buildEventUrls';
-import { buildStaffDay, countShortBy, findRosterGaps } from '@/lib/events/calculateRoster';
+import { buildStaffDay, countShortBy, findOpenAsk, findRosterGaps } from '@/lib/events/calculateRoster';
 import { countDaysAgo, formatDate, formatTimeSpan, formatWeekday } from '@/lib/formatDates';
 import type { ConTask } from '@/materials/dashboard/events/ConTaskList/ConTaskList';
 
@@ -69,7 +69,11 @@ export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): ConTa
 		tasks.push({
 			key: `gap-${block.id}`,
 			title: 'Gat in het rooster',
-			sub: `${day ? formatWeekday(day) : ''} ${formatTimeSpan(block.startsAt, block.endsAt)} · ${shortBy} tekort`,
+			sub: [
+				`${day ? formatWeekday(day) : ''} ${formatTimeSpan(block.startsAt, block.endsAt)}`,
+				`${shortBy} tekort`,
+				findOpenAsk(edition, block) && 'gevraagd, wacht op ja',
+			].filter(Boolean).join(' · '),
 			url: buildEventPageUrl(eventId, 'rooster'),
 			count: shortBy,
 		});
