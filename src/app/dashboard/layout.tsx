@@ -2,10 +2,10 @@
 
 // DashboardLayout holds every page of the dashboard, at /dashboard/…: it loads who you are and what you may open, sends
 // you to sign in without a session, and puts the page in the dashboard's frame (DashboardShell), with the search (⌘K),
-// the bell's notifications (for a member their own card instead) and the transition from one page to the next
-// (usePageTransition). As a Next.js layout it stays on screen while you move between dashboard pages, so your access
-// is loaded only once. It opens with the data it showed last time on this device (src/data/dashboardCache.ts) and
-// loads it again behind it.
+// the bell's notifications (for a member their own card instead), the transition from one page to the next
+// (usePageTransition) and the question before a page with unsaved changes is left (useLeaveGuard). As a Next.js layout
+// it stays on screen while you move between dashboard pages, so your access is loaded only once. It opens with the data
+// it showed last time on this device (src/data/dashboardCache.ts) and loads it again behind it.
 
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/materials/dashboard/dashboardStyles';
@@ -29,6 +29,8 @@ import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { LeaveGuardContext, useCreateLeaveGuard } from '@/hooks/useLeaveGuard';
+import type { LeaveGuard } from '@/hooks/useLeaveGuard';
 import { PagePrefetchContext } from '@/hooks/usePagePrefetch';
 import { PageTransitionContext, useCreatePageTransition } from '@/hooks/usePageTransition';
 import type { StartPageTransition } from '@/hooks/usePageTransition';
@@ -289,25 +291,31 @@ type DashboardProvidersProps = {
 	dashboard: DashboardValue;
 	// Fetches the data of a page ahead (usePagePrefetch).
 	prefetchPage: (url: string) => void;
-	// Opens a page with the page transition (usePageTransition).
+	// Opens a page with the page transition (usePageTransition), or holds the move back while a page guards it.
 	startPageTransition: StartPageTransition;
+	// The guard a page with unsaved changes turns on (useLeaveGuard).
+	leaveGuard: LeaveGuard;
 	// The page, with the frame and the toasts around it.
 	children: ReactNode;
 };
 
-// Hands every page the dashboard (useDashboard), the way to fetch a page's data ahead (usePagePrefetch) and the page
-// transition (usePageTransition), around a page in the frame and around a tool that fills the screen alike.
+// Hands every page the dashboard (useDashboard), the way to fetch a page's data ahead (usePagePrefetch), the page
+// transition (usePageTransition) and the leave guard (useLeaveGuard), around a page in the frame and around a tool that
+// fills the screen alike.
 const DashboardProviders = ({
 	dashboard,
 	prefetchPage,
 	startPageTransition,
+	leaveGuard,
 	children,
 }: DashboardProvidersProps) => {
 	return (
 		<DashboardContext.Provider value={dashboard}>
 			<PagePrefetchContext.Provider value={prefetchPage}>
 				<PageTransitionContext.Provider value={startPageTransition}>
-					{children}
+					<LeaveGuardContext.Provider value={leaveGuard}>
+						{children}
+					</LeaveGuardContext.Provider>
 				</PageTransitionContext.Provider>
 			</PagePrefetchContext.Provider>
 		</DashboardContext.Provider>
@@ -362,6 +370,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	});
 	const prefetchPage = useCreatePagePrefetch(readyMap, readyOwn);
 	const { startPageTransition, finishPageUpdate } = useCreatePageTransition(readyMap);
+	const leaveGuard = useCreateLeaveGuard(startPageTransition);
 
 	useSessionCheck(loaded.data);
 	// A tool that fills the screen has no menu to open a module from, so nothing is fetched ahead while it is open.
@@ -396,7 +405,8 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 			<DashboardProviders
 				dashboard={dashboard}
 				prefetchPage={prefetchPage}
-				startPageTransition={startPageTransition}
+				startPageTransition={leaveGuard.startPageTransition}
+				leaveGuard={leaveGuard.guard}
 			>
 				{children}
 				<Notification />
@@ -410,7 +420,8 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 		<DashboardProviders
 			dashboard={dashboard}
 			prefetchPage={prefetchPage}
-			startPageTransition={startPageTransition}
+			startPageTransition={leaveGuard.startPageTransition}
+			leaveGuard={leaveGuard.guard}
 		>
 			<ButtonDefaultsContext.Provider value={DASHBOARD_BUTTONS}>
 				<DashboardShell
