@@ -37,7 +37,7 @@ export type MessageRow = {
 export type MessageListProps = {
 	// The messages, newest first.
 	items: MessageRow[];
-	// The message open beside the list (or, on a phone and a tablet, instead of it). Defaults to none.
+	// The message open beside the list, whose row is marked. Defaults to none: no row is marked.
 	selectedId?: number;
 	// The page the list is on. A row links to it with ?id=, because the site is a static export: there is no page per
 	// message.
