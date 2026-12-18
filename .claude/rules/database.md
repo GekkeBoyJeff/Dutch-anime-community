@@ -43,6 +43,9 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
   helper layers around the client.
 - One migration per change, named after what it does (`20261201000000_create_events.sql`), with a header comment that
   says what it changes and why. Database types come from `npm run db:types`, never a hand-written copy.
+- **How the database is now** stands in `supabase/database/`: a file per table, function and type, `storage.sql` for who may do
+  what with the files, `jobs.sql` for what runs by itself. Read there, not in the migrations. `npm run db:files` makes it after
+  a migration; it is never edited by hand.
 
 ## Tests
 
