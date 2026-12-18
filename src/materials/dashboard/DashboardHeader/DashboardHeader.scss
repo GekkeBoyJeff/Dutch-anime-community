@@ -1,11 +1,64 @@
 .dashboard-header {
+	position: relative;
+	isolation: isolate;
 	display: flex;
 	flex-direction: column;
-	gap: spacing(m);
+	gap: spacing(l);
+	padding: spacing(s) spacing(l) 0;
+	overflow-wrap: anywhere;
+
+	@include bp(tablet) {
+		padding-inline: 0;
+	}
+
+	@include bp(desktop) {
+		padding-block-start: spacing(2xl);
+	}
 
 	@include bp(desktop, true) {
 		&.is-hidden {
 			display: none;
+		}
+	}
+
+	.dashboard-header-art {
+		position: absolute;
+		inset: 0 0 calc(-1 * var(--dashboard-header-art-reach, 0px));
+		z-index: -1;
+		overflow: hidden;
+		pointer-events: none;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			@include dot-grid($metal-gold-text-on-light);
+			opacity: 0.26;
+			mask-image: radial-gradient(90% 60% at 80% 20%, $color, transparent 70%);
+
+			@include bp(tablet) {
+				mask-image: radial-gradient(55% 75% at 88% 8%, $color, transparent 70%);
+			}
+		}
+
+		> .media {
+			position: absolute;
+			inset-block-start: calc(-1 * #{spacing(4xl)});
+			inset-inline-end: calc(-1 * #{spacing(4xl)});
+			inline-size: 17.5rem;
+			opacity: 0.07;
+
+			@include bp(tablet) {
+				inset-block-start: calc(-1 * #{spacing(3xl)});
+				inset-inline-end: calc(-1 * #{spacing(3xl)});
+				inline-size: 20rem;
+			}
+
+			@include bp(desktop) {
+				inset-block-start: calc(-1 * #{spacing(4xl)});
+				inset-inline-end: calc(-1 * #{spacing(2xl)});
+				inline-size: 26.25rem;
+			}
 		}
 	}
 
@@ -18,14 +71,12 @@
 		@include bp(desktop) {
 			grid-column: 1 / -1;
 		}
-	}
 
-	> .button {
-		align-self: flex-start;
+		> .button {
+			--button-icon-only-size: #{spacing(3xl)};
 
-		@include bp(desktop) {
-			&.is-hidden {
-				display: none;
+			@include bp(tablet) {
+				--button-icon-only-size: #{$tap-target};
 			}
 		}
 	}
@@ -88,7 +139,8 @@
 					--meta-icon-color: #{$color-tertiary};
 
 					row-gap: spacing(xs);
-					margin-block-start: spacing(s);
+					margin-block-start: spacing(m);
+					@include type(body);
 				}
 			}
 		}
@@ -114,9 +166,7 @@
 			}
 
 			@include bp(tablet) {
-				align-self: center;
 				align-items: center;
-				block-size: 0;
 			}
 
 			@include bp(desktop, true) {
@@ -141,7 +191,11 @@
 	}
 
 	> .tabs {
-		margin-block-start: spacing(s);
+		margin-block-end: calc(-1 * var(--dashboard-shell-gap, 0px));
+
+		@include bp(tablet) {
+			margin-block-start: spacing(s);
+		}
 
 		@include bp(desktop) {
 			grid-column: 1 / -1;
@@ -212,61 +266,8 @@
 	}
 
 	&.is-hero {
-		position: relative;
-		isolation: isolate;
 		align-items: flex-start;
 		gap: 0;
-		padding: spacing(s) spacing(l) 0;
-		overflow-wrap: anywhere;
-
-		@include bp(tablet) {
-			padding-inline: 0;
-		}
-
-		@include bp(desktop) {
-			padding-block-start: spacing(2xl);
-		}
-
-		.dashboard-header-art {
-			position: absolute;
-			inset: 0 0 calc(-1 * var(--dashboard-header-art-reach, 0px));
-			z-index: -1;
-			overflow: hidden;
-			pointer-events: none;
-
-			&::before {
-				content: '';
-				position: absolute;
-				inset: 0;
-				@include dot-grid($metal-gold-text-on-light);
-				opacity: 0.26;
-				mask-image: radial-gradient(90% 60% at 80% 20%, $color, transparent 70%);
-
-				@include bp(tablet) {
-					mask-image: radial-gradient(55% 75% at 88% 8%, $color, transparent 70%);
-				}
-			}
-
-			> .media {
-				position: absolute;
-				inset-block-start: calc(-1 * #{spacing(4xl)});
-				inset-inline-end: calc(-1 * #{spacing(4xl)});
-				inline-size: 17.5rem;
-				opacity: 0.07;
-
-				@include bp(tablet) {
-					inset-block-start: calc(-1 * #{spacing(3xl)});
-					inset-inline-end: calc(-1 * #{spacing(3xl)});
-					inline-size: 20rem;
-				}
-
-				@include bp(desktop) {
-					inset-block-start: calc(-1 * #{spacing(4xl)});
-					inset-inline-end: calc(-1 * #{spacing(2xl)});
-					inline-size: 26.25rem;
-				}
-			}
-		}
 
 		.dashboard-header-facts {
 			margin-block-start: spacing(s);
