@@ -79,6 +79,7 @@ import '@/materials/components/AvatarStack/AvatarStack.scss';
 import '@/materials/components/Card/Card.scss';
 import '@/materials/components/Chip/Chip.scss';
 import '@/modules/members/components/CardStage/CardStage.scss';
+import '@/materials/components/SplashStage/SplashStage.scss';
 import '@/modules/members/components/CardViewer/CardViewer.scss';
 import '@/materials/components/ChatMessage/ChatMessage.scss';
 import '@/materials/components/Chat/Chat.scss';

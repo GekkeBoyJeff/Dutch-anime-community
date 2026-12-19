@@ -26,6 +26,10 @@ html {
 	--group-gap: #{spacing(xl)};
 	--grid-gap: #{spacing(m)};
 	--card-padding: #{spacing(l)};
+	--dashboard-logo: 2.5rem;
+	--dashboard-bar-button: 3.6rem;
+	--dashboard-bar-logo-start: calc(#{page-margin(left)} + #{spacing(xs)});
+	--dashboard-bar-logo-top: calc(#{page-margin(top)} + #{spacing(s)} + (var(--dashboard-bar-button) - var(--dashboard-logo)) / 2);
 
 	@include bp(tablet) {
 		--page-margin: #{spacing(m)};

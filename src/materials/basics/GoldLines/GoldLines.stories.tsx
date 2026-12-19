@@ -1,6 +1,6 @@
 // Storybook stories for GoldLines: the large drawing that moves softly behind a member card (Default), the same with its
-// stars close to the card in four colours, for the stage of a card (Stage), and the small one that stands still behind a
-// photo drawn as a print (Print).
+// stars close to the card in four colours, for the stage of a card (Stage), the one around Amelia on the splash screen
+// (Splash), and the small one that stands still behind a photo drawn as a print (Print).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -29,6 +29,12 @@ export const Default: Story = {};
 export const Stage: Story = {
 	args: {
 		variant: 'stage',
+	},
+};
+
+export const Splash: Story = {
+	args: {
+		variant: 'splash',
 	},
 };
 

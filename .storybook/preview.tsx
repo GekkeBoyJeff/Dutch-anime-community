@@ -250,6 +250,7 @@ const withDashboardButtons: Decorator = (Story, context) => {
 // buttons (withDashboardButtons).
 // `dashboardPanel: true` puts the part in the dashboard's white panel (DashboardPanel), where a card draws no surface of
 // its own.
+// `installedApp: true` shows what only the installed app shows (SplashScreen), over an empty screen.
 // `stage: true` gives a drawing that stands behind something else (GoldLines) an empty place to stand in.
 const withSetting: Decorator = (Story, context) => {
 	if (context.parameters.fullScreenTool) {
@@ -265,6 +266,14 @@ const withSetting: Decorator = (Story, context) => {
 			<DashboardPanel>
 				<Story />
 			</DashboardPanel>
+		);
+	}
+
+	if (context.parameters.installedApp) {
+		return (
+			<div className="story-installed-app">
+				<Story />
+			</div>
 		);
 	}
 

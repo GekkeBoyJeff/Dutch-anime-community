@@ -5,7 +5,8 @@
 // the bell's notifications (for a member their own card instead), the transition from one page to the next
 // (usePageTransition) and the question before a page with unsaved changes is left (useLeaveGuard). As a Next.js layout
 // it stays on screen while you move between dashboard pages, so your access is loaded only once. It opens with the data
-// it showed last time on this device (src/data/dashboardCache.ts) and loads it again behind it.
+// it showed last time on this device (src/data/dashboardCache.ts) and loads it again behind it. The installed app opens it
+// under a splash screen (OpeningSplash).
 
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/design-system/dashboardStyles';
@@ -43,6 +44,7 @@ import Notification from '@/materials/components/Notification/Notification';
 import DashboardShell, { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import DashboardSearch from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
 import type { SearchResult } from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
+import OpeningSplash from '@/modules/dashboard/components/SplashScreen/OpeningSplash';
 import type { MenuCounts } from '@/modules/dashboard/data/menuCounts';
 import { getMenuCounts, menuCountQueries } from '@/modules/dashboard/data/menuCounts';
 import { searchResultsQuery } from '@/modules/dashboard/data/search';
@@ -491,9 +493,11 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 			persistOptions={DASHBOARD_CACHE_OPTIONS}
 			onSuccess={() => loadViewerAfterRestore(queryClient)}
 		>
-			<SignedInDashboard>
-				{children}
-			</SignedInDashboard>
+			<OpeningSplash>
+				<SignedInDashboard>
+					{children}
+				</SignedInDashboard>
+			</OpeningSplash>
 		</PersistQueryClientProvider>
 	);
 };

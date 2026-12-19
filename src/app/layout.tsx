@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 
 import { defaultFont } from '@/design-system/fonts';
 import { buildSiteUrl, SITE_NAME } from '@/lib/buildSiteUrl';
+import { STARTUP_IMAGES } from '@/lib/startupImages';
 
 import QueryCacheProvider from './QueryCacheProvider';
 
@@ -27,6 +28,11 @@ export const metadata: Metadata = {
 		icon: '/icon.svg',
 		// iOS ignores SVG icons for "Add to Home Screen", so it gets the PNG.
 		apple: '/icon-192.png',
+	},
+	// What an iPhone shows the moment the installed app opens, one picture per size of screen.
+	appleWebApp: {
+		title: 'DAC',
+		startupImage: STARTUP_IMAGES,
 	},
 };
 

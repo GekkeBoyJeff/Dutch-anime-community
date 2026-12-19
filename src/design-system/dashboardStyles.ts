@@ -83,6 +83,7 @@ import '@/modules/money/components/YearOverview/YearOverview.scss';
 import '@/modules/money/pages/ClaimsPage/ClaimsPage.scss';
 import '@/modules/money/pages/ClaimPage/ClaimPage.scss';
 import '@/modules/money/pages/IncomesPage/IncomesPage.scss';
+import '@/modules/dashboard/components/SplashScreen/SplashScreen.scss';
 import '@/modules/me/components/BadgeStamps/BadgeStamps.scss';
 import '@/modules/me/components/CardStepsLeft/CardStepsLeft.scss';
 import '@/modules/me/pages/FinishCardPage/FinishCardPage.scss';
