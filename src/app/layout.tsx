@@ -25,9 +25,9 @@ export const metadata: Metadata = {
 	},
 	description: 'De Nederlandse anime-community.',
 	icons: {
-		icon: '/icon.svg',
-		// iOS ignores SVG icons for "Add to Home Screen", so it gets the PNG.
-		apple: '/icon-192.png',
+		icon: '/icon-amelia.svg',
+		// iOS ignores SVG icons for "Add to Home Screen", so it gets a PNG, in the size an iPhone draws.
+		apple: '/icon-amelia-180.png',
 	},
 	// What an iPhone shows the moment the installed app opens, one picture per size of screen.
 	appleWebApp: {

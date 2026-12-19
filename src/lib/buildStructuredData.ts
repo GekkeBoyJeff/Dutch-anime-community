@@ -62,7 +62,7 @@ export const buildOrganization = (profileUrls: string[]): StructuredDataNode => 
 	name: SITE_NAME,
 	alternateName: SITE_SHORT_NAME,
 	url: buildSiteUrl('/'),
-	logo: buildSiteUrl('/icon-512.png'),
+	logo: buildSiteUrl('/icon-amelia-512.png'),
 	description: 'De Nederlandse anime-community: online avonden, meetups en samen naar de cons.',
 	sameAs: profileUrls,
 });
