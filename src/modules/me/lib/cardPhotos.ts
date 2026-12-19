@@ -1,0 +1,54 @@
+// What: every photo a member can pick for their card, in the order they choose from: their Discord photo, or Amelia in
+// one of four poses.
+// Why: the choice itself and "Jij › Overzicht" name each photo in the same words. The database gives the card its photo
+// (members.card_photo_url), so a new picture here is a migration too.
+// Use: CARD_PHOTOS.find((photo) => photo.value === ownCard.cardPhoto)?.label
+
+import type { Enums } from '@/types/database.types';
+
+export type CardPhoto = {
+	// The choice as the database stores it.
+	value: Enums<'card_photo'>;
+	// Its name on its own: "Amelia zwaait".
+	label: string;
+	// The word under its picture in the choice, where its group says whose picture it is: "Zwaait".
+	shortLabel: string;
+	// The name of the group that starts with it in the choice: "Amelia". Defaults to none: it stands in the group before it.
+	heading?: string;
+	// Its picture. Defaults to none: the member's own Discord photo, and Amelia's portrait, which every face without a
+	// photo shows.
+	src?: string;
+};
+
+export const CARD_PHOTOS: CardPhoto[] = [
+	{
+		value: 'discord',
+		label: 'Discord-foto',
+		shortLabel: 'Jij',
+		heading: 'Discord',
+	},
+	{
+		value: 'amelia_waving',
+		label: 'Amelia zwaait',
+		shortLabel: 'Zwaait',
+		heading: 'Amelia',
+		src: '/media/amelia-zwaait.webp',
+	},
+	{
+		value: 'amelia_hugging',
+		label: 'Amelia knuffelt',
+		shortLabel: 'Knuffel',
+		src: '/media/amelia-knuffel.webp',
+	},
+	{
+		value: 'amelia_peeking',
+		label: 'Amelia gluurt',
+		shortLabel: 'Gluurt',
+		src: '/media/amelia-gluurt.webp',
+	},
+	{
+		value: 'amelia',
+		label: 'Amelia',
+		shortLabel: 'Portret',
+	},
+];

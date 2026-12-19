@@ -21,13 +21,15 @@ export type OwnProfile = {
 export type OwnDetails = {
 	// The name their card shows: the display name, or the Discord name without one.
 	name: string;
+	// Their Discord photo, which they may pick for their card. Undefined without one.
+	discordPhotoUrl?: string;
 	profile: OwnProfile;
 };
 
 const loadOwnDetails = async (ownMemberId: number): Promise<OwnDetails> => {
 	const { data } = await getSupabase()
 		.from('members')
-		.select('discord_name, display_name, favourite_anime, card_photo, shows_in_who_goes, about')
+		.select('discord_name, discord_avatar_url, display_name, favourite_anime, card_photo, shows_in_who_goes, about')
 		// Filtered on the member's own id: with access to "Leden" the same select would return every member.
 		.eq('id', ownMemberId)
 		.single()
@@ -35,6 +37,7 @@ const loadOwnDetails = async (ownMemberId: number): Promise<OwnDetails> => {
 
 	return {
 		name: data.display_name ?? data.discord_name,
+		discordPhotoUrl: data.discord_avatar_url ?? undefined,
 		profile: {
 			displayName: data.display_name ?? '',
 			favouriteAnime: data.favourite_anime ?? '',

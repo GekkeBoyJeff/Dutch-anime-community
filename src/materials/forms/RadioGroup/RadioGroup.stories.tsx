@@ -11,7 +11,7 @@ const meta: Meta<typeof RadioGroup> = {
 		docs: {
 			description: {
 				component:
-					'A set of choices of which one can be selected: dots, option cards, option cards side by side, boxes of equal width with only their words, or the rows of one list. Name the group with ariaLabel.',
+					'A set of choices of which one can be selected: dots, option cards, option cards side by side, boxes of equal width with only their words, the rows of one list, or round pictures in a row. Name the group with ariaLabel.',
 			},
 		},
 	},
@@ -176,5 +176,39 @@ export const Boxes: Story = {
 			value: score,
 			label: score,
 		})),
+	},
+};
+
+// Round pictures in two groups, such as your own photo or a drawing.
+export const Faces: Story = {
+	args: {
+		ariaLabel: 'Foto op je kaart',
+		variant: 'face',
+		value: 'own',
+		items: [
+			{
+				value: 'own',
+				label: 'Jij',
+				heading: 'Discord',
+				media: {
+					src: '/media/demo-avatar.jpg',
+				},
+			},
+			{
+				value: 'waving',
+				label: 'Zwaait',
+				heading: 'Amelia',
+				media: {
+					src: '/media/amelia-zwaait.webp',
+				},
+			},
+			{
+				value: 'peeking',
+				label: 'Gluurt',
+				media: {
+					src: '/media/amelia-gluurt.webp',
+				},
+			},
+		],
 	},
 };
