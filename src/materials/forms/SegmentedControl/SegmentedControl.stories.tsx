@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import SegmentedControl from './SegmentedControl';
 
 const meta: Meta<typeof SegmentedControl> = {
-	title: 'Dashboard/SegmentedControl',
+	title: 'Forms/SegmentedControl',
 	component: SegmentedControl,
 	parameters: {
 		layout: 'padded',
@@ -153,6 +153,32 @@ export const Tiers: Story = {
 				value: 'kyoudai',
 				label: 'Kyoudai',
 				sub: '€ 12,50',
+			},
+		],
+	},
+};
+
+// The one choice of a page of the site.
+export const Large: Story = {
+	args: {
+		size: 'large',
+		ariaLabel: 'Kies een bedrag',
+		value: 'kaikei',
+		items: [
+			{
+				value: 'shatei',
+				label: '€5',
+				sub: 'Shatei',
+			},
+			{
+				value: 'kaikei',
+				label: '€7,50',
+				sub: 'Kaikei',
+			},
+			{
+				value: 'own',
+				label: 'Eigen',
+				sub: 'bedrag',
 			},
 		],
 	},

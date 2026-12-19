@@ -1,8 +1,7 @@
 // SegmentedControl is a few choices of which one is chosen ("Alles 15 · Staff 10 · Met warn 3"): one track with the
 // chosen one white on it, a row of Pills with the chosen one in ink, or a row of tabs with a line under the chosen one,
-// which looks like Tabs but switches a view on the page instead of opening another. It is the dashboard's one control
-// for filtering a list, for switching between days and for one choice out of a few, so such a choice always looks the
-// same.
+// which looks like Tabs but switches a view on the page instead of opening another. It is the one control for filtering a
+// list, for switching between days and for one choice out of a few, so such a choice always looks the same.
 
 import { classNames } from '@/lib/classNames';
 import { formatCount } from '@/lib/formatCount';
@@ -45,8 +44,9 @@ export type SegmentedControlProps<Value extends string> = {
 
 // How big the control is: default (a round track that scrolls sideways when it has no room) or compact (small type and
 // square corners, the full width, and choices that go on to a second line instead of scrolling: for a narrow panel full
-// of fields, such as the page editor's).
-export type SegmentedControlSize = 'default' | 'compact';
+// of fields, such as the page editor's) or large (the full width, in equal parts, with the word as large as a small title:
+// the one choice of a page of the site, such as how much to give).
+export type SegmentedControlSize = 'default' | 'compact' | 'large';
 
 // How the choices look: track (one round track, the chosen choice white on it: a switch between days or between two
 // views of a page), pills (a row of Pills, the filter pills above a list, with the chosen one in ink) or tabs (words in
@@ -71,7 +71,7 @@ const SegmentedControl = <Value extends string>({
 	// change: there the fill fades with its choice, as every choice does. The track is the marker's containing block, so
 	// the marker finds the chosen choice of its own control, also with several controls on one page; it comes first, so
 	// the choices are drawn over it. Each pill paints its own fill, so a row of pills has no marker.
-	const hasMarker = variant === 'track' && size === 'default' && !disabled;
+	const hasMarker = variant === 'track' && size !== 'compact' && !disabled;
 
 	return (
 		<div

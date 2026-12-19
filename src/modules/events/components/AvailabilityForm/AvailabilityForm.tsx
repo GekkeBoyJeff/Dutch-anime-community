@@ -3,8 +3,8 @@
 
 import { formatDate, formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
 import Title from '@/materials/basics/Title/Title';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { ConDayPart, ConEditionDay } from '@/modules/events/data/conEdition';

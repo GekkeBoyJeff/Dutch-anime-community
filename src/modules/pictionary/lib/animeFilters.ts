@@ -5,7 +5,7 @@
 // Use: const seasons = getAvailableSeasons(pool); const genres = getAllGenres(pool);
 // getGenreLabel('Action') gives 'Actie'; pool.filter((anime) => matchesAnimeFilters(anime, filters)).
 
-import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 import type { AnimeSeasonName, AnimeType, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 

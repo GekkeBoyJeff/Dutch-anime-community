@@ -4,9 +4,9 @@
 
 import Button from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
+import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import type { DrawingPlace, PictionarySettings } from '@/modules/pictionary/lib/pictionarySettings';
 import { MAX_ROUND_SECONDS, MIN_ROUND_SECONDS, ROUND_SECONDS_STEP } from '@/modules/pictionary/lib/pictionarySettings';

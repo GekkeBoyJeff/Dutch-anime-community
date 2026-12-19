@@ -15,7 +15,7 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatPeople } from '@/lib/formatPeople';
 import { buildSurveyAnswersUrl } from '@/lib/urls/buildSurveyUrls';
-import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import type { SendSurveyAudience } from '@/modules/surveys/components/SendSurveyDialog/SendSurveyDialog';
 import type { SurveyAnswerProps } from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
 import type { SurveyOpenAnswerItem } from '@/modules/surveys/components/SurveyOpenAnswerList/SurveyOpenAnswerList';

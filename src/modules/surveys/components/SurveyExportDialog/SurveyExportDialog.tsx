@@ -18,7 +18,7 @@ import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Switch from '@/materials/forms/Switch/Switch';
 import SurveyReport, { listSurveyReportFigures } from '@/modules/surveys/components/SurveyReport/SurveyReport';
 import type { SurveyReportSheetCount } from '@/modules/surveys/components/SurveyReport/SurveyReport';

@@ -9,8 +9,8 @@
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Button from '@/materials/basics/Button/Button';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import type { SegmentedControlProps } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import type { SegmentedControlProps } from '@/materials/forms/SegmentedControl/SegmentedControl';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import type { SelectProps } from '@/materials/forms/Select/Select';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';

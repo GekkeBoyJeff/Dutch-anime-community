@@ -140,6 +140,17 @@
 		}
 	}
 
+	&.is-large {
+		display: flex;
+
+		.interactive {
+			flex: 1;
+			min-inline-size: 0;
+			padding: spacing(s) spacing(xs);
+			@include type(title-4);
+		}
+	}
+
 	&.is-compact {
 		display: flex;
 		flex-wrap: wrap;

@@ -26,7 +26,6 @@ import '@/materials/dashboard/PhotoField/PhotoField.scss';
 import '@/materials/dashboard/PreviewBar/PreviewBar.scss';
 import '@/materials/dashboard/SidePanel/SidePanel.scss';
 import '@/modules/money/components/MoneyList/MoneyList.scss';
-import '@/materials/dashboard/SegmentedControl/SegmentedControl.scss';
 import '@/materials/dashboard/FilterBar/FilterBar.scss';
 import '@/materials/dashboard/FilterMenu/FilterMenu.scss';
 import '@/modules/notifications/components/NotificationList/NotificationList.scss';

@@ -1,82 +1,112 @@
 .donation-picker {
 	> .container > .columns {
-		row-gap: spacing(2xl);
+		row-gap: spacing(xl);
 
-		.donation-picker-text {
+		.donation-picker-label {
+			margin-block-end: spacing(l);
+			@include type(caption);
+			color: $color-tertiary;
+		}
+
+		.content {
+			max-inline-size: $measure;
+			margin-block-start: spacing(l);
+			color: $color-secondary;
+		}
+
+		.donation-picker-choice {
 			@include bp(desktop) {
 				align-self: end;
 			}
 
-			.donation-picker-label {
-				margin-block-end: spacing(l);
-				@include type(caption);
+			.donation-picker-line {
+				margin-block-start: spacing(m);
 				color: $color-tertiary;
-			}
 
-			.content {
-				max-inline-size: $measure;
-				margin-block-start: spacing(xl);
-				color: $color-secondary;
-			}
-		}
-
-		.donation-picker-panel-column {
-			@include bp(desktop) {
-				grid-row: span 2;
-				align-self: center;
-			}
-
-			.donation-picker-panel {
-				overflow: hidden;
-				border-radius: $card-radius;
-				box-shadow: $shadow-large;
-
-				> .columns {
-					gap: 0;
-
-					.donation-picker-card {
-						position: relative;
-						isolation: isolate;
-						display: flex;
-						flex-direction: column;
-						align-items: center;
-						justify-content: center;
-						block-size: 100%;
-						overflow: hidden;
-						padding: spacing(xl) spacing(l);
-
-						@include bp(tablet) {
-							padding-block: spacing(3xl);
-						}
-					}
-
-					.amount-picker {
-						padding: spacing(xl);
-
-						@include bp(tablet) {
-							padding: spacing(2xl);
-						}
-					}
-				}
-			}
-		}
-
-		.donation-picker-help {
-			@include bp(desktop) {
-				align-self: start;
-			}
-
-			.donation-picker-help-text {
-				max-inline-size: 32.5rem;
-				padding-block-start: spacing(l);
-				border-block-start: $line solid $border-strong;
-				color: $color-secondary;
-
-				.donation-picker-help-title {
+				strong {
+					color: $color-secondary;
 					font-weight: $weight-medium;
-					color: $color;
+				}
+			}
+		}
+
+		.donation-picker-card {
+			position: relative;
+			isolation: isolate;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: spacing(l);
+			block-size: 100%;
+			padding: spacing(xl) spacing(l);
+			overflow: hidden;
+			border-radius: $card-radius;
+			background-color: $tint-yellow;
+
+			@include bp(tablet) {
+				padding: spacing(xl);
+			}
+
+			.donation-picker-card-head {
+				display: none;
+
+				@include bp(tablet) {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-start;
+					align-self: stretch;
+					gap: spacing(xs);
 				}
 
+				.tag {
+					margin-block-end: spacing(m);
+					background-color: $control;
+				}
+
+				.body {
+					color: $color-secondary;
+				}
+			}
+
+			.member-card {
+				@include bp(tablet) {
+					margin-block: auto;
+				}
+			}
+
+			.donation-picker-edge {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(s);
+				padding: spacing(s) spacing(m);
+				border-radius: $rounded-full;
+				background-color: $control;
+				box-shadow: $shadow-small;
+				color: $color-secondary;
+
+				@include bp(tablet) {
+					display: none;
+				}
+
+				&::before {
+					content: '';
+					inline-size: 0.75rem;
+					block-size: 0.75rem;
+					border-radius: $rounded-full;
+				}
+
+				&.is-shatei::before {
+					background: $metal-silver;
+				}
+
+				&.is-kaikei::before {
+					background: $metal-gold;
+				}
+
+				&.is-kyoudai::before {
+					background: $metal-opal;
+				}
 			}
 		}
 	}

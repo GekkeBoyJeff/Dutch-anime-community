@@ -128,6 +128,7 @@ import {
 	User,
 	UserSearch,
 	Users,
+	Volume2,
 	X,
 	Zap,
 } from 'lucide-react';
@@ -419,6 +420,8 @@ const ICONS = {
 	user: User,
 	'user-search': UserSearch,
 	users: Users,
+	// A voice channel on Discord.
+	volume: Volume2,
 	warning: TriangleAlert,
 	// A technique or a power, such as a spell or an attack: a hint in Anime Pictionary.
 	zap: Zap,
