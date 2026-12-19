@@ -9,7 +9,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
@@ -61,29 +61,23 @@ type ConventionHeaderContext = {
 	canEdit: boolean;
 	// Whether the screen is a phone's, which has room for four tabs.
 	isPhone: boolean;
-	isEditing: boolean;
 	// Shows "Nieuwe editie": the edition is a con under Evenementen, so it also takes edit access to Evenementen.
 	canCreateEdition: boolean;
 	onEdit: () => void;
 };
 
-// The header's buttons, none while Praktisch is changed: "Aanpassen", and for whoever may also change Evenementen
+// The header's buttons: "Aanpassen", and for whoever may also change Evenementen
 // "Nieuwe editie" as the main button, with "Aanpassen" stepping back beside it. The header shows them only to whoever
 // may change Cons.
 const buildConventionActions = (loaded: LoadedConvention, {
-	isEditing,
 	canCreateEdition,
 	onEdit,
-}: ConventionHeaderContext): HeaderAction[] | undefined => {
+}: ConventionHeaderContext): HeaderAction[] => {
 	const editAction: HeaderAction = {
 		value: 'Aanpassen',
 		icon: 'edit',
 		onClick: onEdit,
 	};
-
-	if (isEditing) {
-		return undefined;
-	}
 
 	if (!canCreateEdition) {
 		return [editAction];
@@ -270,7 +264,10 @@ const toPracticalItem = (part: LoadedPracticalPart): PracticalPart => ({
 // Praktisch as "Aanpassen" starts it: as it is saved.
 const toPracticalDraft = ({ convention, practicalParts }: LoadedConvention): PracticalDraft => ({
 	address: convention.address ?? '',
-	parts: practicalParts,
+	parts: practicalParts.map((part) => ({
+		...part,
+		key: String(part.id),
+	})),
 });
 
 // The convention and who may keep its contact, as "Aanpassen" opened with them.
@@ -366,6 +363,7 @@ const ConventionPage = () => {
 	const [isPracticalEditing, setIsPracticalEditing] = useState(false);
 	// What was typed in Praktisch's form; none until something is, so the form shows Praktisch as it is saved.
 	const [practicalDraft, setPracticalDraft] = useState<PracticalDraft>();
+	const practicalForm = useRef<HTMLFormElement>(null);
 
 	const handleEdit = async () => {
 		if (!convention.data) {
@@ -406,12 +404,37 @@ const ConventionPage = () => {
 		setIsPracticalEditing(false);
 	};
 
-	const handleSavePractical = (loaded: LoadedConvention) => savePractical.mutate({
-		conventionId,
-		draft: practicalDraft ?? toPracticalDraft(loaded),
-	}, {
-		onSuccess: stopPracticalEditing,
-	});
+	// While it saves, Enter in a field saves nothing more.
+	const handleSavePractical = (loaded: LoadedConvention) => {
+		if (savePractical.isPending) {
+			return;
+		}
+
+		savePractical.mutate({
+			conventionId,
+			draft: practicalDraft ?? toPracticalDraft(loaded),
+		}, {
+			onSuccess: stopPracticalEditing,
+		});
+	};
+
+	// The header's buttons while Praktisch is changed, below the desktop width only: on a computer the form has its own.
+	// "Opslaan" submits the form, which first checks that every part has a title.
+	const practicalActions: HeaderAction[] = [
+		{
+			value: 'Annuleren',
+			variant: 'outline',
+			mobilePlace: 'beside',
+			isMobileOnly: true,
+			onClick: stopPracticalEditing,
+		},
+		{
+			value: 'Opslaan',
+			isMobileOnly: true,
+			isPending: savePractical.isPending,
+			onClick: () => practicalForm.current?.requestSubmit(),
+		},
+	];
 
 	// On a phone someone at the con is a page of their own, in place of the tab they were opened from.
 	if (isPhone && openContact && convention.data) {
@@ -424,16 +447,18 @@ const ConventionPage = () => {
 		);
 	}
 
+	const header = getConventionHeader(convention.data ?? undefined, {
+		part,
+		canEdit,
+		isPhone,
+		canCreateEdition: hasEditAccess(modules, 'events'),
+		onEdit: handleEdit,
+	});
+
 	return (
 		<DashboardPage
-			{...getConventionHeader(convention.data ?? undefined, {
-				part,
-				canEdit,
-				isPhone,
-				isEditing: part === 'praktisch' && isPracticalEditing,
-				canCreateEdition: hasEditAccess(modules, 'events'),
-				onEdit: handleEdit,
-			})}
+			{...header}
+			actions={part === 'praktisch' && isPracticalEditing ? practicalActions : header.actions}
 			query={convention}
 			failedText="De conventie is niet geladen."
 			missing={{
@@ -461,6 +486,7 @@ const ConventionPage = () => {
 
 					{part === 'praktisch' && isPracticalEditing && (
 						<ConventionPracticalEditor
+							ref={practicalForm}
 							conventionName={loaded.convention.name}
 							value={practicalDraft ?? toPracticalDraft(loaded)}
 							isPending={savePractical.isPending}

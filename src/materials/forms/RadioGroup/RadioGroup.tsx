@@ -16,6 +16,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import LetterMark from '@/materials/basics/LetterMark/LetterMark';
 import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
 import Media from '@/materials/basics/Media/Media';
@@ -35,7 +36,8 @@ import type { SelectOption } from '@/materials/forms/Select/Select';
 // a phone's settings.
 // face: round pictures in a row with the choice's word under each, the chosen one in a dark ring with a check: whose
 // face or which drawing it is. They shrink together where the row has little room.
-export type RadioGroupVariant = 'default' | 'card' | 'box' | 'list' | 'face';
+// tile: an icon over its word, four in a row, the chosen one in a dark ring: which icon stands before something.
+export type RadioGroupVariant = 'default' | 'card' | 'box' | 'list' | 'face' | 'tile';
 
 // One choice in the group.
 export type RadioGroupOption = SelectOption & {
@@ -43,8 +45,8 @@ export type RadioGroupOption = SelectOption & {
 	label: string;
 	// A line under the label. Defaults to none.
 	description?: string;
-	// An icon above the title of a card, for a choice between kinds (online, meetup, con); beside cards with a picture it
-	// stands in the place of one, for a picture still to choose. Defaults to none.
+	// The icon of a tile, or above the title of a card, for a choice between kinds (online, meetup, con); beside cards
+	// with a picture it stands in the place of one, for a picture still to choose. Defaults to none.
 	icon?: IconName;
 	// A picture before the text of a card, such as the one an event gets, or the picture of a face. Defaults to none.
 	media?: MediaProps;
@@ -182,6 +184,12 @@ const RadioGroup = ({
 			)}
 			{variant === 'card' && !hasMedia && option.icon && (
 				<Icon name={option.icon} />
+			)}
+			{variant === 'tile' && option.icon && (
+				<IconMark
+					icon={option.icon}
+					shape="square"
+				/>
 			)}
 			{option.letterMark && <LetterMark {...option.letterMark} />}
 			<span className="radio-text">

@@ -11,7 +11,7 @@ const meta: Meta<typeof RadioGroup> = {
 		docs: {
 			description: {
 				component:
-					'A set of choices of which one can be selected: dots, option cards, option cards side by side, boxes of equal width with only their words, the rows of one list, or round pictures in a row. Name the group with ariaLabel.',
+					'A set of choices of which one can be selected: dots, option cards, option cards side by side, boxes of equal width with only their words, the rows of one list, round pictures in a row, or icons over their word. Name the group with ariaLabel.',
 			},
 		},
 	},
@@ -208,6 +208,42 @@ export const Faces: Story = {
 				media: {
 					src: '/media/amelia-gluurt.webp',
 				},
+			},
+		],
+	},
+};
+
+// An icon over its word, four in a row.
+export const Tiles: Story = {
+	args: {
+		ariaLabel: 'Icoon',
+		variant: 'tile',
+		value: 'car',
+		items: [
+			{
+				value: 'info',
+				label: 'Info',
+				icon: 'info',
+			},
+			{
+				value: 'door',
+				label: 'Ingang',
+				icon: 'door',
+			},
+			{
+				value: 'car',
+				label: 'Reizen',
+				icon: 'car',
+			},
+			{
+				value: 'clock',
+				label: 'Tijden',
+				icon: 'clock',
+			},
+			{
+				value: 'warning',
+				label: 'Regels',
+				icon: 'warning',
 			},
 		],
 	},
