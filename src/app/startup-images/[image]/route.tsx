@@ -33,7 +33,7 @@ const FADE = `<svg xmlns="http://www.w3.org/2000/svg" width="${MASCOT_SIZE}" hei
 const loadPictures = async () => {
 	const [logo, mascot] = await Promise.all([
 		readFile(path.join(MEDIA, 'dac-logo.svg')),
-		sharp(path.join(MEDIA, 'amelia-zwaait-960.webp'))
+		sharp(path.join(MEDIA, 'amelia-knuffel-960.webp'))
 			.resize(MASCOT_SIZE, MASCOT_SIZE, {
 				fit: 'contain',
 				background: 'transparent',

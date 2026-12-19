@@ -95,6 +95,12 @@ const CONTRIBUTIONS = [
 	},
 ];
 
+// "Wat en hoe" and "Bedrag" stand side by side from a tablet up: each has a sentence under it, too long for half a phone.
+const CONTRIBUTION_SPAN = {
+	default: 12,
+	tablet: 6,
+} as const;
+
 const REPEATS = [
 	{
 		value: 'once',
@@ -403,30 +409,34 @@ const EventSignUpSection = ({
 				/>
 			</Field>
 			{draft.hasContribution && (
-				<FieldRow>
-					<Field
-						label="Wat en hoe"
-						description="Hoe je betaalt, zoals aan de deur of via Tikkie. Zonder bedrag ook wat het kost."
-					>
-						<TextInput
-							maxLength={200}
-							placeholder="aan de deur"
-							value={draft.contribution}
-							onChange={(change) => onChange({ contribution: change.target.value })}
-						/>
-					</Field>
-					<Field
-						label="Bedrag"
-						description="Wat een bezoeker betaalt. Leeg als het geen vast bedrag is."
-					>
-						<NumberField
-							isMoney
-							min={0}
-							value={draft.contributionEuros}
-							onValueChange={(contributionEuros) => onChange({ contributionEuros })}
-						/>
-					</Field>
-				</FieldRow>
+				<Columns>
+					<Column span={CONTRIBUTION_SPAN}>
+						<Field
+							label="Wat en hoe"
+							description="Hoe je betaalt, zoals aan de deur of via Tikkie. Zonder bedrag ook wat het kost."
+						>
+							<TextInput
+								maxLength={200}
+								placeholder="aan de deur"
+								value={draft.contribution}
+								onChange={(change) => onChange({ contribution: change.target.value })}
+							/>
+						</Field>
+					</Column>
+					<Column span={CONTRIBUTION_SPAN}>
+						<Field
+							label="Bedrag"
+							description="Wat een bezoeker betaalt. Leeg als het geen vast bedrag is."
+						>
+							<NumberField
+								isMoney
+								min={0}
+								value={draft.contributionEuros}
+								onValueChange={(contributionEuros) => onChange({ contributionEuros })}
+							/>
+						</Field>
+					</Column>
+				</Columns>
 			)}
 		</section>
 	);

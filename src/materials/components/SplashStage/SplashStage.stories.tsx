@@ -1,4 +1,4 @@
-// Storybook stories for SplashStage: Amelia who hops, waves and says hoi (Default), and who stands still (Still).
+// Storybook stories for SplashStage: Amelia who hops and says hoi (Default), and who stands still (Still).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -12,7 +12,7 @@ const meta: Meta<typeof SplashStage> = {
 		stage: true,
 		docs: {
 			description: {
-				component: 'The scene the app opens with: Amelia in a white circle before the gold lines. With a greeting she waves and says it. The splash screen and signing in inside the app stand on it.',
+				component: 'The scene the app opens with: Amelia in a white circle before the gold lines. With a greeting she hops and says it. The splash screen and signing in inside the app stand on it.',
 			},
 		},
 	},

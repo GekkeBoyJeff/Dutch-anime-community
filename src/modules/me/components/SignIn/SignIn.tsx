@@ -3,8 +3,8 @@
 // SignIn is the head of "Inloggen": signing in with Discord, beside the empty member card that signing in fills. It
 // says what you get by signing in and what DAC asks for, and shows whoever is not a member yet the way to the Discord
 // server. In the installed app it fills the screen without the site around it: the stage of the splash screen with Amelia,
-// and the same words on a white sheet at the foot. 'use client': this runs in the browser, because the session lives there; the site is a static export, so no
-// server knows who is signed in.
+// and the same words on a white sheet at the foot. 'use client': this runs in the browser, because the session lives
+// there; the site is a static export, so no server knows who is signed in.
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -36,15 +36,16 @@ import CardStage from '@/modules/members/components/CardStage/CardStage';
 // The DAC server on Discord, for whoever is not a member yet.
 const DISCORD_URL = 'https://discord.gg/dutchanimecommunity';
 
-// Remembers ?terug= while you are away at Discord: Discord sends you back to plain /login/, so the
-// parameter would be lost otherwise. sessionStorage lasts as long as the tab.
+// Remembers ?terug= while you are away at Discord: Discord sends you back to plain /login/, so the parameter would be
+// lost otherwise. In localStorage, because the Discord app on a phone sends you back in a new tab. Every sign-in sets it
+// anew or takes it away, so it never leads to a page of an earlier visit.
 const DESTINATION_STORAGE_KEY = 'dac-login:return-path';
 
 // Turns ?terug= into a path on this site, or the dashboard when it is missing or points elsewhere.
 // Never pass an address from the URL on unchecked: /login/?terug=https://evil.example would otherwise
 // send someone who just signed in to another site (an "open redirect").
 const getSafeDestination = (returnPath: string | null): string => {
-	if (!returnPath) {
+	if (!returnPath || !URL.canParse(returnPath, window.location.origin)) {
 		return DASHBOARD_URL;
 	}
 
@@ -194,8 +195,8 @@ const SignIn = () => {
 
 			const returnPath =
 				new URLSearchParams(window.location.search).get('terug') ??
-				sessionStorage.getItem(DESTINATION_STORAGE_KEY);
-			sessionStorage.removeItem(DESTINATION_STORAGE_KEY);
+				localStorage.getItem(DESTINATION_STORAGE_KEY);
+			localStorage.removeItem(DESTINATION_STORAGE_KEY);
 
 			const destination = getSafeDestination(returnPath);
 			// Whoever came for an event or another page goes there first; their card waits on Start.
@@ -207,9 +208,14 @@ const SignIn = () => {
 		getSession().then(({ data }) => {
 			if (data.session) {
 				syncAndContinue(data.session.user.id);
+			} else {
+				const query = new URLSearchParams(window.location.search);
+
+				// Discord sends you back with ?error=… when you cancel or something goes wrong. A ?code= that is still there
+				// was not traded for a session: the connection failed, or this is another browser than you began in.
+				setHasFailed(query.has('error') || query.has('code'));
 			}
-			// Discord sends you back with ?error=… when you cancel or something goes wrong.
-			setHasFailed(new URLSearchParams(window.location.search).has('error'));
+
 			setIsLoading(false);
 		});
 
@@ -227,7 +233,9 @@ const SignIn = () => {
 		const returnPath = new URLSearchParams(window.location.search).get('terug');
 
 		if (returnPath) {
-			sessionStorage.setItem(DESTINATION_STORAGE_KEY, returnPath);
+			localStorage.setItem(DESTINATION_STORAGE_KEY, returnPath);
+		} else {
+			localStorage.removeItem(DESTINATION_STORAGE_KEY);
 		}
 
 		await signInWithDiscord(buildSiteUrl('/login/'));
@@ -259,7 +267,7 @@ const SignIn = () => {
 						/>
 
 						{hasFailed && !isSignedIn && (
-							<p className="body sign-in-error">Inloggen is niet gelukt. Probeer het nog een keer.</p>
+							<p className="body sign-in-error">Inloggen is niet gelukt. Probeer het nog een keer; kwam je terug in een andere browser, dan kan dat gewoon hier.</p>
 						)}
 
 						{isSignedIn && (

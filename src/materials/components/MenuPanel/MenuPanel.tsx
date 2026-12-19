@@ -304,16 +304,30 @@ const MenuPanelContent = ({ items, actions, onLinkClick }: MenuPanelContentProps
 	};
 
 	// In one column the foot of the menu stays put and the list scrolls above it; while the list runs on under the foot,
-	// the foot gets a soft edge. It is measured when the menu opens and when a group starts opening or closing (before
-	// the browser paints, so the edge never blinks), when the list scrolls, and when a group has finished opening or
-	// closing, because only then does the list have its full height.
-	const measureList = (list: HTMLElement | null) => {
-		setIsListCut(list !== null && list.scrollTop + list.clientHeight < list.scrollHeight - 1);
+	// the foot gets a soft edge. It is measured when the list scrolls and whenever its height changes.
+	const measureList = (list: HTMLElement) => {
+		setIsListCut(list.scrollTop + list.clientHeight < list.scrollHeight - 1);
 	};
 
+	// While a group unfolds, and the one before it folds away, the list scrolls along, so all its pages are in view. The
+	// browser reports a new height before it paints, so nothing blinks.
 	useLayoutEffect(() => {
-		measureList(listRef.current);
-	}, [openRow]);
+		const list = listRef.current;
+		const rows = list?.firstElementChild;
+
+		if (!list || !rows) {
+			return undefined;
+		}
+
+		const observer = new ResizeObserver(() => {
+			list.querySelector('.menu-panel-row.is-open')?.scrollIntoView({ block: 'nearest' });
+			measureList(list);
+		});
+
+		observer.observe(rows);
+
+		return () => observer.disconnect();
+	}, []);
 
 	return (
 		<div
@@ -325,7 +339,6 @@ const MenuPanelContent = ({ items, actions, onLinkClick }: MenuPanelContentProps
 				className="menu-panel-list"
 				aria-label="Menu"
 				onScroll={(event) => measureList(event.currentTarget)}
-				onTransitionEnd={(event) => measureList(event.currentTarget)}
 			>
 				<ul>
 					{items.map((item, index) => (

@@ -5,8 +5,34 @@
 
 	&.is-face {
 		flex-direction: row;
-		align-items: flex-end;
+		align-items: flex-start;
+		gap: spacing(xl);
+	}
+
+	.radio-faces {
+		--radio-faces-gaps: calc((var(--radio-faces) - 1) * #{spacing(m)});
+		position: relative;
+		display: grid;
+		flex: var(--radio-faces) 1 var(--radio-faces-gaps);
+		grid-template-columns: repeat(var(--radio-faces), minmax(0, 1fr));
 		gap: spacing(m);
+		max-inline-size: calc(var(--radio-faces) * 5rem + var(--radio-faces-gaps));
+
+		& + .radio-faces::before {
+			content: '';
+			position: absolute;
+			inset-block: 0;
+			inset-inline-start: calc(-1 * #{spacing(m)});
+			border-inline-start: $line solid $border;
+		}
+
+		.radio-heading {
+			grid-column: 1 / -1;
+			color: $color-tertiary;
+			white-space: nowrap;
+			@include type(caption);
+			font-weight: $weight-semibold;
+		}
 	}
 
 	.radio-field {
@@ -142,34 +168,13 @@
 		}
 
 		&.is-face {
-			position: relative;
-			flex: 0 1 5rem;
 			flex-direction: column;
 			gap: spacing(s);
 			min-inline-size: 0;
 
-			&.has-heading:not(:first-child) {
-				margin-inline-start: spacing(m);
-
-				&::before {
-					content: '';
-					position: absolute;
-					inset-block: 0;
-					inset-inline-start: calc(-1 * #{spacing(m)});
-					border-inline-start: $line solid $border;
-				}
-			}
-
-			.radio-heading {
-				align-self: flex-start;
-				color: $color-tertiary;
-				white-space: nowrap;
-				@include type(caption);
-				font-weight: $weight-semibold;
-			}
-
 			.radio-face {
 				position: relative;
+				display: grid;
 				inline-size: 100%;
 				border-radius: $rounded-full;
 				box-shadow: 0 0 0 $line-strong $border-strong;
@@ -214,7 +219,7 @@
 
 			&:has(.radio[data-checked]) {
 				.radio-face {
-					box-shadow: 0 0 0 $ring $background, 0 0 0 calc(#{$ring} * 2) $selected;
+					box-shadow: 0 0 0 $ring $selected;
 				}
 
 				.radio-word {

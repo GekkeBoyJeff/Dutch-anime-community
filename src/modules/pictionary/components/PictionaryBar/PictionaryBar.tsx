@@ -2,9 +2,10 @@
 // the app's name, a pill about the "Publieksscherm" that opens it, the link to the library (for whoever may change
 // "Apps") and the settings; in a round the button that stops it, the clock with "+ 30 sec", what the "Publieksscherm"
 // shows, and the settings under ⋯. In the library and on the page of one anime's hints the way back to the game, the
-// app's name and the pill.
+// app's name and the pill. With it comes the strip behind a phone's status bar, as these screens have no DashboardShell.
 
 import type { ButtonProps } from '@/materials/basics/Button/Button';
+import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import ToolBar from '@/materials/dashboard/ToolBar/ToolBar';
@@ -139,23 +140,26 @@ const PictionaryBar = ({
 	const canOpenFromPill = onScreenOpen && !isRound;
 
 	return (
-		<ToolBar
-			action={action}
-			title={isRound ? undefined : 'Anime Pictionary'}
-			clock={attachTimeButton(clock, onTimeAdd)}
-			tag={{
-				...pill,
-				look: 'control',
-			}}
-			tagAction={canOpenFromPill
-				? {
-					ariaLabel: `${pill.value}, openen`,
-					onClick: onScreenOpen,
-				}
-				: undefined}
-			actions={isRound ? [] : getAppActions(libraryUrl, onSettingsOpen)}
-			menuItems={isRound ? getRoundMenu(onSettingsOpen, onScreenOpen) : undefined}
-		/>
+		<>
+			<StatusBarFill />
+			<ToolBar
+				action={action}
+				title={isRound ? undefined : 'Anime Pictionary'}
+				clock={attachTimeButton(clock, onTimeAdd)}
+				tag={{
+					...pill,
+					look: 'control',
+				}}
+				tagAction={canOpenFromPill
+					? {
+						ariaLabel: `${pill.value}, openen`,
+						onClick: onScreenOpen,
+					}
+					: undefined}
+				actions={isRound ? [] : getAppActions(libraryUrl, onSettingsOpen)}
+				menuItems={isRound ? getRoundMenu(onSettingsOpen, onScreenOpen) : undefined}
+			/>
+		</>
 	);
 };
 

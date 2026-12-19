@@ -246,6 +246,7 @@
 		margin-block-end: var(--page-margin);
 		padding: spacing(s) calc(#{page-margin(right)} + #{spacing(xs)}) spacing(s) calc(#{page-margin(left)} + #{spacing(xs)});
 		background-color: $background;
+		touch-action: none;
 
 		@include bp(desktop) {
 			display: none;
@@ -282,6 +283,7 @@
 		z-index: $z-sticky;
 		background-color: transparent;
 		pointer-events: none;
+		touch-action: none;
 		view-transition-name: dashboard-tab-bar;
 
 		@include bp(tablet) {

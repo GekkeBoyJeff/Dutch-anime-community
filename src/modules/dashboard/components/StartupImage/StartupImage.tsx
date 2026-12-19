@@ -11,8 +11,8 @@ export type StartupImageProps = {
 	height: number;
 	// How many real pixels one CSS pixel is. Defaults to 1.
 	density?: number;
-	// Amelia, DAC's mascot, waving, fading out at the bottom: a data: address of a PNG in the build (next/og reads no WebP),
-	// her photo in Storybook.
+	// Amelia, as SplashStage shows her, fading out at the bottom: a data: address of a PNG in the build (next/og reads no
+	// WebP), her photo in Storybook.
 	mascotUrl: string;
 	// DAC's logo: a data: address in the build, its path in Storybook.
 	logoUrl: string;

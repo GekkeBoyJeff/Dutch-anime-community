@@ -124,7 +124,7 @@ const meta: Meta<typeof OwnOverviewPage> = {
 		],
 		docs: {
 			description: {
-				component: '"Jij › Overzicht": your supporter tier, your badges and your account: your details with "Bewerken", whether pushes come, downloading your data, signing out and deleting your account. With a warn or a ban your status and why stand on top. "Kaart tonen" in the header opens your card on the full screen.',
+				component: '"Jij › Overzicht": your supporter tier, your badges and your account: your details with "Bewerken", whether pushes come, downloading your data and signing out. With a warn or a ban your status and why stand on top. "Kaart tonen" in the header opens your card on the full screen.',
 			},
 			story: {
 				inline: false,

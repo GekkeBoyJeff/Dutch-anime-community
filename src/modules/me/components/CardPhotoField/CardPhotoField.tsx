@@ -1,4 +1,4 @@
-// CardPhotoField is the choice of the photo on your member card: your Discord photo, or one of four Amelias, with a line
+// CardPhotoField is the choice of the photo on your member card: your Discord photo, or one of the Amelias, with a line
 // under it that says what the choice means.
 
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
