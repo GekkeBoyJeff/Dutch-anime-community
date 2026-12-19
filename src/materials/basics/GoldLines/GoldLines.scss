@@ -31,9 +31,23 @@
 		}
 	}
 
-	.gold-lines-star {
-		fill: currentColor;
-		fill-opacity: 0.55;
+	.gold-lines-stars {
+		.gold-lines-star {
+			fill: currentColor;
+			fill-opacity: 0.55;
+
+			&.is-yellow {
+				color: var(--primary);
+			}
+
+			&.is-pink {
+				color: var(--category-pink);
+			}
+
+			&.is-purple {
+				color: var(--category-plum);
+			}
+		}
 	}
 
 	&.is-print {
@@ -46,7 +60,8 @@
 		}
 	}
 
-	&.is-card {
+	&.is-card,
+	&.is-stage {
 		inline-size: 100rem;
 		mask-image: radial-gradient(circle 27rem, $color, color-mix(in srgb, $color 80%, transparent) 40%, transparent);
 
@@ -76,20 +91,34 @@
 			}
 		}
 
-		.gold-lines-star {
-			fill-opacity: 0.36;
-			animation: gold-lines-twinkle 4.2s ease-in-out infinite;
-		}
-
-		g:nth-of-type(even) {
+		.gold-lines-stars {
 			.gold-lines-star {
-				animation-delay: 1.4s;
+				fill-opacity: 0.36;
+				animation: gold-lines-twinkle 4.2s ease-in-out infinite;
+			}
+
+			g:nth-of-type(even) {
+				.gold-lines-star {
+					animation-delay: 1.4s;
+				}
+			}
+
+			g:nth-of-type(3n) {
+				.gold-lines-star {
+					animation-delay: 2.8s;
+				}
 			}
 		}
+	}
 
-		g:nth-of-type(3n) {
+	&.is-stage {
+		.gold-lines-stars {
+			@include bp(tablet, true) {
+				transform: scale(0.82);
+			}
+
 			.gold-lines-star {
-				animation-delay: 2.8s;
+				fill-opacity: 0.7;
 			}
 		}
 	}

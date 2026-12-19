@@ -9,7 +9,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { ChangeEvent } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import Column from '@/materials/basics/Column/Column';
@@ -17,12 +16,12 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import Field from '@/materials/forms/Field/Field';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import Form from '@/materials/forms/Form/Form';
 import Switch from '@/materials/forms/Switch/Switch';
-import TextArea from '@/materials/forms/TextArea/TextArea';
-import TextInput from '@/materials/forms/TextInput/TextInput';
+import CardAboutField from '@/modules/me/components/CardAboutField/CardAboutField';
+import CardAnimeField from '@/modules/me/components/CardAnimeField/CardAnimeField';
+import CardNameField from '@/modules/me/components/CardNameField/CardNameField';
 import CardPhotoField from '@/modules/me/components/CardPhotoField/CardPhotoField';
 import DeleteAccount from '@/modules/me/components/DeleteAccount/DeleteAccount';
 import DownloadOwnData from '@/modules/me/components/DownloadOwnData/DownloadOwnData';
@@ -33,8 +32,8 @@ import { getMeHeader } from '@/modules/me/lib/getMeHeader';
 type OwnDetailsFormProps = {
 	// What the form shows: what the member typed, over the details as they loaded.
 	profile: OwnProfile;
-	// The member's name from Discord, in the empty "Weergavenaam".
-	name: string;
+	// The member's name on Discord, in the empty "Weergavenaam".
+	discordName: string;
 	// The member's Discord photo, which they may pick for their card. Defaults to none.
 	discordPhotoUrl?: string;
 	// Shows "Over jou", for someone in the team.
@@ -49,46 +48,30 @@ type OwnDetailsFormProps = {
 // photo on your card, and whether the site shows that you go to an event.
 const OwnDetailsForm = ({
 	profile,
-	name,
+	discordName,
 	discordPhotoUrl,
 	isInTeam,
 	onChange,
 	onSubmit,
 }: OwnDetailsFormProps) => {
-	const handleDisplayNameChange = (event: ChangeEvent<HTMLInputElement>) => onChange({ displayName: event.target.value });
-	const handleFavouriteAnimeChange = (event: ChangeEvent<HTMLInputElement>) => onChange({ favouriteAnime: event.target.value });
-	const handleWhoGoesChange = (checked: boolean) => onChange({ isShownInWhoGoes: checked });
-	const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => onChange({ about: event.target.value });
-
 	return (
 		<Form onSubmit={onSubmit}>
-			<Field label="Weergavenaam">
-				<TextInput
-					value={profile.displayName}
-					maxLength={50}
-					placeholder={name}
-					onChange={handleDisplayNameChange}
-				/>
-			</Field>
-			<Field label="Favoriete anime">
-				<TextInput
-					value={profile.favouriteAnime}
-					maxLength={100}
-					onChange={handleFavouriteAnimeChange}
-				/>
-			</Field>
+			<CardNameField
+				label="Weergavenaam"
+				value={profile.displayName}
+				discordName={discordName}
+				onValueChange={(displayName) => onChange({ displayName })}
+			/>
+			<CardAnimeField
+				value={profile.favouriteAnime}
+				onValueChange={(favouriteAnime) => onChange({ favouriteAnime })}
+			/>
 			{isInTeam && (
-				<Field
-					label="Over jou"
+				<CardAboutField
+					value={profile.about}
 					description="Staat op de achterkant van je kaart op Het team, voor iedereen te lezen."
-				>
-					<TextArea
-						value={profile.about}
-						maxLength={200}
-						rows={3}
-						onChange={handleAboutChange}
-					/>
-				</Field>
+					onValueChange={(about) => onChange({ about })}
+				/>
 			)}
 			<FieldSet legend="Foto op je kaart">
 				<CardPhotoField
@@ -101,7 +84,7 @@ const OwnDetailsForm = ({
 				label="Laat zien dat je gaat"
 				description="Je voornaam en foto op de site, bij events waar je je voor aanmeldt"
 				checked={profile.isShownInWhoGoes}
-				onCheckedChange={handleWhoGoesChange}
+				onCheckedChange={(isShownInWhoGoes) => onChange({ isShownInWhoGoes })}
 			/>
 			<Hint
 				icon="discord"
@@ -169,7 +152,7 @@ const OwnDetailsPage = () => {
 							>
 								<OwnDetailsForm
 									profile={profile}
-									name={loadedDetails.name}
+									discordName={loadedDetails.discordName}
 									discordPhotoUrl={loadedDetails.discordPhotoUrl}
 									isInTeam={isInTeam}
 									onChange={updateProfile}

@@ -33,6 +33,16 @@ type Story = StoryObj<typeof Field>;
 
 export const Default: Story = {};
 
+// How many characters the field holds against the most it may.
+export const Count: Story = {
+	args: {
+		count: {
+			value: 12,
+			max: 50,
+		},
+	},
+};
+
 // A settings row: the label and the hint on the left, the control on the right, between two hairlines.
 export const Row: Story = {
 	args: {

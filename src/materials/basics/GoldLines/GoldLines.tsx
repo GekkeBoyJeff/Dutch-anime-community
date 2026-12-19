@@ -1,15 +1,17 @@
 // GoldLines is the drawing of thin gold lines behind a member card or a photo: rays from the middle, rings around it,
-// every second one dotted, and a few small stars. Behind a member card it is large and moves softly all the time;
-// behind a print it is small and stands still. It stands in the middle of the nearest positioned element, behind what
+// every second one dotted, and a few small stars. Behind a member card it is large and moves softly all the time; on the
+// stage where someone makes or gets their card its stars stand close to the card, in four colours; behind a print it is
+// small and stands still. It stands in the middle of the nearest positioned element, behind what
 // that holds, so that element, or one around it, needs `isolation: isolate`. A screen reader skips it.
 
 import { classNames } from '@/lib/classNames';
 
-// What the lines stand behind: a member card, or a photo drawn as a print.
-export type GoldLinesVariant = 'card' | 'print';
+// What the lines stand behind: a member card among other things, a member card on its own stage, or a photo drawn as a
+// print.
+export type GoldLinesVariant = 'card' | 'stage' | 'print';
 
 export type GoldLinesProps = {
-	// What the lines stand behind (see GoldLinesVariant). The card's lines have one size at every width; the print's are
+	// What the lines stand behind (see GoldLinesVariant). A card's lines have one size at every width; the print's are
 	// as wide as what holds them, unless whoever places them sets an inline-size on the root class. Defaults to 'card'.
 	variant?: GoldLinesVariant;
 };
@@ -22,8 +24,8 @@ type LineDrawing = {
 	raysPath: string;
 	// How far each ring stands from the middle.
 	rings: number[];
-	// Where each star stands, and how large it is beside STAR_PATH.
-	stars: { x: number; y: number; scale: number }[];
+	// Where each star stands, how large it is beside STAR_PATH, and its colour. Defaults to the gold of the lines.
+	stars: { x: number; y: number; scale: number; tone?: 'yellow' | 'pink' | 'purple' }[];
 };
 
 // A star with four points, 16 wide. It is drawn in a group that puts it in its place: the stylesheet moves the star with
@@ -45,12 +47,17 @@ const buildRaysPath = (step: number, from: number, to: number): string => {
 	return path;
 };
 
+// The rays and rings around a card.
+const CARD_LINES = {
+	width: 1600,
+	height: 1000,
+	raysPath: buildRaysPath(6, 250, 1100),
+	rings: [300, 352, 430, 540],
+};
+
 const DRAWINGS: Record<GoldLinesVariant, LineDrawing> = {
 	card: {
-		width: 1600,
-		height: 1000,
-		raysPath: buildRaysPath(6, 250, 1100),
-		rings: [300, 352, 430, 540],
+		...CARD_LINES,
 		stars: [
 			{
 				x: -430,
@@ -81,6 +88,39 @@ const DRAWINGS: Record<GoldLinesVariant, LineDrawing> = {
 				x: 300,
 				y: -330,
 				scale: 0.875,
+			},
+		],
+	},
+	stage: {
+		...CARD_LINES,
+		stars: [
+			{
+				x: -212,
+				y: -188,
+				scale: 1.5,
+			},
+			{
+				x: 200,
+				y: -238,
+				scale: 1.0625,
+				tone: 'yellow',
+			},
+			{
+				x: 218,
+				y: 42,
+				scale: 1.6875,
+			},
+			{
+				x: -218,
+				y: 140,
+				scale: 1,
+				tone: 'pink',
+			},
+			{
+				x: 187,
+				y: 215,
+				scale: 1.125,
+				tone: 'purple',
 			},
 		],
 	},
@@ -129,17 +169,19 @@ const GoldLines = ({ variant = 'card' }: GoldLinesProps) => {
 					r={radius}
 				/>
 			))}
-			{stars.map(({ x, y, scale }) => (
-				<g
-					key={`${x}-${y}`}
-					transform={`translate(${x} ${y}) scale(${scale})`}
-				>
-					<path
-						className="gold-lines-star"
-						d={STAR_PATH}
-					/>
-				</g>
-			))}
+			<g className="gold-lines-stars">
+				{stars.map(({ x, y, scale, tone }) => (
+					<g
+						key={`${x}-${y}`}
+						transform={`translate(${x} ${y}) scale(${scale})`}
+					>
+						<path
+							className={classNames('gold-lines-star', tone && `is-${tone}`)}
+							d={STAR_PATH}
+						/>
+					</g>
+				))}
+			</g>
 		</svg>
 	);
 };

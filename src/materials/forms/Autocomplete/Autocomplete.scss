@@ -1,0 +1,69 @@
+.autocomplete {
+	@include typed-search('.autocomplete-input');
+
+	> .icon {
+		color: $color-tertiary;
+	}
+
+	.autocomplete-clear {
+		display: grid;
+		flex: none;
+		place-items: center;
+		position: relative;
+		inline-size: 1.375rem;
+		block-size: 1.375rem;
+		border-radius: $rounded-full;
+		background-color: $tag;
+		color: $color-secondary;
+		cursor: pointer;
+		@include type-size(caption);
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: calc((1.375rem - #{$tap-target}) / 2);
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: $focus-ring;
+		}
+	}
+}
+
+.autocomplete-positioner {
+	z-index: $z-popover;
+	inline-size: var(--anchor-width);
+	min-inline-size: 12em;
+
+	.autocomplete-popup {
+		max-block-size: min(22.5rem, var(--available-height));
+		@include option-popup;
+
+		.autocomplete-option {
+			padding-block: spacing(s);
+			padding-inline: spacing(m);
+			border-radius: $rounded-xs;
+			cursor: pointer;
+			user-select: none;
+
+			&[data-highlighted] {
+				background-color: $hover;
+			}
+
+			.autocomplete-option-label {
+				display: block;
+				color: $color;
+				@include type(small);
+				font-weight: $weight-medium;
+			}
+
+			.autocomplete-option-description {
+				display: block;
+				color: $color-tertiary;
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+		}
+	}
+}

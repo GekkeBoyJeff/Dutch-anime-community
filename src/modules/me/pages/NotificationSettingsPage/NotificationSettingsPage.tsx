@@ -17,7 +17,7 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import Switch from '@/materials/forms/Switch/Switch';
-import { pushChoicesQuery, pushDeviceQuery, UNSUPPORTED_PUSH_TEXT, useSavePushChoice, useSubscribeToPush } from '@/modules/me/data/push';
+import { pushChoicesQuery, pushDeviceQuery, tellPushResult, UNSUPPORTED_PUSH_TEXT, useSavePushChoice, useSubscribeToPush } from '@/modules/me/data/push';
 import { getMeHeader } from '@/modules/me/lib/getMeHeader';
 import type { Enums } from '@/types/database.types';
 
@@ -72,7 +72,7 @@ const NotificationSettingsPage = () => {
 	const choices = useQuery(pushChoicesQuery());
 	const device = useQuery(pushDeviceQuery());
 	const savePushChoice = useSavePushChoice();
-	const subscribe = useSubscribeToPush();
+	const subscribe = useSubscribeToPush(tellPushResult);
 	const visibleKinds = KINDS.filter((item) => !item.url || !isClosedToViewer(dashboard, item.url));
 
 	// Turning a kind on also turns push on for this device when it gets none yet, in the same click: only a click may ask
@@ -129,7 +129,7 @@ const NotificationSettingsPage = () => {
 											text="Dit apparaat krijgt meldingen."
 										/>
 									)}
-									{state === 'unsupported' && (
+									{(state === 'unsupported' || state === 'home_screen') && (
 										<Hint
 											icon="smartphone"
 											text={UNSUPPORTED_PUSH_TEXT}

@@ -1574,6 +1574,7 @@ export type Database = {
       members: {
         Row: {
           about: string | null
+          answered_card_steps: Database["public"]["Enums"]["card_step"][]
           auth_user_id: string | null
           card_photo: Database["public"]["Enums"]["card_photo"]
           card_photo_url: string | null
@@ -1597,6 +1598,7 @@ export type Database = {
         }
         Insert: {
           about?: string | null
+          answered_card_steps?: Database["public"]["Enums"]["card_step"][]
           auth_user_id?: string | null
           card_photo?: Database["public"]["Enums"]["card_photo"]
           card_photo_url?: string | null
@@ -1620,6 +1622,7 @@ export type Database = {
         }
         Update: {
           about?: string | null
+          answered_card_steps?: Database["public"]["Enums"]["card_step"][]
           auth_user_id?: string | null
           card_photo?: Database["public"]["Enums"]["card_photo"]
           card_photo_url?: string | null
@@ -3532,6 +3535,7 @@ export type Database = {
         | "amelia_waving"
         | "amelia_hugging"
         | "amelia_peeking"
+      card_step: "name" | "photo" | "anime" | "about" | "notifications"
       convention_colour:
         | "plum"
         | "purple"
@@ -3767,6 +3771,7 @@ export const Constants = {
         "amelia_hugging",
         "amelia_peeking",
       ],
+      card_step: ["name", "photo", "anime", "about", "notifications"],
       convention_colour: [
         "plum",
         "purple",

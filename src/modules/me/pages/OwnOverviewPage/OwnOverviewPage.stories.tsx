@@ -22,6 +22,7 @@ export const OWN_MEMBER = {
 	card_photo_url: null,
 	show_on_thank_you_wall: false,
 	rank: 'oyabun',
+	answered_card_steps: ['name', 'photo', 'anime', 'about', 'notifications'],
 };
 
 // The card is scanned at the stand on three con days. A count is a HEAD request: the database says how many in the

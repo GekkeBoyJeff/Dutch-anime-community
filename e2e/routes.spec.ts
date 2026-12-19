@@ -1,4 +1,4 @@
-// The routes that may never break without anyone noticing: signing in, saving a page and publishing it, handing in a
+// The routes that may never break without anyone noticing: signing in and finishing your card, saving a page and publishing it, handing in a
 // claim and signing up for an event. Each starts as its own member, and looks at the end at what the database holds, not
 // only at what the screen says.
 
@@ -7,11 +7,31 @@ import { expect, test } from 'playwright/test';
 import { queryDatabase } from './localSupabase';
 import { makeMeetup, makeMember, makePage, signIn } from './makeRows';
 
-test('a member signs in and sees Start', async ({ page }) => {
+test('a new member signs in, finishes their card and sees Start', async ({ page }) => {
 	const member = await makeMember('visitor');
+	const question = page.getByRole('heading', { level: 1 });
 
 	await signIn(page, member);
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('Name');
+	await expect(question).toContainText('Welkom bij DAC');
+	await page.getByRole('link', { name: 'Beginnen' }).click();
+	await page.getByLabel('Naam').fill('Nieuwe naam');
+	await page.getByRole('button', { name: 'Verder' }).click();
+	await page.getByText('Zwaait').click();
+	await page.getByRole('button', { name: 'Verder' }).click();
+	await page.getByRole('button', { name: 'Ik heb geen favoriet' }).click();
+	await page.getByRole('button', { name: 'Nee, liever niet' }).click();
+	await expect(question).toHaveText('Je kaart is af');
+	await page.getByRole('link', { name: 'Naar Start' }).click();
+	await expect(question).toContainText('Nieuwe');
+
+	expect(queryDatabase(`select display_name, card_photo, favourite_anime, answered_card_steps from public.members where id = ${member.id}`)).toEqual([
+		{
+			display_name: 'Nieuwe naam',
+			card_photo: 'amelia_waving',
+			favourite_anime: null,
+			answered_card_steps: '{name,photo,anime,notifications}',
+		},
+	]);
 });
 
 test('an editor changes a page, and finds the draft again', async ({ page }) => {

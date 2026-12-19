@@ -3,7 +3,6 @@
 // must be filled in, it turns red and says why at once, as "Ter goedkeuring" does; the fields of a block and the
 // settings of the page both use it, so every count stands in the same place.
 
-import { classNames } from '@/lib/classNames';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -41,50 +40,45 @@ const BlockTypedField = ({
 	disabled,
 	onChange,
 }: BlockTypedFieldProps) => {
-	const isTooLong = max !== undefined && value.length > max;
 	let error: string | undefined;
 
-	if (isTooLong) {
+	if (max !== undefined && value.length > max) {
 		error = `Te lang: ${value.length} tekens, hooguit ${max}.`;
 	} else if (isRequired && !value.trim()) {
 		error = requiredMessage;
 	}
 
 	return (
-		<div className="block-typed-field">
-			<Field
-				label={label}
-				description={hint}
-				error={error}
-				isInvalid={error !== undefined}
-			>
-				{isMultiline && (
-					<TextArea
-						size="compact"
-						rows={3}
-						value={value}
-						disabled={disabled}
-						onChange={(change) => onChange(change.target.value)}
-					/>
-				)}
-				{!isMultiline && (
-					<TextInput
-						size="compact"
-						value={value}
-						disabled={disabled}
-						onChange={(change) => onChange(change.target.value)}
-					/>
-				)}
-			</Field>
-			{max !== undefined && (
-				<span
-					className={classNames('block-typed-field-count', isTooLong && 'is-over')}
-					aria-hidden="true"
-				>
-					{`${value.length} / ${max}`}
-				</span>
+		<Field
+			label={label}
+			description={hint}
+			count={max === undefined
+				? undefined
+				: {
+					value: value.length,
+					max,
+				}}
+			error={error}
+			isInvalid={error !== undefined}
+		>
+			{isMultiline && (
+				<TextArea
+					size="compact"
+					rows={3}
+					value={value}
+					disabled={disabled}
+					onChange={(change) => onChange(change.target.value)}
+				/>
 			)}
-		</div>
+			{!isMultiline && (
+				<TextInput
+					size="compact"
+					value={value}
+					disabled={disabled}
+					onChange={(change) => onChange(change.target.value)}
+				/>
+			)}
+		</Field>
 	);
 };
 

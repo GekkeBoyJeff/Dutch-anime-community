@@ -3,6 +3,7 @@
 // Why: the choice itself and "Jij › Overzicht" name each photo in the same words. The database gives the card its photo
 // (members.card_photo_url), so a new picture here is a migration too.
 // Use: CARD_PHOTOS.find((photo) => photo.value === ownCard.cardPhoto)?.label
+// <MemberCard photoUrl={getCardPhotoUrl(chosen, discordPhotoUrl)} /> shows a choice before it is saved.
 
 import type { Enums } from '@/types/database.types';
 
@@ -52,3 +53,13 @@ export const CARD_PHOTOS: CardPhoto[] = [
 		shortLabel: 'Portret',
 	},
 ];
+
+// The picture of a choice: none for a member without a Discord photo and for Amelia's portrait, which every face without
+// a photo shows.
+export const getCardPhotoUrl = (choice: Enums<'card_photo'>, discordPhotoUrl?: string): string | undefined => {
+	if (choice === 'discord') {
+		return discordPhotoUrl;
+	}
+
+	return CARD_PHOTOS.find((photo) => photo.value === choice)?.src;
+};

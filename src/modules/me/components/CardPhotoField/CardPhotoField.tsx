@@ -4,7 +4,7 @@
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
-import { CARD_PHOTOS } from '@/modules/me/lib/cardPhotos';
+import { CARD_PHOTOS, getCardPhotoUrl } from '@/modules/me/lib/cardPhotos';
 import type { Enums } from '@/types/database.types';
 
 export type CardPhotoFieldProps = {
@@ -31,7 +31,7 @@ const CardPhotoField = ({
 				label: photo.shortLabel,
 				heading: photo.heading,
 				media: {
-					src: (photo.value === 'discord' ? discordPhotoUrl : photo.src) ?? AMELIA_PHOTO,
+					src: getCardPhotoUrl(photo.value, discordPhotoUrl) ?? AMELIA_PHOTO,
 					alt: photo.label,
 				},
 			}))}

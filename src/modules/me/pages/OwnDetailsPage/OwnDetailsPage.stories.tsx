@@ -5,6 +5,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { ANIME_TITLES_ANSWER } from '@/modules/me/components/CardAnimeField/CardAnimeField.stories';
+
 import OwnDetailsPage from './OwnDetailsPage';
 
 // The member's own row with the columns the form changes, as the members table gives it with .single(): one object.
@@ -33,6 +35,7 @@ const meta: Meta<typeof OwnDetailsPage> = {
 		},
 		msw: [
 			http.get('*/rest/v1/members', () => HttpResponse.json(DETAILS)),
+			ANIME_TITLES_ANSWER,
 		],
 		docs: {
 			description: {

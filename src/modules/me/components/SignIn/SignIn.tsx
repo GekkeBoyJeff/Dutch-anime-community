@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getSession, followSession, signInWithDiscord, signInWithPassword, syncDiscordRank } from '@/data/session';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
+import { FINISH_CARD_URL } from '@/lib/urls/buildOwnUrls';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -23,6 +24,7 @@ import Field from '@/materials/forms/Field/Field';
 import Form from '@/materials/forms/Form/Form';
 import type { FormValues } from '@/materials/forms/Form/Form';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import { isCardUnfinished } from '@/modules/me/data/ownDetails';
 import CardStage from '@/modules/members/components/CardStage/CardStage';
 
 // The DAC server on Discord, for whoever is not a member yet.
@@ -159,7 +161,7 @@ const DiscordSignIn = ({ onSignIn }: { onSignIn: () => void }) => (
 // Signing in is done entirely by Supabase Auth: it sends you to Discord, Discord sends you back here, and the Supabase
 // client turns that into a session. Once there is a session, this page asks the Edge Function discord-sync to copy your
 // rank from the DAC Discord server, and then sends you on: to the page in ?terug= (Dutch for "back"), or else to the
-// dashboard.
+// dashboard, which opens on finishing your card for as long as that is not done.
 const SignIn = () => {
 	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(true);
@@ -171,7 +173,7 @@ const SignIn = () => {
 	useEffect(() => {
 		// Copies the rank from Discord, then leaves this page. A failed sync does not stop you: you keep the
 		// rank from your last sync, and the next sign-in tries again.
-		const syncAndContinue = async () => {
+		const syncAndContinue = async (userId: string) => {
 			if (hasStartedSync.current) {
 				return;
 			}
@@ -185,12 +187,16 @@ const SignIn = () => {
 				sessionStorage.getItem(DESTINATION_STORAGE_KEY);
 			sessionStorage.removeItem(DESTINATION_STORAGE_KEY);
 
-			router.replace(getSafeDestination(returnPath));
+			const destination = getSafeDestination(returnPath);
+			// Whoever came for an event or another page goes there first; their card waits on Start.
+			const opensCard = destination === DASHBOARD_URL && await isCardUnfinished(userId);
+
+			router.replace(opensCard ? FINISH_CARD_URL : destination);
 		};
 
 		getSession().then(({ data }) => {
 			if (data.session) {
-				syncAndContinue();
+				syncAndContinue(data.session.user.id);
 			}
 			// Discord sends you back with ?error=… when you cancel or something goes wrong.
 			setHasFailed(new URLSearchParams(window.location.search).has('error'));
@@ -200,7 +206,7 @@ const SignIn = () => {
 		// Fires when the session changes, such as right after coming back from Discord.
 		const { data: listener } = followSession((session) => {
 			if (session) {
-				syncAndContinue();
+				syncAndContinue(session.user.id);
 			}
 		});
 

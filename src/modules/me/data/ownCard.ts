@@ -61,6 +61,8 @@ export type OwnCard = {
 	support: OwnSupport;
 	// Whether their name is on the Thank you wall.
 	isOnThankYouWall: boolean;
+	// The steps of finishing their card they answered; what is left stands on Start.
+	answeredSteps: Enums<'card_step'>[];
 };
 
 export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
@@ -68,7 +70,7 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 	const [memberResult, tokenResult, warnsResult, banResult, supportResult, visitsResult] = await Promise.all([
 		supabase
 			.from('members')
-			.select('discord_name, discord_handle, display_name, favourite_anime, card_photo, card_photo_url, show_on_thank_you_wall, rank')
+			.select('discord_name, discord_handle, display_name, favourite_anime, card_photo, card_photo_url, show_on_thank_you_wall, rank, answered_card_steps')
 			// Filtered on the member's own id: with access to Leden the same select would return every member.
 			.eq('id', own.id)
 			.single()
@@ -127,6 +129,7 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 			mayBeOnThankYouWall: supportResult.data.may_be_on_thank_you_wall,
 		},
 		isOnThankYouWall: row.show_on_thank_you_wall,
+		answeredSteps: row.answered_card_steps,
 		card: {
 			// The database writes ranks with an underscore (head_yakuza), the card with a hyphen (head-yakuza).
 			rank: row.rank.replace('_', '-') as MemberCardRank,

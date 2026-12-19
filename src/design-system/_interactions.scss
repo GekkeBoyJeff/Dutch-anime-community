@@ -272,13 +272,41 @@
 	}
 }
 
-@mixin option-list($option, $label, $indicator, $check) {
+@mixin typed-search($input) {
+	@include field-control;
+	display: flex;
+	align-items: center;
+	gap: spacing(s);
+	inline-size: 100%;
+	min-inline-size: 0;
+
+	#{$input} {
+		flex: 1;
+		min-inline-size: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		letter-spacing: inherit;
+		outline: none;
+		appearance: none;
+
+		&::placeholder {
+			color: $color-tertiary;
+		}
+	}
+}
+
+@mixin option-popup {
 	overflow-y: auto;
 	padding: spacing(s);
 	border-radius: $rounded-s;
 	box-shadow: $shadow-xlarge;
 	transform-origin: var(--transform-origin);
 	@include popup-enter-exit(0.96);
+}
+
+@mixin option-list($option, $label, $indicator, $check) {
+	@include option-popup;
 
 	#{$option} {
 		display: flex;

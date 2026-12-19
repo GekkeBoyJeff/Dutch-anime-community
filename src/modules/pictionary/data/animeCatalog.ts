@@ -1,7 +1,8 @@
-// Anime Pictionary's anime catalog, and what the game waits for before it starts: the catalog and the hints. The
-// catalog is a static file, public/apps/pictionary/anime-catalog.json, made by `npm run pictionary`
-// (scripts/buildPictionaryCatalog.mjs); the service worker keeps a copy on the device (src/sw.ts), so a failing network
-// at a convention still serves it. The hand-written hints live in the database (animeHints.ts), by the same MAL id.
+// Anime Pictionary's anime catalog, what the game waits for before it starts (the catalog and the hints), and the short
+// list of titles that "Favoriete anime" under "Jij" searches. The catalog is a static file,
+// public/apps/pictionary/anime-catalog.json, made by `npm run pictionary` (scripts/buildPictionaryCatalog.mjs); the
+// service worker keeps a copy on the device (src/sw.ts), so a failing network at a convention still serves it. The
+// hand-written hints live in the database (animeHints.ts), by the same MAL id.
 
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
@@ -11,6 +12,7 @@ import { animeHintsQuery } from '@/modules/pictionary/data/animeHints';
 import type { AnimeHintList } from '@/modules/pictionary/data/animeHints';
 
 const CATALOG_URL = '/apps/pictionary/anime-catalog.json';
+const ANIME_TITLES_URL = '/anime-titles.json';
 
 // TV and ONA are series, MOVIE a film; OVA and SPECIAL are extras.
 export type AnimeType = 'TV' | 'ONA' | 'MOVIE' | 'OVA' | 'SPECIAL';
@@ -26,8 +28,8 @@ type AnimePrequel = {
 	popularity: number;
 };
 
-// One anime in the catalog, as the file holds it.
-export type CatalogAnime = {
+// What searching an anime by its name needs, and what tells two anime apart.
+export type AnimeTitle = {
 	// The MyAnimeList id, the key of an anime everywhere in the game.
 	mal_id: number;
 	// The main title, usually romaji ("Shingeki no Kyojin").
@@ -37,9 +39,15 @@ export type CatalogAnime = {
 	// Other titles in Latin script, shortest first ("AoT").
 	synonyms: string[];
 	type: AnimeType;
+	year: number | null;
+	// How many AniList users track the anime.
+	popularity: number | null;
+};
+
+// One anime in the catalog, as the file holds it.
+export type CatalogAnime = AnimeTitle & {
 	episodes: number | null;
 	status: AnimeStatus;
-	year: number | null;
 	season: AnimeSeasonName | null;
 	// The cover picture's address.
 	picture: string | null;
@@ -47,8 +55,6 @@ export type CatalogAnime = {
 	color: string | null;
 	// AniList's genres, in English ("Action").
 	genres: string[];
-	// How many AniList users track the anime.
-	popularity: number | null;
 	prequel: AnimePrequel | null;
 };
 
@@ -88,6 +94,21 @@ export const animeCatalogQuery = () => queryOptions({
 	staleTime: 'static',
 	gcTime: Infinity,
 	networkMode: 'offlineFirst',
+});
+
+const loadTitlesFile = async (): Promise<AnimeTitle[]> => {
+	const response = await fetchFile(ANIME_TITLES_URL);
+
+	return await response.json() as AnimeTitle[];
+};
+
+// The titles of the best-known anime, a small part of the catalog for a field someone fills in on their phone. The build
+// makes the file from the catalog (src/app/anime-titles.json/route.ts), so it loads once, as the catalog does.
+export const animeTitlesQuery = () => queryOptions({
+	queryKey: ['pictionary', 'titles'],
+	queryFn: loadTitlesFile,
+	staleTime: 'static',
+	gcTime: Infinity,
 });
 
 // What "Anime Pictionary" starts with: the catalog and the hand-written hints, there once both have loaded, failed as

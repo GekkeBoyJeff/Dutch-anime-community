@@ -95,7 +95,8 @@ export const makeMeetup = (name: string): { id: number } => insertRow(`
 	values (${quote(`route-${buildUniqueNumber()}`)}, 'meetup', 'published', ${quote(name)}, now() + interval '14 days', now() + interval '14 days 4 hours', 'Utrecht')
 `);
 
-// Signs in through the form the login page has in `next dev`, and waits for Start.
+// Signs in through the form the login page has in `next dev`, and waits for the dashboard, which opens on finishing their
+// card: none of these members did that yet.
 export const signIn = async (page: Page, member: RouteMember) => {
 	await page.goto('/login/');
 	await page.getByLabel('E-mail').fill(member.email);

@@ -26,6 +26,7 @@ import Media from '@/materials/basics/Media/Media';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import Meta from '@/materials/basics/Meta/Meta';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
+import StepBar from '@/materials/basics/StepBar/StepBar';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
@@ -279,8 +280,7 @@ type StepProgressProps = {
 	step: HeaderStep;
 };
 
-// "Stap 2 van 7 · Naam en foto" with a bar in as many parts as there are steps. The line says it, so the bar is only
-// seen.
+// "Stap 2 van 7 · Naam en foto" over the bar of the steps.
 const StepProgress = ({ step }: StepProgressProps) => (
 	<div className="dashboard-header-step">
 		<p className="body is-small">
@@ -288,17 +288,10 @@ const StepProgress = ({ step }: StepProgressProps) => (
 			<strong>{step.label}</strong>
 			{step.note && ` · ${step.note}`}
 		</p>
-		<div
-			className="dashboard-header-step-bar"
-			aria-hidden="true"
-		>
-			{Array.from({ length: step.count }, (_, index) => (
-				<span
-					key={index}
-					className={classNames('dashboard-header-step-part', index < step.number && 'is-done')}
-				/>
-			))}
-		</div>
+		<StepBar
+			value={step.number}
+			count={step.count}
+		/>
 	</div>
 );
 

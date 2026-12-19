@@ -1,12 +1,13 @@
-// Push notifications for the signed-in member on "Jij › Meldingen": a switch per kind of notification, whether this
-// device gets pushes, and turning push on for it. RLS lets a member read and change only their own choices and
-// subscriptions, so no select filters on the member. The Edge Function send-push sends to every stored subscription;
-// the service worker (src/sw.ts) shows the pushes.
+// Push notifications for the signed-in member, on "Jij › Meldingen" and in "Kaart afmaken": a switch per kind of
+// notification, whether this device gets pushes, and turning push on for it. RLS lets a member read and change only their
+// own choices and subscriptions, so no select filters on the member. The Edge Function send-push sends to every stored
+// subscription; the service worker (src/sw.ts) shows the pushes.
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSaveSwitch } from '@/data/useSave';
+import { isInstalledApp } from '@/lib/isInstalledApp';
 import { notify } from '@/lib/notify';
 import type { NotificationItem } from '@/lib/notify';
 import type { Enums } from '@/types/database.types';
@@ -114,12 +115,16 @@ const findWorkerRegistration = async () => {
 // Whether this phone or browser gets the signed-in member's pushes:
 //   registered    it has a push subscription, and that subscription is stored for the member
 //   unregistered  it can get pushes, but nothing is stored for the member yet (or it has no service worker)
-//   unsupported   it has no Web Push; on an iPhone, only the app on the home screen has it
-type PushDevice = 'registered' | 'unregistered' | 'unsupported';
+//   home_screen   an iPhone or iPad in the browser: only the app on the home screen gets pushes there
+//   unsupported   it has no Web Push
+export type PushDevice = 'registered' | 'unregistered' | 'home_screen' | 'unsupported';
+
+// Whether this is an iPhone or iPad. An iPad says it is a Mac, but a Mac has no touch screen.
+const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
 
 const loadPushDevice = async (): Promise<PushDevice> => {
 	if (!hasPush()) {
-		return 'unsupported';
+		return isIos() && !isInstalledApp() ? 'home_screen' : 'unsupported';
 	}
 
 	const registration = await findWorkerRegistration();
@@ -154,10 +159,10 @@ export const UNSUPPORTED_PUSH_TEXT = 'Dit apparaat krijgt geen meldingen. Zet he
 //   denied          the member said no (or blocked notifications for the site before)
 //   unsupported     this browser has no Web Push; on an iPhone, only the app on the home screen has it
 //   not_configured  NEXT_PUBLIC_VAPID_PUBLIC_KEY is not set (see .env.example)
-type PushSubscribeResult = 'subscribed' | 'denied' | 'unsupported' | 'not_configured';
+export type PushSubscribeResult = 'subscribed' | 'denied' | 'unsupported' | 'not_configured';
 
 // What the toast says after trying to turn push on for this device.
-const PUSH_RESULTS: Record<PushSubscribeResult, NotificationItem> = {
+const PUSH_RESULT_TOASTS: Record<PushSubscribeResult, NotificationItem> = {
 	subscribed: { title: 'Meldingen staan aan op dit apparaat.' },
 	denied: {
 		type: 'error',
@@ -172,6 +177,9 @@ const PUSH_RESULTS: Record<PushSubscribeResult, NotificationItem> = {
 		title: 'Meldingen zijn nog niet ingesteld voor het dashboard.',
 	},
 };
+
+// Says in a toast how turning push on for this device ended.
+export const tellPushResult = (result: PushSubscribeResult) => notify(PUSH_RESULT_TOASTS[result]);
 
 // The VAPID public key is base64url text; the push manager wants the bytes.
 const decodeKey = (base64Url: string): Uint8Array<ArrayBuffer> => {
@@ -236,16 +244,16 @@ const subscribeToPush = async (): Promise<PushSubscribeResult> => {
 };
 
 // Turns push on for this browser or phone: "Meldingen aanzetten", or turning a kind on while the device gets no pushes
-// yet. Call it from a click: browsers only ask for permission after the user did something. Its toast depends on how
-// it ended, so it is written with useMutation itself; it stays pending until whether the device gets pushes has loaded
-// again.
-export const useSubscribeToPush = () => {
+// yet. Call it from a click: browsers only ask for permission after the user did something. onResult is called with how
+// it ended: a toast (tellPushResult), or the next step of "Kaart afmaken". That differs per screen, so it is written with
+// useMutation itself; it stays pending until whether the device gets pushes has loaded again.
+export const useSubscribeToPush = (onResult: (result: PushSubscribeResult) => void) => {
 	const queryClient = useQueryClient();
 
 	return useMutation({
 		mutationFn: subscribeToPush,
 		onSuccess: (result) => {
-			notify(PUSH_RESULTS[result]);
+			onResult(result);
 
 			return queryClient.invalidateQueries({ queryKey: pushDeviceQuery().queryKey });
 		},

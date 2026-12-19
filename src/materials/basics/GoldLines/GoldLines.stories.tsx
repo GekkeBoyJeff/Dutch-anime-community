@@ -1,5 +1,6 @@
-// Storybook stories for GoldLines: the large drawing that moves softly behind a member card (Default), and the small one
-// that stands still behind a photo drawn as a print (Print).
+// Storybook stories for GoldLines: the large drawing that moves softly behind a member card (Default), the same with its
+// stars close to the card in four colours, for the stage of a card (Stage), and the small one that stands still behind a
+// photo drawn as a print (Print).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -24,6 +25,12 @@ export default meta;
 type Story = StoryObj<typeof GoldLines>;
 
 export const Default: Story = {};
+
+export const Stage: Story = {
+	args: {
+		variant: 'stage',
+	},
+};
 
 export const Print: Story = {
 	args: {

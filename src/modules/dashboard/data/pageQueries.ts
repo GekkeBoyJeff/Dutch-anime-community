@@ -34,7 +34,7 @@ import { ownBadgesQuery } from '@/modules/me/data/ownBadges';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import { claimFormQuery, ownClaimQuery, ownClaimsQuery } from '@/modules/me/data/ownClaims';
 import { ownDetailsQuery } from '@/modules/me/data/ownDetails';
-import { pushChoicesQuery } from '@/modules/me/data/push';
+import { pushChoicesQuery, pushDeviceQuery } from '@/modules/me/data/push';
 import { bansQuery } from '@/modules/members/data/bans';
 import { dossierQuery } from '@/modules/members/data/dossier';
 import { logQuery } from '@/modules/members/data/log';
@@ -123,6 +123,13 @@ const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
 	'/dashboard/jij/declaraties/declaratie/': (client, params, own) => client.prefetchQuery(ownClaimQuery(getId(params), own.id)),
 	'/dashboard/jij/declaraties/nieuw/': (client, params, own) => client.prefetchQuery(claimFormQuery(params.get('opnieuw') ? Number(params.get('opnieuw')) : undefined, own.id)),
 	'/dashboard/jij/gegevens/': (client, _params, own) => client.prefetchQuery(ownDetailsQuery(own.id)),
+	'/dashboard/jij/kaart-afmaken/': async (client, _params, own) => {
+		await Promise.all([
+			client.prefetchQuery(ownCardQuery(own)),
+			client.prefetchQuery(ownDetailsQuery(own.id)),
+			client.prefetchQuery(pushDeviceQuery()),
+		]);
+	},
 	'/dashboard/jij/meldingen/': (client) => client.prefetchQuery(pushChoicesQuery()),
 	'/dashboard/jij/supporter/': (client, _params, own) => client.prefetchQuery(ownCardQuery(own)),
 	'/dashboard/leden/': (client) => client.prefetchQuery(memberCountsQuery()),
