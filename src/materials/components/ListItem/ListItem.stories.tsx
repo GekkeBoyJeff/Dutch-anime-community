@@ -1,6 +1,6 @@
-// Storybook stories for ListItem: a row that leads on (Default), a person with a tag (Person), with buttons (Actions), a
-// file with a menu (WithMenu), a part of a programme (Time), one that only stands there (Muted), a row of settings
-// (Setting), one that removes something (Danger), and the row just added (New).
+// Storybook stories for ListItem: a row that leads on (Default), one with how many it holds (WithCount), a person with
+// a tag (Person), with buttons (Actions), a file with a menu (WithMenu), a part of a programme (Time), one that only
+// stands there (Muted), a row of settings (Setting), one that removes something (Danger), and the row just added (New).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -33,6 +33,17 @@ export const Default: Story = {
 		sub: 'Elke woensdag · 20:30 · Discord',
 		trailingIcon: 'chevron-right',
 		url: '/agenda/',
+	},
+};
+
+export const WithCount: Story = {
+	args: {
+		mark: { icon: 'folder' },
+		title: 'Documenten',
+		count: 14,
+		sub: 'Per editie; de plattegrond en de handleiding',
+		trailingIcon: 'chevron-right',
+		url: '/dashboard/cons/',
 	},
 };
 

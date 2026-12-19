@@ -11,15 +11,9 @@ import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
 import type { AlertProps } from '@/materials/basics/Alert/Alert';
 import type { ConEditionWithdrawal, LoadedConEdition } from '@/modules/events/data/conEdition';
-import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
+import { buildStaffDay, findOwnRequest } from '@/modules/events/lib/calculateRoster';
+import { formatRequestTime } from '@/modules/events/lib/formatRequestTime';
 import { formatSignupDeadline } from '@/modules/events/lib/formatSignupDeadline';
-
-// "zondag 14:00 – 16:00" for a request.
-const formatRequestTime = (request: ConEditionWithdrawal): string => {
-	const startsAt = new Date(request.starts_at);
-
-	return `${formatDate(startsAt, 'weekday')} ${formatTimeSpan(startsAt, new Date(request.ends_at))}`;
-};
 
 // The viewer's own stretches still to come, over every day: "zaterdag 10:00 – 14:00". `blockIds` keeps only those blocks.
 const listOwnStretches = (edition: LoadedConEdition, blockIds?: Set<number>): string[] => edition.days.flatMap((day) => {
@@ -83,8 +77,8 @@ const buildPassingNotice = (edition: LoadedConEdition, contactName: string): Ale
 };
 
 export const buildRosterNotice = (edition: LoadedConEdition, contactName: string): AlertProps => {
-	const { settings, phase, withdrawals, ownAnswers, ownPlannedBlockIds, ownStaffId } = edition;
-	const ownRequest = withdrawals.find((request) => request.staff_id === ownStaffId);
+	const { settings, phase, ownAnswers, ownPlannedBlockIds } = edition;
+	const ownRequest = findOwnRequest(edition);
 	const answer = ownAnswers[0];
 
 	if (phase === 'passing' || phase === 'dealing') {

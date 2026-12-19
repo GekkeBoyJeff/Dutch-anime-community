@@ -301,11 +301,18 @@
 		.dashboard-header-actions {
 			display: flex;
 			flex-wrap: wrap;
+			align-self: stretch;
 			gap: spacing(s);
 			margin-block-start: spacing(l);
 
 			@include bp(tablet) {
 				margin-block-start: spacing(xl);
+			}
+
+			.button {
+				@include bp(tablet, true) {
+					flex: 1 1 auto;
+				}
 			}
 		}
 	}

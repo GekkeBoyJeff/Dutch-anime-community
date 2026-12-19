@@ -1,8 +1,8 @@
 // EventsOverview is "Evenementen › Overzicht" and "Concepten": one row per event, what is coming and then what has been.
 // Everyone reads it, and a member sees how each event stands for them; with edit access the rows give the event team's
-// numbers, each gets the ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen") and the header "Nieuw evenement". The kind
-// and the search narrow both lists. Drafts come back from the database only for the event team, and say "Concept";
-// "Concepten" also lists the new editions whose days are not chosen yet.
+// numbers and a ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen"), the filters say how many events they hold, and the
+// header has "Nieuw evenement". The kind and the search narrow both lists. Drafts come back from the database only for
+// the event team, and say "Concept"; "Concepten" also lists the new editions whose days are not chosen yet.
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -244,10 +244,13 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 						{!isDraftsOnly && (
 							<FilterBar
 								filters={{
-									items: FILTERS.map((option) => ({
-										...option,
-										count: countByKind(coming, option.value),
-									})),
+									variant: 'track',
+									items: canEdit
+										? FILTERS.map((option) => ({
+											...option,
+											count: countByKind(coming, option.value),
+										}))
+										: FILTERS,
 									value: filter,
 									ariaLabel: 'Soort evenement',
 									onValueChange: setFilter,

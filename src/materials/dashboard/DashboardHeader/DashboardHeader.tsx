@@ -41,7 +41,8 @@ export type HeaderTab = {
 	label: string;
 	// Where the part is. The tab whose url is the current path is marked; without one, the first.
 	url: string;
-	// How many things wait in the part, beside its name ("Rooster 1"). Defaults to none: nothing waits.
+	// How many things wait in the part, or how many it holds, beside its name ("Rooster 1", "Documenten 14"). Defaults
+	// to none.
 	count?: number;
 };
 

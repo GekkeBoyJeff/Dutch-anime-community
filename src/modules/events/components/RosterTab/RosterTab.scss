@@ -3,6 +3,26 @@
 	flex-direction: column;
 	gap: spacing(xl);
 
+	.roster-tab-phase {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(s) spacing(m);
+		padding: spacing(m) spacing(l);
+		border-radius: $rounded-s;
+		background-color: $card;
+
+		.roster-tab-phase-text {
+			flex: 1 1 0;
+			min-inline-size: min(16rem, 100%);
+			color: $color-secondary;
+		}
+
+		.button.is-outline {
+			background-color: $control;
+		}
+	}
+
 	.roster-tab-days {
 		display: flex;
 		flex-direction: column;
@@ -25,11 +45,11 @@
 		.roster-tab-waiting-list {
 			margin-block-start: spacing(s);
 		}
+	}
 
-		.roster-tab-hint {
-			color: $color-secondary;
-			font-weight: $weight-regular;
-		}
+	.roster-tab-hint {
+		color: $color-secondary;
+		font-weight: $weight-regular;
 	}
 
 	.roster-tab-actions {

@@ -14,9 +14,9 @@ import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 
-// How an item looks: plain, yours (dark), over (faded), new (green), asked about (yellow), an open place (a dashed red
-// edge), a place that may stay empty (a dashed grey edge) or full (faded, nothing to tick).
-export type DayCalendarLook = 'default' | 'mine' | 'past' | 'new' | 'asked' | 'open' | 'free' | 'full';
+// How an item looks: plain, yours (dark), over (faded), new (green), people were asked for it (yellow), someone who
+// asked to leave (purple), an open place (a dashed red edge), a place that may stay empty (a dashed grey edge) or full (faded, nothing to tick).
+export type DayCalendarLook = 'default' | 'mine' | 'past' | 'new' | 'asked' | 'leaving' | 'open' | 'free' | 'full';
 
 // One thing on the day.
 export type DayCalendarItem = {

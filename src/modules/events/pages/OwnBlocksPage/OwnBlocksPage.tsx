@@ -16,31 +16,36 @@ import { formatDate, formatDateTitle, formatTimeOfDay, formatTimeSpan } from '@/
 import { formatHours } from '@/lib/formatHours';
 import { buildEventPageUrl, EVENTS_URL } from '@/lib/urls/buildEventUrls';
 import Alert from '@/materials/basics/Alert/Alert';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import FactList from '@/materials/components/FactList/FactList';
+import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { AvailabilityDraft, DayPresence } from '@/modules/events/components/AvailabilityForm/AvailabilityForm';
 import AvailabilityForm from '@/modules/events/components/AvailabilityForm/AvailabilityForm';
-import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionWithdrawal, LoadedConEdition } from '@/modules/events/data/conEdition';
+import type { ConEditionBlock, ConEditionDay, ConEditionSettings, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import { useChooseBlocks, usePassAvailability, useRemoveRequest, useRequestWithdrawal } from '@/modules/events/data/roster';
 import { buildRosterCalendar } from '@/modules/events/lib/buildRosterCalendar';
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
-import { buildStaffDay, countShortBy, isRosterHidden } from '@/modules/events/lib/calculateRoster';
+import { buildRosterPhaseTag } from '@/modules/events/lib/buildRosterPhaseTag';
+import { buildStaffDay, countShortBy, findOwnRequest, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { findContactName } from '@/modules/events/lib/findContactName';
 import { formatBlockCount } from '@/modules/events/lib/formatBlockCount';
+import { formatRequestTime } from '@/modules/events/lib/formatRequestTime';
 import { formatSignupDeadline } from '@/modules/events/lib/formatSignupDeadline';
 
 // What the viewer is choosing for one day before saving.
@@ -107,8 +112,9 @@ const canToggleBlock = (block: ConEditionBlock, current: OwnShiftDraft, saved: O
 	return !isMine && countShortBy(block, settings) > 0;
 };
 
-// The minutes of the blocks the viewer ticked on the day, for "Opslaan · 4 uur op zaterdag".
-const countDraftMinutes = (day: ConEditionDay, current: OwnShiftDraft): number => {
+// How long the viewer stands on the stand with the blocks they ticked on the day: "4 uur op zaterdag". Undefined
+// without any.
+const formatDraftHours = (day: ConEditionDay, current: OwnShiftDraft): string | undefined => {
 	let minutes = 0;
 
 	for (const block of day.blocks) {
@@ -117,7 +123,7 @@ const countDraftMinutes = (day: ConEditionDay, current: OwnShiftDraft): number =
 		}
 	}
 
-	return minutes;
+	return minutes > 0 ? `${formatHours(minutes)} op ${formatDate(day.date, 'weekday')}` : undefined;
 };
 
 // The viewer's own stretches of blocks that have not started, per day, for "Ik kan toch niet".
@@ -225,9 +231,6 @@ const WithdrawalDialog = ({
 		</Modal>
 	);
 };
-
-// The viewer's first request the event team has not answered yet.
-const findOwnRequest = (edition: LoadedConEdition): ConEditionWithdrawal | undefined => edition.withdrawals.find((request) => request.staff_id === edition.ownStaffId);
 
 // The day the page opens on: the one the notice is about (a request, its answer, a block the viewer was put in), else
 // the first.
@@ -341,6 +344,10 @@ const OwnBlocksDay = ({
 
 // What the page can do, for its buttons.
 type OwnBlocksSteps = {
+	// Whether the viewer changed the day since it was saved.
+	hasChanged: boolean;
+	// Whether there is an "Opslaan": while the roster is open, and after that once something changed.
+	canSave: boolean;
 	isSaving: boolean;
 	isRemovingRequest: boolean;
 	onSave: () => void;
@@ -348,53 +355,63 @@ type OwnBlocksSteps = {
 	onRemoveRequest: (requestId: number) => void;
 };
 
-// The buttons for the day: "Opslaan" with the hours ticked while the roster is open or something changed; once it is
-// fixed "Ik kan toch niet" while there are blocks to ask out of, "Vraag intrekken" while a request waits, and "Oké, ik
-// blijf" under an answer that asks the viewer to stay.
-const buildOwnBlocksActions = (edition: LoadedConEdition, day: ConEditionDay, current: OwnShiftDraft, saved: OwnShiftDraft, {
-	isSaving,
-	isRemovingRequest,
-	onSave,
-	onAsk,
-	onRemoveRequest,
-}: OwnBlocksSteps): HeaderAction[] => {
-	const isOpen = edition.phase === 'open';
-	const hasChanged = isShiftDraftChanged(current, saved);
-	const minutes = countDraftMinutes(day, current);
+// What the viewer does with their request once the roster is fixed: "Vraag intrekken" while it waits, and "Oké, ik blijf"
+// under an answer that asks them to stay. Undefined when there is neither.
+const buildRequestAction = (edition: LoadedConEdition, { isRemovingRequest, onRemoveRequest }: OwnBlocksSteps): ButtonProps | undefined => {
 	const ownRequest = findOwnRequest(edition);
 	const answer = edition.ownAnswers[0];
-	const canAsk = findOwnStretches(edition).some((stretch) => !stretch.isAsked);
-	const actions: HeaderAction[] = [];
 
-	if (!isOpen && canAsk) {
-		actions.push({
-			value: 'Ik kan toch niet',
-			variant: 'outline',
-			onClick: onAsk,
-		});
+	if (edition.phase === 'open') {
+		return undefined;
 	}
 
-	if (!isOpen && ownRequest) {
-		actions.push({
+	if (ownRequest) {
+		return {
 			value: 'Vraag intrekken',
 			variant: 'outline',
 			isPending: isRemovingRequest,
 			onClick: () => onRemoveRequest(ownRequest.id),
-		});
-	} else if (!isOpen && answer) {
+		};
+	}
+
+	return answer && {
+		value: answer.status === 'kept' ? 'Oké, ik blijf' : 'Oké',
+		isPending: isRemovingRequest,
+		onClick: () => onRemoveRequest(answer.id),
+	};
+};
+
+// The header's buttons for the day: once the roster is fixed "Ik kan toch niet" while there are blocks to ask out of,
+// and below the desktop width, where the panel beside the day does not show, also its buttons: the one for the request,
+// and "Opslaan" with the hours ticked while the roster is open or something changed.
+const buildOwnBlocksActions = (edition: LoadedConEdition, day: ConEditionDay, current: OwnShiftDraft, steps: OwnBlocksSteps): HeaderAction[] => {
+	const hours = formatDraftHours(day, current);
+	const requestAction = buildRequestAction(edition, steps);
+	const canAsk = findOwnStretches(edition).some((stretch) => !stretch.isAsked);
+	const actions: HeaderAction[] = [];
+
+	if (edition.phase !== 'open' && canAsk) {
 		actions.push({
-			value: answer.status === 'kept' ? 'Oké, ik blijf' : 'Oké',
-			isPending: isRemovingRequest,
-			onClick: () => onRemoveRequest(answer.id),
+			value: 'Ik kan toch niet',
+			variant: 'outline',
+			onClick: steps.onAsk,
 		});
 	}
 
-	if (isOpen || hasChanged) {
+	if (requestAction) {
 		actions.push({
-			value: current.canCome && minutes > 0 ? `Opslaan · ${formatHours(minutes)} op ${formatDate(day.date, 'weekday')}` : 'Opslaan',
-			disabled: !hasChanged,
-			isPending: isSaving,
-			onClick: onSave,
+			...requestAction,
+			isMobileOnly: true,
+		});
+	}
+
+	if (steps.canSave) {
+		actions.push({
+			value: current.canCome && hours ? `Opslaan · ${hours}` : 'Opslaan',
+			disabled: !steps.hasChanged,
+			isPending: steps.isSaving,
+			isMobileOnly: true,
+			onClick: steps.onSave,
 		});
 	}
 
@@ -408,62 +425,72 @@ type OwnBlocksPanelProps = {
 	day: ConEditionDay;
 	// The day as the viewer has it now.
 	current: OwnShiftDraft;
-	// Whether the viewer changed the day since it was saved.
-	hasChanged: boolean;
+	// What its buttons do.
+	steps: OwnBlocksSteps;
 };
 
 // Beside the day on a computer: the viewer's request while it waits, else the blocks they have on this day, also the
-// ones ticked but not saved yet.
+// ones ticked but not saved yet; with the button for the request and "Opslaan".
 const OwnBlocksPanel = ({
 	edition,
 	day,
 	current,
-	hasChanged,
+	steps,
 }: OwnBlocksPanelProps) => {
 	const request = findOwnRequest(edition);
 	const blocks = day.blocks.filter((block) => current.blockIds.has(block.id));
 	const ownId = edition.ownStaffId ?? -1;
-	const minutes = countDraftMinutes(day, current);
+	const weekday = formatDate(day.date, 'weekday');
+	const hours = formatDraftHours(day, current);
+	const buttons = {
+		action: buildRequestAction(edition, steps),
+		confirmLabel: steps.canSave ? 'Opslaan' : undefined,
+		isConfirmDisabled: !steps.hasChanged,
+		isConfirmPending: steps.isSaving,
+		onConfirm: steps.onSave,
+	};
 
 	if (request) {
-		const startsAt = new Date(request.starts_at);
-
 		return (
-			<Card
-				variant="filled"
+			<SidePanel
+				{...buttons}
 				title="Je vraag"
-				note={capitalize(`${formatDate(startsAt, 'shortWeekday')} ${formatTimeSpan(startsAt, new Date(request.ends_at))}`)}
+				text={capitalize(formatRequestTime(request))}
+				tag={{
+					value: `Bij ${findContactName(edition)}`,
+					tone: 'open',
+				}}
 			>
 				{request.reason && <Quote text={request.reason} />}
 				<p className="body is-small own-blocks-note">Tot er een antwoord is, sta je erop. Je krijgt een melding.</p>
-			</Card>
+			</SidePanel>
 		);
 	}
 
 	return (
-		<Card
-			variant="filled"
+		<SidePanel
+			{...buttons}
 			title="Jouw blokken"
-			note={hasChanged ? 'Nog niet opgeslagen' : undefined}
+			text={steps.hasChanged ? 'Nog niet opgeslagen' : capitalize(weekday)}
+			tag={buildRosterPhaseTag(edition)}
 		>
-			{blocks.length === 0 && <p className="body is-small own-blocks-note">{`Nog geen blok op ${formatDate(day.date, 'weekday')}.`}</p>}
 			{blocks.length > 0 && (
-				<>
-					<FactList
-						variant="stacked"
-						items={blocks.map((block) => {
-							const others = block.staffIds.filter((staffId) => staffId !== ownId).length;
+				<ul>
+					{blocks.map((block) => {
+						const others = block.staffIds.filter((staffId) => staffId !== ownId).length;
 
-							return {
-								label: `${formatDateTitle(day.date, 'weekday')} ${formatTimeSpan(block.startsAt, block.endsAt)}`,
-								value: others === 0 ? 'Alleen jij' : `${others + 1} op de stand`,
-							};
-						})}
-					/>
-					<p className="body is-small own-blocks-note">{`${formatHours(minutes)} op ${formatDate(day.date, 'weekday')}.`}</p>
-				</>
+						return (
+							<ListItem
+								key={block.id}
+								title={formatTimeSpan(block.startsAt, block.endsAt)}
+								sub={others === 0 ? 'Alleen jij' : `${others + 1} op de stand`}
+							/>
+						);
+					})}
+				</ul>
 			)}
-		</Card>
+			<p className="body is-small own-blocks-note">{hours ? `${hours}.` : `Nog geen blok op ${weekday}.`}</p>
+		</SidePanel>
 	);
 };
 
@@ -665,6 +692,16 @@ const OwnBlocksPage = () => {
 		});
 	};
 
+	const hasChanged = current !== undefined && saved !== undefined && isShiftDraftChanged(current, saved);
+	const steps: OwnBlocksSteps = {
+		hasChanged,
+		canSave: edition?.phase === 'open' || hasChanged,
+		isSaving: chooseBlocks.isPending,
+		isRemovingRequest: removeRequest.isPending,
+		onSave: handleSave,
+		onAsk: () => setIsAskOpen(true),
+		onRemoveRequest: (requestId) => removeRequest.mutate(requestId),
+	};
 	let actions: HeaderAction[] = [];
 
 	if (edition && shownAvailability) {
@@ -680,13 +717,7 @@ const OwnBlocksPage = () => {
 			onClick: () => setAvailability(buildAvailabilityDraft(edition)),
 		}];
 	} else if (edition && !isDealtOut && day && current && saved) {
-		actions = buildOwnBlocksActions(edition, day, current, saved, {
-			isSaving: chooseBlocks.isPending,
-			isRemovingRequest: removeRequest.isPending,
-			onSave: handleSave,
-			onAsk: () => setIsAskOpen(true),
-			onRemoveRequest: (requestId) => removeRequest.mutate(requestId),
-		});
+		actions = buildOwnBlocksActions(edition, day, current, steps);
 	}
 
 	return (
@@ -755,7 +786,7 @@ const OwnBlocksPage = () => {
 										edition={loadedEdition}
 										day={day}
 										current={current}
-										hasChanged={isShiftDraftChanged(current, saved)}
+										steps={steps}
 									/>
 								</Column>
 							</Columns>

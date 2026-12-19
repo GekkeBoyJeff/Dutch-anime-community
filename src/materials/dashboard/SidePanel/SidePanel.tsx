@@ -36,8 +36,8 @@ export type SidePanelProps = {
 	// Shows it as a sheet instead of a card: the page passes whether its screen has no room for the panel beside its list.
 	// Defaults to false.
 	isSheet?: boolean;
-	// Called when the sheet closes; the card beside the list stays.
-	onClose: () => void;
+	// Called when the sheet closes; the card beside the list stays. Defaults to none: a panel that is never a sheet.
+	onClose?: () => void;
 	// Extra class names on the panel and on the sheet, for the consumer's own styling of what it puts in.
 	className?: string;
 };
@@ -68,7 +68,7 @@ const SidePanel = ({
 				isConfirmPending={isConfirmPending}
 				action={action}
 				onConfirm={onConfirm}
-				onClose={onClose}
+				onClose={() => onClose?.()}
 				className={classNames('side-panel', className)}
 			>
 				{children}

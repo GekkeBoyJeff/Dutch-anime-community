@@ -108,7 +108,7 @@ const meta: Meta<typeof DayCalendar> = {
 					title: 'Name',
 					text: 'Wil eruit',
 					face: {},
-					look: 'asked',
+					look: 'leaving',
 					onClick: fn(),
 				},
 				{

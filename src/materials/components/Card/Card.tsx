@@ -45,9 +45,9 @@ export type CardProps = {
 	// a link or an action, not both. Defaults to none.
 	link?: SectionHeadLink;
 	// One button on the right of the head ("Exporteren"). Card draws it as an outline button: small with a word, round
-	// with only an icon, which then needs an ariaLabel; the plain card as a text button, or as a strong one when the
-	// action asks for 'text-strong' (adding one more, "Contact toevoegen"). A card has a link or an action, not both.
-	// Defaults to none.
+	// with only an icon, which then needs an ariaLabel; the filled and the plain card as a text button, the plain one as a
+	// strong one when the action asks for 'text-strong' (adding one more, "Contact toevoegen"). A card has a link or an
+	// action, not both. Defaults to none.
 	action?: ButtonProps;
 	// The name a screen reader reads for the card. Defaults to its title; a card whose heading sits in what it holds
 	// passes that heading's text.
@@ -58,8 +58,13 @@ export type CardProps = {
 	className?: string;
 };
 
-// How the head's button looks: outlined on a surface; on the plain card a text button, strong when it adds one more.
+// How the head's button looks: outlined on a card with a line; a text button on the filled card and on the plain one,
+// there strong when it adds one more.
 const getActionVariant = (cardVariant: CardVariant | undefined, action: ButtonProps): ButtonVariant => {
+	if (cardVariant === 'filled') {
+		return 'text';
+	}
+
 	if (cardVariant !== 'plain') {
 		return 'outline';
 	}

@@ -19,7 +19,8 @@
 		background-color: currentColor;
 	}
 
-	&.is-purple {
+	&.is-purple,
+	&.is-open {
 		background-color: $tint-purple;
 		color: $tint-purple-text;
 	}

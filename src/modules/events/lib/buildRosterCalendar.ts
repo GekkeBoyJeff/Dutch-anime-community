@@ -136,7 +136,7 @@ const isNewInBlock = (edition: LoadedConEdition, block: ConEditionBlock, staffId
 );
 
 // One person's stretch of blocks: their first name ("Jij" for the viewer) and its times, dark for the viewer, green when
-// a block of it is new (isNewInBlock; "langer" when it made the stretch longer), yellow when they asked to
+// a block of it is new (isNewInBlock; "langer" when it made the stretch longer), purple when they asked to
 // get out, faded once it is over. Someone who comes later stands in it from then, with the time before hatched.
 const buildPersonItem = (
 	edition: LoadedConEdition,
@@ -170,7 +170,7 @@ const buildPersonItem = (
 	if (stretch.endsAt <= options.now) {
 		item.look = 'past';
 	} else if (request) {
-		item.look = 'asked';
+		item.look = 'leaving';
 		item.text = 'Wil eruit';
 		item.isSelected = options.selected?.requestId === request.id;
 		item.onClick = options.onOpenRequest ? () => options.onOpenRequest?.(request) : undefined;
@@ -320,7 +320,7 @@ const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, optio
 	if (block.isOver) {
 		item.look = 'past';
 	} else if (ownRequest && isMine && options.contactName) {
-		item.look = 'asked';
+		item.look = 'leaving';
 		item.text = `Je vraag ligt bij ${options.contactName}`;
 	} else if (findOpenAsk(edition, block)) {
 		item.look = 'asked';

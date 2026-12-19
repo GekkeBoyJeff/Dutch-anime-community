@@ -5,6 +5,7 @@
 // field in it (the access to a module, the holders of a mailbox) is a part of a form instead.
 
 import { classNames } from '@/lib/classNames';
+import { formatCount } from '@/lib/formatCount';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -30,6 +31,9 @@ export type ListItemTime = {
 export type ListItemProps = {
 	// What the row is about: 'Gamenight', 'Name Surname'.
 	title: string;
+	// How many the thing holds, light beside the title: 14 documents. What waits to be done is a tag at the end instead.
+	// Defaults to 0: no number.
+	count?: number;
 	// One line under the title: 'Elke woensdag · 20:30 · Discord'. Defaults to none.
 	sub?: string;
 	// A face at the start (see Avatar), for a row about a person. Defaults to none.
@@ -71,6 +75,7 @@ export type KeyedListItem = ListItemProps & {
 
 const ListItem = ({
 	title,
+	count = 0,
 	sub,
 	avatar,
 	mark,
@@ -130,6 +135,12 @@ const ListItem = ({
 						/>
 					)}
 					{!isInteractive && title}
+					{count > 0 && (
+						<Tag
+							value={formatCount(count)}
+							isPill
+						/>
+					)}
 				</span>
 				{sub && <span className="body is-caption list-item-sub">{sub}</span>}
 			</span>
