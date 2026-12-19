@@ -1,25 +1,5 @@
 .combobox {
-	@include field-control;
-	display: flex;
-	align-items: center;
-	gap: spacing(s);
-	inline-size: 100%;
-	min-inline-size: 0;
-
-	.combobox-input {
-		flex: 1;
-		min-inline-size: 0;
-		padding: 0;
-		border: 0;
-		background: none;
-		letter-spacing: inherit;
-		outline: none;
-		appearance: none;
-
-		&::placeholder {
-			color: $color-tertiary;
-		}
-	}
+	@include typed-search('.combobox-input');
 }
 
 .combobox-positioner {

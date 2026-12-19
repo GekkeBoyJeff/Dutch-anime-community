@@ -1,7 +1,8 @@
 // Storybook stories for StartPage: "Start" as the Oyabun of the story dashboard sees it, greeted on the page colour with
 // what is planned under the greeting, the event team's numbers on the cards, and in the white panel the four numbers,
 // the claims to pay and the new messages (Default); a member's Start, with their own events first and their status,
-// supporter tier and badges in the panel (Member), with nothing signed up (MemberNothingSignedUp), with nothing planned
+// supporter tier and badges in the panel (Member), with steps of their card still to do (MemberCardNotFinished), with
+// nothing signed up (MemberNothingSignedUp), with nothing planned
 // (MemberNothingPlanned) and with a shift at a con in two days, which the panel then holds with "Te doen"
 // (MemberWithShift); the Oyabun on the staff of the con of today, greeted with luck and the con's numbers under the
 // greeting (OnConDay); and the page when loading fails (Failed). Mock Service Worker answers the queries Start reads: the
@@ -269,6 +270,21 @@ export const Member: Story = {
 	parameters: {
 		dashboard: 'member',
 		msw: [
+			...MEMBER_ANSWERS,
+			...answerEvents(MEMBER_EVENTS, MEMBER_SIGNUPS),
+		],
+	},
+};
+
+// The steps of their card that are still to do stand above the planning, for whoever pressed "Later".
+export const MemberCardNotFinished: Story = {
+	parameters: {
+		dashboard: 'member',
+		msw: [
+			http.get('*/rest/v1/members', () => HttpResponse.json({
+				...OWN_MEMBER,
+				answered_card_steps: ['name', 'photo'],
+			})),
 			...MEMBER_ANSWERS,
 			...answerEvents(MEMBER_EVENTS, MEMBER_SIGNUPS),
 		],

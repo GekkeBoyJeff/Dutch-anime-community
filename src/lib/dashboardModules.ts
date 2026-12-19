@@ -14,7 +14,7 @@ import { DRAFT_EVENTS_URL, EVENTS_URL, NEW_EDITION_URL, OWN_SIGNUPS_URL, PLAN_EV
 import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL } from '@/lib/urls/buildMemberUrls';
 import { CLOSING_URL, FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/urls/buildMessageUrls';
 import { CLAIMS_URL, COSTS_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/urls/buildMoneyUrls';
-import { NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/urls/buildOwnUrls';
+import { FINISH_CARD_URL, NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/urls/buildOwnUrls';
 import { PICTIONARY_ANIME_HINTS_URL, PICTIONARY_LIBRARY_URL, PICTIONARY_SCREEN_URL, PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import { SURVEYS_URL } from '@/lib/urls/buildSurveyUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -145,7 +145,7 @@ export const findPlace = (modules: DashboardModule[], currentPath: string): Dash
 export const isFullScreenPage = (path: string): boolean => {
 	const pagePath = getPagePath(path);
 
-	return MODULES.some((entry) => entry.fullScreenUrls?.includes(pagePath));
+	return [...MODULES, OWN_MODULE].some((entry) => entry.fullScreenUrls?.includes(pagePath));
 };
 
 // What the viewer may do in the module with this key ('events'): its access, or none when it is not in their map.
@@ -208,7 +208,7 @@ export type ModuleEntry = {
 	pages: PageEntry[];
 	buttonIconPosition?: ButtonProps['iconPosition'];
 	// Addresses in the module that open full screen, without the menu and the header: a tool for the stand or the
-	// podium. Defaults to none.
+	// podium, or finishing your card. Defaults to none.
 	fullScreenUrls?: string[];
 };
 
@@ -483,6 +483,7 @@ const OWN_MODULE: ModuleEntry = {
 			url: OWN_DETAILS_URL,
 		},
 	],
+	fullScreenUrls: [FINISH_CARD_URL],
 };
 
 // The pages that have a place in the dashboard but no screen yet ("Binnenkort"). Koppelingen is a page of Beheer

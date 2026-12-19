@@ -107,6 +107,9 @@ export type MemberCardProps = {
 	// the pointer with the light over it, for a card that is not the visitor's own: its back is the member's scan code.
 	// Defaults to true.
 	canTurn?: boolean;
+	// The side that shows. When it changes, the card turns to it: the back, while someone writes what stands there. A card
+	// that can be turned starts on it. Defaults to the front.
+	side?: MemberCardSide;
 	// The angle in degrees an interactive card swings in from when it appears: 90 or -90 starts it on its edge, and the
 	// spring of a turn brings it to its front. Without 3D it is there at once. Defaults to none.
 	turnIn?: number;
@@ -199,6 +202,7 @@ const MemberCard = ({
 	size = 'l',
 	isInteractive = false,
 	canTurn = true,
+	side = 'front',
 	turnIn,
 	hasSideSwitch = false,
 	dragHint,
@@ -207,7 +211,8 @@ const MemberCard = ({
 }: MemberCardProps) => {
 	// The card is a stop in the Tab order only when there is no switch under it to turn it with.
 	const bodyTabIndex = hasSideSwitch ? -1 : 0;
-	const [visibleSide, setVisibleSide] = useState<MemberCardSide>('front');
+	const [visibleSide, setVisibleSide] = useState<MemberCardSide>(side);
+	const [lastSide, setLastSide] = useState<MemberCardSide>(side);
 	const qrCode = useMemo(() => (cardToken ? drawQrCode(cardToken) : undefined), [cardToken]);
 	const [is3d, setIs3d] = useState(false);
 	const bodyRef = useRef<HTMLDivElement>(null);
@@ -239,6 +244,13 @@ const MemberCard = ({
 	const isMetal = METAL_RANKS.includes(rank) || Boolean(tier);
 	// The name the card writes at the foot when the consumer gives none.
 	const tierName = SUPPORTER_TIERS.find((supporterTier) => supporterTier.id === tier)?.name;
+
+	// The consumer asked for the other side. Setting state during the render, when the prop changed, is React's way to
+	// follow a new prop without an extra effect.
+	if (side !== lastSide) {
+		setLastSide(side);
+		setVisibleSide(side);
+	}
 
 	// A change of tier while the card is on screen is animated. `previousTier` is the rim the card had before: it stays
 	// under the new rim while that flows round the card, or fades out when there is no new tier, and goes once that

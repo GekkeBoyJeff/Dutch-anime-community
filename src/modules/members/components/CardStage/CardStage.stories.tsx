@@ -9,7 +9,7 @@ const meta: Meta<typeof CardStage> = {
 		docs: {
 			description: {
 				component:
-					'A member card at its own size on a surface in the colour of its rank, with light behind it. Use it wherever a card is shown; a card never sits scaled down in a white panel.',
+					'A member card at its own size on a surface in the colour of its rank, with light and gold lines behind it. Use it wherever a card is shown; a card never sits scaled down in a white panel.',
 			},
 		},
 	},

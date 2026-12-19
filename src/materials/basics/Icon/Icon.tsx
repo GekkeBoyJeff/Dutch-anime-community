@@ -16,8 +16,10 @@ import {
 	AtSign,
 	Ban,
 	Bell,
+	BellOff,
 	Bold,
 	Book,
+	Bookmark,
 	Box,
 	Brush,
 	Building,
@@ -104,11 +106,13 @@ import {
 	Search,
 	Send,
 	Settings,
+	Share,
 	Shield,
 	SlidersHorizontal,
 	Smartphone,
 	Sparkle,
 	SquareCheck,
+	SquarePlus,
 	Star,
 	Sun,
 	Tablet,
@@ -252,9 +256,12 @@ const ICONS = {
 	'at-sign': AtSign,
 	ban: Ban,
 	bell: Bell,
+	'bell-off': BellOff,
 	// Makes the selected words bold.
 	bold: Bold,
 	book: Book,
+	// A line in a phone's menu, in the example of putting DAC on the home screen.
+	bookmark: Bookmark,
 	// A thing to hold or use: an object as a hint in Anime Pictionary.
 	box: Box,
 	// A question under an answer to the question above it: a follow-up question in a survey.
@@ -381,12 +388,16 @@ const ICONS = {
 	search: Search,
 	send: Send,
 	settings: Settings,
+	// The way out of Safari, to put a site on the home screen of an iPhone.
+	share: Share,
 	shield: Shield,
 	smartphone: Smartphone,
 	sliders: SlidersHorizontal,
 	sparkle: Sparkle,
 	// A choice of more answers: a box with a tick.
 	'square-check': SquareCheck,
+	// Puts something on the home screen of a phone.
+	'square-plus': SquarePlus,
 	// A pile of cards seen from the side: the rounds played today in Anime Pictionary.
 	stack: GalleryVerticalEnd,
 	star: Star,

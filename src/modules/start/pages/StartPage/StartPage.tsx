@@ -34,10 +34,12 @@ import type { LoadedEvent } from '@/modules/events/data/events';
 import { findNextOwnShift } from '@/modules/events/lib/calculateRoster';
 import { isOwnDayDone } from '@/modules/events/lib/isOwnDayDone';
 import BadgeStamps from '@/modules/me/components/BadgeStamps/BadgeStamps';
+import CardStepsLeft from '@/modules/me/components/CardStepsLeft/CardStepsLeft';
 import OwnStatus from '@/modules/me/components/OwnStatus/OwnStatus';
 import SupporterTier from '@/modules/me/components/SupporterTier/SupporterTier';
 import type { OwnSupport } from '@/modules/me/data/ownCard';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
+import { getCardSteps, getStepsLeft } from '@/modules/me/lib/cardSteps';
 import ConDay from '@/modules/start/components/ConDay/ConDay';
 import ConDayNumbers from '@/modules/start/components/ConDayNumbers/ConDayNumbers';
 import type { LeadersAccess } from '@/modules/start/components/LeadersStart/LeadersStart';
@@ -452,6 +454,9 @@ const StartPage = () => {
 	const frame = useStartFrame(own, leadersAccess);
 	// The card "Jij" shows, which "Je status" reads too, for the name in the header and the member's "Supporter".
 	const ownCard = useQuery(ownCardQuery(own));
+	const isInTeam = own.teamGroup !== undefined;
+	// The steps of their card a member still has to do; none while the card loads.
+	const stepsLeft = ownCard.data ? getStepsLeft(isInTeam, ownCard.data.answeredSteps) : [];
 	const now = new Date();
 	// Whoever may change "Evenementen" plans events, so sees the drafts and the numbers.
 	const canEditEvents = hasEditAccess(modules, 'events');
@@ -466,8 +471,8 @@ const StartPage = () => {
 	const header = getStartHeader(ownCard.data?.name ?? own.name, frame.data, viewer, now);
 
 	// What stands on the page colour under the greeting: on a con day the con's numbers for the event team; on any other
-	// day what is planned, the event team's in date order with their numbers, a member's with their own events first and
-	// their shift on a con of theirs.
+	// day first the steps of their card still to do, then what is planned, the event team's in date order with their
+	// numbers, a member's with their own events first and their shift on a con of theirs.
 	const renderBand = ({ events, editions, conToday }: StartFrame) => {
 		if (conToday && canEditEvents) {
 			return (
@@ -490,16 +495,24 @@ const StartPage = () => {
 		const plannedEvents = [...ownEvents, ...otherEvents].slice(0, MAX_PLANNED_EVENTS);
 
 		return (
-			<PlannedEvents
-				items={plannedEvents.map((loaded) => {
-					const edition = editions.find((item) => item.loaded.event.id === loaded.event.id);
+			<>
+				{stepsLeft.length > 0 && (
+					<CardStepsLeft
+						items={stepsLeft}
+						count={getCardSteps(isInTeam).length}
+					/>
+				)}
+				<PlannedEvents
+					items={plannedEvents.map((loaded) => {
+						const edition = editions.find((item) => item.loaded.event.id === loaded.event.id);
 
-					return toEventCard(loaded, now, {
-						isEventTeam: canEditEvents,
-						ownShift: edition && findNextOwnShift(edition, now),
-					});
-				})}
-			/>
+						return toEventCard(loaded, now, {
+							isEventTeam: canEditEvents,
+							ownShift: edition && findNextOwnShift(edition, now),
+						});
+					})}
+				/>
+			</>
 		);
 	};
 

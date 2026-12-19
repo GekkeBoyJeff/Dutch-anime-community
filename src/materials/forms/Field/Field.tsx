@@ -4,8 +4,6 @@
 // the hint on the left and the control on the right. It ties those parts together for screen readers (the label points
 // at the control, the hint and error are read with it, and the control is marked invalid) and runs the browser's own
 // checks (required, type="email", minLength …).
-// A consumer that puts something at the end of the label's line (a counter) keeps room for it with
-// --field-label-padding-end; not set, the label runs to the end.
 
 // 'use client' makes this component also run in the browser: Base UI's field keeps whether the control is valid with
 // React hooks, which Next.js allows only there.
@@ -19,6 +17,14 @@ import { classNames } from '@/lib/classNames';
 // on/off setting.
 export type FieldLayout = 'stacked' | 'row';
 
+// How much a field holds against the most it may ('25 / 60').
+export type FieldCount = {
+	// How many characters it holds now.
+	value: number;
+	// The most it may hold.
+	max: number;
+};
+
 export type FieldProps = {
 	// The text above the control, such as "Weergavenaam"; defaults to none.
 	label?: string;
@@ -28,6 +34,9 @@ export type FieldProps = {
 	// A hint under the control, such as "Komt van Discord."; defaults to none. It makes way for the error when there is
 	// one.
 	description?: string;
+	// How many characters the field holds against the most it may, at the end of the label's line and in red when it is
+	// over. Defaults to none.
+	count?: FieldCount;
 	// The message under the control once the field is invalid; defaults to the browser's own message.
 	error?: string;
 	// The key this field's value is submitted under in a form; defaults to the control's own name.
@@ -73,6 +82,7 @@ const Field = ({
 	label,
 	labelEmphasis,
 	description,
+	count,
 	error,
 	name,
 	isInvalid,
@@ -84,7 +94,7 @@ const Field = ({
 
 	return (
 		<BaseField.Root
-			className={classNames('field', isRow && 'is-row', className)}
+			className={classNames('field', isRow && 'is-row', count && 'has-count', className)}
 			name={name}
 			invalid={isInvalid}
 		>
@@ -106,6 +116,14 @@ const Field = ({
 					label={label}
 					labelEmphasis={labelEmphasis}
 				/>
+			)}
+			{count && (
+				<span
+					className={classNames('field-count', count.value > count.max && 'is-over')}
+					aria-hidden="true"
+				>
+					{`${count.value} / ${count.max}`}
+				</span>
 			)}
 			{children}
 			{!isRow && description && (

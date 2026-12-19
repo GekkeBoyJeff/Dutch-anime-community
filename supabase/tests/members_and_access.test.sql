@@ -449,10 +449,10 @@ select lives_ok(
 	'a member changes his own profile fields'
 );
 select throws_ok(
-	$$ update public.members set about = repeat('a', 201) where discord_handle = 'member' $$,
+	$$ update public.members set about = repeat('a', 281) where discord_handle = 'member' $$,
 	'23514',
 	null,
-	'what a member writes about themselves fits on a card: at most 200 characters'
+	'what a member writes about themselves fits on a card: at most 280 characters'
 );
 update public.members set favourite_anime = 'Changed by someone else', about = 'Changed by someone else' where discord_handle = 'yakuza';
 select is((select count(*)::int from public.members), 1, 'a member without Leden sees only himself');

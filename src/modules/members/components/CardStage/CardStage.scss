@@ -1,38 +1,32 @@
 .card-stage {
 	position: relative;
 	display: flex;
+	flex-direction: column;
 	align-items: center;
 	justify-content: center;
+	gap: spacing(xl);
 	padding: spacing(3xl) spacing(xl);
 	overflow: hidden;
 	isolation: isolate;
 	border-radius: $card-radius;
 	background: var(--card-stage-surface);
 
-	&::before,
-	&::after {
+	&::before {
 		content: '';
 		position: absolute;
 		inset: 0;
 		z-index: -1;
 		pointer-events: none;
-	}
-
-	&::before {
 		background: radial-gradient(65% 65% at 50% 46%, var(--card-stage-light), transparent 72%);
-	}
-
-	&::after {
-		@include dot-grid($border-strong);
-		mask-image: radial-gradient(closest-side, transparent 40%, $color 100%);
 	}
 
 	> .member-card {
 		rotate: var(--card-stage-tilt, none);
+		zoom: var(--card-stage-zoom, 1);
 	}
 
-	&[data-colorset='dark']::after {
-		@include dot-grid($border);
+	.card-stage-caption {
+		color: $color-secondary;
 	}
 
 	@each $rank in $ranks {

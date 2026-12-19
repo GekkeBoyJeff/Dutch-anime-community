@@ -173,22 +173,6 @@
 			font-weight: $weight-semibold;
 			color: $color;
 		}
-
-		.dashboard-header-step-bar {
-			display: flex;
-			gap: spacing(xs);
-
-			.dashboard-header-step-part {
-				flex: 1;
-				block-size: 0.25rem;
-				border-radius: $rounded-full;
-				background-color: $border-strong;
-
-				&.is-done {
-					background-color: $selected;
-				}
-			}
-		}
 	}
 
 	&.has-step {

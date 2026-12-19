@@ -1,6 +1,6 @@
-// The signed-in member's own row as "Jij › Gegevens" shows and changes it: their name, card and choices. RLS lets a
-// member change only their own row and only these columns. Their name on the Thank you wall is switched on "Jij ›
-// Supporter" (ownCard.ts).
+// The signed-in member's own row as "Jij › Gegevens" and "Kaart afmaken" show and change it: their name, card and
+// choices, and which steps of their card they answered. RLS lets a member change only their own row and only these
+// columns. Their name on the Thank you wall is switched on "Jij › Supporter" (ownCard.ts).
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -19,8 +19,8 @@ export type OwnProfile = {
 };
 
 export type OwnDetails = {
-	// The name their card shows: the display name, or the Discord name without one.
-	name: string;
+	// Their name on Discord, which their card shows for as long as they fill in no other.
+	discordName: string;
 	// Their Discord photo, which they may pick for their card. Undefined without one.
 	discordPhotoUrl?: string;
 	profile: OwnProfile;
@@ -36,7 +36,7 @@ const loadOwnDetails = async (ownMemberId: number): Promise<OwnDetails> => {
 		.throwOnError();
 
 	return {
-		name: data.display_name ?? data.discord_name,
+		discordName: data.discord_name,
 		discordPhotoUrl: data.discord_avatar_url ?? undefined,
 		profile: {
 			displayName: data.display_name ?? '',
@@ -54,23 +54,29 @@ export const ownDetailsQuery = (ownMemberId: number) => queryOptions({
 	queryFn: () => loadOwnDetails(ownMemberId),
 });
 
-// What a save sends: whose row, and the fields as the form holds them.
+// What a save sends: whose row, the fields it changes as the form holds them, and the steps of the card that are
+// answered. What is left out stays as it is.
 type OwnDetailsSave = {
 	memberId: number;
-	profile: OwnProfile;
+	profile: Partial<OwnProfile>;
+	// Defaults to none: the answered steps stay as they are.
+	answeredSteps?: Enums<'card_step'>[];
 };
 
-// Saves the form to the member's own row. An empty field is stored as nothing (null): the card then shows the Discord
-// name, and the database refuses an empty text.
-const saveOwnDetails = async ({ memberId, profile }: OwnDetailsSave): Promise<void> => {
+// A text as the database keeps it: an empty field is nothing (null), because the card then shows the Discord name and
+// the database refuses an empty text. A field that is left out (undefined) is not sent.
+const toStoredText = (text?: string): string | null | undefined => (text === undefined ? undefined : text.trim() || null);
+
+const saveOwnDetails = async ({ memberId, profile, answeredSteps }: OwnDetailsSave): Promise<void> => {
 	await getSupabase()
 		.from('members')
 		.update({
-			display_name: profile.displayName.trim() || null,
-			favourite_anime: profile.favouriteAnime.trim() || null,
+			display_name: toStoredText(profile.displayName),
+			favourite_anime: toStoredText(profile.favouriteAnime),
 			card_photo: profile.cardPhoto,
 			shows_in_who_goes: profile.isShownInWhoGoes,
-			about: profile.about.trim() || null,
+			about: toStoredText(profile.about),
+			answered_card_steps: answeredSteps,
 		})
 		.eq('id', memberId)
 		.throwOnError();
@@ -84,3 +90,25 @@ export const useSaveOwnDetails = () => useSave({
 	failure: 'Je gegevens zijn niet opgeslagen. Probeer het nog eens.',
 	refresh: [['me']],
 });
+
+// Saves one step of "Kaart afmaken": what it changed, with the step added to the answered ones. No toast: the next step
+// on screen says it worked.
+export const useAnswerCardStep = () => useSave({
+	save: saveOwnDetails,
+	failure: 'Je antwoord is niet opgeslagen. Probeer het nog eens.',
+	refresh: [['me']],
+});
+
+// Whether the member who just signed in never came to the end of finishing their card, so "Inloggen" opens that first:
+// every way through the steps ends with the one about notifications. When this cannot be read, signing in goes on as
+// usual, and Start shows what is left.
+export const isCardUnfinished = async (authUserId: string): Promise<boolean> => {
+	const { data } = await getSupabase()
+		.from('members')
+		.select('answered_card_steps')
+		// Filtered on the account: with access to "Leden" the same select would return every member.
+		.eq('auth_user_id', authUserId)
+		.maybeSingle();
+
+	return data !== null && !data.answered_card_steps.includes('notifications');
+};

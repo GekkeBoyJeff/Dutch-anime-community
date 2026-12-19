@@ -4,13 +4,35 @@
 	gap: spacing(s);
 
 	.field-label {
-		padding-inline-end: var(--field-label-padding-end, 0);
 		color: $color;
 		@include type(small);
 		font-weight: $weight-medium;
 
 		.field-label-emphasis {
 			font-weight: $weight-semibold;
+		}
+	}
+
+	&.has-count {
+		position: relative;
+
+		.field-label {
+			padding-inline-end: spacing(4xl);
+		}
+
+		.field-count {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-end: 0;
+			color: $color-tertiary;
+			@include type(caption);
+			font-weight: $weight-regular;
+			font-variant-numeric: tabular-nums;
+
+			&.is-over {
+				color: $status-error-text;
+				font-weight: $weight-medium;
+			}
 		}
 	}
 

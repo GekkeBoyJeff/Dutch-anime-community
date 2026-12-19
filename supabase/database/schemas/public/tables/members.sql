@@ -26,7 +26,8 @@ CASE card_photo
 END) STORED,
   about                  text,
   deleted_at             timestamp with time zone,
-  shows_in_who_goes      boolean                  DEFAULT false NOT NULL
+  shows_in_who_goes      boolean                  DEFAULT false NOT NULL,
+  answered_card_steps    public.card_step[]       DEFAULT '{}'::public.card_step[] NOT NULL
 );
 
 CREATE TRIGGER cancel_signups_of_deleted_account
@@ -67,7 +68,7 @@ ALTER TABLE public.members
   ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.members
-  ADD CONSTRAINT members_about_check CHECK (char_length(about) >= 1 AND char_length(about) <= 200);
+  ADD CONSTRAINT members_about_check CHECK (char_length(about) >= 1 AND char_length(about) <= 280);
 
 ALTER TABLE public.members
   ADD CONSTRAINT members_auth_user_id_fkey FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
@@ -94,10 +95,10 @@ ALTER TABLE public.members
   ADD CONSTRAINT members_pkey PRIMARY KEY (id);
 
 GRANT SELECT
-  (about, auth_user_id, card_photo, card_photo_url, created_at, deleted_at, discord_avatar_url, discord_handle, discord_id, discord_name, display_name, favourite_anime, id,
-  in_server, joined_at, last_seen_at, rank, rank_synced_at, show_on_thank_you_wall, shows_in_who_goes) ON public.members TO authenticated;
+  (about, answered_card_steps, auth_user_id, card_photo, card_photo_url, created_at, deleted_at, discord_avatar_url, discord_handle, discord_id, discord_name, display_name,
+  favourite_anime, id, in_server, joined_at, last_seen_at, rank, rank_synced_at, show_on_thank_you_wall, shows_in_who_goes) ON public.members TO authenticated;
 
-GRANT UPDATE (about, card_photo, display_name, favourite_anime, show_on_thank_you_wall, shows_in_who_goes) ON public.members TO authenticated;
+GRANT UPDATE (about, answered_card_steps, card_photo, display_name, favourite_anime, show_on_thank_you_wall, shows_in_who_goes) ON public.members TO authenticated;
 
 GRANT SELECT (auth_user_id, discord_id, id) ON public.members TO service_role;
 
