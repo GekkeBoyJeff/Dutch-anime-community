@@ -17,8 +17,11 @@ CREATE TABLE public.members (
   joined_at              timestamp with time zone,
   last_seen_at           timestamp with time zone,
   card_photo_url         text                     GENERATED ALWAYS AS (
-CASE
-    WHEN (card_photo = 'discord'::public.card_photo) THEN discord_avatar_url
+CASE card_photo
+    WHEN 'discord'::public.card_photo THEN discord_avatar_url
+    WHEN 'amelia_waving'::public.card_photo THEN '/media/amelia-zwaait.webp'::text
+    WHEN 'amelia_hugging'::public.card_photo THEN '/media/amelia-knuffel.webp'::text
+    WHEN 'amelia_peeking'::public.card_photo THEN '/media/amelia-gluurt.webp'::text
     ELSE NULL::text
 END) STORED,
   about                  text,

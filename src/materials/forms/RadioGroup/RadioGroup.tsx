@@ -33,7 +33,9 @@ import type { SelectOption } from '@/materials/forms/Select/Select';
 // list: the rows of one list with a line between them, each with a line under its label ("Die van DAC", "Mijn eigen"):
 // from the tablet up in one box with the dot first and the chosen row filled, below it flat with the dot at the end, as
 // a phone's settings.
-export type RadioGroupVariant = 'default' | 'card' | 'box' | 'list';
+// face: round pictures in a row with the choice's word under each, the chosen one in a dark ring with a check: whose
+// face or which drawing it is. They shrink together where the row has little room.
+export type RadioGroupVariant = 'default' | 'card' | 'box' | 'list' | 'face';
 
 // One choice in the group.
 export type RadioGroupOption = SelectOption & {
@@ -44,8 +46,11 @@ export type RadioGroupOption = SelectOption & {
 	// An icon above the title of a card, for a choice between kinds (online, meetup, con); beside cards with a picture it
 	// stands in the place of one, for a picture still to choose. Defaults to none.
 	icon?: IconName;
-	// A picture before the text of a card, such as the one an event gets. Defaults to none.
+	// A picture before the text of a card, such as the one an event gets, or the picture of a face. Defaults to none.
 	media?: MediaProps;
+	// A small heading above a face where a new group starts ("Discord", "Amelia"); a line parts it from the group before
+	// it. Defaults to none.
+	heading?: string;
 	// The logo or the letters of a con before the text of a card. Defaults to none.
 	letterMark?: LetterMarkProps;
 	// What is wrong with the choice, in red in the place of its description, such as a file that is no photo. Defaults to
@@ -125,6 +130,34 @@ const RadioGroup = ({
 	// Beside a card with a picture, the others keep the place of one, so their texts line up.
 	const hasMedia = variant === 'card' && items.some((option) => option.media);
 
+	const renderFace = (option: RadioGroupOption) => (
+		<label
+			key={option.value}
+			className={classNames('radio-field', 'is-face', option.heading && 'has-heading')}
+		>
+			{option.heading && <span className="radio-heading">{option.heading}</span>}
+			<span className="radio-face">
+				{option.media && (
+					<Media
+						alt=""
+						variant="plain"
+						ratio="1by1"
+						size={80}
+						{...option.media}
+					/>
+				)}
+				<Radio.Root
+					value={option.value}
+					disabled={option.disabled}
+					className="radio"
+				>
+					<Icon name="check" />
+				</Radio.Root>
+			</span>
+			<span className="radio-word">{option.label}</span>
+		</label>
+	);
+
 	const renderOption = (option: RadioGroupOption) => (
 		<label
 			key={option.value}
@@ -192,7 +225,7 @@ const RadioGroup = ({
 					))}
 				</Columns>
 			)}
-			{!columns && items.map(renderOption)}
+			{!columns && items.map(variant === 'face' ? renderFace : renderOption)}
 		</BaseRadioGroup>
 	);
 };

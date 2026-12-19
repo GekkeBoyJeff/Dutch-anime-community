@@ -3526,7 +3526,12 @@ export type Database = {
     }
     Enums: {
       access: "none" | "read" | "edit"
-      card_photo: "discord" | "amelia"
+      card_photo:
+        | "discord"
+        | "amelia"
+        | "amelia_waving"
+        | "amelia_hugging"
+        | "amelia_peeking"
       convention_colour:
         | "plum"
         | "purple"
@@ -3755,7 +3760,13 @@ export const Constants = {
   public: {
     Enums: {
       access: ["none", "read", "edit"],
-      card_photo: ["discord", "amelia"],
+      card_photo: [
+        "discord",
+        "amelia",
+        "amelia_waving",
+        "amelia_hugging",
+        "amelia_peeking",
+      ],
       convention_colour: [
         "plum",
         "purple",

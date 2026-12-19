@@ -3,6 +3,12 @@
 	flex-direction: column;
 	gap: spacing(s);
 
+	&.is-face {
+		flex-direction: row;
+		align-items: flex-end;
+		gap: spacing(m);
+	}
+
 	.radio-field {
 		display: inline-flex;
 		align-items: center;
@@ -131,6 +137,95 @@
 
 				&[data-checked]:focus-visible {
 					box-shadow: inset 0 0 0 spacing(s) $selected;
+				}
+			}
+		}
+
+		&.is-face {
+			position: relative;
+			flex: 0 1 5rem;
+			flex-direction: column;
+			gap: spacing(s);
+			min-inline-size: 0;
+
+			&.has-heading:not(:first-child) {
+				margin-inline-start: spacing(m);
+
+				&::before {
+					content: '';
+					position: absolute;
+					inset-block: 0;
+					inset-inline-start: calc(-1 * #{spacing(m)});
+					border-inline-start: $line solid $border;
+				}
+			}
+
+			.radio-heading {
+				align-self: flex-start;
+				color: $color-tertiary;
+				white-space: nowrap;
+				@include type(caption);
+				font-weight: $weight-semibold;
+			}
+
+			.radio-face {
+				position: relative;
+				inline-size: 100%;
+				border-radius: $rounded-full;
+				box-shadow: 0 0 0 $line-strong $border-strong;
+				transition: box-shadow $speed-fast $ease;
+
+				.media {
+					--media-radius: #{$rounded-full};
+					--media-background: #{$tint-yellow};
+				}
+
+				.radio {
+					position: absolute;
+					inset-block-end: calc(-1 * #{spacing(xs)});
+					inset-inline-end: calc(-1 * #{spacing(xs)});
+					display: grid;
+					place-items: center;
+					background-color: $selected;
+					box-shadow: 0 0 0 $ring $background;
+					color: $on-selected;
+					scale: 0;
+					transition: scale $speed-fast $ease;
+					@include type(caption);
+
+					&[data-checked] {
+						scale: 1;
+					}
+				}
+			}
+
+			.radio-word {
+				color: $color-secondary;
+				@include type(caption);
+			}
+
+			@media (hover: hover) {
+				&:hover:not(:has(.radio[data-disabled], .radio[data-checked])) {
+					.radio-face {
+						box-shadow: 0 0 0 $line-strong $color-tertiary;
+					}
+				}
+			}
+
+			&:has(.radio[data-checked]) {
+				.radio-face {
+					box-shadow: 0 0 0 $ring $background, 0 0 0 calc(#{$ring} * 2) $selected;
+				}
+
+				.radio-word {
+					color: $color;
+					font-weight: $weight-semibold;
+				}
+			}
+
+			&:has(.radio:focus-visible) {
+				.radio-face {
+					box-shadow: 0 0 0 $ring $background, $focus-ring;
 				}
 			}
 		}

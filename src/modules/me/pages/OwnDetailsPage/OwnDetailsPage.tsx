@@ -20,23 +20,23 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import Form from '@/materials/forms/Form/Form';
-import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import CardPhotoField from '@/modules/me/components/CardPhotoField/CardPhotoField';
 import DeleteAccount from '@/modules/me/components/DeleteAccount/DeleteAccount';
 import DownloadOwnData from '@/modules/me/components/DownloadOwnData/DownloadOwnData';
 import type { OwnDetails, OwnProfile } from '@/modules/me/data/ownDetails';
 import { ownDetailsQuery, useSaveOwnDetails } from '@/modules/me/data/ownDetails';
-import { CARD_PHOTO_LABELS } from '@/modules/me/lib/cardPhotoLabels';
 import { getMeHeader } from '@/modules/me/lib/getMeHeader';
-import type { Enums } from '@/types/database.types';
 
 type OwnDetailsFormProps = {
 	// What the form shows: what the member typed, over the details as they loaded.
 	profile: OwnProfile;
 	// The member's name from Discord, in the empty "Weergavenaam".
 	name: string;
+	// The member's Discord photo, which they may pick for their card. Defaults to none.
+	discordPhotoUrl?: string;
 	// Shows "Over jou", for someone in the team.
 	isInTeam: boolean;
 	// Takes a change to the form.
@@ -50,13 +50,13 @@ type OwnDetailsFormProps = {
 const OwnDetailsForm = ({
 	profile,
 	name,
+	discordPhotoUrl,
 	isInTeam,
 	onChange,
 	onSubmit,
 }: OwnDetailsFormProps) => {
 	const handleDisplayNameChange = (event: ChangeEvent<HTMLInputElement>) => onChange({ displayName: event.target.value });
 	const handleFavouriteAnimeChange = (event: ChangeEvent<HTMLInputElement>) => onChange({ favouriteAnime: event.target.value });
-	const handleCardPhotoChange = (value: string) => onChange({ cardPhoto: value as Enums<'card_photo'> });
 	const handleWhoGoesChange = (checked: boolean) => onChange({ isShownInWhoGoes: checked });
 	const handleAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => onChange({ about: event.target.value });
 
@@ -91,26 +91,10 @@ const OwnDetailsForm = ({
 				</Field>
 			)}
 			<FieldSet legend="Foto op je kaart">
-				<RadioGroup
-					variant="card"
-					columns={2}
+				<CardPhotoField
 					value={profile.cardPhoto}
-					ariaLabel="Foto op je kaart"
-					items={[
-						{
-							value: 'discord',
-							label: CARD_PHOTO_LABELS.discord,
-							description: 'Past zich aan',
-							icon: 'discord',
-						},
-						{
-							value: 'amelia',
-							label: CARD_PHOTO_LABELS.amelia,
-							description: 'Je foto blijft verborgen',
-							icon: 'image',
-						},
-					]}
-					onValueChange={handleCardPhotoChange}
+					discordPhotoUrl={discordPhotoUrl}
+					onValueChange={(cardPhoto) => onChange({ cardPhoto })}
 				/>
 			</FieldSet>
 			<Switch
@@ -186,6 +170,7 @@ const OwnDetailsPage = () => {
 								<OwnDetailsForm
 									profile={profile}
 									name={loadedDetails.name}
+									discordPhotoUrl={loadedDetails.discordPhotoUrl}
 									isInTeam={isInTeam}
 									onChange={updateProfile}
 									onSubmit={() => handleSave(loadedDetails)}

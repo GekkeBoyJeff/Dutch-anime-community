@@ -31,7 +31,7 @@ import OwnStatus from '@/modules/me/components/OwnStatus/OwnStatus';
 import SupporterTier from '@/modules/me/components/SupporterTier/SupporterTier';
 import type { OwnCard } from '@/modules/me/data/ownCard';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
-import { CARD_PHOTO_LABELS } from '@/modules/me/lib/cardPhotoLabels';
+import { CARD_PHOTOS } from '@/modules/me/lib/cardPhotos';
 import { getMeHeader } from '@/modules/me/lib/getMeHeader';
 import { getStandingTag } from '@/modules/members/lib/getStanding';
 
@@ -132,7 +132,7 @@ const OwnProfileCard = ({ ownCard }: OwnProfileCardProps) => (
 				},
 				{
 					label: 'Foto op je kaart',
-					value: CARD_PHOTO_LABELS[ownCard.cardPhoto],
+					value: CARD_PHOTOS.find((photo) => photo.value === ownCard.cardPhoto)?.label ?? '',
 				},
 				...(ownCard.card.favoriteAnime
 					? [{

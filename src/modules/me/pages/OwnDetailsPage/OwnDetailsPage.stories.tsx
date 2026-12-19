@@ -11,6 +11,7 @@ import OwnDetailsPage from './OwnDetailsPage';
 // The story member is in the team, so the form also shows "Over jou".
 const DETAILS = {
 	discord_name: 'Name Surname',
+	discord_avatar_url: '/media/demo-avatar.jpg',
 	display_name: 'Name',
 	favourite_anime: 'Frieren',
 	card_photo: 'discord',
