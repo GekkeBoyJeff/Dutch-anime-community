@@ -230,9 +230,18 @@
 			}
 		}
 
-		&.is-box {
+		&.is-box,
+		&.is-tile {
 			@include choice-card('.radio');
 			position: relative;
+
+			.radio {
+				position: absolute;
+				opacity: 0;
+			}
+		}
+
+		&.is-box {
 			flex: 1 0 18%;
 			justify-content: center;
 			padding-inline: spacing(s);
@@ -244,11 +253,6 @@
 
 			@include bp(tablet) {
 				flex-basis: 0;
-			}
-
-			.radio {
-				position: absolute;
-				opacity: 0;
 			}
 
 			.radio-text {
@@ -269,6 +273,35 @@
 				box-shadow: $focus-ring;
 			}
 		}
+
+		&.is-tile {
+			--icon-mark-background: #{$control};
+
+			flex-direction: column;
+			gap: spacing(s);
+			padding: spacing(m) spacing(xs);
+			background-color: $card;
+			box-shadow: none;
+
+			.radio-text {
+				.content {
+					color: $color-secondary;
+					@include type(caption);
+					font-weight: $weight-semibold;
+				}
+			}
+
+			&:has(.radio[data-checked]) {
+				--icon-mark-background: #{$tag};
+
+				background-color: $background;
+			}
+		}
+	}
+
+	&.is-tile {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 
 	&.is-box {
