@@ -1,5 +1,5 @@
-// What: every photo a member can pick for their card, in the order they choose from: their Discord photo, or Amelia in
-// one of four poses.
+// What: every photo a member can pick for their card, in the order they choose from: their Discord photo, or one of
+// the Amelias.
 // Why: the choice itself and "Jij › Overzicht" name each photo in the same words. The database gives the card its photo
 // (members.card_photo_url), so a new picture here is a migration too.
 // Use: CARD_PHOTOS.find((photo) => photo.value === ownCard.cardPhoto)?.label
@@ -51,6 +51,30 @@ export const CARD_PHOTOS: CardPhoto[] = [
 		value: 'amelia',
 		label: 'Amelia',
 		shortLabel: 'Portret',
+	},
+	{
+		value: 'amelia_drinking',
+		label: 'Amelia met een sapje',
+		shortLabel: 'Sapje',
+		src: '/media/amelia-sapje.webp',
+	},
+	{
+		value: 'amelia_painting',
+		label: 'Amelia schildert',
+		shortLabel: 'Schildert',
+		src: '/media/amelia-schildert.webp',
+	},
+	{
+		value: 'amelia_picnicking',
+		label: 'Amelia picknickt',
+		shortLabel: 'Picknick',
+		src: '/media/amelia-picknick.webp',
+	},
+	{
+		value: 'amelia_christmas',
+		label: 'Amelia met een kerstmuts',
+		shortLabel: 'Kerst',
+		src: '/media/amelia-kerst.webp',
 	},
 ];
 

@@ -1,10 +1,11 @@
--- pgTAP tests for the migrations add_amelia_card_photos and show_the_chosen_amelia: the photo on a member's card follows
+-- pgTAP tests for the migrations that let a member pick an Amelia (add_amelia_card_photos, show_the_chosen_amelia,
+-- add_more_card_photos, show_more_card_photos): the photo on a member's card follows
 -- their choice at once, the Discord photo shows only to who picked it, and a member may pick an Amelia themselves.
 -- Everything runs in one transaction that is rolled back at the end.
 
 begin;
 
-select plan(7);
+select plan(11);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000a0a1', 'pgtap-amelia@example.com');
 
@@ -31,6 +32,18 @@ select is(pg_temp.photo_of_card(), '/media/amelia-knuffel.webp', 'the hugging Am
 
 update public.members set card_photo = 'amelia_peeking' where discord_handle = 'pgtap_amelia';
 select is(pg_temp.photo_of_card(), '/media/amelia-gluurt.webp', 'the peeking Amelia');
+
+update public.members set card_photo = 'amelia_drinking' where discord_handle = 'pgtap_amelia';
+select is(pg_temp.photo_of_card(), '/media/amelia-sapje.webp', 'Amelia with a drink');
+
+update public.members set card_photo = 'amelia_painting' where discord_handle = 'pgtap_amelia';
+select is(pg_temp.photo_of_card(), '/media/amelia-schildert.webp', 'the painting Amelia');
+
+update public.members set card_photo = 'amelia_picnicking' where discord_handle = 'pgtap_amelia';
+select is(pg_temp.photo_of_card(), '/media/amelia-picknick.webp', 'Amelia at a picnic');
+
+update public.members set card_photo = 'amelia_christmas' where discord_handle = 'pgtap_amelia';
+select is(pg_temp.photo_of_card(), '/media/amelia-kerst.webp', 'Amelia in a Christmas hat');
 
 update public.members set card_photo = 'amelia' where discord_handle = 'pgtap_amelia';
 select is(pg_temp.photo_of_card(), null, 'her portrait is no photo at all: a face without one shows it');

@@ -12,7 +12,7 @@ const meta: Meta<typeof CardPhotoField> = {
 		dashboardPanel: true,
 		docs: {
 			description: {
-				component: 'The photo on your member card: your Discord photo, or Amelia waving, hugging, peeking or in her portrait.',
+				component: 'The photo on your member card: your Discord photo, or one of the Amelias.',
 			},
 		},
 	},

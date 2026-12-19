@@ -22,6 +22,10 @@ CASE card_photo
     WHEN 'amelia_waving'::public.card_photo THEN '/media/amelia-zwaait.webp'::text
     WHEN 'amelia_hugging'::public.card_photo THEN '/media/amelia-knuffel.webp'::text
     WHEN 'amelia_peeking'::public.card_photo THEN '/media/amelia-gluurt.webp'::text
+    WHEN 'amelia_drinking'::public.card_photo THEN '/media/amelia-sapje.webp'::text
+    WHEN 'amelia_painting'::public.card_photo THEN '/media/amelia-schildert.webp'::text
+    WHEN 'amelia_picnicking'::public.card_photo THEN '/media/amelia-picknick.webp'::text
+    WHEN 'amelia_christmas'::public.card_photo THEN '/media/amelia-kerst.webp'::text
     ELSE NULL::text
 END) STORED,
   about                  text,

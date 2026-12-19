@@ -3535,6 +3535,10 @@ export type Database = {
         | "amelia_waving"
         | "amelia_hugging"
         | "amelia_peeking"
+        | "amelia_drinking"
+        | "amelia_painting"
+        | "amelia_picnicking"
+        | "amelia_christmas"
       card_step: "name" | "photo" | "anime" | "about" | "notifications"
       convention_colour:
         | "plum"
@@ -3770,6 +3774,10 @@ export const Constants = {
         "amelia_waving",
         "amelia_hugging",
         "amelia_peeking",
+        "amelia_drinking",
+        "amelia_painting",
+        "amelia_picnicking",
+        "amelia_christmas",
       ],
       card_step: ["name", "photo", "anime", "about", "notifications"],
       convention_colour: [

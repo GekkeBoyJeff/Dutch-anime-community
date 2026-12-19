@@ -8,6 +8,7 @@
 // which Next.js allows only there.
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
+import type { CSSProperties } from 'react';
 
 import { useHaptics } from '@/hooks/useHaptics';
 import { classNames } from '@/lib/classNames';
@@ -34,8 +35,8 @@ import type { SelectOption } from '@/materials/forms/Select/Select';
 // list: the rows of one list with a line between them, each with a line under its label ("Die van DAC", "Mijn eigen"):
 // from the tablet up in one box with the dot first and the chosen row filled, below it flat with the dot at the end, as
 // a phone's settings.
-// face: round pictures in a row with the choice's word under each, the chosen one in a dark ring with a check: whose
-// face or which drawing it is. They shrink together where the row has little room.
+// face: round pictures with the choice's word under each, at most four in a row, the chosen one in a dark ring with a
+// check: whose face or which drawing it is. Their groups stand side by side, and all shrink together with little room.
 // tile: an icon over its word, four in a row, the chosen one in a dark ring: which icon stands before something.
 export type RadioGroupVariant = 'default' | 'card' | 'box' | 'list' | 'face' | 'tile';
 
@@ -103,6 +104,35 @@ const COLUMN_SPAN = {
 	},
 } as const;
 
+// How many faces stand in a row at most.
+const FACES_PER_ROW = 4;
+
+// Faces that stand together, under the heading of the first.
+type FaceGroup = {
+	heading?: string;
+	items: RadioGroupOption[];
+};
+
+// The faces in their groups: a heading starts a new one.
+const groupFaces = (items: RadioGroupOption[]): FaceGroup[] => {
+	const groups: FaceGroup[] = [];
+
+	for (const option of items) {
+		const group = groups.at(-1);
+
+		if (group && !option.heading) {
+			group.items.push(option);
+		} else {
+			groups.push({
+				heading: option.heading,
+				items: [option],
+			});
+		}
+	}
+
+	return groups;
+};
+
 const RadioGroup = ({
 	items,
 	value,
@@ -135,9 +165,8 @@ const RadioGroup = ({
 	const renderFace = (option: RadioGroupOption) => (
 		<label
 			key={option.value}
-			className={classNames('radio-field', 'is-face', option.heading && 'has-heading')}
+			className="radio-field is-face"
 		>
-			{option.heading && <span className="radio-heading">{option.heading}</span>}
 			<span className="radio-face">
 				{option.media && (
 					<Media
@@ -233,7 +262,17 @@ const RadioGroup = ({
 					))}
 				</Columns>
 			)}
-			{!columns && items.map(variant === 'face' ? renderFace : renderOption)}
+			{variant === 'face' && groupFaces(items).map((group) => (
+				<div
+					key={group.heading}
+					className="radio-faces"
+					style={{ '--radio-faces': Math.min(group.items.length, FACES_PER_ROW) } as CSSProperties}
+				>
+					{group.heading && <span className="radio-heading">{group.heading}</span>}
+					{group.items.map(renderFace)}
+				</div>
+			))}
+			{!columns && variant !== 'face' && items.map(renderOption)}
 		</BaseRadioGroup>
 	);
 };
