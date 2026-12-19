@@ -2,8 +2,8 @@
 // a second line where the panel is too narrow; with isDropdown a Select under the field's name instead. Not set means
 // its default; an option without a value ("Geen") takes the prop away.
 
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import type { BlockField } from '@/modules/content/lib/blockEditor';
 import { getTextValue } from '@/modules/content/lib/blockValues';

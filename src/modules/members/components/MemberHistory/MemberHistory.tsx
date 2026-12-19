@@ -11,7 +11,7 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import Card from '@/materials/components/Card/Card';
 import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import type { DossierNote } from '@/modules/members/components/MemberNotesTab/MemberNotesTab';
 import type { Dossier, DossierWarn } from '@/modules/members/data/dossier';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';

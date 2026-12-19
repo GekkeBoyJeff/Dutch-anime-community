@@ -53,6 +53,7 @@ import '@/materials/basics/CountUp/CountUp.scss';
 import '@/materials/forms/Checkbox/Checkbox.scss';
 import '@/materials/forms/TextInput/TextInput.scss';
 import '@/materials/forms/Select/Select.scss';
+import '@/materials/forms/SegmentedControl/SegmentedControl.scss';
 import '@/materials/forms/Autocomplete/Autocomplete.scss';
 import '@/materials/forms/Combobox/Combobox.scss';
 import '@/materials/forms/CheckboxGroup/CheckboxGroup.scss';

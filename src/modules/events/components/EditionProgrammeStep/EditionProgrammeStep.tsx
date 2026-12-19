@@ -17,7 +17,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import ProgrammePartFields, { DEFAULT_PART_MINUTES } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
 import type { ProgrammePartValue } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
 import type { ConDayDraft } from '@/modules/events/data/editionDraft';

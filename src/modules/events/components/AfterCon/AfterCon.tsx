@@ -24,7 +24,7 @@ import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileChange } from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import { afterConQuery } from '@/modules/events/data/afterCon';
 import type { LoadedAfterCon } from '@/modules/events/data/afterCon';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';

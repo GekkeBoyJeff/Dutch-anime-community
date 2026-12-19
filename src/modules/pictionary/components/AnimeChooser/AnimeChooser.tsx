@@ -18,7 +18,7 @@ import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import AnimeFilterSheet from '@/modules/pictionary/components/AnimeFilterSheet/AnimeFilterSheet';

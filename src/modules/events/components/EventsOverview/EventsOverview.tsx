@@ -18,7 +18,7 @@ import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptySta
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import DeleteEventDialog from '@/modules/events/components/DeleteEventDialog/DeleteEventDialog';
 import EventList from '@/modules/events/components/EventList/EventList';
 import type { EventKind, EventListItem } from '@/modules/events/components/EventList/EventList';

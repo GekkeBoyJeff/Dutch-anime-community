@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import SegmentedControl from './SegmentedControl';
 
 const meta: Meta<typeof SegmentedControl> = {
-	title: 'Dashboard/SegmentedControl',
+	title: 'Forms/SegmentedControl',
 	component: SegmentedControl,
 	parameters: {
 		layout: 'padded',

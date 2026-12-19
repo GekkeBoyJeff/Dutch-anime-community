@@ -2,9 +2,9 @@
 // come. An event is for everyone (16+) unless an older age is picked, or typed in under "Ouder". The plan form and the
 // steps of a con both ask for them.
 
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { EventDraft } from '@/modules/events/data/eventDraft';
 import { EVENT_AGES } from '@/modules/events/data/eventDraft';

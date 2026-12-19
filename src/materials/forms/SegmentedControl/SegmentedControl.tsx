@@ -1,8 +1,7 @@
 // SegmentedControl is a few choices of which one is chosen ("Alles 15 · Staff 10 · Met warn 3"): one track with the
 // chosen one white on it, a row of Pills with the chosen one in ink, or a row of tabs with a line under the chosen one,
-// which looks like Tabs but switches a view on the page instead of opening another. It is the dashboard's one control
-// for filtering a list, for switching between days and for one choice out of a few, so such a choice always looks the
-// same.
+// which looks like Tabs but switches a view on the page instead of opening another. It is the one control for filtering a
+// list, for switching between days and for one choice out of a few, so such a choice always looks the same.
 
 import { classNames } from '@/lib/classNames';
 import { formatCount } from '@/lib/formatCount';

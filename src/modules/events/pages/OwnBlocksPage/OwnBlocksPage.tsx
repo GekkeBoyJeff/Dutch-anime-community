@@ -28,10 +28,10 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import Quote from '@/materials/dashboard/Quote/Quote';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Field from '@/materials/forms/Field/Field';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { AvailabilityDraft, DayPresence } from '@/modules/events/components/AvailabilityForm/AvailabilityForm';

@@ -14,7 +14,7 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { SegmentedControlItem } from '@/materials/dashboard/SegmentedControl/SegmentedControl';
+import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import AddStaffDialog from '@/modules/events/components/AddStaffDialog/AddStaffDialog';
 import type { ConEditionStaff, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { useAddStaff, useRemoveStaff } from '@/modules/events/data/staff';

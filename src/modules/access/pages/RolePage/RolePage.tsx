@@ -28,8 +28,8 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import SegmentedControl from '@/materials/dashboard/SegmentedControl/SegmentedControl';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import type { AuditLogItem } from '@/modules/access/components/AuditLogTable/AuditLogTable';
 import type { AccessChange } from '@/modules/access/components/SaveAccessDialog/SaveAccessDialog';
 import SaveAccessDialog from '@/modules/access/components/SaveAccessDialog/SaveAccessDialog';
