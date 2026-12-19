@@ -172,10 +172,7 @@ const OwnDetailsPage = () => {
 											title="Download wat we van je hebben"
 											sub="Een bestand met je kaart, je gegevens en je meldingen"
 										/>
-										<DeleteAccount
-											title="Account verwijderen"
-											sub="Alles gaat weg, behalve warns en notities"
-										/>
+										<DeleteAccount />
 									</ul>
 								</Card>
 							</Column>

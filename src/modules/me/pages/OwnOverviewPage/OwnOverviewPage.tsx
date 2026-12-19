@@ -2,7 +2,7 @@
 
 // OwnOverviewPage is "Jij › Overzicht", at /dashboard/jij/: your supporter tier beside your badges (which BadgeStamps
 // loads itself), and under "Account" your details with "Bewerken" beside the rows for whether pushes come, downloading
-// your data, signing out and deleting your account. With a warn or a ban, your status and why stand on top. Your name
+// your data and signing out. With a warn or a ban, your status and why stand on top. Your name
 // stands large on the page colour above the page, with "Kaart tonen" under it, which opens your card on the full
 // screen, as the card button does. The card comes from loadOwnCard(), which "Start" uses too.
 
@@ -25,7 +25,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import BadgeStamps from '@/modules/me/components/BadgeStamps/BadgeStamps';
-import DeleteAccount from '@/modules/me/components/DeleteAccount/DeleteAccount';
 import DownloadOwnData from '@/modules/me/components/DownloadOwnData/DownloadOwnData';
 import OwnStatus from '@/modules/me/components/OwnStatus/OwnStatus';
 import SupporterTier from '@/modules/me/components/SupporterTier/SupporterTier';
@@ -150,8 +149,7 @@ const OwnProfileCard = ({ ownCard }: OwnProfileCardProps) => (
 	</Card>
 );
 
-// The rows for your notifications, your data, signing out and deleting your account, as one list with a line between
-// the rows.
+// The rows for your notifications, your data and signing out, as one list with a line between the rows.
 const OwnSettingsCard = () => {
 	// Whether this browser lets the dashboard send pushes; whether this device's subscription is stored is not checked.
 	const isPushOn = 'Notification' in window && Notification.permission === 'granted';
@@ -178,7 +176,6 @@ const OwnSettingsCard = () => {
 					title="Uitloggen"
 					onClick={handleSignOut}
 				/>
-				<DeleteAccount title="Account verwijderen" />
 			</ul>
 		</Card>
 	);

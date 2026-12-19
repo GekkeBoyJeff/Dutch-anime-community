@@ -18,17 +18,13 @@ const meta: Meta<typeof DeleteAccount> = {
 		],
 		docs: {
 			description: {
-				component: '"Account verwijderen" on "Jij › Gegevens" (with a line under it) and on "Jij › Overzicht": the row, and the dialog it opens, which says what goes and what stays (warns, notes and bans, on the Discord ID only). The button stays off until VERWIJDEREN is typed; then it deletes the account and leads to "Je account is verwijderd".',
+				component: '"Account verwijderen" at the foot of "Jij › Gegevens": the row, and the dialog it opens, which says what goes and what stays (warns, notes and bans, on the Discord ID only). The button stays off until VERWIJDEREN is typed; then it deletes the account and leads to "Je account is verwijderd".',
 			},
 			story: {
 				inline: false,
 				height: '44rem',
 			},
 		},
-	},
-	args: {
-		title: 'Account verwijderen',
-		sub: 'Alles gaat weg, behalve warns en notities',
 	},
 };
 

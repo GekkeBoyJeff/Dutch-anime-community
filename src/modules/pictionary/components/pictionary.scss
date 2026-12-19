@@ -1,3 +1,7 @@
+body:has(.pictionary-frame) {
+	background-color: $page;
+}
+
 .pictionary-frame {
 	--pictionary-frame-margin: #{spacing(s)};
 

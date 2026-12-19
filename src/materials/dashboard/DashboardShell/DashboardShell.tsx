@@ -1,33 +1,20 @@
 'use client';
 
-// DashboardShell is the frame around every page of the dashboard: the menu with the modules you may open, and beside it
-// the place of the open page, under a banner without a network, or "Deze pagina bestaat niet" for a page closed to you.
-// What stands in that place has the site's panel's measures (SiteFrame): the same page margin from the top and the
-// sides of the screen, on a desktop from its foot too, and the same width in the same place. On a desktop the menu stands right beside it on its
-// left, a page margin away; on a screen too narrow for both, the place moves right and then narrows, and the menu stays
-// at the screen's edge. base.scss works out where the menu starts (--dashboard-menu-start), so the bell's panel opens
-// beside it too. With no bar above it, the place runs from the top. The page brings its own white panel (DashboardPage
-// draws a DashboardPanel), so a page's header can stand on the page colour above it; the frame's own messages stand in
-// one too. The place itself has the colorset of the page colour (Crème), so what stands on it beside the white panel
-// (that header, the offline banner) reads its roles. The frame stands still and only that place scrolls, at every
-// width, so the menu on a desktop and the top bar and the tab bar at the bottom on a phone and a tablet stay in place;
-// the place runs to the screen's sides, with the page margin inside it, so the wheel or a finger on the margin beside
-// the panel scrolls the page too. Below the desktop width it ends a little above the tab bar, also when the page's
-// buttons make that bar a row taller (--tab-bar-room in base.scss): the white panel shows there with round corners
-// wherever the page is scrolled, and reaches that far on a short page. It hands the open page's
-// header the place at the top of the tab bar for its buttons (useTabBarSlot). Behind the top of that place, on the page
-// colour, stand a field of gold dots and DAC's logo, faint, at the right, fading out downwards: they belong to the frame,
-// not to a page, so they stay where they are while one page gives way to the next. Until the dashboard knows who
-// you are, the frame has no menu: it is empty while that loads, and says in the panel, with a retry, when it did not
-// load.
-// While the frame is on the page, base.scss gives the body the page colour, which Safari on a phone takes for its status
-// bar, and lets no page of the dashboard, a full-screen tool's included, be zoomed by pinching: iOS Safari ignores a
-// viewport that forbids zooming, so that is CSS touch-action, which still lets every page scroll.
+// DashboardShell is the frame around every page of the dashboard: the menu, and beside it the place of the open page,
+// under a banner without a network, or "Deze pagina bestaat niet" for a page closed to you. The frame stands still and
+// only that place scrolls, below the desktop width also for a finger that starts on a bar (useFrameScroll); it has the
+// measures of the site's panel (SiteFrame) and ends above the tab bar, however high that is (--tab-bar-room). It hands
+// the open page's header the place in the tab bar for its buttons (useTabBarSlot). Until the dashboard knows who you are
+// the frame is empty, and it says so with a retry when that did not load. No page can be zoomed by pinching: iOS Safari
+// ignores a viewport that forbids it, so base.scss does it with touch-action.
 
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
+import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import type { ButtonDefaults } from '@/hooks/useButtonDefaults';
+import { useFrameScroll } from '@/hooks/useFrameScroll';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { TabBarSlotContext } from '@/hooks/useTabBarSlot';
 import { DASHBOARD_URL, findPlace } from '@/lib/dashboardModules';
 import type { DashboardModule } from '@/lib/dashboardModules';
@@ -95,6 +82,9 @@ const DashboardShell = (props: DashboardShellProps) => {
 	// The element at the top of the tab bar for the open page's buttons. The tab bar gives it once it is on screen, so on
 	// the first render there is none yet, and the header puts its buttons there on the next.
 	const [tabBarSlot, setTabBarSlot] = useState<HTMLElement | null>(null);
+	const mainRef = useRef<HTMLElement>(null);
+	const frameScroll = useFrameScroll(mainRef);
+	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
 
 	if (props.status === 'pending') {
 		return <div className="dashboard-shell" />;
@@ -126,7 +116,10 @@ const DashboardShell = (props: DashboardShellProps) => {
 	} = props;
 
 	return (
-		<div className="dashboard-shell">
+		<div
+			className="dashboard-shell"
+			{...(isBelowDesktop && frameScroll)}
+		>
 			<StatusBarFill />
 			<DashboardMenu
 				{...menu}
@@ -135,6 +128,7 @@ const DashboardShell = (props: DashboardShellProps) => {
 
 			<TabBarSlotContext.Provider value={tabBarSlot}>
 				<main
+					ref={mainRef}
 					className="dashboard-shell-main"
 					data-colorset="secondary"
 				>

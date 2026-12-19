@@ -1,5 +1,5 @@
-// DeleteAccount is "Account verwijderen" under "Jij › Gegevens" and "Jij › Overzicht": the row that opens the dialog,
-// and the dialog that says what goes and what stays before you type VERWIJDEREN, then deletes the account
+// DeleteAccount is "Account verwijderen", at the foot of "Jij › Gegevens" only: the row that opens the dialog, and the
+// dialog that says what goes and what stays before you type VERWIJDEREN, then deletes the account
 // (useDeleteAccount) and leads to /account-verwijderd/.
 
 import { useRouter } from 'next/navigation';
@@ -28,13 +28,6 @@ const WHAT_STAYS = [
 	'Warns en notities van de yakuza',
 	'Bans',
 ];
-
-export type DeleteAccountProps = {
-	// The row's title: 'Account verwijderen'.
-	title: string;
-	// One line under the title, about what goes. Defaults to none.
-	sub?: string;
-};
 
 type DeleteAccountListProps = {
 	// The line above the list: "Dit gaat weg" or "Dit blijft staan".
@@ -67,10 +60,7 @@ const DeleteAccountList = ({
 	</>
 );
 
-const DeleteAccount = ({
-	title,
-	sub,
-}: DeleteAccountProps) => {
+const DeleteAccount = () => {
 	const router = useRouter();
 	const deleteAccount = useDeleteAccount();
 	const [isOpen, setIsOpen] = useState(false);
@@ -94,8 +84,8 @@ const DeleteAccount = ({
 	return (
 		<>
 			<ListItem
-				title={title}
-				sub={sub}
+				title="Account verwijderen"
+				sub="Alles gaat weg, behalve warns en notities"
 				icon="trash"
 				trailingIcon="chevron-right"
 				onClick={handleOpen}
