@@ -32,6 +32,8 @@
 	}
 
 	.gold-lines-stars {
+		animation: var(--gold-lines-stars-animation, none);
+
 		.gold-lines-star {
 			fill: currentColor;
 			fill-opacity: 0.55;
@@ -61,7 +63,8 @@
 	}
 
 	&.is-card,
-	&.is-stage {
+	&.is-stage,
+	&.is-splash {
 		inline-size: 100rem;
 		mask-image: radial-gradient(circle 27rem, $color, color-mix(in srgb, $color 80%, transparent) 40%, transparent);
 
@@ -111,14 +114,19 @@
 		}
 	}
 
+	&.is-stage,
+	&.is-splash {
+		.gold-lines-stars {
+			.gold-lines-star {
+				fill-opacity: 0.7;
+			}
+		}
+	}
+
 	&.is-stage {
 		.gold-lines-stars {
 			@include bp(tablet, true) {
 				transform: scale(0.82);
-			}
-
-			.gold-lines-star {
-				fill-opacity: 0.7;
 			}
 		}
 	}

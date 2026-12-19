@@ -1,4 +1,55 @@
 .sign-in {
+	.sign-in-stage {
+		display: none;
+
+		@media (display-mode: standalone) {
+			position: fixed;
+			inset: 0;
+			z-index: $z-modal;
+			display: block;
+			overflow: hidden;
+			background: $splash-background;
+		}
+
+		.splash-stage {
+			transform: translateY(-10rem) scale(0.8);
+
+			@media (prefers-reduced-motion: no-preference) {
+				animation: sign-in-stage $speed $ease backwards;
+			}
+		}
+	}
+
+	> .container {
+		@media (display-mode: standalone) {
+			position: fixed;
+			inset-block-end: max(#{spacing(s)}, env(safe-area-inset-bottom));
+			inset-inline: spacing(s);
+			z-index: $z-modal;
+			inline-size: auto;
+			max-inline-size: 30rem;
+			max-block-size: calc(100dvh - 2 * #{spacing(s)});
+			margin-inline: auto;
+			padding: spacing(xl);
+			overflow-y: auto;
+			border-radius: $rounded-l;
+			background-color: $background;
+			box-shadow: $shadow-xlarge;
+
+			@media (prefers-reduced-motion: no-preference) {
+				animation: sign-in-sheet $speed $ease backwards;
+			}
+
+			.column {
+				grid-column: 1 / -1;
+
+				&:has(.card-stage) {
+					display: none;
+				}
+			}
+		}
+	}
+
 	.columns {
 		align-items: center;
 		row-gap: spacing(3xl);
@@ -44,5 +95,27 @@
 
 			border-radius: $section-radius;
 		}
+	}
+}
+
+@media (display-mode: standalone) {
+	.site-frame:has(.sign-in) {
+		.navigation,
+		.footer,
+		.section:not(.sign-in) {
+			display: none;
+		}
+	}
+}
+
+@keyframes sign-in-stage {
+	from {
+		transform: none;
+	}
+}
+
+@keyframes sign-in-sheet {
+	from {
+		transform: translateY(100%);
 	}
 }

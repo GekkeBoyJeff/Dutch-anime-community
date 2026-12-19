@@ -8,6 +8,7 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { getSupabase } from '@/data/supabase';
 import { useSaveSwitch } from '@/data/useSave';
 import { isInstalledApp } from '@/lib/isInstalledApp';
+import { isIos } from '@/lib/isIos';
 import { notify } from '@/lib/notify';
 import type { NotificationItem } from '@/lib/notify';
 import type { Enums } from '@/types/database.types';
@@ -118,9 +119,6 @@ const findWorkerRegistration = async () => {
 //   home_screen   an iPhone or iPad in the browser: only the app on the home screen gets pushes there
 //   unsupported   it has no Web Push
 export type PushDevice = 'registered' | 'unregistered' | 'home_screen' | 'unsupported';
-
-// Whether this is an iPhone or iPad. An iPad says it is a Mac, but a Mac has no touch screen.
-const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
 
 const loadPushDevice = async (): Promise<PushDevice> => {
 	if (!hasPush()) {

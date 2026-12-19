@@ -55,6 +55,12 @@ browser's back and forward, a full-screen tool, under "reduce motion" or without
 new page then appears at once with its wave. DashboardPage's own root has no box (`display: contents`), so it cannot be
 taken as a picture: its head is one, and of the page under it the panel, or beside a page of the same module what stands
 in the panel, so the white stays.
+The installed app opens with a splash screen over the dashboard (`SplashScreen`, on `SplashStage`): Amelia hops, waves and
+says hoi, the stage flies past, the logo flies to its place in the top bar and the frame rises, in 1.2 seconds. It is all
+CSS, with its delays counted from the first paint, so it plays before any script has loaded and never waits for data. It
+stands in the HTML of every dashboard page and shows only in the installed app (`display-mode: standalone`), once for as
+long as the app is open (`OpeningSplash`); a tap or "reduce motion" makes it a short fade. An iPhone shows the same picture before that
+(`StartupImage`), and who is not signed in sees the stage move up into "Inloggen" (`SignIn`).
 The gold lines behind a member card (`GoldLines`) never stop: the rays and the dotted rings
 turn around the card, the other rings glow and the stars twinkle, each so slowly that it draws no attention.
 Their keyframes move `transform` itself, not `rotate` or `scale`: inside an SVG, Chrome only hands `transform` to the

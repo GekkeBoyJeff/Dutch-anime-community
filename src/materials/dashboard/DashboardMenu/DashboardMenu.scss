@@ -1,5 +1,4 @@
 .dashboard-menu {
-	--dashboard-menu-logo: 2.5rem;
 
 	color: $color;
 
@@ -38,8 +37,8 @@
 			padding-inline-start: spacing(xs);
 
 			> .media {
-				inline-size: var(--dashboard-menu-logo);
-				block-size: var(--dashboard-menu-logo);
+				inline-size: var(--dashboard-logo);
+				block-size: var(--dashboard-logo);
 				flex: none;
 			}
 
@@ -261,8 +260,8 @@
 			border-radius: $rounded-xs;
 
 			> .media {
-				inline-size: var(--dashboard-menu-logo);
-				block-size: var(--dashboard-menu-logo);
+				inline-size: var(--dashboard-logo);
+				block-size: var(--dashboard-logo);
 				flex: none;
 			}
 
@@ -272,7 +271,7 @@
 		}
 
 		> .button {
-			padding: calc((3.6rem - 1em) / 2);
+			padding: calc((var(--dashboard-bar-button) - 1em) / 2);
 		}
 	}
 

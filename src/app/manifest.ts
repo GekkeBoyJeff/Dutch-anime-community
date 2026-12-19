@@ -10,6 +10,8 @@ import { OWN_CARD_URL } from '@/lib/urls/buildOwnUrls';
 // The page background colour of the design system (`--secondary` in src/design-system/theme.scss).
 // A manifest cannot read CSS, so the value is repeated here; change both together.
 const CANVAS_COLOUR = '#f2ebd7';
+// The colour of the splash screen (`--tint-yellow`). Android draws the app's icon and name on it while the app opens.
+const SPLASH_COLOUR = '#faf0d2';
 
 // A shortcut with its own icon in public/shortcuts: a full square in DAC's yellow with the icon well inside it, so
 // a phone can cut a circle out of it.
@@ -34,10 +36,12 @@ const manifest = (): MetadataRoute.Manifest => {
 		short_name: 'DAC',
 		description: 'De Nederlandse anime-community.',
 		lang: 'nl',
-		start_url: '/',
+		// Who installed the app before it opened on Start keeps the same app: without an id, a new start_url makes another.
+		id: '/',
+		start_url: DASHBOARD_URL,
 		scope: '/',
 		display: 'standalone',
-		background_color: CANVAS_COLOUR,
+		background_color: SPLASH_COLOUR,
 		theme_color: CANVAS_COLOUR,
 		icons: [
 			{

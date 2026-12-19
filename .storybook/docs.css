@@ -138,3 +138,9 @@ body:has(#storybook-root > .story-dashboard-frame) {
 .story-dashboard-frame .dashboard-panel {
 	flex: 1 0 auto;
 }
+
+/* The setting `installedApp` (preview.tsx): the stylesheet shows the part only in the installed app, which Storybook is
+   not. */
+.story-installed-app > .splash-screen {
+	display: block;
+}

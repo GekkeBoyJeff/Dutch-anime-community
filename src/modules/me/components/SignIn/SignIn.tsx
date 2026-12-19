@@ -2,7 +2,8 @@
 
 // SignIn is the head of "Inloggen": signing in with Discord, beside the empty member card that signing in fills. It
 // says what you get by signing in and what DAC asks for, and shows whoever is not a member yet the way to the Discord
-// server. 'use client': this runs in the browser, because the session lives there; the site is a static export, so no
+// server. In the installed app it fills the screen without the site around it: the stage of the splash screen with Amelia,
+// and the same words on a white sheet at the foot. 'use client': this runs in the browser, because the session lives there; the site is a static export, so no
 // server knows who is signed in.
 
 import { useRouter } from 'next/navigation';
@@ -11,15 +12,20 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getSession, followSession, signInWithDiscord, signInWithPassword, syncDiscordRank } from '@/data/session';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
+import { isInstalledApp } from '@/lib/isInstalledApp';
+import { isIos } from '@/lib/isIos';
 import { FINISH_CARD_URL } from '@/lib/urls/buildOwnUrls';
+import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Link from '@/materials/basics/Link/Link';
+import Progress from '@/materials/basics/Progress/Progress';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
+import SplashStage from '@/materials/components/SplashStage/SplashStage';
 import Field from '@/materials/forms/Field/Field';
 import Form from '@/materials/forms/Form/Form';
 import type { FormValues } from '@/materials/forms/Form/Form';
@@ -68,14 +74,17 @@ const IS_DEVELOPMENT = process.env.NODE_ENV === 'development';
 // server render (false) and the browser agree while hydrating.
 const subscribeToNothing = () => () => {};
 const isOnThisComputer = () => ['localhost', '127.0.0.1'].includes(window.location.hostname);
-const isNeverOnThisComputer = () => false;
+const isNeverInTheBuild = () => false;
+
+// Whether this is the app on the home screen of an iPhone, which shares nothing with Safari.
+const isIphoneApp = () => isInstalledApp() && isIos();
 
 // Signs in with the e-mail address and password of a test account (one per rank in the test project), so the
 // dashboard can be tried as every rank without ten Discord accounts. The accounts and their password live only in the
 // test project's database and in .env.local, never in this code: the repository is public. Only in `next dev` on
 // localhost; the production build does not contain this at all.
 const TestAccountSignIn = () => {
-	const isLocal = useSyncExternalStore(subscribeToNothing, isOnThisComputer, isNeverOnThisComputer);
+	const isLocal = useSyncExternalStore(subscribeToNothing, isOnThisComputer, isNeverInTheBuild);
 	const [hasFailed, setHasFailed] = useState(false);
 
 	if (!isLocal) {
@@ -167,6 +176,7 @@ const SignIn = () => {
 	const [isLoading, setIsLoading] = useState(true);
 	const [isSignedIn, setIsSignedIn] = useState(false);
 	const [hasFailed, setHasFailed] = useState(false);
+	const isOnIphone = useSyncExternalStore(subscribeToNothing, isIphoneApp, isNeverInTheBuild);
 	// Makes sure the sync runs only once, even when both getSession and onAuthStateChange report the session.
 	const hasStartedSync = useRef(false);
 
@@ -229,6 +239,9 @@ const SignIn = () => {
 			colorset="white"
 			className="sign-in"
 		>
+			<div className="sign-in-stage">
+				<SplashStage />
+			</div>
 			<Container>
 				<Columns>
 					<Column
@@ -247,6 +260,21 @@ const SignIn = () => {
 
 						{hasFailed && !isSignedIn && (
 							<p className="body sign-in-error">Inloggen is niet gelukt. Probeer het nog een keer.</p>
+						)}
+
+						{isSignedIn && (
+							<>
+								<Progress ariaLabel="Inloggen" />
+								<p className="body is-small sign-in-note">Discord heeft je doorgestuurd; je kaart wordt opgehaald.</p>
+							</>
+						)}
+
+						{isOnIphone && !isSignedIn && (
+							<Alert
+								tone="neutral"
+								icon="info"
+								text="De app op je beginscherm deelt niets met Safari. Daarom log je hier één keer opnieuw in."
+							/>
 						)}
 
 						{!isLoading && !isSignedIn && (

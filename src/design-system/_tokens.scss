@@ -57,6 +57,7 @@ $status-success-text: var(--status-success-text);
 $status-success-dot: var(--status-success-dot);
 $status-warning: var(--status-warning);
 $status-warning-text: var(--status-warning-text);
+$splash-background: var(--splash-background);
 $status-warning-dot: var(--status-warning-dot);
 $status-error: var(--status-error);
 $status-error-text: var(--status-error-text);
@@ -161,6 +162,7 @@ $speed: 0.45s;
 $speed-fast: 0.2s;
 $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 $ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+$ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 $lift-card: -0.1875rem;
 
 $z-base: 1;

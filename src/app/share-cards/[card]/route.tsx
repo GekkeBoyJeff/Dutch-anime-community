@@ -10,6 +10,7 @@ import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import sharp from 'sharp';
 
+import { PICTURE_FONT_FILE, PICTURE_FONTS } from '@/lib/pictureFont';
 import { buildShareCardName, SHARE_CARD_SIZE } from '@/lib/urls/buildContentUrls';
 import ShareCard from '@/modules/content/components/ShareCard/ShareCard';
 import { loadSiteAddresses, type SiteAddress } from '@/modules/content/data/livePage';
@@ -30,8 +31,6 @@ export const fetchCache = 'force-cache';
 
 export const generateStaticParams = async () => (await loadSiteAddresses()).map((address) => ({ card: buildShareCardName(address.path) }));
 
-// Geist Bold, everything on the card: a TTF, because next/og reads no WOFF2, which is what the site loads.
-const FONT_FILE = path.join(process.cwd(), 'src', 'design-system', 'Geist-Bold.ttf');
 const MEDIA = path.join(process.cwd(), 'public', 'media');
 // The type size a line is measured at; its width divided by it is the width at a size of 1 pixel.
 const MEASURE_SIZE = 200;
@@ -68,7 +67,7 @@ const measureWidth = async (text: string) => {
 	const { width = 0 } = await sharp({
 		text: {
 			text: markup,
-			fontfile: FONT_FILE,
+			fontfile: PICTURE_FONT_FILE,
 			font: `Geist Bold ${MEASURE_SIZE}`,
 			// At 72 dots per inch, Pango's point size is the size in pixels.
 			dpi: 72,
@@ -139,8 +138,7 @@ const loadPictures = async () => {
 	};
 };
 
-// The font and the pictures are the same on every poster, so the build reads and makes them once.
-const FONT = await readFile(FONT_FILE);
+// The pictures are the same on every poster, so the build makes them once.
 const PICTURES = await loadPictures();
 
 // The poster of an address without a photo: its title as large as fits, its kind above it, Amelia and the logo.
@@ -156,14 +154,7 @@ const makePosterCard = async (address: SiteAddress) => {
 		/>,
 		{
 			...SHARE_CARD_SIZE,
-			fonts: [
-				{
-					name: 'Geist',
-					data: FONT,
-					weight: 700,
-					style: 'normal',
-				},
-			],
+			fonts: PICTURE_FONTS,
 		},
 	);
 
