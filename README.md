@@ -303,9 +303,10 @@ checks on a pull request still catch the names.
   Approve the run before anything is published on live, or the live site is built against a database that lacks the
   new migrations. A migration never copies pages from test to live; it only changes what is already in the database it
   runs on.
-- **Storybook** (`.github/workflows/deploy-storybook.yml`, on every push to `develop`): builds Storybook and copies it
-  with rsync to its own subdomain on the web host, https://storybook.dutchanimecommunity.nl, with the same SSH secrets
-  as the deploy. Storybook has no Supabase, so nothing from the database is published.
+- **Storybook** (`.github/workflows/deploy-storybook.yml`, on every push to `develop`): builds Storybook and
+  publishes it on GitHub Pages, at https://storybook.dutchanimecommunity.nl (Settings › Pages). Not on the web host,
+  where its visits would count towards the data limit of the live site. Storybook has no Supabase, so nothing from the
+  database is published.
 - **Rules for `develop` and `main`** (GitHub › Settings › Rules): they cannot be deleted or force-pushed, and a pull
   request into them merges only when "checks" and "database" are green. After a merge GitHub deletes the feature branch
   by itself; `develop` and `main` stay.
@@ -318,7 +319,7 @@ The workflows read these repository secrets (Settings › Secrets and variables 
 | `TEST_SUPABASE_URL`, `TEST_SUPABASE_PUBLISHABLE_KEY` | the test project's address and publishable key | checks, deploy of `test` |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | the live project's address and publishable key | deploy of `live` |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | the public half of the push key pair | deploy |
-| `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY` | the web host | deploy, Storybook |
+| `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY` | the web host | deploy |
 
 The site's own address, `NEXT_PUBLIC_SITE_URL`, is no secret: the deploy writes it in per site (the test site or the
 live one), and on your computer it is `http://localhost:3000` from `.env.local`. Signing in with Discord sends you back
