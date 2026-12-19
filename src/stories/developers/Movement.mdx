@@ -55,6 +55,10 @@ browser's back and forward, a full-screen tool, under "reduce motion" or without
 new page then appears at once with its wave. DashboardPage's own root has no box (`display: contents`), so it cannot be
 taken as a picture: its head is one, and of the page under it the panel, or beside a page of the same module what stands
 in the panel, so the white stays.
+The gold lines behind a member card (`GoldLines`) never stop: the rays and the dotted rings
+turn around the card, the other rings glow and the stars twinkle, each so slowly that it draws no attention.
+Their keyframes move `transform` itself, not `rotate` or `scale`: inside an SVG, Chrome only hands `transform` to the
+graphics chip, and with the other two it draws the whole picture again for every frame.
 A button that saves shows Button's spinner while it saves (`isPending`; a dialog's main button `isConfirmPending`),
 never a disabled look.
 A control's feedback (a press, a toggle, a popup opening and closing, a toast, the marker of the chosen item, a row that

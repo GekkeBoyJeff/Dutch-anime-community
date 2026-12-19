@@ -15,6 +15,7 @@ import { centerInRow } from '@/lib/centerInRow';
 import { classNames } from '@/lib/classNames';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
+import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
@@ -369,6 +370,7 @@ const CardViewer = ({
 							ref={fitCardToStage}
 							className="card-viewer-stage"
 						>
+							<GoldLines />
 							{leaving ? (
 								<div
 									key="leaving"

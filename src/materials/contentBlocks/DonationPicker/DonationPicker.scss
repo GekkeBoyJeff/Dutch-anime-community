@@ -44,7 +44,6 @@
 						block-size: 100%;
 						overflow: hidden;
 						padding: spacing(xl) spacing(l);
-						@include soft-lines(200%);
 
 						@include bp(tablet) {
 							padding-block: spacing(3xl);

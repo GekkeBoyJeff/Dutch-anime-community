@@ -174,14 +174,12 @@ $card-viewer-surface-change: $speed * 1.5;
 			min-block-size: 0;
 			perspective: 100rem;
 
-			@include soft-lines(260%);
-
 			@media (orientation: landscape) {
 				flex: 0 1 auto;
 			}
 
-			&::before {
-				transition: background-color $card-viewer-surface-change $ease;
+			.gold-lines {
+				transition: color $card-viewer-surface-change $ease;
 			}
 
 			&::after {
@@ -495,14 +493,6 @@ $card-viewer-surface-change: $speed * 1.5;
 			@include interactive {
 				background-color: $photo-fill-hover;
 				box-shadow: inset 0 0 0 $line $photo-outline;
-			}
-		}
-
-		.card-viewer-main {
-			.card-viewer-stage {
-				&::before {
-					background-color: $metal-gold-text-on-dark;
-				}
 			}
 		}
 

@@ -15,6 +15,7 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
+import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
@@ -169,6 +170,7 @@ const DonationPicker = ({
 										className="donation-picker-card"
 										data-colorset="primary"
 									>
+										<GoldLines />
 										<MemberCard
 											rank="member"
 											rankLabel="Lid"

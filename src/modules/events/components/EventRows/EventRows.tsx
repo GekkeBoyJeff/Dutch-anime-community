@@ -4,6 +4,7 @@
 // countdown; a later month is written in gold above the day of its first event.
 
 import { classNames } from '@/lib/classNames';
+import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
@@ -123,10 +124,9 @@ const EventRowsRow = ({
 			/>
 
 			<article className="event-rows-card">
-				<span
-					className="event-rows-lines"
-					aria-hidden="true"
-				/>
+				<span className="event-rows-lines">
+					<GoldLines variant="print" />
+				</span>
 				<div className="event-rows-text">
 					{event.isNext && (
 						<p className="body is-caption event-rows-next">
