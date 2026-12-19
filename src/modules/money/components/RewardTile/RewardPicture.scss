@@ -1,0 +1,92 @@
+.reward-picture {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+	padding: spacing(l);
+	border-radius: $rounded-s $rounded-s 0 0;
+	background-color: $background;
+	color: $color-secondary;
+
+	&.is-colours {
+		flex-flow: row wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: spacing(m);
+	}
+
+	&.is-roles {
+		flex-flow: row wrap;
+		padding: spacing(l) 0 spacing(xl);
+		background: none;
+
+		.reward-picture-role {
+			padding: spacing(xs) spacing(s);
+			border-radius: $rounded-xs;
+			background: linear-gradient(90deg, var(--reward-from), var(--reward-to), var(--reward-from)) text, $tag;
+			color: transparent;
+			@include type(small);
+			font-weight: $weight-semibold;
+		}
+	}
+
+	.reward-picture-message {
+		flex: 1 1 9rem;
+		align-self: flex-start;
+	}
+
+	.reward-picture-name {
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+		color: var(--reward-colour);
+
+		strong {
+			font-weight: $weight-semibold;
+		}
+	}
+
+	.reward-picture-colours {
+		display: grid;
+		grid-template-columns: repeat(7, 0.75rem);
+		gap: spacing(s);
+
+		.reward-picture-colour {
+			inline-size: 0.75rem;
+			block-size: 0.75rem;
+			border-radius: $rounded-full;
+			background-color: var(--reward-colour);
+		}
+	}
+
+	.reward-picture-chat {
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+		padding-inline: spacing(s);
+
+		&.is-own {
+			padding-block: spacing(xs);
+			border-radius: $rounded-xs;
+			background-color: $tag;
+			box-shadow: inset 0 0 0 $line $action;
+			color: $color;
+		}
+	}
+
+	.chat-message {
+		padding: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	.reward-picture-command {
+		padding: spacing(s) spacing(m);
+		border-radius: $rounded-xs;
+		background-color: $tag;
+
+		span {
+			color: $color;
+			font-weight: $weight-semibold;
+		}
+	}
+}

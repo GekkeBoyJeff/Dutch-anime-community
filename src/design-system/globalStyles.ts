@@ -83,6 +83,8 @@ import '@/modules/members/components/CardStage/CardStage.scss';
 import '@/materials/components/SplashStage/SplashStage.scss';
 import '@/modules/members/components/CardViewer/CardViewer.scss';
 import '@/materials/components/ChatMessage/ChatMessage.scss';
+import '@/modules/money/components/RewardTile/RewardPicture.scss';
+import '@/modules/money/components/RewardTile/RewardTile.scss';
 import '@/materials/components/Chat/Chat.scss';
 import '@/materials/components/CookieConsent/CookieConsent.scss';
 import '@/materials/components/PhotoPlaceholder/PhotoPlaceholder.scss';

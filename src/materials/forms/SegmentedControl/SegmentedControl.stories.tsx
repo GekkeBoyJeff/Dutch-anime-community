@@ -157,3 +157,29 @@ export const Tiers: Story = {
 		],
 	},
 };
+
+// The one choice of a page of the site.
+export const Large: Story = {
+	args: {
+		size: 'large',
+		ariaLabel: 'Kies een bedrag',
+		value: 'kaikei',
+		items: [
+			{
+				value: 'shatei',
+				label: '€5',
+				sub: 'Shatei',
+			},
+			{
+				value: 'kaikei',
+				label: '€7,50',
+				sub: 'Kaikei',
+			},
+			{
+				value: 'own',
+				label: 'Eigen',
+				sub: 'bedrag',
+			},
+		],
+	},
+};
