@@ -6,6 +6,7 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
+import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
@@ -87,10 +88,9 @@ const EventListBlock = ({
 
 						{items.length === 0 && (
 							<article className="event-list-block-empty">
-								<span
-									className="event-list-block-empty-lines"
-									aria-hidden="true"
-								/>
+								<span className="event-list-block-empty-lines">
+									<GoldLines variant="print" />
+								</span>
 								<div className="event-list-block-empty-text">
 									<EmptyTitle className="event-list-block-empty-title">Voorlopig niets vast gepland.</EmptyTitle>
 									<p className="body event-list-block-empty-note">

@@ -111,9 +111,12 @@
 				position: absolute;
 				z-index: -1;
 				inset-block-end: spacing(xl);
-				inset-inline-end: calc(var(--every-week-print-end) - var(--every-week-print-width) / 2);
-				inline-size: calc(var(--every-week-print-width) * 2);
-				@include soft-lines(100%);
+				inset-inline-end: calc(var(--every-week-print-end) - var(--every-week-print-width) * 0.3);
+				inline-size: calc(var(--every-week-print-width) * 1.6);
+
+				@include bp(tablet) {
+					inset-block-end: spacing(5xl);
+				}
 			}
 
 			.weekly-event-tabs-text {

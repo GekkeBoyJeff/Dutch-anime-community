@@ -11,6 +11,7 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
+import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
@@ -147,10 +148,9 @@ const WeeklyEventTabList = ({
 					value={index}
 					className="weekly-event-tabs-card"
 				>
-					<span
-						className="weekly-event-tabs-lines"
-						aria-hidden="true"
-					/>
+					<span className="weekly-event-tabs-lines">
+						<GoldLines variant="print" />
+					</span>
 					<div className="weekly-event-tabs-text">
 						{describeToday(evening, now) && (
 							<p className="body is-caption weekly-event-tabs-soon">{describeToday(evening, now)}</p>

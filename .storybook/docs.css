@@ -67,6 +67,14 @@
 	background: linear-gradient(to top, rgb(31 22 32 / 0.55), transparent 60%), url('/media/demo-photo.jpg') center / cover;
 }
 
+/* The setting `stage` (preview.tsx): an empty place for a drawing that stands behind something else. */
+.story-stage {
+	position: relative;
+	isolation: isolate;
+	min-block-size: 32rem;
+	overflow: hidden;
+}
+
 /* The setting `fullScreenTool` (preview.tsx): a part of a tool that fills the screen, in a flex column as high as the
    story's frame less the padding of Storybook's 'padded' layout, so a part that grows into its room or measures it
    (the stack of anime, the canvas) has a height. */

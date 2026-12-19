@@ -425,22 +425,6 @@
 	background-size: $size $size;
 }
 
-@mixin soft-lines($size) {
-	&::before {
-		content: '';
-		position: absolute;
-		inset-block-start: 50%;
-		inset-inline-start: 50%;
-		z-index: -1;
-		inline-size: $size;
-		aspect-ratio: 8 / 5;
-		translate: -50% -50%;
-		background-color: $metal-gold-text-on-light;
-		mask: url('/media/card-lines.svg') center / contain no-repeat;
-		pointer-events: none;
-	}
-}
-
 @mixin focus-outline {
 	outline: $ring solid $focus;
 	outline-offset: $ring;

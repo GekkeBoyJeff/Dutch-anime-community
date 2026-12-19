@@ -1,0 +1,115 @@
+.gold-lines {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
+	z-index: -1;
+	max-inline-size: none;
+	translate: -50% -50%;
+	color: $metal-gold-text-on-light;
+	pointer-events: none;
+
+	@include on-colorset(dark) {
+		color: $metal-gold-text-on-dark;
+	}
+
+	.gold-lines-rays,
+	.gold-lines-ring {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: $line;
+	}
+
+	.gold-lines-rays {
+		stroke-opacity: 0.32;
+	}
+
+	.gold-lines-ring {
+		stroke-opacity: 0.45;
+
+		&.is-dotted {
+			stroke-dasharray: 2 6;
+		}
+	}
+
+	.gold-lines-star {
+		fill: currentColor;
+		fill-opacity: 0.55;
+	}
+
+	&.is-print {
+		inline-size: 100%;
+		mask-image: radial-gradient(closest-side, $color, color-mix(in srgb, $color 80%, transparent) 55%, transparent);
+
+		.gold-lines-rays,
+		.gold-lines-ring {
+			vector-effect: non-scaling-stroke;
+		}
+	}
+
+	&.is-card {
+		inline-size: 100rem;
+		mask-image: radial-gradient(circle 27rem, $color, color-mix(in srgb, $color 80%, transparent) 40%, transparent);
+
+		@include bp(tablet) {
+			mask-image: radial-gradient(circle 47.5rem, $color, color-mix(in srgb, $color 90%, transparent) 55%, transparent);
+		}
+
+		.gold-lines-rays,
+		.gold-lines-ring,
+		.gold-lines-star {
+			transform-box: fill-box;
+			transform-origin: center;
+		}
+
+		.gold-lines-rays {
+			stroke-opacity: 0.16;
+			animation: gold-lines-turn 180s linear infinite;
+		}
+
+		.gold-lines-ring {
+			stroke-opacity: 0.24;
+			animation: gold-lines-glow 9s ease-in-out infinite alternate;
+
+			&.is-dotted {
+				stroke-dasharray: 2 7;
+				animation: gold-lines-turn 100s linear infinite;
+			}
+		}
+
+		.gold-lines-star {
+			fill-opacity: 0.36;
+			animation: gold-lines-twinkle 4.2s ease-in-out infinite;
+		}
+
+		g:nth-of-type(even) {
+			.gold-lines-star {
+				animation-delay: 1.4s;
+			}
+		}
+
+		g:nth-of-type(3n) {
+			.gold-lines-star {
+				animation-delay: 2.8s;
+			}
+		}
+	}
+}
+
+@keyframes gold-lines-turn {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes gold-lines-glow {
+	from {
+		opacity: 0.6;
+	}
+}
+
+@keyframes gold-lines-twinkle {
+	50% {
+		transform: scale(0.6) rotate(20deg);
+		opacity: 0.5;
+	}
+}

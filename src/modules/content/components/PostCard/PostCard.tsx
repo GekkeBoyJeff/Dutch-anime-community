@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
+import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaProps } from '@/materials/basics/Media/Media';
@@ -46,71 +47,6 @@ const PRINT_TILTS = ['-5deg', '4deg', '-3deg'];
 
 // The width the photo is drawn in its print, measured on the site.
 const IMAGE_SIZE = 240;
-
-// The gold lines behind the print, drawn around its middle: a ray every 8 degrees from the first ring
-// outwards, four rings (the second and fourth dotted) and three small stars.
-const RAY_ANGLES = Array.from({ length: 45 }, (_, index) => index * 8);
-const STARS = [
-	{
-		x: -150,
-		y: -70,
-		scale: 1,
-	},
-	{
-		x: -60,
-		y: -150,
-		scale: 0.75,
-	},
-	{
-		x: 120,
-		y: -120,
-		scale: 0.625,
-	},
-];
-const STAR_PATH = 'M0 -8C0.96 -0.96 0.96 -0.96 8 0C0.96 0.96 0.96 0.96 0 8C-0.96 0.96 -0.96 0.96 -8 0C-0.96 -0.96 -0.96 -0.96 0 -8Z';
-
-// The gold lines behind the print. Decoration only, so screen readers skip it.
-const PostCardLines = () => {
-	return (
-		<svg
-			className="post-card-lines"
-			viewBox="-210 -210 420 420"
-			aria-hidden="true"
-		>
-			<g className="post-card-lines-rays">
-				{RAY_ANGLES.map((angle) => (
-					<line
-						key={angle}
-						x1={60}
-						x2={260}
-						transform={`rotate(${angle})`}
-					/>
-				))}
-			</g>
-			<g className="post-card-lines-rings">
-				<circle r={76} />
-				<circle
-					r={104}
-					className="is-dotted"
-				/>
-				<circle r={140} />
-				<circle
-					r={186}
-					className="is-dotted"
-				/>
-			</g>
-			<g className="post-card-lines-stars">
-				{STARS.map((star) => (
-					<path
-						key={`${star.x}-${star.y}`}
-						d={STAR_PATH}
-						transform={`translate(${star.x} ${star.y}) scale(${star.scale})`}
-					/>
-				))}
-			</g>
-		</svg>
-	);
-};
 
 // Hovering straightens the print, turns the lines behind it a little and underlines the title.
 const PostCard = ({
@@ -171,7 +107,7 @@ const PostCard = ({
 				className="post-card-print"
 				style={printStyle}
 			>
-				<PostCardLines />
+				<GoldLines variant="print" />
 				{media?.src ? (
 					<Media
 						{...media}

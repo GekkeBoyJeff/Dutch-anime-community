@@ -96,48 +96,9 @@
 		margin-block: auto calc(-1 * #{spacing(2xl)});
 		pointer-events: none;
 
-		.post-card-lines {
-			position: absolute;
-			inset-block-start: 50%;
-			inset-inline-start: 50%;
-			z-index: -1;
+		.gold-lines {
 			inline-size: 160%;
-			max-inline-size: none;
-			aspect-ratio: 1;
-			translate: -50% -50%;
-			mask-image: radial-gradient(closest-side, #000 0, rgba(0, 0, 0, 0.8) 55%, transparent 100%);
 			transition: rotate $speed $ease;
-
-			line,
-			circle {
-				fill: none;
-				stroke: $metal-gold-text-on-light;
-				stroke-width: $line;
-				vector-effect: non-scaling-stroke;
-			}
-
-			.post-card-lines-rays {
-				line {
-					stroke-opacity: 0.32;
-				}
-			}
-
-			.post-card-lines-rings {
-				circle {
-					stroke-opacity: 0.45;
-
-					&.is-dotted {
-						stroke-dasharray: 2 6;
-					}
-				}
-			}
-
-			.post-card-lines-stars {
-				path {
-					fill: $metal-gold-text-on-light;
-					fill-opacity: 0.55;
-				}
-			}
 		}
 
 		> .media,
@@ -161,7 +122,7 @@
 			}
 
 			.post-card-print {
-				.post-card-lines {
+				.gold-lines {
 					rotate: 10deg;
 				}
 
