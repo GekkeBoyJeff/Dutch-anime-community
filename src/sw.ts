@@ -7,8 +7,8 @@ import { ExpirationPlugin, NetworkFirst, Serwist, type PrecacheEntry, type Serwi
 // public/sw.js on `npm run build` and registers it on every page.
 //
 // Two rules keep it from ever serving an old site:
-// - Only files whose name changes with every build (/_next/static/…) and the icons (by content hash) are
-//   precached. Pages are always asked from the network first; the cached copy is only for when there is
+// - Only files whose name changes with every build (/_next/static/…) and the icon of a notification (by content
+//   hash) are precached. Pages are always asked from the network first; the cached copy is only for when there is
 //   no connection.
 // - A new build's worker takes over at once (skipWaiting + clientsClaim) and deletes every cache that is
 //   not its own, including those an older worker left behind.
@@ -104,7 +104,7 @@ self.addEventListener('push', (event) => {
 	event.waitUntil(
 		self.registration.showNotification(payload.title, {
 			body: payload.body ?? undefined,
-			icon: '/icon-192.png',
+			icon: '/icon-amelia-192.png',
 			tag: payload.tag,
 			data: { url: getSameOriginUrl(payload.href) },
 		}),

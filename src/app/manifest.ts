@@ -45,14 +45,22 @@ const manifest = (): MetadataRoute.Manifest => {
 		theme_color: CANVAS_COLOUR,
 		icons: [
 			{
-				src: '/icon-192.png',
+				src: '/icon-amelia-192.png',
 				sizes: '192x192',
 				type: 'image/png',
 			},
 			{
-				src: '/icon-512.png',
+				src: '/icon-amelia-512.png',
 				sizes: '512x512',
 				type: 'image/png',
+			},
+			// The same picture again, as one Android may cut to its own shape: it runs to the edges, with Amelia well inside the
+			// circle. Without it Android draws the square small in a white circle.
+			{
+				src: '/icon-amelia-512.png',
+				sizes: '512x512',
+				type: 'image/png',
+				purpose: 'maskable',
 			},
 		],
 		// In order of importance: Android shows the first three, a computer all of them, an iPhone none.

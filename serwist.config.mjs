@@ -8,8 +8,8 @@ import { serwist } from '@serwist/next/config';
 export default serwist({
 	swSrc: 'src/sw.ts',
 	swDest: 'out/sw.js',
-	// Only files whose name changes with every build (/_next/static/…) and the icons are kept offline. Pages are always
-	// asked from the network first (src/sw.ts), so they are not in this list.
-	globPatterns: ['.next/static/**/*.{js,css,woff2}', 'public/icon*'],
+	// Only files whose name changes with every build (/_next/static/…) and the icon of a notification are kept offline.
+	// Pages are always asked from the network first (src/sw.ts), so they are not in this list.
+	globPatterns: ['.next/static/**/*.{js,css,woff2}', 'public/icon-amelia-192.png'],
 	precachePrerendered: false,
 });
