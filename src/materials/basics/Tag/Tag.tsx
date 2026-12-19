@@ -10,9 +10,9 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 // purple: a kind or rank that stands out, such as "Con" or "Stand-staff".
 // butter: a kind that stands out beside a purple one, such as "Stand" beside "Events", or the topic "Partners".
 // glass, dark: a tag on top of a photo, light or dark.
-// good, yellow, red, expired: a status, with a dot, or with its icon in the dot's place: all in order (or live), a
-// yellow warning (or something to check), a red warning or a ban, and something that is over or not open (also a
-// draft).
+// good, yellow, red, open, expired: a status, with a dot, or with its icon in the dot's place: all in order (or live),
+// a yellow warning (or something to check), a red warning or a ban, something to do or to wait for (purple, as in
+// Alert), and something that is over or not open (also a draft).
 // good-text: the green of good as words only, without a surface or a dot, at the end of a row or a heading: "Staff ziet
 // dit" on what the staff reads.
 // count: a small number, such as how many things wait behind a tab.
@@ -27,6 +27,7 @@ export type TagTone =
 	| 'good-text'
 	| 'yellow'
 	| 'red'
+	| 'open'
 	| 'expired'
 	| 'count'
 	| 'ink';
@@ -58,7 +59,7 @@ export type TagProps = {
 };
 
 // The tones that are a status, and so get a dot before the text when they have no icon.
-const STATUS_TONES: TagTone[] = ['good', 'yellow', 'red', 'expired'];
+const STATUS_TONES: TagTone[] = ['good', 'yellow', 'red', 'open', 'expired'];
 
 const Tag = ({
 	value,

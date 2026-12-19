@@ -5,7 +5,7 @@
 
 import { formatTimeOfDay, formatTimeSpan } from '@/lib/formatDates';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionStaff, LateArrival, LoadedConEdition, ShiftAsk } from '@/modules/events/data/conEdition';
+import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionStaff, ConEditionWithdrawal, LateArrival, LoadedConEdition, ShiftAsk } from '@/modules/events/data/conEdition';
 import { getConDayMoment } from '@/modules/events/lib/calculateConDay';
 
 // What tells whether a roster is hidden: the event team fills it, and when it was sent.
@@ -23,6 +23,9 @@ export const getStaffFace = (person: ConEditionStaff): AvatarProps => ({
 	src: person.avatarUrl,
 	name: person.memberId === undefined ? person.name : undefined,
 });
+
+// The viewer's first request to get out of the roster that the event team has not answered yet.
+export const findOwnRequest = (edition: LoadedConEdition): ConEditionWithdrawal | undefined => edition.withdrawals.find((request) => request.staff_id === edition.ownStaffId);
 
 // How many people a block is short of the minimum: a block that has not started with fewer than the minimum is a gap
 // in the roster. 0 for a block with enough people or one that started.

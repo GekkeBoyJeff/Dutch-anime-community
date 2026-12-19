@@ -11,6 +11,10 @@
 
 			&.is-missing {
 				--card-fill: #{$status-error};
+
+				.button {
+					color: $status-error-text;
+				}
 			}
 		}
 	}

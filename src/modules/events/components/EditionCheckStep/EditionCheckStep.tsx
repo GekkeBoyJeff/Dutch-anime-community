@@ -24,6 +24,15 @@ import type { EventDraft } from '@/modules/events/data/eventDraft';
 import type { EditionPart, MissingPart } from '@/modules/events/lib/describeEdition';
 import { buildEditionParts } from '@/modules/events/lib/describeEdition';
 
+// The word on a part's button: "Kiezen" while nothing of it is filled in, "Aanvullen" while something is missing.
+const getStepLabel = (problems: MissingPart[]): string => {
+	if (problems.length === 0) {
+		return 'Aanpassen';
+	}
+
+	return problems.some((problem) => problem.isEmpty) ? 'Kiezen' : 'Aanvullen';
+};
+
 type PartDialogProps = {
 	// The edition as it is filled in so far.
 	form: EditionDraft;
@@ -221,13 +230,11 @@ const EditionCheckStep = ({
 								title={title}
 								action={step
 									? {
-										value: problems.length > 0 ? 'Aanvullen' : 'Aanpassen',
-										variant: 'text',
+										value: getStepLabel(problems),
 										url: buildStepUrl(step),
 									}
 									: {
 										value: 'Aanpassen',
-										variant: 'text',
 										onClick: () => setOpenDialog(dialog),
 									}}
 							>

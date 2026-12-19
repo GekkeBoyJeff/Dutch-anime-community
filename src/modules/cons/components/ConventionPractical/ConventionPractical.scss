@@ -1,13 +1,12 @@
 .convention-practical {
 	.convention-practical-top {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: spacing(m) spacing(l);
+		gap: spacing(l);
 
 		.convention-practical-source {
 			display: flex;
+			flex: 1;
 			align-items: center;
 			gap: spacing(s);
 			color: $color-secondary;

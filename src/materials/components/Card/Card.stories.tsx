@@ -60,8 +60,11 @@ export const Outline: Story = {
 export const Filled: Story = {
 	args: {
 		variant: 'filled',
-		title: 'Aanmelden',
+		title: 'Dagen',
 		link: undefined,
+		action: {
+			value: 'Aanpassen',
+		},
 	},
 };
 

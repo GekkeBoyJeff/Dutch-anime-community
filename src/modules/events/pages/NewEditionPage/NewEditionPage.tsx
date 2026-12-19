@@ -188,12 +188,13 @@ const StepList = ({
 			{STEPS.map((item, index) => {
 				const isCurrent = index === current;
 				const isPassed = isPublished ? !isCurrent && item.key !== 'controleren' : index < current;
-				const isMissing = isPassed && missing.some((part) => part.step === item.key);
+				const missingPart = isPassed ? missing.find((part) => part.step === item.key) : undefined;
+				const isMissing = missingPart !== undefined;
 				const isLink = !isCurrent && (isPassed || start.saved !== undefined);
 				let sub = isPassed ? buildStepSub(item.key, form, start) : item.note;
 
-				if (isMissing) {
-					sub = 'Nog niet klaar';
+				if (missingPart) {
+					sub = missingPart.isEmpty ? 'Nog leeg' : 'Nog niet klaar';
 				}
 
 				const stepLabel: StepLabelProps = {

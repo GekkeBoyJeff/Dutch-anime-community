@@ -55,6 +55,10 @@
 		.list-item-title {
 			font-weight: $weight-medium;
 
+			.tag {
+				margin-inline-start: spacing(s);
+			}
+
 			.interactive {
 				text-align: start;
 

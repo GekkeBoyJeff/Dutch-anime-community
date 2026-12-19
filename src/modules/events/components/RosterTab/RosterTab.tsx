@@ -15,7 +15,6 @@ import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/getFirstName';
 import { buildMyBlocksUrl, buildPackingUrl } from '@/lib/urls/buildEventUrls';
 import Alert from '@/materials/basics/Alert/Alert';
-import type { AlertProps } from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -41,7 +40,8 @@ import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import { findConDayOn } from '@/modules/events/lib/calculateConDay';
 import { canStandInBlock, countShortBy, findWaitingStaff, getStaffFace, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatToTell } from '@/modules/events/lib/formatNotified';
-import { formatSignupDeadline } from '@/modules/events/lib/formatSignupDeadline';
+
+import RosterPhaseStrip from './RosterPhaseStrip';
 
 export type RosterTabProps = {
 	// The con with its roster.
@@ -55,14 +55,6 @@ export type RosterTabProps = {
 
 // What the panel beside the roster shows: a request, or a block to put people in.
 type RosterSelection = { kind: 'request'; id: number } | { kind: 'block'; id: number };
-
-// The day after the closing date, from when the roster is fixed ("woensdag 19 nov").
-const formatFixedSince = (closesAt: string): string => {
-	const next = new Date(closesAt);
-
-	next.setMinutes(next.getMinutes() + 1);
-	return formatDate(next, 'weekdayShortDay');
-};
 
 // The day a block is on.
 const findBlockDay = (days: ConEditionDay[], block: ConEditionBlock): ConEditionDay | undefined => days.find((day) => day.id === block.dayId);
@@ -253,57 +245,6 @@ const WaitingPanel = ({
 			)}
 		</Card>
 	);
-};
-
-// What the event team reads above the roster, for each phase: the phase, what it means and the rules of the blocks.
-const buildPhaseNotice = ({ settings, phase }: LoadedConEdition): AlertProps => {
-	const closesAt = settings.signup_closes_at;
-	const rules = `Blokken van ${formatHours(settings.block_minutes)}, minstens ${settings.min_per_block} en hoogstens ${settings.max_per_block} mensen.`;
-
-	switch (phase) {
-		case 'open':
-			return {
-				tone: 'open',
-				icon: 'clock',
-				title: `Inschrijven kan ${formatSignupDeadline(settings)}`,
-				text: `De staff kiest zelf; jij ziet het hier binnenkomen. ${rules}`,
-			};
-		case 'passing':
-			return {
-				tone: 'open',
-				icon: 'clock',
-				title: `De staff geeft ${formatSignupDeadline(settings)} door wanneer ze kunnen`,
-				text: `Jij kunt ze al in blokken zetten; niemand ziet iets tot je verstuurt. ${rules}`,
-			};
-		case 'dealing':
-			return {
-				tone: 'open',
-				icon: 'users',
-				title: 'De staff gaf door wanneer ze kunnen',
-				text: `Jij zet ze in blokken; niemand ziet iets tot je verstuurt. ${rules}`,
-			};
-		case 'fixed':
-			return settings.team_fills_roster
-				? {
-					tone: 'good',
-					icon: 'check',
-					title: 'Het rooster is verstuurd',
-					text: `Iedereen kreeg zijn blokken. Wie toch niet kan, vraagt het jou. ${rules}`,
-				}
-				: {
-					tone: 'neutral',
-					icon: 'lock',
-					title: 'Het rooster staat vast',
-					text: `${closesAt ? `Sinds ${formatFixedSince(closesAt)}. ` : ''}De staff vult alleen nog een gat; eruit gaat via jou. ${rules}`,
-				};
-		case 'on_the_day':
-			return {
-				tone: 'open',
-				icon: 'calendar',
-				title: 'Het is con-dag',
-				text: `Wat begonnen of geweest is, ligt vast. Wat komt, pas jij nog aan. ${rules}`,
-			};
-	}
 };
 
 type StaffRosterActionsProps = {
@@ -644,8 +585,8 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 
 	return (
 		<>
-			<Alert
-				{...buildPhaseNotice(edition)}
+			<RosterPhaseStrip
+				edition={edition}
 				action={buildPhaseAction(phase, isPublished, {
 					onFix: () => fixRoster.mutate(eventId),
 					onReopen: () => setIsReopenOpen(true),

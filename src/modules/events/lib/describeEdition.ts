@@ -45,6 +45,8 @@ export type EditionPart = {
 export type MissingPart = Pick<EditionPart, 'step' | 'dialog'> & {
 	name: string;
 	text: string;
+	// Whether nothing of the step is filled in yet, rather than something in it missing or wrong. Defaults to false.
+	isEmpty?: boolean;
 };
 
 // What is still missing. With a convention the place and the picture are always there; a one-off con asks for both.
@@ -82,6 +84,7 @@ export const findMissingParts = ({ draft, conDraft }: EditionDraft, hasConventio
 			step: 'dagen',
 			name: 'de dagen',
 			text: 'Nog geen dagen. Zonder dagen kan de editie niet in de agenda.',
+			isEmpty: true,
 		});
 	} else if (!conDraft.days.every(hasConDayHours)) {
 		missing.push({

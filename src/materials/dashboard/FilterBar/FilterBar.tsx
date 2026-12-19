@@ -30,7 +30,8 @@ export type FilterBarSearch = {
 export type FilterBarProps<Value extends string, SecondValue extends string = string> = {
 	// A choice before the filters, such as the edition above a convention's documents. Defaults to none.
 	choice?: SelectProps;
-	// The filters that choose which rows show, each with its count; a row of pills unless they pass the variant 'track'.
+	// The filters that choose which rows show, each with its count if it has one; a row of pills unless they pass the
+	// variant 'track'.
 	// Defaults to none.
 	filters?: SegmentedControlProps<Value>;
 	// A second set of filters after the first, as a track, for rows that can be split two ways, such as who paid
