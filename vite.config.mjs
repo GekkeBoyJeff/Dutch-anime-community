@@ -1,10 +1,9 @@
 // The project's Vite config, which Storybook and Vitest read (the site builds with Next.js); the rest of Storybook's Vite
 // settings are in .storybook/main.js (viteFinal). Storybook 11 copies a project's public/ into the built Storybook unless
-// this file says publicDir: false: it does not read that from viteFinal. The site's public/ holds its .htaccess, whose
-// rules (frame-ancestors 'none') on Storybook's own subdomain forbid the frame every story is shown in; main.js serves
-// only the folders Storybook needs (staticDirs). Storybook and Vitest find the `@/` imports here, in src/ as
-// tsconfig.json's paths say; an alias, because Vite's own reading of those paths (resolve.tsconfigPaths) skips the MDX
-// pages in src/stories, which tsconfig.json does not list.
+// this file says publicDir: false: it does not read that from viteFinal. main.js serves only the folders Storybook needs
+// (staticDirs). Storybook and Vitest find the `@/` imports here, in src/ as tsconfig.json's paths say; an alias, because
+// Vite's own reading of those paths (resolve.tsconfigPaths) skips the MDX pages in src/stories, which tsconfig.json does
+// not list.
 //
 // Vitest runs two kinds of tests. `unit`: every *.test.ts beside the file it tests. `stories`: opens every story once in
 // Chrome, and fails when one throws while it is drawn. It uses the Chrome that is already there, on a computer and in

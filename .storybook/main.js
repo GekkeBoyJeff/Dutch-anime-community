@@ -19,9 +19,8 @@ const config = {
 		'../src/modules/**/*.stories.tsx',
 	],
 	// Files served in Storybook: the site's images and downloads from public/, plus the demo image and video the
-	// stories show, which live in .storybook/public so they never ship with the site. Not all of public/: its
-	// .htaccess holds the site's server rules, which on Storybook's own subdomain would forbid the frame every story is
-	// shown in (frame-ancestors 'none').
+	// stories show, which live in .storybook/public so they never ship with the site. Not all of public/: it
+	// also holds what only the site uses (its server rules, the app icons, Pictionary's catalog).
 	staticDirs: [
 		{
 			from: '../public/media',
