@@ -13,7 +13,7 @@ const meta: Meta<typeof SplashScreen> = {
 		installedApp: true,
 		docs: {
 			description: {
-				component: 'What the installed app shows while it opens: Amelia who says hoi, and after 1.2 seconds the dashboard. A tap skips it.',
+				component: 'What the installed app shows while it opens: Amelia who says hoi, and after two seconds the dashboard. A tap skips it.',
 			},
 			story: {
 				inline: false,

@@ -12,7 +12,7 @@ import { buildStartupImageName, IPHONE_SCREENS } from '@/lib/startupImages';
 import StartupImage from '@/modules/dashboard/components/StartupImage/StartupImage';
 
 type StartupImageRouteContext = {
-	// The image's file name, such as 390x844-3.png.
+	// The image's file name, such as 390x844-3x.png.
 	params: Promise<{ image: string }>;
 };
 
@@ -23,13 +23,11 @@ export const dynamicParams = false;
 export const generateStaticParams = () => IPHONE_SCREENS.map((screen) => ({ image: buildStartupImageName(screen) }));
 
 const MEDIA = path.join(process.cwd(), 'public', 'media');
-// Amelia's size on the screen with the most pixels: 250 CSS pixels, three real ones each.
-const MASCOT_SIZE = 750;
-// Her lower edge fades out, as in SplashStage.scss.
-const FADE = `<svg xmlns="http://www.w3.org/2000/svg" width="${MASCOT_SIZE}" height="${MASCOT_SIZE}"><defs><linearGradient id="fade" x2="0" y2="1"><stop offset="0.72"/><stop offset="0.97" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#fade)"/></svg>`;
+// Amelia's size on the screen with the most pixels: 272 CSS pixels, three real ones each.
+const MASCOT_SIZE = 816;
 
 // next/og draws a picture only from a full or a data: address, and reads no WebP: the logo goes in as it is, Amelia as a
-// PNG with her lower edge faded.
+// PNG.
 const loadPictures = async () => {
 	const [logo, mascot] = await Promise.all([
 		readFile(path.join(MEDIA, 'dac-logo.svg')),
@@ -38,10 +36,6 @@ const loadPictures = async () => {
 				fit: 'contain',
 				background: 'transparent',
 			})
-			.composite([{
-				input: Buffer.from(FADE),
-				blend: 'dest-in',
-			}])
 			.png()
 			.toBuffer(),
 	]);

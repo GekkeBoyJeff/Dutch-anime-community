@@ -39,25 +39,25 @@
 	}
 
 	&.is-leaving {
-		animation: splash-screen-end 1ms step-start 1.2s forwards;
+		animation: splash-screen-end 1ms step-start 2s forwards;
 
 		&::before {
-			animation: splash-screen-fade 0.34s $ease-in-out 0.68s forwards;
+			animation: splash-screen-fade 0.34s $ease-in-out 1.48s forwards;
 		}
 
 		@media (prefers-reduced-motion: no-preference) {
 			.splash-screen-brand {
 				p {
-					animation: splash-screen-fade 0.14s $ease-in-out 0.6s forwards;
+					animation: splash-screen-fade 0.14s $ease-in-out 1.4s forwards;
 				}
 
 				.media {
 					@include bp(desktop, true) {
-						animation: splash-screen-fly 0.34s $ease-in-out 0.62s forwards, splash-screen-fade 0.14s linear 1s forwards;
+						animation: splash-screen-fly 0.34s $ease-in-out 1.42s forwards, splash-screen-fade 0.14s linear 1.8s forwards;
 					}
 
 					@include bp(desktop) {
-						animation: splash-screen-fade 0.14s $ease-in-out 0.6s forwards;
+						animation: splash-screen-fade 0.14s $ease-in-out 1.4s forwards;
 					}
 				}
 			}
@@ -77,7 +77,7 @@
 
 @media (display-mode: standalone) and (prefers-reduced-motion: no-preference) {
 	.splash-screen.is-leaving:not(.is-skipped) ~ .splash-screen-behind {
-		animation: splash-screen-rise $speed $ease 0.76s backwards;
+		animation: splash-screen-rise $speed $ease 1.56s backwards;
 	}
 }
 

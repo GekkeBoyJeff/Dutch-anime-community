@@ -11,8 +11,7 @@ export type StartupImageProps = {
 	height: number;
 	// How many real pixels one CSS pixel is. Defaults to 1.
 	density?: number;
-	// Amelia, as SplashStage shows her, fading out at the bottom: a data: address of a PNG in the build (next/og reads no
-	// WebP), her photo in Storybook.
+	// Amelia, as SplashStage shows her: a data: address of a PNG in the build (next/og reads no WebP), her photo in Storybook.
 	mascotUrl: string;
 	// DAC's logo: a data: address in the build, its path in Storybook.
 	logoUrl: string;
@@ -30,13 +29,30 @@ const SHADOW = 'rgba(20, 12, 20, 0.45)';
 
 // The sizes of SplashStage.scss and SplashScreen.scss, in CSS pixels.
 const CIRCLE = 220;
-const MASCOT = 250;
+const MASCOT = 272;
+// Where Amelia stands: how far her middle is right of the circle's, and how far she goes on below its edge.
+const MASCOT_SHIFT = 13;
+const MASCOT_DEPTH = 28;
+// The room around the circle she may stick out into, above it and beside it.
+const WINDOW_TOP = 96;
+const WINDOW_SIDE = 48;
 const GLOW = 380;
 const LOGO = 40;
 const FOOT = 64;
 const BRAND = 236;
-// How far down the middle of the scene stands.
-const MIDDLE = 0.44;
+
+// How high above the bottom of the screen the middle of the scene stands, as in SplashStage.scss. An iPhone starts the page
+// below its status bar but this picture at the very top, so on a tall screen the place may not depend on the height.
+const getMiddleAboveBottom = (width: number, height: number) => (width / height <= 0.52 ? width * 1.21 : height * 0.56);
+
+// The outline Amelia is seen through: everything above the middle of the circle, and the circle itself below it.
+const buildWindowPath = (density: number) => {
+	const radius = (CIRCLE / 2) * density;
+	const left = WINDOW_SIDE * density;
+	const middle = WINDOW_TOP * density + radius;
+
+	return `M 0 0 H ${2 * (left + radius)} V ${middle} H ${left + 2 * radius} A ${radius} ${radius} 0 0 1 ${left} ${middle} H 0 Z`;
+};
 
 const StartupImage = ({
 	width,
@@ -47,7 +63,7 @@ const StartupImage = ({
 }: StartupImageProps) => {
 	const { width: linesWidth, height: linesHeight, raysPath, rings } = GOLD_LINE_DRAWINGS.splash;
 	const centerX = (width * density) / 2;
-	const centerY = height * density * MIDDLE;
+	const centerY = (height - getMiddleAboveBottom(width, height)) * density;
 
 	return (
 		<div
@@ -122,14 +138,26 @@ const StartupImage = ({
 				style={{
 					display: 'flex',
 					position: 'absolute',
-					left: centerX - (MASCOT * density) / 2,
-					top: centerY - 134 * density,
-					width: MASCOT * density,
-					height: MASCOT * density,
-					backgroundImage: `url(${mascotUrl})`,
-					backgroundSize: '100% 100%',
+					left: centerX - (CIRCLE / 2 + WINDOW_SIDE) * density,
+					top: centerY - (CIRCLE / 2 + WINDOW_TOP) * density,
+					width: (CIRCLE + 2 * WINDOW_SIDE) * density,
+					height: (CIRCLE + WINDOW_TOP) * density,
+					clipPath: `path('${buildWindowPath(density)}')`,
 				}}
-			/>
+			>
+				<div
+					style={{
+						display: 'flex',
+						position: 'absolute',
+						left: (CIRCLE / 2 + WINDOW_SIDE + MASCOT_SHIFT - MASCOT / 2) * density,
+						top: (CIRCLE + WINDOW_TOP + MASCOT_DEPTH - MASCOT) * density,
+						width: MASCOT * density,
+						height: MASCOT * density,
+						backgroundImage: `url(${mascotUrl})`,
+						backgroundSize: '100% 100%',
+					}}
+				/>
+			</div>
 			<div
 				style={{
 					display: 'flex',
