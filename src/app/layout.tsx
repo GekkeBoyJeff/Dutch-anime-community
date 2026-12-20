@@ -34,6 +34,10 @@ export const metadata: Metadata = {
 		title: 'DAC',
 		startupImage: STARTUP_IMAGES,
 	},
+	// An iPhone uses those pictures only with Apple's own tag; `appleWebApp` writes just the general one, without "apple-".
+	other: {
+		'apple-mobile-web-app-capable': 'yes',
+	},
 };
 
 // Every page runs to the edges of a phone's screen, under its rounded corners, its home bar and (turned on its side)
