@@ -72,8 +72,8 @@ export const IPHONE_SCREENS: IphoneScreen[] = [
 	},
 ];
 
-// The file of one screen: "390x844-3.png".
-export const buildStartupImageName = ({ width, height, density }: IphoneScreen): string => `${width}x${height}-${density}.png`;
+// The file of one screen: "390x844-3x.png".
+export const buildStartupImageName = ({ width, height, density }: IphoneScreen): string => `${width}x${height}-${density}x.png`;
 
 // The links, as Next.js writes them into the head of every page. They leave the height out: iOS 27 reads it wrong there and
 // would use no image at all (https://bugs.webkit.org/show_bug.cgi?id=326500).

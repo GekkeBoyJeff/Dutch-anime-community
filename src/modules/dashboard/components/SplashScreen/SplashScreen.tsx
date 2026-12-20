@@ -1,5 +1,5 @@
 // SplashScreen is what the installed app shows while it opens: the stage with Amelia, who says hoi, and the logo with the
-// name at the foot. In 1.2 seconds the stage flies past and the logo lands in the top bar; a tap skips it. Whoever is not
+// name at the foot. In two seconds the stage flies past and the logo lands in the top bar; a tap skips it. Whoever is not
 // signed in keeps the stage, which "Inloggen" goes on with (SignIn). It stands in the page's HTML and moves with CSS
 // alone, so it is there before any script; its stylesheet shows it only in the installed app.
 

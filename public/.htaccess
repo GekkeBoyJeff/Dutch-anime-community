@@ -21,12 +21,13 @@
   </If>
 
   # Images and fonts for a year. A browser keeps its copy that long, so a replaced picture
-  # gets a new file name, or visitors keep seeing the old one.
-  <ElseIf "%{REQUEST_URI} =~ m#\.(webp|png|jpe?g|svg|ico|woff2?)$#">
+  # gets a new file name, or visitors keep seeing the old one. Not the startup images: every build
+  # draws them anew under the same name.
+  <ElseIf "%{REQUEST_URI} =~ m#^/(?!startup-images/).*\.(webp|png|jpe?g|svg|ico|woff2?)$#">
     Header always set Cache-Control "public, max-age=31536000"
   </ElseIf>
 
-  # HTML and the .txt page data keep the same URL on every deploy, so the browser must check for a
+  # HTML, the .txt page data and the startup images keep the same URL on every deploy, so the browser must check for a
   # newer version each time.
   <Else>
     Header always set Cache-Control "public, max-age=0, must-revalidate"
