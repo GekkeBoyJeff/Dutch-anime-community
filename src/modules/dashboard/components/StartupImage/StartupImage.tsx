@@ -13,7 +13,7 @@ export type StartupImageProps = {
 	density?: number;
 	// Amelia, as SplashStage shows her: a data: address of a PNG in the build (next/og reads no WebP), her photo in Storybook.
 	mascotUrl: string;
-	// DAC's logo: a data: address in the build, its path in Storybook.
+	// DAC's logo, the one of the dashboard's top bar: a data: address in the build, its path in Storybook.
 	logoUrl: string;
 };
 
@@ -37,7 +37,10 @@ const MASCOT_DEPTH = 28;
 const WINDOW_TOP = 96;
 const WINDOW_SIDE = 48;
 const GLOW = 380;
-const LOGO = 40;
+// The logo is wider than it is high; the row it stands in is as high as the square it has on the page.
+const LOGO_WIDTH = 40;
+const LOGO_HEIGHT = 31;
+const BRAND_HEIGHT = 40;
 const FOOT = 64;
 const BRAND = 236;
 
@@ -165,6 +168,7 @@ const StartupImage = ({
 					left: centerX - (BRAND * density) / 2,
 					bottom: FOOT * density,
 					width: BRAND * density,
+					height: BRAND_HEIGHT * density,
 					alignItems: 'center',
 					gap: 8 * density,
 					fontSize: 16 * density,
@@ -174,10 +178,10 @@ const StartupImage = ({
 				<div
 					style={{
 						display: 'flex',
-						width: LOGO * density,
-						height: LOGO * density,
+						width: LOGO_WIDTH * density,
+						height: LOGO_HEIGHT * density,
 						backgroundImage: `url(${logoUrl})`,
-						backgroundSize: '100% 100%',
+						backgroundSize: `${LOGO_WIDTH * density}px ${LOGO_HEIGHT * density}px`,
 					}}
 				/>
 				Dutch Anime Community

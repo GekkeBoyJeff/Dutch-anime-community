@@ -60,8 +60,10 @@ circle, hops up and says hoi, the circle fades where it stands while the gold li
 the top bar and the frame rises, in two seconds. It is all CSS, with its delays counted from the first paint, so it plays
 before any script has loaded and never waits for data. It stands in the HTML of every dashboard page and shows only in the
 installed app (`display-mode: standalone`), once for as long as the app is open (`OpeningSplash`); a tap or "reduce motion"
-makes it a short fade. An iPhone shows the same picture before that (`StartupImage`). It starts that picture at the top of
-the screen but the page below the status bar, so on a phone the scene is placed from the bottom, by the width of the screen.
+makes it a short fade. The phone shows a picture of its own before that, and the scene stands where that picture has its
+circle. An iPhone shows `StartupImage`: it starts that at the top of the screen but the page below the status bar, so there the
+scene is placed from the bottom, by the width of the screen. Android shows the app's icon in the middle and fades it away in
+0.3 seconds, so there the scene stands in the middle and waits that long (`--splash-stage-start`).
 Who is not signed in sees the stage move up into "Inloggen" (`SignIn`).
 The gold lines behind a member card (`GoldLines`) never stop: the rays and the dotted rings
 turn around the card, the other rings glow and the stars twinkle, each so slowly that it draws no attention.

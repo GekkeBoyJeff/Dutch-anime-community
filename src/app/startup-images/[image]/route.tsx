@@ -30,7 +30,7 @@ const MASCOT_SIZE = 816;
 // PNG.
 const loadPictures = async () => {
 	const [logo, mascot] = await Promise.all([
-		readFile(path.join(MEDIA, 'dac-logo.svg')),
+		readFile(path.join(MEDIA, 'dac-logo-cutout.svg')),
 		sharp(path.join(MEDIA, 'amelia-knuffel-960.webp'))
 			.resize(MASCOT_SIZE, MASCOT_SIZE, {
 				fit: 'contain',
