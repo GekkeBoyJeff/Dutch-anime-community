@@ -1,7 +1,8 @@
 // SplashScreen is what the installed app shows while it opens: the stage with Amelia, who says hoi, and the logo with the
-// name at the foot. In two seconds the stage flies past and the logo lands in the top bar; a tap skips it. Whoever is not
-// signed in keeps the stage, which "Inloggen" goes on with (SignIn). It stands in the page's HTML and moves with CSS
-// alone, so it is there before any script; its stylesheet shows it only in the installed app.
+// name at the foot. After two seconds the stage flies past and the logo lands in the top bar; a tap skips it. Whoever is
+// not signed in keeps the stage, which "Inloggen" goes on with (SignIn). It stands in the page's HTML and moves with CSS
+// alone, so it is there before any script. Except on an iPhone it first waits 0.3 seconds: Android's own opening screen
+// then fades away over it.
 
 import { useState } from 'react';
 import type { AnimationEvent } from 'react';
@@ -51,10 +52,11 @@ const SplashScreen = ({
 			<div className="splash-screen-brand">
 				<Media
 					variant="plain"
-					src="/media/dac-logo.svg"
+					src="/media/dac-logo-cutout.svg"
 					alt=""
 					size={40}
 					ratio="1by1"
+					mode="fit"
 					isInstant
 				/>
 				<p>Dutch Anime Community</p>

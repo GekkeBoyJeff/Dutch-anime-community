@@ -15,7 +15,7 @@ const meta: Meta<typeof StartupImage> = {
 		width: 390,
 		height: 844,
 		mascotUrl: '/media/amelia-knuffel-640.webp',
-		logoUrl: '/media/dac-logo.svg',
+		logoUrl: '/media/dac-logo-cutout.svg',
 	},
 };
 

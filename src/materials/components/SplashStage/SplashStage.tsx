@@ -1,7 +1,7 @@
 // SplashStage is the scene the app opens with: Amelia hugging Discord's mascot in a white circle before the gold lines. The
 // circle hides her below its edge and lets her bow stick out above it. With a greeting she ducks, hops up and says it;
-// without one she stands still. It stands on the whole screen, a little above the middle, and draws no background of its
-// own. Its movement needs no script, so it plays before the page has loaded.
+// without one she stands still. It stands where the phone's own opening picture has its circle: the app's icon in the middle
+// on Android, StartupImage on an iPhone. Its movement needs no script, and begins after `--splash-stage-start`.
 
 import { classNames } from '@/lib/classNames';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
