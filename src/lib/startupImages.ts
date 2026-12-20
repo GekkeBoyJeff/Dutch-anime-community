@@ -12,18 +12,13 @@ export type IphoneScreen = {
 	density: number;
 };
 
-// Every size of iPhone that runs a supported iOS. A new size of iPhone is a new line here; without one it opens on the
-// background colour, and the splash screen comes over that.
+// Every size of iPhone that runs iOS 17 or later. A new size of iPhone is a new line here; without one it opens on an
+// empty screen, and the splash screen comes over that. No two may share both width and density: those choose the image.
 export const IPHONE_SCREENS: IphoneScreen[] = [
 	{
 		width: 375,
 		height: 667,
 		density: 2,
-	},
-	{
-		width: 414,
-		height: 736,
-		density: 3,
 	},
 	{
 		width: 414,
@@ -80,8 +75,9 @@ export const IPHONE_SCREENS: IphoneScreen[] = [
 // The file of one screen: "390x844-3.png".
 export const buildStartupImageName = ({ width, height, density }: IphoneScreen): string => `${width}x${height}-${density}.png`;
 
-// The links, as Next.js writes them into the head of every page.
+// The links, as Next.js writes them into the head of every page. They leave the height out: iOS 27 reads it wrong there and
+// would use no image at all (https://bugs.webkit.org/show_bug.cgi?id=326500).
 export const STARTUP_IMAGES = IPHONE_SCREENS.map((screen) => ({
 	url: `/startup-images/${buildStartupImageName(screen)}`,
-	media: `(device-width: ${screen.width}px) and (device-height: ${screen.height}px) and (-webkit-device-pixel-ratio: ${screen.density}) and (orientation: portrait)`,
+	media: `(device-width: ${screen.width}px) and (-webkit-device-pixel-ratio: ${screen.density}) and (orientation: portrait)`,
 }));
