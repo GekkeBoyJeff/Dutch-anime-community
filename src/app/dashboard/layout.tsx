@@ -48,6 +48,7 @@ import OpeningSplash from '@/modules/dashboard/components/SplashScreen/OpeningSp
 import type { MenuCounts } from '@/modules/dashboard/data/menuCounts';
 import { getMenuCounts, menuCountQueries } from '@/modules/dashboard/data/menuCounts';
 import { searchResultsQuery } from '@/modules/dashboard/data/search';
+import { getSearchKinds } from '@/modules/dashboard/lib/getSearchKinds';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import CardViewer from '@/modules/members/components/CardViewer/CardViewer';
 import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
@@ -128,6 +129,7 @@ const SearchDialog = ({
 		<DashboardSearch
 			open={open}
 			value={query}
+			kinds={getSearchKinds(map)}
 			items={searchResults}
 			isSearching={isSearching}
 			onValueChange={setQuery}

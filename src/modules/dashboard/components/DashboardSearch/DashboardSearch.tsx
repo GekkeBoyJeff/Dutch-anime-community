@@ -82,6 +82,8 @@ export type DashboardSearchProps = {
 	open: boolean;
 	// What is typed in the field, the query.
 	value: string;
+	// The kinds the member can find: a scope that holds none of them is left out.
+	kinds: SearchKind[];
 	// What was found for the query, only what the member's rank may open. Defaults to none.
 	items?: SearchResult[];
 	// Whether what was typed is still being looked up: "Zoeken…" with a spinner stands above the results, and "Niets
@@ -287,6 +289,7 @@ const SearchPreviewPanel = ({ result }: SearchPreviewPanelProps) => {
 const DashboardSearch = ({
 	open,
 	value,
+	kinds,
 	items = [],
 	isSearching = false,
 	onValueChange,
@@ -306,6 +309,7 @@ const DashboardSearch = ({
 		return null;
 	}
 
+	const scopes = SCOPES.filter((item) => item.kinds.some((kind) => kinds.includes(kind)));
 	const visibleResults = items.filter((result) => scope.kinds.includes(result.kind));
 	const allGroups = GROUPS.map((group) => ({
 		heading: group.heading,
@@ -359,7 +363,7 @@ const DashboardSearch = ({
 				</div>
 
 				<div className="dashboard-search-scopes">
-					{SCOPES.map((item) => (
+					{scopes.map((item) => (
 						<Pill
 							key={item.label}
 							value={item.label}
