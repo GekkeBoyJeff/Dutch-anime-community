@@ -1,5 +1,5 @@
 // Storybook stories for DashboardSearch: the open search with two members, an event and two things to do, and a search
-// for a convention with its editions, someone at the con and a document.
+// for a convention with its editions, someone at the con and a document. An ordinary member gets only the scopes they can use.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -27,6 +27,7 @@ export const Default: Story = {
 	args: {
 		open: true,
 		value: '',
+		kinds: ['page', 'member', 'event', 'convention', 'contact', 'document', 'action'],
 		onValueChange: fn(),
 		onOpenChange: fn(),
 		items: [
@@ -109,6 +110,7 @@ export const Cons: Story = {
 	args: {
 		open: true,
 		value: 'comic',
+		kinds: ['page', 'member', 'event', 'convention', 'contact', 'document', 'action'],
 		onValueChange: fn(),
 		onOpenChange: fn(),
 		items: [
@@ -182,6 +184,33 @@ export const Cons: Story = {
 				detail: 'Dutch Comic Con · Zomer 2027',
 				icon: 'file',
 				url: '/dashboard/cons/conventie/?id=1&deel=documenten',
+			},
+		],
+	},
+};
+
+export const Member: Story = {
+	args: {
+		open: true,
+		value: 'e',
+		kinds: ['page', 'event'],
+		onValueChange: fn(),
+		onOpenChange: fn(),
+		items: [
+			{
+				id: 'event-1',
+				kind: 'event',
+				title: 'Kerst-watchparty',
+				detail: 'za 19 dec · live',
+				icon: 'calendar',
+				url: '/dashboard/evenementen/evenement/?id=1',
+			},
+			{
+				id: '/dashboard/evenementen/',
+				kind: 'page',
+				title: 'Evenementen',
+				icon: 'calendar',
+				url: '/dashboard/evenementen/',
 			},
 		],
 	},
