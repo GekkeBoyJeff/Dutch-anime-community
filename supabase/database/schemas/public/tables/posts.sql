@@ -96,7 +96,7 @@ ALTER TABLE public.posts
   ADD CONSTRAINT posts_photo_path_check CHECK (char_length(photo_path) >= 1 AND char_length(photo_path) <= 300 AND photo_path !~* '^[a-z][a-z0-9+.-]*:'::text);
 
 ALTER TABLE public.posts
-  ADD CONSTRAINT posts_photo_paths_check CHECK (cardinality(photo_paths) <= 3 AND array_to_string(photo_paths, ' '::text) !~* '(^| )[a-z][a-z0-9+.-]*:'::text);
+  ADD CONSTRAINT posts_photo_paths_check CHECK (cardinality(photo_paths) <= 100 AND array_to_string(photo_paths, ' '::text) !~* '(^| )[a-z][a-z0-9+.-]*:'::text);
 
 ALTER TABLE public.posts
   ADD CONSTRAINT posts_pkey PRIMARY KEY (id);
