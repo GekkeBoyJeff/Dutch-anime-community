@@ -8,12 +8,10 @@
 import { useRouter } from 'next/navigation';
 
 import { getSession } from '@/data/session';
-import { formatList } from '@/lib/formatList';
-import { formatPeople } from '@/lib/formatPeople';
 import type { EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
 import { useWhoGoes } from '@/modules/events/data/useWhoGoes';
-import type { WhoGoes } from '@/modules/events/data/whoGoes';
+import { formatGoingSentence } from '@/modules/events/lib/formatGoingSentence';
 
 export type ConnectedEventProps = {
 	// The event, as the page hands it over.
@@ -23,23 +21,6 @@ export type ConnectedEventProps = {
 	// Where a member who is signed in signs up: the event in the dashboard, whose sign-up card handles the places and
 	// the waiting list.
 	signUpUrl: string;
-};
-
-// Who goes: the first two who show their name, then the rest counted ("Noor, Daan en 22 anderen gaan"). Without a
-// name to show, only the number.
-const formatGoingSentence = (live: WhoGoes): string => {
-	const names = live.faces.slice(0, 2).map((face) => face.name);
-	const others = live.going - names.length;
-
-	if (names.length === 0) {
-		return `${formatPeople(live.going)} ${live.going === 1 ? 'gaat' : 'gaan'}`;
-	}
-
-	if (others === 0) {
-		return `${formatList(names)} ${names.length === 1 ? 'gaat' : 'gaan'}`;
-	}
-
-	return `${formatList([...names, `${others} ${others === 1 ? 'ander' : 'anderen'}`])} gaan`;
 };
 
 // "Nog 8 plekken", "Nog 1 plek" or "Vol".
