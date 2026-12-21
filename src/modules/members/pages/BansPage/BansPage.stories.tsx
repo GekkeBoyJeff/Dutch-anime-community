@@ -11,7 +11,7 @@ import BansPage from './BansPage';
 const BANS = [
 	{
 		id: 4,
-		reason: 'Tweede rode warn',
+		reason: 'Derde rode warn',
 		created_at: '2026-11-28T19:00:00Z',
 		lifted_at: null,
 		member: {

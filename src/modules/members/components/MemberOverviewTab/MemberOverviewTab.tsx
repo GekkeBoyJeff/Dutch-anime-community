@@ -12,7 +12,7 @@ import FactList from '@/materials/components/FactList/FactList';
 import MemberHistory, { buildHistory } from '@/modules/members/components/MemberHistory/MemberHistory';
 import WarnStatus from '@/modules/members/components/WarnStatus/WarnStatus';
 import type { Dossier, DossierWarn } from '@/modules/members/data/dossier';
-import { getStandingTag } from '@/modules/members/lib/getStanding';
+import { getStandingTag, RED_WARNS_FOR_A_BAN } from '@/modules/members/lib/getStanding';
 
 export type MemberOverviewTabProps = {
 	// The member's whole dossier, as the dossier page loaded it.
@@ -58,7 +58,7 @@ const MemberOverviewTab = ({
 								status={standingBan ? 'Ban' : status.value}
 								tone={status.tone}
 								yellow={standing.yellow}
-								red={standingBan ? Math.max(standing.red, 2) : standing.red}
+								red={standingBan ? Math.max(standing.red, RED_WARNS_FOR_A_BAN) : standing.red}
 							/>
 						</Card>
 						<Card
