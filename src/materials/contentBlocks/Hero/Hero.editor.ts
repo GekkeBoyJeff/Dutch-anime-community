@@ -8,6 +8,7 @@ import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 export const heroEditor: BlockEditor = {
 	label: 'Kop op een foto',
 	group: 'heads',
+	colorsetText: 'De kleur van de tegel als er geen foto is; met een foto vult de foto de kop. Twee keer dezelfde kleur naast elkaar kan niet.',
 	startProps: {
 		label: 'Dutch Anime Community · de grootste van Nederland',
 		title: 'Anime is leuker<br>met z’n allen.',
