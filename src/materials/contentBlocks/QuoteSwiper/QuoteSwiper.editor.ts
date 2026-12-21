@@ -53,9 +53,9 @@ export const quoteSwiperEditor: BlockEditor = {
 		],
 		note: {
 			title: 'Ook een verhaal?',
-			text: 'Stel je voor in #introductie op Discord. De meeste leden kwamen de eerste keer ook alleen.',
+			text: 'Stel je voor in #introducties op Discord. De meeste leden kwamen de eerste keer ook alleen.',
 			action: {
-				value: 'Naar #introductie',
+				value: 'Naar #introducties',
 				url: 'https://discord.gg/dutchanimecommunity',
 				target: '_blank',
 			},
