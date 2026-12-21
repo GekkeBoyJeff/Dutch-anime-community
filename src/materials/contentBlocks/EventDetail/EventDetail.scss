@@ -90,28 +90,8 @@
 						}
 					}
 
-					.event-detail-facts {
-						display: flex;
-						flex-direction: column;
-						gap: spacing(l);
+					.icon-fact-list {
 						margin-block-start: spacing(xl);
-
-						.event-detail-fact {
-							display: flex;
-							align-items: flex-start;
-							gap: spacing(m);
-
-							> .icon {
-								margin-block-start: spacing(xs);
-								color: $color-secondary;
-								font-size: 1.25rem;
-							}
-
-							.event-detail-fact-note {
-								margin-block-start: spacing(xs);
-								color: $color-secondary;
-							}
-						}
 					}
 
 					.event-detail-ticket-card {

@@ -15,9 +15,9 @@ import type { StructuredDataNode } from '@/lib/buildStructuredData';
 import { formatDate } from '@/lib/formatDates';
 import { buildPostSitePath } from '@/lib/urls/buildContentUrls';
 import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
+import type { IconFact } from '@/materials/components/IconFactList/IconFactList';
 import type { PostOverviewItem, PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
 import type { ArticleFigure, ArticlePost } from '@/modules/content/components/Article/Article';
-import type { PostAsideProps } from '@/modules/content/components/Article/PostAside';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import type { EventReport } from '@/modules/events/lib/buildPastEventPage';
 import type { Database } from '@/types/database.types';
@@ -75,52 +75,53 @@ const loadPostRows = async (supabase: SupabaseClient<Database>) => {
 
 type SitePostRow = Awaited<ReturnType<typeof loadPostRows>>[number];
 
-// Beside the text: the partner of news with a partner, otherwise the event the post is about. A paid partnership's link
-// is paid for, which search engines must be told.
-const buildPostAside = (post: SitePostRow, isPaid: boolean, supabase: SupabaseClient<Database>): PostAsideProps | undefined => {
+// A post changed this long after it was published says when ("Bijgewerkt op …"); publishing itself saves it too.
+const CHANGED_AFTER_MS = 60 * 1000;
+
+// The site of a partner as people read it: "cosplaycollective.nl" for https://www.cosplaycollective.nl/.
+const formatSite = (url: string): string => {
+	try {
+		return new URL(url).hostname.replace(/^www\./, '');
+	} catch {
+		return url;
+	}
+};
+
+// Under the photo: when it was placed (and changed after that), the event it is about, and the partner it is with. A
+// paid partnership names its partner in the yellow tag instead.
+const buildPostFacts = (post: SitePostRow, publishedAt: string, isPaid: boolean): IconFact[] => {
+	const changedAt = new Date(post.updated_at);
+	const isChanged = changedAt.getTime() - new Date(publishedAt).getTime() > CHANGED_AFTER_MS;
+	const facts: IconFact[] = [
+		{
+			icon: 'calendar',
+			value: `Geplaatst op ${formatDate(publishedAt, 'dayWithYear')}`,
+			note: isChanged ? `Bijgewerkt op ${formatDate(changedAt, 'day')} om ${formatDate(changedAt, 'time')}` : undefined,
+		},
+	];
 	const event = post.events;
 
-	if (post.is_with_partner && post.partner_name) {
-		return {
-			label: 'Over de partner',
-			title: post.partner_name,
-			text: post.partner_line ?? undefined,
-			logo: {
-				src: post.partner_logo_path ? getMediaUrl(post.partner_logo_path, supabase) : undefined,
-				name: post.partner_name,
-			},
-			action: post.partner_button && post.partner_url
-				? {
-					value: post.partner_button,
-					url: post.partner_url,
-					target: '_blank',
-					isSponsored: isPaid,
-					variant: 'outline',
-				}
-				: undefined,
-		};
-	}
-
 	// An event without a date is a draft, which the site does not show.
-	if (!event?.starts_at) {
-		return undefined;
+	if (event?.starts_at) {
+		facts.push({
+			icon: 'ticket',
+			value: event.name,
+			url: buildEventSitePath(event.slug),
+			note: [formatDate(event.starts_at, 'day'), event.place].filter(Boolean).join(' · '),
+		});
 	}
 
-	const startsAt = new Date(event.starts_at);
+	if (post.is_with_partner && post.partner_name && !isPaid) {
+		facts.push({
+			icon: 'users',
+			lead: 'Samen met',
+			value: post.partner_name,
+			url: post.partner_url ?? undefined,
+			note: post.partner_url ? formatSite(post.partner_url) : undefined,
+		});
+	}
 
-	return {
-		label: 'Over dit evenement',
-		title: event.name,
-		detail: [formatDate(startsAt, 'day'), event.place].filter(Boolean).join(' · '),
-		date: {
-			day: formatDate(startsAt, 'dayNumber'),
-			month: formatDate(startsAt, 'shortMonth'),
-		},
-		link: {
-			value: 'Bekijk in de agenda',
-			url: buildEventSitePath(event.slug),
-		},
-	};
+	return facts;
 };
 
 // A post as its article, for its page on the site and for the editors' preview. The caller gives its address, when it
@@ -163,9 +164,14 @@ export const toArticle = (post: SitePostRow, slug: string, publishedAt: string, 
 			name: authorName,
 			role: AUTHOR_ROLE,
 		},
-		paidBy: isPaid ? post.partner_name ?? undefined : undefined,
+		paidBy: isPaid && post.partner_name
+			? {
+				name: post.partner_name,
+				url: post.partner_url ?? undefined,
+			}
+			: undefined,
+		facts: buildPostFacts(post, publishedAt, isPaid),
 		text: post.body || undefined,
-		aside: buildPostAside(post, isPaid, supabase),
 		thanks,
 	};
 };
@@ -212,7 +218,7 @@ export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): P
 				publishedAt: row.published_at,
 				updatedAt: row.updated_at,
 				imageUrl: article.media?.src,
-				sponsorName: article.paidBy,
+				sponsorName: article.paidBy?.name,
 			}),
 		});
 	}

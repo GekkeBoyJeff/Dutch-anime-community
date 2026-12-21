@@ -9,7 +9,6 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
-import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
 import Media from '@/materials/basics/Media/Media';
@@ -21,6 +20,7 @@ import Title from '@/materials/basics/Title/Title';
 import type { AvatarStackProps } from '@/materials/components/AvatarStack/AvatarStack';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
+import IconFactList from '@/materials/components/IconFactList/IconFactList';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 
@@ -305,34 +305,20 @@ const EventDetail = ({
 								element={`h${level}`}
 							/>
 
-							<ul className="event-detail-facts">
-								<li className="event-detail-fact">
-									<Icon name="calendar" />
-									<div>
-										<Title
-											value={dateLabel}
-											size={4}
-											element="p"
-										/>
-										{timeLabel && (
-											<p className="body is-small event-detail-fact-note">{timeLabel}</p>
-										)}
-									</div>
-								</li>
-								<li className="event-detail-fact">
-									<Icon name="map-pin" />
-									<div>
-										<Title
-											value={placeLabel}
-											size={4}
-											element="p"
-										/>
-										{placeNote && (
-											<p className="body is-small event-detail-fact-note">{placeNote}</p>
-										)}
-									</div>
-								</li>
-							</ul>
+							<IconFactList
+								items={[
+									{
+										icon: 'calendar',
+										value: dateLabel,
+										note: timeLabel,
+									},
+									{
+										icon: 'map-pin',
+										value: placeLabel,
+										note: placeNote,
+									},
+								]}
+							/>
 
 							<EventTicketCard
 								ticket={ticket}
