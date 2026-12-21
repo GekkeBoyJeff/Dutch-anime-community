@@ -19,6 +19,7 @@ import type { IconFact } from '@/materials/components/IconFactList/IconFactList'
 import type { PostOverviewItem, PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
 import type { ArticleFigure, ArticlePost } from '@/modules/content/components/Article/Article';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
+import { formatPartnerSite } from '@/modules/content/lib/formatPartnerSite';
 import type { EventReport } from '@/modules/events/lib/buildPastEventPage';
 import type { Database } from '@/types/database.types';
 
@@ -53,7 +54,7 @@ const KIND_LABELS: Record<PostKind, string> = {
 // row there) and its event. The editors' preview reads the same, plus who wrote it.
 export const SITE_POST_COLUMNS = `
 	id, kind, slug, title, intro, body, photo_path, published_at, updated_at,
-	is_with_partner, partner_name, partner_line, partner_button, partner_url, partner_logo_path,
+	is_with_partner, partner_name, partner_url,
 	show_figures, show_photos, show_thanks, figures, photo_paths, thanks_names,
 	post_partnerships (post_id),
 	events (name, slug, starts_at, place)
@@ -77,15 +78,6 @@ type SitePostRow = Awaited<ReturnType<typeof loadPostRows>>[number];
 
 // A post changed this long after it was published says when ("Bijgewerkt op …"); publishing itself saves it too.
 const CHANGED_AFTER_MS = 60 * 1000;
-
-// The site of a partner as people read it: "cosplaycollective.nl" for https://www.cosplaycollective.nl/.
-const formatSite = (url: string): string => {
-	try {
-		return new URL(url).hostname.replace(/^www\./, '');
-	} catch {
-		return url;
-	}
-};
 
 // Under the photo: when it was placed (and changed after that), the event it is about, and the partner it is with. A
 // paid partnership names its partner in the yellow tag instead.
@@ -117,7 +109,7 @@ const buildPostFacts = (post: SitePostRow, publishedAt: string, isPaid: boolean)
 			lead: 'Samen met',
 			value: post.partner_name,
 			url: post.partner_url ?? undefined,
-			note: post.partner_url ? formatSite(post.partner_url) : undefined,
+			note: post.partner_url ? formatPartnerSite(post.partner_url) : undefined,
 		});
 	}
 
