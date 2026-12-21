@@ -2,6 +2,7 @@
 // or does what the page says (onAction), or leads to signUpUrl.
 
 import Button from '@/materials/basics/Button/Button';
+import type { ButtonSize } from '@/materials/basics/Button/Button';
 
 import type { EventTicketAction } from './EventDetail';
 
@@ -14,6 +15,8 @@ export type EventTicketButtonProps = {
 	signUpUrl?: string;
 	// Whether it takes the full width, as under the date on a phone. Defaults to false.
 	isWide?: boolean;
+	// How tall it is: 'small' under the date on a phone. Defaults to the frame's size.
+	size?: ButtonSize;
 };
 
 // An address on another site, which opens in a new tab.
@@ -24,6 +27,7 @@ const EventTicketButton = ({
 	onAction,
 	signUpUrl,
 	isWide = false,
+	size,
 }: EventTicketButtonProps) => (
 	<Button
 		value={action.value}
@@ -33,6 +37,7 @@ const EventTicketButton = ({
 		target={action.url && isExternalUrl(action.url) ? '_blank' : undefined}
 		onClick={action.url ? undefined : onAction}
 		isWide={isWide}
+		size={size}
 	/>
 );
 

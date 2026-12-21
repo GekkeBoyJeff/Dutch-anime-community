@@ -38,6 +38,7 @@ const EventTicketLine = ({
 					onAction={onAction}
 					signUpUrl={signUpUrl}
 					isWide
+					size="small"
 				/>
 			)}
 			{line && (
