@@ -225,8 +225,15 @@
 
 							.post-editor-thanks-add-name {
 								display: flex;
-								flex-wrap: wrap;
+								flex-direction: column;
 								gap: spacing(s);
+
+								.post-editor-thanks-add-actions {
+									display: flex;
+									flex-wrap: wrap;
+									align-items: center;
+									gap: spacing(s);
+								}
 							}
 						}
 
