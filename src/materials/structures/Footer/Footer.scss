@@ -74,7 +74,7 @@
 	.footer-legal {
 		display: flex;
 		flex-direction: column;
-		gap: spacing(s);
+		gap: spacing(l);
 		padding-block-start: spacing(xl);
 		border-block-start: $line solid $border-strong;
 		color: $color-tertiary;
@@ -82,24 +82,40 @@
 		@include bp(tablet) {
 			flex-direction: row;
 			flex-wrap: wrap;
+			align-items: flex-start;
 			justify-content: space-between;
 			gap: spacing(s) spacing(xl);
+		}
+
+		.footer-credits {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+
+			.interactive {
+				color: $color-secondary;
+				font-weight: $weight-regular;
+				text-decoration: underline $line;
+				text-underline-offset: 0.1875rem;
+			}
 		}
 
 		.footer-legal-links {
 			display: flex;
 			flex-wrap: wrap;
+			order: -1;
 			gap: spacing(l);
 
 			@include bp(tablet) {
+				order: 0;
 				gap: spacing(xl);
 			}
-		}
 
-		.interactive {
-			@include link-underline;
-			color: inherit;
-			font-weight: $weight-regular;
+			.interactive {
+				@include link-underline;
+				color: $color-secondary;
+				font-weight: $weight-regular;
+			}
 		}
 	}
 }
