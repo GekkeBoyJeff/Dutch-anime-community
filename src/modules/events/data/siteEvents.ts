@@ -43,6 +43,8 @@ type EventRow = Pick<
 > & {
 	// A published event always has a date; only a draft can be without.
 	starts_at: string;
+	// A con's own ticket: whether it needs one and where it is bought. Only a con has these settings.
+	con_editions: Pick<Tables<'con_editions'>, 'needs_con_ticket' | 'ticket_url'> | null;
 };
 
 type ProgrammeRow = Pick<Tables<'programme_items'>, 'event_id' | 'day' | 'starts_at' | 'title' | 'note'>;
@@ -397,7 +399,8 @@ const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow |
 		place: event.place ?? undefined,
 		startTime: times.startTime,
 		price: formatContribution(event.contribution, event.contribution_cents),
-		needsConTicket: event.kind === 'con' && Boolean(event.contribution),
+		needsConTicket: event.con_editions?.needs_con_ticket ?? false,
+		ticketUrl: event.con_editions?.ticket_url ?? undefined,
 		signupLimit: event.signup_limit ?? undefined,
 		manageUrl: buildEventPageUrl(event.id),
 	};
@@ -453,7 +456,7 @@ export const loadSiteEvents = cache(async (supabase: SupabaseClient<Database>): 
 	const [eventsResult, programmeResult, hostsResult] = await Promise.all([
 		supabase
 			.from('events')
-			.select('id, slug, kind, photo_path, name, short_description, description, starts_at, ends_at, place, is_weekly, signup_limit, contribution, contribution_cents, bring_along, age_note')
+			.select('id, slug, kind, photo_path, name, short_description, description, starts_at, ends_at, place, is_weekly, signup_limit, contribution, contribution_cents, bring_along, age_note, con_editions (needs_con_ticket, ticket_url)')
 			// RLS gives the build (anon) only published events. The preview runs signed in, as someone who may also see
 			// drafts and the parts of a programme for the staff only, so the site's rules are written out here as well.
 			.eq('status', 'published')

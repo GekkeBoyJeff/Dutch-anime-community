@@ -4,7 +4,7 @@
 
 import { classNames } from '@/lib/classNames';
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import Interactive from '@/materials/basics/Interactive/Interactive';
+import Link from '@/materials/basics/Link/Link';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import type { AvatarStackProps } from '@/materials/components/AvatarStack/AvatarStack';
 
@@ -62,9 +62,10 @@ const EventTicketLine = ({
 						)}
 						{line.places && ' · '}
 						{line.value}
-						{link && ` · ${link.lead} `}
+						{link && ' · '}
+						{link?.lead && `${link.lead} `}
 						{link && (
-							<Interactive
+							<Link
 								url={link.url}
 								value={link.value}
 							/>

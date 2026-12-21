@@ -76,14 +76,14 @@ export type EventTicketAction = {
 	icon?: IconName;
 };
 
-// A question with a link after it: under the note on the card, and at the end of the line on a phone.
+// A link, maybe after a question: under the note on the card, and at the end of the line on a phone.
 export type EventTicketLink = {
-	// The words before the link: 'Kan je toch niet?'.
-	lead: string;
-	// The link text: 'Afmelden'.
+	// The words before the link: 'Kan je toch niet?'. Defaults to none.
+	lead?: string;
+	// The link text: 'Afmelden', 'Kaartjes bij Heroes Made in Asia'.
 	value: string;
-	// Where it goes: the event in the dashboard.
-	url: string;
+	// Where it goes: the event in the dashboard, or the con's ticket shop. Without one the link stands there disabled.
+	url?: string;
 };
 
 // What a phone shows under the wide button, after the faces: the places left in bold, then a short line.
@@ -109,7 +109,7 @@ export type EventTicket = {
 	note?: string;
 	// The button. Defaults to none, as for an event that took place and has no thank-you post yet.
 	action?: EventTicketAction;
-	// A question with a link under the note, such as cancelling. Defaults to none.
+	// A link under the note, such as cancelling or where to buy a con's ticket. Defaults to none.
 	link?: EventTicketLink;
 	// What a phone shows under the button. Defaults to none: only the button.
 	line?: EventTicketLine;

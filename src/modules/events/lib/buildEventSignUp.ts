@@ -27,6 +27,9 @@ export type EventSignUpFacts = {
 	price: string;
 	// Whether a con needs its own ticket, bought from the con.
 	needsConTicket: boolean;
+	// Where a con's own ticket is bought: the con's ticket shop. Defaults to none: the link to it then stands there
+	// disabled.
+	ticketUrl?: string;
 	// The places the host set. Defaults to no limit.
 	signupLimit?: number;
 	// The event in the dashboard, where a member signs up, joins the waiting list, takes a place or cancels.
@@ -158,7 +161,8 @@ const buildMeetupTicket = (facts: EventSignUpFacts, live?: WhoGoes): EventTicket
 	};
 };
 
-// A con: your own con ticket, or free, and "Ik ben er ook" so the crew knows you come.
+// A con: your own con ticket with a link to the con's ticket shop, or free, and "Ik ben er ook" so the crew knows you
+// come.
 const buildConTicket = (facts: EventSignUpFacts, live?: WhoGoes): EventTicket => {
 	const title = facts.needsConTicket ? 'Eigen conticket nodig' : 'Gratis';
 	const note = facts.needsConTicket
@@ -169,6 +173,12 @@ const buildConTicket = (facts: EventSignUpFacts, live?: WhoGoes): EventTicket =>
 		title,
 		note,
 		action: { value: 'Ik ben er ook' },
+		link: facts.needsConTicket
+			? {
+				value: `Kaartjes bij ${facts.name}`,
+				url: facts.ticketUrl,
+			}
+			: undefined,
 		line: {
 			value: live ? formatGoingLine(live.going) : title,
 			note,
