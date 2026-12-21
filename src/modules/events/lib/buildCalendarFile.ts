@@ -1,15 +1,27 @@
 // What: an event as the text of a calendar file (.ics): its time, the address, a description (the contribution, the
 // programme, the link) and a reminder the day before; a weekly event repeats every week.
-// Why: "In je agenda" and "Zet in je agenda" after signing up give the same file, and the calendar format has rules of
-// its own (UTC times, escaped text, CR LF) that belong in one place.
-// Use: downloadFile(new Blob([buildCalendarFile(loaded, address, programme)], { type: 'text/calendar' }), 'x.ics');
+// Why: "In je agenda" and "Zet in je agenda" after signing up, in the dashboard and on the event's page, give the same
+// file, and the calendar format has rules of its own (UTC times, escaped text, CR LF) that belong in one place.
+// Use: buildCalendarFile(calendarEvent, address, programme), through downloadCalendarFile.
 
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { buildEventSiteUrl } from '@/lib/urls/buildEventUrls';
-import type { LoadedEvent } from '@/modules/events/data/events';
 import { formatContribution } from '@/modules/events/lib/formatContribution';
 import { formatProgrammeTime } from '@/modules/events/lib/orderProgramme';
 import type { Tables } from '@/types/database.types';
+
+// The event as the calendar file needs it: the dashboard's loaded event and the site's event both fit.
+export type CalendarEvent = {
+	// The fields of the event the file reads.
+	event: Pick<Tables<'events'>, 'id' | 'slug' | 'name' | 'place' | 'is_weekly' | 'contribution' | 'contribution_cents' | 'bring_along'>;
+	// When it starts; for a weekly event the next time.
+	startsAt: Date;
+	// When it ends. Defaults to two hours after the start.
+	endsAt?: Date;
+};
+
+// A part of the programme, as a line in the notes.
+export type CalendarProgrammeItem = Pick<Tables<'programme_items'>, 'day' | 'starts_at' | 'title'>;
 
 // How long an event without an end lasts in the calendar.
 const TWO_HOURS = 2 * MILLISECONDS_PER_HOUR;
@@ -24,7 +36,7 @@ const escapeCalendarText = (text: string): string => text
 	.replace(/,/g, '\\,')
 	.replace(/\n/g, '\\n');
 
-export const buildCalendarFile = (loadedEvent: LoadedEvent, address: string | undefined, programme: Tables<'programme_items'>[]): string => {
+export const buildCalendarFile = (loadedEvent: CalendarEvent, address: string | undefined, programme: CalendarProgrammeItem[]): string => {
 	const { event } = loadedEvent;
 	const endsAt = loadedEvent.endsAt ?? new Date(loadedEvent.startsAt.getTime() + TWO_HOURS);
 	const programmeLine = programme.map((item) => `${formatProgrammeTime(item, true)} ${item.title}`).join(' · ');
