@@ -153,11 +153,11 @@ const Preview = () => {
 		const draftFrame = content.frame;
 		const otherPages = frameData.pages.filter((page) => page.path !== draftFrame.path);
 
-		frame = buildPageFrame([...otherPages, draftFrame], draftFrame.path, frameData.teamFaces);
+		frame = buildPageFrame([...otherPages, draftFrame], draftFrame.path, frameData.fills);
 	}
 
 	if (frameData && content?.kind === 'post') {
-		frame = buildPageFrame(frameData.pages, POST_PATH, frameData.teamFaces);
+		frame = buildPageFrame(frameData.pages, POST_PATH, frameData.fills);
 	}
 
 	// The editor is signed in, but the preview shows the menu bar as a visitor who is not sees it: with "Inloggen", so
