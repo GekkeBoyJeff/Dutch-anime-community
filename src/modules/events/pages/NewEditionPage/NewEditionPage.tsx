@@ -95,9 +95,9 @@ type EditionForm = EditionDraft & {
 	startedFrom?: SavedEdition;
 };
 
-// The form the steps start from: the saved con, or a new edition with the texts, the place and the roster settings of
-// the newest edition, whose days, staff and deadline are left for this one. Its name and picture are the convention's; a
-// one-off con has only those of the con it is copied from.
+// The form the steps start from: the saved con, or a new edition with the texts, the place, the photo and the roster
+// settings of the newest edition, whose days, staff and deadline are left for this one; saving gives the photo a file
+// of its own. Its name is the convention's; without an earlier photo the convention's picture stands for it.
 const buildStartForm = ({ saved, convention, latest }: NewEditionStart): EditionForm => {
 	if (saved) {
 		return {
@@ -114,7 +114,7 @@ const buildStartForm = ({ saved, convention, latest }: NewEditionStart): Edition
 			kind: 'con',
 			name: convention ? `${convention.name} ` : latest?.name ?? '',
 			place: latest?.draft.place || convention?.place || '',
-			photo: convention ? undefined : latest?.draft.photo,
+			photo: latest?.draft.photo,
 			date: '',
 			startTime: '',
 			endTime: '',
