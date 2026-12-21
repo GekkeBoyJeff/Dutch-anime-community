@@ -50,7 +50,7 @@ const MEDIA_USES = [
 	{
 		kind: 'page',
 		id: 4,
-		title: 'Op de con',
+		title: 'Agenda',
 	},
 	{
 		kind: 'post',
