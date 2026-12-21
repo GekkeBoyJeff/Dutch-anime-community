@@ -1,13 +1,14 @@
-// FinishCardFrame is the full screen of "Kaart afmaken": the member's card on its stage, and beside it the question of
-// this step with its field and buttons. On a phone and a tablet the way back, the bar of the steps and "Later" stand on
-// top, then the card, with the question on a white sheet under it; from the desktop width the question stands left and
-// the card right. The card stays on screen from step to step, so it changes while someone fills it in; only while a
-// field's suggestions are open does a phone leave it out, so they have room above the keyboard.
+// FinishCardFrame is the full screen of "Kaart afmaken": the member's card on its stage and the question of this step, beside
+// each other from the desktop width. Below it the page never scrolls: the bar on top and the buttons stay in view, a longer
+// question slides its white sheet over the foot of the card, and scrolls inside it when that is not enough. The card keeps
+// its size from step to step. Without room for both (suggestions above the keyboard, a phone on its side) it makes way for
+// the question.
 
 import type { ReactNode } from 'react';
 
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { classNames } from '@/lib/classNames';
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -79,7 +80,7 @@ const FinishCardFrame = ({
 
 	return (
 		<main
-			className={`finish-card is-${card.rank}`}
+			className={classNames('finish-card', `is-${card.rank}`, example && 'has-example')}
 			data-colorset={isWide ? 'secondary' : STAGE_COLORSETS[card.rank]}
 		>
 			<header className="finish-card-top">
@@ -129,34 +130,36 @@ const FinishCardFrame = ({
 					data-colorset="white"
 				>
 					<Form onSubmit={onSubmit}>
-						{isWide && backUrl && (
-							<Button
-								variant="secondary"
-								icon="arrow-left"
-								ariaLabel="Terug"
-								url={backUrl}
+						<div className="finish-card-question">
+							{isWide && backUrl && (
+								<Button
+									variant="secondary"
+									icon="arrow-left"
+									ariaLabel="Terug"
+									url={backUrl}
+								/>
+							)}
+							{position && (
+								<div className="finish-card-position">
+									<p className="body is-caption">
+										{[`Stap ${position.number} van ${position.count}`, position.note].filter(Boolean).join(' · ')}
+									</p>
+									{isWide && (
+										<StepBar
+											value={position.number}
+											count={position.count}
+										/>
+									)}
+								</div>
+							)}
+							<Title
+								value={title}
+								size={isWide ? 2 : 3}
+								element="h1"
 							/>
-						)}
-						{position && (
-							<div className="finish-card-position">
-								<p className="body is-caption">
-									{[`Stap ${position.number} van ${position.count}`, position.note].filter(Boolean).join(' · ')}
-								</p>
-								{isWide && (
-									<StepBar
-										value={position.number}
-										count={position.count}
-									/>
-								)}
-							</div>
-						)}
-						<Title
-							value={title}
-							size={isWide ? 2 : 3}
-							element="h1"
-						/>
-						{text && <p className="body finish-card-text">{text}</p>}
-						{children && <div className="finish-card-content">{children}</div>}
+							{text && <p className="body finish-card-text">{text}</p>}
+							{children && <div className="finish-card-content">{children}</div>}
+						</div>
 						<div className="finish-card-actions">
 							{actions.map((action) => (
 								<Button
