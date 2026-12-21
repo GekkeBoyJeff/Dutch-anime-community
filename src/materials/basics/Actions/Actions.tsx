@@ -13,7 +13,7 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 export type Action = {
 	// The button text.
 	value: string;
-	// Where the button links to.
+	// Where the button links to. Without one the button stands there disabled: where it goes is not known yet.
 	url?: string;
 	// How the button looks. Defaults to the row's defaultVariant.
 	variant?: ButtonVariant;
@@ -48,6 +48,7 @@ const Actions = ({
 					key={`${action.value}-${index}`}
 					variant={action.variant ?? defaultVariant}
 					url={action.url}
+					disabled={!action.url}
 					target={action.target}
 					value={action.value}
 					icon={action.icon}

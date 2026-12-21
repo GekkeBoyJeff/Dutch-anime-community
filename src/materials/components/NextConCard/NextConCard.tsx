@@ -1,8 +1,8 @@
 // NextConCard is the next con DAC goes to in one card: the date, the name, when and where, a few facts as tags from the
 // desktop up, and the button.
 
+import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
-import Button from '@/materials/basics/Button/Button';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
@@ -55,15 +55,7 @@ const NextConCard = ({
 					))}
 				</div>
 			)}
-			{action && (
-				<Button
-					value={action.value}
-					url={action.url}
-					target={action.target}
-					variant={action.variant}
-					icon={action.icon}
-				/>
-			)}
+			{action && <Actions actions={[action]} />}
 		</div>
 	);
 };
