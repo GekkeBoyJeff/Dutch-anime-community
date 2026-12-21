@@ -25,6 +25,9 @@ export const useWhoGoes = (slugs: string[]): Map<string, WhoGoes> => {
 			return loadWhoGoes(getSupabase(), slugList.split(','));
 		},
 		enabled: slugList !== '',
+		// Asked again each time a page opens: the answer holds the visitor's own place, which changes when they sign up
+		// in the dashboard, whose cache is another one.
+		staleTime: 0,
 	});
 
 	// What was built stays: the live numbers only add to it.

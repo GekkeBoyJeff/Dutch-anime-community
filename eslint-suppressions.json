@@ -24,11 +24,6 @@
       "count": 1
     }
   },
-  "src/materials/contentBlocks/EventDetail/EventDetail.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
   "src/materials/contentBlocks/PictureSteps/PictureSteps.editor.ts": {
     "max-lines": {
       "count": 1

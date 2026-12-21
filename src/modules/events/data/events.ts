@@ -28,6 +28,7 @@ import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import { isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatEventPlace, getEventPlaceholder } from '@/modules/events/lib/eventKinds';
 import { formatEventDateLine } from '@/modules/events/lib/formatEventDateLine';
+import { formatFull } from '@/modules/events/lib/formatFull';
 import { orderProgramme } from '@/modules/events/lib/orderProgramme';
 import type { Enums, Tables } from '@/types/database.types';
 
@@ -251,9 +252,6 @@ const formatWaitingPlace = (loaded: LoadedEvent): string | undefined => {
 
 	return undefined;
 };
-
-// A full event: "Vol · 3 op de wachtlijst", or "Vol" when nobody waits.
-const formatFull = (waiting: number): string => (waiting > 0 ? `Vol · ${waiting} op de wachtlijst` : 'Vol');
 
 // A con's staff and roster: "10 staff · 1 gat in het rooster", "4 staff · rooster rond", or "10 staff" while the roster
 // is not filled in but has no gaps.
