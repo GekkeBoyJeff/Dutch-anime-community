@@ -7,7 +7,7 @@
 
 // 'use client' makes this component also run in the browser: it handles a click and reads the page's address, which
 // only exist there.
-import { useCopied } from '@/hooks/useCopied';
+import { useShare } from '@/hooks/useShare';
 import Button from '@/materials/basics/Button/Button';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
@@ -17,26 +17,10 @@ type ShareLinksProps = {
 };
 
 const ShareLinks = ({ title }: ShareLinksProps) => {
-	const { isCopied, copy } = useCopied();
+	const { isCopied, copy, share } = useShare();
 
 	const handleCopy = () => copy(window.location.href);
-
-	const handleShare = async () => {
-		if (!navigator.share) {
-			await handleCopy();
-
-			return;
-		}
-
-		try {
-			await navigator.share({
-				title,
-				url: window.location.href,
-			});
-		} catch {
-			// Closing the share sheet without choosing anything rejects; nothing to do then.
-		}
-	};
+	const handleShare = () => share(title);
 
 	return (
 		<div className="article-share">
