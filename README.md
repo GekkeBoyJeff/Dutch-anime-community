@@ -154,7 +154,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `npm run test:routes` | five routes a member walks through the real app, on the local Supabase (`supabase start` first) |
 | `npm run storybook` | Storybook on http://localhost:6006 |
 | `npm run build-storybook` | Storybook as a static site, as it is deployed |
-| `npm run images` | the widths of the photos in `public/media`, after adding or replacing one |
+| `npm run images` | the widths of the photos in `public/media`, after adding one, or replacing one under a new name (browsers keep a picture for a year) |
 | `npm run pictionary` | Anime Pictionary's catalog in `public/apps/pictionary`, from AniList |
 | `npm run mail-banner` | the picture with DAC's name under the closing of a mail from "Berichten" (then deploy mail-sync) |
 | `npm run db:types` | the database's TypeScript types, from the local database |
