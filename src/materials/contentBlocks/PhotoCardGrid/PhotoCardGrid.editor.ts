@@ -79,8 +79,29 @@ export const photoCardGridEditor: BlockEditor = {
 			title: 'Foto’s',
 			fields: [
 				{
+					kind: 'choice',
+					path: 'source',
+					label: 'Bron',
+					defaultValue: 'own',
+					items: [
+						{
+							value: 'own',
+							label: 'Zelf invullen',
+						},
+						{
+							value: 'pastEvents',
+							label: 'Geweest',
+						},
+					],
+				},
+				{
 					kind: 'list',
 					path: 'items',
+					onlyFor: {
+						path: 'source',
+						values: ['own'],
+						defaultValue: 'own',
+					},
 					label: 'Foto’s',
 					noun: ['foto', 'foto’s'],
 					fields: [
@@ -125,6 +146,16 @@ export const photoCardGridEditor: BlockEditor = {
 					],
 				},
 			],
+		},
+		{
+			title: 'Uit Evenementen',
+			text: 'De vier nieuwste events die geweest zijn, met de hoofdfoto van hun verslag en een link ernaartoe; zonder verslag met hun eigen foto en pagina. Dit zet de site er zelf in.',
+			fields: [],
+			onlyFor: {
+				path: 'source',
+				values: ['pastEvents'],
+				defaultValue: 'own',
+			},
 		},
 		{
 			title: 'Feiten',

@@ -16,6 +16,8 @@ import { SITE_POST_COLUMNS, toArticle } from '@/modules/content/data/sitePosts';
 import type { SiteNavigation } from '@/modules/content/lib/buildNavigation';
 import { fillBlock } from '@/modules/content/lib/pageVersion';
 import type { FillBlock, PageBlock } from '@/modules/content/lib/pageVersion';
+import { loadSiteEvents } from '@/modules/events/data/siteEvents';
+import { findNextEventCard } from '@/modules/events/lib/findNextEventCard';
 import { loadTeamFaces } from '@/modules/members/data/team';
 
 // What the preview shows: a page's blocks with what it holds for its frame (its address, its own menu bar and footer,
@@ -122,22 +124,27 @@ export const pageFillsQuery = (blockNames: string) => queryOptions({
 export const fillPreviewBlocks = (blocks: PageBlock[], pageFills: Record<string, FillBlock>): PageBlock[] => blocks.map((block) => fillBlock(block, pageFills[block.block]) ?? block);
 
 // What the menu bar and the footer around a previewed page need: what every live page holds for the frame (its address,
-// its own menu bar and footer or none, its current item), and the team's faces for a card that asks for them.
+// its own menu bar and footer or none, its current item), and for a card that asks for them the team's faces and the
+// next event.
 const loadPreviewFrame = async () => {
-	const [pages, teamFaces] = await Promise.all([
+	const [pages, teamFaces, events] = await Promise.all([
 		loadFramePages(getSupabase()),
 		loadTeamFaces(getSupabase()),
+		loadSiteEvents(getSupabase()),
 	]);
 
 	return {
 		pages,
-		teamFaces,
+		fills: {
+			teamFaces,
+			nextEvent: findNextEventCard(events),
+		},
 	};
 };
 
-// What every page on the site holds for the frame, and the team's faces: the preview draws the frame of a page (its own
-// menu bar and footer, or Home's) from these the way the build draws it (buildPageFrame). Without them the page shows
-// without its menu bar and footer.
+// What every page on the site holds for the frame, the team's faces and the next event: the preview draws the frame of
+// a page (its own menu bar and footer, or Home's) from these the way the build draws it (buildPageFrame). Without them
+// the page shows without its menu bar and footer.
 export const previewFrameQuery = () => queryOptions({
 	queryKey: ['content', 'preview', 'frame'],
 	queryFn: loadPreviewFrame,

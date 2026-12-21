@@ -3,14 +3,13 @@
 // event, a post, sign-in) those of the nearest page above it, with that page's current item.
 // Why: Home holds the menu bar and the footer that every page follows, and a page may hold its own (its editor). The
 // build (livePage.ts) and the preview of a page (Preview.tsx) both draw the frame through here, so they cannot differ.
-// Use: const frame = buildPageFrame(await loadFramePages(supabase), '/nieuws/kom-langs', teamFaces);
+// Use: const frame = buildPageFrame(await loadFramePages(supabase), '/nieuws/kom-langs', { teamFaces, nextEvent });
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { FooterProps } from '@/materials/structures/Footer/Footer';
 import type { NavigationProps } from '@/materials/structures/Navigation/Navigation';
-import { buildNavigation, type SiteNavigation } from '@/modules/content/lib/buildNavigation';
+import { buildNavigation, type NavigationFills, type SiteNavigation } from '@/modules/content/lib/buildNavigation';
 import type { Database } from '@/types/database.types';
 
 // What a page holds for the frame.
@@ -67,7 +66,7 @@ const findFramePage = (pages: FramePage[], path: string): FramePage | undefined 
 	return undefined;
 };
 
-export const buildPageFrame = (pages: FramePage[], path: string, teamFaces: AvatarProps[]): PageFrame => {
+export const buildPageFrame = (pages: FramePage[], path: string, fills: NavigationFills): PageFrame => {
 	const home = pages.find((page) => page.path === '/');
 
 	// The database keeps both on Home (check_page_version_change), so the site can always draw them.
@@ -78,7 +77,7 @@ export const buildPageFrame = (pages: FramePage[], path: string, teamFaces: Avat
 	const page = findFramePage(pages, path) ?? home;
 
 	return {
-		navigation: buildNavigation(page.navigation ?? home.navigation, teamFaces, path, page.activeMenuUrl),
+		navigation: buildNavigation(page.navigation ?? home.navigation, fills, path, page.activeMenuUrl),
 		footer: page.footer ?? home.footer,
 	};
 };

@@ -47,6 +47,10 @@ export type PhotoCardGridProps = {
 	isTextOnTop?: boolean;
 	// The cards. Four fit in a row on a desktop. Defaults to none.
 	items?: PhotoCardGridItem[];
+	// Where the cards come from: 'own', the cards in items, or 'pastEvents', the newest events that took place, each
+	// with the main photo of its report and a link to it (loadPastEventCards fills them in when the site is built).
+	// Defaults to 'own'.
+	source?: 'own' | 'pastEvents';
 	// Short facts as tags under the photos: 'Za 21 en zo 22 november', 'Fan Village, hal 7'. Defaults to none.
 	facts?: string[];
 	// The buttons beside the facts, the main one first ('Ik ga ook'). Buttons without a variant are 'primary'. Defaults
@@ -88,7 +92,7 @@ const PhotoCardGrid = ({
 				>
 					{items.map((item) => (
 						<Column
-							key={item.title}
+							key={`${item.title} ${item.line ?? ''}`}
 							span={{
 								default: 12,
 								desktop: 3,

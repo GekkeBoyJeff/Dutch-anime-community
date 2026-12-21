@@ -1,5 +1,6 @@
 // What: loads the published events from Evenementen, each in every shape the site shows it: its own page at
-// /events/<slug>, a card, a day on the agenda and, for a weekly evening, its tab among the evenings of every week.
+// /events/<slug>, a card, a day on the agenda, a card under "Geweest" once it took place, the card beside a menu and,
+// for a weekly evening, its tab among the evenings of every week.
 // Why: the event pages and the blocks that show events (EventTimeline, EventDetail, EventListBlock, EventGrid,
 // WeeklyEventTabs) read one list, shaped in one place. Who goes and the places left change with every signup, so they
 // are not here: the agenda's loader adds the places left as they are at the build (loadEventTimeline, loadWhoGoes),
@@ -16,8 +17,10 @@ import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { formatDate, formatDateTitle, getDutchDay, getLastDay } from '@/lib/formatDates';
 import { buildEventSitePath, EVENT_TERMS_URL } from '@/lib/urls/buildEventUrls';
 import type { MediaProps } from '@/materials/basics/Media/Media';
+import type { MenuFeaturedProps } from '@/materials/components/MenuFeatured/MenuFeatured';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { EventFacts, EventHost, EventDetailProps, EventTicket } from '@/materials/contentBlocks/EventDetail/EventDetail';
+import type { PhotoCardGridItem } from '@/materials/contentBlocks/PhotoCardGrid/PhotoCardGrid';
 import type { WeeklyEvening } from '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs';
 import type { EventCardProps } from '@/modules/events/components/EventCard/EventCard';
 import type { EventRowsItem } from '@/modules/events/components/EventRows/EventRows';
@@ -55,12 +58,18 @@ export type SiteEvent = {
 	description?: string;
 	// Whether it is still to come, and not an evening that comes back every week (those stand in Elke week).
 	isComing: boolean;
+	// Whether it took place: not to come, and not an evening that comes back every week.
+	isPast: boolean;
 	// Its page, without what the sign-up button does: the page adds that.
 	page: EventDetailProps;
 	// As a card: under "Ook in de agenda".
 	card: EventCardProps;
 	// As a day on the line of the agenda, and in the agenda of Home.
 	agendaItem: EventRowsItem;
+	// As a card under "Geweest" once it took place: its name, the day and the place, its photo, and its own page.
+	pastCard: PhotoCardGridItem;
+	// As the card beside a menu that shows the next event: the day and the time, its name, a sentence, and its page.
+	menuCard: MenuFeaturedProps;
 	// For a weekly event: its evening in Elke week.
 	evening?: WeeklyEvening;
 	// What it is for search engines, on its page (structured data).
@@ -125,6 +134,15 @@ const formatDateRange = (startsAt: Date, lastDate: Date, joiner: string): string
 	}
 
 	return `${firstDay} ${formatDate(startsAt, 'month')} ${joiner} ${lastDay}`;
+};
+
+// The day in short, on the phone's bar and the menu card: "Za 9 jan", or "Elke maandag" for a weekly event.
+const formatShortDate = (event: EventRow, times: EventTimes): string => {
+	if (event.is_weekly) {
+		return `Elke ${formatDate(times.startsAt, 'weekday')}`;
+	}
+
+	return `${formatShortWeekday(times.startsAt)} ${formatDate(times.startsAt, 'dayNumber')} ${formatShortMonth(times.startsAt)}`;
 };
 
 // The date and the time on the event's page: "Zaterdag 17 januari" and "13:00 tot 18:00", "Elke vrijdag" for a weekly
@@ -299,12 +317,13 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 		...buildEventFacts(event, programme, times),
 		phoneBar: {
 			title: event.name,
-			line: event.is_weekly ? dateLabel : `${formatShortWeekday(startsAt)} ${formatDate(startsAt, 'dayNumber')} ${formatShortMonth(startsAt)}`,
+			line: formatShortDate(event, times),
 		},
 	};
 };
 
-// The event as a card and as a day on the agenda: the same facts, each in the words of its block.
+// The event as a card, as a day on the agenda, as a card under "Geweest" and as the card beside a menu: the same facts,
+// each in the words of its block.
 const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow | undefined, times: EventTimes) => {
 	const { startsAt, lastDay, isMoreDays, startTime } = times;
 	const url = buildEventSitePath(event.slug);
@@ -343,9 +362,29 @@ const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow 
 		url,
 	};
 
+	const pastCard: PhotoCardGridItem = {
+		title: event.name,
+		line: [page.dateLabel, event.place].filter(Boolean).join(' · '),
+		media: page.media,
+		placeholder: page.placeholder,
+		url,
+	};
+
+	const menuCard: MenuFeaturedProps = {
+		caption: `${formatShortDate(event, times)} · ${startTime}`,
+		title: event.name,
+		text: event.short_description ?? undefined,
+		action: {
+			value: 'Bekijk het event',
+			url,
+		},
+	};
+
 	return {
 		card,
 		agendaItem,
+		pastCard,
+		menuCard,
 	};
 };
 
@@ -406,6 +445,7 @@ const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow |
 		startsAt,
 		description: event.short_description ?? undefined,
 		isComing: !event.is_weekly && (endsAt ?? startsAt) >= now,
+		isPast: !event.is_weekly && (endsAt ?? startsAt) < now,
 		page,
 		...buildListShapes(event, page, host, times),
 		evening: event.is_weekly ? buildWeeklyEvening(event, times) : undefined,

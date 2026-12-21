@@ -19,6 +19,7 @@ import type { PostOverviewItem, PostKind } from '@/materials/contentBlocks/PostO
 import type { ArticleFigure, ArticlePost } from '@/modules/content/components/Article/Article';
 import type { PostAsideProps } from '@/modules/content/components/Article/PostAside';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
+import type { EventReport } from '@/modules/events/lib/buildPastEventPage';
 import type { Database } from '@/types/database.types';
 
 // One published post, as an article and as a card.
@@ -33,6 +34,8 @@ export type SitePost = {
 	updatedAt: string;
 	// What it is for search engines, on its page (structured data).
 	structuredData: StructuredDataNode;
+	// The slug of the event it is about, when it names one. Defaults to none.
+	eventSlug?: string;
 };
 
 // Every post is written by an editor; the site says so under the text.
@@ -202,6 +205,7 @@ export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): P
 				url: buildPostSitePath(row.slug),
 			},
 			updatedAt: row.updated_at,
+			eventSlug: row.events?.slug,
 			structuredData: buildNewsArticle({
 				path: buildPostSitePath(row.slug),
 				headline: article.title,
@@ -215,6 +219,21 @@ export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): P
 
 	return posts;
 });
+
+// The report of an event: the newest thank-you post that names it, as its address and its main photo. Posts come
+// newest first, so the first one found is the newest.
+export const findEventReport = (posts: SitePost[], eventSlug: string): EventReport | undefined => {
+	const report = posts.find((post) => post.eventSlug === eventSlug && post.article.kind === 'thankYou');
+
+	if (!report) {
+		return undefined;
+	}
+
+	return {
+		url: buildPostSitePath(report.slug),
+		media: report.article.media,
+	};
+};
 
 // The published posts as the build reads them, signed out: what the news pages of the site are made from.
 export const loadPublishedPosts = () => loadSitePosts(getBuildSupabase());
