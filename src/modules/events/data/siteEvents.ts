@@ -39,7 +39,7 @@ import type { Database, Enums, Tables } from '@/types/database.types';
 type EventRow = Pick<
 	Tables<'events'>,
 	'id' | 'slug' | 'kind' | 'photo_path' | 'name' | 'short_description' | 'description' | 'ends_at'
-	| 'place' | 'is_weekly' | 'signup_limit' | 'has_waitlist' | 'contribution' | 'contribution_cents' | 'bring_along' | 'age_note'
+	| 'place' | 'is_weekly' | 'signup_limit' | 'contribution' | 'contribution_cents' | 'bring_along' | 'age_note'
 > & {
 	// A published event always has a date; only a draft can be without.
 	starts_at: string;
@@ -399,7 +399,6 @@ const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow |
 		price: formatContribution(event.contribution, event.contribution_cents),
 		needsConTicket: event.kind === 'con' && Boolean(event.contribution),
 		signupLimit: event.signup_limit ?? undefined,
-		hasWaitlist: event.has_waitlist,
 		manageUrl: buildEventPageUrl(event.id),
 	};
 	const page = buildEventPage(event, programme, host, times, photo, signUp);
@@ -454,7 +453,7 @@ export const loadSiteEvents = cache(async (supabase: SupabaseClient<Database>): 
 	const [eventsResult, programmeResult, hostsResult] = await Promise.all([
 		supabase
 			.from('events')
-			.select('id, slug, kind, photo_path, name, short_description, description, starts_at, ends_at, place, is_weekly, signup_limit, has_waitlist, contribution, contribution_cents, bring_along, age_note')
+			.select('id, slug, kind, photo_path, name, short_description, description, starts_at, ends_at, place, is_weekly, signup_limit, contribution, contribution_cents, bring_along, age_note')
 			// RLS gives the build (anon) only published events. The preview runs signed in, as someone who may also see
 			// drafts and the parts of a programme for the staff only, so the site's rules are written out here as well.
 			.eq('status', 'published')

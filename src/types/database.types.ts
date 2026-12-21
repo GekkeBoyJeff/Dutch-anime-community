@@ -3511,6 +3511,7 @@ export type Database = {
           face_names: string[]
           face_photos: string[]
           going: number
+          has_waitlist: boolean
           own_status: Database["public"]["Enums"]["signup_status"]
           places_left: number
           slug: string

@@ -51,6 +51,7 @@ const WHO_GOES = {
 	going: 24,
 	places_left: 8,
 	waiting: 0,
+	has_waitlist: true,
 	own_status: null,
 	starts_at: '2099-01-17T12:00:00Z',
 	face_names: ['Name', 'Second'],
@@ -85,7 +86,6 @@ const meta: Meta<typeof ConnectedEvent> = {
 			price: 'Gratis',
 			needsConTicket: false,
 			signupLimit: 30,
-			hasWaitlist: true,
 			manageUrl: '/dashboard/evenementen/evenement/?id=4',
 		},
 		calendar: {
