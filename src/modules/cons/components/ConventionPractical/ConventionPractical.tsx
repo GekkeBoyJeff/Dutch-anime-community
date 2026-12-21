@@ -1,7 +1,7 @@
 // ConventionPractical is a con's "Informatie" as it is read: a line on top that says who reads it and who changed it
-// last, with one button at its end, then a row per part: "Waar" first, with the place in bold, its address and "Route",
+// last, with its buttons at its end, then a row per part: "Waar" first, with the place in bold, its address and "Route",
 // then each part with its icon, its name and its lines two by two, and for an edition its files and who to ask. On a
-// phone the button stands under the line and each name over what it holds.
+// phone the buttons stand under the line and each name over what it holds.
 
 import type { Person } from '@/data/loadPeople';
 import Button from '@/materials/basics/Button/Button';
@@ -18,8 +18,8 @@ import ConventionPracticalRow from './ConventionPracticalRow';
 
 // One part of Informatie as it is shown.
 export type PracticalPart = {
-	// Its row, as the key of its part.
-	id: number;
+	// What tells it apart in the list: "12", or "convention-12" and "edition-3" in an edition.
+	key: string;
 	// "Parkeren en ov".
 	title: string;
 	// The icon before the name: a car for "Parkeren en ov".
@@ -39,8 +39,8 @@ export type PracticalPlace = {
 export type ConventionPracticalProps = {
 	// The line on top: "De staff van elke editie leest dit · bijgewerkt door Fleur op 4 dec".
 	text: string;
-	// One button at the end of the line on top, such as "Informatie aanpassen", drawn outlined. Defaults to none.
-	action?: ButtonProps;
+	// The buttons at the end of the line on top, such as "Informatie aanpassen", drawn outlined. Defaults to none.
+	actions?: ButtonProps[];
 	// Where the con is, the first row "Waar".
 	place: PracticalPlace;
 	// The parts, in their order, a row each.
@@ -58,7 +58,7 @@ const buildRouteUrl = (address: string): string => (
 
 const ConventionPractical = ({
 	text,
-	action,
+	actions = [],
 	place,
 	items,
 	files = [],
@@ -67,11 +67,16 @@ const ConventionPractical = ({
 	<div className="convention-practical">
 		<div className="convention-practical-top">
 			<p className="body is-small convention-practical-source">{text}</p>
-			{action && (
-				<Button
-					{...action}
-					variant="outline"
-				/>
+			{actions.length > 0 && (
+				<div className="convention-practical-actions">
+					{actions.map((action) => (
+						<Button
+							key={action.value}
+							{...action}
+							variant="outline"
+						/>
+					))}
+				</div>
 			)}
 		</div>
 		<ConventionPracticalRow
@@ -93,7 +98,7 @@ const ConventionPractical = ({
 		</ConventionPracticalRow>
 		{items.map((part) => (
 			<ConventionPracticalRow
-				key={part.id}
+				key={part.key}
 				icon={part.icon}
 				title={part.title}
 			>

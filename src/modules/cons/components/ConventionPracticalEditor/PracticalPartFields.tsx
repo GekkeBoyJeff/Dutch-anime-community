@@ -1,7 +1,7 @@
-// PracticalPartFields is one part of Informatie as it is changed, as a row: its icon, a field for its name and its ⋯
-// menu on the left, and on the right each line as a field for its label (which may stay empty), a field for what it
-// says and a cross that takes it away, with "Regel" under them. A line left empty is not saved; its field grows with the
-// text, and an Enter in it becomes a space. On a phone the name stands over the lines.
+// PracticalPartFields is one part of Informatie as a row of the form: its icon, name and ⋯ menu on the left, its lines
+// as fields on the right (label, what it says, a cross), with "Regel" under them; an empty line is not saved. In an
+// edition's form a part of the convention has "Tonen" instead of ⋯ and reads as the convention has it until "Aanpassen
+// voor deze editie"; "Terug naar die van de con" puts it back. On a phone the name stands over the lines.
 
 import { useState } from 'react';
 
@@ -10,11 +10,16 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Icon from '@/materials/basics/Icon/Icon';
+import Title from '@/materials/basics/Title/Title';
+import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import Menu from '@/materials/components/Menu/Menu';
 import Field from '@/materials/forms/Field/Field';
+import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { LoadedPracticalPart } from '@/modules/cons/data/practicalParts';
 import type { Enums } from '@/types/database.types';
 
 import PracticalIconDialog from './PracticalIconDialog';
@@ -31,6 +36,14 @@ export type PracticalDraftPart = {
 	icon: Enums<'practical_part_icon'>;
 	// Its lines: "Auto" with "P1 Jaarbeurs; parkeerkaart nodig".
 	facts: Fact[];
+	// In an edition's form: the part of the convention this row stands for, as the convention has it, which "Terug naar
+	// die van de con" puts back. Defaults to none: a part of the convention's own form, or one of the edition's own.
+	conventionPart?: LoadedPracticalPart;
+	// For a part of the convention in an edition: hidden there ("Tonen" off). Defaults to false.
+	isHidden?: boolean;
+	// For a part of the convention in an edition: changed for the edition only. Defaults to false: it reads as the
+	// convention has it.
+	isChanged?: boolean;
 };
 
 export type PracticalPartFieldsProps = {
@@ -38,10 +51,12 @@ export type PracticalPartFieldsProps = {
 	part: PracticalDraftPart;
 	// Its place in the list, counted from 0.
 	index: number;
+	// The first place a part may move to: after the convention's parts in an edition's form, else 0.
+	firstMovable: number;
 	// How many parts there are, so the last one cannot go down.
 	count: number;
-	// The convention, in what "Onderdeel weghalen" says it does.
-	conventionName: string;
+	// What "Onderdeel weghalen" says it does: "Uit de informatie van alle edities van Dutch Comic Con".
+	removeText: string;
 	// Opens with the cursor in its title, for a part just added.
 	isAdded: boolean;
 	// Called with the whole part after every change.
@@ -67,8 +82,9 @@ const TITLE_PATTERN = '.*\\S.*';
 const PracticalPartFields = ({
 	part,
 	index,
+	firstMovable,
 	count,
-	conventionName,
+	removeText,
 	isAdded,
 	onChange,
 	onMove,
@@ -83,6 +99,9 @@ const PracticalPartFields = ({
 		...part,
 		facts: part.facts.with(place, line),
 	});
+	const { conventionPart } = part;
+	// A part of the convention in an edition is typed in only once it is changed for the edition and shown there.
+	const isTyped = !conventionPart || (part.isChanged && !part.isHidden);
 
 	return (
 		<section
@@ -98,61 +117,88 @@ const PracticalPartFields = ({
 					}}
 				>
 					<div className="convention-practical-editor-head">
-						<Button
-							variant="secondary"
-							icon={part.icon}
-							ariaLabel={`Icoon kiezen voor onderdeel ${number}`}
-							onClick={() => setIsChoosingIcon(true)}
-						/>
-						<Field error="Geef dit onderdeel een naam, of haal het weg met ⋯.">
-							<TextInput
-								size="small"
-								aria-label={`Naam van onderdeel ${number}`}
-								required
-								pattern={TITLE_PATTERN}
-								autoFocus={isAdded}
-								value={part.title}
-								maxLength={60}
-								placeholder="Bijv. Parkeren en ov"
-								onChange={(change) => onChange({
+						{isTyped && (
+							<>
+								<Button
+									variant="secondary"
+									icon={part.icon}
+									ariaLabel={`Icoon kiezen voor onderdeel ${number}`}
+									onClick={() => setIsChoosingIcon(true)}
+								/>
+								<Field error={conventionPart ? 'Geef dit onderdeel een naam.' : 'Geef dit onderdeel een naam, of haal het weg met ⋯.'}>
+									<TextInput
+										size="small"
+										aria-label={`Naam van onderdeel ${number}`}
+										required
+										pattern={TITLE_PATTERN}
+										autoFocus={isAdded}
+										value={part.title}
+										maxLength={60}
+										placeholder="Bijv. Parkeren en ov"
+										onChange={(change) => onChange({
+											...part,
+											title: change.target.value,
+										})}
+									/>
+								</Field>
+							</>
+						)}
+						{!isTyped && (
+							<>
+								<Icon name={part.icon} />
+								<Title
+									text={part.title}
+									size="card"
+									element="h2"
+								/>
+							</>
+						)}
+						{conventionPart && (
+							<Switch
+								size="compact"
+								label="Tonen"
+								checked={!part.isHidden}
+								onCheckedChange={(isShown) => onChange({
 									...part,
-									title: change.target.value,
+									isHidden: !isShown,
 								})}
 							/>
-						</Field>
-						<Menu
-							triggerLabel={`Meer voor onderdeel ${number}`}
-							heading={part.title || 'Nieuw onderdeel'}
-							isSheet={isPhone}
-							items={[
-								{
-									label: 'Icoon kiezen',
-									icon: part.icon,
-									onClick: () => setIsChoosingIcon(true),
-								},
-								{
-									label: 'Omhoog',
-									icon: 'arrow-up',
-									disabled: index === 0,
-									onClick: () => onMove(index - 1),
-								},
-								{
-									label: 'Omlaag',
-									icon: 'arrow-down',
-									disabled: index === count - 1,
-									onClick: () => onMove(index + 1),
-								},
-							]}
-							actions={[
-								{
-									label: 'Onderdeel weghalen',
-									description: `Uit de informatie van alle edities van ${conventionName}`,
-									icon: 'trash',
-									isDanger: true,
-									onClick: onRemove,
-								},
-							]}
-						/>
+						)}
+						{!conventionPart && (
+							<Menu
+								triggerLabel={`Meer voor onderdeel ${number}`}
+								heading={part.title || 'Nieuw onderdeel'}
+								isSheet={isPhone}
+								items={[
+									{
+										label: 'Icoon kiezen',
+										icon: part.icon,
+										onClick: () => setIsChoosingIcon(true),
+									},
+									{
+										label: 'Omhoog',
+										icon: 'arrow-up',
+										disabled: index === firstMovable,
+										onClick: () => onMove(index - 1),
+									},
+									{
+										label: 'Omlaag',
+										icon: 'arrow-down',
+										disabled: index === count - 1,
+										onClick: () => onMove(index + 1),
+									},
+								]}
+								actions={[
+									{
+										label: 'Onderdeel weghalen',
+										description: removeText,
+										icon: 'trash',
+										isDanger: true,
+										onClick: onRemove,
+									},
+								]}
+							/>
+						)}
 					</div>
 				</Column>
 				<Column
@@ -162,58 +208,94 @@ const PracticalPartFields = ({
 						desktop: 9,
 					}}
 				>
-					<div className="convention-practical-editor-lines">
-						{part.facts.map((fact, place) => (
-							<div
-								key={place}
-								className="convention-practical-editor-line"
-							>
-								<TextInput
-									size="small"
-									className="convention-practical-editor-label"
-									aria-label={`Regel ${place + 1}: label`}
-									value={fact.label}
-									placeholder="Label, mag leeg"
-									onChange={(change) => changeLine(place, {
-										...fact,
-										label: change.target.value,
-									})}
-								/>
-								<TextArea
-									rows={1}
-									size="small"
-									className="convention-practical-editor-value"
-									aria-label={`Regel ${place + 1}: wat er staat`}
-									value={fact.value}
-									placeholder="Bijv. P1, parkeerkaart nodig"
-									onChange={(change) => changeLine(place, {
-										...fact,
-										value: change.target.value.replace(/\n/g, ' '),
-									})}
-								/>
-								<Button
-									variant="text"
-									icon="close"
-									ariaLabel={`Regel ${place + 1} weghalen`}
-									onClick={() => onChange({
-										...part,
-										facts: part.facts.toSpliced(place, 1),
-									})}
-								/>
-							</div>
-						))}
-						{part.facts.length < MAX_LINES && (
+					{part.isHidden && (
+						<p className="body is-small convention-practical-editor-hidden">Niet bij deze editie.</p>
+					)}
+					{conventionPart && !isTyped && !part.isHidden && (
+						<div className="convention-practical-editor-lines">
+							<FactList
+								variant="two-column"
+								items={part.facts}
+							/>
 							<Button
-								value="Regel"
+								value="Aanpassen voor deze editie"
 								variant="text-strong"
-								icon="plus"
+								icon="edit"
+								iconPosition="start"
 								onClick={() => onChange({
 									...part,
-									facts: [...part.facts, EMPTY_LINE],
+									isChanged: true,
 								})}
 							/>
-						)}
-					</div>
+						</div>
+					)}
+					{isTyped && (
+						<div className="convention-practical-editor-lines">
+							{part.facts.map((fact, place) => (
+								<div
+									key={place}
+									className="convention-practical-editor-line"
+								>
+									<TextInput
+										size="small"
+										className="convention-practical-editor-label"
+										aria-label={`Regel ${place + 1}: label`}
+										value={fact.label}
+										placeholder="Label, mag leeg"
+										onChange={(change) => changeLine(place, {
+											...fact,
+											label: change.target.value,
+										})}
+									/>
+									<TextArea
+										rows={1}
+										size="small"
+										className="convention-practical-editor-value"
+										aria-label={`Regel ${place + 1}: wat er staat`}
+										value={fact.value}
+										placeholder="Bijv. P1, parkeerkaart nodig"
+										onChange={(change) => changeLine(place, {
+											...fact,
+											value: change.target.value.replace(/\n/g, ' '),
+										})}
+									/>
+									<Button
+										variant="text"
+										icon="close"
+										ariaLabel={`Regel ${place + 1} weghalen`}
+										onClick={() => onChange({
+											...part,
+											facts: part.facts.toSpliced(place, 1),
+										})}
+									/>
+								</div>
+							))}
+							{part.facts.length < MAX_LINES && (
+								<Button
+									value="Regel"
+									variant="text-strong"
+									icon="plus"
+									onClick={() => onChange({
+										...part,
+										facts: [...part.facts, EMPTY_LINE],
+									})}
+								/>
+							)}
+							{conventionPart && (
+								<Button
+									value="Terug naar die van de con"
+									variant="text"
+									onClick={() => onChange({
+										...part,
+										title: conventionPart.title,
+										icon: conventionPart.icon,
+										facts: conventionPart.facts,
+										isChanged: false,
+									})}
+								/>
+							)}
+						</div>
+					)}
 				</Column>
 			</Columns>
 			<PracticalIconDialog

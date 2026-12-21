@@ -17,11 +17,15 @@
 
 		.convention-practical-editor-actions {
 			display: none;
+			flex: none;
+			gap: spacing(s);
 
 			@include bp(desktop) {
 				display: flex;
-				flex: none;
-				gap: spacing(s);
+			}
+
+			&.is-always-shown {
+				display: flex;
 			}
 		}
 	}
@@ -62,6 +66,10 @@
 			> .button {
 				flex: none;
 			}
+		}
+
+		.convention-practical-editor-hidden {
+			color: $color-tertiary;
 		}
 
 		.convention-practical-editor-lines {
