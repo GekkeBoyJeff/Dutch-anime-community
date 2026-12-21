@@ -15,6 +15,12 @@
 		.convention-practical-source {
 			color: $color-secondary;
 		}
+
+		.convention-practical-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+		}
 	}
 
 	.convention-practical-row {
