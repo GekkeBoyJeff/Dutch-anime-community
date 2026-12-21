@@ -127,6 +127,35 @@ export const hostSearchQuery = (query: string) => {
 	});
 };
 
+// Up to eight members of the server, with or without an account, whose name or Discord username holds what was typed,
+// with their username, for "Iemand toevoegen" under "Met dank aan" in a thank-you post, through search_thanks_members(),
+// which answers only Inhoud with edit access. A search of fewer than two letters finds nobody.
+const searchThanksMembers = async (search: string, signal: AbortSignal) => {
+	if (search.length < MIN_SEARCH_LENGTH) {
+		return [];
+	}
+
+	const { data } = await getSupabase().rpc('search_thanks_members', { search }).abortSignal(signal).throwOnError();
+
+	return data.map((member) => ({
+		memberId: member.member_id,
+		name: member.name,
+		handle: member.handle,
+	}));
+};
+
+// The members found for "Iemand toevoegen" under "Met dank aan". What was typed is cleaned before it goes into the key;
+// while the next search loads, the list keeps the members it showed.
+export const thanksMemberSearchQuery = (query: string) => {
+	const search = cleanSearch(query);
+
+	return queryOptions({
+		queryKey: ['members', 'thanks', search],
+		queryFn: ({ signal }) => searchThanksMembers(search, signal),
+		placeholderData: keepPreviousData,
+	});
+};
+
 // Up to ten members with an account whose handle holds what was typed, with their name, handle and the photo on their
 // card, for "Zoek een bezoeker" in "Kaart scannen", through search_visitors(), which answers only whoever may scan at
 // that event today. A search of fewer than two letters finds nobody.

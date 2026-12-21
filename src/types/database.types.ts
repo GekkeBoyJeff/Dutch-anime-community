@@ -3363,6 +3363,14 @@ export type Database = {
           rank: Database["public"]["Enums"]["member_rank"]
         }[]
       }
+      search_thanks_members: {
+        Args: { search: string }
+        Returns: {
+          handle: string
+          member_id: number
+          name: string
+        }[]
+      }
       search_visitors: {
         Args: { search: string; target_event: number }
         Returns: {

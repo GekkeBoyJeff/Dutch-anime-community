@@ -4,6 +4,7 @@
 
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
+import { getFirstName } from '@/lib/getFirstName';
 import type { ArticleFigure } from '@/modules/content/components/Article/Article';
 
 // The most photos a post holds (posts_photo_paths_check): the newest when an event has more.
@@ -14,7 +15,7 @@ export const loadStaff = async (eventId: number): Promise<Person[]> => {
 	const { data } = await getSupabase().rpc('con_staff', { target_event: eventId }).throwOnError();
 
 	return data.map((person) => ({
-		name: person.name.split(' ')[0] ?? person.name,
+		name: getFirstName(person.name),
 		avatarUrl: person.avatar_url,
 	}));
 };
