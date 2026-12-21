@@ -2,8 +2,8 @@
 // way on, such as "Rollen worden gevraagd, niet verdiend" under the team or "Ook een verhaal?" under the stories.
 
 import { classNames } from '@/lib/classNames';
+import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
-import Button from '@/materials/basics/Button/Button';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
 
@@ -42,7 +42,7 @@ const Note = ({
 					<p className="body is-small note-text">{text}</p>
 				)}
 			</div>
-			{action && (actionStyle === 'link' && action.url ? (
+			{action && (actionStyle === 'link' ? (
 				<Link
 					value={action.value}
 					url={action.url}
@@ -50,12 +50,9 @@ const Note = ({
 					icon={action.target === '_blank' ? 'arrow-up-right' : 'arrow-right'}
 				/>
 			) : (
-				<Button
-					variant={action.variant ?? 'outline'}
-					value={action.value}
-					url={action.url}
-					target={action.target}
-					icon={action.icon}
+				<Actions
+					actions={[action]}
+					defaultVariant="outline"
 				/>
 			))}
 		</div>

@@ -4,8 +4,8 @@
 // beside its content it fills that column.
 
 import { classNames } from '@/lib/classNames';
+import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
-import Button from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
@@ -73,15 +73,7 @@ const SectionHead = ({
 							icon="arrow-right"
 						/>
 					)}
-					{action && (
-						<Button
-							variant={action.variant ?? 'primary'}
-							value={action.value}
-							url={action.url}
-							target={action.target}
-							icon={action.icon}
-						/>
-					)}
+					{action && <Actions actions={[action]} />}
 				</div>
 			)}
 		</div>

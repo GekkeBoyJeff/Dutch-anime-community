@@ -180,6 +180,10 @@ export const Con: Story = {
 			action: {
 				value: 'Ik ben er ook',
 			},
+			link: {
+				value: 'Kaartjes bij Heroes Made in Asia',
+				url: 'https://www.made-in-asia.nl',
+			},
 			line: {
 				value: '118 gaan er al',
 				note: 'Kaartjes koop je bij Heroes Made in Asia. Zeg hier dat je komt, dan zie je wie er nog meer is.',
