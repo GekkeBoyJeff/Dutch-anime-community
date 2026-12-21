@@ -238,7 +238,7 @@ const ConventionDocumentGroups = ({
 			{
 				label: 'Staff ziet dit',
 				icon: 'eye',
-				description: `Bij Praktisch van ${edition.name}`,
+				description: `Bij Informatie van ${edition.name}`,
 				checked: document.isForStaff,
 				onClick: () => setForStaff.mutate({
 					documentId: document.id,

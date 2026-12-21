@@ -1,6 +1,6 @@
-// What: the tag "Staff ziet dit" beside what the staff of a convention's editions reads: a part of Praktisch, a document.
-// Why: Praktisch and Documenten both mark what the staff reads, and the tag must look the same in both.
-// Use: tag: part.isForStaff ? STAFF_TAG : undefined
+// What: the tag "Staff ziet dit" beside a document that the staff of its edition reads.
+// Why: Documenten marks per document what the staff reads, with the same tag on every document that has it.
+// Use: tag: document.isForStaff ? STAFF_TAG : undefined
 
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 

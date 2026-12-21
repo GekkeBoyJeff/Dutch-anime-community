@@ -1,5 +1,5 @@
 -- pgTAP tests for the module Cons (migrations add_cons_module and create_cons): who has Cons, who reads and changes the
--- conventions, their contacts, what was agreed, Praktisch and the documents with their files, who links an edition to
+-- conventions, their contacts, what was agreed, Informatie and the documents with their files, who links an edition to
 -- its convention, what removing a convention takes with it and what stays, and who may call the helpers. Everything
 -- runs in one transaction that is rolled back at the end.
 
@@ -99,10 +99,10 @@ values (pg_temp.convention_id('Con A pgtap'), 'Name Surname', 'Standhouders', 'J
 insert into public.convention_agreements (convention_id, text)
 values (pg_temp.convention_id('Con A pgtap'), 'Stand aangemeld; halve prijs blijft.');
 
-insert into public.convention_practical_parts (convention_id, position, title, facts, is_for_staff)
+insert into public.convention_practical_parts (convention_id, position, title, facts)
 values
-	(pg_temp.convention_id('Con A pgtap'), 1, 'Parkeren en ov', '[{"label": "Auto", "value": "P1"}]', true),
-	(pg_temp.convention_id('Con A pgtap'), 2, 'Afspraken', '[{"label": "Stand", "value": "Halve prijs"}]', false);
+	(pg_temp.convention_id('Con A pgtap'), 1, 'Parkeren en ov', '[{"label": "Auto", "value": "P1"}]'),
+	(pg_temp.convention_id('Con A pgtap'), 2, 'Opbouw en afbouw', '[{"label": "Opbouw", "value": "Vrijdag 08:00"}]');
 
 -- Documents of convention A: one for the staff of the first edition, one only for Cons, one for the staff of the
 -- second edition; each with its file in the folder of its edition.
@@ -377,17 +377,17 @@ select is((select count(*)::int from public.convention_agreements), 0, 'the staf
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Praktisch
+-- Informatie
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('cs_reader');
-select is((select count(*)::int from public.convention_practical_parts), 2, 'Cons reads every part of Praktisch');
+select is((select count(*)::int from public.convention_practical_parts), 2, 'Cons reads every part of Informatie');
 
 select pg_temp.sign_in('cs_staff_a');
 select results_eq(
-	$$ select title from public.convention_practical_parts $$,
-	$$ values ('Parkeren en ov') $$,
-	'the staff of an edition reads the parts of its convention marked for the staff'
+	$$ select title from public.convention_practical_parts order by position $$,
+	$$ values ('Parkeren en ov'), ('Opbouw en afbouw') $$,
+	'the staff of an edition reads every part of its convention'
 );
 
 select pg_temp.sign_in('cs_staff_b');
@@ -395,9 +395,9 @@ select is((select count(*)::int from public.convention_practical_parts), 0, 'and
 
 select pg_temp.sign_in('cs_yakuza');
 select results_eq(
-	$$ select title from public.convention_practical_parts $$,
-	$$ values ('Parkeren en ov') $$,
-	'the event team without Cons reads the parts marked for the staff'
+	$$ select title from public.convention_practical_parts order by position $$,
+	$$ values ('Parkeren en ov'), ('Opbouw en afbouw') $$,
+	'the event team without Cons reads every part too'
 );
 select throws_ok(
 	format(
@@ -414,12 +414,12 @@ select is((select count(*)::int from public.convention_practical_parts), 0, 'a m
 
 select pg_temp.sign_in('cs_editor');
 select is(
-	pg_temp.rows_changed('update public.convention_practical_parts set is_for_staff = true where title = ''Afspraken'''),
+	pg_temp.rows_changed('update public.convention_practical_parts set facts = ''[]'' where title = ''Opbouw en afbouw'''),
 	1,
 	'Cons changes a part'
 );
 select is(
-	(select updated_by from public.convention_practical_parts where title = 'Afspraken'),
+	(select updated_by from public.convention_practical_parts where title = 'Opbouw en afbouw'),
 	pg_temp.member_id('cs_editor'),
 	'and the part says who changed it last'
 );
@@ -592,7 +592,7 @@ select results_eq(
 			(select count(*)::int from public.convention_practical_parts)
 	$$,
 	$$ values (0, 0, 0) $$,
-	'its contacts, what was agreed and Praktisch go with it'
+	'its contacts, what was agreed and Informatie go with it'
 );
 
 

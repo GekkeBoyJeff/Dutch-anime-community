@@ -67,7 +67,7 @@ export const WithSetting: Story = {
 			{
 				label: 'Staff ziet dit',
 				icon: 'eye',
-				description: 'Bij Praktisch van Zomer 2027',
+				description: 'Bij Informatie van Zomer 2027',
 				checked: true,
 				onClick: fn(),
 			},

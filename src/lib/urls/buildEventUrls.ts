@@ -85,7 +85,7 @@ export const buildCopyEventUrl = ({ id, kind }: Pick<Tables<'events'>, 'id' | 'k
 );
 
 // A part of an event's page, as &deel= in its address says it; "overzicht" is the page without one.
-export type EventPart = 'overzicht' | 'programma' | 'aanmeldingen' | 'staff' | 'rooster' | 'praktisch' | 'kosten' | 'na-afloop' | 'enquete';
+export type EventPart = 'overzicht' | 'programma' | 'aanmeldingen' | 'staff' | 'rooster' | 'informatie' | 'kosten' | 'na-afloop' | 'enquete';
 
 // The address of an event's page in the dashboard, or of one of its parts. It is one static page that reads ?id= and
 // &deel=, because the site is a static export and the events are made after it is built.

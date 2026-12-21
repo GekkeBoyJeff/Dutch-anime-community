@@ -1,4 +1,4 @@
--- pgTAP tests for the migration add_practical_part_icons: a part of Praktisch has an icon from the fixed set, the info
+-- pgTAP tests for the migration add_practical_part_icons: a part of Informatie has an icon from the fixed set, the info
 -- sign when none is given; set_convention_practical() saves a part's icon, counts a changed icon as a change and keeps
 -- a part's icon when none is sent; and who may write the column. Everything runs in one transaction that is rolled back
 -- at the end.
@@ -39,10 +39,10 @@ as $$
 $$;
 
 -- Both parts were last changed by another member, so a test can see which ones a save stamps.
-insert into public.convention_practical_parts (convention_id, position, title, icon, facts, is_for_staff, updated_by)
+insert into public.convention_practical_parts (convention_id, position, title, icon, facts, updated_by)
 values
-	(pg_temp.convention_id(), 1, 'Parkeren en ov', 'car', '[]', true, pg_temp.member_id('pi_earlier')),
-	(pg_temp.convention_id(), 2, 'Afspraken', 'gem', '[]', false, pg_temp.member_id('pi_earlier'));
+	(pg_temp.convention_id(), 1, 'Parkeren en ov', 'car', '[]', pg_temp.member_id('pi_earlier')),
+	(pg_temp.convention_id(), 2, 'Afspraken', 'gem', '[]', pg_temp.member_id('pi_earlier'));
 
 -- Read as the owner: one part by its title.
 create function pg_temp.part(part_title text)
@@ -93,7 +93,7 @@ delete from public.convention_practical_parts where title = 'Zonder icoon';
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Saving Praktisch with its icons
+-- Saving Informatie with its icons
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('pi_manager');
@@ -104,13 +104,13 @@ select lives_ok(
 		$$ select public.set_convention_practical(%s, null, %L::jsonb) $$,
 		pg_temp.convention_id(),
 		jsonb_build_array(
-			jsonb_build_object('id', (pg_temp.part('Parkeren en ov')).id, 'title', 'Parkeren en ov', 'icon', 'door', 'facts', '[]'::jsonb, 'is_for_staff', true),
-			jsonb_build_object('id', (pg_temp.part('Afspraken')).id, 'title', 'Afspraken', 'facts', '[]'::jsonb, 'is_for_staff', false),
-			jsonb_build_object('title', 'Regels van de con', 'icon', 'warning', 'facts', '[]'::jsonb, 'is_for_staff', true),
-			jsonb_build_object('title', 'Wifi', 'facts', '[]'::jsonb, 'is_for_staff', false)
+			jsonb_build_object('id', (pg_temp.part('Parkeren en ov')).id, 'title', 'Parkeren en ov', 'icon', 'door', 'facts', '[]'::jsonb),
+			jsonb_build_object('id', (pg_temp.part('Afspraken')).id, 'title', 'Afspraken', 'facts', '[]'::jsonb),
+			jsonb_build_object('title', 'Regels van de con', 'icon', 'warning', 'facts', '[]'::jsonb),
+			jsonb_build_object('title', 'Wifi', 'facts', '[]'::jsonb)
 		)
 	),
-	'Cons with edit access saves Praktisch with its icons'
+	'Cons with edit access saves Informatie with its icons'
 );
 
 reset role;
