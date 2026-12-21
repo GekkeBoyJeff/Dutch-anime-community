@@ -54,7 +54,7 @@ export const TextOnTop: Story = {
 			{
 				line: 'Nooit alleen naar een con.',
 				title: 'Samen naar cons',
-				url: '/op-de-con/',
+				url: '/agenda/',
 				media: {
 					src: '/media/dcc-2024-groep.webp',
 					alt: '',
@@ -64,7 +64,7 @@ export const TextOnTop: Story = {
 			{
 				line: 'Even bijkomen op de con.',
 				title: 'De DAC-stand',
-				url: '/op-de-con/',
+				url: '/agenda/',
 				media: {
 					src: '/media/dac-stand.webp',
 					alt: '',
