@@ -1,5 +1,5 @@
 // Storybook stories for ConPracticalRow: "Goed om te weten", the row at the foot of a shift card that opens the con's
-// "Praktisch" (Default). It sits in a card on Start; the stories of NextShiftCard and ConDay show it there.
+// "Informatie" (Default). It sits in a card on Start; the stories of NextShiftCard and ConDay show it there.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -12,7 +12,7 @@ const meta: Meta<typeof ConPracticalRow> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: '"Goed om te weten" at the foot of a shift card: the row, under a line, that opens "Praktisch" of the con (the way in, the wristbands, parking and the con\'s rules).',
+				component: '"Goed om te weten" at the foot of a shift card: the row, under a line, that opens "Informatie" of the con (the way in, the wristbands, parking and the con\'s rules).',
 			},
 		},
 	},

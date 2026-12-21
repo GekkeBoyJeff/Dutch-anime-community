@@ -1,7 +1,7 @@
 // The conventions of "Cons": the list, one convention with what its tabs show, and making, changing and removing one,
 // each with its logo. Whoever has Cons reads them, and with edit access changes them (RLS); the event team reads the
 // conventions too, and the editions of a convention are the cons under Evenementen that this member may see. The
-// members a page names come from consPeople.ts, the parts of its Praktisch from practicalParts.ts, the documents of
+// members a page names come from consPeople.ts, the parts of its Informatie from practicalParts.ts, the documents of
 // its editions from documents.ts and its mail from conventionMail.ts.
 
 import type { QueryData } from '@supabase/supabase-js';
@@ -119,7 +119,7 @@ export type LoadedConvention = {
 	members: ConventionMember[];
 	// What was agreed, newest first.
 	agreements: ConventionAgreement[];
-	// The parts of its Praktisch, in their order.
+	// The parts of its Informatie, in their order.
 	practicalParts: LoadedPracticalPart[];
 	// When and by whom those parts were changed last. Defaults to none: no parts.
 	practicalLastChange?: PracticalChange;
@@ -308,7 +308,7 @@ const loadConvention = async (conventionId: number): Promise<LoadedConvention | 
 };
 
 // One convention with its editions and what the system counts of each, the people at the con and the members of DAC
-// around it, what was agreed, its Praktisch, the documents of its editions and its mail, for its page and each of its
+// around it, what was agreed, its Informatie, the documents of its editions and its mail, for its page and each of its
 // tabs; null when it does not exist or this member may not see it. Its mail and its addresses are contact data, which
 // the database gives only to whoever may change Cons: anyone else gets them empty.
 export const conventionQuery = (conventionId: number) => queryOptions({
@@ -427,7 +427,7 @@ const removeConvention = async (convention: Tables<'conventions'>): Promise<void
 	}
 };
 
-// "Verwijderen" on a convention. Its contacts, what was agreed, Praktisch and the documents of its editions go with it
+// "Verwijderen" on a convention. Its contacts, what was agreed, Informatie and the documents of its editions go with it
 // (the database removes their files the next night); its editions stay under Evenementen without a convention. Only the
 // list loads again: the page of the convention, which the screen then leaves, would load as "does not exist" first.
 export const useRemoveConvention = () => useSave({

@@ -10,7 +10,8 @@ import Link from '@/materials/basics/Link/Link';
 
 // One row: a short label and what it says.
 export type Fact = {
-	// The short label in front: 'Leeftijd', '13:00', 'Gebouwd door'.
+	// The short label in front: 'Leeftijd', '13:00', 'Gebouwd door'. In the 'two-column' list it may be empty: the value
+	// then stands across both columns as plain text.
 	label: string;
 	// What it says: 'Iedereen, onder de 16 met toestemming van je ouders.'.
 	value: string;
@@ -35,8 +36,10 @@ export type FactListProps = {
 	// lines, each a small grey label above its medium value; or 'label-column', small type with a grey label in a column of
 	// one fixed width beside its dark value and a line above every row, and on a phone the label above its medium value
 	// with a line under every row; or 'stacked', one column of rows, each a small grey label above its value, with a line
-	// between the rows. Defaults to 'standard'.
-	variant?: 'standard' | 'strong-value' | 'end-value' | 'grid' | 'label-column' | 'stacked';
+	// between the rows; or 'two-column', the facts two by two from the tablet up and under each other on a phone, each a
+	// small grey label above its value in plain text, and a fact without a label across both columns. Defaults to
+	// 'standard'.
+	variant?: 'standard' | 'strong-value' | 'end-value' | 'grid' | 'label-column' | 'stacked' | 'two-column';
 };
 
 const FactList = ({
@@ -45,12 +48,13 @@ const FactList = ({
 }: FactListProps) => {
 	return (
 		<dl className={classNames('fact-list', variant !== 'standard' && `is-${variant}`)}>
-			{items.map((fact) => (
+			{items.map((fact, index) => (
 				<div
-					key={fact.label}
-					className={classNames('fact-list-row', fact.isTotal && 'is-total', fact.action && 'has-action')}
+					// Two facts can share a label, or have none, and the list never changes order while it shows.
+					key={`${fact.label}-${index}`}
+					className={classNames('fact-list-row', fact.isTotal && 'is-total', fact.action && 'has-action', !fact.label && 'is-unlabelled')}
 				>
-					<dt className="fact-list-label">{fact.label}</dt>
+					{fact.label && <dt className="fact-list-label">{fact.label}</dt>}
 					<dd className={classNames('fact-list-value', fact.tone && `is-${fact.tone}`)}>
 						{fact.url && (
 							<Link

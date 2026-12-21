@@ -1,4 +1,4 @@
-// PracticalIconDialog is the choice of the icon before a part of Praktisch: the seven there are, each with its word. A tap
+// PracticalIconDialog is the choice of the icon before a part of Informatie: the seven there are, each with its word. A tap
 // shows it at once in the form behind it.
 
 import Modal from '@/materials/components/Modal/Modal';
@@ -53,7 +53,7 @@ const PracticalIconDialog = ({
 		<Modal
 			open={open}
 			title={`Icoon voor ${partTitle || 'dit onderdeel'}`}
-			text="Het staat voor de naam, bij Praktisch van de con en van elke editie."
+			text="Het staat voor de naam, bij de informatie van de con en van elke editie."
 			confirmLabel="Klaar"
 			cancelLabel=""
 			onConfirm={onClose}

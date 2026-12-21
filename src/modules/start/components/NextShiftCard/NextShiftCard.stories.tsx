@@ -1,5 +1,5 @@
 // Storybook stories for NextShiftCard: "Je volgende shift" for the block the viewer stands in at the con (Default), and
-// at a con that is an edition of a convention, with "Goed om te weten" to its "Praktisch" (AtConvention).
+// at a con that is an edition of a convention, with "Goed om te weten" to its "Informatie" (AtConvention).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -14,7 +14,7 @@ const meta: Meta<typeof NextShiftCard> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: '"Je volgende shift" before a con: when it is and how many days away, at which con and stand, and the way to the roster and "Mijn blokken", and at a con that is an edition of a convention to its "Praktisch" ("Goed om te weten").',
+				component: '"Je volgende shift" before a con: when it is and how many days away, at which con and stand, and the way to the roster and "Mijn blokken", and at a con that is an edition of a convention to its "Informatie" ("Goed om te weten").',
 			},
 		},
 	},

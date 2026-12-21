@@ -1,6 +1,6 @@
-// What: who changed a convention's Praktisch last and when, in words: "bijgewerkt door Fleur op 4 dec", "bijgewerkt door
+// What: who changed a convention's Informatie last and when, in words: "bijgewerkt door Fleur op 4 dec", "bijgewerkt door
 // jou op 4 dec" for the viewer, or "bijgewerkt op 4 dec" for a member who is gone.
-// Why: "Praktisch" in Cons and the same tab of an edition under Evenementen both say it, in the same words.
+// Why: "Informatie" in Cons and the same tab of an edition under Evenementen both say it, in the same words.
 // Use: formatPracticalChange(practical.lastChange, own.id)
 
 import { formatShortDay } from '@/lib/formatDates';

@@ -1,5 +1,5 @@
 // DeleteConventionDialog is the dialog "… verwijderen?" on a convention: what stays (its editions under Evenementen, the
-// mail in Berichten) and what goes (its contacts, what was agreed, Praktisch and its documents), each a sentence beside
+// mail in Berichten) and what goes (its contacts, what was agreed, Informatie and its documents), each a sentence beside
 // an icon in the colour of staying or going, unlocked by typing its name. This dialog only asks; the page removes the
 // convention.
 
@@ -35,11 +35,11 @@ type DeleteConventionPoint = {
 	text: string;
 };
 
-// "de 3 contacten, wat er is afgesproken, Praktisch en de documenten.": what goes with the convention. The documents
+// "de 3 contacten, wat er is afgesproken, de informatie en de documenten.": what goes with the convention. The documents
 // are not counted: those of a draft edition go too, and a member without edit access to Evenementen does not see them,
 // so a count could say less goes than does.
 const describeWhatGoes = (contactCount: number): string => {
-	const parts = ['wat er is afgesproken', 'Praktisch', 'de documenten'];
+	const parts = ['wat er is afgesproken', 'de informatie', 'de documenten'];
 
 	if (contactCount === 1) {
 		parts.unshift('het contact');

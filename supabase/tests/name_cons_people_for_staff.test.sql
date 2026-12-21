@@ -17,9 +17,8 @@ select ('e3000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uui
 from generate_series(1, 3) as number;
 
 -- The first three sign in: someone on the staff of convention A's edition, a yakuza (the event team, without Cons) and
--- a member with neither. The others are only named: who keeps the contact with A and with B, who changed a part of A
--- for the staff, a part of A only Cons reads and a part of B for the staff, a member of DAC among A's contacts, and a
--- member nothing points at.
+-- a member with neither. The others are only named: who keeps the contact with A and with B, who changed each of the
+-- two parts of A and the part of B, a member of DAC among A's contacts, and a member nothing points at.
 insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank, discord_avatar_url)
 select '7300000000000000' || lpad(person.number::text, 2, '0'),
 	case when person.number <= 3 then ('e3000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid end,

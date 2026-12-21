@@ -127,7 +127,7 @@ const ConventionDialog = ({
 			onClose={onClose}
 			title={isNew ? 'Nieuwe conventie' : 'Conventie aanpassen'}
 			text={isNew
-				? 'Jij wordt het contact bij DAC. Contacten, het praktische en edities voeg je daarna toe.'
+				? 'Jij wordt het contact bij DAC. Contacten, de informatie en edities voeg je daarna toe.'
 				: `Geldt voor alle edities van ${convention.name}.`}
 			confirmLabel={isNew ? 'Maken' : 'Opslaan'}
 			isConfirmDisabled={!draft.name.trim() || draft.activities.length === 0 || !draft.place.trim()}

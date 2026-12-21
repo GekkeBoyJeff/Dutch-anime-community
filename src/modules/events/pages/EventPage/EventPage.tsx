@@ -3,7 +3,7 @@
 // EventPage is one event in the dashboard, at /dashboard/evenementen/evenement/?id=…: one static page for every event,
 // because the site is a static export and events are made after it is built. A member reads the event and signs up
 // here; the event team gets its own "Overzicht" and tabs to run it, and a con has parts of its own, among them
-// "Praktisch" of its convention.
+// "Informatie" of its convention.
 
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
@@ -48,9 +48,9 @@ import { useMarkEventNotificationsRead } from '@/modules/notifications/data/noti
 import ConSurvey from '@/modules/surveys/components/ConSurvey/ConSurvey';
 
 // The parts &deel= can name; without one the page shows "Overzicht". A con has "Staff", "Rooster" and "Na afloop"
-// instead of "Aanmeldingen", and "Praktisch" when it is an edition of a convention. "Enquête" is no tab: it is the con's
+// instead of "Aanmeldingen", and "Informatie" when it is an edition of a convention. "Enquête" is no tab: it is the con's
 // survey, opened from "Na afloop", with a header of its own.
-const PARTS: EventPart[] = ['programma', 'aanmeldingen', 'staff', 'rooster', 'praktisch', 'kosten', 'na-afloop', 'enquete'];
+const PARTS: EventPart[] = ['programma', 'aanmeldingen', 'staff', 'rooster', 'informatie', 'kosten', 'na-afloop', 'enquete'];
 
 // The date under the title. A member reads the day of the week and until when ("Zo 29 nov · 13:00 – 18:00"); the event
 // team the date and the start ("6 december · 14:30"); a con its days ("12 – 13 juni"), once it has any.
@@ -167,7 +167,7 @@ const buildStatusTag = ({ loaded, edition }: EventDetails, canEdit: boolean): Ta
 
 // The tabs: for the event team "Overzicht", "Programma", "Aanmeldingen" and "Kosten", or for a con "Staff", "Rooster"
 // (with the number of gaps), "Kosten" and "Na afloop"; someone on a con's staff gets the con's "Programma" and
-// "Rooster"; anyone else no tabs. A con that is an edition of a convention also has "Praktisch" after "Rooster", for
+// "Rooster"; anyone else no tabs. A con that is an edition of a convention also has "Informatie" after "Rooster", for
 // the event team and its staff. Everyone on the event team sees the "Kosten" tab, also without access to "Geld".
 // Changing a cost stays with "Geld".
 const buildTabs = ({ loaded, edition }: EventDetails, canEdit: boolean): HeaderTab[] => {
@@ -191,8 +191,8 @@ const buildTabs = ({ loaded, edition }: EventDetails, canEdit: boolean): HeaderT
 	};
 	const practical: HeaderTab[] = edition?.settings.convention_id
 		? [{
-			label: 'Praktisch',
-			url: buildEventPageUrl(eventId, 'praktisch'),
+			label: 'Informatie',
+			url: buildEventPageUrl(eventId, 'informatie'),
 		}]
 		: [];
 
@@ -458,7 +458,7 @@ const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
 // A member sees the photo, what it is, the programme, who comes and "Goed om te weten". The event team gets its own
 // "Overzicht" (how full, the day, where it is shared, or what a draft still needs), the tabs "Programma",
 // "Aanmeldingen" and "Kosten", the button "Aanpassen", "Publiceren" for a draft, and "Kaart scannen" on a meetup's day.
-// "Praktisch" shows the convention's parts as the viewer's access to Cons lets them read it.
+// "Informatie" shows every part of the convention to whoever sees the tab.
 const EventPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
@@ -582,7 +582,7 @@ const EventPage = () => {
 							/>
 						)}
 
-						{part === 'praktisch' && conventionId !== undefined && (canEdit || isStaff) && (
+						{part === 'informatie' && conventionId !== undefined && (canEdit || isStaff) && (
 							<ConPractical
 								eventId={event.id}
 								conventionId={conventionId}

@@ -1,6 +1,6 @@
-// Storybook stories for ConventionPracticalEditor: "Praktisch" of a convention while it is changed, with its address and
-// two parts, one of them read by the staff (Default), the same on a phone (Phone), and "Opslaan" with a part that has no
-// title (WithoutTitle).
+// Storybook stories for ConventionPracticalEditor: "Informatie" of a convention while it is changed, with its address
+// and two parts as rows (Default), the same on a phone (Phone), and "Opslaan" with a part that has no name
+// (WithoutTitle).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
@@ -14,12 +14,13 @@ const meta: Meta<typeof ConventionPracticalEditor> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'The form of a convention\'s "Praktisch": a bar that says the change holds for every edition, with "Annuleren" and "Opslaan" on a computer, the address, and each part as it reads: its icon and its title with "Staff ziet dit" and a ⋯ menu (its icon, up, down, "Onderdeel weghalen") beside them, and its lines, each a label with what it says in a field. An emptied line is not saved. A part without a title turns red only once "Opslaan" is pressed.',
+				component: 'The form of a convention\'s "Informatie": a bar that says the change holds for every edition and the staff reads it, with "Annuleren" and "Opslaan" on a computer, the row "Waar" with the address, and each part as a row: its icon, a field for its name and a ⋯ menu (its icon, up, down, "Onderdeel weghalen") on the left, and its lines on the right, each a label that may stay empty, what it says and a cross. An emptied line is not saved. A part without a name turns red only once "Opslaan" is pressed.',
 			},
 		},
 	},
 	args: {
 		conventionName: 'Dutch Comic Con',
+		place: 'Jaarbeurs Utrecht',
 		value: {
 			address: 'Jaarbeursplein 6, Utrecht',
 			parts: [
@@ -28,7 +29,6 @@ const meta: Meta<typeof ConventionPracticalEditor> = {
 					id: 1,
 					title: 'Staff en polsbandjes',
 					icon: 'door',
-					isForStaff: true,
 					facts: [
 						{
 							label: 'Ingang',
@@ -45,7 +45,6 @@ const meta: Meta<typeof ConventionPracticalEditor> = {
 					id: 2,
 					title: 'Afspraken',
 					icon: 'gem',
-					isForStaff: false,
 					facts: [
 						{
 							label: 'Stand',
@@ -68,7 +67,7 @@ type Story = StoryObj<typeof ConventionPracticalEditor>;
 
 export const Default: Story = {};
 
-// A part on a phone: "Staff ziet dit" on a row of its own, and each line a box with its label over the text.
+// On a phone: the name of each part over its lines, and each line a label, what it says and a cross.
 export const Phone: Story = {
 	globals: {
 		viewport: {
@@ -93,7 +92,6 @@ export const WithoutTitle: Story = {
 					key: 'new',
 					title: '',
 					icon: 'info',
-					isForStaff: false,
 					facts: [
 						{
 							label: '',
