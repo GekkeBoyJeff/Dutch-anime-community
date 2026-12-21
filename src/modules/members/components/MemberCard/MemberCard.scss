@@ -283,7 +283,7 @@
 					.media,
 					.member-card-photo-empty {
 						position: absolute;
-						inset: spacing(s);
+						inset: calc(#{$line-strong} / 2);
 					}
 
 					.media {
