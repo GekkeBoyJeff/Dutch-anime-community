@@ -4,7 +4,7 @@
 
 import type { ComponentType } from 'react';
 
-import { loadAllPosts, loadPostGrid } from '@/modules/content/data/postBlocks';
+import { loadAllPosts, loadPastEventCards, loadPostGrid } from '@/modules/content/data/postBlocks';
 import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 import type { BlockLoader } from '@/modules/content/lib/pageVersion';
 import { loadEvent, loadEventGrid, loadEventList, loadEventTimeline, loadWeeklyEventTabs } from '@/modules/events/data/eventBlocks';
@@ -167,6 +167,7 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 	PhotoCardGrid: {
 		component: PhotoCardGrid,
 		editor: photoCardGridEditor,
+		load: loadPastEventCards,
 	},
 	PhotoTimeline: {
 		component: PhotoTimeline,

@@ -1,5 +1,6 @@
-// Storybook stories for the EventDetail block: a meetup (Default), a con and an online evening, each with example data
-// in place of what loadEvent reads from Evenementen.
+// Storybook stories for the EventDetail block: a meetup (Default), a con, an online evening, and a meetup that took
+// place, with its report (Past) and without one (PastWithoutReport), each with example data in place of what the site
+// reads from Evenementen.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -209,6 +210,56 @@ export const Online: Story = {
 		phoneBar: {
 			title: 'Watchparty',
 			line: 'Vr 19 dec',
+		},
+	},
+};
+
+export const Past: Story = {
+	args: {
+		breadcrumb: [
+			{
+				value: 'Agenda',
+				url: '/agenda/',
+			},
+			{
+				value: 'Efteling-meet',
+			},
+		],
+		media: {
+			src: '/media/efteling-meet.webp',
+			alt: '',
+		},
+		kind: 'Meetup',
+		price: 'Gratis',
+		title: 'Efteling-meet',
+		day: '6',
+		month: 'dec',
+		dateLabel: 'Zondag 6 december',
+		timeLabel: '10:00',
+		placeLabel: 'Efteling, Kaatsheuvel',
+		ticket: {
+			title: 'Dit event is geweest',
+			note: 'Lees hoe het was in het verslag.',
+			action: {
+				value: 'Lees het verslag',
+				url: '/nieuws/efteling-meet/',
+			},
+		},
+		about: {
+			title: 'Wat we doen',
+			text: 'We spraken om 10:00 af bij de entree en lunchten om 13:00 bij restaurant Het Witte Paard.',
+		},
+	},
+};
+
+export const PastWithoutReport: Story = {
+	args: {
+		...Past.args,
+		media: undefined,
+		placeholder: 'sage',
+		ticket: {
+			title: 'Dit event is geweest',
+			note: 'Er is nog geen verslag van.',
 		},
 	},
 };

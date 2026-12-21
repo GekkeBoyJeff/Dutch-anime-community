@@ -14,8 +14,8 @@ import Preview from './Preview';
 import './Preview.scss';
 
 // What every live page holds for the frame (pages with its live version embedded): only Home, which every other page
-// follows; and the team for the faces a menu card may ask for (team_members(), none here). Asked together, so every
-// story that draws a page or a post answers both.
+// follows; the team for the faces a menu card may ask for (team_members(), none here); and the events for a card that
+// shows the next one (none here). Asked together, so every story that draws a page or a post answers all of them.
 const FRAME_ANSWERS = [
 	http.get('*/rest/v1/pages', () => HttpResponse.json([
 		{
@@ -28,6 +28,9 @@ const FRAME_ANSWERS = [
 		},
 	])),
 	http.post('*/rest/v1/rpc/team_members', () => HttpResponse.json([])),
+	http.get('*/rest/v1/events', () => HttpResponse.json([])),
+	http.get('*/rest/v1/programme_items', () => HttpResponse.json([])),
+	http.post('*/rest/v1/rpc/event_hosts', () => HttpResponse.json([])),
 ];
 
 // The open version of the page "Over DAC" (page_versions, a list): a draft without a menu bar or footer of its own, so

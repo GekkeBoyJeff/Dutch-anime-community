@@ -22,6 +22,7 @@ import { loadPublishedPosts } from '@/modules/content/data/sitePosts';
 import { fillBlock } from '@/modules/content/lib/pageVersion';
 import type { FillBlock, PageBlock, PageSettings } from '@/modules/content/lib/pageVersion';
 import { loadPublishedEvents } from '@/modules/events/data/siteEvents';
+import { findNextEventCard } from '@/modules/events/lib/findNextEventCard';
 import { loadTeamFaces } from '@/modules/members/data/team';
 import type { Database } from '@/types/database.types';
 
@@ -167,17 +168,23 @@ export const loadPage = cache(async (pagePath: string): Promise<SitePage> => {
 	};
 });
 
-// What every page holds for the frame, and the team's faces, read once while a page is built (React's cache).
+// What every page holds for the frame, the team's faces and the next event's card, read once while a page is built
+// (React's cache).
 const loadBuildFramePages = cache(() => loadFramePages(getBuildSupabase()));
 const loadBuildTeamFaces = cache(() => loadTeamFaces(getBuildSupabase()));
+const loadBuildNextEventCard = cache(async () => findNextEventCard(await loadPublishedEvents()));
 
 // The menu bar and the footer around an address: the page's own or Home's, or for an address the code makes (an event,
 // a post, sign-in) those of the nearest page above it.
 export const loadPageFrame = async (path: string): Promise<PageFrame> => {
-	const [pages, teamFaces] = await Promise.all([
+	const [pages, teamFaces, nextEvent] = await Promise.all([
 		loadBuildFramePages(),
 		loadBuildTeamFaces(),
+		loadBuildNextEventCard(),
 	]);
 
-	return buildPageFrame(pages, path, teamFaces);
+	return buildPageFrame(pages, path, {
+		teamFaces,
+		nextEvent,
+	});
 };

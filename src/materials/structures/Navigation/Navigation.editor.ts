@@ -143,6 +143,12 @@ export const navigationEditor: BlockEditor = {
 						},
 						{
 							kind: 'toggle',
+							path: 'menu.featured.hasNextEvent',
+							label: 'Kaart: eerstvolgend event',
+							hint: 'Het eerstvolgende event, of anders de eerstvolgende wekelijkse avond, in plaats van wat hierboven staat. Is er geen van beide, dan is er geen kaart.',
+						},
+						{
+							kind: 'toggle',
 							path: 'menu.featured.hasTeamFaces',
 							label: 'Kaart: gezichten van het team',
 							hint: 'De eerste vijf van Het team, met hun foto of Amelia.',
