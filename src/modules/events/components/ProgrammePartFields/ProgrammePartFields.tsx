@@ -26,7 +26,7 @@ export type ProgrammePartValue = {
 	endsAt: string;
 	// What happens ("Meet & greet").
 	title: string;
-	// Where, or what comes with it ("Zaal 2"), or empty.
+	// Where it takes place ("Zaal 2"), or empty.
 	place: string;
 	// Whether only the con's staff and the event team see it, such as setting up.
 	isStaffOnly: boolean;
@@ -128,7 +128,7 @@ const ProgrammePartFields = ({
 					/>
 				</Field>
 			</FieldRow>
-			<Field label="Waar of wat erbij">
+			<Field label="Waar">
 				<TextInput
 					maxLength={100}
 					placeholder="Mag leeg"
