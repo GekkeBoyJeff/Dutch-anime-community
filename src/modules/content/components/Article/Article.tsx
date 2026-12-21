@@ -1,29 +1,30 @@
-// Article is one news post as a page: the photo, the title and the text, with what the post is about and more news
-// beside it. On a desktop the text takes columns 1–8 and the side (the event or the partner, then "Meer nieuws")
-// columns 10–12, staying in view while you scroll; a tablet and a phone put the side under the text. A post shows only
-// the parts it has.
+// Article is one news post as a page: the photo filling the head with the title and the short description on it (on
+// white without a photo), then under it the kind of post with Delen and the facts with an icon, as on an event's page,
+// the text on columns 1–8 and "Meer nieuws" on 10–12, staying in view while you scroll (under the post on a tablet and
+// a phone). A thank-you post adds its figures, photos and who helped. It ends with who wrote it.
 
+import { formatList } from '@/lib/formatList';
 import type { Responsive } from '@/lib/responsive';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import Breadcrumb from '@/materials/basics/Breadcrumb/Breadcrumb';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
+import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
-import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import UserChip from '@/materials/components/UserChip/UserChip';
+import IconFactList from '@/materials/components/IconFactList/IconFactList';
+import type { IconFact } from '@/materials/components/IconFactList/IconFactList';
+import Hero from '@/materials/contentBlocks/Hero/Hero';
+import PageHeader from '@/materials/contentBlocks/PageHeader/PageHeader';
 import type { PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
 import type { PostCardProps } from '@/modules/content/components/PostCard/PostCard';
 
 import MoreNews from './MoreNews';
-import PostAside from './PostAside';
-import type { PostAsideProps } from './PostAside';
-import ShareButton from './ShareButton';
+import ShareLinks from './ShareLinks';
 
 // Who wrote a post: the editor who published it.
 export type ArticleAuthor = {
@@ -43,7 +44,7 @@ export type ArticleFigure = {
 
 // The parts of a thank-you post (bedankpost) that come from its event. The editor can leave each one out.
 export type ArticleThanks = {
-	// The figures of the con: a number and what it counts.
+	// The figures of the con: a number and what it counts. A figure of 0 is left out.
 	figures?: ArticleFigure[];
 	// Three photos from Media.
 	photos?: MediaProps[];
@@ -51,28 +52,36 @@ export type ArticleThanks = {
 	staff?: string[];
 };
 
-// A post as the article shows it: the fields of the post editor, with the date and the author from publishing.
+// The partner of a paid partnership, once, in the yellow tag beside the kind: "In samenwerking met …".
+export type ArticlePaidBy = {
+	// Their name.
+	name: string;
+	// Their site, behind the name. Defaults to none.
+	url?: string;
+};
+
+// A post as the article shows it: the fields of the post editor, with the dates and the author from publishing.
 export type ArticlePost = {
 	// The last part of the address: /nieuws/<slug>.
 	slug: string;
 	// News, a thank-you post, or a paid partnership (shown as "Samenwerking" in lists).
 	kind: PostKind;
-	// When it was published, written out. Lists and cards show it; the post itself does not.
+	// When it was published, written out, for lists and cards; the post itself says it in its facts.
 	date: string;
 	// The title, as the page's <h1>.
 	title: string;
 	// The short description under the title, and the line on its card.
 	intro: string;
-	// The photo at the top. Defaults to none: the grey frame shows (PhotoPlaceholder).
+	// The photo that fills the head. Defaults to none: the head is in words on white.
 	media?: MediaProps;
-	// Who wrote it, at the bottom beside "Delen".
+	// Who wrote it, at the bottom.
 	author: ArticleAuthor;
-	// A paid partnership: the partner's name, shown once above the title as "In samenwerking met …". Defaults to none.
-	paidBy?: string;
+	// A paid partnership's partner. Defaults to none.
+	paidBy?: ArticlePaidBy;
+	// The facts under the photo: when it was placed (and changed), the event it is about, the partner it is with.
+	facts: IconFact[];
 	// The text, with its headings, as simple HTML. Defaults to none: the post shows only its title and description.
 	text?: string;
-	// What the post is about, on columns 10–12: its event or its partner. Defaults to none.
-	aside?: PostAsideProps;
 	// A thank-you post's figures, photos and staff. Defaults to none.
 	thanks?: ArticleThanks;
 };
@@ -84,16 +93,7 @@ export type ArticleProps = {
 	morePosts: PostCardProps[];
 };
 
-// The post's photo spans the page's content, lower on a computer; a thank-you photo is smaller, tall on a phone.
-const IMAGE_SIZE: MediaSize = {
-	default: 704,
-	tablet: 1168,
-	desktop: 1248,
-};
-const IMAGE_RATIO: Responsive<MediaRatio> = {
-	default: '16by10',
-	desktop: '16by7',
-};
+// The photos of a thank-you post: three in a row, tall on a phone.
 const THANKS_SIZE: MediaSize = {
 	default: 240,
 	tablet: 400,
@@ -109,180 +109,167 @@ const Article = ({
 	morePosts,
 }: ArticleProps) => {
 	const { thanks } = post;
-	const figures = thanks?.figures ?? [];
+	const figures = (thanks?.figures ?? []).filter((figure) => figure.value !== '0');
 	const photos = thanks?.photos ?? [];
 	const staff = thanks?.staff ?? [];
 
 	return (
-		<Section
-			element="article"
-			size="s"
-			className="article"
-		>
-			<Container>
-				<Breadcrumb
-					items={[
-						{
-							value: 'Nieuws',
-							url: '/nieuws',
-						},
-					]}
+		<article className="article">
+			{post.media?.src ? (
+				<Hero
+					title={post.title}
+					intro={post.intro}
+					media={post.media}
 				/>
+			) : (
+				<PageHeader
+					heading={{
+						title: post.title,
+						intro: post.intro,
+					}}
+				/>
+			)}
 
-				{post.media?.src ? (
-					<Media
-						{...post.media}
-						isEager
-						size={IMAGE_SIZE}
-						ratio={IMAGE_RATIO}
-					/>
-				) : (
-					<PhotoPlaceholder
-						size={IMAGE_SIZE}
-						ratio={IMAGE_RATIO}
-					/>
-				)}
-
-				<Columns>
-					<Column
-						span={{
-							default: 12,
-							desktop: 8,
-						}}
-						className="article-main"
-					>
-						<header className="article-head">
-							{post.paidBy && (
-								<Tag
-									value={`In samenwerking met ${post.paidBy}`}
-									isPill
-									className="article-paid"
-								/>
-							)}
-							{!post.paidBy && (
-								<Tag
-									value={post.kind === 'thankYou' ? 'Bedankpost' : 'Nieuws'}
-									tone="purple"
-									isPill
-								/>
-							)}
-							<Title
-								element="h1"
-								size={1}
-								value={post.title}
-							/>
-							<Content
-								value={post.intro}
-								size="large"
-							/>
-						</header>
-
-						{post.text && (
-							<Content
-								value={post.text}
-								size="standard"
-							/>
-						)}
-
-						{figures.length > 0 && (
-							<Columns>
-								{figures.map((figure) => (
-									<Column
-										key={figure.label}
-										span={{
-											default: 12,
-											tablet: 4,
-										}}
-									>
-										<p className="article-figure">
-											<Title
-												value={figure.value}
-												size={2}
-												element="span"
-											/>
-											<span className="body is-small article-figure-label">{figure.label}</span>
-										</p>
-									</Column>
-								))}
-							</Columns>
-						)}
-
-						{photos.length > 0 && (
-							<Columns>
-								{photos.map((photo, index) => (
-									<Column
-										// The photos have no id of their own and never change order.
-										key={index}
-										span={4}
-									>
-										<Media
-											{...photo}
-											size={THANKS_SIZE}
-											ratio={THANKS_RATIO}
-										/>
-									</Column>
-								))}
-							</Columns>
-						)}
-
-						{staff.length > 0 && (
-							<div className="article-thanks">
-								<Title
-									size={4}
-									element="h2"
-									value="Met dank aan"
-								/>
-								<ul className="article-thanks-list">
-									{staff.map((name, index) => (
-										// Two people of the staff can share a first name, so the place in the list is the key.
-										<li key={index}>
-											<UserChip
-												name={name}
-												layout="name"
-											/>
-										</li>
-									))}
-								</ul>
-								<p className="body is-caption article-thanks-note">Wie niet op de site wil, staat er niet bij.</p>
+			<Section
+				size="s"
+				className="article-body"
+			>
+				<Container>
+					<Columns>
+						<Column
+							span={{
+								default: 12,
+								desktop: 8,
+							}}
+							className="article-main"
+						>
+							<div className="article-meta">
+								<div className="article-meta-top">
+									<div className="article-tags">
+										<Tag value={post.kind === 'thankYou' ? 'Bedankpost' : 'Nieuws'} />
+										{post.paidBy && (
+											<p className="body is-caption article-paid">
+												{'In samenwerking met '}
+												{post.paidBy.url ? (
+													<Interactive
+														url={post.paidBy.url}
+														value={post.paidBy.name}
+														target="_blank"
+														isSponsored
+													/>
+												) : post.paidBy.name}
+											</p>
+										)}
+									</div>
+									<ShareLinks title={post.title} />
+								</div>
+								<IconFactList items={post.facts} />
 							</div>
-						)}
 
-						<footer className="article-author">
-							<Avatar
-								size={48}
-							/>
-							<p className="article-author-text">
-								<Title
-									text={`Geschreven door ${post.author.name}`}
-									size={4}
-									element="span"
+							{post.text && (
+								<Content
+									value={post.text}
+									size="standard"
 								/>
-								<span className="body is-small article-author-role">{post.author.role}</span>
-							</p>
-							<ShareButton title={post.title} />
-						</footer>
-					</Column>
+							)}
 
-					<Column
-						span={{
-							default: 12,
-							desktop: 3,
-						}}
-						offset={{
-							desktop: 9,
-						}}
-						className="article-side"
-					>
-						{post.aside && (
-							<PostAside {...post.aside} />
-						)}
+							{figures.length > 0 && (
+								<div className="article-part">
+									<Title
+										value="De cijfers"
+										size={3}
+										element="h2"
+									/>
+									<Columns>
+										{figures.map((figure) => (
+											<Column
+												key={figure.label}
+												span={{
+													default: 12,
+													tablet: 4,
+												}}
+											>
+												<p className="article-figure">
+													<Title
+														value={figure.value}
+														size={1}
+														element="span"
+													/>
+													<span className="body is-small article-figure-label">{figure.label}</span>
+												</p>
+											</Column>
+										))}
+									</Columns>
+								</div>
+							)}
+
+							{photos.length > 0 && (
+								<div className="article-part">
+									<Title
+										value="Foto’s"
+										size={3}
+										element="h2"
+									/>
+									<Columns>
+										{photos.map((photo, index) => (
+											<Column
+												// The photos have no id of their own and never change order.
+												key={index}
+												span={4}
+											>
+												<Media
+													{...photo}
+													size={THANKS_SIZE}
+													ratio={THANKS_RATIO}
+												/>
+											</Column>
+										))}
+									</Columns>
+								</div>
+							)}
+
+							{staff.length > 0 && (
+								<div className="article-thanks">
+									<p className="body is-large article-thanks-names">
+										{'Met dank aan '}
+										<strong>{formatList(staff)}</strong>
+										.
+									</p>
+									<p className="body is-small article-thanks-note">Wie niet op de site wil, staat er niet bij.</p>
+								</div>
+							)}
+
+							<footer className="article-author">
+								<Avatar size={48} />
+								<p className="article-author-text">
+									<Title
+										text={`Geschreven door ${post.author.name}`}
+										size={4}
+										element="span"
+									/>
+									<span className="body is-small article-author-role">{post.author.role}</span>
+								</p>
+							</footer>
+						</Column>
+
 						{morePosts.length > 0 && (
-							<MoreNews items={morePosts} />
+							<Column
+								span={{
+									default: 12,
+									desktop: 3,
+								}}
+								offset={{
+									desktop: 9,
+								}}
+								className="article-side"
+							>
+								<MoreNews items={morePosts} />
+							</Column>
 						)}
-					</Column>
-				</Columns>
-			</Container>
-		</Section>
+					</Columns>
+				</Container>
+			</Section>
+		</article>
 	);
 };
 
