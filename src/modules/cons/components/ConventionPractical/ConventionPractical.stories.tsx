@@ -1,11 +1,8 @@
-// Storybook stories for ConventionPractical: a convention's "Praktisch" as Cons reads it, where the con is (its place in
-// bold, then its address) with "Aanpassen", and four parts in two columns, each with its icon, three
-// of them with the tag "Staff ziet dit" (Default).
+// Storybook stories for ConventionPractical: a convention's "Informatie" as Cons reads it, with "Informatie aanpassen",
+// "Waar" first and then three parts, one with a line without a label (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
-
-import { STAFF_TAG } from '@/modules/cons/lib/staffTag';
 
 import ConventionPractical from './ConventionPractical';
 
@@ -16,25 +13,27 @@ const meta: Meta<typeof ConventionPractical> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A convention\'s "Praktisch" as it is read: a line on top that says where the con is or where Praktisch comes from, with one button at its end, and the parts in two columns, each with its icon, its title, a tag at the end of the title and its lines. On a phone the parts stand under each other, each a heading over a cream card, without their tags. The page passes the tag, so the staff reads the parts without it.',
+				component: 'A convention\'s "Informatie" as it is read: a line on top that says who reads it and who changed it last, with one button at its end, then a row per part: "Waar" first, with the place in bold, its address and "Route", then each part with its icon, its name and its lines two by two. On a phone the button stands under the line and each name over its lines.',
 			},
 		},
 	},
 	args: {
-		icon: 'map-pin',
-		title: 'Jaarbeurs Utrecht',
-		text: 'Jaarbeursplein 6, Utrecht',
+		text: 'De staff van elke editie leest dit · bijgewerkt door Fleur op 4 dec',
 		action: {
-			value: 'Aanpassen',
+			value: 'Informatie aanpassen',
 			icon: 'edit',
+			iconPosition: 'start',
 			onClick: fn(),
+		},
+		place: {
+			name: 'Jaarbeurs Utrecht',
+			address: 'Jaarbeursplein 6, Utrecht',
 		},
 		items: [
 			{
 				id: 1,
 				title: 'Staff en polsbandjes',
 				icon: 'door',
-				tag: STAFF_TAG,
 				facts: [
 					{
 						label: 'Ingang',
@@ -44,17 +43,20 @@ const meta: Meta<typeof ConventionPractical> = {
 						label: 'Polsbandjes',
 						value: '6 voor de stand; ophalen bij de infostand tijdens de opbouw',
 					},
+					{
+						label: 'Namen doorgeven',
+						value: 'Voor 1 juni, via het portaal',
+					},
 				],
 			},
 			{
 				id: 2,
 				title: 'Parkeren en ov',
 				icon: 'car',
-				tag: STAFF_TAG,
 				facts: [
 					{
 						label: 'Auto',
-						value: 'P1; op beursdagen een parkeerkaart nodig',
+						value: 'P1 Jaarbeurs; op beursdagen een parkeerkaart nodig',
 					},
 					{
 						label: 'Trein',
@@ -64,28 +66,20 @@ const meta: Meta<typeof ConventionPractical> = {
 			},
 			{
 				id: 3,
-				title: 'Opbouw en afbouw',
-				icon: 'clock',
-				tag: STAFF_TAG,
+				title: 'Regels van de con',
+				icon: 'warning',
 				facts: [
 					{
-						label: 'Opbouw',
-						value: 'Vrijdag 08:00 – 20:00',
+						label: '',
+						value: 'Iedereen van de stand is er minstens 8 uur per dag',
 					},
 					{
-						label: 'Afbouw',
-						value: 'Zondag na 18:00, tot 23:00',
+						label: 'Sponsors',
+						value: 'Geen merken of sponsors op de stand zonder toestemming',
 					},
-				],
-			},
-			{
-				id: 4,
-				title: 'Afspraken',
-				icon: 'gem',
-				facts: [
 					{
-						label: 'Stand',
-						value: 'Halve prijs, in ruil voor twee panels op zaterdag',
+						label: 'Foto’s',
+						value: 'Van bezoekers alleen met hun toestemming',
 					},
 				],
 			},

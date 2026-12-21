@@ -335,8 +335,8 @@ export const Convention: Story = {
 				count: 3,
 			},
 			{
-				label: 'Praktisch',
-				url: '/dashboard/cons/conventie/?id=1&deel=praktisch',
+				label: 'Informatie',
+				url: '/dashboard/cons/conventie/?id=1&deel=informatie',
 			},
 			{
 				label: 'Documenten',

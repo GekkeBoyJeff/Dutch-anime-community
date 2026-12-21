@@ -34,7 +34,7 @@ export type MenuItem = {
 	// whose items have one lays them out as a grid of swatches. The text is then only read out by screen readers. Leave
 	// it out for anything else.
 	color?: string;
-	// A line under the text on what the item does ("Bij Praktisch van Zomer 2027"). Defaults to none.
+	// A line under the text on what the item does ("Bij Informatie van Zomer 2027"). Defaults to none.
 	description?: string;
 	// How many things wait behind the item, beside its name ("Concepten 1"). Leave it out when nothing waits.
 	count?: number;

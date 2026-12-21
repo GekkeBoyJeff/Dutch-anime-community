@@ -1,18 +1,18 @@
-// PracticalPartFields is one part of Praktisch as it is changed: its icon, its title typed in place, "Staff ziet dit" and
-// its ⋯ menu on one row, then each line as a label typed in place with a field for what it says, and "Regel" under them.
-// A line left empty is not saved; its field grows with the text, and an Enter in it becomes a space. On a phone "Staff ziet dit" stands on a row of its own and a line is a box with the
-// label over the text, with a cross that takes it away.
+// PracticalPartFields is one part of Informatie as it is changed, as a row: its icon, a field for its name and its ⋯
+// menu on the left, and on the right each line as a field for its label (which may stay empty), a field for what it
+// says and a cross that takes it away, with "Regel" under them. A line left empty is not saved; its field grows with the
+// text, and an Enter in it becomes a space. On a phone the name stands over the lines.
 
 import { useState } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import Menu from '@/materials/components/Menu/Menu';
 import Field from '@/materials/forms/Field/Field';
-import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { Enums } from '@/types/database.types';
@@ -29,8 +29,6 @@ export type PracticalDraftPart = {
 	title: string;
 	// The icon before its title: "car" for "Parkeren en ov".
 	icon: Enums<'practical_part_icon'>;
-	// Whether the staff of the editions, and the event team, read it ("Staff ziet dit").
-	isForStaff: boolean;
 	// Its lines: "Auto" with "P1 Jaarbeurs; parkeerkaart nodig".
 	facts: Fact[];
 };
@@ -88,130 +86,136 @@ const PracticalPartFields = ({
 
 	return (
 		<section
-			className={classNames('convention-practical-editor-part', part.id === undefined && 'is-new')}
+			className="convention-practical-editor-part"
 			aria-label={part.title || `Onderdeel ${number}`}
 		>
-			<div className="convention-practical-editor-head">
-				<Button
-					variant="secondary"
-					icon={part.icon}
-					ariaLabel={`Icoon kiezen voor onderdeel ${number}`}
-					onClick={() => setIsChoosingIcon(true)}
-				/>
-				<Field error="Geef dit onderdeel een naam, of haal het weg met ⋯.">
-					<TextInput
-						variant={isPhone ? 'field' : 'plain'}
-						size="small"
-						aria-label={`Titel van onderdeel ${number}`}
-						required
-						pattern={TITLE_PATTERN}
-						autoFocus={isAdded}
-						value={part.title}
-						maxLength={60}
-						placeholder="Bijv. Parkeren en ov"
-						onChange={(change) => onChange({
-							...part,
-							title: change.target.value,
-						})}
-					/>
-				</Field>
-				<Switch
-					size={isPhone ? 'default' : 'compact'}
-					label="Staff ziet dit"
-					description={isPhone ? 'Ook bij Praktisch van elke editie, voor de staff' : undefined}
-					checked={part.isForStaff}
-					onCheckedChange={(isForStaff) => onChange({
-						...part,
-						isForStaff,
-					})}
-				/>
-				<Menu
-					triggerLabel={`Meer voor onderdeel ${number}`}
-					heading={part.title || 'Nieuw onderdeel'}
-					isSheet={isPhone}
-					items={[
-						{
-							label: 'Icoon kiezen',
-							icon: part.icon,
-							onClick: () => setIsChoosingIcon(true),
-						},
-						{
-							label: 'Omhoog',
-							icon: 'arrow-up',
-							disabled: index === 0,
-							onClick: () => onMove(index - 1),
-						},
-						{
-							label: 'Omlaag',
-							icon: 'arrow-down',
-							disabled: index === count - 1,
-							onClick: () => onMove(index + 1),
-						},
-					]}
-					actions={[
-						{
-							label: 'Onderdeel weghalen',
-							description: `Uit Praktisch van alle edities van ${conventionName}`,
-							icon: 'trash',
-							isDanger: true,
-							onClick: onRemove,
-						},
-					]}
-				/>
-			</div>
-			{part.facts.map((fact, place) => (
-				<div
-					key={place}
-					className="convention-practical-editor-line"
+			<Columns>
+				<Column
+					span={{
+						default: 12,
+						tablet: 4,
+						desktop: 3,
+					}}
 				>
-					<TextInput
-						variant="plain"
-						size="small"
-						className="convention-practical-editor-label"
-						aria-label={`Regel ${place + 1}: waarover`}
-						value={fact.label}
-						placeholder="Bijv. Auto"
-						onChange={(change) => changeLine(place, {
-							...fact,
-							label: change.target.value,
-						})}
-					/>
-					{isPhone && (
+					<div className="convention-practical-editor-head">
 						<Button
-							variant="text"
-							icon="close"
-							ariaLabel={`Regel ${place + 1} weghalen`}
-							onClick={() => onChange({
-								...part,
-								facts: part.facts.toSpliced(place, 1),
-							})}
+							variant="secondary"
+							icon={part.icon}
+							ariaLabel={`Icoon kiezen voor onderdeel ${number}`}
+							onClick={() => setIsChoosingIcon(true)}
 						/>
-					)}
-					<TextArea
-						rows={1}
-						size="small"
-						className="convention-practical-editor-value"
-						aria-label={`Regel ${place + 1}: wat er staat`}
-						value={fact.value}
-						placeholder="Bijv. P1, parkeerkaart nodig"
-						onChange={(change) => changeLine(place, {
-							...fact,
-							value: change.target.value.replace(/\n/g, ' '),
-						})}
-					/>
-				</div>
-			))}
-			{part.facts.length < MAX_LINES && (
-				<Button
-					value="Regel"
-					variant="text-strong"
-					icon="plus"
-					onClick={() => onChange({
-						...part,
-						facts: [...part.facts, EMPTY_LINE],
-					})}
-				/>
-			)}
+						<Field error="Geef dit onderdeel een naam, of haal het weg met ⋯.">
+							<TextInput
+								size="small"
+								aria-label={`Naam van onderdeel ${number}`}
+								required
+								pattern={TITLE_PATTERN}
+								autoFocus={isAdded}
+								value={part.title}
+								maxLength={60}
+								placeholder="Bijv. Parkeren en ov"
+								onChange={(change) => onChange({
+									...part,
+									title: change.target.value,
+								})}
+							/>
+						</Field>
+						<Menu
+							triggerLabel={`Meer voor onderdeel ${number}`}
+							heading={part.title || 'Nieuw onderdeel'}
+							isSheet={isPhone}
+							items={[
+								{
+									label: 'Icoon kiezen',
+									icon: part.icon,
+									onClick: () => setIsChoosingIcon(true),
+								},
+								{
+									label: 'Omhoog',
+									icon: 'arrow-up',
+									disabled: index === 0,
+									onClick: () => onMove(index - 1),
+								},
+								{
+									label: 'Omlaag',
+									icon: 'arrow-down',
+									disabled: index === count - 1,
+									onClick: () => onMove(index + 1),
+								},
+							]}
+							actions={[
+								{
+									label: 'Onderdeel weghalen',
+									description: `Uit de informatie van alle edities van ${conventionName}`,
+									icon: 'trash',
+									isDanger: true,
+									onClick: onRemove,
+								},
+							]}
+						/>
+					</div>
+				</Column>
+				<Column
+					span={{
+						default: 12,
+						tablet: 8,
+						desktop: 9,
+					}}
+				>
+					<div className="convention-practical-editor-lines">
+						{part.facts.map((fact, place) => (
+							<div
+								key={place}
+								className="convention-practical-editor-line"
+							>
+								<TextInput
+									size="small"
+									className="convention-practical-editor-label"
+									aria-label={`Regel ${place + 1}: label`}
+									value={fact.label}
+									placeholder="Label, mag leeg"
+									onChange={(change) => changeLine(place, {
+										...fact,
+										label: change.target.value,
+									})}
+								/>
+								<TextArea
+									rows={1}
+									size="small"
+									className="convention-practical-editor-value"
+									aria-label={`Regel ${place + 1}: wat er staat`}
+									value={fact.value}
+									placeholder="Bijv. P1, parkeerkaart nodig"
+									onChange={(change) => changeLine(place, {
+										...fact,
+										value: change.target.value.replace(/\n/g, ' '),
+									})}
+								/>
+								<Button
+									variant="text"
+									icon="close"
+									ariaLabel={`Regel ${place + 1} weghalen`}
+									onClick={() => onChange({
+										...part,
+										facts: part.facts.toSpliced(place, 1),
+									})}
+								/>
+							</div>
+						))}
+						{part.facts.length < MAX_LINES && (
+							<Button
+								value="Regel"
+								variant="text-strong"
+								icon="plus"
+								onClick={() => onChange({
+									...part,
+									facts: [...part.facts, EMPTY_LINE],
+								})}
+							/>
+						)}
+					</div>
+				</Column>
+			</Columns>
 			<PracticalIconDialog
 				open={isChoosingIcon}
 				partTitle={part.title}
