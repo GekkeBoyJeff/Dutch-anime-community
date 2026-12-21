@@ -1,10 +1,11 @@
 -- An event's page on the site tells more than who goes: how many wait on its waiting list once it is full ("Vol · 3 op
 -- de wachtlijst"), and, to a member who is signed in, where they stand themselves ("Je gaat", "Op de wachtlijst").
 --
--- who_goes() gets two columns for that. waiting counts the waiting list; it names nobody. own_status is the signed-in
--- member's own place on the list (signed_up, waitlist or offered), and empty for anyone else and for whoever is not
--- signed in: it only ever tells someone about themselves. A new column changes what the function returns, so it is made
--- again, with the same grants.
+-- who_goes() gets three columns for that. waiting counts the waiting list; it names nobody. has_waitlist says whether a
+-- full event takes a waiting list at all; the site may not read that column of events itself. own_status is the
+-- signed-in member's own place on the list (signed_up, waitlist or offered), and empty for anyone else and for whoever
+-- is not signed in: it only ever tells someone about themselves. A new column changes what the function returns, so it
+-- is made again, with the same grants.
 
 drop function public.who_goes(text[]);
 
@@ -16,6 +17,7 @@ returns table (
 	going integer,
 	places_left integer,
 	waiting integer,
+	has_waitlist boolean,
 	own_status public.signup_status,
 	face_names text[],
 	face_photos text[]
@@ -41,6 +43,7 @@ as $function$
 			)
 		end,
 		(select count(*)::integer from public.signups as signup where signup.event_id = event.id and signup.status = 'waitlist'),
+		event.has_waitlist,
 		(
 			select signup.status
 			from public.signups as signup

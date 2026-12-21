@@ -15,6 +15,8 @@ export type WhoGoes = {
 	placesLeft?: number;
 	// How many wait on the waiting list.
 	waiting: number;
+	// Whether a full event takes a waiting list.
+	hasWaitlist: boolean;
 	// The signed-in member's own place on the list: signed up, waiting, or offered a freed place. Undefined for whoever is
 	// not on it or not signed in.
 	ownStatus?: Enums<'signup_status'>;
@@ -44,6 +46,7 @@ export const loadWhoGoes = async (supabase: SupabaseClient<Database>, slugs: str
 			going: row.going,
 			placesLeft: row.places_left ?? undefined,
 			waiting: row.waiting,
+			hasWaitlist: row.has_waitlist,
 			ownStatus: row.own_status ?? undefined,
 			startsAt: new Date(row.starts_at),
 			faces: row.face_names.map((name, index) => ({

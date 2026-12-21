@@ -8,7 +8,7 @@
 
 begin;
 
-select plan(15);
+select plan(16);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('d6000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-goes-' || number || '@test.invalid', '{"provider": "email"}', '{}'
@@ -96,6 +96,11 @@ select is(
 	(select waiting from public.who_goes(array['pgtap-goes-meetup'])),
 	1,
 	'the waiting list is counted on its own'
+);
+select is(
+	(select has_waitlist from public.who_goes(array['pgtap-goes-meetup'])),
+	true,
+	'it says whether a full event takes a waiting list'
 );
 select is(
 	(select own_status from public.who_goes(array['pgtap-goes-meetup'])),

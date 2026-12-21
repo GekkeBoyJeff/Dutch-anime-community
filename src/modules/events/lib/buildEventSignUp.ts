@@ -29,8 +29,6 @@ export type EventSignUpFacts = {
 	needsConTicket: boolean;
 	// The places the host set. Defaults to no limit.
 	signupLimit?: number;
-	// Whether a full event takes a waiting list.
-	hasWaitlist: boolean;
 	// The event in the dashboard, where a member signs up, joins the waiting list, takes a place or cancels.
 	manageUrl: string;
 };
@@ -118,7 +116,7 @@ const buildOwnTicket = (status: Enums<'signup_status'>, facts: EventSignUpFacts,
 // A meetup: the places, or full with the waiting list.
 const buildMeetupTicket = (facts: EventSignUpFacts, live?: WhoGoes): EventTicket => {
 	if (live?.placesLeft === 0) {
-		if (!facts.hasWaitlist) {
+		if (!live.hasWaitlist) {
 			return {
 				title: 'Vol',
 				note: 'Er is geen wachtlijst.',

@@ -13,7 +13,6 @@ const MEETUP: EventSignUpFacts = {
 	price: 'Gratis',
 	needsConTicket: false,
 	signupLimit: 30,
-	hasWaitlist: true,
 	manageUrl: '/dashboard/evenementen/evenement/?id=4',
 };
 
@@ -21,6 +20,7 @@ const LIVE: WhoGoes = {
 	going: 16,
 	placesLeft: 14,
 	waiting: 0,
+	hasWaitlist: true,
 	startsAt: new Date('2099-01-17T12:00:00Z'),
 	faces: [
 		{ name: 'Noor' },
@@ -63,12 +63,10 @@ describe('buildEventSignUp', () => {
 	});
 
 	it('offers nothing to press when it is full without a waiting list', () => {
-		const signUp = buildEventSignUp({
-			...MEETUP,
-			hasWaitlist: false,
-		}, {
+		const signUp = buildEventSignUp(MEETUP, {
 			...LIVE,
 			placesLeft: 0,
+			hasWaitlist: false,
 		});
 
 		expect(signUp.ticket.title).toBe('Vol');
