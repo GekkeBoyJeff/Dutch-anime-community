@@ -1,6 +1,6 @@
 // Hero is the "Kop op een foto" block: the opening of a page with its photo behind it and the words on it at the bottom:
 // a word above the title, the title, the intro, the buttons and maybe key figures (Home, the words on the left). Without
-// figures the title is larger with the intro beside it. On "Op de con" the next con stands as a white bar under the
+// figures the title is larger with the intro beside it. With a next con, that con stands as a white bar under the
 // words, in the photo; on a phone as a white tile under the photo.
 
 import { classNames } from '@/lib/classNames';
@@ -48,7 +48,7 @@ export type HeroProps = {
 	items?: HeroFigure[];
 	// The photo behind the whole section, loaded straight away because the hero opens the page. Defaults to none.
 	media?: MediaProps;
-	// The next con DAC goes to, as a white bar under the words, in the photo; on a phone under the photo (Op de con).
+	// The next con DAC goes to, as a white bar under the words, in the photo; on a phone under the photo.
 	// Defaults to none.
 	nextCon?: NextConCardProps;
 };

@@ -1,6 +1,6 @@
 // PhotoCardGrid is the "Fotokaarten" block: a head above tall photo cards, four in a row on a desktop, each with a
 // small line and a title on the photo, and when it has them facts and buttons under the photos. Such as the last
-// meetups (Agenda), what you do at the stand (Op de con, Home) or what DAC does (Home, Community). A tablet and a phone
+// meetups (Agenda), what you do at the stand (Home) or what DAC does (Home, Community). A tablet and a phone
 // scroll through the cards sideways.
 
 import Actions from '@/materials/basics/Actions/Actions';
