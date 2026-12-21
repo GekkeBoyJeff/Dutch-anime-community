@@ -2,13 +2,12 @@
 // the stand is still open, the cards scanned, the first times and who stands there now by the roster. Once the day is
 // over, the open places of the next day take the place of who stands there.
 
+import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { countShortBy } from '@/modules/events/lib/calculateRoster';
-
-const MINUTE = 60 * 1000;
 
 // What was scanned at the stand today: every card, and the cards that were never scanned before.
 export type TodayScans = {
@@ -56,7 +55,7 @@ const buildTimeTile = (today: ConEditionDay, now: Date): NumberTileProps | undef
 
 	if (now < opensAt) {
 		return {
-			value: `over ${formatClock(Math.ceil((opensAt.getTime() - now.getTime()) / MINUTE))}`,
+			value: `over ${formatClock(Math.ceil((opensAt.getTime() - now.getTime()) / MILLISECONDS_PER_MINUTE))}`,
 			context: `open om ${formatDate(opensAt, 'time')}`,
 			progress: {
 				value: 0,
@@ -66,7 +65,7 @@ const buildTimeTile = (today: ConEditionDay, now: Date): NumberTileProps | undef
 	}
 
 	return {
-		value: `nog ${formatClock(Math.ceil((closesAt.getTime() - now.getTime()) / MINUTE))}`,
+		value: `nog ${formatClock(Math.ceil((closesAt.getTime() - now.getTime()) / MILLISECONDS_PER_MINUTE))}`,
 		context: `open tot ${formatDate(closesAt, 'time')}`,
 		progress: {
 			value: now.getTime() - opensAt.getTime(),

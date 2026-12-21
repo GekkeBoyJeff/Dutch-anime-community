@@ -10,6 +10,7 @@
 import type { Ref } from 'react';
 import { useState } from 'react';
 
+import { SITE_NAME } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
 import { DASHBOARD_URL, findPlace, getPagePath } from '@/lib/dashboardModules';
 import type { DashboardLink, DashboardModule, ModulePage, DashboardPlace } from '@/lib/dashboardModules';
@@ -146,8 +147,6 @@ type TabBarItemProps = {
 	avatar?: AvatarProps;
 };
 
-// The name beside the logo, and the word under it on a desktop.
-const BRAND_NAME = 'Dutch Anime Community';
 const BRAND_PLACE = 'Dashboard';
 const LOGO_URL = '/media/dac-logo-cutout.svg';
 
@@ -292,7 +291,7 @@ const Sidebar = ({
 			<div className="dashboard-menu-brand">
 				<MenuLogo />
 				<p className="dashboard-menu-name">
-					{BRAND_NAME}
+					{SITE_NAME}
 					<span className="dashboard-menu-place">{BRAND_PLACE}</span>
 				</p>
 				{hasNotificationList ? (
@@ -397,7 +396,7 @@ const TopBar = ({
 				className="dashboard-menu-bar-brand"
 			>
 				<MenuLogo />
-				<span className="dashboard-menu-name">{BRAND_NAME}</span>
+				<span className="dashboard-menu-name">{SITE_NAME}</span>
 			</Interactive>
 			<Button
 				variant="secondary"

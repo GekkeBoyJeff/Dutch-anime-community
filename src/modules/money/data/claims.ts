@@ -9,6 +9,7 @@ import { queryOptions, skipToken } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { getFirstName } from '@/lib/getFirstName';
 import { buildClaimUrl } from '@/lib/urls/buildMoneyUrls';
 import type { MoneyListRow } from '@/modules/money/components/MoneyList/MoneyList';
@@ -177,7 +178,7 @@ export const loadReceiptUrl = async (path: string): Promise<string> => {
 export const receiptUrlQuery = (path: string | null) => queryOptions({
 	queryKey: ['receipts', path],
 	queryFn: path === null ? skipToken : () => loadReceiptUrl(path),
-	staleTime: 50 * 60 * 1000,
+	staleTime: 50 * MILLISECONDS_PER_MINUTE,
 });
 
 // Approves an open claim through approve_expense_claim(): "Goedkeuren" in the side panel and on a claim's own page.

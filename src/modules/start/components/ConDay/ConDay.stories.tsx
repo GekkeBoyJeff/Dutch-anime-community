@@ -11,6 +11,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { getDutchDay, getDutchTime } from '@/lib/formatDates';
 import type { ConEditionDay, LoadedConEdition, ShiftAsk } from '@/modules/events/data/conEdition';
 import type { LoadedEvent } from '@/modules/events/data/events';
@@ -18,10 +19,9 @@ import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 
 import ConDay from './ConDay';
 
-const HOUR = 60 * 60 * 1000;
 const NOW = Date.now();
 // The whole hour the blocks are counted from.
-const HOUR_NOW = Math.floor(NOW / HOUR) * HOUR;
+const HOUR_NOW = Math.floor(NOW / MILLISECONDS_PER_HOUR) * MILLISECONDS_PER_HOUR;
 
 // Today as the database writes a day ("2026-12-11").
 const TODAY = getDutchDay(new Date(NOW));
@@ -34,8 +34,8 @@ export const CON_EVENT: LoadedEvent = {
 		slug: 'animecon',
 		kind: 'con',
 		status: 'published',
-		starts_at: new Date(NOW - 4 * HOUR).toISOString(),
-		ends_at: new Date(NOW + 4 * HOUR).toISOString(),
+		starts_at: new Date(NOW - 4 * MILLISECONDS_PER_HOUR).toISOString(),
+		ends_at: new Date(NOW + 4 * MILLISECONDS_PER_HOUR).toISOString(),
 		is_weekly: false,
 		place: 'Den Haag',
 		photo_path: null,
@@ -50,8 +50,8 @@ export const CON_EVENT: LoadedEvent = {
 		created_at: '2026-09-01T12:00:00Z',
 		created_by: 2,
 	},
-	startsAt: new Date(NOW - 4 * HOUR),
-	endsAt: new Date(NOW + 4 * HOUR),
+	startsAt: new Date(NOW - 4 * MILLISECONDS_PER_HOUR),
+	endsAt: new Date(NOW + 4 * MILLISECONDS_PER_HOUR),
 	isPast: false,
 	signedUp: 0,
 	waiting: 0,
@@ -77,8 +77,8 @@ export const TODAY_DAY: ConEditionDay = {
 		{
 			id: 301,
 			dayId: 31,
-			startsAt: new Date(HOUR_NOW - 3 * HOUR),
-			endsAt: new Date(HOUR_NOW - HOUR),
+			startsAt: new Date(HOUR_NOW - 3 * MILLISECONDS_PER_HOUR),
+			endsAt: new Date(HOUR_NOW - MILLISECONDS_PER_HOUR),
 			staffIds: [12, 13],
 			hasStarted: true,
 			isOver: true,
@@ -86,8 +86,8 @@ export const TODAY_DAY: ConEditionDay = {
 		{
 			id: 302,
 			dayId: 31,
-			startsAt: new Date(HOUR_NOW - HOUR),
-			endsAt: new Date(HOUR_NOW + HOUR),
+			startsAt: new Date(HOUR_NOW - MILLISECONDS_PER_HOUR),
+			endsAt: new Date(HOUR_NOW + MILLISECONDS_PER_HOUR),
 			staffIds: [11, 12],
 			hasStarted: true,
 			isOver: false,
@@ -95,8 +95,8 @@ export const TODAY_DAY: ConEditionDay = {
 		{
 			id: 303,
 			dayId: 31,
-			startsAt: new Date(HOUR_NOW + HOUR),
-			endsAt: new Date(HOUR_NOW + 3 * HOUR),
+			startsAt: new Date(HOUR_NOW + MILLISECONDS_PER_HOUR),
+			endsAt: new Date(HOUR_NOW + 3 * MILLISECONDS_PER_HOUR),
 			staffIds: [13],
 			hasStarted: false,
 			isOver: false,
@@ -107,8 +107,8 @@ export const TODAY_DAY: ConEditionDay = {
 // The viewer's shift: the block on now.
 export const OWN_SHIFT: OwnShift = {
 	day: TODAY_DAY,
-	startsAt: new Date(HOUR_NOW - HOUR),
-	endsAt: new Date(HOUR_NOW + HOUR),
+	startsAt: new Date(HOUR_NOW - MILLISECONDS_PER_HOUR),
+	endsAt: new Date(HOUR_NOW + MILLISECONDS_PER_HOUR),
 };
 
 // The event team asks three people whether they can stand in the last block of today, which is a person short.
@@ -160,7 +160,7 @@ export const CON_TODAY: LoadedConEdition = {
 			event_id: 3,
 			day: TODAY_DAY.day,
 			is_staff_only: false,
-			starts_at: `${getDutchTime(new Date(HOUR_NOW + HOUR))}:00`,
+			starts_at: `${getDutchTime(new Date(HOUR_NOW + MILLISECONDS_PER_HOUR))}:00`,
 			duration_minutes: 45,
 			title: 'Anime Music Quiz',
 			note: 'Bij de stand',
@@ -232,7 +232,7 @@ export const CON_TODAY: LoadedConEdition = {
 	ownStaffId: 11,
 };
 
-const DAY = 24 * HOUR;
+const DAY = 24 * MILLISECONDS_PER_HOUR;
 
 // The same con with a second day tomorrow, on which the viewer stands at the stand again.
 export const TWO_DAY_CON: LoadedConEdition = {
@@ -304,7 +304,7 @@ export const AtConvention: Story = {
 };
 
 // Half an hour before the viewer's shift starts.
-const BEFORE_SHIFT = new Date(OWN_SHIFT.startsAt.getTime() - HOUR / 2);
+const BEFORE_SHIFT = new Date(OWN_SHIFT.startsAt.getTime() - MILLISECONDS_PER_HOUR / 2);
 
 // The viewer and Third Member both said they come half an hour later.
 export const LATE_CON: LoadedConEdition = {
@@ -313,13 +313,13 @@ export const LATE_CON: LoadedConEdition = {
 		{
 			staffId: 11,
 			shiftStartsAt: OWN_SHIFT.startsAt,
-			arrivesAt: new Date(OWN_SHIFT.startsAt.getTime() + HOUR / 2),
-			saidAt: new Date(OWN_SHIFT.startsAt.getTime() - HOUR),
+			arrivesAt: new Date(OWN_SHIFT.startsAt.getTime() + MILLISECONDS_PER_HOUR / 2),
+			saidAt: new Date(OWN_SHIFT.startsAt.getTime() - MILLISECONDS_PER_HOUR),
 		},
 		{
 			staffId: 13,
-			shiftStartsAt: new Date(HOUR_NOW + HOUR),
-			arrivesAt: new Date(HOUR_NOW + 1.5 * HOUR),
+			shiftStartsAt: new Date(HOUR_NOW + MILLISECONDS_PER_HOUR),
+			arrivesAt: new Date(HOUR_NOW + 1.5 * MILLISECONDS_PER_HOUR),
 			saidAt: new Date(HOUR_NOW),
 		},
 	],
@@ -429,6 +429,6 @@ export const EventTeamClosed: Story = {
 	args: {
 		edition: TWO_DAY_CON,
 		canEditEvents: true,
-		now: new Date(HOUR_NOW + 4 * HOUR),
+		now: new Date(HOUR_NOW + 4 * MILLISECONDS_PER_HOUR),
 	},
 };

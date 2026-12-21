@@ -12,6 +12,7 @@ import { cache } from 'react';
 import { getBuildSupabase } from '@/data/supabase';
 import { buildEvent } from '@/lib/buildStructuredData';
 import type { StructuredDataNode } from '@/lib/buildStructuredData';
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { formatDate, formatDateTitle, getDutchDay, getLastDay } from '@/lib/formatDates';
 import { buildEventSitePath, EVENT_TERMS_URL } from '@/lib/urls/buildEventUrls';
 import type { MediaProps } from '@/materials/basics/Media/Media';
@@ -101,8 +102,6 @@ const DISCORD_URL = 'https://discord.gg/dutchanimecommunity';
 const STAND_TEAM = 'Het standteam';
 const DAC_LOGO = '/media/dac-logo.svg';
 
-const DAY_IN_MS = 24 * 60 * 60 * 1000;
-
 // "dec." becomes "dec", as the DateTile writes it.
 const formatShortMonth = (date: Date): string => formatDate(date, 'shortMonth');
 
@@ -111,7 +110,7 @@ const formatShortWeekday = (date: Date): string => formatDateTitle(date, 'shortW
 
 // Two days are joined with "en", three or more with "t/m": "Za en zo", "Vr t/m zo".
 const getDayJoiner = (times: EventTimes): string => {
-	const isLong = times.endsAt !== undefined && times.endsAt.getTime() - times.startsAt.getTime() > 2 * DAY_IN_MS;
+	const isLong = times.endsAt !== undefined && times.endsAt.getTime() - times.startsAt.getTime() > 2 * MILLISECONDS_PER_DAY;
 
 	return isLong ? 't/m' : 'en';
 };
@@ -385,8 +384,8 @@ const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow |
 	const endsAt = event.ends_at ? new Date(event.ends_at) : undefined;
 
 	while (event.is_weekly && startsAt < now) {
-		startsAt.setTime(startsAt.getTime() + 7 * DAY_IN_MS);
-		endsAt?.setTime(endsAt.getTime() + 7 * DAY_IN_MS);
+		startsAt.setTime(startsAt.getTime() + 7 * MILLISECONDS_PER_DAY);
+		endsAt?.setTime(endsAt.getTime() + 7 * MILLISECONDS_PER_DAY);
 	}
 
 	const lastDay = endsAt ? getLastDay(startsAt, endsAt) : undefined;

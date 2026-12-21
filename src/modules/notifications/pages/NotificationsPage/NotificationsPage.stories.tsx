@@ -5,9 +5,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import NotificationsPage from './NotificationsPage';
+import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 
-const MILLISECONDS_PER_MINUTE = 60 * 1000;
+import NotificationsPage from './NotificationsPage';
 
 // The unread notifications, newest first, as the notifications table gives them; the story of the bell's panel
 // answers with them too. A notification of today shows as "10 min" or "2 uur", so the three new ones came a little
