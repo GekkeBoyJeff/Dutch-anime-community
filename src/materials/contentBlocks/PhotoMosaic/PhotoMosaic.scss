@@ -1,0 +1,117 @@
+.photo-mosaic {
+	.photo-mosaic-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: spacing(xl);
+		margin-block-end: $section-head-gap;
+
+		> .button {
+			display: none;
+			flex: none;
+
+			@include bp(tablet) {
+				display: inline-flex;
+			}
+		}
+	}
+
+	.photo-mosaic-grid {
+		display: flex;
+		gap: spacing(m);
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+
+		@include bp(tablet) {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			grid-template-rows: repeat(2, auto);
+			gap: spacing(xl);
+			overflow: visible;
+		}
+
+		&.has-3 {
+			@include bp(tablet) {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+			}
+		}
+
+		.photo-mosaic-item {
+			flex: none;
+			inline-size: 80%;
+			scroll-snap-align: start;
+
+			@include bp(tablet) {
+				inline-size: auto;
+			}
+
+			&.is-large {
+				@include bp(tablet) {
+					grid-column: span 2;
+					grid-row: span 2;
+				}
+
+				.media {
+					@include bp(tablet) {
+						--media-block-size: 100%;
+						block-size: 100%;
+					}
+				}
+			}
+
+			.interactive {
+				position: relative;
+				display: block;
+				inline-size: 100%;
+				block-size: 100%;
+				border-radius: $card-radius;
+
+				> .media {
+					inline-size: 100%;
+				}
+
+				&:focus-visible {
+					outline: $line-strong solid var(--background-white);
+					outline-offset: spacing(xs);
+				}
+
+				.photo-mosaic-open {
+					position: absolute;
+					inset-block-start: spacing(m);
+					inset-inline-end: spacing(m);
+					display: inline-flex;
+					padding: spacing(s);
+					border-radius: $rounded-full;
+					background-color: $overlay;
+					color: var(--background-white);
+					opacity: 0;
+					transition: opacity $speed-fast $ease;
+				}
+
+				.photo-mosaic-more {
+					position: absolute;
+					inset: 0;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					justify-content: center;
+					border-radius: $card-radius;
+					background-color: $overlay;
+					color: var(--background-white);
+				}
+
+				&:hover,
+				&:focus-visible {
+					.media {
+						filter: brightness(0.85);
+					}
+
+					.photo-mosaic-open {
+						opacity: 1;
+					}
+				}
+			}
+		}
+	}
+}
