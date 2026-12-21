@@ -31,27 +31,24 @@ begin
 		position = listed.position,
 		title = listed.part ->> 'title',
 		icon = coalesce((listed.part ->> 'icon')::public.practical_part_icon, stored.icon),
-		facts = listed.part -> 'facts',
-		is_for_staff = (listed.part ->> 'is_for_staff')::boolean
+		facts = listed.part -> 'facts'
 	from jsonb_array_elements(parts) with ordinality as listed (part, position)
 	where stored.id = (listed.part ->> 'id')::bigint
 		and stored.convention_id = target_convention
-		and (stored.position, stored.title, stored.icon, stored.facts, stored.is_for_staff) is distinct from (
+		and (stored.position, stored.title, stored.icon, stored.facts) is distinct from (
 			listed.position::integer,
 			listed.part ->> 'title',
 			coalesce((listed.part ->> 'icon')::public.practical_part_icon, stored.icon),
-			listed.part -> 'facts',
-			(listed.part ->> 'is_for_staff')::boolean
+			listed.part -> 'facts'
 		);
 
-	insert into public.convention_practical_parts (convention_id, position, title, icon, facts, is_for_staff)
+	insert into public.convention_practical_parts (convention_id, position, title, icon, facts)
 	select
 		target_convention,
 		listed.position,
 		listed.part ->> 'title',
 		coalesce((listed.part ->> 'icon')::public.practical_part_icon, 'info'),
-		listed.part -> 'facts',
-		(listed.part ->> 'is_for_staff')::boolean
+		listed.part -> 'facts'
 	from jsonb_array_elements(parts) with ordinality as listed (part, position)
 	where listed.part ->> 'id' is null;
 end;
