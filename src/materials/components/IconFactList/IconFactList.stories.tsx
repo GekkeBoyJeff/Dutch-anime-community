@@ -42,3 +42,16 @@ export default meta;
 type Story = StoryObj<typeof IconFactList>;
 
 export const Default: Story = {};
+
+// In a post's editor, before it is published: a grey box for the date the site fills in.
+export const WithPlaceholder: Story = {
+	args: {
+		items: [
+			{
+				icon: 'calendar',
+				value: 'Geplaatst op',
+				placeholder: 'publicatiedatum',
+			},
+		],
+	},
+};

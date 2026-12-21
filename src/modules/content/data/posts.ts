@@ -110,9 +110,6 @@ export type LoadedPost = {
 	staff: Person[];
 };
 
-// An event as a choice: its name and its days ("Dutch Comic Con winter · 21 – 22 november").
-const formatEventLabel = (name: string, startsAt: string, endsAt: string | null): string => `${name} · ${formatDaysWithMonth(startsAt, endsAt ?? startsAt)}`;
-
 const loadPost = async (postId: number, ownMemberId: number, client: QueryClient): Promise<LoadedPost | null> => {
 	const supabase = getSupabase();
 	const [postResult, partnershipResult, events] = await Promise.all([
@@ -145,11 +142,16 @@ const loadPost = async (postId: number, ownMemberId: number, client: QueryClient
 				liveUntil: partnershipResult.data.live_until,
 			}
 			: null,
-		events: events.map((event) => ({
-			id: event.id,
-			name: event.name,
-			label: formatEventLabel(event.name, event.starts_at, event.ends_at),
-		})),
+		events: events.map((event) => {
+			const days = formatDaysWithMonth(event.starts_at, event.ends_at ?? event.starts_at);
+
+			return {
+				id: event.id,
+				name: event.name,
+				days,
+				label: `${event.name} · ${days}`,
+			};
+		}),
 		author: people.get(authorId),
 		staff,
 	};
@@ -179,10 +181,7 @@ const getSavedFields = (post: Tables<'posts'>): TablesUpdate<'posts'> => ({
 	event_id: post.event_id,
 	is_with_partner: post.is_with_partner,
 	partner_name: post.partner_name,
-	partner_line: post.partner_line,
-	partner_button: post.partner_button,
 	partner_url: post.partner_url,
-	partner_logo_path: post.partner_logo_path,
 	show_figures: post.show_figures,
 	show_photos: post.show_photos,
 	show_thanks: post.show_thanks,
