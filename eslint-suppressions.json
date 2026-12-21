@@ -119,11 +119,6 @@
       "count": 1
     }
   },
-  "src/modules/content/pages/PostPage/PostPage.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
   "src/modules/content/pages/SitePagesPage/SitePagesPage.tsx": {
     "max-lines": {
       "count": 1
