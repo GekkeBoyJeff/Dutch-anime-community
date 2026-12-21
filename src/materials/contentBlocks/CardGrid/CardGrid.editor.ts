@@ -35,7 +35,7 @@ export const cardGridEditor: BlockEditor = {
 			{
 				icon: 'shield',
 				title: 'Veilig',
-				text: 'Acht huisregels, voor iedereen, ook voor het team. Melden kan altijd.',
+				text: 'Dertien huisregels, voor iedereen, ook voor het team. Melden kan altijd.',
 			},
 		],
 	},
@@ -89,7 +89,7 @@ export const cardGridEditor: BlockEditor = {
 							path: 'code',
 							label: 'Code erboven',
 							max: 30,
-							hint: 'Mag leeg. Bijvoorbeeld een command: /kaart.',
+							hint: 'Mag leeg. Bijvoorbeeld een command: !regels.',
 						},
 						{
 							kind: 'link',

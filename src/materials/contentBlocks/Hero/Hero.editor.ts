@@ -11,7 +11,7 @@ export const heroEditor: BlockEditor = {
 	startProps: {
 		label: 'Dutch Anime Community · de grootste van Nederland',
 		title: 'Anime is leuker<br>met z’n allen.',
-		intro: 'Watchparty’s en gamenights op Discord, meetups door het hele land en samen naar de cons. Iedereen is welkom, ook als je nog niemand kent.',
+		intro: 'Gamenights en Weerwolven op Discord, meetups door het hele land en samen naar de cons. Iedereen is welkom, ook als je nog niemand kent.',
 		actions: [
 			{
 				value: 'Word lid',

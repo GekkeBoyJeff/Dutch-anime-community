@@ -12,7 +12,7 @@ export const mediaGridEditor: BlockEditor = {
 		heading: {
 			label: 'Voor cons',
 			title: 'Wat we meenemen.',
-			intro: 'Voor cons, festivals en partners. We doen het als vrijwilligers, dus de afspraken zijn simpel.',
+			intro: 'Voor cons en partners. We doen het als vrijwilligers, dus de afspraken zijn simpel.',
 		},
 		items: [
 			{
@@ -37,14 +37,6 @@ export const mediaGridEditor: BlockEditor = {
 				media: {
 					src: '/media/dcc-2023-collage.webp',
 					alt: 'Foto’s van DAC op Dutch Comic Con 2023',
-				},
-			},
-			{
-				title: 'Een meetup',
-				text: 'Voor festivals: we spreken af op het terrein, de fotobooth loopt mee.',
-				media: {
-					src: '/media/hmia-2024-groep.webp',
-					alt: 'Een groep DAC-leden op een festival',
 				},
 			},
 		],
