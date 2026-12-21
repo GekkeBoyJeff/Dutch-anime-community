@@ -3,7 +3,8 @@
 // Why: the site's image loader (src/lib/getImageUrl.ts) points a browser at the width it needs, so that file must
 // exist. An image uploaded in the dashboard gets its widths at the upload (uploadImage.ts); an image in the repository
 // gets them here. The files go into git, like the image itself.
-// Use: after adding or replacing an image in public/media: npm run images
+// Use: after adding an image to public/media, or replacing one under a new name (public/.htaccess lets a browser keep a
+// picture for a year): npm run images
 
 import { readdir, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
