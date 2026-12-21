@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { buildShareMetadata } from '@/lib/buildShareMetadata';
 import { buildBreadcrumbs, buildGraph } from '@/lib/buildStructuredData';
-import { buildEventPageUrl, buildEventSitePath } from '@/lib/urls/buildEventUrls';
+import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
 import JsonLd from '@/materials/basics/JsonLd/JsonLd';
 import ConnectedEvent from '@/materials/contentBlocks/ConnectedEvent/ConnectedEvent';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
@@ -12,7 +12,7 @@ import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 import { loadPageFrame } from '@/modules/content/data/livePage';
 import { findEventReport, loadPublishedPosts } from '@/modules/content/data/sitePosts';
-import { loadPublishedEvents } from '@/modules/events/data/siteEvents';
+import { loadPublishedEvents, loadPublishedWhoGoes } from '@/modules/events/data/siteEvents';
 import { buildPastEventPage } from '@/modules/events/lib/buildPastEventPage';
 
 // One event, at /events/<slug>: everything you need to decide whether to go, and one button to sign up, or for an event
@@ -23,6 +23,12 @@ import { buildPastEventPage } from '@/modules/events/lib/buildPastEventPage';
 type EventPageProps = {
 	// The [slug] part of the address. Next.js hands a page its address parts as a promise.
 	params: Promise<{ slug: string }>;
+};
+
+// The link back above the event: "← Agenda".
+const AGENDA_LINK = {
+	value: 'Agenda',
+	url: '/agenda/',
 };
 
 // How many coming events "Ook in de agenda" shows.
@@ -85,8 +91,16 @@ const EventPage = async ({ params }: EventPageProps) => {
 	}
 
 	const otherEvents = events.filter((published) => published.isComing && published.slug !== slug).slice(0, MORE_EVENTS_COUNT);
-	// The event for search engines, with the trail its page shows: Agenda › the event.
-	const structuredData = buildGraph([event.structuredData, buildBreadcrumbs(event.page.breadcrumb ?? [])]);
+	// The event for search engines, with the way back its page shows: Agenda › the event.
+	const structuredData = buildGraph([
+		event.structuredData,
+		buildBreadcrumbs([
+			AGENDA_LINK,
+			{ value: event.page.title },
+		]),
+	]);
+	// An event that took place shows who was there, as the build counts it.
+	const whoWent = event.isPast ? (await loadPublishedWhoGoes([slug])).get(slug) : undefined;
 
 	return (
 		<SiteFrame
@@ -95,12 +109,19 @@ const EventPage = async ({ params }: EventPageProps) => {
 		>
 			<JsonLd data={structuredData} />
 			{event.isPast ? (
-				<EventDetail {...buildPastEventPage(event.page, findEventReport(posts, slug))} />
+				<EventDetail
+					{...buildPastEventPage(event.page, findEventReport(posts, slug), whoWent)}
+					back={AGENDA_LINK}
+				/>
 			) : (
 				<ConnectedEvent
-					event={event.page}
-					path={buildEventSitePath(slug)}
-					signUpUrl={buildEventPageUrl(event.id)}
+					event={{
+						...event.page,
+						back: AGENDA_LINK,
+					}}
+					signUp={event.signUp}
+					calendar={event.calendar}
+					calendarProgramme={event.calendarProgramme}
 				/>
 			)}
 
