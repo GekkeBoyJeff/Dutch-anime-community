@@ -118,6 +118,7 @@ type ImageField = {
 	path: string;
 	label: string;
 	altPath?: string;
+	hint?: string;
 };
 
 // A choice field; see BlockField.

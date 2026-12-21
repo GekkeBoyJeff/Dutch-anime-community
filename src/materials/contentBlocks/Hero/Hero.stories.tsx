@@ -1,4 +1,6 @@
-// Storybook stories for the Hero block. Default shows it as a new block starts in the page editor (its startProps).
+// Storybook stories for the Hero block: Default as a new block starts in the page editor (its startProps), the head of
+// Home with key figures; WithoutFigures the head of an info page; WithAction that of "Word lid" with its button; and
+// WithoutPhoto on its colour.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -12,7 +14,7 @@ const meta: Meta<typeof Hero> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'The opening section of the home page: a low banner with a group photo, darker on the left and at the bottom. In the bottom left: a pill with the logo and the name, the title, the intro, two buttons and four key figures. A phone hides the tagline in the pill and shows the shorter button texts.',
+				component: 'The opening section of a page: the photo fills it and the words stand on it at the bottom. With key figures (Home) the words stand in the bottom left under each other and the photo darkens from the left; without them the title is larger, the intro stands beside it and the photo darkens towards the bottom.',
 			},
 		},
 	},
@@ -24,4 +26,44 @@ type Story = StoryObj<typeof Hero>;
 
 export const Default: Story = {
 	args: heroEditor.startProps,
+};
+
+export const WithoutFigures: Story = {
+	args: {
+		label: 'Community',
+		title: 'Zo ziet een week bij DAC eruit.',
+		intro: 'Elke week iets op Discord, een paar keer per maand in het echt. Je kiest zelf wat je doet.',
+		media: {
+			src: '/media/spelletjesmiddag.webp',
+			alt: 'Leden van DAC samen op een meetup',
+		},
+	},
+};
+
+export const WithAction: Story = {
+	args: {
+		label: 'Word lid',
+		title: 'Word lid. Het is gratis.',
+		intro: 'Watchparty’s en gamenights op Discord, meetups door het hele land en samen naar de cons. Je hebt alleen een Discord-account nodig.',
+		actions: [
+			{
+				value: 'Naar de Discord-server',
+				variant: 'primary',
+				url: 'https://discord.gg/example',
+				icon: 'arrow-up-right',
+			},
+		],
+		media: {
+			src: '/media/dac-meetup.webp',
+			alt: 'Leden van DAC op een meetup',
+		},
+	},
+};
+
+export const WithoutPhoto: Story = {
+	args: {
+		label: 'Help mee',
+		title: 'Help mee, als er plek is.',
+		intro: 'DAC draait op vrijwilligers. Soms zoeken we mensen voor de stand, events of de site.',
+	},
 };

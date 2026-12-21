@@ -1,5 +1,5 @@
-// Storybook stories for the PageHeader block: Default is a head with a photo, NextCon the head of "Op de con" with the
-// next con in a card.
+// Storybook stories for the PageHeader block: Default is the head of an info page in words, NextCon the strip with the next
+// con that stands under the head on a photo of "Op de con".
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -13,7 +13,7 @@ const meta: Meta<typeof PageHeader> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'The head of an info page: the word from the menu, a title of one sentence and an intro under it, with the page\'s photo as wide as the grid in the same section, and on Op de con the next con in a card under the photo.',
+				component: 'The head of an info page in words: the word from the menu, a title of one sentence and an intro. On Op de con the next con stands in a card under it; without a title only that card stands there, as a strip under the head on a photo above it.',
 			},
 		},
 	},
@@ -29,16 +29,6 @@ export const Default: Story = {
 
 export const NextCon: Story = {
 	args: {
-		heading: {
-			label: 'Op de con',
-			title: 'Kom langs op de con.',
-			intro: 'Op Dutch Comic Con en Heroes Made in Asia staan we met een stand. Op Abunai! en AnimeCon doen we events in de zaal.',
-		},
-		media: {
-			src: '/media/dcc-2024-groep.webp',
-			alt: 'De DAC-stand op Dutch Comic Con',
-			crop: '50% 0%',
-		},
 		nextCon: {
 			day: '21',
 			month: 'nov',

@@ -13,10 +13,6 @@ export const pageHeaderEditor: BlockEditor = {
 			title: 'Zo ziet een week bij DAC eruit.',
 			intro: 'Elke week iets op Discord, een paar keer per maand in het echt. Je kiest zelf wat je doet.',
 		},
-		media: {
-			src: '/media/spelletjesmiddag.webp',
-			alt: 'Leden van DAC samen op een meetup',
-		},
 	},
 	sections: [
 		{
@@ -34,7 +30,7 @@ export const pageHeaderEditor: BlockEditor = {
 					path: 'heading.title',
 					label: 'Titel',
 					max: 60,
-					hint: 'Eén zin, met een punt.',
+					hint: 'Eén zin, met een punt. Leeg laat alleen de volgende con staan.',
 				},
 				{
 					kind: 'textarea',
@@ -57,33 +53,8 @@ export const pageHeaderEditor: BlockEditor = {
 			],
 		},
 		{
-			title: 'Foto',
-			fields: [
-				{
-					kind: 'image',
-					path: 'media.src',
-					label: 'Foto',
-					altPath: 'media.alt',
-				},
-				{
-					kind: 'textarea',
-					path: 'media.alt',
-					label: 'Beschrijving',
-					max: 120,
-					hint: 'Voor wie de foto niet ziet.',
-				},
-				{
-					kind: 'focus',
-					path: 'media.crop',
-					label: 'Wat in beeld blijft',
-					srcPath: 'media.src',
-					hint: 'Sleep de stip naar wat in beeld moet blijven als de foto wordt bijgesneden.',
-				},
-			],
-		},
-		{
 			title: 'Volgende con',
-			text: 'Leeg: geen con onder de foto.',
+			text: 'Leeg: geen con. Zonder titel staat alleen de con er, als strook onder de kop op een foto erboven.',
 			fields: [
 				{
 					kind: 'text',

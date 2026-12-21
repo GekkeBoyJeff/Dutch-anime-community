@@ -156,6 +156,7 @@ const BlockFieldInput = ({
 		return (
 			<BlockImageField
 				label={isLabelHidden ? undefined : field.label}
+				hint={field.hint}
 				value={getTextValue(value)}
 				disabled={disabled}
 				onChange={handleImageChange}
