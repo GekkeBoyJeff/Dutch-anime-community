@@ -97,6 +97,41 @@ describe('buildEventSignUp', () => {
 		expect(signUp.ticket.action).toBeUndefined();
 	});
 
+	it('links a con that needs its own ticket to its ticket shop', () => {
+		const signUp = buildEventSignUp({
+			...MEETUP,
+			kind: 'con',
+			name: 'Heroes Made in Asia',
+			needsConTicket: true,
+			ticketUrl: 'https://tickets.example/hmia',
+		});
+
+		expect(signUp.ticket.title).toBe('Eigen conticket nodig');
+		expect(signUp.ticket.link).toEqual({
+			value: 'Kaartjes bij Heroes Made in Asia',
+			url: 'https://tickets.example/hmia',
+		});
+		expect(signUp.ticket.action?.value).toBe('Ik ben er ook');
+	});
+
+	it('names the ticket shop of a con without a link, and no shop for a free con', () => {
+		const withoutShop = buildEventSignUp({
+			...MEETUP,
+			kind: 'con',
+			name: 'Dutch Comic Con',
+			needsConTicket: true,
+		});
+		const free = buildEventSignUp({
+			...MEETUP,
+			kind: 'con',
+			name: 'IsekaiCon',
+		});
+
+		expect(withoutShop.ticket.link).toEqual({ value: 'Kaartjes bij Dutch Comic Con' });
+		expect(free.ticket.title).toBe('Gratis');
+		expect(free.ticket.link).toBeUndefined();
+	});
+
 	it('has no sign-up for an online evening', () => {
 		const signUp = buildEventSignUp({
 			...MEETUP,

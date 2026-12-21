@@ -30,8 +30,7 @@
 
 	transition: background-size $speed $ease;
 
-	&:hover:not([aria-disabled='true']),
-	&:focus-visible {
+	@include interactive {
 		background-size: 100% 1px;
 	}
 }

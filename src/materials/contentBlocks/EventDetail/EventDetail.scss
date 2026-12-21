@@ -136,10 +136,14 @@
 									margin-block-start: spacing(s);
 									color: $color-secondary;
 
-									.interactive {
-										color: $color;
+									.link {
+										background: none;
 										text-decoration: underline $line;
 										text-underline-offset: 0.1875rem;
+
+										&:disabled {
+											text-decoration: none;
+										}
 									}
 								}
 							}
@@ -178,10 +182,14 @@
 								}
 							}
 
-							.interactive {
-								color: $color;
+							.link {
+								background: none;
 								text-decoration: underline $line;
 								text-underline-offset: 0.1875rem;
+
+								&:disabled {
+									text-decoration: none;
+								}
 							}
 						}
 
