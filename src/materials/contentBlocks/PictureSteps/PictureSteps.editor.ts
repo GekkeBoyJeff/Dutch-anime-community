@@ -13,7 +13,7 @@ export const pictureStepsEditor: BlockEditor = {
 		heading: {
 			label: 'Zo word je lid',
 			title: 'In vier stappen.',
-			intro: 'Het kost niets en je zit nergens aan vast. Binnen tien minuten doe je mee.',
+			intro: 'Het kost niets en je zit nergens aan vast. Je moet wel 16 of ouder zijn, met een Discord-account van minstens een dag oud.',
 		},
 		items: [
 			{
@@ -31,29 +31,29 @@ export const pictureStepsEditor: BlockEditor = {
 				picture: {
 					step: 'rules',
 					channel: '# regels',
-					rules: ['Wees aardig, ook als grap.', 'Spoilers met een spoilertag.'],
+					rules: ['Wees respectvol.', 'Alles in het goede kanaal.'],
 					agreement: 'Ik heb de regels gelezen',
 					question: 'Kies je rollen',
 					roles: [
 						{
-							name: 'Aankondigingen',
+							name: 'Con News',
 							isPicked: true,
 						},
 						{
-							name: 'Events',
+							name: 'IRL Events',
 							isPicked: true,
 						},
 						{
-							name: 'Anime',
+							name: 'Online Events',
 							isPicked: true,
 						},
 						{
-							name: 'Gaming',
+							name: 'Game avond',
 						},
 					],
 				},
 				title: 'Lees de regels en kies je rollen',
-				text: 'Dat is de verificatie: daarna zie je alle kanalen. Met je rollen kies je ook waar je meldingen van krijgt, zoals aankondigingen en events.',
+				text: 'Kies in #manage-rollen je leeftijdsrol en stuur een bericht in #lobby. Een supporter laat je binnen. Met de andere rollen kies je waar je meldingen van krijgt, zoals Con News en IRL Events.',
 			},
 			{
 				picture: {
