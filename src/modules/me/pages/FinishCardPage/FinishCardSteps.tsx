@@ -22,9 +22,6 @@ import { useFinishCard } from '@/modules/me/hooks/useFinishCard';
 import FinishCardFrame from './FinishCardFrame';
 import NotificationsStep from './NotificationsStep';
 
-// "Het team" on the site, where the card of someone in the team stands.
-const TEAM_URL = '/team/';
-
 type FinishCardStepsProps = {
 	ownCard: OwnCard;
 	details: OwnDetails;
@@ -78,13 +75,6 @@ const FinishCardSteps = ({
 
 	if (!step) {
 		const hasNotifications = device === 'registered';
-		const teamButtons: ButtonProps[] = isInTeam
-			? [{
-				variant: 'outline',
-				value: 'Bekijk Het team',
-				url: TEAM_URL,
-			}]
-			: [];
 
 		return (
 			<FinishCardFrame
@@ -100,7 +90,6 @@ const FinishCardSteps = ({
 						value: 'Naar Start',
 						url: DASHBOARD_URL,
 					},
-					...teamButtons,
 				]}
 			>
 				<Alert

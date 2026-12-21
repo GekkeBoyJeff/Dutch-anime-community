@@ -1,13 +1,34 @@
+$low-screens: (
+	49rem: 0.85,
+	45.5rem: 0.75,
+	43rem: 0.65,
+	40rem: 0.55,
+);
+
+@mixin only-question {
+	.finish-card-body {
+		.card-stage {
+			display: none;
+		}
+
+		.finish-card-sheet {
+			flex: 1;
+		}
+	}
+}
+
 .finish-card {
 	display: flex;
 	flex-direction: column;
-	min-block-size: 100dvh;
+	block-size: 100dvh;
 	overflow: clip;
 	padding-block: max(#{spacing(m)}, env(safe-area-inset-top)) max(#{spacing(s)}, env(safe-area-inset-bottom));
 	padding-inline: max(#{spacing(s)}, env(safe-area-inset-left)) max(#{spacing(s)}, env(safe-area-inset-right));
 	color: $color;
 
 	@include bp(desktop) {
+		block-size: auto;
+		min-block-size: 100dvh;
 		padding: spacing(xl);
 		background-color: $page;
 	}
@@ -54,6 +75,7 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
+		min-block-size: 0;
 
 		@include bp(desktop) {
 			display: grid;
@@ -70,17 +92,26 @@
 				--card-stage-surface: none;
 				--card-stage-light: transparent;
 
+				flex: 1 1 0;
+				justify-content: safe center;
+				min-block-size: 8rem;
 				padding: spacing(xl) spacing(l);
 				overflow: visible;
+
+				@each $height, $zoom in $low-screens {
+					@media (max-height: $height) {
+						--card-stage-zoom: #{$zoom};
+					}
+				}
 			}
 
 			@include bp(desktop) {
 				order: 1;
 				border-radius: 0;
-			}
 
-			@media (max-height: 46rem) {
-				--card-stage-zoom: 0.8;
+				@media (max-height: 46rem) {
+					--card-stage-zoom: 0.8;
+				}
 			}
 		}
 
@@ -88,11 +119,15 @@
 			position: relative;
 			z-index: $z-base;
 			display: flex;
-			flex: 1;
 			flex-direction: column;
+			min-block-size: 0;
 			padding: spacing(xl) spacing(l) spacing(l);
 			border-radius: $rounded-l;
 			background-color: $background;
+
+			@include bp(desktop, true) {
+				box-shadow: $shadow-large;
+			}
 
 			@include bp(desktop) {
 				justify-content: center;
@@ -103,16 +138,32 @@
 			.form {
 				flex: 1;
 				gap: 0;
+				min-block-size: 0;
 
 				@include bp(desktop) {
 					flex: none;
 					max-inline-size: 35rem;
 				}
 
-				> .button {
-					align-self: flex-start;
-					margin-block-end: spacing(xl);
-					background-color: $tag;
+				.finish-card-question {
+					display: flex;
+					flex-direction: column;
+
+					@include bp(desktop, true) {
+						flex: 1 1 auto;
+						min-block-size: 0;
+						margin-inline: calc(-1 * #{spacing(l)});
+						padding: 0 spacing(l) spacing(xl);
+						overflow-y: auto;
+						overscroll-behavior: contain;
+						mask-image: linear-gradient(to top, transparent, $color spacing(xl));
+					}
+
+					> .button {
+						align-self: flex-start;
+						margin-block-end: spacing(xl);
+						background-color: $tag;
+					}
 				}
 
 				.finish-card-position {
@@ -201,12 +252,15 @@
 					flex-direction: column;
 					align-items: center;
 					gap: spacing(m);
-					margin-block-start: auto;
-					padding-block-start: spacing(xl);
+
+					@media (max-height: 30rem) {
+						flex-direction: row;
+					}
 
 					@include bp(desktop) {
 						flex-flow: row wrap;
 						margin-block-start: spacing(m);
+						padding-block-start: spacing(xl);
 					}
 				}
 
@@ -225,9 +279,21 @@
 
 	&:has(.autocomplete [aria-expanded='true']) {
 		@include bp(desktop, true) {
-			.finish-card-body .card-stage {
-				display: none;
+			@include only-question;
+		}
+	}
+
+	&.has-example {
+		@include bp(desktop, true) {
+			@media (max-height: 43rem) {
+				@include only-question;
 			}
+		}
+	}
+
+	@include bp(desktop, true) {
+		@media (max-height: 30rem) {
+			@include only-question;
 		}
 	}
 
