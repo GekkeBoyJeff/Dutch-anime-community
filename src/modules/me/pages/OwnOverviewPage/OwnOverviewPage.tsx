@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import { signOutEverywhere } from '@/data/session';
 import type { OwnMember } from '@/data/viewer';
 import { useDashboard } from '@/hooks/useDashboard';
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
 import { NOTIFICATION_SETTINGS_URL, OWN_DETAILS_URL } from '@/lib/urls/buildOwnUrls';
 import Button from '@/materials/basics/Button/Button';
@@ -35,7 +36,7 @@ import { getMeHeader } from '@/modules/me/lib/getMeHeader';
 import { getStandingTag } from '@/modules/members/lib/getStanding';
 
 // How long someone counts as new: "Lid sinds deze week".
-const NEW_MEMBER_MS = 7 * 24 * 60 * 60 * 1000;
+const NEW_MEMBER_MS = 7 * MILLISECONDS_PER_DAY;
 
 // The header: Jij's own name on the page colour above the page, with under it since when you are a member ("Lid sinds
 // 2024", or "Lid sinds deze week" in your first seven days) before your Discord name, and "Kaart tonen".

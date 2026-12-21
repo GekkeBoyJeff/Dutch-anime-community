@@ -10,6 +10,7 @@ import { getSupabase } from '@/data/supabase';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
+import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/urls/buildConsUrls';
 import { buildEventPageUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/urls/buildEventUrls';
@@ -359,6 +360,6 @@ export const searchResultsQuery = (typed: string, map: ViewerMap) => {
 		staleTime: 0,
 		// Every text typed is an entry of its own: it is forgotten 5 minutes after its results leave the screen, not after
 		// the dashboard's day, so old searches do not pile up in the cache and in its copy on the device.
-		gcTime: 5 * 60 * 1000,
+		gcTime: 5 * MILLISECONDS_PER_MINUTE,
 	});
 };

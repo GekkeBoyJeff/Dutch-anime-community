@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { getDutchDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Popover from '@/materials/components/Popover/Popover';
@@ -49,13 +50,11 @@ const BLOCK_LENGTHS = [
 	},
 ];
 
-const DAY = 24 * 60 * 60 * 1000;
-
 // The time signing up closes unless another is chosen: the last minute of its day.
 const DEFAULT_CLOSING_TIME = '23:59';
 
 // The day before a day, as the database writes a date ("2027-12-10" for "2027-12-11").
-const getDayBefore = (day: string): string => new Date(new Date(`${day}T12:00:00Z`).getTime() - DAY).toISOString().slice(0, 10);
+const getDayBefore = (day: string): string => new Date(new Date(`${day}T12:00:00Z`).getTime() - MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
 
 type DeadlineFieldProps = {
 	// The moment ("2027-12-07T23:59"), or empty for "until the con starts".

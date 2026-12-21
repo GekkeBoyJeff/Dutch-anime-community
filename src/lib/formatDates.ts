@@ -7,13 +7,8 @@
 // "Gisteren 18:02"; formatTimeOfDay(item.starts_at) → "9:40".
 
 import { capitalize } from '@/lib/capitalize';
+import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_HOUR, MILLISECONDS_PER_DAY } from '@/lib/durations';
 const TIME_ZONE = 'Europe/Amsterdam';
-
-const MILLISECONDS_PER_MINUTE = 60 * 1000;
-
-const MILLISECONDS_PER_HOUR = 60 * MILLISECONDS_PER_MINUTE;
-
-const MILLISECONDS_PER_DAY = 24 * MILLISECONDS_PER_HOUR;
 
 // Before this time it is still the night of the day before: a con day that closes at 1:00 closes on its own day, and a
 // part of its programme at 0:30 belongs to it. The database has the same rule (the check con_edition_days_check).

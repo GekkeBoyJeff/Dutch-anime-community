@@ -83,6 +83,9 @@ export const removeImage = async (bucket: ImageBucket, path: string): Promise<vo
 	await getSupabase().storage.from(bucket).remove(getImagePaths(path));
 };
 
+// A receipt is a picture or a pdf of at most 10 MB, as the receipts bucket allows.
+export const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
+
 // Uploads a receipt or an invoice into a folder of the private bucket receipts and returns its path. A photo is made
 // smaller first, still large enough to read the small print; a PDF goes up as it is. It has no widths: the bucket is
 // private, and the dashboard opens a receipt through a signed link.

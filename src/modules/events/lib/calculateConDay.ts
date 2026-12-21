@@ -5,11 +5,8 @@
 // roster, Start and the scanner all have to count that night with the day before it.
 // Use: const { opensAt, closesAt } = getConDayHours(day); const day = findConDayOn(edition.days, new Date());
 
+import { MILLISECONDS_PER_MINUTE, MINUTES_PER_DAY } from '@/lib/durations';
 import { NIGHT_ENDS_AT, parseDutchDateTime } from '@/lib/formatDates';
-
-const MINUTES_PER_DAY = 24 * 60;
-
-const MILLISECONDS_PER_MINUTE = 60 * 1000;
 
 // A day of a con with its opening hours: the date as the database writes it ("2026-11-21") and times of day ("10:00").
 export type ConDayTimes = {

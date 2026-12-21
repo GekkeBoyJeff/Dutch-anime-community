@@ -14,6 +14,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { DashboardModule } from '@/lib/dashboardModules';
 import { filterModulesByKeys, getModuleAccess, hasEditAccess, isClosedToViewer } from '@/lib/dashboardModules';
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { countDaysBetween, formatDate, formatDateTitle } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/getFirstName';
@@ -52,8 +53,6 @@ import type { StartFrame } from '@/modules/start/data/start';
 import { useStartFrame } from '@/modules/start/data/start';
 import type { MembersWish } from '@/modules/surveys/data/surveys';
 
-const DAY = 24 * 60 * 60 * 1000;
-
 // How many days ahead a con makes a week busy for the yakuza.
 const QUIET_WEEK_DAYS = 7;
 
@@ -80,7 +79,7 @@ const findFirstShift = (editions: LoadedConEdition[], now: Date): UpcomingShift 
 
 // Whether the yakuza have a quiet week: no shift of their own to come and no con in the coming seven days.
 const hasNothingThisWeek = (events: LoadedEvent[], upcoming: UpcomingShift | undefined, now: Date): boolean => {
-	const weekEnd = now.getTime() + QUIET_WEEK_DAYS * DAY;
+	const weekEnd = now.getTime() + QUIET_WEEK_DAYS * MILLISECONDS_PER_DAY;
 	const hasConThisWeek = events.some((loaded) => loaded.event.kind === 'con' && loaded.startsAt.getTime() < weekEnd);
 
 	return !upcoming && !hasConThisWeek;

@@ -5,14 +5,12 @@
 import type { CSSProperties } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-
-const MINUTE = 60 * 1000;
-const HOUR = 60 * MINUTE;
 
 // How an item looks: plain, yours (dark), over (faded), new (green), people were asked for it (yellow), someone who
 // asked to leave (purple), an open place (a dashed red edge), a place that may stay empty (a dashed grey edge) or full (faded, nothing to tick).
@@ -102,8 +100,8 @@ export type DayCalendarProps = {
 
 // Where something stands on the day: its start and its length in minutes from the top, and its lane.
 const buildPlace = (startsAt: Date, top: Date, endsAt?: Date, lane = 0): CSSProperties => ({
-	'--day-calendar-start': (startsAt.getTime() - top.getTime()) / MINUTE,
-	'--day-calendar-length': endsAt ? (endsAt.getTime() - startsAt.getTime()) / MINUTE : 0,
+	'--day-calendar-start': (startsAt.getTime() - top.getTime()) / MILLISECONDS_PER_MINUTE,
+	'--day-calendar-length': endsAt ? (endsAt.getTime() - startsAt.getTime()) / MILLISECONDS_PER_MINUTE : 0,
 	'--day-calendar-lane': lane,
 } as CSSProperties);
 
@@ -111,7 +109,7 @@ const buildPlace = (startsAt: Date, top: Date, endsAt?: Date, lane = 0): CSSProp
 const listHours = (startsAt: Date, endsAt: Date): Date[] => {
 	const hours: Date[] = [];
 
-	for (let time = Math.floor(startsAt.getTime() / HOUR) * HOUR + HOUR; time <= endsAt.getTime(); time += HOUR) {
+	for (let time = Math.floor(startsAt.getTime() / MILLISECONDS_PER_HOUR) * MILLISECONDS_PER_HOUR + MILLISECONDS_PER_HOUR; time <= endsAt.getTime(); time += MILLISECONDS_PER_HOUR) {
 		hours.push(new Date(time));
 	}
 
@@ -203,7 +201,7 @@ const DayCalendarEntry = ({
 			className={entryClass}
 			style={{
 				...buildPlace(item.startsAt, top, item.endsAt, lane),
-				'--day-calendar-wait': item.presentFrom ? (item.presentFrom.getTime() - item.startsAt.getTime()) / MINUTE : undefined,
+				'--day-calendar-wait': item.presentFrom ? (item.presentFrom.getTime() - item.startsAt.getTime()) / MILLISECONDS_PER_MINUTE : undefined,
 			} as CSSProperties}
 		>
 			{item.onClick && (
@@ -308,7 +306,7 @@ const DayCalendar = ({
 			</div>
 			<div
 				className="day-calendar-body"
-				style={{ '--day-calendar-minutes': (endsAt.getTime() - startsAt.getTime()) / MINUTE } as CSSProperties}
+				style={{ '--day-calendar-minutes': (endsAt.getTime() - startsAt.getTime()) / MILLISECONDS_PER_MINUTE } as CSSProperties}
 			>
 				<div
 					className="day-calendar-gutter"

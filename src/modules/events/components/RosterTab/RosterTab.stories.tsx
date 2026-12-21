@@ -7,13 +7,12 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import type { ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { CON_TODAY, OWN_SHIFT, STAY_ASK } from '@/modules/start/components/ConDay/ConDay.stories';
 
 import RosterTab from './RosterTab';
-
-const HOUR = 60 * 60 * 1000;
 
 // Third Member's request to get out of the last block of the day, which starts when the viewer's shift ends, as
 // roster_withdrawals gives it.
@@ -21,16 +20,16 @@ export const ROSTER_REQUEST: ConEditionWithdrawal = {
 	id: 71,
 	staff_id: 13,
 	starts_at: OWN_SHIFT.endsAt.toISOString(),
-	ends_at: new Date(OWN_SHIFT.endsAt.getTime() + 2 * HOUR).toISOString(),
+	ends_at: new Date(OWN_SHIFT.endsAt.getTime() + 2 * MILLISECONDS_PER_HOUR).toISOString(),
 	reason: 'Mijn trein rijdt die middag niet.',
 	answer: null,
 	status: 'open',
-	created_at: new Date(Date.now() - 2 * HOUR).toISOString(),
+	created_at: new Date(Date.now() - 2 * MILLISECONDS_PER_HOUR).toISOString(),
 	decided_at: null,
 	decided_by: null,
 };
 
-const DAY = 24 * HOUR;
+const DAY = 24 * MILLISECONDS_PER_HOUR;
 
 // Someone on the staff without an account.
 const STAND_FRIEND: ConEditionStaff = {
@@ -53,8 +52,8 @@ const buildComingDay = (id: number, daysAhead: number, staffIds: number[][]): Co
 		blocks: staffIds.map((ids, index) => ({
 			id: id * 10 + index,
 			dayId: id,
-			startsAt: new Date(firstStart + index * 2 * HOUR),
-			endsAt: new Date(firstStart + (index + 1) * 2 * HOUR),
+			startsAt: new Date(firstStart + index * 2 * MILLISECONDS_PER_HOUR),
+			endsAt: new Date(firstStart + (index + 1) * 2 * MILLISECONDS_PER_HOUR),
 			staffIds: ids,
 			hasStarted: false,
 			isOver: false,

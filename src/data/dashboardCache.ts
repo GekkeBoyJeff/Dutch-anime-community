@@ -10,10 +10,11 @@ import { createStore, del, get, set } from 'idb-keyval';
 
 import { getSession } from '@/data/session';
 import { viewerQuery } from '@/data/viewer';
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 
 // How long the copy lasts: an older one is thrown away instead of shown. The dashboard's cache keeps data no page shows
 // as long, so a page restored from the copy is still there when it is opened (createQueryClient).
-export const KEPT_FOR = 24 * 60 * 60 * 1000;
+export const KEPT_FOR = MILLISECONDS_PER_DAY;
 
 // A database of its own in IndexedDB, so forgetting the copy touches nothing else. It opens on the first read or write,
 // in the browser; the build never reaches it.

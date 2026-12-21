@@ -10,6 +10,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { DEALT_CON, OPEN_CON, ROSTER_REQUEST } from '@/modules/events/components/RosterTab/RosterTab.stories';
 import type { ConEditionDay, ConEditionWithdrawal, LoadedConEdition } from '@/modules/events/data/conEdition';
@@ -18,8 +19,7 @@ import { CON_TODAY, TODAY_DAY } from '@/modules/start/components/ConDay/ConDay.s
 
 import OwnBlocksPage from './OwnBlocksPage';
 
-const HOUR = 60 * 60 * 1000;
-const DAY = 24 * HOUR;
+const DAY = 24 * MILLISECONDS_PER_HOUR;
 const NOW = Date.now();
 
 // The con's day two weeks from now, as the database writes a day ("2026-12-25").
@@ -38,8 +38,8 @@ const COMING_DAY: ConEditionDay = {
 	closesAt: '16:00',
 	blocks: TODAY_DAY.blocks.map((block, index) => ({
 		...block,
-		startsAt: new Date(FIRST_BLOCK_START + index * 2 * HOUR),
-		endsAt: new Date(FIRST_BLOCK_START + (index + 1) * 2 * HOUR),
+		startsAt: new Date(FIRST_BLOCK_START + index * 2 * MILLISECONDS_PER_HOUR),
+		endsAt: new Date(FIRST_BLOCK_START + (index + 1) * 2 * MILLISECONDS_PER_HOUR),
 		hasStarted: false,
 		isOver: false,
 	})),

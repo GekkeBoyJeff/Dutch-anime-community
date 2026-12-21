@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
+import { MAX_RECEIPT_BYTES } from '@/data/uploadImage';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatFileSize } from '@/lib/formatFileSize';
@@ -32,9 +33,6 @@ import { GENERAL } from '@/modules/money/lib/getCostGroup';
 // Where the camera for the receipt stands: open over the page, closed (the upload shows, with "Foto maken"), or
 // unavailable (it did not start: no camera, no permission, or a browser without camera access; only the upload).
 type CameraState = 'open' | 'closed' | 'unavailable';
-
-// A receipt is a photo or a pdf of at most 10 MB, as the receipts bucket allows.
-const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
 
 // An IBAN without spaces: two letters, two digits, then 11 to 30 letters or digits ("NL91ABNA0417164300"). The
 // database checks the same.

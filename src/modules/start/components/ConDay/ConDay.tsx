@@ -6,6 +6,7 @@
 
 import { useState } from 'react';
 
+import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { countDaysBetween, formatDate, formatDateTitle } from '@/lib/formatDates';
 import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -31,10 +32,8 @@ import ShiftCard from '@/modules/start/components/ShiftCard/ShiftCard';
 import ShiftStatus from '@/modules/start/components/ShiftStatus/ShiftStatus';
 import type { Tables } from '@/types/database.types';
 
-const MINUTE = 60 * 1000;
-
 // The whole minutes from one moment to the next, rounded up, and never below 0.
-const countMinutesBetween = (from: Date, to: Date): number => Math.max(Math.ceil((to.getTime() - from.getTime()) / MINUTE), 0);
+const countMinutesBetween = (from: Date, to: Date): number => Math.max(Math.ceil((to.getTime() - from.getTime()) / MILLISECONDS_PER_MINUTE), 0);
 
 // A number of minutes in words: "2 uur 55", "29 minuten", "3 uur".
 const formatDuration = (minutes: number): string => {

@@ -8,15 +8,14 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { VISITOR_SEARCH_ANSWERS } from '@/modules/events/components/ScanVisitorDialog/ScanVisitorDialog.stories';
 
 import BadgeScanPage from './BadgeScanPage';
 
-const DAY = 24 * 60 * 60 * 1000;
-
 const TODAY = getDutchDay(new Date());
-const YESTERDAY = getDutchDay(new Date(Date.now() - DAY));
+const YESTERDAY = getDutchDay(new Date(Date.now() - MILLISECONDS_PER_DAY));
 
 // The moment of a time on a day, Dutch time, as the database gives it.
 const buildScannedAt = (day: string, time: string): string => parseDutchDateTime(`${day}T${time}`).toISOString();
