@@ -15,11 +15,11 @@ export const COST_CATEGORIES: Record<CostCategory, { label: string; color: Categ
 	},
 	material: {
 		label: 'Materiaal',
-		color: 'gold',
+		color: 'yellow',
 	},
 	stand_rent: {
 		label: 'Standhuur',
-		color: 'plum',
+		color: 'purple',
 	},
 	travel: {
 		label: 'Reizen',

@@ -62,7 +62,7 @@
 			position: absolute;
 			inline-size: 2.5rem;
 			aspect-ratio: 1;
-			border: 0.1875rem solid $status-warning-dot;
+			border: 0.1875rem solid $tint-yellow-text;
 			transition:
 				border-color $speed-fast $ease,
 				transform $speed $ease,
@@ -208,11 +208,11 @@
 	}
 
 	&.is-good .viewfinder-frame .viewfinder-corner {
-		border-color: $status-success-dot;
+		border-color: $tint-green-text;
 	}
 
 	&.is-red .viewfinder-frame .viewfinder-corner {
-		border-color: $status-error-dot;
+		border-color: $tint-red-text;
 	}
 
 	&.is-off {

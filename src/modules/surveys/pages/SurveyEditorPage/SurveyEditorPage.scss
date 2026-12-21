@@ -39,7 +39,7 @@
 			box-shadow: $card-shadow;
 
 			.icon-mark {
-				--icon-mark-background: #{$page};
+				--icon-mark-background: var(--secondary);
 			}
 
 			.survey-editor-begin-text {

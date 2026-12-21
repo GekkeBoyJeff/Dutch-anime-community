@@ -4,18 +4,13 @@
 @forward "breakpoints";
 @use "breakpoints" as *;
 
-$page: var(--page);
 $discord: var(--discord);
 $discord-hover: var(--discord-hover);
 $discord-shadow: var(--discord-shadow);
-$on-discord: var(--on-discord);
-$on-danger: var(--on-danger);
 
 $glass: var(--glass);
 $glass-hover: var(--glass-hover);
-$on-glass: var(--on-glass);
 $glass-dark: var(--glass-dark);
-$on-photo: var(--on-photo);
 $photo-fill: var(--photo-fill);
 $photo-fill-hover: var(--photo-fill-hover);
 $photo-outline: var(--photo-outline);
@@ -31,9 +26,6 @@ $metal-opal: var(--metal-opal);
 $metal-opal-ring: var(--metal-opal-ring);
 $metal-opal-text-on-light: var(--metal-opal-text-on-light);
 $metal-opal-text-on-dark: var(--metal-opal-text-on-dark);
-$ranks: member, stand-staff, event-manager, trial-yakuza, yakuza, head-yakuza, oyabun;
-$light-ranks: member, stand-staff, event-manager, trial-yakuza;
-$metal-ranks: yakuza, head-yakuza, oyabun;
 $tint-green: var(--tint-green);
 $tint-green-text: var(--tint-green-text);
 $tint-purple: var(--tint-purple);
@@ -44,33 +36,22 @@ $tint-blue: var(--tint-blue);
 $tint-blue-text: var(--tint-blue-text);
 $tint-yellow: var(--tint-yellow);
 $tint-yellow-text: var(--tint-yellow-text);
-$tint-plum: var(--tint-plum);
-$tint-plum-text: var(--tint-plum-text);
-$tint-teal: var(--tint-teal);
-$tint-teal-text: var(--tint-teal-text);
 $tint-red: var(--tint-red);
 $tint-red-text: var(--tint-red-text);
-$on-tint: var(--on-tint);
 $tints: 'plum', 'purple', 'blue', 'teal', 'green', 'yellow', 'orange', 'red';
-$status-success: var(--status-success);
-$status-success-text: var(--status-success-text);
-$status-success-dot: var(--status-success-dot);
-$status-warning: var(--status-warning);
-$status-warning-text: var(--status-warning-text);
-$splash-background: var(--splash-background);
-$status-warning-dot: var(--status-warning-dot);
-$status-error: var(--status-error);
-$status-error-text: var(--status-error-text);
-$status-error-dot: var(--status-error-dot);
-$status-error-border: var(--status-error-border);
 $overlay: var(--overlay);
+$splash-background: var(--splash-background);
 
-$chart-plum: var(--chart-plum);
-$chart-gold: var(--chart-gold);
-$chart-red: var(--chart-red);
-$chart-green: var(--chart-green);
-
-$categories: 'plum', 'blue', 'gold', 'teal', 'pink', 'green', 'grey', 'light-grey';
+$categories: (
+	purple: var(--tint-purple-text),
+	blue: var(--tint-blue-text),
+	yellow: var(--tint-yellow-text),
+	teal: var(--tint-teal-text),
+	pink: var(--pink),
+	green: var(--tint-green-text),
+	grey: var(--color-secondary-on-light),
+	light-grey: var(--color-tertiary-on-dark),
+);
 
 $background: var(--background);
 $color: var(--color);

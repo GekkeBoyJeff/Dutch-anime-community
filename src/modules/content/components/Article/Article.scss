@@ -22,8 +22,8 @@
 			border-block-end: $line solid $border-strong;
 
 			.article-paid {
-				background-color: $status-warning;
-				color: $status-warning-text;
+				background-color: $tint-yellow;
+				color: $tint-yellow-text;
 			}
 
 			.content {

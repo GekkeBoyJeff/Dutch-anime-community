@@ -245,16 +245,16 @@
 									font-weight: $weight-semibold;
 
 									&.is-sent {
-										color: $status-success-text;
+										color: $tint-green-text;
 									}
 
 									&.is-delayed {
-										color: $status-warning-text;
+										color: $tint-yellow-text;
 									}
 
 									&.is-failed,
 									&.is-undelivered {
-										color: $status-error-text;
+										color: $tint-red-text;
 									}
 								}
 
@@ -293,19 +293,19 @@
 							}
 
 							&.is-delayed {
-								background-color: $status-warning;
+								background-color: $tint-yellow;
 
 								.message-conversation-reason {
-									color: $status-warning-text;
+									color: $tint-yellow-text;
 								}
 							}
 
 							&.is-failed,
 							&.is-undelivered {
-								background-color: $status-error;
+								background-color: $tint-red;
 
 								.message-conversation-reason {
-									color: $status-error-text;
+									color: $tint-red-text;
 								}
 							}
 						}

@@ -6,9 +6,8 @@
 // typed in.
 // As `plain` it is a line of text typed in place, such as the name of a page or the title of a question: no box and no
 // line until the pointer is on it or it has the focus, so it reads as the text it holds.
-// A consumer can hide the browser's own picker button of a date or time field with --text-input-picker-display: none;
-// not set, the browser shows it as it always does. It can set the side the text stands on with --text-input-align
-// (end, for a word at the right end of a scale); not set, the text starts at the start.
+// A consumer can set the side the text stands on with --text-input-align (end, for a word at the right end of a scale);
+// not set, the text starts at the start.
 
 // 'use client' makes this component also run in the browser: Base UI's input reads the Field around it through React
 // context, which Next.js allows only there.

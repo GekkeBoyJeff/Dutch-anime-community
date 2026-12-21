@@ -84,11 +84,11 @@
 				}
 
 				.page-diff-was {
-					color: $status-error-text;
+					color: $tint-red-text;
 				}
 
 				.page-diff-now {
-					color: $status-success-text;
+					color: $tint-green-text;
 
 					.page-diff-new-value {
 						text-decoration: none;

@@ -31,13 +31,13 @@
 			white-space: nowrap;
 
 			&.is-good {
-				background-color: $status-success;
-				color: $status-success-text;
+				background-color: $tint-green;
+				color: $tint-green-text;
 			}
 
 			&.is-bad {
-				background-color: $status-error;
-				color: $status-error-text;
+				background-color: $tint-red;
+				color: $tint-red-text;
 			}
 		}
 	}

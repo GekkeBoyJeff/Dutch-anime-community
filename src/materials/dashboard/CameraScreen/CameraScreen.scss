@@ -9,7 +9,7 @@
 
 	@include bp(desktop) {
 		padding: spacing(m);
-		background-color: $page;
+		background-color: var(--secondary);
 		background-image: none;
 	}
 

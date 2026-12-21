@@ -1,6 +1,5 @@
 // Chip is one person or thing in a row of them, such as who stands on a block of the roster, the addresses a mail goes to
 // or the filters a list has: a face, an icon or a number, its name, and a cross that takes it out. A row of them wraps.
-// A consumer without room for what stands after the name hides it with --chip-sub-display (not set, inline).
 
 import type { ComponentPropsWithRef } from 'react';
 

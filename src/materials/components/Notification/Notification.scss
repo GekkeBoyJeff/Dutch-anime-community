@@ -43,7 +43,7 @@
 		.icon {
 			flex: none;
 			font-size: spacing(l);
-			color: $status-success-dot;
+			color: $tint-green-text;
 		}
 
 		.notification-title {
@@ -73,7 +73,7 @@
 
 		&.is-error {
 			.icon {
-				color: $status-error-dot;
+				color: $tint-red-text;
 			}
 		}
 

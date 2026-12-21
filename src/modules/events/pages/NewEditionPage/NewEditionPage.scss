@@ -75,12 +75,12 @@
 					&.is-missing {
 						.new-edition-step-button {
 							.new-edition-step-mark {
-								background-color: $status-error;
-								color: $status-error-text;
+								background-color: $tint-red;
+								color: $tint-red-text;
 							}
 
 							.new-edition-step-text .new-edition-step-sub {
-								color: $status-error-text;
+								color: $tint-red-text;
 							}
 						}
 					}

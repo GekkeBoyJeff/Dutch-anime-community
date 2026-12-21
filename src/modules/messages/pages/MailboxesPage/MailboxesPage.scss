@@ -54,14 +54,14 @@
 						}
 
 						&.is-good::before {
-							background-color: $status-success-dot;
+							background-color: $tint-green-text;
 						}
 
 						&.is-failed {
-							color: $status-error-text;
+							color: $tint-red-text;
 
 							&::before {
-								background-color: $status-error-dot;
+								background-color: $tint-red-text;
 							}
 						}
 					}

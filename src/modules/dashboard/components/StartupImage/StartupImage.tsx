@@ -17,15 +17,15 @@ export type StartupImageProps = {
 	logoUrl: string;
 };
 
-// theme.scss: --splash-background, --tint-yellow, --rank-stand-staff-stage-light, --control, --metal-gold-text-on-light,
-// --color-on-light and the large shadow of --shadow-xlarge.
+// theme.scss: --splash-background, --tint-yellow, --control, --metal-gold-text-on-light, --color-on-light and the large
+// shadow of --shadow-xlarge; SplashStage.scss: the white glow behind Amelia.
 const BACKGROUND = 'radial-gradient(75% 52% at 50% 44%, #fff9ea 0%, #faf0d2 52%, #f4e4bd 100%)';
 const BUTTER = '#faf0d2';
-const LIGHT = 'rgba(255, 253, 240, 0.95)';
+const LIGHT = 'rgba(255, 255, 255, 0.95)';
 const WHITE = '#ffffff';
 const GOLD = '#8a6410';
 const INK = '#1f1620';
-const SHADOW = 'rgba(20, 12, 20, 0.45)';
+const SHADOW = 'rgba(31, 22, 32, 0.45)';
 
 // The sizes of SplashStage.scss and SplashScreen.scss, in CSS pixels.
 const CIRCLE = 220;
@@ -90,7 +90,7 @@ const StartupImage = ({
 					top: centerY - (GLOW * density) / 2,
 					width: GLOW * density,
 					height: GLOW * density,
-					background: `radial-gradient(circle, ${LIGHT}, rgba(255, 253, 240, 0) 70%)`,
+					background: `radial-gradient(circle, ${LIGHT}, rgba(255, 255, 255, 0) 70%)`,
 				}}
 			/>
 			<svg

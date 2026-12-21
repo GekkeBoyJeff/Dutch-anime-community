@@ -1,3 +1,5 @@
+@use 'memberCardRanks' as *;
+
 @use "sass:list";
 @use "sass:map";
 
@@ -488,15 +490,15 @@
 
 	@each $rank in $ranks {
 		&.is-#{$rank} {
-			--member-card-edge: var(--rank-#{$rank}-edge);
+			--member-card-edge: #{rank-colour($rank, edge)};
 
 			.member-card-body {
 				.member-card-turn {
 					.member-card-face {
-						--member-card-surface: var(--rank-#{$rank}-surface);
-						--member-card-frame-color: var(--rank-#{$rank}-frame);
-						--member-card-ring: var(--rank-#{$rank}-ring);
-						--member-card-dot: var(--rank-#{$rank}-accent);
+						--member-card-surface: #{rank-colour($rank, surface)};
+						--member-card-frame-color: #{rank-colour($rank, frame)};
+						--member-card-ring: #{rank-colour($rank, ring)};
+						--member-card-dot: #{rank-colour($rank, accent)};
 					}
 				}
 			}

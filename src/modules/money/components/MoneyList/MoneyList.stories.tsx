@@ -94,7 +94,7 @@ export const Income: Story = {
 				sub: 'Dutch Comic Con winter',
 				category: {
 					value: 'Sponsor',
-					color: 'plum',
+					color: 'purple',
 				},
 				amountCents: 25000,
 			},

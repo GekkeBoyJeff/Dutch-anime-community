@@ -34,13 +34,13 @@
 					background: $border;
 
 					&.is-counted {
-						background: $status-warning-dot;
+						background: $tint-yellow-text;
 					}
 				}
 
 				&.is-red {
 					.warn-status-step.is-counted {
-						background: $status-error-dot;
+						background: $tint-red-text;
 					}
 				}
 			}

@@ -125,10 +125,10 @@
 	}
 
 	&.is-danger {
-		color: $status-error-text;
+		color: $tint-red-text;
 
 		> .icon {
-			color: $status-error-text;
+			color: $tint-red-text;
 		}
 	}
 
@@ -147,7 +147,7 @@
 	}
 
 	&.is-new {
-		background-color: $status-success;
+		background-color: $tint-green;
 
 		&::before,
 		& + .list-item::before {
