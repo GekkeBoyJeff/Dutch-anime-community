@@ -1,6 +1,7 @@
 // Storybook stories for ConventionPracticalEditor: "Informatie" of a convention while it is changed, with its address
-// and two parts as rows (Default), the same on a phone (Phone), and "Opslaan" with a part that has no name
-// (WithoutTitle).
+// and two parts as rows (Default), the same on a phone (Phone), "Opslaan" with a part that has no name (WithoutTitle),
+// and the form of one edition, with a part of the convention as it is, one hidden, one changed and one of its own
+// (Edition).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
@@ -106,5 +107,109 @@ export const WithoutTitle: Story = {
 		await userEvent.click(canvas.getByRole('button', { name: 'Opslaan' }));
 		await expect(canvas.getByText('Geef dit onderdeel een naam, of haal het weg met ⋯.')).toBeVisible();
 		await expect(args.onSave).not.toHaveBeenCalled();
+	},
+};
+
+// The form of one edition: no row "Waar", "Annuleren" and "Opslaan" in the bar at every width, and per part of the
+// convention "Tonen": "Staff en polsbandjes" as the convention has it, "Afspraken" hidden, "Parkeren en ov" changed for
+// the edition; then "Cosplaywedstrijd", the edition's own.
+export const Edition: Story = {
+	args: {
+		place: undefined,
+		editionName: 'Dutch Comic Con Zomer 2027',
+		value: {
+			address: '',
+			parts: [
+				{
+					key: 'convention-1',
+					title: 'Staff en polsbandjes',
+					icon: 'door',
+					facts: [
+						{
+							label: 'Ingang',
+							value: 'Hal 7, ingang voor standhouders aan de noordkant',
+						},
+					],
+					conventionPart: {
+						id: 1,
+						key: '1',
+						title: 'Staff en polsbandjes',
+						icon: 'door',
+						facts: [
+							{
+								label: 'Ingang',
+								value: 'Hal 7, ingang voor standhouders aan de noordkant',
+							},
+						],
+						updatedAt: '2026-12-04T10:00:00Z',
+					},
+					isHidden: false,
+					isChanged: false,
+				},
+				{
+					key: 'convention-2',
+					title: 'Afspraken',
+					icon: 'gem',
+					facts: [
+						{
+							label: 'Stand',
+							value: 'Halve prijs, in ruil voor twee panels op zaterdag',
+						},
+					],
+					conventionPart: {
+						id: 2,
+						key: '2',
+						title: 'Afspraken',
+						icon: 'gem',
+						facts: [
+							{
+								label: 'Stand',
+								value: 'Halve prijs, in ruil voor twee panels op zaterdag',
+							},
+						],
+						updatedAt: '2026-12-04T10:00:00Z',
+					},
+					isHidden: true,
+					isChanged: false,
+				},
+				{
+					key: 'convention-3',
+					title: 'Parkeren en ov',
+					icon: 'car',
+					facts: [
+						{
+							label: 'Auto',
+							value: 'Dit jaar P3; P1 is dicht',
+						},
+					],
+					conventionPart: {
+						id: 3,
+						key: '3',
+						title: 'Parkeren en ov',
+						icon: 'car',
+						facts: [
+							{
+								label: 'Auto',
+								value: 'P1 Jaarbeurs; parkeerkaart nodig',
+							},
+						],
+						updatedAt: '2026-12-04T10:00:00Z',
+					},
+					isHidden: false,
+					isChanged: true,
+				},
+				{
+					key: 'edition-1',
+					title: 'Cosplaywedstrijd',
+					icon: 'info',
+					facts: [
+						{
+							label: '',
+							value: 'Zaterdag om 14:00 op het hoofdpodium',
+						},
+					],
+				},
+			],
+		},
 	},
 };

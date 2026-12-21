@@ -1,11 +1,13 @@
-// Storybook stories for ConPractical: "Informatie" of a con that is an edition of Dutch Comic Con, as its staff reads it
-// without Cons, with every part, the edition's files for the staff and who to ask (Default); as an event manager with
-// edit access to Cons reads it, with "Aanpassen in Cons" (WithCons); a convention without any part (Empty); and the tab
-// when loading fails (Failed). Mock Service Worker answers the convention, its parts, the edition's documents and the
-// names of who keeps the contact and who changed a part last.
+// Storybook stories for ConPractical: "Informatie" of a con that is an edition of Dutch Comic Con, which hides one part
+// of the convention, changes another and has one of its own, as its staff reads it with the edition's files and who to
+// ask (Default); as an event manager with edit access to Cons reads it, with "Informatie aanpassen voor deze editie" and
+// "Aanpassen in Cons" (WithCons); the edition's form (EditionForm); a convention without any part (Empty); and the tab
+// when loading fails (Failed). Mock Service Worker answers the convention, its parts, the edition's own, its documents
+// and the names of who keeps the contact and who changed a part last.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
+import { expect } from 'storybook/test';
 
 import { CONS_PEOPLE, CONVENTIONS } from '@/modules/cons/pages/ConsPage/ConsPage.stories';
 import { DOCUMENTS, PRACTICAL_PARTS } from '@/modules/cons/pages/ConventionPage/ConventionPage.stories';
@@ -31,9 +33,55 @@ const SHARED_ANSWERS = [
 	http.post('*/rest/v1/rpc/cons_people', () => HttpResponse.json(CONS_PEOPLE)),
 ];
 
-// What the tab asks as Cons sees it: every part of Informatie. EventPage answers its con's "Informatie" with these.
+// What this edition holds of its own: "Afspraken" hidden, "Parkeren en ov" changed for it, and a part of its own.
+const EDITION_PARTS = [
+	{
+		id: 21,
+		convention_part_id: 3,
+		is_hidden: true,
+		title: null,
+		icon: null,
+		facts: null,
+		updated_at: '2026-12-05T10:00:00Z',
+		updated_by: 2,
+	},
+	{
+		id: 22,
+		convention_part_id: 2,
+		is_hidden: false,
+		title: 'Parkeren en ov',
+		icon: 'car',
+		facts: [
+			{
+				label: 'Auto',
+				value: 'Dit jaar P3; P1 is dicht',
+			},
+		],
+		updated_at: '2026-12-05T10:00:00Z',
+		updated_by: 2,
+	},
+	{
+		id: 23,
+		convention_part_id: null,
+		is_hidden: false,
+		title: 'Cosplaywedstrijd',
+		icon: 'info',
+		facts: [
+			{
+				label: '',
+				value: 'Zaterdag om 14:00 op het hoofdpodium; de stand helpt met omkleden',
+			},
+		],
+		updated_at: '2026-12-05T10:00:00Z',
+		updated_by: 2,
+	},
+];
+
+// What the tab asks: every part of Informatie and what the edition holds of its own. EventPage answers its con's
+// "Informatie" with these.
 export const EDITION_PRACTICAL_ANSWERS = [
 	http.get('*/rest/v1/convention_practical_parts', () => HttpResponse.json(PRACTICAL_PARTS)),
+	http.get('*/rest/v1/edition_practical_parts', () => HttpResponse.json(EDITION_PARTS)),
 	...SHARED_ANSWERS,
 ];
 
@@ -48,7 +96,7 @@ const meta: Meta<typeof ConPractical> = {
 		msw: EDITION_PRACTICAL_ANSWERS,
 		docs: {
 			description: {
-				component: '"Informatie" of a con under Evenementen: its convention\'s Informatie, which the staff of every edition reads whole, with when it was changed last, then the edition\'s files for the staff and who at DAC to ask about the con, each a row in the same way. With edit access to Cons, "Aanpassen in Cons" leads to where it is changed. It loads itself, beside the con.',
+				component: '"Informatie" of a con under Evenementen: its convention\'s Informatie as this edition shows it (without the parts hidden for it, with those changed for it, and its own), with when it was changed last, then the edition\'s files for the staff and who at DAC to ask about the con, each a row in the same way. The event team changes what differs for this edition with "Informatie aanpassen voor deze editie"; with edit access to Cons, "Aanpassen in Cons" leads to the convention\'s own. It loads itself, beside the con.',
 			},
 			story: {
 				inline: false,
@@ -58,6 +106,7 @@ const meta: Meta<typeof ConPractical> = {
 	},
 	args: {
 		eventId: 12,
+		eventName: 'Dutch Comic Con Zomer 2027',
 		conventionId: 1,
 		consAccess: 'none',
 	},
@@ -75,10 +124,23 @@ export const WithCons: Story = {
 	},
 };
 
+// "Informatie aanpassen voor deze editie" opens the form: each part of the convention with "Tonen", read as the edition
+// has it, the changed one with its fields and "Terug naar die van de con", and the edition's own part.
+export const EditionForm: Story = {
+	args: {
+		consAccess: 'edit',
+	},
+	play: async ({ canvas, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Informatie aanpassen voor deze editie' }));
+		await expect(await canvas.findByText('Terug naar die van de con')).toBeVisible();
+	},
+};
+
 export const Empty: Story = {
 	parameters: {
 		msw: [
 			http.get('*/rest/v1/convention_practical_parts', () => HttpResponse.json([])),
+			http.get('*/rest/v1/edition_practical_parts', () => HttpResponse.json([])),
 			...SHARED_ANSWERS,
 		],
 	},

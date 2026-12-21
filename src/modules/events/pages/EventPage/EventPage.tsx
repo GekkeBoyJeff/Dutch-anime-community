@@ -585,6 +585,7 @@ const EventPage = () => {
 						{part === 'informatie' && conventionId !== undefined && (canEdit || isStaff) && (
 							<ConPractical
 								eventId={event.id}
+								eventName={event.name}
 								conventionId={conventionId}
 								consAccess={consAccess}
 							/>
