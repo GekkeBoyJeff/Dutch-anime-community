@@ -24,7 +24,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
@@ -45,56 +44,24 @@ import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import type { LoadedPost, PostDraft } from '@/modules/content/data/posts';
 import { postQuery, usePostAutosave, usePublishPost } from '@/modules/content/data/posts';
 import { loadThanks } from '@/modules/content/data/thanks';
+import { getPostStep } from '@/modules/content/lib/getPostStep';
 import type { Tables, TablesUpdate } from '@/types/database.types';
 
-// The longest short description: what fits on a card (the counter "119 / 160").
-const INTRO_LIMIT = 160;
+import PostCoverHead from './PostCoverHead';
+import PostMeta from './PostMeta';
 
-// The header of a post: its title as typed, and under it its step, with the time it was saved last while it is a
-// draft, and its kind, both as tags. Until the post has loaded, or when it does not exist, only "Post".
-const getPostHeader = (edited: PostDraft | undefined): DashboardPageHeader => {
-	if (!edited) {
-		return { title: 'Post' };
-	}
+// The header of a post: its title as typed. Where it stands is the first card beside it (PostSettings). Until the post
+// has loaded, or when it does not exist, only "Post".
+const getPostHeader = (edited: PostDraft | undefined): DashboardPageHeader => ({
+	title: edited?.post.title || (edited ? 'Nieuwe post' : 'Post'),
+});
 
-	const { post, partnership } = edited;
-	let kindLabel = 'Nieuws · van DAC';
+// Where the post stands, in one line above the post below the desktop width, where the settings are in a sheet: the
+// step, and for a draft when it was saved ("Concept · opgeslagen om 10:42").
+const formatPostStepLine = (post: Tables<'posts'>): string => {
+	const step = getPostStep(post);
 
-	if (post.kind === 'thank_you') {
-		kindLabel = 'Bedankpost';
-	} else if (partnership !== null) {
-		kindLabel = 'Nieuws · betaalde samenwerking';
-	} else if (post.is_with_partner) {
-		kindLabel = 'Nieuws · met een partner';
-	}
-
-	let step: MetaItem = {
-		text: `Concept · opgeslagen ${formatDate(post.updated_at, 'time')}`,
-		tone: 'expired',
-	};
-
-	if (post.status === 'published') {
-		step = {
-			text: 'Live',
-			tone: 'good',
-		};
-	} else if (post.status === 'ended') {
-		step = {
-			text: 'Offline',
-			tone: 'expired',
-		};
-	}
-
-	return {
-		title: post.title || 'Nieuwe post',
-		facts: [
-			step,
-			{
-				text: kindLabel,
-				tone: 'purple',
-			},
-		],
-	};
+	return post.status === 'draft' ? `${step.value} · opgeslagen om ${formatDate(post.updated_at, 'time')}` : step.value;
 };
 
 // What keeps a post from being published, or nothing: a photo, a title and a short description, and for a paid
@@ -111,28 +78,15 @@ const findPublishProblem = ({ post, partnership }: PostDraft): string | undefine
 	return undefined;
 };
 
-// The tag above the title: "Bedankpost", "In samenwerking met <partner>" for a paid partnership, or "Nieuws".
-const getPostTagValue = (post: Tables<'posts'>, isPaid: boolean): string => {
-	if (post.kind === 'thank_you') {
-		return 'Bedankpost';
-	}
-
-	if (isPaid) {
-		return `In samenwerking met ${post.partner_name || '…'}`;
-	}
-
-	return 'Nieuws';
-};
-
 // What the publish dialog says: where the post appears, and for a paid partnership until when and where the money is.
 const formatPublishText = (post: Tables<'posts'>, partnership: PartnershipDraft | null): string => {
 	if (partnership === null) {
-		return 'Komt op Nieuws en in het blok Nieuws op Home.';
+		return `Komt op Nieuws en in het blok Nieuws op Home. Boven de tekst komt “Geplaatst op” met de datum van vandaag.`;
 	}
 
 	const lastDay = partnership.liveUntil ? formatDate(partnership.liveUntil, 'weekdayShortDay') : '…';
 
-	return `Komt op Nieuws en in het blok Nieuws op Home, met “In samenwerking met ${post.partner_name ?? ''}”, tot en met ${lastDay}. De ${formatEuros(partnership.amountCents)} staat bij Geld › Inkomsten.`;
+	return `Komt op Nieuws en in het blok Nieuws op Home, met “In samenwerking met ${post.partner_name ?? ''}”, tot en met ${lastDay}. Boven de tekst komt “Geplaatst op” met de datum van vandaag. De ${formatEuros(partnership.amountCents)} staat bij Geld › Inkomsten.`;
 };
 
 // The line beside "Met dank aan": who of the staff is switched off and so not on the site ("<naam> staat uit", "<naam>
@@ -143,47 +97,6 @@ const formatThanksNote = (offNames: string[]): string => {
 	}
 
 	return `de staff van het evenement; ${formatList(offNames)} ${offNames.length === 1 ? 'staat' : 'staan'} uit`;
-};
-
-type PostCoverPhotoProps = {
-	// The library path of the post's photo, or null while it has none.
-	photoPath: string | null;
-	// Whether the photo can be chosen.
-	canEdit: boolean;
-	// Called by "Kies een foto" or "Andere foto".
-	onPick: () => void;
-};
-
-// The large photo at the top of the post, or a placeholder until one is chosen, with the button that opens Media.
-const PostCoverPhoto = ({
-	photoPath,
-	canEdit,
-	onPick,
-}: PostCoverPhotoProps) => {
-	return (
-		<div className="post-editor-photo">
-			{photoPath ? (
-				<Media
-					src={getMediaUrl(photoPath)}
-					alt=""
-					ratio="16by10"
-				/>
-			) : (
-				<PhotoPlaceholder
-					name="online"
-					ratio="16by10"
-				/>
-			)}
-			{canEdit && (
-				<Button
-					variant="secondary"
-					value={photoPath ? 'Andere foto' : 'Kies een foto'}
-					icon="image"
-					onClick={onPick}
-				/>
-			)}
-		</div>
-	);
 };
 
 type PostThanksNamesProps = {
@@ -490,8 +403,8 @@ const PublishPostDialog = ({
 	);
 };
 
-// The post is written in its order on the site: the photo, the tag, the title, the short description, the text, and
-// for a thank-you post the figures, photos and staff of its event. Beside it (in a sheet below the desktop width) from
+// The post is written as it looks on the site: the photo with the title and the short description on it, under it the
+// kind and the facts, the text, and for a thank-you post the figures, photos and staff of its event. Beside it (in a sheet below the desktop width) from
 // whom, the event or the partner, and a paid partnership. The editors publish posts themselves; "Geschreven door" and the date
 // come from publishing.
 const PostPage = () => {
@@ -668,6 +581,13 @@ const PostPage = () => {
 						<>
 							{hasSaveFailed && <InlineError text="Je laatste wijziging is niet opgeslagen. Probeer het nog eens." />}
 
+							<p className="post-step">
+								<Tag
+									{...getPostStep(post)}
+									value={formatPostStepLine(post)}
+								/>
+							</p>
+
 							<Columns className="post-editor">
 								<Column
 									span={{
@@ -676,41 +596,22 @@ const PostPage = () => {
 									}}
 								>
 									<Card variant="outline">
-										<PostCoverPhoto
+										<PostCoverHead
 											photoPath={post.photo_path}
+											title={post.title}
+											intro={post.intro}
 											canEdit={canEdit}
 											onPick={() => setPickingPhotoFor('cover')}
+											onTitleChange={(title) => handleChangePost({ title })}
+											onIntroChange={(intro) => handleChangePost({ intro })}
 										/>
 
 										<div className="post-editor-text">
-											<Tag
-												value={getPostTagValue(post, isPaid)}
-												tone={isPaid ? 'yellow' : 'purple'}
-												isPill
+											<PostMeta
+												post={post}
+												events={loaded.events}
+												paidBy={isPaid ? post.partner_name ?? '' : null}
 											/>
-											<textarea
-												className="title is-h2 post-editor-field"
-												aria-label="Titel"
-												placeholder="Titel"
-												rows={1}
-												maxLength={150}
-												value={post.title}
-												readOnly={!canEdit}
-												onChange={(change) => handleChangePost({ title: change.target.value.replace(/\n/g, ' ') })}
-											/>
-											<div className="post-editor-intro">
-												<textarea
-													className="body is-large post-editor-field"
-													aria-label="Korte beschrijving"
-													placeholder="Een korte beschrijving, op de kaart en onder de titel"
-													rows={2}
-													maxLength={INTRO_LIMIT}
-													value={post.intro}
-													readOnly={!canEdit}
-													onChange={(change) => handleChangePost({ intro: change.target.value.replace(/\n/g, ' ') })}
-												/>
-												<span className="body is-caption post-editor-count">{`${post.intro.length} / ${INTRO_LIMIT}`}</span>
-											</div>
 
 											<PostBodyEditor
 												value={post.body}

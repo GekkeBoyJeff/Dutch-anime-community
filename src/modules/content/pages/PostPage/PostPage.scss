@@ -1,6 +1,12 @@
 .post {
 	display: contents;
 
+	.post-step {
+		@include bp(desktop) {
+			display: none;
+		}
+	}
+
 	.post-editor {
 		> .column {
 			@include bp(desktop, true) {
@@ -12,13 +18,75 @@
 			> .card {
 				--card-content-gap: #{spacing(xl)};
 
-				.post-editor-photo {
+				.post-editor-head {
 					position: relative;
+					display: flex;
+					flex-direction: column;
+					justify-content: flex-end;
+					min-block-size: 22.5rem;
+					overflow: hidden;
+					isolation: isolate;
+					border-radius: $card-radius;
+
+					> .media,
+					> .photo-placeholder {
+						--media-radius: 0;
+						--media-block-size: 100%;
+						position: absolute;
+						inset: 0;
+						z-index: -2;
+					}
+
+					.post-editor-head-shade {
+						position: absolute;
+						inset: 0;
+						z-index: -1;
+						background: linear-gradient(180deg, transparent 30%, $photo-scrim 100%);
+					}
 
 					> .button {
 						position: absolute;
-						inset-block-end: spacing(l);
+						inset-block-start: spacing(l);
 						inset-inline-end: spacing(l);
+					}
+
+					.post-editor-head-words {
+						display: flex;
+						flex-direction: column;
+						gap: spacing(m);
+						padding: spacing(xl);
+						background-color: transparent;
+
+						@include bp(desktop) {
+							padding: spacing(2xl);
+						}
+
+						.post-editor-field {
+							inline-size: 100%;
+							padding: 0;
+							border: 0;
+							background: none;
+							color: $color;
+							resize: none;
+							field-sizing: content;
+
+							&:focus-visible {
+								outline: none;
+								box-shadow: 0 $line-strong 0 $focus;
+							}
+						}
+
+						.post-editor-intro {
+							display: flex;
+							align-items: flex-end;
+							gap: spacing(l);
+							inline-size: 100%;
+
+							.post-editor-count {
+								flex: 0 0 auto;
+								color: $color-secondary;
+							}
+						}
 					}
 				}
 
@@ -32,34 +100,46 @@
 						padding-inline: spacing(2xl);
 					}
 
-					.post-editor-field {
+					.post-editor-meta {
 						inline-size: 100%;
-						padding: 0;
-						border: 0;
-						background: none;
-						color: $color;
-						resize: none;
-						field-sizing: content;
+						padding-block-end: spacing(xl);
+						border-block-end: $line solid $border-strong;
 
-						&:focus-visible {
-							outline: none;
-							box-shadow: 0 $line-strong 0 $focus;
+						.post-editor-meta-top {
+							display: flex;
+							align-items: center;
+							justify-content: space-between;
+							gap: spacing(l);
+
+							.post-editor-meta-tags {
+								display: flex;
+								flex-wrap: wrap;
+								align-items: center;
+								gap: spacing(s);
+
+								.post-editor-paid {
+									padding: spacing(xs) spacing(m);
+									border-radius: $rounded-xs;
+									background-color: $tint-yellow;
+									color: $tint-yellow-text;
+
+									.post-editor-paid-name {
+										text-decoration: underline $line;
+										text-underline-offset: 0.1875rem;
+									}
+								}
+							}
+
+							.post-editor-share {
+								display: inline-flex;
+								align-items: center;
+								gap: spacing(s);
+								color: $color-tertiary;
+							}
 						}
-					}
 
-					.post-editor-intro {
-						display: flex;
-						align-items: flex-end;
-						gap: spacing(l);
-						inline-size: 100%;
-
-						.post-editor-field {
-							color: $color-secondary;
-						}
-
-						.post-editor-count {
-							flex: 0 0 auto;
-							color: $color-tertiary;
+						.icon-fact-list {
+							margin-block-start: spacing(l);
 						}
 					}
 

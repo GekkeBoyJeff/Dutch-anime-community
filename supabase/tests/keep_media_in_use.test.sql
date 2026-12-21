@@ -1,14 +1,14 @@
 -- pgTAP tests for keeping a photo in use (migration keep_media_in_use): media_uses() lists the pages and posts that show
 -- a photo, not a page whose replaced version showed it, and only to whoever may open "Inhoud"; an editor never removes a
 -- photo on a page's live version or in its open one (a list of a block, the menu bar, the footer, the share picture; a
--- draft, one sent back, one waiting for approval), nor one in a post (on top, among its photos, the partner's logo), and
+-- draft, one sent back, one waiting for approval), nor one in a post (on top, among its photos), and
 -- a refused removal leaves the row; but removes one only a replaced version showed, or one nothing shows; the bucket
 -- keeps the file and the widths of a photo in use, and lets an editor remove those of a photo nothing shows; and who may
 -- call the functions. Everything runs in one transaction that is rolled back at the end.
 
 begin;
 
-select plan(22);
+select plan(21);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, photos, pages and posts, made as the database owner so RLS does not get in the way here
@@ -44,7 +44,6 @@ values
 	('44444444-4444-4444-8444-444444444444.webp', 'returned.jpg'),
 	('55555555-5555-4555-8555-555555555555.webp', 'waiting.jpg'),
 	('/media/pgtap-post.webp', 'post.jpg'),
-	('33333333-3333-4333-8333-333333333333.svg', 'logo.jpg'),
 	('dddddddd-dddd-4ddd-8ddd-dddddddddddd.webp', 'replaced.jpg'),
 	('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.webp', 'unused.jpg');
 
@@ -88,10 +87,9 @@ join (
 		('/pgtap-waiting', '[{"id": "a", "block": "MediaText", "props": {"media": {"src": "https://example.supabase.co/storage/v1/object/public/media/55555555-5555-4555-8555-555555555555.webp"}}}]', 'waiting')
 ) as version (path, blocks, status) on version.path = page.path;
 
--- A draft post with the site's own photo on top and a partner's logo, and a published one with the live page's photo
--- among its photos.
-insert into public.posts (kind, title, photo_path, partner_logo_path)
-values ('news', 'Pgtap concept', '/media/pgtap-post.webp', '33333333-3333-4333-8333-333333333333.svg');
+-- A draft post with the site's own photo on top, and a published one with the live page's photo among its photos.
+insert into public.posts (kind, title, photo_path)
+values ('news', 'Pgtap concept', '/media/pgtap-post.webp');
 
 insert into public.posts (kind, status, slug, title, photo_paths, published_at)
 values ('thank_you', 'published', 'pgtap-bedankt', 'Pgtap bedankt', array['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.webp'], now());
@@ -211,13 +209,9 @@ select throws_ok(
 	$$ delete from public.media where file_name = 'post.jpg' $$,
 	'23503', null, 'nor the photo on top of a draft post, a file of the site itself'
 );
-select throws_ok(
-	$$ delete from public.media where file_name = 'logo.jpg' $$,
-	'23503', null, 'nor the logo of its partner'
-);
 select is(
 	(select count(*)::int from public.media where file_name not in ('replaced.jpg', 'unused.jpg')),
-	9,
+	8,
 	'a refused removal leaves the row as it was'
 );
 select lives_ok(

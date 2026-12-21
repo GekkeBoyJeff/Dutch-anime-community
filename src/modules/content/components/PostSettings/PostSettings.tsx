@@ -1,11 +1,8 @@
-// PostSettings is the settings of a post, beside it in the editor and in a sheet on a phone: from whom it is, its event
-// or partner, a paid partnership, and where the post appears on the site.
+// PostSettings is the settings of a post, beside it in the editor and in a sheet on a phone: where it stands, from whom
+// it is, its event or partner, a paid partnership, and where the post appears on the site.
 
 import { useState } from 'react';
 
-import { getFileName } from '@/lib/getFileName';
-import { getInitials } from '@/materials/basics/Avatar/Avatar';
-import Button from '@/materials/basics/Button/Button';
 import Pill from '@/materials/basics/Pill/Pill';
 import Card from '@/materials/components/Card/Card';
 import Field from '@/materials/forms/Field/Field';
@@ -13,9 +10,10 @@ import Select from '@/materials/forms/Select/Select';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import MediaPicker from '@/modules/content/components/MediaPicker/MediaPicker';
 import { buildEventItems } from '@/modules/events/lib/buildEventItems';
 import type { Tables, TablesUpdate } from '@/types/database.types';
+
+import PostStatusCard from './PostStatusCard';
 
 // A paid partnership while it is being filled in: the amount in cents (0 while empty) and the last day (yyyy-mm-dd).
 export type PartnershipDraft = {
@@ -27,6 +25,8 @@ export type PartnershipDraft = {
 export type EventOption = {
 	id: number;
 	name: string;
+	// Its days: "21 – 22 november".
+	days: string;
 	label: string;
 };
 
@@ -65,8 +65,10 @@ type PostFromCardProps = {
 	post: Tables<'posts'>;
 	// The choices of the event field.
 	eventItems: SelectOption[];
-	// The partner's link as typed, which is only saved once it is a web address.
+	// The partner's site as typed, which is only saved once it is a web address.
 	link: string;
+	// The paid partnership, or null when it is off: it decides what the hint under the partner says.
+	partnership: PartnershipDraft | null;
 	// Whether the viewer may change the post.
 	canEdit: boolean;
 	// Called with the link as it is typed.
@@ -79,29 +81,18 @@ type PostFromCardProps = {
 	onChooseEvent: (eventId: number | null) => void;
 };
 
-// What the partner's card on the site shows without a logo: the first letters of their name, as its avatar draws them
-// ("Zonder logo staan hun letters er: CC.").
-const describeLetters = (partnerName: string | null): string => {
-	if (!partnerName?.trim()) {
-		return 'Zonder logo staan hun letters er.';
-	}
-
-	return `Zonder logo staan hun letters er: ${getInitials(partnerName)}.`;
-};
-
-// "Van wie" of a news post: "Van DAC", with an optional event, or "Met een partner" with their name, logo, one line,
-// button and link.
+// "Van wie" of a news post: "Van DAC", with an optional event, or "Met een partner" with their name and their site.
 const PostFromCard = ({
 	post,
 	eventItems,
 	link,
+	partnership,
 	canEdit,
 	onLinkChange,
 	onChange,
 	onPartnershipChange,
 	onChooseEvent,
 }: PostFromCardProps) => {
-	const [isPickingLogo, setIsPickingLogo] = useState(false);
 	const isLinkWrong = link.trim() !== '' && !link.trim().startsWith('https://');
 
 	return (
@@ -134,7 +125,7 @@ const PostFromCard = ({
 			{!post.is_with_partner && (
 				<Field
 					label="Over een evenement · niet verplicht"
-					description="Het evenement staat naast de tekst, met een link naar de agenda."
+					description="Het evenement staat onder de foto, met een link naar de agenda."
 				>
 					<Select
 						items={eventItems}
@@ -156,49 +147,7 @@ const PostFromCard = ({
 						/>
 					</Field>
 					<Field
-						label="Logo · niet verplicht"
-						description={describeLetters(post.partner_name)}
-					>
-						<span className="post-settings-logo">
-							<Button
-								variant="outline"
-								icon="upload"
-								value={post.partner_logo_path ? getFileName(post.partner_logo_path) : 'Logo uploaden · svg of png'}
-								disabled={!canEdit}
-								onClick={() => setIsPickingLogo(true)}
-							/>
-							{post.partner_logo_path && canEdit && (
-								<Button
-									variant="secondary"
-									value="Weghalen"
-									onClick={() => onChange({ partner_logo_path: null })}
-								/>
-							)}
-						</span>
-					</Field>
-					<MediaPicker
-						open={isPickingLogo}
-						onClose={() => setIsPickingLogo(false)}
-						onPick={(media) => onChange({ partner_logo_path: media.path })}
-					/>
-					<Field label="Eén regel over hen">
-						<TextInput
-							maxLength={200}
-							value={post.partner_line ?? ''}
-							disabled={!canEdit}
-							onChange={(change) => onChange({ partner_line: change.target.value || null })}
-						/>
-					</Field>
-					<Field label="Knop">
-						<TextInput
-							maxLength={60}
-							value={post.partner_button ?? ''}
-							disabled={!canEdit}
-							onChange={(change) => onChange({ partner_button: change.target.value || null })}
-						/>
-					</Field>
-					<Field
-						label="Link"
+						label="Hun site"
 						error={isLinkWrong ? 'Een link begint met https://' : undefined}
 						isInvalid={isLinkWrong}
 					>
@@ -213,7 +162,7 @@ const PostFromCard = ({
 
 								onLinkChange(change.target.value);
 
-								// The partner's button leads off the site, so only an https address is saved (the database
+								// The partner's name links off the site, so only an https address is saved (the database
 								// refuses anything else); while it is not one yet, the field says so and keeps the old link.
 								if (!typed || typed.startsWith('https://')) {
 									onChange({ partner_url: typed || null });
@@ -221,7 +170,11 @@ const PostFromCard = ({
 							}}
 						/>
 					</Field>
-					<p className="body is-small post-settings-hint">Hun kaart staat naast de tekst, onder “Over de partner”: het logo, de naam, de site uit de link, de regel en de knop.</p>
+					<p className="body is-small post-settings-hint">
+						{partnership
+							? 'De naam linkt naar hun site.'
+							: `Onder de foto staat “Samen met ${post.partner_name || '…'}”, met hun site eronder; de naam linkt ernaar.`}
+					</p>
 				</>
 			)}
 		</Card>
@@ -294,11 +247,11 @@ const PaidPartnershipCard = ({
 							})}
 						/>
 					</Field>
-					<p className="body is-small post-settings-hint">{`Op de site staat dan één keer, boven de titel: “In samenwerking met ${partnerName}”. Het bedrag komt bij Geld › Inkomsten, als Sponsor. Na de laatste dag gaat hij vanzelf offline.`}</p>
+					<p className="body is-small post-settings-hint">{`Op de site staat dan één keer, onder de foto naast Nieuws: “In samenwerking met ${partnerName}”. Het bedrag komt bij Geld › Inkomsten, als Sponsor. Na de laatste dag gaat hij vanzelf offline.`}</p>
 				</>
 			)}
 			{!partnership && (
-				<p className="body is-small post-settings-hint">Zet hem aan als ze ervoor betalen. Dan staat er boven de titel “In samenwerking met …”.</p>
+				<p className="body is-small post-settings-hint">Zet hem aan als ze ervoor betalen. Dan staat onder de foto het gele label “In samenwerking met …”.</p>
 			)}
 		</Card>
 	);
@@ -333,7 +286,7 @@ const ThankYouCards = ({
 			>
 				<Field
 					label="Welk evenement"
-					description="De cijfers, de foto’s uit Media en de staff komen eruit. Het evenement staat naast de tekst."
+					description="De cijfers, de foto’s uit Media en de staff komen eruit. Het evenement staat onder de foto."
 				>
 					<Select
 						items={eventItems}
@@ -417,11 +370,14 @@ const PostSettings = ({
 
 	return (
 		<div className="post-settings">
+			<PostStatusCard post={post} />
+
 			{post.kind === 'news' && (
 				<PostFromCard
 					post={post}
 					eventItems={eventItems}
 					link={link}
+					partnership={partnership}
 					canEdit={canEdit}
 					onLinkChange={setLink}
 					onChange={onChange}

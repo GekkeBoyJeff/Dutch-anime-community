@@ -17,6 +17,13 @@
 		.icon-fact-list-value {
 			@include type(title-4);
 
+			.icon-fact-list-placeholder {
+				padding-inline: spacing(s);
+				border-radius: $rounded-xs;
+				background-color: $tag;
+				color: $color-tertiary;
+			}
+
 			.interactive {
 				color: inherit;
 				text-decoration: underline $line;
