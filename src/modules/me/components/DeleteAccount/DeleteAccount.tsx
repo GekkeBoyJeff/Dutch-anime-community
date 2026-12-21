@@ -17,20 +17,18 @@ import { useDeleteAccount } from '@/modules/me/data/account';
 // The word to type before the account goes. Typing it makes sure nobody deletes their account by a slip of the thumb.
 const CONFIRM_WORD = 'VERWIJDEREN';
 
-// What goes and what stays, as the dialog lists them before you decide.
+// What goes and what stays, as the dialog lists them before you decide: each fits on one line of a phone, so the dialog
+// needs no scrolling there.
 const WHAT_GOES = [
 	'Je kaart en je bezoeken aan de stand',
 	'Je aanmeldingen en je wachtlijsten',
 	'Je gegevens, je foto en je meldingen',
-	'Je antwoorden op enquêtes die op jouw naam staan',
+	'Je enquête-antwoorden op naam',
 ];
-const WHAT_STAYS = [
-	'Warns en notities van de yakuza',
-	'Bans',
-];
+const WHAT_STAYS = ['Warns, bans en notities van de yakuza'];
 
 type DeleteAccountListProps = {
-	// The line above the list: "Dit gaat weg" or "Dit blijft staan".
+	// The line above the list: "Dit gaat weg".
 	heading: string;
 	// The icon before each line.
 	icon: IconName;
@@ -109,11 +107,11 @@ const DeleteAccount = () => {
 					items={WHAT_GOES}
 				/>
 				<DeleteAccountList
-					heading="Dit blijft staan"
+					heading="Dit blijft staan, voor een veilige server"
 					icon="lock"
 					items={WHAT_STAYS}
 				/>
-				<p className="body is-small delete-account-why">Om de server veilig te houden. Het staat dan alleen op je Discord-ID, niet meer op je naam.</p>
+				<p className="body is-small delete-account-why">Alleen op je Discord-ID, niet meer op je naam.</p>
 				<Field label={`Typ ${CONFIRM_WORD} om te bevestigen`}>
 					<TextInput
 						value={typed}
