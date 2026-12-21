@@ -12,6 +12,7 @@ import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { capitalize } from '@/lib/capitalize';
+import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatDate, formatDateTitle, formatTimeOfDay, formatTimeSpan } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import { buildEventPageUrl, EVENTS_URL } from '@/lib/urls/buildEventUrls';
@@ -119,7 +120,7 @@ const formatDraftHours = (day: ConEditionDay, current: OwnShiftDraft): string | 
 
 	for (const block of day.blocks) {
 		if (current.blockIds.has(block.id)) {
-			minutes += (block.endsAt.getTime() - block.startsAt.getTime()) / 60000;
+			minutes += (block.endsAt.getTime() - block.startsAt.getTime()) / MILLISECONDS_PER_MINUTE;
 		}
 	}
 

@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 
+import { MAX_RECEIPT_BYTES } from '@/data/uploadImage';
 import { getDutchDay } from '@/lib/formatDates';
 import { getFileName } from '@/lib/getFileName';
 import { notify } from '@/lib/notify';
@@ -80,9 +81,6 @@ type CostDraft = {
 	paidWith: 'dac_account' | 'cash';
 	file?: File;
 };
-
-// Invoices and receipts as pictures or a pdf, at most 10 MB, as the receipts bucket allows.
-const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
 
 // Today in the Netherlands as "2026-11-25", the format of a date field.
 const getToday = (): string => getDutchDay(new Date());

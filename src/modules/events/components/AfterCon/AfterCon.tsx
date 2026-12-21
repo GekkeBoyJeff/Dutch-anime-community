@@ -9,6 +9,7 @@ import { useState } from 'react';
 
 import { buildCountTag } from '@/lib/buildCountTag';
 import { classNames } from '@/lib/classNames';
+import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate, formatDateTitle, getDutchMoment } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { notify } from '@/lib/notify';
@@ -71,8 +72,6 @@ const calculateAxisSteps = (top: number): number[] => {
 	return ticks;
 };
 
-const HOUR = 60 * 60 * 1000;
-
 // One hour the stand was open, with the cards scanned in it.
 type ScanHour = {
 	// The hour of the day (14 for 14:00 – 15:00).
@@ -92,7 +91,7 @@ const buildScanHours = (day: ConEditionDay | undefined, perHour: LoadedAfterCon[
 	const { opensAt, closesAt } = getConDayHours(day);
 
 	// Every hour from the one it opens in until it closes, also after midnight, when the scans are of the next date.
-	for (let time = Math.floor(opensAt.getTime() / HOUR) * HOUR; time < closesAt.getTime(); time += HOUR) {
+	for (let time = Math.floor(opensAt.getTime() / MILLISECONDS_PER_HOUR) * MILLISECONDS_PER_HOUR; time < closesAt.getTime(); time += MILLISECONDS_PER_HOUR) {
 		const moment = getDutchMoment(new Date(time));
 		const hour = Number(moment.slice(11, 13));
 		const found = perHour.find((row) => row.day === moment.slice(0, 10) && row.hour === hour);

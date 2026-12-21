@@ -7,6 +7,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import type { ConversationAttachment } from '@/modules/messages/components/MessageConversation/MessageConversation';
 import { fetchAttachment, PICTURE_TYPES, toBareType } from '@/modules/messages/data/attachments';
 
@@ -56,5 +57,5 @@ export const mailPictureQuery = (mailId: number, source: string, pictures: Conve
 	// fetching every picture again, and keeps the pictures out of the copy of the cache on the device.
 	staleTime: 'static',
 	// A picture can be 5 MB: once its mail is closed it leaves memory after ten minutes, not after the dashboard's day.
-	gcTime: 10 * 60 * 1000,
+	gcTime: 10 * MILLISECONDS_PER_MINUTE,
 });

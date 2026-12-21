@@ -7,12 +7,11 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
+import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { EVENTS } from '@/modules/events/pages/EventPage/EventPage.stories';
 
 import SignUpCard from './SignUpCard';
-
-const HOUR = 60 * 60 * 1000;
 
 const [, MEETUP_ROW] = EVENTS;
 
@@ -103,7 +102,7 @@ export const Offered: Story = {
 			offered: 1,
 			ownStatus: 'offered',
 			// The offer runs for 24 hours from when the spot came free; here it came free an hour ago.
-			ownOfferExpiresAt: new Date(Date.now() + 23 * HOUR),
+			ownOfferExpiresAt: new Date(Date.now() + 23 * MILLISECONDS_PER_HOUR),
 		},
 	},
 };

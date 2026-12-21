@@ -3,6 +3,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
 import { eventChoicesQuery } from '@/modules/events/data/eventChoices';
 import type { PictionaryEvent } from '@/modules/pictionary/components/PictionarySettingsDialog/PictionarySettingsDialog';
@@ -15,7 +16,7 @@ export const pictionaryEventsQuery = () => queryOptions({
 	select: (rows): PictionaryEvent[] => {
 		const now = new Date();
 		const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-		const endOfToday = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000);
+		const endOfToday = new Date(startOfToday.getTime() + MILLISECONDS_PER_DAY);
 		const upcoming = rows.filter((event) => event.kind === 'con' && new Date(event.ends_at ?? event.starts_at) >= now);
 		const soonestFirst = upcoming.toSorted((first, second) => new Date(first.starts_at).getTime() - new Date(second.starts_at).getTime());
 

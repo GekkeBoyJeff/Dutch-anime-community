@@ -3,6 +3,7 @@
 // Why: the con's "Rooster", "Mijn blokken" and Start on the con day show the same day, and must count it the same way.
 // Use: <DayCalendar {...buildRosterCalendar(edition, day, 'people', { now, hasProgramme: true })} />
 
+import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/getFirstName';
@@ -11,9 +12,6 @@ import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdra
 import { getConDayHours, getConDayMoment } from '@/modules/events/lib/calculateConDay';
 import { buildStaffDay, countShortBy, findLateArrival, findLateInBlock, findOpenAsk, getStaffFace, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import type { Tables } from '@/types/database.types';
-
-const MINUTE = 60 * 1000;
-const HOUR = 60 * MINUTE;
 
 // How long a part of the programme without a length of its own stands on the day.
 const PROGRAMME_MINUTES = 30;
@@ -101,7 +99,7 @@ const buildProgrammeItems = (edition: LoadedConEdition, day: ConEditionDay, { no
 	// A part without a day is on every day.
 	for (const part of edition.programme.filter((item) => item.day === null || item.day === day.day)) {
 		const startsAt = getConDayMoment(day.day, part.starts_at.slice(0, 5));
-		const endsAt = new Date(startsAt.getTime() + (part.duration_minutes ?? PROGRAMME_MINUTES) * MINUTE);
+		const endsAt = new Date(startsAt.getTime() + (part.duration_minutes ?? PROGRAMME_MINUTES) * MILLISECONDS_PER_MINUTE);
 
 		items.push({
 			id: `part-${part.id}`,
@@ -356,8 +354,8 @@ const buildCounts = (edition: LoadedConEdition, day: ConEditionDay): DayCalendar
 // to half an hour after it closes.
 const findCalendarRange = (edition: LoadedConEdition, day: ConEditionDay, programme: DayCalendarItem[]) => {
 	const { opensAt, closesAt } = findDayHours(day);
-	let earliest = opensAt.getTime() - HOUR;
-	let latest = closesAt.getTime() + HOUR / 2;
+	let earliest = opensAt.getTime() - MILLISECONDS_PER_HOUR;
+	let latest = closesAt.getTime() + MILLISECONDS_PER_HOUR / 2;
 
 	for (const item of programme) {
 		earliest = Math.min(earliest, item.startsAt.getTime());
@@ -365,7 +363,7 @@ const findCalendarRange = (edition: LoadedConEdition, day: ConEditionDay, progra
 	}
 
 	return {
-		startsAt: new Date(Math.floor(earliest / HOUR) * HOUR),
+		startsAt: new Date(Math.floor(earliest / MILLISECONDS_PER_HOUR) * MILLISECONDS_PER_HOUR),
 		endsAt: new Date(latest),
 	};
 };

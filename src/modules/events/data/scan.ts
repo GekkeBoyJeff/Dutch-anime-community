@@ -10,13 +10,12 @@ import { onlineManager, queryOptions, useMutation, useMutationState, useQueryCli
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { findConDayOn, getNextDay } from '@/modules/events/lib/calculateConDay';
 import type { TodayScans } from '@/modules/start/components/ConDayNumbers/ConDayNumbers';
 import type { Database } from '@/types/database.types';
-
-const DAY = 24 * 60 * 60 * 1000;
 
 // One scan of the event as the scanner lists it: the visitor, the day (in the Netherlands) and the moment they were
 // counted. Written out because the generated type of a function's columns says none can be empty, and a visitor's
@@ -75,7 +74,7 @@ const isRefused = (error: unknown): boolean => (error as Partial<PostgrestError>
 const loadBadgeScan = async (eventId: number | undefined): Promise<BadgeScan> => {
 	const supabase = getSupabase();
 	const today = getDutchDay(new Date());
-	const yesterday = new Date(Date.parse(today) - DAY).toISOString().slice(0, 10);
+	const yesterday = new Date(Date.parse(today) - MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
 	const tomorrow = getNextDay(today);
 	// Midnight in the Netherlands at the start of today and of tomorrow.
 	const todayStart = parseDutchDateTime(today).toISOString();

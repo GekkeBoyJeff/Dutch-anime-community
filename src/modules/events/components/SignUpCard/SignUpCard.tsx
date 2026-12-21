@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { downloadFile } from '@/lib/downloadFile';
+import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
 import { EVENT_TERMS_URL } from '@/lib/urls/buildEventUrls';
 import Button from '@/materials/basics/Button/Button';
@@ -61,8 +62,6 @@ export type SignUpCardProps = {
 	// Called with the sheet to open, or undefined to close it.
 	onSheetChange: (sheet?: SignUpSheet) => void;
 };
-
-const HOUR = 60 * 60 * 1000;
 
 // Hands the event to the browser as a calendar file: on a phone it opens in the calendar app, on a computer it
 // downloads.
@@ -278,7 +277,7 @@ const SignUpCard = ({
 			return 0;
 		}
 
-		return Math.max(Math.ceil((loadedEvent.ownOfferExpiresAt.getTime() - Date.now()) / HOUR), 1);
+		return Math.max(Math.ceil((loadedEvent.ownOfferExpiresAt.getTime() - Date.now()) / MILLISECONDS_PER_HOUR), 1);
 	});
 
 	if (state === 'draft') {
