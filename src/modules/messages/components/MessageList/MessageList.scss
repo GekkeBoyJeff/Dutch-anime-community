@@ -1,7 +1,13 @@
 .message-list {
+	--message-list-edge: var(--dashboard-panel-padding-inline, #{spacing(l)});
+
 	display: flex;
 	flex-direction: column;
 	gap: spacing(xs);
+
+	@include bp(desktop, true) {
+		margin-inline: calc(-1 * var(--message-list-edge));
+	}
 
 	.message-list-row {
 		> .interactive {
@@ -12,6 +18,11 @@
 			padding: spacing(m) spacing(m) spacing(m) spacing(xl);
 			border-radius: $rounded-s;
 			color: $color;
+
+			@include bp(desktop, true) {
+				padding-inline: var(--message-list-edge);
+				border-radius: 0;
+			}
 
 			@include interactive {
 				background: $hover;
@@ -94,6 +105,10 @@
 					border-radius: $rounded-full;
 					background: $status-warning-dot;
 					translate: 0 -50%;
+
+					@include bp(desktop, true) {
+						inset-inline-start: calc(var(--message-list-edge) - #{spacing(m)});
+					}
 				}
 
 				.message-list-row-top {

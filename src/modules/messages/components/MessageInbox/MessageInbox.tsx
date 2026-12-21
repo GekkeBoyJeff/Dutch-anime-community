@@ -144,17 +144,20 @@ type InboxBarProps = {
 };
 
 // The bar above the list: the Filter, or "Inbox" without one, and the archive at the right with how much is in it. On a
-// phone with a Filter the archive is the last choice of the Filter's sheet instead of a button of its own.
+// phone with a Filter the archive is the last choice of the Filter's sheet instead of a button of its own, and the bar is
+// empty until something is chosen: the button that opens the sheet stands in the page's header there.
 const InboxBar = ({
 	filter,
 	archive,
 }: InboxBarProps) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const isArchiveInFilter = isPhone && filter !== undefined;
+	const shownFilter = isArchiveInFilter ? addArchiveChoice(filter, archive) : filter;
+	const isEmpty = isArchiveInFilter && shownFilter?.value.length === 0;
 
 	return (
-		<div className="message-inbox-bar">
-			{filter && <FilterMenu {...(isArchiveInFilter ? addArchiveChoice(filter, archive) : filter)} />}
+		<div className={classNames('message-inbox-bar', isEmpty && 'is-empty')}>
+			{shownFilter && <FilterMenu {...shownFilter} />}
 			{!filter && <p className="body is-small message-inbox-bar-label">Inbox</p>}
 			{!isArchiveInFilter && (
 				<Interactive

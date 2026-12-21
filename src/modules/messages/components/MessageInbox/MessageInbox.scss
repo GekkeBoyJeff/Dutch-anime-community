@@ -91,6 +91,10 @@
 			margin-block-end: spacing(s);
 		}
 
+		> .message-inbox-bar.is-empty {
+			margin-block-end: calc(-1 * #{spacing(m)});
+		}
+
 		.message-inbox-summary {
 			display: flex;
 			flex-direction: column;
@@ -103,6 +107,10 @@
 		.message-inbox-caption {
 			padding: spacing(m) spacing(m) 0;
 			color: $color-tertiary;
+
+			@include bp(desktop, true) {
+				padding-inline: 0;
+			}
 		}
 	}
 
