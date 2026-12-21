@@ -63,6 +63,10 @@
 	justify-content: flex-end;
 	padding: spacing(3xl) 0 var(--drawer-keyboard-inset, 0px);
 	overflow: hidden;
+
+	@media (max-height: 40rem) {
+		padding-block-start: spacing(l);
+	}
 }
 
 @mixin bottom-sheet {
@@ -79,6 +83,10 @@
 	color: $color;
 	outline: none;
 	transition: transform $speed $ease;
+
+	@media (max-height: 40rem) {
+		padding-block-end: max(#{spacing(l)}, env(safe-area-inset-bottom));
+	}
 
 	&::before {
 		content: '';
