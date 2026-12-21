@@ -24,6 +24,32 @@
 		scroll-padding-block-start: var(--section-gap);
 		scroll-timeline: --page-scroll block;
 
+		> .navigation {
+			flex: none;
+		}
+
+		&.has-pinned-navigation > .navigation {
+			position: sticky;
+			inset-block-start: 0;
+			animation: site-frame-navigation-in $speed-fast $ease;
+
+			@media (prefers-reduced-motion: reduce) {
+				animation: none;
+			}
+
+			&::after {
+				content: '';
+				position: absolute;
+				inset-block-start: 100%;
+				inset-inline: 0;
+				block-size: var(--panel-radius);
+				background:
+					radial-gradient(circle at 100% 100%, transparent var(--panel-radius), $background calc(var(--panel-radius) + 0.5px)) left top / var(--panel-radius) var(--panel-radius) no-repeat,
+					radial-gradient(circle at 0 100%, transparent var(--panel-radius), $background calc(var(--panel-radius) + 0.5px)) right top / var(--panel-radius) var(--panel-radius) no-repeat;
+				pointer-events: none;
+			}
+		}
+
 		.site-frame-panel {
 			display: flex;
 			flex: 1 0 auto;
@@ -54,5 +80,11 @@
 			inline-size: 100%;
 			margin-block-start: var(--section-gap);
 		}
+	}
+}
+
+@keyframes site-frame-navigation-in {
+	from {
+		transform: translateY(-100%);
 	}
 }
