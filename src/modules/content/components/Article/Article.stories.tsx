@@ -74,8 +74,8 @@ export const Default: Story = {
 	},
 };
 
-// A thank-you post: the figures of the con, three of its five photos with Alle 5 foto’s, and the staff who want to be
-// on the site.
+// A thank-you post: the figures of the con, its seven photos in the photo block on Paper (five show, the last says +2,
+// with Alle 7 foto’s), and the staff who want to be on the site.
 export const ThankYou: Story = {
 	args: {
 		post: {
@@ -140,6 +140,14 @@ export const ThankYou: Story = {
 					{
 						src: '/media/dcc-2024-groep.webp',
 						alt: 'De groepsfoto bij de stand',
+					},
+					{
+						src: '/media/efteling-groep.webp',
+						alt: 'De groep in de Efteling',
+					},
+					{
+						src: '/media/picknick-groep.webp',
+						alt: 'De groep bij de picknick',
 					},
 				],
 				staff: ['Name', 'Name', 'Name'],

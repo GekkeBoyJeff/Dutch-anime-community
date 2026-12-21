@@ -16,47 +16,29 @@
 		}
 	}
 
-	.photo-mosaic-grid {
-		display: flex;
-		gap: spacing(m);
-		overflow-x: auto;
-		scroll-snap-type: x mandatory;
-		scrollbar-width: none;
-
+	.columns {
 		@include bp(tablet) {
-			display: grid;
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-			grid-template-rows: repeat(2, auto);
-			gap: spacing(xl);
-			overflow: visible;
+			grid-template-rows: repeat(2, var(--photo-mosaic-row, 11.25rem));
 		}
 
-		&.has-3 {
-			@include bp(tablet) {
-				grid-template-columns: repeat(3, minmax(0, 1fr));
-			}
+		@include bp(desktop) {
+			grid-template-rows: repeat(2, var(--photo-mosaic-row, 14.375rem));
 		}
 
 		.photo-mosaic-item {
-			flex: none;
-			inline-size: 80%;
-			scroll-snap-align: start;
+			block-size: 18.75rem;
 
 			@include bp(tablet) {
-				inline-size: auto;
+				block-size: auto;
 			}
 
 			&.is-large {
-				@include bp(tablet) {
-					grid-column: span 2;
-					grid-row: span 2;
+				@include bp(tablet, true) {
+					inline-size: 70%;
 				}
 
-				.media {
-					@include bp(tablet) {
-						--media-block-size: 100%;
-						block-size: 100%;
-					}
+				@include bp(tablet) {
+					grid-row: span 2;
 				}
 			}
 
@@ -68,12 +50,9 @@
 				border-radius: $card-radius;
 
 				> .media {
+					--media-block-size: 100%;
+					--media-background: #{$card};
 					inline-size: 100%;
-				}
-
-				&:focus-visible {
-					outline: $line-strong solid var(--background-white);
-					outline-offset: spacing(xs);
 				}
 
 				.photo-mosaic-open {
@@ -101,10 +80,9 @@
 					color: var(--background-white);
 				}
 
-				&:hover,
-				&:focus-visible {
+				@include interactive {
 					.media {
-						filter: brightness(0.85);
+						filter: brightness(0.9);
 					}
 
 					.photo-mosaic-open {

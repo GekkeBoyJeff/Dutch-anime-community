@@ -16,9 +16,9 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import IconFactList from '@/materials/components/IconFactList/IconFactList';
 import type { IconFact } from '@/materials/components/IconFactList/IconFactList';
-import PhotoRow from '@/materials/components/PhotoRow/PhotoRow';
 import Hero from '@/materials/contentBlocks/Hero/Hero';
 import PageHeader from '@/materials/contentBlocks/PageHeader/PageHeader';
+import PhotoMosaic from '@/materials/contentBlocks/PhotoMosaic/PhotoMosaic';
 import type { PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
 import type { PostCardProps } from '@/modules/content/components/PostCard/PostCard';
 
@@ -45,7 +45,7 @@ export type ArticleFigure = {
 export type ArticleThanks = {
 	// The figures of the con: a number and what it counts. A figure of 0 is left out.
 	figures?: ArticleFigure[];
-	// The photos of the event from Media, newest first: three show, the viewer shows all of them.
+	// The photos of the event from Media, newest first: five show in the photo block, the viewer shows all of them.
 	photos?: MediaProps[];
 	// The first names of the staff who want to be on the site.
 	staff?: string[];
@@ -192,8 +192,13 @@ const Article = ({
 							)}
 
 							{photos.length > 0 && (
-								<PhotoRow
-									title={{ value: 'Foto’s' }}
+								<PhotoMosaic
+									colorset="light"
+									heading={{
+										label: 'Foto’s',
+										title: 'Zo zag het eruit.',
+										size: 3,
+									}}
 									items={photos}
 								/>
 							)}
