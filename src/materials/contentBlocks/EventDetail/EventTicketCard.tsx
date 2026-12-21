@@ -3,7 +3,7 @@
 
 import { classNames } from '@/lib/classNames';
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import Interactive from '@/materials/basics/Interactive/Interactive';
+import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import type { AvatarStackProps } from '@/materials/components/AvatarStack/AvatarStack';
@@ -49,8 +49,8 @@ const EventTicketCard = ({
 				)}
 				{ticket.link && (
 					<p className="body is-small event-detail-ticket-card-link">
-						{`${ticket.link.lead} `}
-						<Interactive
+						{ticket.link.lead && `${ticket.link.lead} `}
+						<Link
 							url={ticket.link.url}
 							value={ticket.link.value}
 						/>
