@@ -1,8 +1,9 @@
-// WarnStatus is where a member stands with their warns, in a dossier under "Leden" and under "Jij": the status, a
-// counter for yellow and one for red (each goes to two), and the rule in one line. The page counts the warns.
+// WarnStatus is where a member stands with their warns, in a dossier under "Leden": the status, a
+// counter for yellow (to two) and one for red (to three), and the rules in a few lines. The page counts the warns.
 
 import { classNames } from '@/lib/classNames';
 import Tag from '@/materials/basics/Tag/Tag';
+import { RED_WARNS_FOR_A_BAN } from '@/modules/members/lib/getStanding';
 
 export type WarnStatusProps = {
 	// The status in a few words ("1 gele warn", "Gebannen", "Alles in orde").
@@ -11,24 +12,24 @@ export type WarnStatusProps = {
 	tone: 'good' | 'yellow' | 'red';
 	// How many yellow warns count now: 0, 1 or 2.
 	yellow: number;
-	// How many red warns count now: 0, 1 or 2.
+	// How many red warns count now: 0 to 3.
 	red: number;
 	// Extra classes on the root element.
 	className?: string;
 };
 
-// Two warns of one colour make the next step: two yellow become a red, two red mean a ban.
-const WARNS_PER_STEP = 2;
-
-// The two counters, yellow first.
+// The two counters, yellow first, each with the warns that make the next step: two yellow become a red, the third red
+// is a ban.
 const METERS = [
 	{
 		colour: 'yellow',
 		label: 'Geel',
+		steps: 2,
 	},
 	{
 		colour: 'red',
 		label: 'Rood',
+		steps: RED_WARNS_FOR_A_BAN,
 	},
 ] as const;
 
@@ -62,18 +63,21 @@ const WarnStatus = ({
 							className={classNames('warn-status-bar', `is-${meter.colour}`)}
 							aria-hidden="true"
 						>
-							{Array.from({ length: WARNS_PER_STEP }, (_, index) => (
+							{Array.from({ length: meter.steps }, (_, index) => (
 								<span
 									key={index}
 									className={classNames('warn-status-step', index < counts[meter.colour] && 'is-counted')}
 								/>
 							))}
 						</dd>
-						<dd className="body is-small warn-status-count">{`${Math.min(counts[meter.colour], WARNS_PER_STEP)} van ${WARNS_PER_STEP}`}</dd>
+						<dd className="body is-small warn-status-count">{`${Math.min(counts[meter.colour], meter.steps)} van ${meter.steps}`}</dd>
 					</div>
 				))}
 			</dl>
-			<p className="body is-small warn-status-rule">Twee gele worden samen één rode. Een tweede rode is een ban.</p>
+			<p className="body is-small warn-status-rule">
+				Een gele warn is een uur mute, en twee gele worden samen één rode. Een rode is eerst een dag mute, dan een week, en de
+				derde rode is een ban.
+			</p>
 		</div>
 	);
 };

@@ -81,7 +81,7 @@ begin
 	select
 		new_warn.id,
 		older_yellow is not null,
-		private.counting_warns(member.id, 'red') >= 2 and not private.is_banned(member.id);
+		private.counting_warns(member.id, 'red') >= 3 and not private.is_banned(member.id);
 end;
 $function$;
 

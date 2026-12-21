@@ -40,7 +40,7 @@ export const bansQuery = () => queryOptions({
 	queryFn: loadBans,
 });
 
-// Bans a member through ban_member(): "Ban" on a dossier, and the ban dialog that opens by itself after a second red
+// Bans a member through ban_member(): "Ban" on a dossier, and the ban dialog that opens by itself after a third red
 // warn. With "Ook bannen in Discord" on, Amelia bans them there too and sends a DM with the reason (through the queue
 // in the database).
 export const useBanMember = () => useSave({

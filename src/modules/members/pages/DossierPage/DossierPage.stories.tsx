@@ -183,7 +183,7 @@ const meta: Meta<typeof DossierPage> = {
 		],
 		docs: {
 			description: {
-				component: 'A member\'s dossier: where they stand (yellow and red warns, a ban), their details and their history, with tabs for the notes and the links. "Warn geven" and "Ban" open their dialogs; after a warn that makes a second red, the ban dialog opens by itself.',
+				component: 'A member\'s dossier: where they stand (yellow and red warns, a ban), their details and their history, with tabs for the notes and the links. "Warn geven" and "Ban" open their dialogs; after a warn that makes a third red, the ban dialog opens by itself.',
 			},
 			story: {
 				inline: false,
