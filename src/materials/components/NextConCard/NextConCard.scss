@@ -1,0 +1,42 @@
+.next-con-card {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: spacing(l);
+	padding: spacing(l);
+	border-radius: $card-radius;
+	background-color: $card;
+	box-shadow: $card-shadow;
+
+	@include bp(tablet) {
+		flex-wrap: nowrap;
+		padding-inline-start: spacing(xl);
+	}
+
+	.next-con-card-text {
+		flex: 1;
+		min-inline-size: 0;
+
+		.next-con-card-sub {
+			margin-block-start: spacing(xs);
+			color: $color-secondary;
+		}
+	}
+
+	.next-con-card-tags {
+		display: flex;
+		flex: 1;
+		flex-wrap: wrap;
+		gap: spacing(s);
+
+		@include bp(desktop, true) {
+			display: none;
+		}
+	}
+
+	.button {
+		@include bp(tablet, true) {
+			inline-size: 100%;
+		}
+	}
+}

@@ -87,6 +87,7 @@ import '@/modules/money/components/RewardTile/RewardPicture.scss';
 import '@/modules/money/components/RewardTile/RewardTile.scss';
 import '@/materials/components/Chat/Chat.scss';
 import '@/materials/components/CookieConsent/CookieConsent.scss';
+import '@/materials/components/NextConCard/NextConCard.scss';
 import '@/materials/components/PhotoPlaceholder/PhotoPlaceholder.scss';
 import '@/modules/events/components/EventCard/EventCard.scss';
 import '@/modules/events/components/EventRows/EventRows.scss';
