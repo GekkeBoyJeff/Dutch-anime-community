@@ -97,7 +97,7 @@
 		}
 	}
 
-	&:has(> .segmented-control-marker) {
+	&.has-marker {
 		.interactive {
 			&[aria-pressed='true'] {
 				@supports (anchor-name: --segmented-control-chosen) {

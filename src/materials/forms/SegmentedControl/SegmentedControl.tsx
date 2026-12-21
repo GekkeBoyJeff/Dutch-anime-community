@@ -75,7 +75,12 @@ const SegmentedControl = <Value extends string>({
 
 	return (
 		<div
-			className={classNames('segmented-control', size !== 'default' && `is-${size}`, variant !== 'track' && `is-${variant}`)}
+			className={classNames(
+				'segmented-control',
+				size !== 'default' && `is-${size}`,
+				variant !== 'track' && `is-${variant}`,
+				hasMarker && 'has-marker',
+			)}
 			role="group"
 			aria-label={ariaLabel}
 		>

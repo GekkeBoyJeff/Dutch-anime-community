@@ -192,7 +192,12 @@ const RadioGroup = ({
 	const renderOption = (option: RadioGroupOption) => (
 		<label
 			key={option.value}
-			className={classNames('radio-field', `is-${variant}`, dotPosition === 'end' && 'is-dot-end')}
+			className={classNames(
+				'radio-field',
+				`is-${variant}`,
+				dotPosition === 'end' && 'is-dot-end',
+				option.icon && !option.media && 'has-icon',
+			)}
 		>
 			<Radio.Root
 				value={option.value}

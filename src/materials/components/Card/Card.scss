@@ -42,7 +42,7 @@
 			gap: spacing(l);
 			padding: var(--card-head-padding, 0);
 
-			&:has(.card-note) {
+			&.has-note {
 				align-items: baseline;
 			}
 

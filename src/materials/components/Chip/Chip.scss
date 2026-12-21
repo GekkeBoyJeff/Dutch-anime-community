@@ -15,11 +15,12 @@
 	font-weight: $weight-medium;
 	white-space: nowrap;
 
-	&:has(> .avatar, > .icon-mark) {
+	&.has-avatar,
+	&.has-mark {
 		padding-inline-start: spacing(xs);
 	}
 
-	&:has(> .interactive) {
+	&.is-removable {
 		padding-inline-end: spacing(xs);
 	}
 
