@@ -106,7 +106,7 @@ const Card = ({
 	>
 		<div className="card-body">
 			{(title || note || link || action) && (
-				<div className="card-head">
+				<div className={classNames('card-head', note && 'has-note')}>
 					{title && (
 						<Title
 							text={title}

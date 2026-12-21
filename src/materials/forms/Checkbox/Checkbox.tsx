@@ -136,7 +136,17 @@ const Checkbox = ({
 	}
 
 	return (
-		<label className={classNames('checkbox-field', `is-${variant}`, size !== 'default' && `is-${size}`, boxPosition === 'end' && 'is-box-last', className)}>
+		<label
+			className={classNames(
+				'checkbox-field',
+				`is-${variant}`,
+				size !== 'default' && `is-${size}`,
+				boxPosition === 'end' && 'is-box-last',
+				isLocked && 'is-locked',
+				detail && 'has-detail',
+				className,
+			)}
+		>
 			{box}
 			{avatar && (
 				<Avatar

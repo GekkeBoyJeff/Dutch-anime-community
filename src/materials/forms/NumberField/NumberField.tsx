@@ -88,7 +88,7 @@ const NumberField = ({
 			disabled={disabled}
 			readOnly={readOnly}
 		>
-			<BaseNumberField.Group className="number-field-group">
+			<BaseNumberField.Group className={classNames('number-field-group', isMoney && 'is-money')}>
 				{!isMoney && (
 					<BaseNumberField.Decrement
 						className="number-field-step"
