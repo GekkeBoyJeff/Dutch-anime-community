@@ -99,7 +99,7 @@ const WARNS = [
 // The standing ban, as my_ban() gives it: a list with one row.
 const BAN = {
 	created_at: '2026-11-29T12:00:00Z',
-	reason: 'Tweede rode warn',
+	reason: 'Derde rode warn',
 };
 
 const meta: Meta<typeof OwnOverviewPage> = {

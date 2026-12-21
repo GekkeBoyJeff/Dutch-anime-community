@@ -1,5 +1,5 @@
 // Storybook stories for BanDialog: banning a member from the button "Ban" on their dossier, with an empty reason
-// (Default), and the dialog as it opens by itself after a second red warn, filled in (AfterSecondRed).
+// (Default), and the dialog as it opens by itself after a third red warn, filled in (AfterThirdRed).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -48,8 +48,8 @@ type Story = StoryObj<typeof BanDialog>;
 
 export const Default: Story = {};
 
-export const AfterSecondRed: Story = {
+export const AfterThirdRed: Story = {
 	args: {
-		reason: 'Tweede rode warn',
+		reason: 'Derde rode warn',
 	},
 };
