@@ -1,10 +1,10 @@
 'use client';
 
-// Navigation is the site's top bar above the page, staying at the top while the page scrolls: the logo and name, the
-// pages, and "Inloggen" ("Dashboard" for whoever is signed in), "Steun DAC" and "Word lid". On the desktop the pages
-// sit in a white pill (a page with a menu opens it on hover, click, tap, Enter or Space). On a phone and a tablet a
-// white round button with a hamburger opens them in the white panel (MenuPanel), in place of the page; a tablet uses a
-// second column for the pages of one group.
+// Navigation is the site's top bar above the page, which comes back when the page scrolls up (SiteFrame): the logo and
+// name, the pages, and "Inloggen" ("Dashboard" for whoever is signed in), "Steun DAC" and "Word lid". On the desktop the
+// pages sit in a white pill (a page with a menu opens it on hover, click, tap, Enter or Space). On a phone and a tablet
+// a white round button with a hamburger opens them in the white panel (MenuPanel), in place of the page; a tablet uses
+// a second column for the pages of one group.
 
 // 'use client' makes this component also run in the browser: which menu is open is React state, it reads the current
 // address (usePathname) to close a desktop menu when the visitor goes to another page, the screen width to pick the

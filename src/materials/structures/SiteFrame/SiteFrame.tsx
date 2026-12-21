@@ -21,8 +21,8 @@ export type SiteFrameProps = {
 	children: ReactNode;
 };
 
-// The menu bar stands outside the part that scrolls, so the page goes away under a round edge instead of being cut off
-// straight under the menu bar. The <main> is here, so a page returns only its blocks.
+// The menu bar stands at the top of the part that scrolls: it goes up with the page, and SiteFrameScroll brings it back
+// as soon as the visitor scrolls up. The <main> is here, so a page returns only its blocks.
 const SiteFrame = ({
 	navigation,
 	footer,
@@ -31,8 +31,8 @@ const SiteFrame = ({
 	return (
 		<div className="site-frame">
 			<StatusBarFill />
-			{navigation && <Navigation {...navigation} />}
 			<SiteFrameScroll>
+				{navigation && <Navigation {...navigation} />}
 				<div
 					className="site-frame-panel"
 					data-colorset="white"
