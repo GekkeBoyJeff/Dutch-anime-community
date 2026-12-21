@@ -34,8 +34,9 @@
 		}
 	}
 
-	.button {
+	.actions {
 		@include bp(tablet, true) {
+			--actions-button-flex: 1;
 			inline-size: 100%;
 		}
 	}

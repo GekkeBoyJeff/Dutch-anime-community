@@ -24,6 +24,7 @@
 		}
 	}
 
+	&:disabled,
 	&[aria-disabled='true'] {
 		color: $color-tertiary;
 	}

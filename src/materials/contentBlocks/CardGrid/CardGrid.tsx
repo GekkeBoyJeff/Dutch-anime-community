@@ -2,8 +2,8 @@
 // two and, when it has one, a mark above the title (its number, an icon or a short code) and a button. Such as what DAC
 // stands for (Over DAC), how to report something (Regels en veiligheid) or the commands of Amelia.
 
+import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
-import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import type { ResponsiveSpan } from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -140,15 +140,7 @@ const CardGrid = ({
 									size="standard"
 								/>
 							)}
-							{item.action && (
-								<Button
-									variant={item.action.variant}
-									url={item.action.url}
-									target={item.action.target}
-									icon={item.action.icon}
-									value={item.action.value}
-								/>
-							)}
+							{item.action && <Actions actions={[item.action]} />}
 						</Column>
 					))}
 				</Columns>
