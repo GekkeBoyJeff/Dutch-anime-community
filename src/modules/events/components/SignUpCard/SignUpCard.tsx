@@ -4,7 +4,6 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { downloadFile } from '@/lib/downloadFile';
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
 import { EVENT_TERMS_URL } from '@/lib/urls/buildEventUrls';
@@ -16,7 +15,7 @@ import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { useCancelSignup, useSignUp, useTakeOfferedSpot } from '@/modules/events/data/signups';
-import { buildCalendarFile } from '@/modules/events/lib/buildCalendarFile';
+import { downloadCalendarFile } from '@/modules/events/lib/downloadCalendarFile';
 import { formatContribution } from '@/modules/events/lib/formatContribution';
 import type { Tables } from '@/types/database.types';
 
@@ -61,14 +60,6 @@ export type SignUpCardProps = {
 	sheet?: SignUpSheet;
 	// Called with the sheet to open, or undefined to close it.
 	onSheetChange: (sheet?: SignUpSheet) => void;
-};
-
-// Hands the event to the browser as a calendar file: on a phone it opens in the calendar app, on a computer it
-// downloads.
-const downloadCalendarFile = (loadedEvent: LoadedEvent, address: string | undefined, programme: Tables<'programme_items'>[]) => {
-	const file = new Blob([buildCalendarFile(loadedEvent, address, programme)], { type: 'text/calendar' });
-
-	downloadFile(file, `${loadedEvent.event.slug}.ics`);
 };
 
 // The question before cancelling: a spot, a place on the waiting list, or a spot offered to you.

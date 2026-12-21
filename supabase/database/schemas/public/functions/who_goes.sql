@@ -2,12 +2,15 @@ CREATE FUNCTION public.who_goes (
   target_slugs text[]
 )
   RETURNS TABLE (
-    slug        text,
-    starts_at   timestamp with time zone,
-    going       integer,
-    places_left integer,
-    face_names  text[],
-    face_photos text[]
+    slug         text,
+    starts_at    timestamp with time zone,
+    going        integer,
+    places_left  integer,
+    waiting      integer,
+    has_waitlist boolean,
+    own_status   public.signup_status,
+    face_names   text[],
+    face_photos  text[]
   )
   LANGUAGE sql
   STABLE
@@ -29,6 +32,13 @@ CREATE FUNCTION public.who_goes (
 				0
 			)
 		end,
+		(select count(*)::integer from public.signups as signup where signup.event_id = event.id and signup.status = 'waitlist'),
+		event.has_waitlist,
+		(
+			select signup.status
+			from public.signups as signup
+			where signup.event_id = event.id and signup.member_id = (select private.current_member_id())
+		),
 		coalesce(faces.names, '{}'),
 		coalesce(faces.photos, '{}')
 	from public.events as event
