@@ -1,73 +1,63 @@
 'use client';
 
-// ConnectedEvent is an event's EventDetail block on its own page, with who goes and the places left asked again in the
-// browser, and an "Ik ga" that signs in first when needed. The page is built ahead of time, so "who goes" and "places
-// left" would be stale: the browser loads them a moment later ('use client': this runs in the browser, where the
-// session lives too). Until then the ticket says the number of places the host set.
+// ConnectedEvent is an event's EventDetail block on its own page, with its sign-up asked again in the browser: the
+// places left, the waiting list, who goes, and your own place, with the address and "In je agenda" when you go. The
+// page is built ahead of time, so these would be stale: the browser loads them a moment later ('use client': this runs
+// in the browser, where the session lives too). Until then the page shows what was built.
 
 import { useRouter } from 'next/navigation';
 
 import { getSession } from '@/data/session';
+import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
 import type { EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
+import { useEventAddress } from '@/modules/events/data/useEventAddress';
 import { useWhoGoes } from '@/modules/events/data/useWhoGoes';
-import { formatGoingSentence } from '@/modules/events/lib/formatGoingSentence';
+import type { CalendarEvent, CalendarProgrammeItem } from '@/modules/events/lib/buildCalendarFile';
+import { buildEventSignUp } from '@/modules/events/lib/buildEventSignUp';
+import type { EventSignUpFacts } from '@/modules/events/lib/buildEventSignUp';
+import { downloadCalendarFile } from '@/modules/events/lib/downloadCalendarFile';
 
 export type ConnectedEventProps = {
 	// The event, as the page hands it over.
 	event: EventDetailProps;
-	// The address of this event's page, to come back to after signing in.
-	path: string;
-	// Where a member who is signed in signs up: the event in the dashboard, whose sign-up card handles the places and
-	// the waiting list.
-	signUpUrl: string;
-};
-
-// "Nog 8 plekken", "Nog 1 plek" or "Vol".
-const formatPlacesLeft = (placesLeft: number): string => {
-	if (placesLeft === 0) {
-		return 'Vol';
-	}
-
-	return placesLeft === 1 ? 'Nog 1 plek' : `Nog ${placesLeft} plekken`;
+	// What its sign-up is made from, to say it again with who goes now.
+	signUp: EventSignUpFacts;
+	// What "In je agenda" puts in a calendar: the event and its programme.
+	calendar: CalendarEvent;
+	calendarProgramme: CalendarProgrammeItem[];
 };
 
 // "Ik ga" takes a member who is signed in to the event in the dashboard to sign up there, and anyone else to /login
-// first, then back here (?terug=).
+// first, then back here (?terug=). For who goes, the same button puts the event in their calendar.
 const ConnectedEvent = ({
 	event,
-	path,
-	signUpUrl,
+	signUp,
+	calendar,
+	calendarProgramme,
 }: ConnectedEventProps) => {
 	const router = useRouter();
-	const slug = path.split('/').filter(Boolean).at(-1) ?? '';
+	const { id, slug } = calendar.event;
 	const live = useWhoGoes([slug]).get(slug);
-	const placesText = live?.placesLeft === undefined ? undefined : formatPlacesLeft(live.placesLeft);
+	const isGoing = live?.ownStatus === 'signed_up';
+	const address = useEventAddress(id, isGoing);
 
 	// The session is kept in the browser, so this asks no server; without one (or when reading it fails) you log in.
 	const handleSignUp = async () => {
 		const { data, error } = await getSession();
 
-		router.push(!error && data.session ? signUpUrl : `/login/?terug=${encodeURIComponent(path)}`);
+		router.push(!error && data.session ? signUp.manageUrl : `/login/?terug=${encodeURIComponent(buildEventSitePath(slug))}`);
+	};
+
+	const handleAddToCalendar = () => {
+		downloadCalendarFile(calendar, address, calendarProgramme);
 	};
 
 	return (
 		<EventDetail
 			{...event}
-			ticket={event.ticket && placesText ? { ...event.ticket, title: placesText } : event.ticket}
-			phoneBar={event.phoneBar && placesText
-				? {
-					...event.phoneBar,
-					line: `${event.phoneBar.line} · ${placesText.toLowerCase()}`,
-				}
-				: event.phoneBar}
-			going={live && live.going > 0
-				? {
-					items: live.faces,
-					value: formatGoingSentence(live),
-				}
-				: event.going}
-			onSignUp={handleSignUp}
+			{...(live && buildEventSignUp(signUp, live, address))}
+			onAction={isGoing ? handleAddToCalendar : handleSignUp}
 		/>
 	);
 };

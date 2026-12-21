@@ -2,11 +2,13 @@
 -- waiting list; the places left count a freed place that was offered as taken; only who chose to show that they go
 -- (migration only_supporters_on_thank_you_wall) is shown, by first name and in the order they signed up, at most five;
 -- a concept is never returned; the photo is the one on their card, never the Discord photo of someone who chose Amelia
--- (migration one_rule_for_member_photos). Everything runs in one transaction that is rolled back at the end.
+-- (migration one_rule_for_member_photos); the waiting list is counted, and a member who is signed in sees only their own
+-- place on the list (migration tell_who_goes_the_waiting_list). Everything runs in one transaction that is rolled back
+-- at the end.
 
 begin;
 
-select plan(11);
+select plan(15);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('d6000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-goes-' || number || '@test.invalid', '{"provider": "email"}', '{}'
@@ -90,6 +92,38 @@ select is(
 	null,
 	'switching to Amelia hides the Discord photo at once'
 );
+select is(
+	(select waiting from public.who_goes(array['pgtap-goes-meetup'])),
+	1,
+	'the waiting list is counted on its own'
+);
+select is(
+	(select own_status from public.who_goes(array['pgtap-goes-meetup'])),
+	null,
+	'whoever is not signed in has no place of their own'
+);
+
+reset role;
+set local role authenticated;
+do $$ begin perform set_config('request.jwt.claims', json_build_object('sub', 'd6000000-0000-4000-8000-000000000008', 'role', 'authenticated')::text, true); end $$;
+
+select is(
+	(select own_status from public.who_goes(array['pgtap-goes-meetup'])),
+	'waitlist'::public.signup_status,
+	'a member who is signed in sees their own place on the list'
+);
+
+do $$ begin perform set_config('request.jwt.claims', json_build_object('sub', 'd6000000-0000-4000-8000-000000000002', 'role', 'authenticated')::text, true); end $$;
+
+select is(
+	(select own_status from public.who_goes(array['pgtap-goes-meetup'])),
+	'signed_up'::public.signup_status,
+	'another member sees their own place, never someone else''s'
+);
+
+reset role;
+set local role anon;
+
 select is_empty(
 	$$ select * from public.who_goes(array['pgtap-goes-concept']) $$,
 	'a concept is never returned'

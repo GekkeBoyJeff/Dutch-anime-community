@@ -1,16 +1,14 @@
 // What: hands an event to the browser as a calendar file: on a phone it opens in the calendar app, on a computer it
 // downloads.
-// Why: a file of its own, beside buildCalendarFile, so the sign-up and the event's page can both put an event in a
-// calendar.
-// Use: downloadCalendarFile(loadedEvent, address, programme);
+// Why: "In je agenda" does this in the dashboard's sign-up and on the event's page on the site.
+// Use: downloadCalendarFile(calendarEvent, address, programme);
 
 import { downloadFile } from '@/lib/downloadFile';
-import type { LoadedEvent } from '@/modules/events/data/events';
 import { buildCalendarFile } from '@/modules/events/lib/buildCalendarFile';
-import type { Tables } from '@/types/database.types';
+import type { CalendarEvent, CalendarProgrammeItem } from '@/modules/events/lib/buildCalendarFile';
 
-export const downloadCalendarFile = (loadedEvent: LoadedEvent, address: string | undefined, programme: Tables<'programme_items'>[]) => {
-	const file = new Blob([buildCalendarFile(loadedEvent, address, programme)], { type: 'text/calendar' });
+export const downloadCalendarFile = (calendarEvent: CalendarEvent, address: string | undefined, programme: CalendarProgrammeItem[]) => {
+	const file = new Blob([buildCalendarFile(calendarEvent, address, programme)], { type: 'text/calendar' });
 
-	downloadFile(file, `${loadedEvent.event.slug}.ics`);
+	downloadFile(file, `${calendarEvent.event.slug}.ics`);
 };
