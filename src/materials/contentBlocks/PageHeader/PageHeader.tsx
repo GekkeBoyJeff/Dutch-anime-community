@@ -3,32 +3,13 @@
 // under the head on a photo (Hero) above it.
 
 import { classNames } from '@/lib/classNames';
-import type { Action } from '@/materials/basics/Actions/Actions';
-import Button from '@/materials/basics/Button/Button';
 import Container from '@/materials/basics/Container/Container';
-import DateTile from '@/materials/basics/DateTile/DateTile';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
-import Tag from '@/materials/basics/Tag/Tag';
-import Title from '@/materials/basics/Title/Title';
+import NextConCard from '@/materials/components/NextConCard/NextConCard';
+import type { NextConCardProps } from '@/materials/components/NextConCard/NextConCard';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-
-// The next con DAC goes to, in a card under the words.
-export type PageHeaderNextCon = {
-	// The day of the month: '21'.
-	day: string;
-	// The month, short: 'nov'.
-	month: string;
-	// The name, with the word in front: 'Volgende: Dutch Comic Con winter'.
-	title: string;
-	// When and where: 'Za 21 en zo 22 november · Jaarbeurs Utrecht'.
-	sub: string;
-	// Short facts as tags, from the desktop up: 'Fan Village, hal 7', 'DAC Meet za 15:00'. Defaults to none.
-	tags?: string[];
-	// The button: 'Ik ga ook', to the con in the agenda.
-	action?: Action;
-};
 
 export type PageHeaderProps = {
 	// The section's colour, one of the colorsets. Defaults to White ('white').
@@ -41,54 +22,7 @@ export type PageHeaderProps = {
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
 	level?: 1 | 2;
 	// The next con in a card under the words (Op de con). Leave it out for none.
-	nextCon?: PageHeaderNextCon;
-};
-
-// The next con in a card: the date, the name, when and where, the facts as tags and the button.
-const PageHeaderNextConCard = ({
-	day,
-	month,
-	title,
-	sub,
-	tags = [],
-	action,
-}: PageHeaderNextCon) => {
-	return (
-		<div className="page-header-next-con">
-			<DateTile
-				day={day}
-				month={month}
-				isMonthFirst
-			/>
-			<div className="page-header-next-con-text">
-				<Title
-					value={title}
-					size={4}
-					element="p"
-				/>
-				<p className="body is-small page-header-next-con-sub">{sub}</p>
-			</div>
-			{tags.length > 0 && (
-				<div className="page-header-next-con-tags">
-					{tags.map((tag) => (
-						<Tag
-							key={tag}
-							value={tag}
-						/>
-					))}
-				</div>
-			)}
-			{action && (
-				<Button
-					value={action.value}
-					url={action.url}
-					target={action.target}
-					variant={action.variant}
-					icon={action.icon}
-				/>
-			)}
-		</div>
-	);
+	nextCon?: NextConCardProps;
 };
 
 const PageHeader = ({
@@ -116,7 +50,7 @@ const PageHeader = ({
 					/>
 				)}
 				{nextCon && hasNextCon && (
-					<PageHeaderNextConCard {...nextCon} />
+					<NextConCard {...nextCon} />
 				)}
 			</Container>
 		</Section>
