@@ -44,7 +44,7 @@ export type ConventionDocument = {
 	// Where its file is in the bucket.
 	storagePath: string;
 	sizeBytes: number;
-	// Whether the staff of its edition reads it, under "Praktisch".
+	// Whether the staff of its edition reads it, under "Informatie".
 	isForStaff: boolean;
 	createdAt: string;
 	// Who uploaded it. Defaults to none: a member who is gone.

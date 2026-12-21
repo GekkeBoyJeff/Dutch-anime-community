@@ -26,7 +26,6 @@ CREATE FUNCTION public.cons_people (
 							select 1
 							from public.convention_practical_parts as part
 							where part.convention_id = convention.id
-								and part.is_for_staff
 								and part.updated_by = member.id
 						)
 					)

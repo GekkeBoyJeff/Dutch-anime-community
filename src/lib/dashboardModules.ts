@@ -275,7 +275,7 @@ export const MODULES: ModuleEntry[] = [
 	{
 		key: 'cons',
 		label: 'Cons',
-		description: 'Conventies, contacten, Praktisch, edities',
+		description: 'Conventies, contacten, informatie, edities',
 		icon: 'ticket',
 		url: CONS_URL,
 		pages: [],

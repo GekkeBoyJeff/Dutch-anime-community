@@ -1,12 +1,12 @@
 // Storybook stories for EventPage, as the event team sees it: the con of today on each of its tabs, "Overzicht"
 // (Default), "Programma" (Programme), "Staff" (Staff), "Rooster" with a request to get out of a block (Roster),
 // "Kosten" (Costs), "Na afloop" (AfterCon) and its survey (Survey), and as an edition of Dutch Comic Con on
-// "Praktisch" (Practical); the full meetup on "Overzicht" (Meetup), on its day with "Kaart scannen" (MeetupToday) and on
+// "Informatie" (Practical); the full meetup on "Overzicht" (Meetup), on its day with "Kaart scannen" (MeetupToday) and on
 // "Aanmeldingen" (Signups); a draft on "Overzicht" (Draft) and "Programma" (DraftProgramme); an event that does not
 // exist (Missing); and the page when loading fails (Failed). The story dashboard is on the event team, so a member's own
 // view of an event shows in the stories of SignUpCard. Mock Service Worker answers the events, the con with its day,
 // staff, roster and packing list, the programme, the people and sign-ups, the costs, the numbers after the con, its
-// survey and its convention's Praktisch. Never press "Publiceren" in its dialog, or a button that saves on a tab (see
+// survey and its convention's Informatie. Never press "Publiceren" in its dialog, or a button that saves on a tab (see
 // the stories of each part).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -547,7 +547,7 @@ export const Practical: Story = {
 			navigation: {
 				query: {
 					id: '3',
-					deel: 'praktisch',
+					deel: 'informatie',
 				},
 			},
 		},

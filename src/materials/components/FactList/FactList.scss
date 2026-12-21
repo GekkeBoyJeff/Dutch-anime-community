@@ -209,4 +209,42 @@
 			}
 		}
 	}
+
+	&.is-two-column {
+		grid-template-columns: minmax(0, 1fr);
+		gap: spacing(l);
+
+		@include bp(tablet) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: spacing(2xl);
+		}
+
+		.fact-list-row {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+			grid-column: auto;
+			padding-block: 0;
+			border-block-start: 0;
+
+			&:last-child {
+				border-block-end: 0;
+			}
+
+			&.is-unlabelled {
+				grid-column: 1 / -1;
+			}
+
+			.fact-list-label {
+				@include type(caption);
+				font-weight: $weight-regular;
+				color: $color-secondary;
+			}
+
+			.fact-list-value {
+				@include type(small);
+				color: $color;
+			}
+		}
+	}
 }

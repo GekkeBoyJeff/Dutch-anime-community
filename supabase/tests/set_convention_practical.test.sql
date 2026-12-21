@@ -1,5 +1,5 @@
 -- pgTAP tests for the migration set_convention_practical: Cons with edit access saves the address and the parts of a
--- convention's Praktisch at once (new, changed, removed and in order), an unchanged part keeps who changed it last, a
+-- convention's Informatie at once (new, changed, removed and in order), an unchanged part keeps who changed it last, a
 -- part of another convention is left alone, Cons with read access and the staff of an edition are refused with nothing
 -- written, a save the table refuses writes nothing, and who may call it. Everything runs in one transaction that is
 -- rolled back at the end.
@@ -70,12 +70,12 @@ insert into public.staff (event_id, member_id)
 select id, pg_temp.member_id('sp_staff') from public.events where slug = 'pgtap-practical-a1';
 
 -- Three parts of A and one of B, each last changed by the manager.
-insert into public.convention_practical_parts (convention_id, position, title, facts, is_for_staff, updated_by)
+insert into public.convention_practical_parts (convention_id, position, title, facts, updated_by)
 values
-	(pg_temp.convention_id('Practical A pgtap'), 1, 'Parkeren en ov', '[{"label": "Auto", "value": "P1"}]', true, pg_temp.member_id('sp_manager')),
-	(pg_temp.convention_id('Practical A pgtap'), 2, 'Afspraken', '[{"label": "Stand", "value": "Halve prijs"}]', false, pg_temp.member_id('sp_manager')),
-	(pg_temp.convention_id('Practical A pgtap'), 3, 'De stand', '[{"label": "Maat", "value": "3 × 3 meter"}]', false, pg_temp.member_id('sp_manager')),
-	(pg_temp.convention_id('Practical B pgtap'), 1, 'Parkeren', '[]', true, pg_temp.member_id('sp_manager'));
+	(pg_temp.convention_id('Practical A pgtap'), 1, 'Parkeren en ov', '[{"label": "Auto", "value": "P1"}]', pg_temp.member_id('sp_manager')),
+	(pg_temp.convention_id('Practical A pgtap'), 2, 'Afspraken', '[{"label": "Stand", "value": "Halve prijs"}]', pg_temp.member_id('sp_manager')),
+	(pg_temp.convention_id('Practical A pgtap'), 3, 'De stand', '[{"label": "Maat", "value": "3 × 3 meter"}]', pg_temp.member_id('sp_manager')),
+	(pg_temp.convention_id('Practical B pgtap'), 1, 'Parkeren', '[]', pg_temp.member_id('sp_manager'));
 
 -- Read as the owner, so a test can name a part the signed-in person may not see.
 create function pg_temp.part_id(part_title text)
@@ -97,14 +97,14 @@ as $$
 	where part.title = part_title;
 $$;
 
--- What a convention's Praktisch holds now, as the owner reads it: its address, then each part in order.
+-- What a convention's Informatie holds now, as the owner reads it: its address, then each part in order.
 create function pg_temp.practical(convention_name text)
 returns text
 language sql
 security definer
 as $$
 	select coalesce(convention.address, '(geen adres)') || ' | ' || coalesce(
-		string_agg(part.position::text || ' ' || part.title || ' ' || part.is_for_staff::text || ' ' || part.facts::text, ' | ' order by part.position),
+		string_agg(part.position::text || ' ' || part.title || ' ' || part.facts::text, ' | ' order by part.position),
 		'(geen onderdelen)'
 	)
 	from public.conventions as convention
@@ -120,7 +120,7 @@ language sql
 security definer
 as $$
 	select jsonb_agg(
-		jsonb_build_object('id', part.id, 'title', part.title, 'facts', part.facts, 'is_for_staff', part.is_for_staff)
+		jsonb_build_object('id', part.id, 'title', part.title, 'facts', part.facts)
 		order by part.position
 	)
 	from public.convention_practical_parts as part
@@ -144,7 +144,7 @@ $$;
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Cons with edit access saves the whole Praktisch
+-- Cons with edit access saves the whole Informatie
 -- ---------------------------------------------------------------------------------------------------
 
 -- "Parkeren en ov" stays as it is, "Afspraken" goes, "De stand" moves up with a line more, the part of B is named but
@@ -157,21 +157,21 @@ select lives_ok(
 		$$,
 		pg_temp.convention_id('Practical A pgtap'),
 		jsonb_build_array(
-			jsonb_build_object('id', pg_temp.part_id('Parkeren en ov'), 'title', 'Parkeren en ov', 'facts', '[{"label": "Auto", "value": "P1"}]'::jsonb, 'is_for_staff', true),
-			jsonb_build_object('id', pg_temp.part_id('De stand'), 'title', 'De stand', 'facts', '[{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'::jsonb, 'is_for_staff', false),
-			jsonb_build_object('id', pg_temp.part_id('Parkeren'), 'title', 'Overgenomen', 'facts', '[]'::jsonb, 'is_for_staff', false),
-			jsonb_build_object('title', 'Regels van de con', 'facts', '[{"label": "Verkoop", "value": "Geen eten"}]'::jsonb, 'is_for_staff', true)
+			jsonb_build_object('id', pg_temp.part_id('Parkeren en ov'), 'title', 'Parkeren en ov', 'facts', '[{"label": "Auto", "value": "P1"}]'::jsonb),
+			jsonb_build_object('id', pg_temp.part_id('De stand'), 'title', 'De stand', 'facts', '[{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'::jsonb),
+			jsonb_build_object('id', pg_temp.part_id('Parkeren'), 'title', 'Overgenomen', 'facts', '[]'::jsonb),
+			jsonb_build_object('title', 'Regels van de con', 'facts', '[{"label": "Verkoop", "value": "Geen eten"}]'::jsonb)
 		)
 	),
-	'an editor of Cons saves the address and the parts of Praktisch'
+	'an editor of Cons saves the address and the parts of Informatie'
 );
 
 select is(
 	pg_temp.practical('Practical A pgtap'),
 	'Jaarbeursplein 6, Utrecht'
-		|| ' | 1 Parkeren en ov true [{"label": "Auto", "value": "P1"}]'
-		|| ' | 2 De stand false [{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'
-		|| ' | 4 Regels van de con true [{"label": "Verkoop", "value": "Geen eten"}]',
+		|| ' | 1 Parkeren en ov [{"label": "Auto", "value": "P1"}]'
+		|| ' | 2 De stand [{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'
+		|| ' | 4 Regels van de con [{"label": "Verkoop", "value": "Geen eten"}]',
 	'the address is trimmed, a part left out is removed, a changed part is saved, a new one is added, in the order sent'
 );
 select is(pg_temp.updated_by('Parkeren en ov'), 'sp_manager', 'an unchanged part keeps who changed it last');
@@ -179,7 +179,7 @@ select is(pg_temp.updated_by('De stand'), 'sp_editor', 'a changed part is stampe
 select is(pg_temp.updated_by('Regels van de con'), 'sp_editor', 'a new part is stamped with who added it');
 select is(
 	pg_temp.practical('Practical B pgtap'),
-	'(geen adres) | 1 Parkeren true []',
+	'(geen adres) | 1 Parkeren []',
 	'a part of another convention is not changed, even when its id is sent'
 );
 
@@ -190,9 +190,9 @@ select public.set_convention_practical(pg_temp.convention_id('Practical A pgtap'
 select is(
 	pg_temp.practical('Practical A pgtap'),
 	'(geen adres)'
-		|| ' | 1 Parkeren en ov true [{"label": "Auto", "value": "P1"}]'
-		|| ' | 2 De stand false [{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'
-		|| ' | 3 Regels van de con true [{"label": "Verkoop", "value": "Geen eten"}]',
+		|| ' | 1 Parkeren en ov [{"label": "Auto", "value": "P1"}]'
+		|| ' | 2 De stand [{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'
+		|| ' | 3 Regels van de con [{"label": "Verkoop", "value": "Geen eten"}]',
 	'a blank address is none, and the parts close up in the order sent'
 );
 select is(pg_temp.updated_by('De stand'), 'sp_editor', 'a save that changes nothing about a part does not stamp it');
@@ -208,7 +208,7 @@ select throws_ok(
 		$$ select public.set_convention_practical(%s, 'Ergens anders 1', '[]'::jsonb) $$,
 		pg_temp.convention_id('Practical A pgtap')
 	),
-	'42501', null, 'read access to Cons does not change Praktisch'
+	'42501', null, 'read access to Cons does not change Informatie'
 );
 
 select pg_temp.sign_in('sp_staff');
@@ -217,7 +217,7 @@ select throws_ok(
 		$$ select public.set_convention_practical(%s, 'Ergens anders 1', '[]'::jsonb) $$,
 		pg_temp.convention_id('Practical A pgtap')
 	),
-	'42501', null, 'nor does the staff of an edition, who reads the parts for the staff'
+	'42501', null, 'nor does the staff of an edition, who only reads them'
 );
 
 select pg_temp.sign_in('sp_editor');
@@ -229,7 +229,7 @@ select throws_ok(
 	format(
 		$$ select public.set_convention_practical(%s, 'Ergens anders 1', %L::jsonb) $$,
 		pg_temp.convention_id('Practical A pgtap'),
-		jsonb_build_array(jsonb_build_object('title', repeat('x', 61), 'facts', '[]'::jsonb, 'is_for_staff', false))
+		jsonb_build_array(jsonb_build_object('title', repeat('x', 61), 'facts', '[]'::jsonb))
 	),
 	'23514', null, 'the table refuses a title of more than 60 characters'
 );
@@ -237,9 +237,9 @@ select throws_ok(
 select is(
 	pg_temp.practical('Practical A pgtap'),
 	'(geen adres)'
-		|| ' | 1 Parkeren en ov true [{"label": "Auto", "value": "P1"}]'
-		|| ' | 2 De stand false [{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'
-		|| ' | 3 Regels van de con true [{"label": "Verkoop", "value": "Geen eten"}]',
+		|| ' | 1 Parkeren en ov [{"label": "Auto", "value": "P1"}]'
+		|| ' | 2 De stand [{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'
+		|| ' | 3 Regels van de con [{"label": "Verkoop", "value": "Geen eten"}]',
 	'a refused save writes nothing: not the address, and no part removed'
 );
 
@@ -262,7 +262,7 @@ select results_eq(
 select is(
 	(select prosecdef from pg_proc where oid = 'public.set_convention_practical(bigint, text, jsonb)'::regprocedure),
 	false,
-	'it runs as the caller, so the policies of Praktisch decide'
+	'it runs as the caller, so the policies of Informatie decide'
 );
 
 select * from finish();

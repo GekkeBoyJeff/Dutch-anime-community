@@ -9,7 +9,7 @@ const meta: Meta<typeof FactList> = {
 	parameters: {
 		docs: {
 			description: {
-				component: 'Short facts, each a label with what it says: the programme of an event, what is good to know before you go, or who Amelia is. The variant end-value puts each value at the end of its line, for the sums on Geld; grid puts the facts two by two, each label above its value, for a member\'s own details on Jij; label-column writes them in small type in a label column of one width, for what to know about a con.',
+				component: 'Short facts, each a label with what it says: the programme of an event, what is good to know before you go, or who Amelia is. The variant end-value puts each value at the end of its line, for the sums on Geld; grid puts the facts two by two, each label above its value, for a member\'s own details on Jij; label-column writes them in small type in a label column of one width; two-column puts them two by two in plain text, a line without a label across both, for Informatie of a con.',
 			},
 		},
 	},
@@ -135,6 +135,27 @@ export const Stacked: Story = {
 				label: 'Website',
 				value: 'example.com',
 				url: 'https://example.com',
+			},
+		],
+	},
+};
+
+// Informatie of a con: two by two, and a line without a label across both columns.
+export const TwoColumn: Story = {
+	args: {
+		variant: 'two-column',
+		items: [
+			{
+				label: '',
+				value: 'Iedereen van de stand is er minstens 8 uur per dag',
+			},
+			{
+				label: 'Sponsors',
+				value: 'Geen merken of sponsors op de stand zonder toestemming',
+			},
+			{
+				label: 'Foto’s',
+				value: 'Van bezoekers alleen met hun toestemming',
 			},
 		],
 	},

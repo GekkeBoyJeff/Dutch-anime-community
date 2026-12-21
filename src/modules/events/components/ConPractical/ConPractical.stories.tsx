@@ -1,8 +1,8 @@
-// Storybook stories for ConPractical: "Praktisch" of a con that is an edition of Dutch Comic Con, as its staff reads it
-// without Cons, with the parts for the staff, the edition's files for the staff and who to ask (Default); as an event
-// manager with Cons reads it, with every part, its tag and "Aanpassen in Cons" (WithCons); a convention without any part
-// for the staff (Empty); and the tab when loading fails (Failed). Mock Service Worker answers the convention, its parts,
-// the edition's documents and the names of who keeps the contact and who changed a part last.
+// Storybook stories for ConPractical: "Informatie" of a con that is an edition of Dutch Comic Con, as its staff reads it
+// without Cons, with every part, the edition's files for the staff and who to ask (Default); as an event manager with
+// edit access to Cons reads it, with "Aanpassen in Cons" (WithCons); a convention without any part (Empty); and the tab
+// when loading fails (Failed). Mock Service Worker answers the convention, its parts, the edition's documents and the
+// names of who keeps the contact and who changed a part last.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
@@ -31,7 +31,7 @@ const SHARED_ANSWERS = [
 	http.post('*/rest/v1/rpc/cons_people', () => HttpResponse.json(CONS_PEOPLE)),
 ];
 
-// What the tab asks as Cons sees it: every part of Praktisch. EventPage answers its con's "Praktisch" with these.
+// What the tab asks as Cons sees it: every part of Informatie. EventPage answers its con's "Informatie" with these.
 export const EDITION_PRACTICAL_ANSWERS = [
 	http.get('*/rest/v1/convention_practical_parts', () => HttpResponse.json(PRACTICAL_PARTS)),
 	...SHARED_ANSWERS,
@@ -45,14 +45,10 @@ const meta: Meta<typeof ConPractical> = {
 	parameters: {
 		layout: 'padded',
 		dashboard: true,
-		// Without Cons, RLS gives only the parts for the staff.
-		msw: [
-			http.get('*/rest/v1/convention_practical_parts', () => HttpResponse.json(PRACTICAL_PARTS.filter((part) => part.is_for_staff))),
-			...SHARED_ANSWERS,
-		],
+		msw: EDITION_PRACTICAL_ANSWERS,
 		docs: {
 			description: {
-				component: '"Praktisch" of a con under Evenementen: its convention\'s Praktisch as the viewer may read it, with when it was changed last. Without Cons the staff and the event team read the parts for the staff, the edition\'s files for the staff and who at DAC to ask about the con; with Cons every part shows with its tag, and with edit access the way to change it in Cons. It loads itself, beside the con.',
+				component: '"Informatie" of a con under Evenementen: its convention\'s Informatie, which the staff of every edition reads whole, with when it was changed last, then the edition\'s files for the staff and who at DAC to ask about the con, each a row in the same way. With edit access to Cons, "Aanpassen in Cons" leads to where it is changed. It loads itself, beside the con.',
 			},
 			story: {
 				inline: false,
@@ -76,9 +72,6 @@ export const Default: Story = {};
 export const WithCons: Story = {
 	args: {
 		consAccess: 'edit',
-	},
-	parameters: {
-		msw: EDITION_PRACTICAL_ANSWERS,
 	},
 };
 
