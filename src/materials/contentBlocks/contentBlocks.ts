@@ -49,6 +49,8 @@ import PageHeader from './PageHeader/PageHeader';
 import { pageHeaderEditor } from './PageHeader/PageHeader.editor';
 import PhotoCardGrid from './PhotoCardGrid/PhotoCardGrid';
 import { photoCardGridEditor } from './PhotoCardGrid/PhotoCardGrid.editor';
+import PhotoMosaic from './PhotoMosaic/PhotoMosaic';
+import { photoMosaicEditor } from './PhotoMosaic/PhotoMosaic.editor';
 import PhotoTimeline from './PhotoTimeline/PhotoTimeline';
 import { photoTimelineEditor } from './PhotoTimeline/PhotoTimeline.editor';
 import PictureSteps from './PictureSteps/PictureSteps';
@@ -168,6 +170,10 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 		component: PhotoCardGrid,
 		editor: photoCardGridEditor,
 		load: loadPastEventCards,
+	},
+	PhotoMosaic: {
+		component: PhotoMosaic,
+		editor: photoMosaicEditor,
 	},
 	PhotoTimeline: {
 		component: PhotoTimeline,
