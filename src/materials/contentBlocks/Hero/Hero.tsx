@@ -1,8 +1,7 @@
-// Hero is the "Kop op een foto" block: the opening section of a page with its photo behind the whole section and the
-// words on it at the bottom: a word above the title, the title, the intro, the buttons and maybe key figures. With key
-// figures (Home) the words stand in the bottom left under each other and the photo darkens from the left; without them
-// (the info pages) the title is larger, the intro stands beside it and the photo darkens towards the bottom. The intro,
-// the buttons and the figures share one column, which with figures is too wide to stand beside the title.
+// Hero is the "Kop op een foto" block: the opening of a page with its photo behind it and the words on it at the bottom:
+// a word above the title, the title, the intro, the buttons and maybe key figures (Home, the words on the left). Without
+// figures the title is larger with the intro beside it. On "Op de con" the next con stands as a white bar under the
+// words, in the photo; on a phone as a white tile under the photo.
 
 import { classNames } from '@/lib/classNames';
 import type { Responsive } from '@/lib/responsive';
@@ -17,6 +16,8 @@ import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
+import NextConCard from '@/materials/components/NextConCard/NextConCard';
+import type { NextConCardProps } from '@/materials/components/NextConCard/NextConCard';
 
 // A key figure under the buttons, e.g. "4.500+ leden".
 export type HeroFigure = {
@@ -47,6 +48,9 @@ export type HeroProps = {
 	items?: HeroFigure[];
 	// The photo behind the whole section, loaded straight away because the hero opens the page. Defaults to none.
 	media?: MediaProps;
+	// The next con DAC goes to, as a white bar under the words, in the photo; on a phone under the photo (Op de con).
+	// Defaults to none.
+	nextCon?: NextConCardProps;
 };
 
 // The widest the photo is drawn per screen width: as wide as the page.
@@ -83,6 +87,7 @@ const Hero = ({
 	actions = [],
 	items = [],
 	media,
+	nextCon,
 }: HeroProps) => {
 	const hasFigures = items.length > 0;
 
@@ -90,7 +95,7 @@ const Hero = ({
 		<Section
 			colorset={colorset}
 			size="s"
-			className={classNames('hero', hasFigures && 'has-figures', media?.src && 'has-photo')}
+			className={classNames('hero', hasFigures && 'has-figures', media?.src && 'has-photo', nextCon?.title && 'has-next-con')}
 		>
 			{media?.src && (
 				<Media
@@ -163,6 +168,17 @@ const Hero = ({
 					</Columns>
 				</Container>
 			</div>
+
+			{nextCon?.title && (
+				<div
+					className="hero-next-con"
+					data-colorset="white"
+				>
+					<Container>
+						<NextConCard {...nextCon} />
+					</Container>
+				</div>
+			)}
 		</Section>
 	);
 };

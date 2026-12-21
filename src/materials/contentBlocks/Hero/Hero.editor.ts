@@ -154,5 +154,48 @@ export const heroEditor: BlockEditor = {
 				},
 			],
 		},
+		{
+			title: 'Volgende con',
+			text: 'Leeg: geen con. Met een con staat die als witte balk onder de woorden, in de foto; op de telefoon onder de foto.',
+			fields: [
+				{
+					kind: 'text',
+					path: 'nextCon.day',
+					label: 'Dag',
+					max: 2,
+				},
+				{
+					kind: 'text',
+					path: 'nextCon.month',
+					label: 'Maand, kort',
+					max: 5,
+				},
+				{
+					kind: 'text',
+					path: 'nextCon.title',
+					label: 'Titel',
+					max: 60,
+				},
+				{
+					kind: 'text',
+					path: 'nextCon.sub',
+					label: 'Wanneer en waar',
+					max: 80,
+				},
+				{
+					kind: 'lines',
+					path: 'nextCon.tags',
+					label: 'Feiten als labels',
+					noun: ['label', 'labels'],
+					max: 40,
+				},
+				{
+					kind: 'link',
+					path: 'nextCon.action',
+					label: 'Knop',
+					max: 30,
+				},
+			],
+		},
 	],
 };

@@ -2,13 +2,4 @@
 	.section-head {
 		margin-block-end: $section-head-gap;
 	}
-
-	&.is-next-con-only {
-		padding: 0;
-
-		.next-con-card {
-			background-color: $control;
-			box-shadow: inset 0 0 0 $line $border;
-		}
-	}
 }
