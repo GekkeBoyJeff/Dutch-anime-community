@@ -43,3 +43,12 @@ export const TextOnTop: Story = {
 		isTextOnTop: true,
 	},
 };
+
+export const WithoutPhoto: Story = {
+	args: {
+		title: 'R.E.P.O-gamenight',
+		line: 'Vrijdag 4 december · Discord',
+		placeholder: 'sage',
+		url: '/agenda',
+	},
+};
