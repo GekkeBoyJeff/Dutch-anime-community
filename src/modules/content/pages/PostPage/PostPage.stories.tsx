@@ -31,10 +31,7 @@ export const NEWS_POST: Tables<'posts'> = {
 	event_id: 2,
 	is_with_partner: false,
 	partner_name: null,
-	partner_line: null,
-	partner_button: null,
 	partner_url: null,
-	partner_logo_path: null,
 	show_figures: true,
 	show_photos: true,
 	show_thanks: true,
@@ -47,7 +44,7 @@ export const NEWS_POST: Tables<'posts'> = {
 	updated_at: '2026-12-10T14:02:00Z',
 };
 
-// A news post with a partner who pays for it, published, with their logo, line, button and link.
+// A news post with a partner who pays for it, published, with their name and site.
 export const PARTNER_POST: Tables<'posts'> = {
 	...NEWS_POST,
 	id: 6,
@@ -56,10 +53,7 @@ export const PARTNER_POST: Tables<'posts'> = {
 	event_id: null,
 	is_with_partner: true,
 	partner_name: 'Bioscoop Voorbeeld',
-	partner_line: 'De bioscoop met de grootste anime-avonden van het land.',
-	partner_button: 'Naar de bioscoop',
 	partner_url: 'https://example.com',
-	partner_logo_path: '/media/demo-logo-animecon.svg',
 	slug: 'samen-naar-de-bios',
 	published_at: '2026-12-01T09:00:00Z',
 	published_by: 1,
