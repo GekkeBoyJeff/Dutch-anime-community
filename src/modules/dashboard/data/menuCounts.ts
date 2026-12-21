@@ -10,6 +10,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import type { ViewerMap } from '@/lib/dashboardModules';
+import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/urls/buildEventUrls';
 import { FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/urls/buildMessageUrls';
 import { CLAIMS_URL } from '@/lib/urls/buildMoneyUrls';
@@ -45,7 +46,7 @@ const MENU_COUNT = 'menu-count';
 
 // How often the counts load again while the dashboard is open and its tab is in view, so what someone else changed (a
 // new mail, a new declaration) shows within a minute.
-const REFRESH_EVERY = 60 * 1000;
+const REFRESH_EVERY = MILLISECONDS_PER_MINUTE;
 
 const SOURCES: MenuCountSource[] = [
 	{

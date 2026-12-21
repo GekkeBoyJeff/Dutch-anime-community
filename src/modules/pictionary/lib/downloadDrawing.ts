@@ -6,6 +6,7 @@
 // Use: await downloadDrawing(drawing, answer, pageElement); answer is how the round ended (RoundAnswer), and
 // pageElement is an element inside the page's colours, such as the game's sheet.
 
+import { SITE_NAME } from '@/lib/buildSiteUrl';
 import { downloadFile } from '@/lib/downloadFile';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import type { Colorset } from '@/materials/basics/Section/Section';
@@ -47,7 +48,6 @@ const LOGO_URL = '/media/dac-logo-cutout.svg';
 const AMELIA_URL = '/media/amelia-gluurt.webp';
 // The words in the head and the foot.
 const HEAD_TEXT = 'Anime Pictionary';
-const COMMUNITY_NAME = 'Dutch Anime Community';
 // The picture's size and margin, in pixels.
 const PICTURE_SIZE = 1080;
 const MARGIN = 56;
@@ -257,14 +257,14 @@ const drawFoot = (context: CanvasRenderingContext2D, answer: RoundAnswer, style:
 	context.textAlign = 'left';
 	context.textBaseline = 'alphabetic';
 	context.font = `500 ${FOOT_NAME_SIZE}px ${style.font}`;
-	context.fillText(answer.eventName ?? COMMUNITY_NAME, place.left, top + FOOT_NAME_BASELINE);
+	context.fillText(answer.eventName ?? SITE_NAME, place.left, top + FOOT_NAME_BASELINE);
 	context.font = `400 ${FOOT_DAY_SIZE}px ${style.font}`;
 	context.fillText(answer.day, place.left, top + FOOT_DAY_BASELINE);
 
 	if (answer.eventName) {
 		context.textAlign = 'right';
 		context.font = `500 ${FOOT_DAY_SIZE}px ${style.font}`;
-		context.fillText(COMMUNITY_NAME, place.left + place.width, top + FOOT_NAME_BASELINE);
+		context.fillText(SITE_NAME, place.left + place.width, top + FOOT_NAME_BASELINE);
 	}
 };
 

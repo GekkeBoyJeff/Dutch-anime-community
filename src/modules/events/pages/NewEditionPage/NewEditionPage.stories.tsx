@@ -11,6 +11,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { CONS_PEOPLE, CONVENTIONS } from '@/modules/cons/pages/ConsPage/ConsPage.stories';
 import { getNextDay } from '@/modules/events/lib/calculateConDay';
 import { EVENT_ANSWERS } from '@/modules/events/pages/EventPage/EventPage.stories';
@@ -22,7 +23,7 @@ const DRAFT_ID = 40;
 
 // The Saturday two months ahead and the Sunday after it: the days of the draft, which have to lie ahead.
 const findSaturday = (): string => {
-	const day = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000);
+	const day = new Date(Date.now() + 60 * MILLISECONDS_PER_DAY);
 	day.setUTCDate(day.getUTCDate() + (6 - day.getUTCDay()));
 
 	return day.toISOString().slice(0, 10);

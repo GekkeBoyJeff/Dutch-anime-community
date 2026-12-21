@@ -12,6 +12,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { HOST_SEARCH_ANSWERS } from '@/modules/events/components/AddStaffDialog/AddStaffDialog.stories';
 import { AFTER_CON_ANSWERS } from '@/modules/events/components/AfterCon/AfterCon.stories';
 import { EDITION_PRACTICAL_ANSWERS } from '@/modules/events/components/ConPractical/ConPractical.stories';
@@ -120,8 +121,6 @@ export const SIGNUPS = [
 	},
 ];
 
-const HOUR = 60 * 60 * 1000;
-
 // A meetup still being planned, far ahead and without a photo, so it cannot be published yet.
 const DRAFT_ROW: Tables<'events'> = {
 	id: 4,
@@ -174,8 +173,8 @@ const PICNIC_ROW: Tables<'events'> = {
 // members' cards there.
 const MEETUP_TODAY_ROW: Tables<'events'> = {
 	...EVENTS[1],
-	starts_at: new Date(Date.now() - HOUR).toISOString(),
-	ends_at: new Date(Date.now() + 3 * HOUR).toISOString(),
+	starts_at: new Date(Date.now() - MILLISECONDS_PER_HOUR).toISOString(),
+	ends_at: new Date(Date.now() + 3 * MILLISECONDS_PER_HOUR).toISOString(),
 };
 
 // Every event the pages of "Evenementen" load, as the events table gives them: the weekly evening and the meetup of the

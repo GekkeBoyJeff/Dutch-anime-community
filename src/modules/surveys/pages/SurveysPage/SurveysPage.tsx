@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { formatDate, formatDateTitle, parseDutchDateTime } from '@/lib/formatDates';
 import { buildSurveyEditorUrl, buildSurveyPageUrl } from '@/lib/urls/buildSurveyUrls';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -20,8 +21,6 @@ import { surveysQuery, useCreateSurvey } from '@/modules/surveys/data/surveys';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 import { getSurveyStatusTag } from '@/modules/surveys/lib/surveyStatus';
 import type { Tables } from '@/types/database.types';
-
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // The closing day as the list writes it: the weekday when it is within the coming week ("Zondag"), else the date
 // ("30 nov").

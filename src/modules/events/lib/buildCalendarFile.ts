@@ -4,6 +4,7 @@
 // its own (UTC times, escaped text, CR LF) that belong in one place.
 // Use: downloadFile(new Blob([buildCalendarFile(loaded, address, programme)], { type: 'text/calendar' }), 'x.ics');
 
+import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { buildEventSiteUrl } from '@/lib/urls/buildEventUrls';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { formatContribution } from '@/modules/events/lib/formatContribution';
@@ -11,7 +12,7 @@ import { formatProgrammeTime } from '@/modules/events/lib/orderProgramme';
 import type { Tables } from '@/types/database.types';
 
 // How long an event without an end lasts in the calendar.
-const TWO_HOURS = 2 * 60 * 60 * 1000;
+const TWO_HOURS = 2 * MILLISECONDS_PER_HOUR;
 
 // A calendar file lists times in UTC as 20261129T120000Z.
 const toCalendarTime = (date: Date): string => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');

@@ -9,6 +9,7 @@ import { getSupabase } from '@/data/supabase';
 import type { OwnMember } from '@/data/viewer';
 import { combineQueries } from '@/lib/combineQueries';
 import type { ModuleKey } from '@/lib/dashboardModules';
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
@@ -25,8 +26,6 @@ import type { LeadersAccess } from '@/modules/start/components/LeadersStart/Lead
 import type { LeadersStartData } from '@/modules/start/data/leadersStart';
 import { useLeadersStart } from '@/modules/start/data/leadersStart';
 import { isPaidLately } from '@/modules/start/lib/isPaidLately';
-
-const DAY = 24 * 60 * 60 * 1000;
 
 // How long "Nieuw voor jou" shows the modules a new internal role opened: two weeks after the role was given.
 const NEW_ROLE_DAYS = 14;
@@ -82,7 +81,7 @@ export const paidClaimsQuery = (ownMemberId: number) => queryOptions({
 // when each role was given.
 const loadNewModuleKeys = async (): Promise<ModuleKey[]> => {
 	const { data } = await getSupabase().rpc('my_role_access').throwOnError();
-	const since = Date.now() - NEW_ROLE_DAYS * DAY;
+	const since = Date.now() - NEW_ROLE_DAYS * MILLISECONDS_PER_DAY;
 	const keys: ModuleKey[] = [];
 
 	for (const cell of data) {

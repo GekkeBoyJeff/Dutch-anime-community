@@ -13,6 +13,7 @@ import { getSupabase } from '@/data/supabase';
 import { removeImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { capitalize } from '@/lib/capitalize';
+import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate, formatDaysUntil, formatDaysWithMonth, formatTimeSpan } from '@/lib/formatDates';
 import { buildEditEventUrl, buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -79,8 +80,6 @@ type ConCounts = {
 };
 
 const WEEK_IN_DAYS = 7;
-
-const HOUR_IN_MS = 60 * 60 * 1000;
 
 // For the cons among the events: the size of the staff and the gaps in the roster (blocks to come with fewer people
 // than the minimum), the cons the viewer is on the staff of, and the number of each stand. Only the event team and a
@@ -226,7 +225,7 @@ export const eventsQuery = (ownMemberId: number) => queryOptions({
 });
 
 // The hours left until a moment, rounded up, so the last hour still says "nog 1 uur".
-const countHoursLeft = (until: Date): number => Math.max(Math.ceil((until.getTime() - Date.now()) / HOUR_IN_MS), 1);
+const countHoursLeft = (until: Date): number => Math.max(Math.ceil((until.getTime() - Date.now()) / MILLISECONDS_PER_HOUR), 1);
 
 // How many spots are left: "Nog 6 plekken", "Nog 1 plek". An offered spot counts as taken, as it does in sign_up().
 const formatSpotsLeft = (limit: number, loaded: LoadedEvent): string => {

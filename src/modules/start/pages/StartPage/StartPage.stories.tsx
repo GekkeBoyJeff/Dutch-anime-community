@@ -13,6 +13,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { getDutchDay } from '@/lib/formatDates';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildConAnswers, EVENTS, SIGNUPS } from '@/modules/events/pages/EventPage/EventPage.stories';
@@ -28,8 +29,6 @@ import {
 } from '@/modules/start/components/LeadersStart/LeadersStart.stories';
 
 import StartPage from './StartPage';
-
-const DAY = 24 * 60 * 60 * 1000;
 
 // A moment some days from today at a time of day, so the cards count their days from the moment the story opens.
 const inDays = (days: number, hours: number, minutes = 0): string => {
@@ -145,12 +144,12 @@ const COMING_CON: LoadedConEdition = {
 	days: [
 		{
 			...TODAY_DAY,
-			day: getDutchDay(new Date(Date.now() + 2 * DAY)),
-			date: new Date(Date.now() + 2 * DAY),
+			day: getDutchDay(new Date(Date.now() + 2 * MILLISECONDS_PER_DAY)),
+			date: new Date(Date.now() + 2 * MILLISECONDS_PER_DAY),
 			blocks: TODAY_DAY.blocks.map((block) => ({
 				...block,
-				startsAt: new Date(block.startsAt.getTime() + 2 * DAY),
-				endsAt: new Date(block.endsAt.getTime() + 2 * DAY),
+				startsAt: new Date(block.startsAt.getTime() + 2 * MILLISECONDS_PER_DAY),
+				endsAt: new Date(block.endsAt.getTime() + 2 * MILLISECONDS_PER_DAY),
 				hasStarted: false,
 				isOver: false,
 			})),

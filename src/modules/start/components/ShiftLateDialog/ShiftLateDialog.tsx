@@ -5,6 +5,7 @@
 import { useState } from 'react';
 
 import { capitalize } from '@/lib/capitalize';
+import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatDate, getDutchTime } from '@/lib/formatDates';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
@@ -15,8 +16,6 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
 import { getConDayMoment } from '@/modules/events/lib/calculateConDay';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
-
-const MINUTE = 60 * 1000;
 
 // What someone says about their shift: later, on time after all, or not today.
 type LateChoice = 'later' | 'on-time' | 'absent';
@@ -72,11 +71,11 @@ const ShiftLateDialog = ({
 	const { day, startsAt, endsAt } = shift;
 	const [choice, setChoice] = useState<LateChoice>('later');
 	// The choices that fall within the shift: a short one has no room for an hour.
-	const delays = DELAYS.filter((item) => item.value === 'other' || startsAt.getTime() + Number(item.value) * MINUTE < endsAt.getTime());
+	const delays = DELAYS.filter((item) => item.value === 'other' || startsAt.getTime() + Number(item.value) * MILLISECONDS_PER_MINUTE < endsAt.getTime());
 	const [delay, setDelay] = useState<Delay>(() => (delays.some((item) => item.value === '30') ? '30' : 'other'));
 	const [otherTime, setOtherTime] = useState('');
 	const [note, setNote] = useState('');
-	const delayedStart = new Date(startsAt.getTime() + Number(delay) * MINUTE);
+	const delayedStart = new Date(startsAt.getTime() + Number(delay) * MILLISECONDS_PER_MINUTE);
 	const otherStart = otherTime ? getConDayMoment(day.day, otherTime) : undefined;
 	const arrivesAt = delay === 'other' ? otherStart : delayedStart;
 	const contact = contactName && capitalize(contactName);

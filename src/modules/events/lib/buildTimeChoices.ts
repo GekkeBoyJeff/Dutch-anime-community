@@ -4,11 +4,10 @@
 // time still belongs to the day before it (calculateConDay.ts).
 // Use: <Select items={buildTimeChoices('2027-12-11', { after: '10:00', value: '18:00' })} />
 
+import { MINUTES_PER_DAY } from '@/lib/durations';
 import { formatDateTitle } from '@/lib/formatDates';
 import type { SelectOption, SelectOptionGroup } from '@/materials/forms/Select/Select';
 import { addMinutes, getNextDay, isInNight, isLaterOnDay } from '@/modules/events/lib/calculateConDay';
-
-const MINUTES_PER_DAY = 24 * 60;
 
 type TimeChoicesOptions = {
 	// Only the times after this one. Defaults to every time of the day.

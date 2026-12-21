@@ -7,6 +7,7 @@
 import { Tabs } from '@base-ui/react/tabs';
 import { useState, useSyncExternalStore } from 'react';
 
+import { MINUTES_PER_DAY, MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -65,14 +66,13 @@ type WeeklyEventTabListProps = {
 
 // getDay() counts the days from Sunday (0); the evenings count from Monday (1), so Monday is WEEKDAYS[0].
 const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
-const MINUTES_PER_DAY = 24 * 60;
 // From this hour an evening that is today is "Vanavond"; before it "Vandaag".
 const EVENING_HOUR = 18;
 // The site is built into plain files ahead of time, when no visitor's clock exists. useSyncExternalStore reads the
 // clock in the browser only: null while the files are built and in the first render, the current minute right after.
 // Nothing tells React that the clock changed, so the minute is read once, when the page opens.
 const subscribeToClock = () => () => {};
-const readMinute = () => Math.floor(Date.now() / 60_000);
+const readMinute = () => Math.floor(Date.now() / MILLISECONDS_PER_MINUTE);
 const readNoMinute = () => null;
 
 // How many minutes from now until the evening starts next; one that already started today counts from next week.
@@ -202,7 +202,7 @@ const WeeklyEventTabs = ({
 	discordUrl,
 }: WeeklyEventTabsProps) => {
 	const minute = useSyncExternalStore(subscribeToClock, readMinute, readNoMinute);
-	const now = minute === null ? null : new Date(minute * 60_000);
+	const now = minute === null ? null : new Date(minute * MILLISECONDS_PER_MINUTE);
 
 	// The evening that is open at the start: the first, and once the clock is read, the one that comes first from now.
 	let startIndex = 0;

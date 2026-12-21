@@ -3,6 +3,7 @@
 // Why: the con's page, "Mijn blokken" and Start all count the roster the same way.
 // Use: const gaps = findRosterGaps(edition);
 
+import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatTimeOfDay, formatTimeSpan } from '@/lib/formatDates';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionStaff, ConEditionWithdrawal, LateArrival, LoadedConEdition, ShiftAsk } from '@/modules/events/data/conEdition';
@@ -145,7 +146,7 @@ export const buildStaffDay = (edition: LoadedConEdition, staffId: number, day: C
 	let minutes = 0;
 
 	for (const block of blocks) {
-		minutes += (block.endsAt.getTime() - block.startsAt.getTime()) / 60000;
+		minutes += (block.endsAt.getTime() - block.startsAt.getTime()) / MILLISECONDS_PER_MINUTE;
 	}
 
 	return {
