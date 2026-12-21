@@ -1,0 +1,48 @@
+.photo-viewer-backdrop {
+	@include overlay-backdrop(var(--color-on-light));
+}
+
+.photo-viewer {
+	position: fixed;
+	inset: 0;
+	z-index: $z-modal;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: spacing(l);
+	padding: spacing(4xl) spacing(l) spacing(l);
+	@include popup-enter-exit(0.96);
+
+	> .media {
+		--media-radius: #{$rounded-s};
+		--media-background: transparent;
+		inline-size: min(100%, 90rem, calc((100dvh - 10rem) * 1.6));
+	}
+
+	> .interactive {
+		position: absolute;
+		inset-block-start: spacing(m);
+		inset-inline-end: spacing(m);
+		z-index: $z-base;
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+		border-radius: $rounded-full;
+		@include type-size(title-3);
+		line-height: 1;
+		color: var(--background-white);
+		background-color: $overlay;
+	}
+
+	.photo-viewer-bar {
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+
+		.photo-viewer-position {
+			min-inline-size: spacing(4xl);
+			color: var(--background-white);
+			text-align: center;
+		}
+	}
+}
