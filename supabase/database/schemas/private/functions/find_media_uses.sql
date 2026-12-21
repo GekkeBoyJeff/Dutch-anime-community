@@ -22,7 +22,7 @@ CREATE FUNCTION private.find_media_uses (
 	union all
 	select 'post', post.id, post.title
 	from public.posts as post
-	where media_path in (post.photo_path, post.partner_logo_path) or media_path = any (post.photo_paths);
+	where media_path = post.photo_path or media_path = any (post.photo_paths);
 $function$;
 
 GRANT ALL ON FUNCTION private.find_media_uses(text) TO authenticated;

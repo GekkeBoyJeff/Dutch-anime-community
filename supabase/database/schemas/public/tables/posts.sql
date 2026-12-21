@@ -1,29 +1,26 @@
 CREATE TABLE public.posts (
-  id                bigint                   GENERATED ALWAYS AS IDENTITY NOT NULL,
-  kind              public.post_kind         NOT NULL,
-  status            public.post_status       DEFAULT 'draft'::public.post_status NOT NULL,
-  slug              text,
-  title             text                     DEFAULT ''::text NOT NULL,
-  intro             text                     DEFAULT ''::text NOT NULL,
-  body              text                     DEFAULT ''::text NOT NULL,
-  photo_path        text,
-  event_id          bigint,
-  is_with_partner   boolean                  DEFAULT false NOT NULL,
-  partner_name      text,
-  partner_line      text,
-  partner_button    text,
-  partner_url       text,
-  partner_logo_path text,
-  show_figures      boolean                  DEFAULT true NOT NULL,
-  show_photos       boolean                  DEFAULT true NOT NULL,
-  show_thanks       boolean                  DEFAULT true NOT NULL,
-  figures           jsonb                    DEFAULT '[]'::jsonb NOT NULL,
-  photo_paths       text[]                   DEFAULT '{}'::text[] NOT NULL,
-  thanks_names      text[]                   DEFAULT '{}'::text[] NOT NULL,
-  created_by        bigint                   DEFAULT private.current_member_id(),
-  updated_at        timestamp with time zone DEFAULT now() NOT NULL,
-  published_by      bigint,
-  published_at      timestamp with time zone
+  id              bigint                   GENERATED ALWAYS AS IDENTITY NOT NULL,
+  kind            public.post_kind         NOT NULL,
+  status          public.post_status       DEFAULT 'draft'::public.post_status NOT NULL,
+  slug            text,
+  title           text                     DEFAULT ''::text NOT NULL,
+  intro           text                     DEFAULT ''::text NOT NULL,
+  body            text                     DEFAULT ''::text NOT NULL,
+  photo_path      text,
+  event_id        bigint,
+  is_with_partner boolean                  DEFAULT false NOT NULL,
+  partner_name    text,
+  partner_url     text,
+  show_figures    boolean                  DEFAULT true NOT NULL,
+  show_photos     boolean                  DEFAULT true NOT NULL,
+  show_thanks     boolean                  DEFAULT true NOT NULL,
+  figures         jsonb                    DEFAULT '[]'::jsonb NOT NULL,
+  photo_paths     text[]                   DEFAULT '{}'::text[] NOT NULL,
+  thanks_names    text[]                   DEFAULT '{}'::text[] NOT NULL,
+  created_by      bigint                   DEFAULT private.current_member_id(),
+  updated_at      timestamp with time zone DEFAULT now() NOT NULL,
+  published_by    bigint,
+  published_at    timestamp with time zone
 );
 
 CREATE INDEX posts_created_by_idx ON public.posts (created_by);
@@ -90,16 +87,6 @@ ALTER TABLE public.posts
   ADD CONSTRAINT posts_intro_check CHECK (char_length(intro) <= 160);
 
 ALTER TABLE public.posts
-  ADD CONSTRAINT posts_partner_button_check CHECK (char_length(partner_button) >= 1 AND char_length(partner_button) <= 60);
-
-ALTER TABLE public.posts
-  ADD CONSTRAINT posts_partner_line_check CHECK (char_length(partner_line) >= 1 AND char_length(partner_line) <= 200);
-
-ALTER TABLE public.posts
-  ADD CONSTRAINT posts_partner_logo_path_check
-    CHECK (char_length(partner_logo_path) >= 1 AND char_length(partner_logo_path) <= 300 AND partner_logo_path !~* '^[a-z][a-z0-9+.-]*:'::text);
-
-ALTER TABLE public.posts
   ADD CONSTRAINT posts_partner_name_check CHECK (char_length(partner_name) >= 1 AND char_length(partner_name) <= 100);
 
 ALTER TABLE public.posts
@@ -132,11 +119,10 @@ ALTER TABLE public.posts
 GRANT SELECT ON public.posts TO anon;
 
 GRANT INSERT
-  (body, event_id, figures, intro, is_with_partner, kind, partner_button, partner_line, partner_logo_path, partner_name, partner_url, photo_path, photo_paths, show_figures,
-  show_photos, show_thanks, thanks_names, title) ON public.posts TO authenticated;
+  (body, event_id, figures, intro, is_with_partner, kind, partner_name, partner_url, photo_path, photo_paths, show_figures, show_photos, show_thanks, thanks_names, title)
+  ON public.posts TO authenticated;
 
 GRANT SELECT ON public.posts TO authenticated;
 
-GRANT UPDATE
-  (body, event_id, figures, intro, is_with_partner, partner_button, partner_line, partner_logo_path, partner_name, partner_url, photo_path, photo_paths, show_figures, show_photos,
-  show_thanks, thanks_names, title) ON public.posts TO authenticated;
+GRANT UPDATE (body, event_id, figures, intro, is_with_partner, partner_name, partner_url, photo_path, photo_paths, show_figures, show_photos, show_thanks, thanks_names, title)
+  ON public.posts TO authenticated;

@@ -18,6 +18,8 @@ export type IconFact = {
 	url?: string;
 	// The grey line under it: '13:00 tot 18:00', 'Bijgewerkt op 13 november om 10:15'. Defaults to none.
 	note?: string;
+	// A word in a grey box after the line, for what is filled in later: 'publicatiedatum'. Defaults to none.
+	placeholder?: string;
 };
 
 export type IconFactListProps = {
@@ -43,6 +45,12 @@ const IconFactList = ({ items }: IconFactListProps) => (
 								target={/^https?:\/\//.test(fact.url) ? '_blank' : undefined}
 							/>
 						) : fact.value}
+						{fact.placeholder && (
+							<>
+								{' '}
+								<span className="body is-small icon-fact-list-placeholder">{fact.placeholder}</span>
+							</>
+						)}
 					</p>
 					{fact.note && (
 						<p className="body is-small icon-fact-list-note">{fact.note}</p>
