@@ -42,7 +42,6 @@ const MemberCardFront = ({
 }: MemberCardFrontProps) => (
 	<>
 		<div className="member-card-photo">
-			<span className="member-card-ring" />
 			{isEmpty ? (
 				<span className="member-card-photo-empty">
 					<Icon name="user" />
@@ -55,6 +54,7 @@ const MemberCardFront = ({
 					ratio="1by1"
 				/>
 			)}
+			<span className="member-card-ring" />
 		</div>
 
 		<p className="member-card-name">{name}</p>

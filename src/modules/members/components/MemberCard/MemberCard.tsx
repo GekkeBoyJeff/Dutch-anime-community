@@ -48,10 +48,10 @@ export type MemberCardSize = 'l' | 'm';
 
 // How wide the photo is drawn on each size of card, measured on the site.
 export const PHOTO_SIZES: Record<MemberCardSize, MediaSize> = {
-	l: 104,
+	l: 118,
 	m: {
-		default: 80,
-		tablet: 104,
+		default: 94,
+		tablet: 118,
 	},
 };
 
