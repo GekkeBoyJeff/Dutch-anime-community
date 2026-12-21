@@ -5,8 +5,8 @@
 	gap: spacing(l);
 	padding: spacing(l);
 	border-radius: $card-radius;
-	background-color: $card;
-	box-shadow: $card-shadow;
+	background-color: $background;
+	box-shadow: inset 0 0 0 $line $border;
 
 	@include bp(tablet) {
 		flex-wrap: nowrap;

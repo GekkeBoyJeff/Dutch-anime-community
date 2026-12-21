@@ -51,28 +51,69 @@
 			@include bp(desktop) {
 				align-items: end;
 			}
-		}
 
-		.hero-label {
-			margin-block-end: spacing(l);
-			color: $color-secondary;
-			text-shadow: var(--hero-text-shadow);
-		}
-
-		.title {
-			text-wrap: balance;
-			text-shadow: var(--hero-text-shadow);
-		}
-
-		.hero-intro {
-			display: flex;
-			flex-direction: column;
-			align-items: flex-start;
-			gap: spacing(xl);
-
-			.content {
-				color: $color;
+			.hero-label {
+				margin-block-end: spacing(l);
+				color: $color-secondary;
 				text-shadow: var(--hero-text-shadow);
+			}
+
+			.title {
+				text-wrap: balance;
+				text-shadow: var(--hero-text-shadow);
+			}
+
+			.hero-intro {
+				display: flex;
+				flex-direction: column;
+				align-items: flex-start;
+				gap: spacing(xl);
+
+				.content {
+					color: $color;
+					text-shadow: var(--hero-text-shadow);
+				}
+			}
+		}
+	}
+
+	.hero-next-con {
+		margin-block-start: spacing(xl);
+
+		@include bp(tablet) {
+			margin-block-start: spacing(2xl);
+		}
+	}
+
+	&.has-next-con {
+		@include bp(tablet, true) {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: minmax(37.5rem, auto) auto;
+			min-block-size: 0;
+			padding: 0;
+			overflow: visible;
+			background-color: transparent;
+
+			> .media,
+			.hero-shade {
+				position: relative;
+				grid-area: 1 / 1;
+				border-radius: $section-radius;
+			}
+
+			> .media {
+				--media-radius: #{$section-radius};
+			}
+
+			.hero-words {
+				grid-area: 1 / 1;
+				align-self: end;
+				padding: $section-padding-s $section-padding-inline;
+			}
+
+			.hero-next-con {
+				margin-block-start: var(--section-gap);
 			}
 		}
 	}
@@ -110,72 +151,72 @@
 		.hero-words {
 			.columns {
 				row-gap: spacing(m);
-			}
 
-			.title {
-				text-shadow: none;
-			}
-
-			.hero-intro {
-				gap: 0;
-
-				.content {
-					max-inline-size: $measure;
-					color: $color-secondary;
+				.title {
 					text-shadow: none;
 				}
 
-				.actions {
-					margin-block-start: spacing(xl);
+				.hero-intro {
+					gap: 0;
 
-					@include bp(tablet, true) {
-						--actions-button-flex: 1;
-						--button-padding-inline: #{spacing(l)};
-
-						align-self: stretch;
-						flex-wrap: nowrap;
-					}
-				}
-
-				.hero-figures {
-					display: flex;
-					justify-content: space-between;
-					gap: spacing(s);
-					margin-block-start: spacing(xl);
-					padding-block-start: spacing(l);
-					border-block-start: $line solid $border;
-
-					@include bp(tablet) {
-						justify-content: flex-start;
-						gap: spacing(2xl);
-						margin-block-start: spacing(2xl);
-						padding-block-start: 0;
-						border-block-start: 0;
+					.content {
+						max-inline-size: $measure;
+						color: $color-secondary;
+						text-shadow: none;
 					}
 
-					@include bp(desktop) {
-						gap: spacing(3xl);
+					.actions {
+						margin-block-start: spacing(xl);
+
+						@include bp(tablet, true) {
+							--actions-button-flex: 1;
+							--button-padding-inline: #{spacing(l)};
+
+							align-self: stretch;
+							flex-wrap: nowrap;
+						}
 					}
 
-					.hero-figure {
+					.hero-figures {
 						display: flex;
-						flex-direction: column-reverse;
-						justify-content: flex-end;
-						gap: spacing(xs);
-						white-space: nowrap;
+						justify-content: space-between;
+						gap: spacing(s);
+						margin-block-start: spacing(xl);
+						padding-block-start: spacing(l);
+						border-block-start: $line solid $border;
 
-						.hero-figure-label {
-							color: $color-tertiary;
-							font-weight: $weight-regular;
+						@include bp(tablet) {
+							justify-content: flex-start;
+							gap: spacing(2xl);
+							margin-block-start: spacing(2xl);
+							padding-block-start: 0;
+							border-block-start: 0;
 						}
 
-						.hero-figure-value {
-							margin: 0;
-							@include type(title-4);
+						@include bp(desktop) {
+							gap: spacing(3xl);
+						}
 
-							@include bp(tablet) {
-								@include type(title-3);
-								font-weight: $weight-medium;
+						.hero-figure {
+							display: flex;
+							flex-direction: column-reverse;
+							justify-content: flex-end;
+							gap: spacing(xs);
+							white-space: nowrap;
+
+							.hero-figure-label {
+								color: $color-tertiary;
+								font-weight: $weight-regular;
+							}
+
+							.hero-figure-value {
+								margin: 0;
+								@include type(title-4);
+
+								@include bp(tablet) {
+									@include type(title-3);
+									font-weight: $weight-medium;
+								}
 							}
 						}
 					}
