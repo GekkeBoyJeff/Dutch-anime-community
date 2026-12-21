@@ -38,7 +38,13 @@ export const BLOCKS: Record<string, BlockEditor> = {};
 for (const [name, block] of Object.entries(CONTENT_BLOCKS)) {
 	BLOCKS[name] = {
 		...block.editor,
-		sections: [...block.editor.sections, COLORSET_FIELD_SECTION],
+		sections: [
+			...block.editor.sections,
+			{
+				...COLORSET_FIELD_SECTION,
+				text: block.editor.colorsetText ?? COLORSET_FIELD_SECTION.text,
+			},
+		],
 	};
 }
 

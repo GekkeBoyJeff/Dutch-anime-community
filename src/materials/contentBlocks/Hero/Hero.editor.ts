@@ -8,6 +8,7 @@ import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 export const heroEditor: BlockEditor = {
 	label: 'Kop op een foto',
 	group: 'heads',
+	colorsetText: 'De kleur van de tegel als er geen foto is; met een foto vult de foto de kop. Twee keer dezelfde kleur naast elkaar kan niet.',
 	startProps: {
 		label: 'Dutch Anime Community · de grootste van Nederland',
 		title: 'Anime is leuker<br>met z’n allen.',
@@ -150,6 +151,49 @@ export const heroEditor: BlockEditor = {
 					label: 'Wat in beeld blijft',
 					srcPath: 'media.src',
 					hint: 'Sleep de stip naar wat in beeld moet blijven. Onderaan staan de woorden op de foto; op de telefoon is de foto smaller.',
+				},
+			],
+		},
+		{
+			title: 'Volgende con',
+			text: 'Leeg: geen con. Met een con staat die als witte balk onder de woorden, in de foto; op de telefoon onder de foto.',
+			fields: [
+				{
+					kind: 'text',
+					path: 'nextCon.day',
+					label: 'Dag',
+					max: 2,
+				},
+				{
+					kind: 'text',
+					path: 'nextCon.month',
+					label: 'Maand, kort',
+					max: 5,
+				},
+				{
+					kind: 'text',
+					path: 'nextCon.title',
+					label: 'Titel',
+					max: 60,
+				},
+				{
+					kind: 'text',
+					path: 'nextCon.sub',
+					label: 'Wanneer en waar',
+					max: 80,
+				},
+				{
+					kind: 'lines',
+					path: 'nextCon.tags',
+					label: 'Feiten als labels',
+					noun: ['label', 'labels'],
+					max: 40,
+				},
+				{
+					kind: 'link',
+					path: 'nextCon.action',
+					label: 'Knop',
+					max: 30,
 				},
 			],
 		},

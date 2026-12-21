@@ -50,6 +50,9 @@ export type BlockEditor = {
 	startProps?: Record<string, unknown>;
 	// The fields, in groups. The editor adds the group "Vlak" (the block's colour theme) to every content block.
 	sections: FieldSection[];
+	// What the group "Vlak" says for this block, when its colour means something else, as on a head that a photo can
+	// fill. Defaults to what it says for every block.
+	colorsetText?: string;
 };
 
 // A field that is typed: one line or a few, with the most characters it may hold ("25 / 60") and a hint under it.
