@@ -2088,9 +2088,6 @@ export type Database = {
           intro: string
           is_with_partner: boolean
           kind: Database["public"]["Enums"]["post_kind"]
-          partner_button: string | null
-          partner_line: string | null
-          partner_logo_path: string | null
           partner_name: string | null
           partner_url: string | null
           photo_path: string | null
@@ -2115,9 +2112,6 @@ export type Database = {
           intro?: string
           is_with_partner?: boolean
           kind: Database["public"]["Enums"]["post_kind"]
-          partner_button?: string | null
-          partner_line?: string | null
-          partner_logo_path?: string | null
           partner_name?: string | null
           partner_url?: string | null
           photo_path?: string | null
@@ -2142,9 +2136,6 @@ export type Database = {
           intro?: string
           is_with_partner?: boolean
           kind?: Database["public"]["Enums"]["post_kind"]
-          partner_button?: string | null
-          partner_line?: string | null
-          partner_logo_path?: string | null
           partner_name?: string | null
           partner_url?: string | null
           photo_path?: string | null
