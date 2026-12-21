@@ -63,7 +63,7 @@ export const photoMosaicEditor: BlockEditor = {
 		},
 		{
 			title: 'Foto’s',
-			text: 'Vijf staan in het blok; met meer zegt de laatste hoeveel er nog zijn. Elke foto opent ze allemaal.',
+			text: 'Vijf staan in het blok; met meer zegt de laatste hoeveel er nog zijn en toont die ze allemaal. Een foto opent groot.',
 			fields: [
 				{
 					kind: 'list',

@@ -96,6 +96,19 @@
 				}
 			}
 
+			.photo-mosaic {
+				padding: $card-padding;
+				border-radius: $rounded-m;
+
+				@include bp(tablet) {
+					--photo-mosaic-row: 9.375rem;
+				}
+
+				@include bp(desktop) {
+					--photo-mosaic-row: 10.625rem;
+				}
+			}
+
 			.article-thanks {
 				padding-block-start: $group-gap;
 				border-block-start: $line solid $border-strong;

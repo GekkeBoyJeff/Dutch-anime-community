@@ -13,7 +13,7 @@ const meta: Meta<typeof PhotoMosaic> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'A set of photos on plum: one large and four small, the last saying how many more there are, and the button Alle 24 foto’s from the tablet up. Every photo opens the viewer, which shows them all; on a phone the photos scroll sideways. With three photos all of them show, without a count or a button.',
+				component: 'A set of photos in the colour set the editor picks, plum unless chosen: one large and four small, the last saying how many more there are, and the button Alle 24 foto’s from the tablet up; both open every photo in the viewer. A photo opens large in the viewer straight away. On a phone the photos scroll sideways. With three photos all of them show, without a count or a button. A post sets the height of a row with --photo-mosaic-row.',
 			},
 		},
 	},
