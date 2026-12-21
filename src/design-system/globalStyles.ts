@@ -91,6 +91,7 @@ import '@/materials/components/PhotoPlaceholder/PhotoPlaceholder.scss';
 import '@/modules/events/components/EventCard/EventCard.scss';
 import '@/modules/events/components/EventRows/EventRows.scss';
 import '@/materials/components/FactList/FactList.scss';
+import '@/materials/components/IconFactList/IconFactList.scss';
 import '@/modules/content/components/PostCard/PostCard.scss';
 import '@/materials/components/Menu/Menu.scss';
 import '@/materials/components/ListItem/ListItem.scss';
@@ -150,7 +151,6 @@ import '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs.scss';
 
 // Structures: the frame of the site.
 import '@/modules/content/components/Article/MoreNews.scss';
-import '@/modules/content/components/Article/PostAside.scss';
 import '@/modules/content/components/Article/Article.scss';
 import '@/materials/structures/Footer/Footer.scss';
 import '@/materials/structures/Navigation/Navigation.scss';
