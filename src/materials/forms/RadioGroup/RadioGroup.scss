@@ -399,7 +399,7 @@
 					}
 				}
 
-				&:not(:has(.icon)) {
+				&:not(.has-icon) {
 					.radio-text {
 						padding-inline-end: spacing(xl);
 					}

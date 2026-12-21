@@ -48,7 +48,7 @@ const FactList = ({
 			{items.map((fact) => (
 				<div
 					key={fact.label}
-					className={classNames('fact-list-row', fact.isTotal && 'is-total')}
+					className={classNames('fact-list-row', fact.isTotal && 'is-total', fact.action && 'has-action')}
 				>
 					<dt className="fact-list-label">{fact.label}</dt>
 					<dd className={classNames('fact-list-value', fact.tone && `is-${fact.tone}`)}>

@@ -67,7 +67,7 @@
 			}
 		}
 
-		&:has(> .media) {
+		&.has-media {
 			.own-support-summary-text {
 				max-inline-size: 12.75rem;
 

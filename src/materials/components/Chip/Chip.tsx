@@ -49,7 +49,14 @@ const Chip = ({
 }: ChipProps) => (
 	<span
 		{...props}
-		className={classNames('chip', `is-${tone}`, isOff && 'is-off')}
+		className={classNames(
+			'chip',
+			`is-${tone}`,
+			isOff && 'is-off',
+			avatar && 'has-avatar',
+			mark && 'has-mark',
+			onRemove && 'is-removable',
+		)}
 	>
 		{avatar && (
 			<Avatar
