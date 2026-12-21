@@ -2,7 +2,8 @@
 // its settings beside it (Default); a news post with a partner who pays for it, live until far ahead (Partnership); a
 // thank-you post with the figures, photos and staff of its con, one of whom is switched off (ThankYou); a post that
 // does not exist (Missing); and the page when loading fails (Failed). Mock Service Worker answers the post, its paid
-// partnership, the events, who wrote it, the staff of the con and the media library that "Kies een foto" opens.
+// partnership, the events, who wrote it, the staff of the con, the media library that "Kies een foto" opens and the
+// members that "Iemand toevoegen" finds.
 // "Voorbeeld" opens the post in frames of /voorbeeld/, which Storybook does not serve.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -167,6 +168,13 @@ export const ThankYou: Story = {
 		msw: [
 			http.get('*/rest/v1/posts', () => HttpResponse.json([THANK_YOU_POST])),
 			http.get('*/rest/v1/post_partnerships', () => HttpResponse.json([])),
+			http.post('*/rest/v1/rpc/search_thanks_members', () => HttpResponse.json([
+				{
+					member_id: 6,
+					name: 'Sixth Member',
+					handle: 'sixthmember',
+				},
+			])),
 			...POST_ANSWERS,
 			...buildConAnswers(CON_TODAY),
 		],
