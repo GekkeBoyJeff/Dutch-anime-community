@@ -13,6 +13,9 @@ import type { Tables } from '@/types/database.types';
 // Where the coming events are listed: "Evenementen" in the dashboard.
 export const EVENTS_URL = '/dashboard/evenementen/';
 
+// The events that took place, on the site: the block "Geweest" on the agenda page, with the anchor geweest.
+export const PAST_EVENTS_URL = '/agenda#geweest';
+
 // "Mijn aanmeldingen": the events the member signed up for.
 export const OWN_SIGNUPS_URL = '/dashboard/evenementen/aanmeldingen/';
 

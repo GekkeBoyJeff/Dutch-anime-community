@@ -2,6 +2,7 @@
 // head on a desktop and under it on a tablet and a phone, with the link to the whole agenda under the intro or under the
 // rows. When nothing is planned, one card asks members to propose something themselves.
 
+import { PAST_EVENTS_URL } from '@/lib/urls/buildEventUrls';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -31,9 +32,6 @@ export type EventListBlockProps = {
 	// The section's colour: White ('white') where the section above is Paper. Defaults to Paper ('light').
 	colorset?: Colorset;
 };
-
-// The past events stand lower on the agenda page, in the section with the anchor "geweest".
-const PAST_URL = '/agenda#geweest';
 
 // The drawing of Amelia in the card for an empty agenda, at its largest.
 const IMAGE_SIZE = 176;
@@ -106,7 +104,7 @@ const EventListBlock = ({
 										)}
 										<Link
 											value="Ook eerder geweest"
-											url={PAST_URL}
+											url={PAST_EVENTS_URL}
 											icon="arrow-right"
 										/>
 									</div>

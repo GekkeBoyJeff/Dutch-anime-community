@@ -8,6 +8,7 @@
 import { useState } from 'react';
 
 import { countDaysBetween, formatDaysUntil } from '@/lib/formatDates';
+import { PAST_EVENTS_URL } from '@/lib/urls/buildEventUrls';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -63,9 +64,6 @@ const FILTER_LABELS: Record<EventRowsKind, string> = {
 	meetup: 'Meetups',
 	con: 'Cons',
 };
-
-// The past events stand lower on the agenda page, in the section with the anchor "geweest".
-const PAST_URL = '/agenda#geweest';
 
 const EventTimeline = ({
 	heading,
@@ -160,7 +158,7 @@ const EventTimeline = ({
 							<Button
 								variant="outline"
 								value="Ook eerder geweest"
-								url={PAST_URL}
+								url={PAST_EVENTS_URL}
 							/>
 						</div>
 					</Column>
