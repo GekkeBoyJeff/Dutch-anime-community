@@ -12,7 +12,7 @@ type WarnRevoke = {
 	reason: string;
 };
 
-// Gives a yellow or red warn: "Warn geven" on a dossier. It returns whether a second red now counts, a reason to ban.
+// Gives a yellow or red warn: "Warn geven" on a dossier. It returns whether a third red now counts, a reason to ban.
 export const useGiveWarn = () => useSave({
 	save: async (warn: NewWarn) => {
 		const { data } = await getSupabase().rpc('give_warn', {

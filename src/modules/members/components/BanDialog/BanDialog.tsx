@@ -1,5 +1,5 @@
 // BanDialog is the dialog that bans a member, from their dossier: from the button "Ban", or by itself, filled in, after
-// a second red warn.
+// a third red warn.
 
 import { useState } from 'react';
 
@@ -21,7 +21,7 @@ export type NewBan = {
 export type BanDialogProps = {
 	// The member who is banned, by name in the title.
 	member: DossierMember;
-	// The reason it opens with: "Tweede rode warn" when it opens by itself after a second red warn. Defaults to empty,
+	// The reason it opens with: "Derde rode warn" when it opens by itself after a third red warn. Defaults to empty,
 	// as from the button "Ban".
 	reason?: string;
 	// Shows a spinner on "Bannen" while the ban is saved.

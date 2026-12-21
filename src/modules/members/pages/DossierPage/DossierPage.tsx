@@ -34,7 +34,7 @@ import { useGiveWarn, useRevokeWarn } from '@/modules/members/data/warns';
 // The tabs that &deel= can name; without one the dossier shows "Overzicht".
 const PARTS: MemberTab[] = ['notities', 'koppelingen'];
 
-// The ban dialog, when it is open: from the button "Ban" (empty), or by itself after a second red (filled in).
+// The ban dialog, when it is open: from the button "Ban" (empty), or by itself after a third red (filled in).
 type BanRequest = {
 	reason: string;
 };
@@ -121,8 +121,8 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 	};
 };
 
-// "Warn geven" and "Ban" open their dialogs. A second red warn is a reason to ban, so after a warn that makes a second
-// red the ban dialog opens by itself, filled in with "Tweede rode warn".
+// "Warn geven" and "Ban" open their dialogs. A third red warn is a reason to ban, so after a warn that makes a third
+// red the ban dialog opens by itself, filled in with "Derde rode warn".
 const DossierPage = () => {
 	const searchParams = useSearchParams();
 	const memberId = Number(searchParams.get('id'));
@@ -152,7 +152,7 @@ const DossierPage = () => {
 			setIsWarnOpen(false);
 
 			if (isBanSuggested) {
-				setBanRequest({ reason: 'Tweede rode warn' });
+				setBanRequest({ reason: 'Derde rode warn' });
 			}
 		},
 	});

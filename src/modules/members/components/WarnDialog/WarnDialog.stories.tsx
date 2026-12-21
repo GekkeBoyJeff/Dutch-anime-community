@@ -1,5 +1,5 @@
 // Storybook stories for WarnDialog: a warn for a member who already has a yellow one, with the line that two yellows
-// become a red (Default).
+// become a red and the mute of a day (Default), and one who also has two reds, so this warn is a ban (BeforeABan).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -26,7 +26,7 @@ const meta: Meta<typeof WarnDialog> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'Warn geven, from a dossier: yellow or red, and the reason. It says ahead when two yellows become a red, and when a second red is a reason to ban.',
+				component: 'Warn geven, from a dossier: yellow or red, and the reason. It says ahead when two yellows become a red, when a third red is a reason to ban, and which mute to give in Discord.',
 			},
 			story: {
 				inline: false,
@@ -52,3 +52,13 @@ export default meta;
 type Story = StoryObj<typeof WarnDialog>;
 
 export const Default: Story = {};
+
+export const BeforeABan: Story = {
+	args: {
+		standing: {
+			yellow: 1,
+			red: 2,
+			isBanned: false,
+		},
+	},
+};

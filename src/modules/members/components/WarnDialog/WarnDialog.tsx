@@ -11,7 +11,7 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { DossierMember } from '@/modules/members/data/dossier';
-import type { Standing } from '@/modules/members/lib/getStanding';
+import { RED_WARNS_FOR_A_BAN, type Standing } from '@/modules/members/lib/getStanding';
 import { isDiscordMessageUrl } from '@/modules/members/lib/isDiscordMessageUrl';
 import type { Enums } from '@/types/database.types';
 
@@ -37,7 +37,10 @@ export type WarnDialogProps = {
 	onConfirm: (warn: NewWarn) => void;
 };
 
-// It says ahead when two yellows will become a red.
+// The mute for a red in #regels, by how many reds count already: first a day, then a week. The third red is a ban.
+const RED_MUTES = ['een dag', 'een week'];
+
+// It says ahead when two yellows will become a red, when a red is a ban, and which mute to give in Discord.
 const WarnDialog = ({
 	member,
 	standing,
@@ -50,6 +53,11 @@ const WarnDialog = ({
 	const [messageUrl, setMessageUrl] = useState('');
 	const isMessageUrlWrong = messageUrl.trim() !== '' && !isDiscordMessageUrl(messageUrl.trim());
 	const isBecomingRed = colour === 'yellow' && standing.yellow > 0;
+	const isRed = colour === 'red' || isBecomingRed;
+	// A yellow is an hour's mute; the red that is a ban has none.
+	const mute = isRed ? RED_MUTES[standing.red] : 'een uur';
+	// The database proposes a ban only for a member who is not banned already.
+	const isBan = isRed && standing.red + 1 >= RED_WARNS_FOR_A_BAN && !standing.isBanned;
 	const twoYearsAhead = new Date();
 
 	twoYearsAhead.setFullYear(twoYearsAhead.getFullYear() + 2);
@@ -122,16 +130,16 @@ const WarnDialog = ({
 				/>
 			)}
 
-			{(colour === 'red' || isBecomingRed) && standing.red > 0 && (
+			{isBan && (
 				<Alert
 					tone="warning"
-					text={`${member.name} heeft al een rode warn. Een tweede rode is een ban: daarna opent het venster om te bannen.`}
+					text={`${member.name} heeft al ${standing.red} rode warns. Een derde rode is een ban: daarna opent het venster om te bannen.`}
 				/>
 			)}
 
 			<Hint
 				icon="discord"
-				text="Amelia stuurt een DM met de reden."
+				text={mute ? `Amelia stuurt een DM met de reden. De mute van ${mute} geef je zelf in Discord.` : 'Amelia stuurt een DM met de reden.'}
 			/>
 		</Modal>
 	);

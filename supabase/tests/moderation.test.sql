@@ -1,12 +1,12 @@
 -- pgTAP tests for Leden (migration create_moderation): the warn arithmetic (yellow 1 year, red 2 years, two yellows
--- become a red, a second red suggests a ban, revoking), a trial yakuza doing what a yakuza does, a member never reading
+-- become a red, a third red suggests a ban, revoking), a trial yakuza doing what a yakuza does, a member never reading
 -- anyone's warns, Amelia's member file, notes and koppelingen, bans and the unban from Amelia, the Discord queue, and the
 -- audit log that cannot be changed. Everything runs in one
 -- transaction that is rolled back at the end.
 
 begin;
 
-select plan(58);
+select plan(59);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and helpers
@@ -149,8 +149,20 @@ select pg_temp.sign_in('md_yakuza');
 
 select results_eq(
 	format('select became_red, suggests_ban from public.give_warn(%s, ''red'', ''Schelden'')', pg_temp.member_id('md_member')),
+	$$values (false, false)$$,
+	'a second red that counts does not suggest a ban yet'
+);
+
+-- Two reds that count already: the third suggests a ban.
+reset role;
+insert into public.warns (member_id, colour, reason, counts_until)
+select pg_temp.member_id('md_no_account'), 'red', reason, now() + interval '2 years'
+from (values ('Eerste rode'), ('Tweede rode')) as earlier (reason);
+select pg_temp.sign_in('md_yakuza');
+select results_eq(
+	format('select became_red, suggests_ban from public.give_warn(%s, ''red'', ''Derde keer'')', pg_temp.member_id('md_no_account')),
 	$$values (false, true)$$,
-	'a second red that counts suggests a ban'
+	'a third red that counts suggests a ban'
 );
 
 -- A yellow that is over no longer combines.
@@ -362,7 +374,7 @@ select throws_ok(
 
 select pg_temp.sign_in('md_trial');
 select lives_ok(
-	format('select public.ban_member(%s, ''Tweede rode warn'')', pg_temp.member_id('md_member')),
+	format('select public.ban_member(%s, ''Derde rode warn'')', pg_temp.member_id('md_member')),
 	'a trial yakuza bans, as a yakuza does'
 );
 select throws_ok(
@@ -386,7 +398,7 @@ select results_eq(
 );
 
 select pg_temp.sign_in('md_member');
-select is((select reason from public.my_ban()), 'Tweede rode warn', 'a banned member reads their own ban');
+select is((select reason from public.my_ban()), 'Derde rode warn', 'a banned member reads their own ban');
 select is((select count(*)::int from public.bans), 0, 'but not the bans table');
 
 select pg_temp.sign_out();

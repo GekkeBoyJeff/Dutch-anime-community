@@ -11,7 +11,7 @@ const meta: Meta<typeof WarnStatus> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'Where a member stands with their warns: the status, a yellow and a red counter that each go to two, and the rule.',
+				component: 'Where a member stands with their warns: the status, a yellow counter to two and a red one to three, and the rules.',
 			},
 		},
 	},
@@ -44,6 +44,6 @@ export const Banned: Story = {
 		status: 'Gebannen',
 		tone: 'red',
 		yellow: 0,
-		red: 2,
+		red: 3,
 	},
 };

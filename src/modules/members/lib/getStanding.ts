@@ -23,6 +23,9 @@ export type CountedWarn = {
 // embed names the one it means.
 export const STANDING_COLUMNS = 'warns!warns_member_id_fkey(colour, counts_until, merged_into, revoked_at), bans!bans_member_id_fkey(lifted_at)';
 
+// The red warn that makes a ban: the third that counts. give_warn() proposes the ban at the same count.
+export const RED_WARNS_FOR_A_BAN = 3;
+
 export type Standing = {
 	yellow: number;
 	red: number;
