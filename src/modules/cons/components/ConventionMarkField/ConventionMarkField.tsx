@@ -19,9 +19,9 @@ import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { Constants } from '@/types/database.types';
 
-// The pictures to pick from, and the largest the bucket convention-logos accepts: 5 MB. A PNG or a JPG goes up as the
-// WebP the browser makes of it, which the bucket accepts too.
-const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml'];
+// The pictures to pick from, and the largest the bucket convention-logos accepts: 5 MB. A PNG, a JPG or a WebP goes up
+// as the WebP the browser makes of it, which the bucket accepts too.
+const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
 const MAX_LOGO_BYTES = 5 * 1024 * 1024;
 
 // The name a screen reader reads for each colour.
@@ -80,7 +80,7 @@ const ConventionMarkField = ({
 		if (!LOGO_TYPES.includes(file.type) || file.size > MAX_LOGO_BYTES) {
 			notify({
 				type: 'error',
-				title: `${file.name} kan geen logo zijn. Kies een PNG, JPG of SVG van hooguit 5 MB.`,
+				title: `${file.name} kan geen logo zijn. Kies een PNG, JPG, WebP of SVG van hooguit 5 MB.`,
 			});
 			return;
 		}
@@ -123,7 +123,7 @@ const ConventionMarkField = ({
 						isWide
 						onClick={() => inputRef.current?.click()}
 					/>
-					<p className="body is-caption convention-mark-panel-hint">PNG, JPG of SVG. Vierkant past het best.</p>
+					<p className="body is-caption convention-mark-panel-hint">PNG, JPG, WebP of SVG. Vierkant past het best.</p>
 					{logo && (
 						<Button
 							variant="text-danger"
