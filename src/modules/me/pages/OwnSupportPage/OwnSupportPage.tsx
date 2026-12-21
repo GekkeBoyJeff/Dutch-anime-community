@@ -61,7 +61,7 @@ const OwnSupportSummary = ({ support }: OwnSupportSummaryProps) => {
 	if (!ownTier || !support.since) {
 		return (
 			<div
-				className="own-support-summary"
+				className="own-support-summary has-media"
 				data-colorset="dark"
 			>
 				<div className="own-support-summary-name">
