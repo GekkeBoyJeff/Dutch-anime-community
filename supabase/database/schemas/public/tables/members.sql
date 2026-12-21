@@ -46,6 +46,12 @@ CREATE TRIGGER clear_bank_details_of_deleted_account
   WHEN (old.auth_user_id IS NOT NULL AND new.auth_user_id IS NULL)
   EXECUTE FUNCTION private.clear_bank_details_of_deleted_account();
 
+CREATE TRIGGER keep_deleted_member_without_rank
+  BEFORE UPDATE OF rank, deleted_at ON public.members
+  FOR EACH ROW
+  WHEN (new.deleted_at IS NOT NULL)
+  EXECUTE FUNCTION private.keep_deleted_member_without_rank();
+
 CREATE TRIGGER refuse_thank_you_wall_without_support
   BEFORE UPDATE OF show_on_thank_you_wall ON public.members
   FOR EACH ROW
