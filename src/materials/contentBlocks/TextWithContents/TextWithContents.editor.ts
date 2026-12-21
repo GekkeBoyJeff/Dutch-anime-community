@@ -99,7 +99,6 @@ export const textWithContentsEditor: BlockEditor = {
 							kind: 'textarea',
 							path: 'text',
 							label: 'Tekst',
-							max: 1200,
 							hint: 'Eenvoudige HTML mag: <p>, <ul><li>, <a href="mailto:…">.',
 						},
 						{
