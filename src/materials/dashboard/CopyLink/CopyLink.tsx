@@ -3,8 +3,7 @@
 // CopyLink is a link to share with a button that copies it, such as the page of a new event or a survey. The dashboard
 // never posts in Discord itself, so you share the link yourself.
 
-import { useEffect, useState } from 'react';
-
+import { useCopied } from '@/hooks/useCopied';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -16,29 +15,11 @@ export type CopyLinkProps = {
 	className?: string;
 };
 
-// How long the button says "Gekopieerd" before it is ready to copy again, in milliseconds.
-const COPIED_SHOWN = 2000;
-
 const CopyLink = ({
 	url,
 	className,
 }: CopyLinkProps) => {
-	const [isCopied, setIsCopied] = useState(false);
-
-	useEffect(() => {
-		if (!isCopied) {
-			return;
-		}
-
-		const timer = window.setTimeout(() => setIsCopied(false), COPIED_SHOWN);
-
-		return () => window.clearTimeout(timer);
-	}, [isCopied]);
-
-	const handleCopy = async () => {
-		await navigator.clipboard.writeText(url);
-		setIsCopied(true);
-	};
+	const { isCopied, copy } = useCopied();
 
 	return (
 		<div className={classNames('copy-link', className)}>
@@ -50,7 +31,7 @@ const CopyLink = ({
 				variant="secondary"
 				value={isCopied ? 'Gekopieerd' : 'Kopiëren'}
 				icon={isCopied ? 'check' : 'copy'}
-				onClick={handleCopy}
+				onClick={() => copy(url)}
 			/>
 		</div>
 	);

@@ -2,11 +2,14 @@
 
 // ShareLinks is "Delen" and "Kopieer de link" beside the tag of a post, under its photo. Delen opens the phone's or
 // browser's own share sheet (the Web Share API) with the post's address; a browser without one (most desktop
-// browsers) gets the address on its clipboard instead. On a phone both are only their icons.
+// browsers) gets the address on its clipboard instead. A copy turns the link's icon into a check for a moment, and a
+// status line (role="status") tells a screen reader. On a phone both are only their icons.
 
 // 'use client' makes this component also run in the browser: it handles a click and reads the page's address, which
 // only exist there.
+import { useCopied } from '@/hooks/useCopied';
 import Button from '@/materials/basics/Button/Button';
+import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
 type ShareLinksProps = {
 	// The post's title, handed to the share sheet.
@@ -14,9 +17,9 @@ type ShareLinksProps = {
 };
 
 const ShareLinks = ({ title }: ShareLinksProps) => {
-	const handleCopy = async () => {
-		await navigator.clipboard.writeText(window.location.href);
-	};
+	const { isCopied, copy } = useCopied();
+
+	const handleCopy = () => copy(window.location.href);
 
 	const handleShare = async () => {
 		if (!navigator.share) {
@@ -56,10 +59,13 @@ const ShareLinks = ({ title }: ShareLinksProps) => {
 			</span>
 			<Button
 				variant="text-strong"
-				icon="link"
+				icon={isCopied ? 'check' : 'link'}
 				ariaLabel="Kopieer de link"
 				onClick={handleCopy}
 			/>
+			<span role="status">
+				{isCopied && <VisuallyHidden value="Link gekopieerd" />}
+			</span>
 		</div>
 	);
 };
