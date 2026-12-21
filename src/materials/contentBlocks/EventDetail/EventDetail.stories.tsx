@@ -226,7 +226,7 @@ export const Past: Story = {
 			},
 		],
 		media: {
-			src: '/media/efteling-meet.webp',
+			src: '/media/efteling-groep.webp',
 			alt: '',
 		},
 		kind: 'Meetup',
