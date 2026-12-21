@@ -44,6 +44,7 @@ import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import type { LoadedPost, PostDraft } from '@/modules/content/data/posts';
 import { postQuery, usePostAutosave, usePublishPost } from '@/modules/content/data/posts';
 import { loadThanks } from '@/modules/content/data/thanks';
+import { usePostDraft } from '@/modules/content/hooks/usePostDraft';
 import { findPostPublishProblem } from '@/modules/content/lib/findPostPublishProblem';
 import { formatPostPublishText } from '@/modules/content/lib/formatPostPublishText';
 import { formatPostStepLine } from '@/modules/content/lib/formatPostStepLine';
@@ -75,11 +76,6 @@ const PostPage = () => {
 	const { hasSaveFailed, scheduleSave, flushSave } = usePostAutosave(postId, own.id);
 	const router = useRouter();
 	const publish = usePublishPost();
-	// What the member typed, over the loaded post and its partnership: undefined until they change it. Two drafts,
-	// because "Van DAC" (PostSettings) changes the post and the partnership in one click through two handlers: with one
-	// draft, the second handler would write over the first change.
-	const [postDraft, setPostDraft] = useState<Tables<'posts'>>();
-	const [partnershipDraft, setPartnershipDraft] = useState<PartnershipDraft | null>();
 	// The staff of an event chosen on this visit, instead of the staff the post was loaded with.
 	const [chosenStaff, setChosenStaff] = useState<Person[]>();
 	// Which photo Media is open for: the large photo at the top, or one more for the photos of a thank-you post.
@@ -88,50 +84,7 @@ const PostPage = () => {
 	const [isPublishOpen, setIsPublishOpen] = useState(false);
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 	const start = loadedPost.data ?? undefined;
-
-	// The post as it is on screen: what the member typed, over the loaded post. The time it was saved last always comes
-	// from the loaded post, because every save puts it there.
-	const getEditedPost = (loaded: LoadedPost): PostDraft => ({
-		post: postDraft
-			? {
-				...postDraft,
-				updated_at: loaded.post.updated_at,
-			}
-			: loaded.post,
-		partnership: partnershipDraft === undefined ? loaded.partnership : partnershipDraft,
-	});
-
-	const edited = start && getEditedPost(start);
-
-	// Every change goes into the draft, over the post as it is on screen, and is saved once the typing stops.
-	const handleChangePost = (change: TablesUpdate<'posts'>) => {
-		if (!edited) {
-			return;
-		}
-
-		const nextPost = {
-			...edited.post,
-			...change,
-		} as Tables<'posts'>;
-
-		setPostDraft(nextPost);
-		scheduleSave({
-			post: nextPost,
-			partnership: edited.partnership,
-		});
-	};
-
-	const handleChangePartnership = (partnership: PartnershipDraft | null) => {
-		if (!edited) {
-			return;
-		}
-
-		setPartnershipDraft(partnership);
-		scheduleSave({
-			post: edited.post,
-			partnership,
-		});
-	};
+	const { edited, getEditedPost, handleChangePost, handleChangePartnership } = usePostDraft(start, scheduleSave);
 
 	// A thank-you post takes its figures, photos and staff from the event that is chosen; they load once, for this
 	// choice.
