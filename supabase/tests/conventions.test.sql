@@ -270,7 +270,7 @@ select is(
 );
 
 set local role anon;
-select throws_ok('select * from public.con_editions', '42501', null, 'anon reads no con settings');
+select throws_ok('select * from public.con_editions', '42501', null, 'anon reads no other con settings than the ticket');
 select throws_ok('select * from public.scans', '42501', null, 'anon reads no scans');
 reset role;
 

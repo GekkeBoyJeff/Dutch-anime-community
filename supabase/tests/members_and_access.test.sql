@@ -142,9 +142,16 @@ select is(
 				and privilege_type = 'SELECT'
 				and column_name in ('id', 'event_id', 'day', 'is_staff_only', 'starts_at', 'duration_minutes', 'title', 'note')
 			)
+			-- And whether a published con needs its own ticket and where it is bought (migration
+			-- let_the_site_read_a_cons_ticket).
+			and not (
+				table_name = 'con_editions'
+				and privilege_type = 'SELECT'
+				and column_name in ('event_id', 'needs_con_ticket', 'ticket_url')
+			)
 	),
 	0,
-	'anon has no privilege on any table or column in public, except the live pages and posts, sent surveys and published events'
+	'anon has no privilege on any table or column in public, except the live pages and posts, sent surveys, published events and the ticket of a con'
 );
 
 select is(
