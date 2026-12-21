@@ -100,10 +100,15 @@
 	}
 
 	&.has-placeholder {
+		justify-content: flex-start;
 		color: var(--color-on-light);
 
 		&::before {
 			content: none;
+		}
+
+		> .photo-placeholder {
+			--photo-placeholder-amelia-size: 70%;
 		}
 
 		.photo-card-text {
