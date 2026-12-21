@@ -30,6 +30,12 @@ CREATE FUNCTION public.cons_people (
 						)
 					)
 			)
+			or exists (
+				select 1
+				from public.edition_practical_parts as part
+				where part.updated_by = member.id
+					and private.can_see_con(part.event_id)
+			)
 		);
 $function$;
 

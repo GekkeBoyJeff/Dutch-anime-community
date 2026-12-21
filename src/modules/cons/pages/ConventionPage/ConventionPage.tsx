@@ -42,7 +42,6 @@ import type { PracticalDraft } from '@/modules/cons/components/ConventionPractic
 import DeleteConventionDialog from '@/modules/cons/components/DeleteConventionDialog/DeleteConventionDialog';
 import type { ConventionContact, LoadedConvention } from '@/modules/cons/data/conventions';
 import { conventionQuery, loadConsEditors, useChangeConvention, useRemoveConvention } from '@/modules/cons/data/conventions';
-import type { LoadedPracticalPart } from '@/modules/cons/data/practicalParts';
 import { useSaveConventionPractical } from '@/modules/cons/data/practicalParts';
 import { CONVENTION_ACTIVITIES, formatConventionActivities, getConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionsPerYear } from '@/modules/cons/lib/formatEditionsPerYear';
@@ -255,7 +254,7 @@ const toPracticalDraft = ({ convention, practicalParts }: LoadedConvention): Pra
 	address: convention.address ?? '',
 	parts: practicalParts.map((part) => ({
 		...part,
-		key: String(part.id),
+		key: part.key,
 	})),
 });
 
@@ -344,12 +343,7 @@ const ConventionPage = () => {
 		setIsPracticalEditing(false);
 	};
 
-	// While it saves, Enter in a field saves nothing more.
 	const handleSavePractical = (loaded: LoadedConvention) => {
-		if (savePractical.isPending) {
-			return;
-		}
-
 		savePractical.mutate({
 			conventionId,
 			draft: practicalDraft ?? toPracticalDraft(loaded),
@@ -421,13 +415,15 @@ const ConventionPage = () => {
 							text={loaded.practicalLastChange
 								? `De staff van elke editie leest dit · ${formatPracticalChange(loaded.practicalLastChange, own.id)}`
 								: 'De staff van elke editie leest dit'}
-							action={canEdit
-								? {
-									value: 'Informatie aanpassen',
-									icon: 'edit',
-									iconPosition: 'start',
-									onClick: () => setIsPracticalEditing(true),
-								}
+							actions={canEdit
+								? [
+									{
+										value: 'Informatie aanpassen',
+										icon: 'edit',
+										iconPosition: 'start',
+										onClick: () => setIsPracticalEditing(true),
+									},
+								]
 								: undefined}
 							place={{
 								name: loaded.convention.place,

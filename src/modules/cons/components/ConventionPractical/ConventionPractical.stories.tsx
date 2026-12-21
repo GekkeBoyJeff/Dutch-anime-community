@@ -13,25 +13,27 @@ const meta: Meta<typeof ConventionPractical> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'A convention\'s "Informatie" as it is read: a line on top that says who reads it and who changed it last, with one button at its end, then a row per part: "Waar" first, with the place in bold, its address and "Route", then each part with its icon, its name and its lines two by two. On a phone the button stands under the line and each name over its lines.',
+				component: 'A convention\'s "Informatie" as it is read: a line on top that says who reads it and who changed it last, with its buttons at its end, then a row per part: "Waar" first, with the place in bold, its address and "Route", then each part with its icon, its name and its lines two by two. On a phone the buttons stand under the line and each name over its lines.',
 			},
 		},
 	},
 	args: {
 		text: 'De staff van elke editie leest dit · bijgewerkt door Fleur op 4 dec',
-		action: {
-			value: 'Informatie aanpassen',
-			icon: 'edit',
-			iconPosition: 'start',
-			onClick: fn(),
-		},
+		actions: [
+			{
+				value: 'Informatie aanpassen',
+				icon: 'edit',
+				iconPosition: 'start',
+				onClick: fn(),
+			},
+		],
 		place: {
 			name: 'Jaarbeurs Utrecht',
 			address: 'Jaarbeursplein 6, Utrecht',
 		},
 		items: [
 			{
-				id: 1,
+				key: '1',
 				title: 'Staff en polsbandjes',
 				icon: 'door',
 				facts: [
@@ -50,7 +52,7 @@ const meta: Meta<typeof ConventionPractical> = {
 				],
 			},
 			{
-				id: 2,
+				key: '2',
 				title: 'Parkeren en ov',
 				icon: 'car',
 				facts: [
@@ -65,7 +67,7 @@ const meta: Meta<typeof ConventionPractical> = {
 				],
 			},
 			{
-				id: 3,
+				key: '3',
 				title: 'Regels van de con',
 				icon: 'warning',
 				facts: [

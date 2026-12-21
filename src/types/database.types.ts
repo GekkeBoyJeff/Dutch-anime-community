@@ -622,6 +622,67 @@ export type Database = {
         }
         Relationships: []
       }
+      edition_practical_parts: {
+        Row: {
+          convention_part_id: number | null
+          event_id: number
+          facts: Json | null
+          icon: Database["public"]["Enums"]["practical_part_icon"] | null
+          id: number
+          is_hidden: boolean
+          position: number
+          title: string | null
+          updated_at: string
+          updated_by: number | null
+        }
+        Insert: {
+          convention_part_id?: number | null
+          event_id: number
+          facts?: Json | null
+          icon?: Database["public"]["Enums"]["practical_part_icon"] | null
+          id?: never
+          is_hidden?: boolean
+          position?: number
+          title?: string | null
+          updated_at?: string
+          updated_by?: number | null
+        }
+        Update: {
+          convention_part_id?: number | null
+          event_id?: number
+          facts?: Json | null
+          icon?: Database["public"]["Enums"]["practical_part_icon"] | null
+          id?: never
+          is_hidden?: boolean
+          position?: number
+          title?: string | null
+          updated_at?: string
+          updated_by?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "edition_practical_parts_convention_part_id_fkey"
+            columns: ["convention_part_id"]
+            isOneToOne: false
+            referencedRelation: "convention_practical_parts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "edition_practical_parts_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "edition_practical_parts_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_addresses: {
         Row: {
           address: string
@@ -3413,6 +3474,10 @@ export type Database = {
           parts: Json
           target_convention: number
         }
+        Returns: undefined
+      }
+      set_edition_practical: {
+        Args: { parts: Json; target_event: number }
         Returns: undefined
       }
       set_mailbox_holders: {
