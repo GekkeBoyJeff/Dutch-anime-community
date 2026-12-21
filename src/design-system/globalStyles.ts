@@ -111,6 +111,7 @@ import '@/materials/components/Stamp/Stamp.scss';
 import '@/materials/components/StepPicture/StepPicture.scss';
 import '@/materials/components/Steps/Steps.scss';
 import '@/materials/components/PhotoViewer/PhotoViewer.scss';
+import '@/materials/components/PhotoRow/PhotoRow.scss';
 import '@/materials/components/VideoLightbox/VideoLightbox.scss';
 import '@/materials/components/Swiper/Swiper.scss';
 import '@/materials/components/Tabs/Tabs.scss';

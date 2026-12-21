@@ -4,20 +4,19 @@
 // a phone). A thank-you post adds its figures, photos and who helped. It ends with who wrote it.
 
 import { formatList } from '@/lib/formatList';
-import type { Responsive } from '@/lib/responsive';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
-import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
+import type { MediaProps } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import IconFactList from '@/materials/components/IconFactList/IconFactList';
 import type { IconFact } from '@/materials/components/IconFactList/IconFactList';
+import PhotoRow from '@/materials/components/PhotoRow/PhotoRow';
 import Hero from '@/materials/contentBlocks/Hero/Hero';
 import PageHeader from '@/materials/contentBlocks/PageHeader/PageHeader';
 import type { PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
@@ -46,7 +45,7 @@ export type ArticleFigure = {
 export type ArticleThanks = {
 	// The figures of the con: a number and what it counts. A figure of 0 is left out.
 	figures?: ArticleFigure[];
-	// Three photos from Media.
+	// The photos of the event from Media, newest first: three show, the viewer shows all of them.
 	photos?: MediaProps[];
 	// The first names of the staff who want to be on the site.
 	staff?: string[];
@@ -91,17 +90,6 @@ export type ArticleProps = {
 	post: ArticlePost;
 	// The other newest posts, for "Meer nieuws" beside the text.
 	morePosts: PostCardProps[];
-};
-
-// The photos of a thank-you post: three in a row, tall on a phone.
-const THANKS_SIZE: MediaSize = {
-	default: 240,
-	tablet: 400,
-	desktop: 264,
-};
-const THANKS_RATIO: Responsive<MediaRatio> = {
-	default: '4by5',
-	tablet: '16by10',
 };
 
 const Article = ({
@@ -204,28 +192,10 @@ const Article = ({
 							)}
 
 							{photos.length > 0 && (
-								<div className="article-part">
-									<Title
-										value="Foto’s"
-										size={3}
-										element="h2"
-									/>
-									<Columns>
-										{photos.map((photo, index) => (
-											<Column
-												// The photos have no id of their own and never change order.
-												key={index}
-												span={4}
-											>
-												<Media
-													{...photo}
-													size={THANKS_SIZE}
-													ratio={THANKS_RATIO}
-												/>
-											</Column>
-										))}
-									</Columns>
-								</div>
+								<PhotoRow
+									title={{ value: 'Foto’s' }}
+									items={photos}
+								/>
 							)}
 
 							{staff.length > 0 && (

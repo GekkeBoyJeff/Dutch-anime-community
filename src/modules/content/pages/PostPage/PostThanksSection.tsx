@@ -29,6 +29,9 @@ export type PostThanksSectionProps = {
 	onAddPhoto: () => void;
 };
 
+// The widest a photo of the event is drawn: a small tile, so many photos load quickly.
+const THUMBNAIL_SIZE = 96;
+
 const PostThanksSection = ({
 	post,
 	eventName,
@@ -94,6 +97,7 @@ const PostThanksSection = ({
 								<Media
 									src={getMediaUrl(path)}
 									alt=""
+									size={THUMBNAIL_SIZE}
 									ratio="4by3"
 								/>
 							</li>
