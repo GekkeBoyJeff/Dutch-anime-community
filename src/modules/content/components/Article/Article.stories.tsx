@@ -9,7 +9,7 @@ const meta: Meta<typeof Article> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'One post of Inhoud › Posts as its own page at /nieuws/<slug>: the photo, the tag, the title and the description, the text, a thank-you post\'s figures, photos and staff, and who wrote it with Delen. Beside the text: the event or the partner it is about, and Meer nieuws.',
+				component: 'One post of Inhoud › Posts as its own page at /nieuws/<slug>: the photo filling the head with the title and the description (on white without a photo); under it the kind with Delen and Kopieer de link, and the facts with an icon (Geplaatst op, the event, the partner); the text, a thank-you post\'s figures, photos and who helped, and who wrote it. Meer nieuws beside the text, under it on a tablet and a phone.',
 			},
 		},
 	},
@@ -36,19 +36,18 @@ export const Default: Story = {
 				role: 'Redacteur',
 			},
 			text: '<p>Op zaterdag en zondag staan we in hal 7. Kom langs voor een praatje, een kaart of een foto.</p><h2>De DAC Meet</h2><p>Zaterdag om 14:00 bij de stand. Iedereen is welkom.</p>',
-			aside: {
-				label: 'Over dit evenement',
-				title: 'Dutch Comic Con winter',
-				detail: 'Za 21 en zo 22 november · Jaarbeurs Utrecht',
-				date: {
-					day: '21',
-					month: 'nov',
+			facts: [
+				{
+					icon: 'calendar',
+					value: 'Geplaatst op 12 november 2026',
 				},
-				link: {
-					value: 'Bekijk in de agenda',
-					url: '/agenda',
+				{
+					icon: 'ticket',
+					value: 'Dutch Comic Con winter',
+					url: '/events/dutch-comic-con-winter/',
+					note: 'Za 21 en zo 22 november · Jaarbeurs Utrecht',
 				},
-			},
+			],
 		},
 		morePosts: [
 			{
@@ -92,6 +91,19 @@ export const ThankYou: Story = {
 				name: 'Name Surname',
 				role: 'Redacteur',
 			},
+			facts: [
+				{
+					icon: 'calendar',
+					value: 'Geplaatst op 24 november 2026',
+					note: 'Bijgewerkt op 25 november om 09:40',
+				},
+				{
+					icon: 'ticket',
+					value: 'Dutch Comic Con winter',
+					url: '/events/dutch-comic-con-winter/',
+					note: 'Za 21 en zo 22 november · Jaarbeurs Utrecht',
+				},
+			],
 			thanks: {
 				figures: [
 					{
@@ -128,7 +140,39 @@ export const ThankYou: Story = {
 	},
 };
 
-// A paid partnership: "In samenwerking met …" above the title, and the partner with its button beside the text.
+// News with a partner, not paid: "Samen met" under the photo, with their site; and no photo, so the head is in words.
+export const WithPartnerWithoutPhoto: Story = {
+	args: {
+		post: {
+			slug: 'fotografen-gezocht',
+			kind: 'news',
+			date: '8 november',
+			title: 'Cosplay Collective zoekt fotografen voor de winterwandeling',
+			intro: 'Loop je mee met een camera? Cosplay Collective zoekt mensen die de wandeling vastleggen.',
+			author: {
+				name: 'Name Surname',
+				role: 'Redacteur',
+			},
+			text: '<p>De wandeling begint om 11:00 bij het station.</p>',
+			facts: [
+				{
+					icon: 'calendar',
+					value: 'Geplaatst op 8 november 2026',
+				},
+				{
+					icon: 'users',
+					lead: 'Samen met',
+					value: 'Cosplay Collective',
+					url: 'https://example.com',
+					note: 'example.com',
+				},
+			],
+		},
+		morePosts: [],
+	},
+};
+
+// A paid partnership: the yellow "In samenwerking met …" beside the kind, the partner's name linking to their site.
 export const Partnership: Story = {
 	args: {
 		post: {
@@ -145,20 +189,16 @@ export const Partnership: Story = {
 				name: 'Name Surname',
 				role: 'Redacteur',
 			},
-			paidBy: 'Dutch Comic Con',
-			aside: {
-				label: 'Over de partner',
-				title: 'Dutch Comic Con',
-				logo: {
-					name: 'Dutch Comic Con',
-				},
-				text: 'De grootste comic con van Nederland, twee keer per jaar in de Jaarbeurs.',
-				action: {
-					value: 'Naar Dutch Comic Con',
-					url: 'https://example.com',
-					variant: 'outline',
-				},
+			paidBy: {
+				name: 'Dutch Comic Con',
+				url: 'https://example.com',
 			},
+			facts: [
+				{
+					icon: 'calendar',
+					value: 'Geplaatst op 5 november 2026',
+				},
+			],
 		},
 		morePosts: [],
 	},
