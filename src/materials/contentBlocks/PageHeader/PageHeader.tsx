@@ -10,8 +10,8 @@ import type { SectionHeadProps } from '@/materials/components/SectionHead/Sectio
 export type PageHeaderProps = {
 	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
-	// The head of the page (see SectionHeadProps): the word from the menu ('Op de con'), one sentence with a full stop
-	// ('Kom langs op de con.'), an intro on columns 9–12 from the desktop up, and maybe one button under it,
+	// The head of the page (see SectionHeadProps): the word from the menu ('Contact'), one sentence with a full stop
+	// ('Zo bereik je ons.'), an intro on columns 9–12 from the desktop up, and maybe one button under it,
 	// for a page that leads somewhere at once.
 	heading: SectionHeadProps;
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2

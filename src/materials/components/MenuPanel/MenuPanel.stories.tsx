@@ -38,14 +38,19 @@ export const Default: Story = {
 	args: {
 		items: [
 			{
-				value: 'Agenda',
-				text: 'Meetups, online avonden en de cons',
-				url: '/agenda',
+				value: 'Home',
+				text: 'De voorpagina van DAC',
+				url: '/',
 			},
 			{
 				value: 'Nieuws',
 				text: 'Wat er speelt bij DAC',
 				url: '/nieuws',
+			},
+			{
+				value: 'Agenda',
+				text: 'Meetups, online avonden en de cons',
+				url: '/agenda',
 			},
 			{
 				value: 'Community',
@@ -82,11 +87,6 @@ export const Default: Story = {
 						},
 					},
 				},
-			},
-			{
-				value: 'Op de con',
-				text: 'Waar we staan en wat je bij de stand doet',
-				url: '/op-de-con',
 			},
 			{
 				value: 'Amelia',

@@ -1,6 +1,6 @@
 // Storybook stories for the Hero block: Default as a new block starts in the page editor (its startProps), the head of
 // Home with key figures; WithoutFigures the head of an info page; WithAction that of "Word lid" with its button;
-// WithNextCon that of "Op de con" with the next con in the photo (under it on a phone); and WithoutPhoto on its colour.
+// WithNextCon a head with the next con in the photo (under it on a phone); and WithoutPhoto on its colour.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -62,7 +62,7 @@ export const WithAction: Story = {
 
 export const WithNextCon: Story = {
 	args: {
-		label: 'Op de con',
+		label: 'Agenda',
 		title: 'Kom langs op de con.',
 		intro: 'Op Dutch Comic Con en Heroes Made in Asia staan we met een stand.',
 		media: {
