@@ -8,7 +8,7 @@ import type { ElementType } from 'react';
 import { classNames } from '@/lib/classNames';
 
 // How big a title looks (see TitleProps).
-type TitleSize = 'jumbo' | 'display' | 'headline' | 1 | 2 | 3 | 4 | 'part' | 'card' | 'section' | 'caption' | 'caption-caps';
+export type TitleSize = 'jumbo' | 'display' | 'headline' | 1 | 2 | 3 | 4 | 'part' | 'card' | 'section' | 'caption' | 'caption-caps';
 
 export type TitleProps = {
 	// The editor's text. May contain a little HTML, such as an <em> or a <br>, which Title cleans. Use this or text.
