@@ -35,6 +35,13 @@ CREATE POLICY "Members read the settings of the cons they see" ON public.con_edi
    FROM public.events EVENT
   WHERE (event.id = con_editions.event_id))));
 
+CREATE POLICY "The site reads the ticket of the cons it shows" ON public.con_editions
+  FOR SELECT
+  TO anon
+  USING ((EXISTS ( SELECT 1
+   FROM public.events EVENT
+  WHERE (event.id = con_editions.event_id))));
+
 ALTER TABLE public.con_editions
   ENABLE ROW LEVEL SECURITY;
 
@@ -67,6 +74,8 @@ ALTER TABLE public.con_editions
 
 ALTER TABLE public.con_editions
   ADD CONSTRAINT con_editions_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.events(id) ON DELETE CASCADE;
+
+GRANT SELECT (event_id, needs_con_ticket, ticket_url) ON public.con_editions TO anon;
 
 GRANT SELECT ON public.con_editions TO authenticated;
 
