@@ -1,0 +1,21 @@
+.photo-row {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+
+	.photo-row-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: spacing(s) spacing(m);
+	}
+
+	.column {
+		.interactive {
+			display: block;
+			inline-size: 100%;
+			border-radius: $card-radius;
+		}
+	}
+}
