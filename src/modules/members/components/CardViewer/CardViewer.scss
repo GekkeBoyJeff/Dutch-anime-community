@@ -1,3 +1,5 @@
+@use '../MemberCard/memberCardRanks' as *;
+
 $card-viewer-stagger: $speed-fast * 0.25;
 $card-viewer-surface-change: $speed * 1.5;
 
@@ -67,16 +69,16 @@ $card-viewer-surface-change: $speed * 1.5;
 
 	@each $rank in $ranks {
 		&.is-#{$rank} {
-			--card-viewer-top: var(--rank-#{$rank}-stage-top);
-			--card-viewer-bottom: var(--rank-#{$rank}-stage-bottom);
-			--card-viewer-light: var(--rank-#{$rank}-stage-light);
+			--card-viewer-top: #{rank-colour($rank, stage-top)};
+			--card-viewer-bottom: #{rank-colour($rank, stage-bottom)};
+			--card-viewer-light: #{rank-colour($rank, stage-light)};
 		}
 	}
 
 	.button {
 		background-color: $glass;
 		box-shadow: $shadow-small;
-		color: $on-glass;
+		color: var(--color-on-light);
 		backdrop-filter: blur($glass-blur);
 
 		@include interactive {
@@ -237,13 +239,13 @@ $card-viewer-surface-change: $speed * 1.5;
 
 			@each $rank in $ranks {
 				&.is-#{$rank} {
-					--card-viewer-dot: var(--rank-#{$rank}-accent);
+					--card-viewer-dot: #{rank-colour($rank, accent)};
 				}
 			}
 
 			@each $rank in $metal-ranks {
 				&.is-#{$rank} {
-					--card-viewer-dot: var(--rank-#{$rank}-ring);
+					--card-viewer-dot: #{rank-colour($rank, ring)};
 				}
 			}
 
@@ -469,7 +471,7 @@ $card-viewer-surface-change: $speed * 1.5;
 
 					@each $rank in $ranks {
 						&.is-#{$rank} {
-							--card-viewer-ring: var(--rank-#{$rank}-ring);
+							--card-viewer-ring: #{rank-colour($rank, ring)};
 						}
 					}
 				}
@@ -488,7 +490,7 @@ $card-viewer-surface-change: $speed * 1.5;
 		.button {
 			background-color: $photo-fill;
 			box-shadow: inset 0 0 0 $line $photo-outline;
-			color: $on-photo;
+			color: var(--color-on-dark);
 
 			@include interactive {
 				background-color: $photo-fill-hover;
@@ -502,7 +504,7 @@ $card-viewer-surface-change: $speed * 1.5;
 					.card-viewer-ring {
 						@each $rank in $light-ranks {
 							&.is-#{$rank} {
-								--card-viewer-ring: var(--rank-#{$rank}-ring-on-dark);
+								--card-viewer-ring: #{rank-colour($rank, ring-on-dark)};
 							}
 						}
 					}

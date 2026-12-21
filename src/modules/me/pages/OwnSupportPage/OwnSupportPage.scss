@@ -130,7 +130,7 @@
 					}
 
 					> .icon {
-						color: $status-success-text;
+						color: $tint-green-text;
 						font-size: 1.0625rem;
 					}
 
@@ -140,7 +140,7 @@
 					}
 
 					.own-support-list-from {
-						color: $status-warning-text;
+						color: $tint-yellow-text;
 						@include type(caption);
 						white-space: nowrap;
 					}
@@ -197,7 +197,7 @@
 				.own-support-table-own {
 					display: block;
 					margin-block-start: spacing(xs);
-					color: $status-warning-text;
+					color: $tint-yellow-text;
 					@include type(caption);
 				}
 
@@ -240,7 +240,7 @@
 					}
 
 					.icon {
-						color: $status-success-text;
+						color: $tint-green-text;
 						font-size: 1.125rem;
 					}
 

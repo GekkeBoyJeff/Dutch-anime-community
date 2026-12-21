@@ -70,11 +70,11 @@
 
 						.money-list-note {
 							&.is-good {
-								color: $status-success-text;
+								color: $tint-green-text;
 							}
 
 							&.is-waiting {
-								color: $status-warning-text;
+								color: $tint-yellow-text;
 							}
 
 							&.is-action {
@@ -99,7 +99,7 @@
 					white-space: nowrap;
 
 					&.is-income {
-						color: $status-success-text;
+						color: $tint-green-text;
 					}
 				}
 

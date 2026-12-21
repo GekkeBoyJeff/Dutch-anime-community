@@ -42,7 +42,7 @@
 			padding: spacing(xl);
 			border-radius: 50%;
 			background-color: $glass;
-			color: $on-glass;
+			color: var(--color-on-light);
 			font-size: 1rem;
 			backdrop-filter: blur($glass-blur);
 			transform: translate(-50%, -50%);

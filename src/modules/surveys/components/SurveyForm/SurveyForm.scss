@@ -25,11 +25,11 @@
 		}
 
 		.survey-form-error {
-			color: $status-error-text;
+			color: $tint-red-text;
 		}
 
 		> .progress {
-			--progress-color: #{$chart-plum};
+			--progress-color: var(--tint-purple-text);
 
 			block-size: 0.5rem;
 			background-color: $tag;

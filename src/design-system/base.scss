@@ -78,11 +78,11 @@ body:has(> .navigation) {
 body:has(.site-frame) {
 	block-size: 100dvh;
 	overflow: hidden;
-	background-color: $page;
+	background-color: var(--secondary);
 }
 
 body:has(.dashboard-shell) {
-	background-color: $page;
+	background-color: var(--secondary);
 
 	@include bp(desktop) {
 		--dashboard-frame-size: min(var(--page-size), 100% - #{page-margin(left)} - #{page-margin(right)});

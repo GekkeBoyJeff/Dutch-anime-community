@@ -12,7 +12,7 @@
 		min-inline-size: min(15rem, 100%);
 		padding: spacing(s) spacing(m);
 		border-radius: $rounded-s;
-		background-color: var(--file-tiles-background, #{$card});
+		background-color: $card;
 		box-shadow: var(--file-tiles-outline, inset 0 0 0 #{$line} #{$border-strong});
 
 		> .icon {

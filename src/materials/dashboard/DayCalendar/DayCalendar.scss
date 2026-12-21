@@ -235,26 +235,26 @@
 				}
 
 				&.is-new {
-					background-color: $status-success;
-					box-shadow: inset 0 0 0 $line-strong $status-success-dot;
-					color: $status-success-text;
+					background-color: $tint-green;
+					box-shadow: inset 0 0 0 $line-strong $tint-green-text;
+					color: $tint-green-text;
 
-					--avatar-ring-color: #{$status-success};
+					--avatar-ring-color: #{$tint-green};
 
 					.day-calendar-entry-text {
-						color: $status-success-text;
+						color: $tint-green-text;
 					}
 				}
 
 				&.is-asked {
-					background-color: $status-warning;
-					box-shadow: inset 0 0 0 $line-strong $status-warning-dot;
-					color: $status-warning-text;
+					background-color: $tint-yellow;
+					box-shadow: inset 0 0 0 $line-strong $tint-yellow-text;
+					color: $tint-yellow-text;
 
-					--avatar-ring-color: #{$status-warning};
+					--avatar-ring-color: #{$tint-yellow};
 
 					.day-calendar-entry-text {
-						color: $status-warning-text;
+						color: $tint-yellow-text;
 					}
 				}
 
@@ -272,14 +272,14 @@
 
 				&.is-open {
 					justify-content: center;
-					border: $line-strong dashed $status-error-dot;
+					border: $line-strong dashed $tint-red-text;
 					background-color: $background;
-					color: $status-error-text;
+					color: $tint-red-text;
 
 					--avatar-ring-color: #{$background};
 
 					.day-calendar-entry-text {
-						color: $status-error-text;
+						color: $tint-red-text;
 					}
 				}
 
@@ -302,7 +302,7 @@
 						position: absolute;
 						inset: 0 0 auto;
 						block-size: var(--day-calendar-wait-size);
-						background: repeating-linear-gradient(-45deg, $status-warning 0 0.375rem, $background 0.375rem 0.75rem);
+						background: repeating-linear-gradient(-45deg, $tint-yellow 0 0.375rem, $background 0.375rem 0.75rem);
 					}
 				}
 
@@ -389,7 +389,7 @@
 				&.is-short {
 					.day-calendar-count-value,
 					.day-calendar-count-text {
-						color: $status-error-text;
+						color: $tint-red-text;
 					}
 				}
 
@@ -414,7 +414,7 @@
 			inset-block-start: calc(var(--day-calendar-start) * var(--day-calendar-hour) / 60);
 			inset-inline: var(--day-calendar-gutter) 0;
 			z-index: $z-base;
-			border-block-start: $line-strong solid $status-error-dot;
+			border-block-start: $line-strong solid $tint-red-text;
 			pointer-events: none;
 
 			.day-calendar-now-time {
@@ -425,9 +425,9 @@
 				translate: 0 -50%;
 				padding-inline: spacing(xs);
 				border-radius: $rounded-full;
-				background-color: $status-error-dot;
+				background-color: $tint-red-text;
 				font-weight: $weight-semibold;
-				color: $on-danger;
+				color: var(--background-white);
 			}
 		}
 	}

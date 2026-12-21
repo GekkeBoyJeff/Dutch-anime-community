@@ -147,20 +147,20 @@
 					}
 
 					&.is-good {
-						color: $status-success-text;
+						color: $tint-green-text;
 
 						.event-list-status-detail {
 							.icon {
-								color: $status-success-text;
+								color: $tint-green-text;
 							}
 						}
 					}
 
 					&.is-warning {
-						color: $status-warning-text;
+						color: $tint-yellow-text;
 
 						.event-list-status-detail {
-							color: $status-warning-text;
+							color: $tint-yellow-text;
 						}
 					}
 
@@ -188,7 +188,7 @@
 					justify-content: center;
 					aspect-ratio: 1;
 					border-radius: $rounded-s;
-					background-color: $page;
+					background-color: var(--secondary);
 					color: $color-tertiary;
 					font-size: 1.25rem;
 				}

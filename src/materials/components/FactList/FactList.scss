@@ -91,11 +91,11 @@
 				text-align: end;
 
 				&.is-positive {
-					color: $status-success-text;
+					color: $tint-green-text;
 				}
 
 				&.is-negative {
-					color: $status-error-text;
+					color: $tint-red-text;
 				}
 			}
 		}

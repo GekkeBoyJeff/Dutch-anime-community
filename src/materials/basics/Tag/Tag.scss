@@ -32,22 +32,22 @@
 
 	&.is-glass {
 		background-color: $glass;
-		color: $on-glass;
+		color: var(--color-on-light);
 		backdrop-filter: blur($glass-blur);
 	}
 
 	&.is-dark {
 		background-color: $glass-dark;
-		color: $on-photo;
+		color: var(--color-on-dark);
 		backdrop-filter: blur($glass-blur);
 	}
 
 	&.is-good {
-		background-color: $status-success;
-		color: $status-success-text;
+		background-color: $tint-green;
+		color: $tint-green-text;
 
 		.tag-dot {
-			background-color: $status-success-dot;
+			background-color: $tint-green-text;
 		}
 	}
 
@@ -55,25 +55,25 @@
 		gap: spacing(xs);
 		padding: 0;
 		background-color: transparent;
-		color: $status-success-text;
+		color: $tint-green-text;
 		font-weight: $weight-semibold;
 	}
 
 	&.is-yellow {
-		background-color: $status-warning;
-		color: $status-warning-text;
+		background-color: $tint-yellow;
+		color: $tint-yellow-text;
 
 		.tag-dot {
-			background-color: $status-warning-dot;
+			background-color: $tint-yellow-text;
 		}
 	}
 
 	&.is-red {
-		background-color: $status-error;
-		color: $status-error-text;
+		background-color: $tint-red;
+		color: $tint-red-text;
 
 		.tag-dot {
-			background-color: $status-error-dot;
+			background-color: $tint-red-text;
 		}
 	}
 

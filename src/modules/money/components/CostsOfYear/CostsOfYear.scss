@@ -54,7 +54,7 @@
 			}
 
 			> .progress {
-				--progress-color: #{$chart-plum};
+				--progress-color: var(--tint-purple-text);
 
 				flex: 1 0 100%;
 				order: 3;

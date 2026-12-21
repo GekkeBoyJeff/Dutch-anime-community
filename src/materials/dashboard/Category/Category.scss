@@ -14,10 +14,10 @@
 		background-color: currentColor;
 	}
 
-	@each $category in $categories {
+	@each $category, $colour in $categories {
 		&.is-#{$category} {
 			.category-square {
-				background-color: var(--category-#{$category});
+				background-color: $colour;
 			}
 		}
 	}

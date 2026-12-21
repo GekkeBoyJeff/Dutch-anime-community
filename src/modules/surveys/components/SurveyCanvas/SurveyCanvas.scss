@@ -38,7 +38,7 @@
 					box-shadow: $card-shadow;
 
 					.icon-mark {
-						--icon-mark-background: #{$page};
+						--icon-mark-background: var(--secondary);
 
 						margin-block-end: spacing(xs);
 					}
@@ -117,7 +117,7 @@
 								box-shadow: $card-shadow;
 
 								&.has-problem {
-									box-shadow: 0 0 0 $line-strong $status-error-border, $card-shadow;
+									box-shadow: 0 0 0 $line-strong $tint-red-text, $card-shadow;
 								}
 
 								.survey-canvas-card-head {
@@ -178,7 +178,7 @@
 								box-shadow: inset 0 0 0 $line-strong $tint-purple;
 
 								&.has-problem {
-									box-shadow: inset 0 0 0 $line-strong $status-error-border;
+									box-shadow: inset 0 0 0 $line-strong $tint-red-text;
 								}
 
 								&::before {
@@ -248,7 +248,7 @@
 						}
 
 						&.has-problem {
-							stroke: $status-error-border;
+							stroke: $tint-red-text;
 						}
 					}
 				}

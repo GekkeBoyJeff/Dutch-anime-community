@@ -4,7 +4,7 @@
 	min-block-size: 100dvh;
 	padding-block-start: env(safe-area-inset-top);
 	padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-	background-color: $page;
+	background-color: var(--secondary);
 
 	> .interactive {
 		display: flex;

@@ -17,11 +17,11 @@
 
 	&.is-ending {
 		> .title {
-			color: $status-error-text;
+			color: $tint-red-text;
 		}
 
 		> .progress {
-			--progress-color: #{$status-error-text};
+			--progress-color: #{$tint-red-text};
 		}
 	}
 }

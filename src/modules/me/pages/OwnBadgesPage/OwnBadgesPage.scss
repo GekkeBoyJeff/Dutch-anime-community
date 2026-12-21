@@ -28,7 +28,7 @@
 		--card-content-gap: #{spacing(xs)};
 
 		.own-badges-next-label {
-			color: $status-warning-text;
+			color: $tint-yellow-text;
 			@include type(caption);
 		}
 

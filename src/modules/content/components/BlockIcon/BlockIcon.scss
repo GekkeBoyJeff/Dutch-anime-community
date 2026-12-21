@@ -2,10 +2,10 @@
 	display: inline-flex;
 	flex: none;
 
-	@each $category in $categories {
+	@each $category, $colour in $categories {
 		&.is-#{$category} {
-			--icon-mark-background: color-mix(in srgb, var(--category-#{$category}) 14%, transparent);
-			--icon-mark-color: var(--category-#{$category});
+			--icon-mark-background: color-mix(in srgb, #{$colour} 14%, transparent);
+			--icon-mark-color: #{$colour};
 		}
 	}
 }

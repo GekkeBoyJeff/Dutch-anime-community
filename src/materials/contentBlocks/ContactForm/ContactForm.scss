@@ -12,8 +12,8 @@
 			gap: spacing(m);
 			padding: $card-padding;
 			border-radius: $card-radius;
-			background: $status-success;
-			color: $status-success-text;
+			background: $tint-green;
+			color: $tint-green-text;
 		}
 
 		.form {
@@ -24,7 +24,7 @@
 
 			.contact-form-error {
 				margin-block-start: spacing(s);
-				color: $status-error-text;
+				color: $tint-red-text;
 			}
 
 			> .button {

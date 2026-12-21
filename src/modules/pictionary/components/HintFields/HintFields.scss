@@ -94,8 +94,8 @@
 			}
 
 			@include interactive {
-				background-color: $status-error;
-				color: $status-error-text;
+				background-color: $tint-red;
+				color: $tint-red-text;
 			}
 		}
 	}

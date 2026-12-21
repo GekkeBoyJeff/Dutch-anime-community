@@ -24,6 +24,6 @@ type Story = StoryObj<typeof Category>;
 export const Default: Story = {
 	args: {
 		value: 'Materiaal',
-		color: 'gold',
+		color: 'yellow',
 	},
 };

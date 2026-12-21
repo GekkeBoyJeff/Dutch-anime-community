@@ -51,25 +51,25 @@
 	}
 
 	&.is-good {
-		background-color: $status-success;
-		color: $status-success-text;
+		background-color: $tint-green;
+		color: $tint-green-text;
 	}
 
 	&.is-warning {
-		background-color: $status-warning;
-		color: $status-warning-text;
+		background-color: $tint-yellow;
+		color: $tint-yellow-text;
 
 		> .icon {
-			color: $status-warning-dot;
+			color: $tint-yellow-text;
 		}
 	}
 
 	&.is-error {
-		background-color: $status-error;
-		color: $status-error-text;
+		background-color: $tint-red;
+		color: $tint-red-text;
 
 		> .icon {
-			color: $status-error-border;
+			color: $tint-red-text;
 		}
 	}
 }
