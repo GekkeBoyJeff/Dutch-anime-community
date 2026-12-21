@@ -52,12 +52,13 @@ export type EventFacts = {
 	items: Fact[];
 };
 
-// The button on the ticket. Without a url it signs you up; with a url it opens that place in a new tab instead, for
-// an event you do not sign up for.
+// The button on the ticket. Without a url it signs you up. With a url it goes there instead: a place on another site,
+// such as Discord for an event you do not sign up for, opens in a new tab; a page of this site, such as the report of
+// an event that took place, opens in the same tab.
 export type EventTicketAction = {
 	// The text: 'Ik ga' at a meetup, 'Ik ga ook' at a con, 'Naar #cinema' for an online evening.
 	value: string;
-	// Where an event without signing up takes place, e.g. the Discord channel. Leave it out for a sign-up button.
+	// Where the button leads instead of signing up. Leave it out for a sign-up button.
 	url?: string;
 };
 
@@ -77,8 +78,8 @@ export type EventTicket = {
 	title: string;
 	// One or two sentences under it: 'Je meldt je aan met je Discord-account'.
 	note?: string;
-	// The button beside the words.
-	action: EventTicketAction;
+	// The button beside the words. Defaults to none, as for an event that took place and has no report yet.
+	action?: EventTicketAction;
 	// A link under the ticket, e.g. to the con's own ticket sale.
 	link?: EventTicketLink;
 };
@@ -136,7 +137,8 @@ export type EventDetailProps = {
 	programme?: EventFacts;
 	// What is good to know before you go.
 	goodToKnow?: EventFacts;
-	// The bar at the bottom of a phone's screen with the ticket's button. Leave it out to show none.
+	// The bar at the bottom of a phone's screen with the ticket's button. Leave it out to show none; without a button
+	// on the ticket there is none either.
 	phoneBar?: EventPhoneBar;
 	// What happens when the sign-up button is pressed. The page decides, for example to sign in first when you are
 	// signed out.
@@ -162,12 +164,14 @@ const TicketButton = ({
 	signUpUrl,
 }: TicketButtonProps) => {
 	if (action.url) {
+		const isExternal = /^https?:\/\//.test(action.url);
+
 		return (
 			<Button
 				value={action.value}
 				url={action.url}
-				target="_blank"
-				icon="arrow-up-right"
+				target={isExternal ? '_blank' : undefined}
+				icon={isExternal ? 'arrow-up-right' : 'arrow-right'}
 			/>
 		);
 	}
@@ -365,11 +369,13 @@ const EventDetail = ({
 											<p className="body is-small event-detail-fact-note">{ticket.note}</p>
 										)}
 									</div>
-									<TicketButton
-										action={ticket.action}
-										onSignUp={onSignUp}
-										signUpUrl={signUpUrl}
-									/>
+									{ticket.action && (
+										<TicketButton
+											action={ticket.action}
+											onSignUp={onSignUp}
+											signUpUrl={signUpUrl}
+										/>
+									)}
 								</div>
 
 								{going && (
@@ -413,7 +419,7 @@ const EventDetail = ({
 					</Column>
 				</Columns>
 
-				{phoneBar && (
+				{phoneBar && ticket.action && (
 					// Plum, so the bar stands apart from the white page it floats over and the button keeps its yellow.
 					<div
 						className="event-detail-phone-bar"

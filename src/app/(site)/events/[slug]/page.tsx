@@ -6,16 +6,19 @@ import { buildBreadcrumbs, buildGraph } from '@/lib/buildStructuredData';
 import { buildEventPageUrl, buildEventSitePath } from '@/lib/urls/buildEventUrls';
 import JsonLd from '@/materials/basics/JsonLd/JsonLd';
 import ConnectedEvent from '@/materials/contentBlocks/ConnectedEvent/ConnectedEvent';
+import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventGrid from '@/materials/contentBlocks/EventGrid/EventGrid';
 import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 import { loadPageFrame } from '@/modules/content/data/livePage';
+import { findEventReport, loadPublishedPosts } from '@/modules/content/data/sitePosts';
 import { loadPublishedEvents } from '@/modules/events/data/siteEvents';
+import { buildPastEventPage } from '@/modules/events/lib/buildPastEventPage';
 
-// One event, at /events/<slug>: everything you need to decide whether to go, and one button to sign up. Then the
-// questions of someone who comes for the first time, and three other events from the agenda. The site is a static
-// export, so the build makes one page per published event (src/modules/events/data/siteEvents.ts); publishing an event
-// starts a new build.
+// One event, at /events/<slug>: everything you need to decide whether to go, and one button to sign up, or for an event
+// that took place a link to its report. Then the questions of someone who comes for the first time, and three other
+// events from the agenda. The site is a static export, so the build makes one page per published event
+// (src/modules/events/data/siteEvents.ts); publishing an event starts a new build.
 
 type EventPageProps = {
 	// The [slug] part of the address. Next.js hands a page its address parts as a promise.
@@ -69,8 +72,9 @@ export const generateMetadata = async ({ params }: EventPageProps): Promise<Meta
 
 const EventPage = async ({ params }: EventPageProps) => {
 	const { slug } = await params;
-	const [events, frame] = await Promise.all([
+	const [events, posts, frame] = await Promise.all([
 		loadPublishedEvents(),
+		loadPublishedPosts(),
 		// No page of the editor is at this address, so it gets the menu bar and footer of the page above it (buildPageFrame).
 		loadPageFrame(buildEventSitePath(slug)),
 	]);
@@ -90,11 +94,15 @@ const EventPage = async ({ params }: EventPageProps) => {
 			footer={frame.footer}
 		>
 			<JsonLd data={structuredData} />
-			<ConnectedEvent
-				event={event.page}
-				path={buildEventSitePath(slug)}
-				signUpUrl={buildEventPageUrl(event.id)}
-			/>
+			{event.isPast ? (
+				<EventDetail {...buildPastEventPage(event.page, findEventReport(posts, slug))} />
+			) : (
+				<ConnectedEvent
+					event={event.page}
+					path={buildEventSitePath(slug)}
+					signUpUrl={buildEventPageUrl(event.id)}
+				/>
+			)}
 
 			<FaqList
 				heading={{

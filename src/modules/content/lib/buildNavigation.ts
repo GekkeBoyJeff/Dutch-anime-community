@@ -1,10 +1,12 @@
 // What: turns a menu bar as it is stored into the props of Navigation for one page: which items and links are current,
-// the team's faces on every card that asks for them. What is not used is left out: an item or link without a name or an
-// address (still being filled in), a menu without links (the item becomes a plain link) and a card without a title.
+// the team's faces and the next event on every card that asks for them. What is not used is left out: an item or link
+// without a name or an address (still being filled in), a menu without links (the item becomes a plain link), a card
+// without a title, and a card for the next event when nothing is planned.
 // Why: the whole menu is data (Home's menu bar, or a page's own), so the site's frame decides nothing itself. Which
 // item is current follows from the page: the item the page chose in its settings, and every item and link whose address
-// is the page's or one above it. The faces are not stored: they follow the team, so they are filled in here.
-// Use: const navigation = buildNavigation(stored, teamFaces, '/events/dcc/2025', '/agenda');
+// is the page's or one above it. The faces and the next event are not stored: they follow the team and the agenda, so
+// they are filled in here.
+// Use: const navigation = buildNavigation(stored, { teamFaces, nextEvent }, '/events/dcc/2025', '/agenda');
 
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { MenuFeaturedProps } from '@/materials/components/MenuFeatured/MenuFeatured';
@@ -16,6 +18,17 @@ type SiteNavFeatured = MenuFeaturedProps & {
 	// Shows the first faces of Het team on the card (loadTeamFaces in src/modules/members/data/team.ts). Defaults to no
 	// faces.
 	hasTeamFaces?: boolean;
+	// Shows the next event on the card instead of the stored words, or else the next evening that comes back every week
+	// (findNextEventCard in src/modules/events/lib); with neither the menu shows no card. The stored picture stays.
+	// Defaults to the stored card.
+	hasNextEvent?: boolean;
+};
+
+// What the menu shows that is not stored, read once while a page is built: the team's faces, and the card of the
+// next event (none when nothing is planned).
+export type NavigationFills = {
+	teamFaces: AvatarProps[];
+	nextEvent?: MenuFeaturedProps;
 };
 
 // A link in an item's menu as stored (see MenuPanelPage). A link that was just added in the editor has no name or address
@@ -69,15 +82,27 @@ const isOnOrAbove = (url: string, path: string): boolean => {
 	return pagePath === linkPath || pagePath.startsWith(`${linkPath}/`);
 };
 
-// The card as Navigation shows it: without the stored choice, and with the team's faces when it asks for them.
-const buildFeatured = ({ hasTeamFaces, ...featured }: SiteNavFeatured, teamFaces: AvatarProps[]): MenuFeaturedProps => {
-	if (!hasTeamFaces || teamFaces.length === 0) {
-		return featured;
+// The card as Navigation shows it: without the stored choices, the next event's words when it asks for them (none
+// when nothing is planned), and the team's faces when it asks for them.
+const buildFeatured = ({ hasTeamFaces, hasNextEvent, ...featured }: SiteNavFeatured, fills: NavigationFills): MenuFeaturedProps | undefined => {
+	if (hasNextEvent && !fills.nextEvent) {
+		return undefined;
+	}
+
+	const card = hasNextEvent && fills.nextEvent
+		? {
+			...fills.nextEvent,
+			imageUrl: featured.imageUrl,
+		}
+		: featured;
+
+	if (!hasTeamFaces || fills.teamFaces.length === 0) {
+		return card;
 	}
 
 	return {
-		...featured,
-		faces: teamFaces,
+		...card,
+		faces: fills.teamFaces,
 	};
 };
 
@@ -102,7 +127,7 @@ const buildMenuLinks = (links: SiteNavMenuLink[], path: string): MenuPanelPage[]
 	return built;
 };
 
-export const buildNavigation = (navigation: SiteNavigation, teamFaces: AvatarProps[], path: string, activeMenuUrl?: string): NavigationProps => {
+export const buildNavigation = (navigation: SiteNavigation, fills: NavigationFills, path: string, activeMenuUrl?: string): NavigationProps => {
 	const items: MenuPanelItem[] = [];
 
 	for (const item of navigation.items ?? []) {
@@ -133,8 +158,9 @@ export const buildNavigation = (navigation: SiteNavigation, teamFaces: AvatarPro
 			isActive,
 			menu: {
 				items: links,
-				// A card is its title with what goes around it; the editor empties a card by emptying its fields.
-				featured: featured?.title ? buildFeatured(featured, teamFaces) : undefined,
+				// A card is its title with what goes around it, or the next event; the editor empties a card by emptying its
+				// fields.
+				featured: featured?.title || featured?.hasNextEvent ? buildFeatured(featured, fills) : undefined,
 			},
 		});
 	}
