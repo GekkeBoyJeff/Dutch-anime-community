@@ -46,7 +46,7 @@ export const questionChatEditor: BlockEditor = {
 				name: 'Sem',
 				time: '19:51',
 				title: 'En als iemand vervelend doet?',
-				text: 'Dan meld je het. Het moet hier <strong>veilig</strong> zijn: acht huisregels, voor iedereen.',
+				text: 'Dan meld je het. Het moet hier <strong>veilig</strong> zijn: dertien huisregels, voor iedereen.',
 			},
 		],
 		note: {

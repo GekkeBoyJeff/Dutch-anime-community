@@ -12,7 +12,7 @@ export const slidingRowsEditor: BlockEditor = {
 		heading: {
 			label: 'Cons',
 			title: 'Hier waren we.',
-			intro: 'Op de beurscons met een stand, op de anime-cons met events in de zaal en op de festivals met een meetup.',
+			intro: 'Op de beurscons met een stand en op de anime-cons met events in de zaal.',
 			link: {
 				value: 'Voor cons en partners',
 				url: '/partners',
@@ -32,13 +32,7 @@ export const slidingRowsEditor: BlockEditor = {
 				name: 'AnimeCon',
 			},
 			{
-				name: 'Castlefest',
-			},
-			{
-				name: 'Elfia',
-			},
-			{
-				name: 'Fantasy Fest',
+				name: 'IsekaiCon',
 			},
 		],
 	},

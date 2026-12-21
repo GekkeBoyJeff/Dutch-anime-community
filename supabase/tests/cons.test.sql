@@ -186,13 +186,13 @@ select results_eq(
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('cs_manager');
-select is((select count(*)::int from public.conventions), 2, 'Cons reads every convention');
+select is((select count(*)::int from public.conventions where name like '% pgtap'), 2, 'Cons reads every convention');
 
 select pg_temp.sign_in('cs_reader');
-select is((select count(*)::int from public.conventions), 2, 'read access to Cons reads every convention too');
+select is((select count(*)::int from public.conventions where name like '% pgtap'), 2, 'read access to Cons reads every convention too');
 
 select pg_temp.sign_in('cs_yakuza');
-select is((select count(*)::int from public.conventions), 2, 'the event team reads the conventions, to pick one for a con');
+select is((select count(*)::int from public.conventions where name like '% pgtap'), 2, 'the event team reads the conventions, to pick one for a con');
 
 select pg_temp.sign_in('cs_staff_a');
 select results_eq(

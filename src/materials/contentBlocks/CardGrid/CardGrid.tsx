@@ -21,13 +21,13 @@ import type { SectionHeadProps } from '@/materials/components/SectionHead/Sectio
 export type CardGridItem = {
 	// An icon above the title, in a small rounded square: 'heart-filled'. Defaults to none.
 	icon?: IconName;
-	// A short code above the title, in a dark chip, such as a command you type to Amelia: '/kaart'. Defaults to none.
+	// A short code above the title, in a dark chip, such as a command you type to Amelia: '!regels'. Defaults to none.
 	code?: string;
 	// What the card is about, in a few words: 'Gratis'.
 	title: string;
 	// One or two sentences under the title. Defaults to none.
 	text?: string;
-	// A button at the bottom of the card: 'Naar #melden'. Without a variant it is 'primary'. Defaults to none.
+	// A button at the bottom of the card: 'Naar #contact-staff'. Without a variant it is 'primary'. Defaults to none.
 	action?: Action;
 };
 

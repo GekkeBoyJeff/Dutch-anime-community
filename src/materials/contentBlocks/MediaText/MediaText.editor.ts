@@ -25,7 +25,7 @@ export const mediaTextEditor: BlockEditor = {
 		heading: {
 			label: 'Community',
 			title: 'Anime is leuker met z’n allen.',
-			intro: 'Watchparty’s en gamenights op Discord, en samen naar de cons. Iedereen is welkom.',
+			intro: 'Gamenights en Weerwolven op Discord, en samen naar de cons. Iedereen is welkom.',
 		},
 		actions: [
 			{

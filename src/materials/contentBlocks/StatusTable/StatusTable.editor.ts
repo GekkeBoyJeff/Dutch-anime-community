@@ -24,7 +24,7 @@ export const statusTableEditor: BlockEditor = {
 				subtitle: 'Op de stand bij een con',
 				task: 'Mensen opvangen, de fotobooth, de DAC Meet. Een shift duurt een paar uur.',
 				isOpen: true,
-				status: 'Open voor Dutch Comic Con',
+				status: 'Open',
 				action: {
 					value: 'Geef je op',
 					url: '/contact/',

@@ -104,7 +104,7 @@ export const contactFormEditor: BlockEditor = {
 			},
 			{
 				label: 'Iets melden',
-				value: 'Via #melden op Discord',
+				value: 'Met een ticket in #contact-staff op Discord',
 				note: 'Alleen het team ziet je melding.',
 			},
 		],

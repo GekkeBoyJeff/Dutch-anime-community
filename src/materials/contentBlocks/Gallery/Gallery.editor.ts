@@ -11,7 +11,7 @@ export const galleryEditor: BlockEditor = {
 		heading: {
 			label: 'Amelia',
 			title: 'Amelia, zoals je haar ziet.',
-			intro: 'Getekend door leden. Teken je zelf iets? Deel het in #fanart.',
+			intro: 'Getekend door leden. Teken je zelf iets? Deel het in #art.',
 		},
 		items: [
 			{

@@ -11,40 +11,60 @@ export const numberedListEditor: BlockEditor = {
 		heading: {
 			label: 'Regels en veiligheid',
 			title: 'Iedereen moet zich hier veilig voelen.',
-			intro: 'Acht huisregels voor Discord, meetups en de stand. Ze gelden voor iedereen, ook voor het team.',
+			intro: 'Dertien huisregels voor Discord, meetups en de stand. Ze gelden voor iedereen, ook voor het team. We praten Nederlands met elkaar, en wie de rol yakuza heeft, is moderator.',
 		},
 		items: [
 			{
-				title: 'Wees aardig',
-				text: 'Geen gescheld, pesten of buitensluiten. Ook niet als grap.',
-			},
-			{
-				title: 'Alles in het goede kanaal',
-				text: 'Spoilers in de spoilerkanalen, met een spoilertag.',
-			},
-			{
-				title: 'Geen NSFW',
-				text: 'Ook niet in DM’s met mensen die je via DAC kent.',
-			},
-			{
-				title: 'Geen reclame',
-				text: 'Eigen werk delen mag in #showcase, verkopen niet.',
-			},
-			{
-				title: 'Respecteer grenzen',
-				text: 'Nee is nee, ook op een meetup of op de con.',
-			},
-			{
-				title: 'Deel geen gegevens',
-				text: 'Niet van jezelf en niet van een ander.',
+				title: 'Wees respectvol',
+				text: 'Behandel iedereen gelijk en met respect: in de tekstkanalen, in voice en op de meets.',
 			},
 			{
 				title: 'Luister naar het team',
-				text: 'Een yakuza of de leiding mag je vragen te stoppen.',
+				text: 'Het team is er om iedereen te helpen. Blijf respectvol, ook als je het ergens niet mee eens bent.',
 			},
 			{
-				title: 'Twijfel? Vraag het',
-				text: 'Maak een ticket in #contact-staff, of meld het in #melden.',
+				title: 'Geen discriminatie',
+				text: 'Niet om iemands afkomst, nationaliteit, seksualiteit of geloof, en ook niet om iets anders.',
+			},
+			{
+				title: 'Geen intimidatie',
+				text: 'Geen seksuele intimidatie en geen pesten, en moedig het ook niet aan.',
+			},
+			{
+				title: 'Geen ongepaste content',
+				text: 'Geen naakt, porno, (zelf)moord, gore, horror of screamers, ook niet in je naam, profielfoto of status. Volwassen onderwerpen, zoals drugs en seks, alleen in #general21﹢, en netjes.',
+			},
+			{
+				title: 'Alles in het goede kanaal',
+				text: 'Memes in #memes, selfies in #selfies, enzovoort. Een spoiler zet je achter een spoilertag.',
+			},
+			{
+				title: 'Geen spam',
+				text: 'Geen harde of vervelende geluiden in voice en geen vc-hoppen. Ook geen spam met mentions, tekens, stickers, plaatjes of berichten.',
+			},
+			{
+				title: 'Geen heksenjacht',
+				text: 'Iemand achtervolgen of met een groep tegen iemand keren is streng verboden.',
+			},
+			{
+				title: 'Let op je taal',
+				text: 'Houd schelden tot een minimum. Kanker als krachtterm en het N-woord zijn in elke vorm verboden.',
+			},
+			{
+				title: 'Respecteer elkaars DM',
+				text: 'Kijk naar iemands DM-rol (open, closed of ask) en houd je eraan. Ongewenst gedrag in een DM tolereren we niet.',
+			},
+			{
+				title: 'Geen catfishing',
+				text: 'Doe je niet voor als iemand anders. Een foto van een ander plaats je alleen met toestemming.',
+			},
+			{
+				title: 'Geen reclame',
+				text: 'Geen reclame voor andere Discord-servers, winkels of donaties. Een eigen advertentie mag in #zelf-promotie.',
+			},
+			{
+				title: 'Eén account per persoon',
+				text: 'Je hebt maar één Discord-account in de server. Een tweede account is meteen een ban.',
 			},
 		],
 	},
