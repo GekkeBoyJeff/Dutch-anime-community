@@ -1,8 +1,8 @@
 -- pgTAP tests for the migration name_cons_people_for_staff: which names cons_people() gives a member without Cons. The
 -- staff of an edition and the event team get who keeps the contact with a convention they may read and who changed a
--- part of its Praktisch that the staff reads; nobody gets a random member, who changed a part only Cons reads, a member
--- among the con's contacts, or the people of a convention the caller is not on. Everything runs in one transaction that
--- is rolled back at the end.
+-- part of its Informatie, which they read whole (migration let_the_staff_read_all_information); nobody gets a random
+-- member, a member among the con's contacts, or the people of a convention the caller is not on. Everything runs in one
+-- transaction that is rolled back at the end.
 
 begin;
 
@@ -91,11 +91,11 @@ where event_id = pg_temp.event_id('pgtap-staff-names-b');
 insert into public.staff (event_id, member_id)
 values (pg_temp.event_id('pgtap-staff-names-a'), pg_temp.member_id('sn_staff'));
 
-insert into public.convention_practical_parts (convention_id, position, title, is_for_staff, updated_by)
+insert into public.convention_practical_parts (convention_id, position, title, updated_by)
 values
-	(pg_temp.convention_id('Con A staff names'), 1, 'Parkeren en ov', true, pg_temp.member_id('sn_updater_a')),
-	(pg_temp.convention_id('Con A staff names'), 2, 'Afspraken', false, pg_temp.member_id('sn_cons_updater_a')),
-	(pg_temp.convention_id('Con B staff names'), 1, 'Opbouw en afbouw', true, pg_temp.member_id('sn_updater_b'));
+	(pg_temp.convention_id('Con A staff names'), 1, 'Parkeren en ov', pg_temp.member_id('sn_updater_a')),
+	(pg_temp.convention_id('Con A staff names'), 2, 'De stand', pg_temp.member_id('sn_cons_updater_a')),
+	(pg_temp.convention_id('Con B staff names'), 1, 'Opbouw en afbouw', pg_temp.member_id('sn_updater_b'));
 
 insert into public.convention_contacts (convention_id, member_id, role)
 values (pg_temp.convention_id('Con A staff names'), pg_temp.member_id('sn_contact_a'), 'Panels en facturen');
@@ -137,15 +137,16 @@ select results_eq(
 		order by name
 	$$,
 	$$ values ('Name Surname 4', 'https://example.com/sn_keeper_a.png'), ('Name Surname 5', 'https://example.com/sn_updater_a.png') $$,
-	'the staff of an edition get the name and photo of who keeps the contact and of who changed a part for the staff'
+	'the staff of an edition get the name and photo of who keeps the contact and of who changed a part'
 );
 select is_empty(
 	$$ select * from public.cons_people(array[pg_temp.member_id('sn_random')]) $$,
 	'the staff do not get a member nothing points at'
 );
-select is_empty(
-	$$ select * from public.cons_people(array[pg_temp.member_id('sn_cons_updater_a')]) $$,
-	'the staff do not get who changed a part only Cons reads'
+select results_eq(
+	$$ select name from public.cons_people(array[pg_temp.member_id('sn_cons_updater_a')]) $$,
+	$$ values ('Name Surname 6') $$,
+	'the staff get who changed any part, now that they read every part'
 );
 select is_empty(
 	$$ select * from public.cons_people(array[pg_temp.member_id('sn_contact_a')]) $$,
@@ -164,8 +165,8 @@ select is_empty(
 select pg_temp.sign_in('sn_yakuza');
 select results_eq(
 	$$ select name from public.cons_people(pg_temp.test_people()) order by name $$,
-	$$ values ('Name Surname 4'), ('Name Surname 5'), ('Name Surname 8'), ('Name Surname 9') $$,
-	'the event team gets who keeps the contact and who changed a part for the staff, of every convention, and no one else'
+	$$ values ('Name Surname 4'), ('Name Surname 5'), ('Name Surname 6'), ('Name Surname 8'), ('Name Surname 9') $$,
+	'the event team gets who keeps the contact and who changed a part, of every convention, and no one else'
 );
 
 select pg_temp.sign_in('sn_member');

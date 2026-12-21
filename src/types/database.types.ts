@@ -391,7 +391,6 @@ export type Database = {
           facts: Json
           icon: Database["public"]["Enums"]["practical_part_icon"]
           id: number
-          is_for_staff: boolean
           position: number
           title: string
           updated_at: string
@@ -402,7 +401,6 @@ export type Database = {
           facts?: Json
           icon?: Database["public"]["Enums"]["practical_part_icon"]
           id?: never
-          is_for_staff?: boolean
           position?: number
           title: string
           updated_at?: string
@@ -413,7 +411,6 @@ export type Database = {
           facts?: Json
           icon?: Database["public"]["Enums"]["practical_part_icon"]
           id?: never
-          is_for_staff?: boolean
           position?: number
           title?: string
           updated_at?: string
