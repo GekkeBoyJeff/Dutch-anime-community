@@ -17,12 +17,12 @@ export const INCOME_KINDS: Record<IncomeKind, { label: string; yearLabel: string
 	sale: {
 		label: 'Verkoop',
 		yearLabel: 'Verkoop',
-		color: 'gold',
+		color: 'yellow',
 	},
 	sponsor: {
 		label: 'Sponsor',
 		yearLabel: 'Sponsors en advertenties',
-		color: 'plum',
+		color: 'purple',
 	},
 	contribution: {
 		label: 'Bijdrage',

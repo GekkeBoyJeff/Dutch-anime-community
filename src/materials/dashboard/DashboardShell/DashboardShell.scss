@@ -2,7 +2,7 @@
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr);
 	block-size: 100dvh;
-	background-color: $page;
+	background-color: var(--secondary);
 
 	@include bp(desktop, true) {
 		padding-block: page-margin(top) var(--tab-bar-room, #{page-margin(bottom)});
@@ -110,7 +110,7 @@
 				margin-block-start: calc(-1 * (var(--panel-radius) + var(--dashboard-shell-gap)));
 				border-end-start-radius: var(--panel-radius);
 				border-end-end-radius: var(--panel-radius);
-				box-shadow: 0 0 0 spacing(l) $page;
+				box-shadow: 0 0 0 spacing(l) var(--secondary);
 				clip-path: inset(0 calc(-1 * #{spacing(l)}));
 				pointer-events: none;
 			}

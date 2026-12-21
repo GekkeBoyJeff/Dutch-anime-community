@@ -1,8 +1,8 @@
 // FileTiles is files as small tiles side by side that wrap to the next line, each with a file icon, its name and a line
 // under it: the files that came with a mail, or that go with the one being written. The whole tile opens the file; a
 // spinner takes the place of its icon while it is fetched, and a cross takes out a file that was chosen.
-// A consumer that shows tiles on a surface of its own colour sets --file-tiles-background and --file-tiles-outline (a
-// box-shadow); not set, a tile is the card colour with a thin line.
+// A consumer that shows tiles on a surface of its own colour sets --file-tiles-outline (a box-shadow); not set, a tile
+// has a thin line.
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';

@@ -65,7 +65,7 @@
 					}
 
 					&.is-online::before {
-						background-color: $status-success-dot;
+						background-color: $tint-green-text;
 					}
 				}
 			}
@@ -91,7 +91,7 @@
 
 			&.is-discord {
 				background-color: $discord;
-				color: $on-discord;
+				color: var(--background-white);
 			}
 		}
 

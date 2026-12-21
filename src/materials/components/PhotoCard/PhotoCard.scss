@@ -9,7 +9,7 @@
 	isolation: isolate;
 	border-radius: $card-radius;
 	background-color: $border;
-	color: $on-photo;
+	color: var(--color-on-dark);
 	transition: box-shadow $speed $ease;
 
 	&::before {

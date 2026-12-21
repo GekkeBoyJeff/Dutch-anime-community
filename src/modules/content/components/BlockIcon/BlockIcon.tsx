@@ -22,7 +22,7 @@ const GROUP_LOOKS: Record<BlockGroup, { color: CategoryColor; icon: IconName }> 
 		icon: 'file',
 	},
 	text: {
-		color: 'plum',
+		color: 'purple',
 		icon: 'book',
 	},
 	cards: {
@@ -38,7 +38,7 @@ const GROUP_LOOKS: Record<BlockGroup, { color: CategoryColor; icon: IconName }> 
 		icon: 'image',
 	},
 	eventsAndPosts: {
-		color: 'gold',
+		color: 'yellow',
 		icon: 'calendar',
 	},
 	forms: {

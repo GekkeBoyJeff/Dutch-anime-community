@@ -204,19 +204,19 @@
 						&.is-outline-on-photo {
 							background-color: $selected;
 							box-shadow: inset 0 0 0 $line $photo-outline;
-							color: $on-photo;
+							color: var(--color-on-dark);
 						}
 
 						&.is-discord {
 							background-color: $discord;
 							box-shadow: none;
-							color: $on-discord;
+							color: var(--background-white);
 						}
 
 						&.is-danger {
-							background-color: $status-error-border;
+							background-color: $tint-red-text;
 							box-shadow: none;
-							color: $on-danger;
+							color: var(--background-white);
 						}
 					}
 
@@ -367,8 +367,8 @@
 						outline: none;
 
 						@include interactive {
-							background-color: $status-error;
-							color: $status-error-text;
+							background-color: $tint-red;
+							color: $tint-red-text;
 						}
 					}
 
@@ -444,7 +444,7 @@
 				@include type(caption);
 
 				&.is-invalid {
-					color: $status-error-text;
+					color: $tint-red-text;
 				}
 			}
 		}

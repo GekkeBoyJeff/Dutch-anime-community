@@ -178,34 +178,34 @@
 
 					&.is-good {
 						.avatar {
-							box-shadow: 0 0 0 $line-strong $status-success-dot;
+							box-shadow: 0 0 0 $line-strong $tint-green-text;
 						}
 
 						.badge-scan-bar-icon {
-							background-color: $status-success;
-							color: $status-success-text;
+							background-color: $tint-green;
+							color: $tint-green-text;
 						}
 					}
 
 					&.is-yellow {
 						.avatar {
-							box-shadow: 0 0 0 $line-strong $status-warning-dot;
+							box-shadow: 0 0 0 $line-strong $tint-yellow-text;
 						}
 
 						.badge-scan-bar-icon {
-							background-color: $status-warning;
-							color: $status-warning-text;
+							background-color: $tint-yellow;
+							color: $tint-yellow-text;
 						}
 					}
 
 					&.is-red {
 						.avatar {
-							box-shadow: 0 0 0 $line-strong $status-error-dot;
+							box-shadow: 0 0 0 $line-strong $tint-red-text;
 						}
 
 						.badge-scan-bar-icon {
-							background-color: $status-error;
-							color: $status-error-text;
+							background-color: $tint-red;
+							color: $tint-red-text;
 						}
 					}
 
@@ -348,12 +348,12 @@
 			align-self: stretch;
 			padding: spacing(l);
 			border-radius: $rounded-s;
-			background-color: $status-success;
-			color: $status-success-text;
+			background-color: $tint-green;
+			color: $tint-green-text;
 
 			&.is-earlier {
-				background-color: $status-warning;
-				color: $status-warning-text;
+				background-color: $tint-yellow;
+				color: $tint-yellow-text;
 			}
 
 			.badge-scan-sheet-counted-text {

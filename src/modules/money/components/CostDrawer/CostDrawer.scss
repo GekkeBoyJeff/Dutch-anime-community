@@ -18,9 +18,9 @@
 					border-radius: spacing(xs);
 				}
 
-				@each $category in $categories {
+				@each $category, $colour in $categories {
 					&.is-#{$category}::before {
-						background-color: var(--category-#{$category});
+						background-color: $colour;
 					}
 				}
 			}
