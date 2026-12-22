@@ -31,7 +31,7 @@
 		&.has-pinned-navigation > .navigation {
 			position: sticky;
 			inset-block-start: 0;
-			animation: site-frame-navigation-in $speed-fast $ease;
+			animation: site-frame-navigation-in $speed $ease-in-out;
 
 			@media (prefers-reduced-motion: reduce) {
 				animation: none;
@@ -85,6 +85,7 @@
 
 @keyframes site-frame-navigation-in {
 	from {
+		opacity: 0;
 		transform: translateY(-100%);
 	}
 }
