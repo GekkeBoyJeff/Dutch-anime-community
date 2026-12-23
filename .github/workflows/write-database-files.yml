@@ -40,8 +40,9 @@ jobs:
             echo "The files already match the migrations."
             exit 0
           fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # GitHub lists the author's email as a contributor: the owner's, so the workflow's bot is not listed.
+          git config user.name 'GekkeBoyJeff'
+          git config user.email '74112414+GekkeBoyJeff@users.noreply.github.com'
           git commit --file - <<'MESSAGE'
           Bring the database files up to date with the migrations
 
