@@ -1,9 +1,10 @@
 'use client';
 
 // SiteFrameScroll is the part of the site's frame that scrolls: the menu bar, the page's white panel and the footer. The
-// menu bar goes up with the page, and comes back at the top of the screen as soon as the visitor scrolls up, wherever
-// they are; back at the top it is part of the page again. The window itself never scrolls, so Next's own scroll reset
-// on a new page never reaches this part; it goes back to the top here instead.
+// menu bar stays at the top of the screen; it slides away once the visitor has scrolled down further than the bar is
+// tall, and slides back in as soon as they scroll up, wherever they are. A menu that is open or a link the keyboard is
+// on keeps it there. The window itself never scrolls, so Next's own scroll reset on a new page never reaches this part;
+// it goes back to the top here.
 
 // 'use client' makes this a component that also runs in the browser: it follows the address and the scrolling, which
 // only the browser knows.
@@ -23,17 +24,7 @@ const SiteFrameScroll = ({
 }: SiteFrameScrollProps) => {
 	const pathname = usePathname();
 	const scrollRef = useRef<HTMLDivElement>(null);
-	// Whether the menu bar stands at the top of the screen while the page is scrolled: from the first scroll up until the
-	// next scroll down.
-	const [isNavigationPinned, setIsNavigationPinned] = useState(false);
-	const [shownPathname, setShownPathname] = useState(pathname);
-
-	// A new page starts at the top, with the menu bar part of it again. Setting state during the render, when the address
-	// changed, is React's way to follow a new value without an extra effect.
-	if (pathname !== shownPathname) {
-		setShownPathname(pathname);
-		setIsNavigationPinned(false);
-	}
+	const [isNavigationHidden, setIsNavigationHidden] = useState(false);
 
 	// A layout effect runs before the browser paints, so the scroll lands before the new page shows.
 	useLayoutEffect(() => {
@@ -46,39 +37,49 @@ const SiteFrameScroll = ({
 
 	useEffect(() => {
 		const scroller = scrollRef.current;
+		const navigation = scroller?.querySelector<HTMLElement>(':scope > .navigation');
 
-		if (!scroller) {
+		if (!scroller || !navigation) {
 			return;
 		}
 
 		let lastTop = scroller.scrollTop;
+		// Where the visitor last scrolled up, or the top of the page: going down from there, the bar stays until the page
+		// has gone further than the bar is tall, so a small move while reading leaves it where it is.
+		let downFrom = lastTop;
 
 		const handleScroll = () => {
-			const top = scroller.scrollTop;
-			const navigation = scroller.querySelector(':scope > .navigation');
+			// Safari lets the page bounce past its top and its bottom; the bounce back is not the visitor scrolling up.
+			const top = Math.min(Math.max(scroller.scrollTop, 0), scroller.scrollHeight - scroller.clientHeight);
 			// A menu that is open, or a link the keyboard is on, keeps the bar where it is.
-			const isNavigationInUse = Boolean(navigation?.contains(document.activeElement) || navigation?.querySelector('[aria-expanded="true"]'));
+			const isNavigationInUse = navigation.contains(document.activeElement) || navigation.querySelector('[aria-expanded="true"]') !== null;
 
-			if (top <= 0) {
-				setIsNavigationPinned(false);
-			} else if (top < lastTop) {
-				setIsNavigationPinned(true);
-			} else if (top > lastTop && !isNavigationInUse) {
-				setIsNavigationPinned(false);
+			if (top < lastTop || top === 0) {
+				downFrom = top;
+				setIsNavigationHidden(false);
+			} else if (top > lastTop && top - downFrom > navigation.offsetHeight && !isNavigationInUse) {
+				setIsNavigationHidden(true);
 			}
 
 			lastTop = top;
 		};
 
-		scroller.addEventListener('scroll', handleScroll, { passive: true });
+		// Tabbing into the bar brings it in, so the keyboard never lands on a link that is out of sight.
+		const handleFocusIn = () => setIsNavigationHidden(false);
 
-		return () => scroller.removeEventListener('scroll', handleScroll);
+		scroller.addEventListener('scroll', handleScroll, { passive: true });
+		navigation.addEventListener('focusin', handleFocusIn);
+
+		return () => {
+			scroller.removeEventListener('scroll', handleScroll);
+			navigation.removeEventListener('focusin', handleFocusIn);
+		};
 	}, []);
 
 	return (
 		<div
 			ref={scrollRef}
-			className={classNames('site-frame-scroll', isNavigationPinned && 'has-pinned-navigation')}
+			className={classNames('site-frame-scroll', isNavigationHidden && 'has-hidden-navigation')}
 		>
 			{children}
 		</div>
