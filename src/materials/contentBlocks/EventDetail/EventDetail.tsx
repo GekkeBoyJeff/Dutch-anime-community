@@ -1,17 +1,15 @@
 // EventDetail is the "Evenement in detail" block: the page of one event, with everything you need to decide whether to
-// go and one button to sign up: the photo, the date and the place, the ticket with who else is going, what happens, who
-// organises it, the programme and what is good to know.
+// go and one button to act: the photo, the date and the place, the sign-up with who else is going, what happens, who
+// organises it, the programme and what is good to know. From the tablet up the sign-up is a card; on a phone it is the
+// button over the full width with one line under it, right below the date and the place.
 
+import { classNames } from '@/lib/classNames';
 import type { Responsive } from '@/lib/responsive';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import Breadcrumb from '@/materials/basics/Breadcrumb/Breadcrumb';
-import type { Crumb } from '@/materials/basics/Breadcrumb/Breadcrumb';
-import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
-import DateTile from '@/materials/basics/DateTile/DateTile';
-import Icon from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
@@ -19,12 +17,15 @@ import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
-import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import type { AvatarStackProps } from '@/materials/components/AvatarStack/AvatarStack';
 import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
+import IconFactList from '@/materials/components/IconFactList/IconFactList';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+
+import EventTicketCard from './EventTicketCard';
+import EventTicketLine from './EventTicketLine';
 
 // Who organises the event.
 export type EventHost = {
@@ -52,53 +53,76 @@ export type EventFacts = {
 	items: Fact[];
 };
 
-// The button on the ticket. Without a url it signs you up; with a url it opens that place in a new tab instead, for
-// an event you do not sign up for.
-export type EventTicketAction = {
-	// The text: 'Ik ga' at a meetup, 'Ik ga ook' at a con, 'Naar #cinema' for an online evening.
-	value: string;
-	// Where an event without signing up takes place, e.g. the Discord channel. Leave it out for a sign-up button.
-	url?: string;
-};
-
-// A link under the ticket. It opens in a new tab.
-export type EventTicketLink = {
-	// The link text: 'Kaartverkoop bij Heroes Made in Asia'.
+// The link back above the event: '← Agenda'.
+export type EventBackLink = {
+	// The text: 'Agenda'.
 	value: string;
 	// Where it goes.
 	url: string;
 };
 
-// What the event says about getting in, as the event form sets it per kind: a meetup has places and "Ik ga"; at a con
-// you need your own con ticket, bought from the con, and "Ik ga ook" lets the crew know you come; an online evening is
-// free and needs no signing up.
-export type EventTicket = {
-	// The first line: 'Nog 8 plekken', 'Eigen conticket nodig' or 'Gratis, zonder aanmelden'.
-	title: string;
-	// One or two sentences under it: 'Je meldt je aan met je Discord-account'.
-	note?: string;
-	// The button beside the words.
-	action: EventTicketAction;
-	// A link under the ticket, e.g. to the con's own ticket sale.
-	link?: EventTicketLink;
+// The button of the sign-up. Without a url it does what the page says (onAction): signing up, or putting the event in
+// your calendar. With a url it goes there instead: a place on another site, such as Discord, opens in a new tab; a page
+// of this site, such as the thank-you post of an event that took place, opens in the same tab.
+export type EventTicketAction = {
+	// The text: 'Ik ga', 'Ik ben er ook', 'In je agenda', 'Op de wachtlijst', 'Lees de bedankpost'.
+	value: string;
+	// Where the button leads instead of doing what the page says. Defaults to none.
+	url?: string;
+	// The look: 'primary' (yellow) to go, 'outline' for what is left to do once you go, wait or went. Defaults to
+	// 'primary'.
+	variant?: 'primary' | 'outline';
+	// The icon after the text: 'arrow-right', or 'calendar' for In je agenda. Defaults to none.
+	icon?: IconName;
 };
 
-// The bar at the bottom of a phone's screen, so the sign-up button stays in reach while you read.
-export type EventPhoneBar = {
-	// The short name of the event: 'Spelletjesmiddag'.
+// A link, maybe after a question: under the note on the card, and at the end of the line on a phone.
+export type EventTicketLink = {
+	// The words before the link: 'Kan je toch niet?'. Defaults to none.
+	lead?: string;
+	// The link text: 'Afmelden', 'Kaartjes bij Heroes Made in Asia'.
+	value: string;
+	// Where it goes: the event in the dashboard, or the con's ticket shop. Without one the link stands there disabled.
+	url?: string;
+};
+
+// What a phone shows under the wide button, after the faces: the places left in bold, then a short line.
+export type EventTicketLine = {
+	// The places left, in bold: 'Nog 8 plekken'. Defaults to none.
+	places?: string;
+	// The line: '16 gaan er al', 'Vol · 3 mensen op de wachtlijst', 'Je gaat'.
+	value: string;
+	// One sentence under the line: 'Je meldt je aan met je Discord-account.'. Defaults to none.
+	note?: string;
+};
+
+// The sign-up as it stands: places left and "Ik ga", going, full, over, or your own con ticket and "Ik ben er ook".
+export type EventTicket = {
+	// The first line of the card: 'Gratis · nog 8 plekken', 'Je gaat', 'Vol · 3 op de wachtlijst'.
 	title: string;
-	// The date and the places in one line: 'Za 17 jan · nog 8 plekken'.
-	line: string;
+	// The colour of the title and of the places on a phone: 'gold' when few places are left. Defaults to the text's.
+	tone?: 'gold';
+	// A mark in a yellow circle before the title: 'check' when you go. On a phone it stands before the line in place of
+	// the faces. Defaults to none.
+	icon?: IconName;
+	// One or two sentences under the title: 'Je meldt je aan met je Discord-account.'. Defaults to none.
+	note?: string;
+	// The button. Defaults to none, as for an event that took place and has no thank-you post yet.
+	action?: EventTicketAction;
+	// A link under the note, such as cancelling or where to buy a con's ticket. Defaults to none.
+	link?: EventTicketLink;
+	// What a phone shows under the button. Defaults to none: only the button.
+	line?: EventTicketLine;
 };
 
 export type EventDetailProps = {
 	// The event as a block on a page: its address (/events/<slug>). The page editor stores only this; the site fills
 	// every other prop from that event in Evenementen when it is built.
 	slug?: string;
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
-	// The way back up, above the event: Agenda › the event. Defaults to none.
-	breadcrumb?: Crumb[];
+	// The link back above the event, on its own page: '← Agenda'. Defaults to none.
+	back?: EventBackLink;
 	// The photo of the event. Defaults to none.
 	media?: MediaProps;
 	// What shows when there is no photo (see PhotoPlaceholder): Amelia on a soft colour. Defaults to the grey frame.
@@ -112,21 +136,18 @@ export type EventDetailProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
 	level?: 1 | 2;
-	// The day of the month, in the DateTile: '17'.
-	day: string;
-	// The month, short, in the DateTile: 'jan'.
-	month: string;
 	// The date, written out: 'Zaterdag 17 januari'.
 	dateLabel: string;
 	// The time under the date: '13:00 tot 18:00'.
 	timeLabel?: string;
-	// Where, without the address: 'Den Haag, Centrum'.
+	// Where, without the address: 'Spellenhuis, Den Haag'.
 	placeLabel: string;
-	// A line under the place: 'Het adres zie je als je je hebt aangemeld'. The address is only shown to who signed up.
+	// A line under the place: 'Het adres zie je als je je hebt aangemeld', or the address itself for who goes.
 	placeNote?: string;
-	// What it takes to go, with the button: places and "Ik ga", your own con ticket and "Ik ga ook", or free online.
+	// The sign-up as it stands.
 	ticket: EventTicket;
-	// Who is going: a few faces and a sentence that names the first ones and counts the rest, under the ticket.
+	// Who is going: a few faces and a sentence that names the first ones and counts the rest, under the card. A phone
+	// shows only the faces, before the ticket's line.
 	going?: AvatarStackProps;
 	// Who organises it.
 	host?: EventHost;
@@ -136,75 +157,36 @@ export type EventDetailProps = {
 	programme?: EventFacts;
 	// What is good to know before you go.
 	goodToKnow?: EventFacts;
-	// The bar at the bottom of a phone's screen with the ticket's button. Leave it out to show none.
-	phoneBar?: EventPhoneBar;
-	// What happens when the sign-up button is pressed. The page decides, for example to sign in first when you are
-	// signed out.
-	onSignUp?: () => void;
-	// Where the sign-up button leads when no onSignUp is given, as on a page that shows the event as a block: signing
-	// in, and back to the event's own page.
+	// What the button without a url does, such as signing in first when you are signed out, or downloading the
+	// calendar file. The page decides.
+	onAction?: () => void;
+	// Where the button without a url leads when no onAction is given, as on a page that shows the event as a block:
+	// signing in, and back to the event's own page.
 	signUpUrl?: string;
 };
 
-type TicketButtonProps = {
-	// The button of the ticket.
-	action: EventTicketAction;
-	// What signing up does.
-	onSignUp?: () => void;
-	// Where signing up leads without onSignUp.
-	signUpUrl?: string;
-};
-
-// The ticket's button, on the ticket and in the phone's bar: it signs you up, or, with a url, opens the place itself.
-const TicketButton = ({
-	action,
-	onSignUp,
-	signUpUrl,
-}: TicketButtonProps) => {
-	if (action.url) {
-		return (
-			<Button
-				value={action.value}
-				url={action.url}
-				target="_blank"
-				icon="arrow-up-right"
-			/>
-		);
-	}
-
-	return (
-		<Button
-			value={action.value}
-			icon="arrow-right"
-			url={onSignUp ? undefined : signUpUrl}
-			onClick={onSignUp}
-		/>
-	);
-};
-
-// The photo beside the details: square on a phone and a computer, wide on a tablet, where it spans the page.
+// The photo beside the details: square on a computer, wide on a tablet, where it spans the page, and a low strip on a
+// phone, so the title, the date and the button fit on the first screen.
 const IMAGE_SIZE: MediaSize = {
 	default: 704,
 	tablet: 1168,
-	desktop: 512,
+	desktop: 506,
 };
 const IMAGE_RATIO: Responsive<MediaRatio> = {
-	default: '1by1',
+	default: '9by4',
 	tablet: '16by10',
 	desktop: '1by1',
 };
 
 const EventDetail = ({
 	colorset = 'white',
-	breadcrumb = [],
+	back,
 	media,
 	placeholder,
 	kind,
 	price,
 	title,
 	level = 1,
-	day,
-	month,
 	dateLabel,
 	timeLabel,
 	placeLabel,
@@ -215,8 +197,7 @@ const EventDetail = ({
 	about,
 	programme,
 	goodToKnow,
-	phoneBar,
-	onSignUp,
+	onAction,
 	signUpUrl,
 }: EventDetailProps) => {
 	// A block on a page whose event was not filled in: no event chosen, or one that is not published. The site leaves
@@ -239,11 +220,16 @@ const EventDetail = ({
 		<Section
 			colorset={colorset}
 			size="s"
-			className="event-detail"
+			className={classNames('event-detail', back && 'has-back')}
 		>
 			<Container>
-				{breadcrumb.length > 0 && (
-					<Breadcrumb items={breadcrumb} />
+				{back && (
+					<Link
+						value={back.value}
+						url={back.url}
+						icon="arrow-left"
+						iconPosition="start"
+					/>
 				)}
 
 				<Columns>
@@ -319,74 +305,34 @@ const EventDetail = ({
 								element={`h${level}`}
 							/>
 
-							<div className="event-detail-fact">
-								<DateTile
-									day={day}
-									month={month}
-									isMonthFirst
-								/>
-								<div>
-									<Title
-										value={dateLabel}
-										size={4}
-										element="p"
-									/>
-									{timeLabel && (
-										<p className="body is-small event-detail-fact-note">{timeLabel}</p>
-									)}
-								</div>
-							</div>
+							<IconFactList
+								items={[
+									{
+										icon: 'calendar',
+										value: dateLabel,
+										note: timeLabel,
+									},
+									{
+										icon: 'map-pin',
+										value: placeLabel,
+										note: placeNote,
+									},
+								]}
+							/>
 
-							<div className="event-detail-fact">
-								<span className="event-detail-fact-icon">
-									<Icon name="map-pin" />
-								</span>
-								<div>
-									<Title
-										value={placeLabel}
-										size={4}
-										element="p"
-									/>
-									{placeNote && (
-										<p className="body is-small event-detail-fact-note">{placeNote}</p>
-									)}
-								</div>
-							</div>
+							<EventTicketCard
+								ticket={ticket}
+								going={going}
+								onAction={onAction}
+								signUpUrl={signUpUrl}
+							/>
 
-							<div className="event-detail-ticket">
-								<div className="event-detail-ticket-top">
-									<div className="event-detail-ticket-words">
-										<Title
-											value={ticket.title}
-											size={4}
-											element="p"
-										/>
-										{ticket.note && (
-											<p className="body is-small event-detail-fact-note">{ticket.note}</p>
-										)}
-									</div>
-									<TicketButton
-										action={ticket.action}
-										onSignUp={onSignUp}
-										signUpUrl={signUpUrl}
-									/>
-								</div>
-
-								{going && (
-									<AvatarStack {...going} />
-								)}
-
-								{ticket.link && (
-									<div className="event-detail-ticket-row">
-										<Link
-											value={ticket.link.value}
-											url={ticket.link.url}
-											target="_blank"
-											icon="arrow-up-right"
-										/>
-									</div>
-								)}
-							</div>
+							<EventTicketLine
+								ticket={ticket}
+								going={going}
+								onAction={onAction}
+								signUpUrl={signUpUrl}
+							/>
 						</div>
 
 						{about && (
@@ -412,28 +358,6 @@ const EventDetail = ({
 						)}
 					</Column>
 				</Columns>
-
-				{phoneBar && (
-					// Plum, so the bar stands apart from the white page it floats over and the button keeps its yellow.
-					<div
-						className="event-detail-phone-bar"
-						data-colorset="dark"
-					>
-						<div>
-							<Title
-								value={phoneBar.title}
-								size={4}
-								element="p"
-							/>
-							<p className="body is-small event-detail-phone-bar-line">{phoneBar.line}</p>
-						</div>
-						<TicketButton
-							action={ticket.action}
-							onSignUp={onSignUp}
-							signUpUrl={signUpUrl}
-						/>
-					</div>
-				)}
 			</Container>
 		</Section>
 	);

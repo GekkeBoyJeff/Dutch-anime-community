@@ -1,0 +1,15 @@
+.media-picker {
+	.media-picker-grid {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(m);
+		max-block-size: 50vh;
+		margin-inline: calc(-1 * #{spacing(xs)});
+		padding: spacing(xs);
+		overflow-y: auto;
+
+		.media-picker-item {
+			flex: 0 0 calc((100% - 2 * spacing(m)) / 3);
+		}
+	}
+}

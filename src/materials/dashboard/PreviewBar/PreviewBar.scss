@@ -1,0 +1,21 @@
+.preview-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: spacing(s) spacing(l);
+	padding: spacing(m) spacing(l);
+	border-radius: $card-radius;
+	background-color: $background;
+	color: $color;
+
+	.preview-bar-text {
+		font-weight: $weight-medium;
+	}
+
+	.preview-bar-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+	}
+}

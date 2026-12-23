@@ -4,11 +4,12 @@
 // beside its content it fills that column.
 
 import { classNames } from '@/lib/classNames';
+import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
-import Button from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
+import type { TitleSize } from '@/materials/basics/Title/Title';
 
 // A text link with an arrow to more of the subject ("Al het nieuws").
 export type SectionHeadLink = {
@@ -32,6 +33,8 @@ export type SectionHeadProps = {
 	action?: Action;
 	// The heading level of the title: 2 for a section on a page, 1 for the head of the page itself. Defaults to 2.
 	level?: 1 | 2;
+	// How big the title looks (see Title): 2 for a block of photos, 3 inside the text of a post. Defaults to 1.
+	size?: TitleSize;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
 };
@@ -43,6 +46,7 @@ const SectionHead = ({
 	link,
 	action,
 	level = 2,
+	size = 1,
 	className,
 }: SectionHeadProps) => {
 	return (
@@ -53,7 +57,7 @@ const SectionHead = ({
 				)}
 				<Title
 					value={title}
-					size={1}
+					size={size}
 					element={`h${level}`}
 				/>
 			</div>
@@ -73,15 +77,7 @@ const SectionHead = ({
 							icon="arrow-right"
 						/>
 					)}
-					{action && (
-						<Button
-							variant={action.variant ?? 'primary'}
-							value={action.value}
-							url={action.url}
-							target={action.target}
-							icon={action.icon}
-						/>
-					)}
+					{action && <Actions actions={[action]} />}
 				</div>
 			)}
 		</div>

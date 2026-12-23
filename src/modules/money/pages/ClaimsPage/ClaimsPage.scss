@@ -1,0 +1,156 @@
+.claims {
+	display: contents;
+
+	.claims-list {
+		--claims-chevron: 1.5rem;
+
+		display: flex;
+		flex-direction: column;
+		border-radius: $card-radius;
+		box-shadow: inset 0 0 0 $line $border;
+		overflow: hidden;
+
+		.claims-head,
+		.claims-row,
+		> .interactive {
+			display: flex;
+			align-items: center;
+			gap: spacing(l);
+			padding: spacing(m) spacing(xl);
+		}
+
+		.claims-head {
+			display: none;
+			color: $color-secondary;
+
+			@include bp(tablet) {
+				display: flex;
+			}
+
+			.claims-chevron {
+				flex: 0 0 var(--claims-chevron);
+			}
+		}
+
+		.claims-row,
+		> .interactive {
+			inline-size: 100%;
+			box-shadow: inset 0 $line 0 $border;
+		}
+
+		> .interactive {
+			&[aria-pressed='true'] {
+				background-color: $hover;
+			}
+		}
+
+		.claims-row {
+			position: relative;
+
+			> .checkbox {
+				position: relative;
+				z-index: $z-base;
+			}
+
+			> .interactive {
+				flex: 0 0 var(--claims-chevron);
+				color: $color-tertiary;
+
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+				}
+			}
+
+			.claims-who {
+				.claims-text {
+					display: flex;
+					flex-direction: column;
+					min-inline-size: 0;
+
+					.claims-sub {
+						overflow: hidden;
+						color: $color-secondary;
+						text-overflow: ellipsis;
+						white-space: nowrap;
+
+						@include bp(tablet) {
+							display: none;
+						}
+					}
+				}
+			}
+		}
+
+		.claims-who {
+			display: flex;
+			flex: 1 1 0;
+			align-items: center;
+			gap: spacing(m);
+			min-inline-size: 0;
+		}
+
+		.claims-what,
+		.claims-for,
+		.claims-account,
+		.claims-when {
+			display: none;
+			flex: 1 1 0;
+			color: $color-secondary;
+
+			@include bp(tablet) {
+				display: block;
+			}
+		}
+
+		.claims-what {
+			color: $color;
+		}
+
+		.claims-for {
+			@include bp(desktop, true) {
+				display: none;
+			}
+		}
+
+		.claims-amount {
+			flex: 0 0 auto;
+			min-inline-size: 6rem;
+			font-weight: $weight-medium;
+			text-align: end;
+		}
+	}
+
+	.claims-selection {
+		position: sticky;
+		inset-block-end: spacing(l);
+		z-index: $z-sticky;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: spacing(m);
+		align-self: center;
+		padding: spacing(s);
+		padding-inline-start: spacing(xl);
+		border-radius: $rounded-full;
+		background-color: $background;
+		box-shadow: $shadow-large;
+
+		@include bp(tablet, true) {
+			align-self: stretch;
+			padding-inline-start: spacing(s);
+
+			> .is-hidden {
+				display: none;
+			}
+		}
+
+		.claims-selection-pay {
+			@include bp(tablet, true) {
+				flex: 1 1 auto;
+			}
+		}
+	}
+}

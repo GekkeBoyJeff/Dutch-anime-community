@@ -1,0 +1,126 @@
+.event-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	overflow: hidden;
+	border-radius: $card-radius;
+	background-color: $card;
+	box-shadow: $card-shadow;
+	color: $color;
+	transition:
+		box-shadow $speed $ease,
+		transform $speed $ease;
+
+	.event-card-photo {
+		position: relative;
+		margin: spacing(s) spacing(s) 0;
+
+		> .media,
+		> .photo-placeholder {
+			--media-radius: #{$rounded-s};
+		}
+
+		.event-card-tags {
+			position: absolute;
+			inset-block-start: spacing(m);
+			inset-inline-start: spacing(m);
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+		}
+	}
+
+	.event-card-body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		padding: $card-padding;
+
+		.event-card-title {
+			margin-block-start: spacing(s);
+
+			.interactive {
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+					border-radius: inherit;
+				}
+
+				&:focus-visible {
+					outline: none;
+				}
+			}
+		}
+
+		.event-card-description {
+			margin-block-start: spacing(s);
+			color: $color-secondary;
+		}
+
+		.meta {
+			margin-block: spacing(l) spacing(xl);
+		}
+
+		> .tag {
+			align-self: flex-start;
+			border-radius: $rounded-full;
+			font-weight: $weight-semibold;
+		}
+
+		.event-card-foot {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: spacing(m);
+			margin-block-start: auto;
+			padding-block-start: spacing(l);
+			border-block-start: $line solid $border;
+
+			.event-card-host {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(s);
+				color: $color-secondary;
+			}
+
+			.link {
+				position: relative;
+				z-index: $z-base;
+			}
+		}
+	}
+
+	&.is-full-bleed {
+		.event-card-photo {
+			margin: 0;
+
+			> .media,
+			> .photo-placeholder {
+				--media-radius: 0;
+			}
+
+			.event-card-tags {
+				.tag {
+					font-weight: $weight-semibold;
+				}
+			}
+		}
+	}
+
+	&.is-linked {
+		@media (hover: hover) {
+			&:has(.event-card-title .interactive:hover) {
+				box-shadow: $card-shadow-hover;
+				transform: translateY($lift-card);
+			}
+		}
+
+		&:has(.event-card-title .interactive:focus-visible) {
+			box-shadow: $card-shadow-hover;
+			transform: translateY($lift-card);
+			@include focus-outline;
+		}
+	}
+}

@@ -1,0 +1,14 @@
+.member-event-overview {
+	.member-event-overview-main,
+	.member-event-overview-side {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xl);
+	}
+
+	.member-event-overview-side {
+		@include bp(desktop) {
+			grid-row: span 2;
+		}
+	}
+}

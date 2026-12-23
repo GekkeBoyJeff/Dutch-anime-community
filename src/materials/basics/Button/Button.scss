@@ -11,7 +11,33 @@
 
 	@include interactive {
 		box-shadow: $control-shadow-hover;
-		transform: translateY(-0.0625rem);
+		translate: 0 -0.0625rem;
+	}
+
+	@include press;
+
+	.button-value {
+		transition: opacity $speed-fast $ease;
+	}
+
+	.spinner {
+		--spinner-color: currentColor;
+		--spinner-track: color-mix(in srgb, currentColor 25%, transparent);
+		position: absolute;
+		inset: 0;
+		align-items: center;
+		justify-content: center;
+		transition: opacity $speed-fast $ease;
+
+		@starting-style {
+			opacity: 0;
+		}
+	}
+
+	&.is-icon-end {
+		@include interactive {
+			--icon-translate: 0.125rem 0;
+		}
 	}
 
 	&.is-primary {
@@ -29,7 +55,19 @@
 		background-color: $control;
 	}
 
-	&.is-outline {
+	&.is-tertiary {
+		background-color: $color;
+		box-shadow: none;
+		color: $background;
+
+		@include interactive {
+			background-color: color-mix(in srgb, $color 88%, $background);
+			box-shadow: none;
+		}
+	}
+
+	&.is-outline,
+	&.is-outline-danger {
 		background-color: transparent;
 		box-shadow: inset 0 0 0 $line $border-strong;
 
@@ -39,16 +77,20 @@
 		}
 
 		&:disabled,
-		&[aria-disabled='true'] {
+		&[aria-disabled='true']:not(.is-pending) {
 			background-color: transparent;
 			box-shadow: inset 0 0 0 $line $border;
 		}
 	}
 
+	&.is-outline-danger {
+		color: $tint-red-text;
+	}
+
 	&.is-outline-on-photo {
 		background-color: $photo-fill;
 		box-shadow: inset 0 0 0 $line $photo-outline;
-		color: $on-photo;
+		color: var(--color-on-dark);
 		backdrop-filter: blur($glass-blur);
 
 		@include interactive {
@@ -60,7 +102,7 @@
 	&.is-discord {
 		background-color: $discord;
 		box-shadow: $discord-shadow;
-		color: $on-discord;
+		color: var(--background-white);
 
 		@include interactive {
 			background-color: $discord-hover;
@@ -68,13 +110,20 @@
 	}
 
 	&.is-danger {
-		background-color: $status-error-border;
+		background-color: $tint-red-text;
 		box-shadow: none;
-		color: $on-danger;
+		color: var(--background-white);
 
 		@include interactive {
-			background-color: $status-error-text;
+			background-color: $tint-red-text;
 			box-shadow: none;
+		}
+
+		&:disabled,
+		&[aria-disabled='true']:not(.is-pending) {
+			background-color: $tint-red-text;
+			color: var(--background-white);
+			opacity: $disabled-opacity;
 		}
 	}
 
@@ -91,16 +140,66 @@
 		}
 	}
 
+	&.is-text,
+	&.is-text-danger,
+	&.is-text-strong {
+		padding: spacing(xs) spacing(s);
+		border-radius: $rounded-xs;
+		box-shadow: none;
+		@include type(small);
+		font-weight: $weight-medium;
+
+		@include interactive {
+			box-shadow: none;
+			translate: none;
+		}
+	}
+
+	&.is-text {
+		color: $color-secondary;
+
+		@include interactive {
+			background-color: $hover;
+			color: $color;
+		}
+	}
+
+	&.is-text-strong {
+		color: $color;
+		font-weight: $weight-semibold;
+
+		@include interactive {
+			background-color: $hover;
+		}
+	}
+
+	&.is-text-underline {
+		padding: 0;
+		border-radius: 0;
+		box-shadow: none;
+		color: $color-secondary;
+		font-weight: $weight-medium;
+		text-decoration: underline;
+		text-underline-offset: 0.1875rem;
+
+		@include interactive {
+			box-shadow: none;
+			translate: none;
+			color: $color;
+		}
+	}
+
+	&.is-text-danger {
+		color: $tint-red-text;
+
+		@include interactive {
+			background-color: $tint-red;
+		}
+	}
+
 	&.is-small {
 		padding-block: spacing(m);
 		line-height: 1.375;
-	}
-
-	&.is-nav {
-		padding-block: spacing(m);
-		padding-inline: spacing(l);
-		@include type-size(small);
-		line-height: spacing(l);
 	}
 
 	&.is-compact {
@@ -110,12 +209,8 @@
 		@include type(small);
 		font-weight: $weight-medium;
 
-		&:focus-visible {
-			outline: none;
-		}
-
 		@include interactive {
-			transform: none;
+			translate: none;
 		}
 
 		&.is-secondary {
@@ -142,13 +237,12 @@
 	}
 
 	&.is-icon-only {
-		padding: calc((#{$tap-target} - 1em) / 2);
+		padding: calc((var(--button-icon-only-size, #{$tap-target}) - 1em) / 2);
 		aspect-ratio: 1;
 		border-radius: 50%;
 		@include type-size(body);
 
-		&.is-small,
-		&.is-nav {
+		&.is-small {
 			padding: spacing(m);
 		}
 	}
@@ -157,7 +251,8 @@
 		inline-size: 100%;
 	}
 
-	&[aria-pressed='true'] {
+	&[aria-pressed='true'],
+	&.is-secondary.is-icon-only[data-popup-open] {
 		background-color: $selected;
 		box-shadow: none;
 		color: $on-selected;
@@ -168,8 +263,18 @@
 		}
 	}
 
+	&.is-pending {
+		position: relative;
+		cursor: progress;
+
+		.button-value,
+		.icon {
+			opacity: 0;
+		}
+	}
+
 	&:disabled,
-	&[aria-disabled='true'] {
+	&[aria-disabled='true']:not(.is-pending) {
 		background-color: $border;
 		box-shadow: none;
 		color: $color-tertiary;

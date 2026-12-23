@@ -1,0 +1,23 @@
+.delete-convention-dialog {
+	.delete-convention-dialog-points {
+		border-block-start: $line solid $border;
+
+		.delete-convention-dialog-point {
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(m);
+			padding-block: spacing(m);
+			border-block-end: $line solid $border;
+
+			.delete-convention-dialog-text {
+				color: $color-secondary;
+				@include type(small);
+
+				.delete-convention-dialog-lead {
+					color: $color;
+					font-weight: $weight-semibold;
+				}
+			}
+		}
+	}
+}

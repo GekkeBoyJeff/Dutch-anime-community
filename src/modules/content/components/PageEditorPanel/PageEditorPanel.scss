@@ -1,0 +1,43 @@
+.page-editor-panel {
+	animation: page-editor-panel-appear $speed-fast $ease;
+
+	.page-editor-panel-head {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding: spacing(l) spacing(l) spacing(l) spacing(xl);
+		box-shadow: inset 0 calc(-1 * #{$line}) 0 $border;
+
+		.page-editor-panel-title {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			min-inline-size: 0;
+
+			.page-editor-panel-name {
+				font-weight: $weight-medium;
+			}
+
+			.body.is-small {
+				color: $color-secondary;
+			}
+		}
+	}
+
+	.page-editor-panel-body {
+		display: flex;
+		flex-direction: column;
+		padding: 0 spacing(xl) spacing(xl);
+
+		.page-editor-panel-note {
+			margin: 0;
+			color: $color-secondary;
+		}
+	}
+}
+
+@keyframes page-editor-panel-appear {
+	from {
+		opacity: 0;
+	}
+}

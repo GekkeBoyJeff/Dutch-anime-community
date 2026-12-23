@@ -2,18 +2,18 @@
 // starts with, and the fields an editor may change. It sits beside the block, so its props and its fields change
 // together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const faqListEditor: BlockEditor = {
 	label: 'Vragen',
-	group: 'Lijsten',
+	group: 'lists',
 	startProps: {
 		heading: {
 			label: 'Vragen',
 			title: 'Vragen.',
-			intro: 'Staat je vraag er niet bij? Stel hem in #help op Discord, dan antwoordt iemand van het team.',
+			intro: 'Staat je vraag er niet bij? Maak een ticket in #contact-staff op Discord, dan antwoordt iemand van het team.',
 			link: {
-				value: 'Naar #help op Discord',
+				value: 'Naar #contact-staff op Discord',
 				url: 'https://discord.gg/dutchanimecommunity',
 			},
 		},

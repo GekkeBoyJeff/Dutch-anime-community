@@ -1,0 +1,299 @@
+.post {
+	display: contents;
+
+	.post-step {
+		@include bp(desktop) {
+			display: none;
+		}
+	}
+
+	.post-editor {
+		> .column {
+			@include bp(desktop, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+
+			> .card {
+				--card-content-gap: #{spacing(xl)};
+
+				.post-editor-head {
+					position: relative;
+					display: flex;
+					flex-direction: column;
+					justify-content: flex-end;
+					min-block-size: 22.5rem;
+					overflow: hidden;
+					isolation: isolate;
+					border-radius: $card-radius;
+
+					> .media,
+					> .photo-placeholder {
+						--media-radius: 0;
+						--media-block-size: 100%;
+						position: absolute;
+						inset: 0;
+						z-index: -2;
+					}
+
+					.post-editor-head-shade {
+						position: absolute;
+						inset: 0;
+						z-index: -1;
+						background: linear-gradient(180deg, transparent 30%, $photo-scrim 100%);
+					}
+
+					> .button {
+						position: absolute;
+						inset-block-start: spacing(l);
+						inset-inline-end: spacing(l);
+					}
+
+					.post-editor-head-words {
+						display: flex;
+						flex-direction: column;
+						gap: spacing(m);
+						padding: spacing(xl);
+						background-color: transparent;
+
+						@include bp(desktop) {
+							padding: spacing(2xl);
+						}
+
+						.post-editor-field {
+							inline-size: 100%;
+							padding: 0;
+							border: 0;
+							background: none;
+							color: $color;
+							resize: none;
+							field-sizing: content;
+
+							&:focus-visible {
+								outline: none;
+								box-shadow: 0 $line-strong 0 $focus;
+							}
+						}
+
+						.post-editor-intro {
+							display: flex;
+							align-items: flex-end;
+							gap: spacing(l);
+							inline-size: 100%;
+
+							.post-editor-count {
+								flex: 0 0 auto;
+								color: $color-secondary;
+							}
+						}
+					}
+				}
+
+				.post-editor-text {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-start;
+					gap: spacing(l);
+
+					@include bp(desktop) {
+						padding-inline: spacing(2xl);
+					}
+
+					.post-editor-meta {
+						inline-size: 100%;
+						padding-block-end: spacing(xl);
+						border-block-end: $line solid $border-strong;
+
+						.post-editor-meta-top {
+							display: flex;
+							align-items: center;
+							justify-content: space-between;
+							gap: spacing(l);
+
+							.post-editor-meta-tags {
+								display: flex;
+								flex-wrap: wrap;
+								align-items: center;
+								gap: spacing(s);
+
+								.post-editor-paid {
+									padding: spacing(xs) spacing(m);
+									border-radius: $rounded-xs;
+									background-color: $tint-yellow;
+									color: $tint-yellow-text;
+
+									.post-editor-paid-name {
+										text-decoration: underline $line;
+										text-underline-offset: 0.1875rem;
+									}
+								}
+							}
+
+							.post-editor-share {
+								display: inline-flex;
+								align-items: center;
+								gap: spacing(s);
+								color: $color-tertiary;
+							}
+						}
+
+						.icon-fact-list {
+							margin-block-start: spacing(l);
+						}
+					}
+
+					.post-editor-thanks {
+						display: flex;
+						flex-direction: column;
+						gap: spacing(l);
+						inline-size: 100%;
+						padding: spacing(l);
+						border-radius: $rounded-s;
+						box-shadow: inset 0 0 0 $line $border;
+
+						@include bp(tablet) {
+							padding-inline: spacing(xl);
+						}
+
+						.post-editor-thanks-emphasis {
+							color: $color;
+							font-weight: $weight-medium;
+						}
+
+						.post-editor-thanks-part {
+							display: flex;
+							flex-direction: column;
+							gap: spacing(s);
+
+							.post-editor-thanks-label {
+								color: $color-secondary;
+							}
+
+							.post-editor-figure {
+								display: flex;
+								flex-direction: column;
+								block-size: 100%;
+								margin: 0;
+								padding: spacing(m);
+								border-radius: $rounded-xs;
+								background-color: $card;
+
+								.body {
+									color: $color-secondary;
+								}
+							}
+
+							.post-editor-thanks-photos {
+								display: flex;
+								flex-wrap: wrap;
+								gap: spacing(s);
+
+								.post-editor-thanks-photo {
+									--media-radius: #{$rounded-xs};
+									inline-size: spacing(5xl);
+								}
+
+								.interactive {
+									display: flex;
+									align-items: center;
+									justify-content: center;
+									inline-size: calc(#{spacing(5xl)} * 3 / 4);
+									aspect-ratio: 1;
+									border-radius: $rounded-xs;
+									background-color: $card;
+									box-shadow: inset 0 0 0 $line-strong $border-strong;
+									color: $color-secondary;
+
+									@include interactive {
+										color: $color;
+									}
+								}
+							}
+
+							.post-editor-thanks-names {
+								display: flex;
+								flex-wrap: wrap;
+								gap: spacing(s);
+
+								.post-editor-thanks-name {
+									> .interactive {
+										border-radius: $rounded-full;
+									}
+								}
+							}
+
+							.post-editor-thanks-add-name {
+								display: flex;
+								flex-direction: column;
+								gap: spacing(s);
+
+								.post-editor-thanks-add-actions {
+									display: flex;
+									flex-wrap: wrap;
+									align-items: center;
+									gap: spacing(s);
+								}
+							}
+						}
+
+						.post-editor-thanks-off {
+							display: flex;
+							flex-wrap: wrap;
+							align-items: center;
+							gap: spacing(s);
+							padding: spacing(s) spacing(m);
+							border-radius: $rounded-xs;
+							background-color: $card;
+							box-shadow: inset 0 0 0 $line $border;
+							color: $color-secondary;
+						}
+					}
+
+					.post-editor-author {
+						display: flex;
+						flex-wrap: wrap;
+						align-items: center;
+						gap: spacing(m);
+						inline-size: 100%;
+						padding-block-start: spacing(l);
+						box-shadow: inset 0 $line 0 $border;
+
+						.post-editor-author-text {
+							display: flex;
+							flex: 1 1 auto;
+							flex-direction: column;
+							margin: 0;
+
+							.body {
+								color: $color-secondary;
+							}
+						}
+
+						.post-editor-author-note {
+							display: inline-flex;
+							align-items: center;
+							gap: spacing(xs);
+							color: $color-secondary;
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+.post-publish {
+	.post-publish-page {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: spacing(m) spacing(l);
+		border-radius: $section-radius;
+		box-shadow: inset 0 0 0 $line $border;
+
+		.body {
+			color: $color-secondary;
+		}
+	}
+}

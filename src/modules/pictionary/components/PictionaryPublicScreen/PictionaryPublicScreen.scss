@@ -1,0 +1,251 @@
+.pictionary-public-screen {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	min-block-size: 100dvh;
+
+	@include bp(tablet) {
+		block-size: 100dvh;
+	}
+
+	&::before {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		background-color: $border;
+		mask: url('/media/pictionary-pattern.svg') 0 0 / 15rem repeat;
+		pointer-events: none;
+	}
+
+	.pictionary-public-screen-bar {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: spacing(m);
+		padding: spacing(l);
+
+		@include bp(tablet) {
+			gap: spacing(l);
+			padding: spacing(xl) spacing(3xl);
+		}
+
+		> .media {
+			flex: none;
+			inline-size: 3rem;
+
+			@include bp(tablet) {
+				inline-size: 4.75rem;
+			}
+		}
+
+		.pictionary-public-screen-brand {
+			display: flex;
+			flex-direction: column;
+			min-inline-size: 0;
+
+			.title {
+				font-weight: $weight-semibold;
+			}
+
+			.pictionary-public-screen-app {
+				font-weight: $weight-medium;
+				color: $color-secondary;
+			}
+		}
+
+		.pictionary-public-screen-event {
+			margin-inline-start: auto;
+			color: $color-secondary;
+			text-align: end;
+		}
+	}
+
+	.pictionary-public-screen-main {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-block-size: 0;
+		padding: 0 spacing(l) spacing(l);
+
+		@include bp(tablet) {
+			padding: 0 spacing(3xl) spacing(3xl);
+		}
+	}
+
+	.pictionary-public-screen-setup {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: spacing(l);
+		max-inline-size: 32.5rem;
+		margin: auto;
+		padding: spacing(2xl) spacing(xl);
+		border-radius: $card-radius;
+		text-align: center;
+		box-shadow: $shadow-large;
+
+		@include bp(tablet) {
+			padding: spacing(2xl) spacing(3xl);
+		}
+
+		.pictionary-public-screen-setup-text {
+			color: $color-secondary;
+		}
+
+		> .button {
+			margin-block-start: spacing(s);
+		}
+	}
+
+	.pictionary-public-screen-waiting {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: center;
+		gap: spacing(l);
+		text-align: center;
+
+		.pictionary-public-screen-next {
+			color: $color-secondary;
+		}
+
+		> .today-drawings {
+			align-self: stretch;
+			margin-block-start: auto;
+			padding-block-start: spacing(xl);
+			text-align: start;
+		}
+	}
+
+	.pictionary-public-screen-round {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: spacing(xl);
+		min-block-size: 0;
+
+		@include bp(tablet) {
+			flex-direction: row;
+			gap: spacing(3xl);
+		}
+
+		.pictionary-public-screen-paper {
+			position: relative;
+			display: flex;
+			aspect-ratio: 4 / 3;
+			padding: spacing(xl) spacing(xl) spacing(4xl);
+			border-radius: $card-radius;
+			box-shadow: $shadow-large;
+
+			@include bp(tablet) {
+				flex: 3;
+				aspect-ratio: auto;
+				min-inline-size: 0;
+				padding: spacing(2xl) spacing(2xl) spacing(5xl);
+			}
+
+			> .round-stamp {
+				position: absolute;
+				inset-block-end: spacing(l);
+				inset-inline-start: spacing(l);
+			}
+		}
+
+		.pictionary-public-screen-side {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			justify-content: center;
+			gap: spacing(l);
+
+			@include bp(tablet) {
+				flex: 2;
+				min-inline-size: 0;
+			}
+
+			> .media {
+				--media-radius: #{$rounded-s};
+
+				inline-size: 7rem;
+				box-shadow: $shadow-large;
+			}
+
+			> .round-clock {
+				align-items: flex-start;
+			}
+
+			.pictionary-public-screen-side-text {
+				color: $color-secondary;
+			}
+
+			.pictionary-public-screen-drawn {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+				margin-block-start: spacing(s);
+
+				.pictionary-public-screen-hints {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-start;
+					gap: spacing(s);
+
+					.pictionary-public-screen-hint {
+						display: flex;
+						align-items: center;
+						gap: spacing(m);
+						padding: spacing(m) spacing(l) spacing(m) spacing(m);
+						border-radius: $rounded-s;
+						background-color: $card;
+					}
+				}
+			}
+
+			> .round-stamp {
+				margin-block-start: spacing(xl);
+			}
+		}
+
+		&.is-paper {
+			align-items: center;
+			justify-content: center;
+
+			.pictionary-public-screen-side {
+				flex: none;
+				align-items: center;
+				inline-size: 100%;
+				max-inline-size: 40rem;
+				text-align: center;
+
+				> .round-clock {
+					align-items: center;
+				}
+
+				.pictionary-public-screen-drawn {
+					align-items: center;
+
+					.pictionary-public-screen-hints {
+						align-items: center;
+					}
+				}
+			}
+		}
+	}
+
+	.pictionary-public-screen-closed {
+		position: fixed;
+		inset-block-start: spacing(l);
+		inset-inline-start: 50%;
+		z-index: $z-overlay;
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+		padding: spacing(s) spacing(l);
+		border-radius: $rounded-m;
+		background-color: $selected;
+		color: $on-selected;
+		transform: translateX(-50%);
+	}
+}

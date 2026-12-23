@@ -1,0 +1,43 @@
+.own-overview {
+	display: contents;
+
+	.supporter-tier {
+		@include bp(desktop, true) {
+			--card-head-display: none;
+		}
+	}
+
+	.own-overview-account {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+
+		.own-overview-profile {
+			--card-padding: #{spacing(l)};
+			--card-content-gap: #{spacing(l)};
+
+			.own-overview-person {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: spacing(m);
+
+				.own-overview-name {
+					display: flex;
+					flex-direction: column;
+					gap: spacing(xs);
+					min-inline-size: 0;
+
+					.own-overview-handle {
+						color: $color-tertiary;
+					}
+				}
+			}
+
+			.fact-list {
+				padding-block-start: spacing(m);
+				border-block-start: $line solid $border;
+			}
+		}
+	}
+}

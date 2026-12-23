@@ -1,0 +1,23 @@
+.roles {
+	display: contents;
+
+	.roles-group {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+
+		.roles-group-title {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+
+			.roles-group-count {
+				color: $color-tertiary;
+			}
+		}
+	}
+
+	.roles-note {
+		color: $color-secondary;
+	}
+}

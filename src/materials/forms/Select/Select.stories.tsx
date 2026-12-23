@@ -9,7 +9,7 @@ const meta: Meta<typeof Select> = {
 		docs: {
 			description: {
 				component:
-					'A dropdown for choosing one option, with the look of a text field: a styled list with typing to jump and arrow keys.',
+					'A dropdown for choosing one option, with the look of a text field (or, as `chip`, a cream chip for a choice above a list): a styled list with typing to jump and arrow keys.',
 			},
 		},
 	},
@@ -17,7 +17,7 @@ const meta: Meta<typeof Select> = {
 		ariaLabel: 'Onderwerp',
 		placeholder: 'Kies een onderwerp',
 		value: null,
-		options: [
+		items: [
 			{
 				value: 'contact',
 				label: 'Een vraag',
@@ -51,7 +51,7 @@ export const Small: Story = {
 		ariaLabel: 'Als het vol is',
 		placeholder: undefined,
 		value: 'waitlist',
-		options: [
+		items: [
 			{
 				value: 'waitlist',
 				label: 'Wachtlijst',
@@ -59,6 +59,27 @@ export const Small: Story = {
 			{
 				value: 'closed',
 				label: 'Aanmelden dicht',
+			},
+		],
+	},
+};
+
+export const Chip: Story = {
+	args: {
+		variant: 'chip',
+		ariaLabel: 'Welke mailbox',
+		placeholder: undefined,
+		value: 'all',
+		items: [
+			{
+				value: 'all',
+				label: 'Alle mailboxen',
+				icon: 'at-sign',
+			},
+			{
+				value: 'info',
+				label: 'info@dutchanimecommunity.nl',
+				icon: 'at-sign',
 			},
 		],
 	},

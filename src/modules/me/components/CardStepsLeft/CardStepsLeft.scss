@@ -1,0 +1,56 @@
+.card-steps-left {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+
+	@include bp(desktop) {
+		flex-direction: row;
+		align-items: center;
+		gap: spacing(xl);
+	}
+
+	.card-steps-left-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(l);
+
+		@include bp(desktop) {
+			flex: 1;
+		}
+
+		.body {
+			color: $color-secondary;
+		}
+
+		.step-bar {
+			flex: none;
+			inline-size: 7rem;
+		}
+	}
+
+	.card-steps-left-list {
+		padding: spacing(m) spacing(l);
+		border-radius: $rounded-s;
+		background-color: $hover;
+
+		@include bp(desktop) {
+			display: flex;
+			gap: spacing(s);
+			padding: 0;
+			background: none;
+		}
+
+		.list-item {
+			@include bp(desktop) {
+				margin: 0;
+				padding-inline: spacing(l) spacing(m);
+				background-color: $hover;
+
+				&::before {
+					display: none;
+				}
+			}
+		}
+	}
+}

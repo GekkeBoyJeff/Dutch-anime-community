@@ -26,6 +26,10 @@ html {
 	--group-gap: #{spacing(xl)};
 	--grid-gap: #{spacing(m)};
 	--card-padding: #{spacing(l)};
+	--dashboard-logo: 2.5rem;
+	--dashboard-bar-button: 3.6rem;
+	--dashboard-bar-logo-start: calc(#{page-margin(left)} + #{spacing(xs)});
+	--dashboard-bar-logo-top: calc(#{page-margin(top)} + #{spacing(s)} + (var(--dashboard-bar-button) - var(--dashboard-logo)) / 2);
 
 	@include bp(tablet) {
 		--page-margin: #{spacing(m)};
@@ -71,72 +75,37 @@ body:has(> .navigation) {
 	grid-template-rows: auto 1fr auto;
 }
 
-body:has(.page-frame) {
+body:has(.site-frame) {
 	block-size: 100dvh;
 	overflow: hidden;
-	background-color: $page;
+	background-color: var(--secondary);
 }
 
-.page-frame {
-	display: flex;
-	flex-direction: column;
-	block-size: 100%;
-	padding-block-start: max(var(--page-margin), env(safe-area-inset-top));
-	padding-inline: max(var(--page-margin), env(safe-area-inset-left)) max(var(--page-margin), env(safe-area-inset-right));
-}
+body:has(.dashboard-shell) {
+	background-color: var(--secondary);
 
-.page-frame-scroll {
-	position: relative;
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	inline-size: 100%;
-	max-inline-size: var(--page-size);
-	min-block-size: 0;
-	margin-inline: auto;
-	padding-block-end: max(var(--page-margin), env(safe-area-inset-bottom));
-	border-start-start-radius: var(--panel-radius);
-	border-start-end-radius: var(--panel-radius);
-	overflow-x: clip;
-	overflow-y: auto;
-	scrollbar-width: thin;
-	scroll-padding-block-start: var(--section-gap);
-	scroll-timeline: --page-scroll block;
-}
-
-.page-panel {
-	display: flex;
-	flex: 1 0 auto;
-	flex-direction: column;
-	inline-size: 100%;
-	max-inline-size: 105rem;
-	margin-inline: auto;
-	border-radius: var(--panel-radius);
-	overflow: clip;
-
-	main {
-		flex: 1;
+	@include bp(desktop) {
+		--dashboard-frame-size: min(var(--page-size), 100% - #{page-margin(left)} - #{page-margin(right)});
+		--dashboard-menu-start: max(0px, #{page-margin(left)} + (100% - #{page-margin(left)} - #{page-margin(right)} - var(--dashboard-frame-size)) / 2 - var(--page-margin) - #{panel-width(sidebar)});
 	}
+}
 
-	main > .section {
-		margin-inline: var(--section-gap);
-		margin-block-start: var(--section-gap);
+body:has(.dashboard-menu-tab-bar) {
+	@include bp(desktop, true) {
+		--tab-bar-room: calc(#{$tab-bar-clearance} + #{$tab-bar-inset});
 
-		&[data-colorset='white'] {
-			background-color: transparent;
+		&:has(.dashboard-menu-actions > :not([data-floating])) {
+			--tab-bar-room: calc(#{$tab-bar-clearance} + #{$tab-bar-actions-height} + #{$tab-bar-inset});
+		}
+
+		&:has(.dashboard-menu-actions > [data-floating]) {
+			--tab-bar-floating-room: calc(#{spacing(2xl)} + #{$tap-target});
 		}
 	}
-
-	main > .section:last-child {
-		margin-block-end: var(--section-gap);
-	}
 }
 
-.page-panel + .footer {
-	inline-size: 100%;
-	max-inline-size: 105rem;
-	margin-inline: auto;
-	margin-block-start: var(--section-gap);
+:where(html:has(.dashboard-shell, .tool-bar), html:has(.dashboard-shell, .tool-bar) *) {
+	touch-action: pan-x pan-y;
 }
 
 img,
@@ -213,6 +182,12 @@ h6 {
 	font: inherit;
 }
 
+@mixin caption-caps {
+	@include type(caption);
+	color: $color-secondary;
+	text-transform: uppercase;
+}
+
 .title {
 	&.is-jumbo {
 		@include type(jumbo);
@@ -220,6 +195,10 @@ h6 {
 
 	&.is-display {
 		@include type(display);
+	}
+
+	&.is-headline {
+		@include type(headline);
 	}
 
 	&.is-h1 {
@@ -236,6 +215,33 @@ h6 {
 
 	&.is-h4 {
 		@include type(title-4);
+	}
+
+	&.is-part {
+		@include type(title-4);
+		font-weight: $weight-semibold;
+	}
+
+	&.is-card {
+		@include type(body);
+		font-weight: $weight-semibold;
+	}
+
+	&.is-section {
+		@include type(body);
+		font-weight: $weight-semibold;
+
+		@include bp(tablet, true) {
+			@include caption-caps;
+		}
+	}
+
+	&.is-caption {
+		@include type(caption);
+	}
+
+	&.is-caption-caps {
+		@include caption-caps;
 	}
 }
 

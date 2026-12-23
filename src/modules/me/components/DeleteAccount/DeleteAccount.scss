@@ -1,0 +1,34 @@
+.delete-account {
+	--modal-content-gap: #{spacing(m)};
+
+	.delete-account-heading {
+		@include type(caption);
+		color: $color-secondary;
+	}
+
+	.delete-account-list {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+		margin-block-start: calc(-1 * #{spacing(xs)});
+
+		.delete-account-item {
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(s);
+			@include type(small);
+			color: $color;
+
+			.icon {
+				flex: none;
+				margin-block-start: spacing(xs);
+				color: $color-secondary;
+			}
+		}
+	}
+
+	.delete-account-why {
+		margin-block-start: calc(-1 * #{spacing(xs)});
+		color: $color-secondary;
+	}
+}

@@ -7,13 +7,15 @@ import { ExpirationPlugin, NetworkFirst, Serwist, type PrecacheEntry, type Serwi
 // public/sw.js on `npm run build` and registers it on every page.
 //
 // Two rules keep it from ever serving an old site:
-// - Only files whose name changes with every build (/_next/static/…) and the icons (by content hash) are
-//   precached. Pages are always asked from the network first; the cached copy is only for when there is
+// - Only files whose name changes with every build (/_next/static/…) and the icon of a notification (by content
+//   hash) are precached. Pages are always asked from the network first; the cached copy is only for when there is
 //   no connection.
 // - A new build's worker takes over at once (skipWaiting + clientsClaim) and deletes every cache that is
 //   not its own, including those an older worker left behind.
 
 declare global {
+	// Only an interface can add to a global type that TypeScript already declares (declaration merging).
+	// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 	interface WorkerGlobalScope extends SerwistGlobalConfig {
 		// The list of files to precache, filled in at build time.
 		__SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
@@ -30,16 +32,22 @@ type PushPayload = {
 	tag?: string;
 };
 
-// Every cache this worker makes starts with this; anything else is from an older worker and is removed.
-const CACHE_PREFIX = 'dac';
+// Every cache this worker makes. Activating removes every other cache, also those an older worker left behind.
+const PRECACHE_NAME = 'dac-precache';
+const PICTIONARY_CACHE = 'dac-pictionary';
+const PAGES_CACHE = 'dac-pages';
+const OWN_CACHES = [PRECACHE_NAME, PICTIONARY_CACHE, PAGES_CACHE];
 
 // Where a notification without its own link leads.
 const DEFAULT_HREF = '/dashboard/';
 
+// Where Anime Pictionary's data files are served.
+const PICTIONARY_PATH = '/apps/pictionary/';
+
 const serwist = new Serwist({
 	precacheEntries: self.__SW_MANIFEST,
 	precacheOptions: {
-		cacheName: `${CACHE_PREFIX}-precache`,
+		cacheName: PRECACHE_NAME,
 		cleanupOutdatedCaches: true,
 	},
 	skipWaiting: true,
@@ -47,11 +55,19 @@ const serwist = new Serwist({
 	navigationPreload: true,
 	runtimeCaching: [
 		{
-			// Only GET requests to this site. Supabase and every other origin always go to the network, so no
-			// member data ever ends up in a cache.
+			// Anime Pictionary's data files (public/apps/pictionary/): fresh from the network when it answers, otherwise
+			// the copy from the last visit, without an expiry, so a failing wifi at the stand still serves the game.
+			matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith(PICTIONARY_PATH),
+			handler: new NetworkFirst({
+				cacheName: PICTIONARY_CACHE,
+			}),
+		},
+		{
+			// Only GET requests to this site. Supabase and every other origin always go to the network, so no member data
+			// ever ends up in a cache. The first route that matches wins, so Pictionary's files keep theirs.
 			matcher: ({ sameOrigin }) => sameOrigin,
 			handler: new NetworkFirst({
-				cacheName: `${CACHE_PREFIX}-pages`,
+				cacheName: PAGES_CACHE,
 				plugins: [
 					new ExpirationPlugin({
 						maxEntries: 100,
@@ -74,7 +90,7 @@ self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		caches
 			.keys()
-			.then((names) => Promise.all(names.filter((name) => !name.startsWith(CACHE_PREFIX)).map((name) => caches.delete(name)))),
+			.then((names) => Promise.all(names.filter((name) => !OWN_CACHES.includes(name)).map((name) => caches.delete(name)))),
 	);
 });
 
@@ -88,7 +104,7 @@ self.addEventListener('push', (event) => {
 	event.waitUntil(
 		self.registration.showNotification(payload.title, {
 			body: payload.body ?? undefined,
-			icon: '/icon-192.png',
+			icon: '/icon-amelia-192.png',
 			tag: payload.tag,
 			data: { url: getSameOriginUrl(payload.href) },
 		}),

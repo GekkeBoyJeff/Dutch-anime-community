@@ -70,10 +70,10 @@ for (const width of WIDTHS) {
 		});
 
 		writeFileSync(join(outDir, `${name}-${width}.json`), JSON.stringify(elements));
-		// The site scrolls inside .page-frame-scroll, not the window, so a full-page screenshot would stop at the first
+		// The site scrolls inside .site-frame-scroll, not the window, so a full-page screenshot would stop at the first
 		// screen. Only for the screenshot, the page grows to its whole height; the styles saved above are as they were.
 		await page.addStyleTag({
-			content: 'body:has(.page-frame) { block-size: auto; overflow: visible; } .page-frame-scroll { overflow: visible; }',
+			content: 'body:has(.site-frame) { block-size: auto; overflow: visible; } .site-frame-scroll { overflow: visible; }',
 		});
 		await page.screenshot({
 			path: join(outDir, `${name}-${width}.png`),

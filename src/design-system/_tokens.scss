@@ -4,18 +4,13 @@
 @forward "breakpoints";
 @use "breakpoints" as *;
 
-$page: var(--page);
 $discord: var(--discord);
 $discord-hover: var(--discord-hover);
 $discord-shadow: var(--discord-shadow);
-$on-discord: var(--on-discord);
-$on-danger: var(--on-danger);
 
 $glass: var(--glass);
 $glass-hover: var(--glass-hover);
-$on-glass: var(--on-glass);
 $glass-dark: var(--glass-dark);
-$on-photo: var(--on-photo);
 $photo-fill: var(--photo-fill);
 $photo-fill-hover: var(--photo-fill-hover);
 $photo-outline: var(--photo-outline);
@@ -31,9 +26,6 @@ $metal-opal: var(--metal-opal);
 $metal-opal-ring: var(--metal-opal-ring);
 $metal-opal-text-on-light: var(--metal-opal-text-on-light);
 $metal-opal-text-on-dark: var(--metal-opal-text-on-dark);
-$ranks: member, stand-staff, event-manager, trial-yakuza, yakuza, head-yakuza, oyabun;
-$light-ranks: member, stand-staff, event-manager, trial-yakuza;
-$metal-ranks: yakuza, head-yakuza, oyabun;
 $tint-green: var(--tint-green);
 $tint-green-text: var(--tint-green-text);
 $tint-purple: var(--tint-purple);
@@ -44,24 +36,22 @@ $tint-blue: var(--tint-blue);
 $tint-blue-text: var(--tint-blue-text);
 $tint-yellow: var(--tint-yellow);
 $tint-yellow-text: var(--tint-yellow-text);
-$status-success: var(--status-success);
-$status-success-text: var(--status-success-text);
-$status-success-dot: var(--status-success-dot);
-$status-warning: var(--status-warning);
-$status-warning-text: var(--status-warning-text);
-$status-warning-dot: var(--status-warning-dot);
-$status-error: var(--status-error);
-$status-error-text: var(--status-error-text);
-$status-error-dot: var(--status-error-dot);
-$status-error-border: var(--status-error-border);
+$tint-red: var(--tint-red);
+$tint-red-text: var(--tint-red-text);
+$tints: 'plum', 'purple', 'blue', 'teal', 'green', 'yellow', 'orange', 'red';
 $overlay: var(--overlay);
+$splash-background: var(--splash-background);
 
-$chart-plum: var(--chart-plum);
-$chart-gold: var(--chart-gold);
-$chart-red: var(--chart-red);
-$chart-green: var(--chart-green);
-
-$categories: 'plum', 'blue', 'gold', 'teal', 'pink', 'green', 'grey', 'light-grey';
+$categories: (
+	purple: var(--tint-purple-text),
+	blue: var(--tint-blue-text),
+	yellow: var(--tint-yellow-text),
+	teal: var(--tint-teal-text),
+	pink: var(--pink),
+	green: var(--tint-green-text),
+	grey: var(--color-secondary-on-light),
+	light-grey: var(--color-tertiary-on-dark),
+);
 
 $background: var(--background);
 $color: var(--color);
@@ -105,6 +95,7 @@ $font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 $weight-light: 300;
 $weight-regular: 400;
 $weight-medium: 500;
+$weight-semibold: 600;
 
 $measure: 60ch;
 
@@ -118,7 +109,6 @@ $panel-widths: (
 	menu: 20rem,
 	drawer: 26rem,
 	sidebar: 15.5rem,
-	rail: 5.5rem,
 );
 
 @function panel-width($size) {
@@ -153,6 +143,7 @@ $speed: 0.45s;
 $speed-fast: 0.2s;
 $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 $ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+$ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 $lift-card: -0.1875rem;
 
 $z-base: 1;
@@ -162,9 +153,12 @@ $z-modal: 300;
 $z-popover: 400;
 $z-toast: 500;
 
+$short-screen-height: 30rem;
+
 $type-steps: (
 	jumbo: (4.5rem, 11.5rem, 0.98, 300, -0.05em),
 	display: (2.875rem, 6rem, 0.98, 300, -0.05em),
+	headline: (2.375rem, 4rem, 1, 600, -0.045em),
 	title-1: (2.375rem, 4rem, 1, 300, -0.045em),
 	title-2: (1.875rem, 2.5rem, 1.08, 300, -0.035em),
 	title-3: (1.375rem, 1.625rem, 1.18, 400, -0.025em),
@@ -178,6 +172,7 @@ $type-steps: (
 $type-tablet-sizes: (
 	jumbo: 8.25rem,
 	display: 4rem,
+	headline: 2.875rem,
 	title-1: 2.875rem,
 	title-2: 2rem,
 );
@@ -207,6 +202,16 @@ $spacing: (
 
 	@error 'Unknown spacing step: #{$step}';
 }
+
+@function page-margin($side) {
+	@return max(var(--page-margin), env(safe-area-inset-#{$side}));
+}
+
+$tab-bar-height: 3.5rem;
+$tab-bar-inset: spacing(m);
+$tab-bar-clearance: calc(max($tab-bar-inset, env(safe-area-inset-bottom)) + $tab-bar-height);
+$tab-bar-actions-height: 3.6rem + spacing(s);
+$tab-bar-max-width: 30rem;
 
 @mixin type($step) {
 	@if not map.has-key($type-steps, $step) {
@@ -274,6 +279,7 @@ $media-ratios: (
 	'1by1': list.slash(1, 1),
 	'4by3': list.slash(4, 3),
 	'3by4': list.slash(3, 4),
+	'2by3': list.slash(2, 3),
 	'4by5': list.slash(4, 5),
 	'16by10': list.slash(16, 10),
 	'16by9': list.slash(16, 9),

@@ -1,4 +1,6 @@
 .avatar-stack {
+	--avatar-stack-size: 2rem;
+
 	display: flex;
 	align-items: center;
 	gap: spacing(m);
@@ -12,10 +14,29 @@
 				margin-inline-start: calc(-1 * #{spacing(s)});
 			}
 		}
+
+		.avatar-stack-more {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			min-inline-size: var(--avatar-stack-size);
+			block-size: var(--avatar-stack-size);
+			margin-inline-start: calc(-1 * #{spacing(s)});
+			padding-inline: spacing(s);
+			border-radius: $rounded-full;
+			background-color: $tag;
+			color: $color-secondary;
+			@include type(caption);
+			font-weight: $weight-semibold;
+		}
 	}
 
 	.avatar-stack-text {
 		@include type(small);
 		color: $color-secondary;
+	}
+
+	&.is-24 {
+		--avatar-stack-size: 1.5rem;
 	}
 }

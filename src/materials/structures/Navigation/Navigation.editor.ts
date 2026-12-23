@@ -3,7 +3,7 @@
 // in "Blok toevoegen" and has no colour of its own. The whole menu is here: its items in order, the links under an item
 // and the card beside them. Which item is current is a setting of each page ("Actief in het menu").
 
-import type { BlockEditor } from '@/lib/blockEditor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const navigationEditor: BlockEditor = {
 	label: 'Menubalk',
@@ -34,6 +34,13 @@ export const navigationEditor: BlockEditor = {
 					label: 'Inloggen',
 					max: 30,
 					hint: 'Op de computer naast de knoppen, op de telefoon onder in het menu.',
+				},
+				{
+					kind: 'link',
+					path: 'dashboard',
+					label: 'Als je bent ingelogd',
+					max: 30,
+					hint: 'Staat voor wie al is ingelogd in plaats van "Inloggen".',
 				},
 				{
 					kind: 'link',
@@ -133,6 +140,12 @@ export const navigationEditor: BlockEditor = {
 							path: 'menu.featured.action',
 							label: 'Kaart: link onderaan',
 							max: 30,
+						},
+						{
+							kind: 'toggle',
+							path: 'menu.featured.hasNextEvent',
+							label: 'Kaart: eerstvolgend event',
+							hint: 'Het eerstvolgende event, of anders de eerstvolgende wekelijkse avond, in plaats van wat hierboven staat. Is er geen van beide, dan is er geen kaart.',
 						},
 						{
 							kind: 'toggle',

@@ -1,0 +1,23 @@
+.page-editor-bar-devices {
+	display: flex;
+	gap: spacing(xs);
+	padding: spacing(xs);
+	border-radius: $rounded-full;
+	background-color: $card;
+
+	@include bp(desktop, true) {
+		display: none;
+	}
+
+	> .button {
+		box-shadow: none;
+
+		@include interactive {
+			box-shadow: none;
+		}
+
+		&:not([aria-pressed='true']) {
+			background-color: transparent;
+		}
+	}
+}

@@ -14,6 +14,12 @@
 	}
 }
 
+@mixin press {
+	&:not(:disabled):not([aria-disabled='true']):active {
+		scale: 0.97;
+	}
+}
+
 @mixin link-underline {
 	display: inline;
 	color: $color;
@@ -24,8 +30,7 @@
 
 	transition: background-size $speed $ease;
 
-	&:hover:not([aria-disabled='true']),
-	&:focus-visible {
+	@include interactive {
 		background-size: 100% 1px;
 	}
 }
@@ -35,18 +40,75 @@
 	inset: 0;
 	z-index: $z-overlay;
 	background-color: $color;
+	opacity: calc(1 - var(--drawer-swipe-progress, 0));
 	transition: opacity $speed $ease;
 
 	&[data-starting-style],
 	&[data-ending-style] {
 		opacity: 0;
 	}
+
+	&[data-swiping] {
+		transition: none;
+	}
 }
 
-@mixin popup-enter-exit($scale: null) {
+@mixin bottom-sheet-viewport {
+	position: fixed;
+	inset: 0;
+	z-index: $z-modal;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	padding: spacing(3xl) 0 var(--drawer-keyboard-inset, 0px);
+	overflow: hidden;
+
+	@media (max-height: 40rem) {
+		padding-block-start: spacing(l);
+	}
+}
+
+@mixin bottom-sheet {
+	max-block-size: 100%;
+	padding: spacing(m) spacing(l) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border-start-start-radius: $rounded-m;
+	border-start-end-radius: $rounded-m;
+	border-end-start-radius: 0;
+	border-end-end-radius: 0;
+	background-color: $background;
+	box-shadow: 0 calc(100vh + #{$rounded-m}) 0 100vh $background;
+	color: $color;
+	outline: none;
+	transition: transform $speed $ease;
+
+	@media (max-height: 40rem) {
+		padding-block-end: max(#{spacing(l)}, env(safe-area-inset-bottom));
+	}
+
+	&::before {
+		content: '';
+		display: block;
+		inline-size: 2rem;
+		block-size: 0.25rem;
+		margin-inline: auto;
+		margin-block-end: spacing(l);
+		border-radius: $rounded-full;
+		background-color: $border-strong;
+	}
+
+	&[data-starting-style],
+	&[data-ending-style] {
+		opacity: 1;
+		transform: translateY(100%);
+	}
+}
+
+@mixin popup-enter-exit($scale: null, $duration: $speed) {
 	transition:
-		opacity $speed $ease,
-		transform $speed $ease;
+		opacity $duration $ease,
+		transform $duration $ease;
 
 	&[data-starting-style],
 	&[data-ending-style] {
@@ -57,12 +119,35 @@
 	}
 }
 
+@mixin children-enter-in-turn($name, $first-child: 1) {
+	$last-turn: 7;
+
+	--#{$name}-enter-turn: var(--enter-turn, 0);
+
+	animation: none;
+
+	> :nth-child(n + #{$first-child}) {
+		--enter-animation: inherit;
+
+		:where(&) {
+			animation: var(--enter-animation, none);
+			animation-delay: calc(var(--enter-delay, 0s) + var(--enter-step, 0s) * min(var(--enter-turn, 0), #{$last-turn}));
+		}
+	}
+
+	@for $turn from 1 through $last-turn {
+		> :nth-child(n + #{$first-child + $turn}) {
+			--enter-turn: calc(var(--#{$name}-enter-turn) + #{$turn});
+		}
+	}
+}
+
 @mixin field-control {
 	padding: spacing(l);
 	border: 0;
 	border-radius: $rounded-field;
-	background-color: $control;
-	box-shadow: $control-shadow;
+	background-color: var(--field-control-background, #{$control});
+	box-shadow: var(--field-control-shadow, #{$control-shadow});
 	color: $color;
 	font: inherit;
 	@include type(body);
@@ -76,7 +161,7 @@
 
 	@media (hover: hover) {
 		&:hover:not(:disabled, [data-disabled], [readonly], [data-readonly], [data-invalid], :has(:disabled, [readonly], [data-invalid])) {
-			box-shadow: $control-shadow-hover;
+			box-shadow: var(--field-control-shadow-hover, #{$control-shadow-hover});
 		}
 	}
 
@@ -84,12 +169,12 @@
 	&[data-focused],
 	&[data-popup-open],
 	&:has(:focus-visible) {
-		box-shadow: inset 0 0 0 1.5px $focus, 0 0 0 4px $focus-glow;
+		box-shadow: var(--field-control-focus-shadow, inset 0 0 0 1.5px #{$focus}, 0 0 0 4px #{$focus-glow});
 	}
 
 	&[data-invalid],
 	&:has([data-invalid]) {
-		box-shadow: inset 0 0 0 1.5px $status-error-border;
+		box-shadow: inset 0 0 0 1.5px $tint-red-text;
 	}
 
 	&[readonly],
@@ -117,19 +202,19 @@
 		&[data-focused],
 		&[data-popup-open],
 		&:has(:focus-visible) {
-			box-shadow: inset 0 0 0 2px $focus;
+			box-shadow: var(--field-control-focus-shadow, inset 0 0 0 2px #{$focus});
 		}
 
 		&[data-invalid],
 		&:has([data-invalid]) {
-			box-shadow: inset 0 0 0 2px $status-error-border;
+			box-shadow: inset 0 0 0 2px $tint-red-text;
 		}
 	}
 
 	&.is-compact {
 		padding: spacing(s) spacing(m);
 		border-radius: $rounded-xs;
-		box-shadow: inset 0 0 0 $line $border-strong;
+		box-shadow: var(--field-control-shadow, inset 0 0 0 #{$line} #{$border-strong});
 		@include type(small);
 
 		@media (hover: hover) {
@@ -147,7 +232,7 @@
 
 		&[data-invalid],
 		&:has([data-invalid]) {
-			box-shadow: inset 0 0 0 $line $status-error-border;
+			box-shadow: inset 0 0 0 $line $tint-red-text;
 		}
 
 		&[readonly],
@@ -164,18 +249,218 @@
 	}
 }
 
-@mixin soft-lines($size) {
-	&::before {
-		content: '';
-		position: absolute;
-		inset-block-start: 50%;
-		inset-inline-start: 50%;
-		z-index: -1;
-		inline-size: $size;
-		aspect-ratio: 8 / 5;
-		translate: -50% -50%;
-		background-color: $metal-gold-text-on-light;
-		mask: url('/media/card-lines.svg') center / contain no-repeat;
-		pointer-events: none;
+@mixin choice-card($control) {
+	display: flex;
+	padding: spacing(m);
+	border-radius: $rounded-s;
+	box-shadow: inset 0 0 0 $line $border-strong;
+	transition: box-shadow $speed-fast $ease;
+
+	@media (hover: hover) {
+		&:hover:not(:has(#{$control}[data-disabled], #{$control}[data-checked])) {
+			box-shadow: inset 0 0 0 $line $color-tertiary;
+		}
 	}
+
+	&:has(#{$control}:focus-visible) {
+		box-shadow: inset 0 0 0 $line $color-tertiary, $focus-ring;
+	}
+
+	&:has(#{$control}[data-checked]) {
+		box-shadow: inset 0 0 0 $line-strong $selected;
+	}
+
+	&:has(#{$control}[data-checked]:focus-visible) {
+		box-shadow: inset 0 0 0 $line-strong $selected, $focus-ring;
+	}
+
+	&:has(#{$control}[data-disabled]) {
+		opacity: $disabled-opacity;
+	}
+}
+
+@mixin typed-search($input) {
+	@include field-control;
+	display: flex;
+	align-items: center;
+	gap: spacing(s);
+	inline-size: 100%;
+	min-inline-size: 0;
+
+	#{$input} {
+		flex: 1;
+		min-inline-size: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		letter-spacing: inherit;
+		outline: none;
+		appearance: none;
+
+		&::placeholder {
+			color: $color-tertiary;
+		}
+	}
+}
+
+@mixin option-popup {
+	overflow-y: auto;
+	padding: spacing(s);
+	border-radius: $rounded-s;
+	box-shadow: $shadow-xlarge;
+	transform-origin: var(--transform-origin);
+	@include popup-enter-exit(0.96);
+}
+
+@mixin option-list($option, $label, $indicator, $check) {
+	@include option-popup;
+
+	#{$option} {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding-block: spacing(s);
+		padding-inline: spacing(m);
+		border-radius: $rounded-s;
+		@include type-size(body);
+		cursor: pointer;
+		user-select: none;
+
+		&[data-highlighted] {
+			background-color: $hover;
+		}
+
+		&[data-disabled] {
+			opacity: $disabled-opacity;
+			cursor: not-allowed;
+		}
+
+		#{$label} {
+			flex: 1;
+			min-inline-size: 0;
+		}
+
+		#{$indicator} {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex: none;
+			inline-size: 1em;
+			color: $color;
+			opacity: 0;
+
+			#{$check} {
+				inline-size: 0.35em;
+				block-size: 0.6em;
+				border: solid currentColor;
+				border-width: 0 $line-strong $line-strong 0;
+				transform: rotate(45deg) translateY(-0.0625rem);
+			}
+		}
+
+		&[data-selected] {
+			#{$indicator} {
+				opacity: 1;
+			}
+		}
+	}
+}
+
+@mixin tab-row($tab, $chosen) {
+	display: flex;
+	gap: spacing(xl);
+	border-block-end: $line solid $border;
+
+	#{$tab} {
+		position: relative;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: spacing(s);
+		padding-block: spacing(m);
+		color: $color-secondary;
+		@include type(small);
+		font-weight: $weight-medium;
+		white-space: nowrap;
+		cursor: pointer;
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset-inline: 0;
+			inset-block-end: 0;
+			block-size: $line-strong;
+			border-radius: $rounded-full;
+			background-color: transparent;
+			transition: background-color $speed-fast $ease;
+		}
+
+		&:not(#{$chosen}) {
+			@include interactive {
+				color: $color;
+
+				&::after {
+					background-color: $border-strong;
+				}
+			}
+		}
+
+		&:focus-visible {
+			border-radius: $rounded-xs;
+			outline-offset: calc(-1 * #{$ring});
+		}
+
+		&#{$chosen} {
+			color: $color;
+		}
+	}
+}
+
+@mixin switch-control($thumb) {
+	position: relative;
+	display: inline-block;
+	flex: none;
+	inline-size: var(--switch-width);
+	padding: 0;
+	border: 0;
+	border-radius: $rounded-full;
+	background-color: $border-strong;
+	cursor: pointer;
+	transition:
+		background-color $speed-fast $ease,
+		box-shadow $speed-fast $ease;
+
+	&[data-checked] {
+		background-color: $selected;
+
+		@include on-colorset(dark) {
+			background-color: $action;
+		}
+	}
+
+	#{$thumb} {
+		position: absolute;
+		inset-block-start: spacing(xs);
+		inset-inline-start: spacing(xs);
+		inline-size: var(--switch-thumb-size);
+		block-size: var(--switch-thumb-size);
+		border-radius: 50%;
+		background-color: var(--background-white);
+		box-shadow: $shadow-small;
+		transition: translate $speed-fast $ease;
+
+		&[data-checked] {
+			translate: calc(var(--switch-width) - var(--switch-thumb-size) - 2 * #{spacing(xs)}) 0;
+		}
+	}
+}
+
+@mixin dot-grid($color, $size: 1rem) {
+	background-image: radial-gradient(circle, $color $line, transparent $line-strong);
+	background-size: $size $size;
+}
+
+@mixin focus-outline {
+	outline: $ring solid $focus;
+	outline-offset: $ring;
 }

@@ -1,0 +1,44 @@
+.own-badges {
+	display: contents;
+
+	.own-badges-year {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+
+		.own-badges-year-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: spacing(m);
+
+			.own-badges-year-hint {
+				color: $color-tertiary;
+				text-align: end;
+			}
+		}
+	}
+
+	.own-badges-next-column {
+		align-self: start;
+	}
+
+	.own-badges-next {
+		--card-content-flex: 1;
+		--card-content-gap: #{spacing(xs)};
+
+		.own-badges-next-label {
+			color: $tint-yellow-text;
+			@include type(caption);
+		}
+
+		.own-badges-next-when {
+			margin-block-end: spacing(m);
+			color: $color-secondary;
+		}
+
+		.button {
+			margin-block-start: auto;
+		}
+	}
+}

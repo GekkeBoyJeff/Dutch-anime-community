@@ -2,8 +2,4 @@
 	padding-block: spacing(m);
 	color: $color;
 	@include type(body);
-
-	& + & {
-		border-block-start: $line solid $border;
-	}
 }

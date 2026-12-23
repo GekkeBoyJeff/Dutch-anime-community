@@ -1,21 +1,43 @@
 .alert {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: flex-start;
 	gap: spacing(m);
 	padding-block: spacing(m);
 	padding-inline: spacing(l);
 	border-radius: $rounded-s;
-	@include type(small);
+
+	> .icon {
+		flex: none;
+		margin-block-start: spacing(xs);
+	}
 
 	.alert-body {
 		display: flex;
+		flex: 1 1 0;
 		flex-direction: column;
 		gap: spacing(xs);
-		min-inline-size: 0;
+		min-inline-size: min(12rem, 60%);
+		@include type(small);
 
-		.content {
-			font-weight: $weight-medium;
+		.alert-title {
+			font-weight: $weight-semibold;
 		}
+	}
+
+	> .button {
+		flex: none;
+		align-self: center;
+		color: $color;
+
+		&.is-outline {
+			background-color: $control;
+		}
+	}
+
+	&.is-neutral {
+		background-color: $card;
+		color: $color;
 	}
 
 	&.is-info {
@@ -23,13 +45,31 @@
 		color: $tint-blue-text;
 	}
 
+	&.is-open {
+		background-color: $tint-purple;
+		color: $tint-purple-text;
+	}
+
+	&.is-good {
+		background-color: $tint-green;
+		color: $tint-green-text;
+	}
+
 	&.is-warning {
-		background-color: $status-warning;
-		color: $status-warning-text;
+		background-color: $tint-yellow;
+		color: $tint-yellow-text;
+
+		> .icon {
+			color: $tint-yellow-text;
+		}
 	}
 
 	&.is-error {
-		background-color: $status-error;
-		color: $status-error-text;
+		background-color: $tint-red;
+		color: $tint-red-text;
+
+		> .icon {
+			color: $tint-red-text;
+		}
 	}
 }

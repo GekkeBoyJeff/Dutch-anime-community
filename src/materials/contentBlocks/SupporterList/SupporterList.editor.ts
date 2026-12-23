@@ -2,11 +2,11 @@
 // props a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its
 // fields change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const supporterListEditor: BlockEditor = {
 	label: 'Lijst van supporters',
-	group: 'Lijsten',
+	group: 'lists',
 	dataFrom: 'de leden',
 	startProps: {
 		label: 'Supporters',
@@ -24,12 +24,8 @@ export const supporterListEditor: BlockEditor = {
 				kind: 'shatei',
 				name: 'Shatei',
 			},
-			{
-				kind: 'helper',
-				name: 'Helpt mee',
-			},
 		],
-		note: 'Iedereen die gaf of meehielp, en zijn naam wilde laten zien. Je naam zet je zelf aan of uit, bij Jij › Supporter.',
+		note: 'Iedereen die gaf en zijn naam wilde laten zien. Je naam zet je zelf aan of uit, bij Jij › Supporter.',
 	},
 	sections: [
 		{

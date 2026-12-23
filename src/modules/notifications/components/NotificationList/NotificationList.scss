@@ -1,0 +1,20 @@
+.notification-list {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+
+	> .empty-state {
+		padding-block: spacing(2xl);
+	}
+
+	.notification-list-group {
+		display: flex;
+		flex-direction: column;
+
+		.notification-list-group-label {
+			margin-block: spacing(s) spacing(m);
+			color: $color-tertiary;
+			@include type(caption);
+		}
+	}
+}

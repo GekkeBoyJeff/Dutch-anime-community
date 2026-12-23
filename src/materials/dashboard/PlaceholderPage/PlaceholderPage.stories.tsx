@@ -1,4 +1,5 @@
-// Storybook stories for PlaceholderPage: a module's page that has no screen yet.
+// Storybook stories for PlaceholderPage: a module's page that has no screen yet ("Beheer › Koppelingen"), and Help,
+// which stands outside the modules.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -9,7 +10,9 @@ const meta: Meta<typeof PlaceholderPage> = {
 	component: PlaceholderPage,
 	parameters: {
 		layout: 'padded',
-		// PlaceholderPage reads the address with usePathname; this gives it one inside Storybook.
+		// PlaceholderPage reads the modules from the dashboard's layout and its place from the address (usePathname).
+		dashboard: true,
+		dashboardFrame: true,
 		nextjs: {
 			navigation: { pathname: '/dashboard/beheer/koppelingen/' },
 		},
@@ -25,32 +28,12 @@ export default meta;
 
 type Story = StoryObj<typeof PlaceholderPage>;
 
-export const Default: Story = {
-	args: {
-		module: {
-			label: 'Beheer',
-			icon: 'sliders',
-			url: '/dashboard/beheer/',
-			access: 'edit',
-			pages: [
-				{
-					label: 'Rollen',
-					url: '/dashboard/beheer/',
-				},
-				{
-					label: 'Interne rollen',
-					url: '/dashboard/beheer/interne-rollen/',
-				},
-				{
-					label: 'Logboek',
-					url: '/dashboard/beheer/logboek/',
-				},
-				{
-					label: 'Koppelingen',
-					url: '/dashboard/beheer/koppelingen/',
-					isMenuOnly: true,
-				},
-			],
+export const Default: Story = {};
+
+export const Help: Story = {
+	parameters: {
+		nextjs: {
+			navigation: { pathname: '/dashboard/help/' },
 		},
 	},
 };

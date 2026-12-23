@@ -1,15 +1,14 @@
-$user-chip-layouts: face, name, full;
+$user-chip-layouts: face, name;
 
 @mixin user-chip-layout($layout) {
 	@if $layout == face {
 		padding: spacing(xs);
 
 		.avatar {
-			--avatar-size: #{spacing(2xl)};
+			--avatar-size: 2rem;
 		}
 
-		.user-chip-text,
-		.user-chip-chevron {
+		.user-chip-text {
 			display: none;
 		}
 	} @else {
@@ -17,26 +16,18 @@ $user-chip-layouts: face, name, full;
 		padding-inline-end: spacing(l);
 
 		.avatar {
-			--avatar-size: #{spacing(2xl)};
+			--avatar-size: 2rem;
 		}
 
 		.user-chip-text {
 			display: flex;
 		}
 
-		.user-chip-chevron {
-			@if $layout == full {
-				display: inline-block;
-			} @else {
-				display: none;
-			}
-		}
-
 		@include bp(tablet) {
 			padding-inline-start: spacing(s);
 
 			.avatar {
-				--avatar-size: #{spacing(2xl) + spacing(s)};
+				--avatar-size: 2.5rem;
 			}
 		}
 	}
@@ -54,17 +45,10 @@ $user-chip-layouts: face, name, full;
 	font-weight: $weight-medium;
 	white-space: nowrap;
 
-	@include interactive {
-		box-shadow: $control-shadow-hover;
-
-		.user-chip-chevron {
-			color: $color;
+	&:is(a) {
+		@include interactive {
+			box-shadow: $control-shadow-hover;
 		}
-	}
-
-	&:not(:disabled):not([aria-disabled='true']):focus-visible {
-		outline: none;
-		box-shadow: $control-shadow-hover, $focus-ring;
 	}
 
 	.avatar {
@@ -88,14 +72,6 @@ $user-chip-layouts: face, name, full;
 			@include type(caption);
 			font-weight: $weight-regular;
 		}
-	}
-
-	.user-chip-chevron {
-		flex-shrink: 0;
-		margin-inline-start: auto;
-		color: $color-tertiary;
-		font-size: spacing(l);
-		transition: color $speed-fast $ease;
 	}
 
 	@each $layout in $user-chip-layouts {

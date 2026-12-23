@@ -1,0 +1,100 @@
+// The routes that may never break without anyone noticing: signing in and finishing your card, saving a page and publishing it, handing in a
+// claim and signing up for an event. Each starts as its own member, and looks at the end at what the database holds, not
+// only at what the screen says.
+
+import { expect, test } from 'playwright/test';
+
+import { queryDatabase } from './localSupabase';
+import { makeMeetup, makeMember, makePage, signIn } from './makeRows';
+
+test('a new member signs in, finishes their card and sees Start', async ({ page }) => {
+	const member = await makeMember('visitor');
+	const question = page.getByRole('heading', { level: 1 });
+
+	await signIn(page, member);
+	await expect(question).toContainText('Welkom bij DAC');
+	await page.getByRole('link', { name: 'Beginnen' }).click();
+	await page.getByLabel('Naam').fill('Nieuwe naam');
+	await page.getByRole('button', { name: 'Verder' }).click();
+	await page.getByText('Zwaait').click();
+	await page.getByRole('button', { name: 'Verder' }).click();
+	await page.getByRole('button', { name: 'Ik heb geen favoriet' }).click();
+	await page.getByRole('button', { name: 'Nee, liever niet' }).click();
+	await expect(question).toHaveText('Je kaart is af');
+	await page.getByRole('link', { name: 'Naar Start' }).click();
+	await expect(question).toContainText('Nieuwe');
+
+	expect(queryDatabase(`select display_name, card_photo, favourite_anime, answered_card_steps from public.members where id = ${member.id}`)).toEqual([
+		{
+			display_name: 'Nieuwe naam',
+			card_photo: 'amelia_waving',
+			favourite_anime: null,
+			answered_card_steps: '{name,photo,anime,notifications}',
+		},
+	]);
+});
+
+test('an editor changes a page, and finds the draft again', async ({ page }) => {
+	const editor = await makeMember('editor', { roles: ['editor'] });
+	const sitePage = makePage('Een pagina van de test');
+
+	await signIn(page, editor);
+	await page.goto(`/dashboard/inhoud/pagina/?id=${sitePage.id}`);
+
+	// The heading of the block comes first; its buttons have a field with the same name.
+	const title = page.getByRole('textbox', { name: 'Titel', exact: true }).first();
+
+	await title.fill('Een nieuwe titel.');
+	await expect(page.getByText(/Concept · opgeslagen/).filter({ visible: true })).toBeVisible();
+	await page.reload();
+	await expect(title).toHaveValue('Een nieuwe titel.');
+});
+
+test('the web developer publishes a page', async ({ page }) => {
+	const developer = await makeMember('developer', { roles: ['web_developer'] });
+	const sitePage = makePage('Een pagina om te publiceren');
+
+	await signIn(page, developer);
+	await page.goto(`/dashboard/inhoud/pagina/?id=${sitePage.id}`);
+	await page.getByRole('textbox', { name: 'Titel', exact: true }).first().fill('Dit staat live.');
+	await expect(page.getByText(/Concept · opgeslagen/).filter({ visible: true })).toBeVisible();
+	await page.getByRole('button', { name: 'Publiceren' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: /publiceren/i }).click();
+
+	await expect.poll(() => JSON.stringify(queryDatabase(`
+		select version.blocks from public.pages as page join public.page_versions as version on version.id = page.live_version_id
+		where page.id = ${sitePage.id}
+	`))).toContain('Dit staat live.');
+});
+
+test('a member hands in a claim', async ({ page }) => {
+	const member = await makeMember('claimer', { rank: 'stand_staff' });
+
+	await signIn(page, member);
+	await page.goto('/dashboard/jij/declaraties/nieuw/');
+	await page.locator('input[type="file"]').setInputFiles('e2e/receipt.pdf');
+	await page.getByLabel('Bedrag').fill('18,40');
+	await page.getByLabel('Wat', { exact: true }).fill('Treinkaartje');
+	await page.getByLabel('Datum op de bon').fill('2026-12-01');
+	await page.getByRole('button', { name: 'Indienen' }).click();
+
+	await expect.poll(() => queryDatabase(`select amount_cents, status from public.expense_claims where member_id = ${member.id}`)).toEqual([
+		{
+			amount_cents: 1840,
+			status: 'open',
+		},
+	]);
+});
+
+test('a member signs up for an event', async ({ page }) => {
+	const member = await makeMember('guest');
+	const meetup = makeMeetup('Meetup van de test');
+
+	await signIn(page, member);
+	await page.goto(`/dashboard/evenementen/evenement/?id=${meetup.id}`);
+	await page.getByRole('button', { name: 'Aanmelden' }).first().click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Aanmelden' }).click();
+
+	await expect.poll(() => queryDatabase(`select status from public.signups where event_id = ${meetup.id} and member_id = ${member.id}`))
+		.toEqual([{ status: 'signed_up' }]);
+});

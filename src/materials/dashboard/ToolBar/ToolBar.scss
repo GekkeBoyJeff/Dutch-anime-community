@@ -1,0 +1,127 @@
+.tool-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: spacing(m);
+
+	.button {
+		flex: none;
+
+		&.is-icon-only {
+			font-size: 1.25rem;
+		}
+
+		&:not(.is-icon-only) {
+			--button-padding-inline: #{spacing(l)};
+
+			padding-block: spacing(m);
+			@include type(small);
+			font-weight: $weight-medium;
+		}
+	}
+
+	> .tool-bar-action {
+		animation: tool-bar-action-enter $speed $ease backwards;
+	}
+
+	.tool-bar-start {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: spacing(m);
+		min-inline-size: 0;
+
+		.tool-bar-name {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			min-inline-size: 0;
+			@include type(body);
+			font-weight: $weight-medium;
+			white-space: nowrap;
+
+			.media {
+				flex: none;
+				inline-size: 1.625rem;
+
+				@include bp(tablet) {
+					inline-size: 1.875rem;
+				}
+			}
+
+			.tool-bar-title {
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+		}
+
+		.tool-bar-clock {
+			display: inline-flex;
+			flex: none;
+			align-items: center;
+			gap: spacing(s);
+			min-block-size: $tap-target;
+			padding-inline: spacing(m) spacing(l);
+			border-radius: $rounded-full;
+			background-color: $control;
+			box-shadow: $control-shadow;
+			@include type(body);
+			font-weight: $weight-semibold;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+
+			.tool-bar-clock-ring {
+				flex: none;
+				inline-size: 1.25rem;
+				block-size: 1.25rem;
+
+				.tool-bar-clock-track,
+				.tool-bar-clock-left {
+					fill: none;
+					stroke-width: 4;
+				}
+
+				.tool-bar-clock-track {
+					stroke: $border-strong;
+				}
+
+				.tool-bar-clock-left {
+					stroke: currentColor;
+					stroke-linecap: round;
+				}
+			}
+
+			&.is-waiting {
+				color: $color-tertiary;
+			}
+
+			&.is-ending {
+				color: $tint-red-text;
+			}
+		}
+	}
+
+	.tool-bar-tag {
+		display: flex;
+		flex-basis: 100%;
+		justify-content: center;
+		order: 1;
+
+		@include bp(desktop) {
+			flex-basis: auto;
+			order: 0;
+		}
+
+		> .interactive {
+			display: flex;
+			border-radius: $rounded-full;
+		}
+	}
+}
+
+@keyframes tool-bar-action-enter {
+	from {
+		opacity: 0;
+		scale: 0.8;
+	}
+}

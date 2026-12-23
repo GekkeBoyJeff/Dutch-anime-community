@@ -1,0 +1,13 @@
+.field-with-button {
+	position: relative;
+
+	.text-input {
+		padding-inline-end: 6.5rem;
+	}
+
+	> .button {
+		position: absolute;
+		inset-block: spacing(xs);
+		inset-inline-end: spacing(xs);
+	}
+}

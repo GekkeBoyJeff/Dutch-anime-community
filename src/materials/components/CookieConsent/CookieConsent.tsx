@@ -4,14 +4,12 @@
 // The choice is saved in the browser, so the bar stays away on later visits.
 
 // 'use client' makes this component also run in the browser: the saved choice lives in the browser's localStorage.
-import { Checkbox } from '@base-ui/react/checkbox';
 import { useState, useSyncExternalStore } from 'react';
 
-import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
-import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
 // One kind of cookie the visitor can switch on or off. Essential cookies are always on and need no entry.
 export type CookieConsentCategory = {
@@ -29,24 +27,23 @@ export type CookieConsentProps = {
 	// The kinds of cookie the visitor can switch on or off in the preferences panel. Without any, the
 	// bar only offers accept and reject. Defaults to none.
 	items?: CookieConsentCategory[];
-	// The localStorage key the choice is saved under. Defaults to 'cookie-consent'.
-	storageKey?: string;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
+
+// The localStorage key the visitor's choice is saved under.
+export const CONSENT_STORAGE_KEY = 'cookie-consent';
 
 // Which category ids the visitor allowed.
 type ConsentChoices = Record<string, boolean>;
 
 // Reads and writes the saved choice in localStorage, and tells React when it changes (also from another
 // tab), so the bar can hide itself as soon as a choice is made.
-const makeConsentStore = (storageKey: string) => {
+const makeConsentStore = () => {
 	const listeners = new Set<() => void>();
 	const notify = () => listeners.forEach((listener) => listener());
 
 	const subscribe = (listener: () => void) => {
 		const handleStorage = (event: StorageEvent) => {
-			if (event.key === storageKey) {
+			if (event.key === CONSENT_STORAGE_KEY) {
 				notify();
 			}
 		};
@@ -63,7 +60,7 @@ const makeConsentStore = (storageKey: string) => {
 	// localStorage throws in some private windows; then the visitor simply has not chosen yet.
 	const read = (): string | null => {
 		try {
-			return window.localStorage.getItem(storageKey);
+			return window.localStorage.getItem(CONSENT_STORAGE_KEY);
 		} catch {
 			return null;
 		}
@@ -71,7 +68,7 @@ const makeConsentStore = (storageKey: string) => {
 
 	const write = (choices: ConsentChoices) => {
 		try {
-			window.localStorage.setItem(storageKey, JSON.stringify(choices));
+			window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(choices));
 		} catch {}
 		notify();
 	};
@@ -83,14 +80,10 @@ const makeConsentStore = (storageKey: string) => {
 // page over (hydrates) without a mismatch, and hides the bar once it has read the choice.
 const readOnServer = () => null;
 
-const CookieConsent = ({
-	items = [],
-	storageKey = 'cookie-consent',
-	className,
-}: CookieConsentProps) => {
+const CookieConsent = ({ items = [] }: CookieConsentProps) => {
 	// useSyncExternalStore reads a value that lives outside React (here localStorage) and renders again whenever the
 	// store says it changed. useState with a function makes the store once, on the first render.
-	const [store] = useState(() => makeConsentStore(storageKey));
+	const [store] = useState(makeConsentStore);
 	const savedChoice = useSyncExternalStore(store.subscribe, store.read, readOnServer);
 
 	const buildAllChoices = (isOn: boolean): ConsentChoices =>
@@ -114,10 +107,10 @@ const CookieConsent = ({
 	const handleSaveSelection = () => decide(selection);
 	const handleOpenPreferences = () => setIsPreferencesOpen(true);
 
-	const toggleCategory = (id: string) => {
+	const toggleCategory = (id: string, isChecked: boolean) => {
 		setSelection((current) => ({
 			...current,
-			[id]: !current[id],
+			[id]: isChecked,
 		}));
 	};
 
@@ -131,7 +124,7 @@ const CookieConsent = ({
 			role="dialog"
 			aria-modal="false"
 			aria-label="We gebruiken cookies"
-			className={classNames('cookie-consent', isPreferencesOpen && 'has-preferences', className)}
+			className="cookie-consent"
 		>
 			<div className="cookie-consent-panel" data-colorset="white">
 				<div className="cookie-consent-body">
@@ -149,51 +142,22 @@ const CookieConsent = ({
 
 				{isPicking && (
 					<ul className="cookie-consent-categories">
-						<li className="cookie-consent-category is-locked">
-							<span className="cookie-consent-category-control">
-								<Checkbox.Root
-									className="cookie-consent-control"
-									checked
-									disabled
-									aria-label="Noodzakelijke cookies (staan altijd aan)"
-								>
-									<Checkbox.Indicator className="cookie-consent-indicator">
-										<Icon name="check" />
-									</Checkbox.Indicator>
-								</Checkbox.Root>
-								<Content
-									element="span"
-									value="Noodzakelijk"
-								/>
-							</span>
-							<Content
-								element="span"
-								value="Nodig om de site te laten werken; staat altijd aan."
+						<li>
+							<Checkbox
+								label="Noodzakelijk"
+								description="Nodig om de site te laten werken; staat altijd aan."
+								checked
+								isLocked
 							/>
 						</li>
 						{items.map((category) => (
-							<li className="cookie-consent-category" key={category.id}>
-								<label className="cookie-consent-category-control">
-									<Checkbox.Root
-										className="cookie-consent-control"
-										checked={selection[category.id] ?? false}
-										onCheckedChange={() => toggleCategory(category.id)}
-									>
-										<Checkbox.Indicator className="cookie-consent-indicator">
-											<Icon name="check" />
-										</Checkbox.Indicator>
-									</Checkbox.Root>
-									<Content
-										element="span"
-										value={category.label}
-									/>
-								</label>
-								{category.text && (
-									<Content
-										element="span"
-										value={category.text}
-									/>
-								)}
+							<li key={category.id}>
+								<Checkbox
+									label={category.label}
+									description={category.text}
+									checked={selection[category.id] ?? false}
+									onCheckedChange={(isChecked) => toggleCategory(category.id, isChecked)}
+								/>
 							</li>
 						))}
 					</ul>

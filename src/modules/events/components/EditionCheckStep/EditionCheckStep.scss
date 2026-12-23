@@ -1,0 +1,21 @@
+.edition-check-step {
+	.edition-check-step-parts {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+
+		.edition-check-step-part {
+			.edition-check-step-problem {
+				color: $tint-red-text;
+			}
+
+			&.is-missing {
+				--card-fill: #{$tint-red};
+
+				.button {
+					color: $tint-red-text;
+				}
+			}
+		}
+	}
+}

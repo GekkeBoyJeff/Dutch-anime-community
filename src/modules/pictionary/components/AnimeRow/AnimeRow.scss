@@ -1,0 +1,77 @@
+.anime-row {
+	> .interactive {
+		display: grid;
+		grid-template-areas:
+			'cover text icon'
+			'cover tags icon';
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: spacing(xs) spacing(l);
+		inline-size: 100%;
+		padding: spacing(s) spacing(l) spacing(s) spacing(s);
+		border-radius: $rounded-m;
+		color: $color;
+		text-align: start;
+
+		@include bp(tablet) {
+			grid-template-areas: 'cover text tags icon';
+			grid-template-columns: auto minmax(0, 1fr) auto auto;
+		}
+
+		@include interactive {
+			background-color: $hover;
+		}
+
+		> .media,
+		> .photo-placeholder {
+			--media-radius: #{$rounded-s};
+
+			grid-area: cover;
+			inline-size: 2.5rem;
+		}
+
+		.anime-row-text {
+			display: flex;
+			grid-area: text;
+			flex-direction: column;
+			gap: spacing(xs);
+
+			.anime-row-facts {
+				color: $color-secondary;
+			}
+		}
+
+		.anime-row-tags {
+			display: flex;
+			grid-area: tags;
+			flex-wrap: wrap;
+			gap: spacing(s);
+		}
+
+		> .icon,
+		> .shortcut {
+			grid-area: icon;
+		}
+
+		> .icon {
+			color: $color-tertiary;
+		}
+
+		&:disabled,
+		&[aria-disabled='true'] {
+			> .icon {
+				display: none;
+			}
+		}
+	}
+
+	&.is-enter-target {
+		> .interactive {
+			background-color: $tint-yellow;
+
+			@include interactive {
+				background-color: $tint-yellow;
+			}
+		}
+	}
+}

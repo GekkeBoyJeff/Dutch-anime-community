@@ -23,12 +23,11 @@ import { breakpoints } from '@/design-system/breakpoints.mjs';
 import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses, getBreakpointValues } from '@/lib/responsive';
 import type { Breakpoint, Responsive } from '@/lib/responsive';
-import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 
 // The shape of a frame, as width by height: '16by9' is 16 wide and 9 high. Each has a class in Media.scss
 // ($media-ratios in _tokens.scss).
-export type MediaRatio = '1by1' | '4by3' | '3by4' | '4by5' | '16by10' | '16by9' | '16by7' | '9by4' | '3by1';
+export type MediaRatio = '1by1' | '4by3' | '3by4' | '2by3' | '4by5' | '16by10' | '16by9' | '16by7' | '9by4' | '3by1';
 
 // The largest width a picture takes on the screen, in CSS pixels: one number, or one per screen width from the phone
 // up, such as { default: 360, tablet: 720, desktop: 1080 }.
@@ -72,6 +71,9 @@ export type MediaProps = {
 	// Loads at once and ahead of other pictures, instead of when scrolled into view; only for the first picture on a
 	// page. Defaults to false.
 	isEager?: boolean;
+	// Loads with the page and draws in the same frame as it, without fading in: for a small picture that is usually in
+	// the browser's cache already, such as a face, so it never blinks when you go to another page. Defaults to false.
+	isInstant?: boolean;
 	// Extra classes on the figure, for the consumer's own placement. Defaults to none.
 	className?: string;
 };
@@ -80,12 +82,12 @@ const DEFAULT_RATIO: MediaRatio = '16by10';
 const DEFAULT_CROP = '50% 0%';
 // Most photos are landscape, 3 by 2. In a frame narrower than that (a square, a portrait card) the browser scales such
 // a photo up until it is as high as the frame, so it needs a file wider than the frame.
-const IMAGE_SHAPE = 3 / 2;
+export const IMAGE_SHAPE = 3 / 2;
 
 // Whether the picture exists in the widths of imageWidths.mjs: an image of the site itself or in a public bucket of our
 // Supabase project. An SVG is sharp at any size, a GIF may move, and a picture from elsewhere (a Discord avatar) has
 // no widths: those are shown as they are.
-const hasImageWidths = (src: string): boolean => {
+export const hasImageWidths = (src: string): boolean => {
 	if (/\.(svg|gif)$/i.test(src)) {
 		return false;
 	}
@@ -105,18 +107,23 @@ const getRatioValue = (ratio: MediaRatio): number => {
 	return width / height;
 };
 
+// The width a picture takes on a phone: the one number, or the phone's width of a size per screen width.
+const getPhoneSize = (size: MediaSize): number => (typeof size === 'number' ? size : size.default);
+
 // The picture's `sizes`: per screen width, how wide a file the browser should take, never wider than the screen minus
 // the page's margins (2rem). The widest screen comes first, because the browser takes the first condition that holds:
-// '(min-width: 80rem) min(1248px, 100vw - 2rem), (min-width: 48rem) min(1168px, …), min(704px, 100vw - 2rem)'.
+// '(min-width: 80rem) min(1248px, calc(100vw - 2rem)), (min-width: 48rem) min(1168px, …), min(704px, …)'.
+// The screen's width sits inside calc(): next/image reads a bare '100vw' in `sizes` as a picture across the whole
+// screen and then leaves every width under 384 out of the srcset, so a face of 72 pixels would load a file of 384.
 const buildSizes = (size: MediaSize, ratio: Responsive<MediaRatio>, isFramed: boolean): string => {
-	const sizes = getBreakpointValues(size, typeof size === 'number' ? size : size.default);
+	const sizes = getBreakpointValues(size, getPhoneSize(size));
 	const ratios = getBreakpointValues(ratio, DEFAULT_RATIO);
 
 	const buildFileWidth = (breakpoint: Breakpoint): string => {
 		const scale = isFramed ? Math.max(1, IMAGE_SHAPE / getRatioValue(ratios[breakpoint])) : 1;
 		const width = Math.round(sizes[breakpoint] * scale);
 
-		return scale === 1 ? `min(${width}px, 100vw - 2rem)` : `min(${width}px, (100vw - 2rem) * ${scale.toFixed(2)})`;
+		return scale === 1 ? `min(${width}px, calc(100vw - 2rem))` : `min(${width}px, calc((100vw - 2rem) * ${scale.toFixed(2)}))`;
 	};
 
 	return [
@@ -124,6 +131,24 @@ const buildSizes = (size: MediaSize, ratio: Responsive<MediaRatio>, isFramed: bo
 		`(min-width: ${breakpoints.tablet}) ${buildFileWidth('tablet')}`,
 		buildFileWidth('default'),
 	].join(', ');
+};
+
+// A picture fades in once it has loaded (Media.scss reads data-loading). One that is complete when it mounts, from the
+// browser's cache or loaded before the page woke up in the browser, gets no load event any more, so it shows at once;
+// before the page wakes up nothing is hidden, so a picture never waits for the JavaScript. The attribute is set on the
+// element itself, outside React, so a render never brings it back.
+const fadeInWhenLoaded = (image: HTMLImageElement | null) => {
+	if (!image || image.complete) {
+		return;
+	}
+
+	image.dataset.loading = '';
+	const show = () => {
+		delete image.dataset.loading;
+	};
+
+	image.addEventListener('load', show, { once: true });
+	image.addEventListener('error', show, { once: true });
 };
 
 // Until the play button is pressed only the poster loads, so no video file is downloaded before someone asks for it.
@@ -140,6 +165,7 @@ const Media = ({
 	autoplay = false,
 	caption,
 	isEager = false,
+	isInstant = false,
 	className,
 }: MediaProps) => {
 	const [isPlaying, setIsPlaying] = useState(false);
@@ -155,7 +181,9 @@ const Media = ({
 	}
 
 	const isPlain = variant === 'plain' && type === 'image';
-	const loading = isEager ? 'eager' : 'lazy';
+	const loading = isEager || isInstant ? 'eager' : 'lazy';
+	const decoding = isInstant ? 'sync' : undefined;
+	const imageRef = isInstant ? undefined : fadeInWhenLoaded;
 	// The first picture on a page is usually the largest thing a visitor sees first. Without a hint the browser fetches
 	// it at low priority until it has laid out the page; 'high' fetches it before the other pictures.
 	const fetchPriority = isEager ? 'high' : undefined;
@@ -174,7 +202,7 @@ const Media = ({
 	// that space on the page before the file arrives. A plain picture without a size (a receipt, a photo whose shape
 	// nobody knows) has no width and height to give, so it is a bare <img> at its own size.
 	if (isPlain) {
-		const width = size ? getBreakpointValues(size, typeof size === 'number' ? size : size.default).default : 0;
+		const width = size ? getPhoneSize(size) : 0;
 		const height = Math.round(width / getRatioValue(getBreakpointValues(ratio, DEFAULT_RATIO).default));
 
 		return (
@@ -189,7 +217,9 @@ const Media = ({
 						sizes={buildSizes(size, ratio, false)}
 						unoptimized={!hasImageWidths(src)}
 						loading={loading}
+						decoding={decoding}
 						fetchPriority={fetchPriority}
+						ref={imageRef}
 					/>
 				) : (
 					// eslint-disable-next-line @next/next/no-img-element -- no width and height for next/image, see above.
@@ -198,7 +228,9 @@ const Media = ({
 						alt={alt}
 						className="media-asset"
 						loading={loading}
+						decoding={decoding}
 						fetchPriority={fetchPriority}
+						ref={imageRef}
 					/>
 				)}
 				{caption && (
@@ -221,7 +253,9 @@ const Media = ({
 						unoptimized={!framedSizes || !hasImageWidths(src)}
 						style={cropStyle}
 						loading={loading}
+						decoding={decoding}
 						fetchPriority={fetchPriority}
+						ref={imageRef}
 					/>
 				)}
 
@@ -236,14 +270,15 @@ const Media = ({
 							unoptimized={!framedSizes || !hasImageWidths(poster)}
 							style={cropStyle}
 							loading={loading}
+							decoding={decoding}
 							fetchPriority={fetchPriority}
+							ref={imageRef}
 						/>
 						<Interactive
-							ariaLabel="Video afspelen"
+							icon="play"
+							value="Video afspelen"
 							onClick={handlePlay}
-						>
-							<Icon name="play" />
-						</Interactive>
+						/>
 					</>
 				)}
 

@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 
-import { loadPage, loadPageFrame, loadPagePaths } from '../loadPage';
-import PageBlocks from '../PageBlocks';
-import SiteFrame from '../SiteFrame';
+import { buildShareMetadata } from '@/lib/buildShareMetadata';
+import { SITE_NAME } from '@/lib/buildSiteUrl';
+import { buildGraph, buildOrganization, buildWebSite } from '@/lib/buildStructuredData';
+import JsonLd from '@/materials/basics/JsonLd/JsonLd';
+import PageBlocks from '@/materials/contentBlocks/PageBlocks/PageBlocks';
+import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
+import { loadPage, loadPageFrame, loadPagePaths } from '@/modules/content/data/livePage';
 
 // Every page of the site made in the page editor ("Inhoud › Pagina's"), at its own address: /, /agenda,
-// /over-dac/geschiedenis. Its blocks, title and description come from Supabase (loadPage.ts), and so do its menu bar
+// /over-dac/geschiedenis. Its blocks, title and description come from Supabase (livePage.ts), and so do its menu bar
 // and footer (its own, or Home's), so a new page needs no code. [[...slug]] is an optional catch-all: it takes every
 // address, / included, except where a folder of its own wins (login, voorbeeld, events/<slug>, nieuws/<slug>); the
 // database keeps pages off those addresses.
@@ -32,25 +36,25 @@ export const generateStaticParams = async () => {
 	}));
 };
 
-// The <title> and the description for Google, from the page's settings. Home is called after the site alone; every
-// other page fills in the title template of the root layout ("Agenda · Dutch Anime Community").
+// The <title> and the description for Google, from the page's settings, and its canonical address and link preview:
+// its share card. Home is called after the site alone; every other page fills in the root layout's title template
+// ("Agenda · Dutch Anime Community"). A page without a description of its own keeps the root layout's, the site's.
 export const generateMetadata = async ({ params }: SitePageProps): Promise<Metadata> => {
 	const { slug } = await params;
 	const path = getPath(slug);
 	const { settings } = await loadPage(path);
-
-	if (path === '/') {
-		return {
-			title: {
-				absolute: 'Dutch Anime Community',
-			},
-			description: settings.description,
-		};
-	}
+	const isHome = path === '/';
+	const title = isHome ? SITE_NAME : settings.title;
+	const description = settings.description || undefined;
 
 	return {
-		title: settings.title,
-		description: settings.description,
+		title: isHome ? { absolute: title } : title,
+		description,
+		...buildShareMetadata({
+			path,
+			title,
+			description,
+		}),
 	};
 };
 
@@ -61,12 +65,17 @@ const SitePage = async ({ params }: SitePageProps) => {
 		loadPage(path),
 		loadPageFrame(path),
 	]);
+	// Home says what the site and DAC are, for search engines; the footer's social links are DAC's profiles elsewhere.
+	const homeStructuredData = path === '/'
+		? buildGraph([buildOrganization((frame.footer.socials ?? []).map((social) => social.url)), buildWebSite()])
+		: undefined;
 
 	return (
 		<SiteFrame
 			navigation={frame.navigation}
 			footer={frame.footer}
 		>
+			{homeStructuredData && <JsonLd data={homeStructuredData} />}
 			<PageBlocks items={blocks} />
 		</SiteFrame>
 	);

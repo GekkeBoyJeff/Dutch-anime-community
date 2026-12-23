@@ -1,3 +1,5 @@
+// Storybook stories for Navigation: the site's top bar with all its pages, two of them opening a menu.
+
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Navigation from './Navigation';
@@ -9,7 +11,7 @@ const meta: Meta<typeof Navigation> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'The site\'s top bar above the page: the logo and name, the pages in a white pill (Community and Over DAC open a menu), and Inloggen, Steun DAC and Word lid. On a phone and a tablet a round button with a hamburger opens the same pages in the white panel, with a line under each name; Community and Over DAC open in place on a phone and in a second column on a tablet. All pages and links come in as props.',
+				component: 'The site\'s top bar above the page: the logo and name, the pages in a white pill (Community and Over DAC open a menu), and Inloggen (Dashboard for whoever is signed in, a moment after the page has drawn), Steun DAC and Word lid. On a phone and a tablet a round button with a hamburger opens the same pages in the white panel, with a line under each name; Community and Over DAC open in place on a phone and in a second column on a tablet. All pages and links come in as props.',
 			},
 		},
 		nextjs: {
@@ -23,14 +25,19 @@ const meta: Meta<typeof Navigation> = {
 		},
 		items: [
 			{
-				value: 'Agenda',
-				text: 'Meetups, online avonden en de cons',
-				url: '/agenda',
+				value: 'Home',
+				text: 'De voorpagina van DAC',
+				url: '/',
 			},
 			{
 				value: 'Nieuws',
 				text: 'Wat er speelt bij DAC',
 				url: '/nieuws',
+			},
+			{
+				value: 'Agenda',
+				text: 'Meetups, online avonden en de cons',
+				url: '/agenda',
 			},
 			{
 				value: 'Community',
@@ -65,11 +72,6 @@ const meta: Meta<typeof Navigation> = {
 						},
 					},
 				},
-			},
-			{
-				value: 'Op de con',
-				text: 'Waar we staan en wat je bij de stand doet',
-				url: '/op-de-con',
 			},
 			{
 				value: 'Amelia',
@@ -133,6 +135,10 @@ const meta: Meta<typeof Navigation> = {
 		login: {
 			value: 'Inloggen',
 			url: '/login',
+		},
+		dashboard: {
+			value: 'Dashboard',
+			url: '/dashboard/',
 		},
 		support: {
 			value: 'Steun DAC',

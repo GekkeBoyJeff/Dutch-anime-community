@@ -3,46 +3,34 @@
 }
 
 .video-lightbox {
-	--video-lightbox-width: 64rem;
-	--video-lightbox-portrait-height: 80vh;
-
 	position: fixed;
 	inset: 0;
 	z-index: $z-modal;
 	display: grid;
 	place-items: center;
 	padding: spacing(l);
+	@include popup-enter-exit(0.96);
 
 	.video-lightbox-frame {
 		position: relative;
 		inline-size: 100%;
-		max-inline-size: var(--video-lightbox-width);
+		max-inline-size: 64rem;
 		aspect-ratio: 16 / 9;
 		overflow: hidden;
 		border-radius: $rounded-m;
 		background-color: var(--color-on-light);
-		background-size: cover;
-		background-position: center;
 		box-shadow: $shadow-medium;
-		transition:
-			opacity $speed $ease,
-			transform $speed $ease;
 
 		.media {
-			block-size: 100%;
+			position: relative;
 			inline-size: 100%;
-			gap: 0;
 			--media-radius: 0;
 			--media-block-size: 100%;
 		}
-	}
 
-	&.is-portrait {
-		.video-lightbox-frame {
-			aspect-ratio: 9 / 16;
-			inline-size: auto;
-			block-size: var(--video-lightbox-portrait-height);
-			max-block-size: calc(100vh - #{spacing(l)} * 2);
+		.video-lightbox-poster {
+			position: absolute;
+			inset: 0;
 		}
 	}
 
@@ -50,10 +38,7 @@
 		position: absolute;
 		inset-block-start: spacing(m);
 		inset-inline-end: spacing(m);
-		z-index: 1;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
+		z-index: $z-base;
 		inline-size: 2.5rem;
 		block-size: 2.5rem;
 		border-radius: $rounded-full;
@@ -61,23 +46,5 @@
 		line-height: 1;
 		color: var(--background-white);
 		background-color: $overlay;
-		cursor: pointer;
-
-		@include interactive {
-			background-color: $overlay;
-		}
-
-		&:focus-visible {
-			outline: 0.125rem solid var(--background-white);
-			outline-offset: 0.125rem;
-		}
-	}
-
-	&[data-starting-style],
-	&[data-ending-style] {
-		.video-lightbox-frame {
-			opacity: 0;
-			transform: scale(0.96);
-		}
 	}
 }

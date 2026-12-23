@@ -20,6 +20,11 @@
 			inline-size: 100%;
 			block-size: 100%;
 			object-position: var(--media-crop);
+			transition: opacity $speed-fast $ease;
+
+			&[data-loading] {
+				opacity: 0;
+			}
 
 			@include bp(tablet) {
 				object-position: var(--media-crop-tablet);
@@ -34,17 +39,14 @@
 			position: absolute;
 			inset-block-start: 50%;
 			inset-inline-start: 50%;
-			display: flex;
-			align-items: center;
-			justify-content: center;
 			padding: spacing(xl);
 			border-radius: 50%;
 			background-color: $glass;
-			color: $on-glass;
-			font-size: spacing(l);
+			color: var(--color-on-light);
+			font-size: 1rem;
 			backdrop-filter: blur($glass-blur);
 			transform: translate(-50%, -50%);
-			transition: background-color $speed-fast $ease, box-shadow $speed-fast $ease;
+			transition: background-color $speed-fast $ease;
 
 			.icon {
 				fill: currentColor;
@@ -53,11 +55,6 @@
 
 			@include interactive {
 				background-color: $glass-hover;
-			}
-
-			&:focus-visible {
-				outline: none;
-				box-shadow: 0 0 0 $ring $on-photo, 0 0 0 $ring * 2 $on-glass;
 			}
 		}
 	}
@@ -75,6 +72,11 @@
 			block-size: 100%;
 			border-radius: var(--media-radius, 0);
 			background-color: var(--media-background, transparent);
+			transition: opacity $speed-fast $ease;
+
+			&[data-loading] {
+				opacity: 0;
+			}
 		}
 	}
 

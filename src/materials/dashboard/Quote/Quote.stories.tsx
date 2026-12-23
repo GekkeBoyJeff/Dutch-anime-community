@@ -1,4 +1,4 @@
-// Storybook stories for Quote: someone's own words.
+// Storybook stories for Quote: why a staff member asks to be taken out of the roster, in their own words (Default).
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -11,7 +11,7 @@ const meta: Meta<typeof Quote> = {
 		layout: 'padded',
 		docs: {
 			description: {
-				component: 'Someone’s own words, such as an answer to a survey. Quotes in a row are kept apart by a line.',
+				component: 'Someone’s own words between quotation marks, such as why a staff member asks to be taken out of the roster.',
 			},
 		},
 	},

@@ -26,6 +26,8 @@ import Select from '@/materials/forms/Select/Select';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import { submitFormMessage } from '@/modules/messages/data/contactForm';
+import { isOwnFormField } from '@/modules/messages/lib/contactFormFields';
 import type { Database } from '@/types/database.types';
 
 // One field of the contact form.
@@ -38,8 +40,8 @@ export type ContactFormField = {
 	label: string;
 	// The grey text in an empty field: 'Je naam'.
 	placeholder?: string;
-	// For a choice: the options.
-	options?: SelectOption[];
+	// For a choice: the choices to pick from.
+	items?: SelectOption[];
 	// For a choice: the option chosen at the start.
 	defaultValue?: string;
 	// The form cannot be sent while this field is empty. Defaults to false.
@@ -52,11 +54,15 @@ export type ContactFormField = {
 	isWide?: boolean;
 };
 
-// What the form holds: its fields as data, the line about your data, and the button. The form sends itself to the
-// Oyabun under Berichten, so its fields must include `name`, `email`, `topic` (a choice whose values are the topics:
-// 'contact', 'cons', 'partners', 'pers', 'help_mee'), `subject` (a line of text, the title of the message in Berichten)
-// and `message`. Any other field (such as Discord) goes along under its label and shows in Berichten as a row of its own.
+// What the form holds: its name for Berichten, its fields as data, the line about your data, and the button. The form
+// sends itself to the Oyabun under Berichten, so its fields must include `name`, `email`, `topic` (a choice whose
+// values are the topics: 'contact', 'cons', 'partners', 'pers', 'help_mee'), `subject` (a line of text, the title of
+// the message in Berichten) and `message`, and may include `discord_handle` (the sender's Discord name, which Berichten
+// shows with the form). Any other field goes along under its label and shows in Berichten as a row of its own.
 export type ContactFormContent = {
+	// Its name in "Berichten › Formulieren" ("Help mee"), which a message takes along so the form is known again on
+	// another page; the visitor does not see it. Defaults to none: a message then keeps no form name.
+	name?: string;
 	// The fields, in order.
 	fields: ContactFormField[];
 	// The line under the fields, about what happens with your data. May contain a link: 'Meer in de
@@ -70,7 +76,7 @@ export type ContactFormContent = {
 export type ContactFormContact = {
 	// What it is for: 'Pers en media'.
 	label: string;
-	// How: 'Open een ticket in #help', 'contact@dutchanimecommunity.nl'.
+	// How: 'Maak een ticket in #contact-staff', 'contact@dutchanimecommunity.nl'.
 	value: string;
 	// Where that leads: a Discord channel, or 'mailto:…'.
 	url?: string;
@@ -79,12 +85,13 @@ export type ContactFormContact = {
 };
 
 export type ContactFormProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The head (see SectionHeadProps): the word from the menu that leads to this page ('Contact'), one sentence with a
 	// full stop ('Stuur ons een bericht.') and an intro under it.
 	heading: SectionHeadProps;
-	// The form: its fields, the line about your data and the text on the button (see ContactFormContent).
+	// The form: its name for Berichten, its fields, the line about your data and the text on the button (see
+	// ContactFormContent).
 	form: ContactFormContent;
 	// The other ways to reach DAC, beside the form. Defaults to none.
 	items?: ContactFormContact[];
@@ -113,8 +120,10 @@ type FormState = 'idle' | 'sending' | 'sent' | 'failed' | 'limited';
 // The code submit_form_message() refuses with when someone sent too many forms within the hour (HTTP 429).
 const TOO_MANY_FORMS = 'PT429';
 
-// The fields submit_form_message() takes on their own; every other field is sent in its list of extra fields.
-const OWN_FIELDS = ['name', 'email', 'topic', 'subject', 'message'];
+// The Discord name, checked in the browser before sending, so a visitor who types their display name hears why
+// instead of the whole form being refused: submit_form_message() takes 2 to 32 letters, digits, "_" and ".", with or
+// without "@" in front. Capitals are allowed here, because the database writes the name in lower case.
+const DISCORD_NAME_PATTERN = '@?[A-Za-z0-9_.]{2,32}';
 
 // The extra fields that were filled in, as the label and value pairs submit_form_message() stores, in the order of the
 // form. An empty field is left out, so Berichten only shows what someone wrote.
@@ -124,7 +133,7 @@ const listExtraFields = (fields: ContactFormField[], values: FormValues): { labe
 	for (const field of fields) {
 		const value = String(values[field.name] ?? '').trim();
 
-		if (!OWN_FIELDS.includes(field.name) && value) {
+		if (!isOwnFormField(field.name) && value) {
 			extra.push({
 				label: field.label,
 				value,
@@ -142,15 +151,17 @@ const ContactFormInput = ({
 }: ContactFormInputProps) => {
 	// For a choice: the chosen option, starting from the one the editor set.
 	const [chosen, setChosen] = useState(field.defaultValue ?? null);
+	const isDiscordName = field.name === 'discord_handle';
 
 	return (
 		<Field
 			label={field.label}
 			name={field.name}
+			error={isDiscordName ? 'Je gebruikersnaam op Discord: alleen letters, cijfers, _ en .' : undefined}
 		>
 			{field.kind === 'select' && (
 				<Select
-					options={field.options}
+					items={field.items}
 					value={chosen}
 					onValueChange={setChosen}
 					placeholder={field.placeholder}
@@ -174,6 +185,7 @@ const ContactFormInput = ({
 					placeholder={field.placeholder}
 					required={field.required}
 					maxLength={field.maxLength}
+					pattern={isDiscordName ? DISCORD_NAME_PATTERN : undefined}
 				/>
 			)}
 		</Field>
@@ -225,26 +237,21 @@ const ContactForm = ({
 	// The honeypot: a field people never see or reach, which a bot that fills in every field fills too.
 	const trapRef = useRef<HTMLInputElement>(null);
 
-	// The form goes through submit_form_message(), the only way into the database for a visitor without an account; it
-	// checks the lengths and the topic itself. The publishable key may be in the browser, because Row Level Security
-	// keeps every form unreadable for anyone but the Oyabun.
 	const handleSubmit = async (values: FormValues) => {
 		setState('sending');
 
 		try {
-			// Imported when someone sends, not at the top of the file: every page of the site is one route, and Next.js
-			// gives all its client components one set of scripts, so a static import would make every page load the whole
-			// Supabase client before it is ready.
-			const { getSupabase } = await import('@/lib/supabase');
-			const { error } = await getSupabase().rpc('submit_form_message', {
+			const { error } = await submitFormMessage({
 				topic: String(values.topic ?? 'contact') as MessageTopic,
 				name: String(values.name ?? ''),
 				email: String(values.email ?? ''),
+				discord_handle: String(values.discord_handle ?? ''),
 				subject: String(values.subject ?? ''),
 				message: String(values.message ?? ''),
 				page: window.location.pathname,
 				fields: listExtraFields(form.fields, values),
 				website: trapRef.current?.value ?? '',
+				form_name: form.name,
 			});
 
 			if (error?.code === TOO_MANY_FORMS) {
@@ -351,7 +358,7 @@ const ContactForm = ({
 									value={form.submit}
 									type="submit"
 									icon="arrow-right"
-									disabled={state === 'sending'}
+									isPending={state === 'sending'}
 								/>
 							</Form>
 						)}

@@ -4,8 +4,12 @@
 
 import type { ComponentType } from 'react';
 
-import type { BlockEditor } from '@/lib/blockEditor';
-import type { BlockLoader } from '@/lib/pageVersion';
+import { loadAllPosts, loadPastEventCards, loadPostGrid } from '@/modules/content/data/postBlocks';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
+import type { BlockLoader } from '@/modules/content/lib/pageVersion';
+import { loadEvent, loadEventGrid, loadEventList, loadEventTimeline, loadWeeklyEventTabs } from '@/modules/events/data/eventBlocks';
+import { loadTeam } from '@/modules/members/data/team';
+import { loadSupporters } from '@/modules/money/data/supporters';
 
 import CardGrid from './CardGrid/CardGrid';
 import { cardGridEditor } from './CardGrid/CardGrid.editor';
@@ -19,16 +23,12 @@ import DownloadRows from './DownloadRows/DownloadRows';
 import { downloadRowsEditor } from './DownloadRows/DownloadRows.editor';
 import EventDetail from './EventDetail/EventDetail';
 import { eventDetailEditor } from './EventDetail/EventDetail.editor';
-import { loadEvent } from './EventDetail/loadEvent';
 import EventGrid from './EventGrid/EventGrid';
 import { eventGridEditor } from './EventGrid/EventGrid.editor';
-import { loadEventGrid } from './EventGrid/loadEventGrid';
 import EventListBlock from './EventListBlock/EventListBlock';
 import { eventListBlockEditor } from './EventListBlock/EventListBlock.editor';
-import { loadEventList } from './EventListBlock/loadEventList';
 import EventTimeline from './EventTimeline/EventTimeline';
 import { eventTimelineEditor } from './EventTimeline/EventTimeline.editor';
-import { loadEventTimeline } from './EventTimeline/loadEventTimeline';
 import FaqList from './FaqList/FaqList';
 import { faqListEditor } from './FaqList/FaqList.editor';
 import Gallery from './Gallery/Gallery';
@@ -49,14 +49,14 @@ import PageHeader from './PageHeader/PageHeader';
 import { pageHeaderEditor } from './PageHeader/PageHeader.editor';
 import PhotoCardGrid from './PhotoCardGrid/PhotoCardGrid';
 import { photoCardGridEditor } from './PhotoCardGrid/PhotoCardGrid.editor';
+import PhotoMosaic from './PhotoMosaic/PhotoMosaic';
+import { photoMosaicEditor } from './PhotoMosaic/PhotoMosaic.editor';
 import PhotoTimeline from './PhotoTimeline/PhotoTimeline';
 import { photoTimelineEditor } from './PhotoTimeline/PhotoTimeline.editor';
 import PictureSteps from './PictureSteps/PictureSteps';
 import { pictureStepsEditor } from './PictureSteps/PictureSteps.editor';
-import { loadPostGrid } from './PostGrid/loadPostGrid';
 import PostGrid from './PostGrid/PostGrid';
 import { postGridEditor } from './PostGrid/PostGrid.editor';
-import { loadAllPosts } from './PostOverview/loadAllPosts';
 import PostOverview from './PostOverview/PostOverview';
 import { postOverviewEditor } from './PostOverview/PostOverview.editor';
 import QuestionChat from './QuestionChat/QuestionChat';
@@ -67,15 +67,14 @@ import SlidingRows from './SlidingRows/SlidingRows';
 import { slidingRowsEditor } from './SlidingRows/SlidingRows.editor';
 import StatusTable from './StatusTable/StatusTable';
 import { statusTableEditor } from './StatusTable/StatusTable.editor';
-import { loadSupporters } from './SupporterList/loadSupporters';
 import SupporterList from './SupporterList/SupporterList';
 import { supporterListEditor } from './SupporterList/SupporterList.editor';
-import { loadTeam } from './TeamGrid/loadTeam';
-import TeamGrid from './TeamGrid/TeamGrid';
-import { teamGridEditor } from './TeamGrid/TeamGrid.editor';
+import TeamCollageHeader from './TeamCollageHeader/TeamCollageHeader';
+import { teamCollageHeaderEditor } from './TeamCollageHeader/TeamCollageHeader.editor';
+import TeamList from './TeamList/TeamList';
+import { teamListEditor } from './TeamList/TeamList.editor';
 import TextWithContents from './TextWithContents/TextWithContents';
 import { textWithContentsEditor } from './TextWithContents/TextWithContents.editor';
-import { loadWeeklyEventTabs } from './WeeklyEventTabs/loadWeeklyEventTabs';
 import WeeklyEventTabs from './WeeklyEventTabs/WeeklyEventTabs';
 import { weeklyEventTabsEditor } from './WeeklyEventTabs/WeeklyEventTabs.editor';
 
@@ -170,6 +169,11 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 	PhotoCardGrid: {
 		component: PhotoCardGrid,
 		editor: photoCardGridEditor,
+		load: loadPastEventCards,
+	},
+	PhotoMosaic: {
+		component: PhotoMosaic,
+		editor: photoMosaicEditor,
 	},
 	PhotoTimeline: {
 		component: PhotoTimeline,
@@ -210,9 +214,14 @@ export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
 		editor: supporterListEditor,
 		load: loadSupporters,
 	},
-	TeamGrid: {
-		component: TeamGrid,
-		editor: teamGridEditor,
+	TeamCollageHeader: {
+		component: TeamCollageHeader,
+		editor: teamCollageHeaderEditor,
+		load: loadTeam,
+	},
+	TeamList: {
+		component: TeamList,
+		editor: teamListEditor,
 		load: loadTeam,
 	},
 	TextWithContents: {

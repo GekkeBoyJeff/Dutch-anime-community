@@ -2,11 +2,11 @@
 // a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
 // change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const statusTableEditor: BlockEditor = {
 	label: 'Tabel met status',
-	group: 'Lijsten',
+	group: 'lists',
 	startProps: {
 		heading: {
 			label: 'Help mee',
@@ -24,7 +24,7 @@ export const statusTableEditor: BlockEditor = {
 				subtitle: 'Op de stand bij een con',
 				task: 'Mensen opvangen, de fotobooth, de DAC Meet. Een shift duurt een paar uur.',
 				isOpen: true,
-				status: 'Open voor Dutch Comic Con',
+				status: 'Open',
 				action: {
 					value: 'Geef je op',
 					url: '/contact/',

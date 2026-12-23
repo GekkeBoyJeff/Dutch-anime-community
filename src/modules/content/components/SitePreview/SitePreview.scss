@@ -1,0 +1,13 @@
+.site-preview {
+	display: flex;
+	justify-content: center;
+	overflow: hidden;
+	border-radius: $card-radius;
+
+	.site-preview-frame {
+		display: block;
+		border: 0;
+		border-radius: var(--site-preview-frame-radius, 0);
+		box-shadow: var(--site-preview-frame-shadow, none);
+	}
+}

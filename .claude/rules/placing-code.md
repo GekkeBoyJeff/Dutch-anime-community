@@ -5,63 +5,66 @@ paths:
 
 # Placing code
 
-Who uses a piece of code decides where it lives. With one rule set, a newcomer finds any file in one guess; without
-it, shared loaders and parts end up "randomly" inside route folders, and the site imports from the dashboard editor.
+One question decides: **does it know anything of members, money, events or another subject?**
 
-## Where a file goes
+| Answer | Where it lives |
+| --- | --- |
+| Yes | its module, `src/modules/<subject>/` |
+| No, and you see it | a shape in `src/materials/` |
+| No, and you do not see it | `src/data/`, `src/hooks/` or `src/lib/` |
 
-Ask who uses it, then take the first row that fits:
+Who uses a file never matters, so a file never moves because a second screen uses it.
 
-| Used by | It lives in | Imported as |
-| --- | --- | --- |
-| one page only | that page's folder: `src/app/<route>/<Name>.tsx` (Next.js never serves it as a page) | `./Name` |
-| several pages of one module (all under `dashboard/evenementen/`, or all of `(site)`) | the module folder: `src/app/dashboard/evenementen/<Name>.tsx` | `../Name` |
-| several modules, or the site and the dashboard, and it is logic (load, save, calculate, format) | `src/lib/<verbThing>.ts` | `@/lib/…` |
-| several modules, and it is a hook | `src/hooks/use<Thing>.ts` | `@/hooks/…` |
-| several modules, and it is UI | `src/materials/dashboard/<Name>/`, or `src/materials/components/` when the site uses it too, with a story | `@/materials/…` |
+## In a module
 
-- **Two modules that share something cannot import each other**, so it goes to `src/lib` (or `hooks`, `materials`),
-  even when only two places use it.
-- **Move out only on real reuse.** Nothing goes to `lib` "because it might be reused". A file whose only user is one
-  page moves next to that page, also out of `src/lib` or `src/hooks`.
+| Folder | What is in it |
+| --- | --- |
+| `pages/<Name>Page/` | a screen; its route in `src/app` is one line that re-exports it. A screen of the site whose route loads its data (`SignIn`, `Article`) is a component |
+| `components/<Name>/` | a part, dialog or card, also when other subjects use it (`MemberCard`) |
+| `data/<topic>.ts` | the loader, query and saves of one topic: the only code that talks to Supabase or the network |
+| `lib/<verbThing>.ts` | a plain function, a constant, a type |
+| `hooks/use<Thing>.ts` | a hook without markup and without loading |
 
-## Imports
+A folder exists only when something is in it. A part that only one component uses stands beside it in the same folder,
+without a story of its own (`BlockFields/BlockLinkField.tsx`). **One component per file, at most 300 lines of code.**
 
-- **Never import `@/app/…`.** A page never imports another page; a component never imports a page. `npm run check`
-  fails on it (ESLint `no-restricted-imports` on `@/app/**`, with a message that says what to do). A relative path that
-  climbs into another module (`../dashboard/…` from `(site)`) is the same mistake in disguise; the rule cannot see it,
-  so check it by eye.
-- **Imports flow one way:** `src/app` → `src/materials` → `src/hooks` / `src/lib`. `src/lib` never imports a component
-  or a function from `src/materials`; it may import a component's props type (`import type`, which never runs in the
-  browser), so a loader can return its data in the shape that component shows.
-- **No barrel files** (`index.ts` that re-exports): import the file that defines the thing.
-- **`import/order`**: packages first, then `@/…`, then `./…`, each group alphabetical, and a page's own stylesheet last.
+## Shared
 
-## The page loads, the component shows
+- `src/materials/`: `basics`, `components`, `forms`, `structures`, `dashboard` (shapes for any screen of the dashboard) and
+  `contentBlocks` (`content-blocks.md`).
+- `src/data/`: the client, `useSave`, the cache, who is signed in. `src/lib/urls/`: every address, so subjects link to each
+  other without using each other's code. Who is signed in, the internal roles and the menu (`viewer`, `internalRoles`,
+  `dashboardModules`) are shared too, because every screen needs them. `src/lib/`: how a date, an amount, a list or a count reads (`formatDates`,
+  `formatEuros` …), written once and never built with `Intl` anywhere else.
+- `src/app/`: addresses, layouts and their providers. `src/stories/`: the guides.
 
-- A page (or its module) loads and saves with `getSupabase()`, and checks `error` where it calls:
-  `const { data, error } = await …; if (error) throw error;`.
-- It passes plain data to components and handles their `onX` callbacks to save.
-- A UI part that saved by itself (CostDrawer, MediaPicker) gets `onSave` or `onPick`; the saving moves to the page, or
-  to `src/lib/save<Thing>.ts` when several pages share it.
-- **One place loads and shapes the data.** A loader in `src/lib` may return rows already shaped for the component that
-  shows them (`EventListItem`, `RosterDay`), typed with that component's props type. Splitting loading and shaping over
-  two files only adds a place to look.
-- **Logic a component and a loader share goes down to `src/lib`**: `findPlace` (which dashboard page an address belongs
-  to) is data logic over the module list, so it lives in `src/lib/dashboardModules.ts` and DashboardMenu imports it.
+## The subjects
+
+`access` (Beheer), `apps`, `cons`, `content` (Inhoud and the site's pages, posts and media), `events`, `me` (Jij, signing in),
+`members`, `messages` (Berichten), `money` (Geld), `notifications`, `pictionary`, `start`, `surveys`; and `dashboard` for what brings
+them together: the search, the counts in the menu, what a page loads ahead. The subject is also the first word of every query
+key. A new subject is one new folder, its menu entry in `src/lib/dashboardModules.ts`, and a word in this list.
+
+## Who may use whom
+
+`data`, `hooks`, `lib` → `materials` → `modules` → `app`: each uses only what stands before it. ESLint holds this, and says
+what to do instead. A type may come from anywhere. Two exceptions: a content block loads through modules, and
+`modules/content` reads the list of blocks, for the page editor and the site.
+
+A module may use another one. When both then use each other, or the reason is only that two things look alike, ask first.
+Copying from another module is never the way: what looks the same goes to `materials`, what calculates the same stays with the
+subject it is about.
+
+## Before you make something
+
+1. Does it exist? Look in `src/materials` and the modules (the skill component-docs), and in the topic file for loading.
+2. Does a component nearly do it, and does a second place need the same? Add it there (`components.md`).
+3. Moving and changing are separate commits.
 
 ## Names of files
 
-- A file is named after the one thing it exports or does: `loadEvents.ts`, `getStanding.ts`, `MoneyList.tsx`.
-- Never `utils`, `helpers`, `common`, `misc`, `view`, `data`, `manager`, `service`, or a bare noun that says nothing
-  about what is inside: `navigation.ts` held the module list, so it is `dashboardModules.ts`.
-- **No helper for what the language already does:** `toSorted`, `filter`, `Intl.DateTimeFormat` and
-  `Intl.NumberFormat` inline. No `groupBy.ts`, `plural.ts`, `capitalize.ts` or `formatDate.ts`.
-
-## Before you create or move a file
-
-1. Who imports it? `grep -rn "<Name>'" src`.
-2. Take the row above. If the answer is "one page", it does not go to `lib`, `hooks` or `materials`.
-3. Moving is separate from rewriting: move first (TypeScript checks every import), change logic in another step
-   (the skill compare-before-after).
-4. Afterwards `grep -rn "from '@/app/" src` finds nothing, and `npm run check` is clean.
+- After the one thing it exports or does: `getStanding.ts`, `useSave.ts`; a data file after its topic: `notes.ts`.
+- Unique in all of `src`, because a file is found by its name (`npm run names`). A component carries its subject word:
+  `MemberLinkDialog`, not `LinkDialog`. A page ends in `Page`, in English, never after its Dutch address.
+- Never `utils`, `helpers`, `common`, `misc`, `manager` or `service`, and no `index.ts` that re-exports.
+- No file for a call that works the same wherever it stands (`toSorted`, a plural one screen says).

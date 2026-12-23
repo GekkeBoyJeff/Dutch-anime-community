@@ -1,53 +1,85 @@
 // Icon is one icon as an inline SVG, in one line style: 1.8 wide with round ends. It is decorative (hidden from screen
 // readers), takes the text colour and scales with the font size, so the button or link around it carries the
 // accessible name.
-// An icon that another component draws (the icon of a Button) can be animated by setting --icon-animation (an animation,
-// such as a turn when a menu opens) on that component; not set, the icon does not move.
+// An icon that another component draws (the icon of a Button) can be moved by setting --icon-translate (a distance,
+// such as 0.125rem 0), to and back in a short transition, or animated by setting --icon-animation (an animation) on
+// that component; none set, the icon does not move.
 
 import {
 	Archive,
 	ArrowDown,
 	ArrowLeft,
+	ArrowLeftRight,
 	ArrowRight,
 	ArrowUp,
 	ArrowUpRight,
+	AtSign,
 	Ban,
 	Bell,
+	BellOff,
+	Bold,
 	Book,
+	Bookmark,
+	Box,
 	Brush,
+	Building,
 	Calendar,
 	CalendarPlus,
 	Camera,
+	CameraOff,
+	Car,
 	Check,
+	CheckCheck,
 	ChevronDown,
 	ChevronLeft,
 	ChevronRight,
+	ChevronUp,
 	ChevronsLeft,
 	ChevronsRight,
 	CircleAlert,
 	CircleCheck,
+	CircleDot,
+	Clapperboard,
+	ClipboardList,
 	Clock,
 	Copy,
+	CornerDownLeft,
+	DoorOpen,
 	Download,
 	Ellipsis,
+	Eraser,
 	Euro,
+	ExternalLink,
 	Eye,
 	EyeOff,
 	File,
+	FileText,
 	Film,
 	Flag,
+	Folder,
+	Funnel,
+	GalleryVerticalEnd,
 	Gamepad2,
+	Gem,
+	GitBranch,
+	Globe,
 	GripVertical,
 	Hash,
 	Heart,
+	Highlighter,
 	History,
 	Home,
-	Image,
 	IdCard,
+	Image,
+	Inbox,
 	Info,
+	Italic,
 	Layers,
+	LayoutGrid,
 	Link,
 	List,
+	ListFilter,
+	ListPlus,
 	Lock,
 	LogOut,
 	Mail,
@@ -57,32 +89,48 @@ import {
 	MessageSquare,
 	Minus,
 	Monitor,
+	Paperclip,
 	Pause,
+	PawPrint,
 	Pencil,
+	Phone,
 	Play,
+	PlugZap,
 	Plus,
-	RefreshCw,
+	Presentation,
+	QrCode,
 	Redo2,
+	RefreshCw,
 	Reply,
+	ScanLine,
 	Search,
 	Send,
 	Settings,
+	Share,
 	Shield,
-	Smartphone,
 	SlidersHorizontal,
+	Smartphone,
 	Sparkle,
+	SquareCheck,
+	SquarePlus,
 	Star,
 	Sun,
 	Tablet,
+	TextCursorInput,
 	Ticket,
+	Timer,
+	ToggleRight,
 	Trash2,
 	TriangleAlert,
 	Tv,
 	Undo2,
 	Upload,
 	User,
+	UserSearch,
 	Users,
+	Volume2,
 	X,
+	Zap,
 } from 'lucide-react';
 import { createLucideIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -146,6 +194,40 @@ const HeartFilled = createLucideIcon('HeartFilled', [
 	],
 ]);
 
+// A closed envelope with a dot at its corner, which lucide does not carry: a mail that is not read yet, such as
+// "Markeren als ongelezen".
+const MailUnread = createLucideIcon('MailUnread', [
+	[
+		'rect',
+		{
+			key: 'mail-unread-envelope',
+			x: '3',
+			y: '5',
+			width: '18',
+			height: '14',
+			rx: '2',
+		},
+	],
+	[
+		'path',
+		{
+			key: 'mail-unread-flap',
+			d: 'm3.5 7 8.5 6 8.5-6',
+		},
+	],
+	[
+		'circle',
+		{
+			key: 'mail-unread-dot',
+			cx: '19',
+			cy: '5',
+			r: '3',
+			fill: 'currentColor',
+			stroke: 'none',
+		},
+	],
+]);
+
 // TikTok's logo, which lucide does not carry. Filled like a brand mark, as Discord's.
 const TikTokLogo = createLucideIcon('TikTok', [
 	[
@@ -166,95 +248,183 @@ const ICONS = {
 	archive: Archive,
 	'arrow-down': ArrowDown,
 	'arrow-left': ArrowLeft,
+	// Puts one thing back and takes another in its place, such as another anime in Anime Pictionary.
+	'arrow-left-right': ArrowLeftRight,
 	'arrow-right': ArrowRight,
 	'arrow-up': ArrowUp,
 	'arrow-up-right': ArrowUpRight,
+	// A mailbox, such as the one a mail came in at.
+	'at-sign': AtSign,
 	ban: Ban,
 	bell: Bell,
+	'bell-off': BellOff,
+	// Makes the selected words bold.
+	bold: Bold,
 	book: Book,
+	// A line in a phone's menu, in the example of putting DAC on the home screen.
+	bookmark: Bookmark,
+	// A thing to hold or use: an object as a hint in Anime Pictionary.
+	box: Box,
+	// A question under an answer to the question above it: a follow-up question in a survey.
+	branch: GitBranch,
 	brush: Brush,
+	// An organisation, such as a con's with its mail addresses.
+	building: Building,
 	calendar: Calendar,
 	'calendar-plus': CalendarPlus,
 	camera: Camera,
+	'camera-off': CameraOff,
+	// Parking and travel to a con.
+	car: Car,
 	chat: MessageSquare,
 	check: Check,
+	// A message that went out, such as an answer the mail server took.
+	'check-check': CheckCheck,
 	'chevron-down': ChevronDown,
 	'chevron-left': ChevronLeft,
 	'chevron-right': ChevronRight,
+	'chevron-up': ChevronUp,
 	'chevrons-left': ChevronsLeft,
 	'chevrons-right': ChevronsRight,
+	// A choice of one answer from a few: a round button with its dot.
+	'circle-dot': CircleDot,
+	// A scene from a story: a moment as a hint in Anime Pictionary.
+	clapperboard: Clapperboard,
+	// A form with its questions, such as one a visitor filled in on the site.
+	clipboard: ClipboardList,
 	clock: Clock,
 	close: X,
 	copy: Copy,
 	discord: DiscordLogo,
+	// The way in to a con.
+	door: DoorOpen,
 	dots: Ellipsis,
 	download: Download,
 	edit: Pencil,
+	// The Enter key: what Enter does, such as putting every match of a search in the list.
+	enter: CornerDownLeft,
+	eraser: Eraser,
 	error: CircleAlert,
 	// Opens something on the full screen, such as the member card.
 	expand: Maximize2,
 	euro: Euro,
+	// Opens a page outside the dashboard, such as a page of the site.
+	'external-link': ExternalLink,
 	eye: Eye,
 	// A block that is hidden: it stays in the editor but is not on the site.
 	'eye-off': EyeOff,
 	file: File,
+	// A document with lines of text, such as a file that came with a mail.
+	'file-text': FileText,
 	film: Film,
+	// Shows only part of a list or of numbers, such as the results of who gave one answer.
+	filter: Funnel,
 	flag: Flag,
+	// The documents of a con, kept per edition.
+	folder: Folder,
 	gamepad: Gamepad2,
+	// Something agreed with a con.
+	gem: Gem,
+	// On the public site, for publishing something there.
+	globe: Globe,
 	// The handle you drag a row by.
 	grip: GripVertical,
 	// The sign before a channel on Discord.
 	hash: Hash,
 	heart: Heart,
 	'heart-filled': HeartFilled,
+	// A marker that draws a thick line, beside the pen in Anime Pictionary.
+	highlighter: Highlighter,
 	// The versions of a page: what changed when.
 	history: History,
 	home: Home,
 	'id-card': IdCard,
 	image: Image,
+	// The mail that is not put away yet, such as the forms in the inbox.
+	inbox: Inbox,
 	info: Info,
 	instagram: InstagramLogo,
+	// Makes the selected words italic.
+	italic: Italic,
 	layers: Layers,
+	// The apps of the dashboard: tools in a grid.
+	'layout-grid': LayoutGrid,
 	link: Link,
 	list: List,
+	// Shows only part of a list: the button of its Filter.
+	'list-filter': ListFilter,
+	'list-plus': ListPlus,
 	lock: Lock,
 	logout: LogOut,
 	mail: Mail,
+	'mail-unread': MailUnread,
 	'map-pin': MapPin,
 	menu: Menu,
 	minus: Minus,
 	// A computer, a tablet and a phone: the screen a preview is shown on.
 	monitor: Monitor,
+	// Adds a file to a message.
+	paperclip: Paperclip,
 	// Stops something that moves by itself; play sets it going again.
 	pause: Pause,
+	// An animal or a monster: a creature as a hint in Anime Pictionary.
+	'paw-print': PawPrint,
 	play: Play,
+	// Calls someone: a handset, where smartphone is the device itself.
+	phone: Phone,
+	// A stand and its power.
+	plug: PlugZap,
 	plus: Plus,
 	// Turns the member card around.
 	rotate: RefreshCw,
+	// A screen on a stand, for showing something to a room: the stand and the podium.
+	presentation: Presentation,
+	// Shows the member card with its QR code, to be scanned at the stand.
+	'qr-code': QrCode,
 	// Does again the change that undo took back.
 	redo: Redo2,
 	// Answers a message.
 	reply: Reply,
+	'scan-line': ScanLine,
 	search: Search,
 	send: Send,
 	settings: Settings,
+	// The way out of Safari, to put a site on the home screen of an iPhone.
+	share: Share,
 	shield: Shield,
 	smartphone: Smartphone,
 	sliders: SlidersHorizontal,
 	sparkle: Sparkle,
+	// A choice of more answers: a box with a tick.
+	'square-check': SquareCheck,
+	// Puts something on the home screen of a phone.
+	'square-plus': SquarePlus,
+	// A pile of cards seen from the side: the rounds played today in Anime Pictionary.
+	stack: GalleryVerticalEnd,
 	star: Star,
 	success: CircleCheck,
 	sun: Sun,
 	tablet: Tablet,
+	// An answer in your own words: a text box with its cursor.
+	'text-cursor': TextCursorInput,
 	ticket: Ticket,
 	tiktok: TikTokLogo,
+	// A stopwatch: the time a round of Anime Pictionary had, when it ran out.
+	timer: Timer,
+	// A choice between two: yes or no.
+	toggle: ToggleRight,
 	trash: Trash2,
 	tv: Tv,
 	undo: Undo2,
 	upload: Upload,
 	user: User,
+	'user-search': UserSearch,
 	users: Users,
+	// A voice channel on Discord.
+	volume: Volume2,
 	warning: TriangleAlert,
+	// A technique or a power, such as a spell or an attack: a hint in Anime Pictionary.
+	zap: Zap,
 } satisfies Record<string, LucideIcon>;
 
 // The name of one icon in ICONS, such as 'search' or 'chevron-down'. A typo is a type error.
@@ -278,7 +448,7 @@ const Icon = ({
 
 	return (
 		<Glyph
-			className={classNames('icon', `icon-${name}`, className)}
+			className={classNames('icon', className)}
 			strokeWidth={1.8}
 			aria-hidden="true"
 		/>

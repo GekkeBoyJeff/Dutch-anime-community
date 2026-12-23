@@ -1,0 +1,153 @@
+.post-card {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	row-gap: spacing(xl);
+	block-size: 100%;
+	padding: spacing(xl) spacing(xl) 0;
+	overflow: hidden;
+	border-radius: $card-radius;
+	background-color: $card;
+	color: $color;
+
+	@include bp(tablet) {
+		padding: spacing(2xl) spacing(2xl) 0;
+	}
+
+	.post-card-words {
+		.post-card-line {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			min-inline-size: 0;
+			color: $color-tertiary;
+			@include type(caption);
+			white-space: nowrap;
+
+			.post-card-label {
+				flex: none;
+				color: $color;
+			}
+
+			.post-card-dot {
+				flex: none;
+				inline-size: spacing(xs);
+				block-size: spacing(xs);
+				border-radius: 50%;
+				background-color: currentColor;
+			}
+
+			.post-card-date {
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+		}
+
+		.post-card-title {
+			margin-block-start: spacing(m);
+			text-decoration-thickness: $line;
+			text-underline-offset: spacing(xs);
+
+			.interactive {
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0;
+				}
+
+				&:focus-visible {
+					outline: none;
+				}
+			}
+		}
+
+		.post-card-intro {
+			display: -webkit-box;
+			margin-block-start: spacing(s);
+			overflow: hidden;
+			color: $color-secondary;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+		}
+
+		.post-card-author {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			margin-block-start: spacing(l);
+
+			.post-card-author-name {
+				@include type(small);
+				font-weight: $weight-medium;
+			}
+
+			.post-card-author-role {
+				color: $color-tertiary;
+				font-weight: $weight-regular;
+			}
+		}
+	}
+
+	.post-card-print {
+		position: relative;
+		align-self: flex-end;
+		inline-size: min(76%, #{spacing(6xl) * 2});
+		margin-block: auto calc(-1 * #{spacing(2xl)});
+		pointer-events: none;
+
+		.gold-lines {
+			inline-size: 160%;
+			transition: rotate $speed $ease;
+		}
+
+		> .media,
+		> .photo-placeholder {
+			--media-radius: 0;
+			padding: spacing(s);
+			border-radius: $rounded-xs;
+			background-color: $background;
+			box-shadow: $shadow-medium;
+			rotate: var(--post-card-tilt);
+			transition: rotate $speed $ease;
+		}
+	}
+
+	@media (hover: hover) {
+		&:has(.post-card-title .interactive:hover) {
+			.post-card-words {
+				.post-card-title {
+					text-decoration-line: underline;
+				}
+			}
+
+			.post-card-print {
+				.gold-lines {
+					rotate: 10deg;
+				}
+
+				> .media,
+				> .photo-placeholder {
+					rotate: calc(var(--post-card-tilt) * 0.2);
+				}
+			}
+		}
+	}
+
+	&:has(.post-card-title .interactive:focus-visible) {
+		@include focus-outline;
+
+		.post-card-words {
+			.post-card-title {
+				text-decoration-line: underline;
+			}
+		}
+
+		.post-card-print {
+			> .media,
+			> .photo-placeholder {
+				rotate: calc(var(--post-card-tilt) * 0.2);
+			}
+		}
+	}
+}

@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import Preview from './Preview';
+import Preview from '@/modules/content/components/Preview/Preview';
+
+import '@/modules/content/components/PreviewDragLabel/PreviewDragLabel.scss';
+import '@/modules/content/components/Preview/Preview.scss';
 
 // /voorbeeld/?pagina=<id> or ?post=<id>: a page or a post of the site as it will be, before it is live. The page editor
 // in the dashboard shows it in a frame beside the fields, and the post editor opens it with "Voorbeeld". It draws the
@@ -10,7 +13,7 @@ import Preview from './Preview';
 // The <title>, and no place in search engines.
 export const metadata: Metadata = {
 	title: 'Voorbeeld',
-	// A preview of a concept is never meant for search engines.
+	// A preview of a draft is never meant for search engines.
 	robots: {
 		index: false,
 		follow: false,

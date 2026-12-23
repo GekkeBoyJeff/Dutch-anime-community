@@ -1,0 +1,173 @@
+$splash-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+.splash-stage {
+	--splash-stage-radius: 6.875rem;
+
+	position: absolute;
+	inset-block-end: calc(50% + (env(safe-area-inset-bottom) - env(safe-area-inset-top)) / 2);
+	inset-inline-start: 50%;
+	isolation: isolate;
+
+	@supports (-webkit-touch-callout: none) {
+		inset-block-end: 56%;
+
+		@media (max-aspect-ratio: 52/100) {
+			inset-block-end: 121vw;
+		}
+	}
+
+	.splash-stage-lines {
+		position: absolute;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block-start: -11.875rem;
+			inset-inline-start: -11.875rem;
+			z-index: -1;
+			inline-size: 23.75rem;
+			block-size: 23.75rem;
+			border-radius: $rounded-full;
+			background: radial-gradient(circle, color-mix(in srgb, var(--background-white) 95%, transparent), color-mix(in srgb, var(--background-white) 66.5%, transparent) 38%, transparent 70%);
+		}
+	}
+
+	.splash-stage-circle {
+		position: absolute;
+		inset-block-start: calc(-1 * var(--splash-stage-radius));
+		inset-inline-start: calc(-1 * var(--splash-stage-radius));
+		inline-size: calc(2 * var(--splash-stage-radius));
+		block-size: calc(2 * var(--splash-stage-radius));
+		border-radius: $rounded-full;
+		background: radial-gradient(circle at 50% 38%, $control, $control 62%, var(--tint-yellow));
+		box-shadow: 0 0 0 $line $metal-gold-text-on-light, 0 0 0 0.625rem color-mix(in srgb, $control 50%, transparent), $shadow-xlarge;
+
+		.splash-stage-mascot {
+			position: absolute;
+			inset: -6rem -3rem 0;
+			mask-image: linear-gradient($color, $color), radial-gradient(circle var(--splash-stage-radius) at 50% calc(100% - var(--splash-stage-radius)), $color calc(100% - 0.5px), transparent);
+			mask-size: 100% calc(100% - var(--splash-stage-radius)), auto;
+			mask-repeat: no-repeat;
+
+			.media {
+				position: absolute;
+				inset-block-end: -1.75rem;
+				inset-inline-start: calc(50% - 7.6875rem);
+				inline-size: 17rem;
+				max-inline-size: none;
+				transform-origin: 50% 88%;
+			}
+		}
+	}
+
+	.splash-stage-greeting {
+		position: absolute;
+		inset-block-end: 8.25rem;
+		inset-inline-end: 4.25rem;
+		padding: spacing(s) spacing(l);
+		border-radius: $rounded-s $rounded-s spacing(xs) $rounded-s;
+		background-color: $control;
+		box-shadow: $shadow-large;
+		color: $color;
+		font-weight: $weight-semibold;
+		white-space: nowrap;
+		transform-origin: 100% 100%;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		&.is-greeting {
+			--gold-lines-stars-animation: splash-stage-burst 0.6s #{$splash-spring} calc(var(--splash-stage-start, 0s) + 0.16s) both;
+
+			.splash-stage-mascot .media {
+				animation: splash-stage-hop 0.76s var(--splash-stage-start, 0s) both, splash-stage-squash 0.76s $ease-in-out var(--splash-stage-start, 0s) both;
+			}
+
+			.splash-stage-greeting {
+				animation: splash-stage-say 0.2s $splash-spring calc(var(--splash-stage-start, 0s) + 0.3s) both, splash-stage-fade 0.16s $ease-in-out calc(var(--splash-stage-start, 0s) + 1.46s) forwards;
+			}
+		}
+
+		&.is-leaving {
+			.splash-stage-lines {
+				animation: splash-stage-pass 0.38s $ease-in-out calc(var(--splash-stage-start, 0s) + 1.44s) forwards;
+			}
+
+			.splash-stage-circle {
+				animation: splash-stage-fade 0.24s $ease-in-out calc(var(--splash-stage-start, 0s) + 1.44s) forwards;
+			}
+		}
+	}
+}
+
+@keyframes splash-stage-burst {
+	from {
+		transform: scale(0.2);
+		opacity: 0;
+	}
+}
+
+@keyframes splash-stage-hop {
+	from {
+		animation-timing-function: $ease-in-out;
+	}
+
+	18% {
+		translate: 0 0.75rem;
+		rotate: 1deg;
+		animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+	}
+
+	46% {
+		translate: 0 -1.5rem;
+		rotate: -3deg;
+		animation-timing-function: cubic-bezier(0.55, 0, 0.6, 1);
+	}
+
+	72% {
+		translate: 0 0.25rem;
+		rotate: 0deg;
+		animation-timing-function: $ease-in-out;
+	}
+}
+
+@keyframes splash-stage-squash {
+	18% {
+		scale: 1.03 0.955;
+	}
+
+	30% {
+		scale: 0.98 1.03;
+	}
+
+	46% {
+		scale: 1;
+	}
+
+	64% {
+		scale: 0.99 1.015;
+	}
+
+	76% {
+		scale: 1.025 0.97;
+	}
+}
+
+@keyframes splash-stage-say {
+	from {
+		transform: scale(0.4);
+		opacity: 0;
+	}
+}
+
+@keyframes splash-stage-fade {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes splash-stage-pass {
+	to {
+		transform: scale(1.7);
+		opacity: 0;
+	}
+}

@@ -1,24 +1,23 @@
-// Hero is the "Kop op een foto" block: the opening section of a page, such as Home, a low banner with a group photo
-// and, in its bottom left, the name, the title, the intro, the buttons and a few key figures. The words stay in the
-// dark bottom left and the top stays free, so they never cover a face in the photo.
+// Hero is the "Kop op een foto" block: the opening of a page with its photo behind it and the words on it at the bottom:
+// a word above the title, the title, the intro, the buttons and maybe key figures (Home, the words on the left). Without
+// figures the title is larger with the intro beside it. With a next con, that con stands as a white bar under the
+// words, in the photo; on a phone as a white tile under the photo.
 
+import { classNames } from '@/lib/classNames';
 import type { Responsive } from '@/lib/responsive';
 import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
+import Content from '@/materials/basics/Content/Content';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-
-// A button in the hero, with an optional shorter text for a phone.
-export type HeroAction = Action & {
-	// A shorter text for a phone, e.g. "Agenda" for "Bekijk de agenda". Defaults to the normal text.
-	phoneValue?: string;
-};
+import NextConCard from '@/materials/components/NextConCard/NextConCard';
+import type { NextConCardProps } from '@/materials/components/NextConCard/NextConCard';
 
 // A key figure under the buttons, e.g. "4.500+ leden".
 export type HeroFigure = {
@@ -29,44 +28,51 @@ export type HeroFigure = {
 };
 
 export type HeroProps = {
-	// The section's colour, one of the five colorsets. Defaults to Plum ('dark').
+	// The section's colour, one of the colorsets, for a hero without a photo. Defaults to Plum ('dark').
 	colorset?: Colorset;
-	// The name in the pill above the title, next to the logo, e.g. the name of the organisation.
-	name: string;
-	// The address of the logo image in the pill, light, for on the photo. Without it the pill shows only the text.
-	logoUrl?: string;
-	// Words after the name in the pill, e.g. "de grootste van Nederland". A phone hides them.
-	tagline?: string;
+	// The word above the title: the word from the menu ('Community'), or on Home the name ('Dutch Anime Community · de
+	// grootste van Nederland'). Defaults to none.
+	label?: string;
 	// The page's main title, the largest text on the page. May contain a <br> to choose where it breaks.
 	title: string;
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
 	level?: 1 | 2;
-	// One or two sentences under the title.
+	// One or two sentences under or beside the title. Defaults to none.
 	intro?: string;
-	// The buttons under the intro: a primary one, then 'outline-on-photo'. The rest default to 'secondary'.
-	actions?: HeroAction[];
-	// Up to four fixed key figures under the buttons. Never a live counter.
+	// The buttons under the intro: a primary one, then 'outline-on-photo'. The rest default to 'secondary'. Defaults to
+	// none.
+	actions?: Action[];
+	// Up to four fixed key figures under the buttons, never a live counter. With them the words stand under each other on
+	// the left. Defaults to none.
 	items?: HeroFigure[];
-	// The group photo behind the whole section, loaded straight away because the hero opens the page. It is darkened on
-	// the left and at the bottom so the text stays readable.
+	// The photo behind the whole section, loaded straight away because the hero opens the page. Defaults to none.
 	media?: MediaProps;
+	// The next con DAC goes to, as a white bar under the words, in the photo; on a phone under the photo.
+	// Defaults to none.
+	nextCon?: NextConCardProps;
 };
 
-// The photo fills the hero, which is as wide as the page; its height follows the text, so the shape is the one it
-// has with a usual amount of text, measured on the site.
+// The widest the photo is drawn per screen width: as wide as the page.
 const IMAGE_SIZE: MediaSize = {
 	default: 736,
 	tablet: 1232,
 	desktop: 1504,
 };
-const IMAGE_RATIO: Responsive<MediaRatio> = {
+// The shape of the section with key figures, whose height follows the words, measured on the site, and without them,
+// where it is at least 600, 560 and 640 high: the browser takes a file as wide as that shape needs.
+const FIGURES_RATIO: Responsive<MediaRatio> = {
 	default: '4by3',
 	tablet: '16by9',
 	desktop: '16by7',
 };
-// The point of the photo that stays in view: the people stand right of the centre, under the words on the left.
-const IMAGE_CROP: Responsive<string> = {
+const WORDS_RATIO: Responsive<MediaRatio> = {
+	default: '2by3',
+	tablet: '4by3',
+	desktop: '9by4',
+};
+// The point of the photo that stays in view on Home: the people stand right of the centre, under the words on the left.
+const FIGURES_CROP: Responsive<string> = {
 	default: '45% 0%',
 	tablet: '55% 20%',
 	desktop: '60% 35%',
@@ -74,40 +80,38 @@ const IMAGE_CROP: Responsive<string> = {
 
 const Hero = ({
 	colorset = 'dark',
-	name,
-	logoUrl,
-	tagline,
+	label,
 	title,
 	level = 1,
 	intro,
 	actions = [],
 	items = [],
 	media,
+	nextCon,
 }: HeroProps) => {
-	// A phone gets its own row of buttons with the shorter texts; CSS shows one row or the other.
-	const phoneActions = actions.map((action) => ({
-		...action,
-		value: action.phoneValue ?? action.value,
-	}));
+	const hasFigures = items.length > 0;
 
 	return (
 		<Section
 			colorset={colorset}
-			className="hero"
+			size="s"
+			className={classNames('hero', hasFigures && 'has-figures', media?.src && 'has-photo', nextCon?.title && 'has-next-con')}
 		>
 			{media?.src && (
 				<Media
 					{...media}
 					isEager
 					size={IMAGE_SIZE}
-					ratio={IMAGE_RATIO}
-					crop={media.crop ?? IMAGE_CROP}
+					ratio={hasFigures ? FIGURES_RATIO : WORDS_RATIO}
+					crop={media.crop ?? (hasFigures ? FIGURES_CROP : undefined)}
 				/>
 			)}
-			<span
-				className="hero-shade"
-				aria-hidden="true"
-			/>
+			{media?.src && (
+				<span
+					className="hero-shade"
+					aria-hidden="true"
+				/>
+			)}
 
 			<div
 				className="hero-words"
@@ -118,61 +122,63 @@ const Hero = ({
 						<Column
 							span={{
 								default: 12,
-								desktop: 6,
+								desktop: hasFigures ? 6 : 8,
 							}}
 						>
-							<div className="body is-caption hero-pill">
-								{logoUrl && (
-									<Media
-										variant="plain"
-										src={logoUrl}
-										alt=""
-										size={24}
-										ratio="1by1"
-									/>
-								)}
-								<span>
-									{name}
-									{tagline && (
-										<span className="hero-tagline"> · {tagline}</span>
-									)}
-								</span>
-							</div>
+							{label && <p className="body is-caption hero-label">{label}</p>}
 							<Title
 								value={title}
-								size={1}
+								size={hasFigures ? 1 : 'display'}
 								element={`h${level}`}
 							/>
-							{intro && (
-								<p className="body hero-intro">{intro}</p>
-							)}
-							<Actions
-								actions={actions}
-								defaultVariant="secondary"
-								className="hero-actions is-hidden"
-							/>
-							<Actions
-								actions={phoneActions}
-								defaultVariant="secondary"
-								className="hero-actions is-stretched"
-							/>
-							{items.length > 0 && (
-								<dl className="hero-figures">
-									{items.map((figure) => (
-										<div
-											key={figure.label}
-											className="hero-figure"
-										>
-											<dt className="body is-caption hero-figure-label">{figure.label}</dt>
-											<dd className="hero-figure-value">{figure.value}</dd>
-										</div>
-									))}
-								</dl>
-							)}
+						</Column>
+						<Column
+							span={{
+								default: 12,
+								tablet: hasFigures ? 12 : 8,
+								desktop: hasFigures ? 12 : 4,
+							}}
+						>
+							<div className="hero-intro">
+								{intro && (
+									<Content
+										value={intro}
+										size={hasFigures ? 'standard' : 'large'}
+									/>
+								)}
+								<Actions
+									actions={actions}
+									defaultVariant="secondary"
+								/>
+								{hasFigures && (
+									<dl className="hero-figures">
+										{items.map((figure) => (
+											<div
+												key={figure.label}
+												className="hero-figure"
+											>
+												<dt className="body is-caption hero-figure-label">{figure.label}</dt>
+												<dd className="hero-figure-value">{figure.value}</dd>
+											</div>
+										))}
+									</dl>
+								)}
+							</div>
 						</Column>
 					</Columns>
 				</Container>
 			</div>
+
+			{nextCon?.title && (
+				<div
+					className="hero-next-con"
+					data-colorset="white"
+				>
+					<Container>
+						<NextConCard {...nextCon} />
+					</Container>
+				</div>
+			)}
 		</Section>
 	);
 };

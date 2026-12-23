@@ -8,11 +8,12 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
+import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import MemberCard from '@/materials/components/MemberCard/MemberCard';
-import type { MemberCardProps } from '@/materials/components/MemberCard/MemberCard';
+import MemberCard from '@/modules/members/components/MemberCard/MemberCard';
+import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
 
 export type MemberCardFanProps = {
 	// The section's colour: Paper ('light') on Home and Word lid, White ('white') where the section above is Paper.
@@ -102,6 +103,7 @@ const MemberCardFan = ({
 								className="member-card-fan-fan"
 								aria-hidden="true"
 							>
+								<GoldLines />
 								{items.slice(0, FAN_POSITIONS.length).map((card, index) => (
 									<MemberCard
 										key={`${card.name}-${index}`}

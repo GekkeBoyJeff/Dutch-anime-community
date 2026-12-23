@@ -1,0 +1,39 @@
+.own-blocks {
+	display: contents;
+
+	.own-blocks-stack {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		@include bp(desktop) {
+			gap: spacing(xl);
+		}
+
+		&.is-narrow {
+			max-inline-size: 38.75rem;
+		}
+
+		> .segmented-control {
+			align-self: flex-start;
+		}
+
+		.own-blocks-passed {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(m);
+		}
+	}
+
+	.own-blocks-side {
+		align-self: start;
+
+		@include bp(desktop, true) {
+			display: none;
+		}
+	}
+
+	.own-blocks-note {
+		color: $color-secondary;
+	}
+}

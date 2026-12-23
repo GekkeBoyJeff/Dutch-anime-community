@@ -46,6 +46,24 @@
 			color: $color-tertiary;
 		}
 	}
+
+	&:where(.is-chip) {
+		justify-content: flex-start;
+		padding: spacing(m);
+		border-radius: $rounded-xs;
+		background-color: $tag;
+		box-shadow: none;
+		@include type(small);
+		font-weight: $weight-semibold;
+
+		@include bp(tablet) {
+			padding-block: spacing(s);
+		}
+
+		.select-value {
+			flex: none;
+		}
+	}
 }
 
 .select-positioner {
@@ -55,10 +73,7 @@
 
 	.select-popup {
 		max-block-size: var(--available-height);
-		overflow-y: auto;
-		padding: spacing(s);
-		border-radius: $rounded-s;
-		box-shadow: $shadow-xlarge;
+		@include option-list('.select-option', '.select-option-label', '.select-option-indicator', '.select-check');
 
 		.select-option-group {
 			.select-option-group-label {
@@ -70,56 +85,8 @@
 		}
 
 		.select-option {
-			display: flex;
-			align-items: center;
-			gap: spacing(m);
-			padding-block: spacing(s);
-			padding-inline: spacing(m);
-			border-radius: $rounded-s;
-			@include type-size(body);
-			cursor: pointer;
-			user-select: none;
-
-			&[data-highlighted] {
-				background-color: $hover;
-			}
-
-			&[data-disabled] {
-				opacity: $disabled-opacity;
-				cursor: not-allowed;
-			}
-
 			.icon {
 				color: $color-secondary;
-			}
-
-			.select-option-label {
-				flex: 1;
-				min-inline-size: 0;
-			}
-
-			.select-option-indicator {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				flex: none;
-				inline-size: 1em;
-				color: $color;
-				opacity: 0;
-
-				.select-check {
-					inline-size: 0.35em;
-					block-size: 0.6em;
-					border: solid currentColor;
-					border-width: 0 $line-strong $line-strong 0;
-					transform: rotate(45deg) translateY(-0.0625rem);
-				}
-			}
-
-			&[data-selected] {
-				.select-option-indicator {
-					opacity: 1;
-				}
 			}
 		}
 

@@ -25,4 +25,15 @@
 			white-space: nowrap;
 		}
 	}
+
+	.button {
+		--icon-animation: copy-link-icon-in #{$speed-fast} #{$ease};
+	}
+}
+
+@keyframes copy-link-icon-in {
+	from {
+		opacity: 0;
+		scale: 0.6;
+	}
 }

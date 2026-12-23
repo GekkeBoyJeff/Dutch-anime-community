@@ -34,10 +34,26 @@ export const Secondary: Story = {
 	},
 };
 
+export const Tertiary: Story = {
+	args: {
+		value: 'Kaart tonen',
+		variant: 'tertiary',
+		icon: 'id-card',
+		iconPosition: 'start',
+	},
+};
+
 export const Outline: Story = {
 	args: {
 		value: 'Alle rollen',
 		variant: 'outline',
+	},
+};
+
+export const OutlineDanger: Story = {
+	args: {
+		value: 'Niet opslaan',
+		variant: 'outline-danger',
 	},
 };
 
@@ -76,20 +92,41 @@ export const Dashed: Story = {
 	},
 };
 
+export const Text: Story = {
+	args: {
+		value: 'Inklappen',
+		variant: 'text',
+	},
+};
+
+export const TextDanger: Story = {
+	args: {
+		value: 'Weghalen',
+		variant: 'text-danger',
+	},
+};
+
+export const TextStrong: Story = {
+	args: {
+		value: 'Regel',
+		variant: 'text-strong',
+		icon: 'plus',
+		iconPosition: 'start',
+	},
+};
+
+export const TextUnderline: Story = {
+	args: {
+		value: 'Wissen',
+		variant: 'text-underline',
+	},
+};
+
 export const Small: Story = {
 	args: {
 		value: 'Opslaan',
 		variant: 'primary',
 		size: 'small',
-	},
-};
-
-export const Nav: Story = {
-	args: {
-		value: 'Word lid',
-		variant: 'primary',
-		size: 'nav',
-		icon: 'arrow-up-right',
 	},
 };
 

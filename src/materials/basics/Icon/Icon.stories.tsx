@@ -1,3 +1,5 @@
+// Storybook stories for Icon: one icon, picked by name from all of them in the controls.
+
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Icon, { ICON_NAMES } from './Icon';

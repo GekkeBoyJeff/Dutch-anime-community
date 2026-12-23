@@ -1,0 +1,41 @@
+.availability-form {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+	max-inline-size: 38.75rem;
+
+	.availability-form-day {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+		padding: spacing(l);
+		border-radius: $rounded-s;
+		background-color: $card;
+
+		.availability-form-head {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: spacing(m);
+
+			.availability-form-hours {
+				color: $color-secondary;
+			}
+		}
+
+		.availability-form-part {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+
+			.select {
+				flex: 1;
+				min-inline-size: 0;
+			}
+		}
+	}
+
+	.field {
+		margin-block-start: spacing(m);
+	}
+}

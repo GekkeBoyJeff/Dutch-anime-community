@@ -1,17 +1,38 @@
 .swiper {
 	--swiper-slide-size: 100%;
 	--swiper-bleed: 0px;
+	--swiper-dash-length: 2rem;
 	display: flex;
 	flex-direction: column;
 	gap: spacing(xl);
 
 	@include bp(tablet) {
+		--swiper-dash-length: 4rem;
 		gap: spacing(2xl);
+	}
+
+	.swiper-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(l);
+
+		.swiper-head-end {
+			display: flex;
+			align-items: center;
+			gap: spacing(l);
+
+			.swiper-buttons {
+				@include bp(desktop, true) {
+					display: none;
+				}
+			}
+		}
 	}
 
 	.swiper-viewport {
 		margin-inline-end: calc(-1 * var(--swiper-bleed));
-		overflow: hidden;
+		overflow-x: clip;
 		cursor: grab;
 
 		.swiper-track {
@@ -26,7 +47,7 @@
 				transition: opacity $speed $ease;
 
 				&.is-off {
-					opacity: 0.45;
+					opacity: var(--swiper-off-opacity, 0.45);
 				}
 			}
 		}
@@ -47,32 +68,40 @@
 			display: flex;
 			flex: 1 1 auto;
 			align-items: center;
+			justify-content: var(--swiper-dashes-align, normal);
 			gap: spacing(s);
 			min-inline-size: 0;
 
 			.swiper-dash {
-				flex: 0 1 2rem;
-				min-inline-size: 0.5rem;
-				block-size: $line-strong;
+				flex: 0 1 var(--swiper-dash-length);
+				min-inline-size: min(0.5rem, var(--swiper-dash-length));
+				block-size: var(--swiper-dash-thickness, #{$line-strong});
 				border-radius: $rounded-full;
 				background-color: $border-strong;
 
 				transition: background-color $speed-fast $ease;
 
-				@include bp(tablet) {
-					flex-basis: 4rem;
-				}
-
 				&.is-active {
+					flex-basis: var(--swiper-dash-active-length, var(--swiper-dash-length));
 					background-color: $color;
 				}
 			}
 		}
+	}
 
-		.swiper-buttons {
-			display: flex;
-			flex: none;
-			gap: spacing(m);
+	.swiper-buttons {
+		display: flex;
+		flex: none;
+		gap: spacing(m);
+	}
+
+	&.has-head {
+		gap: spacing(m);
+
+		.swiper-controls {
+			@include bp(desktop) {
+				display: none;
+			}
 		}
 	}
 }

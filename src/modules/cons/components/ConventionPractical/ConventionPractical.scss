@@ -1,0 +1,54 @@
+.convention-practical {
+	.convention-practical-top {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(m);
+		padding-block-end: spacing(xl);
+
+		@include bp(tablet) {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.convention-practical-source {
+			color: $color-secondary;
+		}
+
+		.convention-practical-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(s);
+		}
+	}
+
+	.convention-practical-row {
+		padding-block: spacing(xl);
+		border-block-start: $line solid $border;
+
+		.convention-practical-row-head {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+
+			> .icon {
+				flex: none;
+				color: $color-secondary;
+			}
+		}
+
+		.convention-practical-place {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+			margin-block-end: spacing(s);
+			color: $color-secondary;
+
+			.convention-practical-place-name {
+				color: $color;
+				font-weight: $weight-semibold;
+			}
+		}
+	}
+}

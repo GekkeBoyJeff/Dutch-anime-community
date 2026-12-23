@@ -1,0 +1,40 @@
+@use '../MemberCard/memberCardRanks' as *;
+
+.card-stage {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: spacing(xl);
+	padding: spacing(3xl) spacing(xl);
+	overflow: hidden;
+	isolation: isolate;
+	border-radius: $card-radius;
+	background: var(--card-stage-surface);
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background: radial-gradient(65% 65% at 50% 46%, var(--card-stage-light), transparent 72%);
+	}
+
+	> .member-card {
+		rotate: var(--card-stage-tilt, none);
+		zoom: var(--card-stage-zoom, 1);
+	}
+
+	.card-stage-caption {
+		color: $color-secondary;
+	}
+
+	@each $rank in $ranks {
+		&.is-#{$rank} {
+			--card-stage-surface: #{rank-stage($rank)};
+			--card-stage-light: #{rank-colour($rank, stage-light)};
+		}
+	}
+}

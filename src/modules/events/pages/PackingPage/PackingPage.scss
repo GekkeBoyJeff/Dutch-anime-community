@@ -1,0 +1,46 @@
+.packing {
+	display: contents;
+
+	.packing-list {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		.packing-table {
+			inline-size: 100%;
+			border-collapse: collapse;
+			@include type(small);
+
+			@include bp(tablet, true) {
+				display: none;
+			}
+
+			.packing-table-heading {
+				padding-block: spacing(s);
+				color: $color-secondary;
+				font-weight: $weight-medium;
+				text-align: start;
+			}
+
+			.packing-table-cell {
+				padding-block: spacing(m);
+				border-block-start: $line solid $border;
+
+				.packing-table-label {
+					display: inline-flex;
+					align-items: center;
+					gap: spacing(m);
+					font-weight: $weight-medium;
+				}
+			}
+		}
+
+		> .card {
+			@include bp(tablet) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+		}
+	}
+}

@@ -25,9 +25,7 @@
 			text-decoration: none;
 
 			&:focus-visible {
-				outline: none;
 				border-radius: $rounded-s;
-				box-shadow: $focus-ring;
 			}
 
 			.media {
@@ -84,11 +82,6 @@
 						@include interactive {
 							color: $color;
 						}
-
-						&:focus-visible {
-							outline: none;
-							box-shadow: $focus-ring;
-						}
 					}
 
 					> .interactive[aria-current],
@@ -110,11 +103,6 @@
 							.navigation-link-toggle {
 								border-radius: $rounded-full;
 								color: inherit;
-
-								&:focus-visible {
-									outline: none;
-									box-shadow: $focus-ring;
-								}
 							}
 
 							.navigation-link-page {
@@ -124,15 +112,12 @@
 							}
 
 							.navigation-link-toggle {
-								display: flex;
 								align-self: stretch;
-								align-items: center;
-								justify-content: center;
 								padding-inline: 0 spacing(l);
 
 								.icon {
 									opacity: 0.7;
-									transition: transform $speed $ease;
+									transition: rotate $speed $ease;
 
 									@media (prefers-reduced-motion: reduce) {
 										transition: none;
@@ -141,7 +126,7 @@
 							}
 
 							&.is-open .navigation-link-toggle .icon {
-								transform: rotate(180deg);
+								rotate: 180deg;
 							}
 						}
 					}
@@ -201,7 +186,7 @@
 								}
 							}
 
-							.navigation-featured {
+							.menu-featured {
 								animation: navigation-rise $speed $ease both;
 								animation-delay: $speed-fast * 0.4;
 
@@ -248,9 +233,7 @@
 									}
 
 									&:focus-visible {
-										outline: none;
 										border-radius: $rounded-s;
-										box-shadow: $focus-ring;
 									}
 
 									&[aria-current] .navigation-label::before {
@@ -261,6 +244,27 @@
 										display: block;
 										@include type(body);
 										font-weight: $weight-medium;
+
+										&::before {
+											content: '';
+											display: inline-block;
+											inline-size: var(--navigation-dot);
+											aspect-ratio: 1;
+											margin-inline: calc(-1 * (var(--navigation-dot) + #{spacing(m)})) spacing(m);
+											border-radius: 50%;
+											background-color: $border-strong;
+											vertical-align: middle;
+											transition: background-color $speed-fast $ease;
+										}
+
+										&.is-pending::before {
+											background-color: $color;
+											animation: navigation-pulse $speed * 2 $ease infinite;
+
+											@media (prefers-reduced-motion: reduce) {
+												animation: none;
+											}
+										}
 									}
 
 									.navigation-dropdown-description {
@@ -285,12 +289,23 @@
 				gap: spacing(m);
 			}
 
-			.link {
+			.navigation-sign-in {
 				display: none;
 
 				@include bp(desktop) {
-					display: inline;
+					display: inline-grid;
 					margin-inline-end: spacing(m);
+				}
+
+				.link {
+					grid-area: 1 / 1;
+					justify-self: end;
+				}
+
+				.navigation-sign-in-reserve {
+					grid-area: 1 / 1;
+					font-weight: $weight-medium;
+					visibility: hidden;
 				}
 			}
 
@@ -312,404 +327,11 @@
 		}
 	}
 
-	.navigation-label {
-		&::before {
-			content: '';
-			display: inline-block;
-			inline-size: var(--navigation-dot);
-			aspect-ratio: 1;
-			margin-inline: calc(-1 * (var(--navigation-dot) + #{spacing(m)})) spacing(m);
-			border-radius: 50%;
-			background-color: $border-strong;
-			vertical-align: middle;
-			transition: background-color $speed-fast $ease;
-		}
-
-		&.is-pending::before {
-			background-color: $color;
-			animation: navigation-pulse $speed * 2 $ease infinite;
-
-			@media (prefers-reduced-motion: reduce) {
-				animation: none;
-			}
-		}
-	}
-
-	.navigation-featured {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		justify-content: space-between;
-		gap: spacing(xl);
-		padding: spacing(xl);
-		border-radius: $rounded-s;
-		background-color: $card;
-
-		> .media {
-			inline-size: 6rem;
-			margin-block-start: calc(-1 * #{spacing(s)});
-			margin-inline-start: calc(-1 * #{spacing(s)});
-		}
-
-		.navigation-featured-faces {
-			display: flex;
-			flex: none;
-
-			.avatar {
-				box-shadow: 0 0 0 $avatar-ring $card;
-
-				+ .avatar {
-					margin-inline-start: calc(-1 * #{spacing(s)});
-				}
-			}
-		}
-
-		.navigation-featured-text {
-			display: flex;
-			flex-direction: column;
-			align-items: flex-start;
-			gap: spacing(xs);
-			min-inline-size: 0;
-
-			.navigation-featured-caption {
-				color: $color-tertiary;
-			}
-
-			.navigation-featured-title {
-				@include type(title-4);
-			}
-
-			.navigation-featured-description {
-				color: $color-secondary;
-			}
-
-			.link {
-				margin-block-start: spacing(l);
-			}
-		}
-	}
-
-	.navigation-menu {
-		--navigation-row-inset: #{spacing(l)};
-		position: fixed;
-		inset-block: var(--navigation-bottom) 0;
-		inset-inline: 0;
+	.menu-panel {
 		z-index: $z-modal;
-		display: flex;
-		flex-direction: column;
-		padding-block-end: var(--page-margin);
-		padding-inline: max(var(--page-margin), env(safe-area-inset-left)) max(var(--page-margin), env(safe-area-inset-right));
-		background-color: $background;
-		animation: navigation-unfold $speed $ease;
-
-		@include bp(tablet) {
-			--navigation-row-inset: #{spacing(xl)};
-		}
 
 		@include bp(desktop) {
 			display: none;
-		}
-
-		@media (prefers-reduced-motion: reduce) {
-			animation: none;
-		}
-
-		.navigation-panel {
-			display: flex;
-			flex: 1;
-			flex-direction: column;
-			min-block-size: 0;
-			border-radius: var(--panel-radius);
-			background-color: $background;
-			overflow: hidden;
-
-			@include bp(tablet) {
-				display: grid;
-				grid-template-areas:
-					'list group'
-					'foot group';
-				grid-template-columns: 1fr 1fr;
-				grid-template-rows: minmax(0, 1fr) auto;
-			}
-
-			.navigation-row-link {
-				display: grid;
-				grid-template-columns: 1fr auto;
-				gap: 0 spacing(m);
-				align-items: center;
-				inline-size: 100%;
-				padding-block: spacing(m);
-				padding-inline: calc(var(--navigation-row-inset) + var(--navigation-dot) + #{spacing(m)}) var(--navigation-row-inset);
-				color: $color;
-				text-align: start;
-				text-decoration: none;
-
-				@include interactive {
-					&:not([aria-current]) .navigation-label::before {
-						background-color: $color-tertiary;
-					}
-				}
-
-				&:active .navigation-label::before {
-					background-color: $color;
-				}
-
-				&:focus-visible {
-					outline: none;
-					border-radius: $rounded-s;
-					box-shadow: $focus-ring;
-				}
-
-				&[aria-current] .navigation-label::before {
-					background-color: $color;
-				}
-
-				.navigation-label {
-					@include type(body-large);
-					font-weight: $weight-medium;
-				}
-
-				.navigation-row-description {
-					display: -webkit-box;
-					grid-column: 1;
-					overflow: hidden;
-					color: $color-tertiary;
-					-webkit-box-orient: vertical;
-					-webkit-line-clamp: 2;
-					line-clamp: 2;
-				}
-			}
-
-			.navigation-pages .navigation-page {
-				position: relative;
-
-				& + .navigation-page::before {
-					content: '';
-					position: absolute;
-					inset-block-start: 0;
-					inset-inline: var(--navigation-row-inset);
-					block-size: $line;
-					background-color: $border;
-				}
-			}
-
-			.navigation-list {
-				flex: 1;
-				min-block-size: 0;
-				padding-block: spacing(s);
-				overflow-y: auto;
-
-				@include bp(tablet) {
-					grid-area: list;
-					padding-block: spacing(l) 0;
-					border-inline-end: $line solid $border;
-				}
-
-				.navigation-row {
-					position: relative;
-					animation: navigation-rise $speed $ease both;
-					animation-delay: calc(var(--navigation-index) * #{$speed-fast * 0.2});
-
-					@media (prefers-reduced-motion: reduce) {
-						animation: none;
-					}
-
-					& + .navigation-row::before {
-						content: '';
-						position: absolute;
-						inset-block-start: 0;
-						inset-inline: var(--navigation-row-inset);
-						block-size: $line;
-						background-color: $border;
-					}
-
-					.navigation-row-head {
-						display: flex;
-
-						.navigation-row-link {
-							flex: 1;
-							min-inline-size: 0;
-							padding-block: spacing(l);
-
-							&:not(:last-child) {
-								padding-inline-end: 0;
-							}
-
-							.navigation-label {
-								@include type(title-3);
-								font-weight: $weight-medium;
-
-								@include bp(tablet) {
-									font-weight: $weight-regular;
-								}
-							}
-						}
-
-						.navigation-row-toggle,
-						.navigation-row-select {
-							display: flex;
-							flex: none;
-							align-items: center;
-							justify-content: center;
-							margin-inline-end: calc(var(--navigation-row-inset) - #{spacing(l)});
-							padding-inline: spacing(l);
-							color: $color-secondary;
-							@include type-size(title-3);
-
-							@include interactive {
-								color: $color;
-							}
-
-							&:focus-visible {
-								outline: none;
-								border-radius: $rounded-s;
-								box-shadow: $focus-ring;
-							}
-						}
-
-						.navigation-row-toggle {
-							@include bp(tablet) {
-								display: none;
-							}
-
-							.icon {
-								transition: transform $speed $ease;
-
-								@media (prefers-reduced-motion: reduce) {
-									transition: none;
-								}
-							}
-
-							&[aria-expanded='true'] {
-								color: $color;
-
-								.icon {
-									transform: rotate(180deg);
-								}
-							}
-						}
-
-						.navigation-row-select {
-							@include bp(tablet, true) {
-								display: none;
-							}
-
-							&[aria-pressed='true'] {
-								color: $color;
-							}
-						}
-					}
-
-					.navigation-row-menu {
-						display: grid;
-						grid-template-rows: 0fr;
-						transition: grid-template-rows $speed $ease $speed-fast * 0.5;
-
-						@include bp(tablet) {
-							display: none;
-						}
-
-						@media (prefers-reduced-motion: reduce) {
-							transition: none;
-						}
-
-						.navigation-pages {
-							min-block-size: 0;
-							padding-inline-start: spacing(xl);
-							overflow: hidden;
-							opacity: 0;
-							transition: opacity $speed $ease;
-
-							@media (prefers-reduced-motion: reduce) {
-								transition: none;
-							}
-						}
-					}
-
-					&.is-open {
-						.navigation-row-menu {
-							grid-template-rows: 1fr;
-							transition: grid-template-rows $speed $ease;
-
-							.navigation-pages {
-								opacity: 1;
-								transition: opacity $speed $ease $speed-fast * 0.5;
-							}
-						}
-					}
-				}
-			}
-
-			.navigation-group {
-				--navigation-row-inset: 0rem;
-				display: none;
-
-				@include bp(tablet) {
-					grid-area: group;
-					display: flex;
-					flex-direction: column;
-					padding: spacing(xl);
-					overflow-y: auto;
-					animation: navigation-rise $speed $ease both;
-				}
-
-				@media (prefers-reduced-motion: reduce) {
-					animation: none;
-				}
-
-				.navigation-group-caption {
-					color: $color-tertiary;
-				}
-
-				.navigation-pages {
-					margin-block-start: spacing(xs);
-				}
-
-				.navigation-featured {
-					margin-block-start: spacing(xl);
-				}
-			}
-
-			.navigation-foot {
-				display: flex;
-				flex: none;
-				gap: spacing(s);
-				padding: spacing(m) var(--navigation-row-inset) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
-				animation: navigation-rise $speed $ease both;
-				animation-delay: $speed-fast * 1.4;
-
-				@include bp(tablet) {
-					grid-area: foot;
-					padding-block-end: max(var(--navigation-row-inset), env(safe-area-inset-bottom));
-					border-inline-end: $line solid $border;
-				}
-
-				@media (prefers-reduced-motion: reduce) {
-					animation: none;
-				}
-
-				&.is-raised {
-					box-shadow: 0 calc(-1 * #{spacing(l)}) spacing(xl) calc(-1 * #{spacing(l)}) color-mix(in srgb, #{$overlay} 35%, transparent);
-				}
-
-				.button {
-					flex: 1;
-				}
-
-				.navigation-foot-support {
-					@include bp(tablet) {
-						display: none;
-					}
-				}
-			}
-		}
-
-		&.is-closing {
-			animation: navigation-fold $speed $ease forwards;
-
-			@media (prefers-reduced-motion: reduce) {
-				animation-duration: 1ms;
-			}
 		}
 	}
 
@@ -723,7 +345,7 @@
 		}
 	}
 
-	&.is-closing {
+	&:has(> .menu-panel.is-closing) {
 		.navigation-bar .navigation-end .navigation-toggle {
 			--icon-animation: navigation-turn-back #{$speed} #{$ease};
 
@@ -763,25 +385,5 @@
 	from {
 		opacity: 0;
 		transform: rotate(90deg);
-	}
-}
-
-@keyframes navigation-unfold {
-	from {
-		clip-path: inset(0 0 100% 0 round var(--panel-radius));
-	}
-
-	to {
-		clip-path: inset(0 0 0 0 round var(--panel-radius));
-	}
-}
-
-@keyframes navigation-fold {
-	from {
-		clip-path: inset(0 0 0 0 round var(--panel-radius));
-	}
-
-	to {
-		clip-path: inset(0 0 100% 0 round var(--panel-radius));
 	}
 }

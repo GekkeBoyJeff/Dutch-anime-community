@@ -1,0 +1,11 @@
+.incomes {
+	display: contents;
+
+	.column {
+		@include bp(tablet, true) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+	}
+}

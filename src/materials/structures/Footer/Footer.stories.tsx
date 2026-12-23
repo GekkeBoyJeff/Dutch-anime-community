@@ -56,10 +56,6 @@ const meta: Meta<typeof Footer> = {
 						url: '/agenda',
 					},
 					{
-						value: 'Op de con',
-						url: '/op-de-con',
-					},
-					{
 						value: 'Help mee',
 						url: '/help-mee',
 					},

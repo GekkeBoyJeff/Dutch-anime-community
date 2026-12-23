@@ -1,0 +1,125 @@
+.message-inbox {
+	--empty-state-icon-radius: 50%;
+
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: $group-gap;
+	min-block-size: 28rem;
+
+	@include bp(desktop, true) {
+		&.has-open .message-inbox-list,
+		&:not(.has-open) .message-inbox-open {
+			display: none;
+		}
+
+		&:not(.has-open) {
+			flex: none;
+		}
+	}
+
+	.message-inbox-bar {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: spacing(m);
+
+		.message-inbox-bar-label {
+			padding-block: spacing(s);
+			padding-inline: spacing(xs);
+			font-weight: $weight-semibold;
+		}
+
+		.message-inbox-archive {
+			display: inline-flex;
+			flex: none;
+			align-items: center;
+			gap: spacing(s);
+			padding: spacing(s) spacing(m);
+			border-radius: $rounded-full;
+			color: $color-secondary;
+			@include type(small);
+			font-weight: $weight-medium;
+			line-height: 1.5;
+			white-space: nowrap;
+
+			&:not(.is-active) {
+				@include interactive {
+					background-color: $hover;
+				}
+			}
+
+			@include press;
+
+			.message-inbox-archive-count {
+				color: $color-tertiary;
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+
+			&.is-active {
+				background-color: $selected;
+				color: $on-selected;
+
+				.message-inbox-archive-count {
+					color: color-mix(in srgb, $on-selected 66%, transparent);
+				}
+			}
+		}
+	}
+
+	.message-inbox-empty {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		border-radius: $card-radius;
+		box-shadow: inset 0 0 0 $line $border-strong;
+	}
+
+	> .columns {
+		flex: auto;
+		min-block-size: 0;
+	}
+
+	.message-inbox-list {
+		@include bp(desktop) {
+			overflow-y: auto;
+		}
+
+		> .message-inbox-bar,
+		> .alert {
+			margin-block-end: spacing(s);
+		}
+
+		> .message-inbox-bar.is-empty {
+			margin-block-end: calc(-1 * #{spacing(m)});
+		}
+
+		.message-inbox-summary {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(m);
+			padding: spacing(m);
+			border-radius: $rounded-s;
+			background-color: $card;
+		}
+
+		.message-inbox-caption {
+			padding: spacing(m) spacing(m) 0;
+			color: $color-tertiary;
+
+			@include bp(desktop, true) {
+				padding-inline: 0;
+			}
+		}
+	}
+
+	.message-inbox-open {
+		min-block-size: 0;
+
+		> .message-conversation,
+		> .message-composer {
+			block-size: 100%;
+		}
+	}
+}

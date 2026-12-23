@@ -1,0 +1,55 @@
+.survey-form {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+
+	.survey-form-body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: spacing(l);
+		padding-block-end: spacing(2xl);
+
+		> .media {
+			inline-size: 8rem;
+		}
+
+		.survey-form-meta {
+			color: $tint-purple-text;
+			@include type(small);
+		}
+
+		.survey-form-note,
+		.survey-form-step {
+			color: $color-secondary;
+		}
+
+		.survey-form-error {
+			color: $tint-red-text;
+		}
+
+		> .progress {
+			--progress-color: var(--tint-purple-text);
+
+			block-size: 0.5rem;
+			background-color: $tag;
+		}
+	}
+
+	.survey-form-foot {
+		position: sticky;
+		inset-block-end: 0;
+		display: flex;
+		gap: spacing(m);
+		margin-inline: calc(-1 * var(--survey-form-frame-padding, #{spacing(l)}));
+		padding: spacing(l) var(--survey-form-frame-padding, #{spacing(l)}) max(#{spacing(l)}, env(safe-area-inset-bottom));
+		border-end-start-radius: var(--survey-form-frame-radius, 0);
+		border-end-end-radius: var(--survey-form-frame-radius, 0);
+		background-color: $background;
+		box-shadow: 0 calc(-1 * #{$line}) 0 $border;
+
+		.button:last-child {
+			flex: 1;
+		}
+	}
+}

@@ -1,0 +1,319 @@
+.page-editor {
+	position: fixed;
+	inset: 0;
+	z-index: $z-overlay;
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+	padding:
+		env(safe-area-inset-top)
+		max(#{spacing(m)}, env(safe-area-inset-right))
+		max(#{spacing(m)}, env(safe-area-inset-bottom))
+		max(#{spacing(m)}, env(safe-area-inset-left));
+	background-color: $background;
+	color: $color;
+
+	@include bp(desktop, true) {
+		padding:
+			env(safe-area-inset-top)
+			max(#{spacing(s)}, env(safe-area-inset-right))
+			spacing(5xl)
+			max(#{spacing(s)}, env(safe-area-inset-left));
+
+		@media (max-height: $short-screen-height) {
+			padding-block-end: max(#{spacing(s)}, env(safe-area-inset-bottom));
+		}
+	}
+
+	&.is-empty {
+		align-items: center;
+		justify-content: center;
+	}
+
+	&.is-loading {
+		.page-editor-loading-bar {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: spacing(m);
+			padding-block: spacing(m);
+
+			.skeleton {
+				inline-size: calc(2 * #{spacing(6xl)});
+				block-size: spacing(2xl);
+				border-radius: $rounded-full;
+			}
+		}
+
+		> .columns {
+			.page-editor-left {
+				gap: spacing(s);
+
+				.skeleton {
+					block-size: spacing(4xl);
+					border-radius: $rounded-m;
+				}
+			}
+
+			.page-editor-middle {
+				.skeleton {
+					flex: 1;
+					block-size: auto;
+					border-radius: $section-radius;
+				}
+			}
+
+			.page-editor-right {
+				gap: spacing(xl);
+				padding: spacing(xl);
+
+				.skeleton {
+					block-size: spacing(3xl);
+					border-radius: $rounded-m;
+				}
+			}
+		}
+	}
+
+	&.is-page-only {
+		> .columns {
+			@include bp(tablet) {
+				grid-template-columns: repeat(4, minmax(0, 0fr)) repeat(8, minmax(0, 1fr));
+				column-gap: 0;
+			}
+
+			@include bp(desktop) {
+				grid-template-columns: repeat(3, minmax(0, 0fr)) repeat(6, minmax(0, 1fr)) repeat(3, minmax(0, 0fr));
+			}
+
+			.page-editor-left,
+			.page-editor-right {
+				@include bp(tablet) {
+					visibility: hidden;
+					overflow: hidden;
+					opacity: 0;
+				}
+
+				@media (prefers-reduced-motion: no-preference) {
+					transition: opacity $speed-fast $ease, visibility 0s linear $speed-fast;
+				}
+			}
+
+			.page-editor-left {
+				@include bp(tablet, true) {
+					display: none;
+				}
+			}
+
+			.page-editor-middle {
+				@include bp(tablet, true) {
+					display: flex;
+				}
+			}
+		}
+	}
+
+	> .columns {
+		flex: 1;
+		min-block-size: 0;
+		gap: spacing(m);
+
+		@include bp(tablet) {
+			grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(8, minmax(0, 1fr));
+		}
+
+		@include bp(desktop) {
+			grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(6, minmax(0, 1fr)) repeat(3, minmax(0, 1fr));
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: grid-template-columns $speed ease-in-out, column-gap $speed ease-in-out;
+		}
+
+		.page-editor-left,
+		.page-editor-right {
+			display: flex;
+			flex-direction: column;
+			min-block-size: 0;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			border-radius: $section-radius;
+			background-color: $card;
+			scroll-behavior: smooth;
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition: opacity $speed-fast $ease-in ($speed - $speed-fast);
+			}
+		}
+
+		.page-editor-left {
+			gap: spacing(l);
+			padding: spacing(l) spacing(m);
+		}
+
+		.page-editor-middle {
+			display: flex;
+			min-block-size: 0;
+
+			@include bp(tablet, true) {
+				display: none;
+			}
+
+			.site-preview {
+				--site-preview-frame-radius: #{$rounded-s};
+				--site-preview-frame-shadow: 0 0 0 #{$line} #{$border};
+
+				flex: 1;
+				padding: spacing(l);
+				border-radius: $section-radius;
+				background-color: $card;
+
+				&.is-tablet,
+				&.is-phone {
+					--site-preview-frame-radius: #{$rounded-l};
+					--site-preview-frame-shadow: 0 0 0 #{$line} #{$border-strong}, #{$shadow-medium};
+
+					align-items: center;
+					padding: spacing(xl);
+				}
+			}
+		}
+
+		.page-editor-right {
+			@include bp(desktop, true) {
+				display: none;
+			}
+
+			.page-changes {
+				.page-changes-message {
+					margin-block-end: spacing(l);
+					padding: spacing(m) spacing(l);
+					border-radius: $rounded-xs;
+					background-color: $hover;
+					color: $color-secondary;
+				}
+			}
+
+			.page-editor-sheet-done {
+				display: none;
+				padding: spacing(l);
+
+				@include bp(desktop, true) {
+					display: block;
+					position: sticky;
+					inset-block-end: 0;
+					margin-block-start: auto;
+					background-color: $card;
+
+					@media (max-height: $short-screen-height) {
+						padding: spacing(s);
+					}
+				}
+			}
+		}
+	}
+
+	.page-editor-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: $z-base;
+		background-color: $overlay;
+
+		@include bp(desktop) {
+			display: none;
+		}
+	}
+
+	&.is-sheet-open {
+		> .columns {
+			.page-editor-right {
+				@include bp(desktop, true) {
+					position: fixed;
+					inset-inline: 0;
+					inset-block-end: 0;
+					z-index: $z-sticky;
+					display: flex;
+					max-block-size: 90%;
+					border-end-start-radius: 0;
+					border-end-end-radius: 0;
+					box-shadow: $shadow-large;
+				}
+			}
+		}
+
+		&.is-block-preview {
+			@include bp(tablet, true) {
+				.page-editor-backdrop {
+					background-color: transparent;
+				}
+
+				> .columns {
+					.page-editor-left {
+						display: none;
+					}
+
+					.page-editor-middle {
+						position: relative;
+						z-index: $z-base;
+						display: flex;
+						block-size: 40%;
+					}
+
+					.page-editor-right {
+						max-block-size: 55%;
+					}
+				}
+			}
+		}
+
+		@media (max-height: $short-screen-height) {
+			@include bp(desktop, true) {
+				&:not(.is-page-only),
+				&.is-block-preview {
+					.page-editor-backdrop {
+						display: none;
+					}
+
+					> .columns {
+						.page-editor-left {
+							display: none;
+						}
+
+						.page-editor-middle {
+							display: flex;
+							grid-column: 1 / 8;
+							block-size: auto;
+
+							.site-preview {
+								padding: spacing(s);
+							}
+						}
+
+						.page-editor-right {
+							position: static;
+							grid-column: 8 / -1;
+							max-block-size: none;
+							border-radius: $section-radius;
+							box-shadow: none;
+						}
+					}
+				}
+			}
+		}
+
+		&.is-page-only {
+			@include bp(desktop, true) {
+				.page-editor-backdrop {
+					display: none;
+				}
+
+				> .columns {
+					.page-editor-right {
+						display: none;
+					}
+				}
+			}
+		}
+	}
+}

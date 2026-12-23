@@ -1,0 +1,62 @@
+.sign-up-card {
+	--card-content-gap: #{spacing(m)};
+
+	@include bp(desktop, true) {
+		&.is-hidden {
+			display: none;
+		}
+	}
+
+	.sign-up-card-address {
+		display: flex;
+		gap: spacing(s);
+		@include type(small);
+
+		.icon {
+			flex: none;
+			margin-block-start: spacing(xs);
+		}
+	}
+
+	.button {
+		@include bp(desktop, true) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+	}
+}
+
+.sign-up-card-sheet {
+	.sign-up-card-sheet-when {
+		display: flex;
+		flex-direction: column;
+
+		.sign-up-card-sheet-when-day {
+			font-weight: $weight-medium;
+
+			&::first-letter {
+				text-transform: uppercase;
+			}
+		}
+
+		.sign-up-card-sheet-when-sub {
+			color: $color-secondary;
+		}
+	}
+
+	.sign-up-card-sheet-note {
+		display: flex;
+		align-items: flex-start;
+		gap: spacing(m);
+		padding: spacing(l);
+		border-radius: $section-radius;
+		background-color: $card;
+
+		.icon {
+			flex: none;
+			margin-block-start: spacing(xs);
+			color: $color-secondary;
+		}
+	}
+}

@@ -18,8 +18,8 @@ import type { SectionHeadProps } from '@/materials/components/SectionHead/Sectio
 
 export type FaqListProps = {
 	// The head (see SectionHeadProps): the word from the menu ('Vragen'), one sentence ('Vragen.', or 'Voor het eerst?'
-	// on an event), where to ask a question that is not in the list, and the link to that place ('Naar #help op
-	// Discord').
+	// on an event), where to ask a question that is not in the list, and the link to that place ('Naar
+	// #contact-staff op Discord').
 	heading: SectionHeadProps;
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.

@@ -1,0 +1,13 @@
+.con-day-numbers {
+	display: flex;
+	gap: spacing(s);
+
+	@include bp(tablet) {
+		gap: spacing(m);
+	}
+
+	.con-day-number {
+		flex: 1 1 0;
+		min-inline-size: 0;
+	}
+}

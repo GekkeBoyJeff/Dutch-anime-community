@@ -31,17 +31,22 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 | --- | --- |
 | Discord login, sessions, token refresh, the `auth.users` table | Decide which tables exist |
 | A REST API for every table: `getSupabase().from('x').select()` | RLS policies on every table |
-| A typed client generated from the schema | Regenerate the types after every schema change (`npm run db:types`) |
+| A typed client generated from the schema | Nothing: GitHub writes the types (`npm run db:types` if you need them sooner) |
 | File storage with policies; scheduled jobs (`pg_cron`); realtime | A pgTAP test for every policy and SQL function |
 | The Edge Functions runtime | Edge Functions only for secrets and outside APIs (a Discord bot, Ko-fi) |
 
 - Read with a plain select on a table guarded by RLS.
 - Write an SQL function (RPC) only when a write has several steps that must succeed together, or needs a check RLS
   cannot express.
-- Check `error` where you call Supabase (`const { data, error } = await …; if (error) throw error;`); no helper layers
-  around the client.
+- In an Edge Function, check `error` where you call Supabase (`const { data, error } = await …; if (error) throw
+  error;`); in `src`, a query ends in `.throwOnError()` (`dashboard-pages.md`, "A data file"). No
+  helper layers around the client.
 - One migration per change, named after what it does (`20261201000000_create_events.sql`), with a header comment that
-  says what it changes and why. Database types come from `npm run db:types`, never a hand-written copy.
+  says what it changes and why.
+- **How the database is now** stands in `supabase/database/`: a file per table, function and type, `storage.sql` for who may do
+  what with the files, `jobs.sql` for what runs by itself. Read there, not in the migrations.
+- That folder and `src/types/database.types.ts` follow from the migrations: the workflow "Database files" adds them to the pull
+  request. Never edit them by hand.
 
 ## Tests
 
@@ -52,10 +57,6 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 
 ## Trying things with data
 
-How (the dev server against test, the test accounts per rank, Storybook): the README, "…try things with data?". The
-rules around it:
-- One place for each kind of check, and nothing else: no mock server, no Express, no seed file to keep in sync.
-- Test accounts exist only in the test project. Never write their addresses or password into code, a story, a rule, a
-  skill or a doc that goes into git.
-- `LOCAL_DEV` works through `${…}` expansion in `@next/env`, without code; test the nested `${${PROJECT}_…}` form again
-  after a big Next.js upgrade.
+- `npm run dev` with `LOCAL_DEV=true` works on the test project. The steps are in Storybook, "3. Adding things › Trying it with data".
+- The route tests (`e2e/`) run on the local Supabase (`supabase start`) and make their own members and pages.
+- Test accounts exist only in the test project. Their addresses and password never go into anything that is in git.

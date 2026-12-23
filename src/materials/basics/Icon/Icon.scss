@@ -1,8 +1,13 @@
 .icon {
 	display: inline-block;
 	inline-size: 1em;
+	max-inline-size: none;
 	block-size: 1em;
 	flex: none;
 	vertical-align: middle;
+	translate: var(--icon-translate, none);
+	transition:
+		translate $speed-fast $ease,
+		opacity $speed-fast $ease;
 	animation: var(--icon-animation, none);
 }

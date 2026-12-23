@@ -2,17 +2,17 @@
 // props a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its
 // fields change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const groupedCardsEditor: BlockEditor = {
 	label: 'Kaarten per groep',
-	group: 'Kaarten',
+	group: 'cards',
 	startProps: {
 		heading: {
 			label: 'Cons',
 			title: 'Waar je ons vindt.',
-			intro: 'Elke con op zijn eigen manier: met een stand, met events in de zaal of met een meetup. Staat een datum vast, dan staat hij in de agenda.',
+			intro: 'Elke con op zijn eigen manier: met een stand of met events in de zaal. Staat een datum vast, dan staat hij in de agenda.',
 		},
 		items: [
 			{
@@ -22,7 +22,7 @@ export const groupedCardsEditor: BlockEditor = {
 					{
 						name: 'Dutch Comic Con',
 						line: 'Zomer en winter · stand en DAC Meet',
-						nextDate: 'Volgende: 21 en 22 november',
+						nextDate: 'Volgende: 19 en 20 juni',
 						media: {
 							src: '/media/dcc-2024-groep.webp',
 							alt: '',
@@ -31,7 +31,7 @@ export const groupedCardsEditor: BlockEditor = {
 					{
 						name: 'Heroes Made in Asia',
 						line: 'Stand en DAC Meet',
-						nextDate: 'Volgende: 12 tot 14 maart',
+						nextDate: 'Volgende: 20 en 21 maart',
 						media: {
 							src: '/media/hmia-2024-groep.webp',
 							alt: '',
@@ -61,37 +61,13 @@ export const groupedCardsEditor: BlockEditor = {
 							tag: 'Jeopardy · Pictionary',
 						},
 					},
-				],
-			},
-			{
-				title: 'Met een meetup',
-				intro: 'Op de cosplayfestivals spreken we af op het terrein. De fotobooth loopt mee.',
-				cons: [
 					{
-						name: 'Castlefest',
-						line: 'Meetup en de fotobooth',
+						name: 'IsekaiCon',
+						line: 'Guess the Anime, origami en Tetris',
 						poster: {
 							tint: 'green',
-							pictureUrl: '/media/amelia-gluurt.webp',
-							tag: 'Meetup',
-						},
-					},
-					{
-						name: 'Elfia',
-						line: 'Meetup en de fotobooth',
-						poster: {
-							tint: 'orange',
-							pictureUrl: '/media/amelia-portret.webp',
-							tag: 'Meetup',
-						},
-					},
-					{
-						name: 'Fantasy Fest',
-						line: 'Meetup en de fotobooth',
-						poster: {
-							tint: 'blue',
-							pictureUrl: '/media/amelia-gluurt.webp',
-							tag: 'Meetup',
+							pictureUrl: '/media/amelia-schildert.webp',
+							tag: 'Quiz · Origami',
 						},
 					},
 				],
@@ -173,7 +149,7 @@ export const groupedCardsEditor: BlockEditor = {
 									kind: 'choice',
 									path: 'poster.tint',
 									label: 'Kleur zonder foto',
-									options: [
+									items: [
 										{
 											value: 'dark',
 											label: 'Plum',

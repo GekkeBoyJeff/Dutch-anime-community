@@ -410,7 +410,7 @@ select is(
 );
 
 select pg_temp.sign_in('mo_stand_staff');
-select is(public.my_supporter_tier()::text, null::text, 'before a link there is no tier');
+select is((select tier::text from public.my_support()), null::text, 'before a link there is no tier');
 
 select pg_temp.sign_in('mo_yakuza');
 select throws_ok(
@@ -424,7 +424,7 @@ select lives_ok(
 	'the treasurer links a Ko-fi name to a member'
 );
 select pg_temp.sign_in('mo_stand_staff');
-select is(public.my_supporter_tier()::text, 'shatei', '€ 5 in total is Shatei');
+select is((select tier::text from public.my_support()), 'shatei', '€ 5 in total is Shatei');
 
 select pg_temp.sign_out();
 set local role service_role;
@@ -432,14 +432,14 @@ insert into public.incomes (kind, source, amount_cents, received_on, kofi_transa
 values ('kofi', 'pgtap_kofi', 500, '2031-06-01', 'pgtap-tx-2');
 reset role;
 select pg_temp.sign_in('mo_stand_staff');
-select is(public.my_supporter_tier()::text, 'kaikei', 'the tier counts every donation ever: € 5 + € 5 is Kaikei, not two times Shatei');
+select is((select tier::text from public.my_support()), 'kaikei', 'the tier counts every donation ever: € 5 + € 5 is Kaikei, not two times Shatei');
 select pg_temp.sign_out();
 set local role service_role;
 insert into public.incomes (kind, source, amount_cents, received_on, kofi_transaction_id)
 values ('kofi', 'pgtap_kofi', 300, '2031-07-01', 'pgtap-tx-3');
 reset role;
 select pg_temp.sign_in('mo_stand_staff');
-select is(public.my_supporter_tier()::text, 'kyoudai', 'from € 12,50 in total it is Kyoudai');
+select is((select tier::text from public.my_support()), 'kyoudai', 'from € 12,50 in total it is Kyoudai');
 
 
 -- ---------------------------------------------------------------------------------------------------

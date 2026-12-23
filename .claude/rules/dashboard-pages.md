@@ -1,0 +1,58 @@
+---
+paths:
+  - src/app/dashboard/layout.tsx
+  - src/materials/dashboard/**
+  - src/modules/**
+  - src/data/**
+---
+
+# Loading, saving and dashboard pages
+
+Every page is built the same way, so who knows one knows them all. How the cache works, with examples, is in Storybook, "For
+developers › 4. Data and the cache"; the order of work for a new page is the skill new-dashboard-page.
+
+## A data file
+
+One file per topic in the module's `data/`, with the loader, its query and its saves together:
+
+- **The loader** returns rows in the shape the component shows, typed with that component's props. Every request ends in
+  `.throwOnError()`, so there is no `if (error)`. It never returns `undefined`.
+- **The query** is `xQuery()`, `queryOptions` with a key that starts with the subject: `['members', 'bans']`.
+- **A save** is `useX()`, built with `useSave({ save, success, failure, refresh })`. `refresh` names the keys that load again, usually
+  the whole subject: only what is on screen loads. A switch that saves by itself is `useSaveSwitch`. `useMutation` itself only when
+  the answer is the new value.
+- **A search while typing** hands `signal` to `.abortSignal(signal)`, and keeps the last result with `keepPreviousData`.
+- **Types** come from the database: `Tables<'incomes'>`, `Enums<…>`, `QueryData<typeof query>`.
+- A query that does not fit the defaults of `createQueryClient` says why beside the option.
+
+Nothing loads in a `useEffect`, and loaded data is never copied into `useState`. What a click loads for a dialog is awaited in the
+click's handler, and kept as long as the dialog is open.
+
+## A page
+
+- `useQuery(xQuery(…))` and everything inside `DashboardPage`, which draws the header, the waiting, the failure with its retry, and
+  `missing` for a detail that does not exist. One query per frame; a page that needs two things at once loads them in one loader or
+  joins them with `combineQueries`.
+- What changes a query's key (a search, a filter) stands outside the frame of that query.
+- `'use client'` stands in a page component, in the layout, and in what a route or a block of the site draws and that needs the
+  browser (`SignIn`, `Button`). Not in what only other client components use, and never in a hook or a data file.
+- Its address goes in `pageQueries.ts` with the same query, so it loads ahead; its name in the menu in `dashboardModules.ts`.
+- The same header on every page of a module is one `get<Subject>Header` in `lib`.
+- The page editor, the survey editor and the tools for the stand cover the screen and draw their own bar.
+
+## A form
+
+What someone types is a draft over the loaded data, never a copy of it:
+
+```ts
+const [draft, setDraft] = useState<OwnProfile>();
+const profile = draft ?? details.profile;
+save.mutate(profile, { onSuccess: () => setDraft(undefined) });
+```
+
+A button that saves shows its spinner (`isPending`), never a disabled look. A form that must not be lost uses `useLeaveGuard`.
+
+## The cache on the device
+
+The dashboard's cache is kept in IndexedDB for at most a day, for one member, and removed when they sign out. So loaded data must
+survive a structured clone: no functions.

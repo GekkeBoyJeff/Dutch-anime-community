@@ -1,0 +1,228 @@
+.event-list {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xl);
+
+	@include bp(tablet) {
+		gap: spacing(2xl);
+	}
+
+	.event-list-group {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		@include bp(tablet) {
+			gap: spacing(m);
+		}
+
+		> .title {
+			@include bp(tablet, true) {
+				color: $color-secondary;
+			}
+		}
+
+		.event-list-items {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+
+			.event-list-event {
+				position: relative;
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				padding: spacing(m) spacing(m) spacing(m) spacing(l);
+				border-radius: $card-radius;
+				background-color: $card;
+
+				@include bp(tablet) {
+					display: grid;
+					grid-template-columns: 5.5rem minmax(0, 1fr) 10.5rem 4rem 2.5rem;
+					gap: spacing(l);
+					padding-inline-start: spacing(xl);
+				}
+
+				@include bp(desktop) {
+					grid-template-columns: 6.5rem minmax(0, 1fr) 13.75rem 4rem 2.5rem;
+					gap: spacing(xl);
+				}
+
+				.event-list-date {
+					display: flex;
+					flex-direction: column;
+
+					.event-list-date-day {
+						@include type(body);
+						font-weight: $weight-semibold;
+					}
+
+					.event-list-date-weekday {
+						color: $color-tertiary;
+						@include type(small);
+
+						&::first-letter {
+							text-transform: uppercase;
+						}
+					}
+				}
+
+				.event-list-text {
+					display: flex;
+					flex: 1;
+					flex-direction: column;
+					gap: spacing(xs);
+					min-inline-size: 0;
+					overflow-wrap: anywhere;
+
+					.event-list-title {
+						@include type(body);
+						font-weight: $weight-medium;
+
+						@include bp(tablet) {
+							@include type(title-4);
+						}
+
+						.interactive {
+							&::after {
+								content: '';
+								position: absolute;
+								inset: 0;
+								z-index: $z-base;
+								border-radius: $card-radius;
+							}
+
+							&:focus-visible {
+								outline: none;
+
+								&::after {
+									@include focus-outline;
+								}
+							}
+						}
+					}
+
+					.event-list-line {
+						color: $color-secondary;
+						@include type(small);
+					}
+				}
+
+				.event-list-status {
+					color: $color;
+					@include type(small);
+					font-weight: $weight-medium;
+
+					@include bp(tablet) {
+						display: flex;
+						grid-column: 3;
+						flex-direction: column;
+						gap: spacing(xs);
+						min-inline-size: 0;
+					}
+
+					.event-list-status-value,
+					.event-list-status-detail {
+						display: flex;
+						align-items: center;
+						gap: spacing(s);
+
+						.icon {
+							flex: none;
+						}
+					}
+
+					.event-list-status-value {
+						font-weight: $weight-semibold;
+
+						.progress {
+							flex: none;
+							inline-size: 4.5rem;
+						}
+					}
+
+					.event-list-status-detail {
+						color: $color-tertiary;
+						font-weight: $weight-regular;
+					}
+
+					&.is-good {
+						color: $tint-green-text;
+
+						.event-list-status-detail {
+							.icon {
+								color: $tint-green-text;
+							}
+						}
+					}
+
+					&.is-warning {
+						color: $tint-yellow-text;
+
+						.event-list-status-detail {
+							color: $tint-yellow-text;
+						}
+					}
+
+					&.is-muted {
+						color: $color-secondary;
+					}
+				}
+
+				> .media,
+				.event-list-tile {
+					--media-radius: #{$rounded-s};
+
+					flex: none;
+					inline-size: 3.5rem;
+
+					@include bp(tablet) {
+						grid-column: 4;
+						inline-size: 4rem;
+					}
+				}
+
+				.event-list-tile {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					aspect-ratio: 1;
+					border-radius: $rounded-s;
+					background-color: var(--secondary);
+					color: $color-tertiary;
+					font-size: 1.25rem;
+				}
+
+				.event-list-actions {
+					position: relative;
+					z-index: $z-base;
+					justify-self: center;
+				}
+
+				> .icon {
+					justify-self: center;
+					color: $color-tertiary;
+				}
+
+				&:hover {
+					.event-list-text {
+						.event-list-title {
+							text-decoration: underline;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	&.is-past {
+		.event-list-group {
+			.event-list-items {
+				.event-list-event {
+					background-color: transparent;
+					box-shadow: inset 0 0 0 $line $border;
+				}
+			}
+		}
+	}
+}

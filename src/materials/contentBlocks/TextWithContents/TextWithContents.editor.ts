@@ -2,11 +2,11 @@
 // toevoegen", the props a new block starts with, and the fields an editor may change. It sits beside the block, so its
 // props and its fields change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const textWithContentsEditor: BlockEditor = {
 	label: 'Tekst met inhoudsopgave',
-	group: 'Tekst',
+	group: 'text',
 	startProps: {
 		heading: {
 			label: 'Privacy',
@@ -34,7 +34,7 @@ export const textWithContentsEditor: BlockEditor = {
 			{
 				id: 'contact',
 				title: 'Contact',
-				text: 'Vragen over je gegevens? Open een ticket met /help op Discord of mail <a href="mailto:contact@dutchanimecommunity.nl">contact@dutchanimecommunity.nl</a>.',
+				text: 'Vragen over je gegevens? Maak een ticket in #contact-staff op Discord of mail <a href="mailto:contact@dutchanimecommunity.nl">contact@dutchanimecommunity.nl</a>.',
 			},
 		],
 	},
@@ -99,7 +99,6 @@ export const textWithContentsEditor: BlockEditor = {
 							kind: 'textarea',
 							path: 'text',
 							label: 'Tekst',
-							max: 1200,
 							hint: 'Eenvoudige HTML mag: <p>, <ul><li>, <a href="mailto:…">.',
 						},
 						{

@@ -1,0 +1,40 @@
+.icon-fact-list {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+
+	.icon-fact-list-item {
+		display: flex;
+		align-items: flex-start;
+		gap: spacing(m);
+
+		> .icon {
+			margin-block-start: spacing(xs);
+			color: $color-secondary;
+			font-size: 1.25rem;
+		}
+
+		.icon-fact-list-value {
+			@include type(title-4);
+
+			.icon-fact-list-placeholder {
+				padding-inline: spacing(s);
+				border-radius: $rounded-xs;
+				background-color: $tag;
+				color: $color-tertiary;
+			}
+
+			.interactive {
+				color: inherit;
+				text-decoration: underline $line;
+				text-decoration-color: $border-strong;
+				text-underline-offset: 0.1875rem;
+			}
+		}
+
+		.icon-fact-list-note {
+			margin-block-start: spacing(xs);
+			color: $color-secondary;
+		}
+	}
+}

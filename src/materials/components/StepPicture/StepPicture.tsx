@@ -112,7 +112,7 @@ const StepPicture = (props: StepPictureProps) => {
 							variant="plain"
 							src="/media/dac-logo.svg"
 							alt=""
-							size={48}
+							size={40}
 							ratio="1by1"
 						/>
 						<div>

@@ -10,6 +10,21 @@
 		block-size: 100%;
 		border-radius: inherit;
 		background-color: var(--progress-color, #{$color});
-		transition: inline-size $speed ease;
+		translate: calc(var(--progress-percent) - 100%) 0;
+		transition: translate $speed $ease;
+	}
+
+	&.is-running {
+		.progress-bar {
+			inline-size: 38%;
+			animation: progress-run 1.4s ease-in-out infinite alternate;
+			translate: none;
+		}
+	}
+}
+
+@keyframes progress-run {
+	to {
+		transform: translateX(163%);
 	}
 }

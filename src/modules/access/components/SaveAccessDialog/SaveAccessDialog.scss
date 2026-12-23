@@ -1,0 +1,30 @@
+.save-access-dialog {
+	.save-access-dialog-list {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xl);
+
+		.save-access-dialog-row {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(m);
+
+			.save-access-dialog-change {
+				color: $color-secondary;
+
+				.save-access-dialog-level {
+					color: $color;
+					font-weight: $weight-medium;
+				}
+			}
+
+			.save-access-dialog-kept {
+				color: $color-tertiary;
+			}
+		}
+	}
+
+	.save-access-dialog-note {
+		color: $color-tertiary;
+	}
+}

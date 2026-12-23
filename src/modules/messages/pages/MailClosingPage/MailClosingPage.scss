@@ -1,0 +1,285 @@
+.mail-closing {
+	display: contents;
+
+	.mail-closing-settings {
+		display: flex;
+		flex-direction: column;
+
+		> .stack {
+			flex: 1;
+		}
+
+		.segmented-control {
+			--segmented-control-item-flex: 1;
+
+			display: flex;
+
+			@include bp(tablet, true) {
+				+ .mail-closing-section {
+					padding-block-start: 0;
+					border-block-start: 0;
+				}
+			}
+		}
+
+		.mail-closing-section {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+
+			&.mail-closing-tail {
+				.mail-closing-tail-meta {
+					color: $color-tertiary;
+					font-weight: $weight-regular;
+				}
+
+				.mail-closing-tail-text {
+					color: $color-tertiary;
+				}
+
+				.mail-closing-tail-closing {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-start;
+					gap: spacing(s);
+					margin-block-start: spacing(xs);
+					padding-inline-start: spacing(l);
+					border-inline-start: $line-strong solid $action;
+
+					.content {
+						@include type(small);
+					}
+				}
+			}
+
+			@include bp(desktop, true) {
+				padding-block-start: spacing(l);
+				border-block-start: $line solid $border;
+			}
+
+			> .title {
+				color: $color-tertiary;
+			}
+
+			.mail-closing-note {
+				display: flex;
+				align-items: flex-start;
+				gap: spacing(s);
+				color: $color-secondary;
+
+				@include bp(tablet) {
+					&.is-last {
+						order: 1;
+					}
+				}
+
+				.icon {
+					flex: none;
+					margin-block-start: spacing(xs);
+					color: $color-tertiary;
+				}
+
+				strong {
+					color: $color;
+					font-weight: $weight-semibold;
+				}
+			}
+
+			.mail-closing-name-steps {
+				border-radius: $rounded-s;
+				box-shadow: inset 0 0 0 $line $border-strong;
+				counter-reset: mail-closing-name-step;
+
+				@include bp(tablet, true) {
+					border-radius: 0;
+					box-shadow: none;
+				}
+
+				.mail-closing-name-step {
+					display: flex;
+					flex-wrap: wrap;
+					align-items: baseline;
+					gap: spacing(xs) spacing(s);
+					padding: spacing(m) spacing(l);
+					counter-increment: mail-closing-name-step;
+
+					@include bp(tablet, true) {
+						padding-inline: 0;
+					}
+
+					& + .mail-closing-name-step {
+						border-block-start: $line solid $border;
+					}
+
+					&::before {
+						content: counter(mail-closing-name-step);
+						display: inline-grid;
+						place-items: center;
+						min-inline-size: 1.375rem;
+						padding-inline: spacing(xs);
+						border-radius: $rounded-xs;
+						background-color: $tag;
+						color: $color-secondary;
+						@include type(caption);
+					}
+
+					.mail-closing-name-term {
+						font-weight: $weight-medium;
+					}
+
+					.mail-closing-name-source {
+						color: $color-tertiary;
+					}
+				}
+			}
+		}
+
+		.mail-closing-count {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			margin-block-start: auto;
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-s;
+			background-color: $card;
+
+			@include bp(tablet, true) {
+				padding-inline: 0;
+				background-color: transparent;
+			}
+
+			.mail-closing-count-text {
+				color: $color-secondary;
+
+				strong {
+					color: $color;
+					font-weight: $weight-semibold;
+				}
+			}
+		}
+	}
+
+	.mail-closing-preview {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xl);
+		padding: spacing(l);
+		border-radius: $card-radius;
+		background-color: var(--secondary);
+		@include dot-grid(color-mix(in srgb, #{$color} 6%, transparent), 1.125rem);
+
+		@include bp(tablet) {
+			padding: spacing(xl);
+		}
+
+		.mail-closing-preview-head {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: spacing(m);
+
+			.mail-closing-preview-title {
+				display: flex;
+				align-items: center;
+				gap: spacing(s);
+				color: $color-secondary;
+				font-weight: $weight-semibold;
+			}
+
+			.mail-closing-preview-view-as {
+				display: flex;
+				align-items: center;
+				gap: spacing(s);
+				padding-inline-start: spacing(m);
+				border-radius: $rounded-xs;
+				background-color: $background;
+				box-shadow: $shadow-small;
+
+				.mail-closing-preview-view-as-label {
+					flex: none;
+					color: $color-tertiary;
+				}
+
+				.avatar {
+					flex: none;
+				}
+
+				.select {
+					padding-inline-start: 0;
+					background-color: transparent;
+				}
+			}
+		}
+
+		.mail-closing-mail {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+			inline-size: 100%;
+			max-inline-size: 32.5rem;
+			margin-inline: auto;
+			padding: spacing(xl);
+			border-radius: $rounded-s;
+			background-color: $background;
+			box-shadow: $shadow-large;
+
+			@include bp(tablet) {
+				padding: spacing(xl) spacing(2xl) spacing(2xl);
+			}
+
+			.mail-closing-mail-meta {
+				color: $color-tertiary;
+				font-weight: $weight-regular;
+				overflow-wrap: anywhere;
+			}
+
+			.mail-closing-mail-from {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				margin-block-end: spacing(m);
+
+				.media {
+					flex: none;
+					inline-size: 2.5rem;
+					block-size: 2.5rem;
+				}
+
+				.mail-closing-mail-sender {
+					flex: 1;
+					min-inline-size: 0;
+
+					.mail-closing-mail-sender-name {
+						font-weight: $weight-medium;
+					}
+				}
+			}
+
+			> .content {
+				padding-block-start: spacing(m);
+				border-block-start: $line solid $border;
+			}
+
+			.mail-closing-mail-closing {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+				margin-block-start: spacing(m);
+				padding: spacing(l);
+				border-inline-start: $line-strong solid $action;
+				border-start-end-radius: $rounded-xs;
+				border-end-end-radius: $rounded-xs;
+				background-color: color-mix(in srgb, #{$tint-yellow} 55%, #{$background});
+				overflow-wrap: anywhere;
+
+				> .tag {
+					position: absolute;
+					inset-block-start: spacing(s);
+					inset-inline-end: spacing(s);
+				}
+			}
+		}
+	}
+}

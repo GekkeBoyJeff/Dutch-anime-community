@@ -4,10 +4,36 @@
 	gap: spacing(s);
 
 	.field-label {
-		padding-inline-end: var(--field-label-padding-end, 0);
 		color: $color;
 		@include type(small);
 		font-weight: $weight-medium;
+
+		.field-label-emphasis {
+			font-weight: $weight-semibold;
+		}
+	}
+
+	&.has-count {
+		position: relative;
+
+		.field-label {
+			padding-inline-end: spacing(4xl);
+		}
+
+		.field-count {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-end: 0;
+			color: $color-tertiary;
+			@include type(caption);
+			font-weight: $weight-regular;
+			font-variant-numeric: tabular-nums;
+
+			&.is-over {
+				color: $tint-red-text;
+				font-weight: $weight-medium;
+			}
+		}
 	}
 
 	.field-description,
@@ -22,7 +48,7 @@
 	}
 
 	.field-error {
-		color: $status-error-text;
+		color: $tint-red-text;
 	}
 
 	&[data-invalid] {
@@ -31,7 +57,7 @@
 		}
 	}
 
-	&:has(
+	&:not(.is-row):has(
 		.text-input.is-small,
 		.text-input.is-compact,
 		.text-area.is-small,
@@ -51,6 +77,44 @@
 		.field-description,
 		.field-error {
 			margin-block-start: spacing(xs);
+		}
+	}
+
+	&.is-row {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(xs) spacing(l);
+		min-block-size: spacing(4xl);
+		padding-block: spacing(m);
+		border-block-start: $line solid $border;
+
+		.field-text {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: spacing(xs);
+			min-inline-size: 0;
+
+			.field-label {
+				@include type(body);
+				font-weight: $weight-medium;
+			}
+		}
+
+		> .text-input,
+		> .select,
+		> .number-field {
+			inline-size: auto;
+		}
+
+		.field-error {
+			flex-basis: 100%;
+		}
+
+		&:last-child {
+			border-block-end: $line solid $border;
 		}
 	}
 }

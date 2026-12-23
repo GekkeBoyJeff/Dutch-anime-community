@@ -1,0 +1,146 @@
+.survey-question-fields {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+
+	.survey-question-fields-head {
+		display: flex;
+		align-items: flex-start;
+		gap: spacing(s);
+
+		.icon-mark {
+			margin-block-start: spacing(xs);
+		}
+
+		.text-input {
+			flex: 1;
+			@include type-size(body-large);
+		}
+	}
+
+	.survey-question-fields-choices {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(xs);
+
+		.survey-question-fields-choice {
+			display: flex;
+			align-items: center;
+			align-self: stretch;
+			gap: spacing(xs);
+
+			.text-input {
+				flex: 1;
+			}
+		}
+
+		.survey-question-fields-other {
+			padding: spacing(s) spacing(m);
+			color: $color-tertiary;
+		}
+	}
+
+	.survey-question-fields-pair {
+		display: flex;
+		gap: spacing(s);
+
+		.text-input {
+			flex: 1;
+		}
+	}
+
+	.survey-question-fields-scale {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+
+		.survey-question-fields-scores {
+			display: flex;
+			flex-wrap: wrap;
+			gap: spacing(xs);
+
+			.survey-question-fields-score {
+				display: flex;
+				flex: 1;
+				justify-content: center;
+				padding-block: spacing(s);
+				border-radius: $rounded-xs;
+				box-shadow: inset 0 0 0 $line $border-strong;
+				@include type(small);
+
+				&.is-chosen {
+					background-color: $tint-purple;
+					box-shadow: inset 0 0 0 $line-strong $tint-purple-text;
+					color: $tint-purple-text;
+					font-weight: $weight-semibold;
+				}
+			}
+		}
+
+		.survey-question-fields-ends {
+			display: flex;
+			justify-content: space-between;
+			gap: spacing(s);
+
+			.text-input {
+				color: $color-secondary;
+				@include type-size(caption);
+			}
+
+			.survey-question-fields-high {
+				--text-input-align: end;
+			}
+		}
+	}
+
+	.survey-question-fields-length {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+	}
+
+	.survey-question-fields-follow-up {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		padding: spacing(m);
+		border-radius: $rounded-s;
+		background-color: $card;
+
+		.survey-question-fields-follow-up-head {
+			display: flex;
+			align-items: center;
+			gap: spacing(xs);
+			color: $tint-purple-text;
+
+			.survey-question-fields-follow-up-label {
+				flex: 1;
+				@include type(caption);
+				font-weight: $weight-semibold;
+			}
+		}
+
+		.survey-question-fields-follow-up-when {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			color: $color-secondary;
+		}
+	}
+
+	.survey-question-fields-foot {
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+
+		.select {
+			flex: 1;
+			min-inline-size: 0;
+		}
+	}
+
+	> .button {
+		align-self: flex-start;
+	}
+}

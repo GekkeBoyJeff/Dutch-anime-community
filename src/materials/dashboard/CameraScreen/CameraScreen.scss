@@ -1,0 +1,40 @@
+.camera-screen {
+	--camera-screen-edge: #{spacing(l)};
+
+	position: fixed;
+	inset: 0;
+	z-index: $z-modal;
+	display: flex;
+	background-image: radial-gradient(120% 70% at 50% 42%, $card 0%, $background 70%);
+
+	@include bp(desktop) {
+		padding: spacing(m);
+		background-color: var(--secondary);
+		background-image: none;
+	}
+
+	.camera-screen-sheet {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: center;
+		gap: spacing(xl);
+		min-inline-size: 0;
+		padding:
+			calc(env(safe-area-inset-top) + #{spacing(xl)})
+			calc(env(safe-area-inset-right) + var(--camera-screen-edge))
+			var(--camera-screen-padding-block-end, calc(env(safe-area-inset-bottom) + var(--camera-screen-edge)))
+			calc(env(safe-area-inset-left) + var(--camera-screen-edge));
+
+		@include bp(desktop) {
+			gap: spacing(l);
+			padding: spacing(l) spacing(xl) spacing(xl);
+			border-radius: var(--panel-radius);
+		}
+
+		> .tool-bar {
+			flex: none;
+			align-self: stretch;
+		}
+	}
+}

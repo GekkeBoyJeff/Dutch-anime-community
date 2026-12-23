@@ -1,13 +1,9 @@
 // Edge Function amelia-webhook: where Amelia (the DAC bot, run by the owner) hands what happens in Discord to the
-// dashboard (decision V22). One POST per event, as JSON with a `type`:
+// dashboard. One POST per event, as JSON with a `type`:
 //
-//   ticket       Ticket Tool closed a ticket and posted it in #ticket-logs; Amelia read it. Writes the ticket (by its
-//                number, so sending it again updates it) and who was in it, matched on Discord ID.
-//                { type, ticket: { number, subject, opened_by?, closed_by?, opened_at?, closed_at, transcript_url?,
-//                  log_message_url?, messages: [{ discord_id, name, sent_at, text, avatar_url? }] } }
-//                opened_by / closed_by are { discord_id, name }.
-//   members      Amelia's member file: the people in the server. Adds whoever is new and updates name, handle, photo,
-//                when they joined and when they were last seen. Rank and profile fields stay as they are.
+//   members      Amelia's member file: the people in the server. Adds whoever is new and updates the known ones: name,
+//                handle, photo, whether they are in the server, when they joined and when they were last seen. A
+//                deleted account keeps its wiped name, handle and photo. Rank and profile fields stay as they are.
 //                { type, members: [{ discord_id, name, handle, avatar_url?, joined_at?, last_seen_at?, in_server }] }
 //   unban        Someone was unbanned (after the separate unban server). Lifts their standing ban here.
 //                { type, discord_id }
@@ -19,39 +15,13 @@
 // secret key and fills in done_at.
 //
 // Answers, as JSON { status }:
-//   saved           written (also gives what: the ticket number, how many members, …)
+//   saved           written (also gives what: how many members, the new rank)
 //   unknown_member  unban or role_change for a Discord ID the dashboard does not know; nothing changed
 //   not_configured  role_change while public.discord_rank_roles is empty; nothing changed
 //   bad_request     the body is not one of the shapes above
 //   error           the database refused
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
-
-type Person = {
-	discord_id: string;
-	name: string;
-};
-
-type TicketMessage = Person & {
-	sent_at: string;
-	text: string;
-	avatar_url?: string;
-};
-
-type TicketEvent = {
-	type: 'ticket';
-	ticket: {
-		number: string;
-		subject: string;
-		opened_by?: Person;
-		closed_by?: Person;
-		opened_at?: string;
-		closed_at: string;
-		transcript_url?: string;
-		log_message_url?: string;
-		messages: TicketMessage[];
-	};
-};
 
 type MemberFileEntry = {
 	discord_id: string;
@@ -79,7 +49,7 @@ type RoleChangeEvent = {
 	role_ids: string[];
 };
 
-type AmeliaEvent = TicketEvent | MembersEvent | UnbanEvent | RoleChangeEvent;
+type AmeliaEvent = MembersEvent | UnbanEvent | RoleChangeEvent;
 
 // A Discord ID (a "snowflake"): 17 to 20 digits, as text.
 const isDiscordId = (value: unknown): value is string => typeof value === 'string' && /^[0-9]{17,20}$/.test(value);
@@ -89,25 +59,13 @@ const errorResponse = (message: string): Response => Response.json({ status: 'er
 const badRequest = (): Response => Response.json({ status: 'bad_request' }, { status: 400 });
 
 // Checks the shape of what Amelia sent, enough to keep a wrong body out of the database. The table checks do the rest
-// (lengths, the Discord ID format, https links).
+// (lengths, the Discord ID format).
 const isAmeliaEvent = (body: unknown): body is AmeliaEvent => {
 	if (typeof body !== 'object' || body === null) {
 		return false;
 	}
 
 	const event = body as Record<string, unknown>;
-
-	if (event.type === 'ticket') {
-		const ticket = event.ticket as Record<string, unknown> | undefined;
-
-		return typeof ticket?.number === 'string'
-			&& typeof ticket.subject === 'string'
-			&& typeof ticket.closed_at === 'string'
-			&& Array.isArray(ticket.messages)
-			&& ticket.messages.every((message: Record<string, unknown>) => isDiscordId(message?.discord_id)
-				&& typeof message.name === 'string'
-				&& typeof message.text === 'string');
-	}
 
 	if (event.type === 'members') {
 		return Array.isArray(event.members)
@@ -141,74 +99,8 @@ export default {
 
 		const db = ctx.supabaseAdmin;
 
-		if (body.type === 'ticket') {
-			const { ticket } = body;
-			const { data: saved, error: ticketError } = await db
-				.from('tickets')
-				.upsert({
-					number: ticket.number,
-					subject: ticket.subject,
-					opened_by_discord_id: ticket.opened_by?.discord_id ?? null,
-					opened_by_name: ticket.opened_by?.name ?? null,
-					closed_by_discord_id: ticket.closed_by?.discord_id ?? null,
-					closed_by_name: ticket.closed_by?.name ?? null,
-					opened_at: ticket.opened_at ?? null,
-					closed_at: ticket.closed_at,
-					transcript_url: ticket.transcript_url ?? null,
-					log_message_url: ticket.log_message_url ?? null,
-					messages: ticket.messages.map((message) => ({
-						discord_id: message.discord_id,
-						name: message.name,
-						sent_at: message.sent_at,
-						text: message.text,
-					})),
-				}, { onConflict: 'number' })
-				.select('id')
-				.single();
-
-			if (ticketError) {
-				return errorResponse(ticketError.message);
-			}
-
-			// Everyone who wrote in the ticket, with their number of messages. The one who closed it is in it too, also
-			// without a message of their own.
-			const participants = new Map<string, { name: string; avatar_url: string | null; message_count: number }>();
-
-			for (const message of ticket.messages) {
-				const participant = participants.get(message.discord_id);
-
-				participants.set(message.discord_id, {
-					name: message.name,
-					avatar_url: message.avatar_url ?? participant?.avatar_url ?? null,
-					message_count: (participant?.message_count ?? 0) + 1,
-				});
-			}
-
-			if (ticket.closed_by && !participants.has(ticket.closed_by.discord_id)) {
-				participants.set(ticket.closed_by.discord_id, {
-					name: ticket.closed_by.name,
-					avatar_url: null,
-					message_count: 0,
-				});
-			}
-
-			const { error: participantsError } = await db
-				.from('ticket_participants')
-				.upsert([...participants].map(([discordId, participant]) => ({
-					ticket_id: saved.id,
-					discord_id: discordId,
-					...participant,
-				})), { onConflict: 'ticket_id,discord_id' });
-
-			if (participantsError) {
-				return errorResponse(participantsError.message);
-			}
-
-			return Response.json({ status: 'saved', ticket: ticket.number, participants: participants.size });
-		}
-
 		if (body.type === 'members') {
-			// save_member_file() adds the new people and updates the known ones in one go (migration create_moderation).
+			// save_member_file() adds the new people and updates the known ones in one go.
 			const { data: saved, error } = await db.rpc('save_member_file', { entries: body.members });
 
 			if (error) {

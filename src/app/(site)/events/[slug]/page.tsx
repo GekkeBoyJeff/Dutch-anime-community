@@ -1,24 +1,34 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { buildEventPageUrl } from '@/lib/loadEvents';
+import { buildShareMetadata } from '@/lib/buildShareMetadata';
+import { buildBreadcrumbs, buildGraph } from '@/lib/buildStructuredData';
+import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
+import JsonLd from '@/materials/basics/JsonLd/JsonLd';
+import ConnectedEvent from '@/materials/contentBlocks/ConnectedEvent/ConnectedEvent';
+import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventGrid from '@/materials/contentBlocks/EventGrid/EventGrid';
 import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
-import { loadSiteEvents } from '@/materials/contentBlocks/loadSiteEvents';
+import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
+import { loadPageFrame } from '@/modules/content/data/livePage';
+import { findEventReport, loadPublishedPosts } from '@/modules/content/data/sitePosts';
+import { loadPublishedEvents, loadPublishedWhoGoes } from '@/modules/events/data/siteEvents';
+import { buildPastEventPage } from '@/modules/events/lib/buildPastEventPage';
 
-import { getBuildSupabase } from '../../getBuildSupabase';
-import { loadPageFrame } from '../../loadPage';
-import SiteFrame from '../../SiteFrame';
-
-import ConnectedEvent from './ConnectedEvent';
-
-// One event, at /events/<slug>: everything you need to decide whether to go, and one button to sign up. Then the
-// questions of someone who comes for the first time, and three other events from the agenda. The site is a static
-// export, so the build makes one page per published event (loadSiteEvents.ts); publishing an event starts a new build.
+// One event, at /events/<slug>: everything you need to decide whether to go, and one button to sign up, or for an event
+// that took place a link to its report. Then the questions of someone who comes for the first time, and three other
+// events from the agenda. The site is a static export, so the build makes one page per published event
+// (src/modules/events/data/siteEvents.ts); publishing an event starts a new build.
 
 type EventPageProps = {
 	// The [slug] part of the address. Next.js hands a page its address parts as a promise.
 	params: Promise<{ slug: string }>;
+};
+
+// The link back above the event: "← Agenda".
+const AGENDA_LINK = {
+	value: 'Agenda',
+	url: '/agenda/',
 };
 
 // How many coming events "Ook in de agenda" shows.
@@ -33,7 +43,7 @@ export const dynamicParams = false;
 
 // generateStaticParams tells Next.js which addresses of this [slug] page to build: one per published event.
 export const generateStaticParams = async () => {
-	const events = await loadSiteEvents(getBuildSupabase());
+	const events = await loadPublishedEvents();
 
 	if (events.length === 0) {
 		return [{ slug: NO_EVENTS_SLUG }];
@@ -44,23 +54,35 @@ export const generateStaticParams = async () => {
 	}));
 };
 
-// The <title> and the description for Google: the event's own.
+// The <title> and the description for Google: the event's own; its canonical address and link preview: its share card.
 export const generateMetadata = async ({ params }: EventPageProps): Promise<Metadata> => {
 	const { slug } = await params;
-	const event = (await loadSiteEvents(getBuildSupabase())).find((published) => published.slug === slug);
+	const event = (await loadPublishedEvents()).find((published) => published.slug === slug);
+
+	if (!event) {
+		return {};
+	}
+
+	const path = buildEventSitePath(slug);
 
 	return {
-		title: event?.page.title,
-		description: event?.description,
+		title: event.page.title,
+		description: event.description,
+		...buildShareMetadata({
+			path,
+			title: event.page.title,
+			description: event.description,
+		}),
 	};
 };
 
 const EventPage = async ({ params }: EventPageProps) => {
 	const { slug } = await params;
-	const [events, frame] = await Promise.all([
-		loadSiteEvents(getBuildSupabase()),
+	const [events, posts, frame] = await Promise.all([
+		loadPublishedEvents(),
+		loadPublishedPosts(),
 		// No page of the editor is at this address, so it gets the menu bar and footer of the page above it (buildPageFrame).
-		loadPageFrame(`/events/${slug}`),
+		loadPageFrame(buildEventSitePath(slug)),
 	]);
 	const event = events.find((published) => published.slug === slug);
 
@@ -69,25 +91,47 @@ const EventPage = async ({ params }: EventPageProps) => {
 	}
 
 	const otherEvents = events.filter((published) => published.isComing && published.slug !== slug).slice(0, MORE_EVENTS_COUNT);
+	// The event for search engines, with the way back its page shows: Agenda › the event.
+	const structuredData = buildGraph([
+		event.structuredData,
+		buildBreadcrumbs([
+			AGENDA_LINK,
+			{ value: event.page.title },
+		]),
+	]);
+	// An event that took place shows who was there, as the build counts it.
+	const whoWent = event.isPast ? (await loadPublishedWhoGoes([slug])).get(slug) : undefined;
 
 	return (
 		<SiteFrame
 			navigation={frame.navigation}
 			footer={frame.footer}
 		>
-			<ConnectedEvent
-				event={event.page}
-				path={`/events/${slug}/`}
-				signUpUrl={buildEventPageUrl(event.id)}
-			/>
+			<JsonLd data={structuredData} />
+			{event.isPast ? (
+				<EventDetail
+					{...buildPastEventPage(event.page, findEventReport(posts, slug), whoWent)}
+					back={AGENDA_LINK}
+				/>
+			) : (
+				<ConnectedEvent
+					event={{
+						...event.page,
+						back: AGENDA_LINK,
+					}}
+					signUp={event.signUp}
+					calendar={event.calendar}
+					calendarProgramme={event.calendarProgramme}
+				/>
+			)}
 
 			<FaqList
 				heading={{
 					label: 'Vragen',
 					title: 'Voor het eerst?',
-					intro: 'Staat je vraag er niet bij? Stel hem in #help op Discord, dan antwoordt iemand van het team.',
+					intro: 'Staat je vraag er niet bij? Maak een ticket in #contact-staff op Discord, dan antwoordt iemand van het team.',
 					link: {
-						value: 'Naar #help op Discord',
+						value: 'Naar #contact-staff op Discord',
 						url: 'https://discord.gg/dutchanimecommunity',
 					},
 				}}

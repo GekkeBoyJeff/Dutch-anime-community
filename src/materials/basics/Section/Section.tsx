@@ -1,6 +1,6 @@
 // Section is one block of a page. Every block on the site is one, with the same padding and corner whatever its colour,
 // so the space from the text of one block to the next is always the same. On the white panel that holds the page the
-// sections sit a small gap apart (base.scss); a white section on that white panel shows only its space, no edge.
+// sections sit a small gap apart (SiteFrame.scss); a white section on that white panel shows only its space, no edge.
 
 import type { ElementType, ReactNode } from 'react';
 
@@ -8,7 +8,7 @@ import { classNames } from '@/lib/classNames';
 
 // The colour themes a section can switch to. Each one is a [data-colorset='…'] block in
 // src/design-system/theme.scss; add a name here when you add a block there.
-export const COLORSETS = ['white', 'light', 'secondary', 'primary', 'dark'] as const;
+export const COLORSETS = ['white', 'light', 'secondary', 'primary', 'yellow', 'dark'] as const;
 export type Colorset = (typeof COLORSETS)[number];
 
 export type SectionProps = {

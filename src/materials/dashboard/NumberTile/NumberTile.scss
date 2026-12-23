@@ -1,14 +1,15 @@
 .number-tile {
 	display: flex;
 	flex-direction: column;
-	padding: $card-padding;
-	border-radius: $card-radius;
+	gap: spacing(xs);
+	block-size: 100%;
+	padding: spacing(m);
+	border-radius: $rounded-s;
 	background-color: $control;
-	box-shadow: inset 0 0 0 $line $border;
+	box-shadow: $card-shadow-hover;
 
-	.number-tile-label {
-		color: $color-secondary;
-		@include type(caption);
+	@include bp(tablet) {
+		padding: spacing(l);
 	}
 
 	.number-tile-row {
@@ -16,15 +17,9 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: spacing(xs) spacing(m);
-		margin-block-start: spacing(s);
 
 		.number-tile-value {
 			@include type(title-3);
-			font-weight: $weight-light;
-			font-variant-numeric: tabular-nums;
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
 		}
 
 		.number-tile-change {
@@ -36,22 +31,56 @@
 			white-space: nowrap;
 
 			&.is-good {
-				background-color: $status-success;
-				color: $status-success-text;
+				background-color: $tint-green;
+				color: $tint-green-text;
 			}
 
 			&.is-bad {
-				background-color: $status-error;
-				color: $status-error-text;
+				background-color: $tint-red;
+				color: $tint-red-text;
 			}
 		}
 	}
 
 	.number-tile-context {
-		margin-block-start: auto;
-		padding-block-start: spacing(s);
-		color: $color-tertiary;
-		@include type(caption);
-		font-weight: $weight-regular;
+		color: $color-secondary;
+		@include type(small);
+	}
+
+	.progress {
+		margin-block-start: spacing(s);
+	}
+
+	&.has-label {
+		gap: 0;
+		padding: $card-padding;
+		border-radius: $card-radius;
+		background-color: $card;
+		box-shadow: none;
+
+		.number-tile-label {
+			color: $color-secondary;
+			@include type(caption);
+		}
+
+		.number-tile-row {
+			margin-block-start: spacing(s);
+
+			.number-tile-value {
+				font-weight: $weight-light;
+				font-variant-numeric: tabular-nums;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+		}
+
+		.number-tile-context {
+			margin-block-start: auto;
+			padding-block-start: spacing(s);
+			color: $color-tertiary;
+			@include type(caption);
+			font-weight: $weight-regular;
+		}
 	}
 }

@@ -1,6 +1,6 @@
 // PhotoCardGrid is the "Fotokaarten" block: a head above tall photo cards, four in a row on a desktop, each with a
 // small line and a title on the photo, and when it has them facts and buttons under the photos. Such as the last
-// meetups (Agenda), what you do at the stand (Op de con, Home) or what DAC does (Home, Community). A tablet and a phone
+// meetups (Agenda), what you do at the stand (Home) or what DAC does (Home, Community). A tablet and a phone
 // scroll through the cards sideways.
 
 import Actions from '@/materials/basics/Actions/Actions';
@@ -34,7 +34,7 @@ export type PhotoCardGridItem = {
 };
 
 export type PhotoCardGridProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The head above the photos (see SectionHeadProps): a word above the title, one sentence with a full stop, an intro
 	// and a link to more. Defaults to none.
@@ -47,6 +47,10 @@ export type PhotoCardGridProps = {
 	isTextOnTop?: boolean;
 	// The cards. Four fit in a row on a desktop. Defaults to none.
 	items?: PhotoCardGridItem[];
+	// Where the cards come from: 'own', the cards in items, or 'pastEvents', the newest events that took place, each
+	// with the main photo of its report and a link to it (loadPastEventCards fills them in when the site is built).
+	// Defaults to 'own'.
+	source?: 'own' | 'pastEvents';
 	// Short facts as tags under the photos: 'Za 21 en zo 22 november', 'Fan Village, hal 7'. Defaults to none.
 	facts?: string[];
 	// The buttons beside the facts, the main one first ('Ik ga ook'). Buttons without a variant are 'primary'. Defaults
@@ -88,7 +92,7 @@ const PhotoCardGrid = ({
 				>
 					{items.map((item) => (
 						<Column
-							key={item.title}
+							key={`${item.title} ${item.line ?? ''}`}
 							span={{
 								default: 12,
 								desktop: 3,

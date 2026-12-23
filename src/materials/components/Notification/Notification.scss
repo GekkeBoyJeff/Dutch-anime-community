@@ -1,21 +1,20 @@
 .notification {
 	position: fixed;
 	z-index: $z-toast;
-	inset-inline: 0;
+	inset-inline: spacing(l);
 	inset-block-end: spacing(2xl);
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: spacing(s);
-	padding-inline: spacing(l);
 	pointer-events: none;
+	view-transition-name: notification;
 
-	@include bp(tablet, true) {
-		inset-block-end: spacing(5xl);
-		align-items: stretch;
+	@include bp(desktop, true) {
+		inset-block-end: calc(var(--tab-bar-room, #{spacing(5xl)}) + var(--tab-bar-floating-room, 0rem) + #{spacing(m)});
 	}
 
 	.notification-toast {
+		--notification-toast-rise: 0px;
+		position: absolute;
+		inset-inline: 0;
+		inset-block-end: 0;
 		display: flex;
 		align-items: center;
 		gap: spacing(m);
@@ -28,16 +27,23 @@
 		@include type(small);
 		font-weight: $weight-medium;
 		pointer-events: auto;
-		transition: opacity $speed $ease;
+		transform:
+			translateX(var(--toast-swipe-movement-x))
+			translateY(calc(var(--toast-swipe-movement-y) + var(--notification-toast-rise) - var(--toast-offset-y) - var(--toast-index) * #{spacing(s)}));
+		transition:
+			opacity $speed $ease,
+			transform $speed $ease;
 
 		@include bp(tablet) {
+			inline-size: fit-content;
+			margin-inline: auto;
 			white-space: nowrap;
 		}
 
 		.icon {
 			flex: none;
 			font-size: spacing(l);
-			color: $status-success-dot;
+			color: $tint-green-text;
 		}
 
 		.notification-title {
@@ -61,23 +67,24 @@
 
 			&:focus-visible {
 				border-radius: $rounded-xs;
-				outline: $ring solid $action;
+				@include focus-outline;
 			}
 		}
 
 		&.is-error {
 			.icon {
-				color: $status-error-dot;
+				color: $tint-red-text;
 			}
 		}
 
 		&[data-starting-style],
 		&[data-ending-style] {
+			--notification-toast-rise: #{spacing(s)};
 			opacity: 0;
 		}
 
 		&[data-limited] {
-			display: none;
+			opacity: 0;
 		}
 	}
 }

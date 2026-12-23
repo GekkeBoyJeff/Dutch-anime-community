@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(34);
+select plan(33);
 
 -- Test people, created as the database owner so RLS does not get in the way. All are called Name Surname, so the
 -- notification starts with "Name gaf je …".
@@ -82,7 +82,6 @@ create temporary table cells as
 select
 	pg_temp.cell('yakuza', null, 'money') as yakuza_money,
 	pg_temp.cell('member', null, 'start') as member_start,
-	pg_temp.cell('yakuza', null, 'messages') as yakuza_messages,
 	pg_temp.cell('oyabun', null, 'manage') as oyabun_manage,
 	pg_temp.cell('head_yakuza', null, 'manage') as head_manage,
 	pg_temp.cell('head_yakuza', null, 'members') as head_members,
@@ -156,7 +155,7 @@ select is(
 
 
 -- ---------------------------------------------------------------------------------------------------
--- Fixed cells and your own Beheer (7)
+-- Fixed cells and your own Beheer (6)
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('manage_head');
@@ -165,12 +164,6 @@ select throws_ok(
 	'23514',
 	null,
 	'Start stays edit for every rank'
-);
-select throws_ok(
-	$$ select public.save_module_access(pg_temp.change((select yakuza_messages from cells), 'read')) $$,
-	'23514',
-	null,
-	'Berichten stays for the oyabun alone'
 );
 select throws_ok(
 	$$ select public.save_module_access(pg_temp.change((select oyabun_manage from cells), 'none')) $$,
@@ -318,7 +311,7 @@ select is(
 		join public.members as member on member.id = notification.member_id
 		where member.discord_handle = 'manage_yakuza' and notification.kind = 'internal_roles'
 	),
-	'Je bent nu redacteur · Name gaf je de rol Redacteur. Je ziet nu Inhoud en Beheer.',
+	'Je bent nu redacteur · Name gaf je de rol Redacteur. Je ziet nu Cons, Inhoud en Beheer.',
 	'a new role sends a notification naming what it adds (a yakuza already plans events; the editor role reads Beheer here)'
 );
 select is(
@@ -329,7 +322,7 @@ select is(
 		where member.discord_handle = 'manage_member' and notification.kind = 'internal_roles'
 	),
 	'Name gaf je de rol Web-developer. Je ziet nu Inhoud.',
-	'the web developer is told about Inhoud'
+	'the web developer is told about Inhoud, the module whose cell the role opens'
 );
 select is(
 	(

@@ -13,5 +13,14 @@
 		.icon {
 			color: var(--meta-icon-color, currentColor);
 		}
+
+		.link {
+			font: inherit;
+			color: $color;
+		}
+
+		&.is-tag + .is-tag {
+			margin-inline-start: calc(-1 * #{spacing(s)});
+		}
 	}
 }

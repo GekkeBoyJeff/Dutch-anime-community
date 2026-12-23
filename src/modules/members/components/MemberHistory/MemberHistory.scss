@@ -1,0 +1,13 @@
+.member-history {
+	.segmented-control {
+		align-self: flex-start;
+
+		@include bp(tablet, true) {
+			display: none;
+		}
+	}
+
+	.member-history-empty {
+		color: $color-secondary;
+	}
+}

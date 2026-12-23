@@ -7,10 +7,12 @@
 import { Tabs } from '@base-ui/react/tabs';
 import { useState, useSyncExternalStore } from 'react';
 
+import { MINUTES_PER_DAY, MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
+import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
@@ -33,7 +35,7 @@ export type WeeklyEvening = {
 };
 
 export type WeeklyEventTabsProps = {
-	// The section's colour, one of the five colorsets. Defaults to Paper ('light').
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset?: Colorset;
 	// The head: the label, the title and the intro.
 	heading?: SectionHeadProps;
@@ -64,14 +66,13 @@ type WeeklyEventTabListProps = {
 
 // getDay() counts the days from Sunday (0); the evenings count from Monday (1), so Monday is WEEKDAYS[0].
 const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
-const MINUTES_PER_DAY = 24 * 60;
 // From this hour an evening that is today is "Vanavond"; before it "Vandaag".
 const EVENING_HOUR = 18;
 // The site is built into plain files ahead of time, when no visitor's clock exists. useSyncExternalStore reads the
 // clock in the browser only: null while the files are built and in the first render, the current minute right after.
 // Nothing tells React that the clock changed, so the minute is read once, when the page opens.
 const subscribeToClock = () => () => {};
-const readMinute = () => Math.floor(Date.now() / 60_000);
+const readMinute = () => Math.floor(Date.now() / MILLISECONDS_PER_MINUTE);
 const readNoMinute = () => null;
 
 // How many minutes from now until the evening starts next; one that already started today counts from next week.
@@ -147,10 +148,9 @@ const WeeklyEventTabList = ({
 					value={index}
 					className="weekly-event-tabs-card"
 				>
-					<span
-						className="weekly-event-tabs-lines"
-						aria-hidden="true"
-					/>
+					<span className="weekly-event-tabs-lines">
+						<GoldLines variant="print" />
+					</span>
 					<div className="weekly-event-tabs-text">
 						{describeToday(evening, now) && (
 							<p className="body is-caption weekly-event-tabs-soon">{describeToday(evening, now)}</p>
@@ -181,8 +181,8 @@ const WeeklyEventTabList = ({
 						<PhotoPlaceholder
 							name="sage"
 							size={{
-								default: 216,
-								desktop: 352,
+								default: 208,
+								desktop: 336,
 							}}
 							ratio="16by10"
 						/>
@@ -202,7 +202,7 @@ const WeeklyEventTabs = ({
 	discordUrl,
 }: WeeklyEventTabsProps) => {
 	const minute = useSyncExternalStore(subscribeToClock, readMinute, readNoMinute);
-	const now = minute === null ? null : new Date(minute * 60_000);
+	const now = minute === null ? null : new Date(minute * MILLISECONDS_PER_MINUTE);
 
 	// The evening that is open at the start: the first, and once the clock is read, the one that comes first from now.
 	let startIndex = 0;

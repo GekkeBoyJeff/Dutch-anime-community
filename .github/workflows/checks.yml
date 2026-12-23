@@ -1,7 +1,7 @@
 name: Checks
 
-# Every pull request runs the full check once: types, lint, unused code, a build and the database tests. While
-# working, you only run what your change touches (see CLAUDE.md); this is where everything is run together.
+# Every pull request runs the full check once: `npm run check`, the Vitest tests, every story, a build, the database
+# tests and the route tests. While working, you only run what your change touches (see CLAUDE.md); this is where everything is run together.
 on:
   pull_request:
   workflow_dispatch:
@@ -23,15 +23,50 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: Types, lint and unused code
-        run: npm run check
+      - run: npm run check
+      # The Vitest tests, each beside the file it tests: logic that must agree with the database, such as the rules of a
+      # survey's pages.
+      - run: npm test
       # The site is built from the pages, events and posts in the hosted test project, the way `npm run build` does
       # with LOCAL_DEV=true. Without a database the build has nothing to render.
       - name: Build
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_PUBLISHABLE_KEY }}
+          # The pages' addresses in the sitemap, the structured data and the link previews are full addresses.
+          NEXT_PUBLIC_SITE_URL: https://test.dutchanimecommunity.nl
         run: npm run build
+
+  # Every story once in Chrome, which the runner already has: a story fails when it throws, when its loader asks for
+  # something its rows do not have, or on a new accessibility problem. A job of its own, so it runs beside the others.
+  stories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run test:stories
+
+  # The routes a member walks through the real app (e2e/): signing in, saving and publishing a page, a claim, a sign-up. On
+  # a fresh local Supabase, without the parts no route needs.
+  routes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.109.1
+      - run: npm ci
+      - name: Start Supabase
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor,postgres-meta,mailpit
+      - run: npm run test:routes
 
   # The pgTAP tests of every RLS policy and SQL function, on a fresh local database built from supabase/migrations.
   # Each test file runs in one transaction that is rolled back, and makes its own rows, so no seed is needed.
@@ -46,3 +81,12 @@ jobs:
         run: supabase db start
       - name: Database tests
         run: supabase test db
+      # Without this they would quietly fall behind the migrations. The workflow "Database files" adds them when they are missing.
+      - name: Write the files that follow from the migrations again
+        run: |
+          npm run db:types
+          npm run db:files
+      - name: The types and supabase/database/ match the migrations
+        run: |
+          git add --intent-to-add supabase/database
+          git diff --exit-code -- src/types/database.types.ts supabase/database

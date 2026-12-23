@@ -1,0 +1,93 @@
+.filter-menu {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: spacing(s);
+
+	.filter-menu-button {
+		display: inline-flex;
+		align-items: center;
+		gap: spacing(s);
+		padding: spacing(s) spacing(m);
+		border-radius: $rounded-full;
+		box-shadow: inset 0 0 0 $line $border-strong;
+		color: $color;
+		@include type(small);
+		font-weight: $weight-medium;
+		line-height: 1.5;
+		white-space: nowrap;
+		transition: box-shadow $speed-fast $ease;
+
+		@include interactive {
+			background-color: $hover;
+		}
+
+		@include press;
+
+		@include bp(tablet, true) {
+			display: none;
+		}
+
+		> .icon {
+			color: $color-secondary;
+		}
+
+		.tag {
+			padding-block: 0;
+			line-height: 1.25rem;
+		}
+
+		&.is-active {
+			box-shadow: inset 0 0 0 $line-strong $selected;
+		}
+	}
+
+	.filter-menu-chosen {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(s);
+		@include type(small);
+
+		> .button {
+			margin-inline-start: spacing(xs);
+		}
+	}
+}
+
+.filter-menu-panel {
+	--popover-head-display: none;
+	--popover-list-width: 21.25rem;
+	--field-control-shadow: none;
+	--field-control-shadow-hover: none;
+	--field-control-background: #{$tag};
+
+	.text-input {
+		margin: spacing(xs);
+		padding-block: spacing(s);
+		border-radius: $rounded-xs;
+	}
+
+	.filter-menu-section {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xs);
+
+		> .title {
+			padding: spacing(s) spacing(m) 0;
+			color: $color-tertiary;
+			font-weight: $weight-semibold;
+
+			@include bp(tablet, true) {
+				color: $color;
+			}
+		}
+	}
+
+	.filter-menu-foot {
+		margin-block-start: spacing(xs);
+		padding: spacing(s) spacing(m) spacing(xs);
+		border-block-start: $line solid $border;
+		@include type(small);
+	}
+}

@@ -54,7 +54,7 @@ export type DownloadRowsPhotos = {
 };
 
 export type DownloadRowsProps = {
-	// The section's colour, one of the five colorsets. Defaults to Paper ('light').
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset?: Colorset;
 	// The head of the section (see SectionHeadProps): a word above the title, one sentence with a full stop ('Logo en
 	// foto’s.') and an intro beside it, which may contain a link such as the e-mail address.
@@ -137,17 +137,22 @@ const DownloadRowsText = ({
 	);
 };
 
-// The largest a logo and a photo are drawn, measured on the site. A logo keeps its own shape inside a square of that
-// size.
+// The largest a logo, the main photo and a photo beside it are drawn, measured on the site. A logo keeps its own shape
+// inside a square of that size.
 const LOGO_SIZE: MediaSize = {
-	default: 296,
-	tablet: 288,
-	desktop: 168,
+	default: 281,
+	tablet: 270,
+	desktop: 164,
 };
-const IMAGE_SIZE: MediaSize = {
-	default: 704,
-	tablet: 680,
-	desktop: 416,
+const MAIN_IMAGE_SIZE: MediaSize = {
+	default: 703,
+	tablet: 674,
+	desktop: 409,
+};
+const SIDE_IMAGE_SIZE: MediaSize = {
+	default: 346,
+	tablet: 477,
+	desktop: 285,
 };
 
 const DownloadRows = ({
@@ -258,7 +263,7 @@ const DownloadRows = ({
 									>
 										<Media
 											{...photo}
-											size={IMAGE_SIZE}
+											size={index === 0 ? MAIN_IMAGE_SIZE : SIDE_IMAGE_SIZE}
 											ratio={index === 0 ? '4by3' : '16by10'}
 										/>
 									</Column>

@@ -2,14 +2,14 @@
 // new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
 // change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
 import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
 import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const photoCardGridEditor: BlockEditor = {
 	label: 'Fotokaarten',
-	group: 'Kaarten',
+	group: 'cards',
 	startProps: {
 		heading: {
 			label: 'Geweest',
@@ -79,8 +79,29 @@ export const photoCardGridEditor: BlockEditor = {
 			title: 'Foto’s',
 			fields: [
 				{
+					kind: 'choice',
+					path: 'source',
+					label: 'Bron',
+					defaultValue: 'own',
+					items: [
+						{
+							value: 'own',
+							label: 'Zelf invullen',
+						},
+						{
+							value: 'pastEvents',
+							label: 'Geweest',
+						},
+					],
+				},
+				{
 					kind: 'list',
 					path: 'items',
+					onlyFor: {
+						path: 'source',
+						values: ['own'],
+						defaultValue: 'own',
+					},
 					label: 'Foto’s',
 					noun: ['foto', 'foto’s'],
 					fields: [
@@ -125,6 +146,16 @@ export const photoCardGridEditor: BlockEditor = {
 					],
 				},
 			],
+		},
+		{
+			title: 'Uit Evenementen',
+			text: 'De vier nieuwste events die geweest zijn, met de hoofdfoto van hun verslag en een link ernaartoe; zonder verslag met hun eigen foto en pagina. Dit zet de site er zelf in.',
+			fields: [],
+			onlyFor: {
+				path: 'source',
+				values: ['pastEvents'],
+				defaultValue: 'own',
+			},
 		},
 		{
 			title: 'Feiten',

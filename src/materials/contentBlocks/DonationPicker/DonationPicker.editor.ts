@@ -2,67 +2,28 @@
 // a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
 // change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const donationPickerEditor: BlockEditor = {
 	label: 'Donatiekiezer',
-	group: 'Formulieren',
+	group: 'forms',
 	startProps: {
 		label: 'Steun DAC',
 		title: 'Eén keer geven, als je wilt.',
-		intro: 'DAC is gratis en wordt gerund door vrijwilligers. Met een donatie betalen we de stand, de reizen, meetups en de server. Je kaart krijgt er een metalen rand voor terug.',
+		intro: 'Onze bots, de visitekaartjes, de site en prijzen voor evenementen kosten ons veel geld. Met een donatie maak je DAC mooier voor iedereen, en krijg je er zelf iets voor terug in de server.',
 		card: {
+			label: 'Extra',
+			title: 'Je kaart glimt mee',
+			text: 'Met de rand van je niveau.',
 			name: 'Name Surname',
 			handle: '@name.surname',
 			favoriteAnime: 'Frieren: Beyond Journey’s End',
 			visits: 3,
 			dragHint: 'Sleep om je kaart te draaien',
 		},
-		picker: {
-			title: 'Kies een bedrag',
-			items: [
-				{
-					tier: 'shatei',
-					name: 'Shatei',
-					amount: 5,
-					benefits: [
-						'Een zilveren rand op je kaart',
-						'Je naam op de Thank you-pagina, als je wilt',
-						'Je helpt de stand, meetups en de server',
-					],
-				},
-				{
-					tier: 'kaikei',
-					name: 'Kaikei',
-					amount: 7.5,
-					benefits: [
-						'Een gouden rand en glans op je kaart',
-						'Je naam op de Thank you-pagina, als je wilt',
-						'Je helpt de stand, meetups en de server',
-					],
-				},
-				{
-					tier: 'kyoudai',
-					name: 'Kyoudai',
-					amount: 12.5,
-					benefits: [
-						'Een opalen rand op je kaart',
-						'Een eigen command, dat Amelia uitvoert',
-						'Je naam op de Thank you-pagina, als je wilt',
-						'Je helpt de stand, meetups en de server',
-					],
-				},
-			],
-			ownBenefits: [
-				'Je naam op de Thank you-pagina, als je wilt',
-				'Je helpt de stand, meetups en de server',
-			],
-			url: 'https://ko-fi.com/dutchanimecommunity',
-			note: 'Je rondt het af op Ko-fi. Je naam en tier zetten we daarna zelf op je kaart. Eenmalig. Geen abonnement, je zit nergens aan vast.',
-		},
+		note: 'Eenmalig, via Ko-fi.',
 		help: {
 			title: 'Liever tijd dan geld?',
-			text: 'Help op de stand of bij een meetup, als er plek is.',
 			action: {
 				value: 'Help mee',
 				url: '/help-mee/',
@@ -90,13 +51,31 @@ export const donationPickerEditor: BlockEditor = {
 					kind: 'textarea',
 					path: 'intro',
 					label: 'Intro',
-					max: 200,
+					max: 240,
 				},
 			],
 		},
 		{
 			title: 'Voorbeeldkaart',
 			fields: [
+				{
+					kind: 'text',
+					path: 'card.label',
+					label: 'Woord boven de titel',
+					max: 20,
+				},
+				{
+					kind: 'text',
+					path: 'card.title',
+					label: 'Titel van het vak',
+					max: 40,
+				},
+				{
+					kind: 'text',
+					path: 'card.text',
+					label: 'Regel onder de titel',
+					max: 80,
+				},
 				{
 					kind: 'text',
 					path: 'card.name',
@@ -138,62 +117,12 @@ export const donationPickerEditor: BlockEditor = {
 			],
 		},
 		{
-			title: 'Kiezer',
+			title: 'Onder de knop',
 			fields: [
 				{
-					kind: 'text',
-					path: 'picker.title',
-					label: 'Vraag boven de bedragen',
-					max: 40,
-				},
-				{
-					kind: 'list',
-					path: 'picker.items',
-					label: 'Bedragen',
-					noun: ['bedrag', 'bedragen'],
-					fields: [
-						{
-							kind: 'text',
-							path: 'name',
-							label: 'Naam',
-							max: 40,
-						},
-						{
-							kind: 'number',
-							path: 'amount',
-							label: 'Bedrag',
-							min: 1,
-							max: 1000,
-							step: 0.5,
-							isEuros: true,
-						},
-						{
-							kind: 'lines',
-							path: 'benefits',
-							label: 'Wat je krijgt',
-							noun: ['regel', 'regels'],
-							max: 60,
-						},
-					],
-					isFixed: true,
-				},
-				{
-					kind: 'lines',
-					path: 'picker.ownBenefits',
-					label: 'Wat je krijgt bij een eigen bedrag',
-					noun: ['regel', 'regels'],
-					max: 60,
-				},
-				{
-					kind: 'address',
-					path: 'picker.url',
-					label: 'De pagina op Ko-fi',
-					hint: 'Waar de knop heen gaat.',
-				},
-				{
 					kind: 'textarea',
-					path: 'picker.note',
-					label: 'Onder de knop',
+					path: 'note',
+					label: 'Regel over geven',
 					max: 240,
 				},
 			],

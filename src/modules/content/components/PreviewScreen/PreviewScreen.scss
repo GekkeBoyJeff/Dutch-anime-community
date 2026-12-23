@@ -1,0 +1,51 @@
+.preview-screen {
+	position: fixed;
+	inset: 0;
+	z-index: $z-modal;
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+	padding:
+		max(#{spacing(m)}, env(safe-area-inset-top))
+		max(#{spacing(m)}, env(safe-area-inset-right))
+		max(#{spacing(m)}, env(safe-area-inset-bottom))
+		max(#{spacing(m)}, env(safe-area-inset-left));
+	background-color: $background;
+
+	.preview-screen-screens {
+		display: flex;
+		flex: 1 1 auto;
+		gap: spacing(xl);
+		min-block-size: 0;
+
+		.preview-screen-screen {
+			display: flex;
+			flex-basis: 0;
+			flex-direction: column;
+			gap: spacing(s);
+			min-inline-size: 0;
+
+			&:not(.is-phone) {
+				@include bp(desktop, true) {
+					display: none;
+				}
+			}
+
+			.preview-screen-label {
+				margin: 0;
+				color: $color-secondary;
+				font-weight: $weight-medium;
+			}
+
+			.site-preview {
+				--site-preview-frame-radius: #{$rounded-s};
+				--site-preview-frame-shadow: #{$shadow-medium};
+
+				flex: 1 1 auto;
+				min-block-size: 0;
+				overflow: visible;
+				border-radius: 0;
+			}
+		}
+	}
+}

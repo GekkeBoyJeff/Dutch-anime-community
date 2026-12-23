@@ -9,21 +9,26 @@
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group';
 
 import { classNames } from '@/lib/classNames';
+import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-import type { CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
+import type { CheckboxBoxPosition, CheckboxSize, CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 
 // One checkbox in the group. Its value is added to the ticked list when the box is ticked.
 export type CheckboxOption = SelectOption & {
 	// A line under the label; on a disabled row, why it cannot be selected. Defaults to none.
 	description?: string;
-	// A short text at the end of a row, such as an amount. Defaults to none.
+	// A short text at the end, such as an amount or how many rows a filter matches. Defaults to none.
 	detail?: string;
+	// A member's face between the box and the label, when the options are people. Defaults to none.
+	avatar?: AvatarProps;
 };
 
 export type CheckboxGroupProps = {
 	// The checkboxes to show; defaults to [].
-	options?: CheckboxOption[];
+	items?: CheckboxOption[];
 	// The values of the ticked checkboxes; an empty list when none is ticked.
 	value: string[];
 	// Called with the new list of ticked values.
@@ -32,6 +37,15 @@ export type CheckboxGroupProps = {
 	disabled?: boolean;
 	// The look of every checkbox: boxes with a label, or selectable rows (see CheckboxVariant). Defaults to default.
 	variant?: CheckboxVariant;
+	// How large every checkbox is (see CheckboxSize). Defaults to default.
+	size?: CheckboxSize;
+	// On which side of its label the box of every card stands (see CheckboxBoxPosition). Defaults to start.
+	boxPosition?: CheckboxBoxPosition;
+	// Puts cards side by side, two in a row at every width, such as what DAC does at a con. Defaults to false: one under
+	// the other.
+	isSideBySide?: boolean;
+	// Draws a line above, between and below the checkboxes, so they read as one list of rows. Defaults to false.
+	isDivided?: boolean;
 	// Accessible name for the group; use this or aria-labelledby.
 	ariaLabel?: string;
 	// The id of a visible heading that names the group; use this or ariaLabel.
@@ -41,11 +55,15 @@ export type CheckboxGroupProps = {
 };
 
 const CheckboxGroup = ({
-	options = [],
+	items = [],
 	value,
 	onValueChange,
 	disabled,
 	variant = 'default',
+	size = 'default',
+	boxPosition = 'start',
+	isSideBySide = false,
+	isDivided = false,
 	ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
 	className,
@@ -55,27 +73,44 @@ const CheckboxGroup = ({
 		console.warn('CheckboxGroup: provide an accessible name via ariaLabel or aria-labelledby.');
 	}
 
+	const renderOption = (option: CheckboxOption) => (
+		<Checkbox
+			key={option.value}
+			name={option.value}
+			value={option.value}
+			variant={variant}
+			size={size}
+			boxPosition={boxPosition}
+			disabled={option.disabled}
+			label={option.label}
+			avatar={option.avatar}
+			description={option.description}
+			detail={option.detail}
+		/>
+	);
+
 	return (
 		<BaseCheckboxGroup
-			className={classNames('checkbox-group', `is-${variant}`, className)}
+			className={classNames('checkbox-group', `is-${variant}`, isDivided && 'is-divided', isSideBySide && 'is-side-by-side', className)}
 			value={value}
 			onValueChange={onValueChange}
 			disabled={disabled}
 			aria-label={ariaLabel}
 			aria-labelledby={ariaLabelledBy}
 		>
-			{options.map((option) => (
-				<Checkbox
-					key={option.value}
-					name={option.value}
-					value={option.value}
-					variant={variant}
-					disabled={option.disabled}
-					label={option.label}
-					description={option.description}
-					detail={option.detail}
-				/>
-			))}
+			{isSideBySide && (
+				<Columns>
+					{items.map((option) => (
+						<Column
+							key={option.value}
+							span={6}
+						>
+							{renderOption(option)}
+						</Column>
+					))}
+				</Columns>
+			)}
+			{!isSideBySide && items.map(renderOption)}
 		</BaseCheckboxGroup>
 	);
 };

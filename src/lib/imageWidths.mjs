@@ -2,8 +2,10 @@
 // Why: a browser picks the smallest file that is sharp enough for the space an image takes, so each image exists in a
 // few widths. The files are made where the image comes from (an upload in the dashboard: uploadImage.ts; an image in
 // public/media: scripts/makeImageWidths.mjs), and the site points at them through the image loader (getImageUrl.ts).
-// All of them, and next.config.mjs, read the widths and the names from here. A .mjs file, like breakpoints.mjs,
-// because next.config.mjs and the script are plain JavaScript.
+// All of them, and next.config.mjs, read the widths and the names from here. The database cannot import this file: the
+// delete policy of the media bucket knows a width by the same "-<width>" before the extension, so a change to that name
+// changes that policy too. A .mjs file, like breakpoints.mjs, because next.config.mjs and the script are plain
+// JavaScript.
 // Use: getImageWidthPath('/media/dac-meetup.webp', 640) → '/media/dac-meetup-640.webp'
 
 // From a logo-sized image to an image across a large screen. The two smallest serve avatars and icons; next.config.mjs

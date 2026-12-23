@@ -1,6 +1,7 @@
 // Footer is the footer under every public page: a white card below the page, as wide as the white panel that holds
 // the page. At the top the logo and name with a button such as "Steun DAC", then one sentence about DAC with round
-// buttons to the social networks beside four groups of links, and at the bottom the copyright with small links.
+// buttons to the social networks beside four groups of links, and at the bottom the copyright with who made the
+// website under it, and the small links beside them (above them on a phone).
 
 import { classNames } from '@/lib/classNames';
 import Actions from '@/materials/basics/Actions/Actions';
@@ -114,7 +115,7 @@ const Footer = ({
 										url={social.url}
 										target="_blank"
 										variant="outline"
-										size="nav"
+										size="small"
 										icon={social.icon}
 										ariaLabel={social.value}
 									/>
@@ -164,9 +165,19 @@ const Footer = ({
 			</Columns>
 
 			<div className="body is-caption footer-legal">
-				<p>
-					&copy; {year} {brand.title}
-				</p>
+				<div className="footer-credits">
+					<p>
+						&copy; {year} {brand.title}
+					</p>
+					<p>
+						Gemaakt door{' '}
+						<Interactive
+							url="https://www.jeffreyullers.nl/"
+							target="_blank"
+							value="Jeffrey Ullers"
+						/>
+					</p>
+				</div>
 				{legalLinks.length > 0 && (
 					<ul className="footer-legal-links">
 						{legalLinks.map((link) => (

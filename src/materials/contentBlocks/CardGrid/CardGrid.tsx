@@ -2,8 +2,8 @@
 // two and, when it has one, a mark above the title (its number, an icon or a short code) and a button. Such as what DAC
 // stands for (Over DAC), how to report something (Regels en veiligheid) or the commands of Amelia.
 
+import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
-import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import type { ResponsiveSpan } from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -21,13 +21,13 @@ import type { SectionHeadProps } from '@/materials/components/SectionHead/Sectio
 export type CardGridItem = {
 	// An icon above the title, in a small rounded square: 'heart-filled'. Defaults to none.
 	icon?: IconName;
-	// A short code above the title, in a dark chip, such as a command you type to Amelia: '/kaart'. Defaults to none.
+	// A short code above the title, in a dark chip, such as a command you type to Amelia: '!regels'. Defaults to none.
 	code?: string;
 	// What the card is about, in a few words: 'Gratis'.
 	title: string;
 	// One or two sentences under the title. Defaults to none.
 	text?: string;
-	// A button at the bottom of the card: 'Naar #melden'. Without a variant it is 'primary'. Defaults to none.
+	// A button at the bottom of the card: 'Naar #contact-staff'. Without a variant it is 'primary'. Defaults to none.
 	action?: Action;
 };
 
@@ -35,7 +35,7 @@ export type CardGridItem = {
 export type CardGridColumns = 2 | 3 | 4;
 
 export type CardGridProps = {
-	// The section's colour, one of the five colorsets. Defaults to Paper ('light'), so the white cards stand out.
+	// The section's colour, one of the colorsets. Defaults to Paper ('light'), so the white cards stand out.
 	colorset?: Colorset;
 	// The head above the cards (see SectionHeadProps): a word above the title, one sentence with a full stop and an
 	// intro. Defaults to none.
@@ -140,15 +140,7 @@ const CardGrid = ({
 									size="standard"
 								/>
 							)}
-							{item.action && (
-								<Button
-									variant={item.action.variant}
-									url={item.action.url}
-									target={item.action.target}
-									icon={item.action.icon}
-									value={item.action.value}
-								/>
-							)}
+							{item.action && <Actions actions={[item.action]} />}
 						</Column>
 					))}
 				</Columns>

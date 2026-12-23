@@ -2,12 +2,12 @@
 // props a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its
 // fields change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const photoTimelineEditor: BlockEditor = {
 	label: 'Tijdlijn met foto’s',
-	group: 'Lijsten',
+	group: 'lists',
 	startProps: {
 		heading: {
 			label: 'Geschiedenis',

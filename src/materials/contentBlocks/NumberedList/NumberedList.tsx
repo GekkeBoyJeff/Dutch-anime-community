@@ -19,7 +19,7 @@ export type NumberedListItem = {
 };
 
 export type NumberedListProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The head above the list (see SectionHeadProps): a word above the title, one sentence with a full stop ('Iedereen
 	// moet zich hier veilig voelen.') and an intro under it.

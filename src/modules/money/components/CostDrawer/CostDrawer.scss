@@ -1,0 +1,39 @@
+.cost-drawer {
+	.cost-drawer-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+
+		&.is-categories {
+			.pill {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(s);
+
+				&::before {
+					content: '';
+					flex: none;
+					inline-size: spacing(m);
+					block-size: spacing(m);
+					border-radius: spacing(xs);
+				}
+
+				@each $category, $colour in $categories {
+					&.is-#{$category}::before {
+						background-color: $colour;
+					}
+				}
+			}
+		}
+	}
+
+	.cost-drawer-pair {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(l);
+
+		> * {
+			flex: 1 1 spacing(6xl);
+		}
+	}
+}

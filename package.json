@@ -9,21 +9,32 @@
 		"start": "npx serve@latest out --listen 3000",
 		"build": "next build && serwist build serwist.config.mjs",
 		"images": "node scripts/makeImageWidths.mjs",
+		"mail-banner": "node scripts/buildMailBanner.mjs",
+		"pictionary": "node scripts/buildPictionaryCatalog.mjs",
 		"lint": "eslint .",
 		"typecheck": "tsc --noEmit",
 		"unused": "knip",
-		"check": "tsc --noEmit && eslint . && knip",
+		"names": "node scripts/checkNames.mjs",
+		"test": "vitest run --project unit",
+		"test:stories": "vitest run --project stories",
+		"test:routes": "playwright test",
+		"check": "tsc --noEmit && eslint . && knip && node scripts/checkNames.mjs",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build",
-		"db:types": "supabase gen types typescript --db-url postgresql://postgres:postgres@127.0.0.1:54322/postgres > src/types/database.types.ts"
+		"db:types": "supabase gen types typescript --db-url postgresql://postgres:postgres@127.0.0.1:54322/postgres > src/types/database.types.ts",
+		"db:files": "node scripts/writeDatabaseFiles.mjs"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.6.0",
+		"@formkit/auto-animate": "^0.11.0",
 		"@serwist/next": "9.5.15",
 		"@supabase/supabase-js": "2.119.0",
+		"@tanstack/react-query": "^5.108.7",
+		"@tanstack/react-query-persist-client": "^5.108.7",
 		"cmdk": "^1.1.1",
 		"embla-carousel-react": "^8.6.0",
 		"html-react-parser": "^6.1.3",
+		"idb-keyval": "6.3.0",
 		"isomorphic-dompurify": "^3.18.0",
 		"jsqr": "1.4.0",
 		"lucide-react": "^1.21.0",
@@ -31,29 +42,38 @@
 		"qrcode": "^1.5.4",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0",
+		"react-zoom-pan-pinch": "^4.4.0",
 		"three": "^0.187.0",
 		"web-haptics": "^0.0.6"
 	},
 	"devDependencies": {
 		"@serwist/cli": "9.5.15",
-		"@storybook/addon-a11y": "^10.6.0",
-		"@storybook/addon-docs": "^10.6.0",
-		"@storybook/nextjs-vite": "^10.6.0",
+		"@storybook/addon-a11y": "^11.0.2",
+		"@storybook/addon-docs": "^11.0.2",
+		"@storybook/addon-vitest": "^11.0.2",
+		"@storybook/nextjs-vite": "^11.0.2",
+		"@tanstack/eslint-plugin-query": "^5.108.7",
 		"@types/node": "^26.0.0",
 		"@types/qrcode": "^1.5.6",
 		"@types/react": "^19.0.0",
 		"@types/react-dom": "^19.0.0",
 		"@types/three": "^0.187.0",
+		"@vitest/browser-playwright": "^5.1.2",
 		"eslint": "^9.39.0",
 		"eslint-config-next": "16.3.2",
-		"eslint-plugin-storybook": "^10.6.0",
+		"eslint-plugin-storybook": "^11.0.2",
+		"jsdom": "^29.1.1",
 		"knip": "^6.46.1",
+		"msw": "^3.0.10",
+		"msw-storybook-addon": "^3.0.3",
+		"playwright": "^1.66.1",
 		"sass-embedded": "^1.100.0",
 		"serwist": "9.5.15",
 		"sharp": "^0.35.5",
-		"storybook": "^10.6.0",
+		"storybook": "^11.0.2",
 		"typescript": "^5.7.0",
-		"vite": "^8.0.16"
+		"vite": "^8.0.16",
+		"vitest": "^5.1.2"
 	},
 	"overrides": {
 		"esbuild": "0.28.1",
@@ -61,5 +81,10 @@
 	},
 	"engines": {
 		"node": ">=26"
+	},
+	"msw": {
+		"workerDirectory": [
+			".storybook/public"
+		]
 	}
 }

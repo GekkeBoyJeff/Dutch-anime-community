@@ -1,0 +1,94 @@
+.chip {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: spacing(s);
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	min-block-size: 2rem;
+	padding-inline: spacing(m);
+	border-radius: $rounded-full;
+	background-color: $control;
+	box-shadow: inset 0 0 0 $line $border-strong;
+	color: $color;
+	@include type(small);
+	font-weight: $weight-medium;
+	white-space: nowrap;
+
+	&.has-avatar,
+	&.has-mark {
+		padding-inline-start: spacing(xs);
+	}
+
+	&.is-removable {
+		padding-inline-end: spacing(xs);
+	}
+
+	> .avatar {
+		flex: none;
+		box-shadow: none;
+	}
+
+	.chip-value,
+	.chip-sub {
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.chip-sub {
+		color: $color-secondary;
+		font-weight: $weight-regular;
+	}
+
+	> .interactive {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: 1.5rem;
+		block-size: 1.5rem;
+		border-radius: $rounded-full;
+		color: $color-tertiary;
+		font-size: 0.875rem;
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset-block: calc(-1 * #{spacing(xs)});
+			inset-inline-end: 0;
+			inline-size: $tap-target;
+			border-radius: $rounded-full;
+		}
+
+		@include interactive {
+			background-color: $tag;
+			color: $color;
+		}
+	}
+
+	&.is-dark {
+		background-color: $selected;
+		box-shadow: none;
+		color: $on-selected;
+
+		.chip-sub {
+			color: inherit;
+		}
+
+		> .interactive {
+			background-color: color-mix(in srgb, $on-selected 16%, transparent);
+			color: inherit;
+
+			&::after {
+				inset: 0;
+				inline-size: auto;
+			}
+		}
+	}
+
+	&.is-off {
+		opacity: $disabled-opacity;
+		text-decoration: line-through;
+	}
+}

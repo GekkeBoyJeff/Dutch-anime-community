@@ -1,0 +1,11 @@
+.event-publish-checklist {
+	&.is-list {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		> .title {
+			color: $color-secondary;
+		}
+	}
+}

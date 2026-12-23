@@ -1,8 +1,9 @@
 'use client';
 
-// FileUpload is a drop area for files that also opens the file picker when clicked. Underneath is a real
-// <input type="file">, so keyboard and screen reader users get the browser's own file input. It refuses files of the
-// wrong type or size and names them; the accepted files go to onFiles.
+// FileUpload is a drop area for files that also opens the file picker when clicked: a block with its words in the
+// middle, or one slim line above a list. Underneath is a real <input type="file">, so keyboard and screen reader users
+// get the browser's own file input. It refuses files of the wrong type or size and names them; the accepted files go
+// to onFiles.
 
 // 'use client' makes this component also run in the browser: it keeps the refused files in React state and listens
 // for files dropped on it.
@@ -14,6 +15,11 @@ import { useHaptics } from '@/hooks/useHaptics';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Spinner from '@/materials/basics/Spinner/Spinner';
+
+// How the drop area looks: area, a filled block with the icon, the label and the hint in the middle and the button
+// under them (a photo or a receipt to pick); bar, one slim line inside a dashed edge, left-aligned, that reads as one
+// sentence: the label in bold, "of" and the button as an underlined link, then the hint (above a list of files).
+export type FileUploadVariant = 'area' | 'bar';
 
 export type FileUploadProps = {
 	// The text inside the drop area, such as "Sleep een foto hierheen", or the name of the file already chosen.
@@ -27,12 +33,14 @@ export type FileUploadProps = {
 	// Files larger than this many bytes are refused; defaults to no limit.
 	maxSize?: number;
 	// Something is being uploaded or processed: shows a spinner and blocks new files. Defaults to false.
-	isBusy?: boolean;
-	// A hint under the label, such as the allowed types and size; defaults to none.
+	isPending?: boolean;
+	// A hint on the allowed types and size: under the label in the area, after the label in the bar. Defaults to none.
 	description?: string;
-	// Text for a button-styled part under the hint, e.g. "Kies een bestand"; it opens the same file picker. Defaults
-	// to none.
+	// The words that open the same file picker, e.g. "Kies een bestand": a button-styled part under the hint in the area,
+	// an underlined link after the label and "of" in the bar. Defaults to none.
 	buttonLabel?: string;
+	// How the drop area looks (see FileUploadVariant). Defaults to area.
+	variant?: FileUploadVariant;
 	// Extra classes on the root element.
 	className?: string;
 };
@@ -61,9 +69,10 @@ const FileUpload = ({
 	accept,
 	multiple = false,
 	maxSize,
-	isBusy = false,
+	isPending = false,
 	description,
 	buttonLabel,
+	variant = 'area',
 	className,
 }: FileUploadProps) => {
 	// playHaptic() gives a short vibration on a phone, the same feedback every control gives when it is used.
@@ -100,7 +109,7 @@ const FileUpload = ({
 		event.preventDefault();
 
 		const dropped = event.dataTransfer.files;
-		if (isBusy || dropped.length === 0) {
+		if (isPending || dropped.length === 0) {
 			return;
 		}
 
@@ -114,25 +123,49 @@ const FileUpload = ({
 	};
 
 	return (
-		<div className={classNames('file-upload', isBusy && 'is-disabled', rejected.length > 0 && 'is-invalid', className)}>
+		<div
+			className={classNames(
+				'file-upload',
+				variant !== 'area' && `is-${variant}`,
+				isPending && 'is-disabled',
+				rejected.length > 0 && 'is-invalid',
+				className,
+			)}
+		>
 			<label
 				className="file-upload-dropzone"
 				htmlFor={inputId}
 				onDrop={handleDrop}
 				onDragOver={handleDragOver}
 			>
-				{isBusy && (
+				{isPending && (
 					<Spinner ariaLabel="Bezig" />
 				)}
-				{!isBusy && (
+				{!isPending && (
 					<Icon name="upload" />
 				)}
-				<span className="file-upload-prompt">{label}</span>
-				{description && (
-					<span className="file-upload-hint">{description}</span>
+				{variant === 'area' && (
+					<>
+						<span className="file-upload-prompt">{label}</span>
+						{description && (
+							<span className="file-upload-hint">{description}</span>
+						)}
+						{buttonLabel && (
+							<span className="file-upload-button">{buttonLabel}</span>
+						)}
+					</>
 				)}
-				{buttonLabel && (
-					<span className="file-upload-button">{buttonLabel}</span>
+				{variant === 'bar' && (
+					<span className="file-upload-line">
+						<span className="file-upload-prompt">{label}</span>
+						{buttonLabel && (
+							<>
+								{' of '}
+								<span className="file-upload-link">{buttonLabel}</span>
+							</>
+						)}
+						{description && ` · ${description}`}
+					</span>
 				)}
 				<Input
 					id={inputId}
@@ -140,7 +173,7 @@ const FileUpload = ({
 					type="file"
 					accept={accept}
 					multiple={multiple}
-					disabled={isBusy}
+					disabled={isPending}
 					onChange={handleChange}
 					aria-labelledby={undefined}
 				/>

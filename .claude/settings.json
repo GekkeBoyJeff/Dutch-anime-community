@@ -12,6 +12,18 @@
 					}
 				]
 			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "Edit|Write",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "cd \"$CLAUDE_PROJECT_DIR\" && node scripts/checkNames.mjs || exit 2",
+						"statusMessage": "Checking names for Dutch words"
+					}
+				]
+			}
 		]
 	}
 }

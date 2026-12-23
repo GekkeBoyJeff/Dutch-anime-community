@@ -1,0 +1,344 @@
+.message-composer {
+	display: flex;
+	flex-direction: column;
+	padding: spacing(s) spacing(m) spacing(m);
+	border-block-start: $line solid $border;
+
+	@include bp(tablet) {
+		padding: spacing(m) spacing(xl) spacing(l);
+	}
+
+	.message-composer-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+		padding: spacing(m) spacing(m) spacing(s);
+		border-block-end: $line solid $border;
+
+		@include bp(tablet) {
+			padding: spacing(l) spacing(xl);
+		}
+
+		> .button {
+			@include bp(tablet) {
+				order: 1;
+			}
+		}
+
+		.title {
+			@include bp(tablet, true) {
+				flex: 1;
+				text-align: center;
+			}
+		}
+	}
+
+	.message-composer-box {
+		display: flex;
+		align-items: center;
+		gap: spacing(xs);
+		padding: spacing(xs) spacing(xs) spacing(xs) spacing(l);
+		border-radius: $rounded-full;
+		box-shadow: inset 0 0 0 $line $border-strong;
+
+		> .rich-text-field {
+			flex: 1;
+			min-inline-size: 0;
+		}
+
+		.message-composer-row {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+			min-block-size: 3rem;
+			padding: spacing(xs) spacing(m) spacing(xs) spacing(m);
+			border-block-end: $line solid $border;
+
+			@include bp(tablet) {
+				padding-inline-start: spacing(l);
+			}
+
+			.message-composer-label {
+				flex: none;
+				inline-size: 2.75rem;
+				color: $color-tertiary;
+
+				@include bp(tablet) {
+					inline-size: 5.25rem;
+				}
+			}
+
+			.message-composer-from {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(xs);
+				padding: spacing(xs) spacing(s);
+				margin-inline-start: calc(-1 * spacing(s));
+				border-radius: $rounded-xs;
+				font-weight: $weight-medium;
+
+				@include interactive {
+					background-color: $tag;
+				}
+			}
+
+			> .text-input {
+				--field-control-focus-shadow: none;
+
+				flex: 1;
+				padding-block: 0;
+			}
+
+			> .button {
+				flex: none;
+			}
+		}
+
+		.message-composer-mailbox {
+			flex: none;
+			color: $color-tertiary;
+			white-space: nowrap;
+		}
+
+		.message-composer-closing {
+			display: inline-flex;
+			align-self: flex-start;
+			align-items: center;
+			gap: spacing(s);
+			max-inline-size: calc(100% - #{spacing(l)});
+			margin: spacing(xs) 0 spacing(xs) spacing(s);
+			padding: spacing(xs) spacing(s);
+			border-radius: $rounded-xs;
+			color: $color-tertiary;
+			@include type(caption);
+			font-weight: $weight-regular;
+
+			&:hover,
+			&[data-popup-open],
+			&[aria-expanded='true'] {
+				background-color: $tag;
+				color: $color-secondary;
+			}
+
+			> .icon {
+				flex: none;
+			}
+
+			.message-composer-closing-text {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+		}
+
+		.message-composer-changed {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+			margin: spacing(xs) spacing(l);
+			padding: spacing(s) spacing(m);
+			border-radius: $rounded-s;
+			background-color: $card;
+			overflow-wrap: anywhere;
+
+			.message-composer-changed-head {
+				display: flex;
+				align-items: center;
+				gap: spacing(xs);
+				color: $color-tertiary;
+
+				> .button {
+					margin-inline-start: auto;
+				}
+			}
+		}
+
+		> .file-tiles {
+			padding-inline: spacing(m);
+			margin-block-start: spacing(s);
+
+			@include bp(tablet) {
+				padding-inline: spacing(l);
+			}
+		}
+
+		.message-composer-tools {
+			display: flex;
+			flex: none;
+			align-items: center;
+
+			.message-composer-text-tools {
+				display: flex;
+			}
+
+			.message-composer-tool {
+				display: grid;
+				flex: none;
+				place-items: center;
+				inline-size: $tap-target;
+				block-size: $tap-target;
+				border-radius: $rounded-full;
+				color: $color-secondary;
+				font-size: 1.125rem;
+
+				@include interactive {
+					background-color: $tag;
+				}
+			}
+
+			.message-composer-mailbox {
+				margin-inline: spacing(s) auto;
+			}
+
+			> .button {
+				flex: none;
+				margin-inline-start: auto;
+			}
+		}
+	}
+
+	&.is-expanded {
+		padding: spacing(s);
+		border-block-start: 0;
+
+		@include bp(tablet) {
+			padding: spacing(m) spacing(xl) spacing(l);
+		}
+
+		.message-composer-box {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0;
+			padding: 0;
+			border-radius: $card-radius;
+			background-color: $background;
+			box-shadow: inset 0 0 0 1.5px $focus, $shadow-medium;
+
+			> .rich-text-field {
+				min-block-size: 2lh;
+				max-block-size: min(8lh, 30dvh);
+				padding: spacing(m) spacing(m) 0;
+
+				@include bp(tablet) {
+					max-block-size: 20dvh;
+					padding-inline: spacing(l);
+				}
+			}
+
+			.message-composer-tools {
+				padding: spacing(xs) spacing(s) spacing(s);
+
+				@include bp(tablet, true) {
+					.message-composer-tool {
+						&.is-first {
+							order: -1;
+						}
+					}
+				}
+
+				@include bp(tablet) {
+					gap: spacing(xs);
+
+					.message-composer-tool {
+						inline-size: 2.125rem;
+						block-size: 2.125rem;
+					}
+				}
+			}
+		}
+	}
+
+	&.is-new {
+		padding: 0;
+		border-block-start: 0;
+
+		@include bp(tablet, true) {
+			position: fixed;
+			inset: 0;
+			z-index: $z-modal;
+			padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+			background-color: $background;
+		}
+
+		@include bp(tablet) {
+			overflow: hidden;
+			border-radius: $card-radius;
+			background-color: $card;
+		}
+
+		.message-composer-box {
+			flex: 1;
+			min-block-size: 0;
+			overflow-y: auto;
+			border-radius: 0;
+			background: none;
+			box-shadow: none;
+
+			.message-composer-row {
+				@include bp(tablet) {
+					padding-inline-start: spacing(xl);
+				}
+
+				.message-composer-label {
+					inline-size: 5.25rem;
+				}
+			}
+
+			> .rich-text-field {
+				flex: none;
+				min-block-size: 3lh;
+				max-block-size: none;
+				padding: spacing(l) spacing(l) spacing(xs);
+
+				@include bp(tablet) {
+					padding-inline: spacing(xl);
+				}
+			}
+
+			.message-composer-closing {
+				@include bp(tablet) {
+					margin-inline-start: spacing(l);
+				}
+			}
+
+			> .file-tiles {
+				@include bp(tablet) {
+					padding-inline: spacing(xl);
+				}
+			}
+
+			.message-composer-tools {
+				position: sticky;
+				inset-block-end: 0;
+				margin-block-start: auto;
+				padding: spacing(s) spacing(m) spacing(m);
+				border-block-start: $line solid $border;
+				background-color: $background;
+
+				@include bp(tablet, true) {
+					padding-block-end: max(#{spacing(m)}, env(safe-area-inset-bottom));
+				}
+
+				@include bp(tablet) {
+					padding: spacing(s) spacing(l) spacing(m);
+					background-color: $card;
+				}
+
+				.message-composer-tool {
+					&:not(.is-first) {
+						margin-inline-start: auto;
+					}
+				}
+
+				> .button {
+					margin-inline-start: spacing(s);
+				}
+			}
+		}
+	}
+
+	&.is-hidden {
+		display: none;
+	}
+}

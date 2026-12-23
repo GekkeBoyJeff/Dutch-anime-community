@@ -1,0 +1,23 @@
+.send-survey-dialog {
+	.send-survey-dialog-part {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+
+		> .body.is-small {
+			color: $color-secondary;
+		}
+
+		.send-survey-dialog-label {
+			font-weight: $weight-medium;
+			@include type(small);
+		}
+	}
+
+	.send-survey-dialog-closing {
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+		color: $color-secondary;
+	}
+}

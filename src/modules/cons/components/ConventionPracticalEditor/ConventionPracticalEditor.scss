@@ -1,0 +1,114 @@
+.convention-practical-editor {
+	gap: 0;
+
+	.convention-practical-editor-bar {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(m);
+		padding-block-end: spacing(xl);
+
+		@include bp(desktop) {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			gap: spacing(l);
+		}
+
+		.convention-practical-editor-actions {
+			display: none;
+			flex: none;
+			gap: spacing(s);
+
+			@include bp(desktop) {
+				display: flex;
+			}
+
+			&.is-always-shown {
+				display: flex;
+			}
+		}
+	}
+
+	.convention-practical-editor-part {
+		padding-block: spacing(xl);
+		border-block-start: $line solid $border;
+
+		.convention-practical-editor-place {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+
+			> .icon {
+				flex: none;
+				color: $color-secondary;
+			}
+		}
+
+		.field {
+			max-inline-size: 26rem;
+		}
+
+		.convention-practical-editor-head {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+
+			> .field {
+				flex: 1;
+				min-inline-size: 0;
+
+				.text-input {
+					font-weight: $weight-semibold;
+				}
+			}
+
+			> .button {
+				flex: none;
+			}
+		}
+
+		.convention-practical-editor-hidden {
+			color: $color-tertiary;
+		}
+
+		.convention-practical-editor-lines {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: spacing(s);
+
+			.convention-practical-editor-line {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: flex-start;
+				align-self: stretch;
+				gap: spacing(s);
+
+				.convention-practical-editor-label {
+					flex: 1 1 100%;
+
+					@include bp(tablet) {
+						flex: 0 0 11rem;
+					}
+				}
+
+				.convention-practical-editor-value {
+					flex: 1;
+					min-inline-size: 0;
+					resize: none;
+					field-sizing: content;
+				}
+
+				> .button {
+					flex: none;
+				}
+			}
+		}
+	}
+
+	> .button {
+		align-self: flex-start;
+		margin-block-start: spacing(xl);
+	}
+}

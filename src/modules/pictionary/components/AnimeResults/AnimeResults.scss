@@ -1,0 +1,101 @@
+.anime-results {
+	--card-content-flex: 1;
+	--card-content-gap: #{spacing(m)};
+	--card-padding: #{spacing(s) spacing(m) spacing(l)};
+
+	flex: 1 0 auto;
+
+	@include bp(tablet, true) {
+		--card-background: transparent;
+		--card-line: transparent;
+		--card-padding: 0;
+	}
+
+	.anime-results-other {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+		padding: spacing(m) spacing(l);
+		border-radius: $rounded-s;
+		background-color: $tint-yellow;
+		color: $tint-yellow-text;
+	}
+
+	.anime-results-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+		padding-inline: spacing(s);
+	}
+
+	.anime-results-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+		gap: spacing(l);
+
+		@include bp(tablet) {
+			grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+		}
+
+		@include bp(desktop) {
+			grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+		}
+
+		.anime-results-waiting {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+
+			.anime-results-cover {
+				aspect-ratio: 2 / 3;
+				margin-block-end: spacing(xs);
+
+				.skeleton {
+					border-radius: $rounded-s;
+				}
+			}
+		}
+	}
+
+	.anime-results-note {
+		margin-block-start: auto;
+		padding: spacing(l) spacing(s) 0;
+		color: $color-tertiary;
+	}
+
+	.anime-results-empty {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: spacing(s);
+		padding: spacing(3xl) spacing(xl);
+		text-align: center;
+
+		> .icon-mark {
+			margin-block-end: spacing(m);
+		}
+
+		.anime-results-tip {
+			max-inline-size: 27.5rem;
+			color: $color-tertiary;
+		}
+
+		.anime-results-actions {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: spacing(s);
+			margin-block-start: spacing(l);
+		}
+
+		> .button {
+			margin-block-start: spacing(s);
+		}
+	}
+}

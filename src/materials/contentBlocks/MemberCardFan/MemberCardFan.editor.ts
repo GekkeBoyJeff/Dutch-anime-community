@@ -2,12 +2,12 @@
 // the props a new block starts with, and the fields an editor may change. It sits beside the block, so its props and
 // its fields change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
 import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const memberCardFanEditor: BlockEditor = {
 	label: 'Waaier van ledenkaarten',
-	group: 'Tekst',
+	group: 'text',
 	startProps: {
 		label: 'Jouw kaart',
 		title: 'Je kaart staat klaar.',
@@ -150,7 +150,7 @@ export const memberCardFanEditor: BlockEditor = {
 							kind: 'choice',
 							path: 'tier',
 							label: 'Rand',
-							options: [
+							items: [
 								{
 									value: '',
 									label: 'Geen',

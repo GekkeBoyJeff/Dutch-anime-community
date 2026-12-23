@@ -2,8 +2,8 @@
 // all six, and its icon. Every list of buttons ("Knoppen") ends its items with these two, so a button can be changed the
 // same way in every block.
 
-import type { BlockField } from '@/lib/blockEditor';
 import type { ButtonVariant } from '@/materials/basics/Button/Button';
+import type { BlockField } from '@/modules/content/lib/blockEditor';
 
 // The six looks of a button (see ButtonVariant), shown by the names the design system gives them.
 const VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'outline', 'outline-on-photo', 'discord', 'danger'];
@@ -16,7 +16,7 @@ export const createButtonLookFields = (defaultVariant: ButtonVariant): BlockFiel
 		kind: 'choice',
 		path: 'variant',
 		label: 'Soort',
-		options: VARIANTS.map((variant) => ({
+		items: VARIANTS.map((variant) => ({
 			value: variant,
 			label: variant,
 		})),

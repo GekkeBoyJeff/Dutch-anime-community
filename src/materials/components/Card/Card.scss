@@ -4,15 +4,27 @@
 	overflow: hidden;
 
 	border-radius: $card-radius;
-	background-color: $background;
+	background-color: var(--card-background, #{$background});
 	color: $color;
-	box-shadow: inset 0 0 0 $line $border, $card-shadow;
+	box-shadow: inset 0 0 0 $line var(--card-line, #{$border}), $card-shadow;
 
 	@include on-colorset(dark) {
-		box-shadow: inset 0 0 0 $line $border;
+		box-shadow: inset 0 0 0 $line var(--card-line, #{$border});
 	}
 
-	.column > &:only-child {
+	[data-cards='flat'] &:not(.is-filled, .is-inset, .is-plain) {
+		overflow: visible;
+		border-radius: 0;
+		background-color: transparent;
+		box-shadow: none;
+
+		> .card-body {
+			padding: 0;
+		}
+	}
+
+	.column > &:only-child,
+	.stack > &:only-child {
 		block-size: 100%;
 	}
 
@@ -28,10 +40,20 @@
 			align-items: center;
 			justify-content: space-between;
 			gap: spacing(l);
+			padding: var(--card-head-padding, 0);
+
+			&.has-note {
+				align-items: baseline;
+			}
+
+			.card-note {
+				color: $color-tertiary;
+			}
 		}
 
 		.card-content {
 			display: flex;
+			flex: var(--card-content-flex, 0 1 auto);
 			flex-direction: column;
 			gap: var(--card-content-gap, #{spacing(s)});
 		}
@@ -50,6 +72,53 @@
 
 			.card-content {
 				gap: var(--card-content-gap, #{spacing(l)});
+			}
+		}
+	}
+
+	&.is-filled {
+		overflow: visible;
+		background-color: var(--card-fill, #{$card});
+		box-shadow: none;
+	}
+
+	&.is-inset {
+		overflow: visible;
+		border-radius: 0;
+		background-color: transparent;
+		box-shadow: none;
+
+		.card-body {
+			padding: 0;
+
+			.card-content {
+				position: relative;
+				flex: 1;
+				padding: $card-padding;
+				border-radius: $rounded-s;
+				background-color: $card;
+				box-shadow: inset 0 0 0 $line $border;
+
+				[data-cards='flat'] & {
+					box-shadow: none;
+				}
+			}
+		}
+	}
+
+	&.is-plain {
+		overflow: visible;
+		border-radius: 0;
+		background-color: transparent;
+		box-shadow: none;
+
+		.card-body {
+			gap: spacing(s);
+			padding: 0;
+
+			.card-head {
+				flex-wrap: wrap;
+				gap: spacing(m);
 			}
 		}
 	}

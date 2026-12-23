@@ -3,6 +3,9 @@
 	"entry": [
 		"src/sw.ts",
 		"serwist.config.mjs",
+		"playwright.config.ts",
+		"e2e/makeHome.ts",
+		"e2e/*.spec.ts",
 		".claude/skills/*/scripts/*.mjs"
 	],
 	"ignore": [

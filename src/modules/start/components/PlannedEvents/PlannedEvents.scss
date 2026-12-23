@@ -1,0 +1,30 @@
+.planned-events {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+
+	.swiper {
+		--swiper-slide-size: 85%;
+		--swiper-off-opacity: 1;
+		--swiper-dash-length: 0.375rem;
+		--swiper-dash-active-length: 1.125rem;
+		--swiper-dash-thickness: 0.375rem;
+		--swiper-dashes-align: center;
+
+		@include bp(tablet, true) {
+			--swiper-bleed: #{spacing(l)};
+		}
+
+		@include bp(tablet) {
+			--swiper-slide-size: 44%;
+		}
+
+		@include bp(desktop) {
+			--swiper-slide-size: calc((100% - 2 * #{$grid-gap}) / 3);
+		}
+	}
+
+	.event-card {
+		inline-size: 100%;
+	}
+}

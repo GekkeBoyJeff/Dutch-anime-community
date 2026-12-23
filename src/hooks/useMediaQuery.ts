@@ -5,8 +5,6 @@
 // answer for the built page (usually the desktop).
 // Use: const isPhone = useMediaQuery(PHONE_QUERY); the queries the stylesheets use are in breakpoints.mjs.
 
-'use client';
-
 import { useCallback, useSyncExternalStore } from 'react';
 
 // Without a browser (the static export) no query matches.

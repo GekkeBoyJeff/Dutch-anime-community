@@ -1,0 +1,36 @@
+.survey-export-dialog {
+	&.has-preview {
+		max-inline-size: panel-width(xl);
+	}
+
+	.column {
+		> .title {
+			margin-block: spacing(xl) spacing(s);
+			color: $color-tertiary;
+			font-weight: $weight-semibold;
+
+			&:first-child {
+				margin-block-start: 0;
+			}
+		}
+
+		.segmented-control {
+			--segmented-control-item-flex: 1;
+			inline-size: 100%;
+		}
+
+		.survey-export-dialog-summary {
+			padding-block-start: spacing(m);
+			border-block-start: $line solid $border;
+			color: $color-secondary;
+			@include type(small);
+		}
+
+		.survey-export-dialog-preview {
+			max-block-size: 32rem;
+			padding: spacing(xl);
+			overflow-y: auto;
+			border-radius: $rounded-m;
+		}
+	}
+}

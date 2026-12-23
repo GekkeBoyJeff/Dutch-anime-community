@@ -1,0 +1,174 @@
+.round-result {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-block-size: 0;
+
+	.round-result-answer {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: center;
+		min-block-size: 0;
+		text-align: center;
+
+		@include bp(desktop) {
+			justify-content: center;
+			padding-block: spacing(xl);
+		}
+
+		.round-result-room {
+			--round-result-ratio: 2 / 3;
+
+			display: flex;
+			flex: 0 1 auto;
+			align-items: center;
+			justify-content: center;
+			inline-size: 100%;
+			min-block-size: 12rem;
+			max-block-size: 40dvh;
+			aspect-ratio: var(--round-result-ratio);
+			container-type: size;
+
+			@include bp(tablet) {
+				max-block-size: 55dvh;
+			}
+
+			@include bp(desktop) {
+				max-inline-size: 28.75rem;
+			}
+
+			.round-result-paper {
+				position: relative;
+				inline-size: min(100cqw, 100cqh * var(--round-result-ratio));
+				aspect-ratio: var(--round-result-ratio);
+
+				.round-result-drawing {
+					block-size: 100%;
+					padding: spacing(xl) spacing(xl) spacing(4xl);
+					border-radius: $card-radius;
+					background-color: $background;
+					box-shadow: inset 0 0 0 $line $border-strong;
+				}
+
+				> .round-stamp {
+					position: absolute;
+					inset-block-end: spacing(m);
+					inset-inline: spacing(m);
+				}
+			}
+		}
+
+		.round-result-round {
+			margin-block-start: spacing(xl);
+		}
+
+		> .field {
+			inline-size: 22rem;
+			max-inline-size: 100%;
+			margin-block-start: spacing(m);
+			text-align: start;
+		}
+
+		.round-result-outcome {
+			margin-block-start: spacing(xs);
+		}
+
+		.round-result-text {
+			margin-block-start: spacing(xs);
+			color: $color-secondary;
+
+			@include bp(tablet, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+		}
+
+		> .card {
+			--card-padding: #{spacing(xs)} #{spacing(l)};
+
+			align-self: stretch;
+			margin-block-start: spacing(l);
+			text-align: start;
+
+			@include bp(tablet) {
+				--card-background: transparent;
+				--card-line: transparent;
+				--card-padding: 0;
+
+				overflow: visible;
+				align-self: center;
+				margin-block-start: spacing(xl);
+			}
+		}
+
+		.round-result-facts {
+			display: flex;
+			flex-direction: column;
+
+			@include bp(tablet) {
+				flex-direction: row;
+				gap: spacing(2xl);
+			}
+
+			.round-result-fact {
+				display: flex;
+				align-items: center;
+				gap: spacing(m);
+				padding-block: spacing(s);
+
+				& + .round-result-fact {
+					border-block-start: $line solid $border;
+
+					@include bp(tablet) {
+						border-block-start: none;
+					}
+				}
+
+				@include bp(tablet) {
+					gap: spacing(s);
+					padding-block: 0;
+				}
+
+				.round-result-fact-text {
+					display: flex;
+					flex-direction: column;
+
+					.round-result-fact-label {
+						color: $color-secondary;
+					}
+				}
+			}
+		}
+	}
+
+	.round-result-actions {
+		display: flex;
+		flex: none;
+		flex-direction: column-reverse;
+		gap: spacing(s);
+		padding-block-start: spacing(l);
+
+		@include bp(tablet) {
+			flex-direction: row;
+			align-items: center;
+			justify-content: flex-end;
+			border-block-start: $line solid $border-strong;
+		}
+
+		.round-result-save {
+			@include bp(tablet) {
+				margin-inline-end: auto;
+			}
+		}
+
+		.round-result-overview {
+			@include bp(desktop, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+		}
+	}
+}

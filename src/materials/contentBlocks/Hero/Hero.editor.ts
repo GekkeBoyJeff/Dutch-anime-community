@@ -2,18 +2,17 @@
 // new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
 // change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
 import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const heroEditor: BlockEditor = {
 	label: 'Kop op een foto',
-	group: 'Koppen',
+	group: 'heads',
+	colorsetText: 'De kleur van de tegel als er geen foto is; met een foto vult de foto de kop. Twee keer dezelfde kleur naast elkaar kan niet.',
 	startProps: {
-		name: 'Dutch Anime Community',
-		logoUrl: '/media/dac-logo-white.svg',
-		tagline: 'de grootste van Nederland',
+		label: 'Dutch Anime Community · de grootste van Nederland',
 		title: 'Anime is leuker<br>met z’n allen.',
-		intro: 'Watchparty’s en gamenights op Discord, meetups door het hele land en samen naar de cons. Iedereen is welkom, ook als je nog niemand kent.',
+		intro: 'Gamenights en Weerwolven op Discord, meetups door het hele land en samen naar de cons. Iedereen is welkom, ook als je nog niemand kent.',
 		actions: [
 			{
 				value: 'Word lid',
@@ -24,7 +23,6 @@ export const heroEditor: BlockEditor = {
 			},
 			{
 				value: 'Bekijk de agenda',
-				phoneValue: 'Agenda',
 				variant: 'outline-on-photo',
 				url: '/agenda/',
 			},
@@ -54,31 +52,15 @@ export const heroEditor: BlockEditor = {
 	},
 	sections: [
 		{
-			title: 'Naam en logo',
-			fields: [
-				{
-					kind: 'text',
-					path: 'name',
-					label: 'Naam',
-					max: 40,
-				},
-				{
-					kind: 'image',
-					path: 'logoUrl',
-					label: 'Logo',
-				},
-				{
-					kind: 'text',
-					path: 'tagline',
-					label: 'Na de naam',
-					max: 40,
-					hint: 'Een telefoon laat dit weg.',
-				},
-			],
-		},
-		{
 			title: 'Kop',
 			fields: [
+				{
+					kind: 'text',
+					path: 'label',
+					label: 'Woord boven de titel',
+					max: 60,
+					hint: 'Meestal het woord uit het menu.',
+				},
 				{
 					kind: 'text',
 					path: 'title',
@@ -114,13 +96,6 @@ export const heroEditor: BlockEditor = {
 							path: 'url',
 							label: 'Naar',
 						},
-						{
-							kind: 'text',
-							path: 'phoneValue',
-							label: 'Korter, op de telefoon',
-							max: 20,
-							hint: 'Mag leeg: dan staat de gewone tekst er.',
-						},
 						...createButtonLookFields('secondary'),
 					],
 				},
@@ -128,6 +103,7 @@ export const heroEditor: BlockEditor = {
 		},
 		{
 			title: 'Cijfers',
+			text: 'Met cijfers staan de woorden linksonder onder elkaar; zonder staat de titel groter, met de intro ernaast.',
 			fields: [
 				{
 					kind: 'list',
@@ -160,6 +136,7 @@ export const heroEditor: BlockEditor = {
 					path: 'media.src',
 					label: 'Foto',
 					altPath: 'media.alt',
+					hint: 'Vult de hele kop; de woorden staan erop',
 				},
 				{
 					kind: 'textarea',
@@ -173,7 +150,50 @@ export const heroEditor: BlockEditor = {
 					path: 'media.crop',
 					label: 'Wat in beeld blijft',
 					srcPath: 'media.src',
-					hint: 'Sleep de stip naar wat in beeld moet blijven als de foto wordt bijgesneden.',
+					hint: 'Sleep de stip naar wat in beeld moet blijven. Onderaan staan de woorden op de foto; op de telefoon is de foto smaller.',
+				},
+			],
+		},
+		{
+			title: 'Volgende con',
+			text: 'Leeg: geen con. Met een con staat die als witte balk onder de woorden, in de foto; op de telefoon onder de foto.',
+			fields: [
+				{
+					kind: 'text',
+					path: 'nextCon.day',
+					label: 'Dag',
+					max: 2,
+				},
+				{
+					kind: 'text',
+					path: 'nextCon.month',
+					label: 'Maand, kort',
+					max: 5,
+				},
+				{
+					kind: 'text',
+					path: 'nextCon.title',
+					label: 'Titel',
+					max: 60,
+				},
+				{
+					kind: 'text',
+					path: 'nextCon.sub',
+					label: 'Wanneer en waar',
+					max: 80,
+				},
+				{
+					kind: 'lines',
+					path: 'nextCon.tags',
+					label: 'Feiten als labels',
+					noun: ['label', 'labels'],
+					max: 40,
+				},
+				{
+					kind: 'link',
+					path: 'nextCon.action',
+					label: 'Knop',
+					max: 30,
 				},
 			],
 		},

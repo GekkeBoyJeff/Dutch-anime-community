@@ -1,0 +1,81 @@
+.badge-stamps {
+	.link {
+		@include bp(desktop, true) {
+			display: none;
+		}
+	}
+
+	.badge-stamps-stamps {
+		display: flex;
+		flex-wrap: wrap;
+		row-gap: spacing(l);
+
+		@include bp(desktop, true) {
+			display: none;
+		}
+
+		.badge-stamps-stamp {
+			display: flex;
+			flex: 1 0 25%;
+			justify-content: center;
+		}
+	}
+
+	.badge-stamps-row {
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+
+		.badge-stamps-small {
+			display: flex;
+			flex: none;
+
+			.badge-stamps-small-stamp + .badge-stamps-small-stamp {
+				margin-inline-start: -0.625rem;
+			}
+		}
+
+		.badge-stamps-total-row {
+			flex: 1;
+
+			.list-item {
+				position: static;
+			}
+		}
+	}
+
+	.badge-stamps-empty {
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+
+		@include bp(desktop, true) {
+			display: none;
+		}
+
+		.badge-stamps-lines {
+			display: flex;
+			flex-direction: column;
+
+			.badge-stamps-total {
+				font-weight: $weight-medium;
+			}
+
+			.badge-stamps-next {
+				color: $color-tertiary;
+			}
+		}
+	}
+
+	&.is-stamps {
+		@include bp(desktop) {
+			--card-padding: #{spacing(xl)} #{spacing(l)};
+		}
+
+		.badge-stamps-row {
+			@include bp(desktop) {
+				display: none;
+			}
+		}
+	}
+}

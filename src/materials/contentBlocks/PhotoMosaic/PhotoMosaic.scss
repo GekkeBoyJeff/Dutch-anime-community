@@ -1,0 +1,95 @@
+.photo-mosaic {
+	.photo-mosaic-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: spacing(xl);
+		margin-block-end: $section-head-gap;
+
+		> .button {
+			display: none;
+			flex: none;
+
+			@include bp(tablet) {
+				display: inline-flex;
+			}
+		}
+	}
+
+	.columns {
+		@include bp(tablet) {
+			grid-template-rows: repeat(2, var(--photo-mosaic-row, 11.25rem));
+		}
+
+		@include bp(desktop) {
+			grid-template-rows: repeat(2, var(--photo-mosaic-row, 14.375rem));
+		}
+
+		.photo-mosaic-item {
+			block-size: 18.75rem;
+
+			@include bp(tablet) {
+				block-size: auto;
+			}
+
+			&.is-large {
+				@include bp(tablet, true) {
+					inline-size: 70%;
+				}
+
+				@include bp(tablet) {
+					grid-row: span 2;
+				}
+			}
+
+			.interactive {
+				position: relative;
+				display: block;
+				inline-size: 100%;
+				block-size: 100%;
+				border-radius: $card-radius;
+
+				> .media {
+					--media-block-size: 100%;
+					--media-background: #{$card};
+					inline-size: 100%;
+				}
+
+				.photo-mosaic-open {
+					position: absolute;
+					inset-block-start: spacing(m);
+					inset-inline-end: spacing(m);
+					display: inline-flex;
+					padding: spacing(s);
+					border-radius: $rounded-full;
+					background-color: $overlay;
+					color: var(--background-white);
+					opacity: 0;
+					transition: opacity $speed-fast $ease;
+				}
+
+				.photo-mosaic-more {
+					position: absolute;
+					inset: 0;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					justify-content: center;
+					border-radius: $card-radius;
+					background-color: $overlay;
+					color: var(--background-white);
+				}
+
+				@include interactive {
+					.media {
+						filter: brightness(0.9);
+					}
+
+					.photo-mosaic-open {
+						opacity: 1;
+					}
+				}
+			}
+		}
+	}
+}

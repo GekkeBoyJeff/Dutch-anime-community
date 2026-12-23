@@ -1,0 +1,110 @@
+.drawing-canvas {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	inline-size: 100%;
+	block-size: 100%;
+
+	.drawing-canvas-paper {
+		position: relative;
+		flex: 1;
+		min-block-size: 0;
+		overflow: hidden;
+		border: $line solid $border-strong;
+		border-radius: $card-radius;
+		background-color: $background;
+
+		.drawing-canvas-sheet {
+			cursor: crosshair;
+			touch-action: none;
+			transform-origin: 0 0;
+		}
+
+		> .button {
+			position: absolute;
+			inset-block-start: spacing(s);
+			inset-inline-end: spacing(s);
+		}
+	}
+
+	.drawing-canvas-tools {
+		position: absolute;
+		inset-inline: spacing(s);
+		inset-block-end: spacing(s);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		inline-size: fit-content;
+		margin-inline: auto;
+		padding: spacing(xs);
+		border-radius: $rounded-full;
+		background-color: $background;
+		box-shadow: inset 0 0 0 $line $border-strong;
+
+		@include bp(tablet) {
+			inset-inline: spacing(l);
+			inset-block-end: spacing(l);
+		}
+
+		.drawing-canvas-group {
+			--button-icon-only-size: 2.125rem;
+
+			display: flex;
+			flex: none;
+			align-items: center;
+			gap: spacing(xs);
+
+			@include bp(tablet) {
+				--button-icon-only-size: #{$tap-target};
+			}
+
+			& + .drawing-canvas-group::before {
+				content: '';
+				inline-size: $line;
+				block-size: 1.375rem;
+				margin-inline: spacing(xs);
+				background-color: $border-strong;
+			}
+
+			> .button {
+				@include bp(tablet, true) {
+					&.is-hidden {
+						display: none;
+					}
+				}
+			}
+
+			.drawing-canvas-color {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				inline-size: 1.5rem;
+				block-size: var(--button-icon-only-size);
+				border-radius: $rounded-full;
+
+				@include bp(tablet) {
+					inline-size: 2rem;
+				}
+
+				.drawing-canvas-swatch {
+					inline-size: 1.125rem;
+					block-size: 1.125rem;
+					border-radius: $rounded-full;
+					box-shadow: inset 0 0 0 $line $border-strong;
+
+					@include bp(tablet) {
+						inline-size: 1.375rem;
+						block-size: 1.375rem;
+					}
+				}
+
+				&[aria-pressed='true'] {
+					.drawing-canvas-swatch {
+						box-shadow: 0 0 0 $line-strong $background, 0 0 0 calc(#{$line-strong} * 2) $selected;
+					}
+				}
+			}
+		}
+	}
+}

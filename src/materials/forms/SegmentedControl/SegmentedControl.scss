@@ -1,0 +1,180 @@
+.segmented-control {
+	position: relative;
+	display: inline-flex;
+	gap: spacing(xs);
+	max-inline-size: 100%;
+	padding: spacing(xs);
+	overflow-x: auto;
+	border-radius: $rounded-full;
+	background-color: $tag;
+	scrollbar-width: none;
+
+	.segmented-control-marker {
+		display: none;
+
+		@supports (anchor-name: --segmented-control-chosen) {
+			position: absolute;
+			display: block;
+			position-anchor: --segmented-control-chosen;
+			inset-block: anchor(start) anchor(end);
+			inset-inline: anchor(start) anchor(end);
+			border-radius: $rounded-full;
+			background-color: $background;
+			box-shadow: $shadow-small;
+			transition: inset $speed $ease;
+
+			@include on-colorset(dark) {
+				background-color: $selected;
+			}
+		}
+	}
+
+	&:where(:not(.is-pills, .is-tabs)) {
+		.interactive {
+			position: relative;
+			display: inline-flex;
+			flex: var(--segmented-control-item-flex, none);
+			align-items: center;
+			justify-content: center;
+			gap: spacing(s);
+			padding: var(--segmented-control-padding, #{spacing(s) spacing(m)});
+			border-radius: $rounded-full;
+			color: $color-secondary;
+			@include type(small);
+			font-weight: $weight-medium;
+			white-space: nowrap;
+
+			@include interactive {
+				color: $color;
+			}
+
+			@include press;
+
+			&[aria-pressed='true'] {
+				anchor-name: --segmented-control-chosen;
+				background-color: $background;
+				box-shadow: $shadow-small;
+				color: $color;
+
+				@include on-colorset(dark) {
+					background-color: $selected;
+					color: $on-selected;
+
+					.segmented-control-count,
+					.segmented-control-sub {
+						color: $on-selected;
+					}
+				}
+			}
+
+			&:has(.segmented-control-sub) {
+				flex-direction: column;
+				gap: 0;
+			}
+
+			.segmented-control-count {
+				color: $color-tertiary;
+				@include type(caption);
+				transition:
+					opacity $speed-fast $ease,
+					translate $speed-fast $ease;
+
+				@starting-style {
+					opacity: 0;
+					translate: 0 -0.25rem;
+				}
+			}
+
+			.segmented-control-sub {
+				color: $color-tertiary;
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+
+			&:disabled {
+				opacity: $disabled-opacity;
+			}
+		}
+	}
+
+	&.has-marker {
+		.interactive {
+			&[aria-pressed='true'] {
+				@supports (anchor-name: --segmented-control-chosen) {
+					background-color: transparent;
+					box-shadow: none;
+				}
+			}
+		}
+	}
+
+	&.is-tabs {
+		@include tab-row('.interactive', "[aria-pressed='true']");
+		padding: 0;
+		border-radius: 0;
+		background-color: transparent;
+
+		.interactive {
+			&[aria-pressed='true'] {
+				&::after {
+					background-color: $color;
+				}
+			}
+		}
+	}
+
+	&.is-pills {
+		display: flex;
+		gap: spacing(s);
+		padding: 0;
+		border-radius: 0;
+		background-color: transparent;
+
+		@include bp(tablet) {
+			flex-wrap: wrap;
+			overflow-x: visible;
+		}
+
+		.pill {
+			flex: none;
+		}
+	}
+
+	&.is-large {
+		display: flex;
+
+		.interactive {
+			flex: 1;
+			min-inline-size: 0;
+			padding: spacing(s) spacing(xs);
+			@include type(title-4);
+		}
+	}
+
+	&.is-compact {
+		display: flex;
+		flex-wrap: wrap;
+		inline-size: 100%;
+		overflow-x: visible;
+		border-radius: $rounded-xs;
+
+		.interactive {
+			flex: 1 0 auto;
+			padding: spacing(xs) spacing(m);
+			border-radius: calc(#{$rounded-xs} - #{spacing(xs)});
+
+			@include interactive {
+				background-color: $hover;
+			}
+
+			&[aria-pressed='true'] {
+				background-color: $control;
+				box-shadow: inset 0 0 0 $line $border-strong;
+
+				@include interactive {
+					background-color: $control;
+				}
+			}
+		}
+	}
+}

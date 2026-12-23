@@ -1,0 +1,54 @@
+.notifications-panel {
+	position: fixed;
+	inset-block: spacing(m);
+	inset-inline-start: calc(var(--dashboard-menu-start, 0px) + #{panel-width(sidebar)} + #{spacing(s)});
+	z-index: $z-overlay;
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+	inline-size: panel-width(s);
+	padding: spacing(xl);
+	border-radius: $rounded-m;
+	background-color: $background;
+	box-shadow: $shadow-xlarge;
+	color: $color;
+	@include popup-enter-exit(0.96);
+
+	.notifications-panel-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+
+		> .interactive {
+			@include link-underline;
+			@include type(small);
+		}
+	}
+
+	> .notification-list {
+		flex: 1;
+		min-block-size: 0;
+		margin-inline: calc(-1 * #{spacing(s)});
+		padding-inline: spacing(s);
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
+
+	> .interactive {
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+		margin-block-start: auto;
+		color: $color-secondary;
+		@include type(small);
+
+		.icon {
+			color: $color-tertiary;
+		}
+
+		@include interactive {
+			color: $color;
+		}
+	}
+}

@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(83);
+select plan(73);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people: one per rank, one per internal role (on top of the member rank) and the combinations
@@ -83,7 +83,7 @@ begin
 end;
 $$;
 
--- A person's access to all eight modules, as one object such as {"start": "edit", ...}.
+-- A person's access to every module, as one object such as {"start": "edit", ...}.
 create function pg_temp.access_of(handle text)
 returns jsonb
 language plpgsql
@@ -94,21 +94,6 @@ begin
 	perform pg_temp.sign_in(handle);
 	select jsonb_object_agg(dashboard.module, private.access_level(dashboard.module)) into result
 	from unnest(enum_range(null::public.dashboard_module)) as dashboard (module);
-	perform pg_temp.sign_out();
-	return result;
-end;
-$$;
-
--- Whether a person may read tickets.
-create function pg_temp.tickets_of(handle text)
-returns boolean
-language plpgsql
-as $$
-declare
-	result boolean;
-begin
-	perform pg_temp.sign_in(handle);
-	result := private.can_read_tickets();
 	perform pg_temp.sign_out();
 	return result;
 end;
@@ -137,26 +122,36 @@ select is(
 			where grantee = 'anon' and table_schema = 'public'
 		) as granted
 		-- The exceptions: what is live on the site, which its build reads (migration create_content), and a sent survey
-		-- with its questions, which anyone with the link fills in (migration create_surveys).
-		where table_name not in ('pages', 'page_versions', 'posts', 'post_partnerships', 'surveys', 'survey_questions')
+		-- with its pages of questions, which anyone with the link fills in (migrations create_surveys and
+		-- put_survey_questions_on_pages).
+		where table_name not in ('pages', 'page_versions', 'posts', 'post_partnerships', 'surveys')
 			-- And reading these columns of the published events and their programme, which the build reads for the agenda
-			-- (migration site_reads_events_and_team): never who made an event or who runs a part of its programme.
+			-- (migrations site_reads_events_and_team, add_contribution_amount and put_programme_parts_on_a_day): never who
+			-- made an event or who runs a part of its programme.
 			and not (
 				table_name = 'events'
 				and privilege_type = 'SELECT'
 				and column_name in (
 					'id', 'slug', 'kind', 'status', 'photo_path', 'name', 'short_description', 'description', 'starts_at',
-					'ends_at', 'place', 'is_weekly', 'signup_limit', 'contribution', 'bring_along', 'age_note'
+					'ends_at', 'place', 'is_weekly', 'signup_limit', 'contribution', 'contribution_cents', 'bring_along',
+					'age_note'
 				)
 			)
 			and not (
 				table_name = 'programme_items'
 				and privilege_type = 'SELECT'
-				and column_name in ('id', 'event_id', 'starts_at', 'duration_minutes', 'title', 'note')
+				and column_name in ('id', 'event_id', 'day', 'is_staff_only', 'starts_at', 'duration_minutes', 'title', 'note')
+			)
+			-- And whether a published con needs its own ticket and where it is bought (migration
+			-- let_the_site_read_a_cons_ticket).
+			and not (
+				table_name = 'con_editions'
+				and privilege_type = 'SELECT'
+				and column_name in ('event_id', 'needs_con_ticket', 'ticket_url')
 			)
 	),
 	0,
-	'anon has no privilege on any table or column in public, except the live pages and posts, sent surveys and published events'
+	'anon has no privilege on any table or column in public, except the live pages and posts, sent surveys, published events and the ticket of a con'
 );
 
 select is(
@@ -170,7 +165,7 @@ select is(
 			-- And who wrote each published post, for the site's build (migration create_content).
 			and oid <> 'public.post_authors()'::regprocedure
 			-- And the forms of the site, which store a message without reading anything back (migration create_messages).
-			and oid <> 'public.submit_form_message(public.message_topic, text, text, text, text, text, jsonb, text)'::regprocedure
+			and oid <> 'public.submit_form_message(public.message_topic, text, text, text, text, text, jsonb, text, text, text)'::regprocedure
 			-- And filling in a survey without an account (migration create_surveys).
 			and oid <> 'public.submit_survey_response(bigint, public.survey_fill_mode, jsonb, text)'::regprocedure
 			-- And who hosts each published event and who is in the team, for the site's build (migration
@@ -191,8 +186,11 @@ select set_eq(
 		where pronamespace = 'private'::regnamespace
 			and has_function_privilege('authenticated', oid, 'execute')
 	$$,
-	array['current_member_id', 'current_rank', 'access_level', 'can_read_tickets', 'is_con_staff', 'can_see_con',
-		'is_web_developer', 'are_survey_options_valid', 'is_page_address', 'can_delete_notes'],
+	array['current_member_id', 'current_rank', 'access_level', 'is_con_staff', 'can_see_con', 'is_roster_hidden',
+		'is_web_developer', 'is_page_address', 'can_delete_notes',
+		'may_hold_mailbox', 'can_use_mailbox', 'can_use_forms', 'is_receipt_used', 'are_pictionary_hints_valid', 'are_pictionary_hint_texts_short',
+		'find_media_uses',
+		'is_convention_staff', 'can_answer_mail'],
 	'authenticated executes only the private helpers that policies and checks call'
 );
 
@@ -202,59 +200,59 @@ select set_eq(
 -- ---------------------------------------------------------------------------------------------------
 
 select is(pg_temp.access_of('member'),
-	'{"start": "edit", "events": "read", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "none", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
 	'member: Start and Jij, Evenementen read');
 
 select is(pg_temp.access_of('stand_staff'),
-	'{"start": "edit", "events": "read", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
-	'stand-staff: same as a member');
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "edit", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
+	'stand-staff: Apps on top of what a member has');
 
 select is(pg_temp.access_of('event_manager'),
-	'{"start": "edit", "events": "edit", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
-	'event manager: Evenementen edit');
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
+	'event manager: Evenementen and Cons edit');
 
 select is(pg_temp.access_of('trial_yakuza'),
-	'{"start": "edit", "events": "edit", "members": "edit", "money": "none", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
-	'trial yakuza: the same as a yakuza');
+	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "none", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
+	'trial yakuza: the same as a yakuza, without Berichten: no mailbox yet');
 
 select is(pg_temp.access_of('yakuza'),
-	'{"start": "edit", "events": "edit", "members": "edit", "money": "none", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
-	'yakuza: Evenementen and Leden edit, Inhoud read, no Geld');
+	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "none", "content": "read", "messages": "edit", "manage": "none", "me": "edit"}',
+	'yakuza: Evenementen, Leden and Berichten edit, Inhoud read, no Geld');
 
 select is(pg_temp.access_of('head_yakuza'),
-	'{"start": "edit", "events": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "none", "manage": "edit", "me": "edit"}',
-	'head yakuza: everything except Berichten');
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
+	'head yakuza: everything');
 
 select is(pg_temp.access_of('oyabun'),
-	'{"start": "edit", "events": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
 	'oyabun: everything');
 
 select is(pg_temp.access_of('member_editor'),
-	'{"start": "edit", "events": "edit", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
-	'member + editor: Evenementen and Inhoud edit');
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "none", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
+	'member + editor: Evenementen, Cons and Inhoud edit');
 
 select is(pg_temp.access_of('member_treasurer'),
-	'{"start": "edit", "events": "read", "members": "none", "money": "edit", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "none", "members": "none", "money": "edit", "content": "none", "messages": "none", "manage": "none", "me": "edit"}',
 	'member + treasurer: Geld edit');
 
 select is(pg_temp.access_of('member_web_developer'),
-	'{"start": "edit", "events": "read", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
-	'member + web developer: Inhoud edit');
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "none", "members": "none", "money": "none", "content": "edit", "messages": "edit", "manage": "none", "me": "edit"}',
+	'member + web developer: Inhoud and Berichten edit');
 
 select is(pg_temp.access_of('stand_staff_editor'),
-	'{"start": "edit", "events": "edit", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
-	'stand-staff + editor: Evenementen and Inhoud edit');
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
+	'stand-staff + editor: Evenementen, Cons and Inhoud edit');
 
 select is(pg_temp.access_of('yakuza_treasurer'),
-	'{"start": "edit", "events": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "edit", "manage": "none", "me": "edit"}',
 	'yakuza + treasurer: Geld edit on top of the yakuza access');
 
 select is(pg_temp.access_of('stand_staff_web_developer'),
-	'{"start": "edit", "events": "read", "members": "none", "money": "none", "content": "edit", "messages": "none", "manage": "none", "me": "edit"}',
-	'stand-staff + web developer: Inhoud edit, Evenementen still read');
+	'{"start": "edit", "events": "read", "cons": "none", "apps": "edit", "members": "none", "money": "none", "content": "edit", "messages": "edit", "manage": "none", "me": "edit"}',
+	'stand-staff + web developer: Inhoud and Berichten edit, Evenementen still read');
 
 select is(pg_temp.access_of('oyabun_editor'),
-	'{"start": "edit", "events": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "edit", "apps": "edit", "members": "edit", "money": "edit", "content": "edit", "messages": "edit", "manage": "edit", "me": "edit"}',
 	'oyabun + editor: a role never lowers access');
 
 select is(
@@ -262,7 +260,7 @@ select is(
 		select jsonb_object_agg(dashboard.module, private.access_level(dashboard.module))
 		from unnest(enum_range(null::public.dashboard_module)) as dashboard (module)
 	),
-	'{"start": "none", "events": "none", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "none"}',
+	'{"start": "none", "events": "none", "cons": "none", "apps": "none", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "none"}',
 	'nobody signed in: no access anywhere'
 );
 
@@ -271,31 +269,17 @@ select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000
 set local role authenticated;
 select is(
 	(select jsonb_object_agg(module, access) from public.my_access()),
-	'{"start": "none", "events": "none", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "none"}',
+	'{"start": "none", "events": "none", "cons": "none", "apps": "none", "members": "none", "money": "none", "content": "none", "messages": "none", "manage": "none", "me": "none"}',
 	'signed in without a members row: no access anywhere'
 );
 
 select pg_temp.sign_in('yakuza_treasurer');
 select is(
 	(select jsonb_object_agg(module, access) from public.my_access()),
-	'{"start": "edit", "events": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "none", "manage": "none", "me": "edit"}',
+	'{"start": "edit", "events": "edit", "cons": "none", "apps": "edit", "members": "edit", "money": "edit", "content": "read", "messages": "edit", "manage": "none", "me": "edit"}',
 	'my_access() returns the same as access_level for every module'
 );
 select pg_temp.sign_out();
-
-
--- ---------------------------------------------------------------------------------------------------
--- Tickets: trial yakuza and up (8)
--- ---------------------------------------------------------------------------------------------------
-
-select is(pg_temp.tickets_of('member'), false, 'member: no tickets');
-select is(pg_temp.tickets_of('stand_staff'), false, 'stand-staff: no tickets');
-select is(pg_temp.tickets_of('event_manager'), false, 'event manager: no tickets');
-select is(pg_temp.tickets_of('trial_yakuza'), true, 'trial yakuza: tickets');
-select is(pg_temp.tickets_of('yakuza'), true, 'yakuza: tickets');
-select is(pg_temp.tickets_of('head_yakuza'), true, 'head yakuza: tickets');
-select is(pg_temp.tickets_of('oyabun'), true, 'oyabun: tickets');
-select is(pg_temp.tickets_of('stand_staff_editor'), false, 'an internal role gives no tickets');
 
 
 -- ---------------------------------------------------------------------------------------------------
@@ -468,14 +452,14 @@ select throws_ok(
 	'a member cannot change what comes from Discord'
 );
 select lives_ok(
-	$$ update public.members set display_name = 'Name S.', favourite_anime = 'Frieren', card_photo = 'amelia', show_on_thank_you_wall = true, about = 'Ik kijk vooral slice of life.' where discord_handle = 'member' $$,
+	$$ update public.members set display_name = 'Name S.', favourite_anime = 'Frieren', card_photo = 'amelia', shows_in_who_goes = true, about = 'Ik kijk vooral slice of life.' where discord_handle = 'member' $$,
 	'a member changes his own profile fields'
 );
 select throws_ok(
-	$$ update public.members set about = repeat('a', 201) where discord_handle = 'member' $$,
+	$$ update public.members set about = repeat('a', 281) where discord_handle = 'member' $$,
 	'23514',
 	null,
-	'what a member writes about themselves fits on a card: at most 200 characters'
+	'what a member writes about themselves fits on a card: at most 280 characters'
 );
 update public.members set favourite_anime = 'Changed by someone else', about = 'Changed by someone else' where discord_handle = 'yakuza';
 select is((select count(*)::int from public.members), 1, 'a member without Leden sees only himself');
@@ -617,7 +601,7 @@ select is((select count(*)::int from public.push_subscriptions), 0, 'a member re
 
 
 -- ---------------------------------------------------------------------------------------------------
--- The access table: fixed cells (V30) cannot change, whoever tries; only Beheer reads it (10). Last,
+-- The access table: fixed cells cannot change, whoever tries; only Beheer reads it (8). Last,
 -- because one test changes a free cell.
 -- ---------------------------------------------------------------------------------------------------
 
@@ -632,18 +616,6 @@ select throws_ok(
 	'23514',
 	null,
 	'Jij comes from the rank: an internal role cannot get it'
-);
-select throws_ok(
-	$$ update public.module_access set access = 'read' where rank = 'head_yakuza' and module = 'messages' $$,
-	'23514',
-	null,
-	'Berichten stays closed for everyone but the oyabun'
-);
-select throws_ok(
-	$$ update public.module_access set access = 'none' where rank = 'oyabun' and module = 'messages' $$,
-	'23514',
-	null,
-	'the oyabun keeps Berichten'
 );
 select throws_ok(
 	$$ delete from public.module_access where rank = 'yakuza' and module = 'me' $$,
@@ -669,7 +641,7 @@ select throws_ok(
 	null,
 	'nobody changes the access table from the browser yet, not even the oyabun'
 );
-select is((select count(*)::int from public.module_access), 80, 'Beheer reads the whole access table');
+select is((select count(*)::int from public.module_access), 90, 'Beheer reads the whole access table: every module but Berichten, for every rank and internal role');
 
 select pg_temp.sign_in('yakuza');
 select is((select count(*)::int from public.module_access), 0, 'without Beheer the access table is not readable');

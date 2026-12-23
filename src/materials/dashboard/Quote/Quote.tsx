@@ -1,5 +1,5 @@
-// Quote is someone's own words in the dashboard, such as an answer to a survey or what a staff member wrote with their
-// blocks. Quotes in a row are kept apart by a line.
+// Quote is someone's own words in the dashboard, between quotation marks, such as why a staff member asks to be taken
+// out of the roster.
 
 export type QuoteProps = {
 	// What someone wrote, without the quotation marks ("Mijn trein naar huis gaat om 15:30.").
@@ -8,9 +8,11 @@ export type QuoteProps = {
 
 const Quote = ({ text }: QuoteProps) => {
 	return (
-		<blockquote className="quote">
-			“{text}”
-		</blockquote>
+		<figure className="quote">
+			<blockquote className="quote-text">
+				“{text}”
+			</blockquote>
+		</figure>
 	);
 };
 

@@ -1,0 +1,68 @@
+.survey-condition-fields {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+
+	.survey-condition-fields-condition {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		padding: spacing(m);
+		border-radius: $rounded-s;
+		background-color: $card;
+
+		&.has-problem {
+			box-shadow: inset 0 0 0 $line-strong $tint-red-text;
+		}
+
+		.survey-condition-fields-question {
+			display: flex;
+			align-items: center;
+			gap: spacing(xs);
+
+			.select {
+				flex: 1;
+				min-inline-size: 0;
+			}
+		}
+
+		.survey-condition-fields-test {
+			display: flex;
+			gap: spacing(s);
+
+			.select {
+				flex: 1;
+				min-inline-size: 0;
+			}
+
+			.button {
+				flex: 1;
+				justify-content: space-between;
+				min-inline-size: 0;
+			}
+		}
+	}
+
+	> .button {
+		align-self: flex-start;
+	}
+
+	.survey-condition-fields-otherwise {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+		padding-block-start: spacing(m);
+		border-block-start: $line solid $border;
+		color: $color-secondary;
+		white-space: nowrap;
+
+		.select {
+			inline-size: auto;
+		}
+
+		&.has-problem {
+			color: $tint-red-text;
+		}
+	}
+}

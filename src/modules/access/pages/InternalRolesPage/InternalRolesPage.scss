@@ -1,0 +1,52 @@
+.internal-roles {
+	display: contents;
+
+	.internal-roles-stack {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+
+		> .hint {
+			@include bp(tablet) {
+				display: none;
+			}
+		}
+
+		.internal-roles-holders {
+			@include bp(tablet, true) {
+				--card-head-display: none;
+			}
+		}
+	}
+
+	.internal-roles-panel {
+		@include bp(tablet, true) {
+			display: none;
+		}
+
+		.internal-roles-panel-head {
+			display: flex;
+			align-items: flex-start;
+			gap: spacing(m);
+
+			.internal-roles-panel-text {
+				flex: 1;
+				min-inline-size: 0;
+
+				.internal-roles-panel-sub {
+					color: $color-secondary;
+				}
+			}
+		}
+
+		.internal-roles-panel-part {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+
+			.internal-roles-panel-label {
+				color: $color-secondary;
+			}
+		}
+	}
+}

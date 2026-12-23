@@ -2,18 +2,20 @@
 // head on a desktop and under it on a tablet and a phone, with the link to the whole agenda under the intro or under the
 // rows. When nothing is planned, one card asks members to propose something themselves.
 
+import { PAST_EVENTS_URL } from '@/lib/urls/buildEventUrls';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
+import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
-import EventRows from '@/materials/components/EventRows/EventRows';
-import type { EventRowsItem } from '@/materials/components/EventRows/EventRows';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { EventRowsItem } from '@/modules/events/components/EventRows/EventRows';
+import EventRows from '@/modules/events/components/EventRows/EventRows';
 
 export type EventListBlockProps = {
 	// The section head: the label, the title, the intro and the link to the whole agenda ("Hele agenda"). The link stands
@@ -30,9 +32,6 @@ export type EventListBlockProps = {
 	// The section's colour: White ('white') where the section above is Paper. Defaults to Paper ('light').
 	colorset?: Colorset;
 };
-
-// The past events stand lower on the agenda page, in the section with the anchor "geweest".
-const PAST_URL = '/agenda#geweest';
 
 // The drawing of Amelia in the card for an empty agenda, at its largest.
 const IMAGE_SIZE = 176;
@@ -87,10 +86,9 @@ const EventListBlock = ({
 
 						{items.length === 0 && (
 							<article className="event-list-block-empty">
-								<span
-									className="event-list-block-empty-lines"
-									aria-hidden="true"
-								/>
+								<span className="event-list-block-empty-lines">
+									<GoldLines variant="print" />
+								</span>
 								<div className="event-list-block-empty-text">
 									<EmptyTitle className="event-list-block-empty-title">Voorlopig niets vast gepland.</EmptyTitle>
 									<p className="body event-list-block-empty-note">
@@ -106,7 +104,7 @@ const EventListBlock = ({
 										)}
 										<Link
 											value="Ook eerder geweest"
-											url={PAST_URL}
+											url={PAST_EVENTS_URL}
 											icon="arrow-right"
 										/>
 									</div>

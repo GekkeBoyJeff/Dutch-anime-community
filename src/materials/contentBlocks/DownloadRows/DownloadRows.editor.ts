@@ -2,12 +2,12 @@
 // block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields change
 // together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
 import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const downloadRowsEditor: BlockEditor = {
 	label: 'Downloads',
-	group: 'Lijsten',
+	group: 'lists',
 	startProps: {
 		heading: {
 			label: 'Voor pers',

@@ -25,11 +25,12 @@ insert into public.members (
 	favourite_anime,
 	card_photo,
 	show_on_thank_you_wall,
+	shows_in_who_goes,
 	about
 )
 values
-	('60000000000000001', 'd0000000-0000-4000-8000-000000000001', 'Name Surname', 'delete_leaving', 'https://cdn.test.invalid/1.png', 'stand_staff', 'Name S.', 'Frieren', 'amelia', true, 'Ik sta graag op de stand.'),
-	('60000000000000002', 'd0000000-0000-4000-8000-000000000002', 'Name Surname', 'delete_staying', 'https://cdn.test.invalid/2.png', 'member', 'Name S.', 'Frieren', 'discord', true, 'Ik kijk vooral slice of life.');
+	('60000000000000001', 'd0000000-0000-4000-8000-000000000001', 'Name Surname', 'delete_leaving', 'https://cdn.test.invalid/1.png', 'stand_staff', 'Name S.', 'Frieren', 'amelia', true, true, 'Ik sta graag op de stand.'),
+	('60000000000000002', 'd0000000-0000-4000-8000-000000000002', 'Name Surname', 'delete_staying', 'https://cdn.test.invalid/2.png', 'member', 'Name S.', 'Frieren', 'discord', true, true, 'Ik kijk vooral slice of life.');
 
 insert into public.member_internal_roles (member_id, internal_role)
 select id, 'editor' from public.members where discord_handle in ('delete_leaving', 'delete_staying');
@@ -119,10 +120,12 @@ select ok(
 			and about is null
 			and card_photo = 'discord'
 			and not show_on_thank_you_wall
+			and not shows_in_who_goes
+			and deleted_at is not null
 		from public.members
 		where id = (select id from leaving)
 	),
-	'the handle, photo and everything the member filled in are gone'
+	'the handle, photo and everything the member filled in are gone, and the row is marked as deleted'
 );
 select isnt(
 	(select card_token from public.members where id = (select id from leaving)),
@@ -175,6 +178,7 @@ select ok(
 			and favourite_anime = 'Frieren'
 			and about = 'Ik kijk vooral slice of life.'
 			and show_on_thank_you_wall
+			and shows_in_who_goes
 		from public.members
 		where discord_handle = 'delete_staying'
 	),
@@ -211,10 +215,11 @@ select ok(
 		select auth_user_id = 'd0000000-0000-4000-8000-000000000004'
 			and display_name is null
 			and favourite_anime is null
+			and deleted_at is null
 		from public.members
 		where discord_id = '60000000000000001'
 	),
-	'signing in again with Discord links the same Discord ID to a fresh profile'
+	'signing in again with Discord links the same Discord ID to a fresh profile, no longer marked as deleted'
 );
 
 select * from finish();

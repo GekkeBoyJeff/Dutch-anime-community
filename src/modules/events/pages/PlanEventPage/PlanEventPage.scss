@@ -1,0 +1,38 @@
+.plan-event {
+	display: contents;
+
+	.plan-event-form {
+		--card-content-gap: #{spacing(xl)};
+
+		.plan-event-section {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(l);
+
+			.title {
+				display: flex;
+				align-items: baseline;
+				gap: spacing(m);
+			}
+
+			.plan-event-optional {
+				color: $color-secondary;
+			}
+
+			.segmented-control {
+				align-self: flex-start;
+			}
+
+			&.is-delete {
+				flex-direction: row;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+			}
+		}
+	}
+
+	.plan-event-preview {
+		align-self: start;
+	}
+}

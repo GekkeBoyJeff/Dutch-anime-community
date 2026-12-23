@@ -1,0 +1,111 @@
+.page-diff {
+	display: flex;
+	flex-direction: column;
+
+	&.is-empty {
+		color: $color-secondary;
+	}
+
+	.page-diff-block {
+		display: flex;
+		align-items: flex-start;
+		gap: spacing(m);
+		padding-block: spacing(m);
+
+		& + .page-diff-block {
+			box-shadow: inset 0 $line 0 $border;
+		}
+
+		.page-diff-body {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: spacing(xs);
+			min-inline-size: 0;
+
+			.page-diff-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: baseline;
+				gap: 0 spacing(s);
+
+				> .interactive,
+				.page-diff-name {
+					color: $color;
+					font-weight: $weight-medium;
+					text-align: start;
+				}
+
+				> .interactive {
+					@include link-underline;
+				}
+
+				.page-diff-title {
+					color: $color-secondary;
+					overflow-wrap: anywhere;
+				}
+			}
+
+			.page-diff-line {
+				color: $color-secondary;
+			}
+
+			.page-diff-field {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+				margin-block-start: spacing(xs);
+				padding: spacing(s) spacing(m);
+				border-radius: $rounded-xs;
+				background-color: $hover;
+
+				.page-diff-field-name {
+					color: $color-tertiary;
+					font-weight: $weight-medium;
+				}
+
+				.page-diff-was,
+				.page-diff-now {
+					display: flex;
+					align-items: baseline;
+					gap: spacing(s);
+					overflow-wrap: anywhere;
+
+					.page-diff-word {
+						flex: none;
+						min-inline-size: 1.75rem;
+						color: $color-tertiary;
+					}
+
+					.page-diff-empty {
+						color: $color-tertiary;
+						font-style: italic;
+					}
+				}
+
+				.page-diff-was {
+					color: $tint-red-text;
+				}
+
+				.page-diff-now {
+					color: $tint-green-text;
+
+					.page-diff-new-value {
+						text-decoration: none;
+					}
+				}
+			}
+		}
+
+		&.is-removed {
+			.page-diff-body {
+				.page-diff-head {
+					> .interactive,
+					.page-diff-name {
+						text-decoration-line: line-through;
+					}
+				}
+			}
+		}
+	}
+}

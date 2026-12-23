@@ -1,0 +1,13 @@
+.convention-documents {
+	.convention-documents-group {
+		.convention-documents-head {
+			display: flex;
+			align-items: center;
+			gap: spacing(s);
+
+			.convention-documents-count {
+				color: $color-tertiary;
+			}
+		}
+	}
+}

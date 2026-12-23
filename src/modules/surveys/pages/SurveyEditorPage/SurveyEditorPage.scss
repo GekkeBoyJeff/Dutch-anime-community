@@ -1,0 +1,55 @@
+.survey-editor {
+	position: fixed;
+	inset: 0;
+	z-index: $z-overlay;
+	display: flex;
+	flex-direction: column;
+	background-color: $background;
+	color: $color;
+
+	&.is-empty {
+		align-items: center;
+		justify-content: center;
+		padding: spacing(xl);
+	}
+
+	.survey-editor-bar {
+		position: relative;
+		z-index: $z-base;
+		padding: env(safe-area-inset-top) spacing(l) 0;
+		background-color: $background;
+		box-shadow: 0 $line 0 $border;
+	}
+
+	.survey-editor-list {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: spacing(m);
+		padding: spacing(l) spacing(l) spacing(5xl);
+		overflow-y: auto;
+
+		.survey-editor-begin {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-m;
+			background-color: $card;
+			box-shadow: $card-shadow;
+
+			.icon-mark {
+				--icon-mark-background: var(--secondary);
+			}
+
+			.survey-editor-begin-text {
+				display: flex;
+				flex-direction: column;
+
+				.survey-editor-begin-modes {
+					color: $color-tertiary;
+				}
+			}
+		}
+	}
+}

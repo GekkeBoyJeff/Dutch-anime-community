@@ -1,6 +1,6 @@
 -- pgTAP tests for a con and the con day (migration create_conventions): the three phases of the roster, the minimum
 -- and the maximum per block, the blocks from the opening hours, a request "Ik kan toch niet" and its decision,
--- planning someone in, scanning a card (once per con day, the first visit, only the staff), the packing list, and who
+-- planning someone in, scanning a card (once per con, the first visit, whoever may scan), the packing list, and who
 -- reads and writes what. Everything runs in one transaction that is rolled back at the end.
 
 begin;
@@ -46,20 +46,20 @@ from (
 insert into public.events (slug, kind, status, name, starts_at, place)
 values ('pgtap-con-meetup', 'meetup', 'published', 'Meetup', now() + interval '3 days', 'Den Haag');
 
-update public.conventions
+update public.con_editions
 set min_per_block = 1, max_per_block = 2, signup_closes_at = now() + interval '5 days'
 where event_id = (select id from public.events where slug = 'pgtap-con-open');
 
-update public.conventions
+update public.con_editions
 set min_per_block = 2, max_per_block = 3, signup_closes_at = now() - interval '1 day'
 where event_id = (select id from public.events where slug = 'pgtap-con-fixed');
 
-update public.conventions
+update public.con_editions
 set min_per_block = 1, max_per_block = 6, signup_closes_at = now() - interval '5 days'
 where event_id in (select id from public.events where slug in ('pgtap-con-today', 'pgtap-con-past'));
 
 -- The days, in Dutch time.
-insert into public.convention_days (event_id, day, opens_at, closes_at)
+insert into public.con_edition_days (event_id, day, opens_at, closes_at)
 select event.id, (now() at time zone 'Europe/Amsterdam')::date + seeded.offset_days, '10:00', '17:00'
 from (
 	values ('pgtap-con-open', 10), ('pgtap-con-fixed', 10), ('pgtap-con-today', 0), ('pgtap-con-past', -30)
@@ -78,7 +78,7 @@ from (
 		('pgtap-con-past', now() - interval '30 days', now() - interval '30 days' + interval '2 hours')
 ) as seeded (slug, starts_at, ends_at)
 join public.events as event on event.slug = seeded.slug
-join public.convention_days as day on day.event_id = event.id;
+join public.con_edition_days as day on day.event_id = event.id;
 
 -- The staff of the fixed, today's and last month's con.
 insert into public.staff (event_id, member_id)
@@ -133,7 +133,7 @@ create function pg_temp.day_id(event_slug text)
 returns bigint
 language sql
 as $$
-	select day.id from public.convention_days as day where day.event_id = pg_temp.event_id(event_slug);
+	select day.id from public.con_edition_days as day where day.event_id = pg_temp.event_id(event_slug);
 $$;
 
 -- The id of the nth block (1, 2, …) of a con, in time order, read as the owner.
@@ -255,7 +255,7 @@ select is(
 	(
 		select count(*)::int from pg_tables
 		where schemaname = 'public' and rowsecurity and tablename in (
-			'conventions', 'convention_days', 'blocks', 'staff', 'staff_days', 'roster_entries', 'roster_withdrawals',
+			'con_editions', 'con_edition_days', 'blocks', 'staff', 'staff_days', 'roster_entries', 'roster_withdrawals',
 			'packing_list', 'scans'
 		)
 	),
@@ -264,13 +264,13 @@ select is(
 );
 
 select is(
-	(select count(*)::int from public.conventions where event_id in (select id from public.events where slug like 'pgtap-con-%')),
+	(select count(*)::int from public.con_editions where event_id in (select id from public.events where slug like 'pgtap-con-%')),
 	4,
 	'every con gets its settings row, a meetup none'
 );
 
 set local role anon;
-select throws_ok('select * from public.conventions', '42501', null, 'anon reads no con settings');
+select throws_ok('select * from public.con_editions', '42501', null, 'anon reads no other con settings than the ticket');
 select throws_ok('select * from public.scans', '42501', null, 'anon reads no scans');
 reset role;
 
@@ -289,7 +289,7 @@ select is(public.roster_phase(pg_temp.event_id('pgtap-con-today')), 'on_the_day'
 -- Setting up a con: days, blocks, staff
 -- ---------------------------------------------------------------------------------------------------
 
-select is((select count(*)::int from public.convention_days where event_id = pg_temp.event_id('pgtap-con-open')), 1, 'a member reads the days of a con');
+select is((select count(*)::int from public.con_edition_days where event_id = pg_temp.event_id('pgtap-con-open')), 1, 'a member reads the days of a con');
 select is((select count(*)::int from public.staff where event_id = pg_temp.event_id('pgtap-con-fixed')), 0, 'a member does not read the staff');
 select is((select count(*)::int from public.con_staff(pg_temp.event_id('pgtap-con-fixed'))), 0, 'a member gets no staff names');
 select is((select count(*)::int from public.scans), 0, 'a member who was never scanned reads no scans');
@@ -314,7 +314,7 @@ select throws_ok(
 	'stand-staff cannot add staff'
 );
 select is(
-	pg_temp.rows_changed(format('update public.conventions set max_per_block = 50 where event_id = %s', pg_temp.event_id('pgtap-con-fixed'))),
+	pg_temp.rows_changed(format('update public.con_editions set max_per_block = 50 where event_id = %s', pg_temp.event_id('pgtap-con-fixed'))),
 	0,
 	'stand-staff cannot change the roster settings'
 );
@@ -341,13 +341,13 @@ select lives_ok(
 	'the event team adds someone without an account as a name'
 );
 select throws_ok(
-	format('insert into public.convention_days (event_id, day, opens_at, closes_at) values (%s, current_date + 3, ''10:00'', ''17:00'')', pg_temp.event_id('pgtap-con-meetup')),
+	format('insert into public.con_edition_days (event_id, day, opens_at, closes_at) values (%s, current_date + 3, ''10:00'', ''17:00'')', pg_temp.event_id('pgtap-con-meetup')),
 	'42501',
 	null,
 	'a meetup gets no con days'
 );
 select is(
-	pg_temp.rows_changed(format('update public.conventions set signup_closes_at = now() + interval ''6 days'' where event_id = %s', pg_temp.event_id('pgtap-con-open'))),
+	pg_temp.rows_changed(format('update public.con_editions set signup_closes_at = now() + interval ''6 days'' where event_id = %s', pg_temp.event_id('pgtap-con-open'))),
 	1,
 	'the event team moves the closing date (Weer openzetten)'
 );
@@ -400,7 +400,7 @@ select is(pg_temp.stands_in('pgtap-con-open', 1, 'co_staff_a'), false, 'and is o
 select throws_ok(
 	format('select public.request_withdrawal(array[%s], null)', pg_temp.block_id('pgtap-con-open', 2)),
 	'23514',
-	'request_withdrawal: the roster is still open; change your blocks yourself',
+	'request_withdrawal: the roster is not fixed yet',
 	'open: no request needed'
 );
 
@@ -436,6 +436,12 @@ select lives_ok(
 	format('select public.choose_blocks(%s, true, array[%s])', pg_temp.day_id('pgtap-con-fixed'), pg_temp.block_id('pgtap-con-fixed', 2)),
 	'fixed: a gap can be filled'
 );
+select throws_ok(
+	format('select public.request_withdrawal(array[%s], null)', pg_temp.block_id('pgtap-con-fixed', 1)),
+	'23514',
+	'request_withdrawal: pick your own blocks of one con',
+	'a request is only for your own blocks'
+);
 
 select pg_temp.sign_in('co_staff_a');
 select isnt(
@@ -446,12 +452,6 @@ select isnt(
 select is(pg_temp.notifications_of('co_manager'), 1, 'the event manager is told');
 select is(pg_temp.stands_in('pgtap-con-fixed', 1, 'co_staff_a'), true, 'until the event team decides, they stay on');
 select is((select count(*)::int from public.roster_withdrawals), 1, 'staff reads its own request');
-select throws_ok(
-	format('select public.request_withdrawal(array[%s], null)', pg_temp.block_id('pgtap-con-open', 3)),
-	'23514',
-	'request_withdrawal: pick your own blocks of one day',
-	'a request is only for your own blocks'
-);
 select throws_ok(
 	format('select public.decide_withdrawal(%s, true)', pg_temp.request_of('co_staff_a')),
 	'42501',
@@ -495,16 +495,16 @@ select is(pg_temp.stands_in('pgtap-con-fixed', 1, 'co_staff_b'), true, 'kept on,
 -- ---------------------------------------------------------------------------------------------------
 
 select lives_ok(
-	format('select public.assign_to_block(%s, %s)', pg_temp.block_id('pgtap-con-fixed', 1), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_a')),
+	format('select public.assign_to_block(%s, array[%s])', pg_temp.block_id('pgtap-con-fixed', 1), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_a')),
 	'the event team plans someone into a block (Inplannen)'
 );
 select is(pg_temp.notifications_of('co_staff_a'), 3, 'who is planned in gets a notification');
 select lives_ok(
-	format('select public.assign_to_block(%s, %s)', pg_temp.block_id('pgtap-con-fixed', 1), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_d')),
+	format('select public.assign_to_block(%s, array[%s])', pg_temp.block_id('pgtap-con-fixed', 1), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_d')),
 	'a third person, up to the maximum'
 );
 select throws_ok(
-	format('select public.assign_to_block(%s, %s)', pg_temp.block_id('pgtap-con-open', 3), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_a')),
+	format('select public.assign_to_block(%s, array[%s])', pg_temp.block_id('pgtap-con-open', 3), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_a')),
 	'P0002',
 	null,
 	'staff of another con cannot be planned in'
@@ -512,7 +512,7 @@ select throws_ok(
 
 select pg_temp.sign_in('co_staff_b');
 select throws_ok(
-	format('select public.assign_to_block(%s, %s)', pg_temp.block_id('pgtap-con-fixed', 2), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_b')),
+	format('select public.assign_to_block(%s, array[%s])', pg_temp.block_id('pgtap-con-fixed', 2), pg_temp.staff_id('pgtap-con-fixed', 'co_staff_b')),
 	'42501',
 	null,
 	'staff cannot plan people in'
@@ -542,8 +542,8 @@ select is(
 	'a card never scanned before is a first visit'
 );
 select results_eq(
-	format('select is_counted, visits, scanned_today, is_banned from public.scan_member_card(%s, %L)', pg_temp.event_id('pgtap-con-today'), pg_temp.card_of('co_member')),
-	$$values (false, 1, 1, false)$$,
+	format('select is_counted, visits, is_banned from public.scan_member_card(%s, %L)', pg_temp.event_id('pgtap-con-today'), pg_temp.card_of('co_member')),
+	$$values (false, 1, false)$$,
 	'the same card again that day counts once'
 );
 select is(
@@ -564,7 +564,7 @@ select throws_ok(
 );
 select throws_ok(
 	format('select * from public.scan_member_card(%s, %L)', pg_temp.event_id('pgtap-con-fixed'), pg_temp.card_of('co_member')),
-	'23514',
+	'42501',
 	null,
 	'no scanning on a day that is not a con day'
 );
@@ -585,11 +585,10 @@ select results_eq(
 );
 
 select pg_temp.sign_in('co_manager');
-select throws_ok(
-	format('select * from public.scan_member_card(%s, %L)', pg_temp.event_id('pgtap-con-today'), pg_temp.card_of('co_member')),
-	'42501',
-	null,
-	'only the con''s staff scans, not the event team'
+select is(
+	(select is_counted from public.scan_member_card(pg_temp.event_id('pgtap-con-today'), pg_temp.card_of('co_member'))),
+	false,
+	'whoever may use Apps scans too (the event team), and a visitor already counted at the con is not counted again'
 );
 
 select pg_temp.sign_in('co_member');

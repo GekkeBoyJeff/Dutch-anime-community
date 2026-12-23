@@ -2,11 +2,11 @@
 // a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
 // change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const contactFormEditor: BlockEditor = {
 	label: 'Contactformulier',
-	group: 'Formulieren',
+	group: 'forms',
 	startProps: {
 		heading: {
 			label: 'Contact',
@@ -30,10 +30,17 @@ export const contactFormEditor: BlockEditor = {
 					required: true,
 				},
 				{
+					kind: 'text',
+					name: 'discord_handle',
+					label: 'Discord-naam',
+					placeholder: '@naam',
+					maxLength: 33,
+				},
+				{
 					kind: 'select',
 					name: 'topic',
 					label: 'Waar gaat het over?',
-					options: [
+					items: [
 						{
 							value: 'contact',
 							label: 'Een vraag',
@@ -80,7 +87,7 @@ export const contactFormEditor: BlockEditor = {
 		items: [
 			{
 				label: 'Over Discord of je account',
-				value: 'Open een ticket in #help',
+				value: 'Maak een ticket in #contact-staff',
 				note: 'Het snelst. Een yakuza helpt je, meestal dezelfde dag.',
 			},
 			{
@@ -97,7 +104,7 @@ export const contactFormEditor: BlockEditor = {
 			},
 			{
 				label: 'Iets melden',
-				value: 'Via #melden op Discord',
+				value: 'Met een ticket in #contact-staff op Discord',
 				note: 'Alleen het team ziet je melding.',
 			},
 		],
@@ -132,6 +139,13 @@ export const contactFormEditor: BlockEditor = {
 			title: 'Formulier',
 			fields: [
 				{
+					kind: 'text',
+					path: 'form.name',
+					label: 'Naam van het formulier',
+					max: 80,
+					hint: 'Alleen voor Berichten: zo herken je het formulier, ook als het verhuist. De bezoeker ziet hem niet.',
+				},
+				{
 					kind: 'list',
 					path: 'form.fields',
 					label: 'Velden',
@@ -151,7 +165,7 @@ export const contactFormEditor: BlockEditor = {
 						},
 						{
 							kind: 'list',
-							path: 'options',
+							path: 'items',
 							label: 'Keuzes',
 							noun: ['keuze', 'keuzes'],
 							fields: [
@@ -172,13 +186,13 @@ export const contactFormEditor: BlockEditor = {
 							kind: 'choice',
 							path: 'defaultValue',
 							label: 'Vooraf gekozen',
-							options: [
+							items: [
 								{
 									value: '',
 									label: 'Niets',
 								},
 							],
-							optionsPath: 'options',
+							itemsPath: 'items',
 							isDropdown: true,
 							onlyFor: {
 								path: 'kind',

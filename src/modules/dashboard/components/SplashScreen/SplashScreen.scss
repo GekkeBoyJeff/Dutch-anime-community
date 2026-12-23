@@ -1,0 +1,135 @@
+.splash-screen,
+.splash-screen-behind {
+	--splash-stage-start: 0.3s;
+
+	@supports (-webkit-touch-callout: none) {
+		--splash-stage-start: 0s;
+	}
+}
+
+.splash-screen {
+	--splash-screen-foot: 4rem;
+	--splash-screen-brand: 14.75rem;
+
+	position: fixed;
+	inset: 0;
+	z-index: $z-toast;
+	display: none;
+	overflow: hidden;
+	background: none;
+	color: $color;
+
+	@media (display-mode: standalone) {
+		display: block;
+	}
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: $splash-background;
+	}
+
+	.splash-screen-brand {
+		position: absolute;
+		inset-block-end: var(--splash-screen-foot);
+		inset-inline-start: calc((100% - var(--splash-screen-brand)) / 2);
+		display: flex;
+		align-items: center;
+		gap: spacing(s);
+		inline-size: var(--splash-screen-brand);
+		font-weight: $weight-semibold;
+		white-space: nowrap;
+
+		.media {
+			flex: none;
+			inline-size: var(--dashboard-logo);
+		}
+	}
+
+	&.is-leaving {
+		animation: splash-screen-end 1ms step-start calc(var(--splash-stage-start) + 2s) forwards;
+
+		&::before {
+			animation: splash-screen-fade 0.34s $ease-in-out calc(var(--splash-stage-start) + 1.48s) forwards;
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			.splash-screen-brand {
+				p {
+					animation: splash-screen-fade 0.14s $ease-in-out calc(var(--splash-stage-start) + 1.4s) forwards;
+				}
+
+				.media {
+					@include bp(desktop, true) {
+						animation: splash-screen-fly 0.34s $ease-in-out calc(var(--splash-stage-start) + 1.42s) forwards, splash-screen-fade 0.14s linear calc(var(--splash-stage-start) + 1.8s) forwards;
+					}
+
+					@include bp(desktop) {
+						animation: splash-screen-fade 0.14s $ease-in-out calc(var(--splash-stage-start) + 1.4s) forwards;
+					}
+				}
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			animation: splash-screen-leave $speed-fast linear forwards;
+			animation-duration: $speed-fast !important;
+		}
+	}
+
+	&.is-skipped {
+		animation: splash-screen-skip $speed-fast linear forwards;
+		animation-duration: $speed-fast !important;
+	}
+}
+
+@media (display-mode: standalone) and (prefers-reduced-motion: no-preference) {
+	.splash-screen.is-leaving:not(.is-skipped) ~ .splash-screen-behind {
+		animation: splash-screen-rise $speed $ease calc(var(--splash-stage-start) + 1.56s) backwards;
+	}
+}
+
+@keyframes splash-screen-fade {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes splash-screen-end {
+	to {
+		visibility: hidden;
+	}
+}
+
+@keyframes splash-screen-leave {
+	90%,
+	to {
+		visibility: hidden;
+		opacity: 0;
+	}
+}
+
+@keyframes splash-screen-skip {
+	90%,
+	to {
+		visibility: hidden;
+		opacity: 0;
+	}
+}
+
+@keyframes splash-screen-fly {
+	to {
+		transform: translate(
+			calc(var(--dashboard-bar-logo-start) - (100vw - var(--splash-screen-brand)) / 2),
+			calc(var(--dashboard-bar-logo-top) - (100dvh - var(--splash-screen-foot) - var(--dashboard-logo)))
+		);
+	}
+}
+
+@keyframes splash-screen-rise {
+	from {
+		transform: translateY(1.5rem);
+		opacity: 0;
+	}
+}

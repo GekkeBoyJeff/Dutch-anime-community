@@ -1,0 +1,55 @@
+.filter-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: spacing(l);
+
+	> .select {
+		@include bp(tablet) {
+			inline-size: auto;
+		}
+	}
+
+	.filter-bar-divider {
+		display: none;
+		inline-size: $line;
+		block-size: 1.5rem;
+		background-color: $border-strong;
+
+		@include bp(tablet) {
+			display: block;
+		}
+	}
+
+	> .text-input {
+		order: -1;
+
+		@include bp(tablet) {
+			inline-size: 20rem;
+		}
+	}
+
+	> .segmented-control ~ .text-input {
+		@include bp(tablet) {
+			order: 1;
+			margin-inline-start: auto;
+		}
+	}
+
+	> .hint {
+		@include bp(tablet) {
+			order: 1;
+			margin-inline-start: auto;
+		}
+	}
+
+	> .button {
+		@include bp(tablet, true) {
+			inline-size: 100%;
+		}
+
+		@include bp(tablet) {
+			order: 2;
+		}
+	}
+}

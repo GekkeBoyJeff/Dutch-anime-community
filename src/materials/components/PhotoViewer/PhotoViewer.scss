@@ -1,0 +1,148 @@
+.photo-viewer-backdrop {
+	@include overlay-backdrop;
+}
+
+.photo-viewer {
+	position: fixed;
+	inset-inline: 0;
+	inset-block: spacing(4xl) 0;
+	z-index: $z-modal;
+	display: flex;
+	flex-direction: column;
+	padding: spacing(l) spacing(l) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
+	border-start-start-radius: $rounded-m;
+	border-start-end-radius: $rounded-m;
+	background-color: $background;
+	color: $color;
+	outline: none;
+	transition: transform $speed $ease;
+
+	&[data-starting-style],
+	&[data-ending-style] {
+		transform: translateY(100%);
+	}
+
+	&.is-one-photo {
+		inset-block-start: auto;
+	}
+
+	@include bp(tablet) {
+		inset: spacing(2xl) spacing(3xl);
+		padding: spacing(xl);
+		border-radius: $rounded-l;
+		@include popup-enter-exit(0.96);
+
+		&.is-one-photo {
+			inset-block-start: spacing(2xl);
+		}
+	}
+
+	.photo-viewer-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(m);
+
+		.photo-viewer-heading {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+			min-inline-size: 0;
+
+			.photo-viewer-total {
+				color: $color-tertiary;
+			}
+		}
+
+		.photo-viewer-back {
+			display: flex;
+			align-items: center;
+			gap: spacing(l);
+
+			.photo-viewer-position {
+				color: $color-secondary;
+			}
+		}
+
+		.photo-viewer-actions {
+			display: flex;
+			flex: none;
+			gap: spacing(s);
+		}
+	}
+
+	.photo-viewer-grid {
+		flex: 1;
+		min-block-size: 0;
+		margin-block-start: spacing(l);
+		padding: spacing(xs);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+
+		.interactive {
+			display: block;
+			inline-size: 100%;
+
+			> .media {
+				--media-radius: #{$rounded-s};
+				--media-background: #{$card};
+				inline-size: 100%;
+			}
+
+			@include interactive {
+				.media {
+					filter: brightness(0.9);
+				}
+			}
+		}
+	}
+
+	.photo-viewer-stage {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		justify-content: center;
+		min-block-size: 0;
+		margin-block-start: spacing(l);
+		touch-action: pan-y;
+
+		> .button {
+			display: none;
+		}
+
+		> .media {
+			--media-radius: #{$rounded-s};
+			flex: 1;
+			inline-size: 100%;
+			max-block-size: 60dvh;
+		}
+
+		@include bp(tablet) {
+			gap: spacing(l);
+
+			> .button {
+				display: inline-flex;
+				flex: none;
+			}
+
+			> .media {
+				--media-radius: 0;
+				block-size: 100%;
+				max-block-size: none;
+			}
+		}
+	}
+
+	.photo-viewer-caption {
+		margin-block-start: spacing(l);
+
+		.photo-viewer-hint {
+			margin-block-start: spacing(xs);
+			color: $color-tertiary;
+		}
+
+		@include bp(tablet) {
+			display: none;
+		}
+	}
+}

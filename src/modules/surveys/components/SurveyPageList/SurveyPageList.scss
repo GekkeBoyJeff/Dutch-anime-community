@@ -1,0 +1,59 @@
+.survey-page-list {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+
+	.survey-page-list-page {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: spacing(xs);
+		padding: spacing(s) spacing(m);
+		border-radius: $rounded-m;
+		background-color: $card;
+		box-shadow: $card-shadow;
+
+		.survey-page-head {
+			align-self: stretch;
+		}
+
+		.survey-page-list-questions {
+			display: flex;
+			flex-direction: column;
+			align-self: stretch;
+
+			.survey-page-list-item {
+				.survey-page-list-row {
+					display: flex;
+					flex-direction: column;
+					gap: spacing(xs);
+					inline-size: 100%;
+					padding-block: spacing(s);
+
+					.survey-page-list-question {
+						display: flex;
+						align-items: center;
+						gap: spacing(s);
+
+						.survey-page-list-title {
+							min-inline-size: 0;
+						}
+					}
+
+					.survey-page-list-follow-up {
+						display: flex;
+						align-items: center;
+						gap: spacing(xs);
+						padding-inline-start: spacing(2xl);
+						color: $tint-purple-text;
+					}
+				}
+			}
+		}
+	}
+
+	.survey-page-list-add {
+		display: flex;
+		gap: spacing(s);
+	}
+}

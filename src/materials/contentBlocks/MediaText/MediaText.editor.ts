@@ -2,8 +2,8 @@
 // new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
 // change together.
 
-import type { BlockEditor, OnlyFor } from '@/lib/blockEditor';
 import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
+import type { BlockEditor, OnlyFor } from '@/modules/content/lib/blockEditor';
 
 // The fields that only a large picture uses: a small one is shown whole, at its own size, as decoration.
 const ONLY_LARGE: OnlyFor = {
@@ -20,12 +20,12 @@ const ONLY_SMALL: OnlyFor = {
 
 export const mediaTextEditor: BlockEditor = {
 	label: 'Tekst met beeld',
-	group: 'Tekst',
+	group: 'text',
 	startProps: {
 		heading: {
 			label: 'Community',
 			title: 'Anime is leuker met z’n allen.',
-			intro: 'Watchparty’s en gamenights op Discord, en samen naar de cons. Iedereen is welkom.',
+			intro: 'Gamenights en Weerwolven op Discord, en samen naar de cons. Iedereen is welkom.',
 		},
 		actions: [
 			{
@@ -133,7 +133,7 @@ export const mediaTextEditor: BlockEditor = {
 					kind: 'choice',
 					path: 'mediaSize',
 					label: 'Grootte',
-					options: [
+					items: [
 						{
 							value: 'large',
 							label: 'Groot',
@@ -169,7 +169,7 @@ export const mediaTextEditor: BlockEditor = {
 					kind: 'choice',
 					path: 'mediaTint',
 					label: 'Kleur erachter',
-					options: [
+					items: [
 						{
 							value: '',
 							label: 'Geen',

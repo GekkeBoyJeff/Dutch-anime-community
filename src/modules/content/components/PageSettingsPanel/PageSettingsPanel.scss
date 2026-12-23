@@ -1,0 +1,28 @@
+.page-settings-panel {
+	.page-settings-panel-address {
+		gap: 0;
+	}
+
+	.page-editor-panel-group > .interactive {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		color: $color;
+		text-align: start;
+
+		.page-settings-panel-versions {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			min-inline-size: 0;
+
+			.body.is-small {
+				color: $color-secondary;
+			}
+		}
+
+		> .icon {
+			color: $color-tertiary;
+		}
+	}
+}

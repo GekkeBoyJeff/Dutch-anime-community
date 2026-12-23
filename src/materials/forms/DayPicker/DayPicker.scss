@@ -1,0 +1,88 @@
+.day-picker {
+	--day-picker-day: 2.5rem;
+
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+	padding: spacing(l);
+	border-radius: $rounded-s;
+	background-color: $card;
+
+	.day-picker-head {
+		display: flex;
+		align-items: center;
+		gap: spacing(xs);
+
+		.day-picker-month {
+			flex: 1;
+			font-weight: $weight-semibold;
+		}
+	}
+
+	.day-picker-month-days {
+		inline-size: 100%;
+		border-collapse: collapse;
+
+		.day-picker-weekday {
+			padding-block-end: spacing(s);
+			font-weight: $weight-medium;
+			color: $color-tertiary;
+		}
+
+		.day-picker-cell {
+			padding-block: spacing(xs);
+			text-align: center;
+
+			&.is-between {
+				background-color: $border;
+			}
+
+			&.is-first {
+				background: linear-gradient(to right, transparent 50%, #{$border} 50%);
+			}
+
+			&.is-last {
+				background: linear-gradient(to left, transparent 50%, #{$border} 50%);
+			}
+
+			.day-picker-day {
+				position: relative;
+				display: inline-grid;
+				place-items: center;
+				inline-size: var(--day-picker-day);
+				block-size: var(--day-picker-day);
+				border-radius: $rounded-full;
+				font-variant-numeric: tabular-nums;
+				color: $color;
+
+				&:hover:not(:disabled) {
+					background-color: $hover;
+				}
+
+				&:disabled {
+					opacity: $disabled-opacity;
+				}
+
+				&.is-outside {
+					color: $color-tertiary;
+				}
+
+				&.is-marked::after {
+					content: '';
+					position: absolute;
+					inset-block-end: spacing(xs);
+					inline-size: 0.25rem;
+					block-size: 0.25rem;
+					border-radius: $rounded-full;
+					background-color: $tint-yellow-text;
+				}
+
+				&.is-picked {
+					background-color: $selected;
+					font-weight: $weight-semibold;
+					color: $on-selected;
+				}
+			}
+		}
+	}
+}

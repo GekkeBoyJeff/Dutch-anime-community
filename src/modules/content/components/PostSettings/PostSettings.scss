@@ -1,0 +1,25 @@
+.post-settings {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(l);
+
+	.post-settings-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+	}
+
+	.post-settings-logo {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+	}
+
+	.post-settings-hint {
+		color: $color-secondary;
+	}
+
+	.post-settings-switches {
+		--card-content-gap: 0;
+	}
+}

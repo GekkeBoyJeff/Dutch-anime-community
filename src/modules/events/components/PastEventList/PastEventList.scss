@@ -1,0 +1,16 @@
+.past-event-list {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+
+	@include bp(tablet) {
+		gap: spacing(l);
+	}
+
+	.past-event-list-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: spacing(l);
+	}
+}

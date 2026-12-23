@@ -9,21 +9,19 @@
 	.text-input-control {
 		flex: 1;
 		min-inline-size: 0;
+		min-block-size: 1lh;
 		padding: 0;
 		border: 0;
 		background: none;
 		color: inherit;
 		font: inherit;
 		letter-spacing: inherit;
+		text-align: var(--text-input-align, start);
 		outline: none;
 		appearance: none;
 
 		&::placeholder {
 			color: $color-tertiary;
-		}
-
-		&::-webkit-calendar-picker-indicator {
-			display: var(--text-input-picker-display, revert);
 		}
 	}
 
@@ -32,5 +30,12 @@
 		.icon {
 			color: $color-tertiary;
 		}
+	}
+
+	&.is-plain {
+		--field-control-shadow: none;
+
+		padding-inline: spacing(xs);
+		background-color: transparent;
 	}
 }

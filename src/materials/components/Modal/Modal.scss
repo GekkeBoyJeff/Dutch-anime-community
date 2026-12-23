@@ -22,18 +22,10 @@
 		content: '';
 		flex: 0 0 spacing(2xl);
 	}
+}
 
-	@include bp(tablet, true) {
-		justify-content: flex-end;
-		padding-block-start: spacing(3xl);
-		padding-inline: 0;
-		overflow: hidden;
-
-		&::before,
-		&::after {
-			display: none;
-		}
-	}
+.modal-sheet-viewport {
+	@include bottom-sheet-viewport;
 }
 
 .modal {
@@ -46,10 +38,34 @@
 	box-shadow: $shadow-xlarge;
 	color: $color;
 	outline: none;
-	transition: opacity $speed $ease;
+	@include popup-enter-exit(0.96);
 
 	&.is-wide {
 		max-inline-size: panel-width(l);
+	}
+
+	&.has-avatar {
+		.modal-head {
+			position: relative;
+			justify-content: center;
+			text-align: center;
+
+			.modal-heading {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+
+				.avatar {
+					margin-block-end: spacing(m);
+				}
+			}
+
+			.button {
+				position: absolute;
+				inset-block-start: 0;
+				inset-inline-end: 0;
+			}
+		}
 	}
 
 	.modal-head {
@@ -78,7 +94,7 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: spacing(l);
+		gap: var(--modal-content-gap, #{spacing(l)});
 		min-block-size: 0;
 		margin-block-start: spacing(l);
 	}
@@ -90,52 +106,16 @@
 		margin-block-start: spacing(xl);
 	}
 
-	&[data-starting-style],
-	&[data-ending-style] {
-		opacity: 0;
-	}
+	&.is-sheet {
+		max-inline-size: none;
+		@include bottom-sheet;
 
-	&:not(.is-drawer) {
-		@include bp(tablet, true) {
-			max-inline-size: none;
-			max-block-size: 100%;
-			padding: spacing(m) spacing(l) max(#{spacing(2xl)}, env(safe-area-inset-bottom));
-			overflow-y: auto;
-			border-end-start-radius: 0;
-			border-end-end-radius: 0;
-			box-shadow: none;
-			transition: transform $speed $ease;
+		.modal-actions {
+			flex-direction: column-reverse;
+			gap: spacing(s);
 
-			&::before {
-				content: '';
-				display: block;
-				inline-size: spacing(2xl);
-				block-size: spacing(xs);
-				margin-inline: auto;
-				margin-block-end: spacing(l);
-				border-radius: $rounded-full;
-				background-color: $border-strong;
-			}
-
-			.modal-head {
-				.button {
-					display: none;
-				}
-			}
-
-			.modal-actions {
-				flex-direction: column;
-				gap: spacing(s);
-
-				.button {
-					inline-size: 100%;
-				}
-			}
-
-			&[data-starting-style],
-			&[data-ending-style] {
-				opacity: 1;
-				transform: translateY(100%);
+			.button {
+				inline-size: 100%;
 			}
 		}
 	}

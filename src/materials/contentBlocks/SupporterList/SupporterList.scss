@@ -48,12 +48,9 @@
 				}
 
 				&.is-shatei,
-				&.is-helper {
+				&.is-donor {
 					@include type-size(body-large);
 					line-height: 1.2;
-				}
-
-				&.is-shatei {
 					color: $color-secondary;
 				}
 			}
@@ -81,10 +78,6 @@
 
 		.is-shatei .supporter-list-dot {
 			background: $metal-silver;
-		}
-
-		.is-helper .supporter-list-dot {
-			box-shadow: inset 0 0 0 $line-strong $color-secondary;
 		}
 
 		.supporter-list-footer {

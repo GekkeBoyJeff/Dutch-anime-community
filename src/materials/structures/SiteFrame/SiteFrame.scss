@@ -1,0 +1,85 @@
+.site-frame {
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	padding-block-start: page-margin(top);
+	padding-inline: page-margin(left) page-margin(right);
+
+	.site-frame-scroll {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		inline-size: 100%;
+		max-inline-size: var(--page-size);
+		min-block-size: 0;
+		margin-inline: auto;
+		padding-block-end: page-margin(bottom);
+		border-start-start-radius: var(--panel-radius);
+		border-start-end-radius: var(--panel-radius);
+		overflow-x: clip;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: $color-tertiary transparent;
+		scroll-padding-block-start: var(--section-gap);
+		scroll-timeline: --page-scroll block;
+
+		> .navigation {
+			position: sticky;
+			inset-block-start: 0;
+			flex: none;
+			transition: transform $speed $ease-in-out;
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none;
+			}
+
+			&::after {
+				content: '';
+				position: absolute;
+				inset-block-start: 100%;
+				inset-inline: 0;
+				block-size: var(--panel-radius);
+				background:
+					radial-gradient(circle at 100% 100%, transparent var(--panel-radius), $background calc(var(--panel-radius) + 0.5px)) left top / var(--panel-radius) var(--panel-radius) no-repeat,
+					radial-gradient(circle at 0 100%, transparent var(--panel-radius), $background calc(var(--panel-radius) + 0.5px)) right top / var(--panel-radius) var(--panel-radius) no-repeat;
+				pointer-events: none;
+			}
+		}
+
+		&.has-hidden-navigation > .navigation {
+			transform: translateY(calc(-100% - var(--panel-radius)));
+		}
+
+		.site-frame-panel {
+			display: flex;
+			flex: 1 0 auto;
+			flex-direction: column;
+			inline-size: 100%;
+			border-radius: var(--panel-radius);
+			overflow: clip;
+
+			.site-frame-main {
+				flex: 1;
+
+				> .section {
+					margin-inline: var(--section-gap);
+					margin-block-start: var(--section-gap);
+
+					&[data-colorset='white'] {
+						background-color: transparent;
+					}
+
+					&:last-child {
+						margin-block-end: var(--section-gap);
+					}
+				}
+			}
+		}
+
+		.footer {
+			inline-size: 100%;
+			margin-block-start: var(--section-gap);
+		}
+	}
+}

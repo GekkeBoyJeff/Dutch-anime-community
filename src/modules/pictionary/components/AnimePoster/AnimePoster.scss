@@ -1,0 +1,46 @@
+.anime-poster {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xs);
+	inline-size: 100%;
+	color: $color;
+	text-align: start;
+
+	.anime-poster-cover {
+		position: relative;
+		margin-block-end: spacing(xs);
+
+		.media,
+		.photo-placeholder {
+			--media-radius: #{$rounded-s};
+		}
+
+		.tag {
+			position: absolute;
+			inset-block-start: spacing(s);
+			inset-inline-start: spacing(s);
+		}
+	}
+
+	.anime-poster-text {
+		color: $color-tertiary;
+	}
+
+	> .tag {
+		align-self: flex-start;
+		margin-block-start: spacing(xs);
+	}
+
+	&:disabled {
+		.anime-poster-cover {
+			.media,
+			.photo-placeholder {
+				opacity: 0.45;
+			}
+		}
+
+		.title {
+			color: $color-tertiary;
+		}
+	}
+}

@@ -6,6 +6,18 @@
 // protects nothing: the database refuses the data to anyone without access.
 // Use: const map = buildViewerMap(viewer); const { module, page } = findPlace(map.allModules, pathname);
 
+import { AUDIT_LOG_URL, INTERNAL_ROLES_URL, LINKS_URL, ROLES_URL } from '@/lib/urls/buildAccessUrls';
+import { APPS_URL } from '@/lib/urls/buildAppsUrls';
+import { CONS_URL } from '@/lib/urls/buildConsUrls';
+import { MEDIA_URL, POSTS_URL, SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
+import { DRAFT_EVENTS_URL, EVENTS_URL, NEW_EDITION_URL, OWN_SIGNUPS_URL, PLAN_EVENT_URL, SCANNER_URL } from '@/lib/urls/buildEventUrls';
+import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL } from '@/lib/urls/buildMemberUrls';
+import { CLOSING_URL, FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/urls/buildMessageUrls';
+import { CLAIMS_URL, COSTS_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/urls/buildMoneyUrls';
+import { FINISH_CARD_URL, NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/urls/buildOwnUrls';
+import { PICTIONARY_ANIME_HINTS_URL, PICTIONARY_LIBRARY_URL, PICTIONARY_SCREEN_URL, PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
+import { SURVEYS_URL } from '@/lib/urls/buildSurveyUrls';
+import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Database } from '@/types/database.types';
 
@@ -13,10 +25,15 @@ import type { Database } from '@/types/database.types';
 // from their rank and internal roles; the database enforces it, the menu only follows it.
 export type Access = 'edit' | 'read' | 'none';
 
+// The access levels from least to most, as the database orders them, to compare two: a lower index is less access.
+export const ACCESS_ORDER: Access[] = ['none', 'read', 'edit'];
+
 // One page of a module, such as Declaraties under Geld.
-export type DashboardPage = {
+export type ModulePage = {
 	// The name in the menu, the breadcrumb and the tabs ("Declaraties").
 	label: string;
+	// The icon of the page, beside its name in the search (⌘K).
+	icon: IconName;
 	// Where the page is ("/dashboard/geld/declaraties/"). A detail under it (one declaration) has a longer url that
 	// starts with this one, so the page stays marked while you look at the detail.
 	url: string;
@@ -25,13 +42,15 @@ export type DashboardPage = {
 	// The page is in the menu but not one of the tabs under the title on a tablet and a phone, such as a page without
 	// a screen yet. Defaults to false.
 	isMenuOnly?: boolean;
-	// Addresses outside this page's own url whose screens belong under it, as details of this page ("the plan form
-	// belongs under Concepten"). Defaults to none.
+	// Addresses outside this page's own url whose screens belong under it, as details of this page (the plan form
+	// belongs under "Concepten"). Defaults to none.
 	otherUrls?: string[];
 };
 
-// One module of the dashboard (Start, Evenementen, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).
+// One module of the dashboard (Start, Evenementen, Cons, Apps, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).
 export type DashboardModule = {
+	// The module as the database names it ('money'), to find it by.
+	key: ModuleKey;
 	// The name in the menu ("Geld").
 	label: string;
 	// The icon before the name.
@@ -40,8 +59,15 @@ export type DashboardModule = {
 	url: string;
 	// What the signed-in member may do in it (see Access). A module with 'none' is left out of the menu.
 	access: Access;
-	// Its pages, in menu order. Start has none.
-	pages?: DashboardPage[];
+	// Its pages, in menu order. Start, Cons and Apps have none: an empty list.
+	pages: ModulePage[];
+	// Whether something new waits in it for the viewer, shown as a red dot on its row and its tab: for a member, a
+	// notification about one of their events that they have not opened yet (src/modules/dashboard/data/menuCounts.ts).
+	// Defaults to false.
+	hasNews?: boolean;
+	// Where the icon stands on the buttons of its pages: after the words ('end') or before them ('start'). Defaults to
+	// the dashboard's own side (DASHBOARD_BUTTONS).
+	buttonIconPosition?: ButtonProps['iconPosition'];
 };
 
 // A link at the foot of the menu, under Help.
@@ -58,9 +84,13 @@ export type DashboardLink = {
 // that page (one event, one member) rather than the page itself.
 export type DashboardPlace = {
 	module?: DashboardModule;
-	page?: DashboardPage;
+	page?: ModulePage;
 	isDetail: boolean;
 };
+
+// Where the dashboard starts, and its Start page: the start of every address in it. The database leads a notification
+// here when it has no page of its own (private.notify_internal_role_given(), private.send_shift_reminders()).
+export const DASHBOARD_URL = '/dashboard/';
 
 // The part of a path that names the page: everything before its query or anchor.
 export const getPagePath = (url: string): string => url.split(/[?#]/)[0] ?? url;
@@ -75,15 +105,19 @@ export const findPlace = (modules: DashboardModule[], currentPath: string): Dash
 	let matchLength = -1;
 
 	for (const dashboardModule of modules) {
-		const pages = dashboardModule.pages ?? [];
-		// A module without pages (Start) counts as one page, at the module's own url. It has no details either, so only
-		// its own url matches: Start is at /dashboard/, the start of every path, and would otherwise claim them all.
+		const { pages } = dashboardModule;
+		// A module without pages (Start, Cons, Apps) counts as one page, at the module's own url, and an address under it
+		// (a convention, a tool that opens from Apps) as its detail. Start claims only its own url: it is at /dashboard/,
+		// the start of every path, and would otherwise claim them all.
 		if (pages.length === 0) {
-			if (path === dashboardModule.url && dashboardModule.url.length > matchLength) {
+			const isUnderModule = dashboardModule.url !== DASHBOARD_URL && path.startsWith(dashboardModule.url);
+			const isOwnPath = path === dashboardModule.url || isUnderModule;
+
+			if (isOwnPath && dashboardModule.url.length > matchLength) {
 				matchLength = dashboardModule.url.length;
 				place = {
 					module: dashboardModule,
-					isDetail: false,
+					isDetail: path !== dashboardModule.url,
 				};
 			}
 
@@ -107,13 +141,19 @@ export const findPlace = (modules: DashboardModule[], currentPath: string): Dash
 	return place;
 };
 
-// Whether the viewer may change things in the module at `url` ("/dashboard/evenementen/"), to show the buttons that
-// change it. Hiding a button protects nothing; the database refuses the change to anyone without edit access.
-export const hasEditAccess = (modules: DashboardModule[], url: string): boolean => {
-	const dashboardModule = modules.find((candidate) => candidate.url === url);
+// Whether the page at `path` opens full screen, without the dashboard's menu and header (fullScreenUrls).
+export const isFullScreenPage = (path: string): boolean => {
+	const pagePath = getPagePath(path);
 
-	return dashboardModule?.access === 'edit';
+	return [...MODULES, OWN_MODULE].some((entry) => entry.fullScreenUrls?.includes(pagePath));
 };
+
+// What the viewer may do in the module with this key ('events'): its access, or none when it is not in their map.
+export const getModuleAccess = (modules: DashboardModule[], key: ModuleKey): Access => modules.find((item) => item.key === key)?.access ?? 'none';
+
+// Whether the viewer may change things in the module with this key ('events'), to show the buttons that change it.
+// Hiding a button protects nothing; the database refuses the change to anyone without edit access.
+export const hasEditAccess = (modules: DashboardModule[], key: ModuleKey): boolean => getModuleAccess(modules, key) === 'edit';
 
 // A module as the database names it ('money' for Geld).
 export type ModuleKey = Database['public']['Enums']['dashboard_module'];
@@ -133,10 +173,15 @@ export const RANK_LABELS: Record<Rank, string> = {
 	oyabun: 'Oyabun',
 };
 
-// Who looks at the dashboard: what they may do per module, and their rank (a few pages depend on the rank).
+// Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank, Formulieren too),
+// whether they hold an internal role, and whether they are a web developer.
 export type Viewer = {
 	access: Record<ModuleKey, Access>;
 	rank: Rank;
+	// Whether they hold at least one internal role (editor, treasurer, web developer), which gives access on top of the
+	// rank.
+	hasInternalRole: boolean;
+	isWebDeveloper: boolean;
 };
 
 // One page in the map. `shows` leaves a page out for some people, on top of the access to its module. `isMenuOnly`
@@ -144,19 +189,27 @@ export type Viewer = {
 // elsewhere whose screens belong under this page: the menu marks it there, and the breadcrumb names it.
 type PageEntry = {
 	label: string;
+	icon: IconName;
 	url: string;
 	shows?: (viewer: Viewer) => boolean;
 	isMenuOnly?: boolean;
 	otherUrls?: string[];
 };
 
-// One module in the map.
-type ModuleEntry = {
+// One module in the map. `description` says what it holds, under its name on a role's page in Beheer ("Kosten,
+// inkomsten, declaraties, jaaroverzicht"); Berichten has none, because Beheer does not set who opens it.
+// `buttonIconPosition` is the side of the icon on the buttons of its pages.
+export type ModuleEntry = {
 	key: ModuleKey;
 	label: string;
 	icon: IconName;
+	description?: string;
 	url: string;
 	pages: PageEntry[];
+	buttonIconPosition?: ButtonProps['iconPosition'];
+	// Addresses in the module that open full screen, without the menu and the header: a tool for the stand or the
+	// podium, or finishing your card. Defaults to none.
+	fullScreenUrls?: string[];
 };
 
 // The modules and pages the viewer sees, plus the full map with their access, for finding a page they may not open.
@@ -165,70 +218,99 @@ export type ViewerMap = {
 	ownModule: DashboardModule;
 	help: DashboardLink[];
 	allModules: DashboardModule[];
+	// Whether the viewer has the list of their notifications, behind the bell: everyone with a rank above Lid or an
+	// internal role, the two things the database works their access out from. A Lid without a role has none: their
+	// notifications are about their own events, and each one's push opens that event. The menu gives them the button to
+	// their own card in its place, and a red dot on "Evenementen" until they open the event a notification is about.
+	hasNotificationList: boolean;
 };
 
-// Tickets are conversations with the moderators, so only the moderation ranks see them; an editor or a treasurer
-// never does through their internal role.
-const MODERATION_RANKS: Rank[] = ['trial_yakuza', 'yakuza', 'head_yakuza', 'oyabun'];
+// The site's forms are the Oyabun's alone, as private.can_use_forms() decides in the database; the rest of Berichten
+// opens for more people.
+const canUseForms = (viewer: Viewer): boolean => viewer.rank === 'oyabun';
 
-// The modules in menu order. Start has no pages. A module opens on its first page, so that page has the module's
-// url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static export.
-// Beheer › Rollen reads it too, for the rows of the access table.
+// The modules in menu order. Start, Cons and Apps have no pages. A module opens on its first page, so that page has the
+// module's url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static
+// export. The roles of "Beheer › Rollen" read it too: what each role may do, and a role's row per module.
 export const MODULES: ModuleEntry[] = [
 	{
 		key: 'start',
 		label: 'Start',
 		icon: 'home',
-		url: '/dashboard/',
+		description: 'Iedereen heeft Start',
+		url: DASHBOARD_URL,
 		pages: [],
 	},
 	{
 		key: 'events',
 		label: 'Evenementen',
 		icon: 'calendar',
-		url: '/dashboard/evenementen/',
+		description: 'Evenementen, rooster en staff',
+		url: EVENTS_URL,
+		buttonIconPosition: 'end',
 		pages: [
 			{
 				label: 'Overzicht',
-				url: '/dashboard/evenementen/',
+				icon: 'calendar',
+				url: EVENTS_URL,
 			},
 			{
 				label: 'Mijn aanmeldingen',
-				url: '/dashboard/evenementen/aanmeldingen/',
+				icon: 'ticket',
+				url: OWN_SIGNUPS_URL,
 			},
 			{
 				label: 'Concepten',
-				url: '/dashboard/evenementen/concepten/',
+				icon: 'edit',
+				url: DRAFT_EVENTS_URL,
 				// A draft is an event still being planned, so only those who plan events see the drafts.
 				shows: (viewer) => viewer.access.events === 'edit',
-				// The plan form makes a new event or changes a concept, so it belongs under Concepten
-				// ("Evenementen › Concepten › Nieuw evenement"), and is closed to whoever does not see Concepten.
-				otherUrls: ['/dashboard/evenementen/plannen/'],
+				// The plan form makes a new event or changes a draft, so it belongs under "Concepten"
+				// ("Evenementen › Concepten › Nieuw evenement"), and is closed to whoever does not see "Concepten".
+				otherUrls: [PLAN_EVENT_URL, NEW_EDITION_URL],
 			},
 		],
+		fullScreenUrls: [SCANNER_URL],
+	},
+	{
+		key: 'cons',
+		label: 'Cons',
+		description: 'Conventies, contacten, informatie, edities',
+		icon: 'ticket',
+		url: CONS_URL,
+		pages: [],
+	},
+	{
+		key: 'apps',
+		label: 'Apps',
+		icon: 'layout-grid',
+		description: 'Pictionary en de andere apps voor de stand',
+		url: APPS_URL,
+		pages: [],
+		fullScreenUrls: [PICTIONARY_URL, PICTIONARY_SCREEN_URL, PICTIONARY_LIBRARY_URL, PICTIONARY_ANIME_HINTS_URL],
 	},
 	{
 		key: 'members',
 		label: 'Leden',
 		icon: 'users',
-		url: '/dashboard/leden/',
+		description: 'Leden, warns, notities',
+		url: MEMBERS_URL,
+		buttonIconPosition: 'end',
 		pages: [
 			{
 				label: 'Iedereen',
-				url: '/dashboard/leden/',
-			},
-			{
-				label: 'Tickets',
-				url: '/dashboard/leden/tickets/',
-				shows: (viewer) => MODERATION_RANKS.includes(viewer.rank),
+				icon: 'users',
+				url: MEMBERS_URL,
 			},
 			{
 				label: 'Bans',
-				url: '/dashboard/leden/bans/',
+				icon: 'ban',
+				url: BANS_URL,
 			},
 			{
 				label: 'Logboek',
-				url: '/dashboard/leden/logboek/',
+				icon: 'history',
+				url: MEMBER_LOG_URL,
 			},
 		],
 	},
@@ -236,23 +318,29 @@ export const MODULES: ModuleEntry[] = [
 		key: 'money',
 		label: 'Geld',
 		icon: 'euro',
-		url: '/dashboard/geld/',
+		description: 'Kosten, inkomsten, declaraties, jaaroverzicht',
+		url: COSTS_URL,
+		buttonIconPosition: 'end',
 		pages: [
 			{
 				label: 'Kosten',
-				url: '/dashboard/geld/',
+				icon: 'euro',
+				url: COSTS_URL,
 			},
 			{
 				label: 'Inkomsten',
-				url: '/dashboard/geld/inkomsten/',
+				icon: 'arrow-down',
+				url: INCOMES_URL,
 			},
 			{
 				label: 'Declaraties',
-				url: '/dashboard/geld/declaraties/',
+				icon: 'file',
+				url: CLAIMS_URL,
 			},
 			{
 				label: 'Jaaroverzicht',
-				url: '/dashboard/geld/jaaroverzicht/',
+				icon: 'list',
+				url: YEAR_OVERVIEW_URL,
 			},
 		],
 	},
@@ -260,23 +348,29 @@ export const MODULES: ModuleEntry[] = [
 		key: 'content',
 		label: 'Inhoud',
 		icon: 'layers',
-		url: '/dashboard/inhoud/',
+		description: 'Pagina’s, posts, media, enquêtes',
+		url: SITE_PAGES_URL,
+		buttonIconPosition: 'end',
 		pages: [
 			{
 				label: 'Pagina’s',
-				url: '/dashboard/inhoud/',
+				icon: 'file',
+				url: SITE_PAGES_URL,
 			},
 			{
 				label: 'Posts',
-				url: '/dashboard/inhoud/posts/',
+				icon: 'edit',
+				url: POSTS_URL,
 			},
 			{
 				label: 'Media',
-				url: '/dashboard/inhoud/media/',
+				icon: 'image',
+				url: MEDIA_URL,
 			},
 			{
 				label: 'Enquêtes',
-				url: '/dashboard/inhoud/enquetes/',
+				icon: 'list',
+				url: SURVEYS_URL,
 			},
 		],
 	},
@@ -284,15 +378,36 @@ export const MODULES: ModuleEntry[] = [
 		key: 'messages',
 		label: 'Berichten',
 		icon: 'mail',
-		url: '/dashboard/berichten/',
+		url: FORMS_URL,
+		// Berichten opens for whoever the database lets in (private.may_open_messages()): the Oyabun, whoever may hold a
+		// mailbox (yakuza and higher), also before a web developer gives them one, and the web developers, who use every
+		// mailbox. The database shows each of them only the mail of the mailboxes they may use.
 		pages: [
 			{
 				label: 'Formulieren',
-				url: '/dashboard/berichten/',
+				icon: 'chat',
+				url: FORMS_URL,
+				shows: canUseForms,
 			},
 			{
 				label: 'Mail',
-				url: '/dashboard/berichten/mail/',
+				icon: 'mail',
+				url: MAIL_URL,
+			},
+			{
+				label: 'Mailboxen',
+				icon: 'settings',
+				url: MAILBOXES_URL,
+				// Who holds which mailbox is set by the web developers alone.
+				shows: (viewer) => viewer.isWebDeveloper,
+			},
+			{
+				label: 'Afsluiting',
+				icon: 'edit',
+				url: CLOSING_URL,
+				// Below the desktop width Formulieren and Mail are the tabs; Formulieren opens it with a button there, and the
+				// menu holds it.
+				isMenuOnly: true,
 			},
 		],
 	},
@@ -300,23 +415,29 @@ export const MODULES: ModuleEntry[] = [
 		key: 'manage',
 		label: 'Beheer',
 		icon: 'sliders',
-		url: '/dashboard/beheer/',
+		description: 'Rollen, interne rollen, logboek, koppelingen',
+		url: ROLES_URL,
+		buttonIconPosition: 'end',
 		pages: [
 			{
 				label: 'Rollen',
-				url: '/dashboard/beheer/',
+				icon: 'shield',
+				url: ROLES_URL,
 			},
 			{
 				label: 'Interne rollen',
-				url: '/dashboard/beheer/interne-rollen/',
+				icon: 'id-card',
+				url: INTERNAL_ROLES_URL,
 			},
 			{
 				label: 'Logboek',
-				url: '/dashboard/beheer/logboek/',
+				icon: 'history',
+				url: AUDIT_LOG_URL,
 			},
 			{
 				label: 'Koppelingen',
-				url: '/dashboard/beheer/koppelingen/',
+				icon: 'link',
+				url: LINKS_URL,
 				// It has no screen yet ("Binnenkort"), so it is not one of Beheer's tabs on a tablet and a phone.
 				isMenuOnly: true,
 			},
@@ -324,33 +445,45 @@ export const MODULES: ModuleEntry[] = [
 	},
 ];
 
+// The module of the map with this key ('money'), for a screen that names a module or shows its icon by its key.
+export const findModule = (key: ModuleKey): ModuleEntry | undefined => MODULES.find((entry) => entry.key === key);
+
+// The name of a module as the menu writes it ('Geld' for money).
+export const getModuleLabel = (key: ModuleKey): string => findModule(key)?.label ?? key;
+
 // Jij, the member's own module. It is not in the list of modules: it opens from the member's name at the foot of
 // the menu.
 const OWN_MODULE: ModuleEntry = {
 	key: 'me',
 	label: 'Jij',
 	icon: 'user',
-	url: '/dashboard/jij/',
+	description: 'Je kaart, gegevens en meldingen',
+	url: OWN_CARD_URL,
 	pages: [
 		{
 			label: 'Overzicht',
-			url: '/dashboard/jij/',
+			icon: 'id-card',
+			url: OWN_CARD_URL,
 		},
 		{
 			label: 'Declaraties',
-			url: '/dashboard/jij/declaraties/',
+			icon: 'file',
+			url: OWN_CLAIMS_URL,
 			// Declarations are expenses paid for DAC, so they are for the staff: everyone above a plain member.
 			shows: (viewer) => viewer.rank !== 'member',
 		},
 		{
 			label: 'Meldingen',
-			url: '/dashboard/jij/meldingen/',
+			icon: 'bell',
+			url: NOTIFICATION_SETTINGS_URL,
 		},
 		{
 			label: 'Gegevens',
-			url: '/dashboard/jij/gegevens/',
+			icon: 'settings',
+			url: OWN_DETAILS_URL,
 		},
 	],
+	fullScreenUrls: [FINISH_CARD_URL],
 };
 
 // The pages that have a place in the dashboard but no screen yet ("Binnenkort"). Koppelingen is a page of Beheer
@@ -367,32 +500,29 @@ const HANDBOOK_PAGE: DashboardLink = {
 	icon: 'book',
 };
 
-// The pages of Jij that the member menu (beside the member's name) leads to.
-export const OWN_PAGE_URLS = {
-	card: '/dashboard/jij/',
-	details: '/dashboard/jij/gegevens/',
-	notifications: '/dashboard/jij/meldingen/',
-};
-
-// The notifications as a page of their own, where the bell on a phone leads; a tablet and a computer open them in a
-// panel beside the menu. The page belongs to no module, so everyone may open it.
-export const NOTIFICATIONS_URL = '/dashboard/meldingen/';
-
-// Turns a module of the map into a module of the menu, with the viewer's access and only the pages they see.
-const toDashboardModule = (entry: ModuleEntry, viewer: Viewer, hasAllPages: boolean): DashboardModule => ({
-	label: entry.label,
-	icon: entry.icon,
-	url: entry.url,
-	access: viewer.access[entry.key],
-	pages: entry.pages
+// Turns a module of the map into a module of the menu, with the viewer's access and only the pages they see. The
+// module opens on the first of those pages: "Mail" for whoever has Berichten only for the mail.
+const toDashboardModule = (entry: ModuleEntry, viewer: Viewer, hasAllPages: boolean): DashboardModule => {
+	const pages = entry.pages
 		.filter((page) => hasAllPages || !page.shows || page.shows(viewer))
 		.map((page) => ({
 			label: page.label,
+			icon: page.icon,
 			url: page.url,
 			isMenuOnly: page.isMenuOnly,
 			otherUrls: page.otherUrls,
-		})),
-});
+		}));
+
+	return {
+		key: entry.key,
+		label: entry.label,
+		icon: entry.icon,
+		url: pages[0]?.url ?? entry.url,
+		access: viewer.access[entry.key],
+		pages,
+		buttonIconPosition: entry.buttonIconPosition,
+	};
+};
 
 // The dashboard as this viewer sees it. The modules keep their access, also 'none', so the header and the
 // no-access check can still find where a path belongs; the menu leaves those out itself.
@@ -402,19 +532,16 @@ export const buildViewerMap = (viewer: Viewer): ViewerMap => ({
 	// The handbook is for the moderators, so Help shows for those with access to Leden.
 	help: viewer.access.members === 'none' ? [] : [HANDBOOK_PAGE],
 	allModules: [...MODULES, OWN_MODULE].map((entry) => toDashboardModule(entry, viewer, true)),
+	hasNotificationList: viewer.rank !== 'member' || viewer.hasInternalRole,
 });
 
 // The viewer's modules with these keys (as my_access() and the database name them), in menu order. A key the viewer
 // has no module for is left out.
-export const filterModulesByKeys = (map: ViewerMap, keys: ModuleKey[]): DashboardModule[] => {
-	const urls = MODULES.filter((entry) => keys.includes(entry.key)).map((entry) => entry.url);
-
-	return map.modules.filter((module) => urls.includes(module.url));
-};
+export const filterModulesByKeys = (map: ViewerMap, keys: ModuleKey[]): DashboardModule[] => map.modules.filter((module) => keys.includes(module.key));
 
 // Whether the page at `path` is closed to the viewer. A path in a module without access is closed, and so is a page
-// that the viewer's map leaves out (Concepten without edit access). A path outside the modules (Help, Handboek) is
-// open.
+// that the viewer's map leaves out ("Concepten" without edit access). A path outside the modules ("Help",
+// "Handboek") is open.
 export const isClosedToViewer = (map: ViewerMap, path: string): boolean => {
 	const { module, page } = findPlace(map.allModules, path);
 
@@ -426,22 +553,28 @@ export const isClosedToViewer = (map: ViewerMap, path: string): boolean => {
 		return true;
 	}
 
-	const visibleModule = [...map.modules, map.ownModule].find((item) => item.label === module.label);
-
 	if (!page) {
 		return false;
 	}
 
-	return !(visibleModule?.pages ?? []).some((item) => item.url === page.url);
+	const visibleModule = [...map.modules, map.ownModule].find((item) => item.key === module.key);
+
+	return !visibleModule?.pages.some((item) => item.url === page.url);
+};
+
+// The link of the page at `path` that stands outside the modules, Help or the handbook, for its title; none for a page
+// of a module. Every viewer gets the title, also one whose menu leaves the handbook out.
+export const findHelpLink = (path: string): DashboardLink | undefined => {
+	const pagePath = getPagePath(path);
+
+	return [HELP_PAGE, HANDBOOK_PAGE].find((link) => pagePath.startsWith(link.url));
 };
 
 // Everything the search can open for this viewer: each page they see, and Help and the handbook when they have them.
 export const getSearchablePages = (map: ViewerMap): DashboardLink[] => {
 	const modules = [...map.modules, map.ownModule].filter((module) => module.access !== 'none');
 	const pages = modules.flatMap((module) => {
-		const modulePages = module.pages ?? [];
-
-		if (modulePages.length === 0) {
+		if (module.pages.length === 0) {
 			return [{
 				label: module.label,
 				url: module.url,
@@ -449,7 +582,7 @@ export const getSearchablePages = (map: ViewerMap): DashboardLink[] => {
 			}];
 		}
 
-		return modulePages.map((page) => ({
+		return module.pages.map((page) => ({
 			label: `${module.label} › ${page.label}`,
 			url: page.url,
 			icon: module.icon,

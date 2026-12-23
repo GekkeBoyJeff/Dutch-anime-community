@@ -1,0 +1,28 @@
+.edition-name-step {
+	.edition-name-step-fields {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(xl);
+
+		.edition-name-step-group {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+
+			.edition-name-step-group-title {
+				font-weight: $weight-semibold;
+			}
+
+			.edition-name-step-note {
+				color: $color-secondary;
+				font-weight: $weight-regular;
+			}
+		}
+	}
+
+	.edition-name-step-preview {
+		@include bp(desktop, true) {
+			display: none;
+		}
+	}
+}

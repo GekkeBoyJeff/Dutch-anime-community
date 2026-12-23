@@ -2,11 +2,11 @@
 // props a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its
 // fields change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const eventDetailEditor: BlockEditor = {
 	label: 'Evenement in detail',
-	group: 'Agenda en nieuws',
+	group: 'eventsAndPosts',
 	dataFrom: 'Evenementen',
 	startProps: {},
 	sections: [

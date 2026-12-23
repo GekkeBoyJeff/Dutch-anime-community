@@ -1,0 +1,16 @@
+.pictionary {
+	.pictionary-main {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		padding-block-end: spacing(l);
+
+		@include bp(tablet) {
+			padding-block-end: spacing(xl);
+		}
+
+		@include bp(desktop) {
+			min-block-size: 0;
+		}
+	}
+}

@@ -32,6 +32,13 @@ export const Purple: Story = {
 	},
 };
 
+export const Butter: Story = {
+	args: {
+		value: 'Stand',
+		tone: 'butter',
+	},
+};
+
 export const Glass: Story = {
 	args: {
 		value: 'Eerstvolgende meetup',
@@ -46,6 +53,21 @@ export const Good: Story = {
 	args: {
 		value: 'In orde',
 		tone: 'good',
+	},
+};
+
+export const Open: Story = {
+	args: {
+		value: 'Open',
+		tone: 'open',
+	},
+};
+
+export const GoodText: Story = {
+	args: {
+		value: 'Staff ziet dit',
+		tone: 'good-text',
+		icon: 'eye',
 	},
 };
 
@@ -69,5 +91,13 @@ export const Small: Story = {
 		value: 'Bot',
 		tone: 'ink',
 		size: 'small',
+	},
+};
+
+export const Control: Story = {
+	args: {
+		value: 'Publieksscherm verbonden',
+		tone: 'good',
+		look: 'control',
 	},
 };

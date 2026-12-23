@@ -1,0 +1,41 @@
+.shift-ask-card {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(s);
+	padding: $card-padding;
+	border-radius: $card-radius;
+	background-color: $background;
+	color: $color;
+
+	.shift-ask-card-label {
+		color: $primary-text;
+		font-weight: $weight-semibold;
+	}
+
+	.shift-ask-card-text {
+		color: $color-secondary;
+	}
+
+	.avatar-stack {
+		margin-block: spacing(s);
+	}
+
+	&.is-arranged {
+		.shift-ask-card-label {
+			color: $tint-green-text;
+		}
+
+		> .button {
+			margin-block-start: spacing(s);
+		}
+	}
+
+	.shift-ask-card-actions {
+		display: flex;
+		gap: spacing(s);
+
+		.button {
+			flex: 1;
+		}
+	}
+}

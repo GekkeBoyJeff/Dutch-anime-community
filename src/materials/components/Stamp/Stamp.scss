@@ -1,0 +1,134 @@
+.stamp {
+	--stamp-size: 4.5rem;
+	--stamp-band: 0.3125rem;
+	--stamp-value-size: 1rem;
+	--stamp-text-size: 0.53125rem;
+	--stamp-ring: #{$color-tertiary};
+	--stamp-fill: #{$tag};
+	--stamp-outline: 0 0 transparent;
+
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: spacing(s);
+	color: $color;
+	text-align: center;
+
+	@include bp(tablet) {
+		--stamp-size: 7rem;
+		--stamp-band: 0.4375rem;
+		--stamp-value-size: 1.5rem;
+		--stamp-text-size: 0.625rem;
+	}
+
+	.stamp-circle {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: spacing(xs);
+		inline-size: var(--stamp-size);
+		aspect-ratio: 1;
+		border-radius: $rounded-full;
+		background-color: var(--stamp-fill);
+		box-shadow:
+			var(--stamp-outline),
+			inset 0 0 0 $line var(--stamp-ring),
+			inset 0 0 0 var(--stamp-band) var(--stamp-fill),
+			inset 0 0 0 calc(var(--stamp-band) + #{$line}) var(--stamp-ring);
+		color: var(--stamp-ring);
+		line-height: 1;
+
+		.stamp-label,
+		.stamp-text {
+			font-size: var(--stamp-text-size);
+			font-weight: $weight-semibold;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+		}
+
+		.stamp-value {
+			font-size: var(--stamp-value-size);
+			font-weight: $weight-semibold;
+			letter-spacing: -0.01em;
+		}
+	}
+
+	.stamp-caption {
+		display: flex;
+		flex-direction: column;
+
+		.stamp-title,
+		.stamp-sub {
+			@include type(small);
+		}
+
+		.stamp-title {
+			font-weight: $weight-medium;
+		}
+
+		.stamp-sub {
+			color: $color-secondary;
+		}
+	}
+
+	@each $tint in $tints {
+		&.is-#{$tint} {
+			--stamp-ring: var(--tint-#{$tint}-text);
+			--stamp-fill: var(--tint-#{$tint});
+		}
+	}
+
+	&.is-m {
+		--stamp-size: 4.875rem;
+		--stamp-band: 0.3125rem;
+		--stamp-value-size: 1rem;
+		--stamp-text-size: 0.53125rem;
+	}
+
+	&.is-s {
+		--stamp-size: 2.875rem;
+		--stamp-band: 0.21875rem;
+		--stamp-value-size: 0.65625rem;
+		--stamp-text-size: 0.5625rem;
+		--stamp-outline: 0 0 0 #{$line-strong} #{$card};
+
+		.stamp-circle {
+			gap: 0;
+
+			.stamp-text {
+				letter-spacing: 0;
+				text-transform: none;
+			}
+		}
+	}
+
+	&.is-upcoming {
+		.stamp-circle {
+			border: $line-strong dashed $border-strong;
+			background-color: $background;
+			box-shadow: var(--stamp-outline);
+			color: $color-tertiary;
+
+			.stamp-value {
+				color: $color-secondary;
+			}
+		}
+
+		.stamp-caption {
+			.stamp-title {
+				color: $color-tertiary;
+			}
+		}
+	}
+
+	&.is-empty {
+		.stamp-circle {
+			background-color: $background;
+			box-shadow:
+				var(--stamp-outline),
+				inset 0 0 0 $line-strong $border-strong;
+		}
+	}
+}

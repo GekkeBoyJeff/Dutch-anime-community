@@ -1,0 +1,39 @@
+.amount-picker {
+	display: flex;
+	flex-direction: column;
+	gap: spacing(m);
+	background: none;
+
+	.segmented-control,
+	.amount-picker-own {
+		min-block-size: 4.25rem;
+	}
+
+	.amount-picker-own {
+		flex-direction: row;
+		align-items: center;
+		gap: spacing(m);
+		padding-inline: spacing(xl) spacing(m);
+		border-radius: $rounded-full;
+		background-color: $control;
+		box-shadow: inset 0 0 0 $line-strong $color;
+
+		.text-input {
+			--field-control-focus-shadow: none;
+			--field-control-shadow-hover: none;
+
+			flex: 1;
+			padding: 0;
+			@include type(title-4);
+		}
+
+		.amount-picker-answer {
+			color: $color-secondary;
+			font-weight: $weight-medium;
+
+			&.is-warning {
+				color: $tint-orange-text;
+			}
+		}
+	}
+}

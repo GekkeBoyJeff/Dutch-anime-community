@@ -1,0 +1,35 @@
+.survey-results {
+	.number-tile {
+		min-inline-size: 0;
+	}
+
+	.column {
+		@include bp(tablet, true) {
+			&.is-hidden {
+				display: none;
+			}
+		}
+	}
+
+	.survey-results-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: spacing(m);
+
+		.survey-results-filters {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: flex-end;
+			gap: spacing(s);
+			margin-inline-start: auto;
+		}
+	}
+
+	.survey-results-page {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+	}
+}

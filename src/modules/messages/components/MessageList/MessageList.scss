@@ -1,0 +1,126 @@
+.message-list {
+	--message-list-edge: var(--dashboard-panel-padding-inline, #{spacing(l)});
+
+	display: flex;
+	flex-direction: column;
+	gap: spacing(xs);
+
+	@include bp(desktop, true) {
+		margin-inline: calc(-1 * var(--message-list-edge));
+	}
+
+	.message-list-row {
+		> .interactive {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			padding: spacing(m) spacing(m) spacing(m) spacing(xl);
+			border-radius: $rounded-s;
+			color: $color;
+
+			@include bp(desktop, true) {
+				padding-inline: var(--message-list-edge);
+				border-radius: 0;
+			}
+
+			@include interactive {
+				background: $hover;
+			}
+
+			&:focus-visible {
+				outline-offset: calc(-1 * #{$ring});
+			}
+
+			&[aria-current='true'] {
+				background: $tag;
+			}
+
+			.message-list-row-top {
+				display: flex;
+				align-items: baseline;
+				gap: spacing(s);
+				inline-size: 100%;
+
+				.message-list-row-sender {
+					flex: 1;
+					min-inline-size: 0;
+					overflow: hidden;
+					font-weight: $weight-medium;
+					white-space: nowrap;
+					text-overflow: ellipsis;
+				}
+
+				.tag {
+					flex: none;
+					padding-block: 0;
+					padding-inline: spacing(s);
+					line-height: 1.25rem;
+				}
+
+				.message-list-row-time {
+					flex: none;
+					color: $color-tertiary;
+					font-weight: $weight-regular;
+
+					.message-list-row-mailbox {
+						margin-inline-end: spacing(s);
+						opacity: 0.8;
+					}
+				}
+			}
+
+			.message-list-row-title,
+			.message-list-row-preview {
+				inline-size: 100%;
+				overflow: hidden;
+				white-space: nowrap;
+				text-overflow: ellipsis;
+			}
+
+			.message-list-row-preview {
+				color: $color-tertiary;
+				font-weight: $weight-regular;
+
+				.message-list-row-preview-author {
+					display: inline-flex;
+					align-items: center;
+					gap: spacing(xs);
+					margin-inline-end: spacing(xs);
+					color: $color-secondary;
+					font-weight: $weight-medium;
+				}
+			}
+		}
+
+		&.is-new {
+			> .interactive {
+				&::before {
+					content: '';
+					position: absolute;
+					inset-block-start: calc(#{spacing(m)} + 0.625rem);
+					inset-inline-start: spacing(s);
+					inline-size: 0.375rem;
+					block-size: 0.375rem;
+					border-radius: $rounded-full;
+					background: $tint-yellow-text;
+					translate: 0 -50%;
+
+					@include bp(desktop, true) {
+						inset-inline-start: calc(var(--message-list-edge) - #{spacing(m)});
+					}
+				}
+
+				.message-list-row-top {
+					.message-list-row-sender {
+						font-weight: $weight-semibold;
+					}
+				}
+
+				.message-list-row-title {
+					font-weight: $weight-semibold;
+				}
+			}
+		}
+	}
+}

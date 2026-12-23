@@ -19,47 +19,61 @@
 		background-color: currentColor;
 	}
 
-	&.is-purple {
+	&.is-purple,
+	&.is-open {
 		background-color: $tint-purple;
 		color: $tint-purple-text;
 	}
 
+	&.is-butter {
+		background-color: $tint-yellow;
+		color: $tint-yellow-text;
+	}
+
 	&.is-glass {
 		background-color: $glass;
-		color: $on-glass;
+		color: var(--color-on-light);
 		backdrop-filter: blur($glass-blur);
 	}
 
 	&.is-dark {
 		background-color: $glass-dark;
-		color: $on-photo;
+		color: var(--color-on-dark);
 		backdrop-filter: blur($glass-blur);
 	}
 
 	&.is-good {
-		background-color: $status-success;
-		color: $status-success-text;
+		background-color: $tint-green;
+		color: $tint-green-text;
 
 		.tag-dot {
-			background-color: $status-success-dot;
+			background-color: $tint-green-text;
 		}
 	}
 
+	&.is-good-text {
+		gap: spacing(xs);
+		padding: 0;
+		background-color: transparent;
+		color: $tint-green-text;
+		font-weight: $weight-semibold;
+	}
+
 	&.is-yellow {
-		background-color: $status-warning;
-		color: $status-warning-text;
+		background-color: $tint-yellow;
+		color: $tint-yellow-text;
 
 		.tag-dot {
-			background-color: $status-warning-dot;
+			background-color: $tint-yellow-text;
 		}
 	}
 
 	&.is-red {
-		background-color: $status-error;
-		color: $status-error-text;
+		background-color: $tint-red;
+		color: $tint-red-text;
 
 		.tag-dot {
-			background-color: $status-error-dot;
+			background-color: $tint-red-text;
 		}
 	}
 
@@ -95,5 +109,22 @@
 	&.is-pill {
 		padding-block: spacing(xs);
 		border-radius: $rounded-full;
+	}
+
+	&.is-control {
+		min-block-size: $tap-target;
+		padding-inline: spacing(l);
+		border-radius: $rounded-full;
+		background-color: $control;
+		box-shadow: $control-shadow;
+		color: $color;
+		@include type(small);
+		font-weight: $weight-semibold;
+
+		&.is-expired {
+			.tag-dot {
+				background-color: $color-tertiary;
+			}
+		}
 	}
 }

@@ -1,78 +1,83 @@
+@property --tabs-fade {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
 .tabs {
 	display: flex;
 	flex-direction: column;
 	gap: spacing(2xl);
 
 	.tabs-list {
-		display: flex;
-		gap: spacing(xl);
+		@include tab-row('.interactive', "[aria-current='page']");
+		position: relative;
 		overflow-x: auto;
-		border-block-end: $line solid $border;
 		scrollbar-width: none;
 
+		@include bp(tablet, true) {
+			gap: spacing(l);
+		}
+
 		@include bp(desktop, true) {
-			mask-image: linear-gradient(to right, $color calc(100% - #{spacing(3xl)}), transparent);
+			@supports (animation-timeline: scroll()) {
+				mask-image: linear-gradient(to right, $color calc(100% - var(--tabs-fade)), transparent);
+				animation: tabs-fade linear both;
+				animation-timeline: scroll(self inline);
+			}
 		}
 
 		.interactive {
-			position: relative;
-			display: inline-flex;
-			flex: none;
-			align-items: center;
-			gap: spacing(s);
-			padding-block: spacing(m);
-			padding-inline: 0;
-			border: 0;
-			background: none;
-			color: $color-secondary;
-			font: inherit;
-			@include type(small);
-			font-weight: $weight-medium;
-			white-space: nowrap;
-			cursor: pointer;
-
-			&::after {
-				content: '';
-				position: absolute;
-				inset-inline: 0;
-				inset-block-end: 0;
-				block-size: $line-strong;
-				border-radius: $rounded-full;
-				background-color: transparent;
-				transition: background-color $speed-fast $ease;
-			}
-
 			.tag {
 				background-color: $tag;
 				color: $color-secondary;
-			}
+				transition:
+					opacity $speed-fast $ease,
+					translate $speed-fast $ease;
 
-			@include interactive {
-				color: $color;
-
-				&::after {
-					background-color: $border-strong;
+				@starting-style {
+					opacity: 0;
+					translate: 0 -0.25rem;
 				}
-			}
-
-			&:focus-visible {
-				border-radius: $rounded-xs;
-				outline: $ring solid $focus;
-				outline-offset: calc(-1 * #{$ring});
 			}
 
 			&[aria-current='page'] {
-				color: $color;
+				anchor-name: --tabs-current;
 
 				&::after {
-					background-color: $color;
-				}
-
-				.tag {
-					background-color: $selected;
-					color: $on-selected;
+					@supports not (anchor-name: --tabs-current) {
+						background-color: $color;
+					}
 				}
 			}
 		}
+
+		.tabs-marker {
+			display: none;
+			view-transition-name: var(--tabs-marker-name, none);
+
+			@supports (anchor-name: --tabs-current) {
+				position: absolute;
+				display: block;
+				position-anchor: --tabs-current;
+				inset-block-end: anchor(end);
+				inset-inline: anchor(start) anchor(end);
+				block-size: $line-strong;
+				border-radius: $rounded-full;
+				background-color: $color;
+				pointer-events: none;
+				transition: inset $speed $ease;
+			}
+		}
+	}
+}
+
+@keyframes tabs-fade {
+	from {
+		--tabs-fade: #{spacing(3xl)};
+	}
+
+	to {
+		--tabs-fade: 0px;
 	}
 }

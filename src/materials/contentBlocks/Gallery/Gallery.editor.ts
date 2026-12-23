@@ -2,16 +2,16 @@
 // starts with, and the fields an editor may change. It sits beside the block, so its props and its fields change
 // together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const galleryEditor: BlockEditor = {
 	label: 'Galerij',
-	group: 'Beeld',
+	group: 'pictures',
 	startProps: {
 		heading: {
 			label: 'Amelia',
 			title: 'Amelia, zoals je haar ziet.',
-			intro: 'Getekend door leden. Teken je zelf iets? Deel het in #fanart.',
+			intro: 'Getekend door leden. Teken je zelf iets? Deel het in #art.',
 		},
 		items: [
 			{
@@ -91,7 +91,7 @@ export const galleryEditor: BlockEditor = {
 							kind: 'choice',
 							path: 'tint',
 							label: 'Kleur erachter',
-							options: [
+							items: [
 								{
 									value: 'blue',
 									label: 'Blauw',

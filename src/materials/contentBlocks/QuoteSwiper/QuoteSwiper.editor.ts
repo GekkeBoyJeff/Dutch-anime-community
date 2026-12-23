@@ -2,12 +2,12 @@
 // block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields change
 // together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const quoteSwiperEditor: BlockEditor = {
 	label: 'Citaten',
-	group: 'Kaarten',
+	group: 'cards',
 	startProps: {
 		heading: {
 			label: 'Van leden',
@@ -53,9 +53,9 @@ export const quoteSwiperEditor: BlockEditor = {
 		],
 		note: {
 			title: 'Ook een verhaal?',
-			text: 'Stel je voor in #introductie op Discord. De meeste leden kwamen de eerste keer ook alleen.',
+			text: 'Stel je voor in #introducties op Discord. De meeste leden kwamen de eerste keer ook alleen.',
 			action: {
-				value: 'Naar #introductie',
+				value: 'Naar #introducties',
 				url: 'https://discord.gg/dutchanimecommunity',
 				target: '_blank',
 			},

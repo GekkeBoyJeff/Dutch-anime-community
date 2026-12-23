@@ -18,11 +18,6 @@
 				@include interactive {
 					color: $color;
 				}
-
-				&:focus-visible {
-					outline: none;
-					box-shadow: $focus-ring;
-				}
 			}
 
 			.breadcrumb-step {

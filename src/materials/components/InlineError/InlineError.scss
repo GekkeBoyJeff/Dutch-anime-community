@@ -4,7 +4,7 @@
 	gap: spacing(m);
 	padding-block: spacing(m);
 	border-block-end: $line solid $border;
-	color: $status-error-text;
+	color: $tint-red-text;
 	@include type(small);
 
 	.inline-error-text {

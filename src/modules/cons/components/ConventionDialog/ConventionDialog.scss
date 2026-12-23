@@ -1,0 +1,14 @@
+.convention-dialog {
+	--modal-content-gap: #{spacing(xl)};
+
+	.convention-dialog-name {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+
+		> .text-input {
+			flex: 1;
+			min-inline-size: 0;
+		}
+	}
+}

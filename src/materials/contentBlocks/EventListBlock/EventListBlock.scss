@@ -68,14 +68,6 @@
 					inset-block-end: spacing(xl);
 					inset-inline-end: calc(var(--event-list-block-print-end) - var(--event-list-block-print-width) / 2);
 					inline-size: calc(var(--event-list-block-print-width) * 2);
-					aspect-ratio: 1;
-					translate: 0 50%;
-					background-color: $metal-gold-text-on-light;
-					mask-image: url('/media/card-rays.svg'), radial-gradient(closest-side, $color 55%, transparent 100%);
-					mask-size: 100% 100%;
-					mask-repeat: no-repeat;
-					mask-composite: intersect;
-					pointer-events: none;
 				}
 
 				.event-list-block-empty-text {

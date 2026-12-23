@@ -1,0 +1,27 @@
+.preview-drag-label {
+	position: fixed;
+	z-index: $z-popover;
+	pointer-events: none;
+
+	.preview-drag-label-chip {
+		display: block;
+		margin-block-start: spacing(s);
+		margin-inline-start: spacing(s);
+		padding: spacing(xs) spacing(m);
+		border-radius: $rounded-full;
+		background-color: $selected;
+		box-shadow: $shadow-large;
+		color: $on-selected;
+		@include type(small);
+		font-weight: $weight-medium;
+		white-space: nowrap;
+		zoom: calc(1 / var(--editor-zoom));
+		animation: preview-drag-label-appear $speed-fast $ease;
+	}
+}
+
+@keyframes preview-drag-label-appear {
+	from {
+		opacity: 0;
+	}
+}

@@ -1,8 +1,10 @@
 // EmptyState is what a page shows where a list is empty, a task is done, or a page is not yours: centred, with Amelia
-// or an icon, a short title, one sentence, and at most one button. An error is not one of these: it stays small and in
-// place (InlineError).
+// or an icon, a short title, one sentence, and at most one button, never one the page's header already offers. An error
+// is not one of these: it stays small and in place (InlineError).
 // A consumer can hide the button with --empty-state-action-display (none) at a width where the page shows the same
 // button elsewhere; not set, it shows.
+// A consumer can round the square of the icon with --empty-state-icon-radius (50% for a circle); not set, it has the
+// corners of a small tile.
 
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -76,7 +78,6 @@ const EmptyState = ({
 			<p className="empty-state-text">{text}</p>
 			{action && (
 				<Button
-					size="small"
 					{...action}
 				/>
 			)}

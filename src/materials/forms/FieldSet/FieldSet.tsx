@@ -30,7 +30,13 @@ const FieldSet = ({
 	children,
 }: FieldSetProps) => {
 	return (
-		<Fieldset.Root className={classNames('field-set', size !== 'default' && `is-${size}`, isLegendHidden && 'has-hidden-legend')}>
+		<Fieldset.Root
+			className={classNames(
+				'field-set',
+				size !== 'default' && `is-${size}`,
+				isLegendHidden && 'has-hidden-legend',
+			)}
+		>
 			<Fieldset.Legend className={classNames('field-set-legend', isLegendHidden && 'sr-only')}>{legend}</Fieldset.Legend>
 			{children}
 		</Fieldset.Root>

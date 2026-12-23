@@ -13,7 +13,7 @@ const meta: Meta<typeof DonationPicker> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'The opening section of Steun DAC: why to give, a member card that takes the rim of the amount being chosen, and the white card to choose an amount and go to Ko-fi. Paper by default, or Butter.',
+				component: 'The opening section of Steun DAC: why to give, the choice of an amount, and what it gives: a member card with the edge of that tier and a tile for each reward. Paper by default, or Butter.',
 			},
 		},
 	},

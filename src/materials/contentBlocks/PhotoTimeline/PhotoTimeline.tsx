@@ -36,9 +36,12 @@ export type PhotoTimelineProps = {
 	level?: 1 | 2;
 	// The moments, oldest first. Every moment is a row, so more moments make the line longer. Defaults to none.
 	items?: PhotoTimelineMoment[];
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 };
+
+// The width a photo is drawn in its print, measured on the site.
+const IMAGE_SIZE = 240;
 
 const PhotoTimeline = ({
 	heading,
@@ -92,13 +95,13 @@ const PhotoTimeline = ({
 										{moment.media?.src ? (
 											<Media
 												{...moment.media}
-												size={256}
+												size={IMAGE_SIZE}
 												ratio="4by3"
 											/>
 										) : (
 											<PhotoPlaceholder
 												name={moment.placeholder}
-												size={256}
+												size={IMAGE_SIZE}
 												ratio="4by3"
 											/>
 										)}

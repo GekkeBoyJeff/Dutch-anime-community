@@ -1,0 +1,81 @@
+.event-preview {
+	--card-content-gap: #{spacing(m)};
+
+	.event-preview-caption {
+		color: $color-secondary;
+	}
+
+	.event-preview-card {
+		--media-radius: 0;
+
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+		padding-block-end: spacing(l);
+		overflow: hidden;
+		border-radius: $rounded-s;
+		background-color: $background;
+
+		.event-preview-head {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xs);
+			padding-inline: spacing(l);
+
+			.event-preview-when {
+				color: $color-secondary;
+			}
+
+			.event-preview-where {
+				color: $color-tertiary;
+			}
+		}
+
+		.event-preview-description {
+			padding-inline: spacing(l);
+			color: $color-secondary;
+		}
+
+		.event-preview-note {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			margin-inline: spacing(l);
+			padding: spacing(m) spacing(l);
+			border-radius: $rounded-s;
+			background-color: $card;
+		}
+
+		.event-preview-facts {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(s);
+			padding-inline: spacing(l);
+
+			.event-preview-facts-label {
+				font-weight: $weight-medium;
+			}
+
+			.event-preview-facts-list {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+
+				.event-preview-fact {
+					display: flex;
+					align-items: center;
+					gap: spacing(s);
+					color: $color-secondary;
+
+					.icon {
+						color: $color-tertiary;
+					}
+				}
+			}
+		}
+	}
+
+	.event-publish-checklist {
+		margin-block-start: spacing(l);
+	}
+}

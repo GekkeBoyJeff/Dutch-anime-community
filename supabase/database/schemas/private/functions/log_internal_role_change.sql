@@ -1,0 +1,18 @@
+CREATE FUNCTION private.log_internal_role_change()
+  RETURNS TRIGGER
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path TO ''
+  AS $function$
+begin
+	if tg_op = 'INSERT' then
+		insert into public.audit_log (actor_member_id, action, subject_member_id, details)
+		values (new.granted_by, 'internal_role_granted', new.member_id, jsonb_build_object('internal_role', new.internal_role));
+		return new;
+	end if;
+
+	insert into public.audit_log (actor_member_id, action, subject_member_id, details)
+	values (private.current_member_id(), 'internal_role_revoked', old.member_id, jsonb_build_object('internal_role', old.internal_role));
+	return old;
+end;
+$function$;

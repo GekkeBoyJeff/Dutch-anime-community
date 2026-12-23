@@ -1,5 +1,6 @@
-// Storybook stories for the EventDetail block: a meetup (Default), a con and an online evening, each with example data
-// in place of what loadEvent reads from Evenementen.
+// Storybook stories for the EventDetail block, one per state of its sign-up: a meetup with few places left (Default),
+// going, full, a con, an online evening, and a meetup that took place with its thank-you post (Past) and without one
+// (PastWithoutReport), each with example data in place of what the site reads from Evenementen.
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -13,7 +14,7 @@ const meta: Meta<typeof EventDetail> = {
 		layout: 'fullscreen',
 		docs: {
 			description: {
-				component: 'The page of one event: the photo, the kind and the price, the title, the date and the place, the ticket with who else is going, what happens, who organises it, the programme and what is good to know. The ticket follows the kind: places and Ik ga at a meetup, your own con ticket with Ik ga ook and a link to the con’s ticket sale at a con, free and without signing up online. On a phone a bar with the ticket’s button stays at the bottom of the screen.',
+				component: 'The page of one event: the photo, the kind and the price, the title, the date and the place, the ticket with who else is going, what happens, who organises it, the programme and what is good to know. From the tablet up the sign-up is a card; on a phone it is Ik ga over the full width with one line under it, right below the date and the place, and nothing stays fixed at the bottom of the screen. The sign-up follows the event: places left (gold when few), going with the address, full with the waiting list, your own con ticket with Ik ben er ook, free online, or over with its thank-you post.',
 			},
 		},
 	},
@@ -23,18 +24,16 @@ export default meta;
 
 type Story = StoryObj<typeof EventDetail>;
 
+// The link back above the event, as on its own page.
+const AGENDA_LINK = {
+	value: 'Agenda',
+	url: '/agenda/',
+};
+
 export const Default: Story = {
 	args: {
 		...eventDetailEditor.startProps,
-		breadcrumb: [
-			{
-				value: 'Agenda',
-				url: '/agenda/',
-			},
-			{
-				value: 'Spelletjesmiddag in Den Haag',
-			},
-		],
+		back: AGENDA_LINK,
 		media: {
 			src: '/media/spelletjesmiddag.webp',
 			alt: 'Leden aan tafel bij een spelletjesmiddag',
@@ -42,17 +41,22 @@ export const Default: Story = {
 		kind: 'Meetup',
 		price: 'Gratis',
 		title: 'Spelletjesmiddag in Den Haag',
-		day: '17',
-		month: 'jan',
 		dateLabel: 'Zaterdag 17 januari',
 		timeLabel: '13:00 tot 18:00',
-		placeLabel: 'Den Haag, Centrum',
+		placeLabel: 'Spellenhuis, Den Haag',
 		placeNote: 'Het adres zie je als je je hebt aangemeld',
 		ticket: {
-			title: 'Nog 8 plekken',
-			note: 'Je meldt je aan met je Discord-account',
+			title: 'Gratis · nog 8 plekken',
+			tone: 'gold',
+			note: 'Je meldt je aan met je Discord-account.',
 			action: {
 				value: 'Ik ga',
+				icon: 'arrow-right',
+			},
+			line: {
+				places: 'Nog 8 plekken',
+				value: '16 gaan er al',
+				note: 'Je meldt je aan met je Discord-account.',
 			},
 		},
 		going: {
@@ -71,7 +75,7 @@ export const Default: Story = {
 					src: '/media/demo-avatar.jpg',
 				},
 			],
-			value: 'Name Surname, Name Surname en 22 anderen gaan',
+			value: 'Name, Name en 14 anderen gaan',
 		},
 		host: {
 			label: 'Georganiseerd door',
@@ -112,28 +116,54 @@ export const Default: Story = {
 				},
 				{
 					label: 'Leeftijd',
-					value: 'Iedereen, onder de 16 met toestemming van je ouders.',
+					value: '18+',
 				},
 			],
 		},
-		phoneBar: {
-			title: 'Spelletjesmiddag',
-			line: 'Za 17 jan · nog 8 plekken',
+	},
+};
+
+export const Going: Story = {
+	args: {
+		...Default.args,
+		placeNote: 'Prinsegracht 12, Den Haag',
+		ticket: {
+			title: 'Je gaat',
+			icon: 'check',
+			note: 'Het adres: Spellenhuis, Prinsegracht 12, Den Haag.',
+			action: {
+				value: 'In je agenda',
+				variant: 'outline',
+				icon: 'calendar',
+			},
+			link: {
+				lead: 'Kan je toch niet?',
+				value: 'Afmelden',
+				url: '/dashboard/evenementen/evenement/?id=1',
+			},
+			line: { value: 'Je gaat' },
+		},
+	},
+};
+
+export const Full: Story = {
+	args: {
+		...Default.args,
+		ticket: {
+			title: 'Vol · 3 op de wachtlijst',
+			note: 'Komt er een plek vrij, dan krijg je een bericht op Discord.',
+			action: {
+				value: 'Op de wachtlijst',
+				variant: 'outline',
+			},
+			line: { value: 'Vol · 3 mensen op de wachtlijst' },
 		},
 	},
 };
 
 export const Con: Story = {
 	args: {
-		breadcrumb: [
-			{
-				value: 'Agenda',
-				url: '/agenda/',
-			},
-			{
-				value: 'Heroes Made in Asia',
-			},
-		],
+		back: AGENDA_LINK,
 		media: {
 			src: '/media/hmia-2024-groep.webp',
 			alt: 'De groepsfoto bij de DAC-stand',
@@ -141,22 +171,36 @@ export const Con: Story = {
 		kind: 'Con',
 		price: 'Eigen conticket',
 		title: 'Heroes Made in Asia',
-		day: '31',
-		month: 'jan',
 		dateLabel: 'Zaterdag 31 januari',
 		timeLabel: 'Hele dag',
 		placeLabel: 'Gorinchem',
-		placeNote: 'De DAC-stand staat in de hoofdhal',
 		ticket: {
 			title: 'Eigen conticket nodig',
-			note: 'Het ticket koop je bij Heroes Made in Asia zelf. De stand en de DAC Meet zijn gratis.',
+			note: 'Kaartjes koop je bij Heroes Made in Asia. Zeg hier dat je komt, dan zie je wie er nog meer is.',
 			action: {
-				value: 'Ik ga ook',
+				value: 'Ik ben er ook',
 			},
 			link: {
-				value: 'Kaartverkoop bij Heroes Made in Asia',
-				url: 'https://example.com/tickets',
+				value: 'Kaartjes bij Heroes Made in Asia',
+				url: 'https://www.made-in-asia.nl',
 			},
+			line: {
+				value: '118 gaan er al',
+				note: 'Kaartjes koop je bij Heroes Made in Asia. Zeg hier dat je komt, dan zie je wie er nog meer is.',
+			},
+		},
+		going: {
+			items: [
+				{
+					src: '/media/demo-avatar.jpg',
+				},
+				{
+				},
+				{
+					src: '/media/demo-avatar.jpg',
+				},
+			],
+			value: 'Name, Name en 118 anderen gaan',
 		},
 		host: {
 			label: 'Georganiseerd door',
@@ -167,48 +211,89 @@ export const Con: Story = {
 			title: 'Wat we doen',
 			text: 'De DAC-stand met de fotobooth, het vriendenboekje en de DAC Meet.',
 		},
-		phoneBar: {
-			title: 'Heroes Made in Asia',
-			line: 'Za 31 jan',
-		},
 	},
 };
 
 export const Online: Story = {
 	args: {
-		breadcrumb: [
-			{
-				value: 'Agenda',
-				url: '/agenda/',
-			},
-			{
-				value: 'Watchparty',
-			},
-		],
+		back: AGENDA_LINK,
 		placeholder: 'online',
 		kind: 'Online',
 		price: 'Gratis',
 		title: 'Watchparty in #cinema',
-		day: '19',
-		month: 'dec',
 		dateLabel: 'Vrijdag 19 december',
 		timeLabel: '20:00',
 		placeLabel: 'Discord, #cinema',
 		ticket: {
 			title: 'Gratis, zonder aanmelden',
-			note: 'Om 20:00 in #cinema op Discord. Schuif gewoon aan.',
+			note: 'Om 20:00 in #cinema. Schuif gewoon aan.',
 			action: {
-				value: 'Naar #cinema',
+				value: 'Naar Discord',
 				url: 'https://discord.gg/',
+				icon: 'arrow-up-right',
 			},
+			line: { value: 'Om 20:00 in #cinema.' },
 		},
 		about: {
 			title: 'Wat we doen',
 			text: 'Drie afleveringen, samen kijken en kletsen in de chat.',
 		},
-		phoneBar: {
-			title: 'Watchparty',
-			line: 'Vr 19 dec',
+	},
+};
+
+export const Past: Story = {
+	args: {
+		back: AGENDA_LINK,
+		media: {
+			src: '/media/efteling-groep.webp',
+			alt: '',
+		},
+		kind: 'Meetup',
+		price: 'Gratis',
+		title: 'Efteling-meet',
+		dateLabel: 'Zondag 6 december',
+		timeLabel: '10:00',
+		placeLabel: 'Efteling, Kaatsheuvel',
+		ticket: {
+			title: 'Geweest · zondag 6 december',
+			note: '16 mensen waren erbij.',
+			action: {
+				value: 'Lees de bedankpost',
+				url: '/nieuws/verslag-efteling-meet/',
+				variant: 'outline',
+				icon: 'arrow-right',
+			},
+			line: { value: 'Geweest · 16 waren erbij' },
+		},
+		going: {
+			items: [
+				{
+					src: '/media/demo-avatar.jpg',
+				},
+				{
+				},
+				{
+					src: '/media/demo-avatar.jpg',
+				},
+			],
+			value: 'Name, Name en 14 anderen waren er',
+		},
+		about: {
+			title: 'Wat we doen',
+			text: 'We spraken om 10:00 af bij de entree en lunchten om 13:00 bij restaurant Het Witte Paard.',
+		},
+	},
+};
+
+export const PastWithoutReport: Story = {
+	args: {
+		...Past.args,
+		media: undefined,
+		placeholder: 'sage',
+		ticket: {
+			title: 'Geweest · zondag 6 december',
+			note: '16 mensen waren erbij. Er is nog geen bedankpost.',
+			line: { value: 'Geweest · 16 waren erbij' },
 		},
 	},
 };

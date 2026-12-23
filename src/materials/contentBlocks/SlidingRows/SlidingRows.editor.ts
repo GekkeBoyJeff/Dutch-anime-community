@@ -2,17 +2,17 @@
 // a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
 // change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const slidingRowsEditor: BlockEditor = {
 	label: 'Schuivende rijen',
-	group: 'Beeld',
+	group: 'pictures',
 	startProps: {
 		heading: {
 			label: 'Cons',
 			title: 'Hier waren we.',
-			intro: 'Op de beurscons met een stand, op de anime-cons met events in de zaal en op de festivals met een meetup.',
+			intro: 'Op de beurscons met een stand en op de anime-cons met events in de zaal.',
 			link: {
 				value: 'Voor cons en partners',
 				url: '/partners',
@@ -32,13 +32,7 @@ export const slidingRowsEditor: BlockEditor = {
 				name: 'AnimeCon',
 			},
 			{
-				name: 'Castlefest',
-			},
-			{
-				name: 'Elfia',
-			},
-			{
-				name: 'Fantasy Fest',
+				name: 'IsekaiCon',
 			},
 		],
 	},

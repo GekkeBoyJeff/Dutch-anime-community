@@ -2,8 +2,8 @@
 // of its own. It is a part of the page around its blocks, so it is never in "Blok toevoegen" and has no colour of its
 // own.
 
-import type { BlockEditor } from '@/lib/blockEditor';
 import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const footerEditor: BlockEditor = {
 	label: 'Footer',
@@ -82,7 +82,7 @@ export const footerEditor: BlockEditor = {
 							kind: 'choice',
 							path: 'icon',
 							label: 'Icoon',
-							options: [
+							items: [
 								{
 									value: 'discord',
 									label: 'Discord',

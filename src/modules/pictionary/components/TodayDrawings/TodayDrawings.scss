@@ -1,0 +1,97 @@
+.today-drawings {
+	--card-padding: #{spacing(s)} #{spacing(s)} #{spacing(m)};
+	--card-head-padding: #{spacing(m)} #{spacing(m)} 0;
+
+	.today-drawings-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+		gap: spacing(m);
+		padding-inline: spacing(xs);
+	}
+
+	.today-drawings-item {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		min-inline-size: 0;
+
+		.today-drawings-paper {
+			isolation: isolate;
+			padding: spacing(s);
+			border-radius: $rounded-s;
+			background-color: $card;
+
+			.media {
+				--media-radius: 0;
+				--media-background: transparent;
+
+				mix-blend-mode: multiply;
+
+				@include on-colorset(dark) {
+					mix-blend-mode: normal;
+				}
+			}
+
+			.photo-placeholder {
+				--media-radius: #{$rounded-xs};
+			}
+		}
+
+		.today-drawings-caption {
+			display: flex;
+			flex-direction: column;
+			padding-inline: spacing(xs);
+
+			.title {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.today-drawings-outcome {
+				display: inline-flex;
+				align-items: center;
+				gap: spacing(xs);
+				color: $color-tertiary;
+
+				&.is-guessed {
+					color: $tint-green-text;
+				}
+			}
+		}
+	}
+
+	&.is-row {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: spacing(l);
+
+		@include bp(tablet) {
+			display: flex;
+			justify-content: center;
+			gap: spacing(xl);
+		}
+
+		.today-drawings-item {
+			padding: spacing(s);
+			border-radius: $card-radius;
+			box-shadow: $shadow-large;
+
+			@include bp(tablet) {
+				flex: 0 1 25%;
+			}
+
+			.today-drawings-caption {
+				flex-direction: row;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: spacing(s);
+				padding: spacing(xs);
+
+				.today-drawings-outcome {
+					flex: none;
+				}
+			}
+		}
+	}
+}

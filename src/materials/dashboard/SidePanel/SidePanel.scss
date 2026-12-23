@@ -1,0 +1,28 @@
+.side-panel {
+	.card {
+		--card-content-gap: #{spacing(l)};
+	}
+
+	.side-panel-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: spacing(m);
+
+		.side-panel-text {
+			margin-block-start: spacing(xs);
+			color: $color-secondary;
+		}
+	}
+
+	.side-panel-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: spacing(s);
+
+		.button {
+			flex: 1 1 auto;
+			inline-size: auto;
+		}
+	}
+}

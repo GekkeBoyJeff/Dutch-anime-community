@@ -1,0 +1,85 @@
+@use 'sass:map';
+@use 'tokens' as *;
+
+$-yakuza: (
+	surface: linear-gradient(165deg, #463350 0%, #2e2130 55%, #211722 100%),
+	accent: #e4d9ee,
+	frame: $metal-silver,
+	edge: #211722,
+	stage-top: #402f48,
+	stage-bottom: #211724,
+	stage-light: rgba(#b09ade, 0.34),
+);
+
+$member-card-ranks: (
+	member: (
+		surface: linear-gradient(165deg, #fffdf8 0%, #faf4e6 52%, #f1e7d0 100%),
+		accent: #1f1620,
+		frame: rgba(#1f1620, 0.13),
+		ring: rgba(#1f1620, 0.22),
+		edge: #f1e7d0,
+		stage-top: #f8f2e4,
+		stage-bottom: #ede2c9,
+		stage-light: rgba(#ffffff, 0.9),
+		ring-on-dark: rgba(#fbf8f1, 0.5),
+	),
+	stand-staff: (
+		surface: linear-gradient(165deg, #fff9e6 0%, #f9ebbe 55%, #f1d98c 100%),
+		accent: #9a6e0e,
+		frame: rgba(#a87b12, 0.42),
+		edge: #f1d98c,
+		stage-top: #fcf3d6,
+		stage-bottom: #f2dc98,
+		stage-light: rgba(#fffdf0, 0.95),
+		ring-on-dark: rgba(#f2dc98, 0.7),
+	),
+	event-manager: (
+		surface: linear-gradient(165deg, #fce29a 0%, #f6c658 55%, #eeae34 100%),
+		accent: #1f1620,
+		frame: rgba(#7a4a09, 0.38),
+		edge: #eeae34,
+		stage-top: #fbe6aa,
+		stage-bottom: #efc056,
+		stage-light: rgba(#fff8de, 0.9),
+		ring-on-dark: rgba(#efc056, 0.8),
+	),
+	trial-yakuza: (
+		surface: linear-gradient(165deg, #f7f3f9 0%, #ece3f1 55%, #ded0e7 100%),
+		accent: #6b55a5,
+		frame: rgba(#6b55a5, 0.38),
+		edge: #ded0e7,
+		stage-top: #f3edf6,
+		stage-bottom: #ddd0e7,
+		stage-light: rgba(#ffffff, 0.85),
+		ring-on-dark: rgba(#b09ade, 0.8),
+	),
+	yakuza: $-yakuza,
+	head-yakuza: map.merge($-yakuza, (accent: #f5c24a, frame: $metal-gold, stage-light: rgba(#e8b856, 0.26))),
+	oyabun: (
+		surface: radial-gradient(120% 80% at 25% 20%, #3a2a3e 0%, #1b121d 55%, #0f0a11 100%),
+		accent: #f5c24a,
+		frame: $metal-gold,
+		edge: #0f0a11,
+		stage-top: #2c202f,
+		stage-bottom: #110b13,
+		stage-light: rgba(#f5c24a, 0.24),
+	),
+);
+
+$ranks: map.keys($member-card-ranks);
+$light-ranks: member, stand-staff, event-manager, trial-yakuza;
+$metal-ranks: yakuza, head-yakuza, oyabun;
+
+@function rank-colour($rank, $name) {
+	$colours: map.get($member-card-ranks, $rank);
+
+	@if $name == ring and not map.has-key($colours, ring) {
+		@return map.get($colours, frame);
+	}
+
+	@return map.get($colours, $name);
+}
+
+@function rank-stage($rank) {
+	@return linear-gradient(180deg, rank-colour($rank, stage-top) 0%, rank-colour($rank, stage-bottom) 100%);
+}

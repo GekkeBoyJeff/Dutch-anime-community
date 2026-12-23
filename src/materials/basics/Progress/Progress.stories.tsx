@@ -28,3 +28,10 @@ export const Default: Story = {
 		ariaLabel: 'Upload progress',
 	},
 };
+
+// Nobody can say how far it is.
+export const Running: Story = {
+	args: {
+		ariaLabel: 'Inloggen',
+	},
+};

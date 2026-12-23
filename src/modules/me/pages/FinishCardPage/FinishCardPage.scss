@@ -1,0 +1,398 @@
+@use '../../../members/components/MemberCard/memberCardRanks' as *;
+
+$low-screens: (
+	49rem: 0.85,
+	45.5rem: 0.75,
+	43rem: 0.65,
+	40rem: 0.55,
+);
+
+@mixin only-question {
+	.finish-card-body {
+		.card-stage {
+			display: none;
+		}
+
+		.finish-card-sheet {
+			flex: 1;
+		}
+	}
+}
+
+.finish-card {
+	display: flex;
+	flex-direction: column;
+	block-size: 100dvh;
+	overflow: clip;
+	padding-block: max(#{spacing(m)}, env(safe-area-inset-top)) max(#{spacing(s)}, env(safe-area-inset-bottom));
+	padding-inline: max(#{spacing(s)}, env(safe-area-inset-left)) max(#{spacing(s)}, env(safe-area-inset-right));
+	color: $color;
+
+	@include bp(desktop) {
+		block-size: auto;
+		min-block-size: 100dvh;
+		padding: spacing(xl);
+		background-color: var(--secondary);
+	}
+
+	@each $rank in $ranks {
+		&.is-#{$rank} {
+			@include bp(desktop, true) {
+				background: radial-gradient(110% 46% at 50% 30%, #{rank-colour($rank, stage-light)}, transparent 62%), #{rank-stage($rank)};
+			}
+		}
+	}
+
+	.finish-card-top {
+		position: relative;
+		z-index: $z-base;
+		display: flex;
+		align-items: center;
+		gap: spacing(l);
+		min-block-size: 3.25rem;
+		padding-inline: spacing(s);
+
+		> .step-bar {
+			flex: 1;
+		}
+
+		> .button.is-text {
+			margin-inline-start: auto;
+		}
+
+		.finish-card-brand {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			@include type(small);
+			font-weight: $weight-semibold;
+
+			.media {
+				inline-size: 2.5rem;
+			}
+		}
+	}
+
+	.finish-card-body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-block-size: 0;
+
+		@include bp(desktop) {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 38rem);
+			margin-block-start: spacing(l);
+			overflow: hidden;
+			border-radius: $rounded-l;
+		}
+
+		.card-stage {
+			--card-stage-tilt: -3deg;
+
+			@include bp(desktop, true) {
+				--card-stage-surface: none;
+				--card-stage-light: transparent;
+
+				flex: 1 1 0;
+				justify-content: safe center;
+				min-block-size: 8rem;
+				padding: spacing(xl) spacing(l);
+				overflow: visible;
+
+				@each $height, $zoom in $low-screens {
+					@media (max-height: $height) {
+						--card-stage-zoom: #{$zoom};
+					}
+				}
+			}
+
+			@include bp(desktop) {
+				order: 1;
+				border-radius: 0;
+
+				@media (max-height: 46rem) {
+					--card-stage-zoom: 0.8;
+				}
+			}
+		}
+
+		.finish-card-sheet {
+			position: relative;
+			z-index: $z-base;
+			display: flex;
+			flex-direction: column;
+			min-block-size: 0;
+			padding: spacing(xl) spacing(l) spacing(l);
+			border-radius: $rounded-l;
+			background-color: $background;
+
+			@include bp(desktop, true) {
+				box-shadow: $shadow-large;
+			}
+
+			@include bp(desktop) {
+				justify-content: center;
+				padding: spacing(3xl) spacing(4xl);
+				border-radius: 0;
+			}
+
+			.form {
+				flex: 1;
+				gap: 0;
+				min-block-size: 0;
+
+				@include bp(desktop) {
+					flex: none;
+					max-inline-size: 35rem;
+				}
+
+				.finish-card-question {
+					display: flex;
+					flex-direction: column;
+
+					@include bp(desktop, true) {
+						flex: 1 1 auto;
+						min-block-size: 0;
+						margin-inline: calc(-1 * #{spacing(l)});
+						padding: 0 spacing(l) spacing(xl);
+						overflow-y: auto;
+						overscroll-behavior: contain;
+						mask-image: linear-gradient(to top, transparent, $color spacing(xl));
+					}
+
+					> .button {
+						align-self: flex-start;
+						margin-block-end: spacing(xl);
+						background-color: $tag;
+					}
+				}
+
+				.finish-card-position {
+					margin-block-end: spacing(s);
+					color: $color-tertiary;
+					font-weight: $weight-semibold;
+
+					@include bp(desktop) {
+						display: flex;
+						align-items: center;
+						gap: spacing(l);
+						margin-block-end: spacing(xl);
+
+						.step-bar {
+							flex: 1;
+							max-inline-size: 17.5rem;
+						}
+					}
+				}
+
+				.finish-card-text {
+					margin-block-start: spacing(s);
+					color: $color-secondary;
+				}
+
+				.finish-card-content {
+					display: flex;
+					flex-direction: column;
+					gap: spacing(l);
+					margin-block-start: spacing(l);
+
+					@include bp(desktop) {
+						margin-block-start: spacing(xl);
+					}
+				}
+
+				.finish-card-steps {
+					display: flex;
+					flex-wrap: wrap;
+					gap: spacing(s);
+				}
+
+				.card {
+					--card-padding: #{spacing(m) spacing(l)};
+					--card-content-gap: #{spacing(xs)};
+				}
+
+				.finish-card-reason {
+					display: flex;
+					align-items: center;
+					gap: spacing(m);
+					padding-block: spacing(s);
+					font-weight: $weight-medium;
+
+					+ .finish-card-reason {
+						border-block-start: $line solid $border;
+					}
+
+					> .icon {
+						color: $color-secondary;
+						font-size: 1.125rem;
+					}
+				}
+
+				.finish-card-how-to {
+					display: flex;
+					align-items: center;
+					gap: spacing(m);
+					padding-block: spacing(m);
+
+					+ .finish-card-how-to {
+						border-block-start: $line solid $border;
+					}
+
+					.content {
+						flex: 1;
+					}
+
+					> .icon {
+						color: $tint-blue-text;
+					}
+				}
+
+				.finish-card-actions {
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					gap: spacing(m);
+
+					@media (max-height: 30rem) {
+						flex-direction: row;
+					}
+
+					@include bp(desktop) {
+						flex-flow: row wrap;
+						margin-block-start: spacing(m);
+						padding-block-start: spacing(xl);
+					}
+				}
+
+				.finish-card-note {
+					margin-block-start: spacing(m);
+					color: $color-tertiary;
+					text-align: center;
+
+					@include bp(desktop) {
+						text-align: start;
+					}
+				}
+			}
+		}
+	}
+
+	&:has(.autocomplete [aria-expanded='true']) {
+		@include bp(desktop, true) {
+			@include only-question;
+		}
+	}
+
+	&.has-example {
+		@include bp(desktop, true) {
+			@media (max-height: 43rem) {
+				@include only-question;
+			}
+		}
+	}
+
+	@include bp(desktop, true) {
+		@media (max-height: 30rem) {
+			@include only-question;
+		}
+	}
+
+	.finish-card-app {
+		display: grid;
+		flex: none;
+		place-items: center;
+		inline-size: 2.25rem;
+		block-size: 2.25rem;
+		border-radius: $rounded-xs;
+		background-color: $control;
+		box-shadow: inset 0 0 0 $line $border;
+	}
+
+	.finish-card-notifications {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		inline-size: min(100%, 28.75rem);
+
+		.finish-card-notification {
+			display: flex;
+			gap: spacing(m);
+			padding: spacing(m);
+			border-radius: $rounded-s;
+			background-color: $control;
+			box-shadow: $shadow-medium;
+
+			.finish-card-notification-text {
+				flex: 1;
+				min-inline-size: 0;
+				color: $color-secondary;
+
+				.finish-card-notification-head {
+					display: flex;
+					justify-content: space-between;
+					color: $color-tertiary;
+
+					strong {
+						font-weight: $weight-semibold;
+					}
+				}
+
+				.finish-card-notification-title {
+					color: $color;
+					font-weight: $weight-semibold;
+				}
+			}
+		}
+	}
+
+	.finish-card-menu {
+		inline-size: min(100%, 17.5rem);
+		padding: spacing(xs);
+		border-radius: $rounded-s;
+		background-color: $control;
+		box-shadow: $shadow-medium;
+
+		.finish-card-menu-line {
+			display: flex;
+			align-items: center;
+			gap: spacing(m);
+			padding: spacing(m);
+			border-radius: $rounded-xs;
+
+			.icon {
+				color: $tint-blue-text;
+			}
+
+			strong {
+				font-weight: $weight-semibold;
+			}
+
+			&.is-chosen {
+				background-color: $tint-blue;
+			}
+
+			.finish-card-menu-switch {
+				position: relative;
+				inline-size: 2.75rem;
+				block-size: 1.625rem;
+				margin-inline-start: auto;
+				border-radius: $rounded-full;
+				background-color: $tint-green-text;
+
+				&::after {
+					content: '';
+					position: absolute;
+					inset-block-start: 0.125rem;
+					inset-inline-end: 0.125rem;
+					inline-size: 1.375rem;
+					block-size: 1.375rem;
+					border-radius: $rounded-full;
+					background-color: $control;
+					box-shadow: $shadow-small;
+				}
+			}
+		}
+	}
+}

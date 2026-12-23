@@ -1,0 +1,124 @@
+.survey-result-card {
+	.survey-result-card-head {
+		display: flex;
+		align-items: flex-start;
+		gap: spacing(m);
+
+		.survey-result-card-heading {
+			flex: 1;
+			min-inline-size: 0;
+
+			.survey-result-card-line {
+				margin-block-start: spacing(xs);
+				color: $color-tertiary;
+				@include type(caption);
+				font-weight: $weight-regular;
+			}
+		}
+
+		.link {
+			flex: none;
+		}
+	}
+
+	.card {
+		--card-content-flex: 1;
+
+		.survey-answer {
+			flex: 1;
+		}
+	}
+
+	.survey-result-card-skip {
+		display: flex;
+		align-items: flex-start;
+		gap: spacing(m);
+		padding: spacing(l) spacing(xl);
+		border-radius: $rounded-s;
+		background-color: $card;
+		color: $color-secondary;
+		@include type(small);
+
+		.icon {
+			flex: none;
+			margin-block-start: spacing(xs);
+			color: $color-tertiary;
+		}
+
+		.survey-result-card-skip-title {
+			display: block;
+			color: $color;
+			font-weight: $weight-semibold;
+		}
+	}
+
+	.survey-result-card-follow-up {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(s);
+		padding-block-start: spacing(l);
+		border-block-start: $line solid $border;
+
+		.survey-result-card-follow-up-head {
+			display: flex;
+			align-items: center;
+			gap: spacing(xs);
+			min-inline-size: 0;
+			@include type(caption);
+
+			.icon {
+				flex: none;
+				color: $color-tertiary;
+			}
+
+			.survey-result-card-condition {
+				color: $color-tertiary;
+				white-space: nowrap;
+			}
+
+			.title {
+				min-inline-size: 0;
+				overflow: hidden;
+				font-weight: $weight-semibold;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.survey-result-card-count {
+				margin-inline-start: auto;
+				padding-inline-start: spacing(m);
+				color: $color-tertiary;
+				font-weight: $weight-regular;
+				white-space: nowrap;
+			}
+		}
+
+		.survey-result-card-answers {
+			display: flex;
+			flex-direction: column;
+
+			.survey-answer {
+				padding-block: spacing(m);
+				border-block-end: $line solid $border;
+			}
+		}
+
+		.link {
+			align-self: flex-start;
+		}
+
+		&.is-beside {
+			padding-block-start: 0;
+			border-block-start: 0;
+
+			.survey-result-card-follow-up-head {
+				flex-wrap: wrap;
+
+				.title {
+					flex-basis: 100%;
+					white-space: normal;
+				}
+			}
+		}
+	}
+}

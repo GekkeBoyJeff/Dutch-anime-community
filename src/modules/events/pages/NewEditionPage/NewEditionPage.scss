@@ -1,0 +1,152 @@
+.new-edition {
+	display: contents;
+
+	.new-edition-layout {
+		.new-edition-side {
+			@include bp(desktop, true) {
+				display: none;
+			}
+
+			.new-edition-steps {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(xs);
+
+				.new-edition-step {
+					.new-edition-step-button {
+						display: flex;
+						align-items: flex-start;
+						gap: spacing(m);
+						inline-size: 100%;
+						padding: spacing(s) spacing(m);
+						border-radius: $rounded-s;
+						text-align: start;
+						color: $color-secondary;
+
+						.new-edition-step-mark {
+							display: inline-grid;
+							place-items: center;
+							flex: none;
+							inline-size: 1.75rem;
+							block-size: 1.75rem;
+							border-radius: $rounded-full;
+							background-color: $tag;
+							font-weight: $weight-semibold;
+						}
+
+						.new-edition-step-text {
+							display: flex;
+							flex-direction: column;
+							padding-block-start: spacing(xs);
+
+							.new-edition-step-sub {
+								color: $color-tertiary;
+							}
+						}
+					}
+
+					&.is-done {
+						.new-edition-step-button {
+							color: $color;
+
+							.new-edition-step-mark {
+								background-color: $selected;
+								color: $on-selected;
+							}
+						}
+					}
+
+					&.is-current {
+						.new-edition-step-button {
+							background-color: $card;
+							color: $color;
+
+							.new-edition-step-mark {
+								background-color: $background;
+								box-shadow: inset 0 0 0 $line-strong $color;
+							}
+
+							.new-edition-step-label {
+								font-weight: $weight-semibold;
+							}
+						}
+					}
+
+					&.is-missing {
+						.new-edition-step-button {
+							.new-edition-step-mark {
+								background-color: $tint-red;
+								color: $tint-red-text;
+							}
+
+							.new-edition-step-text .new-edition-step-sub {
+								color: $tint-red-text;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		.new-edition-step-content {
+			display: flex;
+			flex-direction: column;
+			gap: spacing(xl);
+
+			.new-edition-head {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(s);
+
+				.new-edition-head-text {
+					max-inline-size: 38.75rem;
+					color: $color-secondary;
+				}
+
+				&.is-hidden {
+					@include bp(desktop, true) {
+						display: none;
+					}
+				}
+			}
+
+			.new-edition-convention {
+				max-inline-size: 38.75rem;
+			}
+
+			.new-edition-foot {
+				display: flex;
+				flex-direction: column;
+				gap: spacing(l);
+
+				@include bp(tablet) {
+					flex-direction: row;
+					align-items: center;
+					justify-content: space-between;
+				}
+
+				.new-edition-note {
+					color: $color-secondary;
+					font-weight: $weight-regular;
+				}
+
+				.new-edition-buttons {
+					display: flex;
+					flex: none;
+					gap: spacing(s);
+					margin-inline-start: auto;
+
+					@include bp(tablet, true) {
+						margin-inline: 0 auto;
+					}
+
+					.new-edition-next {
+						@include bp(desktop, true) {
+							display: none;
+						}
+					}
+				}
+			}
+		}
+	}
+}

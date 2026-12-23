@@ -1,0 +1,25 @@
+.combobox {
+	@include typed-search('.combobox-input');
+}
+
+.combobox-positioner {
+	z-index: $z-popover;
+	inline-size: var(--anchor-width);
+	min-inline-size: 12em;
+
+	.combobox-popup {
+		max-block-size: min(22.5rem, var(--available-height));
+		@include option-list('.combobox-option', '.combobox-option-label', '.combobox-option-indicator', '.combobox-check');
+
+		.combobox-empty {
+			padding-block: spacing(s);
+			padding-inline: spacing(m);
+			color: $color-tertiary;
+			@include type(small);
+
+			&:empty {
+				padding: 0;
+			}
+		}
+	}
+}

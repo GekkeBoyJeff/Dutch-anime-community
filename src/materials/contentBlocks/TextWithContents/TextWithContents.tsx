@@ -27,7 +27,7 @@ export type TextWithContentsPart = {
 };
 
 export type TextWithContentsProps = {
-	// The section's colour, one of the five colorsets. Defaults to White ('white').
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The head of the page (see SectionHeadProps): the word from the menu, one sentence with a full stop ('Wat we van
 	// je bewaren.') and one sentence beside it.

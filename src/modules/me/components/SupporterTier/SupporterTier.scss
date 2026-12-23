@@ -1,0 +1,80 @@
+.supporter-tier {
+	--card-content-gap: #{spacing(l)};
+
+	.supporter-tier-path {
+		--supporter-tier-dot: 1rem;
+
+		display: flex;
+
+		.supporter-tier-step {
+			position: relative;
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+
+			&:not(:first-child)::before {
+				content: '';
+				position: absolute;
+				inset-block-start: calc((var(--supporter-tier-dot) - #{$line-strong}) / 2);
+				inset-inline-end: 50%;
+				inline-size: 100%;
+				block-size: $line-strong;
+				background-color: $border-strong;
+			}
+
+			.supporter-tier-dot {
+				position: relative;
+				z-index: $z-base;
+				inline-size: var(--supporter-tier-dot);
+				aspect-ratio: 1;
+				border-radius: $rounded-full;
+				background-color: $background;
+				box-shadow: inset 0 0 0 $line-strong $border-strong;
+			}
+
+			.supporter-tier-name {
+				margin-block-start: spacing(s);
+				font-weight: $weight-medium;
+				color: $color-tertiary;
+			}
+
+			.supporter-tier-amount {
+				@include type(caption);
+				font-weight: $weight-regular;
+				color: $color-tertiary;
+			}
+
+			&.is-reached {
+				&::before {
+					background-color: $primary-text;
+				}
+
+				.supporter-tier-dot {
+					background-color: $primary-text;
+					box-shadow: none;
+				}
+
+				.supporter-tier-name {
+					color: $color-secondary;
+				}
+			}
+
+			&.is-own {
+				.supporter-tier-dot {
+					background-color: $background;
+					box-shadow: inset 0 0 0 0.3125rem $primary-text;
+				}
+
+				.supporter-tier-name {
+					color: $color;
+				}
+
+				.supporter-tier-amount {
+					color: $color-secondary;
+				}
+			}
+		}
+	}
+}

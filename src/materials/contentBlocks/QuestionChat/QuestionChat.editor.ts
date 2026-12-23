@@ -2,12 +2,12 @@
 // a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
 // change together.
 
-import type { BlockEditor } from '@/lib/blockEditor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
+import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const questionChatEditor: BlockEditor = {
 	label: 'Vragen als chat',
-	group: 'Lijsten',
+	group: 'lists',
 	startProps: {
 		heading: {
 			label: 'Waar we voor staan',
@@ -46,14 +46,14 @@ export const questionChatEditor: BlockEditor = {
 				name: 'Sem',
 				time: '19:51',
 				title: 'En als iemand vervelend doet?',
-				text: 'Dan meld je het. Het moet hier <strong>veilig</strong> zijn: acht huisregels, voor iedereen.',
+				text: 'Dan meld je het. Het moet hier <strong>veilig</strong> zijn: dertien huisregels, voor iedereen.',
 			},
 		],
 		note: {
 			title: 'Staat je vraag er niet bij?',
-			text: 'Stel hem in #help op Discord. Iemand van het team antwoordt.',
+			text: 'Maak een ticket in #contact-staff op Discord. Iemand van het team antwoordt.',
 			action: {
-				value: 'Naar #help',
+				value: 'Naar #contact-staff',
 				url: 'https://discord.gg/dutchanimecommunity',
 			},
 		},

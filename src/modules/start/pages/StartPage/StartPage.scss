@@ -1,0 +1,13 @@
+.start {
+	display: contents;
+
+	.start-own {
+		.column {
+			@include bp(tablet, true) {
+				&.is-hidden {
+					display: none;
+				}
+			}
+		}
+	}
+}

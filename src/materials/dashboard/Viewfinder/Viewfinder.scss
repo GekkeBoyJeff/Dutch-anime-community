@@ -1,0 +1,281 @@
+.viewfinder {
+	--viewfinder-frame-height: min(21.25rem, 45dvh);
+	--viewfinder-frame-width: calc(var(--viewfinder-frame-height) * 29 / 34);
+
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	align-self: stretch;
+	gap: spacing(xl);
+
+	@include bp(tablet) {
+		--viewfinder-frame-height: min(27.5rem, 36dvh);
+	}
+
+	@include bp(desktop) {
+		--viewfinder-frame-height: min(26.25rem, 55dvh);
+
+		position: relative;
+		isolation: isolate;
+		flex: 1;
+		padding-block-start: spacing(5xl);
+		overflow: hidden;
+		border-radius: $rounded-m;
+		background-image: radial-gradient(120% 70% at 50% 42%, $card 0%, $background 70%);
+	}
+
+	.viewfinder-video {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+		opacity: 0;
+		transition: opacity $speed $ease;
+
+		@include bp(desktop) {
+			position: absolute;
+		}
+	}
+
+	.viewfinder-frame {
+		position: relative;
+		z-index: -1;
+		flex: none;
+		inline-size: var(--viewfinder-frame-width);
+		block-size: var(--viewfinder-frame-height);
+		pointer-events: none;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			z-index: -1;
+			border-radius: $rounded-s;
+			box-shadow: 0 0 0 100vmax $photo-scrim;
+			opacity: 0;
+			transition: opacity $speed $ease;
+		}
+
+		.viewfinder-corner {
+			position: absolute;
+			inline-size: 2.5rem;
+			aspect-ratio: 1;
+			border: 0.1875rem solid $tint-yellow-text;
+			transition:
+				border-color $speed-fast $ease,
+				transform $speed $ease,
+				opacity $speed $ease,
+				translate $speed $ease;
+
+			@starting-style {
+				opacity: 0;
+				translate: 0 spacing(s);
+			}
+
+			&.is-top-start {
+				inset-block-start: 0;
+				inset-inline-start: 0;
+				border-block-end: 0;
+				border-inline-end: 0;
+				border-start-start-radius: $rounded-s;
+			}
+
+			&.is-top-end {
+				inset-block-start: 0;
+				inset-inline-end: 0;
+				border-block-end: 0;
+				border-inline-start: 0;
+				border-start-end-radius: $rounded-s;
+			}
+
+			&.is-bottom-start {
+				inset-block-end: 0;
+				inset-inline-start: 0;
+				border-block-start: 0;
+				border-inline-end: 0;
+				border-end-start-radius: $rounded-s;
+			}
+
+			&.is-bottom-end {
+				inset-block-end: 0;
+				inset-inline-end: 0;
+				border-block-start: 0;
+				border-inline-start: 0;
+				border-end-end-radius: $rounded-s;
+			}
+		}
+
+		.viewfinder-loading {
+			position: absolute;
+			inset-block-start: 50%;
+			inset-inline-start: 50%;
+			display: flex;
+			color: $color-secondary;
+			font-size: 2rem;
+			opacity: 0;
+			translate: -50% -50%;
+			transition: opacity $speed $ease;
+
+			.spinner {
+				--spinner-color: currentColor;
+				--spinner-track: color-mix(in srgb, currentColor 25%, transparent);
+			}
+		}
+
+		.viewfinder-icon {
+			position: absolute;
+			inset-block-start: calc(var(--viewfinder-frame-height) * 0.175);
+			inset-inline-start: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			inline-size: 6rem;
+			aspect-ratio: 1;
+			border-radius: 50%;
+			background-color: $control;
+			color: $color-secondary;
+			font-size: 2.5rem;
+			opacity: 0;
+			scale: 0.8;
+			translate: -50% -50%;
+			transition:
+				opacity $speed $ease,
+				scale $speed $ease,
+				translate $speed $ease;
+		}
+	}
+
+	.viewfinder-caption {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		align-self: stretch;
+
+		.viewfinder-help,
+		.viewfinder-hint {
+			transition:
+				opacity $speed $ease,
+				translate $speed $ease,
+				visibility $speed;
+		}
+
+		.viewfinder-help {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline: 0;
+			display: flex;
+			justify-content: center;
+			align-self: stretch;
+			margin-block-start: calc(var(--viewfinder-frame-height) / -2);
+			visibility: hidden;
+			opacity: 0;
+			translate: 0 spacing(s);
+		}
+
+		.viewfinder-hint {
+			max-inline-size: $measure;
+			color: $color-secondary;
+			text-align: center;
+
+			@starting-style {
+				opacity: 0;
+				translate: 0 spacing(s);
+			}
+		}
+	}
+
+	&.is-starting .viewfinder-frame {
+		@media (prefers-reduced-motion: no-preference) {
+			animation: viewfinder-breathe 1.2s $ease $speed infinite;
+		}
+
+		.viewfinder-loading {
+			opacity: 1;
+		}
+	}
+
+	&.is-playing {
+		.viewfinder-video {
+			opacity: 1;
+		}
+
+		.viewfinder-frame::before {
+			opacity: 1;
+		}
+	}
+
+	&.is-good .viewfinder-frame .viewfinder-corner {
+		border-color: $tint-green-text;
+	}
+
+	&.is-red .viewfinder-frame .viewfinder-corner {
+		border-color: $tint-red-text;
+	}
+
+	&.is-off {
+		.viewfinder-frame {
+			.viewfinder-corner {
+				border-color: $color-tertiary;
+
+				&.is-top-start {
+					transform: translate(calc(var(--viewfinder-frame-width) * 0.12), calc(var(--viewfinder-frame-height) * -0.15));
+				}
+
+				&.is-top-end {
+					transform: translate(calc(var(--viewfinder-frame-width) * -0.12), calc(var(--viewfinder-frame-height) * -0.15));
+				}
+
+				&.is-bottom-start {
+					transform: translate(calc(var(--viewfinder-frame-width) * 0.12), calc(var(--viewfinder-frame-height) * -0.5));
+				}
+
+				&.is-bottom-end {
+					transform: translate(calc(var(--viewfinder-frame-width) * -0.12), calc(var(--viewfinder-frame-height) * -0.5));
+				}
+			}
+
+			.viewfinder-icon {
+				opacity: 1;
+				scale: none;
+
+				@starting-style {
+					opacity: 0;
+					translate: -50% calc(-50% + #{spacing(s)});
+				}
+			}
+		}
+
+		.viewfinder-caption {
+			.viewfinder-help {
+				position: static;
+				visibility: visible;
+				opacity: 1;
+				translate: none;
+
+				@starting-style {
+					opacity: 0;
+					translate: 0 spacing(s);
+				}
+			}
+
+			.viewfinder-hint {
+				position: absolute;
+				inset-block-start: 0;
+				inset-inline: 0;
+				margin-inline: auto;
+				visibility: hidden;
+				opacity: 0;
+				translate: 0 spacing(s);
+			}
+		}
+	}
+}
+
+@keyframes viewfinder-breathe {
+	50% {
+		scale: 0.96;
+	}
+}
