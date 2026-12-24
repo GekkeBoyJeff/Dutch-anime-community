@@ -3,7 +3,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { CON_TODAY, OWN_SHIFT } from '@/modules/start/components/ConDay/ConDay.stories';
+import { CON_TODAY, OWN_SHIFT } from '@/modules/events/eventsStoryData';
 
 import NextShiftCard from './NextShiftCard';
 

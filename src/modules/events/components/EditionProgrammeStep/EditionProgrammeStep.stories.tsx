@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { EDITION_DAYS } from '@/modules/events/components/EditionDaysStep/EditionDaysStep.stories';
+import { EDITION_DAYS } from '@/modules/events/eventsStoryData';
 
 import type { ProgrammePartDraft } from './EditionProgrammeStep';
 import EditionProgrammeStep from './EditionProgrammeStep';

@@ -6,82 +6,17 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { buildSurveyAnswersUrl } from '@/lib/urls/buildSurveyUrls';
-import type { SurveyResultPageItem } from '@/modules/surveys/components/SurveyResults/SurveyResults';
-import { describeSurveySkip } from '@/modules/surveys/lib/describeSurveyCondition';
-import { describeFillMode } from '@/modules/surveys/lib/fillModes';
-import { numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import type { SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
-import { NUMBERS, OPEN_ANSWERS, PAGES, SURVEY } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { NUMBERS, OPEN_ANSWERS, PAGES, SURVEY, toResult } from '@/modules/surveys/surveysStoryData';
 
 import SurveyResultCard from './SurveyResultCard';
-import type { SurveyQuestionResult } from './SurveyResultCard';
 
 // The questions of the survey by key.
 const QUESTIONS_BY_KEY = new Map(PAGES.flatMap((page) => page.questions.map((question) => [question.key, question])));
 
-// The numbers of one question or follow-up question.
-const countAnswers = (key: string) => {
-	const numbers = NUMBERS.questions.find((entry) => entry.key === key);
-
-	return {
-		answered: numbers?.answered ?? 0,
-		counts: numbers?.counts ?? [],
-	};
-};
-
-// The first answers under an open follow-up question, each with the score that opened it, as under "Wat kan beter?".
-const FOLLOW_UP_ANSWERS = [
-	{
-		text: 'Meer plek om te zitten, na een uur lopen wil je even zitten.',
-		caption: 'Gaf een 2 · Anoniem',
-	},
-	{
-		text: 'Het was moeilijk te vinden, hang een bord hoger op.',
-		caption: 'Gaf een 1 · Anoniem',
-	},
-];
-
-// A question of the survey as its results show it, the way loadQuestionResults builds it from survey_results() and
-// survey_open_answers().
-const toResult = (question: SurveyQuestion): SurveyQuestionResult => {
-	const page = PAGES.find((each) => each.questions.includes(question));
-
-	return {
-		answersUrl: buildSurveyAnswersUrl(SURVEY.id, question.key),
-		number: numberSurveyQuestions(PAGES).get(question.key) ?? 0,
-		question,
-		shownTo: NUMBERS.pages.find((each) => each.key === page?.key)?.people ?? 0,
-		...countAnswers(question.key),
-		firstAnswers: question.kind === 'open'
-			? OPEN_ANSWERS.slice(0, 6).map((answer) => ({
-				text: answer.text,
-				caption: describeFillMode(answer.mode, answer.name),
-			}))
-			: [],
-		followUps: question.followUps.map((followUp) => ({
-			question: followUp,
-			...countAnswers(followUp.key),
-			firstAnswers: followUp.kind === 'open' ? FOLLOW_UP_ANSWERS : [],
-			answersUrl: buildSurveyAnswersUrl(SURVEY.id, followUp.key),
-		})),
-		skip: describeSurveySkip(PAGES, question, countAnswers(question.key).counts),
-	};
-};
-
-// Every page of the survey with how many it showed to and its questions' results, as loadQuestionResults gives them.
-export const RESULT_PAGES: SurveyResultPageItem[] = PAGES.map((page, place) => ({
-	page,
-	place,
-	people: NUMBERS.pages.find((each) => each.key === page.key)?.people ?? 0,
-	results: page.questions.map(toResult),
-}));
-
 const meta: Meta<typeof SurveyResultCard> = {
 	title: 'Dashboard/Surveys/SurveyResultCard',
 	component: SurveyResultCard,
-	// The pages with their results are shared data, not a story: the stories of the pdf show them too.
-	excludeStories: ['RESULT_PAGES'],
 	parameters: {
 		layout: 'padded',
 		column: 6,

@@ -24,6 +24,7 @@ Who uses a file never matters, so a file never moves because a second screen use
 | `data/<topic>.ts` | the loader, query and saves of one topic: the only code that talks to Supabase or the network |
 | `lib/<verbThing>.ts` | a plain function, a constant, a type |
 | `hooks/use<Thing>.ts` | a hook without markup and without loading |
+| `<subject>StoryData.ts` | example rows that stories in more than one file show; for shapes, `src/materials/materialsStoryData.ts` |
 
 A folder exists only when something is in it. A part that only one component uses stands beside it in the same folder,
 without a story of its own (`BlockFields/BlockLinkField.tsx`). A file is one thing you read in one go: cut when a part

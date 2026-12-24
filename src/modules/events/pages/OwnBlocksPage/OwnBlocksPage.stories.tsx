@@ -12,10 +12,10 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
-import { DEALT_CON, OPEN_CON, ROSTER_REQUEST } from '@/modules/events/components/RosterTab/RosterTab.stories';
+import { ROSTER_REQUEST } from '@/modules/events/components/RosterTab/RosterTab.stories';
 import type { ConEditionDay, ConEditionWithdrawal, LoadedConEdition } from '@/modules/events/data/conEdition';
+import { CON_TODAY, DEALT_CON, OPEN_CON, TODAY_DAY } from '@/modules/events/eventsStoryData';
 import { buildConAnswers, EVENT_LIST_ANSWERS } from '@/modules/events/pages/EventPage/EventPage.stories';
-import { CON_TODAY, TODAY_DAY } from '@/modules/start/components/ConDay/ConDay.stories';
 
 import OwnBlocksPage from './OwnBlocksPage';
 

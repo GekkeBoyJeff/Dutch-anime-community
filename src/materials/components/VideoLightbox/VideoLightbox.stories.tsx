@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { demoImage, demoVideo } from '@/materials/basics/Media/Media.stories';
+import { demoImage, demoVideo } from '@/materials/materialsStoryData';
 
 import VideoLightbox from './VideoLightbox';
 

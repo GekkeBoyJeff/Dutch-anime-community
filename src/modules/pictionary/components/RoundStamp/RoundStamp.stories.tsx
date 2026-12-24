@@ -3,7 +3,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { STORY_ROUND_ANSWER } from '@/modules/pictionary/components/RoundResult/RoundResult.stories';
+import { STORY_ROUND_ANSWER } from '@/modules/pictionary/pictionaryStoryData';
 
 import RoundStamp from './RoundStamp';
 

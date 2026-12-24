@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { demoImage } from '@/materials/basics/Media/Media.stories';
+import { demoImage } from '@/materials/materialsStoryData';
 
 import EventPhotoField from './EventPhotoField';
 

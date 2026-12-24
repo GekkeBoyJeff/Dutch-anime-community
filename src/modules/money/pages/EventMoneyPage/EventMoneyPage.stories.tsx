@@ -5,12 +5,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import {
-	COSTS,
-	MONEY_EVENTS,
-	MONEY_PEOPLE,
-	PENDING_CLAIMS,
-} from '@/modules/money/pages/CostsPage/CostsPage.stories';
+import { MONEY_EVENTS } from '@/modules/money/moneyStoryData';
+import { COSTS, MONEY_PEOPLE, PENDING_CLAIMS } from '@/modules/money/pages/CostsPage/CostsPage.stories';
 
 import EventMoneyPage from './EventMoneyPage';
 

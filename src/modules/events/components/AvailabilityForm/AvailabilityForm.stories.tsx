@@ -4,8 +4,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { EDITION_DAYS } from '@/modules/events/components/EditionDaysStep/EditionDaysStep.stories';
 import type { ConEditionDay } from '@/modules/events/data/conEdition';
+import { EDITION_DAYS } from '@/modules/events/eventsStoryData';
 
 import AvailabilityForm from './AvailabilityForm';
 

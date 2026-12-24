@@ -6,8 +6,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { SITE_PREVIEW_SRC } from '@/modules/content/components/SitePreview/SitePreview.stories';
-import { NEWS_POST } from '@/modules/content/pages/PostPage/PostPage.stories';
+import { NEWS_POST, SITE_PREVIEW_SRC } from '@/modules/content/contentStoryData';
 
 import PreviewScreen from './PreviewScreen';
 

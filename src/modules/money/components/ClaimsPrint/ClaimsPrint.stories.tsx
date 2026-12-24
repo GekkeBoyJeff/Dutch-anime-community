@@ -4,9 +4,9 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { demoImage } from '@/materials/basics/Media/Media.stories';
-import { MONEY_CLAIM } from '@/modules/money/components/ClaimPanel/ClaimPanel.stories';
+import { demoImage } from '@/materials/materialsStoryData';
 import type { MoneyClaim } from '@/modules/money/data/claims';
+import { MONEY_CLAIM } from '@/modules/money/moneyStoryData';
 
 import ClaimsPrint from './ClaimsPrint';
 

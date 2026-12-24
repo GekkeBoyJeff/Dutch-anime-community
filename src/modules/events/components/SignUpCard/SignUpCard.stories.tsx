@@ -9,29 +9,9 @@ import { fn } from 'storybook/test';
 
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import type { LoadedEvent } from '@/modules/events/data/events';
-import { EVENTS } from '@/modules/events/pages/EventPage/EventPage.stories';
+import { EVENTS, MEETUP } from '@/modules/events/eventsStoryData';
 
 import SignUpCard from './SignUpCard';
-
-const [, MEETUP_ROW] = EVENTS;
-
-// The meetup of the events list far ahead, with room for twelve and a contribution at the door, as the events list
-// loads it: 7 spots taken, and the viewer (member 1) not on its list yet.
-export const MEETUP: LoadedEvent = {
-	event: {
-		...MEETUP_ROW,
-		signup_limit: 12,
-	},
-	startsAt: new Date(MEETUP_ROW.starts_at),
-	endsAt: new Date(MEETUP_ROW.ends_at),
-	isPast: false,
-	signedUp: 7,
-	waiting: 0,
-	offered: 0,
-	isFull: false,
-	ownMemberId: 1,
-	isOwnStaff: false,
-};
 
 // The same meetup with every spot taken and two people waiting.
 const FULL_MEETUP: LoadedEvent = {
@@ -44,8 +24,6 @@ const FULL_MEETUP: LoadedEvent = {
 const meta: Meta<typeof SignUpCard> = {
 	title: 'Dashboard/Events/SignUpCard',
 	component: SignUpCard,
-	// MEETUP is shared data, not a story: EventTeamOverview and DeleteEventDialog show the same meetup.
-	excludeStories: ['MEETUP'],
 	parameters: {
 		layout: 'padded',
 		// Signing up, taking a spot and cancelling save from the card's sheets.

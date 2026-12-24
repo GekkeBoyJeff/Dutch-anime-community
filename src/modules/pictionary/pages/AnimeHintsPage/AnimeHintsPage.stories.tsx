@@ -9,8 +9,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { PICTIONARY_ANIME_HINTS_URL } from '@/lib/urls/buildPictionaryUrls';
-import { ATTACK_ON_TITAN, PICTIONARY_ANIME } from '@/modules/pictionary/components/AnimeStack/AnimeStack.stories';
-import { PICTIONARY_HINTS } from '@/modules/pictionary/components/HintFields/HintFields.stories';
+import { ATTACK_ON_TITAN, PICTIONARY_ANIME, PICTIONARY_HINTS } from '@/modules/pictionary/pictionaryStoryData';
 import type { Tables } from '@/types/database.types';
 
 import AnimeHintsPage from './AnimeHintsPage';

@@ -6,40 +6,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { MONEY_EVENTS, THIS_YEAR } from '@/modules/money/moneyStoryData';
+
 import CostsPage from './CostsPage';
-
-// The page loads the current year, so every row is dated in it.
-const THIS_YEAR = new Date().getFullYear();
-
-// The events as Geld reads them, newest first: a con, a meetup and a weekly evening. None has a photo, so no picture is
-// asked from storage. The stories of Geld and of a member's own claims answer with them; `as const` keeps each kind as
-// the word it is, so the stories that take the events shaped (MONEY_EVENT_MAP) can use it.
-export const MONEY_EVENTS = [
-	{
-		id: 3,
-		name: 'Animecon',
-		kind: 'con',
-		starts_at: `${THIS_YEAR}-06-13T10:00:00+02:00`,
-		ends_at: `${THIS_YEAR}-06-14T18:00:00+02:00`,
-		photo_path: null,
-	},
-	{
-		id: 2,
-		name: 'Meetup Utrecht',
-		kind: 'meetup',
-		starts_at: `${THIS_YEAR}-03-14T13:00:00+01:00`,
-		ends_at: `${THIS_YEAR}-03-14T18:00:00+01:00`,
-		photo_path: null,
-	},
-	{
-		id: 1,
-		name: 'Gamenight',
-		kind: 'online',
-		starts_at: `${THIS_YEAR}-01-07T20:30:00+01:00`,
-		ends_at: null,
-		photo_path: null,
-	},
-] as const;
 
 // Who the rows name, as money_people() gives them; Third Member is a supporter.
 export const MONEY_PEOPLE = [
@@ -164,7 +133,7 @@ const meta: Meta<typeof CostsPage> = {
 	title: 'Dashboard/Money/CostsPage',
 	component: CostsPage,
 	// The rows are shared data, not stories: the other stories of Geld answer with them too.
-	excludeStories: ['MONEY_EVENTS', 'MONEY_PEOPLE', 'COSTS', 'PENDING_CLAIMS', 'YEAR_TOTALS'],
+	excludeStories: ['MONEY_PEOPLE', 'COSTS', 'PENDING_CLAIMS', 'YEAR_TOTALS'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,

@@ -8,10 +8,9 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { PICTIONARY_LIBRARY_URL } from '@/lib/urls/buildPictionaryUrls';
-import { ONE_PIECE, PICTIONARY_ANIME } from '@/modules/pictionary/components/AnimeStack/AnimeStack.stories';
-import { PICTIONARY_HINTS } from '@/modules/pictionary/components/HintFields/HintFields.stories';
 import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
+import { ONE_PIECE, PICTIONARY_ANIME, PICTIONARY_HINTS } from '@/modules/pictionary/pictionaryStoryData';
 import type { Tables } from '@/types/database.types';
 
 import AnimeLibraryPage from './AnimeLibraryPage';

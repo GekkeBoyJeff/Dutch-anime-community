@@ -17,69 +17,16 @@ import { HOST_SEARCH_ANSWERS } from '@/modules/events/components/AddStaffDialog/
 import { AFTER_CON_ANSWERS } from '@/modules/events/components/AfterCon/AfterCon.stories';
 import { EDITION_PRACTICAL_ANSWERS } from '@/modules/events/components/ConPractical/ConPractical.stories';
 import { COST_ANSWERS, PREVIOUS_CON } from '@/modules/events/components/EventCosts/EventCosts.stories';
-import { PROGRAMME } from '@/modules/events/components/ProgrammeCard/ProgrammeCard.stories';
 import { ROSTER_REQUEST } from '@/modules/events/components/RosterTab/RosterTab.stories';
 import { STAND_FRIEND } from '@/modules/events/components/StaffTab/StaffTab.stories';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
-import { CON_EVENT, CON_TODAY } from '@/modules/start/components/ConDay/ConDay.stories';
+import { CON_EVENT, CON_TODAY, EVENTS, PROGRAMME } from '@/modules/events/eventsStoryData';
 import { CON_SURVEY_ANSWERS } from '@/modules/surveys/components/ConSurvey/ConSurvey.stories';
 import type { Tables } from '@/types/database.types';
 
 import EventPage from './EventPage';
 
 const THIS_YEAR = new Date().getFullYear();
-
-// The events list, as the events table gives it (every column): a weekly evening that shows at its next time, so it
-// stays to come, and a meetup far ahead for the same reason, which asks € 3 at the door. Neither is a con, so no staff
-// or roster is asked for, and neither has a photo, so no picture is asked from storage. `as const` keeps each kind and
-// status as the word it is, so a story can take the meetup as an event row. Start, a post's settings and the sign-up
-// card answer with them too.
-export const EVENTS = [
-	{
-		id: 1,
-		name: 'Gamenight',
-		slug: 'gamenight',
-		kind: 'online',
-		status: 'published',
-		starts_at: '2026-01-07T20:30:00+01:00',
-		ends_at: '2026-01-07T23:00:00+01:00',
-		is_weekly: true,
-		place: 'Discord',
-		photo_path: null,
-		short_description: 'Samen spelen in de voice-kanalen.',
-		description: null,
-		signup_limit: null,
-		has_waitlist: false,
-		contribution: null,
-		contribution_cents: null,
-		age_note: null,
-		bring_along: null,
-		created_at: '2025-12-01T12:00:00Z',
-		created_by: 2,
-	},
-	{
-		id: 2,
-		name: 'Meetup Utrecht',
-		slug: 'meetup-utrecht',
-		kind: 'meetup',
-		status: 'published',
-		starts_at: '2099-03-14T13:00:00+01:00',
-		ends_at: '2099-03-14T18:00:00+01:00',
-		is_weekly: false,
-		place: 'Utrecht Centraal',
-		photo_path: null,
-		short_description: 'Een middag anime-quiz en bordspellen.',
-		description: null,
-		signup_limit: 2,
-		has_waitlist: true,
-		contribution: 'aan de deur',
-		contribution_cents: 300,
-		age_note: null,
-		bring_along: null,
-		created_at: '2026-11-20T12:00:00Z',
-		created_by: 2,
-	},
-] as const;
 
 // The sign-ups, oldest first, as the signups table gives them. The story dashboard is member 1: signed up for the
 // evening, and second on the waiting list of the full meetup.
@@ -419,7 +366,6 @@ const meta: Meta<typeof EventPage> = {
 	component: EventPage,
 	// The rows and answers are shared data, not stories: the other pages of "Evenementen" load the same events and con.
 	excludeStories: [
-		'EVENTS',
 		'SIGNUPS',
 		'EVENT_ROWS',
 		'SIGNUP_ROWS',

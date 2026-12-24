@@ -9,7 +9,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { expect } from 'storybook/test';
 
-import { SURVEY_PAGES } from '@/modules/surveys/components/SurveyPageStep/SurveyPageStep.stories';
+import { SURVEY_PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyFill from './SurveyFill';
 

@@ -4,7 +4,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { CON_TODAY, DONE_DAY, NIGHT_CON, TWO_DAY_CON } from '@/modules/start/components/ConDay/ConDay.stories';
+import { CON_TODAY, DONE_DAY, NIGHT_CON, TWO_DAY_CON } from '@/modules/events/eventsStoryData';
 
 import DoneShiftCard from './DoneShiftCard';
 

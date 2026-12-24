@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import { DRAFT_SURVEY, SURVEY } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { DRAFT_SURVEY, SURVEY } from '@/modules/surveys/surveysStoryData';
 
 import SurveysPage from './SurveysPage';
 

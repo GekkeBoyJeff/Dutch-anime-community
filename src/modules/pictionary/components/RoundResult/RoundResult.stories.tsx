@@ -7,24 +7,17 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { ATTACK_ON_TITAN, PICTIONARY_ANIME } from '@/modules/pictionary/components/AnimeStack/AnimeStack.stories';
-import { STORY_DRAWING } from '@/modules/pictionary/components/DrawingView/DrawingView.stories';
-import { ANIME_HINTS } from '@/modules/pictionary/components/HintRow/HintRow.stories';
-import type { RoundAnswer } from '@/modules/pictionary/lib/formatRoundOutcome';
-import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import { OWN_IDEA_TITLE } from '@/modules/pictionary/lib/savedRound';
+import {
+	ANIME_HINTS,
+	ATTACK_ON_TITAN,
+	PICTIONARY_ANIME,
+	STORY_DRAWING,
+	STORY_ROUND_ANSWER,
+} from '@/modules/pictionary/pictionaryStoryData';
 
 import RoundResult from './RoundResult';
-
-// How the round of the stories ended: Attack on Titan, guessed in 0:42 at Story Con. The "Publieksscherm" and the stamp
-// show the same answer.
-export const STORY_ROUND_ANSWER: RoundAnswer = {
-	title: getDisplayTitle(ATTACK_ON_TITAN),
-	guessedAfterSeconds: 42,
-	eventName: 'Story Con',
-	day: 'Zaterdag 7 maart 2099',
-};
 
 // The face of the stories on a sheet as wide as a laptop's, a quarter lower than wide: its lines a fifth of the width
 // higher, so it stands in the middle.
@@ -40,8 +33,6 @@ const LANDSCAPE_DRAWING: PictionaryDrawing = {
 const meta: Meta<typeof RoundResult> = {
 	title: 'Dashboard/Pictionary/RoundResult',
 	component: RoundResult,
-	// STORY_ROUND_ANSWER is shared data, not a story.
-	excludeStories: ['STORY_ROUND_ANSWER'],
 	parameters: {
 		layout: 'padded',
 		fullScreenTool: true,
