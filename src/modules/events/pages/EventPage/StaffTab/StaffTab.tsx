@@ -11,13 +11,14 @@ import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
-import AddStaffDialog from '@/modules/events/components/AddStaffDialog/AddStaffDialog';
 import type { ConEditionStaff, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { useAddStaff, useRemoveStaff } from '@/modules/events/data/staff';
 import type { StaffDay } from '@/modules/events/lib/calculateRoster';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
 import { formatBlockCount } from '@/modules/events/lib/formatBlockCount';
 import { formatDayTitle } from '@/modules/events/lib/formatDayTitle';
+
+import AddStaffDialog from './AddStaffDialog/AddStaffDialog';
 
 export type StaffTabProps = {
 	// The con with its staff and roster.

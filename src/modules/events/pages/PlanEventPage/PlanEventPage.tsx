@@ -32,7 +32,6 @@ import DeleteEventDialog from '@/modules/events/components/DeleteEventDialog/Del
 import EventAddressFields from '@/modules/events/components/EventAddressFields/EventAddressFields';
 import EventDescriptionFields from '@/modules/events/components/EventDescriptionFields/EventDescriptionFields';
 import EventGoodToKnowFields from '@/modules/events/components/EventGoodToKnowFields/EventGoodToKnowFields';
-import EventPhotoField from '@/modules/events/components/EventPhotoField/EventPhotoField';
 import EventPreview from '@/modules/events/components/EventPreview/EventPreview';
 import PublishEventDialog from '@/modules/events/components/PublishEventDialog/PublishEventDialog';
 import type { EventDraft } from '@/modules/events/data/eventDraft';
@@ -40,10 +39,12 @@ import { EMPTY_EVENT_DRAFT, eventDraftQuery, useSaveEventDraft } from '@/modules
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { countEventList, toEventToDelete, useDeleteEvent } from '@/modules/events/data/events';
 import { EVENT_KIND_ICONS, EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
-import { findMissingEventFields } from '@/modules/events/lib/findMissingEventFields';
 import { formatChangeNotice } from '@/modules/events/lib/formatChangeNotice';
 import { getChangeEventHeader } from '@/modules/events/lib/getChangeEventHeader';
 import type { Enums } from '@/types/database.types';
+
+import EventPhotoField from './EventPhotoField/EventPhotoField';
+import { findMissingEventFields } from './findMissingEventFields';
 
 const EVENT_KINDS = [
 	{

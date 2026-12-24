@@ -10,11 +10,11 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import EventPublishChecklist from '@/modules/events/components/EventPublishChecklist/EventPublishChecklist';
-import ProgrammeCard from '@/modules/events/components/ProgrammeCard/ProgrammeCard';
-import type { SignUpSheet } from '@/modules/events/components/SignUpCard/SignUpCard';
-import SignUpCard from '@/modules/events/components/SignUpCard/SignUpCard';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { formatContribution } from '@/modules/events/lib/formatContribution';
+import ProgrammeCard from '@/modules/events/pages/EventPage/ProgrammeCard/ProgrammeCard';
+import type { SignUpSheet } from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
+import SignUpCard from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
 import type { Tables } from '@/types/database.types';
 
 export type EventTeamOverviewProps = {

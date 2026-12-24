@@ -17,8 +17,8 @@ import EventGoodToKnowFields from '@/modules/events/components/EventGoodToKnowFi
 import EventPreview from '@/modules/events/components/EventPreview/EventPreview';
 import type { ConDraft, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
 import type { EventDraft } from '@/modules/events/data/eventDraft';
-import type { EditionPart, MissingPart } from '@/modules/events/lib/describeEdition';
-import { buildEditionParts } from '@/modules/events/lib/describeEdition';
+import type { EditionPart, MissingPart } from '@/modules/events/pages/NewEditionPage/describeEdition';
+import { buildEditionParts } from '@/modules/events/pages/NewEditionPage/describeEdition';
 
 // The word on a part's button: "Kiezen" while nothing of it is filled in, "Aanvullen" while something is missing.
 const getStepLabel = (problems: MissingPart[]): string => {

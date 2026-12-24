@@ -29,8 +29,6 @@ import Field from '@/materials/forms/Field/Field';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { AvailabilityDraft, DayPresence } from '@/modules/events/components/AvailabilityForm/AvailabilityForm';
-import AvailabilityForm from '@/modules/events/components/AvailabilityForm/AvailabilityForm';
 import type { ConEditionBlock, ConEditionDay, ConEditionSettings, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import { useChooseBlocks, usePassAvailability, useRemoveRequest, useRequestWithdrawal } from '@/modules/events/data/roster';
@@ -42,6 +40,9 @@ import { findContactName } from '@/modules/events/lib/findContactName';
 import { formatBlockCount } from '@/modules/events/lib/formatBlockCount';
 import { formatRequestTime } from '@/modules/events/lib/formatRequestTime';
 import { formatSignupDeadline } from '@/modules/events/lib/formatSignupDeadline';
+
+import AvailabilityForm from './AvailabilityForm/AvailabilityForm';
+import type { AvailabilityDraft, DayPresence } from './AvailabilityForm/AvailabilityForm';
 
 // What the viewer is choosing for one day before saving.
 type OwnShiftDraft = {

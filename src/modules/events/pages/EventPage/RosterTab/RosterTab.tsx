@@ -23,8 +23,6 @@ import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 import Field from '@/materials/forms/Field/Field';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { BlockPanelWay } from '@/modules/events/components/BlockPanel/BlockPanel';
-import BlockPanel from '@/modules/events/components/BlockPanel/BlockPanel';
 import { useAskStaff } from '@/modules/events/data/conDay';
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition, RosterPhase } from '@/modules/events/data/conEdition';
 import { useAssignToBlock, useDecideWithdrawal, useFixRoster, useRemindStaff, useRemoveFromBlock, useReopenRoster, useSendRoster } from '@/modules/events/data/roster';
@@ -35,6 +33,8 @@ import { findConDayOn } from '@/modules/events/lib/calculateConDay';
 import { canStandInBlock, countShortBy, findWaitingStaff, getStaffFace, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatToTell } from '@/modules/events/lib/formatNotified';
 
+import BlockPanel from './BlockPanel/BlockPanel';
+import type { BlockPanelWay } from './BlockPanel/BlockPanel';
 import RosterPhaseStrip from './RosterPhaseStrip';
 
 export type RosterTabProps = {

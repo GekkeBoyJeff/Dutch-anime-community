@@ -4,7 +4,7 @@ import { fn } from 'storybook/test';
 import { demoImage } from '@/materials/materialsStoryData';
 import type { EditionDraft } from '@/modules/events/data/editionDraft';
 import { EDITION, EDITION_DAYS, EDITION_START } from '@/modules/events/eventsStoryData';
-import { findMissingParts } from '@/modules/events/lib/describeEdition';
+import { findMissingParts } from '@/modules/events/pages/NewEditionPage/describeEdition';
 
 import EditionCheckStep from './EditionCheckStep';
 
