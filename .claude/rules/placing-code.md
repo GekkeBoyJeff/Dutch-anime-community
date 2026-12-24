@@ -16,29 +16,31 @@ One question decides: **whose is it: one screen's, one subject's, or nobody's?**
 Two things have a fixed place: loading and saving stand in `data/<topic>.ts`, and a content block stands in
 `src/materials/contentBlocks/`.
 
-**Laid out by screen so far: `members`, `access` and `surveys`.** In these, a part, a function or a hook of one screen
-moves to `components/`, `lib/` or `hooks/` once a second screen, another subject, a block or a route needs it: one move,
-because every name is unique. The other subjects get this layout one at a time, and the change that does it adds its
-subject here. Until then they keep the layout they have, for a new file too: a part with a story of its own stands in
-`components/`, and a function or a hook in `lib/` or `hooks/`, also when only one screen uses it; only a part without a
-story stands as a file beside its screen (`PostPage/PostAuthor.tsx`). None of it moves in a change about something else.
+A part, a function or a hook of one screen moves to `components/`, `lib/` or `hooks/` once a second screen, another
+subject, a block or a route needs it: one move, because every name is unique.
 
 ## In a module
 
 | Folder | What is in it |
 | --- | --- |
-| `pages/<Name>Page/` | a screen; its route in `src/app` is one line that re-exports it. In a subject laid out by screen (above), also everything only that screen uses: a part with a story in a folder (`<Part>/`), a part without as a file (`<Part>.tsx`), `use<Thing>.ts`, `<function>.ts`. A file imports what stands in its own folder with a short path (`./WarnDialog/WarnDialog`), and a neighbour or a file of its screen by its full path from `@/`, never with `../`. A screen of the site whose route loads its data (`SignIn`, `Article`) is a component |
-| `components/<Name>/` | a part, dialog or card that more than one screen draws, or another subject, a block or a route (`MemberCard`); in a subject not yet laid out by screen, also one with a story that only one screen draws (above) |
+| `pages/<Name>Page/` | a screen; its route in `src/app` is one line that re-exports it. Also everything only that screen uses: a part with a story or a stylesheet in a folder (`<Part>/`), a part without either as a file (`<Part>.tsx`), `use<Thing>.ts`, `<function>.ts`. A file imports what stands in its own folder with a short path (`./WarnDialog/WarnDialog`), and a neighbour or a file of its screen by its full path from `@/`, never with `../`. A screen of the site whose route loads its data (`SignIn`, `Article`) is a component |
+| `components/<Name>/` | a part, dialog or card that more than one screen draws, or another subject, a block or a route (`MemberCard`) |
 | `data/<topic>.ts` | the loader, query and saves of one topic: the only code that talks to Supabase or the network |
-| `lib/<verbThing>.ts` | a plain function, a constant, a type |
-| `hooks/use<Thing>.ts` | a hook without markup and without loading |
+| `lib/<function or topic>.ts` | plain functions, constants and types |
+| `hooks/use<Thing>.ts` | hooks without markup and without loading |
 | `<subject>StoryData.ts` | example rows that stories in more than one file show; for shapes, `src/materials/materialsStoryData.ts` |
 
-A folder exists only when something is in it. A part that only one other part draws stands in that part's folder: in
-every subject as a file when it has no story of its own (`BlockFields/BlockLinkField.tsx`,
-`PostPage/PostThanksNames.tsx`), and in a subject laid out by screen also as a folder (`MemberOverviewTab/WarnStatus/`).
+A folder exists only when something is in it. A part that only one other part draws stands in that part's folder: as a
+file when it has no story and no stylesheet of its own (`BlockFields/BlockLinkField.tsx`,
+`PostPage/PostThanksNames.tsx`), else as a folder (`MemberOverviewTab/WarnStatus/`).
 A file is one thing you read in one go: cut when a part has state of its own or a second user, never to get under a
 number. One exported component per file; parts only it uses may stay in the file.
+
+In `lib/` and `hooks/`, small functions or hooks of one topic stand together in one file, about one thing a reader can
+name, never a catch-all (`formatText.ts`, `rows.ts`). A function with real branches, or with a test, keeps the file it
+has, and a test stays beside the file it tests. Functions that nearly every page of the site loads do not share a file
+with functions those pages do not use: the build takes a file whole, so the kinds of events stay in `eventKinds.ts`,
+beside `describeEvent.ts`.
 
 A screen does not stand in its route folder in `src/app`: that puts Dutch folder names in import paths, and every screen
 would be called `page.tsx`, so none is found by its name.
@@ -102,7 +104,9 @@ subject it is about.
 
 ## Names of files
 
-- After the one thing it exports or does: `getStanding.ts`, `useSave.ts`; a data file after its topic: `notes.ts`.
+- After the one thing it exports or does: `getStanding.ts`, `useSave.ts`. A data file after its topic: `notes.ts`. A
+  file in `lib/` with the functions of one topic: after that topic or what they do with it (`eventKinds.ts`,
+  `describeRoster.ts`).
 - Unique in all of `src`, because a file is found by its name (`npm run names`). A component carries its subject word:
   `MemberLinkDialog`, not `LinkDialog`. A page ends in `Page`, in English, never after its Dutch address.
 - Never `utils`, `helpers`, `common`, `misc`, `manager` or `service`, and no `index.ts` that re-exports.

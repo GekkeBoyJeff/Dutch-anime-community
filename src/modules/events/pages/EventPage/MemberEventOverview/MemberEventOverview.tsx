@@ -8,8 +8,8 @@ import type { Fact } from '@/materials/components/FactList/FactList';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import type { EventDetails, LoadedEvent, SignupPerson } from '@/modules/events/data/events';
+import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { getEventPlaceholder } from '@/modules/events/lib/eventKinds';
-import { formatContribution } from '@/modules/events/lib/formatContribution';
 import ProgrammeCard from '@/modules/events/pages/EventPage/ProgrammeCard/ProgrammeCard';
 import type { SignUpSheet } from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
 import SignUpCard from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
@@ -118,10 +118,7 @@ const MemberEventOverview = ({
 	return (
 		<Columns className="member-event-overview">
 			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
+				span={{ desktop: 8 }}
 				className="member-event-overview-main"
 			>
 				{loaded.photoUrl ? (
@@ -143,10 +140,7 @@ const MemberEventOverview = ({
 			</Column>
 
 			<Column
-				span={{
-					default: 12,
-					desktop: 4,
-				}}
+				span={{ desktop: 4 }}
 				className="member-event-overview-side"
 			>
 				<SignUpCard
@@ -172,12 +166,7 @@ const MemberEventOverview = ({
 				)}
 			</Column>
 
-			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
-			>
+			<Column span={{ desktop: 8 }}>
 				<ProgrammeCard
 					eventId={event.id}
 					items={programme}

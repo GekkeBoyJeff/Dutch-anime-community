@@ -25,8 +25,7 @@ import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { toEventCard } from '@/modules/events/data/events';
 import type { LoadedEvent } from '@/modules/events/data/events';
-import { findNextOwnShift } from '@/modules/events/lib/calculateRoster';
-import { isOwnDayDone } from '@/modules/events/lib/isOwnDayDone';
+import { findNextOwnShift, isOwnDayDone } from '@/modules/events/lib/calculateRoster';
 import BadgeStamps from '@/modules/me/components/BadgeStamps/BadgeStamps';
 import CardStepsLeft from '@/modules/me/components/CardStepsLeft/CardStepsLeft';
 import OwnStatus from '@/modules/me/components/OwnStatus/OwnStatus';
@@ -303,11 +302,7 @@ type NewForYouCardProps = {
 // what is in it and a link there.
 const NewForYouCard = ({ items }: NewForYouCardProps) => (
 	<Columns>
-		<Column
-			span={{
-				default: 12,
-			}}
-		>
+		<Column>
 			<Card title="Nieuw voor jou">
 				<ul>
 					{items.map((module) => (
@@ -336,19 +331,11 @@ type MemberStatusRowProps = {
 // phone only their status.
 const MemberStatusRow = ({ support }: MemberStatusRowProps) => (
 	<Columns className="start-own">
-		<Column
-			span={{
-				default: 12,
-				desktop: 4,
-			}}
-		>
+		<Column span={{ desktop: 4 }}>
 			<OwnStatus />
 		</Column>
 		<Column
-			span={{
-				default: 12,
-				desktop: 4,
-			}}
+			span={{ desktop: 4 }}
 			className="is-hidden"
 		>
 			{support && (
@@ -359,10 +346,7 @@ const MemberStatusRow = ({ support }: MemberStatusRowProps) => (
 			)}
 		</Column>
 		<Column
-			span={{
-				default: 12,
-				desktop: 4,
-			}}
+			span={{ desktop: 4 }}
 			className="is-hidden"
 		>
 			<BadgeStamps layout="row" />
@@ -389,23 +373,13 @@ const OwnStart = ({
 	if (upcoming) {
 		return (
 			<Columns className="start-own">
-				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
-				>
+				<Column span={{ desktop: 4 }}>
 					<NextShiftCard
 						upcoming={upcoming}
 						now={now}
 					/>
 				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 8,
-					}}
-				>
+				<Column span={{ desktop: 8 }}>
 					<TodoCard edition={upcoming.edition} />
 				</Column>
 			</Columns>

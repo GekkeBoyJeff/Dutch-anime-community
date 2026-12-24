@@ -24,3 +24,5 @@ begin
 	return old;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.log_note_removed() IS 'Trigger that writes a step in the audit log when a note is archived, or when it is deleted before it was archived; deleting a note that is already archived writes no second step. Security definer because nobody may insert into audit_log directly. The nightly clean-up (nobody signed in) removes an old note without a step, because a new step would keep its trace two more years.';

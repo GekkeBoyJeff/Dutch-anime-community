@@ -95,7 +95,7 @@ const ProgrammePartFields = ({
 					required
 					maxLength={100}
 					value={value.title}
-					onChange={(input) => change({ title: input.target.value })}
+					onValueChange={(title) => change({ title })}
 				/>
 			</Field>
 			<FieldRow>
@@ -134,7 +134,7 @@ const ProgrammePartFields = ({
 					maxLength={100}
 					placeholder="Mag leeg"
 					value={value.place}
-					onChange={(input) => change({ place: input.target.value })}
+					onValueChange={(place) => change({ place })}
 				/>
 			</Field>
 			{canBeStaffOnly && (
@@ -153,9 +153,9 @@ const ProgrammePartFields = ({
 					icon="search"
 					placeholder="Zoek op naam"
 					value={value.host ? value.host.name : hostQuery}
-					onChange={(input) => {
+					onValueChange={(query) => {
 						change({ host: undefined });
-						setHostQuery(input.target.value);
+						setHostQuery(query);
 					}}
 				/>
 			</Field>

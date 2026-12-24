@@ -40,7 +40,7 @@ const CardNameField = ({
 			value={value}
 			maxLength={MAX_LENGTH}
 			placeholder={discordName}
-			onChange={(change) => onValueChange(change.target.value)}
+			onValueChange={onValueChange}
 		/>
 	</Field>
 );

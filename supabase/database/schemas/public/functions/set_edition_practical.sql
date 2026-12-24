@@ -29,4 +29,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.set_edition_practical(bigint,jsonb) IS 'Saves what the Informatie of an edition changes from its convention, all at once. Security invoker, so the policies on edition_practical_parts decide who may, and refuse a part of another convention.';
+
 GRANT ALL ON FUNCTION public.set_edition_practical(bigint, jsonb) TO authenticated;

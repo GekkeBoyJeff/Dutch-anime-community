@@ -33,6 +33,8 @@ CREATE POLICY "The site reads partnerships of published posts" ON public.post_pa
    FROM public.posts post
   WHERE ((post.id = post_partnerships.post_id) AND (post.status = 'published'::public.post_status)))));
 
+COMMENT ON TABLE public.post_partnerships IS 'A paid partnership of a post: the partner pays DAC to place it. A table of its own, so the column grant keeps the amount from anon while the site still reads that a published post is one and its last day.';
+
 ALTER TABLE public.post_partnerships
   ENABLE ROW LEVEL SECURITY;
 

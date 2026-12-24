@@ -22,6 +22,8 @@ CREATE FUNCTION public.thank_you_wall()
 	order by person.is_shown desc, person.tier desc nulls last, person.name;
 $function$;
 
+COMMENT ON FUNCTION public.thank_you_wall() IS 'The public Thank you wall: one row per member with an account who may be on it, with the name and tier of who turned their name on and neither for who did not, so they are only counted. Never an amount or a Ko-fi name. Security definer because anon may not read members or the money tables; it returns these two things only.';
+
 GRANT ALL ON FUNCTION public.thank_you_wall() TO anon;
 
 GRANT ALL ON FUNCTION public.thank_you_wall() TO authenticated;

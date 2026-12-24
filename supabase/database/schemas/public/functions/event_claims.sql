@@ -25,4 +25,6 @@ CREATE FUNCTION public.event_claims (
 	order by claim.receipt_date desc, claim.id desc;
 $function$;
 
+COMMENT ON FUNCTION public.event_claims(bigint) IS 'The claims for one event that are not rejected, with who claimed them, for the event team and Geld; anyone else gets no rows. Security definer because the event team may not read expense_claims or members, and it never gives the account number, which RLS cannot hide from one group only.';
+
 GRANT ALL ON FUNCTION public.event_claims(bigint) TO authenticated;

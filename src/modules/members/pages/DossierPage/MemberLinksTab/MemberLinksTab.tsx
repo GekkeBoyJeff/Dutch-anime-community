@@ -50,10 +50,7 @@ const MemberLinksTab = ({
 	return (
 		<Columns className="member-links-tab">
 			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
+				span={{ desktop: 8 }}
 				className="member-links-tab-main"
 			>
 				<Card
@@ -125,10 +122,7 @@ const MemberLinksTab = ({
 				/>
 			</Column>
 			<Column
-				span={{
-					default: 12,
-					desktop: 4,
-				}}
+				span={{ desktop: 4 }}
 				className="is-hidden"
 			>
 				<Card title="Waar koppelingen voor zijn">

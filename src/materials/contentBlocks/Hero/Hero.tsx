@@ -120,12 +120,7 @@ const Hero = ({
 			>
 				<Container>
 					<Columns>
-						<Column
-							span={{
-								default: 12,
-								desktop: hasFigures ? 6 : 8,
-							}}
-						>
+						<Column span={{ desktop: hasFigures ? 6 : 8 }}>
 							{label && <p className="body is-caption hero-label">{label}</p>}
 							<Title
 								value={title}
@@ -135,7 +130,6 @@ const Hero = ({
 						</Column>
 						<Column
 							span={{
-								default: 12,
 								tablet: hasFigures ? 12 : 8,
 								desktop: hasFigures ? 12 : 4,
 							}}

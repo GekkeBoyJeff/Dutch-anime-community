@@ -25,8 +25,8 @@ import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import type { EventDetails, EventRow, LoadedEvent } from '@/modules/events/data/events';
 import { eventDetailsQuery, usePublishEvent } from '@/modules/events/data/events';
 import { findRosterGaps, isRosterHidden } from '@/modules/events/lib/calculateRoster';
+import { formatEventDateLine } from '@/modules/events/lib/describeEvent';
 import { formatEventPlace } from '@/modules/events/lib/eventKinds';
-import { formatEventDateLine } from '@/modules/events/lib/formatEventDateLine';
 import { useMarkEventNotificationsRead } from '@/modules/notifications/data/notifications';
 import ConSurvey from '@/modules/surveys/components/ConSurvey/ConSurvey';
 
@@ -419,12 +419,7 @@ const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
 
 	return (
 		<Columns>
-			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
-			>
+			<Column span={{ desktop: 8 }}>
 				<ProgrammeCard
 					eventId={event.id}
 					items={programme}
@@ -433,12 +428,7 @@ const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
 					isEditable
 				/>
 			</Column>
-			<Column
-				span={{
-					default: 12,
-					desktop: 4,
-				}}
-			>
+			<Column span={{ desktop: 4 }}>
 				<EventPublishChecklist
 					kind={event.kind}
 					hasWhenAndWhere={Boolean(event.place)}

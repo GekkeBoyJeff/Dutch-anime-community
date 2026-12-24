@@ -53,3 +53,5 @@ begin
 	end loop;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.add_answer_files(bigint,jsonb) IS 'Adds the files of a new answer: each one the signed-in member uploaded into their own folder of mail-answer-files, with the size the bucket keeps for the upload and the type the file was uploaded with, never a size or type given in the call. It runs with the rights of its caller: only reply_to_message() and send_new_mail() call it, as their owner, and no role may execute it.';

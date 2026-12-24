@@ -22,7 +22,7 @@ import type { ListedConvention } from '@/modules/cons/data/conventions';
 import { conventionsQuery, useCreateConvention } from '@/modules/cons/data/conventions';
 import type { ConventionActivity } from '@/modules/cons/lib/conventionActivities';
 import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS, formatConventionActivities } from '@/modules/cons/lib/conventionActivities';
-import { formatEditionCount } from '@/modules/cons/lib/formatEditionCount';
+import { formatEditionCount } from '@/modules/cons/lib/describeConventionEditions';
 
 // "Alle", or one thing DAC does at a con; a convention with a stand and events counts under both.
 type ConventionFilter = 'all' | ConventionActivity;

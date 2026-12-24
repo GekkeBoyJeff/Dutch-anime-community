@@ -15,8 +15,8 @@ import type { ConEditionStaff, LoadedConEdition } from '@/modules/events/data/co
 import { useAddStaff, useRemoveStaff } from '@/modules/events/data/staff';
 import type { StaffDay } from '@/modules/events/lib/calculateRoster';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
-import { formatBlockCount } from '@/modules/events/lib/formatBlockCount';
-import { formatDayTitle } from '@/modules/events/lib/formatDayTitle';
+import { formatDayTitle } from '@/modules/events/lib/describeConDay';
+import { formatBlockCount } from '@/modules/events/lib/describeRoster';
 
 import AddStaffDialog from './AddStaffDialog/AddStaffDialog';
 

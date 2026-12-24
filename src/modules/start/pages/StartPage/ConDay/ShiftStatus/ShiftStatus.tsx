@@ -7,7 +7,7 @@ import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { useRequestWithdrawal } from '@/modules/events/data/roster';
 import { findLateArrival } from '@/modules/events/lib/calculateRoster';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
-import { findContactName } from '@/modules/events/lib/findContactName';
+import { findContactName } from '@/modules/events/lib/describeRoster';
 
 import ShiftLateDialog from './ShiftLateDialog/ShiftLateDialog';
 

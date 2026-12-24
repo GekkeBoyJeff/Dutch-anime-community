@@ -20,6 +20,8 @@ CREATE POLICY "Members read their own notification preferences" ON public.notifi
   TO authenticated
   USING ((member_id = ( SELECT private.current_member_id() AS current_member_id)));
 
+COMMENT ON TABLE public.notification_preferences IS 'Which kinds of notification a member wants as a push. A member reads, adds and changes only their own, and send-push (the secret key) only reads them.';
+
 ALTER TABLE public.notification_preferences
   ENABLE ROW LEVEL SECURITY;
 

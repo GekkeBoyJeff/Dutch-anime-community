@@ -21,4 +21,6 @@ CREATE FUNCTION public.content_people (
 	where member.id = any (member_ids) and private.access_level('content') <> 'none';
 $function$;
 
+COMMENT ON FUNCTION public.content_people(bigint[]) IS 'The name, the photo and whether they hold the editor role, of the members Inhoud shows (who edited a page, who wrote a post, the web developer), for whoever may open Inhoud. Security definer because access to Inhoud gives no read on those rows: only Leden and Beheer read every member, only Beheer reads every role, and anyone else reads only their own. So Inhoud gets exactly the members it asks for through here.';
+
 GRANT ALL ON FUNCTION public.content_people(bigint[]) TO authenticated;

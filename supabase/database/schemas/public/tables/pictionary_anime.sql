@@ -20,6 +20,8 @@ CREATE POLICY "Who may open Apps reads the Pictionary hints" ON public.pictionar
   TO authenticated
   USING ((( SELECT private.access_level('apps'::public.dashboard_module) AS access_level) <> 'none'::public.access));
 
+COMMENT ON TABLE public.pictionary_anime IS 'The hints of each anime for Anime Pictionary. Whoever may open Apps reads them and whoever may change Apps adds and changes them; there is no delete grant and hints_from is in neither grant, so no row goes and which anime a sequel shares its hints with stays as it was made. mal_id is in the update grant because the game saves with an upsert, and an upsert through the API sets every column it sends, the key included.';
+
 ALTER TABLE public.pictionary_anime
   ENABLE ROW LEVEL SECURITY;
 

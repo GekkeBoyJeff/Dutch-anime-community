@@ -49,7 +49,7 @@ const ConventionAgreementForm = ({ conventionId }: ConventionAgreementFormProps)
 				placeholder="Schrijf wat er is afgesproken, met wie…"
 				aria-label="Wat er is afgesproken"
 				value={text}
-				onChange={(change) => setText(change.target.value)}
+				onValueChange={setText}
 			/>
 		</FieldWithButton>
 	);

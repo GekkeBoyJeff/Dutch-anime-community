@@ -12,8 +12,8 @@ import { useSave } from '@/data/useSave';
 import { getDutchDay } from '@/lib/formatDates';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
 import { loadMoneyPeople } from '@/modules/money/data/moneyPeople';
-import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
-import { GENERAL } from '@/modules/money/lib/getCostGroup';
+import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
+import { GENERAL } from '@/modules/money/lib/describeCost';
 
 // The form, as it is typed.
 export type ClaimDraft = {

@@ -59,10 +59,7 @@ const NumberedList = ({
 					{items.map((item, index) => (
 						<Column
 							key={item.title}
-							span={{
-								default: 12,
-								tablet: 6,
-							}}
+							span={{ tablet: 6 }}
 						>
 							<span className="body is-caption numbered-list-number">{formatItemNumber(index)}</span>
 							<div>

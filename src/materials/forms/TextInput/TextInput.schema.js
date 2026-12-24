@@ -38,5 +38,9 @@ export const textInputSchema = {
 			description: 'A short text in front of the value, such as "€" for an amount.',
 			type: 'string',
 		},
+		onValueChange: {
+			description: 'Called on every change with the new text (\'\' when cleared).',
+			kind: 'function',
+		},
 	},
 };

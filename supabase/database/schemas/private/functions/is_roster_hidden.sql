@@ -13,4 +13,6 @@ CREATE FUNCTION private.is_roster_hidden (
 	);
 $function$;
 
+COMMENT ON FUNCTION private.is_roster_hidden(bigint) IS 'Whether the event team is still dealing out the roster of a con: until the roster is sent, the policies hide roster_entries and late_arrivals from the staff.';
+
 GRANT ALL ON FUNCTION private.is_roster_hidden(bigint) TO authenticated;

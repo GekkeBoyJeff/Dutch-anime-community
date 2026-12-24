@@ -56,19 +56,14 @@ import { usePreviewClick } from './usePreviewClick';
 // too, so nothing jumps when it arrives.
 export const EDITOR_COLUMNS: Record<'left' | 'middle' | 'right', ResponsiveSpan> = {
 	left: {
-		default: 12,
 		tablet: 4,
 		desktop: 3,
 	},
 	middle: {
-		default: 12,
 		tablet: 8,
 		desktop: 6,
 	},
-	right: {
-		default: 12,
-		desktop: 3,
-	},
+	right: { desktop: 3 },
 };
 
 // The line under "Wijzigingen": how many blocks (and the page's own settings) differ from the live page.

@@ -11,7 +11,7 @@ import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { ConventionActivity } from '@/modules/cons/lib/conventionActivities';
 import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS } from '@/modules/cons/lib/conventionActivities';
-import { formatEditionsPerYear } from '@/modules/cons/lib/formatEditionsPerYear';
+import { formatEditionsPerYear } from '@/modules/cons/lib/describeConventionEditions';
 import type { Enums } from '@/types/database.types';
 
 import ConventionMarkField from './ConventionMarkField/ConventionMarkField';
@@ -168,9 +168,9 @@ const ConventionDialog = ({
 					<TextInput
 						value={draft.name}
 						maxLength={100}
-						onChange={(change) => setDraft({
+						onValueChange={(value) => setDraft({
 							...draft,
-							name: change.target.value,
+							name: value,
 						})}
 					/>
 				</div>
@@ -192,9 +192,9 @@ const ConventionDialog = ({
 						value={draft.place}
 						placeholder="Bijv. Keukenhof, Lisse"
 						maxLength={200}
-						onChange={(change) => setDraft({
+						onValueChange={(value) => setDraft({
 							...draft,
-							place: change.target.value,
+							place: value,
 						})}
 					/>
 				</Field>
@@ -217,9 +217,9 @@ const ConventionDialog = ({
 					value={draft.website}
 					placeholder="Mag leeg"
 					maxLength={300}
-					onChange={(change) => setDraft({
+					onValueChange={(value) => setDraft({
 						...draft,
-						website: change.target.value,
+						website: value,
 					})}
 				/>
 			</Field>

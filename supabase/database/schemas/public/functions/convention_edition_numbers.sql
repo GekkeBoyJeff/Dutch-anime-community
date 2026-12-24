@@ -24,4 +24,6 @@ CREATE FUNCTION public.convention_edition_numbers (
 		and (event.status = 'published' or (select private.access_level('events')) = 'edit');
 $function$;
 
+COMMENT ON FUNCTION public.convention_edition_numbers(bigint) IS 'The staff, the scans and the costs of each edition of a convention, as two counts and a sum, for whoever may open Cons and only for editions whose event they may see. Security definer because a member with Cons may not read the staff, the scans or the costs themselves; it never hands out a row or a name.';
+
 GRANT ALL ON FUNCTION public.convention_edition_numbers(bigint) TO authenticated;

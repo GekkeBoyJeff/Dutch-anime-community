@@ -27,7 +27,7 @@ import type { ConventionContact, LoadedConvention } from '@/modules/cons/data/co
 import { conventionQuery, loadConsEditors, useChangeConvention, useRemoveConvention } from '@/modules/cons/data/conventions';
 import { useSaveConventionPractical } from '@/modules/cons/data/practicalParts';
 import { CONVENTION_ACTIVITIES, formatConventionActivities, getConventionActivities } from '@/modules/cons/lib/conventionActivities';
-import { formatEditionsPerYear } from '@/modules/cons/lib/formatEditionsPerYear';
+import { formatEditionsPerYear } from '@/modules/cons/lib/describeConventionEditions';
 import { formatPracticalChange } from '@/modules/cons/lib/formatPracticalChange';
 
 import ConventionContactFacts from './ConventionContactFacts/ConventionContactFacts';

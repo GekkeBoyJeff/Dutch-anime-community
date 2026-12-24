@@ -250,7 +250,7 @@ const AddPackingItemCard = ({
 						maxLength={100}
 						placeholder="Tafelkleed"
 						value={newName}
-						onChange={(change) => setNewName(change.target.value)}
+						onValueChange={setNewName}
 					/>
 				</Field>
 				<Field label="Wie neemt het mee">

@@ -30,8 +30,8 @@ import { loadWhoGoes } from '@/modules/events/data/whoGoes';
 import type { CalendarEvent, CalendarProgrammeItem } from '@/modules/events/lib/buildCalendarFile';
 import { buildEventSignUp } from '@/modules/events/lib/buildEventSignUp';
 import type { EventSignUpFacts } from '@/modules/events/lib/buildEventSignUp';
+import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
-import { formatContribution } from '@/modules/events/lib/formatContribution';
 import { formatProgrammeTime, orderProgramme } from '@/modules/events/lib/orderProgramme';
 import type { Database, Enums, Tables } from '@/types/database.types';
 

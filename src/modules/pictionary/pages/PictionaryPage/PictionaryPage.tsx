@@ -20,13 +20,12 @@ import { pictionaryEventsQuery } from '@/modules/pictionary/data/pictionaryEvent
 import { todayRoundsQuery, useAddTodayRound, useNameTodayRound } from '@/modules/pictionary/data/todayRounds';
 import { useSendPublicScreen } from '@/modules/pictionary/hooks/useSendPublicScreen';
 import { findAnimeHints } from '@/modules/pictionary/lib/findAnimeHints';
-import type { RoundAnswer } from '@/modules/pictionary/lib/formatRoundOutcome';
 import type { PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
 import { getScreenStatus, openPublicScreen } from '@/modules/pictionary/lib/publicScreen';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import { ADD_SECONDS, addSeconds, formatRoundTime, getRoundClock, OWN_IDEA_TITLE } from '@/modules/pictionary/lib/savedRound';
-import type { PictionaryRound, RoundDrawnTime } from '@/modules/pictionary/lib/savedRound';
+import type { PictionaryRound, RoundAnswer, RoundDrawnTime } from '@/modules/pictionary/lib/savedRound';
 
 import AnimeChooser from './AnimeChooser/AnimeChooser';
 import { downloadDrawing } from './downloadDrawing';

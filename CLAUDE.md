@@ -49,6 +49,7 @@ the README and the rule of their topic; Storybook shows what exists, with three 
   | You add | Places |
   | --- | --- |
   | a text, a style, a prop | 0 |
+  | a function of a few lines that two screens use | 0: in the file of its topic in `lib/`; 1 when its topic has none |
   | a small part of one screen | 1: `<Part>.tsx` beside the screen, styled in the screen's stylesheet |
   | a shape in `src/materials` | 5: `.tsx`, `.schema.js`, `.scss`, story, its line in the list of stylesheets |
 

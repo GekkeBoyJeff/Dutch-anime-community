@@ -17,6 +17,8 @@ CREATE INDEX discord_actions_open_idx ON public.discord_actions (created_at)
 
 CREATE INDEX discord_actions_warn_id_idx ON public.discord_actions (warn_id);
 
+COMMENT ON TABLE public.discord_actions IS 'The queue of DMs and bans that Amelia does in Discord, with the secret key: she reads it and marks an action done or failed, and nothing more. Nobody reads or writes it from the browser; only give_warn() and ban_member() add to it.';
+
 ALTER TABLE public.discord_actions
   ENABLE ROW LEVEL SECURITY;
 

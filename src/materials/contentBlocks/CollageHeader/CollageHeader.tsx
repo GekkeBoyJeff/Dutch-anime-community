@@ -122,7 +122,6 @@ const CollageHeader = ({
 				<Columns>
 					<Column
 						span={{
-							default: 12,
 							tablet: 8,
 							desktop: 6,
 						}}

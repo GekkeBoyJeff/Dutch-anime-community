@@ -57,7 +57,7 @@ const SurveyPageHead = ({
 				placeholder="Naam"
 				maxLength={MAX_SURVEY_PAGE_TITLE}
 				value={page.title}
-				onChange={(change) => onItemsChange((current) => renameSurveyPage(current, page.key, change.target.value), `${page.key}:title`)}
+				onValueChange={(value) => onItemsChange((current) => renameSurveyPage(current, page.key, value), `${page.key}:title`)}
 			/>
 		)}
 		{!onItemsChange && (

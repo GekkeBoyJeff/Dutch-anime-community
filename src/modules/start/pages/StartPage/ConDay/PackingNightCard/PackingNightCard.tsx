@@ -8,7 +8,7 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { useArrangeNight } from '@/modules/events/data/packing';
-import { formatNotified } from '@/modules/events/lib/formatNotified';
+import { formatNotified } from '@/modules/events/lib/describeRoster';
 
 export type PackingNightCardProps = {
 	// The con, with its packing list and its staff.

@@ -37,4 +37,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.delete_event(bigint,text) IS 'Deletes an event for the event team, after telling everyone on its list that it does not go ahead. A function because there is no delete grant on events: the telling must come first.';
+
 GRANT ALL ON FUNCTION public.delete_event(bigint, text) TO authenticated;

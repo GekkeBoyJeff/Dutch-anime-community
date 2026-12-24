@@ -18,3 +18,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.log_post_published() IS 'Trigger that writes a step in the audit log when a post is published. Security definer because nobody may insert into audit_log directly; the log triggers are the only way in.';

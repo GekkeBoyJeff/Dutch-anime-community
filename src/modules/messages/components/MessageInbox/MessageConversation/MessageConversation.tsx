@@ -22,13 +22,13 @@ import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Popover from '@/materials/components/Popover/Popover';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
-import type { AddressFieldSection } from '@/materials/dashboard/AddressField/AddressField';
 import FileTiles from '@/materials/dashboard/FileTiles/FileTiles';
 import MessageComposer from '@/modules/messages/components/MessageComposer/MessageComposer';
 import { useOpenAttachment } from '@/modules/messages/data/attachments';
+import type { AddressFieldSection } from '@/modules/messages/data/mail';
 import { useResendAnswer } from '@/modules/messages/data/messages';
 import type { ConversationAnswerState, ConversationForm, ConversationItem, ConversationMember, MessageChange, MessageTarget } from '@/modules/messages/data/messages';
-import { formatMailboxName } from '@/modules/messages/lib/formatMailboxName';
+import { formatMailboxName } from '@/modules/messages/lib/describeMailbox';
 
 import MailHtml from './MailHtml/MailHtml';
 

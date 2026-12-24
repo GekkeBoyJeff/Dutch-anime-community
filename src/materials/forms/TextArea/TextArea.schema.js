@@ -22,5 +22,6 @@ export const textAreaSchema = {
 			...textInputSchema.properties.size,
 			description: 'default (52 high), small (46 high, the dashboard\'s forms) or compact (36 high, a narrow panel full of fields), the same as TextInput. Defaults to default.',
 		},
+		onValueChange: textInputSchema.properties.onValueChange,
 	},
 };

@@ -23,4 +23,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.list_own_mail_closing_members() IS 'The members whose answers get their own closing, for the web developers only: who they are, never their closing, because nobody reads another member''s closing.';
+
 GRANT ALL ON FUNCTION public.list_own_mail_closing_members() TO authenticated;

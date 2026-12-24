@@ -12,13 +12,11 @@ import RoundStamp from '@/modules/pictionary/components/RoundStamp/RoundStamp';
 import TodayDrawings from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
 import type { TodayDrawing } from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-import type { RoundAnswer } from '@/modules/pictionary/lib/formatRoundOutcome';
-import { formatRoundOutcome, getRoundOutcomeTone } from '@/modules/pictionary/lib/formatRoundOutcome';
 import { HINT_KINDS } from '@/modules/pictionary/lib/hintShape';
 import type { PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
 import type { DrawingStroke, PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import type { PictionaryRound } from '@/modules/pictionary/lib/savedRound';
-import { getRoundClock } from '@/modules/pictionary/lib/savedRound';
+import type { PictionaryRound, RoundAnswer } from '@/modules/pictionary/lib/savedRound';
+import { formatRoundOutcome, getRoundClock, getRoundOutcomeTone } from '@/modules/pictionary/lib/savedRound';
 
 export type PictionaryPublicScreenProps = {
 	// What the game says the audience sees now; the wait until it has said anything.

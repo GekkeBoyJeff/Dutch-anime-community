@@ -71,7 +71,7 @@ const DeleteEventDialog = ({
 					<TextArea
 						rows={3}
 						value={message}
-						onChange={(change) => setMessage(change.target.value)}
+						onValueChange={setMessage}
 					/>
 				</Field>
 			)}

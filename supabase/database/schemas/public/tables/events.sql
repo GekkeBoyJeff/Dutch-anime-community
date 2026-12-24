@@ -78,6 +78,10 @@ CREATE POLICY "The site reads published events" ON public.events
   TO anon
   USING ((status = 'published'::public.event_status));
 
+COMMENT ON TABLE public.events IS 'The events of DAC: meetups, cons and online events. A published event is for everyone signed in, and for anon (which the build of the site reads with) without who made it: the host comes through event_hosts(); a concept only for the event team. There is no delete grant, because removing goes through delete_event(), which first tells everyone on its list, and kind and slug are not in the update grant, so they stay as they were made.';
+
+COMMENT ON COLUMN public.events.photo_path IS 'The photo in the public bucket event-photos, under a random name: anyone with its path can open it, so the photo of a concept stays hidden only because its path is in the concept''s row, which RLS keeps from everyone outside the event team. Only the event team uploads, replaces and removes these files.';
+
 ALTER TABLE public.events
   ENABLE ROW LEVEL SECURITY;
 

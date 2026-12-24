@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
-import type { ChangeEvent, KeyboardEvent } from 'react';
+import type { KeyboardEvent } from 'react';
 
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import AnimeRow from '@/modules/pictionary/components/AnimeRow/AnimeRow';
@@ -57,8 +57,8 @@ const AnimePicker = ({
 	};
 
 	// Typing again means looking for another anime, so the one chosen is let go.
-	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-		setQuery(event.target.value);
+	const handleQueryChange = (typed: string) => {
+		setQuery(typed);
 
 		if (value) {
 			onValueChange(null);
@@ -80,7 +80,7 @@ const AnimePicker = ({
 				value={query ?? (value ? getDisplayTitle(value) : '')}
 				placeholder="Zoek een anime"
 				enterKeyHint="done"
-				onChange={handleChange}
+				onValueChange={handleQueryChange}
 				onKeyDown={handleKeyDown}
 			/>
 			{items.length > 0 && (

@@ -7,7 +7,7 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import ProgrammeItemDialog, { EVERY_DAY } from '@/modules/events/components/ProgrammeItemDialog/ProgrammeItemDialog';
 import type { ConEditionDay } from '@/modules/events/data/conEdition';
 import { useMoveProgrammeItem, useRemoveProgrammeItem } from '@/modules/events/data/programme';
-import { formatDayTitle } from '@/modules/events/lib/formatDayTitle';
+import { formatDayTitle } from '@/modules/events/lib/describeConDay';
 import type { Tables } from '@/types/database.types';
 
 export type ProgrammeCardProps = {

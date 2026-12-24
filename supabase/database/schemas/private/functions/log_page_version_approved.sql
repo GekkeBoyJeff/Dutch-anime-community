@@ -20,3 +20,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.log_page_version_approved() IS 'Trigger that writes a step in the audit log when a version of a page goes live. Security definer because nobody may insert into audit_log directly; the log triggers are the only way in.';

@@ -89,12 +89,7 @@ const TextWithContents = ({
 				/>
 
 				<Columns>
-					<Column
-						span={{
-							default: 12,
-							desktop: 3,
-						}}
-					>
+					<Column span={{ desktop: 3 }}>
 						<nav
 							aria-label={contentsLabel}
 							className="text-with-contents-contents"
@@ -113,10 +108,7 @@ const TextWithContents = ({
 					</Column>
 
 					<Column
-						span={{
-							default: 12,
-							desktop: 7,
-						}}
+						span={{ desktop: 7 }}
 						offset={{
 							desktop: 4,
 						}}

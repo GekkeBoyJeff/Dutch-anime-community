@@ -21,4 +21,6 @@ CREATE FUNCTION public.stand_visits (
 	group by event.id;
 $function$;
 
+COMMENT ON FUNCTION public.stand_visits(bigint[]) IS 'The number of stand visits of each con that is over, for someone signed in and only for cons they may see. Security definer because a member reads only their own scans unless they are on the con''s staff or the event team; it hands out only a number per con, never a row or a name.';
+
 GRANT ALL ON FUNCTION public.stand_visits(bigint[]) TO authenticated;

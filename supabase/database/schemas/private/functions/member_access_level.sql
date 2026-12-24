@@ -27,3 +27,5 @@ CREATE FUNCTION private.member_access_level (
 		else 'none'
 	end::public.access;
 $function$;
+
+COMMENT ON FUNCTION private.member_access_level(bigint,public.dashboard_module) IS 'The access any member has to one module: for Berichten the rule of may_open_messages(), for every other module the highest cell of their rank and their internal roles. Security definer so it reads the rank and roles of any member, past the policies that show a member only their own rows. Only other functions call it, as their owner, so no role may execute it.';

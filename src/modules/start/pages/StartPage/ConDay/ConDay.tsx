@@ -8,17 +8,16 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import ConPracticalRow from '@/modules/events/components/ConPracticalRow/ConPracticalRow';
+import DayCalendar from '@/modules/events/components/DayCalendar/DayCalendar';
 import ProgrammeItemDialog from '@/modules/events/components/ProgrammeItemDialog/ProgrammeItemDialog';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildRosterCalendar } from '@/modules/events/lib/buildRosterCalendar';
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
-import { findNextOwnShift, isRosterHidden } from '@/modules/events/lib/calculateRoster';
-import { findContactName } from '@/modules/events/lib/findContactName';
+import { findNextOwnShift, isOwnDayDone, isRosterHidden } from '@/modules/events/lib/calculateRoster';
+import { findContactName } from '@/modules/events/lib/describeRoster';
 import { findConTasks } from '@/modules/events/lib/findConTasks';
-import { isOwnDayDone } from '@/modules/events/lib/isOwnDayDone';
 import type { Tables } from '@/types/database.types';
 
 import DoneShiftCard from './DoneShiftCard/DoneShiftCard';
@@ -200,10 +199,7 @@ const ConDay = ({
 	return (
 		<Columns className="con-day">
 			{ownAsks.map(({ ask, block, day }) => (
-				<Column
-					key={ask.id}
-					span={12}
-				>
+				<Column key={ask.id}>
 					<ShiftAskCard
 						edition={edition}
 						ask={ask}
@@ -214,7 +210,7 @@ const ConDay = ({
 			))}
 
 			{isDone && (
-				<Column span={12}>
+				<Column>
 					<DoneShiftCard
 						edition={edition}
 						today={today}
@@ -224,7 +220,7 @@ const ConDay = ({
 			)}
 
 			{nextShift && (isDone || nextShift.day.id === today.id) && (
-				<Column span={12}>
+				<Column>
 					<ShiftCard
 						edition={edition}
 						shift={nextShift}
@@ -243,7 +239,7 @@ const ConDay = ({
 			)}
 
 			{canEditEvents && (
-				<Column span={12}>
+				<Column>
 					<Card title="Te regelen vandaag">
 						{tasks.length === 0 && <p className="body is-small">Niets te regelen. Alles staat klaar.</p>}
 						{tasks.length > 0 && (
@@ -262,7 +258,7 @@ const ConDay = ({
 			)}
 
 			{canArrangeNight && (isClosed || isNightOpen) && (
-				<Column span={12}>
+				<Column>
 					<PackingNightCard
 						edition={edition}
 						day={today}
@@ -272,13 +268,13 @@ const ConDay = ({
 			)}
 
 			{!hasRoster && (
-				<Column span={12}>
+				<Column>
 					<Alert {...buildRosterNotice(edition, findContactName(edition))} />
 				</Column>
 			)}
 
 			{hasRoster && (canEditEvents || !isDone || shownDay !== today) && (
-				<Column span={12}>
+				<Column>
 					<DayCard
 						edition={edition}
 						day={shownDay}

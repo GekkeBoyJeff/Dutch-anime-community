@@ -112,7 +112,6 @@ const PracticalPartFields = ({
 			<Columns>
 				<Column
 					span={{
-						default: 12,
 						tablet: 4,
 						desktop: 3,
 					}}
@@ -136,9 +135,9 @@ const PracticalPartFields = ({
 										value={part.title}
 										maxLength={60}
 										placeholder="Bijv. Parkeren en ov"
-										onChange={(change) => onChange({
+										onValueChange={(value) => onChange({
 											...part,
-											title: change.target.value,
+											title: value,
 										})}
 									/>
 								</Field>
@@ -204,7 +203,6 @@ const PracticalPartFields = ({
 				</Column>
 				<Column
 					span={{
-						default: 12,
 						tablet: 8,
 						desktop: 9,
 					}}
@@ -243,9 +241,9 @@ const PracticalPartFields = ({
 										aria-label={`Regel ${place + 1}: label`}
 										value={fact.label}
 										placeholder="Label, mag leeg"
-										onChange={(change) => changeLine(place, {
+										onValueChange={(value) => changeLine(place, {
 											...fact,
-											label: change.target.value,
+											label: value,
 										})}
 									/>
 									<TextArea
@@ -255,9 +253,9 @@ const PracticalPartFields = ({
 										aria-label={`Regel ${place + 1}: wat er staat`}
 										value={fact.value}
 										placeholder="Bijv. P1, parkeerkaart nodig"
-										onChange={(change) => changeLine(place, {
+										onValueChange={(value) => changeLine(place, {
 											...fact,
-											value: change.target.value.replace(/\n/g, ' '),
+											value: value.replace(/\n/g, ' '),
 										})}
 									/>
 									<Button

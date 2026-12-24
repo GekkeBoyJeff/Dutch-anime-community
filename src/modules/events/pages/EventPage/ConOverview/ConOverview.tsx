@@ -115,12 +115,7 @@ const ConOverview = ({
 
 	return (
 		<Columns className="con-overview">
-			<Column
-				span={{
-					default: 12,
-					desktop: 7,
-				}}
-			>
+			<Column span={{ desktop: 7 }}>
 				<Card
 					variant="outline"
 					title="In één oogopslag"
@@ -144,12 +139,7 @@ const ConOverview = ({
 				</Card>
 			</Column>
 
-			<Column
-				span={{
-					default: 12,
-					desktop: 5,
-				}}
-			>
+			<Column span={{ desktop: 5 }}>
 				<Stack>
 					{event.status === 'concept' && (
 						<EventPublishChecklist
@@ -176,10 +166,7 @@ const ConOverview = ({
 			</Column>
 
 			<Column
-				span={{
-					default: 12,
-					desktop: 7,
-				}}
+				span={{ desktop: 7 }}
 				className="is-first"
 			>
 				<Card
@@ -201,12 +188,7 @@ const ConOverview = ({
 				</Card>
 			</Column>
 
-			<Column
-				span={{
-					default: 12,
-					desktop: 5,
-				}}
-			>
+			<Column span={{ desktop: 5 }}>
 				<Card
 					variant="outline"
 					title={`Staff · ${staff.length}`}

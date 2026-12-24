@@ -39,4 +39,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.remove_member_note(bigint) IS 'Removes a note, for Leden with edit access. A head yakuza, the oyabun or a web developer deletes a note for good, except a note about themselves, which is only archived so nobody erases what was written about them; anyone else archives only a note they wrote, and cannot reach an archived one. Security definer because the browser has no update or delete grant on member_notes.';
+
 GRANT ALL ON FUNCTION public.remove_member_note(bigint) TO authenticated;

@@ -29,4 +29,6 @@ CREATE FUNCTION public.save_member_file (
 	select count(*)::integer from saved;
 $function$;
 
+COMMENT ON FUNCTION public.save_member_file(jsonb) IS 'For amelia-webhook alone (service_role): the people in the Discord server, matched on their Discord ID. It adds who is new and updates only the Discord fields of who is known; the rank, the member''s own profile fields and the wiped name of a deleted account stay. A function, so service_role needs no insert or update grant on the Discord ID itself, as an upsert through the Data API would.';
+
 GRANT ALL ON FUNCTION public.save_member_file(jsonb) TO service_role;

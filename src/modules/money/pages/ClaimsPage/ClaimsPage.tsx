@@ -30,8 +30,8 @@ import type { ClaimRejection } from '@/modules/money/components/RejectClaimDialo
 import type { MoneyClaim } from '@/modules/money/data/claims';
 import { claimsQuery, loadReceiptUrl, useApproveClaim, usePayClaims, useRejectClaim } from '@/modules/money/data/claims';
 import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
-import type { ClaimStatus } from '@/modules/money/lib/claimStatuses';
-import { maskIban } from '@/modules/money/lib/maskIban';
+import type { ClaimStatus } from '@/modules/money/lib/describeClaim';
+import { maskIban } from '@/modules/money/lib/describeClaim';
 
 import ClaimPanel from './ClaimPanel';
 import ClaimsPrint from './ClaimsPrint/ClaimsPrint';
@@ -391,12 +391,7 @@ const ClaimsPage = () => {
 
 						{tab === 'open' && inTab.length > 0 && (
 							<Columns>
-								<Column
-									span={{
-										default: 12,
-										desktop: 7,
-									}}
-								>
+								<Column span={{ desktop: 7 }}>
 									<OpenClaimList
 										items={inTab}
 										people={people}
@@ -405,12 +400,7 @@ const ClaimsPage = () => {
 									/>
 								</Column>
 								{selected && !(isBelowDesktop && claimToReject) && (
-									<Column
-										span={{
-											default: 12,
-											desktop: 5,
-										}}
-									>
+									<Column span={{ desktop: 5 }}>
 										<ClaimPanel
 											claim={selected}
 											people={people}

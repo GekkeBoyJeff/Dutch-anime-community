@@ -24,4 +24,6 @@ CREATE FUNCTION public.roster_phase (
 	where edition.event_id = target_event;
 $function$;
 
+COMMENT ON FUNCTION public.roster_phase(bigint) IS 'The phase of a con''s roster, which decides what the staff may change in it and when the event team may remind them; the dashboard asks it too, so the screen agrees with what those functions allow. Security invoker: it reads the con''s days and settings, which every signed-in member who sees the event may read.';
+
 GRANT ALL ON FUNCTION public.roster_phase(bigint) TO authenticated;

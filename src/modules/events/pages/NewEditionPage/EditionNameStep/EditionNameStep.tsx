@@ -158,10 +158,7 @@ const EditionNameStep = ({
 	return (
 		<Columns className="edition-name-step">
 			<Column
-				span={{
-					default: 12,
-					desktop: 7,
-				}}
+				span={{ desktop: 7 }}
 				className="edition-name-step-fields"
 			>
 				<Field
@@ -172,7 +169,7 @@ const EditionNameStep = ({
 						required
 						maxLength={100}
 						value={draft.name}
-						onChange={(change) => changeDraft({ name: change.target.value })}
+						onValueChange={(value) => changeDraft({ name: value })}
 					/>
 				</Field>
 				{!start.convention && (
@@ -184,7 +181,7 @@ const EditionNameStep = ({
 							icon="map-pin"
 							maxLength={200}
 							value={draft.place}
-							onChange={(change) => changeDraft({ place: change.target.value })}
+							onValueChange={(value) => changeDraft({ place: value })}
 						/>
 					</Field>
 				)}
@@ -195,10 +192,7 @@ const EditionNameStep = ({
 				/>
 			</Column>
 			<Column
-				span={{
-					default: 12,
-					desktop: 5,
-				}}
+				span={{ desktop: 5 }}
 				className="edition-name-step-preview"
 			>
 				<div>

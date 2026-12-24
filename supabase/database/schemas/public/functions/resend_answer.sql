@@ -29,4 +29,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.resend_answer(bigint) IS 'Sends an answer the mail server refused again, for who may use its mailbox and, for an answer to a form, also for who may use the forms. A function and not a policy, because the browser may not change an answer: on mail it may only change whether incoming mail is read, and this function clears only the refusal, so mail-sync sends the answer again.';
+
 GRANT ALL ON FUNCTION public.resend_answer(bigint) TO authenticated;

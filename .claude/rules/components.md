@@ -80,8 +80,7 @@ developers › Movement".
 
 ## Stories
 
-- A shape in `src/materials` has a story. `ConnectedEvent` has none: it loads, and `EventDetail`, which it draws, has
-  one.
+- A shape in `src/materials` has a story.
 - A part of a subject has a story when it gets everything as props, also when it saves, or loads only after a click or
   while you type. A part that loads as soon as it is drawn, itself or through a part it draws, has none. `MailHtml` loads
   and keeps its story: that story guards that a script in a received mail does not run.

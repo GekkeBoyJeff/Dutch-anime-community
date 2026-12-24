@@ -2,7 +2,6 @@
 
 // 'use client' makes this component also run in the browser: it handles clicks and typing.
 import { useState } from 'react';
-import type { ChangeEvent } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { formatPrice } from '@/lib/formatEuros';
@@ -78,11 +77,11 @@ const AmountPicker = ({
 
 	// Typing that cannot become an amount (letters, a second comma, a third decimal) is left out: the field keeps what it
 	// had.
-	const handleAmountChange = (event: ChangeEvent<HTMLInputElement>) => {
-		if (TYPED_AMOUNT_PATTERN.test(event.target.value)) {
+	const handleAmountChange = (typed: string) => {
+		if (TYPED_AMOUNT_PATTERN.test(typed)) {
 			onValueChange({
 				option: 'own',
-				ownAmount: event.target.value,
+				ownAmount: typed,
 			});
 		}
 	};
@@ -125,7 +124,7 @@ const AmountPicker = ({
 						maxLength={MAX_AMOUNT_LENGTH}
 						placeholder="20"
 						aria-label="Eigen bedrag in euro"
-						onChange={handleAmountChange}
+						onValueChange={handleAmountChange}
 					/>
 					<span
 						aria-live="polite"

@@ -98,12 +98,7 @@ const StatusTable = ({
 							key={role.team}
 							className="status-table-row"
 						>
-							<Column
-								span={{
-									default: 12,
-									desktop: 4,
-								}}
-							>
+							<Column span={{ desktop: 4 }}>
 								<Title
 									value={role.team}
 									size={3}
@@ -114,12 +109,7 @@ const StatusTable = ({
 								)}
 							</Column>
 
-							<Column
-								span={{
-									default: 12,
-									desktop: 5,
-								}}
-							>
+							<Column span={{ desktop: 5 }}>
 								<Content
 									value={role.task}
 									size="standard"
@@ -127,10 +117,7 @@ const StatusTable = ({
 							</Column>
 
 							<Column
-								span={{
-									default: 12,
-									desktop: 3,
-								}}
+								span={{ desktop: 3 }}
 								className="status-table-status"
 							>
 								<Tag

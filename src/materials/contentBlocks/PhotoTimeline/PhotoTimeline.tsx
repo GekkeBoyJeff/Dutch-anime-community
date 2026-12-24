@@ -77,19 +77,13 @@ const PhotoTimeline = ({
 							/>
 							<Columns>
 								<Column
-									span={{
-										default: 12,
-										tablet: 6,
-									}}
+									span={{ tablet: 6 }}
 									className="photo-timeline-when"
 								>
 									<p className="photo-timeline-year">{moment.year}</p>
 								</Column>
 								<Column
-									span={{
-										default: 12,
-										tablet: 6,
-									}}
+									span={{ tablet: 6 }}
 									className="photo-timeline-what"
 								>
 									<span className="photo-timeline-print">

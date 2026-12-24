@@ -30,6 +30,8 @@ CREATE POLICY "Members read their own notifications" ON public.notifications
   TO authenticated
   USING ((member_id = ( SELECT private.current_member_id() AS current_member_id)));
 
+COMMENT ON TABLE public.notifications IS 'Messages for one member, under the bell. Only functions and triggers of this database write them, as their owner: there is no insert grant. A member reads only their own and only marks one read (the column grant on read_at), and send-push (the secret key) only reads what it pushes.';
+
 ALTER TABLE public.notifications
   ENABLE ROW LEVEL SECURITY;
 

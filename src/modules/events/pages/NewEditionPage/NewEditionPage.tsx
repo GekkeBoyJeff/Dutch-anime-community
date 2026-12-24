@@ -27,8 +27,7 @@ import ConventionPicker from '@/modules/cons/components/ConventionPicker/Convent
 import type { ConDayDraft, ConDraft, EditionDraft, NewEditionStart, SavedEdition } from '@/modules/events/data/editionDraft';
 import { EMPTY_CON_DRAFT, newEditionQuery, useSaveEdition } from '@/modules/events/data/editionDraft';
 import { EMPTY_EVENT_DRAFT } from '@/modules/events/data/eventDraft';
-import { formatChangeNotice } from '@/modules/events/lib/formatChangeNotice';
-import { getChangeEventHeader } from '@/modules/events/lib/getChangeEventHeader';
+import { formatChangeNotice, getChangeEventHeader } from '@/modules/events/lib/describeEventForm';
 import type { Enums } from '@/types/database.types';
 
 import type { MissingPart } from './describeEdition';
@@ -660,10 +659,7 @@ const NewEditionPage = () => {
 				{() => (
 					<Columns className="new-edition-layout">
 						<Column
-							span={{
-								default: 12,
-								desktop: 3,
-							}}
+							span={{ desktop: 3 }}
 							className="new-edition-side"
 						>
 							<StepList
@@ -675,10 +671,7 @@ const NewEditionPage = () => {
 							/>
 						</Column>
 						<Column
-							span={{
-								default: 12,
-								desktop: 9,
-							}}
+							span={{ desktop: 9 }}
 							className="new-edition-step-content"
 						>
 							<StepHead

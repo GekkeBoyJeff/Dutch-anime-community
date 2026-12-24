@@ -14,3 +14,5 @@ begin
 		using errcode = 'insufficient_privilege';
 end;
 $function$;
+
+COMMENT ON FUNCTION private.refuse_audit_log_change() IS 'Trigger that keeps the audit log append-only, also for the database owner: every update and truncate is refused, and a delete only passes for a step older than two years, which the nightly clean-up removes. No role has a delete grant on audit_log, so only the owner can delete at all and the age is the only check needed.';

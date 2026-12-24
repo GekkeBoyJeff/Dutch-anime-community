@@ -38,9 +38,8 @@ import type { EventDraft } from '@/modules/events/data/eventDraft';
 import { EMPTY_EVENT_DRAFT, eventDraftQuery, useSaveEventDraft } from '@/modules/events/data/eventDraft';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { countEventList, toEventToDelete, useDeleteEvent } from '@/modules/events/data/events';
+import { formatChangeNotice, getChangeEventHeader } from '@/modules/events/lib/describeEventForm';
 import { EVENT_KIND_ICONS, EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
-import { formatChangeNotice } from '@/modules/events/lib/formatChangeNotice';
-import { getChangeEventHeader } from '@/modules/events/lib/getChangeEventHeader';
 import type { Enums } from '@/types/database.types';
 
 import EventPhotoField from './EventPhotoField/EventPhotoField';
@@ -92,10 +91,7 @@ const CONTRIBUTIONS = [
 ];
 
 // "Wat en hoe" and "Bedrag" stand side by side from a tablet up: each has a sentence under it, too long for half a phone.
-const CONTRIBUTION_SPAN = {
-	default: 12,
-	tablet: 6,
-} as const;
+const CONTRIBUTION_SPAN = { tablet: 6 } as const;
 
 const REPEATS = [
 	{
@@ -276,7 +272,7 @@ const EventAboutSection = ({
 				required
 				maxLength={100}
 				value={draft.name}
-				onChange={(change) => onChange({ name: change.target.value })}
+				onValueChange={(value) => onChange({ name: value })}
 			/>
 		</Field>
 		<EventDescriptionFields
@@ -302,7 +298,7 @@ const EventWhenWhereSection = ({
 				type="date"
 				required
 				value={draft.date}
-				onChange={(change) => onChange({ date: change.target.value })}
+				onValueChange={(value) => onChange({ date: value })}
 			/>
 		</Field>
 		<FieldRow>
@@ -312,7 +308,7 @@ const EventWhenWhereSection = ({
 					icon="clock"
 					required
 					value={draft.startTime}
-					onChange={(change) => onChange({ startTime: change.target.value })}
+					onValueChange={(value) => onChange({ startTime: value })}
 				/>
 			</Field>
 			<Field label="Tot">
@@ -320,7 +316,7 @@ const EventWhenWhereSection = ({
 					type="time"
 					icon="clock"
 					value={draft.endTime}
-					onChange={(change) => onChange({ endTime: change.target.value })}
+					onValueChange={(value) => onChange({ endTime: value })}
 				/>
 			</Field>
 		</FieldRow>
@@ -332,7 +328,7 @@ const EventWhenWhereSection = ({
 				icon="map-pin"
 				maxLength={200}
 				value={draft.place}
-				onChange={(change) => onChange({ place: change.target.value })}
+				onValueChange={(value) => onChange({ place: value })}
 			/>
 		</Field>
 		{draft.kind !== 'online' && (
@@ -415,7 +411,7 @@ const EventSignUpSection = ({
 								maxLength={200}
 								placeholder="aan de deur"
 								value={draft.contribution}
-								onChange={(change) => onChange({ contribution: change.target.value })}
+								onValueChange={(value) => onChange({ contribution: value })}
 							/>
 						</Field>
 					</Column>
@@ -698,10 +694,7 @@ const PlanEventPage = () => {
 
 						<Columns>
 							<Column
-								span={{
-									default: 12,
-									desktop: 7,
-								}}
+								span={{ desktop: 7 }}
 								className="plan-event-form"
 							>
 								<PlanEventForm
@@ -713,10 +706,7 @@ const PlanEventPage = () => {
 							</Column>
 
 							<Column
-								span={{
-									default: 12,
-									desktop: 5,
-								}}
+								span={{ desktop: 5 }}
 								className="plan-event-preview"
 							>
 								<EventPreview
