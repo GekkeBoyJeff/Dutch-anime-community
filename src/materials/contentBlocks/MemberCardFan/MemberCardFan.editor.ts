@@ -2,7 +2,8 @@
 // the props a new block starts with, and the fields an editor may change. It sits beside the block, so its props and
 // its fields change together.
 
-import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
+import { createActionsField } from '@/materials/basics/Actions/Actions.editor';
+import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
 import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const memberCardFanEditor: BlockEditor = {
@@ -58,25 +59,7 @@ export const memberCardFanEditor: BlockEditor = {
 		{
 			title: 'Kop',
 			fields: [
-				{
-					kind: 'text',
-					path: 'label',
-					label: 'Woord boven de titel',
-					max: 30,
-					hint: 'Meestal het woord uit het menu.',
-				},
-				{
-					kind: 'text',
-					path: 'title',
-					label: 'Titel',
-					max: 60,
-				},
-				{
-					kind: 'textarea',
-					path: 'intro',
-					label: 'Intro',
-					max: 200,
-				},
+				...createHeadingWordFields(''),
 				{
 					kind: 'textarea',
 					path: 'note',
@@ -88,28 +71,7 @@ export const memberCardFanEditor: BlockEditor = {
 		},
 		{
 			title: 'Knoppen',
-			fields: [
-				{
-					kind: 'list',
-					path: 'actions',
-					label: 'Knoppen',
-					noun: ['knop', 'knoppen'],
-					fields: [
-						{
-							kind: 'text',
-							path: 'value',
-							label: 'Tekst',
-							max: 30,
-						},
-						{
-							kind: 'address',
-							path: 'url',
-							label: 'Naar',
-						},
-						...createButtonLookFields('primary'),
-					],
-				},
-			],
+			fields: [createActionsField('primary')],
 		},
 		{
 			title: 'Voorbeeldkaarten',

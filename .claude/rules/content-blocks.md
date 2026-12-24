@@ -27,7 +27,9 @@ A block is a whole section of a page that editors fill in. A page is stored as a
 8. A frame for a picture checks `media?.src`: the description stays when the photo goes.
 9. Numbers that change all the time (who goes) are laid over the built block in the browser, as `ConnectedEvent` does.
 
-The kinds of field are documented in `blockEditor.ts`. Shared fields: `HEADING_FIELDS`, `ANCHOR_SECTION`.
+The kinds of field are documented in `blockEditor.ts`. Use the shared fields instead of writing them out: `HEADING_FIELDS` and
+`createHeadingWordFields` (`SectionHead.editor.ts`), `createActionsField` and, for a list of buttons that differs,
+`createButtonLookFields` (`Actions.editor.ts`), `createPhotoFields` (`Media.editor.ts`) and `ANCHOR_SECTION` (`Section.editor.ts`).
 
 ## Changing what is stored
 

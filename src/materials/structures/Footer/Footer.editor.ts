@@ -2,7 +2,7 @@
 // of its own. It is a part of the page around its blocks, so it is never in "Blok toevoegen" and has no colour of its
 // own.
 
-import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
+import { createActionsField } from '@/materials/basics/Actions/Actions.editor';
 import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const footerEditor: BlockEditor = {
@@ -34,28 +34,7 @@ export const footerEditor: BlockEditor = {
 		},
 		{
 			title: 'Knoppen',
-			fields: [
-				{
-					kind: 'list',
-					path: 'actions',
-					label: 'Knoppen',
-					noun: ['knop', 'knoppen'],
-					fields: [
-						{
-							kind: 'text',
-							path: 'value',
-							label: 'Tekst',
-							max: 30,
-						},
-						{
-							kind: 'address',
-							path: 'url',
-							label: 'Naar',
-						},
-						...createButtonLookFields('primary'),
-					],
-				},
-			],
+			fields: [createActionsField('primary')],
 		},
 		{
 			title: 'Sociale media',
