@@ -2,8 +2,8 @@ import { buildPhoneUrl } from '@/lib/buildPhoneUrl';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
-import ConventionContactFacts from '@/modules/cons/components/ConventionContactFacts/ConventionContactFacts';
 import type { ConventionContact } from '@/modules/cons/data/conventions';
+import ConventionContactFacts from '@/modules/cons/pages/ConventionPage/ConventionContactFacts/ConventionContactFacts';
 
 export type ConventionContactSheetProps = {
 	// The person at the con, as the convention's page loaded them.

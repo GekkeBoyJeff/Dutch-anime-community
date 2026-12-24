@@ -19,8 +19,6 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import ConventionAgreements from '@/modules/cons/components/ConventionAgreements/ConventionAgreements';
-import ConventionContactDialog from '@/modules/cons/components/ConventionContactDialog/ConventionContactDialog';
 import type { ConsEditor } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import type { ConventionContactDraft } from '@/modules/cons/data/contacts';
 import {
@@ -32,6 +30,9 @@ import {
 } from '@/modules/cons/data/contacts';
 import type { ConventionContact, ConventionMember, LoadedConvention } from '@/modules/cons/data/conventions';
 import { loadConsEditors } from '@/modules/cons/data/conventions';
+import ConventionAgreements from '@/modules/cons/pages/ConventionPage/ConventionAgreements/ConventionAgreements';
+
+import ConventionContactDialog from './ConventionContactDialog/ConventionContactDialog';
 
 export type ConventionContactsProps = {
 	// The convention with the people around it and what was agreed, as its page loaded it.

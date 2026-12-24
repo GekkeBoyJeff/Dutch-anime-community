@@ -23,12 +23,12 @@ import type { Fact } from '@/materials/components/FactList/FactList';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import FileList from '@/materials/dashboard/FileList/FileList';
-import ConventionAgreements from '@/modules/cons/components/ConventionAgreements/ConventionAgreements';
-import { buildContactKeeperItem } from '@/modules/cons/components/ConventionContacts/ConventionContacts';
-import { buildConventionDocumentItem } from '@/modules/cons/components/ConventionDocuments/ConventionDocuments';
 import type { ConventionContact, ConventionEdition, LoadedConvention } from '@/modules/cons/data/conventions';
 import { formatConventionActivities, getConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionsPerYear } from '@/modules/cons/lib/formatEditionsPerYear';
+import ConventionAgreements from '@/modules/cons/pages/ConventionPage/ConventionAgreements/ConventionAgreements';
+import { buildContactKeeperItem } from '@/modules/cons/pages/ConventionPage/ConventionContacts/ConventionContacts';
+import { buildConventionDocumentItem } from '@/modules/cons/pages/ConventionPage/ConventionDocuments/ConventionDocuments';
 
 export type ConventionOverviewProps = {
 	// The convention with its editions, the people around it and what was agreed, as its page loaded it.

@@ -12,11 +12,12 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableColumn, DataTableItem, DataTableSort } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import LinkConEditionsDialog from '@/modules/cons/components/LinkConEditionsDialog/LinkConEditionsDialog';
 import type { ConventionEdition, LoadedConvention } from '@/modules/cons/data/conventions';
 import type { EditionNumbers, UnlinkedConEdition } from '@/modules/cons/data/editions';
 import { loadUnlinkedConEditions, useLinkConEditions } from '@/modules/cons/data/editions';
 import { formatEditionCount } from '@/modules/cons/lib/formatEditionCount';
+
+import LinkConEditionsDialog from './LinkConEditionsDialog/LinkConEditionsDialog';
 
 export type ConventionEditionsProps = {
 	// The convention with its editions and what the system counts of each, as its page loaded it.
