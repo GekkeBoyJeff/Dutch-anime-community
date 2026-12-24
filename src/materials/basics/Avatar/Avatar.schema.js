@@ -19,9 +19,5 @@ export const avatarSchema = {
 			description: 'The diameter in pixels. Defaults to 40.\n\nThe diameters an avatar comes in, in pixels: 24 in a dashboard row or table, 32 in a row of faces or a person chip, 40 in a list item or the user chip, 48 beside a name (who wrote a post), 64 on a profile.',
 			enum: [24, 32, 40, 48, 64],
 		},
-		className: {
-			description: 'Extra class names on the root element, for the consumer\'s own styling.',
-			type: 'string',
-		},
 	},
 };

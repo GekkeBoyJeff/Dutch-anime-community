@@ -65,9 +65,13 @@ export const drawConventionPicture = async ({ shortName, colour, logoUrl }: Conv
 		context.drawImage(logo, (WIDTH - width) / 2, (HEIGHT - height) / 2, width, height);
 	} else {
 		context.fillStyle = tokens.getPropertyValue('--color-on-dark').trim();
-		context.font = `600 ${LETTER_SIZE}px ${tokens.getPropertyValue('--font-default')}, system-ui, sans-serif`;
-		// The browser only loads a font once something uses it, and a canvas draws in another one until then.
-		await document.fonts.load(context.font, shortName);
+		const fonts = tokens.getPropertyValue('--font-default');
+		context.font = `600 ${LETTER_SIZE}px ${fonts}, system-ui, sans-serif`;
+		// The browser only loads a font once something uses it, and a canvas draws in another one until then. Only the
+		// typeface is waited for, as next/font makes the fallback after it from Arial, which not every computer has; a
+		// font that does not load leaves the letters in another font instead of keeping the steps closed.
+		const [typeface] = fonts.split(',');
+		await document.fonts.load(`600 ${LETTER_SIZE}px ${typeface}`, shortName).catch(() => undefined);
 		context.textAlign = 'center';
 		context.textBaseline = 'middle';
 		context.fillText(shortName, WIDTH / 2, HEIGHT / 2, LETTERS_WIDTH);

@@ -1,4 +1,3 @@
-import { classNames } from '@/lib/classNames';
 import Media from '@/materials/basics/Media/Media';
 
 // The face of a member without a photo of their own: Amelia. The member card shows her too.
@@ -18,8 +17,6 @@ export type AvatarProps = {
 	alt?: string;
 	// The diameter in pixels. Defaults to 40.
 	size?: AvatarSize;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
 // The first letter of each word that starts with a capital, at most two: 'Lotte van Dijk' gives "LD". A name without
@@ -57,12 +54,11 @@ const Avatar = ({
 	name,
 	alt = '',
 	size = 40,
-	className,
 }: AvatarProps) => {
 	// Without a photo, a name gives its letters and no name gives Amelia. The letters are hidden from screen readers: the
 	// name they come from stands beside the avatar.
 	return (
-		<span className={classNames('avatar', `is-${size}`, className)}>
+		<span className={`avatar is-${size}`}>
 			{!src && name ? (
 				<span
 					className="avatar-letters"

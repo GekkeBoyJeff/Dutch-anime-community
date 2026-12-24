@@ -7,7 +7,6 @@ import { useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { capitalize, uncapitalize } from '@/lib/capitalize';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
@@ -139,9 +138,9 @@ const toCsvResponses = ({ asked, parent }: QuestionAnswers, answers: SurveyOpenA
  */
 const SurveyAnswersPage = () => {
 	const searchParams = useSearchParams();
-	const { modules } = useDashboard();
+	const { access } = useDashboard();
 	// Only edit access to "Inhoud" exports: the header shows "Exporteren", and the last card says what it makes.
-	const canExport = hasEditAccess(modules, 'content');
+	const canExport = access.content === 'edit';
 	const surveyId = Number(searchParams.get('id'));
 	const questionKey = searchParams.get('vraag') ?? '';
 	const filters = readSurveyFilters(searchParams);

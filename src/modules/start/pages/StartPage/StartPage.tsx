@@ -6,7 +6,7 @@ import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { DashboardModule } from '@/lib/dashboardModules';
-import { filterModulesByKeys, getModuleAccess, hasEditAccess, isClosedToViewer } from '@/lib/dashboardModules';
+import { filterModulesByKeys, isClosedToViewer } from '@/lib/dashboardModules';
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { countDaysBetween, formatDate, formatDateTitle } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
@@ -411,7 +411,7 @@ const OwnStart = ({
  */
 const StartPage = () => {
 	const dashboard = useDashboard();
-	const { modules, own } = dashboard;
+	const { access, own } = dashboard;
 	// On a phone Start greets with "Hoi" and keeps its words short. The dashboard draws a page only in the browser, once
 	// it knows who is signed in, so the width is known at the first render.
 	const isPhone = useMediaQuery(PHONE_QUERY);
@@ -419,13 +419,13 @@ const StartPage = () => {
 	// the yakuza's version; "Berichten › Formulieren", which only the Oyabun opens, the Oyabun's. That is the page, not
 	// the module: whoever may hold a mailbox, and every web developer, opens "Berichten" without "Formulieren". The
 	// database still decides what each part may read.
-	const canOpenMembers = getModuleAccess(modules, 'members') !== 'none';
+	const canOpenMembers = access.members !== 'none';
 	const leadersAccess: LeadersAccess | undefined = canOpenMembers
 		? {
 			canOpenMembers,
-			canOpenMoney: getModuleAccess(modules, 'money') !== 'none',
+			canOpenMoney: access.money !== 'none',
 			canOpenMessages: !isClosedToViewer(dashboard, FORMS_URL),
-			canOpenContent: getModuleAccess(modules, 'content') !== 'none',
+			canOpenContent: access.content !== 'none',
 		}
 		: undefined;
 	const frame = useStartFrame(own, leadersAccess);
@@ -436,7 +436,7 @@ const StartPage = () => {
 	const stepsLeft = ownCard.data ? getStepsLeft(isInTeam, ownCard.data.answeredSteps) : [];
 	const now = new Date();
 	// Whoever may change "Evenementen" plans events, so sees the drafts and the numbers.
-	const canEditEvents = hasEditAccess(modules, 'events');
+	const canEditEvents = access.events === 'edit';
 	const upcoming = frame.data && findFirstShift(frame.data.editions, now);
 	const isYakuza = leadersAccess !== undefined && !leadersAccess.canOpenMessages;
 	const viewer: StartViewer = {

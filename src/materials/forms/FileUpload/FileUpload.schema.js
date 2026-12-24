@@ -40,9 +40,5 @@ export const fileUploadSchema = {
 			description: 'How the drop area looks (see FileUploadVariant). Defaults to area.\n\nHow the drop area looks: area, a filled block with the icon, the label and the hint in the middle and the button under them (a photo or a receipt to pick); bar, one slim line inside a dashed edge, left-aligned, that reads as one sentence: the label in bold, "of" and the button as an underlined link, then the hint (above a list of files).',
 			enum: ['area', 'bar'],
 		},
-		className: {
-			description: 'Extra classes on the root element.',
-			type: 'string',
-		},
 	},
 };

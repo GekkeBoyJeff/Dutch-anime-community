@@ -11,9 +11,9 @@ export type CountUpProps = {
 	value: number;
 	// Writes the number, such as formatEuros for cents or formatPercent. Defaults to formatCount: "4.512".
 	format?: (value: number) => string;
-	// How long the count takes, in milliseconds. Defaults to 1200.
-	duration?: number;
 };
+
+const DURATION_MS = 1200;
 
 // Starts fast and slows down towards the end: t runs from 0 to 1, and so does the result.
 const easeOutExpo = (t: number): number => {
@@ -32,7 +32,6 @@ const easeOutExpo = (t: number): number => {
 const CountUp = ({
 	value,
 	format = formatCount,
-	duration = 1200,
 }: CountUpProps) => {
 	const ref = useRef<HTMLSpanElement | null>(null);
 	// It starts at the final number on purpose: that is what the build writes into the page, so search engines and
@@ -60,7 +59,7 @@ const CountUp = ({
 			const startedAt = performance.now();
 
 			const tick = (now: number) => {
-				const progress = Math.min((now - startedAt) / duration, 1);
+				const progress = Math.min((now - startedAt) / DURATION_MS, 1);
 
 				setShown(Math.round(start + (value - start) * easeOutExpo(progress)));
 
@@ -96,7 +95,7 @@ const CountUp = ({
 			observer.disconnect();
 			cancelAnimationFrame(frame);
 		};
-	}, [value, duration]);
+	}, [value]);
 
 	return (
 		<span

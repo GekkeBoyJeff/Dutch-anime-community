@@ -10,7 +10,6 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { useEditHistory } from '@/hooks/useEditHistory';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { notify } from '@/lib/notify';
 import { buildSurveyFillUrl, buildSurveyPageUrl, SURVEYS_URL } from '@/lib/urls/buildSurveyUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -276,8 +275,8 @@ const SurveyEditor = ({
 	survey,
 	openedPages,
 }: SurveyEditorProps) => {
-	const { modules } = useDashboard();
-	const canEdit = hasEditAccess(modules, 'content');
+	const { access } = useDashboard();
+	const canEdit = access.content === 'edit';
 	const history = useEditHistory<StoredSurveyPage[]>(openedPages);
 	const pages = history.value;
 	const autosave = useSurveyPagesAutosave(survey.id, pages);

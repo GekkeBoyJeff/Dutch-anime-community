@@ -58,7 +58,7 @@ export type RadioGroupOption = SelectOption & {
 };
 
 // On which side of its text the dot of a card stands: before it, or at the end of the card, where a logo comes first.
-export type RadioDotPosition = 'start' | 'end';
+export type RadioControlPosition = 'start' | 'end';
 
 export type RadioGroupProps = {
 	// The choices to show.
@@ -67,34 +67,24 @@ export type RadioGroupProps = {
 	value: string;
 	// Called with the newly chosen value.
 	onValueChange: (value: string) => void;
-	// Lays plain choices out in a row instead of a column; defaults to false.
-	isHorizontal?: boolean;
 	// The look of every choice (see RadioGroupVariant); defaults to default.
 	variant?: RadioGroupVariant;
-	// Puts cards side by side, this many per row from a tablet up; on a phone three stand under each other and four two by
-	// two. Defaults to one card per row.
-	columns?: 2 | 3 | 4;
-	// On which side of its text the dot of a card stands (see RadioDotPosition). Defaults to start.
-	dotPosition?: RadioDotPosition;
-	// Disables every choice in the group; defaults to false.
-	disabled?: boolean;
+	// Puts cards side by side, this many per row from a tablet up; on a phone three stand under each other. Defaults to
+	// one card per row.
+	columns?: 2 | 3;
+	// On which side of its text the dot of a card stands (see RadioControlPosition). Defaults to start.
+	controlPosition?: RadioControlPosition;
 	// Accessible name for the group; use this or aria-labelledby. The group needs one of the two.
 	ariaLabel?: string;
 	// The id of a visible heading that names the group; use this or ariaLabel.
 	'aria-labelledby'?: string;
-	// Extra classes on the root element.
-	className?: string;
 };
 
-// How many of the twelve grid columns one card spans, per number of cards in a row. On a phone three or four cards side
-// by side leave a word of the label less room than it needs beside the dot in the corner, so there they wrap.
+// How many of the twelve grid columns one card spans, per number of cards in a row. On a phone three cards side by side
+// leave a word of the label less room than it needs beside the dot in the corner, so there they wrap.
 const COLUMN_SPAN = {
 	2: 6,
 	3: { tablet: 4 },
-	4: {
-		default: 6,
-		tablet: 3,
-	},
 } as const;
 
 // How many faces stand in a row at most.
@@ -135,14 +125,11 @@ const RadioGroup = ({
 	items,
 	value,
 	onValueChange,
-	isHorizontal = false,
 	variant = 'default',
 	columns,
-	dotPosition = 'start',
-	disabled,
+	controlPosition = 'start',
 	ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
-	className,
 }: RadioGroupProps) => {
 	// playHaptic() gives a short vibration on a phone, the same feedback every control gives when it is used.
 	const { playHaptic } = useHaptics();
@@ -193,7 +180,7 @@ const RadioGroup = ({
 			className={classNames(
 				'radio-field',
 				`is-${variant}`,
-				dotPosition === 'end' && 'is-dot-end',
+				controlPosition === 'end' && 'is-control-end',
 				option.icon && !option.media && 'has-icon',
 			)}
 		>
@@ -246,10 +233,9 @@ const RadioGroup = ({
 
 	return (
 		<BaseRadioGroup
-			className={classNames('radio-group', `is-${variant}`, isHorizontal && 'is-horizontal', columns && 'is-grid', className)}
+			className={classNames('radio-group', `is-${variant}`, columns && 'is-grid')}
 			value={value}
 			onValueChange={handleValueChange}
-			disabled={disabled}
 			aria-label={ariaLabel}
 			aria-labelledby={ariaLabelledBy}
 		>

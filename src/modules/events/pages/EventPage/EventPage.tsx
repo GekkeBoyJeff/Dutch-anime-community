@@ -6,7 +6,6 @@ import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
-import { getModuleAccess, hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate, formatDaysWithMonth, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { buildConventionUrl } from '@/lib/urls/buildConsUrls';
@@ -456,18 +455,16 @@ const EventPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
 	const part: EventPart = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
-	const { modules, own, hasNotificationList } = useDashboard();
+	const { access, own, hasNotificationList } = useDashboard();
 	const details = useQuery(eventDetailsQuery(eventId, own.id));
 	const publish = usePublishEvent();
 	const { mutate: markEventNotificationsRead } = useMarkEventNotificationsRead();
 	const [isPublishOpen, setIsPublishOpen] = useState(false);
 	const [signUpSheet, setSignUpSheet] = useState<SignUpSheet>();
-	const canEdit = hasEditAccess(modules, 'events');
-	const contentAccess = getModuleAccess(modules, 'content');
-	const canOpenContent = contentAccess !== 'none';
-	const canEditContent = contentAccess === 'edit';
-	const canEditMoney = hasEditAccess(modules, 'money');
-	const consAccess = getModuleAccess(modules, 'cons');
+	const canEdit = access.events === 'edit';
+	const canOpenContent = access.content !== 'none';
+	const canEditContent = access.content === 'edit';
+	const canEditMoney = access.money === 'edit';
 	// The event once it has loaded; undefined while it loads, when it failed, or when there is no such event.
 	const eventDetails = details.data ?? undefined;
 
@@ -490,7 +487,7 @@ const EventPage = () => {
 			{...getEventHeader(eventDetails, {
 				part,
 				canEdit,
-				canOpenCons: consAccess !== 'none',
+				canOpenCons: access.cons !== 'none',
 				onSignUpSheetChange: setSignUpSheet,
 				onPublishOpen: () => setIsPublishOpen(true),
 			})}
@@ -580,7 +577,6 @@ const EventPage = () => {
 								eventId={event.id}
 								eventName={event.name}
 								conventionId={conventionId}
-								consAccess={consAccess}
 							/>
 						)}
 

@@ -34,7 +34,8 @@ does not inherit), so nothing inside a card or in a dialog moves, and its rule h
 component's own animation, such as a skeleton's shimmer, wins. A list enters as one, and `animateListRows` moves its
 rows after that.
 The move from one dashboard page to the next is the page transition. A link of the dashboard (Interactive's
-`onNavigate`) hands its navigation to `usePageTransition`, which the dashboard's layout provides; all of its CSS is in
+`onNavigate`) hands its navigation to `startPageTransition` of `usePageMove()`, which the dashboard's layout provides
+(`useCreatePageTransition`, in `usePageTransition.ts`); all of its CSS is in
 `DashboardPage.scss`. The page on screen leaves as a picture (`document.startViewTransition`; React's
 `<ViewTransition>` does not start one here); the new page is the real page underneath, and its wave waits
 `--enter-delay`, with its header fading in. How the old page leaves follows the kind of move (`getPageTransition`, from

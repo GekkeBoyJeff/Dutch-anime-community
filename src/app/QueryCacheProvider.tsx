@@ -1,8 +1,8 @@
 'use client';
 
-// The query cache (TanStack Query) around every page; the screens that load through it are named in dashboard-pages.md,
-// "The cache". A client file of its own beside the root layout, because that layout is a server component and a cache
-// lives in the browser. The dashboard keeps a cache of its own inside this one.
+// The query cache (TanStack Query) around every page, which the screens outside the dashboard load through (Storybook,
+// "For developers › Data and the cache", "Two caches"). A client file of its own beside the root layout, because that
+// layout is a server component and a cache lives in the browser. The dashboard keeps a cache of its own inside this one.
 
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';

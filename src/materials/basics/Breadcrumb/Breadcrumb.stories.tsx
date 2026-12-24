@@ -20,6 +20,7 @@ export const Default: Story = {
 			},
 			{ value: 'Dutch Comic Con winter' },
 		],
+		icon: 'chevron-right',
 	},
 };
 

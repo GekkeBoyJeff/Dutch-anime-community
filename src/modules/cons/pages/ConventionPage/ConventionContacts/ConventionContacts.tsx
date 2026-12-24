@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { loadForDialog } from '@/data/loadForDialog';
 import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { buildConventionContactUrl } from '@/lib/urls/buildConsUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -462,8 +461,8 @@ const ConventionMembersBand = ({
  * here, and what was agreed is written down here.
  */
 const ConventionContacts = ({ convention }: ConventionContactsProps) => {
-	const { modules } = useDashboard();
-	const canEdit = hasEditAccess(modules, 'cons');
+	const { access } = useDashboard();
+	const canEdit = access.cons === 'edit';
 	const [isEveryAgreementShown, setIsEveryAgreementShown] = useState(false);
 	const hasHiddenAgreements = !isEveryAgreementShown && convention.agreements.length > AGREEMENTS_SHOWN;
 

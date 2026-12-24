@@ -6,7 +6,7 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 // default: a fact such as a price, a tier or a date, or a kind ("Meetup") or rank ("Lid"), on the surface's tag colour.
 // purple: a kind or rank that stands out, such as "Con" or "Stand-staff".
 // butter: a kind that stands out beside a purple one, such as "Stand" beside "Events", or the topic "Partners".
-// glass, dark: a tag on top of a photo, light or dark.
+// glass: a tag on top of a photo.
 // good, yellow, red, open, expired: a status, with a dot, or with its icon in the dot's place: all in order (or live),
 // a yellow warning (or something to check), a red warning or a ban, something to do or to wait for (purple, as in
 // Alert), and something that is over or not open (also a draft).
@@ -19,7 +19,6 @@ export type TagTone =
 	| 'purple'
 	| 'butter'
 	| 'glass'
-	| 'dark'
 	| 'good'
 	| 'good-text'
 	| 'yellow'
@@ -51,8 +50,6 @@ export type TagProps = {
 	isPill?: boolean;
 	// How the tag is filled (see TagLook). Defaults to 'tinted'.
 	look?: TagLook;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
 // The tones that are a status, and so get a dot before the text when they have no icon.
@@ -69,10 +66,9 @@ const Tag = ({
 	size = 'default',
 	isPill = false,
 	look = 'tinted',
-	className,
 }: TagProps) => {
 	return (
-		<span className={classNames('tag', `is-${tone}`, size !== 'default' && `is-${size}`, isPill && 'is-pill', look === 'control' && 'is-control', className)}>
+		<span className={classNames('tag', `is-${tone}`, size !== 'default' && `is-${size}`, isPill && 'is-pill', look === 'control' && 'is-control')}>
 			{STATUS_TONES.includes(tone) && !icon && (
 				<span
 					className="tag-dot"

@@ -3,7 +3,7 @@
 // DashboardLayout holds every page of the dashboard, at /dashboard/…: it loads who you are and what you may open, sends
 // you to sign in without a session, and puts the page in the dashboard's frame (DashboardShell), with the search (⌘K),
 // the bell's notifications (for a member their own card instead), the transition from one page to the next
-// (usePageTransition) and the question before a page with unsaved changes is left (useLeaveGuard). As a Next.js layout
+// (usePageTransition.ts) and the question before a page with unsaved changes is left (useLeaveGuard). As a Next.js layout
 // it stays on screen while you move between dashboard pages, so your access is loaded only once. It opens with the data
 // it showed last time on this device (src/data/dashboardCache.ts) and loads it again behind it. The installed app opens it
 // under a splash screen (OpeningSplash).
@@ -25,30 +25,23 @@ import type { LoadedViewer, OwnMember } from '@/data/viewer';
 import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { LeaveGuardContext, useCreateLeaveGuard } from '@/hooks/useLeaveGuard';
-import type { LeaveGuard } from '@/hooks/useLeaveGuard';
-import { PagePrefetchContext } from '@/hooks/usePagePrefetch';
-import { PageTransitionContext, useCreatePageTransition } from '@/hooks/usePageTransition';
-import type { StartPageTransition } from '@/hooks/usePageTransition';
+import { useCreateLeaveGuard } from '@/hooks/useLeaveGuard';
+import { PageMoveContext } from '@/hooks/usePageMove';
+import type { PageMove } from '@/hooks/usePageMove';
+import { useCreatePageTransition } from '@/hooks/usePageTransition';
 import { usePrefetchModules } from '@/hooks/usePrefetchModules';
 import {
 	isClosedToViewer,
 	isFullScreenPage,
-	getSearchablePages,
 } from '@/lib/dashboardModules';
 import type { DashboardModule, ViewerMap } from '@/lib/dashboardModules';
-import { matchesSearch } from '@/lib/matchesSearch';
 import { notify } from '@/lib/notify';
 import Notification from '@/materials/components/Notification/Notification';
 import DashboardShell, { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
-import DashboardSearch from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
-import type { SearchResult } from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
+import SearchDialog from '@/modules/dashboard/components/DashboardSearch/SearchDialog';
 import OpeningSplash from '@/modules/dashboard/components/SplashScreen/OpeningSplash';
 import type { MenuCounts } from '@/modules/dashboard/data/menuCounts';
 import { getMenuCounts, menuCountQueries } from '@/modules/dashboard/data/menuCounts';
-import { searchResultsQuery } from '@/modules/dashboard/data/search';
-import { getSearchKinds } from '@/modules/dashboard/lib/getSearchKinds';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import CardViewer from '@/modules/members/components/CardViewer/CardViewer';
 import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
@@ -58,9 +51,6 @@ type DashboardLayoutProps = {
 	// The page that is open; Next.js passes it in.
 	children: ReactNode;
 };
-
-// How long after the last key the search asks the database.
-const SEARCH_DELAY = 250;
 
 // The modules with the counts beside their pages, and a dot on a module that holds a page counted as a dot.
 const addMenuCounts = (modules: DashboardModule[], counts: MenuCounts): DashboardModule[] => modules.map((module) => ({
@@ -87,56 +77,6 @@ const subscribeToNetwork = (onChange: () => void) => {
 const isBrowserOnline = () => navigator.onLine;
 
 const isOnlineWhileBuilding = () => true;
-
-type SearchDialogProps = {
-	// The viewer's map: which modules the search may look in, and the pages it finds without the database.
-	map: ViewerMap;
-	open: boolean;
-	onOpenChange: (open: boolean) => void;
-};
-
-// The search (⌘K): the members, events, cons and things to do that match, from the database a moment after the last
-// key, so typing a name is one search, not one per letter; and the pages of the viewer's menu, matched without the
-// database. What was typed stays while the search is closed, and it searches only while it is open.
-const SearchDialog = ({
-	map,
-	open,
-	onOpenChange,
-}: SearchDialogProps) => {
-	const [query, setQuery] = useState('');
-	const search = useDebouncedValue(query, SEARCH_DELAY);
-	const found = useQuery({
-		...searchResultsQuery(search, map),
-		enabled: open,
-	});
-	const hasQuery = query.trim() !== '';
-	// What was typed is looked up once the last key has rested and its search has loaded; until then the search shows
-	// that it is looking, never the results of the text typed before.
-	const isSearching = hasQuery && (search !== query || found.isPending);
-	const matchingPages = getSearchablePages(map).filter((page) => matchesSearch([page.label], query));
-	const searchResults: SearchResult[] = [
-		...(hasQuery && !isSearching ? found.data ?? [] : []),
-		...matchingPages.map((page) => ({
-			id: page.url,
-			kind: 'page' as const,
-			title: page.label,
-			url: page.url,
-			icon: page.icon,
-		})),
-	];
-
-	return (
-		<DashboardSearch
-			open={open}
-			value={query}
-			kinds={getSearchKinds(map)}
-			items={searchResults}
-			isSearching={isSearching}
-			onValueChange={setQuery}
-			onOpenChange={onOpenChange}
-		/>
-	);
-};
 
 // The address the menu marks: the open page's own, or one the page asked for (setMenuPath) while it is open.
 const useMenuPath = (pathname: string) => {
@@ -207,7 +147,7 @@ const useDashboardValue = ({
 };
 
 // Makes the function that fetches the data of a page ahead when the pointer rests on a link to it, a finger touches it
-// or it gets the focus, which the links read through usePagePrefetch; usePrefetchModules calls it too, for the first
+// or it gets the focus, which the links read through usePageMove; usePrefetchModules calls it too, for the first
 // page of each module. It depends only on who is signed in, so it stays the same for the whole visit,
 // and the links that read it do not render again when the counts change. The map of every page's query
 // (src/modules/dashboard/data/pageQueries.ts) loads on the first ask, so the dashboard's first page does not wait for
@@ -293,35 +233,25 @@ const useOwnCardViewer = (own?: OwnMember) => {
 type DashboardProvidersProps = {
 	// What every page gets from useDashboard().
 	dashboard: DashboardValue;
-	// Fetches the data of a page ahead (usePagePrefetch).
-	prefetchPage: (url: string) => void;
-	// Opens a page with the page transition (usePageTransition).
-	startPageTransition: StartPageTransition;
-	// The guard a page with unsaved changes turns on, which every link asks before it moves (useLeaveGuard).
-	leaveGuard: LeaveGuard;
+	// What every link does around its move: fetch ahead, the page transition and the leave guard (usePageMove).
+	pageMove: PageMove;
 	// The page, with the frame and the toasts around it.
 	children: ReactNode;
 };
 
-// Hands every page the dashboard (useDashboard), the way to fetch a page's data ahead (usePagePrefetch), the page
-// transition (usePageTransition) and the leave guard (useLeaveGuard), around a page in the frame and around a tool that
-// fills the screen alike.
+// Hands every page the dashboard (useDashboard), and every link the way to fetch a page's data ahead, the page
+// transition and the leave guard (usePageMove), around a page in the frame and around a tool that fills the
+// screen alike.
 const DashboardProviders = ({
 	dashboard,
-	prefetchPage,
-	startPageTransition,
-	leaveGuard,
+	pageMove,
 	children,
 }: DashboardProvidersProps) => {
 	return (
 		<DashboardContext.Provider value={dashboard}>
-			<PagePrefetchContext.Provider value={prefetchPage}>
-				<PageTransitionContext.Provider value={startPageTransition}>
-					<LeaveGuardContext.Provider value={leaveGuard}>
-						{children}
-					</LeaveGuardContext.Provider>
-				</PageTransitionContext.Provider>
-			</PagePrefetchContext.Provider>
+			<PageMoveContext.Provider value={pageMove}>
+				{children}
+			</PageMoveContext.Provider>
 		</DashboardContext.Provider>
 	);
 };
@@ -375,6 +305,13 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	const prefetchPage = useCreatePagePrefetch(readyMap, readyOwn);
 	const { startPageTransition, finishPageUpdate } = useCreatePageTransition(readyMap);
 	const leaveGuard = useCreateLeaveGuard();
+	// useMemo keeps the same object until one of the three changes, so the links that read it do not render again for
+	// nothing.
+	const pageMove = useMemo<PageMove>(() => ({
+		prefetchPage,
+		startPageTransition,
+		leaveGuard,
+	}), [prefetchPage, startPageTransition, leaveGuard]);
 
 	useSessionCheck(loaded.data);
 	// A tool that fills the screen has no menu to open a module from, so nothing is fetched ahead while it is open.
@@ -409,9 +346,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 		return (
 			<DashboardProviders
 				dashboard={dashboard}
-				prefetchPage={prefetchPage}
-				startPageTransition={startPageTransition}
-				leaveGuard={leaveGuard}
+				pageMove={pageMove}
 			>
 				{children}
 				<Notification />
@@ -425,9 +360,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	return (
 		<DashboardProviders
 			dashboard={dashboard}
-			prefetchPage={prefetchPage}
-			startPageTransition={startPageTransition}
-			leaveGuard={leaveGuard}
+			pageMove={pageMove}
 		>
 			<ButtonDefaultsContext.Provider value={DASHBOARD_BUTTONS}>
 				<DashboardShell

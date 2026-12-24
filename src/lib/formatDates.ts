@@ -102,13 +102,6 @@ const DATE_SHAPES = {
 		hour: 'numeric',
 		minute: '2-digit',
 	},
-	// "5 mrt, 9:07"
-	shortDayTime: {
-		day: 'numeric',
-		month: 'short',
-		hour: 'numeric',
-		minute: '2-digit',
-	},
 	// "donderdag 5 maart om 9:07"
 	weekdayDayTime: {
 		weekday: 'long',
