@@ -23,11 +23,12 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import GiveRoleDialog from '@/modules/access/components/GiveRoleDialog/GiveRoleDialog';
 import type { AccessCell } from '@/modules/access/data/access';
 import { internalRolesQuery, useGiveRole, useRemoveRole } from '@/modules/access/data/internalRoleHolders';
 import type { LoadedInternalRoles, RoleGrant, RoleHolder } from '@/modules/access/data/internalRoleHolders';
 import { getHighestAccess } from '@/modules/access/lib/getHighestAccess';
+
+import GiveRoleDialog from './GiveRoleDialog/GiveRoleDialog';
 
 // The colour of a role's tile under "Wat een interne rol geeft"; a role without one keeps the purple tile.
 const ROLE_TONES: Record<InternalRole, IconMarkTone> = {
