@@ -2,6 +2,7 @@
 // a new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
 // change together.
 
+import { createPhotoFields } from '@/materials/basics/Media/Media.editor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
 import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
@@ -55,26 +56,7 @@ export const mediaGridEditor: BlockEditor = {
 					label: 'Beelden',
 					noun: ['beeld', 'beelden'],
 					fields: [
-						{
-							kind: 'image',
-							path: 'media.src',
-							label: 'Foto',
-							altPath: 'media.alt',
-						},
-						{
-							kind: 'textarea',
-							path: 'media.alt',
-							label: 'Beschrijving',
-							max: 120,
-							hint: 'Voor wie de foto niet ziet.',
-						},
-						{
-							kind: 'focus',
-							path: 'media.crop',
-							label: 'Wat in beeld blijft',
-							srcPath: 'media.src',
-							hint: 'Sleep de stip naar wat in beeld moet blijven als de foto wordt bijgesneden.',
-						},
+						...createPhotoFields('media.'),
 						{
 							kind: 'text',
 							path: 'title',

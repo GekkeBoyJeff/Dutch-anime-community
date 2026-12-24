@@ -1,8 +1,6 @@
--- pgTAP tests for badges (migration add_badges): my_badges() gives the signed-in member one badge per con where their
--- card was scanned, with the name and short name of its convention or the con's own name, and never a meetup, another
--- member's scan or a scan that lost its member; my_next_con() gives the first published con that is not over and where
--- they have no badge yet; anon may call neither; a convention's short name is required, from 1 to 12 characters, and only Cons
--- sets it. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for badges: my_badges() gives a member one badge per con where their card was scanned, my_next_con() the
+-- next published con without one, anon calls neither, and only Cons sets a convention's short name of 1 to 12
+-- characters.
 
 begin;
 \ir test_people.psql

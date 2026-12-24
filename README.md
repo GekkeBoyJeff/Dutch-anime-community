@@ -195,7 +195,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `src/app/dashboard/` | the dashboard's addresses, one folder per module; Start, at `/dashboard/`, in `(start)/` |
 | `src/app/enquete/` | a survey that anyone with the link fills in, also without an account |
 | `src/data/` | the loading every subject shares: the Supabase clients, `useSave`, the cache and its copy on the device, who is signed in, uploading a picture |
-| `src/modules/<subject>/` | everything of one subject together: its screens in `pages/`, its other components in `components/`, its loaders, queries and saves in `data/`, its functions in `lib/` and its hooks in `hooks/`. Which subjects there are, and their names: "The subjects" in `.claude/rules/placing-code.md` |
+| `src/modules/<subject>/` | everything of one subject together: its screens in `pages/`, in the subjects laid out by screen each with what only it uses (`.claude/rules/placing-code.md`), its shared parts in `components/`, its loaders, queries and saves in `data/`, its functions in `lib/` and its hooks in `hooks/`. Which subjects there are, and their names: "The subjects" in `.claude/rules/placing-code.md` |
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
@@ -214,11 +214,12 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `.claude/` | the working rules: rules, skills, the reviewer agent and the hooks (see "Rules" below) |
 | `.github/` | the workflows (checks and deploys) and the pictures of this README |
 
-Where a file goes follows from what it is and what it is about, never from how many screens use it
-(`.claude/rules/placing-code.md`).
+Where a file goes follows from whose it is: one screen's, one subject's or nobody's (`.claude/rules/placing-code.md`,
+which also lists the subjects laid out by screen so far).
 
-Every component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`. A content
-block also has `<Name>.editor.ts`: the fields the page editor shows for it.
+Every shared component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`; a
+small part of one screen is one `.tsx` beside it. A content block also has `<Name>.editor.ts`: the fields the page editor
+shows for it.
 
 ## How do I…
 
@@ -259,11 +260,12 @@ Run it before you call something done. It runs four tools after each other and s
 | `scripts/checkNames.mjs` | that no class or custom property in a stylesheet, and no file name, in `src/` uses a Dutch word (`scripts/dutchWords.mjs`), and that no two files have the same name | `src/…/x.scss:12: class "leden-row" uses the Dutch word "leden": use "members".` | rename it to the English word the message gives, in the stylesheet and the markup |
 
 The rules that ESLint guards here:
-- **`no-restricted-imports`**: never import from `src/app`. Where a file goes instead: `.claude/rules/placing-code.md`.
+- **`no-restricted-imports`**: never import from `src/app`, never by a path that goes up a folder (`../`), and from the
+  folder of a screen only its route imports, not even a type. Where a file goes instead: `.claude/rules/placing-code.md`.
 - **`import/order`**: imports sorted by where they come from (packages first, then `@/…`, then `./…`). Moving the line
   fixes it.
 - **`@typescript-eslint/no-restricted-imports`**: who may use whom. Shared code uses no module, only a `data` folder talks to
-  Supabase, only a route imports a page, and a function or a hook uses only the types of a component or a loader. The
+  Supabase, and a function or a hook uses only the types of a component or a loader. The
   message says what to do instead.
 - **`no-nested-ternary`**, **`@typescript-eslint/consistent-type-definitions`** (`type`, never `interface`) and
   **`@next/next/no-img-element`** (every picture through Media) are errors.

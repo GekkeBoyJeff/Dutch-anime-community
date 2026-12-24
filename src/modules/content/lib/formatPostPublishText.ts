@@ -5,7 +5,7 @@
 
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import type { PartnershipDraft } from '@/modules/content/components/PostSettings/PostSettings';
+import type { PartnershipDraft } from '@/modules/content/data/posts';
 import type { Tables } from '@/types/database.types';
 
 export const formatPostPublishText = (post: Tables<'posts'>, partnership: PartnershipDraft | null): string => {

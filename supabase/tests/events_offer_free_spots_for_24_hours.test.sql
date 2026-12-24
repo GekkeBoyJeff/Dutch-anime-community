@@ -1,8 +1,5 @@
--- pgTAP tests for the waiting list with 24 hours to take a spot (migration offer_free_spots_for_24_hours): a free spot
--- is offered to the first who waits and held for them; take_offered_spot() turns the offer into a spot within its 24
--- hours and refuses after; an offer that is turned down goes to the next; pass_expired_offers() takes an offer that ran
--- out away, tells the member where the spot went and offers it to the next; nobody writes signups directly; and the
--- functions are only callable by who should. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the waiting list with 24 hours to take a spot: a free spot is offered to the first who waits, taken
+-- with take_offered_spot() within 24 hours or passed on by pass_expired_offers(), and nobody writes signups directly.
 
 begin;
 \ir test_people.psql

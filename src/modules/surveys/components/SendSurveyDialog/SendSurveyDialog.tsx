@@ -6,7 +6,7 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
-import type { RadioGroupOption } from '@/materials/forms/RadioGroup/RadioGroup';
+import type { SendSurveyAudience } from '@/modules/surveys/data/surveys';
 import { describeFillModes } from '@/modules/surveys/lib/fillModes';
 import type { StoredSurveyPage } from '@/modules/surveys/lib/surveyPages';
 import { describeSurveySize } from '@/modules/surveys/lib/surveyPages';
@@ -14,12 +14,6 @@ import type { Database } from '@/types/database.types';
 
 type SurveyAudience = Database['public']['Enums']['survey_audience'];
 type SurveyFillMode = Database['public']['Enums']['survey_fill_mode'];
-
-// One group that can get the push, as a card: its name ('Alle leden'), the line under it ('Iedereen', the con's name,
-// '38 mensen') and its icon, with who it is to the database as its value ('everyone', 'scanned' and so on).
-export type SendSurveyAudience = RadioGroupOption & {
-	value: SurveyAudience;
-};
 
 export type SendSurveyDialogProps = {
 	// The survey's title.

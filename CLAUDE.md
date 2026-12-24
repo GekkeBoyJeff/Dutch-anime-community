@@ -49,6 +49,7 @@ the README and the rule of their topic; Storybook shows what exists, with three 
   | You add | Places |
   | --- | --- |
   | a text, a style, a prop | 0 |
+  | a small part of one screen | 1: `<Part>.tsx` beside the screen, styled in the screen's stylesheet |
   | a shape in `src/materials` | 4: `.tsx`, `.scss`, story, its line in the list of stylesheets |
 
   A block, a page, a table and a subject: the recipe at the end of `content-blocks.md`, `dashboard-pages.md`,

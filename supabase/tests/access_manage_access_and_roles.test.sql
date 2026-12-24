@@ -1,8 +1,6 @@
--- pgTAP tests for Beheer (migration manage_access_and_roles): who may change the access table and that a change works
--- at once, the fixed cells (also the oyabun's Beheer), that nobody takes away their own Beheer (through a cell or a
--- role), that only the oyabun gives or takes web_developer, a log row for every change, who reads the log, that
--- Beheer reads every member, and the notification for a new role. Everything runs in one transaction that is rolled
--- back at the end.
+-- pgTAP tests for Beheer: who changes the access table and the internal roles, the cells nobody changes, that nobody
+-- takes away their own Beheer and only the oyabun gives or takes web_developer, and the log row and notification of
+-- every change.
 
 begin;
 \ir test_people.psql

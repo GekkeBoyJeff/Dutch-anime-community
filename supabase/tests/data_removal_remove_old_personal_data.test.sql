@@ -1,10 +1,6 @@
--- pgTAP tests for the clean-up of personal data past its period (migrations remove_old_personal_data,
--- keep_moderation_while_in_server, remove_old_notifications and remove_tickets): who may run it, that nothing can block
--- it, the database rules it relies on, every rule with a row a day inside its period that stays and one past it that
--- goes or loses its member, the two ways a member leaves, the files for remove-expired-files, the counts a run returns,
--- and that a second run changes nothing.
--- The job runs the way pg_cron runs it: as the database owner, with nobody signed in. Everything runs in one
--- transaction that is rolled back at the end.
+-- pgTAP tests for the nightly clean-up of personal data past its period: who may run it, every rule with a row a day
+-- inside its period and one past it, the two ways a member leaves, the files for remove-expired-files, and that a
+-- second run changes nothing.
 
 begin;
 \ir test_people.psql
@@ -380,6 +376,7 @@ select is(
 -- The run, as pg_cron runs it (2)
 -- ---------------------------------------------------------------------------------------------------
 
+-- pg_cron runs the clean-up as the database owner, with nobody signed in.
 select set_config('request.jwt.claims', '', true);
 create temporary table first_run as select private.remove_expired_data() as changed;
 select ok((select changed is not null from first_run), 'the clean-up runs with nobody signed in');

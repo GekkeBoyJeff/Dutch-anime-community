@@ -8,18 +8,10 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { DossierMember } from '@/modules/members/data/dossier';
+import type { NewWarn } from '@/modules/members/data/warns';
 import { RED_WARNS_FOR_A_BAN, type Standing } from '@/modules/members/lib/getStanding';
-import { isDiscordMessageUrl } from '@/modules/members/lib/isDiscordMessageUrl';
+import { isDiscordMessageUrl } from '@/modules/members/pages/DossierPage/isDiscordMessageUrl';
 import type { Enums } from '@/types/database.types';
-
-// A warn as the dialog sends it: who gets it, its colour, the reason, and the link to the message in Discord it is
-// about, or none.
-export type NewWarn = {
-	member: DossierMember;
-	colour: Enums<'warn_colour'>;
-	reason: string;
-	messageUrl?: string;
-};
 
 export type WarnDialogProps = {
 	// The member who gets the warn, by name in the title and the texts.

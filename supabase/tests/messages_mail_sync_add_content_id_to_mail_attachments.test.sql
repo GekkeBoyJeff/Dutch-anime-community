@@ -1,7 +1,5 @@
--- pgTAP tests for the Content-ID of a part of a mail (migration add_content_id_to_mail_attachments): that mail-sync stores
--- it with the part, that whoever may use the mailbox reads it under the policy that was already there and anyone else
--- reads no part at all, and that an empty or overlong Content-ID is refused. Everything runs in one transaction that is
--- rolled back at the end; it makes its own people, mailbox and mail.
+-- pgTAP tests for the Content-ID of a part of a mail: mail-sync stores it, whoever may use the mailbox reads it and
+-- nobody else, and an empty or overlong one is refused.
 
 begin;
 \ir test_people.psql

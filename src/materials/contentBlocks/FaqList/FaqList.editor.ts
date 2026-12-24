@@ -2,6 +2,7 @@
 // starts with, and the fields an editor may change. It sits beside the block, so its props and its fields change
 // together.
 
+import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
 import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const faqListEditor: BlockEditor = {
@@ -44,25 +45,7 @@ export const faqListEditor: BlockEditor = {
 		{
 			title: 'Kop',
 			fields: [
-				{
-					kind: 'text',
-					path: 'heading.label',
-					label: 'Woord boven de titel',
-					max: 30,
-					hint: 'Meestal het woord uit het menu.',
-				},
-				{
-					kind: 'text',
-					path: 'heading.title',
-					label: 'Titel',
-					max: 60,
-				},
-				{
-					kind: 'textarea',
-					path: 'heading.intro',
-					label: 'Intro',
-					max: 200,
-				},
+				...createHeadingWordFields('heading.'),
 				{
 					kind: 'link',
 					path: 'heading.link',

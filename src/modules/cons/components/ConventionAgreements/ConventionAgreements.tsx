@@ -1,21 +1,12 @@
 import { useState } from 'react';
 
-import type { Person } from '@/data/loadPeople';
 import { formatWhen } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/getFirstName';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import FieldWithButton from '@/materials/forms/FieldWithButton/FieldWithButton';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { useWriteConventionAgreement } from '@/modules/cons/data/agreements';
-
-// One line of what was agreed with the con, with who wrote it down.
-export type ConventionAgreement = {
-	id: number;
-	text: string;
-	createdAt: string;
-	// Who wrote it down. Defaults to none: a member who is gone.
-	writer?: Person;
-};
+import type { ConventionAgreement } from '@/modules/cons/data/conventions';
 
 export type ConventionAgreementsProps = {
 	// The lines to show, newest first.

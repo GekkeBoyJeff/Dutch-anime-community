@@ -3,10 +3,10 @@ import { fn } from 'storybook/test';
 
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { NEWS_POST, PARTNER_POST, PARTNERSHIP_ROW, THANK_YOU_POST } from '@/modules/content/contentStoryData';
+import type { EventOption } from '@/modules/content/data/posts';
 import { CON_EVENT, EVENTS } from '@/modules/events/eventsStoryData';
 
 import PostSettings from './PostSettings';
-import type { EventOption } from './PostSettings';
 
 // The events a post can be about, as the post's loader names them with their days: the meetup far ahead and the con of
 // today.

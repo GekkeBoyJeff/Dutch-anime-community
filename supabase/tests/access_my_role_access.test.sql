@@ -1,6 +1,5 @@
--- pgTAP tests for my_role_access() (migration create_my_role_access): a member gets the cells of their own internal
--- roles with when each was given, a member without a role gets nothing, nobody sees another member's roles, and only
--- a signed-in user may call it. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for my_role_access(): a member gets the cells of their own internal roles with when each was given and
+-- nothing of anyone else's, and only a signed-in member may call it.
 
 begin;
 \ir test_people.psql

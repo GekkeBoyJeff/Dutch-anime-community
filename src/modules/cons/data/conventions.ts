@@ -13,7 +13,6 @@ import { removeImage, storePickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
-import type { ConventionAgreement } from '@/modules/cons/components/ConventionAgreements/ConventionAgreements';
 import type { ConsEditor, ConventionDraft } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import { loadConsPeople } from '@/modules/cons/data/consPeople';
 import { CONVENTION_LOGO_BUCKET, getConventionLogoUrl } from '@/modules/cons/data/conventionLogos';
@@ -100,6 +99,15 @@ export type ConventionMember = {
 	avatarUrl?: string;
 	// What they do for DAC at this con: "Panels en facturen".
 	role: string;
+};
+
+// One line of what was agreed with the con, with who wrote it down.
+export type ConventionAgreement = {
+	id: number;
+	text: string;
+	createdAt: string;
+	// Who wrote it down. Defaults to none: a member who is gone.
+	writer?: Person;
 };
 
 // One convention with what its page shows.

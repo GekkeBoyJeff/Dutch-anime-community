@@ -2,21 +2,9 @@ import { useState } from 'react';
 
 import Modal from '@/materials/components/Modal/Modal';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
+import type { PickedStaff } from '@/modules/events/data/staff';
 import { hostSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
-import type { Enums } from '@/types/database.types';
-
-// Who was picked: a member (with their id) or just a name.
-export type PickedStaff = {
-	// The member's id; left out for someone without an account.
-	memberId?: number;
-	// Their name as the dashboard shows it, or the name that was typed.
-	name: string;
-	// The member's Discord photo, when they have one.
-	avatarUrl?: string;
-	// The member's rank. Defaults to none: not loaded, or someone without an account.
-	rank?: Enums<'member_rank'>;
-};
 
 export type AddStaffDialogProps = {
 	// Whether the dialog is open.

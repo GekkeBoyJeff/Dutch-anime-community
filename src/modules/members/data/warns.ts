@@ -4,7 +4,17 @@
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { NewWarn } from '@/modules/members/components/WarnDialog/WarnDialog';
+import type { DossierMember } from '@/modules/members/data/dossier';
+import type { Enums } from '@/types/database.types';
+
+// A warn as the dialog sends it: who gets it, its colour, the reason, and the link to the message in Discord it is
+// about, or none.
+export type NewWarn = {
+	member: DossierMember;
+	colour: Enums<'warn_colour'>;
+	reason: string;
+	messageUrl?: string;
+};
 
 // Which warn to revoke, and why.
 type WarnRevoke = {

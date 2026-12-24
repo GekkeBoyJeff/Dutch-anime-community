@@ -1,7 +1,5 @@
--- pgTAP tests for the colour of a convention (migration add_convention_colour): a new convention is plum unless Cons
--- picks another, a colour outside the set is refused, Cons picks and changes it and a member without Cons does not, and
--- my_badges() and my_next_con() give the colour of the con's convention, plum for a con without one, still only to a
--- signed-in member. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the colour of a convention: plum unless Cons picks another from the set, changed only by Cons, and
+-- given by my_badges() and my_next_con(), plum for a con without a convention.
 
 begin;
 \ir test_people.psql

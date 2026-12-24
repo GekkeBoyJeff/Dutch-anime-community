@@ -7,11 +7,12 @@ import type { MediaProps } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import Chat from '@/materials/components/Chat/Chat';
 import type { ChatMessageProps } from '@/materials/components/ChatMessage/ChatMessage';
 import type { NoteProps } from '@/materials/components/Note/Note';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+
+import Chat from './Chat/Chat';
 
 // One question in the chat, with the bot's answer under it.
 export type QuestionChatItem = {

@@ -1,7 +1,5 @@
--- pgTAP tests for notifications.event_id (migration link_notifications_to_events): every function that links a
--- notification to an event's page also fills its event, the "is vol" notice still comes once, a notification goes
--- with its event, a member reads a notification's event only while they may see that event, and the policies on
--- notifications are as before. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the event of a notification: every function that links a notification to an event's page fills it, a
+-- notification goes with its event, and a member reads its event only while they may see that event.
 
 begin;
 \ir test_people.psql

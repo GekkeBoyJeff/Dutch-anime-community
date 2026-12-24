@@ -1,10 +1,6 @@
--- pgTAP tests for Anime Pictionary's hints as text (migration turn_pictionary_hints_into_text), beside what
--- pictionary_anime tests of a row: the shape check leaves the length of a text alone, and the check on 60 characters
--- and six words holds for new saves only, so a longer text written before stays and cannot stop the migration; no
--- policy lets anyone at the bucket pictionary-pictures any more and the helper of the last one is gone;
--- list_expired_files() names a file left in that bucket, so remove-expired-files empties it; and only a signed-in member
--- calls the two checks' helpers, which a save runs as that member. Everything runs in one transaction that is rolled
--- back at the end.
+-- pgTAP tests for the hints as text, beside what pictionary_anime.test.sql tests of a row: the limit of 60 characters
+-- and six words holds for new saves only, the bucket pictionary-pictures is closed and emptied, and only a signed-in
+-- member calls the helpers of the checks.
 
 begin;
 

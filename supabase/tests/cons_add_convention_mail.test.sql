@@ -1,9 +1,5 @@
--- pgTAP tests for the migration add_convention_mail: which conversations convention_mail() counts as a convention's mail
--- (by an address, by a domain, by a contact's e-mail; not another or a lookalike domain, not another convention's, nor a
--- conversation with only an answer), what a holder of the mailbox gets beside the subject, what the rest of who may
--- change Cons gets, that a member with only read access to Cons or none gets nothing; who reads and changes a
--- convention's mail addresses, their check and their limit; and who may call the functions. Everything runs in one
--- transaction that is rolled back at the end; it makes its own people, mailboxes, conventions and mail.
+-- pgTAP tests for the mail of a convention: which conversations convention_mail() counts as its mail and what it gives
+-- to whom, and who reads and changes a convention's mail addresses.
 
 begin;
 \ir test_people.psql

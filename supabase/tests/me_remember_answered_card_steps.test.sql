@@ -1,7 +1,5 @@
--- pgTAP tests for the migration remember_answered_card_steps: a new member has every step of their card still to do,
--- answers them on their own row and on nobody else's, may write 280 characters about themselves (members_and_access
--- tests that more is refused), and has the steps again once their account is gone. Everything runs in one transaction
--- that is rolled back at the end.
+-- pgTAP tests for the steps of a new member's card: all still to do, answered on their own row and nobody else's, 280
+-- characters about themselves, and all to do again once the account is gone.
 
 begin;
 
@@ -33,6 +31,7 @@ select is(pg_temp.answered('pgtap_steps'), '{name,anime}'::public.card_step[], '
 
 update public.members set answered_card_steps = '{name}' where discord_handle = 'pgtap_steps_other';
 
+-- That more than 280 is refused is tested in access_members_and_access.test.sql.
 select lives_ok(
 	$$ update public.members set about = repeat('a', 280) where discord_handle = 'pgtap_steps' $$,
 	'280 characters about yourself fit'

@@ -7,10 +7,11 @@ import type { MediaProps } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
-import PhotoCard from '@/materials/components/PhotoCard/PhotoCard';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+
+import PhotoCard from './PhotoCard/PhotoCard';
 
 // One photo card, as the page editor stores it.
 export type PhotoCardGridItem = {

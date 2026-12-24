@@ -16,14 +16,11 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
 import type { LoadedEvent } from '@/modules/events/data/events';
-import type { MessageTopic } from '@/modules/messages/lib/messageTopics';
 import { TOPICS } from '@/modules/messages/lib/messageTopics';
-import type { ClaimRow } from '@/modules/money/data/claims';
-import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
 import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
 import NextShiftCard from '@/modules/start/components/NextShiftCard/NextShiftCard';
 import type { UpcomingShift } from '@/modules/start/components/NextShiftCard/NextShiftCard';
-import type { LeadersStartData } from '@/modules/start/data/leadersStart';
+import type { ClaimToPay, LeadersAccess, LeadersStartData, NewForm, OwnThing } from '@/modules/start/data/leadersStart';
 import type { AnswerBar } from '@/modules/surveys/components/AnswerBars/AnswerBars';
 import AnswerBars from '@/modules/surveys/components/AnswerBars/AnswerBars';
 import type { MembersWish } from '@/modules/surveys/data/surveys';
@@ -81,11 +78,6 @@ const QuickLinksCard = ({
 		</ul>
 	</Card>
 );
-
-// One of the member's own things: a declaration on its way, or a coming event they host a part of.
-export type OwnThing =
-	| { kind: 'claim'; claim: ClaimRow }
-	| { kind: 'host'; event: LoadedEvent; time: string };
 
 // Where a hosted event stands: "Live" once it is published, otherwise "Concept".
 const buildHostTag = (event: LoadedEvent): TagProps => {
@@ -259,15 +251,6 @@ const buildOyabunNumbers = (data: LeadersStartData, events: LoadedEvent[], isPho
 	return isPhone ? [members, claimsTile, messages, nextEvent] : [members, nextEvent, claimsTile, messages];
 };
 
-// A form from the site that is not read yet and still in the inbox.
-export type NewForm = {
-	id: number;
-	name: string;
-	message: string;
-	topic: MessageTopic;
-	created_at: string;
-};
-
 type NewMessagesCardProps = {
 	// The forms not read yet, newest first.
 	items: NewForm[];
@@ -298,14 +281,6 @@ const NewMessagesCard = ({ items }: NewMessagesCardProps) => (
 		</ul>
 	</Card>
 );
-
-// A declaration waiting to be paid, with who asked for it and where it was for.
-export type ClaimToPay = {
-	claim: ClaimRow;
-	person?: MoneyPerson;
-	// The event it was for ("Dutch Comic Con winter"), or "Algemeen".
-	group: string;
-};
 
 type ClaimsToPayCardProps = {
 	// The declarations approved and waiting to be paid.
@@ -493,14 +468,6 @@ const YakuzaStart = ({
 			</Column>
 		</Columns>
 	);
-};
-
-// Which modules the member may open, from my_access().
-export type LeadersAccess = {
-	canOpenMembers: boolean;
-	canOpenMoney: boolean;
-	canOpenMessages: boolean;
-	canOpenContent: boolean;
 };
 
 export type LeadersStartProps = {

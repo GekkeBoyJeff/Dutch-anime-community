@@ -1,7 +1,6 @@
 import { buildSurveyAnswersUrl } from '@/lib/urls/buildSurveyUrls';
 import type { SurveyQuestionResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { SurveyResultPageItem } from '@/modules/surveys/components/SurveyResults/SurveyResults';
-import type { SurveyNumbers } from '@/modules/surveys/data/surveys';
+import type { SurveyNumbers, SurveyResultPageItem } from '@/modules/surveys/data/surveys';
 import { describeSurveySkip } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import { findSurveyProblems } from '@/modules/surveys/lib/findSurveyProblems';
