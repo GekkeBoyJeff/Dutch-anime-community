@@ -24,14 +24,13 @@ import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNum
 import SurveyResultCard from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
 import type { SurveyQuestionResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
 import SurveyResultPageHead from '@/modules/surveys/components/SurveyResultPageHead/SurveyResultPageHead';
-import type { SurveyResultPageItem } from '@/modules/surveys/components/SurveyResults/SurveyResults';
-import type { SurveyNumbers } from '@/modules/surveys/data/surveys';
+import type { SurveyNumbers, SurveyReportAnswers, SurveyResultPageItem } from '@/modules/surveys/data/surveys';
 import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeSurveyCounts, SURVEY_COUNT_LABELS } from '@/modules/surveys/lib/describeSurveyCounts';
 import { describeFillMode, FILL_MODES } from '@/modules/surveys/lib/fillModes';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 import { SURVEY_AUDIENCE_LABELS } from '@/modules/surveys/lib/surveyAudiences';
-import type { StoredSurveyPage, SurveyAsked, SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
+import type { StoredSurveyPage, SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
 import {
 	calculateSurveyAverage,
 	DEFAULT_SCALE_MAX,
@@ -42,16 +41,6 @@ import {
 	numberSurveyQuestions,
 } from '@/modules/surveys/lib/surveyPages';
 import type { Tables } from '@/types/database.types';
-
-// One open question or open follow-up question with every answer to it, at the back of the pdf.
-export type SurveyReportAnswers = {
-	asked: SurveyAsked;
-	// The question a follow-up question hangs under; none for a question of its own.
-	parent?: SurveyQuestion;
-	// Every answer, with who gave it and, under a follow-up question that several answers open, the answer that opened
-	// it ("Gaf een 2 · Anoniem").
-	items: SurveyAnswerProps[];
-};
 
 // How many sheets the pdf takes, and how many of those the open answers take, or would take when they are left out.
 export type SurveyReportSheetCount = {
