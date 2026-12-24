@@ -15,13 +15,10 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatPeople } from '@/lib/formatPeople';
 import { buildSurveyAnswersUrl } from '@/lib/urls/buildSurveyUrls';
+import type { RadioGroupOption } from '@/materials/forms/RadioGroup/RadioGroup';
 import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
-import type { SendSurveyAudience } from '@/modules/surveys/components/SendSurveyDialog/SendSurveyDialog';
 import type { SurveyAnswerProps } from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
-import type { SurveyOpenAnswerItem } from '@/modules/surveys/components/SurveyOpenAnswerList/SurveyOpenAnswerList';
-import type { SurveyReportAnswers } from '@/modules/surveys/components/SurveyReport/SurveyReport';
 import type { SurveyFollowUpResult, SurveyQuestionResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { SurveyResultPageItem } from '@/modules/surveys/components/SurveyResults/SurveyResults';
 import { describeOpeningAnswer, describeSurveySkip, listOpeningAnswers } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import { SURVEY_AUDIENCE_LABELS } from '@/modules/surveys/lib/surveyAudiences';
@@ -320,6 +317,16 @@ const loadOpenAnswerPage = async (surveyId: number, questionKey: string, selecti
 	return data as SurveyOpenAnswerPage;
 };
 
+// One answer as its card shows it.
+export type SurveyOpenAnswerItem = {
+	// What was written.
+	text: string;
+	// Who gave it: "Anoniem", "Discord-naam" or "Ingelogd", or for edit access the name it was given with.
+	answeredBy: string;
+	// Under a follow-up question that several answers open, the answer that opened it ("Gaf een 2"); none otherwise.
+	openingAnswer?: string;
+};
+
 // An open answer as its card on the page of all answers shows it: its text, who gave it ("Anoniem", or the name for
 // edit access) and, under a follow-up question that several answers open, the answer that opened it ("Gaf een 2").
 const toAnswerItem = (answer: SurveyOpenAnswer, asked: SurveyAsked, parent?: SurveyQuestion): SurveyOpenAnswerItem => ({
@@ -354,6 +361,16 @@ const loadFirstAnswers = async (
 	const page = await loadOpenAnswerPage(surveyId, asked.key, { ...EVERY_ANSWER, filters }, 0, parent ? FOLLOW_UP_ANSWERS_SHOWN : OPEN_ANSWERS_SHOWN);
 
 	return page.answers.map((answer) => toResultAnswer(answer, asked, parent));
+};
+
+// One page of a sent survey's results, as its loader shapes it: the page, its place, how many it showed to, and its
+// questions with their numbers.
+export type SurveyResultPageItem = {
+	page: StoredSurveyPage;
+	// Its place among the pages, from 0, for "Pagina 2".
+	place: number;
+	people: number;
+	results: SurveyQuestionResult[];
 };
 
 // Every page of a survey with how many it showed to and its questions with their numbers: the results page by page, and
@@ -534,6 +551,16 @@ export const loadAllOpenAnswers = (surveyId: number, questionKey: string, select
 	};
 });
 
+// One open question or open follow-up question with every answer to it, at the back of the pdf.
+export type SurveyReportAnswers = {
+	asked: SurveyAsked;
+	// The question a follow-up question hangs under; none for a question of its own.
+	parent?: SurveyQuestion;
+	// Every answer, with who gave it and, under a follow-up question that several answers open, the answer that opened
+	// it ("Gaf een 2 · Anoniem").
+	items: SurveyAnswerProps[];
+};
+
 // Every answer to each open question and open follow-up question that has any, in the order of the survey, each
 // with who gave it and, under a follow-up question that several answers open, the answer that opened it ("Gaf een 2 ·
 // Anoniem"); with filters, only of the responses that gave those answers. The pages come from the survey's own query.
@@ -578,6 +605,12 @@ export const loadResponses = async (surveyId: number) => {
 		...response,
 		answers: response.answers as SurveyAnswers,
 	}));
+};
+
+// One group that can get the push, as a card: its name ('Alle leden'), the line under it ('Iedereen', the con's name,
+// '38 mensen') and its icon, with who it is to the database as its value ('everyone', 'scanned' and so on).
+export type SendSurveyAudience = RadioGroupOption & {
+	value: Enums<'survey_audience'>;
 };
 
 // The groups "Enquête versturen" offers the push to, in the order it shows them: every member first; then for a survey
