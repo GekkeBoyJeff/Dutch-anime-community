@@ -126,16 +126,6 @@ const config = [
 			],
 		},
 	},
-	// placing-code.md, "In a module": one component per file, at most 300 lines, so a file can be read in one go. The files
-	// that were longer when this rule came are in eslint-suppressions.json; `npm run lint -- --prune-suppressions` takes a file
-	// off it once it is short enough, and a new one never gets on it.
-	{
-		files: ['src/**/*.{ts,tsx}'],
-		ignores: ['**/*.stories.tsx', '**/*.test.ts', 'src/types/**'],
-		rules: {
-			'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
-		},
-	},
 	// Serwist writes its service worker into public/ on a PWA build; a generated, minified
 	// artifact has no author to fix its style. Same grouping as .gitignore:11-13.
 	{ ignores: ['.next/**', 'out/**', 'docs/**', 'storybook-static/**', 'supabase/functions/**'] },

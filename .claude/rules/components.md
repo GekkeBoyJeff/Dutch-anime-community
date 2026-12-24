@@ -52,7 +52,3 @@ developers › 6. Movement".
 - The clock stands still in Storybook, so a story writes plain dates.
 - `npm run test:stories` opens every story. It fails when one throws, when its data does not load, or on a new accessibility
   problem. A story that means to fail is called `Failed…`.
-
-## Never remove a component because nothing uses it
-
-It usually means something was forgotten. The owner decides.

@@ -26,7 +26,12 @@ Who uses a file never matters, so a file never moves because a second screen use
 | `hooks/use<Thing>.ts` | a hook without markup and without loading |
 
 A folder exists only when something is in it. A part that only one component uses stands beside it in the same folder,
-without a story of its own (`BlockFields/BlockLinkField.tsx`). **One component per file, at most 300 lines of code.**
+without a story of its own (`BlockFields/BlockLinkField.tsx`). A file is one thing you read in one go: cut when a part
+has state of its own or a second user, never to get under a number. One exported component per file; parts only it uses
+may stay in the file.
+
+A screen does not stand in its route folder in `src/app`: that puts Dutch folder names in import paths, and every screen
+would be called `page.tsx`, so none is found by its name.
 
 ## Shared
 
