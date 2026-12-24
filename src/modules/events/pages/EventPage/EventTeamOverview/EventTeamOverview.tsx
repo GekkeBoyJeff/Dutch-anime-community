@@ -140,7 +140,7 @@ const EventTeamOverview = ({
 	const signupsLine = buildSignupsLine(loadedEvent, contactName);
 
 	return (
-		<Columns className="event-team-overview">
+		<Columns>
 			<Column span={{ desktop: 7 }}>
 				<Stack>
 					<Card

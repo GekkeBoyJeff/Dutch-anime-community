@@ -28,7 +28,7 @@ $splash-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 			inline-size: 23.75rem;
 			block-size: 23.75rem;
 			border-radius: $rounded-full;
-			background: radial-gradient(circle, color-mix(in srgb, var(--background-white) 95%, transparent), color-mix(in srgb, var(--background-white) 66.5%, transparent) 38%, transparent 70%);
+			background: radial-gradient(circle, color-mix(in srgb, $background-white 95%, transparent), color-mix(in srgb, $background-white 66.5%, transparent) 38%, transparent 70%);
 		}
 	}
 
@@ -39,7 +39,7 @@ $splash-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 		inline-size: calc(2 * var(--splash-stage-radius));
 		block-size: calc(2 * var(--splash-stage-radius));
 		border-radius: $rounded-full;
-		background: radial-gradient(circle at 50% 38%, $control, $control 62%, var(--tint-yellow));
+		background: radial-gradient(circle at 50% 38%, $control, $control 62%, $tint-yellow);
 		box-shadow: 0 0 0 $line $metal-gold-text-on-light, 0 0 0 0.625rem color-mix(in srgb, $control 50%, transparent), $shadow-xlarge;
 
 		.splash-stage-mascot {

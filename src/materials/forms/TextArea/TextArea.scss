@@ -1,3 +1,5 @@
+@use '../fieldControl' as *;
+
 .text-area {
 	@include field-control;
 	display: block;

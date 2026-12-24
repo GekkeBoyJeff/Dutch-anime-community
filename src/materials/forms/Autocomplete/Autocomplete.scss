@@ -1,3 +1,6 @@
+@use '../fieldControl' as *;
+@use '../optionList' as *;
+
 .autocomplete {
 	@include typed-search('.autocomplete-input');
 
