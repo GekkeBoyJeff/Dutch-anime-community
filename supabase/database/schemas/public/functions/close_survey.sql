@@ -19,4 +19,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.close_survey(bigint) IS 'Closes an open survey by hand, for Inhoud with edit access; the answers stay. Security definer because no role may write the status.';
+
 GRANT ALL ON FUNCTION public.close_survey(bigint) TO authenticated;

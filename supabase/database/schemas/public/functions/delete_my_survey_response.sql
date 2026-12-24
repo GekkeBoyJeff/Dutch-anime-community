@@ -24,4 +24,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.delete_my_survey_response(bigint) IS 'Removes the signed-in member''s own answers given with their account, so they can answer again; always possible, also after closing. Anonymous answers cannot be found, so they stay.';
+
 GRANT ALL ON FUNCTION public.delete_my_survey_response(bigint) TO authenticated;

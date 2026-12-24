@@ -14,3 +14,5 @@ CREATE FUNCTION private.fixed_access (
 		when cell_module = 'manage' and cell_rank = 'oyabun' then 'edit'
 	end::public.access;
 $function$;
+
+COMMENT ON FUNCTION private.fixed_access(public.member_rank,public.internal_role,public.dashboard_module) IS 'The cells of the access table that nobody may change, or null for a cell Beheer sets: Start and Jij are edit for every rank and none for every internal role, and the oyabun keeps edit on Beheer. Nobody may take away their own Beheer, so nobody may take the oyabun''s either: otherwise someone else with edit on Beheer could lock the oyabun out of the one place only they can act in.';

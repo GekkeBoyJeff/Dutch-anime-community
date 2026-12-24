@@ -148,7 +148,6 @@ const PostOverview = ({
 								<Column
 									key={post.url}
 									span={{
-										default: 12,
 										tablet: 6,
 										desktop: 4,
 									}}

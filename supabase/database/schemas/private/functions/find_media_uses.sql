@@ -25,4 +25,6 @@ CREATE FUNCTION private.find_media_uses (
 	where media_path = post.photo_path or media_path = any (post.photo_paths);
 $function$;
 
+COMMENT ON FUNCTION private.find_media_uses(text) IS 'The pages and posts that show a photo, by its path; a version a page replaced does not count. refuse_removing_used_media(), the rule on the files of the bucket media and media_uses() call it as the signed-in member, so authenticated may execute it, and its callers may open Inhoud, so they read every page, version and post through RLS.';
+
 GRANT ALL ON FUNCTION private.find_media_uses(text) TO authenticated;

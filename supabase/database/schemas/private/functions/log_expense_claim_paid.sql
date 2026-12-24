@@ -19,3 +19,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.log_expense_claim_paid() IS 'Trigger that writes a step in the audit log when a claim is marked paid. Security definer because nobody may insert into audit_log directly; the log triggers are the only way in.';

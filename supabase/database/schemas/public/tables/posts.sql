@@ -62,6 +62,8 @@ CREATE POLICY "The site reads published posts" ON public.posts
   TO anon
   USING ((status = 'published'::public.post_status));
 
+COMMENT ON TABLE public.posts IS 'The posts of the site. anon reads only published posts, never a draft or an ended partnership, and the status, the address and who published are in no insert or update grant, so only publish_post() sets them and only the nightly end_expired_posts() ends a partnership. A photo never starts with a scheme such as javascript: and a partner''s link always starts with https:// (the checks on photo_path, photo_paths and partner_url), because the site shows them as a picture and a link.';
+
 ALTER TABLE public.posts
   ENABLE ROW LEVEL SECURITY;
 

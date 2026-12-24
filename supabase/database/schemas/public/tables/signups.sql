@@ -26,6 +26,8 @@ CREATE POLICY "Members read the signups of the events they see" ON public.signup
    FROM public.events EVENT
   WHERE (event.id = signups.event_id))));
 
+COMMENT ON TABLE public.signups IS 'Who signed up for which event: with a spot, with an offer, or on the waiting list. Whoever is signed in and sees the event reads who comes, as on its page, so a row never holds the event''s exact address. There is no write grant: sign_up(), cancel_signup() and the functions that move the list write here, with the event locked while they count the spots so the last spot can only go to one member, and forgetting a member or the clean-up a year after the event is over takes rows away or takes their member out.';
+
 ALTER TABLE public.signups
   ENABLE ROW LEVEL SECURITY;
 

@@ -56,12 +56,7 @@ const EventListBlock = ({
 			<Container>
 				<Columns>
 					{heading && (
-						<Column
-							span={{
-								default: 12,
-								desktop: 4,
-							}}
-						>
+						<Column span={{ desktop: 4 }}>
 							<SectionHead
 								label={heading.label}
 								title={heading.title}
@@ -72,10 +67,7 @@ const EventListBlock = ({
 					)}
 
 					<Column
-						span={{
-							default: 12,
-							desktop: 8,
-						}}
+						span={{ desktop: 8 }}
 						className="event-list-block-events"
 					>
 						{items.length > 0 && (
@@ -123,10 +115,7 @@ const EventListBlock = ({
 
 					{heading?.link && (
 						<Column
-							span={{
-								default: 12,
-								desktop: 4,
-							}}
+							span={{ desktop: 4 }}
 							className="event-list-block-link"
 						>
 							<Link

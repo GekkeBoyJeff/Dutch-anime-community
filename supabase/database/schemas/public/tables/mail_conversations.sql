@@ -32,6 +32,8 @@ CREATE POLICY "Who may use the mailbox reads its conversations" ON public.mail_c
   TO authenticated
   USING (private.can_use_mailbox(mailbox_id));
 
+COMMENT ON TABLE public.mail_conversations IS 'The conversations of a mailbox, read by whoever may use it; there is no insert grant, so only the database makes them: for a mail that comes in outside a known conversation, for the first answer to a form (reply_to_message()) and for a new mail (send_new_mail()). The conversation of a form belongs to its form: who may use the forms reads it with the form, and whoever may use the mailbox reads it but can neither archive nor delete it.';
+
 ALTER TABLE public.mail_conversations
   ENABLE ROW LEVEL SECURITY;
 

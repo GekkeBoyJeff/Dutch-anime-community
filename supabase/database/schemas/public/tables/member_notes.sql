@@ -39,6 +39,8 @@ CREATE POLICY "Leden reads notes" ON public.member_notes
     (((( SELECT private.access_level('members'::public.dashboard_module) AS access_level) <> 'none'::public.access) AND ((archived_at IS NULL) OR ( SELECT
     private.can_delete_notes() AS can_delete_notes))));
 
+COMMENT ON TABLE public.member_notes IS 'Notes about a member, by a moderator, read by whoever may open Leden; an archived note only by those who delete notes for good (can_delete_notes()). Leden with edit access adds one, always under their own name: written_by comes from its default and is not in the insert grant. There is no update or delete grant, so from the browser a note is removed only through remove_member_note(); remove_expired_data(), every night, deletes notes once their member''s moderation is no longer kept (moderation_is_kept()).';
+
 ALTER TABLE public.member_notes
   ENABLE ROW LEVEL SECURITY;
 

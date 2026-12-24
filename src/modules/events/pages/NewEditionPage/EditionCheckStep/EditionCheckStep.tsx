@@ -212,10 +212,7 @@ const EditionCheckStep = ({
 	return (
 		<Columns className="edition-check-step">
 			<Column
-				span={{
-					default: 12,
-					desktop: 7,
-				}}
+				span={{ desktop: 7 }}
 				className="edition-check-step-parts"
 			>
 				{buildEditionParts(form, start).map(({ step, dialog, title, facts }) => {
@@ -258,12 +255,7 @@ const EditionCheckStep = ({
 					);
 				})}
 			</Column>
-			<Column
-				span={{
-					default: 12,
-					desktop: 5,
-				}}
-			>
+			<Column span={{ desktop: 5 }}>
 				<div>
 					<EventPreview
 						draft={{

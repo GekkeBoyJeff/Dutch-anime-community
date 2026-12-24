@@ -25,4 +25,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.count_staff(bigint) IS 'How many members a survey would reach among the staff, for Inhoud with edit access, who alone send a survey. The staff of a con is read only by the event team and that staff, so this runs as its owner, past RLS, checks the access itself and gives only the number.';
+
 GRANT ALL ON FUNCTION public.count_staff(bigint) TO authenticated;

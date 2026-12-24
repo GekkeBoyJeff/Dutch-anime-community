@@ -141,12 +141,7 @@ const EventTeamOverview = ({
 
 	return (
 		<Columns className="event-team-overview">
-			<Column
-				span={{
-					default: 12,
-					desktop: 7,
-				}}
-			>
+			<Column span={{ desktop: 7 }}>
 				<Stack>
 					<Card
 						variant="outline"
@@ -171,12 +166,7 @@ const EventTeamOverview = ({
 				</Stack>
 			</Column>
 
-			<Column
-				span={{
-					default: 12,
-					desktop: 5,
-				}}
-			>
+			<Column span={{ desktop: 5 }}>
 				<Stack>
 					{event.status === 'concept' && (
 						<EventPublishChecklist

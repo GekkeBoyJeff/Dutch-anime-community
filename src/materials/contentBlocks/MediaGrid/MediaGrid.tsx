@@ -95,7 +95,6 @@ const MediaGrid = ({
 						<Column
 							key={item.title}
 							span={{
-								default: 12,
 								tablet: 6,
 								desktop: 3,
 							}}
@@ -133,10 +132,7 @@ const MediaGrid = ({
 						{notes.map((note) => (
 							<Column
 								key={note.title}
-								span={{
-									default: 12,
-									tablet: 6,
-								}}
+								span={{ tablet: 6 }}
 							>
 								{note.figure && (
 									<span className="media-grid-note-figure">{note.figure}</span>

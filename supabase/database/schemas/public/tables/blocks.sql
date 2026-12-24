@@ -12,6 +12,8 @@ CREATE POLICY "Members read the blocks of the cons they see" ON public.blocks
    FROM public.con_edition_days day
   WHERE (day.id = blocks.day_id))));
 
+COMMENT ON TABLE public.blocks IS 'One block of the roster of a con on one day. There is no write grant, so only generate_blocks(), for the event team, writes blocks.';
+
 ALTER TABLE public.blocks
   ENABLE ROW LEVEL SECURITY;
 

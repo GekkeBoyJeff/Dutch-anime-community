@@ -188,12 +188,7 @@ const PostPage = () => {
 							</p>
 
 							<Columns className="post-editor">
-								<Column
-									span={{
-										default: 12,
-										desktop: 8,
-									}}
-								>
+								<Column span={{ desktop: 8 }}>
 									<Card variant="outline">
 										<PostCoverHead
 											photoPath={post.photo_path}
@@ -234,10 +229,7 @@ const PostPage = () => {
 									</Card>
 								</Column>
 								<Column
-									span={{
-										default: 12,
-										desktop: 4,
-									}}
+									span={{ desktop: 4 }}
 									className="is-hidden"
 								>
 									<PostSettings

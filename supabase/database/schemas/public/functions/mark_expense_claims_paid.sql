@@ -51,4 +51,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.mark_expense_claims_paid(bigint[]) IS 'Marks approved claims as paid, for Geld with edit access, all or nothing; each becomes a cost at that moment, never earlier. Paying your own approved claim is allowed: someone else approved it. Security definer because nobody may update a claim or write that cost directly.';
+
 GRANT ALL ON FUNCTION public.mark_expense_claims_paid(bigint[]) TO authenticated;

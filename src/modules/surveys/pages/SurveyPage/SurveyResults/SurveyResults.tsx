@@ -92,10 +92,7 @@ const SurveyResultTiles = ({
 			</Column>
 		))}
 		<Column
-			span={{
-				default: 12,
-				tablet: 4,
-			}}
+			span={{ tablet: 4 }}
 			className="is-hidden"
 		>
 			<Card
@@ -301,10 +298,7 @@ const SurveyResultPage = ({
 			{item.results.map((result) => (
 				<Column
 					key={result.question.key}
-					span={{
-						default: 12,
-						desktop: isWideSurveyResult(result) ? 12 : 6,
-					}}
+					span={{ desktop: isWideSurveyResult(result) ? 12 : 6 }}
 				>
 					<SurveyResultCard
 						result={result}

@@ -190,3 +190,5 @@ begin
 	return changed;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.remove_expired_data() IS 'Removes what is past its retention period, in numbered steps, all or nothing: a night that fails keeps the data one more day, and the next night tries again. pg_cron runs it as the database owner, and no role may execute it.';

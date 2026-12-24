@@ -65,7 +65,6 @@ const APPS: AppCardProps[] = [
 
 // Four tiles in a row on a computer, two on a tablet, one under the other on a phone.
 const TILE_SPAN: ResponsiveSpan = {
-	default: 12,
 	tablet: 6,
 	desktop: 3,
 };

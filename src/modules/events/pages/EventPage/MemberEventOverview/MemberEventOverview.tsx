@@ -118,10 +118,7 @@ const MemberEventOverview = ({
 	return (
 		<Columns className="member-event-overview">
 			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
+				span={{ desktop: 8 }}
 				className="member-event-overview-main"
 			>
 				{loaded.photoUrl ? (
@@ -143,10 +140,7 @@ const MemberEventOverview = ({
 			</Column>
 
 			<Column
-				span={{
-					default: 12,
-					desktop: 4,
-				}}
+				span={{ desktop: 4 }}
 				className="member-event-overview-side"
 			>
 				<SignUpCard
@@ -172,12 +166,7 @@ const MemberEventOverview = ({
 				)}
 			</Column>
 
-			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
-			>
+			<Column span={{ desktop: 8 }}>
 				<ProgrammeCard
 					eventId={event.id}
 					items={programme}

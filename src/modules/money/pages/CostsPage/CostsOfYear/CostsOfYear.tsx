@@ -365,12 +365,7 @@ const CostsOfYear = ({
 
 	return (
 		<Columns className="costs-of-year">
-			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
-			>
+			<Column span={{ desktop: 8 }}>
 				<CostsYearCard
 					years={[thisYear, thisYear - 1]}
 					year={year}
@@ -387,10 +382,7 @@ const CostsOfYear = ({
 			</Column>
 			{loaded && (
 				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
+					span={{ desktop: 4 }}
 					className="is-hidden"
 				>
 					<CostsYearFacts
@@ -401,7 +393,7 @@ const CostsOfYear = ({
 				</Column>
 			)}
 			{loaded && (
-				<Column span={{ default: 12 }}>
+				<Column>
 					<CostList
 						items={rows}
 						bars={bars}

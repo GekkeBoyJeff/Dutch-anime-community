@@ -95,12 +95,7 @@ const NewSurveyDialog = ({
 			/>
 			{copySource && (
 				<Columns>
-					<Column
-						span={{
-							default: 12,
-							tablet: 5,
-						}}
-					>
+					<Column span={{ tablet: 5 }}>
 						<Title
 							value="Welke?"
 							size="caption"
@@ -118,12 +113,7 @@ const NewSurveyDialog = ({
 							}))}
 						/>
 					</Column>
-					<Column
-						span={{
-							default: 12,
-							tablet: 7,
-						}}
-					>
+					<Column span={{ tablet: 7 }}>
 						<Title
 							value="Dit gaat mee"
 							size="caption"

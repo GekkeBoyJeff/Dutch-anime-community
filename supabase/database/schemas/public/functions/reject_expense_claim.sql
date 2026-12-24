@@ -46,4 +46,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.reject_expense_claim(bigint,text,text) IS 'Rejects an open or approved claim with a reason, for Geld with edit access, and never your own claim. Security definer because nobody may update a claim directly.';
+
 GRANT ALL ON FUNCTION public.reject_expense_claim(bigint, text, text) TO authenticated;

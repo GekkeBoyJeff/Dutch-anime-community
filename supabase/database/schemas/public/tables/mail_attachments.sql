@@ -18,6 +18,10 @@ CREATE POLICY "Who reads a mail reads its files" ON public.mail_attachments
    FROM public.mail_messages mail
   WHERE (mail.id = mail_attachments.mail_message_id))));
 
+COMMENT ON TABLE public.mail_attachments IS 'The files of a mail: a part of a mail on the mail server, or a file of an answer in the private bucket mail-answer-files until it is sent. Whoever may read the mail reads its files, so the policies on mail_messages decide in one place.';
+
+COMMENT ON COLUMN public.mail_attachments.storage_path IS 'A file of an answer, in the private bucket mail-answer-files until the answer has its copy in the mailbox''s Sent folder; then the file becomes a part of that mail and this is emptied. It is in the folder of the member who uploaded it while they may answer mail (can_answer_mail()), and whoever may read the answer reads the file. No browser replaces or removes a file in that bucket.';
+
 ALTER TABLE public.mail_attachments
   ENABLE ROW LEVEL SECURITY;
 

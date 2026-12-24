@@ -74,6 +74,18 @@ CREATE POLICY "Members update their own profile" ON public.members
   USING ((auth_user_id = ( SELECT auth.uid() AS uid)))
   WITH CHECK ((auth_user_id = ( SELECT auth.uid() AS uid)));
 
+COMMENT ON TABLE public.members IS 'One row per person from the DAC Discord server that the dashboard knows; the Discord ID is their identity, so warns, notes and bans stay on it when someone deletes their account. A member reads their own row and changes only their own profile fields (the update policy and the column grants). The secret key itself reads only id, discord_id and auth_user_id and changes only the rank and the Discord fields, which it brings from Discord; new rows come only from save_member_file(), which only the secret key may call, and from the sign-in trigger link_member_to_auth_user(), both running as their owner.';
+
+COMMENT ON COLUMN public.members.show_on_thank_you_wall IS 'Off until the member turns it on: a name is on the public Thank you wall only by their own choice, and only for who gave on Ko-fi (refuse_thank_you_wall_without_support()).';
+
+COMMENT ON COLUMN public.members.card_token IS 'The random code behind the QR on the member card, scanned at the stand: random, so nobody can guess another''s. It is in no grant, not even for Leden, because whoever knows it can present that card; a member reads their own through my_card_token(), and a removed site account gets a new one, which makes the old QR worthless.';
+
+COMMENT ON COLUMN public.members.about IS 'The member''s own words on their card, which the public site shows for team members (team_members()), so only they change them: the column grant lets a signed-in user change this column, and the update policy allows it only on their own row. Removing their site account wipes them.';
+
+COMMENT ON COLUMN public.members.shows_in_who_goes IS 'Whether who_goes() shows the member''s first name and card photo at the events they signed up for, on the public site. Off until the member turns it on, on their own row.';
+
+COMMENT ON POLICY "Beheer reads every member" ON public.members IS 'Beheer gives roles, so it sees who members are. Policies on one table add up, so this stands beside the policy that lets Leden read everyone; the column grants still keep card_token out of reach.';
+
 ALTER TABLE public.members
   ENABLE ROW LEVEL SECURITY;
 

@@ -25,4 +25,6 @@ CREATE FUNCTION public.list_answer_writers (
 		);
 $function$;
 
+COMMENT ON FUNCTION public.list_answer_writers(bigint[]) IS 'The name of each given member who wrote an answer the caller may read: one in a mailbox they may use, or an answer to a form for who may use the forms. Nobody else, so it names no member the caller has no answer of; of the members table only Leden and Beheer read every row.';
+
 GRANT ALL ON FUNCTION public.list_answer_writers(bigint[]) TO authenticated;

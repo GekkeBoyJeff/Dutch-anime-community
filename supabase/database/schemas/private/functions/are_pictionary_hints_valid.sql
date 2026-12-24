@@ -24,4 +24,6 @@ CREATE FUNCTION private.are_pictionary_hints_valid (
 	end;
 $function$;
 
+COMMENT ON FUNCTION private.are_pictionary_hints_valid(jsonb) IS 'Whether hints have the shape the game reads, for the check on pictionary_anime.hints. That check runs while someone at the stand saves hints, so it runs as that member and authenticated may execute it.';
+
 GRANT ALL ON FUNCTION private.are_pictionary_hints_valid(jsonb) TO authenticated;

@@ -331,12 +331,7 @@ const AfterConReport = ({
 					context="Kaarten die nog nooit gescand waren"
 				/>
 			</Column>
-			<Column
-				span={{
-					default: 12,
-					tablet: 4,
-				}}
-			>
+			<Column span={{ tablet: 4 }}>
 				<NumberTile
 					label="Kosten"
 					value={costs.totalCents}
@@ -345,24 +340,14 @@ const AfterConReport = ({
 				/>
 			</Column>
 
-			<Column
-				span={{
-					default: 12,
-					desktop: 7,
-				}}
-			>
+			<Column span={{ desktop: 7 }}>
 				<ScansPerHourCard
 					days={days}
 					perHour={numbers.perHour}
 				/>
 			</Column>
 
-			<Column
-				span={{
-					default: 12,
-					desktop: 5,
-				}}
-			>
+			<Column span={{ desktop: 5 }}>
 				<Card
 					variant="outline"
 					title="Nog te doen"

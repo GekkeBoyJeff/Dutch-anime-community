@@ -22,3 +22,5 @@ begin
 	);
 end;
 $function$;
+
+COMMENT ON FUNCTION private.request_deploy() IS 'Asks the Edge Function trigger-deploy to build and deploy the site, through pg_net after the commit. It reads the address and the secret key from Vault itself, so the key is in no file; without those entries (a local database) it does nothing.';

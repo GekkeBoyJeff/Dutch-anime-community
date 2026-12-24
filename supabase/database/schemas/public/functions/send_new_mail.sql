@@ -82,4 +82,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.send_new_mail(bigint,text,text,text,text[],text[],text,text,jsonb) IS 'Writes a new mail from a mailbox, in a new conversation, only for whoever may use that mailbox (can_use_mailbox()). Security definer because nobody writes mail directly.';
+
 GRANT ALL ON FUNCTION public.send_new_mail(bigint, text, text, text, text[], text[], text, text, jsonb) TO authenticated;

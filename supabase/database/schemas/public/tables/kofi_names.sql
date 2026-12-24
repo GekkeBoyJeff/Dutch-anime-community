@@ -25,6 +25,8 @@ CREATE POLICY "Geld reads Ko-fi names" ON public.kofi_names
   TO authenticated
   USING ((( SELECT private.access_level('money'::public.dashboard_module) AS access_level) <> 'none'::public.access));
 
+COMMENT ON TABLE public.kofi_names IS 'Which member a Ko-fi name belongs to, for their supporter tier and the Thank you wall; only Geld reads and links them.';
+
 ALTER TABLE public.kofi_names
   ENABLE ROW LEVEL SECURITY;
 

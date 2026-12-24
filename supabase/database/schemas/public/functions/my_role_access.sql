@@ -18,4 +18,6 @@ CREATE FUNCTION public.my_role_access()
 	order by held.granted_at desc, cell.module;
 $function$;
 
+COMMENT ON FUNCTION public.my_role_access() IS 'The modules each internal role of the signed-in member opens, with when the role was given. Security definer because only Beheer reads the access table; it returns only the cells of the caller''s own roles, never what another member or role has.';
+
 GRANT ALL ON FUNCTION public.my_role_access() TO authenticated;

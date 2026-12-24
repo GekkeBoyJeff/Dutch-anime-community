@@ -31,3 +31,5 @@ begin
 	return old;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.keep_own_manage_access() IS 'Trigger on member_internal_roles that refuses taking away a member''s own role when that role is what gives them edit access to Beheer. It is security invoker on purpose: current_user is then the role of the request, so only a removal by the signed-in member through the browser is checked, and the functions of this database that remove roles for a good reason (deleting an account) run as their owner and pass.';
