@@ -5,29 +5,7 @@ import { ACCESS_LABELS, ACCESS_ORDER } from '@/lib/ranksAndRoles';
 import type { Access } from '@/lib/ranksAndRoles';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Modal from '@/materials/components/Modal/Modal';
-import type { AccessCell, AffectedMembers } from '@/modules/access/data/access';
-
-// One change waiting in the dialog: the cell, the role's name, the access it gets and who it affects.
-export type AccessChange = {
-	// The cell of the access table that changes, with the access it has now.
-	cell: AccessCell;
-	// The name of the rank or internal role the cell belongs to ("Yakuza").
-	name: string;
-	// The access the cell gets.
-	to: Access;
-	// Who the change affects: how many, the first few faces, and who keeps what is taken away.
-	affected: AffectedMembers;
-};
-
-// A member who keeps what a change takes away, through another rank or role.
-export type AccessKeeper = {
-	// Their name ("Name Surname").
-	name: string;
-	// The ranks or roles that still give it ("Redacteur").
-	via: string[];
-	// The access they keep: all that is taken away, or only "Lezen".
-	access: Access;
-};
+import type { AccessChange } from '@/modules/access/data/access';
 
 export type SaveAccessDialogProps = {
 	// The changes waiting to be saved. Defaults to none: the dialog is closed.

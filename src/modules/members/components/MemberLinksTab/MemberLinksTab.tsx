@@ -8,21 +8,10 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import type { LinkedMember } from '@/modules/members/data/dossier';
+import type { DossierLink } from '@/modules/members/data/dossier';
 import { useRemoveLink } from '@/modules/members/data/links';
 import type { LinkKind } from '@/modules/members/lib/linkKinds';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
-
-export type DossierLink = {
-	id: number;
-	other: LinkedMember;
-	kind: LinkKind;
-	note: string;
-	createdAt: string;
-	addedBy?: string;
-	// The link to the message in Discord the link is about, when the moderator pasted one.
-	messageUrl?: string;
-};
 
 export type MemberLinksTabProps = {
 	// The member's name, in the title of the card: "Gekoppeld aan Name Surname".

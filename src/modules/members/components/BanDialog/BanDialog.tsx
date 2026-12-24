@@ -5,15 +5,8 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { NewBan } from '@/modules/members/data/bans';
 import type { DossierMember } from '@/modules/members/data/dossier';
-
-// A ban as the dialog sends it.
-export type NewBan = {
-	member: DossierMember;
-	reason: string;
-	// Whether Amelia bans them in Discord too.
-	isAlsoInDiscord: boolean;
-};
 
 export type BanDialogProps = {
 	// The member who is banned, by name in the title.
