@@ -25,8 +25,6 @@ import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-import ClaimPanel from '@/modules/money/components/ClaimPanel/ClaimPanel';
-import ClaimsPrint from '@/modules/money/components/ClaimsPrint/ClaimsPrint';
 import RejectClaimDialog from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
 import type { ClaimRejection } from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
 import type { MoneyClaim } from '@/modules/money/data/claims';
@@ -34,6 +32,9 @@ import { claimsQuery, loadReceiptUrl, useApproveClaim, usePayClaims, useRejectCl
 import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
 import type { ClaimStatus } from '@/modules/money/lib/claimStatuses';
 import { maskIban } from '@/modules/money/lib/maskIban';
+
+import ClaimPanel from './ClaimPanel';
+import ClaimsPrint from './ClaimsPrint/ClaimsPrint';
 
 // The three lists: waiting for a decision, approved and waiting to be paid, and paid.
 type ClaimTab = Extract<ClaimStatus, 'open' | 'approved' | 'paid'>;

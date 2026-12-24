@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import Accordion from './Accordion';
 
 const meta: Meta<typeof Accordion> = {
 	title: 'Components/Accordion',
 	component: Accordion,
+	args: {
+		onOpenChange: fn(),
+	},
 };
 
 export default meta;

@@ -1,6 +1,6 @@
 // What: the six kinds of survey question, each with its name, the line that says what a member gets, its icon, how its
-// choices are written and the settings it has; what a new question or follow-up question starts with; and changing a
-// question to another kind.
+// choices are written and the settings it has; the colour of a kind; what a new question or follow-up question starts
+// with; and changing a question to another kind.
 // Why: "Toevoegen", the kind under an open question, the cards on the canvas and the list on a phone name and treat the
 // kinds the same way, and a question keeps only the settings its kind has, as find_survey_problem() checks before a
 // survey is sent.
@@ -8,6 +8,7 @@
 // changeQuestionKind(question, 'rating', 10); buildKindMenuItems((kind) => handleAdd(kind))
 
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import { DEFAULT_SCALE_MAX, listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
 import type { SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind, SurveyShowWhen } from '@/modules/surveys/lib/surveyPages';
@@ -94,6 +95,16 @@ export const QUESTION_KINDS: SurveyQuestionKindDetails[] = [
 export const getQuestionKind = (kind: SurveyQuestionKind): SurveyQuestionKindDetails => (
 	QUESTION_KINDS.find((each) => each.kind === kind) ?? QUESTION_KINDS[0] as SurveyQuestionKindDetails
 );
+
+// The colour of a kind of question: yellow for a score, green for an open question and purple for the other kinds. The
+// number before a question and the filter on its answers show the same kind in the same colour.
+export const getSurveyKindTone = (kind: SurveyQuestionKind): IconMarkTone => {
+	if (kind === 'rating') {
+		return 'yellow';
+	}
+
+	return kind === 'open' ? 'green' : 'purple';
+};
 
 // The choices and settings a new question of a kind starts with.
 type SurveyStartFields = {

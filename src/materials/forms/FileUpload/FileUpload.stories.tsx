@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import FileUpload from './FileUpload';
 
 const meta: Meta<typeof FileUpload> = {
 	title: 'Forms/FileUpload',
 	component: FileUpload,
+	args: {
+		onFiles: fn(),
+	},
 };
 
 export default meta;

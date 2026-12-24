@@ -19,7 +19,6 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import ClaimReceiptCard from '@/modules/money/components/ClaimReceiptCard/ClaimReceiptCard';
 import RejectClaimDialog from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
 import type { ClaimRejection } from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
 import type { MoneyClaim } from '@/modules/money/data/claims';
@@ -27,6 +26,8 @@ import { claimQuery, useApproveClaim, usePayClaims, useRejectClaim } from '@/mod
 import { buildClaimSteps } from '@/modules/money/lib/buildClaimSteps';
 import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
 import { maskIban } from '@/modules/money/lib/maskIban';
+
+import ClaimReceiptCard from './ClaimReceiptCard';
 
 // The header: "Declaratie" until the claim has loaded, or when it does not exist; then its amount, what it was for and
 // who claimed it, and its step.
