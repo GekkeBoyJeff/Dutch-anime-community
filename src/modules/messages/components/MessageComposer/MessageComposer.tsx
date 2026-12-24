@@ -20,19 +20,21 @@ import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
-import AddressField from '@/materials/dashboard/AddressField/AddressField';
-import type { AddressChoice, AddressFieldSection, AddressFieldTaken } from '@/materials/dashboard/AddressField/AddressField';
 import FileTiles from '@/materials/dashboard/FileTiles/FileTiles';
 import RichTextField from '@/materials/forms/RichTextField/RichTextField';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import MailBanner from '@/modules/messages/components/MailBanner/MailBanner';
 import { openChosenFile } from '@/modules/messages/data/attachments';
 import { closingsQuery } from '@/modules/messages/data/closings';
+import type { AddressChoice, AddressFieldSection } from '@/modules/messages/data/mail';
 import { useSendNewMail } from '@/modules/messages/data/mail';
 import type { MessageDraft, MessageTarget } from '@/modules/messages/data/messages';
 import { useSendReply } from '@/modules/messages/data/messages';
 import { formatMailboxName, FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/describeMailbox';
 import { fillClosing, summarizeClosing } from '@/modules/messages/lib/fillClosing';
+
+import type { AddressFieldTaken } from './AddressField/AddressField';
+import AddressField from './AddressField/AddressField';
 
 // A mailbox a new mail can go from, with the names of the others who hold it ("Jij en Bram").
 export type ComposerMailbox = {

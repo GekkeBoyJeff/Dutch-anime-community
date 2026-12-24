@@ -7,7 +7,7 @@ import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_HOUR } from '@/lib/durations'
 import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/getFirstName';
-import type { DayCalendarCount, DayCalendarItem, DayCalendarProps } from '@/materials/dashboard/DayCalendar/DayCalendar';
+import type { DayCalendarCount, DayCalendarItem, DayCalendarProps } from '@/modules/events/components/DayCalendar/DayCalendar';
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { getConDayHours, getConDayMoment } from '@/modules/events/lib/calculateConDay';
 import { buildStaffDay, countShortBy, findLateArrival, findLateInBlock, findOpenAsk, getStaffFace, isRosterHidden } from '@/modules/events/lib/calculateRoster';

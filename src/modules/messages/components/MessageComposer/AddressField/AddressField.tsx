@@ -9,22 +9,7 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import MarkedText from '@/materials/basics/MarkedText/MarkedText';
 import Chip from '@/materials/components/Chip/Chip';
-
-// A mail address, with the name of whom it belongs to.
-export type AddressChoice = {
-	address: string;
-	// Whose it is ("Mark Peters"): on its chip before the address, and under it in the suggestions. Defaults to none:
-	// the address alone.
-	name?: string;
-};
-
-// The addresses to suggest under one heading: an organisation with its addresses, or the people who wrote.
-export type AddressFieldSection = {
-	heading: string;
-	// The icon before the heading.
-	icon: IconName;
-	items: AddressChoice[];
-};
+import type { AddressChoice, AddressFieldSection } from '@/modules/messages/data/mail';
 
 // An address another field of the same mail holds already, which the suggestions show grey with where it stands.
 export type AddressFieldTaken = {
