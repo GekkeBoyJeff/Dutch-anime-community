@@ -22,3 +22,5 @@ CREATE FUNCTION private.has_unsafe_link (
 		else false
 	end;
 $function$;
+
+COMMENT ON FUNCTION private.has_unsafe_link(jsonb,text) IS 'Whether a stored value holds, under a key that ends in url, href or src (in any case) or is logo, mascot, picture, poster or image, a text that is not empty and does not start with https://, http://, /, # or mailto: (in any case). A javascript: link would run code on the site, so check_page_version_change() refuses a version in which this finds such a text.';

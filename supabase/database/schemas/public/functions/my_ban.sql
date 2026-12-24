@@ -13,4 +13,6 @@ CREATE FUNCTION public.my_ban()
 	where ban.member_id = private.current_member_id() and ban.lifted_at is null;
 $function$;
 
+COMMENT ON FUNCTION public.my_ban() IS 'The signed-in member''s own standing ban, if any: from when and why. Security definer because a member who may not open Leden may not read the bans table; it answers only about the caller.';
+
 GRANT ALL ON FUNCTION public.my_ban() TO authenticated;

@@ -33,6 +33,8 @@ CREATE POLICY "The event team removes staff" ON public.staff
   TO authenticated
   USING ((( SELECT private.access_level('events'::public.dashboard_module) AS access_level) = 'edit'::public.access));
 
+COMMENT ON TABLE public.staff IS 'Who helps at a con: a member, or someone without an account as just a name. The event team and the con''s own staff read it (can_see_con()), and of the users only the event team adds and removes people. A row also goes when its member deletes their account or is forgotten, and a year after the con is over.';
+
 ALTER TABLE public.staff
   ENABLE ROW LEVEL SECURITY;
 

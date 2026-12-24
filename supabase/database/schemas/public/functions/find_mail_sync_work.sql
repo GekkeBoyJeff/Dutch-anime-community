@@ -113,4 +113,6 @@ CREATE FUNCTION public.find_mail_sync_work (
 	);
 $function$;
 
+COMMENT ON FUNCTION public.find_mail_sync_work(bigint) IS 'Everything that waits in one mailbox for mail-sync, for mail-sync alone (service_role): it hands out the answers of any mailbox, whoever holds it.';
+
 GRANT ALL ON FUNCTION public.find_mail_sync_work(bigint) TO service_role;

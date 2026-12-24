@@ -52,4 +52,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.sign_up(bigint) IS 'Signs the signed-in member up for a published event: with a spot, or on the waiting list when it is full and has one. Anyone signed in may sign up, whatever their standing, so there is no check on bans. Security definer because nobody may insert signups directly; the event row is locked while the spots are counted.';
+
 GRANT ALL ON FUNCTION public.sign_up(bigint) TO authenticated;

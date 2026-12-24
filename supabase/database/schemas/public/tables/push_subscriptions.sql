@@ -24,6 +24,8 @@ CREATE POLICY "Members remove their own push subscriptions" ON public.push_subsc
   TO authenticated
   USING ((member_id = ( SELECT private.current_member_id() AS current_member_id)));
 
+COMMENT ON TABLE public.push_subscriptions IS 'A member''s Web Push subscriptions: one per browser or phone that gets their pushes. A member reads, adds and removes only their own; send-push (the secret key) reads them to send a push and removes one the push service reports as gone, and nothing more.';
+
 ALTER TABLE public.push_subscriptions
   ENABLE ROW LEVEL SECURITY;
 

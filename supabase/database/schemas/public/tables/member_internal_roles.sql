@@ -44,6 +44,8 @@ CREATE POLICY "Members read their own roles; Beheer reads all" ON public.member_
     (((member_id = ( SELECT private.current_member_id() AS current_member_id)) OR (( SELECT private.access_level('manage'::public.dashboard_module) AS access_level) <>
     'none'::public.access)));
 
+COMMENT ON TABLE public.member_internal_roles IS 'The internal roles a member holds on top of their rank. The policies let Beheer with edit access give and take them, always under its own name (granted_by is not in the insert grant), and let only the oyabun give or take web_developer, because a web developer adds and removes the pages of the site and approves what goes live. Removing a site account (remove_site_account(), through delete_my_account() or the nightly clean-up) takes away all of that member''s roles past these policies, web_developer included.';
+
 ALTER TABLE public.member_internal_roles
   ENABLE ROW LEVEL SECURITY;
 

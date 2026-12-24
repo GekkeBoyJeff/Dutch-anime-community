@@ -28,6 +28,8 @@ CREATE POLICY "Leden reads the moderation steps" ON public.audit_log
   TO authenticated
   USING (((( SELECT private.access_level('members'::public.dashboard_module) AS access_level) <> 'none'::public.access) AND (module = 'members'::public.dashboard_module)));
 
+COMMENT ON TABLE public.audit_log IS 'The changes of module access and internal roles, the moderation steps (warns, bans, notes and links), and from money, events, content and surveys only a claim paid, an event or post published, a page version approved and a survey sent; for the Logboek of Beheer and Leden. Rows come only from the log triggers of this database, which run as their owner: no role has an insert, update or delete grant, and refuse_audit_log_change() refuses every change and every removal of a step younger than two years, so the log proves what happened. No foreign keys on purpose, so a step outlives the members it names.';
+
 COMMENT ON COLUMN public.audit_log.module IS 'The dashboard module the step belongs to, generated from its action by private.audit_action_module().';
 
 ALTER TABLE public.audit_log

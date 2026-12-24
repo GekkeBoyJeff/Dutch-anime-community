@@ -15,4 +15,6 @@ CREATE FUNCTION private.is_con_staff (
 	);
 $function$;
 
+COMMENT ON FUNCTION private.is_con_staff(bigint) IS 'Whether the signed-in member is on the staff of a con. Security definer so the policies on staff can ask it without running into their own policy, which would loop; policies run as the signed-in member, so authenticated may execute it.';
+
 GRANT ALL ON FUNCTION private.is_con_staff(bigint) TO authenticated;

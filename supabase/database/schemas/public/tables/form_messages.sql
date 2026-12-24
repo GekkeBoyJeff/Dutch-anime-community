@@ -45,6 +45,8 @@ CREATE POLICY "The Oyabun removes forms" ON public.form_messages
   TO authenticated
   USING (( SELECT private.can_use_forms() AS can_use_forms));
 
+COMMENT ON TABLE public.form_messages IS 'The forms sent from the site. There is no insert grant, so the site writes one only through submit_form_message(), and only who may use the forms (can_use_forms(), the oyabun alone) reads, marks and removes them.';
+
 ALTER TABLE public.form_messages
   ENABLE ROW LEVEL SECURITY;
 

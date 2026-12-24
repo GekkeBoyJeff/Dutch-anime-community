@@ -14,3 +14,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.limit_convention_mail_addresses() IS 'Trigger that caps the mail addresses of a convention, which a check constraint cannot count. Security definer so it counts every row whoever inserts, and it locks the convention first, so two saves at the same moment cannot pass the cap together.';

@@ -13,6 +13,10 @@ CREATE POLICY "Who may use a mailbox reads it" ON public.mailboxes
   TO authenticated
   USING (private.can_use_mailbox(id));
 
+COMMENT ON TABLE public.mailboxes IS 'DAC''s mailboxes that mail-sync keeps in step with the mail server. Who may use a mailbox (can_use_mailbox()) reads it; only a web developer gives it to someone, through set_mailbox_holders(). mail-sync (the secret key) changes only old_mail_swept_on directly; it adds the mailboxes of its own secrets and records each run only through start_mail_sync() and finish_mail_sync().';
+
+COMMENT ON COLUMN public.mailboxes.address IS 'The address mail-sync signs in with: only DAC''s own domain, in lower case (mailboxes_address_check), so no mailbox outside DAC can be added.';
+
 ALTER TABLE public.mailboxes
   ENABLE ROW LEVEL SECURITY;
 

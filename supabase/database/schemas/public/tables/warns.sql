@@ -32,6 +32,8 @@ CREATE POLICY "Leden reads warns" ON public.warns
   TO authenticated
   USING ((( SELECT private.access_level('members'::public.dashboard_module) AS access_level) <> 'none'::public.access));
 
+COMMENT ON TABLE public.warns IS 'The warns of members, read by whoever may open Leden. There is no write grant: give_warn() and revoke_warn() write them, because a warn takes several steps that must happen together, and a member reads their own through my_warns().';
+
 ALTER TABLE public.warns
   ENABLE ROW LEVEL SECURITY;
 

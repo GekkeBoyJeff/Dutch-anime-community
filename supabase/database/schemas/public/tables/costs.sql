@@ -49,6 +49,10 @@ CREATE POLICY "The event team reads the costs of events" ON public.costs
   TO authenticated
   USING (((event_id IS NOT NULL) AND (( SELECT private.access_level('events'::public.dashboard_module) AS access_level) = 'edit'::public.access)));
 
+COMMENT ON TABLE public.costs IS 'Everything DAC paid, per event or in general. Geld reads and edits them, and the event team reads and adds the costs of events. A paid claim''s cost keeps its link to the claim (expense_claim_id is in no insert or update grant), and only a cost DAC paid itself can be removed: a paid claim is money that went to someone, so it stays.';
+
+COMMENT ON COLUMN public.costs.receipt_path IS 'The invoice of a cost in the private bucket receipts, under costs/: Geld reads every one and, with edit access, uploads and removes them; the event team uploads them too but reads back only the invoices it uploaded itself (owner_id). No rule lets anyone replace a file in that bucket.';
+
 ALTER TABLE public.costs
   ENABLE ROW LEVEL SECURITY;
 

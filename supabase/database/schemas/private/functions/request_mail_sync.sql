@@ -22,3 +22,5 @@ begin
 	);
 end;
 $function$;
+
+COMMENT ON FUNCTION private.request_mail_sync() IS 'Asks mail-sync to send the waiting answers and fetch new mail. It reads the address and the secret key from Vault itself, so the scheduled job needs nothing else and the key is in no file; without those entries (a local database) it does nothing.';

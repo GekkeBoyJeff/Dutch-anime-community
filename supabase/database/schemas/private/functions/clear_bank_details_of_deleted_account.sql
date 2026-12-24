@@ -9,3 +9,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.clear_bank_details_of_deleted_account() IS 'Trigger that empties the account number and its holder on every claim of a member whose site account goes: an account number is personal. The claims themselves stay for the books, and a claim still to pay is then settled in cash.';

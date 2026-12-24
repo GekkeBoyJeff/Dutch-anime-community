@@ -30,3 +30,5 @@ begin
 	insert into private.survey_answers_by_ip (survey_id, ip_hash) values (target_survey, visitor_ip_hash);
 end;
 $function$;
+
+COMMENT ON FUNCTION private.limit_survey_answers_by_ip(bigint) IS 'Refuses an answer without an account (PT429) when its internet address already gave too many answers to the survey in the last hour; otherwise counts this one, keeping only a keyed hash of the address. The address is the first one in X-Forwarded-For; without that header there is no address, so nothing is counted or refused. That header can be forged, so this slows a flood down rather than stopping a determined one.';

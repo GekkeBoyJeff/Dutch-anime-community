@@ -50,4 +50,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.report_mail_delivery(bigint,text,text,public.mail_delivery_problem,text) IS 'For mail-sync alone (service_role): marks the answer a delivery report is about and tells the holders who may still hold its mailbox, for a form''s conversation also who may use the forms, and for any other conversation the web developers when none of its holders may still hold it. Anyone can send a mail that looks like a report, so it must name an answer of that mailbox and an address the answer went to, and the notification names only that address and the answer''s subject, never words from the report.';
+
 GRANT ALL ON FUNCTION public.report_mail_delivery(bigint, text, text, public.mail_delivery_problem, text) TO service_role;

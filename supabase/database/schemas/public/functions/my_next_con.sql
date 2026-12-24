@@ -38,4 +38,6 @@ CREATE FUNCTION public.my_next_con()
 	limit 1;
 $function$;
 
+COMMENT ON FUNCTION public.my_next_con() IS 'The first published con that has not ended and where the signed-in member was not scanned yet, for the badge they can get next. Security definer because a member reads conventions only with access to Cons, with edit access to Evenementen or on the staff of one of its editions; it gives only what a badge shows of that one published con, and reads the caller''s own scans only to skip the cons where they were scanned.';
+
 GRANT ALL ON FUNCTION public.my_next_con() TO authenticated;

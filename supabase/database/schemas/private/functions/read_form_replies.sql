@@ -16,3 +16,5 @@ begin
 	return null;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.read_form_replies() IS 'Trigger that marks the replies to a form read when the form is read, so mail-sync marks them read on the server too. A trigger running as its owner, because who may use the forms changes a form, not the mail of the mailbox.';

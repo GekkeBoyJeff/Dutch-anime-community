@@ -21,6 +21,8 @@ CREATE POLICY "Beheer reads the access table" ON public.module_access
   TO authenticated
   USING ((( SELECT private.access_level('manage'::public.dashboard_module) AS access_level) <> 'none'::public.access));
 
+COMMENT ON TABLE public.module_access IS 'The access per module for every rank and every internal role: the RLS policies that go by module access (through access_level()), the menu and the buttons all read it, so a change here works at once. Only Beheer reads the table itself and the browser has no write grant, so from the browser a cell changes only through save_module_access(); everyone else reads their own access through my_access() and what their internal roles open through my_role_access(). Berichten has no cells (module_access_has_no_messages): may_open_messages() is its access.';
+
 ALTER TABLE public.module_access
   ENABLE ROW LEVEL SECURITY;
 

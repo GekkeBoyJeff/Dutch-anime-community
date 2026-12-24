@@ -24,3 +24,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.send_push_for_notification() IS 'Trigger that asks the Edge Function send-push to push a new notification, through pg_net after the commit. Security definer: whoever adds a notification needs no access to Vault or pg_net, because this function reads the two Vault entries itself; without them (a local database) it sends nothing.';

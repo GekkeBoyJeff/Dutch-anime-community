@@ -12,4 +12,6 @@ CREATE FUNCTION public.my_access()
 	order by dashboard.module;
 $function$;
 
+COMMENT ON FUNCTION public.my_access() IS 'The signed-in member''s access to every module, for the menu and the buttons, which only shape the screen: the policies still decide what is allowed. Security invoker, because access_level() does the lookup and this needs no other rights.';
+
 GRANT ALL ON FUNCTION public.my_access() TO authenticated;

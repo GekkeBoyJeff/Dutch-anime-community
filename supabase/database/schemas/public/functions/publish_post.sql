@@ -65,4 +65,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.publish_post(bigint,text) IS 'Publishes a post or its changes, for Inhoud with edit access. No role may write the status, the address or who published directly, so publishing sets them here; end_expired_posts() also sets the status, to ended, when a paid partnership is over. A paid partnership becomes one sponsor income in Geld, kept up to date on every publish: edit access to Inhoud gives no right to write incomes, so this function writes it as its owner.';
+
 GRANT ALL ON FUNCTION public.publish_post(bigint, text) TO authenticated;
