@@ -15,12 +15,12 @@ import { useSave } from '@/data/useSave';
 import { capitalize } from '@/lib/capitalize';
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate, formatDaysUntil, formatDaysWithMonth, formatTimeSpan } from '@/lib/formatDates';
+import type { Rank } from '@/lib/ranksAndRoles';
 import { buildEditEventUrl, buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import type { EventCardProps } from '@/modules/events/components/EventCard/EventCard';
 import type { EventListItem, EventListStatus } from '@/modules/events/components/EventList/EventList';
-import type { SignupPerson } from '@/modules/events/components/SignupList/SignupList';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
@@ -580,6 +580,22 @@ export const toEventCard = (loaded: LoadedEvent, now: Date, viewer: EventCardVie
 		url: buildEventPageUrl(event.id),
 		status: viewer.isEventTeam ? buildEventTeamCardStatus(loaded) : buildMemberCardStatus(loaded, viewer.ownShift),
 	};
+};
+
+// One person on the list, with what event_people gives about them.
+export type SignupPerson = {
+	// The sign-up's own id, also for a sign-up whose member is gone.
+	id: number;
+	// Their name as the dashboard shows it, or "Verwijderd lid".
+	name: string;
+	// Their Discord photo. Defaults to none: Amelia shows.
+	avatarUrl?: string;
+	// Their rank. Defaults to none, for a member who left.
+	rank?: Rank;
+	// Where they stand: a spot, a spot offered, or the waiting list.
+	status: Enums<'signup_status'>;
+	// When they signed up.
+	since: string;
 };
 
 // Everything the page shows about one event.

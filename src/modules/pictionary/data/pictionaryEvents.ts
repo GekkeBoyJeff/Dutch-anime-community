@@ -6,7 +6,18 @@ import { queryOptions } from '@tanstack/react-query';
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
 import { eventChoicesQuery } from '@/modules/events/data/eventChoices';
-import type { PictionaryEvent } from '@/modules/pictionary/components/PictionarySettingsDialog/PictionarySettingsDialog';
+
+// An event the stamp can show: a con from "Evenementen", with its first day.
+export type PictionaryEvent = {
+	// The event's id, which the settings keep.
+	id: number;
+	// Its name, as the stamp shows it.
+	name: string;
+	// "Dutch Comic Con winter · za 21 nov".
+	label: string;
+	// Whether it is on today, so it is the one the stamp shows when nobody chose.
+	isToday: boolean;
+};
 
 // The cons that are not over, soonest first, from the list of every event (eventChoicesQuery), as the settings show
 // them. `select` is written inside the query, so it runs again on every render of the game and "now" stays now while

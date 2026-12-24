@@ -10,8 +10,9 @@ import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import SlidingRow from '@/materials/components/SlidingRow/SlidingRow';
-import type { SlidingItem } from '@/materials/components/SlidingRow/SlidingRow';
+
+import SlidingRow from './SlidingRow/SlidingRow';
+import type { SlidingItem } from './SlidingRow/SlidingRow';
 
 // One name in the rows, such as a con, with its logo when there is one.
 export type SlidingRowsItem = {

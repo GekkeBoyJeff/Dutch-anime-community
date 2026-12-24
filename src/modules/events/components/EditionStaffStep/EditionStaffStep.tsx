@@ -5,7 +5,7 @@ import Button from '@/materials/basics/Button/Button';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { PickedStaff } from '@/modules/events/components/AddStaffDialog/AddStaffDialog';
+import type { PickedStaff } from '@/modules/events/data/staff';
 import { isSamePerson } from '@/modules/events/lib/isSamePerson';
 import { hostSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
