@@ -9,6 +9,7 @@ import type { StampProps } from '@/materials/components/Stamp/Stamp';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import type { OwnBadges } from '@/modules/me/data/ownBadges';
 import { ownBadgesQuery } from '@/modules/me/data/ownBadges';
+import { getNextConStamp } from '@/modules/me/lib/getNextConStamp';
 
 // How the badges show: 'stamps' large from the laptop width up and as the row of small stamps below it (Jij), 'row'
 // the row of small stamps at every width (Start).
@@ -80,13 +81,10 @@ const BadgeStampsContent = ({
 					{next && (
 						<li className="badge-stamps-stamp">
 							<Stamp
-								label="Volgende"
-								value={next.shortName}
-								text={next.firstDay}
+								{...getNextConStamp(next)}
 								title={next.name}
 								sub={next.days}
 								size="m"
-								isUpcoming
 							/>
 						</li>
 					)}
@@ -96,11 +94,8 @@ const BadgeStampsContent = ({
 				<div className="badge-stamps-empty">
 					{next && (
 						<Stamp
-							label="Volgende"
-							value={next.shortName}
-							text={next.firstDay}
+							{...getNextConStamp(next)}
 							size="m"
-							isUpcoming
 						/>
 					)}
 					<div className="badge-stamps-lines">
