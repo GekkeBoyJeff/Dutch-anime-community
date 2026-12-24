@@ -57,6 +57,16 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 
 ## Trying things with data
 
-- `npm run dev` with `LOCAL_DEV=true` works on the test project. The steps are in Storybook, "3. Adding things › Trying it with data".
+- `npm run dev` with `LOCAL_DEV=true` works on the test project. The steps are in the README, "Start".
 - The route tests (`e2e/`) run on the local Supabase (`supabase start`) and make their own members and pages.
 - Test accounts exist only in the test project. Their addresses and password never go into anything that is in git.
+
+## Adding a table, a column or an Edge Function
+
+- **A table**: one migration with the table, `revoke all` and the grants it needs, and its RLS policies; a pgTAP test for
+  every policy.
+- **A column**: the migration with its own pgTAP file, the column in the `select` and in the save of its data file, and
+  the field on the screen.
+- **An Edge Function**: `supabase/functions/<name>/index.ts`, its `verify_jwt` with the reason in `supabase/config.toml`,
+  and, when the browser calls it, the call in a data file. It is deployed by hand, with its secrets per project
+  (`reference/projects.md` of the skill write-migration).
