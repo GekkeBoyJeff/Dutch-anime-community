@@ -1,7 +1,3 @@
-// SlidingRow is a row of logos or short texts that slides sideways without end, fading out at both ends. The motion
-// is pure CSS. It stops under the pointer, where the item under it grows and the rest fade; it stops when the consumer's
-// pause button says so; and it stands still for visitors who ask for reduced motion.
-
 import type { CSSProperties } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -68,6 +64,11 @@ const SlidingRowItem = ({
 	);
 };
 
+/**
+ * SlidingRow is a row of logos or short texts that slides sideways without end, fading out at both ends. The motion
+ * is pure CSS. It stops under the pointer, where the item under it grows and the rest fade; it stops when the
+ * consumer's pause button says so; and it stands still for visitors who ask for reduced motion.
+ */
 const SlidingRow = ({
 	items,
 	direction = 'left',

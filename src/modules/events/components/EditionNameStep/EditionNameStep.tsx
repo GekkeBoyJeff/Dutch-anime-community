@@ -1,6 +1,3 @@
-// EditionNameStep is the step "Naam en foto" of a con: what it is called, where a one-off con is (with a convention the
-// place is its own), and its picture: the convention's, or a photo of one's own. Beside it how that stands in the agenda.
-
 import { useRef, useState } from 'react';
 
 import { formatFileSize } from '@/lib/formatFileSize';
@@ -139,6 +136,11 @@ const PictureField = ({
 	);
 };
 
+/**
+ * EditionNameStep is the step "Naam en foto" of a con: what it is called, where a one-off con is (with a convention the
+ * place is its own), and its picture: the convention's, or a photo of one's own. Beside it how that stands in the
+ * agenda.
+ */
 const EditionNameStep = ({
 	form,
 	onFormChange,

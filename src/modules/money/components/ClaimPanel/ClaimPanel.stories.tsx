@@ -1,6 +1,3 @@
-// Storybook stories for ClaimPanel: the side panel of an open claim of someone else, with its receipt, what it was for,
-// the account, its steps and "Afkeuren" or "Goedkeuren" (Default). Mock Service Worker answers the link to the receipt.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
@@ -26,15 +23,11 @@ const meta: Meta<typeof ClaimPanel> = {
 	title: 'Dashboard/Money/ClaimPanel',
 	component: ClaimPanel,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [
 			http.post('*/storage/v1/object/sign/receipts/*', () => HttpResponse.json(RECEIPT_LINK)),
 		],
 		docs: {
-			description: {
-				component: 'The side panel of "Geld › Declaraties › Open": one claim with its receipt, what it was for, the account, its steps, and "Afkeuren" or "Goedkeuren", so the treasurer checks it without leaving the list. On your own claim a line says someone else of Geld decides.',
-			},
 			story: {
 				inline: false,
 				height: '44rem',

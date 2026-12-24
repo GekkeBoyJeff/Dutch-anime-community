@@ -1,7 +1,3 @@
-// MemberHistory is the card "Geschiedenis" of a dossier: everything that happened to a member as one timeline, newest
-// first, with a filter for "Alles", "Warns" and "Notities" from the tablet width up. The tab "Notities" shows the same
-// card with only the notes.
-
 import { useState } from 'react';
 
 import { animateListRows } from '@/lib/animateListRows';
@@ -29,20 +25,20 @@ export type HistoryEntry = {
 	at: string;
 	// The line itself: "Gele warn · spoilers zonder spoilertag".
 	title: string;
-	// Who and when: "Name Surname · 10 november 2026". Defaults to none.
+	// Who and when: "Name Surname · 10 november 2026".
 	meta?: string;
 	// The message in Discord it is about, as the link "Bericht in Discord" after the meta; it opens in a new tab. Defaults
 	// to none.
 	messageUrl?: string;
-	// Whether it still counts: "Telt tot 10 november 2027", or who removed a note and when. Defaults to none.
+	// Whether it still counts: "Telt tot 10 november 2027", or who removed a note and when.
 	status?: string;
-	// The text that came with it, in a box: the note, the reason of a ban. Defaults to none.
+	// The text that came with it, in a box: the note, the reason of a ban.
 	quote?: string;
 	// Shows the entry quieter: a warn that no longer counts, a lifted ban. Defaults to false.
 	isQuiet?: boolean;
-	// Shows "Intrekken", which revokes the warn; only for a warn that counts, with edit access. Defaults to none.
+	// Shows "Intrekken", which revokes the warn; only for a warn that counts, with edit access.
 	onRevoke?: () => void;
-	// Shows "Verwijderen" in a menu, which removes the note; only for a note, with edit access. Defaults to none.
+	// Shows "Verwijderen" in a menu, which removes the note; only for a note, with edit access.
 	onRemove?: () => void;
 };
 
@@ -205,7 +201,13 @@ const isShown = (entry: HistoryEntry, filter: HistoryFilter): boolean => {
 	return true;
 };
 
-// A warn that counts gets "Intrekken", and a note "Verwijderen", for those who may edit Leden.
+/**
+ * MemberHistory is the card "Geschiedenis" of a dossier: everything that happened to a member as one timeline, newest
+ * first, with a filter for "Alles", "Warns" and "Notities" from the tablet width up. The tab "Notities" shows the same
+ * card with only the notes.
+ *
+ * A warn that counts gets "Intrekken", and a note "Verwijderen", for those who may edit Leden.
+ */
 const MemberHistory = ({
 	items,
 	title = 'Geschiedenis',

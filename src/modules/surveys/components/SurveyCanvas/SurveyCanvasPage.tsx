@@ -1,6 +1,3 @@
-// One page as a column: "Pagina 2" with its name and ⋯, its questions (the open one as fields), and "+ Vraag". A click
-// or a focus in it makes it the page "Toevoegen" adds to; with a question open it is wider, so the fields have room.
-
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Menu from '@/materials/components/Menu/Menu';
@@ -44,6 +41,10 @@ type SurveyCanvasPageProps = {
 	onItemsChange: SurveyPagesChange;
 };
 
+/**
+ * One page as a column: "Pagina 2" with its name and ⋯, its questions (the open one as fields), and "+ Vraag". A click
+ * or a focus in it makes it the page "Toevoegen" adds to; with a question open it is wider, so the fields have room.
+ */
 const SurveyCanvasPage = ({
 	page,
 	pages,

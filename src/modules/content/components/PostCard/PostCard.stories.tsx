@@ -5,14 +5,6 @@ import PostCard from './PostCard';
 const meta: Meta<typeof PostCard> = {
 	title: 'Components/PostCard',
 	component: PostCard,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'One post in a list of news (news overview, Home): the line, the title and the first lines on top and the photo as a print peeking out of the bottom, on soft gold lines; the newest post also shows who wrote it. The whole post is the link: hover straightens the print and underlines the title.',
-			},
-		},
-	},
 	args: {
 		title: 'Kom langs bij de stand op Dutch Comic Con',
 		label: 'Nieuws',

@@ -1,8 +1,9 @@
-// "Bedankt!": where every member ends.
-
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 
+/**
+ * "Bedankt!": where every member ends.
+ */
 const SurveyCanvasEnd = () => (
 	<div
 		className="survey-canvas-end"

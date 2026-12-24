@@ -1,7 +1,3 @@
-// PlannedEvents is "Op de planning" on Start, on the page colour under the greeting: the coming events as cards in a
-// row you swipe or step through, with "Alles" to every event, or, with nothing planned, one card that says a
-// notification follows and leads to the events the member went to.
-
 import { EVENTS_URL, OWN_SIGNUPS_URL } from '@/lib/urls/buildEventUrls';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
@@ -15,6 +11,11 @@ export type PlannedEventsProps = {
 	items: EventCardProps[];
 };
 
+/**
+ * PlannedEvents is "Op de planning" on Start, on the page colour under the greeting: the coming events as cards in a
+ * row you swipe or step through, with "Alles" to every event, or, with nothing planned, one card that says a
+ * notification follows and leads to the events the member went to.
+ */
 const PlannedEvents = ({ items }: PlannedEventsProps) => (
 	<section className="planned-events">
 		{items.length > 0 ? (

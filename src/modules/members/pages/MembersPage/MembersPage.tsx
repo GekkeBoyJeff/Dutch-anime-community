@@ -1,9 +1,5 @@
 'use client';
 
-// MembersPage is "Leden › Iedereen", at /dashboard/leden/: every member the dashboard knows from Discord, with their
-// rank and where they stand (a warn, a ban). Searching and filtering happen in the database, because the server has
-// thousands of members: the page loads them in pages of 50.
-
 import { usePrefetchInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -30,8 +26,14 @@ const FILTERS: { value: MemberFilter; label: string }[] = [
 	},
 ];
 
-// The frame loads the counts beside the filters, which do not change while you type; the list under the filters
-// loads itself (MemberList), so a new search or filter never takes the search box away.
+/**
+ * MembersPage is "Leden › Iedereen", at /dashboard/leden/: every member the dashboard knows from Discord, with their
+ * rank and where they stand (a warn, a ban). Searching and filtering happen in the database, because the server has
+ * thousands of members: the page loads them in pages of 50.
+ *
+ * The frame loads the counts beside the filters, which do not change while you type; the list under the filters
+ * loads itself (MemberList), so a new search or filter never takes the search box away.
+ */
 const MembersPage = () => {
 	const counts = useQuery(memberCountsQuery());
 	const [filter, setFilter] = useState<MemberFilter>('all');

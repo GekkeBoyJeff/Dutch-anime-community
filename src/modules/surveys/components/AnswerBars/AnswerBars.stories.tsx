@@ -1,7 +1,3 @@
-// Storybook stories for AnswerBars: the answers to one survey question as filled rows, the most picked in yellow, one
-// with the follow-up question it opens and one with a button that shows while the pointer is on it (Default), and the
-// low rows without counts, as a tile shows how a survey was filled in (Small).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -11,13 +7,7 @@ const meta: Meta<typeof AnswerBars> = {
 	title: 'Dashboard/AnswerBars',
 	component: AnswerBars,
 	parameters: {
-		layout: 'padded',
 		column: 7,
-		docs: {
-			description: {
-				component: 'The answers to one survey question as rows, each filled as far as its share of the people who answered, the most picked in yellow, with its percentage and how many picked it. A row can have a quieter `detail` after its words, a `note` beside them (the follow-up question the answer opens, as a pill or with `isIconOnly` only its icon) and an `action` that shows while the pointer is on the row. `size` small leaves the count out.',
-			},
-		},
 	},
 };
 

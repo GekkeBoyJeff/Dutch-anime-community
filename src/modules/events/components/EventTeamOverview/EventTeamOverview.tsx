@@ -1,7 +1,3 @@
-// EventTeamOverview is the "Overzicht" tab of a meetup or an online evening, for the event team: how full it is, the
-// programme, the facts of the day and where it is shared, or for a draft what it still needs before it can be
-// published. The team comes to meetups too, so their own place on the list (SignUpCard) is at the bottom.
-
 import { formatDate } from '@/lib/formatDates';
 import { buildEventSiteUrl } from '@/lib/urls/buildEventUrls';
 import Column from '@/materials/basics/Column/Column';
@@ -126,6 +122,11 @@ const SharedCard = ({ siteUrl }: SharedCardProps) => (
 	</Card>
 );
 
+/**
+ * EventTeamOverview is the "Overzicht" tab of a meetup or an online evening, for the event team: how full it is, the
+ * programme, the facts of the day and where it is shared, or for a draft what it still needs before it can be
+ * published. The team comes to meetups too, so their own place on the list (SignUpCard) is at the bottom.
+ */
 const EventTeamOverview = ({
 	loadedEvent,
 	programme,

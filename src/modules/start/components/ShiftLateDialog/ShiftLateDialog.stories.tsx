@@ -1,6 +1,3 @@
-// Storybook stories for ShiftLateDialog: how much later someone on the staff is for their shift (Default), and the same once
-// they said so before, when they can also be on time after all (SaidBefore). It only asks, so "Versturen" saves nothing.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -13,9 +10,6 @@ const meta: Meta<typeof ShiftLateDialog> = {
 	component: ShiftLateDialog,
 	parameters: {
 		docs: {
-			description: {
-				component: '"Lukt 10:00 niet?" on Start on a con day: how much later someone on the staff is for their shift, or that they cannot come today, with a line for who hears it.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

@@ -1,6 +1,3 @@
-// MemberLinkDialog is the dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by
-// name), what kind, a note, and the message in Discord it is about when there is one.
-
 import { useState } from 'react';
 
 import Pill from '@/materials/basics/Pill/Pill';
@@ -41,6 +38,11 @@ export type MemberLinkDialogProps = {
 // The kinds of link as pills, in the order LINK_KIND_LABELS lists them.
 const KINDS = Object.keys(LINK_KIND_LABELS) as LinkKind[];
 
+/**
+ * MemberLinkDialog is the dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by
+ * name), what kind, a note, and the message in Discord it is about when there is one. The link then stands in both
+ * members' dossiers.
+ */
 const MemberLinkDialog = ({
 	member,
 	isPending,

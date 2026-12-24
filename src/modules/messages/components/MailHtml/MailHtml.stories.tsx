@@ -1,8 +1,3 @@
-// Storybook stories for MailHtml: a mail from Outlook with its signature in a table and the logo in it as a part of the
-// mail (Default); a mail with a picture on the web, which comes through mail-image (WebPicture); and a mail full of
-// script, which shows that none of it runs (Script). Mock Service Worker answers mail-attachment and mail-image with a
-// picture drawn on the spot, as plain bytes, the way both functions answer.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { expect, waitFor } from 'storybook/test';
@@ -64,12 +59,8 @@ const meta: Meta<typeof MailHtml> = {
 	title: 'Dashboard/Messages/MailHtml',
 	component: MailHtml,
 	parameters: {
-		layout: 'padded',
 		msw: [MAIL_PART, WEB_PICTURE],
 		docs: {
-			description: {
-				component: 'A mail that came in, as its sender made it, in the card of an open conversation in "Berichten": its HTML as mail-sync cleaned it, in a frame in which nothing can run and that loads nothing from the web, as high as the mail and in the type of the card. Its pictures come through DAC\'s own server: a part of the mail (cid:) from the mailbox through mail-attachment, a picture on the web through mail-image, so the sender never sees who opens the mail. The quote of an earlier mail is cut before it gets here (cutQuotedHtml).',
-			},
 			story: {
 				inline: false,
 				height: '480px',

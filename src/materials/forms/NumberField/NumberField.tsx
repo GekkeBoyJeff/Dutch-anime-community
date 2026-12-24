@@ -1,10 +1,5 @@
 'use client';
 
-// NumberField is a number input with − and + buttons, for a count (places, people, seconds: always a whole number), or
-// an amount in euros. It shows and reads the number the Dutch way ("7,50"), steps with the arrow keys, repeats while a
-// button is held down, and keeps the value between min and max. Put it in a Field, so the Field's label, hint and error
-// are tied to the input for screen readers.
-
 // 'use client' makes this component also run in the browser: Base UI's number field and useHaptics use React hooks,
 // which Next.js allows only there.
 import { NumberField as BaseNumberField } from '@base-ui/react/number-field';
@@ -48,6 +43,12 @@ const COUNT_FORMAT: Intl.NumberFormatOptions = {
 	maximumFractionDigits: 0,
 };
 
+/**
+ * NumberField is a number input with − and + buttons, for a count (places, people, seconds: always a whole number), or
+ * an amount in euros. It shows and reads the number the Dutch way ("7,50"), steps with the arrow keys, repeats while a
+ * button is held down, and keeps the value between min and max. Put it in a Field, so the Field's label, hint and error
+ * are tied to the input for screen readers.
+ */
 const NumberField = ({
 	value,
 	onValueChange,

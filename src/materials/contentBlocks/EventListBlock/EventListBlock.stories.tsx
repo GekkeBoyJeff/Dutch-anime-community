@@ -1,7 +1,3 @@
-// Storybook stories for the EventListBlock block. Default shows the editor's startProps with three example events in
-// place of what loadEventList reads from Supabase; empty the events in the controls to see the card for nothing
-// planned.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import type { EventRowsItem } from '@/modules/events/components/EventRows/EventRows';
@@ -14,11 +10,6 @@ const meta: Meta<typeof EventListBlock> = {
 	component: EventListBlock,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'The next three events as the rows of the agenda: beside the head on a desktop, under it on a tablet and a phone. The first event of a later month has its month in gold above its day. Fewer events make a shorter block; with nothing planned one card asks members to propose something on Discord.',
-			},
-		},
 	},
 };
 

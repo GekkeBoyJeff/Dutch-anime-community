@@ -1,15 +1,3 @@
-// Storybook stories for PictionaryPage: "Anime Pictionary" with the stack of four series that have three hand-written
-// hints, "Vandaag getekend" with the rounds this browser kept today, the link to the library and the settings, with
-// Story Con to choose for the stamp (Default); the same catalog before any anime has hints, so the chooser says "Geen
-// anime met deze filters", the only empty state the page has (Empty); and the page when the anime do not load
-// (Failed). Mock Service Worker answers the catalog file (Storybook does not serve public/apps/), the hints and the
-// events.
-// What the game loaded stays in the story's own query cache, but it keeps some things as it does at the stand: the
-// round in the tab (sessionStorage), the hints and the settings on the device (localStorage: dac-pictionary:hints,
-// :settings), and today's rounds (IndexedDB). So on the canvas a round chosen in one story comes back in the next; on
-// the Docs page every story runs in a frame of its own and shows its own state. The order of the stack is drawn at
-// random on every load.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -62,7 +50,6 @@ const meta: Meta<typeof PictionaryPage> = {
 	title: 'Dashboard/Pictionary/PictionaryPage',
 	component: PictionaryPage,
 	parameters: {
-		layout: 'padded',
 		fullScreenTool: true,
 		dashboard: true,
 		nextjs: {
@@ -76,9 +63,6 @@ const meta: Meta<typeof PictionaryPage> = {
 			http.get('*/rest/v1/events', () => HttpResponse.json(EVENT_ROWS)),
 		],
 		docs: {
-			description: {
-				component: '"Anime Pictionary", a full-screen tool for the stand: a player picks an anime from a stack or a search, or an idea of their own without a card, draws one of its three hints on paper or on this screen, and the audience guesses which anime it is. It keeps its settings and the hints on the device and the round in the tab; its bar links to the library, where the hints are written.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

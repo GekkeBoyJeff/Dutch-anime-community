@@ -1,7 +1,3 @@
-// ShiftStatus says whether the viewer is on time for a shift that starts later today: the button "Ik ben later", or once
-// that is said from when they are there with "Aanpassen", or that they asked out of it. It stands in the ShiftCard on
-// Start on a con day, and saves what its dialog asks.
-
 import { useState } from 'react';
 
 import { formatDate } from '@/lib/formatDates';
@@ -21,6 +17,11 @@ export type ShiftStatusProps = {
 	shift: OwnShift;
 };
 
+/**
+ * ShiftStatus says whether the viewer is on time for a shift that starts later today: the button "Ik ben later", or
+ * once that is said from when they are there with "Aanpassen", or that they asked out of it. It stands in the ShiftCard
+ * on Start on a con day, and saves what its dialog asks.
+ */
 const ShiftStatus = ({
 	edition,
 	shift,

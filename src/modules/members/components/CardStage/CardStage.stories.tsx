@@ -5,14 +5,6 @@ import CardStage from './CardStage';
 const meta: Meta<typeof CardStage> = {
 	title: 'Components/CardStage',
 	component: CardStage,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A member card at its own size on a surface in the colour of its rank, with light and gold lines behind it. Use it wherever a card is shown; a card never sits scaled down in a white panel.',
-			},
-		},
-	},
 	args: {
 		card: {
 			rank: 'member',

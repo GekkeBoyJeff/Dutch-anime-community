@@ -1,6 +1,3 @@
-// ConventionPracticalRow is one row of ConventionPractical: an icon and a name on the left, and what it holds on the
-// right, with a line above it. On a phone the name stands over what it holds.
-
 import type { ReactNode } from 'react';
 
 import Column from '@/materials/basics/Column/Column';
@@ -18,6 +15,10 @@ export type ConventionPracticalRowProps = {
 	children: ReactNode;
 };
 
+/**
+ * ConventionPracticalRow is one row of ConventionPractical: an icon and a name on the left, and what it holds on the
+ * right, with a line above it. On a phone the name stands over what it holds.
+ */
 const ConventionPracticalRow = ({
 	icon,
 	title,

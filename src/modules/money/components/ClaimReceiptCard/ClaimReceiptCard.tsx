@@ -1,7 +1,3 @@
-// ClaimReceiptCard is the "Bon" card of a claim's own page in "Geld › Declaraties": the receipt, with "Openen" to see it
-// full size in a new tab once its link has loaded. The receipt loads the same link (one query) and says so itself when
-// it fails.
-
 import { useQuery } from '@tanstack/react-query';
 
 import Card from '@/materials/components/Card/Card';
@@ -13,6 +9,11 @@ export type ClaimReceiptCardProps = {
 	path: string | null;
 };
 
+/**
+ * ClaimReceiptCard is the "Bon" card of a claim's own page in "Geld › Declaraties": the receipt, with "Openen" to see
+ * it full size in a new tab once its link has loaded. The receipt loads the same link (one query) and says so itself
+ * when it fails.
+ */
 const ClaimReceiptCard = ({ path }: ClaimReceiptCardProps) => {
 	const receipt = useQuery(receiptUrlQuery(path));
 

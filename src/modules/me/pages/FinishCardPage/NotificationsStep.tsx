@@ -1,7 +1,3 @@
-// NotificationsStep is the last step of "Kaart afmaken": whether someone wants notifications on this device, with what
-// DAC sends them for. Where a device cannot give them yet it says how, step by step: an iPhone or iPad in the browser
-// gives them only to the app on the home screen, and a phone may refuse after a yes. Every answer ends the steps.
-
 import { useState } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -36,7 +32,7 @@ type NotificationsWords = {
 	decline: string;
 	// What to do on the device first. Defaults to nothing.
 	howTo?: HowToStep[];
-	// A line under the buttons. Defaults to none.
+	// A line under the buttons.
 	note?: string;
 };
 
@@ -179,6 +175,11 @@ export type NotificationsStepProps = {
 	onAnswer: () => void;
 };
 
+/**
+ * NotificationsStep is the last step of "Kaart afmaken": whether someone wants notifications on this device, with what
+ * DAC sends them for. Where a device cannot give them yet it says how, step by step: an iPhone or iPad in the browser
+ * gives them only to the app on the home screen, and a phone may refuse after a yes. Every answer ends the steps.
+ */
 const NotificationsStep = ({
 	frame,
 	device,

@@ -1,11 +1,3 @@
-// Storybook stories for PageEditorPage: the page editor on an editor's draft of "Over DAC", with its first block chosen
-// (Default); the same draft after the web developer sent it back with a word (Returned); the draft as the web developer
-// opens it while it waits for them, on what it changes, with "Terugsturen" and "Goedkeuren en publiceren" (Review); a
-// page that does not exist (Missing); and the editor when loading fails (Failed). Mock Service Worker answers the page,
-// its versions, the other pages, Home's menu bar and footer, the web developer's first name, the people on the versions
-// and the media library that a photo field opens. The page in the middle is a frame of /voorbeeld/, which Storybook does
-// not serve, so the frame does not show the page there; the blocks, their fields and the bar around it do.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -129,7 +121,6 @@ const meta: Meta<typeof PageEditorPage> = {
 	title: 'Dashboard/Content/PageEditorPage',
 	component: PageEditorPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		nextjs: {
 			navigation: {
@@ -139,9 +130,6 @@ const meta: Meta<typeof PageEditorPage> = {
 		},
 		msw: answerEditor(PAGE, [DRAFT, ...WERE_LIVE]),
 		docs: {
-			description: {
-				component: 'The page editor over the whole screen: the blocks of a page on the left, the page in the middle as it will be on the site, and the fields of the chosen block on the right. Every change is saved as a draft, which goes live only after the web developer approves it.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

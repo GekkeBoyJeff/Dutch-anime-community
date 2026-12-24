@@ -1,8 +1,3 @@
-// DeleteConventionDialog is the dialog "… verwijderen?" on a convention: what stays (its editions under Evenementen, the
-// mail in Berichten) and what goes (its contacts, what was agreed, Informatie and its documents), each a sentence beside
-// an icon in the colour of staying or going, unlocked by typing its name. This dialog only asks; the page removes the
-// convention.
-
 import { useState } from 'react';
 
 import { formatList } from '@/lib/formatList';
@@ -84,8 +79,15 @@ const getPoints = (convention: LoadedConvention): DeleteConventionPoint[] => {
 	return points;
 };
 
-// Typing the name makes sure nobody removes a convention by a slip; its capitals do not matter, as the database keeps
-// one convention per name whatever its capitals.
+/**
+ * DeleteConventionDialog is the dialog "… verwijderen?" on a convention: what stays (its editions under Evenementen,
+ * the mail in Berichten) and what goes (its contacts, what was agreed, Informatie and its documents), each a sentence
+ * beside an icon in the colour of staying or going, unlocked by typing its name. This dialog only asks; the page
+ * removes the convention.
+ *
+ * Typing the name makes sure nobody removes a convention by a slip; its capitals do not matter, as the database keeps
+ * one convention per name whatever its capitals.
+ */
 const DeleteConventionDialog = ({
 	convention,
 	isPending,

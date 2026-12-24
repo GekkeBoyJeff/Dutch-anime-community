@@ -1,9 +1,3 @@
-// Storybook stories for OwnOverviewPage: "Jij › Overzicht" of a Kaikei supporter in good standing with three badges
-// (Default), of a member who never gave and has no badge yet (NoDonation), of a member with a yellow warn and a red one
-// that two yellows became (Warned), of a banned member (Banned), and the page when loading the card fails (Failed).
-// Mock Service Worker answers the card, its warns and ban, what the member gave, and the badges with the next con. The
-// story dashboard's member joined in 2023, so "Lid sinds deze week" of a new member does not show here.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -108,7 +102,6 @@ const meta: Meta<typeof OwnOverviewPage> = {
 	// OWN_MEMBER and countScans are shared data, not stories.
 	excludeStories: ['OWN_MEMBER', 'countScans'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -123,9 +116,6 @@ const meta: Meta<typeof OwnOverviewPage> = {
 			http.post('*/rest/v1/rpc/my_ban', () => HttpResponse.json([])),
 		],
 		docs: {
-			description: {
-				component: '"Jij › Overzicht": your supporter tier, your badges and your account: your details with "Bewerken", whether pushes come, downloading your data and signing out. With a warn or a ban your status and why stand on top. "Kaart tonen" in the header opens your card on the full screen.',
-			},
 			story: {
 				inline: false,
 				height: '60rem',

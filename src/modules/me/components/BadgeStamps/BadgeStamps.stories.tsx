@@ -1,8 +1,3 @@
-// Storybook stories for BadgeStamps: the card "Badges" with three badges and the next con, large from the laptop width
-// up and a row of small stamps below it (Default), the row of small stamps at every width as on "Start" (Row), without
-// a badge yet (NoBadges), without a badge and without a con planned (NothingPlanned), and when loading fails (Failed).
-// Mock Service Worker answers my_badges() and my_next_con().
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -57,16 +52,12 @@ const meta: Meta<typeof BadgeStamps> = {
 	// BADGES and NEXT_CON are shared data, not stories: OwnOverviewPage and OwnBadgesPage answer with them too.
 	excludeStories: ['BADGES', 'NEXT_CON'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [
 			http.post('*/rest/v1/rpc/my_badges', () => HttpResponse.json(BADGES)),
 			http.post('*/rest/v1/rpc/my_next_con', () => HttpResponse.json(NEXT_CON)),
 		],
 		docs: {
-			description: {
-				component: 'The card "Badges": a stamp for every con where your card was scanned at the DAC stand, with the next con dashed, from the laptop width up; below it a row of small stamps with how many there are and the next chance. With `layout="row"` ("Start") the row shows at every width.',
-			},
 			story: {
 				inline: false,
 				height: '22rem',

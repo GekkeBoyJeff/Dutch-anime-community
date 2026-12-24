@@ -1,7 +1,3 @@
-// Storybook stories for BansPage: "Leden › Bans" with two bans that stand and one that was lifted, as the bans table
-// answers (Default), without any ban (Empty), and when loading fails (Failed). Mock Service Worker answers the page's
-// request.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -69,7 +65,6 @@ const meta: Meta<typeof BansPage> = {
 	title: 'Dashboard/Members/BansPage',
 	component: BansPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -81,9 +76,6 @@ const meta: Meta<typeof BansPage> = {
 			http.get('*/rest/v1/bans', () => HttpResponse.json(BANS)),
 		],
 		docs: {
-			description: {
-				component: '"Leden › Bans": who is banned now, and under "Opgeheven" the bans that were lifted. A ban is given from a dossier; an unban goes through the unban server in Discord.',
-			},
 			story: {
 				inline: false,
 				height: '36rem',

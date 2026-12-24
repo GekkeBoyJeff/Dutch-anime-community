@@ -1,8 +1,3 @@
-// Article is one news post as a page: the photo filling the head with the title and the short description on it (on
-// white without a photo), then under it the kind of post with Delen and the facts with an icon, as on an event's page,
-// the text on columns 1–8 and "Meer nieuws" on 10–12, staying in view while you scroll (under the post on a tablet and
-// a phone). A thank-you post adds its figures, photos and who helped. It ends with who wrote it.
-
 import { formatList } from '@/lib/formatList';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
@@ -55,7 +50,7 @@ export type ArticleThanks = {
 export type ArticlePaidBy = {
 	// Their name.
 	name: string;
-	// Their site, behind the name. Defaults to none.
+	// Their site, behind the name.
 	url?: string;
 };
 
@@ -75,13 +70,13 @@ export type ArticlePost = {
 	media?: MediaProps;
 	// Who wrote it, at the bottom.
 	author: ArticleAuthor;
-	// A paid partnership's partner. Defaults to none.
+	// A paid partnership's partner.
 	paidBy?: ArticlePaidBy;
 	// The facts under the photo: when it was placed (and changed), the event it is about, the partner it is with.
 	facts: IconFact[];
 	// The text, with its headings, as simple HTML. Defaults to none: the post shows only its title and description.
 	text?: string;
-	// A thank-you post's figures, photos and staff. Defaults to none.
+	// A thank-you post's figures, photos and staff.
 	thanks?: ArticleThanks;
 };
 
@@ -92,6 +87,12 @@ export type ArticleProps = {
 	morePosts: PostCardProps[];
 };
 
+/**
+ * Article is one news post as a page: the photo filling the head with the title and the short description on it (on
+ * white without a photo), then under it the kind of post with Delen and the facts with an icon, as on an event's page,
+ * the text on columns 1–8 and "Meer nieuws" on 10–12, staying in view while you scroll (under the post on a tablet and
+ * a phone). A thank-you post adds its figures, photos and who helped. It ends with who wrote it.
+ */
 const Article = ({
 	post,
 	morePosts,

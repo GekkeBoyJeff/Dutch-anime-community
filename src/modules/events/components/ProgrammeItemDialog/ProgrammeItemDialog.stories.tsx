@@ -1,7 +1,3 @@
-// Storybook stories for ProgrammeItemDialog: a part of a con's programme to change (Default), and a new part (NewPart).
-// Mock Service Worker answers the host search, which asks nothing until two letters are typed. Never press "Opslaan" or
-// "Toevoegen": they save.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -17,9 +13,6 @@ const meta: Meta<typeof ProgrammeItemDialog> = {
 		dashboard: true,
 		msw: HOST_SEARCH_ANSWERS,
 		docs: {
-			description: {
-				component: '"Onderdeel toevoegen" and "Onderdeel aanpassen": one part of an event\'s programme, for a con with the day it is on.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

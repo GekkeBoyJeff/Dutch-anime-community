@@ -1,7 +1,3 @@
-// Storybook stories for IncomesPage: "Geld › Inkomsten" with two Ko-fi donations, one of them linked to a member, sales
-// at the stand and a sponsor (Default), without any income (Empty), and the page when loading fails (Failed). Mock
-// Service Worker answers the incomes, the linked Ko-fi names, the events and the linked members.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -84,7 +80,6 @@ const meta: Meta<typeof IncomesPage> = {
 	// KOFI_DONATION and INCOMES are shared data, not stories: the Ko-fi dialog and the year overview use them too.
 	excludeStories: ['KOFI_DONATION', 'INCOMES'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -99,9 +94,6 @@ const meta: Meta<typeof IncomesPage> = {
 			http.post('*/rest/v1/rpc/money_people', () => HttpResponse.json(MONEY_PEOPLE)),
 		],
 		docs: {
-			description: {
-				component: '"Geld › Inkomsten": what came in this year, Ko-fi apart from the rest, then every income in a list. Ko-fi donations come in by themselves with the donor\'s Ko-fi name; linking that name to a member gives them the supporter rim on their card. The rest the treasurer adds.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

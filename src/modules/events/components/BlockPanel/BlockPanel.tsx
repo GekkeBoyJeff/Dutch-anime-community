@@ -1,8 +1,3 @@
-// BlockPanel is the panel beside a con's roster for one block: who stands in it now, and who could, one or more to tick,
-// with whoever cannot greyed under them. Whoever is ticked is put in, no more than fit in the block, or on a con day
-// asked, with whoever says yes first standing in it (see BlockPanelWay). The roster saves it; while it is dealt out,
-// someone who stands in the block can be taken out again.
-
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { capitalize } from '@/lib/capitalize';
@@ -153,6 +148,12 @@ export type BlockPanelProps = {
 	onClose: () => void;
 };
 
+/**
+ * BlockPanel is the panel beside a con's roster for one block: who stands in it now, and who could, one or more to
+ * tick, with whoever cannot greyed under them. Whoever is ticked is put in, no more than fit in the block, or on a con
+ * day asked, with whoever says yes first standing in it (see BlockPanelWay). The roster saves it; while it is dealt
+ * out, someone who stands in the block can be taken out again.
+ */
 const BlockPanel = ({
 	edition,
 	block,

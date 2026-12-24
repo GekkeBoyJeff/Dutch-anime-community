@@ -1,8 +1,3 @@
-// AfterCon is the "Na afloop" tab of a con, for the event team: only what can be counted. The cards scanned (compared
-// with the con before), the cards scanned for the first time, what it cost, and per day the scans per hour as a chart,
-// for the roster of the next con. Beside it what is left to do: the survey, the open claims and the photos. It loads
-// itself, and shows nothing while it loads.
-
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -387,6 +382,12 @@ const AfterConReport = ({
 	);
 };
 
+/**
+ * AfterCon is the "Na afloop" tab of a con, for the event team: only what can be counted. The cards scanned (compared
+ * with the con before), the cards scanned for the first time, what it cost, and per day the scans per hour as a chart,
+ * for the roster of the next con. Beside it what is left to do: the survey, the open claims and the photos. It loads
+ * itself, and shows nothing while it loads.
+ */
 const AfterCon = ({
 	edition,
 	canOpenContent,

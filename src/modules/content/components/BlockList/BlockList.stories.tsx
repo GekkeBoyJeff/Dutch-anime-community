@@ -1,6 +1,3 @@
-// Storybook stories for BlockList: the blocks of the page "Over DAC" in the page editor, between the menu bar and the
-// footer that the page takes from Home, with "Tekst met beeld" chosen, for someone who may arrange them (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -67,14 +64,6 @@ const meta: Meta<typeof BlockList> = {
 	title: 'Dashboard/Content/BlockList',
 	component: BlockList,
 	excludeStories: ['FAQ_BLOCK', 'DRAFT_BLOCKS', 'HOME_NAVIGATION', 'HOME_FOOTER'],
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The blocks of a page on the left of the page editor, in their order on the page, between the menu bar and the footer: each to choose, to drag to another place or to change through its ⋯ menu, with "+ Blok hier" between two rows.',
-			},
-		},
-	},
 	args: {
 		items: DRAFT_BLOCKS,
 		selectedId: 'community',

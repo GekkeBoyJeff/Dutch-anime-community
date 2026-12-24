@@ -1,5 +1,3 @@
-// Storybook story for ConventionMore: "Meer" of a convention on a phone with its three parts (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import ConventionMore from './ConventionMore';
@@ -9,11 +7,6 @@ const meta: Meta<typeof ConventionMore> = {
 	component: ConventionMore,
 	parameters: {
 		dashboardPanel: true,
-		docs: {
-			description: {
-				component: '"Meer" on a convention\'s page on a phone: the parts its row of tabs has no room for, each with how many it holds.',
-			},
-		},
 	},
 	globals: {
 		viewport: {

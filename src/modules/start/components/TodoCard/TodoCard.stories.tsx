@@ -1,7 +1,3 @@
-// Storybook stories for TodoCard: "Te doen" before a con, with how many of the member's own things are packed and a
-// declaration the treasurer paid out two days ago (Default), and the card when loading the declarations fails
-// (Failed). Mock Service Worker answers the member's claims and the events beside them.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -26,7 +22,6 @@ const meta: Meta<typeof TodoCard> = {
 	title: 'Dashboard/Start/TodoCard',
 	component: TodoCard,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [
 			http.get('*/rest/v1/expense_claims', () => HttpResponse.json([PAID_CLAIM])),
@@ -34,9 +29,6 @@ const meta: Meta<typeof TodoCard> = {
 			http.get('*/rest/v1/events', () => HttpResponse.json([])),
 		],
 		docs: {
-			description: {
-				component: '"Te doen" on "Start": before a con how many of the member\'s own things to bring are packed, and each declaration the treasurer paid out in the last two weeks. It stays away when there is neither.',
-			},
 			story: {
 				inline: false,
 				height: '16rem',

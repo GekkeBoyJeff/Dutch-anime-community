@@ -1,7 +1,3 @@
-// TeamCollageHeader is the "Kop met het team" block: the collage head (CollageHeader) with the faces of the team as its
-// photos, each a square print with the person's first name and role under it, such as at the top of Het team. Who is
-// in the team comes from the roles (loadTeam); the words, the buttons and the picture are the editor's.
-
 import type { Action } from '@/materials/basics/Actions/Actions';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import type { Colorset } from '@/materials/basics/Section/Section';
@@ -24,7 +20,7 @@ export type TeamCollageHeaderProps = {
 	// The buttons under the intro: one to each group further down the page ('De leiding', to '#de-leiding'). Defaults to
 	// none.
 	actions?: Action[];
-	// The people of the team, highest rank first. loadTeam fills them from the roles. Defaults to none.
+	// The people of the team, highest rank first. loadTeam fills them from the roles.
 	items?: TeamPerson[];
 	// An image that peeks up from the bottom edge under the buttons, from the tablet up: Amelia, the DAC mascot.
 	mascotUrl?: string;
@@ -55,6 +51,11 @@ const toPhoto = (person: TeamPerson): CollageHeaderPhoto => ({
 	detail: person.role,
 });
 
+/**
+ * TeamCollageHeader is the "Kop met het team" block: the collage head (CollageHeader) with the faces of the team as its
+ * photos, each a square print with the person's first name and role under it, such as at the top of Het team. Who is
+ * in the team comes from the roles (loadTeam); the words, the buttons and the picture are the editor's.
+ */
 const TeamCollageHeader = ({
 	items = [],
 	...collage

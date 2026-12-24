@@ -1,10 +1,5 @@
 'use client';
 
-// SearchField is a search over a page: the field, with a chosen thing that narrows the search as a chip in it, the key
-// "/" that puts the cursor in it and a cross that empties it. With results it finds as you type: under it what it found
-// in sections, the typed word marked, each to choose, and at the foot the line that puts every match in the page's
-// list. On a phone that search takes the whole screen while it is used, the results under the field.
-
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { useRef, useState } from 'react';
 
@@ -31,12 +26,12 @@ export type SearchFieldResult = {
 	icon: IconName;
 	// What it is ("Jaarbeurs Utrecht", a subject).
 	title: string;
-	// The line under it ("3 adressen · 6 mails", who wrote and the text around the typed word). Defaults to none.
+	// The line under it ("3 adressen · 6 mails", who wrote and the text around the typed word).
 	text?: string;
 	// What kind of thing it is, as a small label at the end ("Organisatie"), for a result that narrows the list to all of
-	// its own; on a phone an arrow stands there instead. Defaults to none.
+	// its own; on a phone an arrow stands there instead.
 	kind?: string;
-	// A time at the end ("11:02"). Defaults to none.
+	// A time at the end ("11:02").
 	detail?: string;
 	// Called when it is chosen, with a click or Enter.
 	onClick: () => void;
@@ -55,7 +50,7 @@ export type SearchFieldResults = {
 	// What it looked through, under "Niets gevonden voor …" on a phone when it found nothing; on a larger screen the page
 	// says so in its list.
 	emptyText: string;
-	// The line at the foot that puts every match in the page's list ("Alle 6 mails met ‘jaarbeurs’"). Defaults to none.
+	// The line at the foot that puts every match in the page's list ("Alle 6 mails met ‘jaarbeurs’").
 	action?: {
 		value: string;
 		onClick: () => void;
@@ -80,7 +75,7 @@ export type SearchFieldProps = {
 	onValueChange: (value: string) => void;
 	// What it finds as you type. Defaults to none: the field only filters the page as you type.
 	results?: SearchFieldResults;
-	// The chosen thing that narrows the search. Defaults to none.
+	// The chosen thing that narrows the search.
 	chip?: SearchFieldChip;
 };
 
@@ -98,11 +93,18 @@ const isTypingTarget = (target: EventTarget | null): boolean => (
 	target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 );
 
-// The results open once something is typed and close with a chosen result, Escape or a click beside it; on a larger
-// screen only when there is something to choose. A chosen result does what it says and leaves the field as it was, so
-// choosing an organisation does not type its name in the field. On a phone the field and its results are a page of
-// their own from the moment the field is tapped until a result is chosen, or "Annuleren" or Escape is pressed; the page
-// behind it does not scroll meanwhile (useOverlay).
+/**
+ * SearchField is a search over a page: the field, with a chosen thing that narrows the search as a chip in it, the key
+ * "/" that puts the cursor in it and a cross that empties it. With results it finds as you type: under it what it found
+ * in sections, the typed word marked, each to choose, and at the foot the line that puts every match in the page's
+ * list. On a phone that search takes the whole screen while it is used, the results under the field.
+ *
+ * The results open once something is typed and close with a chosen result, Escape or a click beside it; on a larger
+ * screen only when there is something to choose. A chosen result does what it says and leaves the field as it was, so
+ * choosing an organisation does not type its name in the field. On a phone the field and its results are a page of
+ * their own from the moment the field is tapped until a result is chosen, or "Annuleren" or Escape is pressed; the page
+ * behind it does not scroll meanwhile (useOverlay).
+ */
 const SearchField = ({
 	value,
 	placeholder,

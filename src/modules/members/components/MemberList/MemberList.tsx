@@ -1,7 +1,3 @@
-// MemberList is the list of members on "Leden › Iedereen" for one filter and search, 50 at a time, with "Meer laden"
-// for the next 50. It loads them itself, under the filter bar of the page, so the search box stays put while a new
-// search loads.
-
 import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { cleanSearch } from '@/lib/cleanSearch';
@@ -50,8 +46,14 @@ const formatLastSeenAgo = (value: string | null): string => {
 	return formatDate(value, 'shortDay');
 };
 
-// One error for every load that fails: the first page, a new search or filter, or "Meer laden"; its retry tries that
-// load again. While a new search loads, the list keeps the members it showed.
+/**
+ * MemberList is the list of members on "Leden › Iedereen" for one filter and search, 50 at a time, with "Meer laden"
+ * for the next 50. It loads them itself, under the filter bar of the page, so the search box stays put while a new
+ * search loads.
+ *
+ * One error for every load that fails: the first page, a new search or filter, or "Meer laden"; its retry tries that
+ * load again. While a new search loads, the list keeps the members it showed.
+ */
 const MemberList = ({
 	filter,
 	search,

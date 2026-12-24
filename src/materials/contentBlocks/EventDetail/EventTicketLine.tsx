@@ -1,7 +1,3 @@
-// EventTicketLine is an event's sign-up on a phone: the button over the full width right under the date and the place,
-// with one line under it (the mark when you go, else the faces of who goes; the places left in bold; a short line; the
-// link) and a note.
-
 import { classNames } from '@/lib/classNames';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Link from '@/materials/basics/Link/Link';
@@ -14,7 +10,7 @@ import EventTicketButton from './EventTicketButton';
 export type EventTicketLineProps = {
 	// The sign-up.
 	ticket: EventTicket;
-	// Who goes: only their faces show, before the line. Defaults to none.
+	// Who goes: only their faces show, before the line.
 	going?: AvatarStackProps;
 	// What the button without a url does.
 	onAction?: () => void;
@@ -22,6 +18,11 @@ export type EventTicketLineProps = {
 	signUpUrl?: string;
 };
 
+/**
+ * EventTicketLine is an event's sign-up on a phone: the button over the full width right under the date and the place,
+ * with one line under it (the mark when you go, else the faces of who goes; the places left in bold; a short line; the
+ * link) and a note.
+ */
 const EventTicketLine = ({
 	ticket,
 	going,

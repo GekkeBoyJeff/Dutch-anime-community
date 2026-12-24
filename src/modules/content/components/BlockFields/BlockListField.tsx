@@ -1,10 +1,3 @@
-// A list in a block: one row per item that opens to all its fields, one item open at a time, closed again with the same
-// row or "Inklappen"; dragged anywhere on that row (on a touch screen by its handle, so the panel still scrolls), taken
-// out with "Weghalen". The handle shows under the pointer and moves the item with the arrow keys. A new item opens
-// at once. The items of a fixed list are only changed. A row names its item; a short first field ("4.500+", "2019")
-// stands in a tag before it. A list of buttons shows each one as a small copy of its look and icon on the site, with
-// where it leads beside it.
-
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -137,7 +130,7 @@ type ListItemBodyProps = {
 	disabled: boolean;
 	// Whether "Weghalen" shows: the list can be arranged.
 	canRemove: boolean;
-	// The field being asked for, passed on to the item's fields. Defaults to none.
+	// The field being asked for, passed on to the item's fields.
 	focusRequest?: BlockFieldFocusRequest;
 	// Called with the item after one of its fields changed.
 	onChange: (item: unknown) => void;
@@ -207,12 +200,20 @@ type BlockListFieldProps = {
 	items: unknown[];
 	// Whether the list is locked, for someone who may only read.
 	disabled: boolean;
-	// The field being asked for: the item it is in opens (see BlockFieldFocusRequest). Defaults to none.
+	// The field being asked for: the item it is in opens (see BlockFieldFocusRequest).
 	focusRequest?: BlockFieldFocusRequest;
 	// Called with all items after an item is changed, added, removed or moved.
 	onChange: (items: unknown[]) => void;
 };
 
+/**
+ * A list in a block: one row per item that opens to all its fields, one item open at a time, closed again with the same
+ * row or "Inklappen"; dragged anywhere on that row (on a touch screen by its handle, so the panel still scrolls), taken
+ * out with "Weghalen". The handle shows under the pointer and moves the item with the arrow keys. A new item opens
+ * at once. The items of a fixed list are only changed. A row names its item; a short first field ("4.500+", "2019")
+ * stands in a tag before it. A list of buttons shows each one as a small copy of its look and icon on the site, with
+ * where it leads beside it.
+ */
 const BlockListField = ({
 	list,
 	fullPath,

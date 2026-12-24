@@ -1,8 +1,3 @@
-// ConventionPicker is the choice of which convention a con is an edition of, in the steps of a con: a search, "Nieuwe
-// conventie" on top for whoever may change Cons, the conventions with their logo, editions and place, and a one-off con
-// without a convention. It loads the conventions itself and makes a new one, which is then chosen; the form saves the choice
-// with the con.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -95,6 +90,12 @@ const ConventionChoices = ({
 	);
 };
 
+/**
+ * ConventionPicker is the choice of which convention a con is an edition of, in the steps of a con: a search, "Nieuwe
+ * conventie" on top for whoever may change Cons, the conventions with their logo, editions and place, and a one-off con
+ * without a convention. It loads the conventions itself and makes a new one, which is then chosen; the form saves the
+ * choice with the con.
+ */
 const ConventionPicker = ({
 	value,
 	onValueChange,

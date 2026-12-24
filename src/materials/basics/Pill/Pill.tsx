@@ -1,6 +1,3 @@
-// Pill is a filter pill above a list: one of a row of choices, such as the kinds of event above the agenda. A pill
-// without a url is a toggle button, so a screen reader hears whether it is on.
-
 import { classNames } from '@/lib/classNames';
 import { formatCount } from '@/lib/formatCount';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -12,9 +9,9 @@ import type { InteractiveProps } from '@/materials/basics/Interactive/Interactiv
 export type PillProps = InteractiveProps & {
 	// The visible text.
 	value: string;
-	// An icon before the text. Defaults to none.
+	// An icon before the text.
 	icon?: IconName;
-	// How many results this filter matches, written after the text ("Nieuws · 8"). Defaults to none.
+	// How many results this filter matches, written after the text ("Nieuws · 8").
 	count?: number;
 	// Writes the count apart, smaller and in grey ("Alle 6"), and a pill whose count is 0 all in grey, as the rows of
 	// filters above the dashboard's lists do. Defaults to false: the count follows a dot ("Nieuws · 8").
@@ -23,6 +20,10 @@ export type PillProps = InteractiveProps & {
 	isActive?: boolean;
 };
 
+/**
+ * Pill is a filter pill above a list: one of a row of choices, such as the kinds of event above the agenda. A pill
+ * without a url is a toggle button, so a screen reader hears whether it is on.
+ */
 const Pill = ({
 	value,
 	icon,

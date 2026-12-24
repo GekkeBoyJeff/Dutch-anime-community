@@ -1,16 +1,5 @@
 'use client';
 
-// NewEditionPage is "Evenementen › Nieuwe editie", at /dashboard/evenementen/nieuwe-editie/ (?conventie= to start with a
-// convention chosen, ?kopie= to take over another con, ?id= to go on with one): a con in seven steps. Which con, its
-// name and picture, its days, its programme, the roster, who helps, and a check of it all. A published con is changed in
-// the same steps: it opens on that check, where every part has its "Aanpassen", and "Opslaan" saves it all at once. The
-// step on screen is in the address (?stap=), so every step is a move of the dashboard: it starts at its top and enters
-// as a page does, and the browser's back button goes to the step before. What was filled in stays while you go back and
-// forth, because the page stays on screen while only its address changes. "Opslaan als concept" works at every step,
-// also while something is missing; after that the steps go on with the saved draft. A new edition takes over the texts,
-// the place, the stand and the ticket link of the convention's newest edition, and gets the convention's picture unless
-// someone uploads another. Only the event team gets here; the database refuses anyone else.
-
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -55,7 +44,7 @@ import type { Enums } from '@/types/database.types';
 const STEPS: {
 	key: NewEditionStep;
 	label: string;
-	// What stands under it while it is still to come. Defaults to none.
+	// What stands under it while it is still to come.
 	note?: string;
 }[] = [
 	{
@@ -135,7 +124,7 @@ type StepLabelProps = {
 	mark: 'done' | number;
 	// The step's name.
 	label: string;
-	// The line under it. Defaults to none.
+	// The line under it.
 	sub?: string;
 };
 
@@ -256,7 +245,7 @@ const StepHead = ({
 type StepButtonsProps = {
 	// The address of the step before, for "Terug". Defaults to none: the first step has no way back.
 	backUrl?: string;
-	// A line before the buttons, such as what is still missing. Defaults to none.
+	// A line before the buttons, such as what is still missing.
 	note?: string;
 	// The button that goes on: a link to the next step, "Klaar" back to the check of a published con, or "Publiceren".
 	// Defaults to none: the header's buttons are enough.
@@ -343,7 +332,7 @@ const getStepHead = (step: NewEditionStep, latestName: string | undefined, isTea
 type EditionHeaderOptions = {
 	// The step on screen.
 	step: NewEditionStep;
-	// The address of the convention's page, for who may open it. Defaults to none.
+	// The address of the convention's page, for who may open it.
 	conventionUrl?: string;
 	// Whether it takes over a con that was chosen for it ("Dupliceren"), instead of the newest.
 	isCopy: boolean;
@@ -385,6 +374,18 @@ const getEditionHeader = (start: NewEditionStart, { step, conventionUrl, isCopy 
 	};
 };
 
+/**
+ * NewEditionPage is "Evenementen › Nieuwe editie", at /dashboard/evenementen/nieuwe-editie/ (?conventie= to start with
+ * a convention chosen, ?kopie= to take over another con, ?id= to go on with one): a con in seven steps. Which con, its
+ * name and picture, its days, its programme, the roster, who helps, and a check of it all. A published con is changed
+ * in the same steps: it opens on that check, where every part has its "Aanpassen", and "Opslaan" saves it all at once.
+ * The step on screen is in the address (?stap=), so every step is a move of the dashboard: it starts at its top and
+ * enters as a page does, and the browser's back button goes to the step before. What was filled in stays while you go
+ * back and forth, because the page stays on screen while only its address changes. "Opslaan als concept" works at every
+ * step, also while something is missing; after that the steps go on with the saved draft. A new edition takes over the
+ * texts, the place, the stand and the ticket link of the convention's newest edition, and gets the convention's picture
+ * unless someone uploads another. Only the event team gets here; the database refuses anyone else.
+ */
 const NewEditionPage = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();

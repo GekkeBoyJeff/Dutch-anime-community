@@ -1,12 +1,5 @@
 'use client';
 
-// Popover is a panel that opens under its button, on a phone as a sheet from the bottom: fields with the buttons that
-// finish them, a list to choose from, or what the page shows about the thing the button names, such as the person behind
-// a name.
-// A consumer whose button already names the panel can hide its head from the tablet up with --popover-head-display
-// (none); the title still names the panel for a screen reader. A list can be wider than its button with
-// --popover-list-width. Not set, the head shows and a list is as wide as its button.
-
 // 'use client' makes this component also run in the browser: Base UI keeps the panel's place and focus there, and the
 // component reads the screen's width there.
 
@@ -40,7 +33,7 @@ export type PopoverProps = {
 	trigger: ReactElement;
 	// The heading of the panel ("Link"), or the name of the person it is about.
 	title: string;
-	// A line under the title, such as the mail address of that person. Defaults to none.
+	// A line under the title, such as the mail address of that person.
 	text?: string;
 	// The face of the one person the panel is about, before the title; on a phone large above it, as in Modal. Defaults
 	// to none.
@@ -61,10 +54,10 @@ export type PopoverProps = {
 	// Empty for a panel whose fields change things as they are used, so its main button only closes it ("Klaar").
 	cancelLabel?: string;
 	// One more button, at the start of the row of buttons ("Regel weghalen"); on a phone under the fields, where a
-	// dialog keeps such a button. Defaults to none.
+	// dialog keeps such a button.
 	action?: ButtonProps;
 	// A short text at the start of the row of buttons, such as how many rows are ticked ("2 gekozen"); not on a phone,
-	// whose sheet has the buttons alone. Defaults to none.
+	// whose sheet has the buttons alone.
 	note?: string;
 	// The look of the panel (see PopoverVariant). Defaults to panel.
 	variant?: PopoverVariant;
@@ -75,11 +68,20 @@ export type PopoverProps = {
 // The gap between the button and the panel, in pixels (Base UI places the panel in pixels): spacing(s).
 const SIDE_OFFSET = 8;
 
-// From the tablet up the panel opens under its button, at its start, and turns to wherever there is room. On a phone it
-// is Modal's sheet from the bottom with the same title, line, face, fields and buttons, so Base UI's own popup stays
-// closed there and the button only reports that it wants the panel open. After "Annuleren" or Escape Base UI puts the
-// focus back on the button; after the main button it stays where that button put it, such as back in the text a link
-// went into.
+/**
+ * Popover is a panel that opens under its button, on a phone as a sheet from the bottom: fields with the buttons that
+ * finish them, a list to choose from, or what the page shows about the thing the button names, such as the person
+ * behind a name.
+ * A consumer whose button already names the panel can hide its head from the tablet up with --popover-head-display
+ * (none); the title still names the panel for a screen reader. A list can be wider than its button with
+ * --popover-list-width. Not set, the head shows and a list is as wide as its button.
+ *
+ * From the tablet up the panel opens under its button, at its start, and turns to wherever there is room. On a phone it
+ * is Modal's sheet from the bottom with the same title, line, face, fields and buttons, so Base UI's own popup stays
+ * closed there and the button only reports that it wants the panel open. After "Annuleren" or Escape Base UI puts the
+ * focus back on the button; after the main button it stays where that button put it, such as back in the text a link
+ * went into.
+ */
 const Popover = ({
 	open,
 	onOpenChange,

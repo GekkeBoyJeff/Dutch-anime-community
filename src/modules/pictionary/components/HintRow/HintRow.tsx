@@ -1,7 +1,3 @@
-// HintRow is one of an anime's hints in Anime Pictionary as a row: its number, then closed "Hint n · Tik om te openen"
-// with an eye, which a tap opens, or open its kind with the kind's icon and its words, in yellow with what it is to the
-// drawer once it is drawn. Closed and open it is as high, so nothing moves when a hint opens.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
@@ -24,6 +20,11 @@ export type HintRowProps = {
 	onOpen: () => void;
 };
 
+/**
+ * HintRow is one of an anime's hints in Anime Pictionary as a row: its number, then closed "Hint n · Tik om te openen"
+ * with an eye, which a tap opens, or open its kind with the kind's icon and its words, in yellow with what it is to the
+ * drawer once it is drawn. Closed and open it is as high, so nothing moves when a hint opens.
+ */
 const HintRow = ({
 	hint,
 	number,

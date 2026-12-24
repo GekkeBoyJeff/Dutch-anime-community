@@ -7,14 +7,6 @@ import Card from './Card';
 const meta: Meta<typeof Card> = {
 	title: 'Components/Card',
 	component: Card,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'One surface for a part of a page: a head with its title and a link or one button beside it, and what the page puts in under it. Surfaces: standard, `outline`, `filled` in the card colour without a line, `inset` with the head above a surface in the card colour, and `plain` without a surface, with a small heading (grey capitals on a phone) for a page drawn without cards. In the dashboard\'s white panel (`InDashboardPanel`) nothing gets a line around it: the standard and the outline card draw no surface at all, and the inset card keeps its fill without the line.',
-			},
-		},
-	},
 	argTypes: {
 		variant: {
 			control: 'inline-radio',

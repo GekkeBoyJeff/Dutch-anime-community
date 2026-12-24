@@ -1,8 +1,5 @@
 'use client';
 
-// MemberLogPage is "Leden › Logboek", at /dashboard/leden/logboek/: every moderation step (warns, bans, notes, links)
-// with who did it and when.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -32,6 +29,10 @@ const FILTERS: { value: MemberLogFilter; label: string }[] = [
 	},
 ];
 
+/**
+ * MemberLogPage is "Leden › Logboek", at /dashboard/leden/logboek/: every moderation step (warns, bans, notes, links)
+ * with who did it and when.
+ */
 const MemberLogPage = () => {
 	const log = useQuery(logQuery());
 	const [filter, setFilter] = useState<MemberLogFilter>('all');

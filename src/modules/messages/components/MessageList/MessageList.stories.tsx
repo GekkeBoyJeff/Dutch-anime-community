@@ -1,6 +1,3 @@
-// Storybook stories for MessageList: three messages, one of them new, one open beside the list with the mailbox it came
-// in at and an answer of DAC as its newest text, and one without a text from the archive, with its tag.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import MessageList from './MessageList';
@@ -9,13 +6,7 @@ const meta: Meta<typeof MessageList> = {
 	title: 'Dashboard/MessageList',
 	component: MessageList,
 	parameters: {
-		layout: 'padded',
 		column: 4,
-		docs: {
-			description: {
-				component: 'The list of Berichten › Formulieren and Mail: per message who sent it, the mailbox it came in at and the time, the subject, and the start of its newest text, after the writer when that is an answer of DAC. A row opens the message beside the list.',
-			},
-		},
 	},
 };
 

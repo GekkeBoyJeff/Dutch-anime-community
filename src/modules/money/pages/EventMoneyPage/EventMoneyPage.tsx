@@ -1,10 +1,5 @@
 'use client';
 
-// EventMoneyPage is "Geld › Kosten" › one event, at /dashboard/geld/evenement/?id=…: every cost of one event (a con, a
-// meetup), with the total, opened from its bar on "Kosten", and above it who paid: everything, what DAC paid itself or
-// the claims, each with how many rows it shows. A claim for the event shows from the moment it is submitted, but
-// counts in "Samen" only once it is paid: then it is a cost.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -68,8 +63,15 @@ const getEventCostsHeader = (loaded: LoadedMoneyEventCosts | null | undefined, o
 	};
 };
 
-// The site is a static export, so there is one built page for every event: the event comes from ?id= in the address
-// and is read in the browser.
+/**
+ * EventMoneyPage is "Geld › Kosten" › one event, at /dashboard/geld/evenement/?id=…: every cost of one event (a con, a
+ * meetup), with the total, opened from its bar on "Kosten", and above it who paid: everything, what DAC paid itself or
+ * the claims, each with how many rows it shows. A claim for the event shows from the moment it is submitted, but
+ * counts in "Samen" only once it is paid: then it is a cost.
+ *
+ * The site is a static export, so there is one built page for every event: the event comes from ?id= in the address
+ * and is read in the browser.
+ */
 const EventMoneyPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));

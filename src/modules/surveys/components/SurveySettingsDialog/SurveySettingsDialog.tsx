@@ -1,6 +1,3 @@
-// SurveySettingsDialog is "Instellingen" of a survey draft in one dialog: its title, the ways it can be filled in (at
-// least one) and the last day answers come in. The "Instellingen" card of the editor opens it.
-
 import Modal from '@/materials/components/Modal/Modal';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Field from '@/materials/forms/Field/Field';
@@ -35,6 +32,10 @@ export type SurveySettingsDialogProps = {
 // Use: values.filter(isFillMode).
 const isFillMode = (value: string): value is Enums<'survey_fill_mode'> => FILL_MODES.some((fillMode) => fillMode.value === value);
 
+/**
+ * SurveySettingsDialog is "Instellingen" of a survey draft in one dialog: its title, the ways it can be filled in (at
+ * least one) and the last day answers come in. The "Instellingen" card of the editor opens it.
+ */
 const SurveySettingsDialog = ({
 	draft,
 	onDraftChange,

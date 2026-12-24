@@ -1,13 +1,5 @@
 'use client';
 
-// PictionaryPage is "Anime Pictionary", at /dashboard/apps/pictionary/: the stage tool where a player picks an anime
-// from a stack or a search, or an idea of their own without a card, draws one of its three hints on paper or on this
-// screen, and the audience guesses which anime it is. It fills the screen (dashboardModules.ts). This page loads the
-// anime and their hints, holds which screen shows (choosing, the round, or how it ended) and the drawing, and keeps the
-// "Publieksscherm" in the other window up to date, which opens at the first click; a round is numbered after today's
-// rounds on this device when its time starts, and goes into them when it ends. The bar links to the library, where the
-// hints are written.
-
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 
@@ -132,6 +124,15 @@ const getBarClock = (round: PictionaryRound, roundSeconds: number, now: number):
 	};
 };
 
+/**
+ * PictionaryPage is "Anime Pictionary", at /dashboard/apps/pictionary/: the stage tool where a player picks an anime
+ * from a stack or a search, or an idea of their own without a card, draws one of its three hints on paper or on this
+ * screen, and the audience guesses which anime it is. It fills the screen (dashboardModules.ts). This page loads the
+ * anime and their hints, holds which screen shows (choosing, the round, or how it ended) and the drawing, and keeps the
+ * "Publieksscherm" in the other window up to date, which opens at the first click; a round is numbered after today's
+ * rounds on this device when its time starts, and goes into them when it ends. The bar links to the library, where the
+ * hints are written.
+ */
 const PictionaryPage = () => {
 	const { modules } = useDashboard();
 	const catalogAndHints = useAnimeCatalogAndHints();

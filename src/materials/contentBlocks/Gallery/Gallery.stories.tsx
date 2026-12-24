@@ -1,5 +1,3 @@
-// Storybook stories for the Gallery block. Default shows it as a new block starts in the page editor (its startProps).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Gallery from './Gallery';
@@ -10,11 +8,6 @@ const meta: Meta<typeof Gallery> = {
 	component: Gallery,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'Drawings of Amelia made by members, each on a soft colour with a line under it: three in a row from a tablet up, a row to swipe through on a phone. A Paper section on the Amelia page.',
-			},
-		},
 	},
 };
 

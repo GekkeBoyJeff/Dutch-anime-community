@@ -1,5 +1,3 @@
-// Storybook stories for SiteFrame: the menu bar, one block in the white panel, and the footer.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Container from '@/materials/basics/Container/Container';
@@ -18,9 +16,6 @@ const meta: Meta<typeof SiteFrame> = {
 			story: {
 				inline: false,
 				iframeHeight: '480px',
-			},
-			description: {
-				component: 'The frame around every public page: the menu bar on top, the page in a white panel, and the footer below it. The panel and the footer scroll under the menu bar. Without a menu bar and a footer it holds a single block, as in "Blok toevoegen".',
 			},
 		},
 	},

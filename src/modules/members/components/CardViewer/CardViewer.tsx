@@ -1,10 +1,5 @@
 'use client';
 
-// CardViewer is a member card on the full screen, on a surface in the colour of its rank with the gold lines behind it.
-// It shows one card (your own, from "Groot bekijken") or goes through several (the team, from "Bekijk ledenkaart").
-// What an item tells about the person stands beside the card, or under it on a phone held upright where the screen is
-// tall enough.
-
 // 'use client' makes this component also run in the browser: it opens as a dialog, listens to the arrow keys and
 // measures the room for the card.
 import { Dialog } from '@base-ui/react/dialog';
@@ -226,6 +221,12 @@ const CardViewerSteps = ({
 	</div>
 );
 
+/**
+ * CardViewer is a member card on the full screen, on a surface in the colour of its rank with the gold lines behind it.
+ * It shows one card (your own, from "Groot bekijken") or goes through several (the team, from "Bekijk ledenkaart").
+ * What an item tells about the person stands beside the card, or under it on a phone held upright where the screen is
+ * tall enough.
+ */
 const CardViewer = ({
 	open,
 	items,

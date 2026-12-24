@@ -1,11 +1,3 @@
-// Storybook stories for ConventionPage: one convention with its next and its last edition and their numbers, two people
-// at the con, a member of DAC, what was agreed, three parts of Informatie, three documents and its mail, as its tables
-// and functions answer, on its "Overzicht" (Default), its tab "Contacten" (Contacts), its tab "Informatie" (Practical),
-// its tab "Documenten" (Documents), its tab "Edities" (Editions) and its tab "Mail" (Mail); on a phone, whose four tabs
-// end in "Meer", the list under it (More) and someone at the con as a page of their own (ContactOnPhone); a convention that does not exist (Missing), and when loading fails (Failed). Mock Service Worker answers the page's requests, who may keep the
-// contact, for "Aanpassen" and "Iemand van DAC", a line written down under "Wat er is afgesproken", "Opslaan" on
-// Informatie, the cons "Bestaande con koppelen" offers (none), "Aanpassen", and "Adres".
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -237,7 +229,6 @@ const meta: Meta<typeof ConventionPage> = {
 	// The parts of Informatie and the documents are shared data, not stories: Informatie of an edition shows the same.
 	excludeStories: ['PRACTICAL_PARTS', 'DOCUMENTS'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -264,9 +255,6 @@ const meta: Meta<typeof ConventionPage> = {
 			http.post('*/rest/v1/rpc/set_convention_mail_addresses', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
-			description: {
-				component: 'One convention: its kind, place, how often it comes back and its site, with "Aanpassen" (which also holds "Conventie verwijderen") and "Nieuwe editie" (which opens the steps of a new edition), and its tabs: the "Overzicht" (the next edition with its files, what was agreed last, who at DAC keeps the contact, the people at the con, the numbers of the last edition and the newest mail), "Contacten" (the people at the con, the members of DAC around it and what was agreed, written down there), "Informatie" (where the con is and its parts, each marked when the staff reads it, changed all at once under "Aanpassen"), "Documenten" (the documents of its editions), "Edities" (what the system counts of each edition) and "Mail" (the mail from its addresses and contacts, which opens in Berichten › Mail). A phone has four tabs: the first three and "Meer", a list of the others. Someone at the con opens over the tab from its address (&contact=), on a phone in its place.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

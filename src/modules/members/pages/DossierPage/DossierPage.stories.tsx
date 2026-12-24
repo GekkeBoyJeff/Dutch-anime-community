@@ -1,8 +1,3 @@
-// Storybook stories for DossierPage: the dossier of Third Member on each of its tabs, "Overzicht" (Default),
-// "Notities" (Notes) and "Koppelingen" (Links), a member who does not exist (Missing), and the dossier when loading
-// fails (Failed). Mock Service Worker answers the member, their warns, bans, notes and links, and the search "Met wie"
-// of "Koppeling toevoegen".
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -159,7 +154,6 @@ const meta: Meta<typeof DossierPage> = {
 	title: 'Dashboard/Members/DossierPage',
 	component: DossierPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -182,9 +176,6 @@ const meta: Meta<typeof DossierPage> = {
 			http.get('*/rest/v1/member_links', () => HttpResponse.json(LINKS)),
 		],
 		docs: {
-			description: {
-				component: 'A member\'s dossier: where they stand (yellow and red warns, a ban), their details and their history, with tabs for the notes and the links. "Warn geven" and "Ban" open their dialogs; after a warn that makes a third red, the ban dialog opens by itself.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

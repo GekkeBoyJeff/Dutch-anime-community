@@ -1,6 +1,3 @@
-// PageVersionList is "Versies" in the page editor: who changed the page, when, and who approved it, newest first on a
-// line, each with what it changed (open it for every change) and a way to put a version that was live back.
-
 import { useState } from 'react';
 
 import { formatDate } from '@/lib/formatDates';
@@ -148,8 +145,13 @@ const PageVersionItem = ({
 	);
 };
 
-// On top the draft as it is now; each version that was live can be put back, which makes it the draft. It goes live
-// only when the web developer approves it.
+/**
+ * PageVersionList is "Versies" in the page editor: who changed the page, when, and who approved it, newest first on a
+ * line, each with what it changed (open it for every change) and a way to put a version that was live back.
+ *
+ * On top the draft as it is now; each version that was live can be put back, which makes it the draft. It goes live
+ * only when the web developer approves it.
+ */
 const PageVersionList = ({
 	items,
 	changes,

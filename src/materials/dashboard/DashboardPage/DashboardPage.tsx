@@ -1,22 +1,5 @@
 'use client';
 
-// DashboardPage is the frame of a dashboard page: its header on the page colour, and under it, in the page's white
-// panel (DashboardPanel), the page itself once its data has loaded, or the same "niet geladen" with a retry when
-// loading failed, or what a detail that does not exist shows. Under a header in the look 'hero' (DashboardHeaderVariant)
-// the page may put part of itself on the page colour too, once the data has loaded (heroContent), such as the coming
-// events on a member's Start. While the first load runs, the shape of a page shows after a moment, the one the page
-// names (loadingShape: a few cards, or the list and open conversation of an inbox), on the page colour for a page that
-// puts part of itself there, so the panel does not move down when that part arrives; then the page enters as a wave in
-// reading order: the elements it returns at its top level, and the cards in the Columns and Stacks among them, fade in
-// and rise a little, each next section, cell or card a moment later (DashboardPage.scss), so every page waits and
-// appears the same way. A page without data passes no query and shows at once. Its root holds both parts, the one on
-// the page colour and the one in the panel, so the wave and the page transition (usePageTransition) reach every card of
-// the page; each part leaves as a picture of its own, so the transition can take the page on screen while the panel
-// stays. The part in the panel is at least as tall as what the panel leaves free, so a page can fill the screen (the
-// inbox of "Berichten"). Below the desktop width, when its header has one button that floats above the tab bar, it keeps
-// room for that button at its foot, so the end of the page never stays under it; and a header shown only from the
-// desktop width up leaves no room on the page colour below it.
-
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
@@ -52,7 +35,7 @@ export type DashboardPageWithQuery<T> = {
 	query: QueryContentQuery<T | null>;
 	// What did not load, said under the header with a retry ("Je meldingen zijn niet geladen.").
 	failedText: string;
-	// What a detail that does not exist shows under the header, with Amelia peeking. Defaults to none.
+	// What a detail that does not exist shows under the header, with Amelia peeking.
 	missing?: EmptyStateProps;
 	// The shape of the page while its first load runs, so every block waits in its place. Defaults to 'cards'.
 	loadingShape?: DashboardPageLoadingShape;
@@ -60,7 +43,7 @@ export type DashboardPageWithQuery<T> = {
 	children: (data: T) => ReactNode;
 	// What stands on the page colour under a 'hero' header, given the same data once it has loaded, such as the coming
 	// events on a member's Start; a standard card in it is white, as the page colour's cards are. Only with the header's
-	// look 'hero'. Defaults to none.
+	// look 'hero'.
 	heroContent?: (data: T) => ReactNode;
 };
 
@@ -207,8 +190,27 @@ const PageLoading = ({ shape }: { shape: DashboardPageLoadingShape }) => (
 	</div>
 );
 
-// Once a page has data it keeps showing it, also while it loads again or when loading again fails, so going back to
-// a page never shows an empty screen.
+/**
+ * DashboardPage is the frame of a dashboard page: its header on the page colour, and under it, in the page's white
+ * panel (DashboardPanel), the page itself once its data has loaded, or the same "niet geladen" with a retry when
+ * loading failed, or what a detail that does not exist shows. Under a header in the look 'hero'
+ * (DashboardHeaderVariant) the page may put part of itself on the page colour too, once the data has loaded
+ * (heroContent), such as the coming events on a member's Start. While the first load runs, the shape of a page shows
+ * after a moment, the one the page names (loadingShape: a few cards, or the list and open conversation of an inbox), on
+ * the page colour for a page that puts part of itself there, so the panel does not move down when that part arrives;
+ * then the page enters as a wave in reading order: the elements it returns at its top level, and the cards in the
+ * Columns and Stacks among them, fade in and rise a little, each next section, cell or card a moment later
+ * (DashboardPage.scss), so every page waits and appears the same way. A page without data passes no query and shows at
+ * once. Its root holds both parts, the one on the page colour and the one in the panel, so the wave and the page
+ * transition (usePageTransition) reach every card of the page; each part leaves as a picture of its own, so the
+ * transition can take the page on screen while the panel stays. The part in the panel is at least as tall as what the
+ * panel leaves free, so a page can fill the screen (the inbox of "Berichten"). Below the desktop width, when its header
+ * has one button that floats above the tab bar, it keeps room for that button at its foot, so the end of the page never
+ * stays under it; and a header shown only from the desktop width up leaves no room on the page colour below it.
+ *
+ * Once a page has data it keeps showing it, also while it loads again or when loading again fails, so going back to
+ * a page never shows an empty screen.
+ */
 const DashboardPage = <T,>({
 	currentPath,
 	query,

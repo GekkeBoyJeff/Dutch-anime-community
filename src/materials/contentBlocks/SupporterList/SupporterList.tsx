@@ -1,8 +1,3 @@
-// SupporterList is the "Lijst van supporters" block: the names of everyone who gave to DAC, in lines under one big
-// word, as on Steun DAC. A dot before each name shows the metal of their supporter tier; higher tiers come first and
-// are written larger, and who gave less than the first tier comes last, without a dot. Members who gave turn their own
-// name on or off under Jij, so the list is whoever chose to be on it.
-
 import { classNames } from '@/lib/classNames';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -42,9 +37,9 @@ export type SupporterListProps = {
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
 	// Everyone who gave and chose to show their name, in the order they are shown: the highest tier first, then who
-	// gave less than the first tier. loadSupporters fills it. Defaults to none.
+	// gave less than the first tier. loadSupporters fills it.
 	items?: SupporterPerson[];
-	// The legend under the names, what each dot means, from the highest tier down. Defaults to none.
+	// The legend under the names, what each dot means, from the highest tier down.
 	legend?: SupporterLegendItem[];
 	// The line under the legend: who is on it, and where you turn your own name on or off.
 	note?: string;
@@ -66,6 +61,12 @@ const describeAnonymous = (count: number): string => {
 	return `En ${count} mensen die liever anoniem blijven.`;
 };
 
+/**
+ * SupporterList is the "Lijst van supporters" block: the names of everyone who gave to DAC, in lines under one big
+ * word, as on Steun DAC. A dot before each name shows the metal of their supporter tier; higher tiers come first and
+ * are written larger, and who gave less than the first tier comes last, without a dot. Members who gave turn their own
+ * name on or off under Jij, so the list is whoever chose to be on it.
+ */
 const SupporterList = ({
 	colorset = 'white',
 	label,

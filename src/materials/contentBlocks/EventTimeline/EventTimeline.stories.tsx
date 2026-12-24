@@ -1,6 +1,3 @@
-// Storybook stories for the EventTimeline block. Default shows the editor's startProps with example events in place of
-// what loadEventTimeline reads from Supabase.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -16,11 +13,6 @@ const meta: Meta<typeof EventTimeline> = {
 		msw: [
 			http.post('*/rest/v1/rpc/who_goes', () => HttpResponse.json([])),
 		],
-		docs: {
-			description: {
-				component: 'What is coming: per month the days on a gold dotted line, each with a card that says what, when, where and what it costs, the photo as a tilted print. The next one is larger, and filters above the list show one kind at a time.',
-			},
-		},
 	},
 	args: {
 		items: [

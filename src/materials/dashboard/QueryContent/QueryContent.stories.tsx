@@ -1,6 +1,3 @@
-// Storybook stories for QueryContent: a part whose data has loaded. Set the query's data to nothing and its status to
-// 'error' in the controls to see the error with its retry, or to 'pending' to see that it shows nothing yet.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -11,14 +8,6 @@ import QueryContent from './QueryContent';
 const meta: Meta<typeof QueryContent<string>> = {
 	title: 'Dashboard/QueryContent',
 	component: QueryContent,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The part of a screen that loads its own data: nothing while it first loads, an error with a retry when that failed, and once there is data what the part draws from it.',
-			},
-		},
-	},
 	args: {
 		failedText: 'Je evenementen zijn niet geladen.',
 		query: {

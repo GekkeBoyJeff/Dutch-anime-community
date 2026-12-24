@@ -1,10 +1,5 @@
 'use client';
 
-// DayPicker is a month of days to pick from: one day, or the first and the last day of a stretch, with the days in
-// between filled. The arrows change the month; some days can carry a mark, such as the days of a con, and the days
-// outside a range can be closed. It opens on the month of the first day picked, else of the first day marked, else on
-// this month.
-
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -19,11 +14,11 @@ export type DayPickerProps = {
 	value: string[];
 	// 'day' picks one day; 'stretch' picks the first and then the last day, and a click after that starts again.
 	mode: 'day' | 'stretch';
-	// Days with a mark under their number, such as the days of the con. Defaults to none.
+	// Days with a mark under their number, such as the days of the con.
 	marked?: string[];
-	// The first day that can be picked, as the database writes a date; the days before it are closed. Defaults to none.
+	// The first day that can be picked, as the database writes a date; the days before it are closed.
 	min?: string;
-	// The last day that can be picked; the days after it are closed. Defaults to none.
+	// The last day that can be picked; the days after it are closed.
 	max?: string;
 	// The name a screen reader reads for the month ("Welke dagen?").
 	ariaLabel: string;
@@ -68,6 +63,12 @@ const pickDay = (value: string[], day: string, mode: DayPickerProps['mode']): st
 	return [first, day];
 };
 
+/**
+ * DayPicker is a month of days to pick from: one day, or the first and the last day of a stretch, with the days in
+ * between filled. The arrows change the month; some days can carry a mark, such as the days of a con, and the days
+ * outside a range can be closed. It opens on the month of the first day picked, else of the first day marked, else on
+ * this month.
+ */
 const DayPicker = ({
 	value,
 	mode,

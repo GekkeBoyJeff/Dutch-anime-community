@@ -1,9 +1,3 @@
-// Storybook stories for SurveyQuestionStep: each kind of question with its field and an answer picked or typed: one
-// choice with "Iets anders" (Default), several choices of which at most two (Multiple), yes or no (YesNo), a score
-// with the words at its ends (Rating), a list with a search (List), an open question of several lines (Open), and a
-// follow-up question with its small title (FollowUp). The questions are those of the survey the fill-in page's stories
-// go through.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -26,12 +20,6 @@ const meta: Meta<typeof SurveyQuestionStep> = {
 	parameters: {
 		// A part of the survey page's white panel, not a page: it stands on its own, with room around it.
 		siteFrame: false,
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'One question of a survey being filled in at /enquete/: its title, and the field its kind answers with: cards to choose one, cards to tick several, two boxes for yes or no, a box per score with the words at the ends, a list (to search in when the question has a search) or a text box. The title names the field for a screen reader; a follow-up question has a small title.',
-			},
-		},
 	},
 	args: {
 		question: {

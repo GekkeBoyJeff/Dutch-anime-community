@@ -1,6 +1,3 @@
-// RoundClock is the time a round of Anime Pictionary has left, large, over a bar that empties with it, red in its last
-// seconds; a round without a limit shows the time drawn so far, without a bar.
-
 import { classNames } from '@/lib/classNames';
 import Progress from '@/materials/basics/Progress/Progress';
 import Title from '@/materials/basics/Title/Title';
@@ -13,6 +10,10 @@ export type RoundClockProps = {
 	clock: RoundClockTime;
 };
 
+/**
+ * RoundClock is the time a round of Anime Pictionary has left, large, over a bar that empties with it, red in its last
+ * seconds; a round without a limit shows the time drawn so far, without a bar.
+ */
 const RoundClock = ({ clock }: RoundClockProps) => (
 	<div className={classNames('round-clock', clock.isEnding && 'is-ending')}>
 		<Title

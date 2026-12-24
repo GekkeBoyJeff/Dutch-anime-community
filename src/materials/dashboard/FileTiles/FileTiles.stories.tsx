@@ -1,6 +1,3 @@
-// Storybook stories for FileTiles: the files of a mail, one of them on its way from the mailbox (Default), and files
-// chosen for a mail, which a cross takes out (Chosen).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -9,14 +6,6 @@ import FileTiles from './FileTiles';
 const meta: Meta<typeof FileTiles> = {
 	title: 'Dashboard/FileTiles',
 	component: FileTiles,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'Files as small tiles side by side, such as the files of a mail. The whole tile opens the file; while it is on its way a spinner takes the place of its icon, and a cross takes out a file that was chosen.',
-			},
-		},
-	},
 	args: {
 		items: [
 			{

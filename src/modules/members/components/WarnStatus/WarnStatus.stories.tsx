@@ -1,5 +1,3 @@
-// Storybook stories for WarnStatus: one yellow warn (Default), one red warn (OneRed), and a ban (Banned).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import WarnStatus from './WarnStatus';
@@ -7,14 +5,6 @@ import WarnStatus from './WarnStatus';
 const meta: Meta<typeof WarnStatus> = {
 	title: 'Dashboard/WarnStatus',
 	component: WarnStatus,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'Where a member stands with their warns: the status, a yellow counter to two and a red one to three, and the rules.',
-			},
-		},
-	},
 };
 
 export default meta;

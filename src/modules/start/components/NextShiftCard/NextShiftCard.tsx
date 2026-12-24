@@ -1,9 +1,3 @@
-// NextShiftCard is "Je volgende shift" before a con: how many days until it, when it is, at which con and stand, and the
-// way to the roster and "Mijn blokken", and for a con that is an edition of a convention to its "Informatie" ("Goed om
-// te weten"), on the butter surface. The heading stands above it on a computer, where the parts of Start stand side by
-// side under their headings; below that the shift opens the white sheet on its own. A member's, the event team's and
-// the yakuza's Start show it; the Oyabun's does not.
-
 import { formatDateTitle, formatDaysUntil, formatTimeSpan } from '@/lib/formatDates';
 import { buildEventPageUrl, buildMyBlocksUrl } from '@/lib/urls/buildEventUrls';
 import Button from '@/materials/basics/Button/Button';
@@ -27,6 +21,13 @@ export type NextShiftCardProps = {
 	now: Date;
 };
 
+/**
+ * NextShiftCard is "Je volgende shift" before a con: how many days until it, when it is, at which con and stand, and
+ * the way to the roster and "Mijn blokken", and for a con that is an edition of a convention to its "Informatie" ("Goed
+ * om te weten"), on the butter surface. The heading stands above it on a computer, where the parts of Start stand side
+ * by side under their headings; below that the shift opens the white sheet on its own. A member's, the event team's and
+ * the yakuza's Start show it; the Oyabun's does not.
+ */
 const NextShiftCard = ({
 	upcoming,
 	now,

@@ -1,8 +1,3 @@
-// Storybook stories for PlanEventPage: the empty form of a new event, which loads nothing (Default), the form of the
-// published meetup with people on its list and € 3 at the door (Published), an event that does not exist (Missing), and
-// the form when loading fails (Failed). Mock Service Worker answers the event, its address and its programme. Never press
-// "Opslaan", "Opslaan als concept", "Publiceren" or "Verwijderen": they save.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { EVENT_ANSWERS } from '@/modules/events/pages/EventPage/EventPage.stories';
@@ -13,7 +8,6 @@ const meta: Meta<typeof PlanEventPage> = {
 	title: 'Dashboard/Events/PlanEventPage',
 	component: PlanEventPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -24,9 +18,6 @@ const meta: Meta<typeof PlanEventPage> = {
 		},
 		msw: EVENT_ANSWERS,
 		docs: {
-			description: {
-				component: '"Nieuw evenement" and "Aanpassen": the event form, with beside it how the event will look on the site and what is still needed to publish. ?id= changes an event, ?kopie= starts from a copy; a con is made and changed in the steps of "Nieuwe editie", which choosing it here opens.',
-			},
 			story: {
 				inline: false,
 				height: '72rem',

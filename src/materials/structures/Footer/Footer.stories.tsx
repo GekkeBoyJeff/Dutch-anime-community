@@ -5,14 +5,6 @@ import Footer from './Footer';
 const meta: Meta<typeof Footer> = {
 	title: 'Structures/Footer',
 	component: Footer,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The footer under every page, a white card below the page: the logo and name with Steun DAC, one sentence with round buttons to Discord, Instagram and TikTok, four groups of links (two by two on a phone), and the copyright with small links. All its content comes in through props.',
-			},
-		},
-	},
 	args: {
 		brand: {
 			title: 'Dutch Anime Community',

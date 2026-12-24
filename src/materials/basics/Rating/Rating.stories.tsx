@@ -5,9 +5,6 @@ import Rating from './Rating';
 const meta: Meta<typeof Rating> = {
 	title: 'Basics/Rating',
 	component: Rating,
-	parameters: {
-		docs: { description: { component: 'A score as a row of stars out of `max`. Anything between two whole stars shows as a half star. Screen readers read one label instead of every star.' } },
-	},
 };
 
 export default meta;

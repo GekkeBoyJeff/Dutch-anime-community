@@ -5,13 +5,6 @@ import AvatarStack from './AvatarStack';
 const meta: Meta<typeof AvatarStack> = {
 	title: 'Components/AvatarStack',
 	component: AvatarStack,
-	parameters: {
-		docs: {
-			description: {
-				component: 'Who else is going: a few overlapping faces and a sentence that names the first ones and counts the rest; with `moreCount`, how many more there are stands after the faces (WithMore).',
-			},
-		},
-	},
 };
 
 export default meta;

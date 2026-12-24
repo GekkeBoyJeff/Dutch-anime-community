@@ -1,7 +1,3 @@
-// Storybook stories for Chip: a person (Default), with a cross that takes them out (Removable), an address in a field
-// with the name in front (Address), a filter (Filter), an answer that filters a survey's results (Question), and someone
-// switched off (Off).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,14 +6,6 @@ import Chip from './Chip';
 const meta: Meta<typeof Chip> = {
 	title: 'Components/Chip',
 	component: Chip,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'One person or thing in a row of them: a face, an icon or a number, its name, and a cross that takes it out. Dark is for a choice that narrows what shows, where a press anywhere on it takes it off.',
-			},
-		},
-	},
 };
 
 export default meta;

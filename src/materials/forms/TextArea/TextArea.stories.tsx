@@ -5,14 +5,6 @@ import TextArea from './TextArea';
 const meta: Meta<typeof TextArea> = {
 	title: 'Forms/TextArea',
 	component: TextArea,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A text box for several lines, with the look of a TextInput. Inside a Field it gets its label, hint and error.',
-			},
-		},
-	},
 	args: {
 		'aria-label': 'Je bericht',
 		placeholder: 'Waar kunnen we je mee helpen?',

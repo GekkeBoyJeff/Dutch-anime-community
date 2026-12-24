@@ -1,8 +1,5 @@
 'use client';
 
-// PostPage is the editor of one post, at /dashboard/inhoud/posts/post/?id=…: the post as it will be on the site, with
-// its settings beside it. Every change is saved as you type, and "Publiceren" puts the post on the site.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -48,10 +45,15 @@ const getPostHeader = (edited: PostDraft | undefined): DashboardPageHeader => ({
 	title: edited?.post.title || (edited ? 'Nieuwe post' : 'Post'),
 });
 
-// The post is written as it looks on the site: the photo with the title and the short description on it, under it the
-// kind and the facts, the text, and for a thank-you post the figures, photos and staff of its event. Beside it (in a sheet below the desktop width) from
-// whom, the event or the partner, and a paid partnership. The editors publish posts themselves; "Geschreven door" and the date
-// come from publishing.
+/**
+ * PostPage is the editor of one post, at /dashboard/inhoud/posts/post/?id=…: the post as it will be on the site, with
+ * its settings beside it. Every change is saved as you type, and "Publiceren" puts the post on the site.
+ *
+ * The post is written as it looks on the site: the photo with the title and the short description on it, under it the
+ * kind and the facts, the text, and for a thank-you post the figures, photos and staff of its event. Beside it (in a
+ * sheet below the desktop width) from whom, the event or the partner, and a paid partnership. The editors publish posts
+ * themselves; "Geschreven door" and the date come from publishing.
+ */
 const PostPage = () => {
 	const searchParams = useSearchParams();
 	const { modules, own } = useDashboard();

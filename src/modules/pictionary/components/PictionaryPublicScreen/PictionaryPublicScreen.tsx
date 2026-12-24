@@ -1,8 +1,3 @@
-// PictionaryPublicScreen is what the audience sees on the "Publieksscherm", on DAC's yellow with the icons of the hint
-// kinds: what to do with the window until it is in full screen, "Raad mee!" with today's drawings between rounds, the
-// round's clock with the drawing as it is made, and the answer once the round ended; never the hints before that. When
-// the game's window closes, a line on top says so.
-
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -52,7 +47,7 @@ const COVER_SIZE = 120;
 const SHOWN_TODAY_DRAWINGS = 4;
 
 type PublicScreenBarProps = {
-	// The event in the corner. Defaults to none.
+	// The event in the corner.
 	eventName?: string;
 };
 
@@ -313,6 +308,12 @@ const PublicScreenAnswer = ({
 	</div>
 );
 
+/**
+ * PictionaryPublicScreen is what the audience sees on the "Publieksscherm", on DAC's yellow with the icons of the hint
+ * kinds: what to do with the window until it is in full screen, "Raad mee!" with today's drawings between rounds, the
+ * round's clock with the drawing as it is made, and the answer once the round ended; never the hints before that. When
+ * the game's window closes, a line on top says so.
+ */
 const PictionaryPublicScreen = ({
 	state,
 	live,

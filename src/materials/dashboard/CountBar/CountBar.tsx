@@ -1,6 +1,3 @@
-// CountBar is a count out of a total with a bar under it: a label beside "9 / 12", and the bar filled that far, as
-// for the spots taken of an event or the blocks of a con with enough people.
-
 import Progress from '@/materials/basics/Progress/Progress';
 
 export type CountBarProps = {
@@ -14,7 +11,12 @@ export type CountBarProps = {
 	ariaLabel: string;
 };
 
-// The bar never runs past its end, and a total of 0 still draws an empty bar.
+/**
+ * CountBar is a count out of a total with a bar under it: a label beside "9 / 12", and the bar filled that far, as
+ * for the spots taken of an event or the blocks of a con with enough people.
+ *
+ * The bar never runs past its end, and a total of 0 still draws an empty bar.
+ */
 const CountBar = ({
 	label,
 	value,

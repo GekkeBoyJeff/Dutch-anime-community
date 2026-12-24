@@ -1,5 +1,3 @@
-// RevokeWarnDialog is the dialog that revokes a warn that was wrong, from the history of a dossier ("Intrekken").
-
 import { useState } from 'react';
 
 import Modal from '@/materials/components/Modal/Modal';
@@ -18,7 +16,11 @@ export type RevokeWarnDialogProps = {
 	onConfirm: (reason: string) => void;
 };
 
-// A reason is required.
+/**
+ * RevokeWarnDialog is the dialog that revokes a warn that was wrong, from the history of a dossier ("Intrekken").
+ *
+ * A reason is required.
+ */
 const RevokeWarnDialog = ({
 	warn,
 	isPending,

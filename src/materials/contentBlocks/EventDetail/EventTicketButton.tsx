@@ -1,6 +1,3 @@
-// EventTicketButton is the button of an event's sign-up, on the card and under the date on a phone: it goes to its url,
-// or does what the page says (onAction), or leads to signUpUrl.
-
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonSize } from '@/materials/basics/Button/Button';
 
@@ -22,6 +19,10 @@ export type EventTicketButtonProps = {
 // An address on another site, which opens in a new tab.
 const isExternalUrl = (url: string): boolean => /^https?:\/\//.test(url);
 
+/**
+ * EventTicketButton is the button of an event's sign-up, on the card and under the date on a phone: it goes to its url,
+ * or does what the page says (onAction), or leads to signUpUrl.
+ */
 const EventTicketButton = ({
 	action,
 	onAction,

@@ -1,9 +1,5 @@
 'use client';
 
-// AppsPage is "Apps", at /dashboard/apps/: the tools DAC uses at the stand and on the podium, the same calm tile for
-// every app with a small picture of its screen, for stand-staff and higher (module_access). A new app is a tile more:
-// an entry below, with a picture of its screen in public/media; the last tile says how to ask for one.
-
 import { SCANNER_URL } from '@/lib/urls/buildEventUrls';
 import { PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import Column from '@/materials/basics/Column/Column';
@@ -73,6 +69,11 @@ const TILE_SPAN: ResponsiveSpan = {
 	desktop: 3,
 };
 
+/**
+ * AppsPage is "Apps", at /dashboard/apps/: the tools DAC uses at the stand and on the podium, the same calm tile for
+ * every app with a small picture of its screen, for stand-staff and higher (`module_access`). A new app is a tile more:
+ * an entry below, with a picture of its screen in public/media; the last tile says how to ask for one.
+ */
 const AppsPage = () => (
 	<div className="apps">
 		<DashboardPage

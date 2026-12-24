@@ -1,9 +1,3 @@
-// ConSurvey is the survey after a con, on the con's own "Enquête" page: first the numbers (how many answered of who was
-// scanned, and the share of the first answer of the first choice questions, such as "Vond je de stand leuk?"), then
-// a card per question with its chart or first open answers and its follow-up questions. The same survey is under "Inhoud" too, with "Wie" and "Exporteren" for the
-// editors. It is a page of its own inside the con, with the survey's own header, which the event page shows instead of
-// itself.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { calculatePercent, formatPercent, formatShare } from '@/lib/calculatePercent';
@@ -77,6 +71,13 @@ const getConSurveyHeader = (
 	};
 };
 
+/**
+ * ConSurvey is the survey after a con, on the con's own "Enquête" page: first the numbers (how many answered of who was
+ * scanned, and the share of the first answer of the first choice questions, such as "Vond je de stand leuk?"), then
+ * a card per question with its chart or first open answers and its follow-up questions. The same survey is under
+ * "Inhoud" too, with "Wie" and "Exporteren" for the editors. It is a page of its own inside the con, with the survey's
+ * own header, which the event page shows instead of itself.
+ */
 const ConSurvey = ({
 	eventId,
 	eventName,

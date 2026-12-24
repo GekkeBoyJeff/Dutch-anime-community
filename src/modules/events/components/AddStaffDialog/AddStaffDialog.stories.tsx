@@ -1,7 +1,3 @@
-// Storybook stories for AddStaffDialog: "Staff toevoegen" open on "Een lid", where typing two letters finds members and
-// Second Member shows as already on the staff (Default); "Alleen een naam", for someone without an account, is the
-// second choice in the same dialog. Mock Service Worker answers the member search (search_hosts).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
@@ -35,14 +31,10 @@ const meta: Meta<typeof AddStaffDialog> = {
 	// The search's answer is shared data, not a story: every part that opens this dialog or searches a host answers it.
 	excludeStories: ['HOST_SEARCH_ANSWERS'],
 	parameters: {
-		layout: 'padded',
 		// The member search reads a query.
 		dashboard: true,
 		msw: HOST_SEARCH_ANSWERS,
 		docs: {
-			description: {
-				component: 'The dialog "Staff toevoegen" of a con: a member found by name, or someone without an account as just a name. It only picks the person; the form or the "Staff" tab that opens it saves them.',
-			},
 			story: {
 				inline: false,
 				height: '36rem',

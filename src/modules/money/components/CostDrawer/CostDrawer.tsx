@@ -1,7 +1,3 @@
-// CostDrawer is the "Kosten toevoegen" panel from the right: what DAC paid itself, for an event or for "Algemeen" (the
-// DAC Krant, hosting), with its invoice. The same panel changes a cost; money someone paid out of their own pocket
-// comes in through a claim instead.
-
 import { useState } from 'react';
 
 import { MAX_RECEIPT_BYTES } from '@/data/uploadImage';
@@ -96,9 +92,15 @@ const buildCostDraft = (cost: CostRow | undefined, defaultEventId: number | unde
 	paidWith: cost?.paid_with ?? 'dac_account',
 });
 
-// "Geld" opens it on "Kosten", and the event team in an event's "Kosten" tab. Only "Geld" changes a cost. For a paid
-// claim only what it was for, its category and its date can change, because the money already went to someone. The
-// pages give it a React `key` per cost, so the form starts fresh for each one. It only asks; the page saves.
+/**
+ * CostDrawer is the "Kosten toevoegen" panel from the right: what DAC paid itself, for an event or for "Algemeen" (the
+ * DAC Krant, hosting), with its invoice. The same panel changes a cost; money someone paid out of their own pocket
+ * comes in through a claim instead.
+ *
+ * "Geld" opens it on "Kosten", and the event team in an event's "Kosten" tab. Only "Geld" changes a cost. For a paid
+ * claim only what it was for, its category and its date can change, because the money already went to someone. The
+ * pages give it a React `key` per cost, so the form starts fresh for each one. It only asks; the page saves.
+ */
 const CostDrawer = ({
 	open,
 	cost,

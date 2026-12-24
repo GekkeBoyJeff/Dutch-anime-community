@@ -1,7 +1,3 @@
-// SurveyAnswer is one written answer to an open question of a survey: what was written, as typed, and under it who gave
-// it, with the answer that opened it under a follow-up question ("Gaf een 2 · Anoniem"). A survey's results show the
-// first few under their question, and its pdf every one.
-
 export type SurveyAnswerProps = {
 	// What was written.
 	text: string;
@@ -10,6 +6,11 @@ export type SurveyAnswerProps = {
 	caption: string;
 };
 
+/**
+ * SurveyAnswer is one written answer to an open question of a survey: what was written, as typed, and under it who gave
+ * it, with the answer that opened it under a follow-up question ("Gaf een 2 · Anoniem"). A survey's results show the
+ * first few under their question, and its pdf every one.
+ */
 const SurveyAnswer = ({
 	text,
 	caption,

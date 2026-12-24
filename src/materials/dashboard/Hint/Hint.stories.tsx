@@ -1,5 +1,3 @@
-// Storybook stories for Hint: one muted line with an icon.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Hint from './Hint';
@@ -7,14 +5,6 @@ import Hint from './Hint';
 const meta: Meta<typeof Hint> = {
 	title: 'Dashboard/Hint',
 	component: Hint,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'One muted line under a list or a field that says where something comes from or what happens next.',
-			},
-		},
-	},
 };
 
 export default meta;

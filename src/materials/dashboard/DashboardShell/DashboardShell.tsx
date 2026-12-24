@@ -1,13 +1,5 @@
 'use client';
 
-// DashboardShell is the frame around every page of the dashboard: the menu, and beside it the place of the open page,
-// under a banner without a network, or "Deze pagina bestaat niet" for a page closed to you. The frame stands still and
-// only that place scrolls, below the desktop width also for a finger that starts on a bar (useFrameScroll); it has the
-// measures of the site's panel (SiteFrame) and ends above the tab bar, however high that is (--tab-bar-room). It hands
-// the open page's header the place in the tab bar for its buttons (useTabBarSlot). Until the dashboard knows who you are
-// the frame is empty, and it says so with a retry when that did not load. No page can be zoomed by pinching: iOS Safari
-// ignores a viewport that forbids it, so base.scss does it with touch-action.
-
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
@@ -78,6 +70,15 @@ export const getPageButtons = (modules: DashboardModule[], path: string): Button
 	};
 };
 
+/**
+ * DashboardShell is the frame around every page of the dashboard: the menu, and beside it the place of the open page,
+ * under a banner without a network, or "Deze pagina bestaat niet" for a page closed to you. The frame stands still and
+ * only that place scrolls, below the desktop width also for a finger that starts on a bar (useFrameScroll); it has the
+ * measures of the site's panel (SiteFrame) and ends above the tab bar, however high that is (--tab-bar-room). It hands
+ * the open page's header the place in the tab bar for its buttons (useTabBarSlot). Until the dashboard knows who you
+ * are the frame is empty, and it says so with a retry when that did not load. No page can be zoomed by pinching: iOS
+ * Safari ignores a viewport that forbids it, so base.scss does it with touch-action.
+ */
 const DashboardShell = (props: DashboardShellProps) => {
 	// The element at the top of the tab bar for the open page's buttons. The tab bar gives it once it is on screen, so on
 	// the first render there is none yet, and the header puts its buttons there on the next.

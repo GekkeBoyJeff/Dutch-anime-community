@@ -1,7 +1,3 @@
-// SurveyOpenAnswerList is the answers to one open question or open follow-up question of a survey as cards, eleven at a
-// time, each with who gave it and, under a follow-up question that several answers open, the answer that opened it; the
-// last card says how many show with "Meer laden", or that these were all of them.
-
 import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { formatCount } from '@/lib/formatCount';
@@ -38,7 +34,7 @@ export type SurveyOpenAnswerListProps = {
 	parent?: SurveyQuestion;
 	// Which answers show: those of who gave the filtered answers, opened by one answer above, holding a searched text.
 	selection: SurveyAnswerSelection;
-	// A line under "Dat waren ze, alle 11." on the last card, such as what "Exporteren" makes of them. Defaults to none.
+	// A line under "Dat waren ze, alle 11." on the last card, such as what "Exporteren" makes of them.
 	endText?: string;
 };
 
@@ -65,9 +61,15 @@ const describeNoAnswers = (selection: SurveyAnswerSelection): string => {
 	return 'Nog geen antwoorden.';
 };
 
-// One error for every load that fails: the first answers, another selection, or "Meer laden"; its retry tries that
-// load again. While another selection loads, the list keeps the answers it showed, and while the first answers load it
-// shows nothing.
+/**
+ * SurveyOpenAnswerList is the answers to one open question or open follow-up question of a survey as cards, eleven at a
+ * time, each with who gave it and, under a follow-up question that several answers open, the answer that opened it; the
+ * last card says how many show with "Meer laden", or that these were all of them.
+ *
+ * One error for every load that fails: the first answers, another selection, or "Meer laden"; its retry tries that
+ * load again. While another selection loads, the list keeps the answers it showed, and while the first answers load it
+ * shows nothing.
+ */
 const SurveyOpenAnswerList = ({
 	surveyId,
 	asked,

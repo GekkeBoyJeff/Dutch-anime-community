@@ -1,9 +1,3 @@
-// Storybook stories for SurveyCanvas: a draft after a con with three pages, the rule that skips the second page for
-// whoever was not at the stand, and follow-up questions under their answers (Default), and the same draft once the first
-// question became an open question, so the rule shows in red and its panel offers to put the question back
-// (RuleNoLongerHolds). A click on a question opens it on its card, a click on "Bij Ja" opens the rule; changes go to the
-// story's actions, so the cards stay as they are.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -18,9 +12,6 @@ const meta: Meta<typeof SurveyCanvas> = {
 		dashboard: true,
 		dashboardFrame: true,
 		docs: {
-			description: {
-				component: 'A survey draft on a plane with dots, from the desktop width up: "Begin", the pages from left to right as columns of question cards with their follow-up questions under them, arrows between the pages labelled with their rules, and "Bedankt!" at the end. A question opens on its card to be changed, and the bar at the bottom adds to the chosen page, zooms and takes changes back. Without `canEdit` it is only looked at.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

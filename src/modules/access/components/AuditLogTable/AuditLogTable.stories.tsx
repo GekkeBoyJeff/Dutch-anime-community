@@ -1,6 +1,3 @@
-// Storybook stories for AuditLogTable: the steps of every module with a column "Module", as "Beheer › Logboek" shows
-// them (Default), and the moderation steps without it, as "Leden › Logboek" shows them (WithoutModule).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import AuditLogTable from './AuditLogTable';
@@ -8,14 +5,6 @@ import AuditLogTable from './AuditLogTable';
 const meta: Meta<typeof AuditLogTable> = {
 	title: 'Dashboard/Access/AuditLogTable',
 	component: AuditLogTable,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The steps of the audit log as a table: when, who did it and what, and the module of each step when the steps carry one. Without steps it says that the log is empty, or that the search found nothing.',
-			},
-		},
-	},
 };
 
 export default meta;

@@ -1,7 +1,3 @@
-// MoreNews is "Meer nieuws" beside the text of a post: the other newest posts as rows, each a small photo beside its
-// kind, date and title, and a link to all news. The whole row is the link: hovering darkens its photo and underlines
-// the title.
-
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
 import Media from '@/materials/basics/Media/Media';
@@ -20,6 +16,11 @@ const IMAGE_SIZE: MediaSize = {
 	desktop: 104,
 };
 
+/**
+ * MoreNews is "Meer nieuws" beside the text of a post: the other newest posts as rows, each a small photo beside its
+ * kind, date and title, and a link to all news. The whole row is the link: hovering darkens its photo and underlines
+ * the title.
+ */
 const MoreNews = ({ items }: MoreNewsProps) => {
 	return (
 		<aside className="more-news">

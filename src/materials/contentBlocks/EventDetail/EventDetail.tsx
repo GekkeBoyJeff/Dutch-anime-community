@@ -1,8 +1,3 @@
-// EventDetail is the "Evenement in detail" block: the page of one event, with everything you need to decide whether to
-// go and one button to act: the photo, the date and the place, the sign-up with who else is going, what happens, who
-// organises it, the programme and what is good to know. From the tablet up the sign-up is a card; on a phone it is the
-// button over the full width with one line under it, right below the date and the place.
-
 import { classNames } from '@/lib/classNames';
 import type { Responsive } from '@/lib/responsive';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -67,18 +62,18 @@ export type EventBackLink = {
 export type EventTicketAction = {
 	// The text: 'Ik ga', 'Ik ben er ook', 'In je agenda', 'Op de wachtlijst', 'Lees de bedankpost'.
 	value: string;
-	// Where the button leads instead of doing what the page says. Defaults to none.
+	// Where the button leads instead of doing what the page says.
 	url?: string;
 	// The look: 'primary' (yellow) to go, 'outline' for what is left to do once you go, wait or went. Defaults to
 	// 'primary'.
 	variant?: 'primary' | 'outline';
-	// The icon after the text: 'arrow-right', or 'calendar' for In je agenda. Defaults to none.
+	// The icon after the text: 'arrow-right', or 'calendar' for In je agenda.
 	icon?: IconName;
 };
 
 // A link, maybe after a question: under the note on the card, and at the end of the line on a phone.
 export type EventTicketLink = {
-	// The words before the link: 'Kan je toch niet?'. Defaults to none.
+	// The words before the link: 'Kan je toch niet?'.
 	lead?: string;
 	// The link text: 'Afmelden', 'Kaartjes bij Heroes Made in Asia'.
 	value: string;
@@ -88,11 +83,11 @@ export type EventTicketLink = {
 
 // What a phone shows under the wide button, after the faces: the places left in bold, then a short line.
 export type EventTicketLine = {
-	// The places left, in bold: 'Nog 8 plekken'. Defaults to none.
+	// The places left, in bold: 'Nog 8 plekken'.
 	places?: string;
 	// The line: '16 gaan er al', 'Vol · 3 mensen op de wachtlijst', 'Je gaat'.
 	value: string;
-	// One sentence under the line: 'Je meldt je aan met je Discord-account.'. Defaults to none.
+	// One sentence under the line: 'Je meldt je aan met je Discord-account.'.
 	note?: string;
 };
 
@@ -103,13 +98,13 @@ export type EventTicket = {
 	// The colour of the title and of the places on a phone: 'gold' when few places are left. Defaults to the text's.
 	tone?: 'gold';
 	// A mark in a yellow circle before the title: 'check' when you go. On a phone it stands before the line in place of
-	// the faces. Defaults to none.
+	// the faces.
 	icon?: IconName;
-	// One or two sentences under the title: 'Je meldt je aan met je Discord-account.'. Defaults to none.
+	// One or two sentences under the title: 'Je meldt je aan met je Discord-account.'.
 	note?: string;
 	// The button. Defaults to none, as for an event that took place and has no thank-you post yet.
 	action?: EventTicketAction;
-	// A link under the note, such as cancelling or where to buy a con's ticket. Defaults to none.
+	// A link under the note, such as cancelling or where to buy a con's ticket.
 	link?: EventTicketLink;
 	// What a phone shows under the button. Defaults to none: only the button.
 	line?: EventTicketLine;
@@ -121,9 +116,9 @@ export type EventDetailProps = {
 	slug?: string;
 	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
-	// The link back above the event, on its own page: '← Agenda'. Defaults to none.
+	// The link back above the event, on its own page: '← Agenda'.
 	back?: EventBackLink;
-	// The photo of the event. Defaults to none.
+	// The photo of the event.
 	media?: MediaProps;
 	// What shows when there is no photo (see PhotoPlaceholder): Amelia on a soft colour. Defaults to the grey frame.
 	placeholder?: PhotoPlaceholderName;
@@ -178,6 +173,12 @@ const IMAGE_RATIO: Responsive<MediaRatio> = {
 	desktop: '1by1',
 };
 
+/**
+ * EventDetail is the "Evenement in detail" block: the page of one event, with everything you need to decide whether to
+ * go and one button to act: the photo, the date and the place, the sign-up with who else is going, what happens, who
+ * organises it, the programme and what is good to know. From the tablet up the sign-up is a card; on a phone it is the
+ * button over the full width with one line under it, right below the date and the place.
+ */
 const EventDetail = ({
 	colorset = 'white',
 	back,

@@ -1,10 +1,3 @@
-// Storybook stories for LeadersStart, the white sheet of Start for the yakuza and the Oyabun: the yakuza's in a week with
-// a con, with their next shift, "Van jou" and "Snel naar" (Default); the yakuza's in a quiet week, with what members
-// want, "Snel naar" with "Leden", and "Van jou" (QuietWeek); and the Oyabun's, with four numbers, the claims to pay and
-// the new messages (Oyabun). Start loads what the parts show, so the stories pass it in as data: the numbers of
-// "Leden", a claim to pay, a new form, the member's own open claim and the newest survey. The rows and answerCount in
-// this file are what StartPage's story answers its requests with.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { HttpResponse } from 'msw/http';
 
@@ -97,12 +90,8 @@ const meta: Meta<typeof LeadersStart> = {
 	// Shared data, not stories: StartPage's story answers with them.
 	excludeStories: ['NEW_FORM', 'NEW_FORM_ROW', 'CLAIM_TO_PAY', 'MEMBER_NUMBERS', 'answerCount'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		docs: {
-			description: {
-				component: 'The white sheet of "Start" for the yakuza and the Oyabun, under the band with the greeting and "Op de planning". The yakuza sees their shift, their own things and quick ways into "Leden"; in a week without a con or a shift what members want, while the band asks them to organise something. The Oyabun sees four numbers first, then the claims to pay and the new messages.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

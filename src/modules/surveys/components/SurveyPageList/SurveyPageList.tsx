@@ -1,9 +1,3 @@
-// SurveyPageList is the pages of a survey under each other: each page with its number, its name and the rule that can
-// skip it, and its questions as numbered rows with their follow-up questions in lilac under them. In a draft's editor
-// below the desktop width a row opens its question in a sheet, the rule opens in a sheet of its own, "+ Vraag" and
-// "Pagina" add to it, and what stops the draft from being sent shows in red at its page; on a sent survey's "Vragen" tab
-// it is only read.
-
 import { useState } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
@@ -39,7 +33,7 @@ export type SurveyPageListProps = {
 	// to none.
 	problems?: SurveyProblem[];
 	// The pages as they were before each change, oldest first, so a rule that no longer holds is said as it was and its
-	// sheet can put back the question that broke it, in a draft's editor. Defaults to none.
+	// sheet can put back the question that broke it, in a draft's editor.
 	earlierItems?: StoredSurveyPage[][];
 };
 
@@ -76,6 +70,13 @@ const SurveyPageListRow = ({
 	</>
 );
 
+/**
+ * SurveyPageList is the pages of a survey under each other: each page with its number, its name and the rule that can
+ * skip it, and its questions as numbered rows with their follow-up questions in lilac under them. In a draft's editor
+ * below the desktop width a row opens its question in a sheet, the rule opens in a sheet of its own, "+ Vraag" and
+ * "Pagina" add to it, and what stops the draft from being sent shows in red at its page; on a sent survey's "Vragen"
+ * tab it is only read.
+ */
 const SurveyPageList = ({
 	items,
 	onItemsChange,

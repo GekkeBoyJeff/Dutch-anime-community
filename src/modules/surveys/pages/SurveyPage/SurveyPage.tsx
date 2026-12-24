@@ -1,8 +1,5 @@
 'use client';
 
-// SurveyPage is one sent survey under "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/enquete/?id=…: its results,
-// what was asked and who answered. A draft is changed in its editor, to which this page leads.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -122,7 +119,7 @@ type SentSurveyScreenProps = {
 	filters: SurveyCondition[];
 	// Called with the filters after one was added or taken away.
 	onFiltersChange: (filters: SurveyCondition[]) => void;
-	// The dialog that is open. Defaults to none.
+	// The dialog that is open.
 	dialog?: SurveyDialog;
 	// Opens or closes a dialog.
 	onDialogChange: (dialog?: SurveyDialog) => void;
@@ -176,9 +173,14 @@ const SentSurveyScreen = ({
 	);
 };
 
-// Which survey comes from ?id=, which tab from ?deel= and the filters on its results from &filter=, read in the
-// browser, because the static export has no page per survey. A filter changes the address in place, so going back
-// from the answers to one question, or loading the page again, keeps them.
+/**
+ * SurveyPage is one sent survey under "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/enquete/?id=…: its results,
+ * what was asked and who answered. A draft is changed in its editor, to which this page leads.
+ *
+ * Which survey comes from ?id=, which tab from ?deel= and the filters on its results from &filter=, read in the
+ * browser, because the static export has no page per survey. A filter changes the address in place, so going back
+ * from the answers to one question, or loading the page again, keeps them.
+ */
 const SurveyPage = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();

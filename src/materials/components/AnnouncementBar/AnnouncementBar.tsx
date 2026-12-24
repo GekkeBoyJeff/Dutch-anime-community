@@ -1,5 +1,3 @@
-// AnnouncementBar is a thin dark bar with one line of news, shown above the site's menu on every page.
-
 import { classNames } from '@/lib/classNames';
 import Link from '@/materials/basics/Link/Link';
 
@@ -22,6 +20,9 @@ export type AnnouncementBarProps = {
 	className?: string;
 };
 
+/**
+ * AnnouncementBar is a thin dark bar with one line of news, shown above the site's menu on every page.
+ */
 const AnnouncementBar = ({
 	lead,
 	text,

@@ -1,7 +1,3 @@
-// SurveyExportDialog is "Exporteren" on a sent survey's results: a pdf to read or share, with a cover of figures, the
-// results page by page and, when asked, every open answer at the back, shown sheet by sheet before it is made; or a csv
-// with every answer, one row per response, for Excel or Sheets. Either can hold only who the results' filters count.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -84,9 +80,15 @@ const describeExport = (format: SurveyExportFormat, pages: StoredSurveyPage[], s
 	return sheets === undefined ? `A4 · ${questions}` : `A4 · ${describeSheets(sheets)} · ${questions}`;
 };
 
-// The pdf comes from the browser's print window ("Opslaan als pdf"), from the same report the dialog shows small: it
-// is printed once the dialog has closed. The csv loads every response when "Csv downloaden" is pressed, and keeps those
-// the filters count when "Alleen het filter" is on.
+/**
+ * SurveyExportDialog is "Exporteren" on a sent survey's results: a pdf to read or share, with a cover of figures, the
+ * results page by page and, when asked, every open answer at the back, shown sheet by sheet before it is made; or a csv
+ * with every answer, one row per response, for Excel or Sheets. Either can hold only who the results' filters count.
+ *
+ * The pdf comes from the browser's print window ("Opslaan als pdf"), from the same report the dialog shows small: it
+ * is printed once the dialog has closed. The csv loads every response when "Csv downloaden" is pressed, and keeps those
+ * the filters count when "Alleen het filter" is on.
+ */
 const SurveyExportDialog = ({
 	survey,
 	pages,

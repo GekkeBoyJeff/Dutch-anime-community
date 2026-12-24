@@ -1,9 +1,3 @@
-// Storybook stories for MailboxesPage: "Berichten › Mailboxen" with four mailboxes, the one the answers to forms go out
-// from with one holder, one with two holders and conversations in its inbox, one whose sign-in fails, and one without a
-// holder that was never fetched (Default), and the page when loading fails (Failed). Mock Service Worker answers the
-// mailboxes with their holders, the conversations in their inboxes, the members a mailbox can go to, and saving the
-// holders ticked in the list under a mailbox's holders.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -130,7 +124,6 @@ const meta: Meta<typeof MailboxesPage> = {
 	title: 'Dashboard/Messages/MailboxesPage',
 	component: MailboxesPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: 'web-developer',
 		dashboardFrame: true,
 		nextjs: {
@@ -145,9 +138,6 @@ const meta: Meta<typeof MailboxesPage> = {
 			http.post('*/rest/v1/rpc/set_mailbox_holders', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
-			description: {
-				component: '"Berichten › Mailboxen", for the web developers: who holds each mailbox of DAC (one or more members, or nobody), how mail-sync last did with it and what is in its inbox, and beside them how mail-sync is doing and how it works. The holders of a mailbox are ticked in a list that opens under the box that names them, with a face and a rank per member who may hold one.',
-			},
 			story: {
 				inline: false,
 				height: '36rem',

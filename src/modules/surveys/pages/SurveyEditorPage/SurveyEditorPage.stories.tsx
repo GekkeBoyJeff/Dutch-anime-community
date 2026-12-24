@@ -1,10 +1,3 @@
-// Storybook stories for SurveyEditorPage: a draft after a con with three pages, a rule that skips the second page and
-// follow-up questions (Default), the same draft once the first question became an open question, so the rule no longer
-// holds and "Versturen" waits (RuleNoLongerHolds), a new draft without questions (Empty), a survey that was sent already
-// (Sent), one that does not exist (Missing), and the editor when loading fails (Failed). Mock Service Worker answers
-// the survey, its saves, the con's name and the size of its staff for "Versturen", and sending. The canvas shows from
-// the desktop width up; pick the phone in the toolbar for the list.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -27,7 +20,6 @@ const meta: Meta<typeof SurveyEditorPage> = {
 	title: 'Dashboard/Surveys/SurveyEditorPage',
 	component: SurveyEditorPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		nextjs: {
 			navigation: {
@@ -37,9 +29,6 @@ const meta: Meta<typeof SurveyEditorPage> = {
 		},
 		msw: answerEditor([EDITOR_SURVEY]),
 		docs: {
-			description: {
-				component: 'The editor of a survey draft over the whole screen: a bar with the way back, the title, whether it is saved, "Doorlopen" and "Versturen"; from the desktop width the pages on a canvas, below it the pages as a list. Every change is saved a moment after it is made, and can be taken back.',
-			},
 			story: {
 				inline: false,
 				height: '56rem',

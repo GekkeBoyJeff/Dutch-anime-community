@@ -1,8 +1,3 @@
-// CostsOfYear is one year on "Geld › Kosten": the year switch with the year's total and its bars per con, "Meetups" and
-// "Algemeen", the year in four numbers beside it, then every cost in a list, chosen by group, by who paid and by a
-// search. It loads the year itself, so a year that fails to load keeps the switch on screen, with a retry under it. The
-// switch sits in the year's own card.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -316,8 +311,15 @@ const CostList = ({
 	</Card>
 );
 
-// A paid claim shows here by itself as a cost. An open or approved claim shows in the list too, so "Geld" sees what is
-// coming, but it counts in no total: a claim becomes a cost only when it is paid.
+/**
+ * CostsOfYear is one year on "Geld › Kosten": the year switch with the year's total and its bars per con, "Meetups" and
+ * "Algemeen", the year in four numbers beside it, then every cost in a list, chosen by group, by who paid and by a
+ * search. It loads the year itself, so a year that fails to load keeps the switch on screen, with a retry under it. The
+ * switch sits in the year's own card.
+ *
+ * A paid claim shows here by itself as a cost. An open or approved claim shows in the list too, so "Geld" sees what is
+ * coming, but it counts in no total: a claim becomes a cost only when it is paid.
+ */
 const CostsOfYear = ({
 	events,
 	onSelectCost,

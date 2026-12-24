@@ -1,8 +1,3 @@
-// ConventionPracticalEditor is the form of a convention's "Informatie", or of what one edition shows differently: a bar
-// that says for whom the change holds, the row "Waar" with the address, each part as a row (PracticalPartFields) and
-// "Onderdeel toevoegen". A part without a name turns red once "Opslaan" is pressed. "Annuleren" and "Opslaan" stand in
-// the bar; for a convention below desktop width the page puts them in its tab bar, which submits through the ref.
-
 import { useState } from 'react';
 import type { Ref } from 'react';
 
@@ -55,6 +50,13 @@ export type ConventionPracticalEditorProps = {
 	ref?: Ref<HTMLFormElement>;
 };
 
+/**
+ * ConventionPracticalEditor is the form of a convention's "Informatie", or of what one edition shows differently: a bar
+ * that says for whom the change holds, the row "Waar" with the address, each part as a row (PracticalPartFields) and
+ * "Onderdeel toevoegen". A part without a name turns red once "Opslaan" is pressed; a line left empty is not saved.
+ * "Annuleren" and "Opslaan" stand in the bar; for a convention below desktop width the page puts them in its tab bar,
+ * which submits through the ref.
+ */
 const ConventionPracticalEditor = ({
 	conventionName,
 	place,

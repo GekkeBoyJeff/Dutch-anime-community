@@ -1,7 +1,3 @@
-// A number between the field's min and max in the basic NumberField, typed the Dutch way ("7,50"). An amount in euros
-// shows as one, without the − and + buttons. A number out of range, or with a comma where a whole number is asked,
-// says so at once (findNumberProblem).
-
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import type { BlockField } from '@/modules/content/lib/blockEditor';
@@ -18,6 +14,11 @@ type BlockNumberFieldProps = {
 	onChange: (value: number | undefined) => void;
 };
 
+/**
+ * A number between the field's min and max in the basic NumberField, typed the Dutch way ("7,50"). An amount in euros
+ * shows as one, without the − and + buttons. A number out of range, or with a comma where a whole number is asked,
+ * says so at once (findNumberProblem).
+ */
 const BlockNumberField = ({
 	field,
 	value,

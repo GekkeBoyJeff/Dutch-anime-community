@@ -1,8 +1,3 @@
-// PageDiff is what one version of a page changes against another, block by block, in words an editor reads without
-// knowing code: per block its name and title, what happened to it (new, removed, moved, changed, hidden), and for a
-// field what it was and what it is now. "Naar … sturen?", the changes beside the page while approving, and "Versies"
-// all show it.
-
 import { classNames } from '@/lib/classNames';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
@@ -70,7 +65,7 @@ const formatKindLine = (change: PageChange): string | undefined => {
 type PageDiffBlockProps = {
 	// The changes of one block, or of the page's own settings, under its name.
 	group: PageChangeGroup;
-	// Called with the block's id by a click on its name. Defaults to none.
+	// Called with the block's id by a click on its name.
 	onGoTo?: (blockId: string) => void;
 };
 
@@ -135,6 +130,12 @@ const PageDiffBlock = ({
 	);
 };
 
+/**
+ * PageDiff is what one version of a page changes against another, block by block, in words an editor reads without
+ * knowing code: per block its name and title, what happened to it (new, removed, moved, changed, hidden), and for a
+ * field what it was and what it is now. "Naar … sturen?", the changes beside the page while approving, and "Versies"
+ * all show it.
+ */
 const PageDiff = ({
 	items,
 	onGoTo,

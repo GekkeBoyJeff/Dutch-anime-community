@@ -1,8 +1,5 @@
 'use client';
 
-// VideoLightbox is a full-screen overlay that plays one video file. Open it from a play button and close it with
-// Escape, the backdrop or the close button.
-
 // 'use client' makes this component also run in the browser: Base UI keeps whether the lightbox is open in React state.
 
 import { Dialog } from '@base-ui/react/dialog';
@@ -18,13 +15,18 @@ export type VideoLightboxProps = {
 	onOpenChange: (open: boolean) => void;
 	// The address of the video file.
 	src?: string;
-	// A picture behind the video, shown until the video's first frame is there. Defaults to none.
+	// A picture behind the video, shown until the video's first frame is there.
 	poster?: string;
 	// The video's title, read out by screen readers.
 	title?: string;
 };
 
-// Base UI's Dialog keeps focus inside the overlay and gives it the title below, so a screen reader knows what opened.
+/**
+ * VideoLightbox is a full-screen overlay that plays one video file. Open it from a play button and close it with
+ * Escape, the backdrop or the close button.
+ *
+ * Base UI's Dialog keeps focus inside the overlay and gives it the title below, so a screen reader knows what opened.
+ */
 const VideoLightbox = ({
 	open,
 	onOpenChange,

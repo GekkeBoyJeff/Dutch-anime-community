@@ -8,12 +8,6 @@ const meta: Meta<typeof NumberField> = {
 	parameters: {
 		// Known: shown without the Field that gives it a label (label).
 		a11y: { test: 'todo' },
-		docs: {
-			description: {
-				component:
-					'A number input with − and + buttons, or an amount in euros. It shows the number the Dutch way, steps with the arrow keys and keeps the value between min and max. A Field around it gives the label, hint and error.',
-			},
-		},
 	},
 };
 

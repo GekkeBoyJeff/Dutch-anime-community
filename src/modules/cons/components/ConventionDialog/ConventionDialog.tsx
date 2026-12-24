@@ -1,8 +1,3 @@
-// ConventionDialog is the dialog "Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its logo or its
-// letters on a colour beside its name, what DAC does there, where it is, how often it comes back and its site, and when
-// it is changed also who at DAC keeps the contact and "Conventie verwijderen". A new convention is kept by whoever makes
-// it. This dialog only asks; the page saves.
-
 import { useState } from 'react';
 
 import type { PickedImage } from '@/data/uploadImage';
@@ -49,7 +44,7 @@ export type ConsEditor = {
 export type ConventionDialogProps = {
 	// The convention to change, as it is saved. Defaults to none: "Nieuwe conventie".
 	convention?: ConventionDraft;
-	// Who may be chosen under "Bij DAC" when the convention is changed. Defaults to none.
+	// Who may be chosen under "Bij DAC" when the convention is changed.
 	editors?: ConsEditor[];
 	// Shows a spinner on the main button while the convention is saved.
 	isPending: boolean;
@@ -101,6 +96,12 @@ const NEW_CONVENTION: ConventionDraft = {
 	contactMemberId: null,
 };
 
+/**
+ * ConventionDialog is the dialog "Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its logo or its
+ * letters on a colour beside its name, what DAC does there, where it is, how often it comes back and its site, and when
+ * it is changed also who at DAC keeps the contact and "Conventie verwijderen". A new convention is kept by whoever
+ * makes it. This dialog only asks; the page saves.
+ */
 const ConventionDialog = ({
 	convention,
 	editors = [],

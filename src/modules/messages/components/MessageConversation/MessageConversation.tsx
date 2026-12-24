@@ -1,11 +1,3 @@
-// MessageConversation is an open conversation in "Berichten": on top its subject and the address it is with, whose click
-// shows the member who has it, whether a form was answered, the button to archive it and a ⋯ menu; under it all its
-// mails, each open, as cards without a line: what they sent on the left (a form of the site as a card of its questions, a
-// mail with HTML as its sender made it, MailHtml) and what DAC sent on the right, with who wrote it, where it went, its
-// formatting, closing and files, how far sending got and a way to send a refused one again; and the field to answer
-// always at the bottom (MessageComposer). Below the desktop width it is a page of its own, with the way back to the list,
-// the button and the ⋯ menu above it. "Formulieren" and "Mail" both show their conversations with it.
-
 import { useState } from 'react';
 
 import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -99,30 +91,30 @@ export type ConversationItem = {
 	author: string;
 	// When it came in or was written, as ISO text.
 	at: string;
-	// The mailbox an answer went from, short ("info@"), on the line under its writer. Defaults to none.
+	// The mailbox an answer went from, short ("info@"), on the line under its writer.
 	from?: string;
 	// The address it went to, on the line under its writer: of an answer who it is with, of a mail that came in DAC's
-	// mailbox, which below the desktop width shows short ("aan info@"). Defaults to none.
+	// mailbox, which below the desktop width shows short ("aan info@").
 	to?: string;
-	// The addresses it went to as a copy (Cc), after that. Defaults to none.
+	// The addresses it went to as a copy (Cc), after that.
 	cc?: string[];
 	// What they or DAC wrote, as typed.
 	text: string;
 	// What DAC wrote with its bold, italic and links, shown in place of the text. Defaults to none: the text as typed.
 	html?: string;
-	// The closing under an answer, as it went out, a little HTML. Defaults to none.
+	// The closing under an answer, as it went out, a little HTML.
 	closing?: string;
 	// A mail that came in with HTML, shown as its sender made it in place of the text. Defaults to none: the text as
 	// typed.
 	mailHtml?: MailHtmlProps;
 	// Something they sent sits on the left; an answer sits on the right and says how far sending got.
 	state: ConversationItemState;
-	// Why an answer was not delivered yet or at all, as the mail server said it, under the answer. Defaults to none.
+	// Why an answer was not delivered yet or at all, as the mail server said it, under the answer.
 	stateReason?: string;
 	// The form of the site it was sent with: it then shows as a card of its questions, the message as the last.
 	// Defaults to none: a mail.
 	form?: ConversationForm;
-	// The files that came with a mail or went with an answer. Defaults to none.
+	// The files that came with a mail or went with an answer.
 	attachments?: ConversationAttachment[];
 };
 
@@ -580,9 +572,19 @@ const ConversationMails = ({
 	</ol>
 );
 
-// The chat lays out from its end (column-reverse), so it opens at the newest mail, right above the field, and a new
-// answer appears there; older ones scroll up. A conversation shorter than the chat stands at its top. Below the desktop
-// width the way back, the button and the ⋯ menu stand in a row above the head, and the tag of a form under its address.
+/**
+ * MessageConversation is an open conversation in "Berichten": on top its subject and the address it is with, whose
+ * click shows the member who has it, whether a form was answered, the button to archive it and a ⋯ menu; under it all
+ * its mails, each open, as cards without a line: what they sent on the left (a form of the site as a card of its
+ * questions, a mail with HTML as its sender made it, MailHtml) and what DAC sent on the right, with who wrote it, where
+ * it went, its formatting, closing and files, how far sending got and a way to send a refused one again; and the field
+ * to answer always at the bottom (MessageComposer). Below the desktop width it is a page of its own, with the way back
+ * to the list, the button and the ⋯ menu above it. "Formulieren" and "Mail" both show their conversations with it.
+ *
+ * The chat lays out from its end (column-reverse), so it opens at the newest mail, right above the field, and a new
+ * answer appears there; older ones scroll up. A conversation shorter than the chat stands at its top. Below the desktop
+ * width the way back, the button and the ⋯ menu stand in a row above the head, and the tag of a form under its address.
+ */
 const MessageConversation = ({
 	back,
 	title,

@@ -1,7 +1,3 @@
-// Storybook stories for BlockPanel: a block a person short on a fixed roster, with one of the staff ticked and one who
-// cannot that day (Default), and a block while the event team deals out the roster, with what everyone passed on
-// (Dealing), and on a con day, when the event team asks who can (Asking). On a phone each is a sheet. The roster keeps who is ticked, so ticking here changes nothing.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -18,12 +14,8 @@ const meta: Meta<typeof BlockPanel> = {
 	title: 'Dashboard/Events/BlockPanel',
 	component: BlockPanel,
 	parameters: {
-		layout: 'padded',
 		column: 4,
 		docs: {
-			description: {
-				component: 'The panel beside a con\'s roster for one block: who stands in it now, and who could, one or more to tick, with whoever cannot greyed under them. On a phone a sheet.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

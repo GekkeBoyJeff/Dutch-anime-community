@@ -1,6 +1,3 @@
-// AuditLogTable is the steps of the audit log as a table: when, who did it and what, and the module of each step when
-// the steps carry one. Without steps it says that the log is empty, or that the search found nothing.
-
 import { formatWhen } from '@/lib/formatDates';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
@@ -30,6 +27,10 @@ export type AuditLogTableProps = {
 	search: string;
 };
 
+/**
+ * AuditLogTable is the steps of the audit log as a table: when, who did it and what, and the module of each step when
+ * the steps carry one. Without steps it says that the log is empty, or that the search found nothing.
+ */
 const AuditLogTable = ({
 	items,
 	search,

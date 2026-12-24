@@ -1,10 +1,3 @@
-// Storybook stories for ConPractical: "Informatie" of a con that is an edition of Dutch Comic Con, which hides one part
-// of the convention, changes another and has one of its own, as its staff reads it with the edition's files and who to
-// ask (Default); as an event manager with edit access to Cons reads it, with "Informatie aanpassen voor deze editie" and
-// "Aanpassen in Cons" (WithCons); the edition's form (EditionForm); a convention without any part (Empty); and the tab
-// when loading fails (Failed). Mock Service Worker answers the convention, its parts, the edition's own, its documents
-// and the names of who keeps the contact and who changed a part last.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { expect } from 'storybook/test';
@@ -91,13 +84,9 @@ const meta: Meta<typeof ConPractical> = {
 	// The answers are shared data, not a story: EventPage asks the same.
 	excludeStories: ['EDITION_PRACTICAL_ANSWERS'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: EDITION_PRACTICAL_ANSWERS,
 		docs: {
-			description: {
-				component: '"Informatie" of a con under Evenementen: its convention\'s Informatie as this edition shows it (without the parts hidden for it, with those changed for it, and its own), with when it was changed last, then the edition\'s files for the staff and who at DAC to ask about the con, each a row in the same way. The event team changes what differs for this edition with "Informatie aanpassen voor deze editie"; with edit access to Cons, "Aanpassen in Cons" leads to the convention\'s own. It loads itself, beside the con.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

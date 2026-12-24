@@ -1,7 +1,3 @@
-// SurveyPageHead is the head of one page of a survey: "Pagina 2" and the page's name, typed in place in a draft's editor
-// with a ⋯ menu that gives the page a rule, moves it or removes it, and only read on a sent survey; a warning after the
-// name says something on the page stops the survey from being sent. The canvas and the list on a phone both draw it.
-
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Title from '@/materials/basics/Title/Title';
@@ -21,7 +17,7 @@ export type SurveyPageHeadProps = {
 	// Its place among the pages, from 0.
 	place: number;
 	// What stops the survey from being sent on this page ("Pagina 3 heeft nog geen vraag"), read out and shown on hover
-	// beside the warning. Defaults to none.
+	// beside the warning.
 	problem?: string;
 	// Called with every change, in a draft's editor. Defaults to none: the name is only read.
 	onItemsChange?: SurveyPagesChange;
@@ -30,8 +26,15 @@ export type SurveyPageHeadProps = {
 	onOpenRule?: (pageKey: string) => void;
 };
 
-// Typing in the name is one step for "Ongedaan maken": the editor's history folds typing in one field together by the
-// key given with the change.
+/**
+ * SurveyPageHead is the head of one page of a survey: "Pagina 2" and the page's name, typed in place in a draft's
+ * editor with a ⋯ menu that gives the page a rule, moves it or removes it, and only read on a sent survey; a warning
+ * after the name says something on the page stops the survey from being sent. The canvas and the list on a phone both
+ * draw it.
+ *
+ * Typing in the name is one step for "Ongedaan maken": the editor's history folds typing in one field together by the
+ * key given with the change.
+ */
 const SurveyPageHead = ({
 	page,
 	pages,

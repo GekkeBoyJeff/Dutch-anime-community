@@ -1,7 +1,3 @@
-// Storybook stories for MemberLogPage: "Leden › Logboek" with a step of every filter, as the audit log answers
-// (Default), an empty log (Empty), and the log when loading fails (Failed). Mock Service Worker answers the steps and
-// the members they name.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -122,7 +118,6 @@ const meta: Meta<typeof MemberLogPage> = {
 	title: 'Dashboard/Members/MemberLogPage',
 	component: MemberLogPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -135,9 +130,6 @@ const meta: Meta<typeof MemberLogPage> = {
 			http.get('*/rest/v1/members', () => HttpResponse.json(PEOPLE)),
 		],
 		docs: {
-			description: {
-				component: '"Leden › Logboek": every moderation step (warns, bans, notes, links) with who did it and when, filtered and searched on the page.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

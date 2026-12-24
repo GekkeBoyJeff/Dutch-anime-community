@@ -1,9 +1,5 @@
 'use client';
 
-// InternalRolesPage is "Beheer › Interne rollen", at /dashboard/beheer/interne-rollen/: who is "Redacteur",
-// "Penningmeester" or "Web-developer", and what each role gives. Internal roles are given here, not in Discord; a rank
-// comes from Discord and does not change here.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -281,9 +277,15 @@ const RolePanel = ({
 	</Card>
 );
 
-// "Rol geven" opens a dialog with a member search; "Afhalen" asks first and says what the member loses. Only the Oyabun
-// gives or takes away "Web-developer". The database checks all of it (RLS on member_internal_roles), writes every step
-// in the log and tells the member about a new role.
+/**
+ * InternalRolesPage is "Beheer › Interne rollen", at /dashboard/beheer/interne-rollen/: who is "Redacteur",
+ * "Penningmeester" or "Web-developer", and what each role gives. Internal roles are given here, not in Discord; a rank
+ * comes from Discord and does not change here.
+ *
+ * "Rol geven" opens a dialog with a member search; "Afhalen" asks first and says what the member loses. Only the Oyabun
+ * gives or takes away "Web-developer". The database checks all of it (RLS on `member_internal_roles`), writes every
+ * step in the log and tells the member about a new role.
+ */
 const InternalRolesPage = () => {
 	const { modules, own } = useDashboard();
 	const internalRoles = useQuery(internalRolesQuery());

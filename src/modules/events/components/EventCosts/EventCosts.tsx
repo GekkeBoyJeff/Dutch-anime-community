@@ -1,7 +1,3 @@
-// EventCosts is the "Kosten" tab of an event: what it cost, the claims still open and what the event before it cost,
-// then every cost and claim, newest first. Everyone on the event team sees it and adds costs here, also without access
-// to "Geld"; changing a cost and handling a claim stay with "Geld". It loads itself, and shows nothing while it loads.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -143,6 +139,11 @@ const EventCostOverview = ({
 	);
 };
 
+/**
+ * EventCosts is the "Kosten" tab of an event: what it cost, the claims still open and what the event before it cost,
+ * then every cost and claim, newest first. Everyone on the event team sees it and adds costs here, also without access
+ * to "Geld"; changing a cost and handling a claim stay with "Geld". It loads itself, and shows nothing while it loads.
+ */
 const EventCosts = ({
 	loadedEvent,
 	canEditMoney,

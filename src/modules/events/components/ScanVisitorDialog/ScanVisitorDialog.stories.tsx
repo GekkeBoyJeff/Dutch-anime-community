@@ -1,7 +1,3 @@
-// Storybook stories for ScanVisitorDialog: "Zoek een bezoeker" open, where typing two letters finds visitors by their
-// username, each with "Tellen" or, already counted, when (Default), and the search that did not load (Failed). Mock
-// Service Worker answers the search (search_visitors).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
@@ -32,14 +28,10 @@ const meta: Meta<typeof ScanVisitorDialog> = {
 	// The search's answer is shared data, not a story: the scanner's stories answer it too.
 	excludeStories: ['VISITOR_SEARCH_ANSWERS'],
 	parameters: {
-		layout: 'padded',
 		// The search reads a query.
 		dashboard: true,
 		msw: VISITOR_SEARCH_ANSWERS,
 		docs: {
-			description: {
-				component: '"Zoek een bezoeker" in "Kaart scannen": a visitor whose card will not scan, found by their username and counted with the "Tellen" on their row. A visitor already counted at this event shows when instead.',
-			},
 			story: {
 				inline: false,
 				height: '32rem',

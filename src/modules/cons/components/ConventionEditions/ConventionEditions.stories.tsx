@@ -1,7 +1,3 @@
-// Storybook stories for ConventionEditions: the tab "Edities" of a convention with eleven editions, summer and winter,
-// one still to come and one without costs, over two pages, as someone who may change Cons and Evenementen sees it
-// (Default). Mock Service Worker answers "Bestaande con koppelen": the cons without a convention, and linking them.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -201,16 +197,12 @@ const meta: Meta<typeof ConventionEditions> = {
 	title: 'Dashboard/Cons/ConventionEditions',
 	component: ConventionEditions,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [
 			http.get('*/rest/v1/con_editions', () => HttpResponse.json(UNLINKED_CON_EDITIONS)),
 			http.patch('*/rest/v1/con_editions', () => HttpResponse.json([{ event_id: 41 }, { event_id: 42 }])),
 		],
 		docs: {
-			description: {
-				component: 'The tab "Edities" of a convention: its editions as a table, without a line around it, of what the system counts of each (the stand, the staff, the members scanned there, "Komt eraan" as a tag for one still to come, and the costs), with their average on top, a chevron at the end of each edition, sorting by every column, ten per page and a filter per group of editions, the group of the newest edition first, on one row with a line on how to sort. Whoever may change Cons and Evenementen links cons that are already under Evenementen to it here.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

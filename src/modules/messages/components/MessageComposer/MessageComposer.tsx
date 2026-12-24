@@ -1,8 +1,3 @@
-// MessageComposer is a mail of DAC while it is written: who it goes to (Aan, Cc, Bcc), its text with the closing that
-// goes under it and its files, and "Versturen". As an answer it stands at the bottom of every open form and mail
-// conversation (MessageConversation), a rounded line until it gets the focus; as "Nieuwe mail" (MailPage) it also has
-// the mailbox it goes from and its subject.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
@@ -68,7 +63,7 @@ export type MessageComposerProps = {
 	mailboxes?: ComposerMailbox[];
 	// What the fields Aan, Cc and Bcc suggest while typing.
 	addressSections: AddressFieldSection[];
-	// Called with the conversation a new mail started, once it is stored. Only with variant new. Defaults to none.
+	// Called with the conversation a new mail started, once it is stored. Only with variant new.
 	onSent?: (conversationId: number) => void;
 	// Called when a new mail is closed without sending, after asking when something is written. Only with variant new.
 	onClose?: () => void;
@@ -744,9 +739,16 @@ const useComposerDraft = ({
 	};
 };
 
-// An answer is a rounded line until it is open (useComposerDraft), then a box; a new mail is that box from the start.
-// The text grows with what is typed, up to eight lines on a phone and a fifth of the screen's height on a wider screen
-// (an answer); past that it scrolls inside the box.
+/**
+ * MessageComposer is a mail of DAC while it is written: who it goes to (Aan, Cc, Bcc), its text with the closing that
+ * goes under it and its files, and "Versturen". As an answer it stands at the bottom of every open form and mail
+ * conversation (MessageConversation), a rounded line until it gets the focus; as "Nieuwe mail" (MailPage) it also has
+ * the mailbox it goes from and its subject.
+ *
+ * An answer is a rounded line until it is open (useComposerDraft), then a box; a new mail is that box from the start.
+ * The text grows with what is typed, up to eight lines on a phone and a fifth of the screen's height on a wider screen
+ * (an answer); past that it scrolls inside the box.
+ */
 const MessageComposer = (props: MessageComposerProps) => {
 	const {
 		variant = 'answer',

@@ -1,6 +1,3 @@
-// Storybook stories for EventRows: the events of the agenda on a gold dotted line, the next one larger, and a later
-// month in gold above the day of its first event.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import EventRows from './EventRows';
@@ -8,13 +5,6 @@ import EventRows from './EventRows';
 const meta: Meta<typeof EventRows> = {
 	title: 'Components/EventRows',
 	component: EventRows,
-	parameters: {
-		docs: {
-			description: {
-				component: 'A run of events on a gold dotted line, under the name of the month the first one falls in: per event the day large, a dot on the line, and a card with the kind and time, the name, the place, what it costs, and the photo as a tilted print. The next event is larger; a later month is written in gold above its first day.',
-			},
-		},
-	},
 };
 
 export default meta;

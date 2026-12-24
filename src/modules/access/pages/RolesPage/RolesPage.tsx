@@ -1,9 +1,5 @@
 'use client';
 
-// RolesPage is "Beheer › Rollen", at /dashboard/beheer/: every role, the seven ranks from Discord and the three internal
-// roles, each with what it may do in one line and how many people have it. A role opens its own page (RolePage), where
-// its access per module changes.
-
 import { useQuery } from '@tanstack/react-query';
 
 import Card from '@/materials/components/Card/Card';
@@ -41,6 +37,11 @@ const RoleGroup = ({
 	</div>
 );
 
+/**
+ * RolesPage is "Beheer › Rollen", at /dashboard/beheer/: every role, the seven ranks from Discord and the three
+ * internal roles, each with what it may do in one line and how many people have it. A role opens its own page
+ * (RolePage), where its access per module changes.
+ */
 const RolesPage = () => {
 	const roles = useQuery(rolesQuery());
 

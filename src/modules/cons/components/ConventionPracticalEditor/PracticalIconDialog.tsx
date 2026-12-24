@@ -1,6 +1,3 @@
-// PracticalIconDialog is the choice of the icon before a part of Informatie: the seven there are, each with its word. A tap
-// shows it at once in the form behind it.
-
 import Modal from '@/materials/components/Modal/Modal';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import { Constants } from '@/types/database.types';
@@ -34,6 +31,10 @@ const ICON_LABELS: Record<PracticalIcon, string> = {
 	warning: 'Regels',
 };
 
+/**
+ * PracticalIconDialog is the choice of the icon before a part of Informatie: the seven there are, each with its word. A
+ * tap shows it at once in the form behind it.
+ */
 const PracticalIconDialog = ({
 	open,
 	partTitle,

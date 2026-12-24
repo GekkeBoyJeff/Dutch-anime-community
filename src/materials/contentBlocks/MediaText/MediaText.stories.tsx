@@ -1,7 +1,3 @@
-// Storybook stories for the MediaText block: the text beside a large photo (Default, as a new block starts in the page
-// editor), a drawing on a soft colour before the text with a card of facts (Reversed), and a small picture beside the
-// text that only a desktop shows (SmallMedia).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import MediaText from './MediaText';
@@ -12,11 +8,6 @@ const meta: Meta<typeof MediaText> = {
 	component: MediaText,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'A heading, text, facts and buttons on one side and a picture on the other, stacked on a phone. The picture is large (half the row, a photo or a cut-out drawing on a soft colour) or small (decoration beside the text, only on a desktop).',
-			},
-		},
 	},
 };
 

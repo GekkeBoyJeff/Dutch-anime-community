@@ -1,9 +1,5 @@
 'use client';
 
-// CountUp is a number that stands by itself, such as the one in a NumberTile: it counts up from 0 once it scrolls into
-// view, and from the number it showed to the next one when it changes. The final number keeps its place from the start,
-// so nothing beside it moves.
-
 // 'use client' makes this component also run in the browser: it waits until it is on screen and counts in React state.
 
 import { useEffect, useRef, useState } from 'react';
@@ -28,6 +24,11 @@ const easeOutExpo = (t: number): number => {
 	return 1 - Math.pow(2, -10 * t);
 };
 
+/**
+ * CountUp is a number that stands by itself, such as the one in a NumberTile: it counts up from 0 once it scrolls into
+ * view, and from the number it showed to the next one when it changes. The final number keeps its place from the start,
+ * so nothing beside it moves. Without JavaScript, or when less motion is asked for, it shows the final number at once.
+ */
 const CountUp = ({
 	value,
 	format = formatCount,

@@ -1,7 +1,3 @@
-// SupporterTier is the card "Supporter" on "Jij" and "Start": your supporter tier and since when you give, or "Steun
-// DAC" and the total the first tier starts at when you have none, as a row that leads to "Jij › Supporter", on "Jij"
-// with the three tiers under it as a path of dots that is gold up to yours.
-
 import { classNames } from '@/lib/classNames';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
@@ -37,6 +33,11 @@ const getSupporterLines = (tierName: string | undefined, since: string | undefin
 	};
 };
 
+/**
+ * SupporterTier is the card "Supporter" on "Jij" and "Start": your supporter tier and since when you give, or "Steun
+ * DAC" and the total the first tier starts at when you have none, as a row that leads to "Jij › Supporter", on "Jij"
+ * with the three tiers under it as a path of dots that is gold up to yours.
+ */
 const SupporterTier = ({
 	support,
 	layout = 'path',

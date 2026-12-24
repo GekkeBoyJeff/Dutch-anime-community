@@ -1,9 +1,3 @@
-// RosterTab is the "Rooster" tab of a con: one day at a time as a calendar. The event team sees the phase in a strip
-// above it, with the step it asks (fix the roster, open it again, or send the one it deals out), and in a panel beside
-// the day, on a phone a sheet, puts people in a block, decides a request "Ik kan toch niet", or sees who has not chosen
-// yet. Someone on the staff sees the day with the programme and their own blocks dark, and goes from here to "Mijn
-// blokken" and "Meenemen"; while the event team deals out the roster there is no day to see yet.
-
 import { useState } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -748,6 +742,13 @@ const StaffRoster = ({
 	);
 };
 
+/**
+ * RosterTab is the "Rooster" tab of a con: one day at a time as a calendar. The event team sees the phase in a strip
+ * above it, with the step it asks (fix the roster, open it again, or send the one it deals out), and in a panel beside
+ * the day, on a phone a sheet, puts people in a block, decides a request "Ik kan toch niet", or sees who has not chosen
+ * yet. Someone on the staff sees the day with the programme and their own blocks dark, and goes from here to "Mijn
+ * blokken" and "Meenemen"; while the event team deals out the roster there is no day to see yet.
+ */
 const RosterTab = ({
 	edition,
 	canEdit,

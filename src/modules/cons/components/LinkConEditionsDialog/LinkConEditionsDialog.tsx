@@ -1,7 +1,3 @@
-// LinkConEditionsDialog is "Bestaande con koppelen" of a convention: the cons under Evenementen without a convention, found
-// by name or place, of which several are ticked at once to become its editions. It only picks them; the tab that opens
-// it links them.
-
 import { useId, useState } from 'react';
 
 import { matchesSearch } from '@/lib/matchesSearch';
@@ -19,7 +15,7 @@ export type UnlinkedConEdition = {
 	name: string;
 	// Its days with the year: "10 – 11 dec 2022".
 	days: string;
-	// Where it is: "Jaarbeurs Utrecht". Defaults to none.
+	// Where it is: "Jaarbeurs Utrecht".
 	place?: string;
 };
 
@@ -36,6 +32,11 @@ export type LinkConEditionsDialogProps = {
 	onConfirm: (eventIds: number[]) => void;
 };
 
+/**
+ * LinkConEditionsDialog is "Bestaande con koppelen" of a convention: the cons under Evenementen without a convention,
+ * found by name or place, of which several are ticked at once to become its editions. It only picks them; the tab that
+ * opens it links them.
+ */
 const LinkConEditionsDialog = ({
 	conventionName,
 	items,

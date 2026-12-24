@@ -1,9 +1,6 @@
 'use client';
 
-// SurveyFill is the page of one sent survey at /enquete/?id=: the survey to fill in (SurveyForm), or what stands in its
-// way. The editors share its link and the push leads here; anyone can fill it in, also without an account: fully
-// anonymous, with a typed Discord name, or signed in. 'use client': it reads the address and loads in the browser,
-// under a route the build renders.
+// 'use client': it reads the address and loads in the browser, under a route the build renders.
 
 import { useQuery } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -150,8 +147,15 @@ const SurveyFillMessage = ({
 	);
 };
 
-// The database decides what counts: it refuses a closed survey, a second answer from a member, and too many answers
-// from one internet address. This page only words its refusal.
+/**
+ * SurveyFill is the page of one sent survey at /enquete/?id=: the survey to fill in (SurveyForm), or what stands in its
+ * way. The editors share its link and the push leads here; anyone can fill it in, also without an account: fully
+ * anonymous, with a typed Discord name, or signed in. A signed-in member can come back to change or remove their
+ * answers.
+ *
+ * The database decides what counts: it refuses a closed survey, a second answer from a member, and too many answers
+ * from one internet address. This page only words its refusal.
+ */
 const SurveyFill = () => {
 	const searchParams = useSearchParams();
 	const surveyId = Number(searchParams.get('id'));

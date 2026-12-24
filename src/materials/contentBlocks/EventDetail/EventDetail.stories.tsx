@@ -1,7 +1,3 @@
-// Storybook stories for the EventDetail block, one per state of its sign-up: a meetup with few places left (Default),
-// going, full, a con, an online evening, and a meetup that took place with its thank-you post (Past) and without one
-// (PastWithoutReport), each with example data in place of what the site reads from Evenementen.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import EventDetail from './EventDetail';
@@ -12,11 +8,6 @@ const meta: Meta<typeof EventDetail> = {
 	component: EventDetail,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'The page of one event: the photo, the kind and the price, the title, the date and the place, the ticket with who else is going, what happens, who organises it, the programme and what is good to know. From the tablet up the sign-up is a card; on a phone it is Ik ga over the full width with one line under it, right below the date and the place, and nothing stays fixed at the bottom of the screen. The sign-up follows the event: places left (gold when few), going with the address, full with the waiting list, your own con ticket with Ik ben er ook, free online, or over with its thank-you post.',
-			},
-		},
 	},
 };
 

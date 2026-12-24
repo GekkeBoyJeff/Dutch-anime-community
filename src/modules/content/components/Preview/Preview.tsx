@@ -1,8 +1,5 @@
 'use client';
 
-// Preview is a page or a post of the site as it will look before it is live, for the editors. It loads the version that
-// is not live yet; inside the page editor's frame it follows the blocks the editor sends while someone types, and its
-// hooks keep the site from responding, put the editor's marks on the page, and pass clicks, keys and drags back.
 // 'use client': all of this happens in the browser.
 
 import { useQuery } from '@tanstack/react-query';
@@ -35,9 +32,15 @@ const POST_PATH = buildPostSitePath('post');
 // changes in the editor lead to one read.
 const DATA_DELAY_MS = 300;
 
-// The preview itself. It loads the row named in the address, then follows the editor: while someone types in the
-// dashboard, the editor sends the blocks as they are through postMessage, so the frame changes at once, before the
-// draft is saved. Only messages from this same site, from the window around the frame, are read.
+/**
+ * Preview is a page or a post of the site as it will look before it is live, for the editors. It loads the version that
+ * is not live yet; inside the page editor's frame it follows the blocks the editor sends while someone types, and its
+ * hooks keep the site from responding, put the editor's marks on the page, and pass clicks, keys and drags back.
+ *
+ * The preview itself. It loads the row named in the address, then follows the editor: while someone types in the
+ * dashboard, the editor sends the blocks as they are through postMessage, so the frame changes at once, before the
+ * draft is saved. Only messages from this same site, from the window around the frame, are read.
+ */
 const Preview = () => {
 	const searchParams = useSearchParams();
 	const pageId = Number(searchParams.get('pagina'));

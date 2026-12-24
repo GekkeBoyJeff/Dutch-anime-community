@@ -1,6 +1,3 @@
-// SendPageDialog is what "Ter goedkeuring" opens: first what must be fixed before the page can be sent, otherwise what
-// changes and a word for the web developer, who approves it. The web developer publishes their own change the same way.
-
 import Title from '@/materials/basics/Title/Title';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
@@ -78,8 +75,13 @@ const PageProblemList = ({
 	);
 };
 
-// When something red is left (a field that is too long, two sections of one colour next to each other) it lists what to
-// fix, each with "Ga erheen", and sends nothing; a grey line (a hidden block) is only a note.
+/**
+ * SendPageDialog is what "Ter goedkeuring" opens: first what must be fixed before the page can be sent, otherwise what
+ * changes and a word for the web developer, who approves it. The web developer publishes their own change the same way.
+ *
+ * When something red is left (a field that is too long, two sections of one colour next to each other) it lists what to
+ * fix, each with "Ga erheen", and sends nothing; a grey line (a hidden block) is only a note.
+ */
 const SendPageDialog = ({
 	open,
 	problems,

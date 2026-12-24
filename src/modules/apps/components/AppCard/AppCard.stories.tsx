@@ -1,6 +1,3 @@
-// Storybook stories for AppCard: an app with a laptop's screen that opens when clicked (Default), one with a phone's
-// screen (Phone), and one that is not there yet, which says "Binnenkort" and opens nothing (ComingSoon).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import AppCard from './AppCard';
@@ -9,13 +6,7 @@ const meta: Meta<typeof AppCard> = {
 	title: 'Dashboard/Apps/AppCard',
 	component: AppCard,
 	parameters: {
-		layout: 'padded',
 		column: 3,
-		docs: {
-			description: {
-				component: 'One app on "Apps": a small picture of its own screen, its name, what it does in one line, and where it runs. Its name is the link to the app, stretched over the whole tile; one that is not there yet says so.',
-			},
-		},
 	},
 	args: {
 		media: {

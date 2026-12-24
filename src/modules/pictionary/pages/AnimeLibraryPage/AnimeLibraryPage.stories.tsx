@@ -1,9 +1,3 @@
-// Storybook stories for AnimeLibraryPage: the library of seventeen anime for a member who may change "Apps", on "Nog
-// zonder hints" with ten anime as posters, with One Piece and two others half done and the four series of the stack in
-// the other groups, Attack on Titan first because one of its hints is too long (Default); the same anime as a list, as
-// the address ?weergave=lijst chooses (List); and the page when the anime do not load (Failed). Mock Service Worker
-// answers the catalog file (Storybook does not serve public/apps/), the hints and their save.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -111,9 +105,6 @@ const meta: Meta<typeof AnimeLibraryPage> = {
 			http.post('*/rest/v1/pictionary_anime', () => new HttpResponse(null, { status: 201 })),
 		],
 		docs: {
-			description: {
-				component: 'The library of Anime Pictionary, a full screen of its own that the game\'s bar links to: the anime the stack may deal, with how far their own hints are, in three groups (without hints, half done, in the stack), to search, order and see as posters or as a list. Whoever may change "Apps" opens an anime in it to write its hints. The choices stand in the address (?groep=…&volgorde=…&weergave=…&zoek=…), and the "Publieksscherm" stays connected meanwhile.',
-			},
 			story: {
 				inline: false,
 				height: '56rem',

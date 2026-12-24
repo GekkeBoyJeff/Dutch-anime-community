@@ -1,9 +1,3 @@
-// AnimeChooser is the screen where a player chooses what to draw: the stack to browse, or a search that turns the stack
-// into the anime it found; above it the search, the kind, the season and the genres (on a phone the search and the
-// filters behind two buttons), and beside the stack "Zelf iets bedenken", a round without a card, and the drawings of
-// today's rounds. While the anime load it already stands in its own layout, with an empty card in the place of the top
-// one, so nothing jumps when they arrive.
-
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -99,6 +93,13 @@ const getStackStatus = (
 	return isLoading ? 'De stapel wordt geschud' : null;
 };
 
+/**
+ * AnimeChooser is the screen where a player chooses what to draw: the stack to browse, or a search that turns the stack
+ * into the anime it found; above it the search, the kind, the season and the genres (on a phone the search and the
+ * filters behind two buttons), and beside the stack "Zelf iets bedenken", a round without a card, and the drawings of
+ * today's rounds. While the anime load it already stands in its own layout, with an empty card in the place of the top
+ * one, so nothing jumps when they arrive.
+ */
 const AnimeChooser = ({
 	loaded,
 	animeById,

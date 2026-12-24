@@ -1,8 +1,3 @@
-// StartupImage is what an iPhone shows the moment the installed app opens: the first picture of SplashScreen, which takes
-// over from it without a jump, so both have the same places and sizes. The build draws it with next/og, which reads
-// inline styles only, so no stylesheet and no Media: the colours are the values of theme.scss written out, and a picture
-// is drawn as a background, from an address next/og can read.
-
 import { GOLD_LINE_DRAWINGS } from '@/materials/basics/GoldLines/GoldLines';
 
 export type StartupImageProps = {
@@ -57,6 +52,12 @@ const buildWindowPath = (density: number) => {
 	return `M 0 0 H ${2 * (left + radius)} V ${middle} H ${left + 2 * radius} A ${radius} ${radius} 0 0 1 ${left} ${middle} H 0 Z`;
 };
 
+/**
+ * StartupImage is what an iPhone shows the moment the installed app opens: the first picture of SplashScreen, which
+ * takes over from it without a jump, so both have the same places and sizes. The build draws it with next/og, which
+ * reads inline styles only, so no stylesheet and no Media: the colours are the values of theme.scss written out, and a
+ * picture is drawn as a background, from an address next/og can read.
+ */
 const StartupImage = ({
 	width,
 	height,

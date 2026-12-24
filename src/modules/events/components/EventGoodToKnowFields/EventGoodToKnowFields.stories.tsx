@@ -1,6 +1,3 @@
-// Storybook stories for EventGoodToKnowFields: an event for everyone with something to bring (Default), and one for an
-// age typed in under "Ouder" (OtherAge). The page keeps the event, so choosing here changes nothing.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -12,13 +9,7 @@ const meta: Meta<typeof EventGoodToKnowFields> = {
 	title: 'Dashboard/Events/EventGoodToKnowFields',
 	component: EventGoodToKnowFields,
 	parameters: {
-		layout: 'padded',
 		column: 5,
-		docs: {
-			description: {
-				component: 'What visitors read under "Goed om te weten": what they bring, and from which age they may come.',
-			},
-		},
 	},
 	args: {
 		value: {

@@ -1,7 +1,3 @@
-// Storybook stories for ClaimsPage: "Geld › Declaraties" with two open claims, the first in the side panel with its
-// receipt, two approved and one paid (Default), without any claim (Empty), and the page when loading fails (Failed).
-// Mock Service Worker answers the claims, who claimed and decided, and the link to a receipt.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -81,7 +77,6 @@ const meta: Meta<typeof ClaimsPage> = {
 		'RECEIPT_LINK',
 	],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -95,9 +90,6 @@ const meta: Meta<typeof ClaimsPage> = {
 			http.post('*/storage/v1/object/sign/receipts/*', () => HttpResponse.json(RECEIPT_LINK)),
 		],
 		docs: {
-			description: {
-				component: '"Geld › Declaraties": claims from receipt to paid. Open claims are checked in the side panel and approved or rejected; approved ones are ticked, exported as a pdf with their receipts and marked paid after paying in the bank app or in cash; paid ones stay listed. Nobody decides on their own claim.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

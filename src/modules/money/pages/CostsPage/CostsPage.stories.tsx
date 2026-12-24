@@ -1,8 +1,3 @@
-// Storybook stories for CostsPage: "Geld › Kosten" with this year's costs, their bars per con, "Meetups" and
-// "Algemeen", the year in four numbers and a claim still on its way (Default), a year without any cost (Empty), and the
-// page when loading the events fails (Failed). Mock Service Worker answers the events, the year's costs and claims, the
-// year's totals and who claimed.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -135,7 +130,6 @@ const meta: Meta<typeof CostsPage> = {
 	// The rows are shared data, not stories: the other stories of Geld answer with them too.
 	excludeStories: ['MONEY_PEOPLE', 'COSTS', 'PENDING_CLAIMS', 'YEAR_TOTALS'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -151,9 +145,6 @@ const meta: Meta<typeof CostsPage> = {
 			http.post('*/rest/v1/rpc/money_people', () => HttpResponse.json(MONEY_PEOPLE)),
 		],
 		docs: {
-			description: {
-				component: '"Geld › Kosten": where the money went this year, as bars per con, "Meetups" and "Algemeen", the year in four numbers beside it, then every cost in a list. A claim that is open or approved shows in the list but counts in no total until it is paid. Only "Geld" opens it.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

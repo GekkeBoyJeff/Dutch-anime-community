@@ -1,6 +1,3 @@
-// Storybook stories for the CardGrid block: four cards with an icon (Default, as a new block starts in the page
-// editor), three numbered steps with a button (Numbered), and two cards with a code (TwoColumns).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import CardGrid from './CardGrid';
@@ -11,11 +8,6 @@ const meta: Meta<typeof CardGrid> = {
 	component: CardGrid,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'A head above cards in rows of two, three or four. A card has a title, a sentence or two and, when it has one, its number, an icon or a short code above the title and a button at the bottom.',
-			},
-		},
 	},
 };
 

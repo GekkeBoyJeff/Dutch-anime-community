@@ -1,6 +1,3 @@
-// GroupedCards is the "Kaarten per groep" block: cards under a head per group, such as every con DAC goes to, grouped
-// by what DAC does there (a stand, events in the hall, a meetup), each with the next date when it is in the agenda.
-
 import { classNames } from '@/lib/classNames';
 import Column from '@/materials/basics/Column/Column';
 import type { ColumnSpan } from '@/materials/basics/Column/Column';
@@ -38,9 +35,9 @@ export type GroupedCardsCard = {
 	// The next date, written out, when the con is in the agenda: 'Volgende: 21 en 22 november'. Leave it out when no
 	// date is known yet; the card then says the block's `noDateLabel`.
 	nextDate?: string;
-	// A photo of DAC at the con. Defaults to none.
+	// A photo of DAC at the con.
 	media?: MediaProps;
-	// What the card shows without a photo. Defaults to none.
+	// What the card shows without a photo.
 	poster?: GroupedCardsPoster;
 };
 
@@ -50,7 +47,7 @@ export type GroupedCardsGroup = {
 	title: string;
 	// What DAC does at this kind of con, in a sentence or two.
 	intro?: string;
-	// The cons of this kind. Two or three side by side; a phone scrolls through them sideways. Defaults to none.
+	// The cons of this kind. Two or three side by side; a phone scrolls through them sideways.
 	cons?: GroupedCardsCard[];
 };
 
@@ -62,7 +59,7 @@ export type GroupedCardsProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The kinds of con, each with its cons. Defaults to none.
+	// The kinds of con, each with its cons.
 	items?: GroupedCardsGroup[];
 	// What a con without a date in the agenda says: 'Datum volgt in de agenda'.
 	noDateLabel: string;
@@ -83,6 +80,10 @@ const POSTER_SIZE: MediaSize = {
 	desktop: 258,
 };
 
+/**
+ * GroupedCards is the "Kaarten per groep" block: cards under a head per group, such as every con DAC goes to, grouped
+ * by what DAC does there (a stand, events in the hall, a meetup), each with the next date when it is in the agenda.
+ */
 const GroupedCards = ({
 	colorset = 'light',
 	heading,

@@ -1,10 +1,3 @@
-// AnswerBars is the answers to one survey question as rows, each filled as far as its share of the people who answered,
-// the most picked in yellow, with its percentage and how many picked it at the end. Each bar is a share of the people
-// who answered, so with several choices allowed they add up to more than 100%. A row can carry a note beside its words
-// (the follow-up question the answer opens) and a button that shows while the pointer is on it ("Alleen Nee"). A
-// survey's results, a con's "Enquête" page and its pdf (through SurveyQuestionChart) and "Wat leden willen" on Start
-// show it.
-
 import type { CSSProperties } from 'react';
 
 import { formatShare } from '@/lib/calculatePercent';
@@ -20,7 +13,7 @@ import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 // only its icon, with its words read out, where the same note stands on several rows.
 export type AnswerBarNote = {
 	value: string;
-	// The icon before it. Defaults to none.
+	// The icon before it.
 	icon?: IconName;
 	// Shows only the icon, in the grey of a caption, and reads the words out. Needs an icon. Defaults to false: the pill.
 	isIconOnly?: boolean;
@@ -30,14 +23,14 @@ export type AnswerBarNote = {
 export type AnswerBar = {
 	// The option ("Spelletjesmiddag") or the score ("4").
 	label: string;
-	// A quieter word after the label, such as what the highest score means ("Geweldig"). Defaults to none.
+	// A quieter word after the label, such as what the highest score means ("Geweldig").
 	detail?: string;
 	// How many picked it.
 	count: number;
-	// A note beside the words. Defaults to none.
+	// A note beside the words.
 	note?: AnswerBarNote;
 	// A button in the row from the tablet width up, shown while the pointer is on the row or the button has focus
-	// ("Alleen Nee"); a phone's row has no room for it. Defaults to none.
+	// ("Alleen Nee"); a phone's row has no room for it.
 	action?: ButtonProps;
 };
 
@@ -61,8 +54,17 @@ const findMostPicked = (items: AnswerBar[]): number => {
 	return most;
 };
 
-// The row's fill is its own background, as wide as its share, so the words stay on one surface with it. On a narrow
-// row the note goes under the words instead of squeezing them.
+/**
+ * AnswerBars is the answers to one survey question as rows, each filled as far as its share of the people who answered,
+ * the most picked in yellow, with its percentage and how many picked it at the end. Each bar is a share of the people
+ * who answered, so with several choices allowed they add up to more than 100%. A row can carry a note beside its words
+ * (the follow-up question the answer opens) and a button that shows while the pointer is on it ("Alleen Nee"). A
+ * survey's results, a con's "Enquête" page and its pdf (through SurveyQuestionChart) and "Wat leden willen" on Start
+ * show it.
+ *
+ * The row's fill is its own background, as wide as its share, so the words stay on one surface with it. On a narrow
+ * row the note goes under the words instead of squeezing them.
+ */
 const AnswerBars = ({
 	items,
 	total,

@@ -1,5 +1,3 @@
-// One side of the card: the colours of the rank, what both sides share, and what is on this side.
-
 import type { AnimationEvent, ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -12,10 +10,10 @@ type MemberCardFaceDecorationProps = {
 	rank: MemberCardRank;
 	// The rank as it is written in the corner, e.g. "Lid".
 	rankLabel: string;
-	// The supporter tier whose rim shows now. Defaults to none.
+	// The supporter tier whose rim shows now.
 	tier?: MemberCardTier;
 	// The rim the card had before a change of tier, which stays under the new rim (or fades out) until its animation
-	// ends. Defaults to none.
+	// ends.
 	previousTier?: MemberCardTier;
 	// How many new tiers the card has shown; each one remounts the new rim, so its animation plays again.
 	tierReveals: number;
@@ -80,6 +78,9 @@ type MemberCardFaceProps = MemberCardFaceDecorationProps & {
 	children: ReactNode;
 };
 
+/**
+ * One side of the card: the colours of the rank, what both sides share, and what is on this side.
+ */
 const MemberCardFace = ({
 	side,
 	isVisible,

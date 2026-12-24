@@ -1,7 +1,3 @@
-// ShiftAskCard is the question to someone on the staff whether they can fill an open place in the roster, on Start on a
-// con day: dark, with who stands there already and the two answers. Once someone else said yes first, it says that it is
-// arranged, until "Oké". It saves the answer itself.
-
 import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/getFirstName';
@@ -52,6 +48,11 @@ const buildQuestion = (change: ShiftChange, block: ConEditionBlock, when: string
 	};
 };
 
+/**
+ * ShiftAskCard is the question to someone on the staff whether they can fill an open place in the roster, on Start on a
+ * con day: dark, with who stands there already and the two answers. Once someone else said yes first, it says that it
+ * is arranged, until "Oké". It saves the answer itself.
+ */
 const ShiftAskCard = ({
 	edition,
 	ask,

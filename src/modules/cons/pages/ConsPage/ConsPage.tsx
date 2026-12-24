@@ -1,10 +1,5 @@
 'use client';
 
-// ConsPage is "Cons", at /dashboard/cons/: every convention DAC goes to, with what DAC does there, its place, its next
-// edition, how many editions it had and who at DAC keeps the contact, with a search and, from a tablet up, a filter on
-// what DAC does; on a phone each is a card with its mark, what DAC does there and its next edition. A row opens the
-// convention; "Nieuwe conventie" makes one and opens it.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -109,6 +104,12 @@ const toConventionRow = (convention: ListedConvention): DataTableItem => {
 	};
 };
 
+/**
+ * ConsPage is "Cons", at /dashboard/cons/: every convention DAC goes to, with what DAC does there, its place, its next
+ * edition, how many editions it had and who at DAC keeps the contact, with a search and, from a tablet up, a filter on
+ * what DAC does; on a phone each is a card with its mark, what DAC does there and its next edition. A row opens the
+ * convention; "Nieuwe conventie" makes one and opens it.
+ */
 const ConsPage = () => {
 	const router = useRouter();
 	const { modules } = useDashboard();

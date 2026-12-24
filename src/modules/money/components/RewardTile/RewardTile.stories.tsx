@@ -1,6 +1,3 @@
-// Storybook stories for RewardTile: each of the four rewards in colour (Default, Voice, Command, Roles), and one the amount
-// does not reach (OutOfReach).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -15,7 +12,6 @@ const meta: Meta<typeof RewardTile> = {
 	component: RewardTile,
 	parameters: {
 		column: 4,
-		docs: { description: { component: 'One thing a supporter gets, on "Steun DAC", with a picture of it: in colour once the chosen amount gives it. A press chooses its tier.' } },
 	},
 	args: {
 		...colours,

@@ -1,11 +1,5 @@
 'use client';
 
-// OwnBlocksPage is "Evenementen › Mijn blokken", at /dashboard/evenementen/mijn-blokken/?id=…, for someone on a con's
-// staff: per day, can you come, and which blocks. While the roster is open you choose and change freely (a full block
-// cannot be picked); once it is fixed you can only fill a gap, and getting out is a request ("Ik kan toch niet"), which
-// you can take back until it is answered. On a con whose event team deals out the roster you pass on when you can
-// instead, and see your blocks once the roster is sent.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -613,8 +607,16 @@ const AvailabilityPart = ({
 	</div>
 );
 
-// The event team decides a request "Ik kan toch niet". The database checks every choice again (choose_blocks,
-// request_withdrawal), so the rules on this page only shape the screen.
+/**
+ * OwnBlocksPage is "Evenementen › Mijn blokken", at /dashboard/evenementen/mijn-blokken/?id=…, for someone on a con's
+ * staff: per day, can you come, and which blocks. While the roster is open you choose and change freely (a full block
+ * cannot be picked); once it is fixed you can only fill a gap, and getting out is a request ("Ik kan toch niet"), which
+ * you can take back until it is answered. On a con whose event team deals out the roster you pass on when you can
+ * instead, and see your blocks once the roster is sent.
+ *
+ * The event team decides a request "Ik kan toch niet". The database checks every choice again (`choose_blocks`,
+ * `request_withdrawal`), so the rules on this page only shape the screen.
+ */
 const OwnBlocksPage = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();

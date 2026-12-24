@@ -1,9 +1,3 @@
-// ConPractical is "Informatie" of a con under Evenementen: its convention's Informatie as this edition shows it (without
-// the parts hidden for the edition, with those changed for it, and its own parts), with when it was changed last, then
-// the edition's files for the staff and who at DAC to ask about the con. The event team changes what differs for this
-// edition in the same form as the convention's; with edit access to Cons, "Aanpassen in Cons" leads to the convention's
-// own. It loads itself, beside the con.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -33,6 +27,13 @@ export type ConPracticalProps = {
 	consAccess: Access;
 };
 
+/**
+ * ConPractical is "Informatie" of a con under Evenementen: its convention's Informatie as this edition shows it
+ * (without the parts hidden for the edition, with those changed for it, and its own parts), with when it was changed
+ * last, then the edition's files for the staff and who at DAC to ask about the con. The event team changes what differs
+ * for this edition in the same form as the convention's; with edit access to Cons, "Aanpassen in Cons" leads to the
+ * convention's own. It loads itself, beside the con.
+ */
 const ConPractical = ({
 	eventId,
 	eventName,

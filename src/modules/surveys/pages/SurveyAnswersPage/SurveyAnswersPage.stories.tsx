@@ -1,9 +1,3 @@
-// Storybook stories for SurveyAnswersPage: the eleven answers to the follow-up question "Wat kan beter?", with the
-// choice of the score that opened them (Default); the twelve answers to the open question "Nog iets kwijt?" (OpenQuestion);
-// "Wat kan beter?" opened from results filtered on who said Nee to "Kom je volgend jaar weer?" (Filtered); a question
-// that does not exist (Missing); and the page when loading fails (Failed). Mock Service Worker answers the survey with
-// its pages, its numbers (how many answered, and per score how many it opened) and the answers with how many match.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -35,7 +29,6 @@ const meta: Meta<typeof SurveyAnswersPage> = {
 	title: 'Dashboard/Surveys/SurveyAnswersPage',
 	component: SurveyAnswersPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -53,9 +46,6 @@ const meta: Meta<typeof SurveyAnswersPage> = {
 			OPEN_ANSWER_PAGES,
 		],
 		docs: {
-			description: {
-				component: 'Every answer to one open question or open follow-up question of a survey, where "Alle 64" on its card of the results leads, with the filters the results had on: under a follow-up question that several answers open a choice between them, a search, the answers as cards with who gave them, and "Exporteren" as a csv of what shows. Names show with edit access only.',
-			},
 			story: {
 				inline: false,
 				height: '56rem',

@@ -1,7 +1,3 @@
-// Storybook stories for MembersPage: "Leden › Iedereen" with three members and the counts beside the filters, as the
-// members table answers (Default), without any member (Empty), and when loading fails (Failed). Mock Service Worker
-// answers the list and the counts, per filter.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -88,7 +84,6 @@ const meta: Meta<typeof MembersPage> = {
 	title: 'Dashboard/Members/MembersPage',
 	component: MembersPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -101,9 +96,6 @@ const meta: Meta<typeof MembersPage> = {
 			http.get('*/rest/v1/members', ({ request }) => HttpResponse.json(findMembers(request.url))),
 		],
 		docs: {
-			description: {
-				component: '"Leden › Iedereen": every member the dashboard knows from Discord, with their rank and where they stand. The filters "Alles", "Staff" and "Met warn" show their counts; the database filters and searches, fifty members at a time.',
-			},
 			story: {
 				inline: false,
 				height: '36rem',

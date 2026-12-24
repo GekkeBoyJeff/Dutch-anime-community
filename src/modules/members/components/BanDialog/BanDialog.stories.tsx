@@ -1,6 +1,3 @@
-// Storybook stories for BanDialog: banning a member from the button "Ban" on their dossier, with an empty reason
-// (Default), and the dialog as it opens by itself after a third red warn, filled in (AfterThirdRed).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -23,11 +20,7 @@ const meta: Meta<typeof BanDialog> = {
 	title: 'Dashboard/Members/BanDialog',
 	component: BanDialog,
 	parameters: {
-		layout: 'padded',
 		docs: {
-			description: {
-				component: 'Bannen, from a dossier: the reason, whether Amelia bans them in Discord too, and that a ban has no end date. "Bannen" stays off until there is a reason.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

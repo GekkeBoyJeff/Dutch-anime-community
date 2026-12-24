@@ -1,9 +1,3 @@
-// Storybook stories for DashboardShell: the dashboard's frame with its menu and a page in its white panel (Default),
-// with the header of a page with two buttons, which below the desktop width are the top row of the tab bar's card
-// (WithActions), with two buttons that share that row with their words (WithActionBeside), and with the header of a page
-// whose one button is not wide, which floats above the tab bar there (WithFloatingAction). Its state, the network and whether the page is closed to the viewer are in the controls; resize the
-// canvas to a phone or a tablet to see the bars at the top and the bottom.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Title from '@/materials/basics/Title/Title';
@@ -26,9 +20,6 @@ const meta: Meta<typeof DashboardShell> = {
 			story: {
 				inline: false,
 				height: '40rem',
-			},
-			description: {
-				component: 'The frame around every page of the dashboard: the menu with the modules you may open, and beside it the place of the open page, which brings its own white panel (DashboardPanel) so its header can stand on the page colour above it. On a phone and a tablet only that place scrolls, between the bar at the top and the tab bar at the bottom, whose card grows a row on a page with buttons of its own: the main one wide, the others in a ⋯ menu beside it; a single button that is not wide floats at the right above the tabs instead. Without a network a banner says so; a page closed to the viewer says it does not exist. Before it knows who you are, the frame is empty, or says in the panel that it did not load.',
 			},
 		},
 	},

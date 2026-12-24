@@ -1,8 +1,3 @@
-// Storybook stories for FilterBar: filters with a search (Default), the filters as a track instead of pills (Track),
-// pills and a second set of filters as a track before the search (SecondFilters), filters only (FiltersOnly), a mailbox
-// choice before them (WithChoice), a search with a choice of edition beside it and no filters (SearchFirst), a button
-// at the end (WithAction) and filters with a line on how the list works before a button (WithHint).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -11,14 +6,6 @@ import FilterBar from './FilterBar';
 const meta: Meta<typeof FilterBar> = {
 	title: 'Dashboard/FilterBar',
 	component: FilterBar,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The row above a dashboard list or overview that chooses what it shows: a choice, the filters with their counts, a second set of filters as a track, a search, a short line on how the list works and one button. On a phone the search comes first at full width; from a tablet up the filters stand on the left and the search, the line and the button on the right. Without filters the search leads, with the choice beside it.',
-			},
-		},
-	},
 	args: {
 		filters: {
 			ariaLabel: 'Welke leden',

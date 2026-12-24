@@ -1,10 +1,5 @@
 'use client';
 
-// SurveyAnswersPage is every answer to one open question or open follow-up question of a survey, at
-// /dashboard/inhoud/enquetes/enquete/antwoorden/?id=…&vraag=<the question's key>, where "Alle 64" on its card of the
-// results leads, with the filters the results had on (&filter=, buildSurveyAnswersUrl): under a follow-up question that
-// several answers open a choice between them, a search, the answers as cards, and "Exporteren" as a csv of what shows.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -130,9 +125,17 @@ const toCsvResponses = ({ asked, parent }: QuestionAnswers, answers: SurveyOpenA
 	},
 }));
 
-// Which survey and question come from ?id= and &vraag=, and the filters from &filter=, read in the browser, because
-// the static export has no page per survey. The choice and the search stand outside the list, which loads itself, so
-// they stay on screen while it loads.
+/**
+ * SurveyAnswersPage is every answer to one open question or open follow-up question of a survey, at
+ * /dashboard/inhoud/enquetes/enquete/antwoorden/?id=…&vraag=`<the question's key>`, where "Alle 64" on its card of the
+ * results leads, with the filters the results had on (&filter=, buildSurveyAnswersUrl): under a follow-up question that
+ * several answers open a choice between them, a search, the answers as cards, and "Exporteren" as a csv of what shows.
+ * Names show with edit access only: the database gives them to nobody else.
+ *
+ * Which survey and question come from ?id= and &vraag=, and the filters from &filter=, read in the browser, because
+ * the static export has no page per survey. The choice and the search stand outside the list, which loads itself, so
+ * they stay on screen while it loads.
+ */
 const SurveyAnswersPage = () => {
 	const searchParams = useSearchParams();
 	const { modules } = useDashboard();

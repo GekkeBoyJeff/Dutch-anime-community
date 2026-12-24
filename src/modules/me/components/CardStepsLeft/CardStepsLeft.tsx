@@ -1,6 +1,3 @@
-// CardStepsLeft is "Maak je kaart af" on Start, for whoever pressed "Later": how many steps of their card are still to do,
-// each one a way back into it, and the button that goes on where they were.
-
 import { buildFinishCardUrl, FINISH_CARD_URL } from '@/lib/urls/buildOwnUrls';
 import Button from '@/materials/basics/Button/Button';
 import StepBar from '@/materials/basics/StepBar/StepBar';
@@ -18,6 +15,10 @@ export type CardStepsLeftProps = {
 
 const TITLE = 'Maak je kaart af';
 
+/**
+ * CardStepsLeft is "Maak je kaart af" on Start, for whoever pressed "Later": how many steps of their card are still to
+ * do, each one a way back into it, and the button that goes on where they were.
+ */
 const CardStepsLeft = ({
 	items,
 	count,

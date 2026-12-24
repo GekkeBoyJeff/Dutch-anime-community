@@ -1,5 +1,3 @@
-// "Wijzigingen": what the open version changes against the page that is live, each block's name a way to it.
-
 import PageDiff from '@/modules/content/components/PageDiff/PageDiff';
 import PageEditorPanel from '@/modules/content/components/PageEditorPanel/PageEditorPanel';
 import type { PageChange } from '@/modules/content/lib/pageChanges';
@@ -7,7 +5,7 @@ import type { PageChange } from '@/modules/content/lib/pageChanges';
 type PageChangesPanelProps = {
 	// "Wijzigingen", or "Wat <naam> veranderde" for the web developer who reviews it.
 	title: string;
-	// The word that came with the version, for the web developer who reviews it. Defaults to none.
+	// The word that came with the version, for the web developer who reviews it.
 	message?: string;
 	// What the open version changes against the live page.
 	changes: PageChange[];
@@ -15,6 +13,9 @@ type PageChangesPanelProps = {
 	onGoTo: (blockId: string) => void;
 };
 
+/**
+ * "Wijzigingen": what the open version changes against the page that is live, each block's name a way to it.
+ */
 const PageChangesPanel = ({
 	title,
 	message,

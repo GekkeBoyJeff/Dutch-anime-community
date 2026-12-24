@@ -1,12 +1,5 @@
 'use client';
 
-// AnimeLibraryPage is the library of Anime Pictionary, at /dashboard/apps/pictionary/bibliotheek/: a full screen of its
-// own (dashboardModules.ts) that the game's bar links to. It lists the anime the stack may deal, with how far their own
-// hints are, in three groups (without hints, half done, in the stack), to search, order and see as posters or as a
-// list; whoever may change "Apps" opens an anime in it on the page of its hints (AnimeHintsPage). The choices stand in
-// the address, so a reload keeps them and the way back from an anime's hints returns to them, and the "Publieksscherm"
-// stays connected meanwhile, showing the wait between rounds.
-
 import { useSearchParams } from 'next/navigation';
 import { useDeferredValue, useMemo, useState } from 'react';
 
@@ -472,6 +465,14 @@ const AnimeLibraryItems = ({
 	);
 };
 
+/**
+ * AnimeLibraryPage is the library of Anime Pictionary, at /dashboard/apps/pictionary/bibliotheek/: a full screen of its
+ * own (dashboardModules.ts) that the game's bar links to. It lists the anime the stack may deal, with how far their own
+ * hints are, in three groups (without hints, half done, in the stack), to search, order and see as posters or as a
+ * list; whoever may change "Apps" opens an anime in it on the page of its hints (AnimeHintsPage). The choices stand in
+ * the address, so a reload keeps them and the way back from an anime's hints returns to them, and the "Publieksscherm"
+ * stays connected meanwhile, showing the wait between rounds.
+ */
 const AnimeLibraryPage = () => {
 	const searchParams = useSearchParams();
 	const { modules } = useDashboard();

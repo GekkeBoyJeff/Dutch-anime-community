@@ -1,12 +1,3 @@
-// The editors drag, add, hide and remove blocks on the left; the middle shows the page on a computer, a tablet or a
-// phone; the right holds the fields of the chosen block, the page itself or its versions. On a phone the blocks are a
-// list and the fields open in a sheet. Every change is saved as a draft (page_versions) while the page on the site
-// stays as it was; the editors send it for approval and can keep editing while it waits. The web developer opens it in
-// the same editor, reads what changed under "Wijzigingen", can still change it, and approves it or sends it back with a
-// word. The editor starts from the page as it loaded, and starts over from it after every step; in between, what the
-// member types is the draft with its undo history. PageEditor ties together the draft, what is chosen, the blocks'
-// commands, the steps and the keys, each a hook of its own.
-
 import { useState } from 'react';
 
 import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -167,6 +158,16 @@ type PageEditorProps = {
 	onReload: () => Promise<{ data?: LoadedPage | null; isSuccess: boolean }>;
 };
 
+/**
+ * The editors drag, add, hide and remove blocks on the left; the middle shows the page on a computer, a tablet or a
+ * phone; the right holds the fields of the chosen block, the page itself or its versions. On a phone the blocks are a
+ * list and the fields open in a sheet. Every change is saved as a draft (`page_versions`) while the page on the site
+ * stays as it was; the editors send it for approval and can keep editing while it waits. The web developer opens it in
+ * the same editor, reads what changed under "Wijzigingen", can still change it, and approves it or sends it back with a
+ * word. The editor starts from the page as it loaded, and starts over from it after every step; in between, what the
+ * member types is the draft with its undo history. PageEditor ties together the draft, what is chosen, the blocks'
+ * commands, the steps and the keys, each a hook of its own.
+ */
 const PageEditor = ({
 	page,
 	onReload,

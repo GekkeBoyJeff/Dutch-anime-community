@@ -1,6 +1,3 @@
-// SurveyQuestionNumber is the number of a question in a survey, in the colour of its kind: butter for a score, sage for
-// an open question and lilac for the other kinds, so the kinds stand apart at a glance.
-
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import { getSurveyKindTone } from '@/modules/surveys/lib/getSurveyKindTone';
 import type { SurveyQuestionKind } from '@/modules/surveys/lib/surveyPages';
@@ -12,6 +9,10 @@ export type SurveyQuestionNumberProps = {
 	kind: SurveyQuestionKind;
 };
 
+/**
+ * SurveyQuestionNumber is the number of a question in a survey, in the colour of its kind: butter for a score, sage for
+ * an open question and lilac for the other kinds, so the kinds stand apart at a glance.
+ */
 const SurveyQuestionNumber = ({
 	value,
 	kind,

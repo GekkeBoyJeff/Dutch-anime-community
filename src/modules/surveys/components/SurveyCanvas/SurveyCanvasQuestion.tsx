@@ -1,6 +1,3 @@
-// A closed question with its follow-up questions hanging under it. With edit access each is a button that opens the
-// question on its card (data-question lets the canvas give it the focus back); otherwise they are only shown.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -122,6 +119,10 @@ type SurveyCanvasQuestionProps = {
 	onOpen: () => void;
 };
 
+/**
+ * A closed question with its follow-up questions hanging under it. With edit access each is a button that opens the
+ * question on its card (data-question lets the canvas give it the focus back); otherwise they are only shown.
+ */
 const SurveyCanvasQuestion = ({
 	question,
 	number,

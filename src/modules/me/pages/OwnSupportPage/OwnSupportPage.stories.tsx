@@ -1,8 +1,3 @@
-// Storybook stories for OwnSupportPage: "Jij › Supporter" of a Kaikei supporter whose name is on the Thank you wall
-// (Default), of a member who gave less than € 5, who has no tier but may put their name on the wall (SmallDonation), of
-// a member who never gave, who sees "Steun DAC" (NoDonation), and the page when loading the card fails (Failed). Mock
-// Service Worker answers every request of the card and the switch for the Thank you wall.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -36,7 +31,6 @@ const meta: Meta<typeof OwnSupportPage> = {
 	title: 'Dashboard/Me/OwnSupportPage',
 	component: OwnSupportPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -55,9 +49,6 @@ const meta: Meta<typeof OwnSupportPage> = {
 			}),
 		],
 		docs: {
-			description: {
-				component: '"Jij › Supporter": your supporter tier, since when you give on Ko-fi and how much in all, or "Steun DAC" without a tier; what each tier gets, side by side from the tablet up and one tier at a time on a phone; the switch for your name on the Thank you wall once you gave; and the button to Ko-fi.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

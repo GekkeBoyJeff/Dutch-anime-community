@@ -1,9 +1,5 @@
 'use client';
 
-// Switch is an on/off setting as a settings row: the label and a line on what it does on the left, the switch on the
-// right, between two hairlines, as in a list of push settings. It has the switch role for screen readers, and the whole
-// row is the label, so a click anywhere on it flips the switch.
-
 // 'use client' makes this component also run in the browser: Base UI's switch and useHaptics use React hooks, which
 // Next.js allows only there.
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
@@ -32,6 +28,11 @@ export type SwitchProps = {
 	className?: string;
 };
 
+/**
+ * Switch is an on/off setting as a settings row: the label and a line on what it does on the left, the switch on the
+ * right, between two hairlines, as in a list of push settings. It has the switch role for screen readers, and the whole
+ * row is the label, so a click anywhere on it flips the switch.
+ */
 const Switch = ({
 	label,
 	description,

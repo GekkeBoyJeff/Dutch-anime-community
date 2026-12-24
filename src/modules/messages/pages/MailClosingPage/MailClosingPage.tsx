@@ -1,12 +1,5 @@
 'use client';
 
-// MailClosingPage is "Berichten › Afsluiting", at /dashboard/berichten/afsluiting/: the closing under every answer from
-// Berichten. "Voor iedereen" is DAC's closing, which only the web developers change; under "Alleen jij" a member
-// chooses DAC's or writes their own. The settings stand in a narrow column without cards; beside them, on a cream
-// panel, the mail as Lisa gets it: the name filled in, and under the closing the picture with DAC's leaves and name on
-// yellow, which is always there and cannot be changed. On a phone it is one flat page: tabs, sections under grey
-// capitals, and at the end only the end of the mail. Leaving the page with changes that are not saved asks first.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -287,7 +280,7 @@ type MailClosingPreviewProps = {
 	// For a web developer and the Oyabun looking at DAC's closing, the members whose name can fill it in ("Bekijk
 	// als"); null for anyone else, who gets no choice.
 	members: PossibleMailboxHolder[] | null;
-	// Which of them fills it in now. Defaults to none.
+	// Which of them fills it in now.
 	member?: PossibleMailboxHolder;
 	// Called with the id of the member chosen.
 	onMemberChange: (memberId: number) => void;
@@ -500,6 +493,14 @@ const MailClosingSettings = ({
 	);
 };
 
+/**
+ * MailClosingPage is "Berichten › Afsluiting", at /dashboard/berichten/afsluiting/: the closing under every answer from
+ * Berichten. "Voor iedereen" is DAC's closing, which only the web developers change; under "Alleen jij" a member
+ * chooses DAC's or writes their own. The settings stand in a narrow column without cards; beside them, on a cream
+ * panel, the mail as Lisa gets it: the name filled in, and under the closing the picture with DAC's leaves and name on
+ * yellow, which is always there and cannot be changed. On a phone it is one flat page: tabs, sections under grey
+ * capitals, and at the end only the end of the mail. Leaving the page with changes that are not saved asks first.
+ */
 const MailClosingPage = () => {
 	const { own } = useDashboard();
 	const isPhone = useMediaQuery(PHONE_QUERY);

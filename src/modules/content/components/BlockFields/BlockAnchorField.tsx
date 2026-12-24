@@ -1,5 +1,3 @@
-// The anchor of a block or a part (see BlockAnchorField): a short name, checked as it is typed, as "Ter goedkeuring" does.
-
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { BlockField } from '@/modules/content/lib/blockEditor';
@@ -16,6 +14,10 @@ type BlockAnchorFieldProps = {
 	onChange: (value: string | undefined) => void;
 };
 
+/**
+ * The anchor of a block or a part (see BlockAnchorField): a short name, checked as it is typed, as "Ter goedkeuring"
+ * does.
+ */
 const BlockAnchorField = ({
 	field,
 	value,

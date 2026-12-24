@@ -5,13 +5,6 @@ import Meta from './Meta';
 const meta: StoryMeta<typeof Meta> = {
 	title: 'Basics/Meta',
 	component: Meta,
-	parameters: {
-		docs: {
-			description: {
-				component: 'The practical facts of an event or post in one row, each with a small icon: the time, the place, the price. A fact can lead elsewhere, such as the convention a con belongs to.',
-			},
-		},
-	},
 };
 
 export default meta;

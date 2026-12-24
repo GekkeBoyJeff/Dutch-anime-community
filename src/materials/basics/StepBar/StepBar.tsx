@@ -1,7 +1,3 @@
-// StepBar is a bar in as many parts as a task has steps, the steps done so far filled: how far you are, at a glance. The
-// words beside it ("Stap 2 van 7", "Nog 2 stappen") say the same, so a screen reader skips the bar. For a task whose
-// steps stand there by name, use Steps; for one without steps, such as an upload, Progress.
-
 import { classNames } from '@/lib/classNames';
 
 export type StepBarProps = {
@@ -11,6 +7,11 @@ export type StepBarProps = {
 	count: number;
 };
 
+/**
+ * StepBar is a bar in as many parts as a task has steps, the steps done so far filled: how far you are, at a glance.
+ * The words beside it ("Stap 2 van 7", "Nog 2 stappen") say the same, so a screen reader skips the bar. For a task
+ * whose steps stand there by name, use Steps; for one without steps, such as an upload, Progress.
+ */
 const StepBar = ({
 	value,
 	count,

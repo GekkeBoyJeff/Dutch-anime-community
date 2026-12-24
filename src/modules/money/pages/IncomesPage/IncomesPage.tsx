@@ -1,8 +1,5 @@
 'use client';
 
-// IncomesPage is "Geld › Inkomsten", at /dashboard/geld/inkomsten/: what came in this year, Ko-fi apart from the rest,
-// then every income in a list. Only "Geld" reads incomes.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -121,8 +118,13 @@ const IncomeTiles = ({
 	</>
 );
 
-// Ko-fi donations come in by themselves with the donor's Ko-fi name; linking that name to a member gives them the
-// supporter rim on their card. The rest (a sponsor, the stand, a contribution) the treasurer adds.
+/**
+ * IncomesPage is "Geld › Inkomsten", at /dashboard/geld/inkomsten/: what came in this year, Ko-fi apart from the rest,
+ * then every income in a list. Only "Geld" reads incomes.
+ *
+ * Ko-fi donations come in by themselves with the donor's Ko-fi name; linking that name to a member gives them the
+ * supporter rim on their card. The rest (a sponsor, the stand, a contribution) the treasurer adds.
+ */
 const IncomesPage = () => {
 	const loadedIncomes = useQuery(incomesQuery());
 	const saveIncome = useSaveIncome();

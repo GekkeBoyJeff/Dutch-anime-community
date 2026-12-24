@@ -1,9 +1,3 @@
-// Storybook stories for DataTable: a list of members with their faces (Default), the pages of the site with an icon,
-// their step as a tag, who changed them last and a ⋯ menu (Pages), the editions of a con sorted by a heading, with
-// their average above them, a chevron at the end of each and pages under them (Editions), and conventions with their
-// short names, what DAC does there as tags, a count over the year it began and a chevron at the end of each row
-// (Conventions).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -12,14 +6,6 @@ import DataTable from './DataTable';
 const meta: Meta<typeof DataTable> = {
 	title: 'Dashboard/DataTable',
 	component: DataTable,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'A list of records as a table: the header, then one row per item whose name links the whole row. Every cell is data of one kind (a name, text with an optional line under it, a tag or a few, or a person), so it looks the same on every page. Below the tablet width the header and the detail columns hide, and the name shows its summary lines. A page may let the headings sort the rows (a chevron marks the column), put a row such as an average above them on the colour of a card, end each row that opens in an icon such as a chevron, and show the rows a page at a time, with which rows show on the left and ‹ and › on the right; it sorts the rows itself.',
-			},
-		},
-	},
 };
 
 export default meta;

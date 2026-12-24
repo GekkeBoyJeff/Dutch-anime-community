@@ -1,11 +1,5 @@
 'use client';
 
-// PhotoMosaic is the "Foto's" block: a set of photos in the colour set the editor picks, plum unless chosen. Five show,
-// one large and four small; with more, the last says how many more there are and opens every photo in the viewer
-// (PhotoViewer), as does the button "Alle 24 foto's". With three there is one large and two beside it. A photo opens
-// large in the viewer straight away. On a phone the photos scroll sideways. A consumer sets the height of a row of
-// photos from the tablet up with --photo-mosaic-row.
-
 // 'use client' makes this component also run in the browser: which photo the viewer shows is React state.
 
 import { useState } from 'react';
@@ -78,6 +72,13 @@ const getPhotoSpan = (isLarge: boolean, isThree: boolean) => {
 	return isThree ? 5 : 3;
 };
 
+/**
+ * PhotoMosaic is the "Foto's" block: a set of photos in the colour set the editor picks, plum unless chosen. Five show,
+ * one large and four small; with more, the last says how many more there are and opens every photo in the viewer
+ * (PhotoViewer), as does the button "Alle 24 foto's". With three there is one large and two beside it. A photo opens
+ * large in the viewer straight away. On a phone the photos scroll sideways. A consumer sets the height of a row of
+ * photos from the tablet up with --photo-mosaic-row.
+ */
 const PhotoMosaic = ({
 	colorset = 'dark',
 	heading,

@@ -1,9 +1,5 @@
 'use client';
 
-// ClaimPage is "Geld › Declaraties" › one claim, at /dashboard/geld/declaraties/declaratie/?id=…: its receipt, its
-// details and its steps, with "Afkeuren", "Goedkeuren" or "Op betaald zetten" depending on where it stands. Without an
-// account number it says to agree on cash.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -154,8 +150,14 @@ const ClaimDetailsCard = ({
 	</Card>
 );
 
-// The site is a static export, so there is one built page for every claim: the claim comes from ?id= and is read in
-// the browser.
+/**
+ * ClaimPage is "Geld › Declaraties" › one claim, at /dashboard/geld/declaraties/declaratie/?id=…: its receipt, its
+ * details and its steps, with "Afkeuren", "Goedkeuren" or "Op betaald zetten" depending on where it stands. Without an
+ * account number it says to agree on cash.
+ *
+ * The site is a static export, so there is one built page for every claim: the claim comes from ?id= and is read in
+ * the browser.
+ */
 const ClaimPage = () => {
 	const searchParams = useSearchParams();
 	const claimId = Number(searchParams.get('id'));

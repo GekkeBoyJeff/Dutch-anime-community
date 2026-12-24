@@ -1,7 +1,3 @@
-// Storybook stories for AuditLogPage: "Beheer › Logboek" with steps of every module, as the audit log answers (Default),
-// an empty log (Empty), and the log when loading fails (Failed). Mock Service Worker answers the steps and the members
-// they name.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -134,7 +130,6 @@ const meta: Meta<typeof AuditLogPage> = {
 	title: 'Dashboard/Access/AuditLogPage',
 	component: AuditLogPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -147,9 +142,6 @@ const meta: Meta<typeof AuditLogPage> = {
 			http.get('*/rest/v1/members', () => HttpResponse.json(PEOPLE)),
 		],
 		docs: {
-			description: {
-				component: '"Beheer › Logboek": every step the audit log holds, from every module, with who did it, when and in which module; filtered by module and searched on the page.',
-			},
 			story: {
 				inline: false,
 				height: '44rem',

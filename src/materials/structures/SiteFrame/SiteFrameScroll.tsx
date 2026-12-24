@@ -1,11 +1,5 @@
 'use client';
 
-// SiteFrameScroll is the part of the site's frame that scrolls: the menu bar, the page's white panel and the footer. The
-// menu bar stays at the top of the screen; it slides away once the visitor has scrolled down further than the bar is
-// tall, and slides back in as soon as they scroll up, wherever they are. A menu that is open or a link the keyboard is
-// on keeps it there. The window itself never scrolls, so Next's own scroll reset on a new page never reaches this part;
-// it goes back to the top here.
-
 // 'use client' makes this a component that also runs in the browser: it follows the address and the scrolling, which
 // only the browser knows.
 
@@ -19,6 +13,13 @@ type SiteFrameScrollProps = {
 	children: ReactNode;
 };
 
+/**
+ * SiteFrameScroll is the part of the site's frame that scrolls: the menu bar, the page's white panel and the footer.
+ * The menu bar stays at the top of the screen; it slides away once the visitor has scrolled down further than the bar
+ * is tall, and slides back in as soon as they scroll up, wherever they are. A menu that is open or a link the keyboard
+ * is on keeps it there. The window itself never scrolls, so Next's own scroll reset on a new page never reaches this
+ * part; it goes back to the top here.
+ */
 const SiteFrameScroll = ({
 	children,
 }: SiteFrameScrollProps) => {

@@ -1,6 +1,3 @@
-// Storybook stories for the WeeklyEventTabs block. Default shows the editor's startProps with example evenings in place
-// of what loadWeeklyEventTabs reads from Supabase.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import WeeklyEventTabs from './WeeklyEventTabs';
@@ -11,11 +8,6 @@ const meta: Meta<typeof WeeklyEventTabs> = {
 	component: WeeklyEventTabs,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'The evenings that happen on Discord every week, which anyone can join without signing up. The days as buttons, with the next evening open under them and Amelia as a print. "Vanavond" shows on an evening that is today.',
-			},
-		},
 	},
 	args: {
 		items: [

@@ -1,7 +1,3 @@
-// SurveyResultPageHead is the head of one page of a sent survey's results: "Pagina 2" in a dark pill and the page's
-// name, the rule that can skip it ("Alleen bij Ja op vraag 1"), and how many people it showed to. The results and the
-// survey's pdf both draw it.
-
 import { formatPeople } from '@/lib/formatPeople';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
@@ -17,6 +13,11 @@ export type SurveyResultPageHeadProps = {
 	pages: StoredSurveyPage[];
 };
 
+/**
+ * SurveyResultPageHead is the head of one page of a sent survey's results: "Pagina 2" in a dark pill and the page's
+ * name, the rule that can skip it ("Alleen bij Ja op vraag 1"), and how many people it showed to. The results and the
+ * survey's pdf both draw it.
+ */
 const SurveyResultPageHead = ({
 	item,
 	pages,

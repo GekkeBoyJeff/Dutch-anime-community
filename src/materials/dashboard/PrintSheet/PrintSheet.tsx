@@ -1,9 +1,5 @@
 'use client';
 
-// PrintSheet is one or more A4 pages printed without a pdf package: the pages are drawn as HTML straight under <body>,
-// the browser's print dialog opens (where "Opslaan als pdf" makes the file), and a print stylesheet hides the rest. On
-// screen the pages are laid out but hidden, so what they hold can measure itself (a survey's pdf splits into sheets).
-
 import type { ReactNode } from 'react';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -19,9 +15,16 @@ export type PrintSheetProps = {
 	className?: string;
 };
 
-// "Geld" prints the claims to pay with their receipts and the year overview with it; "Enquêtes" prints a survey's
-// results. Mount it to print: a frame later, when what it holds has settled, it opens the dialog once its pictures have
-// loaded, so the receipts are on paper too.
+/**
+ * PrintSheet is one or more A4 pages printed without a pdf package: the pages are drawn as HTML straight under
+ * `<body>`, the browser's print dialog opens (where "Opslaan als pdf" makes the file), and a print stylesheet hides the
+ * rest. On screen the pages are laid out but hidden, so what they hold can measure itself (a survey's pdf splits into
+ * sheets).
+ *
+ * "Geld" prints the claims to pay with their receipts and the year overview with it; "Enquêtes" prints a survey's
+ * results. Mount it to print: a frame later, when what it holds has settled, it opens the dialog once its pictures have
+ * loaded, so the receipts are on paper too.
+ */
 const PrintSheet = ({
 	children,
 	onDone,

@@ -1,7 +1,3 @@
-// StatusTable is the "Tabel met status" block: a table of rows with a name, what it is about and whether it is open,
-// such as the teams volunteers can help in on "Help mee". A role is asked for, never earned, and there is not always
-// room, so every row says plainly whether it is open.
-
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -61,10 +57,15 @@ export type StatusTableProps = {
 	level?: 1 | 2;
 	// The words above the columns of the table. Without them the table has no header row.
 	headings?: StatusTableHeadings;
-	// The teams, in the order they are shown. Defaults to none.
+	// The teams, in the order they are shown.
 	items?: StatusTableRow[];
 };
 
+/**
+ * StatusTable is the "Tabel met status" block: a table of rows with a name, what it is about and whether it is open,
+ * such as the teams volunteers can help in on "Help mee". A role is asked for, never earned, and there is not always
+ * room, so every row says plainly whether it is open.
+ */
 const StatusTable = ({
 	colorset = 'white',
 	heading,

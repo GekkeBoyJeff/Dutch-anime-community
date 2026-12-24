@@ -1,12 +1,3 @@
-// MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with
-// its chosen filters and, on the right, the archive with how much is in it (on a phone a choice in the Filter), or in
-// their place what the search narrowed the list to, such as an organisation, with "Mail sturen"; the list; and beside
-// it the open conversation, or a new mail in its place.
-// Where nothing is open and the list is empty, one card over the whole width says so. The search over it stands in the
-// page's header. On a computer the list and the conversation fill the rest of the screen's height, each scrolling on
-// its own. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says
-// which one is open, and the conversation then fills the screen above the tab bar.
-
 import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
@@ -44,7 +35,7 @@ export type InboxSummary = {
 	icon: IconName;
 	title: string;
 	text: string;
-	// The button under it, such as "Mail sturen"; the inbox gives it its look. Defaults to none.
+	// The button under it, such as "Mail sturen"; the inbox gives it its look.
 	action?: ButtonProps;
 };
 
@@ -61,26 +52,26 @@ export type MessageInboxProps = {
 	// The archive at the right of the filter. Defaults to none: no bar above the list at all, as while the search narrowed
 	// the list (summary) or for a member who has no mailbox yet.
 	archive?: InboxArchive;
-	// Warnings above the list, such as a mailbox whose new mail cannot be fetched. Defaults to none.
+	// Warnings above the list, such as a mailbox whose new mail cannot be fetched.
 	alerts?: AlertProps[];
 	// What the search narrowed the list to, as a card above it. Defaults to none: the list is the inbox or the archive.
 	summary?: InboxSummary;
-	// The line above the list that says what it holds ("6 mails, ook uit Archief"). Defaults to none.
+	// The line above the list that says what it holds ("6 mails, ook uit Archief").
 	caption?: string;
 	// What stands where no message is: in the list's place beside the open conversation, or, with nothing open, as one
 	// card over the whole width.
 	empty: EmptyStateProps;
 	// The conversations that the archive's choice, the search and the filter leave, newest first.
 	items: MessageRow[];
-	// The conversation open beside the list, whose row the list marks on a computer. Defaults to none.
+	// The conversation open beside the list, whose row the list marks on a computer.
 	openId?: number;
 	// Whether a conversation in the address (?id=) or a new mail is open: a phone and a tablet then show only that one.
 	hasOpen: boolean;
 	// The page of the inbox, where a conversation opens with ?id=.
 	pageUrl: string;
-	// The conversation open beside the list, with its way back to the list on a phone and a tablet. Defaults to none.
+	// The conversation open beside the list, with its way back to the list on a phone and a tablet.
 	conversation?: MessageConversationProps;
-	// A new mail being written, in the place of the open conversation while it is open. Defaults to none.
+	// A new mail being written, in the place of the open conversation while it is open.
 	newMail?: InboxNewMail;
 };
 
@@ -174,6 +165,16 @@ const InboxBar = ({
 	);
 };
 
+/**
+ * MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with
+ * its chosen filters and, on the right, the archive with how much is in it (on a phone a choice in the Filter), or in
+ * their place what the search narrowed the list to, such as an organisation, with "Mail sturen"; the list; and beside
+ * it the open conversation, or a new mail in its place.
+ * Where nothing is open and the list is empty, one card over the whole width says so. The search over it stands in the
+ * page's header. On a computer the list and the conversation fill the rest of the screen's height, each scrolling on
+ * its own. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says
+ * which one is open, and the conversation then fills the screen above the tab bar.
+ */
 const MessageInbox = ({
 	filter,
 	archive,

@@ -1,12 +1,5 @@
 'use client';
 
-// OwnDetailsPage is "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your
-// card, your favourite anime, the photo on your card, whether the site shows you at the events you go to, and in the
-// team a few words for the back of your card on Het team), downloading everything DAC keeps about you, and deleting
-// your account. "Opslaan" is in the header once your details have loaded, which below the desktop width makes it the
-// button in the tab bar; Enter in a field saves too. The database decides what may change: a column grant lets a member
-// update only these fields of their own members row (RLS), never their rank or Discord ID.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -34,7 +27,7 @@ type OwnDetailsFormProps = {
 	profile: OwnProfile;
 	// The member's name on Discord, in the empty "Weergavenaam".
 	discordName: string;
-	// The member's Discord photo, which they may pick for their card. Defaults to none.
+	// The member's Discord photo, which they may pick for their card.
 	discordPhotoUrl?: string;
 	// Shows "Over jou", for someone in the team.
 	isInTeam: boolean;
@@ -94,6 +87,14 @@ const OwnDetailsForm = ({
 	);
 };
 
+/**
+ * OwnDetailsPage is "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your
+ * card, your favourite anime, the photo on your card, whether the site shows you at the events you go to, and in the
+ * team a few words for the back of your card on Het team), downloading everything DAC keeps about you, and deleting
+ * your account. "Opslaan" is in the header once your details have loaded, which below the desktop width makes it the
+ * button in the tab bar; Enter in a field saves too. The database decides what may change: a column grant lets a member
+ * update only these fields of their own members row (RLS), never their rank or Discord ID.
+ */
 const OwnDetailsPage = () => {
 	const { own } = useDashboard();
 	const details = useQuery(ownDetailsQuery(own.id));

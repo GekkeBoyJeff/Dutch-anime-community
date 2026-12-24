@@ -1,7 +1,3 @@
-// Storybook stories for EventMoneyPage: the costs of the con, with the stand rent, a paid claim and a claim still on its
-// way (Default), the meetup without any cost (Empty), an event that does not exist (Missing), and the page when loading
-// fails (Failed). Mock Service Worker answers the events, the event's costs and claims, and who claimed.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -19,7 +15,6 @@ const meta: Meta<typeof EventMoneyPage> = {
 	parameters: {
 		// Known: a heading level is skipped (heading-order).
 		a11y: { test: 'todo' },
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -35,9 +30,6 @@ const meta: Meta<typeof EventMoneyPage> = {
 			http.post('*/rest/v1/rpc/money_people', () => HttpResponse.json(MONEY_PEOPLE)),
 		],
 		docs: {
-			description: {
-				component: 'One event in "Geld › Kosten", opened from its bar: every cost booked on it, with the total. A claim for the event shows from the moment it is submitted, but counts in "Samen" only once it is paid.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

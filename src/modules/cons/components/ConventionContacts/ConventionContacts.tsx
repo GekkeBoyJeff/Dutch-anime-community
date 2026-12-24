@@ -1,8 +1,3 @@
-// ConventionContacts is the tab "Contacten" of a convention: for whoever may change Cons the people at the con with
-// their role, how to reach them and a note, then who at DAC keeps the contact and the members with what they do for this
-// con side by side, and what was agreed with the con. With edit access to Cons they are added, changed and removed here,
-// and what was agreed is written down here.
-
 import { useState } from 'react';
 
 import type { Person } from '@/data/loadPeople';
@@ -467,6 +462,12 @@ const ConventionMembersBand = ({
 	);
 };
 
+/**
+ * ConventionContacts is the tab "Contacten" of a convention: for whoever may change Cons the people at the con with
+ * their role, how to reach them and a note, then who at DAC keeps the contact and the members with what they do for
+ * this con side by side, and what was agreed with the con. With edit access to Cons they are added, changed and removed
+ * here, and what was agreed is written down here.
+ */
 const ConventionContacts = ({ convention }: ConventionContactsProps) => {
 	const { modules } = useDashboard();
 	const canEdit = hasEditAccess(modules, 'cons');

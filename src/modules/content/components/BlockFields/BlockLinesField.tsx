@@ -1,7 +1,3 @@
-// A few short lines, each typed (what you get with an amount, what a person is responsible for): added, removed and
-// dragged into an order by their handle. Each line is a basic Field with a TextInput, which says at once when it is too
-// long or left empty.
-
 import { moveItem, useDragOrder } from '@/hooks/useDragOrder';
 import { capitalize } from '@/lib/capitalize';
 import { classNames } from '@/lib/classNames';
@@ -24,7 +20,7 @@ type BlockLinesFieldProps = {
 	value: unknown;
 	// Whether the lines are locked, for someone who may only read.
 	disabled: boolean;
-	// The field being asked for, to mark its line (see BlockFieldFocusRequest). Defaults to none.
+	// The field being asked for, to mark its line (see BlockFieldFocusRequest).
 	focusRequest?: BlockFieldFocusRequest;
 	// The name above the lines is only read out, not shown, because the head of their group already says it ("Feiten"
 	// under "Feiten"). Defaults to false.
@@ -46,6 +42,11 @@ const findLineProblem = (line: string, max: number | undefined): string | undefi
 	return undefined;
 };
 
+/**
+ * A few short lines, each typed (what you get with an amount, what a person is responsible for): added, removed and
+ * dragged into an order by their handle. Each line is a basic Field with a TextInput, which says at once when it is too
+ * long or left empty.
+ */
 const BlockLinesField = ({
 	field,
 	fullPath,

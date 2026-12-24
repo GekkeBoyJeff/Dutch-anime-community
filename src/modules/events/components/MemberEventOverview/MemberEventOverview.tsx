@@ -1,6 +1,3 @@
-// MemberEventOverview is a member's "Overzicht" of an event: the photo and what it is on the left, the sign-up card,
-// who comes and "Goed om te weten" on the right, and the programme under it.
-
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Media from '@/materials/basics/Media/Media';
@@ -99,12 +96,17 @@ const WhoComesCard = ({
 export type MemberEventOverviewProps = {
 	// The event with its programme, its list, the names and the address.
 	details: EventDetails;
-	// The sign-up sheet that is open. Defaults to none.
+	// The sign-up sheet that is open.
 	signUpSheet?: SignUpSheet;
 	// Called with the sign-up sheet to open, or undefined to close it.
 	onSignUpSheetChange: (sheet?: SignUpSheet) => void;
 };
 
+/**
+ * MemberEventOverview is a member's "Overzicht" of an event: the photo and what it is on the left, the sign-up card,
+ * who comes and "Goed om te weten" on the right, and the programme under it. With edit access the event's page shows
+ * the team's own overview instead (EventTeamOverview, or ConOverview for a con).
+ */
 const MemberEventOverview = ({
 	details,
 	signUpSheet,

@@ -1,12 +1,5 @@
 'use client';
 
-// AnimeHintsPage is where someone at the stand writes the hints of one anime of Anime Pictionary, at
-// /dashboard/apps/pictionary/bibliotheek/anime/?id=<MAL id>: a full screen of its own (dashboardModules.ts) that the
-// library opens. Beside the anime's cover, its place on AniList, its facts and how many hints it still needs before the
-// stack deals it, it holds the hints as rows to fill in and order (HintFields), and under them how the drawer sees them
-// in a round. "Opslaan" saves them and goes back to the library as it was, whose choices ride along in this page's
-// address. Only whoever may change "Apps" writes hints.
-
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
@@ -234,6 +227,14 @@ const AnimeHintsPreview = ({ items }: AnimeHintsPreviewProps) => {
 	);
 };
 
+/**
+ * AnimeHintsPage is where someone at the stand writes the hints of one anime of Anime Pictionary, at
+ * /dashboard/apps/pictionary/bibliotheek/anime/?id=`<MAL id>`: a full screen of its own (dashboardModules.ts) that the
+ * library opens. Beside the anime's cover, its place on AniList, its facts and how many hints it still needs before the
+ * stack deals it, it holds the hints as rows to fill in and order (HintFields), and under them how the drawer sees them
+ * in a round. "Opslaan" saves them and goes back to the library as it was, whose choices ride along in this page's
+ * address. Only whoever may change "Apps" writes hints.
+ */
 const AnimeHintsPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();

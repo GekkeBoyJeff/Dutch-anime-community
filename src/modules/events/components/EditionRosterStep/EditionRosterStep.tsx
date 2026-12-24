@@ -1,6 +1,3 @@
-// EditionRosterStep is the step "Rooster" of a con: who puts the staff in it, until when, how long a block is and how many
-// stand in one, taken over from last time.
-
 import { useState } from 'react';
 
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
@@ -138,6 +135,10 @@ const DeadlineField = ({
 	);
 };
 
+/**
+ * EditionRosterStep is the step "Rooster" of a con: who puts the staff in it, until when, how long a block is and how
+ * many stand in one, taken over from last time.
+ */
 const EditionRosterStep = ({
 	form,
 	onFormChange,

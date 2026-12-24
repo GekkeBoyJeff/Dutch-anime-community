@@ -1,5 +1,3 @@
-// Storybook stories for Stack: three cards one under the other, with the gap of the grid between them (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Card from '@/materials/components/Card/Card';
@@ -9,14 +7,6 @@ import Stack from './Stack';
 const meta: Meta<typeof Stack> = {
 	title: 'Basics/Stack',
 	component: Stack,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'A column of components, one under the other, with the gap of the grid between them.',
-			},
-		},
-	},
 };
 
 export default meta;

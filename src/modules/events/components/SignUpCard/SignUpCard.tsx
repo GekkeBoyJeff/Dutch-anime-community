@@ -1,6 +1,3 @@
-// SignUpCard is the card on an event's page where a member signs up, sees that they are on the list or the waiting list,
-// adds the event to their calendar and cancels. Each step asks in a dialog, which on a phone is a sheet that slides up.
-
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -119,7 +116,7 @@ type SignUpSheetsProps = {
 	address?: string;
 	// The programme, for the notes in the calendar.
 	programme: Tables<'programme_items'>[];
-	// The sheet that is open. Defaults to none.
+	// The sheet that is open.
 	sheet?: SignUpSheet;
 	// The hours left to take an offered spot.
 	offerHoursLeft: number;
@@ -247,12 +244,18 @@ const SignUpSheets = ({
 	);
 };
 
-// Signing up asks no questions, only shows the contribution as a reminder and links to the terms for events; when it is
-// full, it offers the waiting list.
-// A free spot is offered to the first who waits, who has 24 hours to take it (take_offered_spot) or let it go; until
-// then it counts as taken. When the team chose no waiting list, a full event just says so. Below the desktop width the
-// button to sign up, take the spot or cancel is the page's button in the tab bar instead, so the card leaves it out
-// there, and is not shown at all when that button is all it has.
+/**
+ * SignUpCard is the card on an event's page where a member signs up, sees that they are on the list or the waiting
+ * list, adds the event to their calendar and cancels. Each step asks in a dialog, which on a phone is a sheet that
+ * slides up.
+ *
+ * Signing up asks no questions, only shows the contribution as a reminder and links to the terms for events; when it is
+ * full, it offers the waiting list.
+ * A free spot is offered to the first who waits, who has 24 hours to take it (`take_offered_spot`) or let it go; until
+ * then it counts as taken. When the team chose no waiting list, a full event just says so. Below the desktop width the
+ * button to sign up, take the spot or cancel is the page's button in the tab bar instead, so the card leaves it out
+ * there, and is not shown at all when that button is all it has.
+ */
 const SignUpCard = ({
 	loadedEvent,
 	address,

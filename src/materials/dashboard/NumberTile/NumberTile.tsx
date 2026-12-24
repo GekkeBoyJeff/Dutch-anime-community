@@ -1,8 +1,3 @@
-// NumberTile is one number that answers part of a page's question: at the top of an overview page ("Start", "Geld ›
-// Kosten") with a label above it, and a change in a pill or one line of context; without a label it is the small white
-// tile of a con day, where the context says what the number counts. Three or four stand in a row; alone in a Column, a
-// tile fills the column's height, so tiles side by side end level.
-
 import { classNames } from '@/lib/classNames';
 import CountUp from '@/materials/basics/CountUp/CountUp';
 import type { CountUpProps } from '@/materials/basics/CountUp/CountUp';
@@ -28,17 +23,24 @@ export type NumberTileProps = {
 	value: number | string;
 	// Writes the number, such as formatEuros for cents (see CountUp). Defaults to a plain count.
 	format?: CountUpProps['format'];
-	// How the number changed, in a pill beside it. Defaults to none.
+	// How the number changed, in a pill beside it.
 	change?: NumberTileChange;
 	// One line under the number that says more ("Samen € 97,75"), or without a label what it counts ("kaarten
-	// gescand"). Defaults to none.
+	// gescand").
 	context?: string;
-	// A bar under the context for how far along it is, such as the day of a con. Defaults to none.
+	// A bar under the context for how far along it is, such as the day of a con.
 	progress?: ProgressProps;
 };
 
-// There is no sparkline on purpose: a line without axes answers nothing. A value too long for the tile is cut off with
-// "…".
+/**
+ * NumberTile is one number that answers part of a page's question: at the top of an overview page ("Start", "Geld ›
+ * Kosten") with a label above it, and a change in a pill or one line of context; without a label it is the small white
+ * tile of a con day, where the context says what the number counts. Three or four stand in a row; alone in a Column, a
+ * tile fills the column's height, so tiles side by side end level.
+ *
+ * There is no sparkline on purpose: a line without axes answers nothing. A value too long for the tile is cut off with
+ * "…".
+ */
 const NumberTile = ({
 	label,
 	value,

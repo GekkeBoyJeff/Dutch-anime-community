@@ -1,6 +1,3 @@
-// Storybook stories for PlannedEvents: "Op de planning" with the member's two own events first, then the others by date
-// (Default), and the card in its place when nothing is planned (NothingPlanned).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import PlannedEvents from './PlannedEvents';
@@ -8,14 +5,6 @@ import PlannedEvents from './PlannedEvents';
 const meta: Meta<typeof PlannedEvents> = {
 	title: 'Dashboard/Start/PlannedEvents',
 	component: PlannedEvents,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: '"Op de planning" on a member\'s Start: the coming events as cards in a row you swipe or step through, the member\'s own first, with "Alles" to every event. With nothing planned one card says a notification follows and leads to the events the member went to.',
-			},
-		},
-	},
 	args: {
 		items: [
 			{

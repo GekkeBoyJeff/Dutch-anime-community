@@ -1,7 +1,3 @@
-// Storybook stories for PhotoViewer: every photo in the grid (Default), one photo large with the arrows beside it
-// (OnePhoto), and one photo on a phone, in the panel from the bottom with the title and "Veeg voor de volgende"
-// (OnePhotoPhone).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -13,9 +9,6 @@ const meta: Meta<typeof PhotoViewer> = {
 	parameters: {
 		layout: 'fullscreen',
 		docs: {
-			description: {
-				component: 'A white panel over the darkened page with a set of photos: all of them in a grid, or one large and whole, with "Alle foto’s", "3 van 24", Delen, the cross and an arrow on each side. The arrow keys and a swipe go through them; Escape or the cross closes it. On a phone the panel comes up from the bottom. The photo block (PhotoMosaic) opens it.',
-			},
 			// An open viewer covers the page, so each story gets its own frame on the docs page.
 			story: {
 				inline: false,

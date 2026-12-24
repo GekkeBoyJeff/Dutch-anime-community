@@ -1,7 +1,3 @@
-// DeleteAccount is "Account verwijderen", at the foot of "Jij › Gegevens" only: the row that opens the dialog, and the
-// dialog that says what goes and what stays before you type VERWIJDEREN, then deletes the account
-// (useDeleteAccount) and leads to /account-verwijderd/.
-
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
@@ -58,6 +54,11 @@ const DeleteAccountList = ({
 	</>
 );
 
+/**
+ * DeleteAccount is "Account verwijderen", at the foot of "Jij › Gegevens" only: the row that opens the dialog, and the
+ * dialog that says what goes and what stays before you type VERWIJDEREN, then deletes the account
+ * (useDeleteAccount) and leads to /account-verwijderd/.
+ */
 const DeleteAccount = () => {
 	const router = useRouter();
 	const deleteAccount = useDeleteAccount();

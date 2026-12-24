@@ -1,20 +1,3 @@
-// Card is one part of a page: a head with its title, a short grey note, and a link or one button beside it, and under
-// it what the page puts in, on a surface of its own or, plain, without one. Alone in a Column, or alone in a Stack that
-// stands alone in one, it fills the column's height, so cards side by side end level.
-// A consumer can set --card-padding on the card for other space inside it, --card-content-gap for other space between
-// the things it holds, --card-content-flex (1) to let what it holds fill the card's height, so a line can stand at its
-// bottom, --card-head-display (none) to hide the head at a width where the page does not want it,
-// --card-head-padding for space around the head alone (a card whose content runs to its edges), --card-background
-// for another surface of the standard card, such as the colorset's card colour (white) where it stands on the page
-// colour, --card-fill for another fill of the filled card, such as the light red of a part that misses something,
-// and --card-line for the colour of the thin line around it (transparent for none, at a width where the card
-// has no surface); otherwise the design system's card padding, Card's own gap, the colorset's background and its border
-// colour apply, what it holds takes only its own height, and the head shows, with no space of its own around it. In
-// the inset card the surface is the positioning context of what it holds, so a link stretched over it covers the
-// surface, not the head. Inside an element marked data-cards="flat" (the dashboard's white panel) nothing gets a line
-// around it: the standard and the outline card draw no surface at all, so their head and what they hold line up with
-// the rest of the panel, and the inset card keeps its fill without the line.
-
 import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -37,17 +20,17 @@ export type CardProps = {
 	// 'plain' has no surface at all, for a page that is drawn without cards: a small heading, in grey capitals on a
 	// phone, over what it holds.
 	variant?: CardVariant;
-	// The title in the head, an h2. Defaults to none.
+	// The title in the head, an h2.
 	title?: string;
-	// A short grey note on the right of the head, beside the title ("In een ronde", "34 rondes"). Defaults to none.
+	// A short grey note on the right of the head, beside the title ("In een ronde", "34 rondes").
 	note?: string;
 	// A text link with an arrow on the right of the head, to where the card's subject continues ("Agenda"). A card has
-	// a link or an action, not both. Defaults to none.
+	// a link or an action, not both.
 	link?: SectionHeadLink;
 	// One button on the right of the head ("Exporteren"). Card draws it as an outline button: small with a word, round
 	// with only an icon, which then needs an ariaLabel; the filled and the plain card as a text button, the plain one as a
 	// strong one when the action asks for 'text-strong' (adding one more, "Contact toevoegen"). A card has a link or an
-	// action, not both. Defaults to none.
+	// action, not both.
 	action?: ButtonProps;
 	// The name a screen reader reads for the card. Defaults to its title; a card whose heading sits in what it holds
 	// passes that heading's text.
@@ -86,6 +69,24 @@ const getHeadSize = (variant: CardVariant | undefined): TitleProps['size'] => {
 	return 'card';
 };
 
+/**
+ * Card is one part of a page: a head with its title, a short grey note, and a link or one button beside it, and under
+ * it what the page puts in, on a surface of its own or, plain, without one. Alone in a Column, or alone in a Stack that
+ * stands alone in one, it fills the column's height, so cards side by side end level.
+ * A consumer can set --card-padding on the card for other space inside it, --card-content-gap for other space between
+ * the things it holds, --card-content-flex (1) to let what it holds fill the card's height, so a line can stand at its
+ * bottom, --card-head-display (none) to hide the head at a width where the page does not want it,
+ * --card-head-padding for space around the head alone (a card whose content runs to its edges), --card-background
+ * for another surface of the standard card, such as the colorset's card colour (white) where it stands on the page
+ * colour, --card-fill for another fill of the filled card, such as the light red of a part that misses something,
+ * and --card-line for the colour of the thin line around it (transparent for none, at a width where the card
+ * has no surface); otherwise the design system's card padding, Card's own gap, the colorset's background and its border
+ * colour apply, what it holds takes only its own height, and the head shows, with no space of its own around it. In
+ * the inset card the surface is the positioning context of what it holds, so a link stretched over it covers the
+ * surface, not the head. Inside an element marked data-cards="flat" (the dashboard's white panel) nothing gets a line
+ * around it: the standard and the outline card draw no surface at all, so their head and what they hold line up with
+ * the rest of the panel, and the inset card keeps its fill without the line.
+ */
 const Card = ({
 	variant,
 	title,

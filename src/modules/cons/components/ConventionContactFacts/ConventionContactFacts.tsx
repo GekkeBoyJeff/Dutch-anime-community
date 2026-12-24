@@ -1,7 +1,3 @@
-// ConventionContactFacts is everything that is known about one person at a con, each with its label above it, with a
-// button that copies their number and one that copies their address, and who added them when: in the dialog over the
-// convention's page (ConventionContactSheet), and on a phone in a card on the page itself.
-
 import { formatShortDay } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/getFirstName';
 import { notify } from '@/lib/notify';
@@ -73,6 +69,11 @@ const buildContactFacts = (contact: ConventionContact): Fact[] => {
 	return facts.filter((fact): fact is Fact => fact.value !== undefined);
 };
 
+/**
+ * ConventionContactFacts is everything that is known about one person at a con, each with its label above it, with a
+ * button that copies their number and one that copies their address, and who added them when: in the dialog over the
+ * convention's page (ConventionContactSheet), and on a phone in a card on the page itself.
+ */
 const ConventionContactFacts = ({ contact }: ConventionContactFactsProps) => (
 	<FactList
 		variant="stacked"

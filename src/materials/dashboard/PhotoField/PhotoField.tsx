@@ -1,7 +1,3 @@
-// PhotoField is one photo in a form: the photo with its name, a button to take another and one to take it out, or while
-// there is none an empty frame with a button to choose one. Where the photo comes from (the device, the library) is up to
-// the field that fills it (EventPhotoField, BlockImageField).
-
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -13,7 +9,7 @@ export type PhotoFieldProps = {
 	media?: MediaProps;
 	// Its file name, or what stands there without one ("Nog geen foto").
 	name: string;
-	// A line under the name, such as where it shows. Defaults to none.
+	// A line under the name, such as where it shows.
 	text?: string;
 	// Hides the buttons, for someone who may only read. Defaults to false.
 	disabled?: boolean;
@@ -23,6 +19,11 @@ export type PhotoFieldProps = {
 	onRemove: () => void;
 };
 
+/**
+ * PhotoField is one photo in a form: the photo with its name, a button to take another and one to take it out, or while
+ * there is none an empty frame with a button to choose one. Where the photo comes from (the device, the library) is up
+ * to the field that fills it (EventPhotoField, BlockImageField).
+ */
 const PhotoField = ({
 	media,
 	name,

@@ -1,8 +1,3 @@
-// AnimeResults is what a search for an anime found, best first, as a card with a grid of covers that each say how many
-// hints the anime has: only one with all three can be drawn. While the first search runs it holds empty covers; when the
-// anime someone means is of another kind ("Your Name. is een film"), it says so with a button to look there; and when
-// nothing is found it offers to search in every kind, to go back to the stack, or to draw an idea of one's own.
-
 import { formatCount } from '@/lib/formatCount';
 import Button from '@/materials/basics/Button/Button';
 import IconMark from '@/materials/basics/IconMark/IconMark';
@@ -111,6 +106,12 @@ const AnimeResultsHead = ({ text, onClear }: AnimeResultsHeadProps) => (
 	</div>
 );
 
+/**
+ * AnimeResults is what a search for an anime found, best first, as a card with a grid of covers that each say how many
+ * hints the anime has: only one with all three can be drawn. While the first search runs it holds empty covers; when
+ * the anime someone means is of another kind ("Your Name. is een film"), it says so with a button to look there; and
+ * when nothing is found it offers to search in every kind, to go back to the stack, or to draw an idea of one's own.
+ */
 const AnimeResults = ({
 	text,
 	items,

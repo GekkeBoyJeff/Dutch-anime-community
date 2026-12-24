@@ -1,5 +1,3 @@
-// The rows under the blocks that open the page itself, its versions or its changes.
-
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import type { PageEditorPanelKey } from '@/modules/content/hooks/usePageEditorChoice';
@@ -50,6 +48,9 @@ type PageEditorMoreRowsProps = {
 	onOpen: (panel: PageEditorPanelKey) => void;
 };
 
+/**
+ * The rows under the blocks that open the page itself, its versions or its changes.
+ */
 const PageEditorMoreRows = ({
 	items,
 	onOpen,

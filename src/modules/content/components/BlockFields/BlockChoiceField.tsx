@@ -1,7 +1,3 @@
-// A choice out of a few: the dashboard's SegmentedControl, in which every option is a wide button to press, going on to
-// a second line where the panel is too narrow; with isDropdown a Select under the field's name instead. Not set means
-// its default; an option without a value ("Geen") takes the prop away.
-
 import Field from '@/materials/forms/Field/Field';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
@@ -19,6 +15,11 @@ type BlockChoiceFieldProps = {
 	onChange: (value: string | undefined) => void;
 };
 
+/**
+ * A choice out of a few: the dashboard's SegmentedControl, in which every option is a wide button to press, going on to
+ * a second line where the panel is too narrow; with isDropdown a Select under the field's name instead. Not set means
+ * its default; an option without a value ("Geen") takes the prop away.
+ */
 const BlockChoiceField = ({
 	field,
 	value,

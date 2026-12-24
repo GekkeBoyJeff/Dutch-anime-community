@@ -1,7 +1,3 @@
-// EditionCheckStep is the step "Controleren" of a con, and what a published con opens on to be changed: every part with
-// "Aanpassen", marked when it still misses something, and beside it how the con stands in the agenda. The texts and the
-// place have no step of their own, so they open in a dialog here.
-
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -190,6 +186,11 @@ export type EditionCheckStepProps = {
 	buildStepUrl: (step: NewEditionStep) => string;
 };
 
+/**
+ * EditionCheckStep is the step "Controleren" of a con, and what a published con opens on to be changed: every part with
+ * "Aanpassen", marked when it still misses something, and beside it how the con stands in the agenda. The texts and the
+ * place have no step of their own, so they open in a dialog here.
+ */
 const EditionCheckStep = ({
 	form,
 	onFormChange,

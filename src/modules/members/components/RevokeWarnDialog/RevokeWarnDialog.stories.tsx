@@ -1,6 +1,3 @@
-// Storybook stories for RevokeWarnDialog: revoking a yellow warn that still counts, from the history of a dossier
-// (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,11 +7,7 @@ const meta: Meta<typeof RevokeWarnDialog> = {
 	title: 'Dashboard/Members/RevokeWarnDialog',
 	component: RevokeWarnDialog,
 	parameters: {
-		layout: 'padded',
 		docs: {
-			description: {
-				component: 'Warn intrekken, from the history of a dossier: for a warn that was wrong. "Intrekken" stays off until there is a reason.',
-			},
 			story: {
 				inline: false,
 				height: '30rem',

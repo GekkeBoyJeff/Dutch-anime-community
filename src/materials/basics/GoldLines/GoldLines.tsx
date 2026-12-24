@@ -1,10 +1,3 @@
-// GoldLines is the drawing of thin gold lines behind a member card or a photo: rays from the middle, rings around it,
-// every second one dotted, and a few small stars. Behind a member card it is large and moves softly all the time; on the
-// stage where someone makes or gets their card its stars stand close to the card, in four colours; on the splash screen
-// it starts closer to the middle, around Amelia; behind a print it is small and stands still. It stands in the middle of the nearest positioned element, behind what
-// that holds, so that element, or one around it, needs `isolation: isolate`. A screen reader skips it. Whoever places it
-// can let the stars come in with --gold-lines-stars-animation (an animation; not set, they are there at once).
-
 import { classNames } from '@/lib/classNames';
 
 // What the lines stand behind: a member card among other things, a member card on its own stage, Amelia on the splash
@@ -204,6 +197,15 @@ export const GOLD_LINE_DRAWINGS: Record<GoldLinesVariant, LineDrawing> = {
 	},
 };
 
+/**
+ * GoldLines is the drawing of thin gold lines behind a member card or a photo: rays from the middle, rings around it,
+ * every second one dotted, and a few small stars. Behind a member card it is large and moves softly all the time; on
+ * the stage where someone makes or gets their card its stars stand close to the card, in four colours; on the splash
+ * screen it starts closer to the middle, around Amelia; behind a print it is small and stands still. It stands in the
+ * middle of the nearest positioned element, behind what that holds, so that element, or one around it, needs
+ * `isolation: isolate`. A screen reader skips it. Whoever places it can let the stars come in with
+ * --gold-lines-stars-animation (an animation; not set, they are there at once).
+ */
 const GoldLines = ({ variant = 'card' }: GoldLinesProps) => {
 	const { width, height, raysPath, rings, stars } = GOLD_LINE_DRAWINGS[variant];
 

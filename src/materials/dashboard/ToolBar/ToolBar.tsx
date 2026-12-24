@@ -1,10 +1,5 @@
 'use client';
 
-// ToolBar is the bar on top of a screen that covers the whole dashboard (Anime Pictionary, a camera such as "Kaart
-// scannen"): a round button that leaves it, DAC's logo with the screen's name or the clock of what runs on it, a pill
-// about its state and its own buttons, so every such screen's bar looks the same. Every control in it is as high as a
-// finger's tap.
-
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
@@ -27,7 +22,7 @@ export type ToolBarClock = {
 	// How the clock looks: 'waiting' in grey before the time starts, 'running' while it runs, and 'ending' in red in the
 	// last seconds. Defaults to 'running'.
 	tone?: 'waiting' | 'running' | 'ending';
-	// A button beside the clock that changes it ("+ 30 sec"), with its words on every width. Defaults to none.
+	// A button beside the clock that changes it ("+ 30 sec"), with its words on every width.
 	action?: ButtonProps;
 };
 
@@ -39,10 +34,10 @@ export type ToolBarProps = {
 	// The screen's name, beside DAC's logo ("Anime Pictionary"). Defaults to none: a screen in the middle of a task shows
 	// only its controls.
 	title?: string;
-	// The clock of what runs on the screen, after the round button at the start. Defaults to none.
+	// The clock of what runs on the screen, after the round button at the start.
 	clock?: ToolBarClock;
 	// A pill about the screen's state ("Publieksscherm verbonden"): on a row under the bar below the computer width,
-	// before the buttons at the end from there. Defaults to none.
+	// before the buttons at the end from there.
 	tag?: TagProps;
 	// What tapping the pill does, which makes it a button: the click, and its name for a screen reader, which says the
 	// state and what a tap does ("Publieksscherm verbonden, openen"). Defaults to none: the pill is only a label.
@@ -52,10 +47,10 @@ export type ToolBarProps = {
 	};
 	// The screen's own round buttons at the end, each with its icon and its name for a screen reader; their look is
 	// always the bar's, and each of the bar's own round buttons fades and grows in when it is drawn. One with words of its
-	// own (`value`) shows them from the computer width up ("Bibliotheek"). Defaults to none.
+	// own (`value`) shows them from the computer width up ("Bibliotheek").
 	actions?: ButtonProps[];
 	// The actions under ⋯ at the very end, for what a screen in the middle of a task keeps out of the way
-	// ("Instellingen"). Defaults to none.
+	// ("Instellingen").
 	menuItems?: MenuItem[];
 	// The address of DAC's logo. Defaults to the dark cut-out, for a light screen; a dark screen passes the light one
 	// ('/media/dac-logo-cutout-white.svg').
@@ -99,7 +94,14 @@ const ToolBarClockRing = ({ left }: ToolBarClockRingProps) => (
 	</svg>
 );
 
-// Every button is the design system's control: white on a light screen, see-through on a dark one.
+/**
+ * ToolBar is the bar on top of a screen that covers the whole dashboard (Anime Pictionary, a camera such as "Kaart
+ * scannen"): a round button that leaves it, DAC's logo with the screen's name or the clock of what runs on it, a pill
+ * about its state and its own buttons, so every such screen's bar looks the same. Every control in it is as high as a
+ * finger's tap.
+ *
+ * Every button is the design system's control: white on a light screen, see-through on a dark one.
+ */
 const ToolBar = ({
 	action,
 	title,

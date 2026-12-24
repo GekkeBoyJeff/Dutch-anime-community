@@ -1,6 +1,3 @@
-// FieldWithButton is a one-line field with its one button inside it, at the end, such as a line of what was agreed and
-// "Opslaan". The page keeps what is typed and saves it when the button is pressed.
-
 import type { ReactNode } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
@@ -14,6 +11,10 @@ export type FieldWithButtonProps = {
 	action: ButtonProps;
 };
 
+/**
+ * FieldWithButton is a one-line field with its one button inside it, at the end, such as a line of what was agreed and
+ * "Opslaan". The page keeps what is typed and saves it when the button is pressed.
+ */
 const FieldWithButton = ({
 	children,
 	action,

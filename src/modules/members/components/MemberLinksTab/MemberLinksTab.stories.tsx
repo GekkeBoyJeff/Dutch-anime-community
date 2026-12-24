@@ -1,6 +1,3 @@
-// Storybook stories for MemberLinksTab: the tab "Koppelingen" of a member linked to two others, one of whom left the
-// server, as someone who may edit Leden sees it, with "Koppeling toevoegen" and the ⋯ menu (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,13 +7,7 @@ const meta: Meta<typeof MemberLinksTab> = {
 	title: 'Dashboard/Members/MemberLinksTab',
 	component: MemberLinksTab,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
-		docs: {
-			description: {
-				component: 'The tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added it, and beside it what links are for. The same link shows at the other member.',
-			},
-		},
 	},
 	args: {
 		name: 'Third Member',

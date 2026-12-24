@@ -1,6 +1,3 @@
-// MemberNotesTab is the tab "Notities" of a dossier: a new note on top, then every note, newest first, each with
-// "Verwijderen". For a head yakuza, the oyabun and a web developer the notes others removed follow under "Gearchiveerd".
-
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -36,6 +33,11 @@ export type MemberNotesTabProps = {
 	canEdit: boolean;
 };
 
+/**
+ * MemberNotesTab is the tab "Notities" of a dossier: a new note on top, then every note, newest first, each with
+ * "Verwijderen". For a head yakuza, the oyabun and a web developer the notes others removed follow under
+ * "Gearchiveerd".
+ */
 const MemberNotesTab = ({
 	memberId,
 	items,

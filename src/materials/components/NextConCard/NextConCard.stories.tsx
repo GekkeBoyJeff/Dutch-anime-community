@@ -5,14 +5,6 @@ import NextConCard from './NextConCard';
 const meta: Meta<typeof NextConCard> = {
 	title: 'Components/NextConCard',
 	component: NextConCard,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The next con DAC goes to in one card: the date, the name, when and where, a few facts as tags from the desktop up, and the button. The head on a photo (Hero) shows it.',
-			},
-		},
-	},
 	args: {
 		day: '21',
 		month: 'nov',

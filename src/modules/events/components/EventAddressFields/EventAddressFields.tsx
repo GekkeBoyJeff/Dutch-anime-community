@@ -1,6 +1,3 @@
-// EventAddressFields ask whether the exact address shows only after signing up, and that address. The plan form and the
-// steps of a con both ask for it.
-
 import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -13,6 +10,10 @@ export type EventAddressFieldsProps = {
 	onChange: (change: Partial<EventDraft>) => void;
 };
 
+/**
+ * EventAddressFields ask whether the exact address shows only after signing up, and that address. The plan form and the
+ * steps of a con both ask for it.
+ */
 const EventAddressFields = ({
 	value,
 	onChange,

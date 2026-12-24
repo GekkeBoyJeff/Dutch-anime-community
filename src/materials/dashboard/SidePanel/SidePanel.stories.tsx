@@ -1,6 +1,3 @@
-// Storybook stories for SidePanel: deciding a request, with both ways to decide it (Default), the same as a sheet
-// (Sheet), and something only to look at (NothingToDecide).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,12 +7,8 @@ const meta: Meta<typeof SidePanel> = {
 	title: 'Dashboard/SidePanel',
 	component: SidePanel,
 	parameters: {
-		layout: 'padded',
 		column: 4,
 		docs: {
-			description: {
-				component: 'One thing to look at and decide, beside the list or the roster it comes from. A card beside the list, or a sheet from the bottom where the list takes the whole width.',
-			},
 			story: {
 				inline: false,
 				height: '28rem',

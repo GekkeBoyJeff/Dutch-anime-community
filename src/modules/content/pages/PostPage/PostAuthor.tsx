@@ -1,16 +1,17 @@
-// PostAuthor is "Geschreven door" under a post in its editor, with the face of who wrote it; the site fills it in when
-// the post is published.
-
 import type { Person } from '@/data/loadPeople';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Title from '@/materials/basics/Title/Title';
 
 export type PostAuthorProps = {
-	// Who wrote the post: until it is published, the signed-in member. Defaults to none.
+	// Who wrote the post: until it is published, the signed-in member.
 	author?: Person;
 };
 
+/**
+ * PostAuthor is "Geschreven door" under a post in its editor, with the face of who wrote it; the site fills it in when
+ * the post is published.
+ */
 const PostAuthor = ({
 	author,
 }: PostAuthorProps) => {

@@ -1,6 +1,3 @@
-// Storybook stories for ConventionDialog: "Nieuwe conventie", empty and plum (Default), and "Conventie aanpassen" for a
-// convention that exists, with its logo, the choice of who at DAC keeps the contact and "Conventie verwijderen" (Edit).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,11 +7,7 @@ const meta: Meta<typeof ConventionDialog> = {
 	title: 'Dashboard/Cons/ConventionDialog',
 	component: ConventionDialog,
 	parameters: {
-		layout: 'padded',
 		docs: {
-			description: {
-				component: '"Nieuwe conventie" on Cons and "Conventie aanpassen" on a convention: its logo or its letters on a colour beside its name (ConventionMarkField), what DAC does there (a stand, events or both, as two cards), place, how often it comes back and its site; when it is changed also who at DAC keeps the contact, chosen from who may change Cons, and "Conventie verwijderen", which opens the dialog that removes it.',
-			},
 			story: {
 				inline: false,
 				height: '58rem',

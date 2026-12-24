@@ -1,7 +1,3 @@
-// DoneShiftCard is the viewer's shift on a con day once it is over: its times, the day and the stand, who stood with
-// them, and what goes home with them: what they take for the night, on their last day their own things, or that nothing
-// does. Start shows it at the end of their day.
-
 import { formatDate, formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/getFirstName';
 import ListItem from '@/materials/components/ListItem/ListItem';
@@ -91,6 +87,11 @@ export type DoneShiftCardProps = {
 	hasNextDay: boolean;
 };
 
+/**
+ * DoneShiftCard is the viewer's shift on a con day once it is over: its times, the day and the stand, who stood with
+ * them, and what goes home with them: what they take for the night, on their last day their own things, or that nothing
+ * does. Start shows it at the end of their day.
+ */
 const DoneShiftCard = ({
 	edition,
 	today,

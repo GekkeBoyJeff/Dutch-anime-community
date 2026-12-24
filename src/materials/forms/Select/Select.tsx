@@ -1,8 +1,5 @@
 'use client';
 
-// Select is a dropdown for choosing one option, with the look of a text field: a styled list with typing to jump,
-// arrow keys and the right screen reader roles. Inside a Field it is labelled automatically; on its own, pass ariaLabel.
-
 // 'use client' makes this component also run in the browser: Base UI's select keeps whether the list is open with
 // React hooks, which Next.js allows only there.
 import { Select as BaseSelect } from '@base-ui/react/select';
@@ -18,7 +15,7 @@ export type SelectOption = {
 	value: string;
 	// The text shown for the option. Defaults to the value.
 	label?: string;
-	// An icon before the text, in the list and in the field once it is chosen. Defaults to none.
+	// An icon before the text, in the list and in the field once it is chosen.
 	icon?: IconName;
 	// Makes this option impossible to choose. Defaults to false.
 	disabled?: boolean;
@@ -42,7 +39,7 @@ export type SelectProps = {
 	// heavier with the arrow right after it, 36 high from the tablet width up and 44 below it, where a thumb needs that:
 	// a choice above a list, such as the mailbox on "Berichten › Mail"; it takes no size). Defaults to field.
 	variant?: 'field' | 'chip';
-	// Text shown while nothing is chosen. Defaults to none.
+	// Text shown while nothing is chosen.
 	placeholder?: string;
 	// The chosen value, or null while nothing is chosen.
 	value: string | null;
@@ -70,6 +67,11 @@ const getOptionLabel = (option: SelectOption) => {
 	return option.label ?? option.value;
 };
 
+/**
+ * Select is a dropdown for choosing one option, with the look of a text field: a styled list with typing to jump,
+ * arrow keys and the right screen reader roles. Inside a Field it is labelled automatically; on its own, pass
+ * ariaLabel.
+ */
 const Select = ({
 	items = [],
 	size = 'default',

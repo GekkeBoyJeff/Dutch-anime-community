@@ -1,7 +1,3 @@
-// The bar at the bottom: "Toevoegen", zooming out and in with the zoom in between, fitting every card in view, and the
-// arrows back and forth. The package's controls work only inside its wrapper, so this is a part of its own. Undo and
-// redo stay without a fill while there is nothing to take back or do again, as on the design (SurveyCanvas.scss).
-
 import { useControls, useTransformComponent } from 'react-zoom-pan-pinch';
 import type { ReactZoomPanPinchContextState } from 'react-zoom-pan-pinch';
 
@@ -32,6 +28,11 @@ type SurveyCanvasToolbarProps = {
 	onRedo: () => void;
 };
 
+/**
+ * The bar at the bottom: "Toevoegen", zooming out and in with the zoom in between, fitting every card in view, and the
+ * arrows back and forth. The package's controls work only inside its wrapper, so this is a part of its own. Undo and
+ * redo stay without a fill while there is nothing to take back or do again, as on the design (SurveyCanvas.scss).
+ */
 const SurveyCanvasToolbar = ({
 	heading,
 	kindItems,

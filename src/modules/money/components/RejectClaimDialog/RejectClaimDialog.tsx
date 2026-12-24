@@ -1,6 +1,3 @@
-// RejectClaimDialog is "Declaratie afkeuren": why, and a word to the member, who gets both as a push. This dialog only
-// asks; the page rejects the claim (useRejectClaim), and the database refuses a claim of your own.
-
 import { useState } from 'react';
 
 import { formatEuros } from '@/lib/formatEuros';
@@ -40,6 +37,10 @@ const REASONS = [
 	'Anders',
 ];
 
+/**
+ * RejectClaimDialog is "Declaratie afkeuren": why, and a word to the member, who gets both as a push. This dialog only
+ * asks; the page rejects the claim (useRejectClaim), and the database refuses a claim of your own.
+ */
 const RejectClaimDialog = ({
 	claim,
 	isPending,

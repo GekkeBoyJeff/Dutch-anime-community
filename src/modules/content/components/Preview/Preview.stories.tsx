@@ -1,8 +1,3 @@
-// Storybook stories for Preview: the draft of a page in Home's menu bar and footer (Default), a draft post as the site's
-// article (Post), and an id with nothing to show (Missing), which is also what a failed load shows. Mock Service Worker
-// answers the version of the page or the post, and what every page holds for the frame. What the page editor sends through postMessage (its marks, a chosen or dragged block, ?blok) needs the editor
-// around the frame, so no story shows it.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -68,9 +63,6 @@ const meta: Meta<typeof Preview> = {
 			},
 		},
 		docs: {
-			description: {
-				component: '"Voorbeeld", at /voorbeeld/?pagina= or ?post=: a page or a post as the site will show it before it is live, for the editors. In the page editor\'s frame it follows the blocks the editor sends while someone types, marks the chosen block and passes clicks, keys and drags back.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',
