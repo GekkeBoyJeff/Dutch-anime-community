@@ -13,13 +13,14 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
-import IncomeDialog from '@/modules/money/components/IncomeDialog/IncomeDialog';
-import KofiLinkDialog from '@/modules/money/components/KofiLinkDialog/KofiLinkDialog';
 import MoneyList from '@/modules/money/components/MoneyList/MoneyList';
 import type { IncomeFields, IncomeRow, KofiLink } from '@/modules/money/data/incomes';
 import { formatIncomeSub, incomesQuery, toIncomeRow, useLinkKofiName, useRemoveIncome, useSaveIncome } from '@/modules/money/data/incomes';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
 import type { IncomeKind } from '@/modules/money/lib/incomeKinds';
+
+import IncomeDialog from './IncomeDialog/IncomeDialog';
+import KofiLinkDialog from './KofiLinkDialog/KofiLinkDialog';
 
 // The open dialog: adding or changing an income, or linking a Ko-fi name.
 type OpenDialog =
