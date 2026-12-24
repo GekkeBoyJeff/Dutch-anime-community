@@ -18,10 +18,10 @@ Two things have a fixed place: loading and saving stand in `data/<topic>.ts`, an
 
 **Laid out by screen so far: `members` and `access`.** In these, a part, a function or a hook of one screen moves to
 `components/`, `lib/` or `hooks/` once a second screen, another subject, a block or a route needs it: one move,
-because every name is unique. The other subjects get this layout one at a time, and the change that does it adds its subject here. Until
-then they keep the layout they have, for a new file too: a part with a story of its own stands in `components/`, and a
-function or a hook in `lib/` or `hooks/`, also when only one screen uses it; only a part without a story stands as a
-file beside its screen (`PostPage/PostAuthor.tsx`). None of it moves in a change about something else.
+because every name is unique. The other subjects get this layout one at a time, and the change that does it adds its
+subject here. Until then they keep the layout they have, for a new file too: a part with a story of its own stands in
+`components/`, and a function or a hook in `lib/` or `hooks/`, also when only one screen uses it; only a part without a
+story stands as a file beside its screen (`PostPage/PostAuthor.tsx`). None of it moves in a change about something else.
 
 ## In a module
 
@@ -86,8 +86,9 @@ key, apart from `receipts` and `search`, which say why beside them.
 ## Who may use whom
 
 `app` → `modules` → `materials` → `data`, `hooks`, `lib`: the arrow means "uses", and each uses only what stands after it.
-ESLint holds this, and says what to do instead. A type may come from anywhere. Two exceptions: a content block loads
-through modules, and `modules/content` reads the list of blocks, for the page editor and the site.
+ESLint holds this, and says what to do instead. A type may come from anywhere, except from the folder of a screen
+(stories aside, until they go). Two exceptions: a content block loads through modules, and `modules/content` reads the
+list of blocks, for the page editor and the site.
 
 A module may use another one. When both then use each other, or the reason is only that two things look alike, ask first.
 Copying from another module is never the way: what looks the same goes to `materials`, what calculates the same stays with the

@@ -43,8 +43,9 @@ framework works without a source.
    file already covers?
 2. **Is it the simplest version, and the smallest?** Count the change: how many files and lines does it add, and which
    could it have removed or reused instead? No machinery for one case, no option or fallback nobody asked for, no logic
-   added on the side (fixed Dutch text stays fixed text, not a formatter). One exported component per file. A quick fix
-   on top of a weak setup is a finding: name the fix at the root.
+   added on the side (fixed Dutch text stays fixed text, not a formatter). One exported component per file. A new file
+   for a part of one screen that needs none is a finding. A quick fix on top of a weak setup is a finding: name the fix
+   at the root.
 3. **One place, one source?** Nothing is described twice: no second list kept by hand next to the thing it describes
    (a block's label lives in its editor file; the add-block list reads the one block list). No two components or
    helpers that do the same job: one viewer, one loader, one rule, used everywhere. A value one component needs lives in
