@@ -85,7 +85,7 @@ Run what your change touches; everything together runs once, in GitHub, on every
 | something of one subject | `npx tsc --noEmit`, and its story |
 | a shape others use | the same, and two screens that use it |
 | loading or saving | `npx tsc --noEmit`, its test, and one real save |
-| a migration | only its own pgTAP file: `supabase test db supabase/tests/<name>.test.sql` |
+| a migration | every pgTAP test, which takes a few seconds: `supabase test db` |
 | who may do what, or money | everything about it, for every role |
 
 Write a test for what breaks silently and costs a lot: a policy or SQL function (pgTAP), a calculation with real branches (Vitest,
