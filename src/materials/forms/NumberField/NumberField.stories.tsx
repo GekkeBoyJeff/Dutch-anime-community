@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import NumberField from './NumberField';
 
 const meta: Meta<typeof NumberField> = {
 	title: 'Forms/NumberField',
 	component: NumberField,
+	args: {
+		onValueChange: fn(),
+	},
 	parameters: {
 		// Known: shown without the Field that gives it a label (label).
 		a11y: { test: 'todo' },
