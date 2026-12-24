@@ -9,7 +9,7 @@ paths:
 # Loading, saving and dashboard pages
 
 Every page is built the same way, so who knows one knows them all. How the cache works, with examples, is in Storybook, "For
-developers › 4. Data and the cache"; the order of work for a new page is the skill new-dashboard-page.
+developers › Data and the cache".
 
 ## A data file
 
@@ -36,8 +36,8 @@ click's handler, and kept as long as the dialog is open.
 - What changes a query's key (a search, a filter) stands outside the frame of that query.
 - `'use client'` stands in a page component, in the layout, and in what a route or a block of the site draws and that needs the
   browser (`SignIn`, `Button`). Not in what only other client components use, and never in a hook or a data file.
-- Its address goes in `pageQueries.ts`, by its constant from `src/lib/urls`, with the same query, so it loads ahead; its name
-  in the menu in `dashboardModules.ts`.
+- In the menu a page says `shows` when not everyone with access to the module sees it. RLS decides who may read the
+  data; the menu only decides what is offered.
 - The same header on every page of a module is one `get<Subject>Header` in `lib`.
 - The page editor, the survey editor and the tools for the stand cover the screen and draw their own bar.
 
@@ -57,3 +57,16 @@ A button that saves shows its spinner (`isPending`), never a disabled look. A fo
 
 The dashboard's cache is kept in IndexedDB for at most a day, for one member, and removed when they sign out. So loaded data must
 survive a structured clone: no functions.
+
+## Adding a page
+
+1. The address: a route folder with its Dutch name in `src/app/dashboard/`, whose `page.tsx` re-exports the page in one
+   line, and a constant in `src/lib/urls/build<Subject>Urls.ts`. A detail of one thing is a page with `?id=`.
+2. The menu: the page in its module's `pages` in `MODULES` (`src/lib/dashboardModules.ts`). A detail is not in the menu;
+   an address whose screen belongs under a page of the menu goes in that page's `otherUrls`.
+3. The loader, its query and the saves in the file of their topic in `data/`. Reuse a query that exists for the data.
+4. Loading ahead: its constant and its query in `PAGE_PREFETCHES` (`pageQueries.ts`), or in that file's header why not.
+5. The page: `pages/<Name>Page/<Name>Page.tsx` with `'use client'`, inside `DashboardPage`, with its story in the
+   dashboard's frame (`dashboardFrame: true`; `components.md`, "Stories"); a stylesheet, listed in `dashboardStyles.ts`,
+   only when it has styles of its own. `NotificationsPage` is the smallest page.
+6. Open it as a member who may edit, one who may only read, and one without access.

@@ -3,68 +3,13 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
+import { STORY_DRAWING } from '@/modules/pictionary/pictionaryStoryData';
 
 import DrawingView from './DrawingView';
-
-// A face drawn on a canvas three wide by four high: its outline, two eyes as dots and a smile. A point is [x, y] as
-// fractions of the canvas width, so the drawing keeps its shape at any size.
-export const STORY_DRAWING: PictionaryDrawing = {
-	aspect: 4 / 3,
-	steps: [
-		{
-			color: '#1f1620',
-			width: 0.012,
-			points: [
-				0.75, 0.6,
-				0.716, 0.75,
-				0.625, 0.86,
-				0.5, 0.9,
-				0.375, 0.86,
-				0.284, 0.75,
-				0.25, 0.6,
-				0.284, 0.45,
-				0.375, 0.34,
-				0.5, 0.3,
-				0.625, 0.34,
-				0.716, 0.45,
-				0.75, 0.6,
-			],
-		},
-		{
-			color: '#1f1620',
-			width: 0.024,
-			points: [
-				0.42, 0.54,
-			],
-		},
-		{
-			color: '#1f1620',
-			width: 0.024,
-			points: [
-				0.58, 0.54,
-			],
-		},
-		{
-			color: '#b8372e',
-			width: 0.012,
-			points: [
-				0.4, 0.68,
-				0.45, 0.73,
-				0.5, 0.75,
-				0.55, 0.73,
-				0.6, 0.68,
-			],
-		},
-	],
-	live: null,
-};
 
 const meta: Meta<typeof DrawingView> = {
 	title: 'Dashboard/Pictionary/DrawingView',
 	component: DrawingView,
-	// STORY_DRAWING is shared data, not a story: the canvas and the end of a round show the same drawing.
-	excludeStories: ['STORY_DRAWING'],
 	parameters: {
 		layout: 'padded',
 		fullScreenTool: true,

@@ -58,9 +58,26 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
   files and still exits 0: read the number of files and tests it prints, not its exit code.
 - There is no seed. Every test file is one transaction that rolls back and makes all its own rows, Home included (the
   database refuses Home without its menu bar and footer). A test never assumes rows a migration does not make.
+- A test goes in a file of its subject, never in a new file per migration: beside the tests of the same table or
+  function, or, for a table or function without tests yet, in `supabase/tests/<subject>.test.sql`, which that test
+  starts when there is none. `<subject>` is the subject's folder in `src/modules`, followed by the part it is about when
+  the subject's files have one (`events_roster`, `messages_mail`); its other files start with that name and `_`. The
+  tests of what removes old data across every subject go in files that start with `data_removal`.
 
 ## Trying things with data
 
-- `npm run dev` with `LOCAL_DEV=true` works on the test project. The steps are in Storybook, "3. Adding things › Trying it with data".
+- `npm run dev` with `LOCAL_DEV=true` works on the test project. The steps are in the README, "Start".
 - The route tests (`e2e/`) run on the local Supabase (`supabase start`) and make their own members and pages.
 - Test accounts exist only in the test project. Their addresses and password never go into anything that is in git.
+
+## Adding a table, a column or an Edge Function
+
+- **A table**: one migration with the table, `revoke all` and the grants it needs, and its RLS policies; a pgTAP test for
+  every policy.
+- **A column**: the migration with its pgTAP test, the column in the `select` and in the save of its data file, and the
+  field on the screen.
+- **An Edge Function**: `supabase/functions/<name>/index.ts`, its `verify_jwt` with the reason in `supabase/config.toml`,
+  and, when the browser calls it, the call in a data file. Its name goes in the `FUNCTIONS` list of the workflow of each
+  project that runs it (`deploy-directadmin.yml` for test, `migrate-live.yml` for live), and GitHub deploys it after the
+  merge (README, "Checks and deploy"). Its secrets are set by hand per project (`reference/projects.md` of the skill
+  write-migration).

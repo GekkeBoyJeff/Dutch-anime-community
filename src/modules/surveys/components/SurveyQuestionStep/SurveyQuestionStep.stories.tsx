@@ -11,10 +11,10 @@ import {
 	BETTER_QUESTION,
 	DONE_QUESTION,
 	PROVINCE_QUESTION,
+	RATING_QUESTION,
 	REMARK_QUESTION,
-	SCORE_QUESTION,
 	STAND_QUESTION,
-} from '@/modules/surveys/components/SurveyPageStep/SurveyPageStep.stories';
+} from '@/modules/surveys/surveysStoryData';
 
 import SurveyQuestionStep from './SurveyQuestionStep';
 
@@ -73,7 +73,7 @@ export const YesNo: Story = {
 
 export const Rating: Story = {
 	args: {
-		question: SCORE_QUESTION,
+		question: RATING_QUESTION,
 		answer: 4,
 	},
 };

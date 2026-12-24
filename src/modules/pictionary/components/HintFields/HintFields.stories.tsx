@@ -5,77 +5,11 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-
 import HintFields, { EMPTY_HINT_DRAFT } from './HintFields';
-
-// The hand-written hints of the four series of the stack, by MAL id, as the column pictionary_anime.hints holds them.
-// The third of Attack on Titan has more than six words, as a hint written before that rule may.
-export const PICTIONARY_HINTS: Record<string, AnimeHint[]> = {
-	16498: [
-		{
-			kind: 'place',
-			text: 'De muren rond de stad',
-		},
-		{
-			kind: 'object',
-			text: 'Het 3D-manoeuvreertuig',
-		},
-		{
-			kind: 'character',
-			text: 'Mikasa met haar rode sjaal om haar nek',
-		},
-	],
-	50265: [
-		{
-			kind: 'character',
-			text: 'Anya met haar pinda’s',
-		},
-		{
-			kind: 'object',
-			text: 'Het pistool van Loid',
-		},
-		{
-			kind: 'creature',
-			text: 'Bond, de grote witte hond',
-		},
-	],
-	20583: [
-		{
-			kind: 'object',
-			text: 'Een volleybal',
-		},
-		{
-			kind: 'moment',
-			text: 'Een smash over het net',
-		},
-		{
-			kind: 'creature',
-			text: 'Een kraai',
-		},
-	],
-	52991: [
-		{
-			kind: 'object',
-			text: 'Een toverstaf',
-		},
-		{
-			kind: 'creature',
-			text: 'Een mimic-kist',
-		},
-		{
-			kind: 'power',
-			text: 'Een spreuk die bloemen laat bloeien',
-		},
-	],
-};
 
 const meta: Meta<typeof HintFields> = {
 	title: 'Dashboard/Pictionary/HintFields',
 	component: HintFields,
-	// Shared data, not a story: the library, the page of one anime's hints, a round and the game's page use the same
-	// hints.
-	excludeStories: ['PICTIONARY_HINTS'],
 	parameters: {
 		layout: 'padded',
 		fullScreenTool: true,

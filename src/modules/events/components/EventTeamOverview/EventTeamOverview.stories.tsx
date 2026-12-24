@@ -5,8 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { HOST_NAMES, PROGRAMME } from '@/modules/events/components/ProgrammeCard/ProgrammeCard.stories';
-import { MEETUP } from '@/modules/events/components/SignUpCard/SignUpCard.stories';
+import { HOST_NAMES, MEETUP, PROGRAMME } from '@/modules/events/eventsStoryData';
 
 import EventTeamOverview from './EventTeamOverview';
 

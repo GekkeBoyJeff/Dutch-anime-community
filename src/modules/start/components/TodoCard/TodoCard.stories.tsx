@@ -6,9 +6,9 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
+import { CON_TODAY } from '@/modules/events/eventsStoryData';
 import type { ClaimRow } from '@/modules/money/data/claims';
-import { OWN_OPEN_CLAIM } from '@/modules/money/pages/ClaimsPage/ClaimsPage.stories';
-import { CON_TODAY } from '@/modules/start/components/ConDay/ConDay.stories';
+import { OWN_OPEN_CLAIM } from '@/modules/money/moneyStoryData';
 
 import TodoCard from './TodoCard';
 

@@ -9,13 +9,8 @@ import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
 import type { SurveyNumbers } from '@/modules/surveys/data/surveys';
-import {
-	NUMBERS,
-	OPEN_ANSWER_PAGES,
-	PAGES,
-	SURVEY,
-	SURVEY_ANSWERS,
-} from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { OPEN_ANSWER_PAGES, SURVEY_ANSWERS } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { NUMBERS, PAGES, SURVEY } from '@/modules/surveys/surveysStoryData';
 
 import SurveyResults from './SurveyResults';
 

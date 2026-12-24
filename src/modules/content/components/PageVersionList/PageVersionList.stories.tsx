@@ -4,9 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { HEADER_BLOCK, LIVE_BLOCKS } from '@/modules/content/components/BlockList/BlockList.stories';
-import { PAGE_CHANGES } from '@/modules/content/components/PageDiff/PageDiff.stories';
-import { PAGE_SETTINGS } from '@/modules/content/components/PageSettingsPanel/PageSettingsPanel.stories';
+import { HEADER_BLOCK, LIVE_BLOCKS, PAGE_CHANGES, PAGE_SETTINGS } from '@/modules/content/contentStoryData';
 
 import PageVersionList from './PageVersionList';
 

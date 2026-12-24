@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { BLOCK_MENU_ITEMS } from '@/modules/content/components/BlockList/BlockList.stories';
+import { BLOCK_MENU_ITEMS } from '@/modules/content/contentStoryData';
 
 import BlockContextMenu from './BlockContextMenu';
 

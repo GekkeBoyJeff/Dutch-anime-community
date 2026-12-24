@@ -1,6 +1,6 @@
 ---
 name: write-migration
-description: Writes a Supabase migration for this project step by step — a table with its RLS policies and pgTAP tests, a data migration that rewrites stored pages when a block or prop changes, the generated types — checks what a hosted project holds, and deploys an Edge Function. Use when creating or changing a table, policy or SQL function, renaming a content block or a stored prop, deploying an Edge Function, or when the user says migratie, tabel, RLS, policy, pgTAP, datamigratie, Edge Function.
+description: Writes a Supabase migration for this project step by step — a table with its RLS policies and pgTAP tests, a data migration that rewrites stored pages when a block or prop changes, the generated types — checks what a hosted project holds, and says how an Edge Function is deployed. Use when creating or changing a table, policy or SQL function, renaming a content block or a stored prop, deploying an Edge Function, or when the user says migratie, tabel, RLS, policy, pgTAP, datamigratie, Edge Function.
 ---
 
 # Writing a migration

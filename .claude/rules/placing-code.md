@@ -24,6 +24,7 @@ Who uses a file never matters, so a file never moves because a second screen use
 | `data/<topic>.ts` | the loader, query and saves of one topic: the only code that talks to Supabase or the network |
 | `lib/<verbThing>.ts` | a plain function, a constant, a type |
 | `hooks/use<Thing>.ts` | a hook without markup and without loading |
+| `<subject>StoryData.ts` | example rows that stories in more than one file show; for shapes, `src/materials/materialsStoryData.ts` |
 
 A folder exists only when something is in it. A part that only one component uses stands beside it in the same folder,
 without a story of its own (`BlockFields/BlockLinkField.tsx`). A file is one thing you read in one go: cut when a part
@@ -41,7 +42,7 @@ would be called `page.tsx`, so none is found by its name.
   other without using each other's code. Who is signed in, the ranks, roles and access, and the menu (`viewer`,
   `ranksAndRoles`, `dashboardModules`) are shared too, because every screen needs them. `src/lib/`: how a date, an amount, a list or a count reads (`formatDates`,
   `formatEuros` …), written once and never built with `Intl` anywhere else.
-- `src/app/`: addresses, layouts and their providers. `src/stories/`: the guides.
+- `src/app/`: addresses, layouts and their providers. `src/stories/`: Storybook's own pages.
 
 ## The subjects
 
@@ -67,14 +68,13 @@ word, unless the table gives another.
 
 `content` also holds the site's own pages, posts and media, `me` signing in, and `dashboard` what brings the subjects
 together: the search, the counts in the menu, what a page loads ahead. The subject is also the first word of every query
-key, apart from `receipts` and `search`, which say why beside them. A new subject is one new folder, its file of addresses
-in `src/lib/urls/`, its menu entry in `src/lib/dashboardModules.ts`, and a row in this table.
+key, apart from `receipts` and `search`, which say why beside them.
 
 ## Who may use whom
 
-`data`, `hooks`, `lib` → `materials` → `modules` → `app`: each uses only what stands before it. ESLint holds this, and says
-what to do instead. A type may come from anywhere. Two exceptions: a content block loads through modules, and
-`modules/content` reads the list of blocks, for the page editor and the site.
+`app` → `modules` → `materials` → `data`, `hooks`, `lib`: the arrow means "uses", and each uses only what stands after it.
+ESLint holds this, and says what to do instead. A type may come from anywhere. Two exceptions: a content block loads
+through modules, and `modules/content` reads the list of blocks, for the page editor and the site.
 
 A module may use another one. When both then use each other, or the reason is only that two things look alike, ask first.
 Copying from another module is never the way: what looks the same goes to `materials`, what calculates the same stays with the
@@ -93,3 +93,12 @@ subject it is about.
   `MemberLinkDialog`, not `LinkDialog`. A page ends in `Page`, in English, never after its Dutch address.
 - Never `utils`, `helpers`, `common`, `misc`, `manager` or `service`, and no `index.ts` that re-exports.
 - No file for a call that works the same wherever it stands (`toSorted`, a plural one screen says).
+
+## Adding a subject
+
+1. A folder `src/modules/<subject>/`, its file of addresses `src/lib/urls/build<Subject>Urls.ts`, its menu entry in
+   `MODULES` (`src/lib/dashboardModules.ts`), and its row in "The subjects" above.
+2. Only when it gets access of its own: a migration that adds its key to the enum `dashboard_module` and nothing else
+   (Postgres lets a new value be used only once that migration is committed), then a second one with its cells in
+   `module_access` and a pgTAP test of who has it.
+3. Its first page: `dashboard-pages.md`, "Adding a page".

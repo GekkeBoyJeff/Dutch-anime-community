@@ -5,7 +5,7 @@ it without asking, also without an assistant.
 
 This file holds what is true everywhere. The rules in `.claude/rules/` load by themselves when a matching file is read or edited.
 What a tool can check is not written down: ESLint, knip and the names check say it when it matters. Explanations for people are
-the guides in Storybook (`src/stories/`) and the README.
+the README and the rule of their topic; Storybook shows what exists, with three reference pages.
 
 ## Git
 
@@ -51,8 +51,9 @@ the guides in Storybook (`src/stories/`) and the README.
   | a text, a style, a prop | 0 |
   | a shape in `src/materials` | 4: `.tsx`, `.scss`, story, its line in the list of stylesheets |
 
-  A block, a page, a table and a subject: as their rule says. When it costs more, the structure is wrong: say so instead
-  of making the files. A change that adds more lines than it removes says why in its report.
+  A block, a page, a table and a subject: the recipe at the end of `content-blocks.md`, `dashboard-pages.md`,
+  `database.md` and `placing-code.md`. When it costs more, the structure is wrong: say so instead of making the files. A
+  change that adds more lines than it removes says why in its report.
 - **Measure before you advise.** A remark of the owner is a problem to look into, not a decision to carry out. Say which way is
   best and what it is based on, also when that is not what was said.
 - Ask before you assume, one question at a time, each with your recommended choice; never what was answered before. When the owner
@@ -84,7 +85,7 @@ Run what your change touches; everything together runs once, in GitHub, on every
 | something of one subject | `npx tsc --noEmit`, and its story |
 | a shape others use | the same, and two screens that use it |
 | loading or saving | `npx tsc --noEmit`, its test, and one real save |
-| a migration | only its own pgTAP file: `supabase test db supabase/tests/<name>.test.sql` |
+| a migration | every pgTAP test, which takes a few seconds: `supabase test db` |
 | who may do what, or money | everything about it, for every role |
 
 Write a test for what breaks silently and costs a lot: a policy or SQL function (pgTAP), a calculation with real branches (Vitest,

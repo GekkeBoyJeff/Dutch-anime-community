@@ -8,10 +8,13 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { ATTACK_ON_TITAN, PICTIONARY_ANIME } from '@/modules/pictionary/components/AnimeStack/AnimeStack.stories';
-import { STORY_DRAWING } from '@/modules/pictionary/components/DrawingView/DrawingView.stories';
-import { ANIME_HINTS } from '@/modules/pictionary/components/HintRow/HintRow.stories';
 import { EMPTY_DRAWING } from '@/modules/pictionary/lib/renderDrawing';
+import {
+	ANIME_HINTS,
+	ATTACK_ON_TITAN,
+	PICTIONARY_ANIME,
+	STORY_DRAWING,
+} from '@/modules/pictionary/pictionaryStoryData';
 
 import RoundDrawing from './RoundDrawing';
 

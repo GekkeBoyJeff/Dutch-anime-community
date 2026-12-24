@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { LOADED_CONVENTION } from '@/modules/cons/components/ConventionOverview/ConventionOverview.stories';
+import { LOADED_CONVENTION } from '@/modules/cons/consStoryData';
 
 import ConventionContactSheet from './ConventionContactSheet';
 

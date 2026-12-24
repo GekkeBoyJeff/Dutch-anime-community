@@ -7,7 +7,7 @@ paths:
 # SCSS
 
 A stylesheet reads like the markup it styles. The tools (`spacing()`, `type()`, `bp()`, the mixins) and the traps of nesting are
-explained in Storybook, "For developers › 7. Styling".
+explained in Storybook, "For developers › Styling".
 
 ## Nesting
 

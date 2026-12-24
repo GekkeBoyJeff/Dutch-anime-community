@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { HOST_SEARCH_ANSWERS } from '@/modules/events/components/AddStaffDialog/AddStaffDialog.stories';
-import { CON_TODAY } from '@/modules/start/components/ConDay/ConDay.stories';
+import { CON_TODAY } from '@/modules/events/eventsStoryData';
 
 import ProgrammeItemDialog from './ProgrammeItemDialog';
 

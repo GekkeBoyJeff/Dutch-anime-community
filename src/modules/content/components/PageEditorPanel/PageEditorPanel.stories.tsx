@@ -6,9 +6,9 @@ import { fn } from 'storybook/test';
 
 import { mediaTextEditor } from '@/materials/contentBlocks/MediaText/MediaText.editor';
 import Switch from '@/materials/forms/Switch/Switch';
-import { BLOCK_MENU_ITEMS } from '@/modules/content/components/BlockList/BlockList.stories';
 import BlockTypedField from '@/modules/content/components/BlockTypedField/BlockTypedField';
 import PageEditorPanelGroup from '@/modules/content/components/PageEditorPanelGroup/PageEditorPanelGroup';
+import { BLOCK_MENU_ITEMS } from '@/modules/content/contentStoryData';
 
 import PageEditorPanel from './PageEditorPanel';
 

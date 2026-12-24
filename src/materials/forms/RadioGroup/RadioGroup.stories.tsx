@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { demoImage } from '@/materials/basics/Media/Media.stories';
+import { demoImage } from '@/materials/materialsStoryData';
 
 import RadioGroup from './RadioGroup';
 

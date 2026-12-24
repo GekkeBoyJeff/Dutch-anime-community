@@ -7,7 +7,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import { BLOCK_MENU_ITEMS, FAQ_BLOCK, MEDIA_TEXT_BLOCK } from '@/modules/content/components/BlockList/BlockList.stories';
+import { FAQ_BLOCK } from '@/modules/content/components/BlockList/BlockList.stories';
+import { BLOCK_MENU_ITEMS, MEDIA_TEXT_BLOCK } from '@/modules/content/contentStoryData';
 import { MEDIA } from '@/modules/content/pages/MediaPage/MediaPage.stories';
 
 import BlockFields from './BlockFields';

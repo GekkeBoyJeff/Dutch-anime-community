@@ -5,31 +5,13 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
+import { ANIME_HINTS } from '@/modules/pictionary/pictionaryStoryData';
 
 import HintRow from './HintRow';
-
-// The three hints of Attack on Titan: a place, an object and a character.
-export const ANIME_HINTS: AnimeHint[] = [
-	{
-		kind: 'place',
-		text: 'De muren rond de stad',
-	},
-	{
-		kind: 'object',
-		text: 'Het 3D-manoeuvreertuig',
-	},
-	{
-		kind: 'character',
-		text: 'Mikasa met haar rode sjaal',
-	},
-];
 
 const meta: Meta<typeof HintRow> = {
 	title: 'Dashboard/Pictionary/HintRow',
 	component: HintRow,
-	// ANIME_HINTS is shared data, not a story: a round's stories show the same hints.
-	excludeStories: ['ANIME_HINTS'],
 	parameters: {
 		layout: 'padded',
 		fullScreenTool: true,

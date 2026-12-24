@@ -8,7 +8,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import { PAGES, SURVEY, SURVEY_ANSWERS } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { SURVEY_ANSWERS } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { PAGES, SURVEY } from '@/modules/surveys/surveysStoryData';
 
 import SurveyExportDialog from './SurveyExportDialog';
 

@@ -5,28 +5,13 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { ConDayDraft } from '@/modules/events/data/editionDraft';
+import { EDITION_DAYS } from '@/modules/events/eventsStoryData';
 
 import EditionDaysStep from './EditionDaysStep';
-
-// A weekend of a con; its Saturday runs into the night. The steps of "Programma" and "Nieuwe editie" show the same days.
-export const EDITION_DAYS: ConDayDraft[] = [
-	{
-		day: '2027-12-11',
-		opensAt: '10:00',
-		closesAt: '01:00',
-	},
-	{
-		day: '2027-12-12',
-		opensAt: '10:00',
-		closesAt: '17:00',
-	},
-];
 
 const meta: Meta<typeof EditionDaysStep> = {
 	title: 'Dashboard/Events/EditionDaysStep',
 	component: EditionDaysStep,
-	excludeStories: ['EDITION_DAYS'],
 	parameters: {
 		layout: 'padded',
 		docs: {

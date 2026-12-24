@@ -1,10 +1,10 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-<Meta title="For developers/4. Data and the cache" />
+<Meta title="For developers/Data and the cache" />
 
 # Data and the cache
 
-Step 4: how a screen gets its data and keeps it. Every screen loads through
+How a screen gets its data and keeps it. Every screen loads through
 [TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview): a page asks a query for its data,
 the cache keeps what loaded, and a save loads again what it changed. The rules for all of it are in
 [`dashboard-pages.md`](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md);
@@ -19,14 +19,15 @@ modules/notifications/data/     queryKey ['notifications']      NotificationsPag
 
 The loader reads the rows and shapes them for the component that shows them; the query gives them a key in the cache;
 the page reads the query and hands it to `DashboardPage`, which waits, shows the page once the data is there, or says
-it did not load, with a retry. The code of each step, for "Meldingen":
-[3. Adding things](?path=/docs/for-developers-3-adding-things--docs), "A page in the dashboard" and "A data file with its
-query and save". What the frame does with one query, a combined one or a detail that may not exist:
+it did not load, with a retry. The code of each step, for "Meldingen": `src/modules/notifications/data/notifications.ts`
+and `src/modules/notifications/pages/NotificationsPage/NotificationsPage.tsx`; how to add a page:
+[`dashboard-pages.md`, "Adding a page"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#adding-a-page).
+What the frame does with one query, a combined one or a detail that may not exist:
 [`dashboard-pages.md`, "A page"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/.claude/rules/dashboard-pages.md#a-page).
 
 ## Keys by subject
 
-A query's key starts with its subject, the same word as its folder in `src/data`: `['notifications']`,
+A query's key starts with its subject, the same word as its folder in `src/modules`: `['notifications']`,
 `['events', eventId]`, `['me', 'claims']`. TanStack Query matches a key by its start, so one word refreshes everything
 about a subject. From `src/modules/members/data/notes.ts`:
 
@@ -70,8 +71,7 @@ leads to before it is clicked:
 3. `prefetchQuery` loads nothing while the cached data is still fresh, and nothing is fetched for a page closed to the
    member.
 
-Outside the dashboard the function does nothing. A new dashboard page adds its address to `PAGE_PREFETCHES`, or says in
-that file's header why it is left out.
+Outside the dashboard the function does nothing.
 
 ## In Storybook
 
@@ -83,5 +83,5 @@ shows the three states: Default, Empty and Failed.
 
 ---
 
-**Next:** [5. Checks and deploy](?path=/docs/for-developers-5-checks-and-deploy--docs): what runs before a merge, and
-how a change reaches the test site and the live site.
+**Next:** [Movement](?path=/docs/for-developers-movement--docs): how a screen waits and moves, and where that is
+built.

@@ -13,9 +13,9 @@ import { http, HttpResponse } from 'msw/http';
 
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { CONS_PEOPLE, CONVENTIONS } from '@/modules/cons/pages/ConsPage/ConsPage.stories';
+import { CON_EVENT, CON_TODAY } from '@/modules/events/eventsStoryData';
 import { getNextDay } from '@/modules/events/lib/calculateConDay';
 import { EVENT_ANSWERS } from '@/modules/events/pages/EventPage/EventPage.stories';
-import { CON_EVENT, CON_TODAY } from '@/modules/start/components/ConDay/ConDay.stories';
 
 import NewEditionPage from './NewEditionPage';
 

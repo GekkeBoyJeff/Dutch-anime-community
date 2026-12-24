@@ -4,28 +4,12 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import { faqListEditor } from '@/materials/contentBlocks/FaqList/FaqList.editor';
-import { mediaTextEditor } from '@/materials/contentBlocks/MediaText/MediaText.editor';
-import { pageHeaderEditor } from '@/materials/contentBlocks/PageHeader/PageHeader.editor';
+import { BLOCK_MENU_ITEMS, HEADER_BLOCK, MEDIA_TEXT_BLOCK } from '@/modules/content/contentStoryData';
 import { copyWithValueAt } from '@/modules/content/lib/blockValues';
 import type { PageBlock } from '@/modules/content/lib/pageVersion';
 
 import BlockList from './BlockList';
-
-// The head of the page, as a new "Paginakop" starts.
-export const HEADER_BLOCK: PageBlock = {
-	id: 'kop',
-	block: 'PageHeader',
-	props: pageHeaderEditor.startProps as PageBlock['props'],
-};
-
-// "Tekst met beeld" as it is live, as a new one starts.
-export const MEDIA_TEXT_BLOCK: PageBlock = {
-	id: 'community',
-	block: 'MediaText',
-	props: mediaTextEditor.startProps as PageBlock['props'],
-};
 
 // "Vragen", the block the draft adds, as a new one starts: a link under its intro and four questions.
 export const FAQ_BLOCK: PageBlock = {
@@ -43,9 +27,6 @@ export const DRAFT_BLOCKS: PageBlock[] = [
 	},
 	FAQ_BLOCK,
 ];
-
-// The blocks as they are live.
-export const LIVE_BLOCKS: PageBlock[] = [HEADER_BLOCK, MEDIA_TEXT_BLOCK];
 
 // Home's menu bar and footer as they are stored, which every page without its own follows. Their pictures are files of
 // the site that Storybook serves.
@@ -82,44 +63,10 @@ export const HOME_FOOTER: PageBlock['props'] = {
 	about: 'De grootste anime community van Nederland. Gemaakt door vrijwilligers, sinds 2019.',
 };
 
-// The ⋯ menu of a block, as the editor builds it for a block in the middle of the page (keys as on a Mac).
-export const BLOCK_MENU_ITEMS: MenuItem[] = [
-	{
-		label: 'Dupliceren',
-		icon: 'copy',
-		shortcut: '⌘D',
-		onClick: fn(),
-	},
-	{
-		label: 'Omhoog',
-		icon: 'arrow-up',
-		shortcut: '⌥↑',
-		onClick: fn(),
-	},
-	{
-		label: 'Omlaag',
-		icon: 'arrow-down',
-		shortcut: '⌥↓',
-		onClick: fn(),
-	},
-	{
-		label: 'Verbergen',
-		icon: 'eye-off',
-		onClick: fn(),
-	},
-	{
-		label: 'Verwijderen',
-		icon: 'trash',
-		isDanger: true,
-		shortcut: '⌫',
-		onClick: fn(),
-	},
-];
-
 const meta: Meta<typeof BlockList> = {
 	title: 'Dashboard/Content/BlockList',
 	component: BlockList,
-	excludeStories: ['HEADER_BLOCK', 'MEDIA_TEXT_BLOCK', 'FAQ_BLOCK', 'DRAFT_BLOCKS', 'LIVE_BLOCKS', 'HOME_NAVIGATION', 'HOME_FOOTER', 'BLOCK_MENU_ITEMS'],
+	excludeStories: ['FAQ_BLOCK', 'DRAFT_BLOCKS', 'HOME_NAVIGATION', 'HOME_FOOTER'],
 	parameters: {
 		layout: 'padded',
 		docs: {

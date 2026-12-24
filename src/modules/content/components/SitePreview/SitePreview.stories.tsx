@@ -5,15 +5,13 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import SitePreview from './SitePreview';
+import { SITE_PREVIEW_SRC } from '@/modules/content/contentStoryData';
 
-// A page Storybook serves in place of /voorbeeld/: the story of SiteFrame, on its own, as the frame of a story is.
-export const SITE_PREVIEW_SRC = 'iframe.html?id=structures-siteframe--default&viewMode=story';
+import SitePreview from './SitePreview';
 
 const meta: Meta<typeof SitePreview> = {
 	title: 'Dashboard/Content/SitePreview',
 	component: SitePreview,
-	excludeStories: ['SITE_PREVIEW_SRC'],
 	parameters: {
 		layout: 'padded',
 		docs: {

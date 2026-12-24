@@ -5,8 +5,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { MEETUP } from '@/modules/events/components/SignUpCard/SignUpCard.stories';
 import { toEventToDelete } from '@/modules/events/data/events';
+import { MEETUP } from '@/modules/events/eventsStoryData';
 
 import DeleteEventDialog from './DeleteEventDialog';
 

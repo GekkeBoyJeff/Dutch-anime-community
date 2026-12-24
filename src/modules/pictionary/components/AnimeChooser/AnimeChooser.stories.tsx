@@ -6,10 +6,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { PICTIONARY_ANIME } from '@/modules/pictionary/components/AnimeStack/AnimeStack.stories';
-import { PICTIONARY_HINTS } from '@/modules/pictionary/components/HintFields/HintFields.stories';
-import { TODAY_DRAWINGS } from '@/modules/pictionary/components/TodayDrawings/TodayDrawings.stories';
 import { DEFAULT_ANIME_FILTERS } from '@/modules/pictionary/lib/animeFilters';
+import { PICTIONARY_ANIME, PICTIONARY_HINTS, TODAY_DRAWINGS } from '@/modules/pictionary/pictionaryStoryData';
 
 import AnimeChooser from './AnimeChooser';
 
