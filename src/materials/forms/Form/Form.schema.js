@@ -8,10 +8,6 @@ export const formSchema = {
 			description: 'Called with the values once every Field is valid. The page does not reload.',
 			kind: 'function',
 		},
-		validationMode: {
-			description: 'When the Fields check their values: on submit (then again on every change), when a field loses focus, or on every change. Defaults to \'onSubmit\'.',
-			enum: ['onSubmit', 'onBlur', 'onChange'],
-		},
 		className: {
 			description: 'Extra classes on the `<form>`.',
 			type: 'string',

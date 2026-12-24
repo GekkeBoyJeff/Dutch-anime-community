@@ -36,8 +36,6 @@ export type FileUploadProps = {
 	buttonLabel?: string;
 	// How the drop area looks (see FileUploadVariant). Defaults to area.
 	variant?: FileUploadVariant;
-	// Extra classes on the root element.
-	className?: string;
 };
 
 // Whether a file matches the `accept` list: an exact type ('image/png'), an extension ('.pdf') or a
@@ -74,7 +72,6 @@ const FileUpload = ({
 	description,
 	buttonLabel,
 	variant = 'area',
-	className,
 }: FileUploadProps) => {
 	// playHaptic() gives a short vibration on a phone, the same feedback every control gives when it is used.
 	const { playHaptic } = useHaptics();
@@ -130,7 +127,6 @@ const FileUpload = ({
 				variant !== 'area' && `is-${variant}`,
 				isPending && 'is-disabled',
 				rejected.length > 0 && 'is-invalid',
-				className,
 			)}
 		>
 			<label

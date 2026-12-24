@@ -119,9 +119,5 @@ export const selectSchema = {
 			description: 'Accessible name, needed when there is no visible label.',
 			type: 'string',
 		},
-		className: {
-			description: 'Extra classes on the trigger.',
-			type: 'string',
-		},
 	},
 };
