@@ -146,12 +146,7 @@ const OwnDetailsPage = () => {
 
 					return (
 						<Columns>
-							<Column
-								span={{
-									default: 12,
-									desktop: 7,
-								}}
-							>
+							<Column span={{ desktop: 7 }}>
 								<OwnDetailsForm
 									profile={profile}
 									discordName={loadedDetails.discordName}
@@ -162,10 +157,7 @@ const OwnDetailsPage = () => {
 								/>
 							</Column>
 							<Column
-								span={{
-									default: 12,
-									desktop: 5,
-								}}
+								span={{ desktop: 5 }}
 								className="own-details-data"
 							>
 								<Card title="Je gegevens">

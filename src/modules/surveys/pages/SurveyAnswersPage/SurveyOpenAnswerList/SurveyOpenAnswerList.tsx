@@ -30,7 +30,6 @@ export type SurveyOpenAnswerListProps = {
 
 // One answer per card, three in a row on a desktop, two on a tablet, one on a phone; the last card takes a cell too.
 const ANSWER_SPAN: ResponsiveSpan = {
-	default: 12,
 	tablet: 6,
 	desktop: 4,
 };

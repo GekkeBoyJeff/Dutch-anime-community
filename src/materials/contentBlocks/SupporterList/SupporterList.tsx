@@ -87,7 +87,7 @@ const SupporterList = ({
 		>
 			<Container>
 				<Columns>
-					<Column span={12}>
+					<Column>
 						<div className="supporter-list-body">
 							{label && (
 								<p className="supporter-list-label">{label}</p>

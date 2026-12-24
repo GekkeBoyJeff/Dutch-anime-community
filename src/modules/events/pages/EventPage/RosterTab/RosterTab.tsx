@@ -593,12 +593,7 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 
 			{days.length > 0 && (
 				<Columns>
-					<Column
-						span={{
-							default: 12,
-							desktop: hasPanel ? 8 : 12,
-						}}
-					>
+					<Column span={{ desktop: hasPanel ? 8 : 12 }}>
 						<RosterDays
 							edition={edition}
 							dayIndex={dayIndex}
@@ -621,10 +616,7 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 					</Column>
 					{hasPanel && (
 						<Column
-							span={{
-								default: 12,
-								desktop: 4,
-							}}
+							span={{ desktop: 4 }}
 							className="roster-tab-panel"
 						>
 							{shownRequest && (

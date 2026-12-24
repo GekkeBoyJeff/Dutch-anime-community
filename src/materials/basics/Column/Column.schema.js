@@ -28,11 +28,11 @@ export const columnSchema = {
 	properties: {
 		span: {
 			...responsiveSpanSchema,
-			description: 'How many of the 12 columns the cell takes. Leave it out for the full width.\n\nOne number for every screen width, or one per screen such as `{ default: 12, tablet: 6, desktop: 4 }`.',
+			description: 'How many of the 12 columns the cell takes. Leave it out for the full width.\n\nOne number for every screen width, or one per screen such as `{ tablet: 6, desktop: 4 }`.',
 		},
 		offset: {
 			...responsiveSpanSchema,
-			description: 'How many empty columns come before the cell.\n\nOne number for every screen width, or one per screen such as `{ default: 12, tablet: 6, desktop: 4 }`.',
+			description: 'How many empty columns come before the cell.\n\nOne number for every screen width, or one per screen such as `{ tablet: 6, desktop: 4 }`.',
 		},
 		children: {
 			description: 'The content of the cell.',

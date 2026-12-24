@@ -28,7 +28,6 @@ const ConventionPracticalRow = ({
 		<Columns>
 			<Column
 				span={{
-					default: 12,
 					tablet: 4,
 					desktop: 3,
 				}}
@@ -44,7 +43,6 @@ const ConventionPracticalRow = ({
 			</Column>
 			<Column
 				span={{
-					default: 12,
 					tablet: 8,
 					desktop: 9,
 				}}

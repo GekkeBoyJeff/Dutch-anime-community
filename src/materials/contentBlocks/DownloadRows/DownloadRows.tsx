@@ -77,20 +77,14 @@ type DownloadRowsTextProps = {
 };
 
 // Where the preview of a row sits: beside the text on a desktop, under it on a tablet and a phone.
-const PREVIEW_SPAN: ResponsiveSpan = {
-	default: 12,
-	desktop: 7,
-};
+const PREVIEW_SPAN: ResponsiveSpan = { desktop: 7 };
 
 const PREVIEW_OFFSET: ResponsiveSpan = {
 	desktop: 5,
 };
 
 // The large first cell of a preview, full width on a phone and beside the other two from a tablet.
-const MAIN_SPAN: ResponsiveSpan = {
-	default: 12,
-	tablet: 7,
-};
+const MAIN_SPAN: ResponsiveSpan = { tablet: 7 };
 
 // The two cells beside the large first one: next to each other under it on a phone, stacked beside it from a tablet.
 const SIDE_SPAN: ResponsiveSpan = {
@@ -106,10 +100,7 @@ const DownloadRowsText = ({
 }: DownloadRowsTextProps) => {
 	return (
 		<Column
-			span={{
-				default: 12,
-				desktop: 4,
-			}}
+			span={{ desktop: 4 }}
 			className="download-rows-text"
 		>
 			<Title

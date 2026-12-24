@@ -126,10 +126,7 @@ const Article = ({
 				<Container>
 					<Columns>
 						<Column
-							span={{
-								default: 12,
-								desktop: 8,
-							}}
+							span={{ desktop: 8 }}
 							className="article-main"
 						>
 							<div className="article-meta">
@@ -173,10 +170,7 @@ const Article = ({
 										{figures.map((figure) => (
 											<Column
 												key={figure.label}
-												span={{
-													default: 12,
-													tablet: 4,
-												}}
+												span={{ tablet: 4 }}
 											>
 												<p className="article-figure">
 													<Title
@@ -230,10 +224,7 @@ const Article = ({
 
 						{morePosts.length > 0 && (
 							<Column
-								span={{
-									default: 12,
-									desktop: 3,
-								}}
+								span={{ desktop: 3 }}
 								offset={{
 									desktop: 9,
 								}}

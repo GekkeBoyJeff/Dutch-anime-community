@@ -135,10 +135,7 @@ const PhotoMosaic = ({
 							<Column
 								// The photos have no id of their own and never change order.
 								key={index}
-								span={{
-									default: 12,
-									tablet: getPhotoSpan(isLarge, isThree),
-								}}
+								span={{ tablet: getPhotoSpan(isLarge, isThree) }}
 								className={classNames('photo-mosaic-item', isLarge && 'is-large')}
 							>
 								<Interactive

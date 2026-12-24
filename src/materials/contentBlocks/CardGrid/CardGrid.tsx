@@ -53,16 +53,9 @@ export type CardGridProps = {
 // The width of a card per number of columns. Two and four go two to a row on a tablet; three stack until the desktop,
 // where a third of the row is wide enough for a card with a button. On a phone the cards always stack.
 const COLUMN_SPANS: Record<CardGridColumns, ResponsiveSpan> = {
-	2: {
-		default: 12,
-		tablet: 6,
-	},
-	3: {
-		default: 12,
-		desktop: 4,
-	},
+	2: { tablet: 6 },
+	3: { desktop: 4 },
 	4: {
-		default: 12,
 		tablet: 6,
 		desktop: 3,
 	},

@@ -62,10 +62,7 @@ const MemberCardFan = ({
 			<Container>
 				<Columns>
 					<Column
-						span={{
-							default: 12,
-							desktop: 5,
-						}}
+						span={{ desktop: 5 }}
 						className="member-card-fan-text"
 					>
 						{label && (
@@ -94,12 +91,7 @@ const MemberCardFan = ({
 					</Column>
 
 					{items.length > 0 && (
-						<Column
-							span={{
-								default: 12,
-								desktop: 7,
-							}}
-						>
+						<Column span={{ desktop: 7 }}>
 							<div
 								className="member-card-fan-fan"
 								aria-hidden="true"

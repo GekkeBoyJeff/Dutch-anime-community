@@ -99,12 +99,7 @@ const NotificationSettingsPage = () => {
 		>
 			{(loaded) => (
 				<Columns>
-					<Column
-						span={{
-							default: 12,
-							desktop: 7,
-						}}
-					>
+					<Column span={{ desktop: 7 }}>
 						<Card>
 							{visibleKinds.map((item) => (
 								<Switch

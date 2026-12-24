@@ -99,7 +99,6 @@ const MediaText = ({
 				<Columns>
 					<Column
 						span={{
-							default: 12,
 							tablet: 8,
 							desktop: 5,
 						}}
@@ -136,10 +135,7 @@ const MediaText = ({
 
 					{media?.src && (
 						<Column
-							span={isSmall ? 3 : {
-								default: 12,
-								desktop: 6,
-							}}
+							span={isSmall ? 3 : { desktop: 6 }}
 							offset={isReversed ? undefined : { desktop: mediaOffset }}
 							className={classNames('media-text-media', isSmall && 'is-small', !isSmall && mediaTint && `is-${mediaTint}`)}
 						>

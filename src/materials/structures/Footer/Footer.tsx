@@ -98,12 +98,7 @@ const Footer = ({
 			</div>
 
 			<Columns>
-				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
-				>
+				<Column span={{ desktop: 4 }}>
 					{about && (
 						<p className="body is-small footer-about">{about}</p>
 					)}
@@ -127,10 +122,7 @@ const Footer = ({
 
 				{navColumns.length > 0 && (
 					<Column
-						span={{
-							default: 12,
-							desktop: 7,
-						}}
+						span={{ desktop: 7 }}
 						offset={{
 							desktop: 5,
 						}}

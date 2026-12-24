@@ -419,12 +419,7 @@ const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
 
 	return (
 		<Columns>
-			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
-			>
+			<Column span={{ desktop: 8 }}>
 				<ProgrammeCard
 					eventId={event.id}
 					items={programme}
@@ -433,12 +428,7 @@ const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
 					isEditable
 				/>
 			</Column>
-			<Column
-				span={{
-					default: 12,
-					desktop: 4,
-				}}
-			>
+			<Column span={{ desktop: 4 }}>
 				<EventPublishChecklist
 					kind={event.kind}
 					hasWhenAndWhere={Boolean(event.place)}

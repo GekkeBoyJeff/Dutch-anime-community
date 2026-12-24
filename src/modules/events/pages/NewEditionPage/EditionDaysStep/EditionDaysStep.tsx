@@ -178,12 +178,7 @@ const EditionDaysStep = ({
 	return (
 		<>
 			<Columns className="edition-days-step">
-				<Column
-					span={{
-						default: 12,
-						desktop: 6,
-					}}
-				>
+				<Column span={{ desktop: 6 }}>
 					<div className="edition-days-step-group">
 						<p className="body is-small edition-days-step-title">Welke dagen?</p>
 						<DayPicker
@@ -202,12 +197,7 @@ const EditionDaysStep = ({
 						{items.length !== 1 && <p className="body is-caption edition-days-step-note">Kies de eerste en de laatste dag.</p>}
 					</div>
 				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 6,
-					}}
-				>
+				<Column span={{ desktop: 6 }}>
 					<div className="edition-days-step-group">
 						<div className="edition-days-step-head">
 							<p className="body is-small edition-days-step-title">Openingstijden</p>

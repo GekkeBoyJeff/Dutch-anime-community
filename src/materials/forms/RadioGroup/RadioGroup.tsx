@@ -90,10 +90,7 @@ export type RadioGroupProps = {
 // by side leave a word of the label less room than it needs beside the dot in the corner, so there they wrap.
 const COLUMN_SPAN = {
 	2: 6,
-	3: {
-		default: 12,
-		tablet: 4,
-	},
+	3: { tablet: 4 },
 	4: {
 		default: 6,
 		tablet: 3,

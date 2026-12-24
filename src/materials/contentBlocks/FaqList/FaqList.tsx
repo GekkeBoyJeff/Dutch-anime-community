@@ -48,12 +48,7 @@ const FaqList = ({
 		>
 			<Container>
 				<Columns>
-					<Column
-						span={{
-							default: 12,
-							desktop: 4,
-						}}
-					>
+					<Column span={{ desktop: 4 }}>
 						<SectionHead
 							{...heading}
 							level={level}
@@ -61,10 +56,7 @@ const FaqList = ({
 					</Column>
 
 					<Column
-						span={{
-							default: 12,
-							desktop: 7,
-						}}
+						span={{ desktop: 7 }}
 						offset={{
 							desktop: 5,
 						}}

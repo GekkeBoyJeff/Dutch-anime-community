@@ -103,12 +103,7 @@ const ConSurvey = ({
 
 				return (
 					<Columns>
-						<Column
-							span={{
-								default: 12,
-								tablet: 4,
-							}}
-						>
+						<Column span={{ tablet: 4 }}>
 							<NumberTile
 								label="Antwoorden"
 								value={numbers.responses}
@@ -121,10 +116,7 @@ const ConSurvey = ({
 							return (
 								<Column
 									key={question.key}
-									span={{
-										default: 12,
-										tablet: 4,
-									}}
+									span={{ tablet: 4 }}
 								>
 									<NumberTile
 										label={question.title}
@@ -146,10 +138,7 @@ const ConSurvey = ({
 						{cardResults.map((result) => (
 							<Column
 								key={result.question.key}
-								span={{
-									default: 12,
-									desktop: isWideSurveyResult(result) ? 12 : 6,
-								}}
+								span={{ desktop: isWideSurveyResult(result) ? 12 : 6 }}
 							>
 								<SurveyResultCard result={result} />
 							</Column>
