@@ -7,6 +7,7 @@
 -- mailbox, con and forms.
 
 begin;
+\ir test_people.psql
 
 select plan(10);
 
@@ -14,22 +15,9 @@ select plan(10);
 -- Test people, a mailbox and a con, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('ee000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-notify-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 3) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7990000000000000' || person.number,
-	('ee000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'nn_holder', 'yakuza'),
-		(2, 'nn_oyabun', 'oyabun'),
-		(3, 'nn_member', 'member')
-) as person (number, handle, rank);
+select pg_temp.make_member('nn_holder', 'yakuza');
+select pg_temp.make_member('nn_oyabun', 'oyabun');
+select pg_temp.make_member('nn_member');
 
 insert into public.mailboxes (address)
 values ('pgtap-nn@dutchanimecommunity.nl');

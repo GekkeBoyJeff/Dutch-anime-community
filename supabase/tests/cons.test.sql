@@ -4,6 +4,7 @@
 -- runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(60);
 
@@ -11,34 +12,16 @@ select plan(60);
 -- Test people, cons and conventions, created as the database owner so RLS does not get in the way here
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e1000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-cons-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 7) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7100000000000000' || person.number,
-	('e1000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'cs_manager', 'event_manager'),
-		(2, 'cs_yakuza', 'yakuza'),
-		(3, 'cs_staff_a', 'stand_staff'),
-		(4, 'cs_staff_b', 'stand_staff'),
-		(5, 'cs_member', 'member'),
-		(6, 'cs_editor', 'member'),
-		(7, 'cs_reader', 'member')
-) as person (number, handle, rank);
+select pg_temp.make_member('cs_manager', 'event_manager');
+select pg_temp.make_member('cs_yakuza', 'yakuza');
+select pg_temp.make_member('cs_staff_a', 'stand_staff');
+select pg_temp.make_member('cs_staff_b', 'stand_staff');
+select pg_temp.make_member('cs_member');
+select pg_temp.make_member('cs_editor', internal_role => 'editor');
+select pg_temp.make_member('cs_reader', internal_role => 'treasurer');
 
 -- The editor role gives Cons; the reader gets read access through the treasurer role, whose Cons cell is set to read
 -- here, to try what read access allows.
-insert into public.member_internal_roles (member_id, internal_role)
-select member.id, given.internal_role::public.internal_role
-from (values ('cs_editor', 'editor'), ('cs_reader', 'treasurer')) as given (handle, internal_role)
-join public.members as member on member.discord_handle = given.handle;
-
 update public.module_access set access = 'read' where internal_role = 'treasurer' and module = 'cons';
 
 -- Four cons: two editions of convention A, one of convention B, and one without a convention.
@@ -72,14 +55,6 @@ language sql
 security definer
 as $$
 	select id from public.conventions where name = convention_name;
-$$;
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
 $$;
 
 update public.con_editions set convention_id = pg_temp.convention_id('Con A pgtap')
@@ -118,32 +93,6 @@ select 'convention-documents', storage_path from public.convention_documents;
 -- Supabase refuses deletes from storage tables unless this setting allows them for the test; RLS still decides which
 -- rows someone may remove.
 select set_config('storage.allow_delete_query', 'true', true);
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
 
 -- Runs an update or delete as whoever is signed in, and says how many rows it changed: RLS hides a row instead of
 -- refusing it.

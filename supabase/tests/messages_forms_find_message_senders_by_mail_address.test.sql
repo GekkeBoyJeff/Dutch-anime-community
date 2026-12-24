@@ -6,6 +6,7 @@
 -- Everything runs in one transaction that is rolled back at the end; it makes its own people, forms, mail and scans.
 
 begin;
+\ir test_people.psql
 
 select plan(15);
 
@@ -93,33 +94,6 @@ insert into public.scans (event_id, member_id, scanned_at, is_first_visit)
 select event.id, member.id, event.starts_at + interval '1 hour', event.slug = 'pgtap-senders-first'
 from public.events as event, public.members as member
 where event.slug in ('pgtap-senders-first', 'pgtap-senders-second') and member.discord_handle = 'ms_sender';
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Someone without an account: the anon role, no claims.
-create function pg_temp.as_anon()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
-	set local role anon;
-end;
-$$;
 
 -- How many members the signed-in member finds behind these addresses.
 create function pg_temp.found(addresses text[])

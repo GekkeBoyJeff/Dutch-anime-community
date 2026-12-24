@@ -6,6 +6,7 @@
 -- rolled back at the end; it makes its own people, event and year.
 
 begin;
+\ir test_people.psql
 
 select plan(69);
 
@@ -13,67 +14,17 @@ select plan(69);
 -- Test people and an event, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e0000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-money-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 6) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7000000000000000' || person.number,
-	('e0000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'mo_member', 'member'),
-		(2, 'mo_stand_staff', 'stand_staff'),
-		(3, 'mo_yakuza', 'yakuza'),
-		(4, 'mo_treasurer', 'yakuza'),
-		(5, 'mo_head_yakuza', 'head_yakuza'),
-		(6, 'mo_event_manager', 'event_manager')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'treasurer' from public.members where discord_handle = 'mo_treasurer';
+select pg_temp.make_member('mo_member');
+select pg_temp.make_member('mo_stand_staff', 'stand_staff', name => 'Name Surname 2');
+select pg_temp.make_member('mo_yakuza', 'yakuza');
+select pg_temp.make_member('mo_treasurer', 'yakuza', 'treasurer', name => 'Name Surname 4');
+select pg_temp.make_member('mo_head_yakuza', 'head_yakuza');
+select pg_temp.make_member('mo_event_manager', 'event_manager');
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values ('pgtap-money-con', 'con', 'published', 'Dutch Comic Con winter', now() + interval '1 day', now() + interval '2 days', 'Jaarbeurs Utrecht');
 
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
-
 -- The ids of test rows. Security definer, so they find the row whoever is signed in; RLS would hide it from most.
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
-
 create function pg_temp.event_id()
 returns bigint
 language sql

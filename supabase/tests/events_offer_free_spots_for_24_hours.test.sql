@@ -5,51 +5,21 @@
 -- functions are only callable by who should. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(21);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('d2000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-offer-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 5) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '6200000000000000' || number,
-	('d2000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid,
-	'Name Surname ' || number,
-	'offer_member_' || number,
-	'member'
-from generate_series(1, 5) as number;
+select pg_temp.make_member('offer_member_1');
+select pg_temp.make_member('offer_member_2', name => 'Name Surname 2');
+select pg_temp.make_member('offer_member_3', name => 'Name Surname 3');
+select pg_temp.make_member('offer_member_4');
+select pg_temp.make_member('offer_member_5', name => 'Name Surname 5');
 
 insert into public.events (slug, kind, status, name, starts_at, place, signup_limit)
 values ('pgtap-offer', 'meetup', 'published', 'Samen naar de bios', now() + interval '10 days', 'Leiden', 1);
 
 -- Publishing the event above told every member; start the counts below from zero.
 delete from public.notifications;
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
 
 create function pg_temp.event_id()
 returns bigint

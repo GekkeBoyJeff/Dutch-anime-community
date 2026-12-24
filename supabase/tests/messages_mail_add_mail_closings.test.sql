@@ -8,6 +8,7 @@
 -- its own people, mailboxes and mail.
 
 begin;
+\ir test_people.psql
 
 select plan(35);
 
@@ -15,28 +16,12 @@ select plan(35);
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('ec000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-closing-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 5) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, display_name, discord_handle, rank)
-select '7960000000000000' || person.number,
-	('ec000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.display_name,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'mc_holder', 'Holder Name', 'yakuza'),
-		(2, 'mc_other_holder', null, 'yakuza'),
-		(3, 'mc_developer', null, 'member'),
-		(4, 'mc_oyabun', null, 'oyabun'),
-		(5, 'mc_member', null, 'member')
-) as person (number, handle, display_name, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'web_developer' from public.members where discord_handle = 'mc_developer';
+select pg_temp.make_member('mc_holder', 'yakuza');
+select pg_temp.make_member('mc_other_holder', 'yakuza', name => 'Name Surname 2');
+select pg_temp.make_member('mc_developer', internal_role => 'web_developer');
+select pg_temp.make_member('mc_oyabun', 'oyabun', name => 'Name Surname 4');
+select pg_temp.make_member('mc_member');
+update public.members set display_name = 'Holder Name' where discord_handle = 'mc_holder';
 
 -- mc_holder holds mailbox a, mc_other_holder mailbox b.
 insert into public.mailboxes (address)
@@ -51,53 +36,7 @@ join public.members as member
 	on (mailbox.address = 'pgtap-mc-a@dutchanimecommunity.nl' and member.discord_handle = 'mc_holder')
 	or (mailbox.address = 'pgtap-mc-b@dutchanimecommunity.nl' and member.discord_handle = 'mc_other_holder');
 
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Someone without an account: the anon role, no claims.
-create function pg_temp.as_anon()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
-	set local role anon;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
-
 -- The lookups below read as the owner, whoever is signed in.
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
-
 create function pg_temp.everyone_closing()
 returns text
 language sql
@@ -133,9 +72,7 @@ returns void
 language plpgsql
 as $$
 begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-	set local role service_role;
+	perform pg_temp.as_service();
 	insert into public.mail_messages (direction, mailbox_id, message_id, from_address, to_address, subject, body)
 	select 'in', id, mail_message_id, 'klant@pgtap.invalid', address, 'Een vraag', 'Hoi, een vraag'
 	from public.mailboxes

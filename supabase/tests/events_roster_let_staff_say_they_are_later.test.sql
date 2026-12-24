@@ -4,22 +4,17 @@
 -- back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(21);
 
 -- These tests hide a roster people stand in to see that nothing tells the staff; the dashboard cannot switch it that way.
 alter table public.con_editions disable trigger keep_roster_way_in_use;
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9c00000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-later-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('79900000000030001', 'e9c00000-0000-4000-8000-000000000001', 'Name Surname 1', 'later_manager', 'event_manager'),
-	('79900000000030002', 'e9c00000-0000-4000-8000-000000000002', 'Name Surname 2', 'later_first', 'member'),
-	('79900000000030003', 'e9c00000-0000-4000-8000-000000000003', 'Name Surname 3', 'later_second', 'member'),
-	('79900000000030004', 'e9c00000-0000-4000-8000-000000000004', 'Name Surname 4', 'later_third', 'member');
+select pg_temp.make_member('later_manager', 'event_manager');
+select pg_temp.make_member('later_first', name => 'Name Surname 2');
+select pg_temp.make_member('later_second');
+select pg_temp.make_member('later_third');
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place, created_by)
 select 'pgtap-later', 'con', 'published', 'Con met vertraging', now() + interval '20 days', now() + interval '21 days', 'Utrecht', id
@@ -79,20 +74,6 @@ as $$
 	from public.staff
 	left join public.members as member on member.id = staff.member_id
 	where staff.event_id = pg_temp.event_id() and coalesce(member.discord_handle, 'nobody') = handle;
-$$;
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
 $$;
 
 -- The first stands in the first two blocks of day one and in the last, the second in the first.

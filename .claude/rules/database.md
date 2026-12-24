@@ -63,6 +63,12 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
   starts when there is none. `<subject>` is the subject's folder in `src/modules`, followed by the part it is about when
   the subject's files have one (`events_roster`, `messages_mail`); its other files start with that name and `_`. The
   tests of what removes old data across every subject go in files that start with `data_removal`.
+- A test that makes people or signs in reads the shared helper on the line after `begin;`: `\ir test_people.psql`. It
+  makes everyone before anyone signs in, as only the database owner may write `auth.users`:
+  `select pg_temp.make_member('handle');`, with a rank, an internal role or a name only when a check needs one
+  (`make_member('handle', 'yakuza')`, `make_member('handle', internal_role => 'editor')`). Then
+  `pg_temp.sign_in('handle')`, `sign_out()`, `as_anon()` and `as_service()` choose who runs what follows, and
+  `pg_temp.member_id('handle')` finds a member whoever is signed in.
 
 ## Trying things with data
 

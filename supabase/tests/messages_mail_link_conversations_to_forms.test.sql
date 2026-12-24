@@ -10,6 +10,7 @@
 -- makes its own people, forms and mail.
 
 begin;
+\ir test_people.psql
 
 select plan(31);
 
@@ -17,23 +18,10 @@ select plan(31);
 -- Test people, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('ec000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-form-conversation-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7960000000000000' || person.number,
-	('ec000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'fc_oyabun', 'oyabun'),
-		(2, 'fc_holder', 'yakuza'),
-		(3, 'fc_member', 'member'),
-		(4, 'fc_both', 'oyabun')
-) as person (number, handle, rank);
+select pg_temp.make_member('fc_oyabun', 'oyabun', name => 'Name Surname 1');
+select pg_temp.make_member('fc_holder', 'yakuza');
+select pg_temp.make_member('fc_member');
+select pg_temp.make_member('fc_both', 'oyabun');
 
 -- fc_holder holds contact@, the mailbox every answer to a form goes out from, and so does fc_both, an Oyabun too; fc_oyabun
 -- holds no mailbox, fc_member nothing at all. mail-sync
@@ -47,44 +35,6 @@ insert into public.mail_folders (mailbox_id, role, path, uid_validity)
 select id, 'sent', 'Sent', '1'
 from public.mailboxes
 where address = 'contact@dutchanimecommunity.nl';
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- mail-sync: the secret key, which runs as service_role.
-create function pg_temp.as_mail_sync()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-	set local role service_role;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
 
 -- The lookups below read as the owner, whoever is signed in. A form goes by its address, a conversation by whoever it
 -- is with, a mail by its text: each is unique in this file.
@@ -143,7 +93,7 @@ returns void
 language plpgsql
 as $$
 begin
-	perform pg_temp.as_mail_sync();
+	perform pg_temp.as_service();
 	insert into public.mail_messages (
 		direction,
 		mailbox_id,
@@ -255,7 +205,7 @@ select pg_temp.receive(
 );
 select pg_temp.receive('fc-other@pgtap.invalid', '<fc-other-1@pgtap.invalid>', 'Een losse vraag', 'Een losse vraag aan contact@', null, 8, false);
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 insert into public.mail_attachments (mail_message_id, file_name, content_type, size_bytes, part)
 values
 	(pg_temp.mail_id('Vrijdagen en zaterdagen in maart. Hierbij de plattegrond.'), 'plattegrond-zaal.pdf', 'application/pdf', 240000, '2'),
@@ -405,7 +355,7 @@ select pg_temp.sign_out();
 -- ---------------------------------------------------------------------------------------------------
 
 -- Both replies are deleted in webmail; the other mail stays in the inbox.
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select is(
 	public.remove_vanished_mail(pg_temp.folder_id('inbox'), array[8]::bigint[], 9),
 	2,

@@ -5,6 +5,7 @@
 -- Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(20);
 
@@ -12,23 +13,10 @@ select plan(20);
 -- Test people, an event, costs and claims, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9100000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-event-costs-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7910000000000000' || person.number,
-	('e9100000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'ec_event_manager', 'event_manager'),
-		(2, 'ec_stand_staff', 'stand_staff'),
-		(3, 'ec_head_yakuza', 'head_yakuza'),
-		(4, 'ec_other_manager', 'event_manager')
-) as person (number, handle, rank);
+select pg_temp.make_member('ec_event_manager', 'event_manager');
+select pg_temp.make_member('ec_stand_staff', 'stand_staff', name => 'Name Surname 2');
+select pg_temp.make_member('ec_head_yakuza', 'head_yakuza');
+select pg_temp.make_member('ec_other_manager', 'event_manager');
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values ('pgtap-event-costs-con', 'con', 'published', 'Pgtap con', now() - interval '2 days', now() - interval '1 day', 'Jaarbeurs Utrecht');
@@ -49,21 +37,6 @@ from (
 cross join public.members as member
 cross join public.events as event
 where member.discord_handle = 'ec_stand_staff' and event.slug = 'pgtap-event-costs-con';
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 -- The id of the test event. Security definer, so it is found whoever is signed in.
 create function pg_temp.event_id()

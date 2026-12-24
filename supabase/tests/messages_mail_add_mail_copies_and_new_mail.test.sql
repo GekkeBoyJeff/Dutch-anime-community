@@ -4,6 +4,7 @@
 -- is rolled back at the end; it makes its own people, mailbox and mail.
 
 begin;
+\ir test_people.psql
 
 select plan(18);
 
@@ -11,25 +12,9 @@ select plan(18);
 -- Test people, a mailbox and mail, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('eb000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-copies-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 3) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7970000000000000' || person.number,
-	('eb000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'mc_holder', 'yakuza'),
-		(2, 'mc_developer', 'member'),
-		(3, 'mc_member', 'member')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'web_developer' from public.members where discord_handle = 'mc_developer';
+select pg_temp.make_member('mc_holder', 'yakuza');
+select pg_temp.make_member('mc_developer', internal_role => 'web_developer');
+select pg_temp.make_member('mc_member');
 
 -- mc_holder holds mailbox a; mc_developer holds none but uses every mailbox.
 insert into public.mailboxes (address)
@@ -45,32 +30,6 @@ insert into public.mail_messages (direction, mailbox_id, message_id, from_addres
 select 'in', id, '<in@pgtap.invalid>', 'mark@jaarbeurs.invalid', address, '{planning@jaarbeurs.invalid}', 'Standhuur', 'Hoi'
 from public.mailboxes
 where address = 'pgtap-mc-a@dutchanimecommunity.nl';
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
 
 -- The lookups below read as the owner, whoever is signed in.
 create function pg_temp.mailbox_id()

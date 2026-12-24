@@ -4,19 +4,14 @@
 -- that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(35);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9a00000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-dealt-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('79900000000010001', 'e9a00000-0000-4000-8000-000000000001', 'Name Surname 1', 'dealt_manager', 'event_manager'),
-	('79900000000010002', 'e9a00000-0000-4000-8000-000000000002', 'Name Surname 2', 'dealt_first', 'member'),
-	('79900000000010003', 'e9a00000-0000-4000-8000-000000000003', 'Name Surname 3', 'dealt_second', 'member'),
-	('79900000000010004', 'e9a00000-0000-4000-8000-000000000004', 'Name Surname 4', 'dealt_visitor', 'member');
+select pg_temp.make_member('dealt_manager', 'event_manager');
+select pg_temp.make_member('dealt_first');
+select pg_temp.make_member('dealt_second');
+select pg_temp.make_member('dealt_visitor');
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place, created_by)
 select slug, 'con', 'published', name, now() + interval '20 days', now() + interval '21 days', 'Utrecht',
@@ -103,20 +98,6 @@ begin
 	execute command;
 	get diagnostics touched = row_count;
 	return touched;
-end;
-$$;
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
 end;
 $$;
 

@@ -7,6 +7,7 @@
 -- its own people, mailboxes and mail.
 
 begin;
+\ir test_people.psql
 
 select plan(59);
 
@@ -14,28 +15,12 @@ select plan(59);
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e7000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-mailboxes-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 6) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7700000000000000' || person.number,
-	('e7000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'mb_holder', 'yakuza'),
-		(2, 'mb_dropped', 'yakuza'),
-		(3, 'mb_developer', 'member'),
-		(4, 'mb_head_yakuza', 'head_yakuza'),
-		(5, 'mb_oyabun', 'oyabun'),
-		(6, 'mb_member', 'member')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'web_developer' from public.members where discord_handle = 'mb_developer';
+select pg_temp.make_member('mb_holder', 'yakuza', name => 'Name Surname 1');
+select pg_temp.make_member('mb_dropped', 'yakuza');
+select pg_temp.make_member('mb_developer', internal_role => 'web_developer');
+select pg_temp.make_member('mb_head_yakuza', 'head_yakuza');
+select pg_temp.make_member('mb_oyabun', 'oyabun');
+select pg_temp.make_member('mb_member');
 
 -- Mailbox a is held by a yakuza, b by a yakuza who drops below it further on, c by nobody.
 insert into public.mailboxes (address)
@@ -55,56 +40,6 @@ values
 		(select id from public.members where discord_handle = 'mb_dropped')
 	);
 
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Someone without an account: the anon role, no claims.
-create function pg_temp.as_anon()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
-	set local role anon;
-end;
-$$;
-
--- mail-sync: the secret key, which runs as service_role.
-create function pg_temp.as_mail_sync()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-	set local role service_role;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
-
 -- The lookups below read as the owner, whoever is signed in. A mailbox goes by the letter in its address.
 create function pg_temp.mailbox_id(letter text)
 returns bigint
@@ -112,14 +47,6 @@ language sql
 security definer
 as $$
 	select id from public.mailboxes where address = 'pgtap-' || letter || '@dutchanimecommunity.nl';
-$$;
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
 $$;
 
 create function pg_temp.mail_id(letter text, mail_message_id text)
@@ -164,7 +91,7 @@ returns void
 language plpgsql
 as $$
 begin
-	perform pg_temp.as_mail_sync();
+	perform pg_temp.as_service();
 	insert into public.mail_messages (direction, mailbox_id, message_id, from_address, from_name, to_address, subject, body, in_reply_to, reference_ids)
 	values ('in', pg_temp.mailbox_id(letter), mail_message_id, sender, null, 'pgtap-' || letter || '@dutchanimecommunity.nl', mail_subject, 'Hoi', reply_to, mail_references);
 	perform pg_temp.sign_out();
@@ -265,7 +192,7 @@ select throws_ok(
 	'nobody changes the address of a mailbox'
 );
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select throws_ok(
 	format($$ update public.mailboxes set last_synced_at = now() where id = %s $$, pg_temp.mailbox_id('a')),
 	'42501',
@@ -279,7 +206,7 @@ select pg_temp.sign_out();
 -- 2. A mail that comes in: its conversation and its notification
 -- ---------------------------------------------------------------------------------------------------
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 insert into public.mail_messages (direction, mailbox_id, message_id, from_address, from_name, to_address, subject, body)
 values ('in', pg_temp.mailbox_id('a'), '<t1@pgtap.invalid>', 'klant@pgtap.invalid', 'Klant', 'pgtap-a@dutchanimecommunity.nl', 'Vraag over de stand', 'Hoi');
 insert into public.mail_attachments (mail_message_id, file_name, content_type, size_bytes, part)
@@ -328,7 +255,7 @@ select is(
 	'a mailbox never threads into the conversations of another'
 );
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 insert into public.mail_messages (direction, mailbox_id, message_id, from_address, to_address, subject)
 values ('in', pg_temp.mailbox_id('a'), '<t1@pgtap.invalid>', 'klant@pgtap.invalid', 'pgtap-a@dutchanimecommunity.nl', 'Vraag over de stand')
 on conflict (mailbox_id, message_id) do nothing;
@@ -354,7 +281,7 @@ update public.members set rank = 'trial_yakuza' where discord_handle = 'mb_dropp
 select pg_temp.receive('b', '<t8@pgtap.invalid>', 'pers@pgtap.invalid', 'Aan een gezakte houder');
 select is(pg_temp.notified('Aan een gezakte houder'), 'mb_developer', 'and so does a mail in a mailbox whose holder dropped below yakuza');
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select throws_ok(
 	format($$ update public.mail_messages set body = 'anders' where id = %s $$, pg_temp.mail_id('a', '<t1@pgtap.invalid>')),
 	'42501',
@@ -439,7 +366,7 @@ select throws_ok(
 );
 
 -- mail-sync sends the answer, and the sender replies to it: their reply names the answer in In-Reply-To.
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 update public.mail_messages set sent_at = now(), message_id = '<antwoord-1@dutchanimecommunity.nl>' where body = 'Komt goed!';
 select pg_temp.sign_out();
 select pg_temp.receive('a', '<t2@pgtap.invalid>', 'klant@pgtap.invalid', 'Dank je', '<antwoord-1@dutchanimecommunity.nl>', array['<t1@pgtap.invalid>', '<t3@pgtap.invalid>', '<antwoord-1@dutchanimecommunity.nl>']);
@@ -553,7 +480,7 @@ select results_eq(
 );
 
 -- The helper replies by mail to the first answer, once it went out.
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 update public.mail_messages set sent_at = now(), message_id = '<formulier-1@dutchanimecommunity.nl>' where body = 'Wat leuk!';
 insert into public.mail_messages (direction, mailbox_id, message_id, from_address, to_address, subject, in_reply_to)
 values (
@@ -592,7 +519,7 @@ select pg_temp.sign_out();
 -- ---------------------------------------------------------------------------------------------------
 
 -- A file stays in the mailbox: its row says where it is in the mail, and the Edge Function mail-attachment fetches it.
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select throws_ok(
 	format($$ insert into public.mail_attachments (mail_message_id, file_name, content_type, size_bytes, part) values (%s, 'x.pdf', 'application/pdf', 1, 'twee') $$, pg_temp.mail_id('a', '<t1@pgtap.invalid>')),
 	'23514',

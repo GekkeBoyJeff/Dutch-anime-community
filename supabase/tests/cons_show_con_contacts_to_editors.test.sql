@@ -4,6 +4,7 @@
 -- rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(6);
 
@@ -11,27 +12,11 @@ select plan(6);
 -- Test people and a convention, created as the database owner so RLS does not get in the way here
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('ed000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-con-contacts-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 3) as number;
-
 -- The manager changes Cons, the reader only reads it (through the treasurer role, whose Cons cell is set to read here),
 -- and the yakuza plans events without Cons.
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7970000000000000' || person.number,
-	('ed000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'cc_manager', 'event_manager'),
-		(2, 'cc_reader', 'member'),
-		(3, 'cc_yakuza', 'yakuza')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'treasurer' from public.members where discord_handle = 'cc_reader';
+select pg_temp.make_member('cc_manager', 'event_manager');
+select pg_temp.make_member('cc_reader', internal_role => 'treasurer');
+select pg_temp.make_member('cc_yakuza', 'yakuza');
 
 update public.module_access set access = 'read' where internal_role = 'treasurer' and module = 'cons';
 
@@ -47,21 +32,6 @@ insert into public.convention_contacts (convention_id, member_id, role)
 select convention.id, member.id, 'Panels en facturen'
 from public.conventions as convention, public.members as member
 where convention.name = 'Contacts pgtap' and member.discord_handle = 'cc_manager';
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 
 -- ---------------------------------------------------------------------------------------------------

@@ -4,19 +4,14 @@
 -- who asked takes the request back. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(22);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9b00000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-several-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('79900000000020001', 'e9b00000-0000-4000-8000-000000000001', 'Name Surname 1', 'several_manager', 'event_manager'),
-	('79900000000020002', 'e9b00000-0000-4000-8000-000000000002', 'Name Surname 2', 'several_first', 'member'),
-	('79900000000020003', 'e9b00000-0000-4000-8000-000000000003', 'Name Surname 3', 'several_second', 'member'),
-	('79900000000020004', 'e9b00000-0000-4000-8000-000000000004', 'Name Surname 4', 'several_third', 'member');
+select pg_temp.make_member('several_manager', 'event_manager');
+select pg_temp.make_member('several_first');
+select pg_temp.make_member('several_second');
+select pg_temp.make_member('several_third');
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place, created_by)
 select 'pgtap-several', 'con', 'published', 'Con met gaten', now() + interval '20 days', now() + interval '21 days', 'Utrecht', id
@@ -89,20 +84,6 @@ begin
 	execute command;
 	get diagnostics touched = row_count;
 	return touched;
-end;
-$$;
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
 end;
 $$;
 

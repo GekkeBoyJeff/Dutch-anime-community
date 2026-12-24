@@ -5,6 +5,7 @@
 -- its own people and mailboxes.
 
 begin;
+\ir test_people.psql
 
 select plan(7);
 
@@ -12,27 +13,13 @@ select plan(7);
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('ed000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-own-mailboxes-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, display_name, discord_handle, rank)
-select '7970000000000000' || person.number,
-	('ed000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Discord Name ' || person.number,
-	person.display_name,
-	person.handle,
-	'yakuza'::public.member_rank
-from (
-	values
-		(1, 'om_first', 'First Holder'),
-		(2, 'om_second', 'Second Holder'),
-		(3, 'om_developer', null),
-		(4, 'om_member', 'Plain Member')
-) as person (number, handle, display_name);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'web_developer' from public.members where discord_handle = 'om_developer';
+select pg_temp.make_member('om_first', 'yakuza');
+select pg_temp.make_member('om_second', 'yakuza');
+select pg_temp.make_member('om_developer', 'yakuza', 'web_developer');
+select pg_temp.make_member('om_member', 'yakuza');
+update public.members set display_name = person.display_name
+from (values ('om_first', 'First Holder'), ('om_second', 'Second Holder'), ('om_member', 'Plain Member')) as person (handle, display_name)
+where discord_handle = person.handle;
 
 insert into public.mailboxes (address)
 values
@@ -49,21 +36,6 @@ join public.members as member on (mailbox.address, member.discord_handle) in (
 	('pgtap-om-shared@dutchanimecommunity.nl', 'om_second'),
 	('pgtap-om-alone@dutchanimecommunity.nl', 'om_first')
 );
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 -- The mailboxes this test made, as the signed-in person gets them.
 create function pg_temp.test_mailboxes()

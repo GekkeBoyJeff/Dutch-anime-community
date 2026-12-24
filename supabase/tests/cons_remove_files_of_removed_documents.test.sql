@@ -5,6 +5,7 @@
 -- back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(7);
 
@@ -12,16 +13,9 @@ select plan(7);
 -- A member with Cons, cons and their documents, created as the database owner so RLS does not get in the way here
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-values ('e2000000-0000-4000-8000-000000000001', 'pgtap-documents-1@test.invalid', '{"provider": "email"}', '{}');
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values ('72000000000000001', 'e2000000-0000-4000-8000-000000000001', 'Name Surname', 'rf_cons', 'member');
-
 -- Cons with edit access but not Evenementen: the treasurer role, whose Cons cell is set to edit here. A member reads
 -- the published cons only, so the draft edition below is hidden from them.
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'treasurer'::public.internal_role from public.members where discord_handle = 'rf_cons';
+select pg_temp.make_member('rf_cons', internal_role => 'treasurer');
 
 update public.module_access set access = 'edit' where internal_role = 'treasurer' and module = 'cons';
 
@@ -73,32 +67,6 @@ values
 	('convention-documents', 'pgtap-documents/loose.pdf', now() - interval '2 days'),
 	('convention-documents', 'pgtap-documents/left-behind.pdf', now() - interval '2 days'),
 	('convention-documents', 'pgtap-documents/just-uploaded.pdf', now());
-
--- Signs in as the test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
 
 -- Runs a delete as whoever is signed in, and says how many rows it changed: RLS hides a row instead of refusing it.
 create function pg_temp.rows_changed(statement text)

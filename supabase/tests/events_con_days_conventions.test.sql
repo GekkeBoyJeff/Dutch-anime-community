@@ -4,6 +4,7 @@
 -- reads and writes what. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(75);
 
@@ -11,24 +12,11 @@ select plan(75);
 -- Test people and cons, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('d1000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-con-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 5) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '6100000000000000' || person.number,
-	('d1000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'co_staff_a', 'stand_staff'),
-		(2, 'co_staff_b', 'stand_staff'),
-		(3, 'co_staff_d', 'stand_staff'),
-		(4, 'co_member', 'member'),
-		(5, 'co_manager', 'event_manager')
-) as person (number, handle, rank);
+select pg_temp.make_member('co_staff_a', 'stand_staff');
+select pg_temp.make_member('co_staff_b', 'stand_staff');
+select pg_temp.make_member('co_staff_d', 'stand_staff');
+select pg_temp.make_member('co_member');
+select pg_temp.make_member('co_manager', 'event_manager');
 
 -- Four cons: one whose roster is open, one whose roster is fixed, one that is today, and one from last month.
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place, created_by)
@@ -94,32 +82,6 @@ from (
 join public.events as event on event.slug = seeded.slug
 join public.members as member on member.discord_handle = seeded.handle;
 
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
-
 -- The id of a test con.
 create function pg_temp.event_id(event_slug text)
 returns bigint
@@ -184,15 +146,6 @@ as $$
 	from public.notifications as notification
 	join public.members as member on member.id = notification.member_id
 	where member.discord_handle = handle;
-$$;
-
--- The members id of a test person, read as the owner (only Leden reads members).
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
 $$;
 
 -- The newest request "Ik kan toch niet" of a test person on the fixed con, read as the owner.

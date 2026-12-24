@@ -4,15 +4,13 @@
 -- so remove-expired-files empties it. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(5);
 
 -- A member in the team who still has a site account, and a banner file left in their folder.
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-values ('b1000000-0000-4000-8000-000000000001', 'pgtap-no-banner-1@test.invalid', '{"provider": "email"}', '{}');
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank, in_server)
-values ('81000000000000001', 'b1000000-0000-4000-8000-000000000001', 'Name Surname', 'nb_staff', 'stand_staff', true);
+select pg_temp.make_member('nb_staff', 'stand_staff');
+update public.members set in_server = true where discord_handle = 'nb_staff';
 
 insert into storage.objects (bucket_id, name)
 select 'card-banners', id::text || '/banner.webp' from public.members where discord_handle = 'nb_staff';

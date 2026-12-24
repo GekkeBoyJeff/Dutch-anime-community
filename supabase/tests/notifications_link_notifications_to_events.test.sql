@@ -4,6 +4,7 @@
 -- notifications are as before. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(14);
 
@@ -12,22 +13,9 @@ select plan(14);
 -- called as the database calls them.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9400000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-link-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 3) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7940000000000000' || person.number,
-	('e9400000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'ln_maker', 'event_manager'),
-		(2, 'ln_one', 'member'),
-		(3, 'ln_two', 'member')
-) as person (number, handle, rank);
+select pg_temp.make_member('ln_maker', 'event_manager');
+select pg_temp.make_member('ln_one');
+select pg_temp.make_member('ln_two');
 
 insert into public.events (slug, kind, status, name, starts_at, place, signup_limit, created_by)
 select seeded.slug, 'meetup', seeded.status::public.event_status, seeded.name, seeded.starts_at, 'Den Haag',
@@ -52,14 +40,6 @@ as $$
 	select id from public.events where slug = event_slug;
 $$;
 
--- The id of a test person.
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
-
 -- Adds a signup for a test person on a test event.
 create function pg_temp.sign_up(event_slug text, handle text, signup_status text)
 returns void
@@ -82,33 +62,6 @@ as $$
 	select event_id
 	from public.notifications
 	where member_id = pg_temp.member_id(handle) and title = notification_title;
-$$;
-
--- Signs in as a test person: puts their user id in the JWT claims (what auth.uid() reads) and switches to the
--- authenticated role, as a request from the browser would.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
 $$;
 
 

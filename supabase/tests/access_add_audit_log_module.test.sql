@@ -4,42 +4,16 @@
 -- the end.
 
 begin;
+\ir test_people.psql
 
 select plan(8);
 
 -- ---------------------------------------------------------------------------------------------------
--- Test people and helpers
+-- Test people
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('c0000000-0000-4000-8000-0000000001' || lpad(number::text, 2, '0'))::uuid, 'pgtap-alm' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 2) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '4100000000000000' || lpad(person.number::text, 2, '0'),
-	('c0000000-0000-4000-8000-0000000001' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname',
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'alm_yakuza', 'yakuza'),
-		(2, 'alm_head', 'head_yakuza')
-) as person (number, handle, rank);
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
+select pg_temp.make_member('alm_yakuza', 'yakuza');
+select pg_temp.make_member('alm_head', 'head_yakuza');
 
 -- ---------------------------------------------------------------------------------------------------
 -- The column and the module of every kind of step

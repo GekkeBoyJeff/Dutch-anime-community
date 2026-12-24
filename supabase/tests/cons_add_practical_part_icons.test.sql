@@ -4,6 +4,7 @@
 -- at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(9);
 
@@ -11,13 +12,11 @@ select plan(9);
 -- A member who may change Cons, and a convention with two parts, created as the database owner
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-values ('e4000000-0000-4000-8000-000000000001', 'pgtap-part-icons-1@test.invalid', '{"provider": "email"}', '{}');
+select pg_temp.make_member('pi_manager', 'event_manager');
 
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('740000000000000001', 'e4000000-0000-4000-8000-000000000001', 'Name Surname 1', 'pi_manager', 'event_manager'),
-	('740000000000000002', null, 'Name Surname 2', 'pi_earlier', 'event_manager');
+-- Without an account, so written out: make_member always makes one.
+insert into public.members (discord_id, discord_name, discord_handle, rank)
+values ('740000000000000002', 'Name Surname 2', 'pi_earlier', 'event_manager');
 
 insert into public.conventions (name, short_name, has_stand, has_events, place)
 values ('Part icons pgtap', 'PI', true, false, 'Jaarbeurs Utrecht');
@@ -28,14 +27,6 @@ language sql
 security definer
 as $$
 	select id from public.conventions where name = 'Part icons pgtap';
-$$;
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
 $$;
 
 -- Both parts were last changed by another member, so a test can see which ones a save stamps.
@@ -51,21 +42,6 @@ language sql
 security definer
 as $$
 	select * from public.convention_practical_parts where convention_id = pg_temp.convention_id() and title = part_title;
-$$;
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
 $$;
 
 

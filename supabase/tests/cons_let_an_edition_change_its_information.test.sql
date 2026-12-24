@@ -6,36 +6,16 @@
 -- Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(10);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e4100000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-edition-info-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 3) as number;
-
 -- Someone on the staff of the edition, a yakuza (the event team, without Cons) and a member with neither.
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7410000000000000' || person.number,
-	('e4100000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'ei_staff', 'stand_staff'),
-		(2, 'ei_yakuza', 'yakuza'),
-		(3, 'ei_member', 'member')
-) as person (number, handle, rank);
+select pg_temp.make_member('ei_staff', 'stand_staff');
+select pg_temp.make_member('ei_yakuza', 'yakuza', name => 'Name Surname 2');
+select pg_temp.make_member('ei_member');
 
 update public.module_access set access = 'none' where rank in ('member', 'stand_staff', 'yakuza') and module = 'cons';
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values ('pgtap-edition-info', 'con', 'published', 'Con A', now() + interval '30 days', now() + interval '31 days', 'Jaarbeurs Utrecht');
@@ -67,20 +47,6 @@ select set_config('pgtap.event', (select id::text from public.events where slug 
 select set_config('pgtap.parking', (select id::text from public.convention_practical_parts where title = 'Parkeren en ov'), true);
 select set_config('pgtap.setup', (select id::text from public.convention_practical_parts where title = 'Opbouw en afbouw'), true);
 select set_config('pgtap.other', (select id::text from public.convention_practical_parts where title = 'De stand'), true);
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 -- What the edition holds, as one line per row in its order.
 create function pg_temp.edition_rows()
