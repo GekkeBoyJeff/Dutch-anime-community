@@ -1,8 +1,5 @@
--- pgTAP tests for the costs of an event (migration event_team_books_event_costs): the event team reads and adds the
--- costs of events but not Algemeen, and changes or removes none; uploads an invoice and reads back only its own; reads
--- the claims of one event through event_claims(), without rejected claims and without the account number; the year
--- overview adds up nothing for them; a member without edit access to Evenementen gets nothing; Geld keeps everything.
--- Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the costs of an event: what the event team reads, adds and uploads, the claims of one event through
+-- event_claims(), what a member without edit access to Evenementen gets, and that Geld keeps everything.
 
 begin;
 \ir test_people.psql

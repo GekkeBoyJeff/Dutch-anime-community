@@ -8,7 +8,7 @@ import RosterTab from './RosterTab';
 
 // Third Member's request to get out of the last block of the day, which starts when the viewer's shift ends, as
 // roster_withdrawals gives it.
-export const ROSTER_REQUEST: ConEditionWithdrawal = {
+const ROSTER_REQUEST: ConEditionWithdrawal = {
 	id: 71,
 	staff_id: 13,
 	starts_at: OWN_SHIFT.endsAt.toISOString(),
@@ -24,8 +24,6 @@ export const ROSTER_REQUEST: ConEditionWithdrawal = {
 const meta: Meta<typeof RosterTab> = {
 	title: 'Dashboard/Events/RosterTab',
 	component: RosterTab,
-	// Shared data, not stories: EventPage and "Mijn blokken" show the same request.
-	excludeStories: ['ROSTER_REQUEST'],
 	parameters: {
 		// Deciding a request, filling a gap and opening the roster again save from the tab.
 		dashboard: true,

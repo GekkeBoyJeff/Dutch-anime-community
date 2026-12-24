@@ -1,6 +1,5 @@
--- pgTAP tests for migration log_content_steps: publishing a post and approving a page version each write one log row
--- with who did it and the title, and publishing the same post again writes none. Everything runs in one transaction
--- that is rolled back at the end.
+-- pgTAP tests that publishing a post and approving a page version each write one log row with who did it and the title,
+-- and that publishing the same post again writes none.
 
 begin;
 \ir test_people.psql

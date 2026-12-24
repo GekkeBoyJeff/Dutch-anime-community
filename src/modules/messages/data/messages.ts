@@ -11,7 +11,9 @@ import type { QueryData } from '@supabase/supabase-js';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { buildDossierUrl } from '@/lib/urls/buildMemberUrls';
-import type { ConversationItem, ConversationItemState, ConversationMember } from '@/modules/messages/components/MessageConversation/MessageConversation';
+import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
+import type { Fact } from '@/materials/components/FactList/FactList';
+import type { MailHtmlProps } from '@/modules/messages/components/MailHtml/MailHtml';
 import { formatMailboxName } from '@/modules/messages/lib/formatMailboxName';
 import { cutQuotedHtml, cutQuotedReply } from '@/modules/messages/lib/replyMarker';
 import { toPlainText } from '@/modules/messages/lib/toPlainText';
@@ -104,6 +106,13 @@ export const findAnswerAuthor = (answer: ConversationMailRow, writers: Map<numbe
 	return writerName ?? 'DAC';
 };
 
+// How far sending an answer of DAC got: it waits for mail-sync, went out, or was refused by the mail server; once out, a
+// server further on may report that it could not deliver it yet, or at all.
+export type ConversationAnswerState = 'waiting' | 'sent' | 'failed' | 'delayed' | 'undelivered';
+
+// What a mail is: something they sent, or an answer of DAC and how far sending it got.
+export type ConversationItemState = 'received' | ConversationAnswerState;
+
 // How far sending an answer got: refused by the mail server, or once it went out, what a delivery report said about it
 // (mail-sync stores that), or else whether it went out.
 const getAnswerState = (answer: ConversationMailRow): ConversationItemState => {
@@ -120,6 +129,84 @@ const getAnswerState = (answer: ConversationMailRow): ConversationItemState => {
 	}
 
 	return answer.sent_at ? 'sent' : 'waiting';
+};
+
+// A file that came with a mail or went with an answer. It stays in the mailbox, which the Edge Function mail-attachment
+// fetches it from when it is opened (useOpenAttachment); the file of an answer that is not sent yet waits in the bucket
+// mail-answer-files.
+export type ConversationAttachment = {
+	// The file's row, to open it from the mailbox.
+	id: number;
+	// Its name, as the link to open it.
+	file_name: string;
+	// What kind of file it is, as the mail gave it.
+	content_type: string;
+	// How large it is, shown under its name.
+	size_bytes: number;
+	// Where it is in the bucket while its answer is not in Sent yet; null for a file in the mailbox.
+	storage_path: string | null;
+	// The Content-ID the HTML of its mail points at to show it in the text (cid:); null for a file without one.
+	content_id: string | null;
+};
+
+// What changed on the site since a form was filled in, and the way to the form as it is now: it moved to another page,
+// its questions changed, or it left the site.
+export type ConversationFormNotice = {
+	text: string;
+	// The way to the form now ("Naar /samenwerken"). Defaults to none: it is not on the site.
+	action?: {
+		value: string;
+		url: string;
+	};
+};
+
+// A form of the site as its card shows it.
+export type ConversationForm = {
+	// Its name ("Help mee").
+	name: string;
+	// The page it was filled in on ("/help-mee").
+	page: string;
+	// What changed on the site since. Defaults to none: the form stands as it was.
+	notice?: ConversationFormNotice;
+	// Its questions with their answers, in order, the message last.
+	facts: Fact[];
+};
+
+// One mail of the conversation.
+export type ConversationItem = {
+	// Unique in the conversation.
+	key: string;
+	// The row of an answer, to send it again when the mail server refused it. Defaults to none: something they sent.
+	answerId?: number;
+	// Who wrote it: their name or address, the name of who in the team wrote an answer, or "DAC" when that is not known.
+	author: string;
+	// When it came in or was written, as ISO text.
+	at: string;
+	// The mailbox an answer went from, short ("info@"), on the line under its writer.
+	from?: string;
+	// The address it went to, on the line under its writer: of an answer who it is with, of a mail that came in DAC's
+	// mailbox, which below the desktop width shows short ("aan info@").
+	to?: string;
+	// The addresses it went to as a copy (Cc), after that.
+	cc?: string[];
+	// What they or DAC wrote, as typed.
+	text: string;
+	// What DAC wrote with its bold, italic and links, shown in place of the text. Defaults to none: the text as typed.
+	html?: string;
+	// The closing under an answer, as it went out, a little HTML.
+	closing?: string;
+	// A mail that came in with HTML, shown as its sender made it in place of the text. Defaults to none: the text as
+	// typed.
+	mailHtml?: MailHtmlProps;
+	// Something they sent sits on the left; an answer sits on the right and says how far sending got.
+	state: ConversationItemState;
+	// Why an answer was not delivered yet or at all, as the mail server said it, under the answer.
+	stateReason?: string;
+	// The form of the site it was sent with: it then shows as a card of its questions, the message as the last.
+	// Defaults to none: a mail.
+	form?: ConversationForm;
+	// The files that came with a mail or went with an answer.
+	attachments?: ConversationAttachment[];
 };
 
 // An answer of DAC as a mail of the conversation: who wrote it (loadAnswerWriters gives their names), the
@@ -170,6 +257,22 @@ export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem 
 		state: 'received',
 		attachments: files,
 	};
+};
+
+// The member whose site account has the mail address of who it is with.
+export type ConversationMember = {
+	// Their name in Leden, the heading of what the click on the address shows.
+	name: string;
+	// Their face. Defaults to none: the letters of their name.
+	avatar?: AvatarProps;
+	// Their dossier in Leden, for "Bekijk in Leden".
+	url: string;
+	// Their Discord handle, without "@".
+	handle: string;
+	// Since when they are a member, as ISO text.
+	memberSince: string;
+	// How often their card was scanned at the stand.
+	standVisits: number;
 };
 
 // The members behind the addresses that wrote, each under the address as it was given, for the click on the address

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
+import type { ProgrammePartDraft } from '@/modules/events/data/editionDraft';
 import { EDITION_DAYS } from '@/modules/events/eventsStoryData';
 
-import type { ProgrammePartDraft } from './EditionProgrammeStep';
 import EditionProgrammeStep from './EditionProgrammeStep';
 
 const EDITION_PROGRAMME: ProgrammePartDraft[] = [

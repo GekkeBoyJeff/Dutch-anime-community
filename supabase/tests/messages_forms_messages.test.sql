@@ -1,8 +1,6 @@
--- pgTAP tests for the forms of Berichten (migration create_messages): anyone can send a form but nobody except the
--- Oyabun reads it; the honeypot and the limits; only the Oyabun answers a form, marks it read or unread and archives it;
--- the browser never writes mail itself; the topic of a mail from its subject. Who reads and answers mail goes with the
--- mailboxes (mailboxes_and_conversations.test.sql). Everything runs in one transaction that is rolled back at the end;
--- it makes its own people and counts only its own rows.
+-- pgTAP tests for the forms of Berichten: that anyone may send one and only the Oyabun reads, answers, marks and
+-- archives it, the honeypot and the limits on what a form holds, that the browser never writes mail itself, and the
+-- topic a mail gets from its subject.
 
 begin;
 \ir test_people.psql
@@ -240,7 +238,7 @@ select is(pg_temp.test_forms(), 1::bigint, 'the Oyabun removes a form');
 -- ---------------------------------------------------------------------------------------------------
 
 -- mail-sync stores new mail with the secret key, in the mailbox it came to. Who reads it is tested with the
--- mailboxes (mailboxes_and_conversations.test.sql).
+-- mailboxes (messages_mail_mailboxes_and_conversations.test.sql).
 set local role service_role;
 
 insert into public.mail_messages (direction, mailbox_id, message_id, imap_uid, from_address, from_name, to_address, subject, body)

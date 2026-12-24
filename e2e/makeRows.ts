@@ -1,7 +1,10 @@
-// What: the members, pages and events a route test starts from, made in the local database.
+// What: the members, pages, events, conventions, claims, posts and surveys a route test starts from, made in the local
+// database.
 // Why: there is no seed. Every test makes its own rows with a name of its own, so it can run again and again on the same
 // database, and never depends on what another test left behind.
 // Use: const editor = await makeMember('editor', { roles: ['editor'] }); await signIn(page, editor);
+
+import { readFileSync } from 'node:fs';
 
 import { createClient } from '@supabase/supabase-js';
 import { expect } from 'playwright/test';
@@ -94,6 +97,67 @@ export const makeMeetup = (name: string): { id: number } => insertRow(`
 	insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 	values (${quote(`route-${buildUniqueNumber()}`)}, 'meetup', 'published', ${quote(name)}, now() + interval '14 days', now() + interval '14 days 4 hours', 'Utrecht')
 `);
+
+// A convention in Utrecht where DAC has a stand, with a number after its name: a name is unique.
+export const makeConvention = (name: string): { id: number } => insertRow(`
+	insert into public.conventions (name, short_name, place, has_stand)
+	values (${quote(`${name} ${buildUniqueNumber()}`)}, 'Test', 'Utrecht', true)
+`);
+
+// A published con in two weeks: an event of the kind con, with its edition at the convention.
+export const makeCon = (name: string, conventionId: number): { id: number } => {
+	const con = insertRow(`
+		insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
+		values (${quote(`route-${buildUniqueNumber()}`)}, 'con', 'published', ${quote(name)}, now() + interval '14 days', now() + interval '14 days 8 hours', 'Utrecht')
+	`);
+
+	// The database makes the edition of a new con itself.
+	queryDatabase(`update public.con_editions set convention_id = ${conventionId} where event_id = ${con.id}`);
+
+	return con;
+};
+
+// An open claim of this member, with e2e/receipt.pdf as its receipt in their folder of the bucket receipts.
+export const makeClaim = async (memberId: number): Promise<{ id: number }> => {
+	const { url, secretKey } = readLocalSupabase();
+	const receiptPath = `${memberId}/route-${buildUniqueNumber()}.pdf`;
+	const receipt = readFileSync('e2e/receipt.pdf');
+	const { error } = await createClient(url, secretKey).storage.from('receipts').upload(receiptPath, receipt, { contentType: 'application/pdf' });
+
+	if (error) {
+		throw error;
+	}
+
+	return insertRow(`
+		insert into public.expense_claims (member_id, description, amount_cents, receipt_date, receipt_path)
+		values (${memberId}, 'Treinkaartje', 1840, current_date, ${quote(receiptPath)})
+	`);
+};
+
+// A news post that is still a draft.
+export const makePost = (title: string): { id: number } => insertRow(`insert into public.posts (kind, title) values ('news', ${quote(title)})`);
+
+// A survey with one page holding one open question under this key: a draft, or sent with this status.
+export const makeSurvey = (title: string, questionKey: string, status: Enums<'survey_status'>): { id: number } => {
+	const pages = JSON.stringify([
+		{
+			key: 'page',
+			title: '',
+			questions: [
+				{
+					key: questionKey,
+					kind: 'open',
+					title: 'Wat vond je ervan?',
+					isRequired: false,
+					items: [],
+					followUps: [],
+				},
+			],
+		},
+	]);
+
+	return insertRow(`insert into public.surveys (title, status, sent_at, pages) values (${quote(title)}, ${quote(status)}, ${status === 'draft' ? 'null' : 'now()'}, ${quote(pages)})`);
+};
 
 // Signs in through the form the login page has in `next dev`, and waits for the dashboard, which opens on finishing their
 // card: none of these members did that yet.

@@ -1,8 +1,6 @@
--- pgTAP tests for the dashboard foundation (migration create_members_and_access): RLS and grants, the
--- access per module for every rank and internal role, the fixed cells, who may give internal roles,
--- the append-only audit log, what a member may change about himself, the Discord sign-in trigger, and
--- the notification tables. Everything runs in one transaction that is rolled back at the end, so the
--- test people below never stay in the database.
+-- pgTAP tests for the base of the dashboard: RLS and grants on every table, the access per module for every rank and
+-- internal role, who gives internal roles, the audit log, what a member changes about themselves, the Discord sign-in
+-- and the notifications.
 
 begin;
 \ir test_people.psql

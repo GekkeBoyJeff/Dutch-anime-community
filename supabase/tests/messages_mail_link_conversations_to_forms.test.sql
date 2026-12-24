@@ -1,13 +1,6 @@
--- pgTAP tests for the conversation of a form (migration link_conversations_to_forms): that there is one
--- reply_to_message(), whose first answer to a form makes its conversation, which every later answer finds, and which
--- stores an answer's closing; that a reply by mail to an answer joins it, takes the form out
--- of the archive, makes it unread unless it came in read, and tells who may use "Formulieren" and who holds contact@,
--- each once, with a link to the form; that the Oyabun reads that
--- conversation, its mail and its files and nothing else of contact@, and that reading the form reads its replies; that a
--- holder of contact@ keeps it as mail of the mailbox with its files, but reads no form and does not archive, delete or
--- answer the conversation; that the conversation of a form stays when its
--- replies leave the server, and goes with its form. Everything runs in one transaction that is rolled back at the end; it
--- makes its own people, forms and mail.
+-- pgTAP tests for the conversation of a form: the first answer makes it, a reply by mail joins it and tells who should
+-- know, the Oyabun reads it and nothing else of contact@, a holder of contact@ keeps it as mail, and it goes with its
+-- form.
 
 begin;
 \ir test_people.psql

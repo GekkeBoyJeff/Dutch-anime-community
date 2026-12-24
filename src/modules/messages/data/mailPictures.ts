@@ -8,8 +8,8 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
-import type { ConversationAttachment } from '@/modules/messages/components/MessageConversation/MessageConversation';
 import { fetchAttachment, PICTURE_TYPES, toBareType } from '@/modules/messages/data/attachments';
+import type { ConversationAttachment } from '@/modules/messages/data/messages';
 
 const PART_PREFIX = /^cid:/i;
 

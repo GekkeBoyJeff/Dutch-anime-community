@@ -7,9 +7,10 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cleanSearch } from '@/lib/cleanSearch';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import MemberList from '@/modules/members/components/MemberList/MemberList';
 import type { MemberFilter } from '@/modules/members/data/members';
 import { memberCountsQuery, membersQuery } from '@/modules/members/data/members';
+
+import MemberList from './MemberList/MemberList';
 
 const FILTERS: { value: MemberFilter; label: string }[] = [
 	{

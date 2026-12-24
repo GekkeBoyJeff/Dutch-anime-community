@@ -20,9 +20,9 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import ConventionAgreements from '@/modules/cons/components/ConventionAgreements/ConventionAgreements';
-import type { ConventionContactDraft } from '@/modules/cons/components/ConventionContactDialog/ConventionContactDialog';
 import ConventionContactDialog from '@/modules/cons/components/ConventionContactDialog/ConventionContactDialog';
 import type { ConsEditor } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
+import type { ConventionContactDraft } from '@/modules/cons/data/contacts';
 import {
 	useAddConventionContact,
 	useAddConventionMember,

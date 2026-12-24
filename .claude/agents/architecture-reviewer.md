@@ -28,10 +28,13 @@ framework works without a source.
 
 ## The questions, in order
 
-1. **Does it fit the framework?** A file's place follows from what it is and what it is about, never from how many
-   screens use it (`placing-code.md`): everything of one subject in `src/modules/<subject>/`, with what talks to the
-   outside world in its `data/`; shapes any screen can fill in the tiers of `src/materials`; what every subject shares in
-   `src/data`, `src/hooks` and `src/lib`; and a route file of one line in `src/app`.
+1. **Does it fit the framework?** A file's place follows from whose it is (`placing-code.md`): what one screen uses in
+   that screen's folder; what more than one screen, another subject, a block or a route uses in `components/`, `lib/`
+   or `hooks/` of its module, with what talks to the outside world in its `data/`; shapes any screen can fill in the
+   tiers of `src/materials`; what every subject shares in `src/data`, `src/hooks` and `src/lib`; and a route file of
+   one line in `src/app`. Only the subjects listed in `placing-code.md` have this layout yet: there, a part, function
+   or hook of one screen outside that screen's folder is a finding. In another subject, a part with a story in
+   `components/`, a function or a hook in `lib/` or `hooks/`, or a part without a story beside its screen, is not.
    The site is a static export: no server code, every read and write goes from the browser to Supabase, guarded by
    RLS. `'use client'` at
    the top of a page component and of a tier component with browser state; never in a subject's part, a hook or a data
@@ -40,8 +43,9 @@ framework works without a source.
    file already covers?
 2. **Is it the simplest version, and the smallest?** Count the change: how many files and lines does it add, and which
    could it have removed or reused instead? No machinery for one case, no option or fallback nobody asked for, no logic
-   added on the side (fixed Dutch text stays fixed text, not a formatter). One exported component per file. A quick fix
-   on top of a weak setup is a finding: name the fix at the root.
+   added on the side (fixed Dutch text stays fixed text, not a formatter). One exported component per file. A new file
+   for a part of one screen that needs none is a finding. A quick fix on top of a weak setup is a finding: name the fix
+   at the root.
 3. **One place, one source?** Nothing is described twice: no second list kept by hand next to the thing it describes
    (a block's label lives in its editor file; the add-block list reads the one block list). No two components or
    helpers that do the same job: one viewer, one loader, one rule, used everywhere. A value one component needs lives in

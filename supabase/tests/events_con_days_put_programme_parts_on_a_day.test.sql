@@ -1,6 +1,5 @@
--- pgTAP tests for the programme of a con per day (migration put_programme_parts_on_a_day): a part stands on a day of its
--- own con, moves and goes with that day, and one for the staff only, with its host, is read by the event team and the
--- con's staff, not by another member or the site. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the programme of a con per day: a part stands on a day of its own con, moves and goes with that day,
+-- and a part for the staff only, with its host, is read by the event team and the con's staff and nobody else.
 
 begin;
 \ir test_people.psql

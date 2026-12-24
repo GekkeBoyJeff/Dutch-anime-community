@@ -6,23 +6,9 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import PageDiff from '@/modules/content/components/PageDiff/PageDiff';
 import PageEditorPanel from '@/modules/content/components/PageEditorPanel/PageEditorPanel';
+import type { LivePageVersion } from '@/modules/content/data/sitePages';
 import { findVersionChanges } from '@/modules/content/lib/pageChanges';
 import type { PageChange } from '@/modules/content/lib/pageChanges';
-import type { PageBlock, PageSettings } from '@/modules/content/lib/pageVersion';
-
-// A version of the page that was live, newest first.
-export type LivePageVersion = {
-	id: number;
-	blocks: PageBlock[];
-	// When it went live, and the first name of who approved it.
-	decidedAt: string;
-	approverName: string;
-	// The settings of the page in that version, which "Terugzetten" puts back with the blocks.
-	settings: PageSettings;
-	// The page's own menu bar and footer in that version, put back too. Defaults to none: it followed Home.
-	navigation?: PageBlock['props'];
-	footer?: PageBlock['props'];
-};
 
 export type PageVersionListProps = {
 	// The versions that were live, newest first; the first is on the site now.

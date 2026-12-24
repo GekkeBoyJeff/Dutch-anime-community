@@ -10,7 +10,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { DossierMember } from '@/modules/members/data/dossier';
 import type { NewWarn } from '@/modules/members/data/warns';
 import { RED_WARNS_FOR_A_BAN, type Standing } from '@/modules/members/lib/getStanding';
-import { isDiscordMessageUrl } from '@/modules/members/lib/isDiscordMessageUrl';
+import { isDiscordMessageUrl } from '@/modules/members/pages/DossierPage/isDiscordMessageUrl';
 import type { Enums } from '@/types/database.types';
 
 export type WarnDialogProps = {

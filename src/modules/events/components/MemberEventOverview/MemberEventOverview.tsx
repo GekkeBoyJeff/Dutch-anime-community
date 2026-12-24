@@ -10,8 +10,7 @@ import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import ProgrammeCard from '@/modules/events/components/ProgrammeCard/ProgrammeCard';
 import type { SignUpSheet } from '@/modules/events/components/SignUpCard/SignUpCard';
 import SignUpCard from '@/modules/events/components/SignUpCard/SignUpCard';
-import type { SignupPerson } from '@/modules/events/components/SignupList/SignupList';
-import type { EventDetails, LoadedEvent } from '@/modules/events/data/events';
+import type { EventDetails, LoadedEvent, SignupPerson } from '@/modules/events/data/events';
 import { getEventPlaceholder } from '@/modules/events/lib/eventKinds';
 import { formatContribution } from '@/modules/events/lib/formatContribution';
 

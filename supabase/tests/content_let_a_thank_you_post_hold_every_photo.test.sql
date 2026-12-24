@@ -1,6 +1,5 @@
--- pgTAP tests for the photos of a thank-you post (migration let_a_thank_you_post_hold_every_photo): a post holds every
--- photo of its event up to 100, never more, and never an address with a scheme. Everything runs in one transaction that
--- is rolled back at the end.
+-- pgTAP tests that a thank-you post holds every photo of its event up to 100, never more, and never an address with a
+-- scheme.
 
 begin;
 

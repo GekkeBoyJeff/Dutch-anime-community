@@ -7,25 +7,11 @@ import Select from '@/materials/forms/Select/Select';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { EventOption, PartnershipDraft } from '@/modules/content/data/posts';
 import { buildEventItems } from '@/modules/events/lib/buildEventItems';
 import type { Tables, TablesUpdate } from '@/types/database.types';
 
 import PostStatusCard from './PostStatusCard';
-
-// A paid partnership while it is being filled in: the amount in cents (0 while empty) and the last day (yyyy-mm-dd).
-export type PartnershipDraft = {
-	amountCents: number;
-	liveUntil: string;
-};
-
-// An event to pick: its name, and its name with its days ("Dutch Comic Con winter · 21 – 22 november").
-export type EventOption = {
-	id: number;
-	name: string;
-	// Its days: "21 – 22 november".
-	days: string;
-	label: string;
-};
 
 export type PostSettingsProps = {
 	// The post as it is in the editor.

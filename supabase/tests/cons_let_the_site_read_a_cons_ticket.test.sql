@@ -1,6 +1,5 @@
--- pgTAP tests for the ticket of a con on the site (migration let_the_site_read_a_cons_ticket): the site's build, as
--- anon, reads whether a published con needs a ticket of its own and where to buy it, never that of a concept, and no
--- other setting of a con. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests that the site's build, as anon, reads whether a published con needs a ticket of its own and where to buy
+-- it, never that of a concept, and no other setting of a con.
 
 begin;
 

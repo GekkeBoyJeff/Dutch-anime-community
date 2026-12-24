@@ -17,9 +17,10 @@ import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import PhotoViewer from '@/materials/components/PhotoViewer/PhotoViewer';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+
+import PhotoViewer from './PhotoViewer/PhotoViewer';
 
 export type PhotoMosaicProps = {
 	// The section's colour, one of the colorsets. Defaults to Plum ('dark').

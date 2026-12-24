@@ -48,12 +48,21 @@ developers › Movement".
 
 ## Stories
 
-- Every component with a folder has one. `args` are the props, as plain data: no wrapper, no `style`, no JSX.
+- A shape in `src/materials` has a story. `ConnectedEvent` has none: it loads, and `EventDetail`, which it draws, has
+  one.
+- A part of a subject has a story when it gets everything as props, also when it saves, or loads only after a click or
+  while you type. A part that loads as soon as it is drawn, itself or through a part it draws, has none. `MailHtml` loads
+  and keeps its story: that story guards that a script in a received mail does not run.
+- A page has none: `e2e/addresses.spec.ts` opens every address of the dashboard, `/voorbeeld/` and `/enquete/`.
+- `args` are the props, as plain data: no wrapper, no `style`, no JSX.
 - A story file has no header and does not describe its component (`docs.description.component`): the Docs page shows the
   component's own.
 - `Default`, and one for each variant that looks really different. No stories for a theme, hover, focus or disabled.
-- A component that loads answers its requests with Mock Service Worker (`parameters.msw`), and has a story for each state it
-  draws: loaded, empty, missing. A failed load looks the same everywhere, so only `DashboardPage` has to show it.
+- Example data that stories in more than one file show stands in `<subject>StoryData.ts` (`placing-code.md`); a story
+  never imports from another story.
+- What a story's component asks the database, such as a search, is answered with Mock Service Worker (`parameters.msw`).
+- Waiting, a failed load and a detail that does not exist look the same on every page inside `DashboardPage`, so only its
+  story shows them. The two editors and Anime Pictionary draw their own, which no story shows.
 - The clock stands still in Storybook, so a story writes plain dates.
 - `npm run test:stories` opens every story. It fails when one throws, when its data does not load, or on a new accessibility
   problem. A story that means to fail is called `Failed…`.

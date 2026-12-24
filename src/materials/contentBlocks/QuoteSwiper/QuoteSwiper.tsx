@@ -3,11 +3,12 @@ import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Note from '@/materials/components/Note/Note';
 import type { NoteProps } from '@/materials/components/Note/Note';
-import QuoteCard from '@/materials/components/QuoteCard/QuoteCard';
-import type { QuoteCardMember } from '@/materials/components/QuoteCard/QuoteCard';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import Swiper from '@/materials/components/Swiper/Swiper';
+
+import QuoteCard from './QuoteCard/QuoteCard';
+import type { QuoteCardMember } from './QuoteCard/QuoteCard';
 
 // One quote as the page editor stores it.
 type QuoteSwiperItem = {

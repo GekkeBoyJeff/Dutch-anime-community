@@ -1,8 +1,5 @@
--- pgTAP tests for the migration stop_checking_block_fields: an editor changes any prop of a block and adds any kind of
--- block, because the database no longer checks a version field by field. What still protects a page is checked here:
--- no block holds raw HTML (whoever writes it), a tile has one of the colorsets, a link deep inside a block is safe,
--- and an editor still cannot approve a version. The functions of the old check are gone. Everything runs in one
--- transaction that is rolled back at the end; it makes its own people and page.
+-- pgTAP tests that an editor changes any prop and adds any kind of block, while no block holds raw HTML, a tile keeps
+-- one of the colorsets, a link deep inside a block is safe, and an editor still cannot approve a version.
 
 begin;
 \ir test_people.psql

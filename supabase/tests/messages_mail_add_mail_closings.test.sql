@@ -1,11 +1,5 @@
--- pgTAP tests for the closings of answers (migration add_mail_closings): that there is one closing for everyone, which
--- everyone who answers reads and only a web developer changes; that a member who answers writes and reads only their
--- own; that list_own_mail_closing_members() is for the web developers alone, and list_mailbox_holders() for them and the
--- Oyabun ("Bekijk als"); that list_answer_writers() names only who wrote
--- an answer the caller may read; that reply_to_message() stores the closing of an answer; and that removing a site
--- account removes the member's own closing. A member who may open Berichten without a mailbox, and one below yakuza:
--- give_messages_one_access_rule.test.sql. Everything runs in one transaction that is rolled back at the end; it makes
--- its own people, mailboxes and mail.
+-- pgTAP tests for the closings of answers: DAC's one closing and each member's own, who reads and changes them, the
+-- lists of members behind them, and that an answer stores its closing.
 
 begin;
 \ir test_people.psql
@@ -111,6 +105,7 @@ select throws_ok(
 	'a second closing for everyone is refused'
 );
 
+-- A member who may open Berichten without a mailbox is tested in access_give_messages_one_access_rule.test.sql.
 select pg_temp.sign_in('mc_holder');
 select is(pg_temp.everyone_closing(), (select body from public.mail_closings where member_id is null), 'a holder of a mailbox reads it');
 

@@ -1,7 +1,5 @@
--- pgTAP tests for a deleted account: Amelia's member file keeps it without a name and gives it no rank, and once the
--- person signs in with Discord again, their name and rank follow Discord again. That deleting marks the row and takes
--- the internal roles is tested in me_delete_my_account.test.sql. Each group makes its own people, who sign up with
--- Discord, and reads only their rows.
+-- pgTAP tests for a deleted account: Amelia's member file keeps it without a name or rank, and once the person signs in
+-- with Discord again their name and rank follow Discord again.
 
 begin;
 
@@ -19,6 +17,9 @@ begin
 	set local role authenticated;
 end;
 $$;
+
+-- Each group makes its own people, who sign up with Discord, and reads only their rows. Deleting itself is tested in
+-- me_delete_my_account.test.sql.
 
 -- ===================================================================================================
 -- A deleted account stays without a name: Amelia's member file keeps a deleted member who stays in the server wiped,

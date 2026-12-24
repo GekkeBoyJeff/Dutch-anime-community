@@ -9,9 +9,8 @@ import { useSave } from '@/data/useSave';
 import { buildPageSitePath } from '@/lib/urls/buildContentUrls';
 import type { SiteForm } from '@/modules/content/data/siteForms';
 import { loadSiteForms } from '@/modules/content/data/siteForms';
-import type { ConversationFormNotice, ConversationItem, ConversationMember } from '@/modules/messages/components/MessageConversation/MessageConversation';
 import { CONVERSATION_MAIL_COLUMNS, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/modules/messages/data/messages';
-import type { ConversationMailRow } from '@/modules/messages/data/messages';
+import type { ConversationFormNotice, ConversationItem, ConversationMailRow, ConversationMember } from '@/modules/messages/data/messages';
 import { TOPICS } from '@/modules/messages/lib/messageTopics';
 import type { MessageTopic } from '@/modules/messages/lib/messageTopics';
 

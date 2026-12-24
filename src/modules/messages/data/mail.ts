@@ -12,9 +12,8 @@ import type { AddressFieldSection } from '@/materials/dashboard/AddressField/Add
 import { mailOrganisationsQuery } from '@/modules/cons/data/contacts';
 import type { MailOrganisation } from '@/modules/cons/data/contacts';
 import type { ComposerMailbox } from '@/modules/messages/components/MessageComposer/MessageComposer';
-import type { ConversationItem, ConversationMember } from '@/modules/messages/components/MessageConversation/MessageConversation';
 import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findAnswerAuthor, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/modules/messages/data/messages';
-import type { ConversationMailRow, MessageDraft } from '@/modules/messages/data/messages';
+import type { ConversationItem, ConversationMailRow, ConversationMember, MessageDraft } from '@/modules/messages/data/messages';
 import { removeTopicMarker } from '@/modules/messages/lib/messageTopics';
 import type { MessageTopic } from '@/modules/messages/lib/messageTopics';
 

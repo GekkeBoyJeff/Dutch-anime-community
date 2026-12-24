@@ -1,9 +1,5 @@
--- pgTAP tests for find_message_senders() (migration find_message_senders_by_mail_address): who may ask about an
--- address (the Oyabun for the address of a form, a holder of the mailbox or a web developer for the address of a mail,
--- nobody else and nobody signed out); that the address of the site account matches whatever its capitals and spaces,
--- and comes back as it was asked; what it gives about the member; and that an address without an account, an account
--- without a member, an account whose address is not confirmed, and a member who left the Discord server give nothing.
--- Everything runs in one transaction that is rolled back at the end; it makes its own people, forms, mail and scans.
+-- pgTAP tests for find_message_senders(): who may ask about an address, how the address of a site account is matched,
+-- what it gives about the member, and which addresses give nothing.
 
 begin;
 \ir test_people.psql
