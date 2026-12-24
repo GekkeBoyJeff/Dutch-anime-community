@@ -86,7 +86,7 @@ const MemberNotesTab = ({
 							rows={3}
 							maxLength={2000}
 							value={body}
-							onChange={(change) => setBody(change.target.value)}
+							onValueChange={setBody}
 						/>
 					</Field>
 					<Button

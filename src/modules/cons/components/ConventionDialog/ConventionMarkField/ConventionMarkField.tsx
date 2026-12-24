@@ -144,7 +144,7 @@ const ConventionMarkField = ({
 						value={shortName}
 						placeholder={suggestedShortName || 'Bijv. DCC'}
 						maxLength={12}
-						onChange={(change) => onShortNameChange(change.target.value)}
+						onValueChange={onShortNameChange}
 					/>
 				</Field>
 				<div

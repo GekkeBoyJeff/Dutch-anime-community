@@ -100,7 +100,7 @@ const WarnDialog = ({
 					maxLength={200}
 					placeholder="Bijvoorbeeld: Spoilers zonder spoilertag"
 					value={reason}
-					onChange={(change) => setReason(change.target.value)}
+					onValueChange={setReason}
 				/>
 			</Field>
 
@@ -113,7 +113,7 @@ const WarnDialog = ({
 					type="url"
 					placeholder="https://discord.com/channels/…"
 					value={messageUrl}
-					onChange={(change) => setMessageUrl(change.target.value)}
+					onValueChange={setMessageUrl}
 				/>
 			</Field>
 

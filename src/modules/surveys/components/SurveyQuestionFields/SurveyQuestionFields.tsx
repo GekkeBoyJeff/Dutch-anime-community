@@ -142,7 +142,7 @@ const SurveyChoiceFields = ({
 						placeholder={`Keuze ${place + 1}`}
 						maxLength={MAX_SURVEY_CHOICE}
 						value={item}
-						onChange={(change) => onChange({ items: items.with(place, change.target.value) }, `items.${place}`)}
+						onValueChange={(value) => onChange({ items: items.with(place, value) }, `items.${place}`)}
 					/>
 					<Button
 						variant="text"
@@ -178,7 +178,7 @@ const SurveyPairFields = ({
 			placeholder="Ja"
 			maxLength={MAX_SURVEY_CHOICE}
 			value={question.items[0] ?? ''}
-			onChange={(change) => onChange({ items: question.items.with(0, change.target.value) }, 'items.0')}
+			onValueChange={(value) => onChange({ items: question.items.with(0, value) }, 'items.0')}
 		/>
 		<TextInput
 			size="compact"
@@ -186,7 +186,7 @@ const SurveyPairFields = ({
 			placeholder="Nee"
 			maxLength={MAX_SURVEY_CHOICE}
 			value={question.items[1] ?? ''}
-			onChange={(change) => onChange({ items: question.items.with(1, change.target.value) }, 'items.1')}
+			onValueChange={(value) => onChange({ items: question.items.with(1, value) }, 'items.1')}
 		/>
 	</div>
 );
@@ -225,7 +225,7 @@ const SurveyScaleFields = ({
 					placeholder="Woord bij 1"
 					maxLength={MAX_SURVEY_SCALE_WORD}
 					value={question.lowLabel ?? ''}
-					onChange={(change) => onChange({ lowLabel: change.target.value || undefined }, 'lowLabel')}
+					onValueChange={(value) => onChange({ lowLabel: value || undefined }, 'lowLabel')}
 				/>
 				<TextInput
 					variant="plain"
@@ -235,7 +235,7 @@ const SurveyScaleFields = ({
 					placeholder={`Woord bij ${scaleMax}`}
 					maxLength={MAX_SURVEY_SCALE_WORD}
 					value={question.highLabel ?? ''}
-					onChange={(change) => onChange({ highLabel: change.target.value || undefined }, 'highLabel')}
+					onValueChange={(value) => onChange({ highLabel: value || undefined }, 'highLabel')}
 				/>
 			</div>
 		</div>
@@ -524,7 +524,7 @@ const SurveyFollowUpFields = ({
 				placeholder="Je vervolgvraag"
 				maxLength={MAX_SURVEY_TITLE}
 				value={followUp.title}
-				onChange={(change) => handleChange({ title: change.target.value }, 'title')}
+				onValueChange={(value) => handleChange({ title: value }, 'title')}
 			/>
 			<SurveyAnswerFields
 				question={followUp}
@@ -613,7 +613,7 @@ const SurveyQuestionFields = ({
 					placeholder="Je vraag"
 					maxLength={MAX_SURVEY_TITLE}
 					value={question.title}
-					onChange={(change) => handleChange({ title: change.target.value }, 'title')}
+					onValueChange={(value) => handleChange({ title: value }, 'title')}
 				/>
 			</div>
 			<SurveyAnswerFields

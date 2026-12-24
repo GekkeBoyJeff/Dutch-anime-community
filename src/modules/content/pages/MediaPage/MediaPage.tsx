@@ -218,9 +218,9 @@ const MediaDrawer = ({
 							maxLength={300}
 							value={media.alt ?? ''}
 							disabled={!canEdit}
-							onChange={(change) => onChange({
+							onValueChange={(value) => onChange({
 								...media,
-								alt: change.target.value,
+								alt: value,
 							})}
 						/>
 					</Field>

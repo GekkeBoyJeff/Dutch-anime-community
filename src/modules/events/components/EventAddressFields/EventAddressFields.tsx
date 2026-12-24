@@ -33,7 +33,7 @@ const EventAddressFields = ({
 				<TextInput
 					maxLength={200}
 					value={value.address}
-					onChange={(change) => onChange({ address: change.target.value })}
+					onValueChange={(address) => onChange({ address })}
 				/>
 			</Field>
 		)}

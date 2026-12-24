@@ -37,7 +37,7 @@ const BlockAnchorField = ({
 				size="compact"
 				value={value}
 				disabled={disabled}
-				onChange={(change) => onChange(change.target.value === '' ? undefined : change.target.value)}
+				onValueChange={(anchor) => onChange(anchor === '' ? undefined : anchor)}
 			/>
 		</Field>
 	);

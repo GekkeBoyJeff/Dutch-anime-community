@@ -178,7 +178,7 @@ const CostDrawer = ({
 					maxLength={100}
 					placeholder="DAC Krant, 200 stuks"
 					value={draft.description}
-					onChange={(change) => updateDraft({ description: change.target.value })}
+					onValueChange={(value) => updateDraft({ description: value })}
 				/>
 			</Field>
 			{!isForEventsOnly && (
@@ -237,7 +237,7 @@ const CostDrawer = ({
 						type="date"
 						icon="calendar"
 						value={draft.date}
-						onChange={(change) => updateDraft({ date: change.target.value })}
+						onValueChange={(value) => updateDraft({ date: value })}
 					/>
 				</Field>
 				{!isClaim && (

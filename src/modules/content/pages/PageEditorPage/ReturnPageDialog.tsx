@@ -43,7 +43,7 @@ const ReturnPageDialog = ({
 					rows={3}
 					maxLength={1000}
 					value={message}
-					onChange={(change) => onMessageChange(change.target.value)}
+					onValueChange={onMessageChange}
 				/>
 			</Field>
 		</Modal>

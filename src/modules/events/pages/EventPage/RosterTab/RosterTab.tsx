@@ -144,7 +144,7 @@ const RequestPanel = ({
 					maxLength={300}
 					placeholder="Bijvoorbeeld: kun je tot 15:00 blijven?"
 					value={answer}
-					onChange={(change) => setAnswer(change.target.value)}
+					onValueChange={setAnswer}
 				/>
 			</Field>
 		</SidePanel>
@@ -365,7 +365,7 @@ const ReopenRosterDialog = ({
 				<TextInput
 					type="datetime-local"
 					value={until}
-					onChange={(change) => setUntil(change.target.value)}
+					onValueChange={setUntil}
 				/>
 			</Field>
 		</Modal>

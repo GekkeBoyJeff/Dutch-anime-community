@@ -89,7 +89,7 @@ const ScanVisitorDialog = ({
 					placeholder="Zoek op gebruikersnaam"
 					aria-label="Gebruikersnaam"
 					value={search.field.query}
-					onChange={(change) => search.field.onQueryChange(change.target.value)}
+					onValueChange={search.field.onQueryChange}
 				/>
 			</Field>
 			{search.field.status === 'failed' && (

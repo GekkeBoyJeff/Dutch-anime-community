@@ -138,7 +138,7 @@ const FilterMenu = ({
 						placeholder={searchPlaceholder}
 						aria-label={searchPlaceholder}
 						value={query}
-						onChange={(change) => setQuery(change.target.value)}
+						onValueChange={setQuery}
 					/>
 				)}
 				{findMatchingSections(sections, query).map((section) => (

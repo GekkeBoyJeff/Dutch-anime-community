@@ -154,7 +154,7 @@ const ClaimForm = ({
 				maxLength={100}
 				placeholder="Treinkaartje Zaandam – Utrecht"
 				value={draft.description}
-				onChange={(change) => onChange({ description: change.target.value })}
+				onValueChange={(value) => onChange({ description: value })}
 			/>
 		</Field>
 		<Field label="Datum op de bon">
@@ -162,7 +162,7 @@ const ClaimForm = ({
 				type="date"
 				icon="calendar"
 				value={draft.receiptDate}
-				onChange={(change) => onChange({ receiptDate: change.target.value })}
+				onValueChange={(value) => onChange({ receiptDate: value })}
 			/>
 		</Field>
 		<div className="new-claim-form-pair">
@@ -172,7 +172,7 @@ const ClaimForm = ({
 					placeholder="NL00 BANK 0123 4567 89"
 					autoComplete="off"
 					value={draft.iban}
-					onChange={(change) => onChange({ iban: change.target.value })}
+					onValueChange={(value) => onChange({ iban: value })}
 				/>
 			</Field>
 			<Field label="Naam op de rekening">
@@ -180,7 +180,7 @@ const ClaimForm = ({
 					maxLength={100}
 					placeholder="N. Surname"
 					value={draft.accountHolder}
-					onChange={(change) => onChange({ accountHolder: change.target.value })}
+					onValueChange={(value) => onChange({ accountHolder: value })}
 				/>
 			</Field>
 		</div>
