@@ -6,7 +6,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import type { IncomeRow } from '@/modules/money/data/incomes';
-import { MONEY_EVENTS, MONEY_PEOPLE } from '@/modules/money/pages/CostsPage/CostsPage.stories';
+import { MONEY_EVENTS } from '@/modules/money/moneyStoryData';
+import { MONEY_PEOPLE } from '@/modules/money/pages/CostsPage/CostsPage.stories';
 
 import IncomesPage from './IncomesPage';
 

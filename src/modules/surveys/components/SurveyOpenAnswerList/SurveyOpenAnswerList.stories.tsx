@@ -6,12 +6,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import {
-	OPEN_ANSWER_PAGES,
-	OPEN_ANSWERS,
-	OPEN_QUESTION,
-	SCORE_QUESTION,
-} from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { OPEN_ANSWER_PAGES } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { OPEN_ANSWERS, OPEN_QUESTION, SCORE_QUESTION } from '@/modules/surveys/surveysStoryData';
 
 import SurveyOpenAnswerList from './SurveyOpenAnswerList';
 

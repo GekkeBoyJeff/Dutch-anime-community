@@ -6,12 +6,14 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { ATTACK_ON_TITAN } from '@/modules/pictionary/components/AnimeStack/AnimeStack.stories';
-import { STORY_DRAWING } from '@/modules/pictionary/components/DrawingView/DrawingView.stories';
-import { ANIME_HINTS } from '@/modules/pictionary/components/HintRow/HintRow.stories';
-import { STORY_ROUND_ANSWER } from '@/modules/pictionary/components/RoundResult/RoundResult.stories';
-import { TODAY_DRAWINGS } from '@/modules/pictionary/components/TodayDrawings/TodayDrawings.stories';
 import type { PictionaryRound } from '@/modules/pictionary/lib/savedRound';
+import {
+	ANIME_HINTS,
+	ATTACK_ON_TITAN,
+	STORY_DRAWING,
+	STORY_ROUND_ANSWER,
+	TODAY_DRAWINGS,
+} from '@/modules/pictionary/pictionaryStoryData';
 
 import PictionaryPublicScreen from './PictionaryPublicScreen';
 

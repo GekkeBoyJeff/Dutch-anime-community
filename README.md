@@ -182,7 +182,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `npm run build-storybook` | Storybook as a static site, as it is deployed |
 | `npm run images` | the widths of the photos in `public/media`, after adding or replacing one |
 | `npm run pictionary` | Anime Pictionary's catalog in `public/apps/pictionary`, from AniList |
-| `npm run mail-banner` | the picture with DAC's name under the closing of a mail from "Berichten" (then deploy mail-sync) |
+| `npm run mail-banner` | the picture with DAC's name under the closing of a mail from "Berichten", written into mail-sync |
 | `npm run db:types` | the database's TypeScript types, from the local database |
 | `npm run db:files` | `supabase/database/`, the database as it is now, from the local database |
 
@@ -303,16 +303,21 @@ checks on a pull request still catch the names.
   own commit until someone presses "Approve workflows to run" in the pull request.
 - **Deploy** (`.github/workflows/deploy-directadmin.yml`): builds one of the two sites and copies `out/` to the web host
   with rsync. Every push to `develop` (a merged pull request) builds the test site, and every build of the test site
-  first pushes the new migrations to the test database. The Edge Function `trigger-deploy` starts it too, after
-  something is published, for the site of its own project (its secret `DEPLOY_SITE`). By hand in GitHub Actions, pick
-  the branch and the site that belong together:
+  first pushes the new migrations to the test database. After them, a push that changes `supabase/functions/` or
+  `supabase/config.toml` deploys the Edge Functions listed in the workflow (`FUNCTIONS`) to the test project; a
+  publication does not. Here and on live this looks only at the commits of that push: a change whose run GitHub
+  cancelled while it waited, or whose deploy failed, reaches the project with the next push that changes a function, or
+  by hand (skill write-migration). The Edge Function `trigger-deploy` starts the workflow too, after something is
+  published, for the site of its own project (its secret `DEPLOY_SITE`). By hand in GitHub Actions, pick the branch and
+  the site that belong together:
   - `test`: https://test.dutchanimecommunity.nl, built from `develop` and the test project. It gets a `robots.txt` and
     an `X-Robots-Tag` header, so search engines and AI crawlers stay away from the test data;
   - `live`: https://dutchanimecommunity.nl, built from `main` and the live project.
-- **Live database** (`.github/workflows/migrate-live.yml`, on a push to `main` that brings new migrations): lists the
-  migrations the push adds, waits until the owner approves the run in GitHub (it asks for a review, because it runs in
-  the environment "live"), then pushes every migration the live database lacks. It does not build the live site: that
-  is the deploy by hand.
+- **Live database** (`.github/workflows/migrate-live.yml`, on a push to `main` that brings new migrations or changes
+  the Edge Functions): lists the migrations and function files the push brings, waits until the owner approves the run
+  in GitHub (it asks for a review, because it runs in the environment "live"), then pushes every migration the live
+  database lacks and, when the push changed them, deploys the Edge Functions listed in the workflow. It does not build
+  the live site: that is the deploy by hand.
   Approve the run before anything is published on live, or the live site is built against a database that lacks the
   new migrations. A migration never copies pages from test to live; it only changes what is already in the database it
   runs on.
@@ -329,8 +334,8 @@ The workflows read these repository secrets (Settings › Secrets and variables 
 
 | Secret | Value | Used by |
 | --- | --- | --- |
-| `TEST_SUPABASE_URL`, `TEST_SUPABASE_PUBLISHABLE_KEY` | the test project's address and publishable key | checks, deploy of `test` |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | the live project's address and publishable key | deploy of `live` |
+| `TEST_SUPABASE_URL`, `TEST_SUPABASE_PUBLISHABLE_KEY` | the test project's address and publishable key | checks, deploy of `test` and of its Edge Functions |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | the live project's address and publishable key | deploy of `live` and of its Edge Functions |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | the public half of the push key pair | deploy |
 | `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY` | the web host | deploy |
 
@@ -339,13 +344,17 @@ live one), and on your computer it is `http://localhost:3000` from `.env.local`.
 to its `/login/`, which must be listed under the allowed redirect URLs of that Supabase project, and the dashboard's
 links to the site (an event's page, a survey) lead there.
 
-The database addresses are not repository secrets but environment secrets (Settings › Environments), so only the job
-that migrates can read them, and only from its own branch:
+The database addresses and the access tokens for the Edge Functions are not repository secrets but environment
+secrets (Settings › Environments), so only the jobs that migrate or deploy the functions can read them, and only from
+their own branch:
 
-| Environment | Secret `DATABASE_URL` | Branch | Approval |
-| --- | --- | --- | --- |
-| `test` | `TEST_DATABASE_URL` from `.env.local` | `develop` | none: the merge is the approval |
-| `live` | `LIVE_DATABASE_URL` from `.env.local` | `main` | the owner, per run |
+| Environment | Secret `DATABASE_URL` | Secret `SUPABASE_ACCESS_TOKEN` | Branch | Approval |
+| --- | --- | --- | --- | --- |
+| `test` | `TEST_DATABASE_URL` from `.env.local` | an access token of Supabase for the test project only, with Edge Functions read and write | `develop` | none: the merge is the approval |
+| `live` | `LIVE_DATABASE_URL` from `.env.local` | the same, for the live project | `main` | the owner, per run |
+
+The project ref the functions need is the first part of `TEST_SUPABASE_URL` or `SUPABASE_URL`, so it is no secret of
+its own. Without `SUPABASE_ACCESS_TOKEN` a run deploys no function and says so on its summary page.
 
 ## Read further
 

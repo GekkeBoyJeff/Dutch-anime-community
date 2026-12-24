@@ -5,11 +5,10 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { getDutchDay, getDutchTime } from '@/lib/formatDates';
-import { demoImage } from '@/materials/basics/Media/Media.stories';
-import { MEETUP } from '@/modules/events/components/SignUpCard/SignUpCard.stories';
+import { demoImage } from '@/materials/materialsStoryData';
 import { EMPTY_CON_DRAFT } from '@/modules/events/data/editionDraft';
 import { EMPTY_EVENT_DRAFT } from '@/modules/events/data/eventDraft';
-import { CON_EVENT, CON_TODAY } from '@/modules/start/components/ConDay/ConDay.stories';
+import { CON_EVENT, CON_TODAY, MEETUP } from '@/modules/events/eventsStoryData';
 
 import EventPreview from './EventPreview';
 

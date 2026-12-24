@@ -7,7 +7,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import type { SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
-import { PAGES } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyQuestionFields from './SurveyQuestionFields';
 

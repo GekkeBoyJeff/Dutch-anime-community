@@ -16,11 +16,11 @@ import { http, HttpResponse } from 'msw/http';
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { getDutchDay } from '@/lib/formatDates';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
-import { buildConAnswers, EVENTS, SIGNUPS } from '@/modules/events/pages/EventPage/EventPage.stories';
+import { CON_EVENT, CON_TODAY, EVENTS, TODAY_DAY } from '@/modules/events/eventsStoryData';
+import { buildConAnswers, SIGNUPS } from '@/modules/events/pages/EventPage/EventPage.stories';
 import { BADGES, NEXT_CON } from '@/modules/me/components/BadgeStamps/BadgeStamps.stories';
 import { countScans, OWN_MEMBER } from '@/modules/me/pages/OwnOverviewPage/OwnOverviewPage.stories';
 import { MONEY_PEOPLE } from '@/modules/money/pages/CostsPage/CostsPage.stories';
-import { CON_EVENT, CON_TODAY, TODAY_DAY } from '@/modules/start/components/ConDay/ConDay.stories';
 import {
 	answerCount,
 	CLAIM_TO_PAY,

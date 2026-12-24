@@ -3,7 +3,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { LIVE_BLOCKS } from '@/modules/content/components/BlockList/BlockList.stories';
+import { LIVE_BLOCKS } from '@/modules/content/contentStoryData';
 
 import PageBlocks from './PageBlocks';
 

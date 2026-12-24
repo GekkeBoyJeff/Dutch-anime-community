@@ -6,31 +6,14 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
-import {
-	COSTS,
-	MONEY_EVENTS,
-	MONEY_PEOPLE,
-	PENDING_CLAIMS,
-	YEAR_TOTALS,
-} from '@/modules/money/pages/CostsPage/CostsPage.stories';
+import { MONEY_EVENT_MAP, MONEY_EVENTS } from '@/modules/money/moneyStoryData';
+import { COSTS, MONEY_PEOPLE, PENDING_CLAIMS, YEAR_TOTALS } from '@/modules/money/pages/CostsPage/CostsPage.stories';
 
 import CostsOfYear from './CostsOfYear';
-
-// The events as the page hands them on, by id: MONEY_EVENTS shaped as moneyEventsQuery shapes them.
-export const MONEY_EVENT_MAP = new Map<number, MoneyEvent>(MONEY_EVENTS.map((event) => [event.id, {
-	id: event.id,
-	name: event.name,
-	kind: event.kind,
-	startsAt: new Date(event.starts_at),
-	endsAt: event.ends_at ? new Date(event.ends_at) : undefined,
-}]));
 
 const meta: Meta<typeof CostsOfYear> = {
 	title: 'Dashboard/Money/CostsOfYear',
 	component: CostsOfYear,
-	// MONEY_EVENT_MAP is shared data, not a story: YearOverview and IncomeDialog take it too.
-	excludeStories: ['MONEY_EVENT_MAP'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,

@@ -7,9 +7,10 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
+import { CON_EVENT } from '@/modules/events/eventsStoryData';
+import { MONEY_EVENTS } from '@/modules/money/moneyStoryData';
 import { CLAIMS } from '@/modules/money/pages/ClaimsPage/ClaimsPage.stories';
-import { COSTS, MONEY_EVENTS, MONEY_PEOPLE } from '@/modules/money/pages/CostsPage/CostsPage.stories';
-import { CON_EVENT } from '@/modules/start/components/ConDay/ConDay.stories';
+import { COSTS, MONEY_PEOPLE } from '@/modules/money/pages/CostsPage/CostsPage.stories';
 import type { Tables } from '@/types/database.types';
 
 import EventCosts from './EventCosts';

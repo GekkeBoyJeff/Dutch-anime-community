@@ -3,8 +3,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { RESULT_PAGES } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard.stories';
-import { PAGES } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { PAGES, RESULT_PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyResultPageHead from './SurveyResultPageHead';
 

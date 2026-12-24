@@ -8,44 +8,10 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import { findSurveyProblems } from '@/modules/surveys/lib/findSurveyProblems';
-import type { StoredSurveyPage } from '@/modules/surveys/lib/surveyPages';
-import { DRAFT_SURVEY, PAGES, SURVEY } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { BROKEN_RULE_PAGES, DRAFT_SURVEY, EDITOR_SURVEY, PAGES, SURVEY } from '@/modules/surveys/surveysStoryData';
 import type { Tables } from '@/types/database.types';
 
 import SurveyEditorPage from './SurveyEditorPage';
-
-// The pages of the survey after a con (PAGES), after the first question became an open question: "Ja" and "Nee" are
-// gone, so the rule of the second page no longer holds.
-export const BROKEN_RULE_PAGES: StoredSurveyPage[] = PAGES.with(0, {
-	...PAGES[0] as StoredSurveyPage,
-	questions: [
-		{
-			key: 'at-stand',
-			kind: 'open',
-			title: 'Was je bij de stand van DAC?',
-			isRequired: true,
-			items: [],
-			isLong: true,
-			followUps: [],
-		},
-	],
-});
-
-// What no longer holds in those pages: the rule of the second page.
-export const BROKEN_RULE_PROBLEMS = findSurveyProblems(BROKEN_RULE_PAGES);
-
-// The draft as the surveys table gives it, with the pages of the survey after a con (PAGES), about a con and open to
-// every way of filling in.
-export const EDITOR_SURVEY: Tables<'surveys'> = {
-	...DRAFT_SURVEY,
-	id: 14,
-	event_id: 31,
-	title: 'Hoe was Dutch Comic Con zomer?',
-	fill_modes: ['anonymous', 'discord_name', 'account'],
-	closes_on: '2099-11-30',
-	pages: PAGES,
-};
 
 // What the editor asks: the survey (.maybeSingle(), so a list), and what its buttons send: the pages and the settings
 // as they are saved, for "Versturen" the con's name (.single(), so one object) and the size of its staff, and sending.
@@ -60,8 +26,6 @@ const answerEditor = (surveys: Tables<'surveys'>[]) => [
 const meta: Meta<typeof SurveyEditorPage> = {
 	title: 'Dashboard/Surveys/SurveyEditorPage',
 	component: SurveyEditorPage,
-	// The survey and its pages are shared data, not stories: the stories of the canvas, the list and the fields use them.
-	excludeStories: ['BROKEN_RULE_PAGES', 'BROKEN_RULE_PROBLEMS', 'EDITOR_SURVEY'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,

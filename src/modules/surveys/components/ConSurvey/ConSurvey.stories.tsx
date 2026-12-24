@@ -7,11 +7,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import {
-	NUMBERS,
-	OPEN_ANSWER_PAGES,
-	SURVEY,
-} from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { OPEN_ANSWER_PAGES } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { NUMBERS, SURVEY } from '@/modules/surveys/surveysStoryData';
 
 import ConSurvey from './ConSurvey';
 

@@ -10,92 +10,13 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { EVENT_CHOICES } from '@/modules/content/components/BlockEventField/BlockEventField.stories';
+import { NEWS_POST, PARTNER_POST, PARTNERSHIP_ROW, THANK_YOU_POST } from '@/modules/content/contentStoryData';
 import { MEDIA } from '@/modules/content/pages/MediaPage/MediaPage.stories';
+import { CON_EVENT, CON_TODAY } from '@/modules/events/eventsStoryData';
 import { buildConAnswers } from '@/modules/events/pages/EventPage/EventPage.stories';
 import { MONEY_PEOPLE } from '@/modules/money/pages/CostsPage/CostsPage.stories';
-import { CON_EVENT, CON_TODAY } from '@/modules/start/components/ConDay/ConDay.stories';
-import type { Tables } from '@/types/database.types';
 
 import PostPage from './PostPage';
-
-// A news post of DAC about the coming meetup in Utrecht, not published yet, as the posts table gives it. Its photo is a
-// file Storybook serves.
-export const NEWS_POST: Tables<'posts'> = {
-	id: 7,
-	kind: 'news',
-	status: 'draft',
-	title: 'In maart naar Utrecht',
-	intro: 'Op 14 maart spelen we een middag anime-quiz en bordspellen bij Utrecht Centraal. Iedereen is welkom.',
-	body: '<p>Neem je favoriete spel mee, of kom gewoon kijken.</p><h2>Hoe het werkt</h2><ul><li>We beginnen om 13:00.</li><li>Om 15:00 is de quiz.</li></ul>',
-	photo_path: '/media/demo.png',
-	photo_paths: [],
-	event_id: 2,
-	is_with_partner: false,
-	partner_name: null,
-	partner_url: null,
-	show_figures: true,
-	show_photos: true,
-	show_thanks: true,
-	figures: [],
-	thanks_names: [],
-	slug: null,
-	published_at: null,
-	published_by: null,
-	created_by: 1,
-	updated_at: '2026-12-10T14:02:00Z',
-};
-
-// A news post with a partner who pays for it, published, with their name and site.
-export const PARTNER_POST: Tables<'posts'> = {
-	...NEWS_POST,
-	id: 6,
-	status: 'published',
-	title: 'Samen naar de bios',
-	event_id: null,
-	is_with_partner: true,
-	partner_name: 'Bioscoop Voorbeeld',
-	partner_url: 'https://example.com',
-	slug: 'samen-naar-de-bios',
-	published_at: '2026-12-01T09:00:00Z',
-	published_by: 1,
-	updated_at: '2026-12-01T09:00:00Z',
-};
-
-// The paid partnership of that post as the post_partnerships table gives it: the amount in cents and the last day, far
-// ahead so it stays live.
-export const PARTNERSHIP_ROW = {
-	amount_cents: 15000,
-	live_until: '2099-01-31',
-};
-
-// A thank-you post after the con of today, with what choosing the con copied into it: three figures, two photos and two
-// of the three first names of its staff.
-export const THANK_YOU_POST: Tables<'posts'> = {
-	...NEWS_POST,
-	id: 5,
-	kind: 'thank_you',
-	title: `Bedankt, ${CON_EVENT.event.name}!`,
-	intro: 'Een dag stand, honderden kaarten en een DAC Meet vol nieuwe gezichten.',
-	body: '<p>Wat een dag. Dank aan iedereen die langskwam.</p>',
-	photo_path: '/media/dcc-2024-groep.webp',
-	photo_paths: ['/media/dcc-2024-groep.webp', '/media/dac-stand.webp'],
-	event_id: CON_EVENT.event.id,
-	figures: [
-		{
-			value: '412',
-			label: 'kaarten gescand',
-		},
-		{
-			value: '96',
-			label: 'voor het eerst bij de stand',
-		},
-		{
-			value: '3',
-			label: 'van de staff',
-		},
-	],
-	thanks_names: ['Second', 'Third'],
-};
 
 // What every post asks beside the post itself: its paid partnership (none), the events it can be about, who wrote it,
 // and the photos of Media for "Kies een foto".
@@ -108,7 +29,6 @@ const POST_ANSWERS = [
 const meta: Meta<typeof PostPage> = {
 	title: 'Dashboard/Content/PostPage',
 	component: PostPage,
-	excludeStories: ['NEWS_POST', 'PARTNER_POST', 'PARTNERSHIP_ROW', 'THANK_YOU_POST'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,

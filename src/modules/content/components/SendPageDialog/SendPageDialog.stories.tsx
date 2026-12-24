@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { PAGE_CHANGES } from '@/modules/content/components/PageDiff/PageDiff.stories';
+import { PAGE_CHANGES } from '@/modules/content/contentStoryData';
 
 import SendPageDialog from './SendPageDialog';
 

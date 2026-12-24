@@ -5,7 +5,8 @@
 // Why: a mail app shows no SVG and often holds back a picture from the web, so the picture travels inside the mail, and
 // a deployed Edge Function carries its code, not a file beside it. The yellow ground keeps it readable in a mail app with
 // a dark theme, where a dark logo on a clear ground disappears.
-// Use: npm run mail-banner, after the logo, the name or the yellow changes; then npm run images, and deploy mail-sync.
+// Use: npm run mail-banner, after the logo, the name or the yellow changes; then npm run images. GitHub deploys
+// mail-sync after the merge.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

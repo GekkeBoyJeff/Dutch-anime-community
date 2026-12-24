@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { HOST_SEARCH_ANSWERS } from '@/modules/events/components/AddStaffDialog/AddStaffDialog.stories';
 import type { ConEditionStaff } from '@/modules/events/data/conEdition';
-import { CON_TODAY } from '@/modules/start/components/ConDay/ConDay.stories';
+import { CON_TODAY } from '@/modules/events/eventsStoryData';
 
 import StaffTab from './StaffTab';
 

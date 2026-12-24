@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { MONEY_CLAIM } from '@/modules/money/components/ClaimPanel/ClaimPanel.stories';
+import { MONEY_CLAIM } from '@/modules/money/moneyStoryData';
 
 import RejectClaimDialog from './RejectClaimDialog';
 

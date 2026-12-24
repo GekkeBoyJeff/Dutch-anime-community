@@ -4,8 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { EDITOR_SURVEY } from '@/modules/surveys/pages/SurveyEditorPage/SurveyEditorPage.stories';
-import { PAGES, SURVEY } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { EDITOR_SURVEY, PAGES, SURVEY } from '@/modules/surveys/surveysStoryData';
 
 import NewSurveyDialog from './NewSurveyDialog';
 

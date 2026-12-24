@@ -4,7 +4,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { ATTACK_ON_TITAN } from '@/modules/pictionary/components/AnimeStack/AnimeStack.stories';
+import { ATTACK_ON_TITAN } from '@/modules/pictionary/pictionaryStoryData';
 
 import AnimeCard from './AnimeCard';
 

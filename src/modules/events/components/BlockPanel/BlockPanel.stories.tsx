@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { DEALT_CON, OPEN_CON } from '@/modules/events/components/RosterTab/RosterTab.stories';
+import { DEALT_CON, OPEN_CON } from '@/modules/events/eventsStoryData';
 
 import BlockPanel from './BlockPanel';
 

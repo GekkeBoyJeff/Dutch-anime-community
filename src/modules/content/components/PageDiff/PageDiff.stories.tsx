@@ -4,36 +4,13 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { PageChange } from '@/modules/content/lib/pageChanges';
+import { PAGE_CHANGES } from '@/modules/content/contentStoryData';
 
 import PageDiff from './PageDiff';
-
-// The changes as findVersionChanges gives them for the draft of BlockList's stories against the live page.
-export const PAGE_CHANGES: PageChange[] = [
-	{
-		key: 'community:heading.title',
-		blockId: 'community',
-		blockLabel: 'Tekst met beeld',
-		blockTitle: 'Anime is leuker samen.',
-		kind: 'changed',
-		field: 'Kop: titel',
-		before: 'Anime is leuker met z’n allen.',
-		after: 'Anime is leuker samen.',
-	},
-	{
-		key: 'vragen:added',
-		blockId: 'vragen',
-		blockLabel: 'Vragen',
-		blockTitle: 'Vragen.',
-		kind: 'added',
-		after: 'Erbij, na Tekst met beeld',
-	},
-];
 
 const meta: Meta<typeof PageDiff> = {
 	title: 'Dashboard/Content/PageDiff',
 	component: PageDiff,
-	excludeStories: ['PAGE_CHANGES'],
 	parameters: {
 		layout: 'padded',
 		docs: {
