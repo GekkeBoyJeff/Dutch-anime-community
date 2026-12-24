@@ -2,8 +2,8 @@ import { Suspense } from 'react';
 
 import SurveyFill from '@/modules/surveys/components/SurveyFill/SurveyFill';
 
-import '@/modules/surveys/components/SurveyQuestionStep/SurveyQuestionStep.scss';
-import '@/modules/surveys/components/SurveyPageStep/SurveyPageStep.scss';
+import '@/modules/surveys/components/SurveyForm/SurveyPageStep/SurveyQuestionStep/SurveyQuestionStep.scss';
+import '@/modules/surveys/components/SurveyForm/SurveyPageStep/SurveyPageStep.scss';
 import '@/modules/surveys/components/SurveyForm/SurveyForm.scss';
 import '@/modules/surveys/components/SurveyFill/SurveyFill.scss';
 

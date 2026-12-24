@@ -9,8 +9,6 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import SurveyAnswer from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
 import type { SurveyAnswerProps } from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
-import SurveyQuestionChart from '@/modules/surveys/components/SurveyQuestionChart/SurveyQuestionChart';
-import type { SurveyFollowUpCount } from '@/modules/surveys/components/SurveyQuestionChart/SurveyQuestionChart';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
 import type { SurveySkip } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCondition';
@@ -18,6 +16,9 @@ import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
 import type { SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyQuestionTitle } from '@/modules/surveys/lib/surveyPages';
+
+import type { SurveyFollowUpCount } from './SurveyQuestionChart/SurveyQuestionChart';
+import SurveyQuestionChart from './SurveyQuestionChart/SurveyQuestionChart';
 
 // One follow-up question with its numbers and, when it is open, its first answers.
 export type SurveyFollowUpResult = SurveyFollowUpCount & {

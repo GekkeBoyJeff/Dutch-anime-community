@@ -23,10 +23,8 @@ import type { SurveyAnswerProps } from '@/modules/surveys/components/SurveyAnswe
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
 import SurveyResultCard from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
 import type { SurveyQuestionResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import SurveyResultPageHead from '@/modules/surveys/components/SurveyResultPageHead/SurveyResultPageHead';
 import type { SurveyNumbers, SurveyReportAnswers, SurveyResultPageItem } from '@/modules/surveys/data/surveys';
 import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCondition';
-import { describeSurveyCounts, SURVEY_COUNT_LABELS } from '@/modules/surveys/lib/describeSurveyCounts';
 import { describeFillMode, FILL_MODES } from '@/modules/surveys/lib/fillModes';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 import { SURVEY_AUDIENCE_LABELS } from '@/modules/surveys/lib/surveyAudiences';
@@ -40,6 +38,8 @@ import {
 	listSurveyAnswers,
 	numberSurveyQuestions,
 } from '@/modules/surveys/lib/surveyPages';
+import { describeSurveyCounts, SURVEY_COUNT_LABELS } from '@/modules/surveys/pages/SurveyPage/describeSurveyCounts';
+import SurveyResultPageHead from '@/modules/surveys/pages/SurveyPage/SurveyResultPageHead/SurveyResultPageHead';
 import type { Tables } from '@/types/database.types';
 
 // How many sheets the pdf takes, and how many of those the open answers take, or would take when they are left out.

@@ -16,8 +16,8 @@ One question decides: **whose is it: one screen's, one subject's, or nobody's?**
 Two things have a fixed place: loading and saving stand in `data/<topic>.ts`, and a content block stands in
 `src/materials/contentBlocks/`.
 
-**Laid out by screen so far: `members` and `access`.** In these, a part, a function or a hook of one screen moves to
-`components/`, `lib/` or `hooks/` once a second screen, another subject, a block or a route needs it: one move,
+**Laid out by screen so far: `members`, `access` and `surveys`.** In these, a part, a function or a hook of one screen
+moves to `components/`, `lib/` or `hooks/` once a second screen, another subject, a block or a route needs it: one move,
 because every name is unique. The other subjects get this layout one at a time, and the change that does it adds its
 subject here. Until then they keep the layout they have, for a new file too: a part with a story of its own stands in
 `components/`, and a function or a hook in `lib/` or `hooks/`, also when only one screen uses it; only a part without a

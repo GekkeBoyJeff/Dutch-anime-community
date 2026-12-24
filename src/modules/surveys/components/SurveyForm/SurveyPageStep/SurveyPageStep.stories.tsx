@@ -5,7 +5,7 @@ import { LAST_PAGE, STAND_PAGE } from '@/modules/surveys/surveysStoryData';
 
 import SurveyPageStep from './SurveyPageStep';
 
-import '@/modules/surveys/components/SurveyQuestionStep/SurveyQuestionStep.scss';
+import './SurveyQuestionStep/SurveyQuestionStep.scss';
 import './SurveyPageStep.scss';
 
 const meta: Meta<typeof SurveyPageStep> = {

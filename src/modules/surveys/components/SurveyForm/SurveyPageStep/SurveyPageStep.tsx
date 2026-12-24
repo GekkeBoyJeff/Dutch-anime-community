@@ -1,6 +1,7 @@
-import SurveyQuestionStep from '@/modules/surveys/components/SurveyQuestionStep/SurveyQuestionStep';
 import { isSurveyConditionMet } from '@/modules/surveys/lib/findShownSurveyPages';
 import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers } from '@/modules/surveys/lib/surveyPages';
+
+import SurveyQuestionStep from './SurveyQuestionStep/SurveyQuestionStep';
 
 export type SurveyPageStepProps = {
 	// The page on screen, with its questions and their follow-up questions.
