@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { EDITION, EDITION_START } from '@/modules/events/components/EditionCheckStep/EditionCheckStep.stories';
+import { EDITION, EDITION_START } from '@/modules/events/eventsStoryData';
 
 import EditionNameStep from './EditionNameStep';
 

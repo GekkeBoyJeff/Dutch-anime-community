@@ -5,7 +5,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { CON_TODAY } from '@/modules/start/components/ConDay/ConDay.stories';
+import { CON_TODAY } from '@/modules/events/eventsStoryData';
 
 import ConOverview from './ConOverview';
 

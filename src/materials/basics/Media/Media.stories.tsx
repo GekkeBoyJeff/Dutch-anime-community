@@ -1,26 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import Media from './Media';
-import type { MediaProps } from './Media';
+import { demoImage, demoVideo } from '@/materials/materialsStoryData';
 
-// A demo image and video that other stories import, so every story uses the same files.
-// `satisfies` keeps `src` typed as a plain string, so a story can use `demoImage.src` as a url.
-export const demoImage = {
-	type: 'image' as const,
-	src: '/media/demo.png',
-	alt: 'Demo image',
-} satisfies MediaProps;
-export const demoVideo = {
-	type: 'video' as const,
-	src: '/media/demo.mp4',
-	alt: 'Demo video',
-} satisfies MediaProps;
+import Media from './Media';
 
 const meta: Meta<typeof Media> = {
 	title: 'Basics/Media',
 	component: Media,
-	// demoImage and demoVideo are shared data, not stories.
-	excludeStories: ['demoImage', 'demoVideo'],
 	parameters: {
 		docs: {
 			description: {

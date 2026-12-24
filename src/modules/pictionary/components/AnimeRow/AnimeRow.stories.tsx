@@ -6,7 +6,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { buildAnimeHintsUrl } from '@/lib/urls/buildPictionaryUrls';
-import { ATTACK_ON_TITAN } from '@/modules/pictionary/components/AnimeStack/AnimeStack.stories';
+import { ATTACK_ON_TITAN } from '@/modules/pictionary/pictionaryStoryData';
 
 import AnimeRow from './AnimeRow';
 

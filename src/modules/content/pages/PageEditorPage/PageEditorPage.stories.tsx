@@ -9,7 +9,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import { DRAFT_BLOCKS, HEADER_BLOCK, HOME_FOOTER, HOME_NAVIGATION, LIVE_BLOCKS } from '@/modules/content/components/BlockList/BlockList.stories';
+import { DRAFT_BLOCKS, HOME_FOOTER, HOME_NAVIGATION } from '@/modules/content/components/BlockList/BlockList.stories';
+import { HEADER_BLOCK, LIVE_BLOCKS } from '@/modules/content/contentStoryData';
 import { MEDIA } from '@/modules/content/pages/MediaPage/MediaPage.stories';
 import { ABOUT_PAGE, LIVE_PARTS, PAGES } from '@/modules/content/pages/SitePagesPage/SitePagesPage.stories';
 import { MONEY_PEOPLE } from '@/modules/money/pages/CostsPage/CostsPage.stories';

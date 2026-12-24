@@ -4,7 +4,6 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { RESULT_PAGES } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard.stories';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import type { SurveyFollowUp } from '@/modules/surveys/lib/surveyPages';
 import {
@@ -12,9 +11,10 @@ import {
 	OPEN_ANSWERS,
 	OPEN_QUESTION,
 	PAGES,
+	RESULT_PAGES,
 	SCORE_QUESTION,
 	SURVEY,
-} from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+} from '@/modules/surveys/surveysStoryData';
 
 import SurveyReport from './SurveyReport';
 import type { SurveyReportAnswers } from './SurveyReport';

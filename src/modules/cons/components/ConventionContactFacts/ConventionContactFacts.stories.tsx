@@ -3,7 +3,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { LOADED_CONVENTION } from '@/modules/cons/components/ConventionOverview/ConventionOverview.stories';
+import { LOADED_CONVENTION } from '@/modules/cons/consStoryData';
 
 import ConventionContactFacts from './ConventionContactFacts';
 

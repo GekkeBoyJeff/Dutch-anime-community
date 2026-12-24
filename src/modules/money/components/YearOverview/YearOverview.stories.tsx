@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import { MONEY_EVENT_MAP } from '@/modules/money/components/CostsOfYear/CostsOfYear.stories';
+import { MONEY_EVENT_MAP } from '@/modules/money/moneyStoryData';
 import { COSTS, YEAR_TOTALS } from '@/modules/money/pages/CostsPage/CostsPage.stories';
 import { INCOMES } from '@/modules/money/pages/IncomesPage/IncomesPage.stories';
 

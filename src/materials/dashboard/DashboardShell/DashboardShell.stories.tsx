@@ -9,8 +9,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import Title from '@/materials/basics/Title/Title';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { DashboardHeaderProps } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import { DASHBOARD_MENU } from '@/materials/dashboard/DashboardMenu/DashboardMenu.stories';
 import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
+import { DASHBOARD_MENU } from '@/materials/materialsStoryData';
 
 import DashboardShell from './DashboardShell';
 

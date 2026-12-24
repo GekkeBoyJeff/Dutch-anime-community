@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { MONEY_EVENT_MAP } from '@/modules/money/components/CostsOfYear/CostsOfYear.stories';
+import { MONEY_EVENT_MAP } from '@/modules/money/moneyStoryData';
 
 import IncomeDialog from './IncomeDialog';
 

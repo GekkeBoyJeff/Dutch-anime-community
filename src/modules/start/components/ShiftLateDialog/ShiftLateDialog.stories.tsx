@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { OWN_SHIFT } from '@/modules/start/components/ConDay/ConDay.stories';
+import { OWN_SHIFT } from '@/modules/events/eventsStoryData';
 
 import ShiftLateDialog from './ShiftLateDialog';
 

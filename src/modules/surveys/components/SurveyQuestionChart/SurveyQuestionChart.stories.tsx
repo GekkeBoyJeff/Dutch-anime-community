@@ -9,7 +9,7 @@ import { fn } from 'storybook/test';
 
 import { listSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import type { SurveyAsked } from '@/modules/surveys/lib/surveyPages';
-import { NUMBERS, PAGES } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { NUMBERS, PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyQuestionChart from './SurveyQuestionChart';
 import type { SurveyQuestionChartProps } from './SurveyQuestionChart';

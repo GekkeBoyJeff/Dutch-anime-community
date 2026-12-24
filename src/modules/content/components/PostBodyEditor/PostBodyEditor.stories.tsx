@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { NEWS_POST } from '@/modules/content/pages/PostPage/PostPage.stories';
+import { NEWS_POST } from '@/modules/content/contentStoryData';
 
 import PostBodyEditor from './PostBodyEditor';
 

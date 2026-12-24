@@ -3,7 +3,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { TODAY_DAY, TWO_DAY_CON } from '@/modules/start/components/ConDay/ConDay.stories';
+import { TODAY_DAY, TWO_DAY_CON } from '@/modules/events/eventsStoryData';
 
 import PackingNightCard from './PackingNightCard';
 

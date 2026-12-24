@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import { LOADED_CONVENTION } from '@/modules/cons/components/ConventionOverview/ConventionOverview.stories';
+import { LOADED_CONVENTION } from '@/modules/cons/consStoryData';
 
 import ConventionMail from './ConventionMail';
 

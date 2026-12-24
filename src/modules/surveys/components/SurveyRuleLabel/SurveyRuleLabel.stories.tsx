@@ -6,8 +6,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { BROKEN_RULE_PAGES, BROKEN_RULE_PROBLEMS } from '@/modules/surveys/pages/SurveyEditorPage/SurveyEditorPage.stories';
-import { PAGES } from '@/modules/surveys/pages/SurveyPage/SurveyPage.stories';
+import { BROKEN_RULE_PAGES, BROKEN_RULE_PROBLEMS, PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyRuleLabel from './SurveyRuleLabel';
 

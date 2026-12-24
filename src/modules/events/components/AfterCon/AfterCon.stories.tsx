@@ -9,7 +9,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { COST_ANSWERS } from '@/modules/events/components/EventCosts/EventCosts.stories';
-import { CON_TODAY, TODAY_DAY } from '@/modules/start/components/ConDay/ConDay.stories';
+import { CON_TODAY, TODAY_DAY } from '@/modules/events/eventsStoryData';
 import { CON_SURVEY } from '@/modules/surveys/components/ConSurvey/ConSurvey.stories';
 
 import AfterCon from './AfterCon';

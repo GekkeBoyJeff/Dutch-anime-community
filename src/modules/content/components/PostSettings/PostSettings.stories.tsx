@@ -6,9 +6,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { formatDaysWithMonth } from '@/lib/formatDates';
-import { NEWS_POST, PARTNER_POST, PARTNERSHIP_ROW, THANK_YOU_POST } from '@/modules/content/pages/PostPage/PostPage.stories';
-import { EVENTS } from '@/modules/events/pages/EventPage/EventPage.stories';
-import { CON_EVENT } from '@/modules/start/components/ConDay/ConDay.stories';
+import { NEWS_POST, PARTNER_POST, PARTNERSHIP_ROW, THANK_YOU_POST } from '@/modules/content/contentStoryData';
+import { CON_EVENT, EVENTS } from '@/modules/events/eventsStoryData';
 
 import PostSettings from './PostSettings';
 import type { EventOption } from './PostSettings';

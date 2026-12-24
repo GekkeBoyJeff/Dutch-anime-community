@@ -7,7 +7,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { DRAFT_BLOCKS, HOME_FOOTER, HOME_NAVIGATION } from '@/modules/content/components/BlockList/BlockList.stories';
-import { NEWS_POST } from '@/modules/content/pages/PostPage/PostPage.stories';
+import { NEWS_POST } from '@/modules/content/contentStoryData';
 
 import Preview from './Preview';
 

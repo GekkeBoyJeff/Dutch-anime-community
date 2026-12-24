@@ -8,26 +8,15 @@ import { fn } from 'storybook/test';
 
 import type { NavLink } from '@/materials/structures/Navigation/Navigation';
 import { HOME_NAVIGATION } from '@/modules/content/components/BlockList/BlockList.stories';
-import type { PageSettings } from '@/modules/content/lib/pageVersion';
+import { PAGE_SETTINGS } from '@/modules/content/contentStoryData';
 import { MEDIA } from '@/modules/content/pages/MediaPage/MediaPage.stories';
 import { PAGES } from '@/modules/content/pages/SitePagesPage/SitePagesPage.stories';
 
 import PageSettingsPanel from './PageSettingsPanel';
 
-// The settings of "Over DAC" as the editor keeps them, the same in its draft and in the versions that were live.
-export const PAGE_SETTINGS: PageSettings = {
-	title: 'Over DAC',
-	path: '/over-dac',
-	description: 'Wie DAC is en wat we doen, online en in het echt.',
-	shareImagePath: '',
-	isVisible: true,
-	activeMenuUrl: '/over-dac',
-};
-
 const meta: Meta<typeof PageSettingsPanel> = {
 	title: 'Dashboard/Content/PageSettingsPanel',
 	component: PageSettingsPanel,
-	excludeStories: ['PAGE_SETTINGS'],
 	parameters: {
 		layout: 'padded',
 		dashboard: true,

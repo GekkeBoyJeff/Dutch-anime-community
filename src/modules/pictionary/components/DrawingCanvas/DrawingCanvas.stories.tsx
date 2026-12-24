@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { STORY_DRAWING } from '@/modules/pictionary/components/DrawingView/DrawingView.stories';
+import { STORY_DRAWING } from '@/modules/pictionary/pictionaryStoryData';
 
 import DrawingCanvas from './DrawingCanvas';
 

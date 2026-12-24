@@ -7,57 +7,13 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { HOST_SEARCH_ANSWERS } from '@/modules/events/components/AddStaffDialog/AddStaffDialog.stories';
-import { CON_TODAY } from '@/modules/start/components/ConDay/ConDay.stories';
-import type { Tables } from '@/types/database.types';
+import { CON_TODAY, HOST_NAMES, PROGRAMME } from '@/modules/events/eventsStoryData';
 
 import ProgrammeCard from './ProgrammeCard';
-
-// The programme of the meetup, in order of time, as the programme_items table gives it: one part hosted by Second
-// Member, two without a host.
-export const PROGRAMME: Tables<'programme_items'>[] = [
-	{
-		id: 81,
-		event_id: 2,
-		day: null,
-		is_staff_only: false,
-		starts_at: '13:00:00',
-		duration_minutes: 60,
-		title: 'Kennismaken',
-		note: 'Bij de ingang',
-		host_member_id: null,
-	},
-	{
-		id: 82,
-		event_id: 2,
-		day: null,
-		is_staff_only: false,
-		starts_at: '14:00:00',
-		duration_minutes: 90,
-		title: 'Anime-quiz',
-		note: null,
-		host_member_id: 2,
-	},
-	{
-		id: 83,
-		event_id: 2,
-		day: null,
-		is_staff_only: false,
-		starts_at: '15:30:00',
-		duration_minutes: 90,
-		title: 'Bordspellen',
-		note: 'Neem er gerust een mee',
-		host_member_id: null,
-	},
-];
-
-// The names of the hosts, by member id, as event_people() gives them to the event's page.
-export const HOST_NAMES = new Map([[2, 'Second Member']]);
 
 const meta: Meta<typeof ProgrammeCard> = {
 	title: 'Dashboard/Events/ProgrammeCard',
 	component: ProgrammeCard,
-	// PROGRAMME and HOST_NAMES are shared data, not stories: EventTeamOverview and EventPage show the same programme.
-	excludeStories: ['PROGRAMME', 'HOST_NAMES'],
 	parameters: {
 		layout: 'padded',
 		// Adding, moving and removing a part save by themselves, and the host search reads a query.

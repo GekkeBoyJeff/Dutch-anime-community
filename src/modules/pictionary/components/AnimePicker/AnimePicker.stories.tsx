@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { PICTIONARY_ANIME } from '@/modules/pictionary/components/AnimeStack/AnimeStack.stories';
+import { PICTIONARY_ANIME } from '@/modules/pictionary/pictionaryStoryData';
 
 import AnimePicker from './AnimePicker';
 
