@@ -1,6 +1,7 @@
-// The stylesheet of every component in src/materials/dashboard, in the order the browser reads them. The dashboard's
-// layout imports it once (and Storybook's preview does), after the global styles (design-system/globalStyles.ts), which
-// hold the design system and the components the dashboard shares with the site.
+// The stylesheet of every shape in src/materials/dashboard and of every screen and part of the subjects, in the order
+// the browser reads them. The dashboard's layout imports it once (and Storybook's preview does), after the global
+// styles (design-system/globalStyles.ts), which hold the design system and the components the dashboard shares with the
+// site.
 
 // The order: a component after the components it uses, so its own rules win over theirs. A new dashboard component
 // adds its stylesheet here, after what it uses. A screen of the site that a dashboard part shows is listed here too,

@@ -32,9 +32,7 @@ framework works without a source.
    that screen's folder; what more than one screen, another subject, a block or a route uses in `components/`, `lib/`
    or `hooks/` of its module, with what talks to the outside world in its `data/`; shapes any screen can fill in the
    tiers of `src/materials`; what every subject shares in `src/data`, `src/hooks` and `src/lib`; and a route file of
-   one line in `src/app`. Only the subjects listed in `placing-code.md` have this layout yet: there, a part, function
-   or hook of one screen outside that screen's folder is a finding. In another subject, a part with a story in
-   `components/`, a function or a hook in `lib/` or `hooks/`, or a part without a story beside its screen, is not.
+   one line in `src/app`. A part, function or hook of one screen outside that screen's folder is a finding.
    The site is a static export: no server code, every read and write goes from the browser to Supabase, guarded by
    RLS. `'use client'` at
    the top of a page component and of a tier component with browser state; never in a subject's part, a hook or a data
