@@ -1,5 +1,5 @@
 // What: finds an anime's hand-written hints in the hint list (its own, an alias's, or its first season's), whether it
-// has all three, and the list with one anime's hints saved.
+// has all three, the label that says how far they are, and the list with one anime's hints saved.
 // Why: a sequel or a film shares the hints of the series it belongs to, and the deck, the round and the library must
 // find them the same way. A round needs all three hints, so the deck, the search and the library count them by one
 // rule.
@@ -7,6 +7,7 @@
 // const isComplete = hasAllHints(hintList, anime, animeById); canDrawAnime(hints.length)
 // after a save: const next = addSavedHints(hintList, malId, hints);
 
+import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint, AnimeHintList } from '@/modules/pictionary/data/animeHints';
 import { MAX_HINTS } from '@/modules/pictionary/lib/hintShape';
@@ -59,3 +60,20 @@ export const hasAllHints = (
 	anime: CatalogAnime,
 	animeById: Map<number, CatalogAnime>,
 ): boolean => canDrawAnime(findAnimeHints(hintList, anime, animeById)?.length ?? 0);
+
+// The label that says how far the hints of an anime are: "✓ 3 hints" in green once it can be drawn, otherwise how
+// many there are, in grey. What a search found shows it on the cover, and the library beside the title of a row.
+export const getHintTag = (hintCount: number): TagProps => {
+	if (canDrawAnime(hintCount)) {
+		return {
+			value: `${MAX_HINTS} hints`,
+			tone: 'good',
+			icon: 'check',
+		};
+	}
+
+	return {
+		value: hintCount === 0 ? 'Nog geen hints' : `${hintCount} van ${MAX_HINTS} hints`,
+		tone: 'expired',
+	};
+};
