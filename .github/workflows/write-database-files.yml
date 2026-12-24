@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# The Supabase CLI takes its Docker images from GitHub's own registry. Its default, public.ecr.aws, refuses pulls from
+# these runners now and then ("Data limit exceeded"), and the step that writes the types does not try another registry.
+env:
+  SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+
 concurrency:
   group: database-files-${{ github.head_ref }}
   cancel-in-progress: true
