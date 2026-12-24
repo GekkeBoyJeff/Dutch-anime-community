@@ -1,7 +1,6 @@
 import { downloadCsv } from '@/lib/downloadCsv';
 import { formatDate } from '@/lib/formatDates';
 import { RANK_LABELS } from '@/lib/ranksAndRoles';
-import type { Rank } from '@/lib/ranksAndRoles';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
@@ -9,23 +8,8 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
+import type { SignupPerson } from '@/modules/events/data/events';
 import type { Enums } from '@/types/database.types';
-
-// One person on the list, with what event_people gives about them.
-export type SignupPerson = {
-	// The sign-up's own id, also for a sign-up whose member is gone.
-	id: number;
-	// Their name as the dashboard shows it, or "Verwijderd lid".
-	name: string;
-	// Their Discord photo. Defaults to none: Amelia shows.
-	avatarUrl?: string;
-	// Their rank. Defaults to none, for a member who left.
-	rank?: Rank;
-	// Where they stand: a spot, a spot offered, or the waiting list.
-	status: Enums<'signup_status'>;
-	// When they signed up.
-	since: string;
-};
 
 export type SignupListProps = {
 	// The name of the event, for the export's file name.
