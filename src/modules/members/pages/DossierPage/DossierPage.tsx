@@ -12,20 +12,20 @@ import type { MemberTab } from '@/lib/urls/buildMemberUrls';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import BanDialog from '@/modules/members/components/BanDialog/BanDialog';
-import type { NewBan } from '@/modules/members/components/BanDialog/BanDialog';
 import MemberLinkDialog from '@/modules/members/components/MemberLinkDialog/MemberLinkDialog';
-import type { NewLink } from '@/modules/members/components/MemberLinkDialog/MemberLinkDialog';
 import MemberLinksTab from '@/modules/members/components/MemberLinksTab/MemberLinksTab';
 import MemberNotesTab from '@/modules/members/components/MemberNotesTab/MemberNotesTab';
 import MemberOverviewTab from '@/modules/members/components/MemberOverviewTab/MemberOverviewTab';
 import RevokeWarnDialog from '@/modules/members/components/RevokeWarnDialog/RevokeWarnDialog';
 import WarnDialog from '@/modules/members/components/WarnDialog/WarnDialog';
-import type { NewWarn } from '@/modules/members/components/WarnDialog/WarnDialog';
 import { useBanMember } from '@/modules/members/data/bans';
+import type { NewBan } from '@/modules/members/data/bans';
 import type { Dossier, DossierWarn } from '@/modules/members/data/dossier';
 import { dossierQuery } from '@/modules/members/data/dossier';
 import { useAddLink } from '@/modules/members/data/links';
+import type { NewLink } from '@/modules/members/data/links';
 import { useGiveWarn, useRevokeWarn } from '@/modules/members/data/warns';
+import type { NewWarn } from '@/modules/members/data/warns';
 
 // The tabs that &deel= can name; without one the dossier shows "Overzicht".
 const PARTS: MemberTab[] = ['notities', 'koppelingen'];

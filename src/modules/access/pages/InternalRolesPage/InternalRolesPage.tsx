@@ -10,7 +10,7 @@ import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/getFirstName';
 import { ACCESS_ORDER, getRoleLabel, INTERNAL_ROLES, RANK_LABELS } from '@/lib/ranksAndRoles';
-import type { InternalRole, Rank } from '@/lib/ranksAndRoles';
+import type { InternalRole } from '@/lib/ranksAndRoles';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -23,22 +23,11 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import type { RoleGrant } from '@/modules/access/components/GiveRoleDialog/GiveRoleDialog';
 import GiveRoleDialog from '@/modules/access/components/GiveRoleDialog/GiveRoleDialog';
 import type { AccessCell } from '@/modules/access/data/access';
 import { internalRolesQuery, useGiveRole, useRemoveRole } from '@/modules/access/data/internalRoleHolders';
-import type { LoadedInternalRoles } from '@/modules/access/data/internalRoleHolders';
+import type { LoadedInternalRoles, RoleGrant, RoleHolder } from '@/modules/access/data/internalRoleHolders';
 import { getHighestAccess } from '@/modules/access/lib/getHighestAccess';
-
-// One role held by one member.
-export type RoleHolder = {
-	memberId: number;
-	name: string;
-	avatarUrl?: string;
-	rank: Rank;
-	role: InternalRole;
-	grantedAt: string;
-};
 
 // The colour of a role's tile under "Wat een interne rol geeft"; a role without one keeps the purple tile.
 const ROLE_TONES: Record<InternalRole, IconMarkTone> = {

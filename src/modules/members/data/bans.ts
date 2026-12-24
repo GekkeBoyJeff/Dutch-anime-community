@@ -5,7 +5,15 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { NewBan } from '@/modules/members/components/BanDialog/BanDialog';
+import type { DossierMember } from '@/modules/members/data/dossier';
+
+// A ban as the dialog sends it.
+export type NewBan = {
+	member: DossierMember;
+	reason: string;
+	// Whether Amelia bans them in Discord too.
+	isAlsoInDiscord: boolean;
+};
 
 const loadBans = async () => {
 	const { data } = await getSupabase()

@@ -17,9 +17,8 @@ import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import type { AuditLogItem } from '@/modules/access/components/AuditLogTable/AuditLogTable';
 import type { AccessCell } from '@/modules/access/data/access';
 import { loadLastAccessChange } from '@/modules/access/data/auditLog';
-import type { LoadedInternalRoles } from '@/modules/access/data/internalRoleHolders';
+import type { LoadedInternalRoles, RoleHolder } from '@/modules/access/data/internalRoleHolders';
 import { loadInternalRoles } from '@/modules/access/data/internalRoleHolders';
-import type { RoleHolder } from '@/modules/access/pages/InternalRolesPage/InternalRolesPage';
 
 // The ranks from "Lid" to "Oyabun", in the order of RANK_LABELS.
 const RANKS = Object.keys(RANK_LABELS) as Rank[];

@@ -8,19 +8,8 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import MemberHistory, { buildNoteEntry } from '@/modules/members/components/MemberHistory/MemberHistory';
+import type { DossierNote } from '@/modules/members/data/dossier';
 import { useAddNote, useRemoveNote } from '@/modules/members/data/notes';
-
-export type DossierNote = {
-	id: number;
-	body: string;
-	createdAt: string;
-	writtenBy?: string;
-	// The member who wrote it, to tell a viewer's own notes apart.
-	writerId?: number;
-	// When the note was removed by archiving it, and by whom; only an archived note has them.
-	archivedAt?: string;
-	archivedBy?: string;
-};
 
 export type MemberNotesTabProps = {
 	// The member whose dossier it is: a new note is about them.
