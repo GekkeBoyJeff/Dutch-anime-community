@@ -24,12 +24,13 @@ import Popover from '@/materials/components/Popover/Popover';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
 import type { AddressFieldSection } from '@/materials/dashboard/AddressField/AddressField';
 import FileTiles from '@/materials/dashboard/FileTiles/FileTiles';
-import MailHtml from '@/modules/messages/components/MailHtml/MailHtml';
 import MessageComposer from '@/modules/messages/components/MessageComposer/MessageComposer';
 import { useOpenAttachment } from '@/modules/messages/data/attachments';
 import { useResendAnswer } from '@/modules/messages/data/messages';
 import type { ConversationAnswerState, ConversationForm, ConversationItem, ConversationMember, MessageChange, MessageTarget } from '@/modules/messages/data/messages';
 import { formatMailboxName } from '@/modules/messages/lib/formatMailboxName';
+
+import MailHtml from './MailHtml/MailHtml';
 
 export type MessageConversationProps = {
 	// The way back to the list below the desktop width: its words ("Formulieren") and the list's address.
