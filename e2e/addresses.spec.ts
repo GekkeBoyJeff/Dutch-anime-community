@@ -290,7 +290,7 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test('the list holds every address of the dashboard and every part an address picks', () => {
-	// A folder in src/app/dashboard with a page.tsx is an address; "(start)" is a group and not part of it.
+	// A folder in src/app/dashboard with a page.tsx is an address; a folder in brackets is a group and not part of it.
 	const routes = readdirSync('src/app/dashboard', { recursive: true, encoding: 'utf8' })
 		.filter((file) => path.basename(file) === 'page.tsx')
 		.map((file) => {

@@ -63,7 +63,7 @@ fails, and when a query may choose other options:
 A dashboard page whose data is already in the cache opens with it at once. So a link asks for the data of the page it
 leads to before it is clicked:
 
-1. `Interactive`, inside every Button and Link, calls the function of `usePagePrefetch()` with its address when the
+1. `Interactive`, inside every Button and Link, calls `prefetchPage` of `usePageMove()` with its address when the
    pointer rests on it for a moment, the moment a finger touches it, or when it gets the focus. A moment after the
    dashboard has opened, `usePrefetchModules` calls it for the first page of each module in the menu.
 2. The dashboard's layout provides that function: it looks the address up in `PAGE_PREFETCHES`

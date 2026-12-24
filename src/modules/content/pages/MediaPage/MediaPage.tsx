@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
@@ -263,8 +262,8 @@ const MediaDrawer = ({
  * The files are in a public bucket under a random name, because the site serves them as they are.
  */
 const MediaPage = () => {
-	const { modules } = useDashboard();
-	const canEdit = hasEditAccess(modules, 'content');
+	const { access } = useDashboard();
+	const canEdit = access.content === 'edit';
 	const library = useQuery(mediaWithEventsQuery());
 	const upload = useUploadMedia();
 	const saveMedia = useSaveMedia();

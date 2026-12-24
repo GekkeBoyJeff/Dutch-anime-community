@@ -8,7 +8,6 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
-import { getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatDate, formatWhen } from '@/lib/formatDates';
@@ -307,9 +306,9 @@ const loadSearchResults = async (query: string, map: ViewerMap, signal: AbortSig
 		return [];
 	}
 
-	const membersAccess = getModuleAccess(map.modules, 'members');
-	const eventsAccess = getModuleAccess(map.modules, 'events');
-	const consAccess = getModuleAccess(map.modules, 'cons');
+	const membersAccess = map.access.members;
+	const eventsAccess = map.access.events;
+	const consAccess = map.access.cons;
 	const [members, events, cons] = await Promise.all([
 		membersAccess === 'none' ? [] : searchMembers(query, membersAccess === 'edit', signal),
 		eventsAccess === 'none' ? [] : searchEvents(query, signal),

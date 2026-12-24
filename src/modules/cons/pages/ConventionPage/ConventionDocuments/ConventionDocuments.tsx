@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { formatFileSize } from '@/lib/formatFileSize';
 import { getFirstName } from '@/lib/getFirstName';
@@ -310,8 +309,8 @@ const ConventionDocumentGroups = ({
  * Without editions there is nowhere for a document to go, so the tab says how to get one.
  */
 const ConventionDocuments = ({ convention }: ConventionDocumentsProps) => {
-	const { modules } = useDashboard();
-	const canEdit = hasEditAccess(modules, 'cons');
+	const { access } = useDashboard();
+	const canEdit = access.cons === 'edit';
 	const upload = useUploadConventionDocuments();
 	const [choice, setChoice] = useState(ALL_EDITIONS);
 	const [search, setSearch] = useState('');
