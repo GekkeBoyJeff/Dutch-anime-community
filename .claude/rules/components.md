@@ -41,7 +41,7 @@ A component is one job with a name. Its header says it in one sentence, "<Name> 
 | loading, failing and entering of a page | `DashboardPage`; of a part `QueryContent` |
 
 No component adds a spinner, a skeleton or an entering movement of its own. How things move, and why, is in Storybook, "For
-developers › 6. Movement".
+developers › Movement".
 
 ## Stories
 
@@ -52,3 +52,12 @@ developers › 6. Movement".
 - The clock stands still in Storybook, so a story writes plain dates.
 - `npm run test:stories` opens every story. It fails when one throws, when its data does not load, or on a new accessibility
   problem. A story that means to fail is called `Failed…`.
+
+## Adding a shape
+
+1. Create `src/materials/<tier>/<Name>/` with `<Name>.tsx` (the component and its `<Name>Props`), `<Name>.scss` and
+   `<Name>.stories.tsx`. A basic uses only basics; `dashboard` is for a shape only the dashboard draws.
+2. List its stylesheet in `globalStyles.ts`, or in `dashboardStyles.ts`, after the components it uses (`scss.md`).
+3. A picture goes through `Media` with `size` (the widest it is drawn: the panel "Beeldmaten" under its story), `ratio`
+   and `crop`. A photo in `public/media` gets its widths from `npm run images`; one that is replaced gets a new name,
+   because browsers keep a picture for a year.

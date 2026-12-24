@@ -3,8 +3,8 @@
 import { ExpirationPlugin, NetworkFirst, Serwist, type PrecacheEntry, type SerwistGlobalConfig } from 'serwist';
 
 // The service worker: a script the browser runs beside the site, which can answer requests from a cache and show push
-// notifications. It is what makes the site and the dashboard one installable app. @serwist/next bundles this file into
-// public/sw.js on `npm run build` and registers it on every page.
+// notifications. It is what makes the site and the dashboard one installable app. `npm run build` bundles this file into
+// `out/sw.js` (`serwist.config.mjs`), and the root layout registers it.
 //
 // Two rules keep it from ever serving an old site:
 // - Only files whose name changes with every build (/_next/static/…) and the icon of a notification (by content
