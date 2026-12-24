@@ -13,13 +13,6 @@
 	color: $color;
 	text-align: center;
 
-	.date-tile-weekday {
-		color: $color-tertiary;
-		@include type(caption);
-		line-height: 1;
-		text-transform: lowercase;
-	}
-
 	.date-tile-day {
 		@include type-size(title-4);
 		font-weight: $weight-regular;

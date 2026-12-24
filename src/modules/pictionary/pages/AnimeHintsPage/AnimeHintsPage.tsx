@@ -4,7 +4,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatCount } from '@/lib/formatCount';
 import { BACK_TO_GAME, buildLibraryUrl } from '@/lib/urls/buildPictionaryUrls';
 import Button from '@/materials/basics/Button/Button';
@@ -239,7 +238,7 @@ const AnimeHintsPreview = ({ items }: AnimeHintsPreviewProps) => {
 const AnimeHintsPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
-	const { modules } = useDashboard();
+	const { access } = useDashboard();
 	const catalogAndHints = useAnimeCatalogAndHints();
 	const loaded = catalogAndHints.data;
 	const saveHints = useSaveAnimeHints();
@@ -247,7 +246,7 @@ const AnimeHintsPage = () => {
 	// The rows as they are typed, or none while they are as saved.
 	const [draft, setDraft] = useState<HintDraft[]>();
 	// Showing the page protects nothing; the database refuses a save from anyone without edit access to "Apps".
-	const canEdit = hasEditAccess(modules, 'apps');
+	const canEdit = access.apps === 'edit';
 	const malId = Number(searchParams.get('id'));
 	const libraryUrl = buildLibraryUrl(searchParams);
 	const edited = useMemo(() => (loaded ? findEditedAnime(loaded, malId) : null), [loaded, malId]);

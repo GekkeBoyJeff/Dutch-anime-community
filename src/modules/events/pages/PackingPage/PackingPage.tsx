@@ -5,7 +5,6 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { buildEventPageUrl, EVENTS_URL } from '@/lib/urls/buildEventUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -288,8 +287,8 @@ const AddPackingItemCard = ({
 const PackingPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
-	const { modules, own } = useDashboard();
-	const canEdit = hasEditAccess(modules, 'events');
+	const { access, own } = useDashboard();
+	const canEdit = access.events === 'edit';
 	const packing = useQuery({
 		...conEditionQuery(eventId, own.id),
 		// "Meenemen" is for the con's staff and the event team: for anyone else the con counts as missing.

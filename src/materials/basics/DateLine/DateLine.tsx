@@ -1,12 +1,8 @@
-import { classNames } from '@/lib/classNames';
-
 export type DateLineProps = {
 	// The date, written out like in a programme: '21 november', or 'Morgen' when it is tomorrow.
 	date: string;
 	// The day of the week, shown lighter after a slash: 'zaterdag'.
 	day?: string;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
 /**
@@ -16,10 +12,9 @@ export type DateLineProps = {
 const DateLine = ({
 	date,
 	day,
-	className,
 }: DateLineProps) => {
 	return (
-		<p className={classNames('date-line', className)}>
+		<p className="date-line">
 			{date}
 			{day && <span className="date-line-day"> / {day}</span>}
 		</p>

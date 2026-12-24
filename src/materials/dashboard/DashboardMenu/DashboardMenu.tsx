@@ -361,7 +361,6 @@ const Sidebar = ({
 					detail={member.role}
 					avatarUrl={member.avatarUrl}
 					url={isOwnModuleCurrent ? undefined : ownModule.url}
-					layout="name"
 				/>
 				{isOwnModuleCurrent && (
 					<PageLinks

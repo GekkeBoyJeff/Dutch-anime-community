@@ -84,7 +84,8 @@ developers › Movement".
 - A part of a subject has a story when it gets everything as props, also when it saves, or loads only after a click or
   while you type. A part that loads as soon as it is drawn, itself or through a part it draws, has none. `MailHtml` loads
   and keeps its story: that story guards that a script in a received mail does not run.
-- A page has none: `e2e/addresses.spec.ts` opens every address of the dashboard, `/voorbeeld/` and `/enquete/`.
+- A page has none: `e2e/addresses.spec.ts` opens every address of the dashboard with each tab or step its address
+  picks, `/voorbeeld/`, `/enquete/` and `/account-verwijderd/`.
 - `args` are the props, as plain data: no wrapper, no `style`, no JSX. A story gives every prop the schema requires, a
   function as `fn()` from `storybook/test`.
 - A story file has no header and does not describe its component (`docs.description.component`): the Docs page shows the

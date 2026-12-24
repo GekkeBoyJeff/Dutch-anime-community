@@ -150,7 +150,7 @@
 				}
 			}
 
-			&.is-dot-end {
+			&.is-control-end {
 				.radio {
 					order: 1;
 				}
@@ -364,12 +364,6 @@
 				}
 			}
 		}
-	}
-
-	&.is-horizontal {
-		flex-direction: row;
-		flex-wrap: wrap;
-		gap: spacing(l);
 	}
 
 	&.is-grid {

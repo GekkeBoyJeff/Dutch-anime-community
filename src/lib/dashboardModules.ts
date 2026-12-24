@@ -142,13 +142,6 @@ export const isFullScreenPage = (path: string): boolean => {
 	return [...MODULES, OWN_MODULE].some((entry) => entry.fullScreenUrls?.includes(pagePath));
 };
 
-// What the viewer may do in the module with this key ('events'): its access, or none when it is not in their map.
-export const getModuleAccess = (modules: DashboardModule[], key: ModuleKey): Access => modules.find((item) => item.key === key)?.access ?? 'none';
-
-// Whether the viewer may change things in the module with this key ('events'), to show the buttons that change it.
-// Hiding a button protects nothing; the database refuses the change to anyone without edit access.
-export const hasEditAccess = (modules: DashboardModule[], key: ModuleKey): boolean => getModuleAccess(modules, key) === 'edit';
-
 // A module as the database names it ('money' for Geld).
 export type ModuleKey = Database['public']['Enums']['dashboard_module'];
 
@@ -197,6 +190,9 @@ export type ViewerMap = {
 	ownModule: DashboardModule;
 	help: DashboardLink[];
 	allModules: DashboardModule[];
+	// What the viewer may do per module ('events': 'edit'), for a page that shows the buttons that change a module only
+	// with edit access. Hiding a button protects nothing; the database refuses the change to anyone without edit access.
+	access: Record<ModuleKey, Access>;
 	// Whether the viewer has the list of their notifications, behind the bell: everyone with a rank above Lid or an
 	// internal role, the two things the database works their access out from. A Lid without a role has none: their
 	// notifications are about their own events, and each one's push opens that event. The menu gives them the button to
@@ -511,6 +507,7 @@ export const buildViewerMap = (viewer: Viewer): ViewerMap => ({
 	// The handbook is for the moderators, so Help shows for those with access to Leden.
 	help: viewer.access.members === 'none' ? [] : [HANDBOOK_PAGE],
 	allModules: [...MODULES, OWN_MODULE].map((entry) => toDashboardModule(entry, viewer, true)),
+	access: viewer.access,
 	hasNotificationList: viewer.rank !== 'member' || viewer.hasInternalRole,
 });
 

@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { findModule, hasEditAccess, MODULES } from '@/lib/dashboardModules';
+import { findModule, MODULES } from '@/lib/dashboardModules';
 import type { ModuleEntry } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
@@ -241,7 +241,7 @@ const ModuleRow = ({
 const RolePage = () => {
 	const searchParams = useSearchParams();
 	const roleKey = searchParams.get('id') ?? '';
-	const { modules, own } = useDashboard();
+	const { access, own } = useDashboard();
 	const role = useQuery(roleQuery(roleKey));
 	const saveAccess = useSaveAccess();
 	// The access chosen but not saved yet: cell id → access.
@@ -258,7 +258,7 @@ const RolePage = () => {
 
 	// Only the Oyabun gives the web-developer role, so only the Oyabun changes what it opens.
 	const roleLockReason = roleKey === 'web_developer' && !own.isOyabun ? 'Alleen de Oyabun past Web-developer aan.' : undefined;
-	const canEdit = hasEditAccess(modules, 'manage') && !roleLockReason;
+	const canEdit = access.manage === 'edit' && !roleLockReason;
 	const isOwnCell = (cell: AccessCell): boolean => cell.rank === own.rank
 		|| (cell.internal_role !== null && own.roles.includes(cell.internal_role));
 	// The Beheer cells that give the viewer edit access now: the last one of them stays.

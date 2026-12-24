@@ -2,7 +2,6 @@ import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildPhoneUrl } from '@/lib/buildPhoneUrl';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatCount } from '@/lib/formatCount';
 import { formatEuros } from '@/lib/formatEuros';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/urls/buildConsUrls';
@@ -316,10 +315,10 @@ const PhoneOverview = ({
  * From a tablet up the sections stand without cards, the side column beyond a line.
  */
 const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
-	const { modules } = useDashboard();
+	const { access } = useDashboard();
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	// The people at the con and the newest mail are contact data, which only whoever may change Cons sees.
-	const canEdit = hasEditAccess(modules, 'cons');
+	const canEdit = access.cons === 'edit';
 	const { nextEdition, contact } = convention;
 	const conventionId = convention.convention.id;
 	const previousEdition = convention.editions.findLast((edition) => edition.isPast);

@@ -70,13 +70,13 @@ export const checkboxGroupSchema = {
 			...checkboxSchema.properties.size,
 			description: 'How large every checkbox is (see CheckboxSize). Defaults to default.',
 		},
-		boxPosition: {
-			...checkboxSchema.properties.boxPosition,
-			description: 'On which side of its label the box of every card stands (see CheckboxBoxPosition). Defaults to start.',
+		controlPosition: {
+			...checkboxSchema.properties.controlPosition,
+			description: 'On which side of its label the box of every card stands (see CheckboxControlPosition). Defaults to start.',
 		},
-		isSideBySide: {
-			description: 'Puts cards side by side, two in a row at every width, such as what DAC does at a con. Defaults to false: one under the other.',
-			type: 'boolean',
+		columns: {
+			description: 'Puts cards side by side, this many in a row at every width, such as what DAC does at a con. Defaults to one under the other.',
+			enum: [2],
 		},
 		isDivided: {
 			description: 'Draws a line above, between and below the checkboxes, so they read as one list of rows. Defaults to false.',
@@ -88,10 +88,6 @@ export const checkboxGroupSchema = {
 		},
 		'aria-labelledby': {
 			description: 'The id of a visible heading that names the group; use this or ariaLabel.',
-			type: 'string',
-		},
-		className: {
-			description: 'Extra classes on the root element.',
 			type: 'string',
 		},
 	},

@@ -5,7 +5,6 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { buildPagePreviewUrl } from '@/lib/urls/buildContentUrls';
@@ -166,9 +165,9 @@ const PageEditor = ({
 	page,
 	onReload,
 }: PageEditorProps) => {
-	const { modules, own } = useDashboard();
+	const { access, own } = useDashboard();
 	const { isWebDeveloper } = own;
-	const canEdit = hasEditAccess(modules, 'content');
+	const canEdit = access.content === 'edit';
 	const {
 		history,
 		changeBlocks,

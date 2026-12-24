@@ -3,7 +3,6 @@ import { useState } from 'react';
 
 import { combineQueries } from '@/data/combineQueries';
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { buildCopyEventUrl, buildEditEventUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/urls/buildEventUrls';
 import Card from '@/materials/components/Card/Card';
@@ -175,7 +174,7 @@ const buildEmptyState = ({ isDraftsOnly, search, onClearSearch }: EmptyListReaso
  * only for the event team, and say "Concept"; "Concepten" also lists the new editions whose days are not chosen yet.
  */
 const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
-	const { modules, own } = useDashboard();
+	const { access, own } = useDashboard();
 	const events = useQuery(eventsQuery(own.id));
 	const undatedDrafts = useQuery({
 		...undatedDraftsQuery(),
@@ -190,7 +189,7 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 	const [query, setQuery] = useState('');
 	const [isAllPastShown, setIsAllPastShown] = useState(false);
 	const [eventToDelete, setEventToDelete] = useState<EventToDelete>();
-	const canEdit = hasEditAccess(modules, 'events');
+	const canEdit = access.events === 'edit';
 	const view: EventListView = canEdit ? 'team' : 'member';
 	const search = query.trim();
 

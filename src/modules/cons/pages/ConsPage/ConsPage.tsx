@@ -7,7 +7,6 @@ import { useState } from 'react';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { getFirstName } from '@/lib/getFirstName';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { buildConventionUrl } from '@/lib/urls/buildConsUrls';
@@ -112,7 +111,7 @@ const toConventionRow = (convention: ListedConvention): DataTableItem => {
  */
 const ConsPage = () => {
 	const router = useRouter();
-	const { modules } = useDashboard();
+	const { access } = useDashboard();
 	// On a phone the list has only its search above it, and without a filter it shows every convention.
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const conventions = useQuery(conventionsQuery());
@@ -120,7 +119,7 @@ const ConsPage = () => {
 	const [filter, setFilter] = useState<ConventionFilter>('all');
 	const [search, setSearch] = useState('');
 	const [isNewOpen, setIsNewOpen] = useState(false);
-	const canEdit = hasEditAccess(modules, 'cons');
+	const canEdit = access.cons === 'edit';
 
 	const handleCreate = (draft: ConventionDraft) => create.mutate(draft, {
 		onSuccess: (conventionId) => router.push(buildConventionUrl(conventionId)),

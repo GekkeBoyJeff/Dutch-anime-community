@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from 'react';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { DASHBOARD_URL, hasEditAccess } from '@/lib/dashboardModules';
+import { DASHBOARD_URL } from '@/lib/dashboardModules';
 import { formatDateTitle, getDutchDay } from '@/lib/formatDates';
 import { PICTIONARY_LIBRARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -134,7 +134,7 @@ const getBarClock = (round: PictionaryRound, roundSeconds: number, now: number):
  * hints are written.
  */
 const PictionaryPage = () => {
-	const { modules } = useDashboard();
+	const { access } = useDashboard();
 	const catalogAndHints = useAnimeCatalogAndHints();
 	const loaded = catalogAndHints.data;
 	const animeById = useMemo(() => new Map(loaded?.catalog.data.map((anime) => [anime.mal_id, anime])), [loaded?.catalog]);
@@ -179,7 +179,7 @@ const PictionaryPage = () => {
 	const isDrawingOnScreen = settings.drawingPlace === 'screen';
 	// Hiding the link to the library protects nothing; the database refuses a save from anyone without edit access to
 	// "Apps".
-	const canEditHints = hasEditAccess(modules, 'apps');
+	const canEditHints = access.apps === 'edit';
 
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	// Whether the game was clicked since it opened: the first click opens the "Publieksscherm".

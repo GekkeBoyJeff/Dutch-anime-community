@@ -1,8 +1,8 @@
 // What: holds back the move to another page of the dashboard while a page has changes that are not saved, so the page
 // can ask first ("Je afsluiting is niet opgeslagen"): then it stays, or the move goes on after all. The dashboard's
-// layout makes the guard (useCreateLeaveGuard) and hands it through LeaveGuardContext to the pages, which turn it on
+// layout makes the guard (useCreateLeaveGuard) and hands it through usePageMove to the pages, which turn it on
 // (useLeaveGuard), and to every link of the dashboard, which asks it in Next.js's onNavigate before it moves
-// (Interactive, through useHoldMove).
+// (Interactive).
 // Why: a page whose changes wait for "Opslaan" loses them when the member taps the way back or the menu; asking keeps
 // them from being lost by accident. Next.js calls onNavigate only for a move it makes itself, so a link that opens in
 // a new tab (⌘ or Ctrl), downloads a file or leaves the site leaves the page as it is.
@@ -10,7 +10,9 @@
 // … /> and leaveGuard.leave() once saved or dropped.
 
 import { useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { usePageMove } from '@/hooks/usePageMove';
 
 // A move that was held back while the page asks: where it goes, and whether it keeps the scroll position.
 type HeldMove = {
@@ -32,15 +34,6 @@ export type LeaveGuard = {
 	// Goes on with the held move.
 	leave: () => void;
 };
-
-// Without the dashboard's layout around it, nothing is held back.
-export const LeaveGuardContext = createContext<LeaveGuard>({
-	isAsking: false,
-	setIsGuarded: () => undefined,
-	holdMove: () => false,
-	stay: () => undefined,
-	leave: () => undefined,
-});
 
 // Whether an address is the page on screen: a move there leaves nothing behind.
 const isPageOnScreen = (url: string): boolean => {
@@ -89,11 +82,8 @@ export const useCreateLeaveGuard = () => {
 	}), [heldMove, holdMove, router, setIsGuarded]);
 };
 
-// For a link: the guard's holdMove, which it calls before it moves.
-export const useHoldMove = () => useContext(LeaveGuardContext).holdMove;
-
 export const useLeaveGuard = (isGuarded: boolean) => {
-	const { isAsking, setIsGuarded, stay, leave } = useContext(LeaveGuardContext);
+	const { isAsking, setIsGuarded, stay, leave } = usePageMove().leaveGuard;
 
 	useEffect(() => {
 		setIsGuarded(isGuarded);

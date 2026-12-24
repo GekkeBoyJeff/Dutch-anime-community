@@ -9,7 +9,7 @@ import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-import type { CheckboxBoxPosition, CheckboxSize, CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
+import type { CheckboxControlPosition, CheckboxSize, CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 
 // One checkbox in the group. Its value is added to the ticked list when the box is ticked.
@@ -35,19 +35,17 @@ export type CheckboxGroupProps = {
 	variant?: CheckboxVariant;
 	// How large every checkbox is (see CheckboxSize). Defaults to default.
 	size?: CheckboxSize;
-	// On which side of its label the box of every card stands (see CheckboxBoxPosition). Defaults to start.
-	boxPosition?: CheckboxBoxPosition;
-	// Puts cards side by side, two in a row at every width, such as what DAC does at a con. Defaults to false: one under
+	// On which side of its label the box of every card stands (see CheckboxControlPosition). Defaults to start.
+	controlPosition?: CheckboxControlPosition;
+	// Puts cards side by side, this many in a row at every width, such as what DAC does at a con. Defaults to one under
 	// the other.
-	isSideBySide?: boolean;
+	columns?: 2;
 	// Draws a line above, between and below the checkboxes, so they read as one list of rows. Defaults to false.
 	isDivided?: boolean;
 	// Accessible name for the group; use this or aria-labelledby.
 	ariaLabel?: string;
 	// The id of a visible heading that names the group; use this or ariaLabel.
 	'aria-labelledby'?: string;
-	// Extra classes on the root element.
-	className?: string;
 };
 
 /**
@@ -62,12 +60,11 @@ const CheckboxGroup = ({
 	disabled,
 	variant = 'default',
 	size = 'default',
-	boxPosition = 'start',
-	isSideBySide = false,
+	controlPosition = 'start',
+	columns,
 	isDivided = false,
 	ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
-	className,
 }: CheckboxGroupProps) => {
 	// A group of checkboxes has no name of its own; without one a screen reader announces just "group".
 	if (process.env.NODE_ENV !== 'production' && !ariaLabel && !ariaLabelledBy) {
@@ -81,7 +78,7 @@ const CheckboxGroup = ({
 			value={option.value}
 			variant={variant}
 			size={size}
-			boxPosition={boxPosition}
+			controlPosition={controlPosition}
 			disabled={option.disabled}
 			label={option.label}
 			avatar={option.avatar}
@@ -92,14 +89,14 @@ const CheckboxGroup = ({
 
 	return (
 		<BaseCheckboxGroup
-			className={classNames('checkbox-group', `is-${variant}`, isDivided && 'is-divided', isSideBySide && 'is-side-by-side', className)}
+			className={classNames('checkbox-group', `is-${variant}`, isDivided && 'is-divided', columns && 'is-grid')}
 			value={value}
 			onValueChange={onValueChange}
 			disabled={disabled}
 			aria-label={ariaLabel}
 			aria-labelledby={ariaLabelledBy}
 		>
-			{isSideBySide && (
+			{columns && (
 				<Columns>
 					{items.map((option) => (
 						<Column
@@ -111,7 +108,7 @@ const CheckboxGroup = ({
 					))}
 				</Columns>
 			)}
-			{!isSideBySide && items.map(renderOption)}
+			{!columns && items.map(renderOption)}
 		</BaseCheckboxGroup>
 	);
 };

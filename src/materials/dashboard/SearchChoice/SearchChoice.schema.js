@@ -28,7 +28,7 @@ export const searchChoiceSchema = {
 			description: 'The value of the chosen one.',
 			type: 'string',
 		},
-		dotPosition: {
+		controlPosition: {
 			description: 'Where the dot of a choice stands (see RadioGroup). Defaults to RadioGroup\'s own.',
 			enum: ['start', 'end'],
 		},
