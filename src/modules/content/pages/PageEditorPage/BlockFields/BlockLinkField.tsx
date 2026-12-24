@@ -4,9 +4,9 @@ import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import BlockTypedField from '@/modules/content/components/BlockTypedField/BlockTypedField';
 import type { BlockField } from '@/modules/content/lib/blockEditor';
 import { copyWithValueAt, getTextValue, getValueAt } from '@/modules/content/lib/blockValues';
+import BlockTypedField from '@/modules/content/pages/PageEditorPage/BlockTypedField/BlockTypedField';
 
 import BlockAddressField from './BlockAddressField';
 import type { BlockFieldFocusRequest } from './BlockFields';

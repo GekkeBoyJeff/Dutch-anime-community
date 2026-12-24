@@ -6,15 +6,15 @@ import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { NavLink } from '@/materials/structures/Navigation/Navigation';
-import BlockIcon from '@/modules/content/components/BlockIcon/BlockIcon';
-import BlockImageField from '@/modules/content/components/BlockImageField/BlockImageField';
-import BlockTypedField from '@/modules/content/components/BlockTypedField/BlockTypedField';
-import PageEditorPanel from '@/modules/content/components/PageEditorPanel/PageEditorPanel';
-import PageEditorPanelGroup from '@/modules/content/components/PageEditorPanelGroup/PageEditorPanelGroup';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import { findPathProblem } from '@/modules/content/lib/findPathProblem';
 import { PAGE_DESCRIPTION_MAX, PAGE_TITLE_MAX } from '@/modules/content/lib/pageProblems';
 import type { PageSettings } from '@/modules/content/lib/pageVersion';
+import BlockIcon from '@/modules/content/pages/PageEditorPage/BlockIcon/BlockIcon';
+import BlockImageField from '@/modules/content/pages/PageEditorPage/BlockImageField/BlockImageField';
+import BlockTypedField from '@/modules/content/pages/PageEditorPage/BlockTypedField/BlockTypedField';
+import PageEditorPanel from '@/modules/content/pages/PageEditorPage/PageEditorPanel/PageEditorPanel';
+import PageEditorPanelGroup from '@/modules/content/pages/PageEditorPage/PageEditorPanelGroup/PageEditorPanelGroup';
 
 export type PageSettingsPanelProps = {
 	// The settings of the page as they are in the editor now.

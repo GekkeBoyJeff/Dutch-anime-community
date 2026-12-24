@@ -3,9 +3,9 @@ import { fn } from 'storybook/test';
 
 import { mediaTextEditor } from '@/materials/contentBlocks/MediaText/MediaText.editor';
 import Switch from '@/materials/forms/Switch/Switch';
-import BlockTypedField from '@/modules/content/components/BlockTypedField/BlockTypedField';
-import PageEditorPanelGroup from '@/modules/content/components/PageEditorPanelGroup/PageEditorPanelGroup';
 import { BLOCK_MENU_ITEMS } from '@/modules/content/contentStoryData';
+import BlockTypedField from '@/modules/content/pages/PageEditorPage/BlockTypedField/BlockTypedField';
+import PageEditorPanelGroup from '@/modules/content/pages/PageEditorPage/PageEditorPanelGroup/PageEditorPanelGroup';
 
 import PageEditorPanel from './PageEditorPanel';
 

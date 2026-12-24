@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import BlockTypedField from '@/modules/content/components/BlockTypedField/BlockTypedField';
+import BlockTypedField from '@/modules/content/pages/PageEditorPage/BlockTypedField/BlockTypedField';
 
 import PageEditorPanelGroup from './PageEditorPanelGroup';
 
