@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { CON_EVENT, CON_TODAY, OWN_SHIFT } from '@/modules/events/eventsStoryData';
 import { APPROVED_CLAIM, OWN_OPEN_CLAIM } from '@/modules/money/moneyStoryData';
-import type { LeadersStartData, NewForm } from '@/modules/start/data/leadersStart';
+import type { LeadersStartData, NewForm } from '@/modules/start/data/start';
 import { CHOICE_QUESTION, NUMBERS, OPEN_QUESTION, SURVEY } from '@/modules/surveys/surveysStoryData';
 
 import LeadersStart from './LeadersStart';

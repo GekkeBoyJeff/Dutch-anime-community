@@ -227,7 +227,7 @@ const OwnOverviewPage = () => {
 								{!isFine && (
 									<>
 										<Column span={{ desktop: 4 }}>
-											<OwnStatus />
+											<OwnStatus ownCard={ownCard} />
 										</Column>
 										<Column span={{ desktop: 8 }}>
 											<OwnReasonsCard ownCard={ownCard} />
