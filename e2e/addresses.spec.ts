@@ -328,15 +328,17 @@ for (const address of ADDRESSES) {
 		});
 		const page = await context.newPage();
 		const crashes: string[] = [];
-		const refusals: string[] = [];
+		const failedAnswers: string[] = [];
 
 		page.on('pageerror', (error) => crashes.push(error.message));
-		// A loader that asks for a column or a file that is not there gets a 4xx, also where its screen shows nothing of it.
+		// Every answer of 400 or more from the local Supabase's data or files, for the message when the screen says it
+		// failed. A 4xx also fails the test where its screen shows nothing of it; a 5xx does not, since the local gateway
+		// now and then answers 502 when it reuses a connection that the data service has just closed.
 		page.on('response', (response) => {
 			const isDataOrFile = /^\/(rest|storage)\/v1\//.test(new URL(response.url()).pathname);
 
-			if (response.url().startsWith(SUPABASE_URL) && isDataOrFile && response.status() >= 400 && response.status() < 500) {
-				refusals.push(`${response.status()} ${response.url()}`);
+			if (response.url().startsWith(SUPABASE_URL) && isDataOrFile && response.status() >= 400) {
+				failedAnswers.push(`${response.status()} ${response.url()}`);
 			}
 		});
 		await page.goto(url);
@@ -346,12 +348,13 @@ for (const address of ADDRESSES) {
 		// Without a session the dashboard would have sent it to sign in.
 		expect(new URL(page.url()).pathname).toBe(getPagePath(url));
 
+		// toHaveText([]) passes as toHaveCount(0) does, but a failure prints the text it found.
 		for (const failure of findFailures(page)) {
-			await expect(failure).toHaveCount(0);
+			await expect(failure, `The screen says it failed, as below; answers with an error: ${failedAnswers.join(', ') || 'none'}`).toHaveText([]);
 		}
 
 		expect(crashes).toEqual([]);
-		expect(refusals).toEqual([]);
+		expect(failedAnswers.filter((answer) => answer.startsWith('4'))).toEqual([]);
 		await context.close();
 	});
 }

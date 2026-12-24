@@ -115,11 +115,15 @@ export const makeConvention = (name: string): { id: number } => {
 };
 
 // A published con in two weeks: an event of the kind con, with its edition at the convention and one day from 10:00 to
-// 18:00 in blocks of two hours, the length an edition starts with.
+// 18:00 in blocks of two hours, the length an edition starts with. The event runs from that opening to that closing, as
+// the steps save it.
 export const makeCon = (name: string, conventionId: number): { id: number } => {
 	const con = insertRow(`
 		insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
-		values (${quote(`route-${buildUniqueNumber()}`)}, 'con', 'published', ${quote(name)}, now() + interval '14 days', now() + interval '14 days 8 hours', 'Utrecht')
+		values (
+			${quote(`route-${buildUniqueNumber()}`)}, 'con', 'published', ${quote(name)},
+			(current_date + 14 + time '10:00') at time zone 'Europe/Amsterdam', (current_date + 14 + time '18:00') at time zone 'Europe/Amsterdam', 'Utrecht'
+		)
 	`);
 
 	// The database makes the edition of a new con itself.
