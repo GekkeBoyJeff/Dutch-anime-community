@@ -8,9 +8,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import type { Access } from '@/lib/dashboardModules';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatFileSize } from '@/lib/formatFileSize';
+import type { Access } from '@/lib/ranksAndRoles';
 import { buildConventionUrl } from '@/lib/urls/buildConsUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';

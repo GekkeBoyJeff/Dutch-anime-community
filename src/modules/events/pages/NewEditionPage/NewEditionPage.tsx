@@ -15,9 +15,9 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { combineQueries } from '@/data/combineQueries';
 import { useDashboard } from '@/hooks/useDashboard';
 import { classNames } from '@/lib/classNames';
-import { combineQueries } from '@/lib/combineQueries';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
 import { buildConventionUrl } from '@/lib/urls/buildConsUrls';

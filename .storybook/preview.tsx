@@ -15,7 +15,7 @@ import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
 import { buildViewerMap } from '@/lib/dashboardModules';
-import type { InternalRole } from '@/lib/internalRoles';
+import type { InternalRole } from '@/lib/ranksAndRoles';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';

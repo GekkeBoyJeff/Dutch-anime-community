@@ -6,11 +6,11 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import { getModuleLabel, RANK_LABELS } from '@/lib/dashboardModules';
-import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
+import { getModuleLabel } from '@/lib/dashboardModules';
+import type { ModuleKey } from '@/lib/dashboardModules';
 import { formatEuros } from '@/lib/formatEuros';
-import { ACCESS_LABELS, getRoleLabel } from '@/lib/internalRoles';
-import type { InternalRole, RoleKey } from '@/lib/internalRoles';
+import { ACCESS_LABELS, getRoleLabel, RANK_LABELS } from '@/lib/ranksAndRoles';
+import type { Access, InternalRole, Rank, RoleKey } from '@/lib/ranksAndRoles';
 import type { AuditLogItem } from '@/modules/access/components/AuditLogTable/AuditLogTable';
 import { getDetailText } from '@/modules/access/lib/getDetailText';
 import type { LogPerson } from '@/modules/members/data/logPeople';

@@ -8,14 +8,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { ACCESS_ORDER, findModule, getModuleLabel, RANK_LABELS, hasEditAccess } from '@/lib/dashboardModules';
-import type { Rank } from '@/lib/dashboardModules';
+import { findModule, getModuleLabel, hasEditAccess } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/getFirstName';
-import { INTERNAL_ROLES, getRoleLabel } from '@/lib/internalRoles';
-import type { InternalRole } from '@/lib/internalRoles';
+import { ACCESS_ORDER, getRoleLabel, INTERNAL_ROLES, RANK_LABELS } from '@/lib/ranksAndRoles';
+import type { InternalRole, Rank } from '@/lib/ranksAndRoles';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

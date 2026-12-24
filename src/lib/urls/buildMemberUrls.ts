@@ -17,8 +17,9 @@ export type MemberTab = 'overzicht' | 'notities' | 'koppelingen';
 
 // The address of a member's dossier, or of one of its tabs. It is one static page that reads ?id= and &deel=, because
 // the site is a static export and the members join after it is built.
+export const DOSSIER_URL = '/dashboard/leden/lid/';
 export const buildDossierUrl = (memberId: number, part: MemberTab = 'overzicht'): string => {
-	const url = `${MEMBERS_URL}lid/?id=${memberId}`;
+	const url = `${DOSSIER_URL}?id=${memberId}`;
 
 	return part === 'overzicht' ? url : `${url}&deel=${part}`;
 };

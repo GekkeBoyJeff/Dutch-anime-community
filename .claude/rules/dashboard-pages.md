@@ -36,7 +36,8 @@ click's handler, and kept as long as the dialog is open.
 - What changes a query's key (a search, a filter) stands outside the frame of that query.
 - `'use client'` stands in a page component, in the layout, and in what a route or a block of the site draws and that needs the
   browser (`SignIn`, `Button`). Not in what only other client components use, and never in a hook or a data file.
-- Its address goes in `pageQueries.ts` with the same query, so it loads ahead; its name in the menu in `dashboardModules.ts`.
+- Its address goes in `pageQueries.ts`, by its constant from `src/lib/urls`, with the same query, so it loads ahead; its name
+  in the menu in `dashboardModules.ts`.
 - The same header on every page of a module is one `get<Subject>Header` in `lib`.
 - The page editor, the survey editor and the tools for the stand cover the screen and draw their own bar.
 

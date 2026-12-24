@@ -3,11 +3,11 @@
 // another role, then that it works at once. The page loads who each change affects before it opens the dialog, and
 // saves the changes (useSaveAccess).
 
-import { ACCESS_ORDER, getModuleLabel } from '@/lib/dashboardModules';
-import type { Access } from '@/lib/dashboardModules';
+import { getModuleLabel } from '@/lib/dashboardModules';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
-import { ACCESS_LABELS } from '@/lib/internalRoles';
+import { ACCESS_LABELS, ACCESS_ORDER } from '@/lib/ranksAndRoles';
+import type { Access } from '@/lib/ranksAndRoles';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Modal from '@/materials/components/Modal/Modal';
 import type { AccessCell, AffectedMembers } from '@/modules/access/data/access';

@@ -10,10 +10,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/getFirstName';
+import { RANK_LABELS } from '@/lib/ranksAndRoles';
 import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

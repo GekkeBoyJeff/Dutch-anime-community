@@ -5,10 +5,9 @@
 // lowered module on a role's page ask the same, and must agree with what the database will give them afterwards.
 // Use: const kept = getHighestAccess(cells, 'events', { rank: 'yakuza', roles: ['editor'] }); kept.access, kept.via
 
-import { ACCESS_ORDER, RANK_LABELS } from '@/lib/dashboardModules';
-import type { Access, ModuleKey, Rank } from '@/lib/dashboardModules';
-import { getRoleLabel } from '@/lib/internalRoles';
-import type { InternalRole } from '@/lib/internalRoles';
+import type { ModuleKey } from '@/lib/dashboardModules';
+import { ACCESS_ORDER, getRoleLabel, RANK_LABELS } from '@/lib/ranksAndRoles';
+import type { Access, InternalRole, Rank } from '@/lib/ranksAndRoles';
 import type { AccessCell } from '@/modules/access/data/access';
 
 // The rank and the internal roles to count. Leave the rank out to count only the roles.

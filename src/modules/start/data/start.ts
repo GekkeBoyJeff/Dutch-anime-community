@@ -5,9 +5,9 @@
 
 import { queryOptions, useQueries, useQuery } from '@tanstack/react-query';
 
+import { combineQueries } from '@/data/combineQueries';
 import { getSupabase } from '@/data/supabase';
 import type { OwnMember } from '@/data/viewer';
-import { combineQueries } from '@/lib/combineQueries';
 import type { ModuleKey } from '@/lib/dashboardModules';
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
