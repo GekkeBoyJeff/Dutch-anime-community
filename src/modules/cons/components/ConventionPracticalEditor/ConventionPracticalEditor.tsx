@@ -168,9 +168,9 @@ const ConventionPracticalEditor = ({
 									value={value.address}
 									maxLength={200}
 									placeholder="Bijv. Jaarbeursplein 6, Utrecht"
-									onChange={(change) => onValueChange({
+									onValueChange={(address) => onValueChange({
 										...value,
-										address: change.target.value,
+										address,
 									})}
 								/>
 							</Field>

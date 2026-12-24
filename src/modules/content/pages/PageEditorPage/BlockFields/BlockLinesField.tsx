@@ -105,7 +105,7 @@ const BlockLinesField = ({
 											aria-label={`${noun} ${index + 1}`}
 											value={line}
 											disabled={disabled}
-											onChange={(change) => onChange(lines.with(index, change.target.value))}
+											onValueChange={(text) => onChange(lines.with(index, text))}
 										/>
 									</Field>
 								</span>

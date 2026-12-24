@@ -221,7 +221,7 @@ const WithdrawalDialog = ({
 				<TextInput
 					maxLength={200}
 					value={reason}
-					onChange={(change) => setReason(change.target.value)}
+					onValueChange={setReason}
 				/>
 			</Field>
 		</Modal>

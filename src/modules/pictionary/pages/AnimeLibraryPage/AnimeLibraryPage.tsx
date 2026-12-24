@@ -380,9 +380,9 @@ const AnimeLibraryTools = ({
 				aria-label="Zoek een anime"
 				enterKeyHint="search"
 				disabled={!counts}
-				onChange={(event) => onChoicesChange({
+				onValueChange={(value) => onChoicesChange({
 					...choices,
-					text: event.target.value,
+					text: value,
 				})}
 			/>
 			<Select

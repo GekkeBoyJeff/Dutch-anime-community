@@ -556,7 +556,7 @@ const ComposerSubject = ({
 		<span className="body is-small message-composer-label">Onderwerp</span>
 		<TextInput
 			value={value}
-			onChange={(change) => onValueChange(change.currentTarget.value)}
+			onValueChange={onValueChange}
 			aria-label="Onderwerp"
 			variant="plain"
 		/>

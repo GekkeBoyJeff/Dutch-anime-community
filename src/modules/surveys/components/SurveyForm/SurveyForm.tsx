@@ -175,7 +175,7 @@ const SurveyFormStart = ({
 									maxLength={100}
 									autoComplete="username"
 									value={discordName}
-									onChange={(change) => onDiscordNameChange(change.target.value)}
+									onValueChange={onDiscordNameChange}
 								/>
 							</Field>
 						)}

@@ -126,7 +126,7 @@ const PostFromCard = ({
 							maxLength={100}
 							value={post.partner_name ?? ''}
 							disabled={!canEdit}
-							onChange={(change) => onChange({ partner_name: change.target.value || null })}
+							onValueChange={(value) => onChange({ partner_name: value || null })}
 						/>
 					</Field>
 					<Field
@@ -140,10 +140,10 @@ const PostFromCard = ({
 							maxLength={300}
 							value={link}
 							disabled={!canEdit}
-							onChange={(change) => {
-								const typed = change.target.value.trim();
+							onValueChange={(value) => {
+								const typed = value.trim();
 
-								onLinkChange(change.target.value);
+								onLinkChange(value);
 
 								// The partner's name links off the site, so only an https address is saved (the database
 								// refuses anything else); while it is not one yet, the field says so and keeps the old link.
@@ -210,11 +210,11 @@ const PaidPartnershipCard = ({
 							inputMode="decimal"
 							value={amount}
 							disabled={!canEdit}
-							onChange={(change) => {
-								onAmountChange(change.target.value);
+							onValueChange={(value) => {
+								onAmountChange(value);
 								onPartnershipChange({
 									...partnership,
-									amountCents: parseCents(change.target.value),
+									amountCents: parseCents(value),
 								});
 							}}
 						/>
@@ -224,9 +224,9 @@ const PaidPartnershipCard = ({
 							type="date"
 							value={partnership.liveUntil}
 							disabled={!canEdit}
-							onChange={(change) => onPartnershipChange({
+							onValueChange={(value) => onPartnershipChange({
 								...partnership,
-								liveUntil: change.target.value,
+								liveUntil: value,
 							})}
 						/>
 					</Field>

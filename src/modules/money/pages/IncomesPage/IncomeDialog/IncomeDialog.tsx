@@ -110,7 +110,7 @@ const IncomeDialog = ({
 						maxLength={100}
 						placeholder="Name Surname"
 						value={source}
-						onChange={(change) => setSource(change.target.value)}
+						onValueChange={setSource}
 					/>
 				</Field>
 				<Field label="Bedrag">
@@ -127,7 +127,7 @@ const IncomeDialog = ({
 					maxLength={200}
 					placeholder="Advertentie in de DAC Krant"
 					value={description}
-					onChange={(change) => setDescription(change.target.value)}
+					onValueChange={setDescription}
 				/>
 			</Field>
 			<div className="income-dialog-pair">
@@ -136,7 +136,7 @@ const IncomeDialog = ({
 						type="date"
 						icon="calendar"
 						value={date}
-						onChange={(change) => setDate(change.target.value)}
+						onValueChange={setDate}
 					/>
 				</Field>
 				<Field label="Bij">

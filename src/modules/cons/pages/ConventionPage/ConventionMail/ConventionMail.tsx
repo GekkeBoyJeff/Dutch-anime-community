@@ -107,7 +107,7 @@ const ConventionMail = ({ convention }: ConventionMailProps) => {
 						<TextArea
 							rows={5}
 							value={typedAddresses}
-							onChange={(change) => setTypedAddresses(change.target.value)}
+							onValueChange={setTypedAddresses}
 						/>
 					</Field>
 				</Modal>

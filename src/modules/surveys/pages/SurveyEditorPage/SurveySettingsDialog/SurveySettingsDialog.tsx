@@ -62,9 +62,9 @@ const SurveySettingsDialog = ({
 							required
 							maxLength={120}
 							value={draft.title}
-							onChange={(change) => onDraftChange({
+							onValueChange={(value) => onDraftChange({
 								...draft,
-								title: change.target.value,
+								title: value,
 							})}
 						/>
 					</Field>
@@ -89,9 +89,9 @@ const SurveySettingsDialog = ({
 							icon="calendar"
 							required
 							value={draft.closesOn}
-							onChange={(change) => onDraftChange({
+							onValueChange={(value) => onDraftChange({
 								...draft,
-								closesOn: change.target.value,
+								closesOn: value,
 							})}
 						/>
 					</Field>

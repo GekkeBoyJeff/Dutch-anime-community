@@ -107,9 +107,9 @@ const HintFields = ({
 									value={item.text}
 									placeholder="Wat teken je? Hoogstens zes woorden"
 									maxLength={MAX_HINT_LENGTH}
-									onChange={(event) => changeItem(index, {
+									onValueChange={(value) => changeItem(index, {
 										...item,
-										text: event.target.value,
+										text: value,
 									})}
 								/>
 								{hasCount && (

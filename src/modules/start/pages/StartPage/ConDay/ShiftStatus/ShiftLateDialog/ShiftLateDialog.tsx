@@ -158,7 +158,7 @@ const ShiftLateDialog = ({
 						maxLength={200}
 						placeholder="Mijn trein heeft vertraging."
 						value={note}
-						onChange={(change) => setNote(change.target.value)}
+						onValueChange={setNote}
 					/>
 				</Field>
 			)}

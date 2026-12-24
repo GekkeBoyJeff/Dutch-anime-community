@@ -26,7 +26,7 @@ const EventDescriptionFields = ({
 			<TextInput
 				maxLength={120}
 				value={value.shortDescription}
-				onChange={(change) => onChange({ shortDescription: change.target.value })}
+				onValueChange={(shortDescription) => onChange({ shortDescription })}
 			/>
 		</Field>
 		<Field
@@ -37,7 +37,7 @@ const EventDescriptionFields = ({
 				rows={4}
 				maxLength={4000}
 				value={value.description}
-				onChange={(change) => onChange({ description: change.target.value })}
+				onValueChange={(description) => onChange({ description })}
 			/>
 		</Field>
 	</>
