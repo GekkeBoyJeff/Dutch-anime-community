@@ -59,6 +59,33 @@ export const BLOCK_MENU_ITEMS: MenuItem[] = [
 	},
 ];
 
+// Home's menu bar as it is stored, which every page without its own follows. Its picture is a file of the site that
+// Storybook serves.
+export const HOME_NAVIGATION: PageBlock['props'] = {
+	brand: {
+		title: 'Dutch Anime Community',
+		src: '/media/dac-logo-cutout.svg',
+	},
+	login: {
+		value: 'Inloggen',
+		url: '/login',
+	},
+	items: [
+		{
+			value: 'Agenda',
+			url: '/agenda',
+		},
+		{
+			value: 'Over DAC',
+			url: '/over-dac',
+		},
+		{
+			value: 'Help mee',
+			url: '/help-mee',
+		},
+	],
+};
+
 // The changes as findVersionChanges gives them for the draft of BlockList's stories against the live page.
 export const PAGE_CHANGES: PageChange[] = [
 	{
@@ -90,6 +117,39 @@ export const PAGE_SETTINGS: PageSettings = {
 	isVisible: true,
 	activeMenuUrl: '/over-dac',
 };
+
+// The photos of the library, newest first, as the media table gives them. An uploaded photo is a file in the media
+// bucket, whose address Storybook cannot answer; a path that starts with "/" is a file of the site itself, which
+// Storybook serves, so every photo here is one of those.
+export const MEDIA: Tables<'media'>[] = [
+	{
+		id: 3,
+		path: '/media/dac-stand.webp',
+		file_name: 'stand-animecon.jpg',
+		alt: 'De stand van DAC op Animecon',
+		event_id: 3,
+		created_at: '2026-11-22T16:40:00Z',
+		uploaded_by: 1,
+	},
+	{
+		id: 2,
+		path: '/media/demo.png',
+		file_name: 'kerst-banner.png',
+		alt: null,
+		event_id: null,
+		created_at: '2026-11-12T09:05:00Z',
+		uploaded_by: 3,
+	},
+	{
+		id: 1,
+		path: '/media/demo-photo.jpg',
+		file_name: 'meetup-groep.jpg',
+		alt: 'Een groep leden op een meetup',
+		event_id: null,
+		created_at: '2026-10-04T18:30:00Z',
+		uploaded_by: 1,
+	},
+];
 
 // A news post of DAC about the coming meetup in Utrecht, not published yet, as the posts table gives it. Its photo is a
 // file Storybook serves.

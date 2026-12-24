@@ -198,7 +198,7 @@ export const SURVEY: Tables<'surveys'> = {
 };
 
 // A draft with the same questions, not sent yet.
-export const DRAFT_SURVEY: Tables<'surveys'> = {
+const DRAFT_SURVEY: Tables<'surveys'> = {
 	...SURVEY,
 	id: 13,
 	title: 'Hoe was de meetup?',
@@ -213,14 +213,14 @@ export const DRAFT_SURVEY: Tables<'surveys'> = {
 
 // One answer to an open question as survey_open_answers() gives it to edit access: with the name for a Discord name
 // and for who logged in, and under a follow-up question the answer above it that opened it.
-export type StoryOpenAnswer = {
+type StoryOpenAnswer = {
 	text: string;
 	opened_by: number | null;
 	mode: Tables<'survey_responses'>['mode'];
 	name: string | null;
 };
 
-export const toAnonymousAnswer = (text: string): StoryOpenAnswer => ({
+const toAnonymousAnswer = (text: string): StoryOpenAnswer => ({
 	text,
 	opened_by: null,
 	mode: 'anonymous',

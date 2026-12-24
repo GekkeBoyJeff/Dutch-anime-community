@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import type { PickedStaff } from '@/modules/events/components/AddStaffDialog/AddStaffDialog';
-import { HOST_SEARCH_ANSWERS } from '@/modules/events/components/AddStaffDialog/AddStaffDialog.stories';
+import { HOST_SEARCH_ANSWERS } from '@/modules/events/eventsStoryData';
 
 import EditionStaffStep from './EditionStaffStep';
 

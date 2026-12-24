@@ -37,13 +37,11 @@ const TITLES: AnimeTitle[] = [
 ];
 
 // The answer of the list of titles, for every story that shows the field.
-export const ANIME_TITLES_ANSWER = http.get('*/anime-titles.json', () => HttpResponse.json(TITLES));
+const ANIME_TITLES_ANSWER = http.get('*/anime-titles.json', () => HttpResponse.json(TITLES));
 
 const meta: Meta<typeof CardAnimeField> = {
 	title: 'Dashboard/Me/CardAnimeField',
 	component: CardAnimeField,
-	// ANIME_TITLES_ANSWER is shared data, not a story.
-	excludeStories: ['ANIME_TITLES_ANSWER'],
 	parameters: {
 		dashboardPanel: true,
 		msw: [ANIME_TITLES_ANSWER],

@@ -164,3 +164,59 @@ export const Failed: Story = {
 		},
 	},
 };
+
+export const Missing: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				pathname: '/dashboard/geld/declaraties/declaratie/',
+			},
+		},
+	},
+	args: {
+		title: 'Declaratie',
+		query: {
+			status: 'success',
+			refetch: fn(),
+			data: null,
+		},
+		missing: {
+			title: 'Deze declaratie bestaat niet',
+			text: 'Of je mag hem niet zien.',
+			action: {
+				value: 'Naar Declaraties',
+				url: '/dashboard/geld/declaraties/',
+			},
+			size: 'page',
+		},
+	},
+};
+
+export const Waiting: Story = {
+	args: {
+		query: {
+			status: 'pending',
+			refetch: fn(),
+			data: undefined,
+		},
+	},
+};
+
+export const WaitingInbox: Story = {
+	parameters: {
+		nextjs: {
+			navigation: {
+				pathname: '/dashboard/berichten/mail/',
+			},
+		},
+	},
+	args: {
+		title: 'Mail',
+		loadingShape: 'inbox',
+		query: {
+			status: 'pending',
+			refetch: fn(),
+			data: undefined,
+		},
+	},
+};

@@ -82,7 +82,7 @@ Run what your change touches; everything together runs once, in GitHub, on every
 | You change | You run |
 | --- | --- |
 | a text or a style | look at it once, at one width; at two when the layout changes |
-| something of one subject | `npx tsc --noEmit`, and its story |
+| something of one subject | `npx tsc --noEmit`, and its story; a screen, or a part that loads, has none: `npm run test:routes -- addresses -g '<address of the screen> opens'` opens that screen on the local Supabase |
 | a shape others use | the same, and two screens that use it |
 | loading or saving | `npx tsc --noEmit`, its test, and one real save |
 | a migration | every pgTAP test, which takes a few seconds: `supabase test db` |

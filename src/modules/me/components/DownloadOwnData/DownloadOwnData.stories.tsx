@@ -1,9 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
-import { OWN_MEMBER } from '@/modules/me/pages/OwnOverviewPage/OwnOverviewPage.stories';
-
 import DownloadOwnData from './DownloadOwnData';
+
+// The member's own row, as the members table gives it with .single(): one object, not a list.
+const OWN_MEMBER = {
+	discord_name: 'Name Surname',
+	discord_handle: 'namesurname',
+	display_name: null,
+	favourite_anime: 'Frieren',
+	card_photo: 'discord',
+	card_photo_url: null,
+	show_on_thank_you_wall: false,
+	rank: 'oyabun',
+	answered_card_steps: ['name', 'photo', 'anime', 'about', 'notifications'],
+};
 
 const meta: Meta<typeof DownloadOwnData> = {
 	title: 'Dashboard/Me/DownloadOwnData',

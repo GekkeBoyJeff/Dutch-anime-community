@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import { MEDIA } from '@/modules/content/pages/MediaPage/MediaPage.stories';
+import { MEDIA } from '@/modules/content/contentStoryData';
 
 import BlockImageField from './BlockImageField';
 

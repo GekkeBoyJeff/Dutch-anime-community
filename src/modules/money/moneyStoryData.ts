@@ -1,9 +1,9 @@
 import type { ClaimRow, MoneyClaim } from '@/modules/money/data/claims';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 
-// The open claim of Third Member as the expense_claims table gives it; the side panel, the reject dialog and the pdf
-// show the same claim.
-export const OPEN_CLAIM: ClaimRow = {
+// The open claim of Third Member as the expense_claims table gives it; the reject dialog and the pdf show the same
+// claim.
+const OPEN_CLAIM: ClaimRow = {
 	id: 34,
 	member_id: 3,
 	event_id: 3,
@@ -77,9 +77,9 @@ export const MONEY_CLAIM: MoneyClaim = {
 export const THIS_YEAR = new Date().getFullYear();
 
 // The events as Geld reads them, newest first: a con, a meetup and a weekly evening. None has a photo, so no picture is
-// asked from storage. The stories of Geld and of a member's own claims answer with them; `as const` keeps each kind as
-// the word it is, so the stories that take the events shaped (MONEY_EVENT_MAP) can use it.
-export const MONEY_EVENTS = [
+// asked from storage. `as const` keeps each kind as the word it is, so the stories that take the events shaped
+// (MONEY_EVENT_MAP) can use it.
+const MONEY_EVENTS = [
 	{
 		id: 3,
 		name: 'Animecon',
