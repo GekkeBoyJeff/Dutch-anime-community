@@ -11,8 +11,9 @@ import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import NextConCard from '@/materials/components/NextConCard/NextConCard';
-import type { NextConCardProps } from '@/materials/components/NextConCard/NextConCard';
+
+import NextConCard from './NextConCard/NextConCard';
+import type { NextConCardProps } from './NextConCard/NextConCard';
 
 // A key figure under the buttons, e.g. "4.500+ leden".
 export type HeroFigure = {

@@ -19,7 +19,8 @@ import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import MenuPanel from '@/materials/components/MenuPanel/MenuPanel';
 import type { MenuPanelItem } from '@/materials/components/MenuPanel/MenuPanel';
-import UserChip from '@/materials/components/UserChip/UserChip';
+
+import UserChip from './UserChip/UserChip';
 
 // Who is signed in, shown at the foot of the menu.
 export type DashboardMember = {
