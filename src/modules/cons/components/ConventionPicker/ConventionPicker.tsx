@@ -10,7 +10,7 @@ import ConventionDialog from '@/modules/cons/components/ConventionDialog/Convent
 import type { ConventionDraft } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import type { ListedConvention } from '@/modules/cons/data/conventions';
 import { conventionsQuery, useCreateConvention } from '@/modules/cons/data/conventions';
-import { formatEditionCount } from '@/modules/cons/lib/formatEditionCount';
+import { formatEditionCount } from '@/modules/cons/lib/describeConventionEditions';
 
 export type ConventionPickerProps = {
 	// The id of the chosen convention; null for a one-off con.

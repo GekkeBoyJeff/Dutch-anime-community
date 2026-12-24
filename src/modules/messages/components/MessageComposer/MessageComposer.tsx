@@ -31,9 +31,8 @@ import { closingsQuery } from '@/modules/messages/data/closings';
 import { useSendNewMail } from '@/modules/messages/data/mail';
 import type { MessageDraft, MessageTarget } from '@/modules/messages/data/messages';
 import { useSendReply } from '@/modules/messages/data/messages';
+import { formatMailboxName, FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/describeMailbox';
 import { fillClosing, summarizeClosing } from '@/modules/messages/lib/fillClosing';
-import { formatMailboxName } from '@/modules/messages/lib/formatMailboxName';
-import { FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/formsMailbox';
 
 // A mailbox a new mail can go from, with the names of the others who hold it ("Jij en Bram").
 export type ComposerMailbox = {

@@ -14,9 +14,9 @@ import { buildDossierUrl } from '@/lib/urls/buildMemberUrls';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import type { MailHtmlProps } from '@/modules/messages/components/MessageInbox/MessageConversation/MailHtml/MailHtml';
-import { formatMailboxName } from '@/modules/messages/lib/formatMailboxName';
+import { formatMailboxName } from '@/modules/messages/lib/describeMailbox';
+import { toPlainText } from '@/modules/messages/lib/formatMessageText';
 import { cutQuotedHtml, cutQuotedReply } from '@/modules/messages/lib/replyMarker';
-import { toPlainText } from '@/modules/messages/lib/toPlainText';
 
 // What a menu item does.
 export type MessageChange = 'archive' | 'unarchive' | 'unread';

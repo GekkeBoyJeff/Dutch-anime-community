@@ -22,8 +22,8 @@ import type { FormMessage } from '@/modules/messages/data/forms';
 import { formsQuery, useDeleteForm, useMarkFormRead } from '@/modules/messages/data/forms';
 import type { MessageChange } from '@/modules/messages/data/messages';
 import { useChangeMessage } from '@/modules/messages/data/messages';
-import { FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/formsMailbox';
-import { removeGreeting } from '@/modules/messages/lib/removeGreeting';
+import { FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/describeMailbox';
+import { removeGreeting } from '@/modules/messages/lib/formatMessageText';
 
 // The pages a form was filled in on, each once, in the order they first came.
 const listFilledPages = (forms: FormMessage[]): string[] => [...new Set(forms.map((form) => form.filledOn))];

@@ -10,7 +10,7 @@ import type { PickedImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getDutchMoment, parseDutchDateTime } from '@/lib/formatDates';
 import { getConventionLogoUrl } from '@/modules/cons/data/conventionLogos';
-import { getEditionName } from '@/modules/cons/lib/getEditionName';
+import { getEditionName } from '@/modules/cons/lib/describeConventionEditions';
 import type { ProgrammePartValue } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
 import { drawConventionPicture } from '@/modules/events/data/conventionPicture';
 import { buildEventRow, getSavedText, getStoredAddress, insertEvent, loadEventDraftSource, saveWithPhoto, toEventDraft } from '@/modules/events/data/eventDraft';

@@ -23,7 +23,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { ClaimDraft } from '@/modules/me/data/ownClaims';
 import { claimFormQuery, useSubmitClaim } from '@/modules/me/data/ownClaims';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
-import { GENERAL } from '@/modules/money/lib/getCostGroup';
+import { GENERAL } from '@/modules/money/lib/describeCost';
 
 import ReceiptCamera from './ReceiptCamera/ReceiptCamera';
 

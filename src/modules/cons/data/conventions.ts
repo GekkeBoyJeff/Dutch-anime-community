@@ -25,7 +25,7 @@ import { findLastChanged, loadPracticalParts, toPracticalChange } from '@/module
 import type { LoadedPracticalPart, PracticalChange } from '@/modules/cons/data/practicalParts';
 import { getConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import type { ConventionActivity } from '@/modules/cons/lib/conventionActivities';
-import { getEditionName } from '@/modules/cons/lib/getEditionName';
+import { getEditionName } from '@/modules/cons/lib/describeConventionEditions';
 import type { Enums, Tables } from '@/types/database.types';
 
 // One edition of a convention: a con under Evenementen.

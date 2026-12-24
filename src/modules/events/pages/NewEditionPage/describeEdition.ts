@@ -10,7 +10,7 @@ import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/getFirstName';
 import type { NewEditionStep } from '@/lib/urls/buildEventUrls';
 import type { Fact } from '@/materials/components/FactList/FactList';
-import { getEditionName } from '@/modules/cons/lib/getEditionName';
+import { getEditionName } from '@/modules/cons/lib/describeConventionEditions';
 import type { ConDraft, EditionDraft, NewEditionStart, ProgrammePartDraft } from '@/modules/events/data/editionDraft';
 import { countBlocksInDay, hasConDayHours } from '@/modules/events/lib/calculateConDay';
 import { formatBlockCount } from '@/modules/events/lib/formatBlockCount';

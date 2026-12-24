@@ -24,8 +24,7 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import type { ManagedMailbox, PossibleMailboxHolder } from '@/modules/messages/data/mailboxes';
 import { mailboxesQuery, useSetMailboxHolders } from '@/modules/messages/data/mailboxes';
-import { FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/formsMailbox';
-import { isMailboxPaused } from '@/modules/messages/lib/isMailboxPaused';
+import { FORMS_MAILBOX_ADDRESS, isMailboxPaused } from '@/modules/messages/lib/describeMailbox';
 
 // The mailbox whose holders are being chosen, with the members ticked so far.
 type MailboxHolderChoice = {

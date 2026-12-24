@@ -15,8 +15,8 @@ import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { CostRow } from '@/modules/money/data/costs';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
-import type { CostCategory } from '@/modules/money/lib/costCategories';
-import { COST_CATEGORIES } from '@/modules/money/lib/costCategories';
+import type { CostCategory } from '@/modules/money/lib/describeCost';
+import { COST_CATEGORIES } from '@/modules/money/lib/describeCost';
 import type { Database } from '@/types/database.types';
 
 // The columns of a cost that the cost panel fills in.

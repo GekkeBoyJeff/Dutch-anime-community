@@ -5,7 +5,7 @@ import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import PrintHead from '@/materials/dashboard/PrintHead/PrintHead';
 import type { ClaimRow, MoneyClaim } from '@/modules/money/data/claims';
-import { isPicture } from '@/modules/money/lib/isPicture';
+import { isPicture } from '@/modules/money/lib/describeClaim';
 
 export type ClaimsPrintProps = {
 	// The ticked claims, to pay.
