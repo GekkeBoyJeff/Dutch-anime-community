@@ -12,8 +12,7 @@ import { formatList } from '@/lib/formatList';
 import type { AlertProps } from '@/materials/basics/Alert/Alert';
 import type { ConEditionWithdrawal, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildStaffDay, findOwnRequest } from '@/modules/events/lib/calculateRoster';
-import { formatRequestTime } from '@/modules/events/lib/formatRequestTime';
-import { formatSignupDeadline } from '@/modules/events/lib/formatSignupDeadline';
+import { formatRequestTime, formatSignupDeadline } from '@/modules/events/lib/describeRoster';
 
 // The viewer's own stretches still to come, over every day: "zaterdag 10:00 – 14:00". `blockIds` keeps only those blocks.
 const listOwnStretches = (edition: LoadedConEdition, blockIds?: Set<number>): string[] => edition.days.flatMap((day) => {

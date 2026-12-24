@@ -36,10 +36,7 @@ import { buildRosterCalendar } from '@/modules/events/lib/buildRosterCalendar';
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import { buildRosterPhaseTag } from '@/modules/events/lib/buildRosterPhaseTag';
 import { buildStaffDay, countShortBy, findOwnRequest, isRosterHidden } from '@/modules/events/lib/calculateRoster';
-import { findContactName } from '@/modules/events/lib/findContactName';
-import { formatBlockCount } from '@/modules/events/lib/formatBlockCount';
-import { formatRequestTime } from '@/modules/events/lib/formatRequestTime';
-import { formatSignupDeadline } from '@/modules/events/lib/formatSignupDeadline';
+import { findContactName, formatBlockCount, formatRequestTime, formatSignupDeadline } from '@/modules/events/lib/describeRoster';
 
 import AvailabilityForm from './AvailabilityForm/AvailabilityForm';
 import type { AvailabilityDraft, DayPresence } from './AvailabilityForm/AvailabilityForm';

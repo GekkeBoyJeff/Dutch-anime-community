@@ -17,7 +17,7 @@ import Select from '@/materials/forms/Select/Select';
 import type { ConDayDraft } from '@/modules/events/data/editionDraft';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
 import { addMinutes, countBlocksInDay, getNextDay, isLaterOnDay, isOpenIntoNight } from '@/modules/events/lib/calculateConDay';
-import { formatBlockCount } from '@/modules/events/lib/formatBlockCount';
+import { formatBlockCount } from '@/modules/events/lib/describeRoster';
 
 export type EditionDaysStepProps = {
 	// The days of the edition, in their order.

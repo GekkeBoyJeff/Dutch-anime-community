@@ -9,8 +9,7 @@ import { formatPeople } from '@/lib/formatPeople';
 import type { AvatarStackProps } from '@/materials/components/AvatarStack/AvatarStack';
 import type { EventTicket } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import type { WhoGoes } from '@/modules/events/data/whoGoes';
-import { formatFull } from '@/modules/events/lib/formatFull';
-import { formatGoingSentence } from '@/modules/events/lib/formatGoingSentence';
+import { formatFull, formatGoingSentence } from '@/modules/events/lib/describeEvent';
 import type { Enums } from '@/types/database.types';
 
 // What the sign-up is made from: the event as the build reads it.
