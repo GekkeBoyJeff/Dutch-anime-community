@@ -7,12 +7,12 @@ import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
-import ProgrammeCard from '@/modules/events/components/ProgrammeCard/ProgrammeCard';
-import type { SignUpSheet } from '@/modules/events/components/SignUpCard/SignUpCard';
-import SignUpCard from '@/modules/events/components/SignUpCard/SignUpCard';
 import type { EventDetails, LoadedEvent, SignupPerson } from '@/modules/events/data/events';
 import { getEventPlaceholder } from '@/modules/events/lib/eventKinds';
 import { formatContribution } from '@/modules/events/lib/formatContribution';
+import ProgrammeCard from '@/modules/events/pages/EventPage/ProgrammeCard/ProgrammeCard';
+import type { SignUpSheet } from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
+import SignUpCard from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
 
 // How many faces show beside "en 9 anderen".
 const FACE_COUNT = 5;

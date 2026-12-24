@@ -12,7 +12,7 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
 import type { ConDayDraft, ConDraft, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
-import { formatMoment } from '@/modules/events/lib/describeEdition';
+import { formatMoment } from '@/modules/events/pages/NewEditionPage/describeEdition';
 
 export type EditionRosterStepProps = {
 	// The con as it is filled in so far.

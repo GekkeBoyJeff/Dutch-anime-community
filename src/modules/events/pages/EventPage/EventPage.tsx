@@ -19,20 +19,8 @@ import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { HeaderAction, HeaderTab } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
-import AfterCon from '@/modules/events/components/AfterCon/AfterCon';
-import ConOverview from '@/modules/events/components/ConOverview/ConOverview';
-import ConPractical from '@/modules/events/components/ConPractical/ConPractical';
-import EventCosts from '@/modules/events/components/EventCosts/EventCosts';
 import EventPublishChecklist from '@/modules/events/components/EventPublishChecklist/EventPublishChecklist';
-import EventTeamOverview from '@/modules/events/components/EventTeamOverview/EventTeamOverview';
-import MemberEventOverview from '@/modules/events/components/MemberEventOverview/MemberEventOverview';
-import ProgrammeCard from '@/modules/events/components/ProgrammeCard/ProgrammeCard';
 import PublishEventDialog from '@/modules/events/components/PublishEventDialog/PublishEventDialog';
-import RosterTab from '@/modules/events/components/RosterTab/RosterTab';
-import { getSignUpState } from '@/modules/events/components/SignUpCard/SignUpCard';
-import type { SignUpSheet } from '@/modules/events/components/SignUpCard/SignUpCard';
-import SignupList from '@/modules/events/components/SignupList/SignupList';
-import StaffTab from '@/modules/events/components/StaffTab/StaffTab';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import type { EventDetails, EventRow, LoadedEvent } from '@/modules/events/data/events';
 import { eventDetailsQuery, usePublishEvent } from '@/modules/events/data/events';
@@ -41,6 +29,19 @@ import { formatEventPlace } from '@/modules/events/lib/eventKinds';
 import { formatEventDateLine } from '@/modules/events/lib/formatEventDateLine';
 import { useMarkEventNotificationsRead } from '@/modules/notifications/data/notifications';
 import ConSurvey from '@/modules/surveys/components/ConSurvey/ConSurvey';
+
+import AfterCon from './AfterCon/AfterCon';
+import ConOverview from './ConOverview/ConOverview';
+import ConPractical from './ConPractical';
+import EventCosts from './EventCosts/EventCosts';
+import EventTeamOverview from './EventTeamOverview/EventTeamOverview';
+import MemberEventOverview from './MemberEventOverview/MemberEventOverview';
+import ProgrammeCard from './ProgrammeCard/ProgrammeCard';
+import RosterTab from './RosterTab/RosterTab';
+import { getSignUpState } from './SignUpCard/SignUpCard';
+import type { SignUpSheet } from './SignUpCard/SignUpCard';
+import SignupList from './SignupList/SignupList';
+import StaffTab from './StaffTab/StaffTab';
 
 // The parts &deel= can name; without one the page shows "Overzicht". A con has "Staff", "Rooster" and "Na afloop"
 // instead of "Aanmeldingen", and "Informatie" when it is an edition of a convention. "Enquête" is no tab: it is the con's

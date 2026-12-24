@@ -24,21 +24,22 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import ConventionPicker from '@/modules/cons/components/ConventionPicker/ConventionPicker';
-import EditionCheckStep from '@/modules/events/components/EditionCheckStep/EditionCheckStep';
-import EditionDaysStep from '@/modules/events/components/EditionDaysStep/EditionDaysStep';
-import EditionNameStep from '@/modules/events/components/EditionNameStep/EditionNameStep';
-import EditionProgrammeStep from '@/modules/events/components/EditionProgrammeStep/EditionProgrammeStep';
-import EditionRosterStep from '@/modules/events/components/EditionRosterStep/EditionRosterStep';
-import EditionStaffStep from '@/modules/events/components/EditionStaffStep/EditionStaffStep';
 import type { ConDayDraft, ConDraft, EditionDraft, NewEditionStart, SavedEdition } from '@/modules/events/data/editionDraft';
 import { EMPTY_CON_DRAFT, newEditionQuery, useSaveEdition } from '@/modules/events/data/editionDraft';
 import { EMPTY_EVENT_DRAFT } from '@/modules/events/data/eventDraft';
-import type { MissingPart } from '@/modules/events/lib/describeEdition';
-import { buildStepSub, findMissingParts, findPackingToCopy, getPublishedEvent } from '@/modules/events/lib/describeEdition';
 import { formatChangeNotice } from '@/modules/events/lib/formatChangeNotice';
 import { getChangeEventHeader } from '@/modules/events/lib/getChangeEventHeader';
-import { moveProgramme, pickConDays } from '@/modules/events/lib/planConDays';
 import type { Enums } from '@/types/database.types';
+
+import type { MissingPart } from './describeEdition';
+import { buildStepSub, findMissingParts, findPackingToCopy, getPublishedEvent } from './describeEdition';
+import EditionCheckStep from './EditionCheckStep/EditionCheckStep';
+import EditionDaysStep from './EditionDaysStep/EditionDaysStep';
+import EditionNameStep from './EditionNameStep/EditionNameStep';
+import EditionProgrammeStep from './EditionProgrammeStep/EditionProgrammeStep';
+import EditionRosterStep from './EditionRosterStep/EditionRosterStep';
+import EditionStaffStep from './EditionStaffStep/EditionStaffStep';
+import { moveProgramme, pickConDays } from './planConDays';
 
 // The steps, in their order, each with its value of ?stap= in the address.
 const STEPS: {
