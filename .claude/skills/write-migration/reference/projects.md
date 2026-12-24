@@ -32,7 +32,7 @@ These are the parts that are set by hand, outside the migrations. Check them wit
 
 - **Discord sign-in** is switched on by hand in the test project (see the `config push` trap in
   `.claude/rules/database.md`).
-- **Edge Functions** with their secrets (the list of secrets is in `.env.example`, "Edge Function secrets"):
+- **Edge Functions** with their secrets (the list of secrets is in `supabase/functions/.env.example`):
   - `trigger-deploy` starts the deploy workflow after something is published: test builds from `develop`, live from
     `main` (`DEPLOY_SITE`). Publishing and the nightly job build the site this way.
   - `send-push` sends the push notifications.

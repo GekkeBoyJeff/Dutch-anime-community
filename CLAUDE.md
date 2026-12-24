@@ -78,7 +78,8 @@ the README and the rule of their topic; Storybook shows what exists, with three 
 
 ## Tests
 
-Run what your change touches; everything together runs once, in GitHub, on every pull request.
+Run what your change touches; everything together runs once, in GitHub, on every pull request (the database tests when
+it changes what they read).
 
 | You change | You run |
 | --- | --- |

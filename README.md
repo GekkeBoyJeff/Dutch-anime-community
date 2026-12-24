@@ -156,7 +156,8 @@ the addresses are in the test project under Authentication › Users.
 **The local database** is for the database tests, the generated types and the route tests (`npm run test:routes`); the test
 data lives in the test project.
 It runs in Docker, here through [Colima](https://github.com/abiosoft/colima), with the
-[Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started):
+[Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) in the version of
+`supabase/cli-version`, the one GitHub uses:
 
 ```bash
 colima start                 # Docker, once after starting the computer
@@ -300,8 +301,10 @@ checks on a pull request still catch the names.
 ## Checks and deploy
 
 - **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, the Vitest tests beside the files they
-  test (`npm test`), every story once in Chrome, a build against the test project, the pgTAP tests in a fresh local
-  database, and five routes through the real app and every address of the dashboard on a local Supabase.
+  test (`npm test`), every story once in Chrome, a build against the test project, five routes through the real app
+  and every address of the dashboard on a local Supabase, and the pgTAP tests in a fresh local database. The pgTAP
+  tests run only when the pull request changes a file they read, such as one in `supabase/` (the job "database" lists
+  them); otherwise that job skips its steps and still reports green.
 - **Database files** (`.github/workflows/write-database-files.yml`, on a pull request with a migration): adds a commit with
   the TypeScript types and `supabase/database/` when they do not match the migrations yet. GitHub holds the checks of its
   own commit until someone presses "Approve workflows to run" in the pull request.
