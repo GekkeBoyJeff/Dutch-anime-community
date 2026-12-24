@@ -3,9 +3,8 @@
 // together. Who is in the team comes from the roles; per group the editor writes what it does, its anchor and what each
 // of its roles does.
 
-import { TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/getTeamGroup';
-import type { TeamGroup } from '@/lib/getTeamGroup';
-import { getRoleName } from '@/lib/internalRoles';
+import { getRoleName, TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/ranksAndRoles';
+import type { TeamGroup } from '@/lib/ranksAndRoles';
 import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
 import type { BlockEditor, BlockField, FieldSection } from '@/modules/content/lib/blockEditor';

@@ -6,9 +6,9 @@
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { ACCESS_ORDER, getModuleLabel } from '@/lib/dashboardModules';
-import type { Access } from '@/lib/dashboardModules';
-import type { InternalRole } from '@/lib/internalRoles';
+import { getModuleLabel } from '@/lib/dashboardModules';
+import { ACCESS_ORDER } from '@/lib/ranksAndRoles';
+import type { Access, InternalRole } from '@/lib/ranksAndRoles';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { AccessChange, AccessKeeper } from '@/modules/access/components/SaveAccessDialog/SaveAccessDialog';
 import type { LoadedInternalRoles } from '@/modules/access/data/internalRoleHolders';

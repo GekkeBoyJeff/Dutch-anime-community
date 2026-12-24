@@ -2,9 +2,9 @@
 // a search for anyone else: a member, or a name that is added as someone without an account, whom the event team plans
 // in. Only members hear that they are on the staff, once the edition is published.
 
-import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/getFirstName';
+import { RANK_LABELS } from '@/lib/ranksAndRoles';
 import Button from '@/materials/basics/Button/Button';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';

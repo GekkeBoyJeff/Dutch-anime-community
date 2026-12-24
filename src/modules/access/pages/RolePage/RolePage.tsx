@@ -10,10 +10,11 @@ import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { findModule, hasEditAccess, MODULES } from '@/lib/dashboardModules';
-import type { Access, ModuleEntry } from '@/lib/dashboardModules';
+import type { ModuleEntry } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
-import { ACCESS_LABELS } from '@/lib/internalRoles';
 import { notify } from '@/lib/notify';
+import { ACCESS_LABELS } from '@/lib/ranksAndRoles';
+import type { Access } from '@/lib/ranksAndRoles';
 import { AUDIT_LOG_URL, ROLES_URL } from '@/lib/urls/buildAccessUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

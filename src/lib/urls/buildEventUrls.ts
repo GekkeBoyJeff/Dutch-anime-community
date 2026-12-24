@@ -89,8 +89,9 @@ export type EventPart = 'overzicht' | 'programma' | 'aanmeldingen' | 'staff' | '
 
 // The address of an event's page in the dashboard, or of one of its parts. It is one static page that reads ?id= and
 // &deel=, because the site is a static export and the events are made after it is built.
+export const EVENT_PAGE_URL = '/dashboard/evenementen/evenement/';
 export const buildEventPageUrl = (id: number, part: EventPart = 'overzicht'): string => {
-	const url = `/dashboard/evenementen/evenement/?id=${id}`;
+	const url = `${EVENT_PAGE_URL}?id=${id}`;
 
 	return part === 'overzicht' ? url : `${url}&deel=${part}`;
 };
@@ -109,6 +110,8 @@ export const SCANNER_URL = '/dashboard/evenementen/scannen/';
 
 // The addresses of a con's own pages, and the scanner of a con or a meetup. Each is one static page that reads ?id=,
 // because the site is a static export.
-export const buildMyBlocksUrl = (eventId: number): string => `/dashboard/evenementen/mijn-blokken/?id=${eventId}`;
-export const buildPackingUrl = (eventId: number): string => `/dashboard/evenementen/meenemen/?id=${eventId}`;
+export const MY_BLOCKS_URL = '/dashboard/evenementen/mijn-blokken/';
+export const buildMyBlocksUrl = (eventId: number): string => `${MY_BLOCKS_URL}?id=${eventId}`;
+export const PACKING_URL = '/dashboard/evenementen/meenemen/';
+export const buildPackingUrl = (eventId: number): string => `${PACKING_URL}?id=${eventId}`;
 export const buildScannerUrl = (eventId: number): string => `${SCANNER_URL}?id=${eventId}`;

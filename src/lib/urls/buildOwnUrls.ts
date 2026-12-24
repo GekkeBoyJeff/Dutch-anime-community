@@ -39,7 +39,8 @@ export const buildFinishCardUrl = (place: FinishCardPlace): string => `${FINISH_
 
 // The address of one of the member's own claims. It is one static page that reads ?id=, because the site is a static
 // export and the claims are made after it is built.
-export const buildOwnClaimUrl = (claimId: number): string => `${OWN_CLAIMS_URL}declaratie/?id=${claimId}`;
+export const OWN_CLAIM_URL = '/dashboard/jij/declaraties/declaratie/';
+export const buildOwnClaimUrl = (claimId: number): string => `${OWN_CLAIM_URL}?id=${claimId}`;
 
 // "Nieuwe foto en opnieuw indienen": the form for a new claim, filled in from a rejected one (?opnieuw=).
 export const buildClaimAgainUrl = (claimId: number): string => `${NEW_CLAIM_URL}?opnieuw=${claimId}`;

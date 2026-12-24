@@ -7,7 +7,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { combineQueries } from '@/lib/combineQueries';
+import { combineQueries } from '@/data/combineQueries';
 import { animeHintsQuery } from '@/modules/pictionary/data/animeHints';
 import type { AnimeHintList } from '@/modules/pictionary/data/animeHints';
 

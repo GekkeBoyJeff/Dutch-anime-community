@@ -3,7 +3,7 @@
 // Why: the menu and the pages of Beheer link to the same places, so each address is written once.
 // Use: <Button url={INTERNAL_ROLES_URL} />; buildRoleUrl('yakuza')
 
-import type { RoleKey } from '@/lib/internalRoles';
+import type { RoleKey } from '@/lib/ranksAndRoles';
 
 // "Beheer › Rollen": every rank and internal role, with what each may do. Beheer opens on it.
 export const ROLES_URL = '/dashboard/beheer/';
@@ -19,4 +19,5 @@ export const LINKS_URL = '/dashboard/beheer/koppelingen/';
 
 // The page of one role, with its access per module and who has it. One static page that reads ?id=, because the site
 // is a static export.
-export const buildRoleUrl = (role: RoleKey): string => `${ROLES_URL}rol/?id=${role}`;
+export const ROLE_URL = '/dashboard/beheer/rol/';
+export const buildRoleUrl = (role: RoleKey): string => `${ROLE_URL}?id=${role}`;

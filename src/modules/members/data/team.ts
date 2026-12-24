@@ -13,11 +13,8 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { RANK_LABELS } from '@/lib/dashboardModules';
-import { getTeamGroup, TEAM_GROUP_TITLES } from '@/lib/getTeamGroup';
-import type { TeamGroup } from '@/lib/getTeamGroup';
-import type { InternalRole, RoleKey } from '@/lib/internalRoles';
-import { getRoleName } from '@/lib/internalRoles';
+import { getRoleName, getTeamGroup, RANK_LABELS, TEAM_GROUP_TITLES } from '@/lib/ranksAndRoles';
+import type { InternalRole, RoleKey, TeamGroup } from '@/lib/ranksAndRoles';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { BlockLoader } from '@/modules/content/lib/pageVersion';
 import type { MemberCardProps, MemberCardRank } from '@/modules/members/components/MemberCard/MemberCard';

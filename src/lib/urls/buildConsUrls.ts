@@ -13,8 +13,9 @@ export type ConventionPart = 'overzicht' | 'contacten' | 'informatie' | 'documen
 
 // The page of one convention, or one of its tabs. It is one static page that reads ?id= and &deel=, because the site is
 // a static export and the conventions are made after it is built.
+export const CONVENTION_URL = '/dashboard/cons/conventie/';
 export const buildConventionUrl = (id: number, part: ConventionPart = 'overzicht'): string => {
-	const url = `${CONS_URL}conventie/?id=${id}`;
+	const url = `${CONVENTION_URL}?id=${id}`;
 
 	return part === 'overzicht' ? url : `${url}&deel=${part}`;
 };

@@ -15,7 +15,37 @@
 import type { QueryClient } from '@tanstack/react-query';
 
 import type { OwnMember } from '@/data/viewer';
-import { isClosedToViewer, type ViewerMap } from '@/lib/dashboardModules';
+import { DASHBOARD_URL, isClosedToViewer, type ViewerMap } from '@/lib/dashboardModules';
+import { AUDIT_LOG_URL, INTERNAL_ROLES_URL, ROLE_URL, ROLES_URL } from '@/lib/urls/buildAccessUrls';
+import { CONS_URL, CONVENTION_URL } from '@/lib/urls/buildConsUrls';
+import { MEDIA_URL, POST_URL, POSTS_URL, SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
+import {
+	DRAFT_EVENTS_URL,
+	EVENT_PAGE_URL,
+	EVENTS_URL,
+	MY_BLOCKS_URL,
+	NEW_EDITION_URL,
+	OWN_SIGNUPS_URL,
+	PACKING_URL,
+	PLAN_EVENT_URL,
+	SCANNER_URL,
+} from '@/lib/urls/buildEventUrls';
+import { BANS_URL, DOSSIER_URL, MEMBER_LOG_URL, MEMBERS_URL } from '@/lib/urls/buildMemberUrls';
+import { CLOSING_URL, FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/urls/buildMessageUrls';
+import { CLAIM_URL, CLAIMS_URL, COSTS_URL, EVENT_MONEY_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/urls/buildMoneyUrls';
+import { NOTIFICATIONS_URL } from '@/lib/urls/buildNotificationUrls';
+import {
+	FINISH_CARD_URL,
+	NEW_CLAIM_URL,
+	NOTIFICATION_SETTINGS_URL,
+	OWN_BADGES_URL,
+	OWN_CARD_URL,
+	OWN_CLAIM_URL,
+	OWN_CLAIMS_URL,
+	OWN_DETAILS_URL,
+	OWN_SUPPORT_URL,
+} from '@/lib/urls/buildOwnUrls';
+import { SURVEY_ANSWERS_URL, SURVEY_PAGE_URL, SURVEYS_URL } from '@/lib/urls/buildSurveyUrls';
 import { auditLogQuery } from '@/modules/access/data/auditLog';
 import { internalRolesQuery } from '@/modules/access/data/internalRoleHolders';
 import { roleQuery, rolesQuery } from '@/modules/access/data/roles';
@@ -59,84 +89,84 @@ type PagePrefetch = (client: QueryClient, params: URLSearchParams, own: OwnMembe
 const getId = (params: URLSearchParams): number => Number(params.get('id'));
 
 const PAGE_PREFETCHES: Record<string, PagePrefetch> = {
-	'/dashboard/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
-	'/dashboard/beheer/': (client) => client.prefetchQuery(rolesQuery()),
-	'/dashboard/beheer/interne-rollen/': (client) => client.prefetchQuery(internalRolesQuery()),
-	'/dashboard/beheer/logboek/': (client) => client.prefetchQuery(auditLogQuery()),
-	'/dashboard/beheer/rol/': (client, params) => client.prefetchQuery(roleQuery(params.get('id') ?? '')),
-	'/dashboard/berichten/': (client) => client.prefetchQuery(formsQuery()),
-	'/dashboard/berichten/afsluiting/': (client, _params, own) => client.prefetchQuery(closingsQuery(own)),
+	[DASHBOARD_URL]: (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
+	[ROLES_URL]: (client) => client.prefetchQuery(rolesQuery()),
+	[INTERNAL_ROLES_URL]: (client) => client.prefetchQuery(internalRolesQuery()),
+	[AUDIT_LOG_URL]: (client) => client.prefetchQuery(auditLogQuery()),
+	[ROLE_URL]: (client, params) => client.prefetchQuery(roleQuery(params.get('id') ?? '')),
+	[FORMS_URL]: (client) => client.prefetchQuery(formsQuery()),
+	[CLOSING_URL]: (client, _params, own) => client.prefetchQuery(closingsQuery(own)),
 	// The mail, and the organisations of the cons its frame waits for (useMailFrame).
-	'/dashboard/berichten/mail/': async (client, _params, own) => {
+	[MAIL_URL]: async (client, _params, own) => {
 		await Promise.all([
 			client.prefetchQuery(mailQuery(own.id)),
 			client.prefetchQuery(mailOrganisationsQuery()),
 		]);
 	},
-	'/dashboard/berichten/mailboxen/': (client) => client.prefetchQuery(mailboxesQuery()),
-	'/dashboard/cons/': (client) => client.prefetchQuery(conventionsQuery()),
-	'/dashboard/cons/conventie/': (client, params) => client.prefetchQuery(conventionQuery(getId(params))),
-	'/dashboard/evenementen/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
-	'/dashboard/evenementen/aanmeldingen/': (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
-	'/dashboard/evenementen/concepten/': async (client, _params, own) => {
+	[MAILBOXES_URL]: (client) => client.prefetchQuery(mailboxesQuery()),
+	[CONS_URL]: (client) => client.prefetchQuery(conventionsQuery()),
+	[CONVENTION_URL]: (client, params) => client.prefetchQuery(conventionQuery(getId(params))),
+	[EVENTS_URL]: (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
+	[OWN_SIGNUPS_URL]: (client, _params, own) => client.prefetchQuery(eventsQuery(own.id)),
+	[DRAFT_EVENTS_URL]: async (client, _params, own) => {
 		await Promise.all([
 			client.prefetchQuery(eventsQuery(own.id)),
 			client.prefetchQuery(undatedDraftsQuery()),
 		]);
 	},
-	'/dashboard/evenementen/evenement/': (client, params, own) => client.prefetchQuery(eventDetailsQuery(getId(params), own.id)),
-	'/dashboard/evenementen/meenemen/': (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
-	'/dashboard/evenementen/mijn-blokken/': (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
+	[EVENT_PAGE_URL]: (client, params, own) => client.prefetchQuery(eventDetailsQuery(getId(params), own.id)),
+	[PACKING_URL]: (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
+	[MY_BLOCKS_URL]: (client, params, own) => client.prefetchQuery(conEditionQuery(getId(params), own.id)),
 	// Without a convention or a con in the address, "Nieuwe editie" opens on choosing one, which loads its own list.
-	'/dashboard/evenementen/nieuwe-editie/': (client, params) => (params.get('conventie') || params.get('id') || params.get('kopie')
+	[NEW_EDITION_URL]: (client, params) => (params.get('conventie') || params.get('id') || params.get('kopie')
 		? client.prefetchQuery(newEditionQuery({
 			eventId: getId(params) || undefined,
 			copyId: Number(params.get('kopie')) || undefined,
 			conventionId: Number(params.get('conventie')) || undefined,
 		}))
 		: client.prefetchQuery(conventionsQuery())),
-	'/dashboard/evenementen/plannen/': (client, params, own) => client.prefetchQuery(eventDraftQuery(getId(params) || Number(params.get('kopie')) || undefined, own.id)),
+	[PLAN_EVENT_URL]: (client, params, own) => client.prefetchQuery(eventDraftQuery(getId(params) || Number(params.get('kopie')) || undefined, own.id)),
 	// Opened from Apps there is no ?id=: the scanner then counts for the con of today.
-	'/dashboard/evenementen/scannen/': (client, params) => client.prefetchQuery(badgeScanQuery(getId(params) || undefined)),
-	'/dashboard/geld/': (client) => client.prefetchQuery(moneyEventsQuery()),
-	'/dashboard/geld/declaraties/': (client) => client.prefetchQuery(claimsQuery()),
-	'/dashboard/geld/declaraties/declaratie/': (client, params) => client.prefetchQuery(claimQuery(getId(params))),
-	'/dashboard/geld/evenement/': (client, params) => client.prefetchQuery(moneyEventCostsQuery(getId(params))),
-	'/dashboard/geld/inkomsten/': (client) => client.prefetchQuery(incomesQuery()),
-	'/dashboard/geld/jaaroverzicht/': (client) => client.prefetchQuery(moneyEventsQuery()),
-	'/dashboard/inhoud/': (client) => client.prefetchQuery(sitePagesQuery()),
-	'/dashboard/inhoud/enquetes/': (client) => client.prefetchQuery(surveysQuery()),
+	[SCANNER_URL]: (client, params) => client.prefetchQuery(badgeScanQuery(getId(params) || undefined)),
+	[COSTS_URL]: (client) => client.prefetchQuery(moneyEventsQuery()),
+	[CLAIMS_URL]: (client) => client.prefetchQuery(claimsQuery()),
+	[CLAIM_URL]: (client, params) => client.prefetchQuery(claimQuery(getId(params))),
+	[EVENT_MONEY_URL]: (client, params) => client.prefetchQuery(moneyEventCostsQuery(getId(params))),
+	[INCOMES_URL]: (client) => client.prefetchQuery(incomesQuery()),
+	[YEAR_OVERVIEW_URL]: (client) => client.prefetchQuery(moneyEventsQuery()),
+	[SITE_PAGES_URL]: (client) => client.prefetchQuery(sitePagesQuery()),
+	[SURVEYS_URL]: (client) => client.prefetchQuery(surveysQuery()),
 	// The survey, and its results with the filters in its address, which its "Resultaten" shows at once.
-	'/dashboard/inhoud/enquetes/enquete/': async (client, params) => {
+	[SURVEY_PAGE_URL]: async (client, params) => {
 		await Promise.all([
 			client.prefetchQuery(surveyQuery(getId(params))),
 			client.prefetchQuery(surveyResultsQuery(getId(params), readSurveyFilters(params))),
 		]);
 	},
-	'/dashboard/inhoud/enquetes/enquete/antwoorden/': (client, params) => client.prefetchQuery(questionAnswersQuery(getId(params), params.get('vraag') ?? '', readSurveyFilters(params))),
-	'/dashboard/inhoud/media/': (client) => client.prefetchQuery(mediaWithEventsQuery()),
-	'/dashboard/inhoud/posts/': (client) => client.prefetchQuery(postsQuery()),
-	'/dashboard/inhoud/posts/post/': (client, params, own) => client.prefetchQuery(postQuery(getId(params), own.id)),
-	'/dashboard/jij/': (client, _params, own) => client.prefetchQuery(ownCardQuery(own)),
-	'/dashboard/jij/badges/': (client) => client.prefetchQuery(ownBadgesQuery()),
-	'/dashboard/jij/declaraties/': (client, _params, own) => client.prefetchQuery(ownClaimsQuery(own.id)),
-	'/dashboard/jij/declaraties/declaratie/': (client, params, own) => client.prefetchQuery(ownClaimQuery(getId(params), own.id)),
-	'/dashboard/jij/declaraties/nieuw/': (client, params, own) => client.prefetchQuery(claimFormQuery(params.get('opnieuw') ? Number(params.get('opnieuw')) : undefined, own.id)),
-	'/dashboard/jij/gegevens/': (client, _params, own) => client.prefetchQuery(ownDetailsQuery(own.id)),
-	'/dashboard/jij/kaart-afmaken/': async (client, _params, own) => {
+	[SURVEY_ANSWERS_URL]: (client, params) => client.prefetchQuery(questionAnswersQuery(getId(params), params.get('vraag') ?? '', readSurveyFilters(params))),
+	[MEDIA_URL]: (client) => client.prefetchQuery(mediaWithEventsQuery()),
+	[POSTS_URL]: (client) => client.prefetchQuery(postsQuery()),
+	[POST_URL]: (client, params, own) => client.prefetchQuery(postQuery(getId(params), own.id)),
+	[OWN_CARD_URL]: (client, _params, own) => client.prefetchQuery(ownCardQuery(own)),
+	[OWN_BADGES_URL]: (client) => client.prefetchQuery(ownBadgesQuery()),
+	[OWN_CLAIMS_URL]: (client, _params, own) => client.prefetchQuery(ownClaimsQuery(own.id)),
+	[OWN_CLAIM_URL]: (client, params, own) => client.prefetchQuery(ownClaimQuery(getId(params), own.id)),
+	[NEW_CLAIM_URL]: (client, params, own) => client.prefetchQuery(claimFormQuery(params.get('opnieuw') ? Number(params.get('opnieuw')) : undefined, own.id)),
+	[OWN_DETAILS_URL]: (client, _params, own) => client.prefetchQuery(ownDetailsQuery(own.id)),
+	[FINISH_CARD_URL]: async (client, _params, own) => {
 		await Promise.all([
 			client.prefetchQuery(ownCardQuery(own)),
 			client.prefetchQuery(ownDetailsQuery(own.id)),
 			client.prefetchQuery(pushDeviceQuery()),
 		]);
 	},
-	'/dashboard/jij/meldingen/': (client) => client.prefetchQuery(pushChoicesQuery()),
-	'/dashboard/jij/supporter/': (client, _params, own) => client.prefetchQuery(ownCardQuery(own)),
-	'/dashboard/leden/': (client) => client.prefetchQuery(memberCountsQuery()),
-	'/dashboard/leden/bans/': (client) => client.prefetchQuery(bansQuery()),
-	'/dashboard/leden/lid/': (client, params) => client.prefetchQuery(dossierQuery(getId(params))),
-	'/dashboard/leden/logboek/': (client) => client.prefetchQuery(logQuery()),
-	'/dashboard/meldingen/': (client) => client.prefetchQuery(notificationsQuery()),
+	[NOTIFICATION_SETTINGS_URL]: (client) => client.prefetchQuery(pushChoicesQuery()),
+	[OWN_SUPPORT_URL]: (client, _params, own) => client.prefetchQuery(ownCardQuery(own)),
+	[MEMBERS_URL]: (client) => client.prefetchQuery(memberCountsQuery()),
+	[BANS_URL]: (client) => client.prefetchQuery(bansQuery()),
+	[DOSSIER_URL]: (client, params) => client.prefetchQuery(dossierQuery(getId(params))),
+	[MEMBER_LOG_URL]: (client) => client.prefetchQuery(logQuery()),
+	[NOTIFICATIONS_URL]: (client) => client.prefetchQuery(notificationsQuery()),
 };
 
 // Fetches ahead the query of the page at an address; nothing for a page that has none listed, an address outside the
