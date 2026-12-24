@@ -170,7 +170,7 @@ const MenuItemContent = ({ item }: MenuItemContentProps) => {
 			{item.icon && hasIconTile(item) && (
 				<IconMark
 					icon={item.icon}
-					size="s"
+					size={32}
 					tone={item.isDanger ? 'red' : 'muted'}
 					shape="square"
 				/>

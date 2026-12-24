@@ -84,7 +84,7 @@ const PageDiffBlock = ({
 		<li className={classNames('page-diff-block', `is-${kind}`)}>
 			<IconMark
 				icon={KIND_ICONS[kind]}
-				size="xs"
+				size={24}
 				tone={KIND_TONES[kind]}
 			/>
 			<div className="page-diff-body">

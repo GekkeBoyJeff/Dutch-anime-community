@@ -19,8 +19,8 @@ export const avatarStackSchema = {
 			type: 'string',
 		},
 		size: {
-			description: 'How large a face is, in pixels: 32, or 24 beside small text. Defaults to 32.',
-			enum: [24, 32],
+			description: 'How large a face is, in pixels: 32, 24 beside small text, or 40 in the featured block of a menu. Defaults to 32.',
+			enum: [24, 32, 40],
 		},
 	},
 };
