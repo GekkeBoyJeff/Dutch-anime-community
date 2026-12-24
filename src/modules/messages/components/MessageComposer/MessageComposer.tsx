@@ -20,8 +20,6 @@ import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
-import AddressField from '@/materials/dashboard/AddressField/AddressField';
-import type { AddressFieldTaken } from '@/materials/dashboard/AddressField/AddressField';
 import FileTiles from '@/materials/dashboard/FileTiles/FileTiles';
 import RichTextField from '@/materials/forms/RichTextField/RichTextField';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -35,6 +33,9 @@ import { useSendReply } from '@/modules/messages/data/messages';
 import { fillClosing, summarizeClosing } from '@/modules/messages/lib/fillClosing';
 import { formatMailboxName } from '@/modules/messages/lib/formatMailboxName';
 import { FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/formsMailbox';
+
+import type { AddressFieldTaken } from './AddressField/AddressField';
+import AddressField from './AddressField/AddressField';
 
 // A mailbox a new mail can go from, with the names of the others who hold it ("Jij en Bram").
 export type ComposerMailbox = {
