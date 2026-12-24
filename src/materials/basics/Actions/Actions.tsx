@@ -1,4 +1,3 @@
-import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonVariant } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -23,8 +22,6 @@ export type ActionsProps = {
 	actions?: Action[];
 	// The look of every button that does not set its own variant. Defaults to primary.
 	defaultVariant?: 'primary' | 'secondary' | 'outline';
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
 /**
@@ -36,14 +33,13 @@ export type ActionsProps = {
 const Actions = ({
 	actions = [],
 	defaultVariant = 'primary',
-	className,
 }: ActionsProps) => {
 	if (actions.length === 0) {
 		return null;
 	}
 
 	return (
-		<div className={classNames('actions', className)}>
+		<div className="actions">
 			{actions.map((action, index) => (
 				<Button
 					key={`${action.value}-${index}`}

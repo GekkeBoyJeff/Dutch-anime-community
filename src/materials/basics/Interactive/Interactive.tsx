@@ -33,9 +33,10 @@ export type InteractiveProps = {
 	// Blocks the click like `disabled` while what an earlier click started still runs (a save), but keeps the keyboard
 	// focus. Defaults to false.
 	isPending?: boolean;
-	// Shows only this icon; `value` then becomes the name a screen reader reads out.
+	// An icon. Interactive itself then shows only the icon, and `value` becomes the name a screen reader reads out;
+	// Button, Link and Pill show it beside their text.
 	icon?: IconName;
-	// The visible text, or with an icon the hidden accessible name.
+	// The visible text; with an icon on Interactive itself, only a screen reader reads it.
 	value?: string;
 	// The accessible name, needed when an icon replaces the text.
 	ariaLabel?: string;

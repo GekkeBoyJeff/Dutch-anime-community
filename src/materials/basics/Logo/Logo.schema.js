@@ -10,9 +10,5 @@ export const logoSchema = {
 			...mediaSchema,
 			description: 'The logo: its address, and for screen readers the organisation\'s name. Without an address nothing shows.',
 		},
-		className: {
-			description: 'Extra class names on the root element, for the consumer\'s own styling.',
-			type: 'string',
-		},
 	},
 };
