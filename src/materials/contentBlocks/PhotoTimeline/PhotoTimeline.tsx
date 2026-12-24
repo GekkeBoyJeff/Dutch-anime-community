@@ -2,7 +2,6 @@ import { classNames } from '@/lib/classNames';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
@@ -87,19 +86,12 @@ const PhotoTimeline = ({
 									className="photo-timeline-what"
 								>
 									<span className="photo-timeline-print">
-										{moment.media?.src ? (
-											<Media
-												{...moment.media}
-												size={IMAGE_SIZE}
-												ratio="4by3"
-											/>
-										) : (
-											<PhotoPlaceholder
-												name={moment.placeholder}
-												size={IMAGE_SIZE}
-												ratio="4by3"
-											/>
-										)}
+										<PhotoPlaceholder
+											media={moment.media}
+											name={moment.placeholder}
+											size={IMAGE_SIZE}
+											ratio="4by3"
+										/>
 									</span>
 									<p className="body is-large photo-timeline-text">{moment.text}</p>
 								</Column>

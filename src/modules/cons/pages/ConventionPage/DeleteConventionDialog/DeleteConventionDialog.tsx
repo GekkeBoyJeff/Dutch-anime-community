@@ -119,7 +119,7 @@ const DeleteConventionDialog = ({
 					>
 						<IconMark
 							icon={point.icon}
-							size="s"
+							size={32}
 							tone={point.isGone ? 'red' : 'green'}
 							shape="square"
 						/>

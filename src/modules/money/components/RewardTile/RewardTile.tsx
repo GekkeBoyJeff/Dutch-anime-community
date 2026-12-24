@@ -56,7 +56,7 @@ const RewardTile = ({
 					<>
 						<IconMark
 							icon="check"
-							size="xs"
+							size={24}
 							tone={isDark ? 'default' : 'dark'}
 						/>
 						<VisuallyHidden value="Krijg je" />

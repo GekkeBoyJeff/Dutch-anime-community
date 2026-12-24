@@ -36,7 +36,7 @@ const EventTicketCard = ({
 					{ticket.icon && (
 						<IconMark
 							icon={ticket.icon}
-							size="xs"
+							size={24}
 						/>
 					)}
 					<Title

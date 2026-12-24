@@ -188,7 +188,7 @@ const SurveyEditorBegin = ({
 	>
 		<IconMark
 			icon="users"
-			size="s"
+			size={32}
 			shape="square"
 		/>
 		<span className="survey-editor-begin-text">
