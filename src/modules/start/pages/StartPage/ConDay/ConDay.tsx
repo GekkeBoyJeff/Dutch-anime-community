@@ -15,10 +15,9 @@ import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conE
 import { buildRosterCalendar } from '@/modules/events/lib/buildRosterCalendar';
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
-import { findNextOwnShift, isRosterHidden } from '@/modules/events/lib/calculateRoster';
-import { findContactName } from '@/modules/events/lib/findContactName';
+import { findNextOwnShift, isOwnDayDone, isRosterHidden } from '@/modules/events/lib/calculateRoster';
+import { findContactName } from '@/modules/events/lib/describeRoster';
 import { findConTasks } from '@/modules/events/lib/findConTasks';
-import { isOwnDayDone } from '@/modules/events/lib/isOwnDayDone';
 import type { Tables } from '@/types/database.types';
 
 import DoneShiftCard from './DoneShiftCard/DoneShiftCard';

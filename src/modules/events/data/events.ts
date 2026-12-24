@@ -26,9 +26,8 @@ import { conEditionQuery } from '@/modules/events/data/conEdition';
 import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import { isRosterHidden } from '@/modules/events/lib/calculateRoster';
+import { formatEventDateLine, formatFull } from '@/modules/events/lib/describeEvent';
 import { formatEventPlace, getEventPlaceholder } from '@/modules/events/lib/eventKinds';
-import { formatEventDateLine } from '@/modules/events/lib/formatEventDateLine';
-import { formatFull } from '@/modules/events/lib/formatFull';
 import { orderProgramme } from '@/modules/events/lib/orderProgramme';
 import type { Enums, Tables } from '@/types/database.types';
 

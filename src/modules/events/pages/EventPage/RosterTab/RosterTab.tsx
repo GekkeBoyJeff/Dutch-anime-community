@@ -31,7 +31,7 @@ import type { RosterCalendarOptions } from '@/modules/events/lib/buildRosterCale
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import { findConDayOn } from '@/modules/events/lib/calculateConDay';
 import { canStandInBlock, countShortBy, findWaitingStaff, getStaffFace, isRosterHidden } from '@/modules/events/lib/calculateRoster';
-import { formatToTell } from '@/modules/events/lib/formatNotified';
+import { formatToTell } from '@/modules/events/lib/describeRoster';
 
 import BlockPanel from './BlockPanel/BlockPanel';
 import type { BlockPanelWay } from './BlockPanel/BlockPanel';

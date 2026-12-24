@@ -38,9 +38,8 @@ import type { EventDraft } from '@/modules/events/data/eventDraft';
 import { EMPTY_EVENT_DRAFT, eventDraftQuery, useSaveEventDraft } from '@/modules/events/data/eventDraft';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { countEventList, toEventToDelete, useDeleteEvent } from '@/modules/events/data/events';
+import { formatChangeNotice, getChangeEventHeader } from '@/modules/events/lib/describeEventForm';
 import { EVENT_KIND_ICONS, EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
-import { formatChangeNotice } from '@/modules/events/lib/formatChangeNotice';
-import { getChangeEventHeader } from '@/modules/events/lib/getChangeEventHeader';
 import type { Enums } from '@/types/database.types';
 
 import EventPhotoField from './EventPhotoField/EventPhotoField';

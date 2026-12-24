@@ -6,7 +6,7 @@
 
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { buildEventSiteUrl } from '@/lib/urls/buildEventUrls';
-import { formatContribution } from '@/modules/events/lib/formatContribution';
+import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { formatProgrammeTime } from '@/modules/events/lib/orderProgramme';
 import type { Tables } from '@/types/database.types';
 

@@ -9,7 +9,7 @@ import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildStaffDay, canStandInBlock, countShortBy, findOpenAsk, getStaffFace, isRosterHidden } from '@/modules/events/lib/calculateRoster';
-import { formatNotified, formatToTell } from '@/modules/events/lib/formatNotified';
+import { formatNotified, formatToTell } from '@/modules/events/lib/describeRoster';
 
 // What ticking someone does: 'plan' puts them in the block, 'ask' asks them whether they can.
 export type BlockPanelWay = 'plan' | 'ask';
