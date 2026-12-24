@@ -243,7 +243,7 @@ Run it before you call something done. It runs four tools after each other and s
 | --- | --- | --- | --- |
 | `tsc` (TypeScript) | that every value has the type the code expects | `src/app/…/page.tsx(12,5): error TS2322: Type 'string' is not assignable to type 'number'.` | open that file at that line; pass the right type, or fix the type |
 | `eslint` | the code rules, among them the import rule below | `src/…/X.tsx  4:1  error  …  no-restricted-imports` | read the message; it says what to do |
-| `knip` | files, exports and packages that nothing uses | `Unused files (1)  src/lib/oldHelper.ts` or `Unused exports (1)` | remove what is unused, or use it where it was meant to be |
+| `knip` | files (stylesheets too), exports and packages that nothing uses | `Unused files (1)  src/lib/oldHelper.ts` or `Unused exports (1)` | a stylesheet you still need goes in its list, `globalStyles.ts` or `dashboardStyles.ts` (`.claude/rules/scss.md`, "Where it is loaded"); anything else: remove what is unused, or use it where it was meant to be |
 | `scripts/checkNames.mjs` | that no class or custom property in a stylesheet, and no file name, in `src/` uses a Dutch word (`scripts/dutchWords.mjs`), and that no two files have the same name | `src/…/x.scss:12: class "leden-row" uses the Dutch word "leden": use "members".` | rename it to the English word the message gives, in the stylesheet and the markup |
 
 The rules that ESLint guards here:
