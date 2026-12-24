@@ -1,9 +1,11 @@
 // What: an event as the text of a calendar file (.ics): its time, the address, a description (the contribution, the
-// programme, the link) and a reminder the day before; a weekly event repeats every week.
+// programme, the link) and a reminder the day before; a weekly event repeats every week; and that file handed to the
+// browser.
 // Why: "In je agenda" and "Zet in je agenda" after signing up, in the dashboard and on the event's page, give the same
 // file, and the calendar format has rules of its own (UTC times, escaped text, CR LF) that belong in one place.
-// Use: buildCalendarFile(calendarEvent, address, programme), through downloadCalendarFile.
+// Use: downloadCalendarFile(calendarEvent, address, programme);
 
+import { downloadFile } from '@/lib/downloadFile';
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { buildEventSiteUrl } from '@/lib/urls/buildEventUrls';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
@@ -71,4 +73,12 @@ export const buildCalendarFile = (loadedEvent: CalendarEvent, address: string | 
 
 	// A calendar file ends every line with CR LF.
 	return `${lines.join('\r\n')}\r\n`;
+};
+
+// Hands an event to the browser as a calendar file: on a phone it opens in the calendar app, on a computer it
+// downloads. "In je agenda" does this in the dashboard's sign-up and on the event's page on the site.
+export const downloadCalendarFile = (calendarEvent: CalendarEvent, address: string | undefined, programme: CalendarProgrammeItem[]) => {
+	const file = new Blob([buildCalendarFile(calendarEvent, address, programme)], { type: 'text/calendar' });
+
+	downloadFile(file, `${calendarEvent.event.slug}.ics`);
 };
