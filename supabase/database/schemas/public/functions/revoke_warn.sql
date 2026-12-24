@@ -37,4 +37,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.revoke_warn(bigint,text) IS 'Revokes a warn that was wrong, for Leden with edit access, always with a reason and never a warn of your own. Security definer for the same reason as give_warn().';
+
 GRANT ALL ON FUNCTION public.revoke_warn(bigint, text) TO authenticated;

@@ -32,4 +32,6 @@ CREATE FUNCTION public.event_people (
 		);
 $function$;
 
+COMMENT ON FUNCTION public.event_people(bigint) IS 'The names and photos of the people of one event: who signed up or waits, the hosts of its programme (of a part for the staff only to who may read that part) and who made it, only for someone signed in and only for an event the caller may see. Security definer because a member reads only their own row of the members table and only Leden and Beheer read everyone; who comes and who hosts is part of the event''s page, so this gives exactly those.';
+
 GRANT ALL ON FUNCTION public.event_people(bigint) TO authenticated;

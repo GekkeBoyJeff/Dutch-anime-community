@@ -70,3 +70,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.notify_internal_role_given() IS 'Trigger that tells a member about an internal role they were given and the modules it opens for them. Security definer because nobody may insert notifications directly.';

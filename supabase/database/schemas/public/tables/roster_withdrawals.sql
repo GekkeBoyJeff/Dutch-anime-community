@@ -29,6 +29,8 @@ CREATE POLICY "Who asked removes their own request" ON public.roster_withdrawals
    FROM public.staff
   WHERE ((staff.id = roster_withdrawals.staff_id) AND (staff.member_id = ( SELECT private.current_member_id() AS current_member_id))))));
 
+COMMENT ON TABLE public.roster_withdrawals IS 'A request from someone on the staff to leave blocks once the roster is fixed, read by who asked and by the event team, who decides. Only request_withdrawal() and decide_withdrawal() write it; who asked may remove their own request.';
+
 ALTER TABLE public.roster_withdrawals
   ENABLE ROW LEVEL SECURITY;
 

@@ -11,6 +11,8 @@ CREATE POLICY "Who passed it on and the event team read it" ON public.staff_avai
    FROM public.staff
   WHERE ((staff.id = staff_availability.staff_id) AND (staff.member_id = ( SELECT private.current_member_id() AS current_member_id)))))));
 
+COMMENT ON TABLE public.staff_availability IS 'That someone on the staff passed on when they can come, the moment they did and their line for the event team, read only by them and the event team; the days and hours themselves stand in staff_days, which the con''s own staff also reads. Only pass_availability() adds or changes a row, and a row goes with its staff row.';
+
 ALTER TABLE public.staff_availability
   ENABLE ROW LEVEL SECURITY;
 

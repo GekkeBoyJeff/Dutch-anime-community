@@ -40,6 +40,8 @@ CREATE POLICY "The event team and Cons remove from an edition's Informatie" ON p
     (((( SELECT private.access_level('events'::public.dashboard_module) AS access_level) = 'edit'::public.access) OR (( SELECT private.access_level('cons'::public.dashboard_module)
     AS access_level) = 'edit'::public.access)));
 
+COMMENT ON POLICY "The event team and Cons add to an edition's Informatie" ON public.edition_practical_parts IS 'A row that changes a part of the convention must name a part of this edition''s own convention, so an edition never changes the Informatie of another convention.';
+
 ALTER TABLE public.edition_practical_parts
   ENABLE ROW LEVEL SECURITY;
 

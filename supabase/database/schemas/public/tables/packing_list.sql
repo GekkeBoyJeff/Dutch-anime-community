@@ -38,6 +38,8 @@ CREATE POLICY "Who brings a thing ticks it" ON public.packing_list
    FROM public.staff
   WHERE ((staff.id = packing_list.staff_id) AND (staff.member_id = ( SELECT private.current_member_id() AS current_member_id))))));
 
+COMMENT ON POLICY "Who brings a thing ticks it" ON public.packing_list IS 'Only the member on the staff who brings a thing ticks it as packed or taken home: the event team does not tick a thing someone else brings. The column grant lets an update reach nothing but those two ticks.';
+
 ALTER TABLE public.packing_list
   ENABLE ROW LEVEL SECURITY;
 

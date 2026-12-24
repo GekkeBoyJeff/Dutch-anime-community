@@ -36,6 +36,8 @@ CREATE POLICY "Cons removes documents" ON public.convention_documents
   TO authenticated
   USING ((( SELECT private.access_level('cons'::public.dashboard_module) AS access_level) = 'edit'::public.access));
 
+COMMENT ON TABLE public.convention_documents IS 'A file of one edition of a convention, in the private bucket convention-documents, which the dashboard opens through a signed link that works for a short while: a contract or an invoice is not for everyone. Cons reads every document; the event team and the staff of its edition read only one marked is_for_staff.';
+
 ALTER TABLE public.convention_documents
   ENABLE ROW LEVEL SECURITY;
 

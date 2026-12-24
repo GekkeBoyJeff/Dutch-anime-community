@@ -150,6 +150,8 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.submit_survey_response(bigint,public.survey_fill_mode,jsonb,text) IS 'Stores a filled-in survey, from a signed-in member or a visitor without an account, while the survey is open and in a way it allows. A signed-in member has one response per survey: in account mode the same call changes their earlier answers given with the account, and after a response given anonymously or with a Discord name any further one is refused; without an account, account mode is refused and the limit per internet address applies. Security definer because nobody writes responses directly, and the one link between a member and an anonymous response exists only inside this function while it runs.';
+
 GRANT ALL ON FUNCTION public.submit_survey_response(bigint, public.survey_fill_mode, jsonb, text) TO anon;
 
 GRANT ALL ON FUNCTION public.submit_survey_response(bigint, public.survey_fill_mode, jsonb, text) TO authenticated;

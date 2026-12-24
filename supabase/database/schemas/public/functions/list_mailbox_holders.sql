@@ -23,4 +23,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.list_mailbox_holders() IS 'The members who may hold a mailbox, with only their id, name, Discord photo and rank, for a web developer or the oyabun. A function and not a policy on members: a web developer may have no access to Leden or Beheer, and a policy would show them every column the browser may read of those members, such as their Discord id and when they were last seen.';
+
 GRANT ALL ON FUNCTION public.list_mailbox_holders() TO authenticated;

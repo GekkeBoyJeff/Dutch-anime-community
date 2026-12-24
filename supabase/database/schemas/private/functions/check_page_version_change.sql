@@ -57,3 +57,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.check_page_version_change() IS 'Trigger on page_versions that guards what a version holds, whoever writes it, because the site shows it to every visitor. No block, menu bar or footer holds the key dangerouslySetInnerHTML, every text under a key that ends in url, href or src (in any case) or is logo, mascot, picture, poster or image is empty or starts with https://, http://, /, # or mailto: (in any case), and Home stays at / and on the site with its menu bar and footer. It also sets who changed the version last and when, whatever the browser sends.';

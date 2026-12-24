@@ -46,6 +46,8 @@ CREATE POLICY "Cons, the event team and an edition's staff read conventions" ON 
     (((( SELECT private.access_level('cons'::public.dashboard_module) AS access_level) <> 'none'::public.access) OR (( SELECT
     private.access_level('events'::public.dashboard_module) AS access_level) = 'edit'::public.access) OR private.is_convention_staff(id)));
 
+COMMENT ON COLUMN public.conventions.logo_path IS 'The logo in the public bucket convention-logos, which only Cons with edit access fills and empties. An SVG is allowed there because the dashboard shows a logo only as a picture, in which a script never runs.';
+
 ALTER TABLE public.conventions
   ENABLE ROW LEVEL SECURITY;
 

@@ -29,4 +29,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.approve_expense_claim(bigint) IS 'Approves an open claim, for Geld with edit access; nobody decides on their own claim, so someone else with Geld does. Security definer because nobody may update a claim directly; the checks here are the rules.';
+
 GRANT ALL ON FUNCTION public.approve_expense_claim(bigint) TO authenticated;

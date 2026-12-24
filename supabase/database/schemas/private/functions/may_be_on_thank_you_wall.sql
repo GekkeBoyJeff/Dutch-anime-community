@@ -13,3 +13,5 @@ CREATE FUNCTION private.may_be_on_thank_you_wall (
 		where income.kind = 'kofi' and kofi_name.member_id = target_member
 	);
 $function$;
+
+COMMENT ON FUNCTION private.may_be_on_thank_you_wall(bigint) IS 'Whether a member may have their name on the Thank you wall: only who gave, so who has a Ko-fi donation under a Ko-fi name linked to them, whatever the amount. Only functions of this database call it, as their owner.';

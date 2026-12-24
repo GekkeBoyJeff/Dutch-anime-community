@@ -51,6 +51,8 @@ CREATE POLICY "The site reads the programme for visitors" ON public.programme_it
    FROM public.events EVENT
   WHERE (event.id = programme_items.event_id)))));
 
+COMMENT ON TABLE public.programme_items IS 'The parts of an event''s programme. anon reads the parts for visitors without host_member_id: the site shows the time and what happens, not who runs it; a part only for the staff is read by the event team and the con''s own staff alone.';
+
 ALTER TABLE public.programme_items
   ENABLE ROW LEVEL SECURITY;
 

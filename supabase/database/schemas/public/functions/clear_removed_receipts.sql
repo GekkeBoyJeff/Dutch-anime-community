@@ -33,4 +33,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.clear_removed_receipts() IS 'For the Edge Function remove-expired-files alone (service_role), after it removed files: a paid or rejected claim, or a cost, loses its receipt path when its file no longer exists and two whole money years have passed after the money year of its receipt (receipts_kept_from()).';
+
 GRANT ALL ON FUNCTION public.clear_removed_receipts() TO service_role;

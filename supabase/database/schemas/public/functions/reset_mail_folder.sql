@@ -21,4 +21,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.reset_mail_folder(bigint,text) IS 'For mail-sync alone (service_role): a folder the mail server rebuilt starts over, and its waiting removals go, because their UIDs could now point at a different mail.';
+
 GRANT ALL ON FUNCTION public.reset_mail_folder(bigint, text) TO service_role;

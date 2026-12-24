@@ -54,4 +54,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.set_convention_practical(bigint,text,jsonb) IS 'Saves the address of a convention and the parts of its Informatie at once. Security invoker, so the policies and column grants decide as for a plain update: only Cons with edit access, and it refuses (insufficient_privilege) before anything is written when the convention does not exist or the caller may not change it.';
+
 GRANT ALL ON FUNCTION public.set_convention_practical(bigint, text, jsonb) TO authenticated;

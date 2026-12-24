@@ -85,4 +85,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.give_warn(bigint,public.warn_colour,text,text) IS 'Gives a member a warn from their dossier: the warn, a push for the member when they have an account, and a DM in Amelia''s queue, together. Security definer because the browser may not write warns, notifications or the Discord queue itself; the checks it does in their place are edit access to Leden, and never yourself.';
+
 GRANT ALL ON FUNCTION public.give_warn(bigint, public.warn_colour, text, text) TO authenticated;

@@ -42,6 +42,10 @@ CREATE POLICY "The site reads the ticket of the cons it shows" ON public.con_edi
    FROM public.events EVENT
   WHERE (event.id = con_editions.event_id))));
 
+COMMENT ON TABLE public.con_editions IS 'The settings of one con: its roster, its stand and its ticket. A row is made and removed only with its event (the trigger create_con_edition), so there is no insert or delete grant; the event team changes the settings.';
+
+COMMENT ON POLICY "The site reads the ticket of the cons it shows" ON public.con_editions IS 'The build of the site reads as anon, so anon reads the two ticket settings of a con it may see and the event_id that ties them to its event (the column grant), and nothing else of it, such as the staff entrance.';
+
 ALTER TABLE public.con_editions
   ENABLE ROW LEVEL SECURITY;
 

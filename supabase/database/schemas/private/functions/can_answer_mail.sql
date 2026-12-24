@@ -13,4 +13,6 @@ CREATE FUNCTION private.can_answer_mail()
 		);
 $function$;
 
+COMMENT ON FUNCTION private.can_answer_mail() IS 'Whether the signed-in member answers mail or forms: who may use the forms, every web developer, and whoever holds a mailbox while they may hold one. It decides who uploads the files of an answer into their own folder of mail-answer-files, and who reads the contacts of the cons through list_mail_organisations().';
+
 GRANT ALL ON FUNCTION private.can_answer_mail() TO authenticated;

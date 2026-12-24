@@ -13,3 +13,5 @@ begin
 	return old;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.remove_convention_documents() IS 'Trigger that removes the documents of every edition of a convention that is removed. Security definer because the caller may not see every edition (a draft con is hidden from Cons without edit access to Evenementen), and its documents must go as well; only who may remove the convention reaches it.';

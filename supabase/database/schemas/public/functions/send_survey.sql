@@ -78,4 +78,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.send_survey(bigint,public.survey_audience) IS 'Sends a draft to its audience, for Inhoud with edit access, after checking its pages (find_survey_problem()). Security definer because no role may write the status, who it went to or the notifications.';
+
 GRANT ALL ON FUNCTION public.send_survey(bigint, public.survey_audience) TO authenticated;

@@ -27,4 +27,6 @@ CREATE FUNCTION public.year_overview (
 	from totals;
 $function$;
 
+COMMENT ON FUNCTION public.year_overview(integer) IS 'The money of one year for Geld. Security invoker: it reads through the policies, and the costs count only for whoever may open Geld, because the event team reads the costs of events too and would otherwise see them added up as paid.';
+
 GRANT ALL ON FUNCTION public.year_overview(integer) TO authenticated;

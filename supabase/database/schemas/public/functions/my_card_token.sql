@@ -10,4 +10,6 @@ CREATE FUNCTION public.my_card_token()
 	where member.auth_user_id = (select auth.uid());
 $function$;
 
+COMMENT ON FUNCTION public.my_card_token() IS 'The signed-in member''s own card token, for the QR on their card. Security definer because card_token is in no grant; it returns only the caller''s own token.';
+
 GRANT ALL ON FUNCTION public.my_card_token() TO authenticated;

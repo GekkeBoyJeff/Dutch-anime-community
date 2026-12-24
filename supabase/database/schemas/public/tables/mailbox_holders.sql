@@ -10,6 +10,8 @@ CREATE POLICY "Web developers read who holds each mailbox" ON public.mailbox_hol
   TO authenticated
   USING (( SELECT private.is_web_developer() AS is_web_developer));
 
+COMMENT ON TABLE public.mailbox_holders IS 'Who holds which mailbox. Only the web developers read it and change it only through set_mailbox_holders(); mail-sync never reads or changes it, and a holder sees who shares their mailbox only through list_own_mailboxes().';
+
 ALTER TABLE public.mailbox_holders
   ENABLE ROW LEVEL SECURITY;
 

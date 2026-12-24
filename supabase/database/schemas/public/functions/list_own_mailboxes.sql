@@ -30,4 +30,6 @@ CREATE FUNCTION public.list_own_mailboxes()
 	order by mailbox.address;
 $function$;
 
+COMMENT ON FUNCTION public.list_own_mailboxes() IS 'The mailboxes the signed-in member holds, while their rank lets them hold one, with the names of the other holders who may still hold it, for the choice of which mailbox a new mail goes out from. It gives only what that choice needs, about the caller''s own mailboxes; only the web developers read the table of holders itself.';
+
 GRANT ALL ON FUNCTION public.list_own_mailboxes() TO authenticated;

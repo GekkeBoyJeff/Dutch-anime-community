@@ -10,3 +10,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.touch_practical_part() IS 'Trigger on the parts of a convention''s Informatie: who changed a part last and when come from the database, whatever the browser sends.';

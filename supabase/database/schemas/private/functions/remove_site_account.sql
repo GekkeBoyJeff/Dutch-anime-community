@@ -36,3 +36,5 @@ begin
 	end if;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.remove_site_account(bigint) IS 'Removes the site account of a member, with what belongs only to that account and the profile fields they wrote; the person stays a member of the Discord server, with their history. The internal roles go first, while the row is still linked, so the audit log names who did it, and a new card token makes the old QR worthless.';

@@ -38,6 +38,8 @@ CREATE POLICY "Leden removes koppelingen" ON public.member_links
   TO authenticated
   USING ((( SELECT private.access_level('members'::public.dashboard_module) AS access_level) = 'edit'::public.access));
 
+COMMENT ON TABLE public.member_links IS 'Context between two members, shown at both. Leden reads them; with edit access a member adds one, always under their own name (added_by comes from its default and is not in the insert grant), and removes one.';
+
 ALTER TABLE public.member_links
   ENABLE ROW LEVEL SECURITY;
 

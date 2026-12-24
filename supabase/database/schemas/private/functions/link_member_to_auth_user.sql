@@ -29,3 +29,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.link_member_to_auth_user() IS 'Trigger on auth.users that links a new Discord sign-in to the members row with that Discord ID, or makes one with rank member. The Discord ID is read from raw_user_meta_data, which a user can edit later, so it is trusted only here, at creation, and only when raw_app_meta_data (which only the Auth server writes) says the provider is Discord; an e-mail sign-up with a made-up provider_id is ignored.';

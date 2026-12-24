@@ -53,6 +53,12 @@ CREATE POLICY "Staff submit their own claims" ON public.expense_claims
     (((member_id = ( SELECT private.current_member_id() AS current_member_id)) AND (( SELECT private.current_rank() AS current_rank) <> 'member'::public.member_rank) AND
     (receipt_path ~~ ((( SELECT private.current_member_id() AS current_member_id))::text || '/%'::text))));
 
+COMMENT ON TABLE public.expense_claims IS 'Money a member paid for DAC and gets back. A member reads their own claims and Geld reads all; approving, rejecting and paying go only through their functions, because the status and who decided are in no insert or update grant, so a new claim is always open.';
+
+COMMENT ON COLUMN public.expense_claims.receipt_path IS 'The receipt in the private bucket receipts, at <member id>/<file name>: a receipt can show an address or a bank card. No member replaces the receipt of a claim or removes it while the claim points at it, so what was approved stays what was submitted. Only the nightly removal of expired files takes it away, from a paid or rejected claim past its keeping period, and then clears this path.';
+
+COMMENT ON POLICY "Staff submit their own claims" ON public.expense_claims IS 'Everyone from stand-staff up submits a claim, always in their own name and with a receipt path in their own folder (<member id>/...), so a claim cannot point at someone else''s file. The policy checks that path, not that the file is in the bucket receipts.';
+
 ALTER TABLE public.expense_claims
   ENABLE ROW LEVEL SECURITY;
 

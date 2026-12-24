@@ -25,6 +25,8 @@ CREATE POLICY "Leden reads bans" ON public.bans
   TO authenticated
   USING ((( SELECT private.access_level('members'::public.dashboard_module) AS access_level) <> 'none'::public.access));
 
+COMMENT ON TABLE public.bans IS 'The bans of members, read by whoever may open Leden. Only ban_member() adds one, amelia-webhook (the secret key) only fills in lifted_at when Amelia reports an unban, and remove_expired_data(), every night, deletes a lifted ban once its member''s moderation is no longer kept (moderation_is_kept()). A member reads their own standing ban through my_ban().';
+
 ALTER TABLE public.bans
   ENABLE ROW LEVEL SECURITY;
 
