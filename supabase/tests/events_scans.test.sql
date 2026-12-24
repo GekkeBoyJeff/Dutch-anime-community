@@ -1,7 +1,5 @@
 -- pgTAP tests for scanning cards: at a con (who may scan, a visitor counts once per con, the con's scans, the search
--- and who reads the scans table), taking back a visit, and at a meetup. Each group starts from the setup above it:
--- after every group but the last, the file rolls back to the savepoint shared_setup. The last group is not rolled
--- back, or finish() would find no checks at all.
+-- and who reads the scans table), taking back a visit, and at a meetup.
 
 begin;
 \ir test_people.psql

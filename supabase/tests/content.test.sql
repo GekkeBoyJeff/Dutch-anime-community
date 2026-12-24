@@ -1,7 +1,5 @@
 -- pgTAP tests for Inhoud: pages and their versions, approval, posts and paid partnerships, media, the menu bar and
--- footer per page, and addresses of more parts. Each group starts from the setup above it: after every group but the
--- last, the file rolls back to the savepoint shared_setup. The last group is not rolled back, or finish() would find no
--- checks at all.
+-- footer per page, and addresses of more parts.
 
 begin;
 \ir test_people.psql
@@ -52,7 +50,7 @@ as $$
 	select id from public.pages where path = '/pgtap-pagina';
 $$;
 
-create function pg_temp.open_version_id()
+create function pg_temp.page_open_version_id()
 returns bigint
 language sql
 security definer
@@ -154,11 +152,11 @@ select lives_ok(
 	'an editor starts a draft from the blocks of the live page, with a changed field'
 );
 select is(
-	(select status::text from public.page_versions where id = pg_temp.open_version_id()),
+	(select status::text from public.page_versions where id = pg_temp.page_open_version_id()),
 	'draft', 'a new version is a draft'
 );
 select is(
-	(select title || ' ' || path from public.page_versions where id = pg_temp.open_version_id()),
+	(select title || ' ' || path from public.page_versions where id = pg_temp.page_open_version_id()),
 	'Pgtap pagina /pgtap-pagina', 'a new version starts with the settings of the page'
 );
 select throws_ok(
@@ -166,43 +164,43 @@ select throws_ok(
 	'23505', null, 'a page has one open version'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = blocks || '[{"id": "c", "block": "ClosingCall", "props": {"title": "Kom erbij."}}]' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = blocks || '[{"id": "c", "block": "ClosingCall", "props": {"title": "Kom erbij."}}]' where id = %s $$, pg_temp.page_open_version_id()),
 	'an editor adds a block the editor knows'
 );
 select throws_ok(
-	format($$ update public.page_versions set blocks = blocks || '[{"id": "a", "block": "ClosingCall", "props": {}}]' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = blocks || '[{"id": "a", "block": "ClosingCall", "props": {}}]' where id = %s $$, pg_temp.page_open_version_id()),
 	'23514', null, 'two blocks never share an id'
 );
 select throws_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,extra}', '1') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,extra}', '1') where id = %s $$, pg_temp.page_open_version_id()),
 	'23514', null, 'a block holds only its id, its name, its props and hidden'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_build_array(blocks -> 1, blocks -> 0, blocks -> 2) where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_build_array(blocks -> 1, blocks -> 0, blocks -> 2) where id = %s $$, pg_temp.page_open_version_id()),
 	'an editor moves a block'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,hidden}', 'true') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,hidden}', 'true') where id = %s $$, pg_temp.page_open_version_id()),
 	'an editor hides a block'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,items}', '[{"id": "x", "title": "Een vraag?", "value": "Ja."}]') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,items}', '[{"id": "x", "title": "Een vraag?", "value": "Ja."}]') where id = %s $$, pg_temp.page_open_version_id()),
 	'an editor adds an item to a list'
 );
 select throws_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,link}', '{"value": "Klik", "url": "javascript:alert(1)"}') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,link}', '{"value": "Klik", "url": "javascript:alert(1)"}') where id = %s $$, pg_temp.page_open_version_id()),
 	'23514', null, 'a javascript: link in a block is refused'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_build_array(blocks -> 1, blocks -> 0) where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_build_array(blocks -> 1, blocks -> 0) where id = %s $$, pg_temp.page_open_version_id()),
 	'an editor removes a block and moves one back'
 );
 select throws_ok(
-	format($$ update public.page_versions set path = '/' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set path = '/' where id = %s $$, pg_temp.page_open_version_id()),
 	'23514', null, 'no page but Home takes the address /'
 );
 select throws_ok(
-	format($$ update public.page_versions set status = 'live' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set status = 'live' where id = %s $$, pg_temp.page_open_version_id()),
 	'42501', null, 'an editor cannot set a status'
 );
 
@@ -217,19 +215,19 @@ reset role;
 
 select pg_temp.sign_in('co_developer');
 select lives_ok(
-	format($$ update public.page_versions set blocks = blocks || '[{"id": "c", "block": "ClosingCall", "props": {}}]' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = blocks || '[{"id": "c", "block": "ClosingCall", "props": {}}]' where id = %s $$, pg_temp.page_open_version_id()),
 	'the web developer adds a block'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = blocks - 2 where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = blocks - 2 where id = %s $$, pg_temp.page_open_version_id()),
 	'the web developer removes a block'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,variant}', '"rules"') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,variant}', '"rules"') where id = %s $$, pg_temp.page_open_version_id()),
 	'the web developer changes any prop of a block'
 );
 select throws_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,photo}', '{"src": "javascript:alert(1)"}') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,photo}', '{"src": "javascript:alert(1)"}') where id = %s $$, pg_temp.page_open_version_id()),
 	'23514', null, 'the web developer cannot put a javascript: link in a block either'
 );
 
@@ -239,49 +237,49 @@ select throws_ok(
 
 select pg_temp.sign_in('co_editor');
 select throws_ok(
-	format($$ select public.approve_page_version(%s) $$, pg_temp.open_version_id()),
+	format($$ select public.approve_page_version(%s) $$, pg_temp.page_open_version_id()),
 	'42501', null, 'an editor approves nothing'
 );
 
 select pg_temp.sign_in('co_head_yakuza');
 select throws_ok(
-	format($$ select public.approve_page_version(%s) $$, pg_temp.open_version_id()),
+	format($$ select public.approve_page_version(%s) $$, pg_temp.page_open_version_id()),
 	'42501', null, 'the hoofd yakuza approves no page: only the web developer does'
 );
 
 select pg_temp.sign_in('co_yakuza');
 select throws_ok(
-	format($$ select public.send_page_for_approval(%s) $$, pg_temp.open_version_id()),
+	format($$ select public.send_page_for_approval(%s) $$, pg_temp.page_open_version_id()),
 	'42501', null, 'a yakuza (Inhoud read) sends nothing for approval'
 );
 
 select pg_temp.sign_in('co_editor');
 select lives_ok(
-	format($$ select public.send_page_for_approval(%s, 'Nieuwe kop.') $$, pg_temp.open_version_id()),
+	format($$ select public.send_page_for_approval(%s, 'Nieuwe kop.') $$, pg_temp.page_open_version_id()),
 	'an editor sends the draft for approval'
 );
 select is(
-	(select status::text from public.page_versions where id = pg_temp.open_version_id()),
+	(select status::text from public.page_versions where id = pg_temp.page_open_version_id()),
 	'waiting', 'the version waits'
 );
 select is(pg_temp.notification_count('co_developer', 'Pgtap pagina wacht op je'), 1, 'the web developer gets a notification');
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{1,props,intro}', '"Nog even bijgewerkt."') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{1,props,intro}', '"Nog even bijgewerkt."') where id = %s $$, pg_temp.page_open_version_id()),
 	'the editor keeps editing while it waits'
 );
 select is(
-	(select status::text from public.page_versions where id = pg_temp.open_version_id()),
+	(select status::text from public.page_versions where id = pg_temp.page_open_version_id()),
 	'waiting', 'and it still waits'
 );
 select is(pg_temp.live_title(), 'Oud', 'while it waits the page stays as it was');
 
 select pg_temp.sign_in('co_developer');
 select throws_ok(
-	format($$ select public.return_page_version(%s, '  ') $$, pg_temp.open_version_id()),
+	format($$ select public.return_page_version(%s, '  ') $$, pg_temp.page_open_version_id()),
 	'23514', null, 'sending back needs a word'
 );
 select lives_ok(
-	format($$ select public.return_page_version(%s, 'Korter graag.') $$, pg_temp.open_version_id()),
+	format($$ select public.return_page_version(%s, 'Korter graag.') $$, pg_temp.page_open_version_id()),
 	'the web developer sends it back with a word'
 );
 select is(pg_temp.notification_count('co_editor', 'Pgtap pagina is teruggestuurd'), 1, 'the editor hears it was sent back');
@@ -289,23 +287,23 @@ select is(pg_temp.live_title(), 'Oud', 'sent back, the page stays as it was');
 
 select pg_temp.sign_in('co_editor');
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,title}', '"Korter"') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,title}', '"Korter"') where id = %s $$, pg_temp.page_open_version_id()),
 	'the editor changes a version that was sent back'
 );
 select lives_ok(
-	format($$ select public.send_page_for_approval(%s) $$, pg_temp.open_version_id()),
+	format($$ select public.send_page_for_approval(%s) $$, pg_temp.page_open_version_id()),
 	'and sends it again'
 );
 
 select pg_temp.sign_in('co_developer');
 select throws_ok(
-	format($$ select public.approve_page_version(%s, now() - interval '1 hour') $$, pg_temp.open_version_id()),
+	format($$ select public.approve_page_version(%s, now() - interval '1 hour') $$, pg_temp.page_open_version_id()),
 	'PT409', null, 'approving refuses a version that changed after the web developer looked at it'
 );
 select lives_ok(
 	format(
 		$$ select public.approve_page_version(%s, (select edited_at from public.page_versions where id = %s)) $$,
-		pg_temp.open_version_id(), pg_temp.open_version_id()
+		pg_temp.page_open_version_id(), pg_temp.page_open_version_id()
 	),
 	'the web developer approves it as they saw it'
 );
@@ -454,7 +452,7 @@ update public.pages set live_version_id = (
 insert into public.pages (path, title) values ('/pgtap-eigen', 'Pgtap eigen'), ('/pgtap-weg', 'Pgtap weg');
 
 -- The open version of the page under test. Security definer, so it finds the row whoever is signed in.
-create function pg_temp.open_version_id()
+create function pg_temp.own_menu_page_open_version_id()
 returns bigint
 language sql
 security definer
@@ -486,19 +484,19 @@ select lives_ok(
 -- ---------------------------------------------------------------------------------------------------
 
 select throws_ok(
-	format($$ update public.page_versions set navigation = '[]' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set navigation = '[]' where id = %s $$, pg_temp.own_menu_page_open_version_id()),
 	'23514', null, 'a menu bar is the props of Navigation, an object'
 );
 select throws_ok(
-	format($$ update public.page_versions set navigation = '{"items": [{"value": "X", "url": "javascript:alert(1)"}]}' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set navigation = '{"items": [{"value": "X", "url": "javascript:alert(1)"}]}' where id = %s $$, pg_temp.own_menu_page_open_version_id()),
 	'23514', null, 'a link in the menu bar is never javascript:'
 );
 select throws_ok(
-	format($$ update public.page_versions set footer = '{"about": {"dangerouslySetInnerHTML": {"__html": "<b>x</b>"}}}' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set footer = '{"about": {"dangerouslySetInnerHTML": {"__html": "<b>x</b>"}}}' where id = %s $$, pg_temp.own_menu_page_open_version_id()),
 	'23514', null, 'the footer holds no raw HTML'
 );
 select throws_ok(
-	format($$ update public.page_versions set active_menu_url = 'agenda' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set active_menu_url = 'agenda' where id = %s $$, pg_temp.own_menu_page_open_version_id()),
 	'23514', null, 'the current item is an address on the site'
 );
 
@@ -509,7 +507,7 @@ select throws_ok(
 select lives_ok(
 	format(
 		$$ update public.page_versions set navigation = '{"brand": {"title": "Eigen", "src": "/media/dac-logo.svg"}, "items": [{"value": "Agenda", "url": "/agenda"}]}', active_menu_url = '/agenda' where id = %s $$,
-		pg_temp.open_version_id()
+		pg_temp.own_menu_page_open_version_id()
 	),
 	'an editor gives the page its own menu bar and chooses its current item'
 );
@@ -518,7 +516,7 @@ select is(
 	null, 'until it is approved the page has no current item'
 );
 select lives_ok(
-	format($$ select public.send_page_for_approval(%s) $$, pg_temp.open_version_id()),
+	format($$ select public.send_page_for_approval(%s) $$, pg_temp.own_menu_page_open_version_id()),
 	'the editor sends it'
 );
 
@@ -582,7 +580,7 @@ rollback to savepoint shared_setup;
 -- ===================================================================================================
 
 -- The open version of the page under test. Security definer, so it finds the row whoever is signed in.
-create function pg_temp.open_version_id()
+create function pg_temp.nested_page_open_version_id()
 returns bigint
 language sql
 security definer
@@ -647,21 +645,21 @@ select lives_ok(
 	'an editor starts a version of the page'
 );
 select throws_ok(
-	format($$ update public.page_versions set path = '/nieuws/geschiedenis' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set path = '/nieuws/geschiedenis' where id = %s $$, pg_temp.nested_page_open_version_id()),
 	'23514', null, 'a version cannot move the page under /nieuws'
 );
 select lives_ok(
-	format($$ update public.page_versions set path = '/pgtap-over/het-begin' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set path = '/pgtap-over/het-begin' where id = %s $$, pg_temp.nested_page_open_version_id()),
 	'a version moves the page to another address of two parts'
 );
 select lives_ok(
-	format($$ select public.send_page_for_approval(%s) $$, pg_temp.open_version_id()),
+	format($$ select public.send_page_for_approval(%s) $$, pg_temp.nested_page_open_version_id()),
 	'the editor sends it'
 );
 
 select pg_temp.sign_in('co_developer');
 select lives_ok(
-	format($$ select public.approve_page_version(%s) $$, pg_temp.open_version_id()),
+	format($$ select public.approve_page_version(%s) $$, pg_temp.nested_page_open_version_id()),
 	'the web developer approves it'
 );
 select is(

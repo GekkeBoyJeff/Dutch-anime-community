@@ -1,8 +1,5 @@
--- pgTAP tests for the page editor over the whole screen (migration arrange_blocks_and_page_settings): a version carries
--- the page's settings, which go live with it (a changed address is kept as an old one); Home stays at / and on the
--- site; the blocks of an earlier live version can be put back, even with props outside the fields; the site reads the
--- settings of a live page. The rules for the blocks themselves are in content.test.sql. Everything runs in one
--- transaction that is rolled back at the end.
+-- pgTAP tests for the settings of a page in its versions: they go live with the version, Home stays at /, the blocks of
+-- an earlier version can be put back, and the site reads the settings of a live page.
 
 begin;
 \ir test_people.psql
@@ -127,6 +124,8 @@ select is((pg_temp.page_row()).old_paths, array['/pgtap-schikken'], 'the old add
 -- ---------------------------------------------------------------------------------------------------
 -- Putting the blocks of an earlier version back
 -- ---------------------------------------------------------------------------------------------------
+
+-- The rules for the blocks themselves are in content.test.sql.
 
 -- The web developer puts a version live in which the header has a prop the editor cannot change.
 select pg_temp.sign_in('ab_developer');

@@ -1,8 +1,6 @@
--- pgTAP tests for what the site's build reads as anon (migration site_reads_events_and_team): published events and
--- their programme, never a concept, who made it, an address or a programme's host; the host of a published event
--- through event_hosts(); the team through team_members(), with only who belongs in it; and the two checks it uses:
--- who is in the team (private.is_in_team()) and the roles that build the site that a member holds
--- (private.site_roles()). Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for what the site's build reads as anon: published events and their programme, never a concept, who made
+-- it, an address or a host; the hosts through event_hosts() and the team through team_members(); and the two checks
+-- these use, private.is_in_team() and private.site_roles().
 
 begin;
 

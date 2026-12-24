@@ -1,5 +1,5 @@
--- Tests for 20261226020000_give_every_con_its_days.sql: IsekaiCon gets its one day from noon to eight, the winter
--- Heroes Dutch Comic Con its two days from ten to six, and IsekaiCon's blocks run from its opening to its closing.
+-- pgTAP tests for the days of two cons that come with the database, not made here: IsekaiCon has one day from noon to
+-- eight with blocks that fill it, and the winter Heroes Dutch Comic Con two days from ten to six.
 
 begin;
 

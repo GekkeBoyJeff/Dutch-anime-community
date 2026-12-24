@@ -1,10 +1,5 @@
--- pgTAP tests for the formatting and files of an answer (migration add_answer_files): that a member who answers uploads
--- into their own folder of mail-answer-files and nobody else's, and a member without Berichten uploads nothing; that
--- reply_to_message() stores the HTML and a row per file, with the size and type the bucket measured, and refuses a file
--- someone else uploaded, a file that is not there, too many files, too many megabytes and too much HTML, storing no
--- answer then; that a file is read by whoever may read its answer; that mail-sync turns a file into its part in Sent; and
--- that list_expired_files() names an old upload no answer took. Everything runs in one transaction that is rolled back at
--- the end; it makes its own people, mailboxes, mail, form and files.
+-- pgTAP tests for the formatting and files of an answer: who uploads them and where, what reply_to_message() stores and
+-- refuses, who reads a file, how mail-sync sends it, and that list_expired_files() names an upload no answer took.
 
 begin;
 \ir test_people.psql

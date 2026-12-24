@@ -1,8 +1,5 @@
--- pgTAP tests for delivery reports (migration report_mail_delivery): that report_mail_delivery marks the answer a report
--- is about, delayed or failed with the server's reason, and tells whoever reads the mailbox once; that a failure is
--- final; that a report about no answer of the mailbox changes nothing; that a new mail still tells the same people as
--- before; that whoever reads an answer sees how its delivery went; and that only mail-sync reports.
--- Everything runs in one transaction that is rolled back at the end; it makes its own people, mailboxes and mail.
+-- pgTAP tests for delivery reports: report_mail_delivery() marks an answer delayed or failed and tells whoever reads
+-- the mailbox once, a failure is final, whoever reads an answer sees how it went, and only mail-sync reports.
 
 begin;
 \ir test_people.psql

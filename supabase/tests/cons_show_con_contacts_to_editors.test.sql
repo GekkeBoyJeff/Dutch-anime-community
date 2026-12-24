@@ -1,7 +1,5 @@
--- pgTAP tests for the migration show_con_contacts_to_editors: Cons with edit access reads the people at a con with how
--- to reach them, Cons with read access reads none of them but still the members of DAC with what they do for the con,
--- without Cons nobody reads either, and a member of DAC holds no note. Everything runs in one transaction that is
--- rolled back at the end.
+-- pgTAP tests for who reads the people at a con: Cons with edit access with how to reach them, Cons with read access
+-- only the members of DAC, and nobody without Cons.
 
 begin;
 \ir test_people.psql

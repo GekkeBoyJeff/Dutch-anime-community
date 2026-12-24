@@ -1,8 +1,6 @@
--- pgTAP tests for Web Push (migration send_push): the secret key (role service_role) reads what the Edge
--- Function send-push needs and removes gone installs, nothing more; a new notification asks send-push to
--- push it only when Vault holds the project address and the secret key; and a member subscribes only for
--- himself. Everything runs in one transaction that is rolled back at the end, so the queued requests are
--- never sent.
+-- pgTAP tests for Web Push: the secret key reads what send-push needs and removes gone installs, a new notification
+-- asks send-push to push it only when Vault holds the project address and the secret key, and a member subscribes only
+-- for themselves.
 
 begin;
 
@@ -70,6 +68,7 @@ select is(
 
 select has_trigger('public', 'notifications', 'send_push_for_notification', 'notifications has the push trigger');
 
+-- The test rolls back, so the requests it queues are never sent.
 create temporary table queued_before as select coalesce(max(id), 0) as id from net.http_request_queue;
 
 insert into public.notifications (member_id, kind, title)

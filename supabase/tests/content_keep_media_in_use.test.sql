@@ -1,10 +1,5 @@
--- pgTAP tests for keeping a photo in use (migration keep_media_in_use): media_uses() lists the pages and posts that show
--- a photo, not a page whose replaced version showed it, and only to whoever may open "Inhoud"; an editor never removes a
--- photo on a page's live version or in its open one (a list of a block, the menu bar, the footer, the share picture; a
--- draft, one sent back, one waiting for approval), nor one in a post (on top, among its photos), and
--- a refused removal leaves the row; but removes one only a replaced version showed, or one nothing shows; the bucket
--- keeps the file and the widths of a photo in use, and lets an editor remove those of a photo nothing shows; and who may
--- call the functions. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests that a photo in use stays: media_uses() lists the pages and posts that show it, an editor removes only a
+-- photo that nothing or only a replaced version shows, and the bucket keeps the files of a photo in use.
 
 begin;
 \ir test_people.psql

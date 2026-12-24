@@ -1,10 +1,6 @@
--- pgTAP tests for several holders per mailbox (migration give_mailboxes_several_holders): that every holder reads and
--- answers the mailbox's mail and hears about new mail, and a member with Berichten who holds no mailbox does not; that a
--- mailbox without a holder, or whose holders lost their access or deleted their account, tells the web developers; that only a web developer
--- sets the holders, only through set_mailbox_holders() and only to members who may hold a mailbox; that the site's forms
--- stay with the Oyabun; and that who may hold a mailbox follows the rank, yakuza and higher (migration
--- let_yakuza_hold_mailboxes). Everything runs in one transaction that is rolled back at the end; it makes its own
--- people, mailboxes and mail.
+-- pgTAP tests for several holders per mailbox: every holder reads and answers its mail and hears about new mail, a
+-- mailbox with no holder left who may use it tells the web developers, only a web developer sets the holders, and who
+-- may hold one follows the rank, yakuza and higher.
 
 begin;
 \ir test_people.psql

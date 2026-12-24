@@ -1,6 +1,5 @@
--- pgTAP tests for the limit on the forms of the site (migration rate_limit_form_messages): per hour at most 3 forms from
--- one e-mail address, 10 from one IP and 50 in total, each refused with PT429; older forms do not count; the IP is kept
--- only as a keyed hash, out of reach of the API. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the limit on the forms of the site: per hour at most 3 from one e-mail address, 10 from one IP and 50
+-- in total, each refused with PT429, and the IP kept only as a keyed hash, out of reach of the API.
 
 begin;
 

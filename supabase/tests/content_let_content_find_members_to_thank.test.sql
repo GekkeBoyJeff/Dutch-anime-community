@@ -1,7 +1,5 @@
--- pgTAP tests for finding a member to thank (migration let_content_find_members_to_thank): someone who may edit Inhoud
--- finds members of the server by name or Discord username, with or without an account, never someone who left the
--- server or deleted their account, and nobody from fewer than two letters; a member without that access finds nobody,
--- and anon may not call it. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for finding a member to thank: whoever may edit Inhoud finds members of the server by name or Discord
+-- username from two letters on, never someone who left or deleted their account, and nobody else may search.
 
 begin;
 \ir test_people.psql
