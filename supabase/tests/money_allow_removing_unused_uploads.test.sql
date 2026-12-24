@@ -5,7 +5,7 @@
 begin;
 \ir test_people.psql
 
-select plan(5);
+select plan(6);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, files, a claim and a cost, created as the database owner so RLS does not get in the way here
@@ -13,6 +13,7 @@ select plan(5);
 
 select pg_temp.make_member('aru_staff', 'stand_staff');
 select pg_temp.make_member('aru_staff2', 'stand_staff');
+select pg_temp.make_member('aru_treasurer', internal_role => 'treasurer');
 
 insert into storage.objects (bucket_id, name)
 select 'receipts', pg_temp.member_id(file.handle) || '/' || file.name
@@ -72,6 +73,15 @@ select is(
 	pg_temp.remove('receipts', array[pg_temp.member_id('aru_staff2') || '/other.jpg']),
 	0,
 	'nor someone else''s receipt'
+);
+
+-- The treasurer reads every receipt, so only the part of the rule that says "from your own folder" keeps them from
+-- removing another member's.
+select pg_temp.sign_in('aru_treasurer');
+select is(
+	pg_temp.remove('receipts', array[pg_temp.member_id('aru_staff2') || '/other.jpg']),
+	0,
+	'nor does the treasurer, who reads every receipt, remove someone else''s'
 );
 
 
