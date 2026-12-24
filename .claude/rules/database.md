@@ -69,6 +69,9 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
   (`make_member('handle', 'yakuza')`, `make_member('handle', internal_role => 'editor')`). Then
   `pg_temp.sign_in('handle')`, `sign_out()`, `as_anon()` and `as_service()` choose who runs what follows, and
   `pg_temp.member_id('handle')` finds a member whoever is signed in.
+- A file with several groups of checks builds what they share once, takes `savepoint shared_setup;` and rolls back to
+  it after every group but the last, so no group sees another's rows. When one fails, read the list of failed tests:
+  pgTAP's own closing line counts only the last group.
 
 ## Trying things with data
 

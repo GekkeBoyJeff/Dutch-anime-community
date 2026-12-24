@@ -1,15 +1,15 @@
--- pgTAP tests for the module Cons (migrations add_cons_module and create_cons): who has Cons, who reads and changes the
--- conventions, their contacts, what was agreed, Informatie and the documents with their files, who links an edition to
--- its convention, what removing a convention takes with it and what stays, and who may call the helpers. Everything
--- runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the module Cons: who has it, the conventions with their contacts, what was agreed, Informatie,
+-- documents and files, the logo of a convention, and whether DAC has a stand or runs events there. Each group starts
+-- from the setup above it: after every group but the last, the file rolls back to the savepoint shared_setup. The last
+-- group is not rolled back, or finish() would find no checks at all.
 
 begin;
 \ir test_people.psql
 
-select plan(60);
+select plan(88);
 
 -- ---------------------------------------------------------------------------------------------------
--- Test people, cons and conventions, created as the database owner so RLS does not get in the way here
+-- Test people and helpers, made as the database owner
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.make_member('cs_manager', 'event_manager');
@@ -24,7 +24,34 @@ select pg_temp.make_member('cs_reader', internal_role => 'treasurer');
 -- here, to try what read access allows.
 update public.module_access set access = 'read' where internal_role = 'treasurer' and module = 'cons';
 
--- Four cons: two editions of convention A, one of convention B, and one without a convention.
+-- Supabase refuses deletes from storage tables unless this setting allows them for the test; RLS still decides which
+-- rows someone may remove.
+select set_config('storage.allow_delete_query', 'true', true);
+
+-- Runs an update or delete as whoever is signed in, and says how many rows it changed: RLS hides a row instead of
+-- refusing it.
+create function pg_temp.rows_changed(statement text)
+returns integer
+language plpgsql
+as $$
+declare
+	changed integer;
+begin
+	execute statement;
+	get diagnostics changed = row_count;
+	return changed;
+end;
+$$;
+
+savepoint shared_setup;
+
+-- ===================================================================================================
+-- Cons: who has Cons, who reads and changes the conventions, their contacts, what was agreed, Informatie and the
+-- documents with their files, who links an edition to its convention, what removing a convention takes with it and what
+-- stays, and who may call the helpers. Four cons: two editions of convention A, one of convention B, and one without a
+-- convention.
+-- ===================================================================================================
+
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 select seeded.slug, 'con', 'published', seeded.name, now() + seeded.offset_days * interval '1 day',
 	now() + seeded.offset_days * interval '1 day' + interval '8 hours', 'Jaarbeurs Utrecht'
@@ -90,26 +117,6 @@ values
 insert into storage.objects (bucket_id, name)
 select 'convention-documents', storage_path from public.convention_documents;
 
--- Supabase refuses deletes from storage tables unless this setting allows them for the test; RLS still decides which
--- rows someone may remove.
-select set_config('storage.allow_delete_query', 'true', true);
-
--- Runs an update or delete as whoever is signed in, and says how many rows it changed: RLS hides a row instead of
--- refusing it.
-create function pg_temp.rows_changed(statement text)
-returns integer
-language plpgsql
-as $$
-declare
-	changed integer;
-begin
-	execute statement;
-	get diagnostics changed = row_count;
-	return changed;
-end;
-$$;
-
-
 -- ---------------------------------------------------------------------------------------------------
 -- Who has Cons
 -- ---------------------------------------------------------------------------------------------------
@@ -128,7 +135,6 @@ select results_eq(
 	$$,
 	'the event manager, the head yakuza, the oyabun and the editor role have Cons; the rest has none'
 );
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- Conventions
@@ -195,7 +201,6 @@ select is(
 	'nor changes one'
 );
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- Linking an edition to its convention
 -- ---------------------------------------------------------------------------------------------------
@@ -221,7 +226,6 @@ select is(
 	1,
 	'the event team links a con to its convention'
 );
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- Contacts
@@ -284,7 +288,6 @@ select is(
 	'Cons removes a contact'
 );
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- What was agreed
 -- ---------------------------------------------------------------------------------------------------
@@ -323,7 +326,6 @@ select throws_ok(
 
 select pg_temp.sign_in('cs_staff_a');
 select is((select count(*)::int from public.convention_agreements), 0, 'the staff reads nothing of what was agreed');
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- Informatie
@@ -384,7 +386,6 @@ select is(
 	1,
 	'and removes one'
 );
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- Documents
@@ -450,7 +451,6 @@ select is(
 	'nor removes one'
 );
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- The files of the documents
 -- ---------------------------------------------------------------------------------------------------
@@ -504,7 +504,6 @@ select is(
 	'Cons removes a file'
 );
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- Removing a convention
 -- ---------------------------------------------------------------------------------------------------
@@ -544,7 +543,6 @@ select results_eq(
 	'its contacts, what was agreed and Informatie go with it'
 );
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- Who may call the helpers
 -- ---------------------------------------------------------------------------------------------------
@@ -557,6 +555,206 @@ select results_eq(
 	$$,
 	$$ values ('anon', false), ('authenticated', true), ('service_role', false) $$,
 	'only a signed-in member calls the helper the policies ask'
+);
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- The logo of a convention: a new convention has none, Cons makes one with a logo and fills it in later, read access
+-- does not, an empty path is refused, the bucket is public and takes only pictures, and only Cons with edit access
+-- uploads, lists and removes the files.
+-- ===================================================================================================
+
+insert into public.conventions (name, short_name, has_stand, has_events, place)
+values ('Con logo pgtap', 'CL', true, false, 'Breda');
+
+-- ---------------------------------------------------------------------------------------------------
+-- The column
+-- ---------------------------------------------------------------------------------------------------
+
+select is(
+	(select logo_path from public.conventions where name = 'Con logo pgtap'),
+	null,
+	'A new convention has no logo'
+);
+
+select throws_ok(
+	$$ update public.conventions set logo_path = '' where name = 'Con logo pgtap' $$,
+	'23514',
+	null,
+	'An empty path is refused'
+);
+
+select pg_temp.sign_in('cs_manager');
+
+select is(
+	pg_temp.rows_changed($$ update public.conventions set logo_path = 'logo.webp' where name = 'Con logo pgtap' $$),
+	1,
+	'Cons fills in the logo'
+);
+
+select lives_ok(
+	$$ insert into public.conventions (name, short_name, has_stand, has_events, place, logo_path) values ('Con logo new pgtap', 'CN', true, false, 'Breda', 'new.webp') $$,
+	'Cons makes a convention with a logo'
+);
+
+select pg_temp.sign_in('cs_reader');
+
+select is(
+	(select logo_path from public.conventions where name = 'Con logo pgtap'),
+	'logo.webp',
+	'Read access to Cons shows the logo'
+);
+
+select is(
+	pg_temp.rows_changed($$ update public.conventions set logo_path = null where name = 'Con logo pgtap' $$),
+	0,
+	'Read access to Cons does not change the logo'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The files
+-- ---------------------------------------------------------------------------------------------------
+
+reset role;
+
+select is(
+	(select public from storage.buckets where id = 'convention-logos'),
+	true,
+	'The bucket is public'
+);
+
+select is(
+	(select allowed_mime_types from storage.buckets where id = 'convention-logos'),
+	array['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'],
+	'The bucket takes only pictures'
+);
+
+select pg_temp.sign_in('cs_manager');
+
+select lives_ok(
+	$$ insert into storage.objects (bucket_id, name, owner_id) values ('convention-logos', 'pgtap-logo.webp', auth.uid()::text) $$,
+	'Cons uploads a logo'
+);
+
+select is(
+	(select count(*)::integer from storage.objects where bucket_id = 'convention-logos' and name = 'pgtap-logo.webp'),
+	1,
+	'Cons reads the file back'
+);
+
+select pg_temp.sign_in('cs_reader');
+
+select is(
+	(select count(*)::integer from storage.objects where bucket_id = 'convention-logos'),
+	0,
+	'Read access to Cons does not list the files'
+);
+
+select throws_ok(
+	$$ insert into storage.objects (bucket_id, name, owner_id) values ('convention-logos', 'pgtap-other.webp', auth.uid()::text) $$,
+	'42501',
+	null,
+	'Read access to Cons does not upload a logo'
+);
+
+select pg_temp.sign_in('cs_member');
+
+select is(
+	pg_temp.rows_changed($$ delete from storage.objects where bucket_id = 'convention-logos' $$),
+	0,
+	'A member without Cons removes nothing'
+);
+
+select pg_temp.sign_in('cs_manager');
+
+select is(
+	pg_temp.rows_changed($$ delete from storage.objects where bucket_id = 'convention-logos' and name = 'pgtap-logo.webp' $$),
+	1,
+	'Cons removes a logo'
+);
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- What DAC does at a convention: the kind and its type are gone; a convention has a stand, events or both and never
+-- neither, also when both are left out; Cons ticks and changes them, and a member without Cons does not. How the
+-- conventions already there were carried over is not tested here: a test starts after every migration, without the rows
+-- that were there before it.
+-- ===================================================================================================
+
+-- ---------------------------------------------------------------------------------------------------
+-- The columns
+-- ---------------------------------------------------------------------------------------------------
+
+select hasnt_column('public', 'conventions', 'kind', 'a convention has no kind any more');
+select hasnt_type('public', 'convention_kind', 'the type of the kind is gone');
+select col_not_null('public', 'conventions', 'has_stand', 'whether DAC has a stand is always known');
+select col_not_null('public', 'conventions', 'has_events', 'whether DAC runs events is always known');
+
+-- ---------------------------------------------------------------------------------------------------
+-- A stand, events or both, never neither
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('cs_manager');
+
+select lives_ok(
+	$$ insert into public.conventions (name, short_name, has_stand, place) values ('Heroes Made in Asia pgtap', 'HM', true, 'Gorinchem') $$,
+	'Cons makes a convention with a stand alone'
+);
+select lives_ok(
+	$$ insert into public.conventions (name, short_name, has_events, place) values ('Castlefest pgtap', 'CF', true, 'Lisse') $$,
+	'Cons makes a convention with events alone'
+);
+select lives_ok(
+	$$ insert into public.conventions (name, short_name, has_stand, has_events, place) values ('Dutch Comic Con pgtap', 'DCC', true, true, 'Jaarbeurs Utrecht') $$,
+	'Cons makes a convention with a stand and events'
+);
+select results_eq(
+	$$ select name, has_stand, has_events from public.conventions where name like '%pgtap' order by name $$,
+	$$ values ('Castlefest pgtap', false, true), ('Dutch Comic Con pgtap', true, true), ('Heroes Made in Asia pgtap', true, false) $$,
+	'what is left out is off'
+);
+select throws_ok(
+	$$ insert into public.conventions (name, short_name, has_stand, has_events, place) values ('Elfia pgtap', 'EL', false, false, 'Haarzuilens') $$,
+	'23514',
+	null,
+	'a convention where DAC does neither is refused'
+);
+select throws_ok(
+	$$ insert into public.conventions (name, short_name, place) values ('Elfia pgtap', 'EL', 'Haarzuilens') $$,
+	'23514',
+	null,
+	'so is one that leaves both out'
+);
+select is(
+	pg_temp.rows_changed('update public.conventions set has_stand = false where name = ''Dutch Comic Con pgtap'''),
+	1,
+	'Cons changes what DAC does at a convention'
+);
+select throws_ok(
+	$$ update public.conventions set has_events = false where name = 'Dutch Comic Con pgtap' $$,
+	'23514',
+	null,
+	'but never to neither'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- Only Cons
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('cs_member');
+
+select throws_ok(
+	$$ insert into public.conventions (name, short_name, has_stand, place) values ('Elfia pgtap', 'EL', true, 'Haarzuilens') $$,
+	'42501',
+	null,
+	'a member without Cons makes no convention'
+);
+select is(
+	pg_temp.rows_changed('update public.conventions set has_stand = true'),
+	0,
+	'nor changes what DAC does at one'
 );
 
 select * from finish();

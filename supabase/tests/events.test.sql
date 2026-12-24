@@ -1,16 +1,15 @@
--- pgTAP tests for Evenementen (migration create_events): who reads and writes events, programmes and addresses;
--- signing up with a limit and the waiting list in order; a cancelled spot offered to the first who waits (24 hours to
--- take it, migration offer_free_spots_for_24_hours); deleting
--- with notifications; the names on an event; the reminder; a deleted account; and the photo bucket. Everything runs
--- in one transaction that is rolled back at the end.
+-- pgTAP tests for Evenementen: who reads and writes events, programmes and addresses, signing up and the waiting list,
+-- what happens when an event is full, and the amount of a contribution. Each group starts from the setup above it:
+-- after every group but the last, the file rolls back to the savepoint shared_setup. The last group is not rolled back,
+-- or finish() would find no checks at all.
 
 begin;
 \ir test_people.psql
 
-select plan(58);
+select plan(73);
 
 -- ---------------------------------------------------------------------------------------------------
--- Test people and events, created as the database owner so RLS does not get in the way here.
+-- Test people and helpers, made as the database owner
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.make_member('ev_member_1');
@@ -20,6 +19,22 @@ select pg_temp.make_member('ev_member_4');
 select pg_temp.make_member('ev_stand_staff', 'stand_staff');
 select pg_temp.make_member('ev_event_manager', 'event_manager');
 select pg_temp.make_member('ev_yakuza', 'yakuza');
+
+-- The id of a test event.
+create function pg_temp.event_id(event_slug text)
+returns bigint
+language sql
+as $$
+	select id from public.events where slug = event_slug;
+$$;
+
+savepoint shared_setup;
+
+-- ===================================================================================================
+-- Events and signing up: who reads and writes events, programmes and addresses; signing up with a limit and the waiting
+-- list in order; a cancelled spot offered to the first who waits (24 hours to take it); deleting with notifications;
+-- the names on an event; the reminder; a deleted account; and the photo bucket.
+-- ===================================================================================================
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place, signup_limit)
 values
@@ -33,14 +48,6 @@ select id, 'Spellencafé De Dobbelsteen, Prinsestraat 12, Den Haag' from public.
 
 -- Publishing the events above told every member; start the counts below from zero.
 delete from public.notifications;
-
--- The id of a test event.
-create function pg_temp.event_id(event_slug text)
-returns bigint
-language sql
-as $$
-	select id from public.events where slug = event_slug;
-$$;
 
 -- The signup status of a test person for a test event, read as the owner.
 create function pg_temp.status_of(handle text, event_slug text)
@@ -63,7 +70,6 @@ as $$
 	join public.members as member on member.id = notification.member_id
 	where member.discord_handle = handle and notification.kind::text = notification_kind;
 $$;
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- RLS, grants and who sees what
@@ -121,7 +127,6 @@ select ok(
 	'anon cannot sign up, and the helpers are not callable from the browser'
 );
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- No writes without edit access
 -- ---------------------------------------------------------------------------------------------------
@@ -154,7 +159,6 @@ select pg_temp.sign_in('ev_stand_staff');
 update public.events set name = 'Gehackt' where slug = 'pgtap-meetup';
 select pg_temp.sign_out();
 select is((select name from public.events where slug = 'pgtap-meetup'), 'Spelletjesmiddag', 'a member and stand-staff change nothing');
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- The event team plans
@@ -191,7 +195,6 @@ select ok(
 	'each with their Discord name and rank'
 );
 select pg_temp.sign_out();
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- Signing up: the limit and the waiting list in order
@@ -232,7 +235,6 @@ select ok(
 	'sign_up locks the event before it counts the spots, so two people cannot take the last spot together'
 );
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- The address
 -- ---------------------------------------------------------------------------------------------------
@@ -253,7 +255,6 @@ select is(
 );
 select pg_temp.sign_out();
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- Cancelling moves the waiting list
 -- ---------------------------------------------------------------------------------------------------
@@ -271,7 +272,6 @@ select is(public.cancel_signup(pg_temp.event_id('pgtap-meetup')), null, 'leaving
 select pg_temp.sign_in('ev_member_1');
 select is(public.sign_up(pg_temp.event_id('pgtap-meetup'))::text, 'waitlist', 'who cancelled and signs up again joins the back of the list');
 select pg_temp.sign_out();
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- A new limit, a change, publishing, the reminder, a deleted account
@@ -313,7 +313,6 @@ select pg_temp.sign_out();
 update public.members set auth_user_id = null where discord_handle = 'ev_member_2';
 select is(pg_temp.status_of('ev_member_4', 'pgtap-meetup'), 'offered', 'a deleted account passes its spot to the waiting list');
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- Deleting
 -- ---------------------------------------------------------------------------------------------------
@@ -337,6 +336,149 @@ select is(
 	'Het café is dicht.',
 	'the message of the event team comes with it'
 );
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- "Als het vol is": an event has a waiting list unless the event team turns it off; only the event team changes that;
+-- sign_up() puts a new signup on the waiting list of a full event that has one, and turns it away from a full event
+-- that has none.
+-- ===================================================================================================
+
+insert into public.events (slug, kind, status, name, starts_at, place, signup_limit)
+values
+	('pgtap-full-waitlist', 'meetup', 'published', 'Samen naar de bios', now() + interval '10 days', 'Leiden', 1),
+	('pgtap-full-closed', 'meetup', 'published', 'Spelletjesmiddag', now() + interval '10 days', 'Den Haag', 1);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The column: a waiting list unless the event team turns it off
+-- ---------------------------------------------------------------------------------------------------
+
+select is(
+	(select has_waitlist from public.events where slug = 'pgtap-full-waitlist'),
+	true,
+	'an event has a waiting list unless it is turned off'
+);
+
+select pg_temp.sign_in('ev_member_1');
+update public.events set has_waitlist = false where slug = 'pgtap-full-closed';
+reset role;
+select is(
+	(select has_waitlist from public.events where slug = 'pgtap-full-closed'),
+	true,
+	'a member cannot turn the waiting list off (RLS lets the update touch no row)'
+);
+
+select pg_temp.sign_in('ev_event_manager');
+update public.events set has_waitlist = false where slug = 'pgtap-full-closed';
+reset role;
+select is(
+	(select has_waitlist from public.events where slug = 'pgtap-full-closed'),
+	false,
+	'the event team turns the waiting list off'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- sign_up() on a full event
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('ev_member_1');
+select is(public.sign_up(pg_temp.event_id('pgtap-full-waitlist'))::text, 'signed_up', 'the first takes the only spot');
+select is(public.sign_up(pg_temp.event_id('pgtap-full-closed'))::text, 'signed_up', 'also at the event without a waiting list');
+
+select pg_temp.sign_in('ev_member_2');
+select is(
+	public.sign_up(pg_temp.event_id('pgtap-full-waitlist'))::text,
+	'waitlist',
+	'a full event with a waiting list puts the next on it'
+);
+select throws_ok(
+	$$ select public.sign_up(pg_temp.event_id('pgtap-full-closed')) $$,
+	'23514',
+	'sign_up: the event is full',
+	'a full event without a waiting list turns the next away'
+);
+
+reset role;
+select is(
+	(select count(*)::integer from public.signups where event_id = pg_temp.event_id('pgtap-full-closed')),
+	1,
+	'nobody was added to the event without a waiting list'
+);
+
+-- The lock that keeps two people from taking the last spot together is still in the new version.
+select ok(
+	pg_get_functiondef('public.sign_up(bigint)'::regprocedure) ilike '%where id = target_event and status = ''published'' for update%',
+	'sign_up still locks the event before it counts the spots'
+);
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- The amount of a contribution: an event has none until the event team gives one, only the event team changes it, it is
+-- never below nothing or above the limit of every amount, and the site's build reads it for a published event.
+-- ===================================================================================================
+
+insert into public.events (slug, kind, status, name, starts_at, place, contribution)
+values ('pgtap-price-meetup', 'meetup', 'published', 'Spelletjesmiddag', now() + interval '10 days', 'Den Haag', '€ 5 voor de zaal');
+
+-- ---------------------------------------------------------------------------------------------------
+-- The column: no amount until the event team gives one
+-- ---------------------------------------------------------------------------------------------------
+
+select is(
+	(select contribution_cents from public.events where slug = 'pgtap-price-meetup'),
+	null,
+	'an event has no amount until one is given'
+);
+
+select pg_temp.sign_in('ev_member_1');
+update public.events set contribution_cents = 500 where slug = 'pgtap-price-meetup';
+reset role;
+select is(
+	(select contribution_cents from public.events where slug = 'pgtap-price-meetup'),
+	null,
+	'a member cannot give an event an amount (RLS lets the update touch no row)'
+);
+
+select pg_temp.sign_in('ev_event_manager');
+update public.events set contribution_cents = 500 where slug = 'pgtap-price-meetup';
+reset role;
+select is(
+	(select contribution_cents from public.events where slug = 'pgtap-price-meetup'),
+	500,
+	'the event team gives an event an amount'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The check: never below nothing, never above the limit of every amount
+-- ---------------------------------------------------------------------------------------------------
+
+select throws_ok(
+	$$ update public.events set contribution_cents = -1 where slug = 'pgtap-price-meetup' $$,
+	'23514',
+	null,
+	'an amount below nothing is refused'
+);
+
+select throws_ok(
+	$$ update public.events set contribution_cents = 10000001 where slug = 'pgtap-price-meetup' $$,
+	'23514',
+	null,
+	'an amount above € 100.000 is refused'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The site's build reads it
+-- ---------------------------------------------------------------------------------------------------
+
+set local role anon;
+select is(
+	(select contribution_cents from public.events where slug = 'pgtap-price-meetup'),
+	500,
+	'the site reads the amount of a published event'
+);
+reset role;
 
 select * from finish();
 
