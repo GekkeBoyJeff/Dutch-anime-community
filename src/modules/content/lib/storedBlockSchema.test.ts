@@ -1,7 +1,7 @@
 // Tests for the schema of the props a block stores (storedBlockSchema.ts): the props every block starts with fit the
-// schema made from its own editor file, the schemas use only the words this test allows, and the build's check stops a
-// pull request into main on a stored block that does not fit, only reports it in any other build, and writes it on the
-// summary page of a run in GitHub.
+// schema made from its own editor file, the schemas use only the words this test allows, and the build's check stops on
+// a stored block that does not fit when its workflow sets STORED_BLOCKS to stop, only reports it otherwise, and in both
+// cases writes it on the summary page of a run in GitHub.
 
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -127,11 +127,10 @@ describe('checkStoredBlocks', () => {
 		vi.restoreAllMocks();
 	});
 
-	// The variables GitHub sets in the step of a run, all three, so that this test, run in GitHub's own checks, never
-	// takes those of that run.
-	const stubRun = (eventName: string, baseRef: string | undefined, summaryFile?: string): void => {
-		vi.stubEnv('GITHUB_EVENT_NAME', eventName);
-		vi.stubEnv('GITHUB_BASE_REF', baseRef);
+	// Both variables the check reads, set every time, so that this test, run in GitHub's own checks, never takes those
+	// of that run: STORED_BLOCKS, which a workflow sets on its build step, and GITHUB_STEP_SUMMARY, which GitHub sets.
+	const stubBuild = (storedBlocks: string | undefined, summaryFile?: string): void => {
+		vi.stubEnv('STORED_BLOCKS', storedBlocks);
 		vi.stubEnv('GITHUB_STEP_SUMMARY', summaryFile);
 	};
 
@@ -139,35 +138,36 @@ describe('checkStoredBlocks', () => {
 		expect(findStoredBlockProblems([OLD_PAGE])).toEqual(PROBLEMS);
 	});
 
-	it('stops the build of a pull request into main', () => {
-		stubRun('pull_request', 'main');
+	it('stops the build when its workflow sets STORED_BLOCKS to stop', () => {
+		stubBuild('stop');
 
 		expect(() => checkStoredBlocks([OLD_PAGE])).toThrow(PROBLEMS.join('\n'));
 	});
 
-	it.each<[string, string, string | undefined]>([
-		['a pull request into develop', 'pull_request', 'develop'],
-		['a pull request into another branch', 'pull_request', 'feature/add-faq-list-content-block'],
-		['the build after a merge into develop', 'push', undefined],
-		['the build after a publish', 'workflow_dispatch', undefined],
-	])('only reports it in %s', (_build, eventName, baseRef) => {
-		stubRun(eventName, baseRef);
+	it.each<[string, string | undefined]>([
+		['without STORED_BLOCKS', undefined],
+		['with STORED_BLOCKS set to another value', 'report'],
+	])('only reports it %s', (_build, storedBlocks) => {
+		stubBuild(storedBlocks);
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
 		expect(() => checkStoredBlocks([OLD_PAGE])).not.toThrow();
 		expect(warn).toHaveBeenCalledWith(expect.stringContaining(PROBLEMS.join('\n')));
 	});
 
-	it('writes the report on the summary page of a run in GitHub', () => {
+	it('writes the report on the summary page of a run in GitHub, when it stops and when it only reports', () => {
 		const folder = mkdtempSync(path.join(tmpdir(), 'stored-blocks-'));
-		const summaryFile = path.join(folder, 'summary.md');
-
-		stubRun('workflow_dispatch', undefined, summaryFile);
+		const stopSummary = path.join(folder, 'stop.md');
+		const reportSummary = path.join(folder, 'report.md');
 		vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+		stubBuild('stop', stopSummary);
+		expect(() => checkStoredBlocks([OLD_PAGE])).toThrow();
+		stubBuild(undefined, reportSummary);
 		checkStoredBlocks([OLD_PAGE]);
-		const summary = readFileSync(summaryFile, 'utf8');
+		const summaries = [readFileSync(stopSummary, 'utf8'), readFileSync(reportSummary, 'utf8')];
 		rmSync(folder, { recursive: true });
 
-		expect(summary).toContain(PROBLEMS.join('\n'));
+		expect(summaries).toEqual([expect.stringContaining(PROBLEMS.join('\n')), expect.stringContaining(PROBLEMS.join('\n'))]);
 	});
 });

@@ -241,9 +241,8 @@ export const findStoredBlockProblems = (pages: StoredPage[]): string[] => {
 
 // Lays the stored blocks of the site's pages beside their schemas while the site is built, and reports each block that
 // does not fit: in the build's log and, in GitHub, on the summary page of its run (GITHUB_STEP_SUMMARY names that file).
-// Only the checks of a pull request into main stop on them. A pull request into develop is built from the test project
-// before its own migrations reach it (they run after the merge), so a prop renamed together with its migration would
-// stop there; by the time develop goes into main, the test project holds every migration of develop.
+// Whether it stops is said by the workflow that runs the build, with STORED_BLOCKS on its build step (checks.yml,
+// deploy-directadmin.yml): only the workflow knows whether the pages it reads are the ones this code will meet.
 export const checkStoredBlocks = (pages: StoredPage[]): void => {
 	const problems = findStoredBlockProblems(pages);
 
@@ -257,8 +256,7 @@ export const checkStoredBlocks = (pages: StoredPage[]): void => {
 		appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\`\`\`text\n${report}\n\`\`\`\n`);
 	}
 
-	// GitHub sets GITHUB_BASE_REF, the branch a pull request goes into, only in the run of a pull request.
-	if (process.env.GITHUB_EVENT_NAME === 'pull_request' && process.env.GITHUB_BASE_REF === 'main') {
+	if (process.env.STORED_BLOCKS === 'stop') {
 		throw new Error(report);
 	}
 

@@ -55,6 +55,8 @@ Everything under "Git" in CLAUDE.md holds here too. On top of it:
    - Red: read why with `gh run view <run id> --log-failed`, fix it on the same branch, commit, push, wait again.
    - Red on "The types and supabase/database/ match the migrations": the workflow "Database files" adds a commit with them.
      `git pull`, ask the owner to press "Approve workflows to run" in the pull request, and wait again.
+   - Red on "Build" because of a stored block that does not fit its editor file (`content-blocks.md`), on a page this
+     branch did not touch: report it to the owner; it is not fixed on this branch.
    - A conflict with the base: on the branch, `git merge origin/<base>` and solve it. Keep what both sides added, and
      drop what one side removed on purpose: "Accept both changes" brings back what the other side deleted. Then
      `npm run check`, commit, push, wait again.
