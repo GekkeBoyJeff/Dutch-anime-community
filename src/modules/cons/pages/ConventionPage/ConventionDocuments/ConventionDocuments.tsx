@@ -33,7 +33,8 @@ import {
 	useSetDocumentForStaff,
 	useUploadConventionDocuments,
 } from '@/modules/cons/data/documents';
-import { STAFF_TAG } from '@/modules/cons/lib/staffTag';
+
+import { STAFF_TAG } from './staffTag';
 
 export type ConventionDocumentsProps = {
 	// The convention with its editions and their documents, as its page loaded it.
