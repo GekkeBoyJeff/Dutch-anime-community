@@ -5,14 +5,6 @@ import TextInput from './TextInput';
 const meta: Meta<typeof TextInput> = {
 	title: 'Forms/TextInput',
 	component: TextInput,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A one-line text box, 52 high on the site and 46 in the dashboard. Inside a Field it gets its label, hint and error. A date or time field opens the browser\'s calendar or clock when it is clicked, and can still be typed in. As `plain` it is text typed in place, such as the name of a page: no box and no line until the pointer is on it or it has the focus.',
-			},
-		},
-	},
 	args: {
 		'aria-label': 'Weergavenaam',
 		defaultValue: 'Name Surname',

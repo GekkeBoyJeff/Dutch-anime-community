@@ -1,14 +1,3 @@
-// Storybook stories for EventPage, as the event team sees it: the con of today on each of its tabs, "Overzicht"
-// (Default), "Programma" (Programme), "Staff" (Staff), "Rooster" with a request to get out of a block (Roster),
-// "Kosten" (Costs), "Na afloop" (AfterCon) and its survey (Survey), and as an edition of Dutch Comic Con on
-// "Informatie" (Practical); the full meetup on "Overzicht" (Meetup), on its day with "Kaart scannen" (MeetupToday) and on
-// "Aanmeldingen" (Signups); a draft on "Overzicht" (Draft) and "Programma" (DraftProgramme); an event that does not
-// exist (Missing); and the page when loading fails (Failed). The story dashboard is on the event team, so a member's own
-// view of an event shows in the stories of SignUpCard. Mock Service Worker answers the events, the con with its day,
-// staff, roster and packing list, the programme, the people and sign-ups, the costs, the numbers after the con, its
-// survey and its convention's Informatie. Never press "Publiceren" in its dialog, or a button that saves on a tab (see
-// the stories of each part).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -374,7 +363,6 @@ const meta: Meta<typeof EventPage> = {
 		'EVENT_ANSWERS',
 	],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -389,9 +377,6 @@ const meta: Meta<typeof EventPage> = {
 			...AFTER_CON_ANSWERS,
 		],
 		docs: {
-			description: {
-				component: 'One event in the dashboard: a member reads it and signs up; the event team gets its own "Overzicht" and tabs to run it ("Programma", "Aanmeldingen", "Kosten"), and a con has "Staff", "Rooster" and "Na afloop" instead of "Aanmeldingen". One static page reads ?id= and &deel=, because events are made after the site is built.',
-			},
 			story: {
 				inline: false,
 				height: '56rem',

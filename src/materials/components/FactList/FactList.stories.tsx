@@ -6,13 +6,6 @@ import FactList from './FactList';
 const meta: Meta<typeof FactList> = {
 	title: 'Components/FactList',
 	component: FactList,
-	parameters: {
-		docs: {
-			description: {
-				component: 'Short facts, each a label with what it says: the programme of an event, what is good to know before you go, or who Amelia is. The variant end-value puts each value at the end of its line, for the sums on Geld; grid puts the facts two by two, each label above its value, for a member\'s own details on Jij; label-column writes them in small type in a label column of one width; two-column puts them two by two in plain text, a line without a label across both, for Informatie of a con.',
-			},
-		},
-	},
 };
 
 export default meta;

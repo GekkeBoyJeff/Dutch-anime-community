@@ -1,6 +1,3 @@
-// EventDescriptionFields are the two texts of an event: the short description for lists and the description for its page.
-// The plan form and the steps of a con both ask for them.
-
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -13,6 +10,10 @@ export type EventDescriptionFieldsProps = {
 	onChange: (change: Partial<EventDraft>) => void;
 };
 
+/**
+ * EventDescriptionFields are the two texts of an event: the short description for lists and the description for its
+ * page. The plan form and the steps of a con both ask for them.
+ */
 const EventDescriptionFields = ({
 	value,
 	onChange,

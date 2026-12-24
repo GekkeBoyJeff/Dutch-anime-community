@@ -9,11 +9,6 @@ const meta: Meta<typeof Columns> = {
 	component: Columns,
 	parameters: {
 		grid: true,
-		docs: {
-			description: {
-				component: 'A row of the 12-column grid. Put Column cells inside and give each a span; the row keeps the space between them.',
-			},
-		},
 	},
 };
 

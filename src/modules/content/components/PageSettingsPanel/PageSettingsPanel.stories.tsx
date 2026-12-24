@@ -1,7 +1,3 @@
-// Storybook stories for PageSettingsPanel: the settings of the page "Over DAC" behind the gear of the editor, its title,
-// address, current menu item, text for Google, share image, whether it is on the site, and the way to its versions
-// (Default). "Kiezen" under "Deelbeeld" opens the media library, whose photos Mock Service Worker answers.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
@@ -18,16 +14,12 @@ const meta: Meta<typeof PageSettingsPanel> = {
 	title: 'Dashboard/Content/PageSettingsPanel',
 	component: PageSettingsPanel,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		column: 4,
 		msw: [
 			http.get('*/rest/v1/media', () => HttpResponse.json(MEDIA)),
 		],
 		docs: {
-			description: {
-				component: 'The page itself, behind the gear in the editor\'s bar: its title, its address, which item of the menu bar is current on it, the text and picture for Google and a shared link, and whether it is on the site.',
-			},
 			story: {
 				inline: false,
 				height: '56rem',

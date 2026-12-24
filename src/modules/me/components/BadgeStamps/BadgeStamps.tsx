@@ -1,7 +1,3 @@
-// BadgeStamps is the card "Badges": a stamp for every con where your card was scanned at the DAC stand, with the next
-// con dashed and "Alles" to the page with all your badges, or a row of small stamps with how many and the next chance
-// that leads to that page. It loads the badges itself and shows nothing in the card while they load.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { classNames } from '@/lib/classNames';
@@ -145,6 +141,11 @@ const BadgeStampsContent = ({
 	);
 };
 
+/**
+ * BadgeStamps is the card "Badges": a stamp for every con where your card was scanned at the DAC stand, with the next
+ * con dashed and "Alles" to the page with all your badges, or a row of small stamps with how many and the next chance
+ * that leads to that page. It loads the badges itself and shows nothing in the card while they load.
+ */
 const BadgeStamps = ({ layout = 'stamps' }: BadgeStampsProps) => {
 	const badges = useQuery(ownBadgesQuery());
 	const hasBadges = (badges.data?.items.length ?? 0) > 0;

@@ -1,6 +1,3 @@
-// MemberCardFan is the "Waaier van ledenkaarten" block: words and buttons on one side and a fan of example member cards
-// on the other, to show that every member gets their own card.
-
 import { classNames } from '@/lib/classNames';
 import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
@@ -42,6 +39,10 @@ export type MemberCardFanProps = {
 // The positions in the fan, in the order of the cards.
 const FAN_POSITIONS = ['is-middle', 'is-left', 'is-right'];
 
+/**
+ * MemberCardFan is the "Waaier van ledenkaarten" block: words and buttons on one side and a fan of example member cards
+ * on the other, to show that every member gets their own card.
+ */
 const MemberCardFan = ({
 	colorset = 'light',
 	label,

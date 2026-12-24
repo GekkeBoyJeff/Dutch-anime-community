@@ -5,9 +5,6 @@ import Content from './Content';
 const meta: Meta<typeof Content> = {
 	title: 'Basics/Content',
 	component: Content,
-	parameters: {
-		docs: { description: { component: 'Running text with paragraphs, lists, links and headings, cleaned before it shows. `size` picks the intro, running-text or meta type.' } },
-	},
 	argTypes: {
 		size: {
 			control: 'inline-radio',

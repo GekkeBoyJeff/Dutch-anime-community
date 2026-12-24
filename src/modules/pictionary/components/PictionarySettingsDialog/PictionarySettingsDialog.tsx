@@ -1,7 +1,3 @@
-// PictionarySettingsDialog is Anime Pictionary's settings, for everyone who plays that day, as a list of rows: the time
-// per round, where the player draws, opening the "Publieksscherm" again (not on a phone), and the event in DAC's stamp
-// at the end of a round. A change holds at once.
-
 import Button from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
@@ -65,6 +61,11 @@ const stepRoundSeconds = (roundSeconds: number, direction: 1 | -1): number => {
 	return Math.min(MAX_ROUND_SECONDS, Math.max(MIN_ROUND_SECONDS, nextSeconds));
 };
 
+/**
+ * PictionarySettingsDialog is Anime Pictionary's settings, for everyone who plays that day, as a list of rows: the time
+ * per round, where the player draws, opening the "Publieksscherm" again (not on a phone), and the event in DAC's stamp
+ * at the end of a round. A change holds at once.
+ */
 const PictionarySettingsDialog = ({
 	open,
 	settings,

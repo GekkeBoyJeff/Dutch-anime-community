@@ -1,6 +1,3 @@
-// InlineError is a failed load, shown small and in place where the data should have been, with a way to try again. It
-// never covers the page, so the rest of the page keeps working.
-
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 
@@ -12,6 +9,10 @@ export type InlineErrorProps = {
 	onRetry?: () => void;
 };
 
+/**
+ * InlineError is a failed load, shown small and in place where the data should have been, with a way to try again. It
+ * never covers the page, so the rest of the page keeps working.
+ */
 const InlineError = ({
 	text,
 	onRetry,

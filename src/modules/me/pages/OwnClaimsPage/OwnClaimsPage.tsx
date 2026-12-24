@@ -1,9 +1,5 @@
 'use client';
 
-// OwnClaimsPage is "Jij › Declaraties", at /dashboard/jij/declaraties/: the money you paid for DAC and get back, with
-// each claim and where it stands. Everyone from stand-staff up has this page; a plain member does not, because they do
-// not pay for DAC.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -19,8 +15,14 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import { ownClaimsQuery } from '@/modules/me/data/ownClaims';
 import { getMeHeader } from '@/modules/me/lib/getMeHeader';
 
-// What you still get, what was paid out this year, and each claim; "Nieuwe declaratie" starts with a photo of the
-// receipt.
+/**
+ * OwnClaimsPage is "Jij › Declaraties", at /dashboard/jij/declaraties/: the money you paid for DAC and get back, with
+ * each claim and where it stands. Everyone from stand-staff up has this page; a plain member does not, because they do
+ * not pay for DAC.
+ *
+ * What you still get, what was paid out this year, and each claim; "Nieuwe declaratie" starts with a photo of the
+ * receipt.
+ */
 const OwnClaimsPage = () => {
 	const { own } = useDashboard();
 	const claims = useQuery(ownClaimsQuery(own.id));

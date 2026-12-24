@@ -5,14 +5,6 @@ import IconFactList from './IconFactList';
 const meta: Meta<typeof IconFactList> = {
 	title: 'Components/IconFactList',
 	component: IconFactList,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'A short list of facts, each a line with an icon before it and a grey line under it: under a post\'s photo when it was placed, the event and the partner; on an event\'s page the date and the place. A fact may link, with words before the link.',
-			},
-		},
-	},
 	args: {
 		items: [
 			{

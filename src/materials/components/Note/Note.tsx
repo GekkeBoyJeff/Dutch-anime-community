@@ -1,6 +1,3 @@
-// Note is a small note in a line-drawn box, under or beside the main content of a block: a title, a sentence and one
-// way on, such as "Rollen worden gevraagd, niet verdiend" under the team or "Ook een verhaal?" under the stories.
-
 import { classNames } from '@/lib/classNames';
 import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
@@ -22,7 +19,12 @@ export type NoteProps = {
 	className?: string;
 };
 
-// The words stand above the action on a phone and beside it from a tablet up.
+/**
+ * Note is a small note in a line-drawn box, under or beside the main content of a block: a title, a sentence and one
+ * way on, such as "Rollen worden gevraagd, niet verdiend" under the team or "Ook een verhaal?" under the stories.
+ *
+ * The words stand above the action on a phone and beside it from a tablet up.
+ */
 const Note = ({
 	title,
 	text,

@@ -1,6 +1,3 @@
-// Storybook stories for BlockTypedField: the title of a block with its count against the most it may hold (Default),
-// and an intro of a few lines (Multiline).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,13 +7,7 @@ const meta: Meta<typeof BlockTypedField> = {
 	title: 'Dashboard/Content/BlockTypedField',
 	component: BlockTypedField,
 	parameters: {
-		layout: 'padded',
 		column: 4,
-		docs: {
-			description: {
-				component: 'A field you type in, in the page editor, with how many characters it holds against the most it may ("25 / 60") on the right of its name. Too long, or empty where it must be filled in, it turns red and says why at once.',
-			},
-		},
 	},
 	args: {
 		label: 'Titel',

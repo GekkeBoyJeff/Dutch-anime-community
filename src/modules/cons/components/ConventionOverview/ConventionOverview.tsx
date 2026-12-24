@@ -1,9 +1,3 @@
-// ConventionOverview is the "Overzicht" of a convention: its next edition with the files of that edition and what was
-// agreed last, and beside them who at DAC keeps the contact, for whoever may change Cons the people at the con, each
-// opening their contact, with a button to mail and to call them, what the system counted of the last edition that is
-// over, and for whoever may change Cons its newest mail. On a phone it is one column of cream cards: the next edition,
-// the people at the con, what the header says on a wider screen, and the files.
-
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -312,7 +306,15 @@ const PhoneOverview = ({
 	);
 };
 
-// From a tablet up the sections stand without cards, the side column beyond a line.
+/**
+ * ConventionOverview is the "Overzicht" of a convention: its next edition with the files of that edition and what was
+ * agreed last, and beside them who at DAC keeps the contact, for whoever may change Cons the people at the con, each
+ * opening their contact, with a button to mail and to call them, what the system counted of the last edition that is
+ * over, and for whoever may change Cons its newest mail. On a phone it is one column of cream cards: the next edition,
+ * the people at the con, what the header says on a wider screen, and the files.
+ *
+ * From a tablet up the sections stand without cards, the side column beyond a line.
+ */
 const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 	const { modules } = useDashboard();
 	const isPhone = useMediaQuery(PHONE_QUERY);

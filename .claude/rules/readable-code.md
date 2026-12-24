@@ -33,7 +33,8 @@ stored data uses them.
 
 - Write a comment only for a why the code cannot show: security, accessibility, a browser quirk, the cache, an agreement
   with the database. A file gets at most one sentence at its top, and only when its name does not say it. A component
-  and a migration have a header of their own (`components.md`, `database.md`).
+  in `src/materials` or a module has a `/** */` block directly above it instead (`components.md`), and a migration a
+  header of its own (`database.md`).
 - An export of a data file gets one to three sentences.
 - Nothing that repeats the code or tells what changed, and none in the JSX or in SCSS.
 - Never point at what a reader cannot see (a plan, a board, a ticket, a date), and never name a real person: the repository is

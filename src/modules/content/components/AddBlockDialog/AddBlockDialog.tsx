@@ -1,6 +1,3 @@
-// AddBlockDialog is "Blok toevoegen": every kind of block the editor knows, per group, with a search on its name, and
-// the chosen block beside them as it will look on the site.
-
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { useState } from 'react';
@@ -153,8 +150,13 @@ const AddBlockPreview = ({
 	);
 };
 
-// The list scrolls on its own so "Toevoegen" stays in view; on a phone the frame stands above the list once a block is
-// chosen. The page puts the new block where it was asked for and opens it, so its fields can be filled in right away.
+/**
+ * AddBlockDialog is "Blok toevoegen": every kind of block the editor knows, per group, with a search on its name, and
+ * the chosen block beside them as it will look on the site.
+ *
+ * The list scrolls on its own so "Toevoegen" stays in view; on a phone the frame stands above the list once a block is
+ * chosen. The page puts the new block where it was asked for and opens it, so its fields can be filled in right away.
+ */
 const AddBlockDialog = ({
 	open,
 	placeLabel,

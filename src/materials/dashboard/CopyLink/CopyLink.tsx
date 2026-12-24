@@ -1,8 +1,5 @@
 'use client';
 
-// CopyLink is a link to share with a button that copies it, such as the page of a new event or a survey. The dashboard
-// never posts in Discord itself, so you share the link yourself.
-
 import { useCopied } from '@/hooks/useCopied';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
@@ -15,6 +12,10 @@ export type CopyLinkProps = {
 	className?: string;
 };
 
+/**
+ * CopyLink is a link to share with a button that copies it, such as the page of a new event or a survey. The dashboard
+ * never posts in Discord itself, so you share the link yourself.
+ */
 const CopyLink = ({
 	url,
 	className,

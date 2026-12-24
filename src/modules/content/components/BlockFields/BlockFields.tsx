@@ -1,7 +1,3 @@
-// BlockFields is the fields of the chosen block, on the right of the page editor: its name and what is in it on top,
-// then its fields in groups ("Momenten", "Kop", "Vlak"), each drawn by its kind (a text, an address, a link, a photo,
-// a list …).
-
 import { useEffect, useRef, useState } from 'react';
 
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -35,7 +31,7 @@ export type BlockFieldsProps = {
 	// step for "Ongedaan maken".
 	onChange: (props: PageBlock['props'], fieldPath: string) => void;
 	// A field to bring into view, focus and mark for a moment, after a click on its text or photo in the preview (see
-	// BlockFieldFocusRequest). Defaults to none.
+	// BlockFieldFocusRequest).
 	focusRequest?: BlockFieldFocusRequest;
 };
 
@@ -49,7 +45,7 @@ type BlockFieldsSectionProps = {
 	block: PageBlock;
 	// Whether the fields are locked, for someone who may only read.
 	disabled: boolean;
-	// The field being asked for now (see BlockFieldFocusRequest). Defaults to none.
+	// The field being asked for now (see BlockFieldFocusRequest).
 	focusRequest?: BlockFieldFocusRequest;
 	// Called with the block's new props and the path of the field they came from.
 	onChange: (props: PageBlock['props'], fieldPath: string) => void;
@@ -91,9 +87,15 @@ const BlockFieldsSection = ({
 	);
 };
 
-// The head has the same ⋯ menu as in the list. Everything is a field of the block: nothing on the page is free-form. A
-// group or field that does nothing for this block (the photo of a header with the house rules) is left out; a block
-// without fields says where its content comes from.
+/**
+ * BlockFields is the fields of the chosen block, on the right of the page editor: its name and what is in it on top,
+ * then its fields in groups ("Momenten", "Kop", "Vlak"), each drawn by its kind (a text, an address, a link, a photo,
+ * a list …).
+ *
+ * The head has the same ⋯ menu as in the list. Everything is a field of the block: nothing on the page is free-form. A
+ * group or field that does nothing for this block (the photo of a header with the house rules) is left out; a block
+ * without fields says where its content comes from.
+ */
 const BlockFields = ({
 	block,
 	canEdit,

@@ -1,9 +1,3 @@
-// Storybook stories for SitePagesPage: "Inhoud › Pagina's" as an editor sees it, with a page live, one waiting for the
-// web developer, one sent back and a draft that was never live, and the line that the web developer adds and removes
-// pages (Default); the same list as the web developer sees it, with "Nieuwe pagina", "Wacht op jou" and "Verwijderen" in
-// the ⋯ of a page (WebDeveloper); a site without pages (Empty); and the page when loading fails (Failed). Mock Service
-// Worker answers the pages, their versions, the web developer's first name and the people who changed them.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -131,7 +125,6 @@ const meta: Meta<typeof SitePagesPage> = {
 	component: SitePagesPage,
 	excludeStories: ['ABOUT_PAGE', 'PAGES', 'LIVE_PARTS'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -141,9 +134,6 @@ const meta: Meta<typeof SitePagesPage> = {
 		},
 		msw: ANSWERS,
 		docs: {
-			description: {
-				component: '"Inhoud › Pagina\'s": every page of the site with its step, when it was last changed and by whom. A row opens the page in the page editor; only the web developer adds and removes pages.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

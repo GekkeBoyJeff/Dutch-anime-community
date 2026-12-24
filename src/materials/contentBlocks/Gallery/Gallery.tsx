@@ -1,6 +1,3 @@
-// Gallery is the "Galerij" block of the Amelia page: drawings of Amelia, the DAC mascot, made by members, each on a
-// soft colour with a line under it.
-
 import { classNames } from '@/lib/classNames';
 import type { Responsive } from '@/lib/responsive';
 import Column from '@/materials/basics/Column/Column';
@@ -50,6 +47,10 @@ const PICTURE_RATIO: Responsive<MediaRatio> = {
 	desktop: '1by1',
 };
 
+/**
+ * Gallery is the "Galerij" block of the Amelia page: drawings of Amelia, the DAC mascot, made by members, each on a
+ * soft colour with a line under it.
+ */
 const Gallery = ({
 	colorset = 'light',
 	heading,

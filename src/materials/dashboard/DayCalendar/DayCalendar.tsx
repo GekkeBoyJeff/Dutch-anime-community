@@ -1,7 +1,3 @@
-// DayCalendar is one day as a calendar: the hours down the side, a narrow column beside a wide one, each with what
-// happens when, a column of numbers per stretch at the end, and a line for now. A con's roster draws its day with it:
-// the programme in the narrow column, who stands on the stand in the wide one, how many stand per block at the end.
-
 import type { CSSProperties } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -29,11 +25,11 @@ export type DayCalendarItem = {
 	presentFrom?: Date;
 	// The first line ("Daan", "10:00 – 12:00", "13:00 Meet").
 	title: string;
-	// The line under it ("10:00 – 14:00", "Jij en 3 anderen"). Defaults to none.
+	// The line under it ("10:00 – 14:00", "Jij en 3 anderen").
 	text?: string;
-	// One face before the title, for an item that is one person. Defaults to none.
+	// One face before the title, for an item that is one person.
 	face?: AvatarProps;
-	// A row of faces under the text, for an item that holds several people. Defaults to none.
+	// A row of faces under the text, for an item that holds several people.
 	faces?: AvatarProps[];
 	// How many open places follow the faces, each a dashed circle with a plus. Defaults to 0.
 	openPlaces?: number;
@@ -45,7 +41,7 @@ export type DayCalendarItem = {
 	isChecked?: boolean;
 	// Called when it is ticked or unticked. Defaults to none: no box.
 	onCheckedChange?: (checked: boolean) => void;
-	// Called when it is pressed, such as an open place that opens the panel to fill it. Defaults to none.
+	// Called when it is pressed, such as an open place that opens the panel to fill it.
 	onClick?: () => void;
 };
 
@@ -53,7 +49,7 @@ export type DayCalendarItem = {
 export type DayCalendarColumn = {
 	// The heading above the column ("Op de stand").
 	heading: string;
-	// A grey line beside the heading ("6 plekken · min. 3"). Defaults to none.
+	// A grey line beside the heading ("6 plekken · min. 3").
 	sub?: string;
 	// What happens in it. Items that overlap stand side by side, each in the first lane that is free.
 	items: DayCalendarItem[];
@@ -84,7 +80,7 @@ export type DayCalendarProps = {
 	endsAt: Date;
 	// The wide column.
 	main: DayCalendarColumn;
-	// The narrow column before it, such as the programme. Defaults to none.
+	// The narrow column before it, such as the programme.
 	side?: DayCalendarColumn;
 	// The numbers at the end, with their heading ("Staan er"). Each stretch also gets a firmer line on its top. Defaults
 	// to none.
@@ -274,9 +270,15 @@ const DayCalendarHeading = ({
 	</span>
 );
 
-// Overlapping items in a column stand side by side in lanes; a column with as many lanes as the most people a block
-// may have stays as wide whatever the size of the staff. The stretches of the counts get a firmer line across the
-// columns, which stands before them so the items cover it.
+/**
+ * DayCalendar is one day as a calendar: the hours down the side, a narrow column beside a wide one, each with what
+ * happens when, a column of numbers per stretch at the end, and a line for now. A con's roster draws its day with it:
+ * the programme in the narrow column, who stands on the stand in the wide one, how many stand per block at the end.
+ *
+ * Overlapping items in a column stand side by side in lanes; a column with as many lanes as the most people a block
+ * may have stays as wide whatever the size of the staff. The stretches of the counts get a firmer line across the
+ * columns, which stands before them so the items cover it.
+ */
 const DayCalendar = ({
 	startsAt,
 	endsAt,

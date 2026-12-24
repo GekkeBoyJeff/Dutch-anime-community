@@ -5,14 +5,6 @@ import Button from './Button';
 const meta: Meta<typeof Button> = {
 	title: 'Basics/Button',
 	component: Button,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A button, or a link that looks like one. Use `primary` for the one main action on a screen.',
-			},
-		},
-	},
 };
 
 export default meta;

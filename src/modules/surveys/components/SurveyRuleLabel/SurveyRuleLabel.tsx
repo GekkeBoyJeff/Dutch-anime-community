@@ -1,8 +1,3 @@
-// SurveyRuleLabel is the label of a survey page's rule, which opens the rule in a panel under it: "Bij Ja" on the arrow
-// into the page on the canvas, "Alleen bij Ja op vraag 1" above the page in the list on a phone. Once the rule no longer
-// holds, the label turns red and the panel first says what is wrong, with "Regel aanpassen" and, when the editor still
-// knows how the question was, putting that question back.
-
 import { useState } from 'react';
 
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -30,7 +25,7 @@ export type SurveyRuleLabelProps = {
 	// What no longer holds in this rule (findSurveyProblems()); empty while it holds.
 	problems: SurveyProblem[];
 	// The pages as they were when the rule last held, while the editor still has them (findSurveyRulesBefore()): the
-	// label then says the rule as it was, and the panel offers to put back the question that broke it. Defaults to none.
+	// label then says the rule as it was, and the panel offers to put back the question that broke it.
 	before?: StoredSurveyPage[];
 	// Whether its panel is open, in a draft's editor. The parent keeps track, so "Alleen bij een antwoord" in the page's ⋯
 	// menu can open it. Defaults to none: the label is only read.
@@ -53,10 +48,17 @@ type SurveyRulePanel = {
 // niemand verschijnen."
 const explainProblem = (problem: SurveyProblem): string => (problem.result ? `${problem.text}. ${problem.result}.` : `${problem.text}.`);
 
-// The label is lilac, or red with a warning once the rule no longer holds. A click opens the panel. When the rule holds
-// it shows the rule's fields, with "Regel weghalen" and "Klaar"; every change counts at once. When it no longer holds it
-// first explains why; "Regel aanpassen" then shows the fields, and "Vraag 1 terugzetten" puts that question back as it
-// was the last time the rule held, with every rule's conditions about its answers, and closes the panel.
+/**
+ * SurveyRuleLabel is the label of a survey page's rule, which opens the rule in a panel under it: "Bij Ja" on the arrow
+ * into the page on the canvas, "Alleen bij Ja op vraag 1" above the page in the list on a phone. Once the rule no
+ * longer holds, the label turns red and the panel first says what is wrong, with "Regel aanpassen" and, when the editor
+ * still knows how the question was, putting that question back.
+ *
+ * The label is lilac, or red with a warning once the rule no longer holds. A click opens the panel. When the rule holds
+ * it shows the rule's fields, with "Regel weghalen" and "Klaar"; every change counts at once. When it no longer holds
+ * it first explains why; "Regel aanpassen" then shows the fields, and "Vraag 1 terugzetten" puts that question back as
+ * it was the last time the rule held, with every rule's conditions about its answers, and closes the panel.
+ */
 const SurveyRuleLabel = ({
 	page,
 	pages,

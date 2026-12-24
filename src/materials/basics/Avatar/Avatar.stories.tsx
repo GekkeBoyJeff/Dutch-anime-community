@@ -9,13 +9,6 @@ const SIZES: AvatarSize[] = [24, 32, 40, 48, 64];
 const meta: Meta<typeof Avatar> = {
 	title: 'Basics/Avatar',
 	component: Avatar,
-	parameters: {
-		docs: {
-			description: {
-				component: 'A member\'s round photo. Without one it shows the first letters of `name`, or Amelia when no name is given.',
-			},
-		},
-	},
 	argTypes: {
 		size: {
 			control: 'inline-radio',

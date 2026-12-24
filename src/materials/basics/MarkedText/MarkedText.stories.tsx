@@ -1,5 +1,3 @@
-// Storybook stories for MarkedText: a text with the typed word marked twice, whatever its capitals.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import MarkedText from './MarkedText';

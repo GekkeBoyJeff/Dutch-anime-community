@@ -1,6 +1,3 @@
-// The open question on its card: its title field gets the focus when it opens, and Escape closes it. Escape in one of
-// its menus or lists closes only that, because those open outside the card.
-
 import type { KeyboardEvent } from 'react';
 import { useEffect, useRef } from 'react';
 
@@ -22,6 +19,10 @@ type SurveyCanvasOpenProps = {
 	onClose: () => void;
 };
 
+/**
+ * The open question on its card: its title field gets the focus when it opens, and Escape closes it. Escape in one of
+ * its menus or lists closes only that, because those open outside the card.
+ */
 const SurveyCanvasOpen = ({
 	question,
 	number,

@@ -1,7 +1,3 @@
-// Storybook stories for ShiftAskCard: someone on the staff is asked to stay longer (Default), or to stand in a block
-// apart from their shift (Apart), and what they see when someone else said yes first (Arranged). Never press an answer:
-// it saves.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { CON_TODAY, STAY_ASK, TODAY_DAY } from '@/modules/events/eventsStoryData';
@@ -12,14 +8,8 @@ const meta: Meta<typeof ShiftAskCard> = {
 	title: 'Dashboard/Start/ShiftAskCard',
 	component: ShiftAskCard,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		column: 5,
-		docs: {
-			description: {
-				component: 'The question to someone on the staff whether they can fill an open place in the roster, on Start on a con day, with who stands there already; once someone else said yes first, that it is arranged.',
-			},
-		},
 	},
 	args: {
 		edition: CON_TODAY,

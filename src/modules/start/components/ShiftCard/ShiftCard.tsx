@@ -1,8 +1,3 @@
-// ShiftCard shows one shift of the viewer on a con day: a label, its times, where it is and who stands with them, and
-// under it what belongs to that shift. Light yellow for the shift that is on or still to come, the dashboard's light
-// surface once it is over. Start shows it on a con day, for the shift that is on or next and for the one that is done
-// (DoneShiftCard).
-
 import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -30,6 +25,12 @@ export type ShiftCardProps = {
 	children?: ReactNode;
 };
 
+/**
+ * ShiftCard shows one shift of the viewer on a con day: a label, its times, where it is and who stands with them, and
+ * under it what belongs to that shift. Light yellow for the shift that is on or still to come, the dashboard's light
+ * surface once it is over. Start shows it on a con day, for the shift that is on or next and for the one that is done
+ * (DoneShiftCard).
+ */
 const ShiftCard = ({
 	edition,
 	shift,

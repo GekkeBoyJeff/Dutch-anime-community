@@ -1,7 +1,3 @@
-// QuoteCard is a member in their own words: a large quote with a quotation mark above it, and below it who said it and
-// how long they are a member. The round beside the name shows the letters of the name, never a photo: members do not
-// want their face on the site.
-
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 
@@ -10,7 +6,6 @@ export type QuoteCardMember = {
 	// Their name, e.g. "Name Surname".
 	name: string;
 	// How long they are a member and how often they came by the stand, e.g. "Lid sinds 2019 · 12 keer bij de stand".
-	// Defaults to none.
 	detail?: string;
 };
 
@@ -23,6 +18,11 @@ export type QuoteCardProps = {
 	className?: string;
 };
 
+/**
+ * QuoteCard is a member in their own words: a large quote with a quotation mark above it, and below it who said it and
+ * how long they are a member. The round beside the name shows the letters of the name, never a photo: members do not
+ * want their face on the site.
+ */
 const QuoteCard = ({
 	quote,
 	member,

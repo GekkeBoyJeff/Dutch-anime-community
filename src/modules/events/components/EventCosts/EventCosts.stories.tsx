@@ -1,9 +1,3 @@
-// Storybook stories for EventCosts: the "Kosten" tab of the con, with the stand rent, a paid claim for train tickets,
-// two claims still on their way and what the con before it cost (Default), a con without any cost or claim and without
-// a con before it (Empty), and the tab when loading fails (Failed). Mock Service Worker answers the costs, the claims
-// (event_claims), the events a cost can be booked on and the con before this one. Never save or remove in the cost's
-// panel: it saves.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -100,13 +94,9 @@ const meta: Meta<typeof EventCosts> = {
 	// PREVIOUS_CON and COST_ANSWERS are shared data, not stories: AfterCon and EventPage ask the same.
 	excludeStories: ['PREVIOUS_CON', 'COST_ANSWERS'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: COST_ANSWERS,
 		docs: {
-			description: {
-				component: 'The "Kosten" tab of an event: what it cost, the claims still open and what the event before it cost, then every cost and claim, newest first. Everyone on the event team sees it and adds costs here; changing a cost and handling a claim stay with "Geld". It loads itself, beside the event.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

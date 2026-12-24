@@ -1,7 +1,3 @@
-// ShiftLateDialog is "Lukt 10:00 niet?" on Start on a con day: someone on the staff says how much later they are for their
-// shift, that they are on time after all, or that they cannot come today, with a line for who hears it. It only asks;
-// the card of the shift saves.
-
 import { useState } from 'react';
 
 import { capitalize } from '@/lib/capitalize';
@@ -59,6 +55,11 @@ export type ShiftLateDialogProps = {
 	onClose: () => void;
 };
 
+/**
+ * ShiftLateDialog is "Lukt 10:00 niet?" on Start on a con day: someone on the staff says how much later they are for
+ * their shift, that they are on time after all, or that they cannot come today, with a line for who hears it. It only
+ * asks; the card of the shift saves.
+ */
 const ShiftLateDialog = ({
 	shift,
 	isLate = false,

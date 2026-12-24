@@ -1,9 +1,3 @@
-// SurveyQuestionChart is the numbers of one question of a survey drawn the way its kind reads best: yes or no as two
-// percentages over one shared bar, a score as its average beside a bar per score from the highest down, one or more
-// choices as a bar per answer, and a long list as its five most picked with the rest taken together. The bar of an
-// answer that opens a follow-up question says so. A survey's results, a con's "Enquête" page and the pdf show it; an
-// open question has no chart, because its card shows what was written.
-
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 
@@ -33,7 +27,7 @@ export type SurveyQuestionChartProps = {
 	counts: number[];
 	// How many answered it: the 100% of every share.
 	answered: number;
-	// Its follow-up questions with how many answered each. Defaults to none.
+	// Its follow-up questions with how many answered each.
 	followUps?: SurveyFollowUpCount[];
 	// 'small' under the question a follow-up question hangs under: smaller numbers and lower bars. Defaults to
 	// 'default'.
@@ -268,8 +262,16 @@ const SurveyChoiceChart = ({
 	);
 };
 
-// Every answer it can have comes from listSurveyAnswers(), so "Iets anders" and a scale up to 10 show as the database
-// counted them.
+/**
+ * SurveyQuestionChart is the numbers of one question of a survey drawn the way its kind reads best: yes or no as two
+ * percentages over one shared bar, a score as its average beside a bar per score from the highest down, one or more
+ * choices as a bar per answer, and a long list as its five most picked with the rest taken together. The bar of an
+ * answer that opens a follow-up question says so. A survey's results, a con's "Enquête" page and the pdf show it; an
+ * open question has no chart, because its card shows what was written.
+ *
+ * Every answer it can have comes from listSurveyAnswers(), so "Iets anders" and a scale up to 10 show as the database
+ * counted them.
+ */
 const SurveyQuestionChart = ({
 	question,
 	counts,

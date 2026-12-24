@@ -1,6 +1,3 @@
-// AddStaffDialog is the dialog "Staff toevoegen" of a con: one search for a member by name, or the typed name as someone
-// without an account. It only picks the person; the form or the "Staff" tab that opens it decides when they are saved.
-
 import { useState } from 'react';
 
 import Modal from '@/materials/components/Modal/Modal';
@@ -37,8 +34,14 @@ export type AddStaffDialogProps = {
 // The value of the choice that adds the typed name as someone without an account.
 const NAME_CHOICE = 'name';
 
-// One search: a member found by name, or the typed name as someone without an account, the last choice under the
-// members. Only a member gets a notification and picks their own blocks.
+/**
+ * AddStaffDialog is the dialog "Staff toevoegen" of a con: one search for a member by name, or the typed name as
+ * someone without an account. It only picks the person; the form or the "Staff" tab that opens it decides when they are
+ * saved.
+ *
+ * One search: a member found by name, or the typed name as someone without an account, the last choice under the
+ * members. Only a member gets a notification and picks their own blocks.
+ */
 const AddStaffDialog = ({
 	open,
 	takenMemberIds,

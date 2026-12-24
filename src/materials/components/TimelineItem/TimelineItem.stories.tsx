@@ -1,7 +1,3 @@
-// Storybook stories for TimelineItem: a step that is done (Default), one that waits for someone (Waiting), one still to
-// come (Next), a warn with what can be done about it (WithActions), a note with its text and a menu (Note), and what no
-// longer counts (Quiet).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -11,14 +7,8 @@ const meta: Meta<typeof TimelineItem> = {
 	title: 'Components/TimelineItem',
 	component: TimelineItem,
 	parameters: {
-		layout: 'padded',
 		// A moment stands in a list.
 		list: true,
-		docs: {
-			description: {
-				component: 'One moment on a line through time: an icon in a circle, what happened, when or by whom, and what came with it. An ol holds the moments, and each draws the line to the one under it.',
-			},
-		},
 	},
 };
 

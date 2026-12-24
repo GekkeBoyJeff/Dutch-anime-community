@@ -1,6 +1,3 @@
-// NewSurveyDialog is "Nieuwe enquête": a copy of an earlier survey, shown with the pages, questions, follow-up questions
-// and rules it takes over, or a blank survey. This dialog only asks; the page makes the survey.
-
 import { useId, useState } from 'react';
 
 import Column from '@/materials/basics/Column/Column';
@@ -44,6 +41,10 @@ const describeSurveyState = ({ survey }: LoadedSurvey): string => {
 // The line under an earlier survey: "6 vragen · 3 pagina’s · loopt".
 const describeSurvey = (loaded: LoadedSurvey): string => `${describeSurveySize(loaded.pages)} · ${describeSurveyState(loaded)}`;
 
+/**
+ * NewSurveyDialog is "Nieuwe enquête": a copy of an earlier survey, shown with the pages, questions, follow-up
+ * questions and rules it takes over, or a blank survey. This dialog only asks; the page makes the survey.
+ */
 const NewSurveyDialog = ({
 	items,
 	chosenId,

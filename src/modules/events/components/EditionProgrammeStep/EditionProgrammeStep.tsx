@@ -1,8 +1,3 @@
-// EditionProgrammeStep is the step "Programma" of a new edition of a con: per day what happens when, in the order of the
-// day, between the doors opening and closing, which come from the step "Dagen" and are fixed here. Last time's programme
-// can be taken over at once. A part is added and changed in a small form under its day, on a phone in a sheet, where one
-// day shows at a time. Nothing here is required.
-
 import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
 
@@ -109,6 +104,12 @@ const buildDayLines = (day: ConDayDraft, dayParts: ProgrammePartDraft[]): Progra
 	];
 };
 
+/**
+ * EditionProgrammeStep is the step "Programma" of a new edition of a con: per day what happens when, in the order of
+ * the day, between the doors opening and closing, which come from the step "Dagen" and are fixed here. Last time's
+ * programme can be taken over at once. A part is added and changed in a small form under its day, on a phone in a
+ * sheet, where one day shows at a time. Nothing here is required.
+ */
 const EditionProgrammeStep = ({
 	days,
 	items,

@@ -1,6 +1,3 @@
-// Storybook stories for the SupporterList block. Default shows the editor's startProps with example names in place of
-// what loadSupporters reads from Supabase.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import SupporterList from './SupporterList';
@@ -11,11 +8,6 @@ const meta: Meta<typeof SupporterList> = {
 	component: SupporterList,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'The thank-you section: the names of everyone who gave and chose to show their name, in lines under one big word, with the legend and a note under it.',
-			},
-		},
 	},
 	args: {
 		items: [

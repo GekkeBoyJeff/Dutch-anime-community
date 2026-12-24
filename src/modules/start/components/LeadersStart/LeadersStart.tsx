@@ -1,8 +1,3 @@
-// LeadersStart is the white sheet of "Start" for the yakuza and the Oyabun, under the band with the greeting and "Op de
-// planning" (StartPage): what they can arrange, each part a heading over plain rows on a cream surface. Which version
-// shows follows the access per module (StartPage), never a rank name. Start loads what its parts show together with the
-// rest of its first screen (useLeadersStart) and passes it in as `data`.
-
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatCount } from '@/lib/formatCount';
 import { formatDate, formatDateTitle, formatWhen } from '@/lib/formatDates';
@@ -400,7 +395,7 @@ const OyabunStart = ({
 type YakuzaStartProps = {
 	// What the parts show (useLeadersStart).
 	data: LeadersStartData;
-	// The member's next shift. Defaults to none.
+	// The member's next shift.
 	upcoming?: UpcomingShift;
 	// The moment the page shows.
 	now: Date;
@@ -516,7 +511,7 @@ export type LeadersStartProps = {
 	data: LeadersStartData;
 	// The coming events, in the order they happen, for the Oyabun's next event.
 	events: LoadedEvent[];
-	// The member's next shift, for the yakuza. Defaults to none.
+	// The member's next shift, for the yakuza.
 	upcoming?: UpcomingShift;
 	// The moment the page shows.
 	now: Date;
@@ -529,6 +524,12 @@ export type LeadersStartProps = {
 	isPhone: boolean;
 };
 
+/**
+ * LeadersStart is the white sheet of "Start" for the yakuza and the Oyabun, under the band with the greeting and "Op de
+ * planning" (StartPage): what they can arrange, each part a heading over plain rows on a cream surface. Which version
+ * shows follows the access per module (StartPage), never a rank name. Start loads what its parts show together with the
+ * rest of its first screen (useLeadersStart) and passes it in as `data`.
+ */
 const LeadersStart = ({
 	access,
 	data,

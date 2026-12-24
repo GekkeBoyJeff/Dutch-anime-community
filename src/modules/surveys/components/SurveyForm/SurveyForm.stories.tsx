@@ -1,8 +1,3 @@
-// Storybook stories for SurveyForm: the start of a survey on three pages with the three ways to fill it in (Default),
-// its second page after Ja on the first, with a 2 that opens "Wat kan beter?" (Page), and the start for a signed-in
-// member who filled it in before (OwnAnswers). The page around it keeps where the member is and draws what follows
-// "Versturen", so a click here only calls its handler.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -43,12 +38,6 @@ const meta: Meta<typeof SurveyForm> = {
 	parameters: {
 		// A part of the survey page's white panel, not a page: it stands on its own, with room around it.
 		siteFrame: false,
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'One survey being filled in: first how (fully anonymous, with a Discord name, or signed in), then its pages one by one with the pages an earlier answer skips left out, up to "Versturen". The page around it keeps where the member is and their answers, and decides what sending does and what follows.',
-			},
-		},
 	},
 	args: {
 		fill: FILL,

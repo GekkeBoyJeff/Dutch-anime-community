@@ -1,7 +1,3 @@
-// Storybook stories for NotificationsPage: "Meldingen" with three unread notifications of today and three older unread
-// ones (Default), without any notification (Empty), and the page when loading fails (Failed). Mock Service Worker
-// answers the notifications.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -69,7 +65,6 @@ const meta: Meta<typeof NotificationsPage> = {
 	// NOTIFICATIONS is shared data, not a story.
 	excludeStories: ['NOTIFICATIONS'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -81,9 +76,6 @@ const meta: Meta<typeof NotificationsPage> = {
 			http.get('*/rest/v1/notifications', () => HttpResponse.json(NOTIFICATIONS)),
 		],
 		docs: {
-			description: {
-				component: '"Meldingen": your notifications as a page of their own, where the bell on a phone and a tablet leads; opening one counts as reading it. A computer opens them in the bell\'s panel instead.',
-			},
 			story: {
 				inline: false,
 				height: '36rem',

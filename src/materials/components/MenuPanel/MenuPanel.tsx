@@ -1,10 +1,5 @@
 'use client';
 
-// MenuPanel is the phone and tablet menu that takes the place of the page under a top bar: every page a row in a white
-// panel, the pages of a group unfolding under its row on a phone and, in the layout with columns, in a second column on
-// a tablet, and a foot with buttons that stays put while the rows scroll. It unfolds from under the bar with its rows
-// rising in turn, and closing plays that backwards.
-
 // 'use client' makes this component also run in the browser: whether it is folding away and which group is open are
 // React state, and it reads the current address (usePathname) to close when the visitor goes to another page. It
 // starts where the element around it ends, which is the bar it opens from, and keeps Tab inside that element.
@@ -26,11 +21,11 @@ import type { MenuFeaturedProps } from '@/materials/components/MenuFeatured/Menu
 export type MenuPanelPage = {
 	// The page name, e.g. "Regels en veiligheid".
 	value: string;
-	// One line under the name, e.g. "De huisregels en hoe je iets meldt". Defaults to none.
+	// One line under the name, e.g. "De huisregels en hoe je iets meldt".
 	text?: string;
 	// Where the link goes.
 	url: string;
-	// How many things wait on the page, as a number at the end of its row. Defaults to none.
+	// How many things wait on the page, as a number at the end of its row.
 	count?: number;
 	// Whether the visitor is on this page or on a page under it: the link is marked and read out as the current page.
 	// Defaults to false.
@@ -41,7 +36,7 @@ export type MenuPanelPage = {
 export type MenuPanelGroup = {
 	// The pages, in order.
 	items: MenuPanelPage[];
-	// The highlighted block beside the pages, in the second column on a tablet (the layout 'columns'). Defaults to none.
+	// The highlighted block beside the pages, in the second column on a tablet (the layout 'columns').
 	featured?: MenuFeaturedProps;
 };
 
@@ -49,7 +44,7 @@ export type MenuPanelGroup = {
 export type MenuPanelItem = {
 	// The page name, e.g. "Agenda".
 	value: string;
-	// One line under the name, e.g. "Meetups, online avonden en de cons". Defaults to none.
+	// One line under the name, e.g. "Meetups, online avonden en de cons".
 	text?: string;
 	// Where the page is. A row with a group is a page too: its name goes there.
 	url: string;
@@ -72,7 +67,7 @@ export type MenuPanelProps = {
 	onClose: () => void;
 	// The rows, in order.
 	items: MenuPanelItem[];
-	// The buttons at the foot, e.g. "Inloggen". Defaults to none.
+	// The buttons at the foot, e.g. "Inloggen".
 	actions?: ButtonProps[];
 	// Where a group's pages show on a tablet: in a second column beside the rows ('columns'), or unfolding under their
 	// row, as on a phone ('list'). Defaults to 'columns'.
@@ -443,6 +438,12 @@ const useMenuFocusTrap = (panelRef: RefObject<HTMLElement | null>, isOpen: boole
 	}, [panelRef, isOpen]);
 };
 
+/**
+ * MenuPanel is the phone and tablet menu that takes the place of the page under a top bar: every page a row in a white
+ * panel, the pages of a group unfolding under its row on a phone and, in the layout with columns, in a second column on
+ * a tablet, and a foot with buttons that stays put while the rows scroll. It unfolds from under the bar with its rows
+ * rising in turn, and closing plays that backwards.
+ */
 const MenuPanel = ({
 	id,
 	open,

@@ -1,9 +1,5 @@
 'use client';
 
-// WeeklyEventTabs is the "Wekelijkse evenementen" block: the evenings that come back every week on the DAC Discord
-// server, such as gamenight and the watchparty, one tab per evening. Anyone can join without signing up, so it says
-// when, where and what you do, with the next evening open.
-
 import { Tabs } from '@base-ui/react/tabs';
 import { useState, useSyncExternalStore } from 'react';
 
@@ -42,7 +38,7 @@ export type WeeklyEventTabsProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The evenings, in the order of the week. loadWeeklyEventTabs fills them from Evenementen. Defaults to none.
+	// The evenings, in the order of the week. loadWeeklyEventTabs fills them from Evenementen.
 	items?: WeeklyEvening[];
 	// One sentence for someone who comes for the first time, at most 120 characters, under the open evening. Leave it
 	// out for none.
@@ -193,6 +189,12 @@ const WeeklyEventTabList = ({
 	);
 };
 
+/**
+ * WeeklyEventTabs is the "Wekelijkse evenementen" block: the evenings that come back every week on the DAC Discord
+ * server, such as gamenight and the watchparty, one tab per evening. Anyone can join without signing up, so it says
+ * when, where and what you do, with the next evening open. An evening still to come today says "Vanavond" ("Vandaag"
+ * before six).
+ */
 const WeeklyEventTabs = ({
 	colorset = 'light',
 	heading,

@@ -1,7 +1,3 @@
-// AnimePoster is one anime in a grid of covers, such as the library or what a search found: its cover with a label on
-// it, its title, and under it its facts, how many of its hints are written, or labels. With a url or onClick the whole
-// poster can be pressed.
-
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
@@ -18,15 +14,15 @@ export type AnimePosterProps = {
 	anime: CatalogAnime;
 	// The label on the cover: its place on AniList, or how many hints it has.
 	tag: TagProps;
-	// The line under the title, such as its year and kind. Defaults to none.
+	// The line under the title, such as its year and kind.
 	text?: string;
 	// How many of its own hand-written hints it has, from 0 to 3, as dots under the title. Defaults to none: no dots.
 	hintCount?: number;
-	// Labels under the dots. Defaults to none.
+	// Labels under the dots.
 	tags?: TagProps[];
-	// Where the poster goes. Defaults to none.
+	// Where the poster goes.
 	url?: string;
-	// What pressing the poster does, when it goes nowhere. Defaults to none.
+	// What pressing the poster does, when it goes nowhere.
 	onClick?: () => void;
 	// Shows it in grey, for an anime that cannot be chosen yet. Defaults to false.
 	disabled?: boolean;
@@ -83,6 +79,11 @@ const AnimePosterContent = ({
 	</>
 );
 
+/**
+ * AnimePoster is one anime in a grid of covers, such as the library or what a search found: its cover with a label on
+ * it, its title, and under it its facts, how many of its hints are written, or labels. With a url or onClick the whole
+ * poster can be pressed.
+ */
 const AnimePoster = ({
 	url,
 	onClick,

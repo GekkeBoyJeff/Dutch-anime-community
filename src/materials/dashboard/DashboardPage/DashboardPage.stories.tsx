@@ -1,11 +1,3 @@
-// Storybook stories for DashboardPage: the "Meldingen" page in its frame, its header on the page colour above the white
-// panel, with its notifications loaded (Default); the same page with the member's name as its header, as "Jij" opens
-// (Hero); with a greeting there and part of the page under it on the page colour, as a member's Start has
-// (HeroWithContent); with only the breadcrumb, for a page whose content names it (Breadcrumb); and when loading failed,
-// which every page shows the same way (Failed). The query's status and data are in the controls: without data and with status 'pending' it shows the shape of a page after 0.3 s, a few cards or, with
-// `loadingShape` 'inbox', the list and open conversation of "Berichten"; with status 'error' the retry; with data null
-// and a `missing` that empty state under the header.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -46,17 +38,11 @@ const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<StoryItem[]>> = {
 	title: 'Dashboard/DashboardPage',
 	component: DashboardPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
 			navigation: {
 				pathname: '/dashboard/meldingen/',
-			},
-		},
-		docs: {
-			description: {
-				component: 'The frame of a dashboard page: its header on the page colour (in the look `hero` with what the page puts under it there, `heroContent`, given the same data), and under it, in the white panel, the page once its data has loaded (its sections, and the cards in their columns and stacks, enter as a wave in reading order), the shape of a page after 0.3 s while the first load runs (`loadingShape`: a few cards, or the rows of a list beside an open conversation for an inbox), the same "niet geladen" with a retry when loading failed, or the empty state in `missing` for a detail that does not exist. A page without data (Apps) passes no query, and the frame shows it at once.',
 			},
 		},
 	},

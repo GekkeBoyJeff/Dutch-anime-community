@@ -1,9 +1,3 @@
-// SurveyCanvas is a survey draft on a plane with dots, from the desktop width up: "Begin", the pages from left to right
-// as columns of question cards with their follow-up questions under them, arrows between them labelled with the rules,
-// and "Bedankt!" at the end. A question opens on its card to be changed, a rule's label opens the rule, and the bar at
-// the bottom adds to the chosen page, zooms and takes changes back. What stops the draft from being sent shows in red:
-// a rule that no longer holds, with its arrows, and a warning at its page.
-
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -120,9 +114,17 @@ const useSurveyCanvasChoice = (items: StoredSurveyPage[], onItemsChange: SurveyP
 	};
 };
 
-// A drag on the plane moves it, the wheel or a pinch zooms it, and a click on the plane or Escape closes the open
-// question. The cards stay where they are: their order is changed in their ⋯ menus. With edit access every card and
-// button can be reached with Tab; for whoever may only read, the cards are only shown.
+/**
+ * SurveyCanvas is a survey draft on a plane with dots, from the desktop width up: "Begin", the pages from left to right
+ * as columns of question cards with their follow-up questions under them, arrows between them labelled with the rules,
+ * and "Bedankt!" at the end. A question opens on its card to be changed, a rule's label opens the rule, and the bar at
+ * the bottom adds to the chosen page, zooms and takes changes back. What stops the draft from being sent shows in red:
+ * a rule that no longer holds, with its arrows, and a warning at its page.
+ *
+ * A drag on the plane moves it, the wheel or a pinch zooms it, and a click on the plane or Escape closes the open
+ * question. The cards stay where they are: their order is changed in their ⋯ menus. With edit access every card and
+ * button can be reached with Tab; for whoever may only read, the cards are only shown.
+ */
 const SurveyCanvas = ({
 	items,
 	fillModes,

@@ -1,7 +1,3 @@
-// PublishEventDialog is the question before an event goes live, from its page and from its form: where the event will
-// appear (the agenda, and a notification for whoever has those switched on). Nothing is posted in Discord, so it says
-// to share the link yourself.
-
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 
@@ -18,6 +14,11 @@ export type PublishEventDialogProps = {
 	onConfirm: () => void;
 };
 
+/**
+ * PublishEventDialog is the question before an event goes live, from its page and from its form: where the event will
+ * appear (the agenda, and a notification for whoever has those switched on). Nothing is posted in Discord, so it says
+ * to share the link yourself.
+ */
 const PublishEventDialog = ({
 	name,
 	open,

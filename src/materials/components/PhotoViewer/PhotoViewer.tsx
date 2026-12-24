@@ -1,10 +1,5 @@
 'use client';
 
-// PhotoViewer is a white panel over the darkened page with a set of photos: all of them in a grid ("24 foto’s" and
-// what they are of), or one large, whole and never cropped, with "Alle foto’s", "3 van 24", Delen, the cross and an
-// arrow on each side. The arrow keys and a swipe go to the next or the previous photo; Escape or the cross closes it.
-// On a phone the panel comes up from the bottom, and one photo has the title and "Veeg voor de volgende" under it.
-
 // 'use client' makes this component also run in the browser: Base UI keeps whether the viewer is open in React state.
 
 import { Dialog } from '@base-ui/react/dialog';
@@ -60,6 +55,12 @@ const GRID_RATIO: Responsive<MediaRatio> = {
 	tablet: '16by10',
 };
 
+/**
+ * PhotoViewer is a white panel over the darkened page with a set of photos: all of them in a grid ("24 foto’s" and
+ * what they are of), or one large, whole and never cropped, with "Alle foto’s", "3 van 24", Delen, the cross and an
+ * arrow on each side. The arrow keys and a swipe go to the next or the previous photo; Escape or the cross closes it.
+ * On a phone the panel comes up from the bottom, and one photo has the title and "Veeg voor de volgende" under it.
+ */
 const PhotoViewer = ({
 	open,
 	onOpenChange,

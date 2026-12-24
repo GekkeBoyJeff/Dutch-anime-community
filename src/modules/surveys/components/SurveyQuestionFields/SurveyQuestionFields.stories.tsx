@@ -1,8 +1,3 @@
-// Storybook stories for SurveyQuestionFields: a score with the words at its ends and a follow-up question at 1 or 2
-// (Default), more choices with "Iets anders" and a follow-up question there (Choices), a yes-or-no question (YesOrNo)
-// and an open question with a follow-up question when it is filled in (Open). Changes go to the story's actions, so the
-// fields stay as they are.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -21,13 +16,7 @@ const meta: Meta<typeof SurveyQuestionFields> = {
 	title: 'Dashboard/Surveys/SurveyQuestionFields',
 	component: SurveyQuestionFields,
 	parameters: {
-		layout: 'padded',
 		column: 4,
-		docs: {
-			description: {
-				component: 'One question of a survey draft as it is changed: its title, its choices or its scale with the words at the ends, the settings of its kind, its kind and whether it is required, and the follow-up questions under its answers. The canvas opens it on the question\'s card; the list on a phone opens it in a sheet.',
-			},
-		},
 	},
 	args: {
 		question: findQuestion('stand-score'),

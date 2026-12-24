@@ -1,9 +1,3 @@
-// Storybook stories for MediaPage: "Inhoud › Media" with the upload on top and three photos, one of a con (Default), the
-// library without photos (Empty), and the page when loading fails (Failed). Mock Service Worker answers the photos and
-// the events a photo can belong to. A click on a photo opens its drawer, which loads nothing. "Verwijderen" removes the
-// two photos nothing shows; the photo of the con is still on a page and a post, so the database refuses it and the
-// dialog lists where it is.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -64,7 +58,6 @@ const meta: Meta<typeof MediaPage> = {
 	component: MediaPage,
 	excludeStories: ['MEDIA'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -92,9 +85,6 @@ const meta: Meta<typeof MediaPage> = {
 			http.post('*/rest/v1/rpc/media_uses', () => HttpResponse.json(MEDIA_USES)),
 		],
 		docs: {
-			description: {
-				component: '"Inhoud › Media": the photos the pages and posts of the site use, newest first, with an upload on top. A photo opens in a drawer to say what is on it, change its event or remove it; a photo a page or a post still shows is not removed, and a dialog lists where it is.',
-			},
 			story: {
 				inline: false,
 				height: '44rem',

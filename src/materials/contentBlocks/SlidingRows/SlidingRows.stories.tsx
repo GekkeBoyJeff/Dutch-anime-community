@@ -1,6 +1,3 @@
-// Storybook stories for the SlidingRows block: Default is a new block, with names only; WithLogos is the same list where
-// three cons have a demo logo (in .storybook/public/media).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import SlidingRows from './SlidingRows';
@@ -11,11 +8,6 @@ const meta: Meta<typeof SlidingRows> = {
 	component: SlidingRows,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'A section head with a list of names (the cons DAC goes to) sliding past in two rows that move the opposite way, or in one row on Home. A name with a logo shows the logo; an item stops and grows under the pointer.',
-			},
-		},
 	},
 };
 

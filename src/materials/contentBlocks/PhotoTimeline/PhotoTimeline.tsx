@@ -1,7 +1,3 @@
-// PhotoTimeline is the "Tijdlijn met foto’s" block: moments on a dotted line, each with its year, a tilted photo and
-// one sentence, such as how DAC grew on Over DAC. The line ends in an open point for the year that is still being
-// written.
-
 import { classNames } from '@/lib/classNames';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -17,7 +13,7 @@ import type { SectionHeadProps } from '@/materials/components/SectionHead/Sectio
 
 // One moment in the history of DAC.
 export type PhotoTimelineMoment = {
-	// A photo of the moment. Defaults to none.
+	// A photo of the moment.
 	media?: MediaProps;
 	// What shows for the years before there were photos (see PhotoPlaceholder): a TV for the online years, or Amelia
 	// (the DAC mascot). Defaults to the grey frame.
@@ -34,7 +30,7 @@ export type PhotoTimelineProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The moments, oldest first. Every moment is a row, so more moments make the line longer. Defaults to none.
+	// The moments, oldest first. Every moment is a row, so more moments make the line longer.
 	items?: PhotoTimelineMoment[];
 	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
@@ -43,6 +39,11 @@ export type PhotoTimelineProps = {
 // The width a photo is drawn in its print, measured on the site.
 const IMAGE_SIZE = 240;
 
+/**
+ * PhotoTimeline is the "Tijdlijn met foto’s" block: moments on a dotted line, each with its year, a tilted photo and
+ * one sentence, such as how DAC grew on Over DAC. The line ends in an open point for the year that is still being
+ * written.
+ */
 const PhotoTimeline = ({
 	heading,
 	level = 2,

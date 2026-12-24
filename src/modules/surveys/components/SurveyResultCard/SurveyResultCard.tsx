@@ -1,7 +1,3 @@
-// SurveyResultCard is the results of one question of a survey in a card: its number, its title, its kind and how many
-// answered it; its chart, or the first open answers as cards with a link to all of them; and each follow-up question
-// with its own small chart or first answers, under the chart or beside the cards of answers.
-
 import { classNames } from '@/lib/classNames';
 import { formatCount } from '@/lib/formatCount';
 import Column from '@/materials/basics/Column/Column';
@@ -50,7 +46,7 @@ export type SurveyQuestionResult = {
 	// The first answers to an open question with who gave them; none for any other question.
 	firstAnswers: SurveyAnswerProps[];
 	followUps: SurveyFollowUpResult[];
-	// For a yes-or-no question a later page's rule looks at: who that rule sent past the page. Defaults to none.
+	// For a yes-or-no question a later page's rule looks at: who that rule sent past the page.
 	skip?: SurveySkip;
 	// A long list shows every answer instead of its five most picked with "Alle 12 keuzes", as on paper, where nothing
 	// can be clicked. Defaults to false.
@@ -203,7 +199,13 @@ const SurveyOpenQuestionPart = ({
 	</Columns>
 );
 
-// "148 antwoorden van 152" says how many of those its page showed to answered; when all did, only the count.
+/**
+ * SurveyResultCard is the results of one question of a survey in a card: its number, its title, its kind and how many
+ * answered it; its chart, or the first open answers as cards with a link to all of them; and each follow-up question
+ * with its own small chart or first answers, under the chart or beside the cards of answers.
+ *
+ * "148 antwoorden van 152" says how many of those its page showed to answered; when all did, only the count.
+ */
 const SurveyResultCard = ({
 	result,
 	onFilter,

@@ -1,13 +1,3 @@
-// Storybook stories for MessageConversation: an open mail conversation whose newest mail came in, open with the address
-// it came in at and its copy, after a mail from Outlook with a file and answers that went out (one by someone else in the
-// team), were delayed or not delivered with the server's words, and wait for mail-sync with their closing, all open,
-// from an address no member has, which is then only text (Default); the same conversation with a newest answer the mail
-// server refused, open with its closing, why, and "Opnieuw versturen" (NotSent); and an open form of the site, sent
-// from the address of a member, whom a click on it shows, as a card of its questions with the message last, the notice
-// that the form moved since, and "Beantwoord" beside the head (Form). Mock Service Worker answers the closing that the
-// answer field shows once something is typed, and stores an answer on "Versturen". The pictures of a mail are MailHtml's
-// stories.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
@@ -31,18 +21,12 @@ const meta: Meta<typeof MessageConversation> = {
 	title: 'Dashboard/Messages/MessageConversation',
 	component: MessageConversation,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
 			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
 			http.post('*/rest/v1/rpc/reply_to_message', () => new HttpResponse(null, { status: 204 })),
 		],
-		docs: {
-			description: {
-				component: 'An open conversation in "Berichten": its subject and the address it is with, the button to archive it and a ⋯ menu. When a member has the address, it is a button that shows who it is under it (on a phone in a sheet): their face, Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden"; anyone else\'s address is only text. Its mails follow, oldest first, all open, from the top of the chat: each a white card without a line on the light fill of the conversation: what they sent on the left with a light face, what DAC sent on the right with the dark face of who in the team wrote it, where it went, how far sending got and when, its text, its closing in grey and its files, and why it did not get through with "Opnieuw versturen" for one the mail server refused. The field to answer at the bottom sends the answer itself. Below the desktop width the way back to the list, the button (on a phone its icon alone) and the ⋯ menu stand in a row above the head, and a form\'s tag under the address.',
-			},
-		},
 	},
 	args: {
 		back: {

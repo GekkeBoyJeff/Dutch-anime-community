@@ -1,6 +1,3 @@
-// Title is a heading. How big it looks (`size`) and which HTML element it is (`element`) are chosen separately, so the
-// page outline stays right whatever size the design asks for.
-
 import parse from 'html-react-parser';
 import DOMPurify from 'isomorphic-dompurify';
 import type { ElementType } from 'react';
@@ -30,7 +27,7 @@ export type TitleProps = {
 	// an <h1>, a caption of either kind a <p>), so you can make an <h2> look like an h4, or give a <p> the look of a
 	// heading.
 	element?: ElementType;
-	// The element's id, for an anchor or an aria-labelledby. Defaults to none.
+	// The element's id, for an anchor or an aria-labelledby.
 	id?: string;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
@@ -54,6 +51,10 @@ const DEFAULT_ELEMENTS: Record<TitleSize, 'h1' | 'h2' | 'h3' | 'h4' | 'p'> = {
 	'caption-caps': 'p',
 };
 
+/**
+ * Title is a heading. How big it looks (`size`) and which HTML element it is (`element`) are chosen separately, so the
+ * page outline stays right whatever size the design asks for.
+ */
 const Title = ({
 	value,
 	text,

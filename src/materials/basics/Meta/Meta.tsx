@@ -1,8 +1,3 @@
-// Meta is the practical facts of an event or a post in one row: "20:00 · Discord, #cinema · Gratis". Each fact gets a
-// small icon instead of a label, so the row stays short; on a narrow screen it wraps. A fact can lead elsewhere, such
-// as the convention a con belongs to, or be a tag, such as what DAC does at a con.
-// A consumer can give the icons another colour with --meta-icon-color; not set, they take the colour of the text.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -16,7 +11,7 @@ export type MetaItem = {
 	icon?: IconName;
 	// The fact itself.
 	text: string;
-	// Where the fact leads: its text is then a link, with an arrow up and to the right after it. Defaults to none.
+	// Where the fact leads: its text is then a link, with an arrow up and to the right after it.
 	url?: string;
 	// Draws the fact as a tag of this colour (see Tag), with its icon inside the tag but never as a link (a url is not
 	// drawn), such as "Stand" in butter for what DAC does at a con; tags side by side stand closer together. Defaults to
@@ -62,6 +57,12 @@ const MetaFact = ({ item }: MetaFactProps) => {
 	);
 };
 
+/**
+ * Meta is the practical facts of an event or a post in one row: "20:00 · Discord, #cinema · Gratis". Each fact gets a
+ * small icon instead of a label, so the row stays short; on a narrow screen it wraps. A fact can lead elsewhere, such
+ * as the convention a con belongs to, or be a tag, such as what DAC does at a con.
+ * A consumer can give the icons another colour with --meta-icon-color; not set, they take the colour of the text.
+ */
 const Meta = ({ items }: MetaProps) => {
 	return (
 		<ul className="meta">

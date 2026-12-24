@@ -1,6 +1,3 @@
-// Category is the kind of a cost, an income or a message, as a small coloured square and a word ("Standhuur", "Reizen",
-// "Ko-fi"). The same category always has the same colour, so a long list of costs can be read at a glance.
-
 import { classNames } from '@/lib/classNames';
 
 // The colour of a category's square. It only tells categories apart; it never means good or bad.
@@ -15,6 +12,10 @@ export type CategoryProps = {
 	className?: string;
 };
 
+/**
+ * Category is the kind of a cost, an income or a message, as a small coloured square and a word ("Standhuur", "Reizen",
+ * "Ko-fi"). The same category always has the same colour, so a long list of costs can be read at a glance.
+ */
 const Category = ({
 	value,
 	color,

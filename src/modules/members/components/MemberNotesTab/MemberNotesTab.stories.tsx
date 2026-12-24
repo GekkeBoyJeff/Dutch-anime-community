@@ -1,6 +1,3 @@
-// Storybook stories for MemberNotesTab: the tab "Notities" of another member's dossier as the oyabun sees it, with the
-// form for a new note, two notes and one that was removed under "Gearchiveerd" (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import MemberNotesTab from './MemberNotesTab';
@@ -9,13 +6,7 @@ const meta: Meta<typeof MemberNotesTab> = {
 	title: 'Dashboard/Members/MemberNotesTab',
 	component: MemberNotesTab,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
-		docs: {
-			description: {
-				component: 'The tab "Notities" of a dossier: a new note on top, then every note, newest first, each with "Verwijderen". For a head yakuza, the oyabun and a web developer the notes others removed follow under "Gearchiveerd".',
-			},
-		},
 	},
 	args: {
 		memberId: 3,

@@ -1,7 +1,3 @@
-// TimelineItem is one moment on a line through time: an icon in a circle, what happened, when or by whom, and what came
-// with it, such as a step of an expense claim, a warn in a member's history or a version of a page. It is an li, so an ol
-// holds it, and it draws the line to the moment under it.
-
 import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -18,13 +14,13 @@ import type { MenuItem } from '@/materials/components/Menu/Menu';
 export type TimelineItemProps = {
 	// What happened or happens: 'Ingediend', 'Gele warn · spoilers zonder spoilertag'.
 	title: string;
-	// When, by whom or what it means, under the title: 'Vandaag 17:42', 'Name · 10 november 2026'. Defaults to none.
+	// When, by whom or what it means, under the title: 'Vandaag 17:42', 'Name · 10 november 2026'.
 	sub?: string;
-	// A link after that line, such as to the message in Discord it is about. Defaults to none.
+	// A link after that line, such as to the message in Discord it is about.
 	link?: LinkProps;
-	// More about it in a sentence, such as how long it counts. Defaults to none.
+	// More about it in a sentence, such as how long it counts.
 	text?: string;
-	// The words that came with it, in a box: a note, the reason of a ban. Defaults to none.
+	// The words that came with it, in a box: a note, the reason of a ban.
 	quote?: string;
 	// The icon in its circle: a tick, a clock, a flag.
 	icon: IconName;
@@ -32,11 +28,11 @@ export type TimelineItemProps = {
 	tone?: IconMarkTone;
 	// Shows it quieter, for what no longer counts. Defaults to false.
 	isQuiet?: boolean;
-	// Buttons under it ("Intrekken"). Defaults to none.
+	// Buttons under it ("Intrekken").
 	actions?: ButtonProps[];
-	// The ⋯ menu at its end. Defaults to none.
+	// The ⋯ menu at its end.
 	menuItems?: MenuItem[];
-	// What it opens under itself, such as every change of a version. Defaults to none.
+	// What it opens under itself, such as every change of a version.
 	children?: ReactNode;
 };
 
@@ -46,6 +42,11 @@ export type KeyedTimelineItem = TimelineItemProps & {
 	key: string;
 };
 
+/**
+ * TimelineItem is one moment on a line through time: an icon in a circle, what happened, when or by whom, and what came
+ * with it, such as a step of an expense claim, a warn in a member's history or a version of a page. It is an li, so an
+ * ol holds it, and it draws the line to the moment under it.
+ */
 const TimelineItem = ({
 	title,
 	sub,

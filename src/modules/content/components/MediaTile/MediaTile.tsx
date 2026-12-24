@@ -1,6 +1,3 @@
-// MediaTile is one photo of the media library: the picture with its file name, and where that helps what it belongs to.
-// "Inhoud › Media" opens it, and the window that chooses a photo for a page marks it.
-
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import type { MediaProps } from '@/materials/basics/Media/Media';
@@ -10,7 +7,7 @@ export type MediaTileProps = {
 	media: MediaProps;
 	// Its file name.
 	name: string;
-	// The line under it: its event and when it was uploaded. Defaults to none.
+	// The line under it: its event and when it was uploaded.
 	sub?: string;
 	// Whether it is the photo that is chosen, with a line around it. Leave it out where a press opens the photo.
 	isChosen?: boolean;
@@ -18,6 +15,10 @@ export type MediaTileProps = {
 	onClick: () => void;
 };
 
+/**
+ * MediaTile is one photo of the media library: the picture with its file name, and where that helps what it belongs to.
+ * "Inhoud › Media" opens it, and the window that chooses a photo for a page marks it.
+ */
 const MediaTile = ({
 	media,
 	name,

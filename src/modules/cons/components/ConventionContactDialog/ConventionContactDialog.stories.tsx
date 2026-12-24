@@ -1,6 +1,3 @@
-// Storybook stories for ConventionContactDialog: "Contact toevoegen", empty (Default), and "Contact aanpassen" for
-// someone at the con who is saved, filled in (Edit).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,11 +7,7 @@ const meta: Meta<typeof ConventionContactDialog> = {
 	title: 'Dashboard/Cons/ConventionContactDialog',
 	component: ConventionContactDialog,
 	parameters: {
-		layout: 'padded',
 		docs: {
-			description: {
-				component: '"Contact toevoegen" and "Contact aanpassen" under a convention\'s "Contacten": the name of someone at the con, their role there out of a list (Standhouders, Programma en panels, Pers, Facturen), their organisation, e-mail, phone and a note, one field under the other. A name and a role are needed.',
-			},
 			story: {
 				inline: false,
 				height: '44rem',

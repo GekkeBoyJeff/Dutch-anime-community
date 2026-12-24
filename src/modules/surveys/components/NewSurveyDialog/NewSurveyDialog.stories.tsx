@@ -1,6 +1,3 @@
-// Storybook stories for NewSurveyDialog: "Nieuwe enquête" with three earlier surveys to copy, the newest chosen with its
-// three pages, rule and follow-up questions under "Dit gaat mee" (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -12,11 +9,7 @@ const meta: Meta<typeof NewSurveyDialog> = {
 	title: 'Dashboard/Surveys/NewSurveyDialog',
 	component: NewSurveyDialog,
 	parameters: {
-		layout: 'padded',
 		docs: {
-			description: {
-				component: '"Nieuwe enquête": a copy of an earlier survey, shown with the pages, questions, follow-up questions and rules it takes over, or a blank survey. It only asks; the page makes the survey.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

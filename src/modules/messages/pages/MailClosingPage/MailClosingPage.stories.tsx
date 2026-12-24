@@ -1,8 +1,3 @@
-// Storybook stories for MailClosingPage: "Berichten › Afsluiting" for the Oyabun, who uses a closing of their own and
-// reads DAC's with "Bekijk als" (Default), for a web developer, who writes DAC's closing and sees who uses their own
-// (WebDeveloper), for the Oyabun who never wrote one (WithoutOwn), and the page when loading fails (Failed). Mock
-// Service Worker answers the closings, who uses their own, the members for "Bekijk als", and saving.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -65,7 +60,6 @@ const meta: Meta<typeof MailClosingPage> = {
 	title: 'Dashboard/Messages/MailClosingPage',
 	component: MailClosingPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -79,9 +73,6 @@ const meta: Meta<typeof MailClosingPage> = {
 			...SAVE_HANDLERS,
 		],
 		docs: {
-			description: {
-				component: '"Berichten › Afsluiting": the closing under every answer from Berichten. "Voor iedereen" is DAC\'s closing, which only a web developer changes, with the chip "Naam" for the name of who answers; under "Alleen jij" a member chooses DAC\'s closing or writes their own. The settings stand in a narrow column without cards; beside them, on a cream panel, the mail as Lisa gets it: the name filled in, and under the closing the picture with DAC\'s leaves and name on yellow, which is always there.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

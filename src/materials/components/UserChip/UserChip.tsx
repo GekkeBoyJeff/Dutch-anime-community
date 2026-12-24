@@ -1,7 +1,3 @@
-// UserChip is a member as a chip: their photo, their name with an optional line under it. In the dashboard menu it is
-// who is signed in and leads to "Jij"; under a news post it names the staff who helped. Without a url it is no link,
-// only the chip.
-
 import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses } from '@/lib/responsive';
 import type { Responsive } from '@/lib/responsive';
@@ -26,6 +22,11 @@ export type UserChipProps = {
 	layout?: Responsive<UserChipLayout>;
 };
 
+/**
+ * UserChip is a member as a chip: their photo, their name with an optional line under it. In the dashboard menu it is
+ * who is signed in and leads to "Jij"; under a news post it names the staff who helped. Without a url it is no link,
+ * only the chip.
+ */
 const UserChip = ({
 	name,
 	detail,

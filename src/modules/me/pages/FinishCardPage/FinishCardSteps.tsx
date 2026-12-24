@@ -1,7 +1,3 @@
-// FinishCardSteps is the step of "Kaart afmaken" on screen, once the card has loaded: its question with its field beside
-// the card, the welcome before the first one, or the end. Every one is the same FinishCardFrame, so the card stays where
-// it is and changes.
-
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
@@ -29,6 +25,11 @@ type FinishCardStepsProps = {
 	device: PushDevice;
 };
 
+/**
+ * FinishCardSteps is the step of "Kaart afmaken" on screen, once the card has loaded: its question with its field
+ * beside the card, the welcome before the first one, or the end. Every one is the same FinishCardFrame, so the card
+ * stays where it is and changes.
+ */
 const FinishCardSteps = ({
 	ownCard,
 	details,

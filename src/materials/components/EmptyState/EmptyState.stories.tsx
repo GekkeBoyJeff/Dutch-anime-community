@@ -1,6 +1,3 @@
-// Storybook stories for EmptyState: Amelia above a short text (Default), a small icon with one button (WithIcon), and
-// the full-page form for a page you cannot open (NoAccess).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import EmptyState from './EmptyState';
@@ -8,14 +5,6 @@ import EmptyState from './EmptyState';
 const meta: Meta<typeof EmptyState> = {
 	title: 'Components/EmptyState',
 	component: EmptyState,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'What shows where a list is empty, a task is done or a page is not yours: Amelia or an icon, a short title, one sentence and at most one button.',
-			},
-		},
-	},
 };
 
 export default meta;

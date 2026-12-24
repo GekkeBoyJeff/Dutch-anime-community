@@ -1,5 +1,3 @@
-// PublishPostDialog is "<titel> publiceren?": what publishing does, with the post's title and its address on the site.
-
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
 
@@ -20,6 +18,10 @@ export type PublishPostDialogProps = {
 	onConfirm: () => void;
 };
 
+/**
+ * PublishPostDialog is "`<titel>` publiceren?": what publishing does, with the post's title and its address on the
+ * site.
+ */
 const PublishPostDialog = ({
 	open,
 	title,

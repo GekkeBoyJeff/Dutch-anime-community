@@ -1,8 +1,3 @@
-// NotificationsPanel is the bell's panel beside the menu: the member's unread notifications, "Alles gelezen" while
-// there are some, and the way to what they get in "Jij › Meldingen". It loads them once it opens; what was loaded before, here or
-// on "Meldingen", shows at once. The dashboard's layout holds it, for the bell on a computer; a phone and a tablet open
-// "Meldingen" as a page.
-
 import { Dialog } from '@base-ui/react/dialog';
 import { useQuery } from '@tanstack/react-query';
 
@@ -21,6 +16,12 @@ export type NotificationsPanelProps = {
 	onOpenChange: (open: boolean) => void;
 };
 
+/**
+ * NotificationsPanel is the bell's panel beside the menu: the member's unread notifications, "Alles gelezen" while
+ * there are some, and the way to what they get in "Jij › Meldingen". It loads them once it opens; what was loaded
+ * before, here or on "Meldingen", shows at once. The dashboard's layout holds it, for the bell on a computer; a phone
+ * and a tablet open "Meldingen" as a page.
+ */
 const NotificationsPanel = ({
 	open,
 	onOpenChange,

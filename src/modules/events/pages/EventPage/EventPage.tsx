@@ -1,10 +1,5 @@
 'use client';
 
-// EventPage is one event in the dashboard, at /dashboard/evenementen/evenement/?id=…: one static page for every event,
-// because the site is a static export and events are made after it is built. A member reads the event and signs up
-// here; the event team gets its own "Overzicht" and tabs to run it, and a con has parts of its own, among them
-// "Informatie" of its convention.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -455,10 +450,17 @@ const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
 	);
 };
 
-// A member sees the photo, what it is, the programme, who comes and "Goed om te weten". The event team gets its own
-// "Overzicht" (how full, the day, where it is shared, or what a draft still needs), the tabs "Programma",
-// "Aanmeldingen" and "Kosten", the button "Aanpassen", "Publiceren" for a draft, and "Kaart scannen" on a meetup's day.
-// "Informatie" shows every part of the convention to whoever sees the tab.
+/**
+ * EventPage is one event in the dashboard, at /dashboard/evenementen/evenement/?id=…: one static page for every event,
+ * because the site is a static export and events are made after it is built. A member reads the event and signs up
+ * here; the event team gets its own "Overzicht" and tabs to run it, and a con has parts of its own, among them
+ * "Informatie" of its convention.
+ *
+ * A member sees the photo, what it is, the programme, who comes and "Goed om te weten". The event team gets its own
+ * "Overzicht" (how full, the day, where it is shared, or what a draft still needs), the tabs "Programma",
+ * "Aanmeldingen" and "Kosten", the button "Aanpassen", "Publiceren" for a draft, and "Kaart scannen" on a meetup's day.
+ * "Informatie" shows every part of the convention to whoever sees the tab.
+ */
 const EventPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));

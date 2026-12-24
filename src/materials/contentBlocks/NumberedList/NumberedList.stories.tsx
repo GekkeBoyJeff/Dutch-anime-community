@@ -1,6 +1,3 @@
-// Storybook stories for the NumberedList block. Default shows it as a new block starts in the page editor (its
-// startProps).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import NumberedList from './NumberedList';
@@ -11,11 +8,6 @@ const meta: Meta<typeof NumberedList> = {
 	component: NumberedList,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'A head with a numbered list under it in the same section, two to a row from the tablet up, each item on a hairline, such as the house rules of Regels en veiligheid.',
-			},
-		},
 	},
 };
 

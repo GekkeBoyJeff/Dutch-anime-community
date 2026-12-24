@@ -1,6 +1,3 @@
-// WarnStatus is where a member stands with their warns, in a dossier under "Leden": the status, a
-// counter for yellow (to two) and one for red (to three), and the rules in a few lines. The page counts the warns.
-
 import { classNames } from '@/lib/classNames';
 import Tag from '@/materials/basics/Tag/Tag';
 import { RED_WARNS_FOR_A_BAN } from '@/modules/members/lib/getStanding';
@@ -33,6 +30,10 @@ const METERS = [
 	},
 ] as const;
 
+/**
+ * WarnStatus is where a member stands with their warns, in a dossier under "Leden": the status, a
+ * counter for yellow (to two) and one for red (to three), and the rules in a few lines. The page counts the warns.
+ */
 const WarnStatus = ({
 	status,
 	tone,

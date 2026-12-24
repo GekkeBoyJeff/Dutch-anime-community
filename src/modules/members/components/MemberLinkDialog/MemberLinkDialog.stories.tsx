@@ -1,6 +1,3 @@
-// Storybook stories for MemberLinkDialog: adding a link from the dossier of a member (Default).
-// Typing two letters under "Met wie" searches the members, which Mock Service Worker answers with two of them.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
@@ -44,15 +41,11 @@ const meta: Meta<typeof MemberLinkDialog> = {
 	title: 'Dashboard/Members/MemberLinkDialog',
 	component: MemberLinkDialog,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [
 			http.get('*/rest/v1/members', () => HttpResponse.json(FOUND_MEMBERS)),
 		],
 		docs: {
-			description: {
-				component: 'Koppeling toevoegen, from the tab "Koppelingen" of a dossier: with whom (searched by name), what kind, and a note. The link then stands at both members.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

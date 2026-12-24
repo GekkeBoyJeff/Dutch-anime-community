@@ -1,7 +1,3 @@
-// MediaText is the "Tekst met beeld" block: a heading, text and buttons on one side and a picture on the other, stacked
-// on a phone. Such as Amelia introducing herself at the top of her page, who she is with a card of facts beside her
-// portrait, or the closing call ("Kom erbij.") above the footer with a small Amelia beside it.
-
 import { classNames } from '@/lib/classNames';
 import type { Responsive } from '@/lib/responsive';
 import Actions from '@/materials/basics/Actions/Actions';
@@ -21,11 +17,11 @@ import type { GalleryTint } from '@/materials/contentBlocks/Gallery/Gallery';
 
 // The head of the text, at the top of the text column.
 export type MediaTextHeading = {
-	// A word above the title, usually the word from the menu: 'Amelia'. Defaults to none.
+	// A word above the title, usually the word from the menu: 'Amelia'.
 	label?: string;
 	// One short sentence with a full stop: 'Kom erbij.'.
 	title: string;
-	// One or two sentences under the title, in larger type. Defaults to none.
+	// One or two sentences under the title, in larger type.
 	intro?: string;
 };
 
@@ -38,14 +34,14 @@ export type MediaTextProps = {
 	// <h1> and its picture loads at once; 2 for a section lower on a page. The page sets it from the block's place
 	// (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// Running text under the intro, as HTML: paragraphs, bold and links. Defaults to none.
+	// Running text under the intro, as HTML: paragraphs, bold and links.
 	text?: string;
-	// Facts under the text, each a label with what it says, on a card. Defaults to none.
+	// Facts under the text, each a label with what it says, on a card.
 	items?: Fact[];
 	// The buttons at the bottom of the text, the main one first. Buttons without a variant are 'primary'. Defaults to
 	// none.
 	actions?: Action[];
-	// The picture beside the text. Defaults to none.
+	// The picture beside the text.
 	media?: MediaProps;
 	// How large the picture is: 'large' takes half of the row and stacks under the text on a smaller screen; 'small'
 	// shows it at its own size in a quarter of the row, and only from the desktop width up, because a smaller screen has
@@ -71,6 +67,11 @@ const PICTURE_RATIO: Responsive<MediaRatio> = {
 	desktop: '4by3',
 };
 
+/**
+ * MediaText is the "Tekst met beeld" block: a heading, text and buttons on one side and a picture on the other, stacked
+ * on a phone. Such as Amelia introducing herself at the top of her page, who she is with a card of facts beside her
+ * portrait, or the closing call ("Kom erbij.") above the footer with a small Amelia beside it.
+ */
 const MediaText = ({
 	colorset = 'light',
 	heading,

@@ -1,9 +1,5 @@
 'use client';
 
-// CheckboxGroup is a set of related checkboxes that share one list of ticked values, such as "Which topics interest
-// you?", or a list of rows to act on at once. Each option is a normal Checkbox, so it looks and behaves the same as one
-// on its own. The group needs an accessible name: pass ariaLabel or aria-labelledby.
-
 // 'use client' makes this component also run in the browser: Base UI's checkbox group keeps the ticked values with
 // React hooks, which Next.js allows only there.
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group';
@@ -18,11 +14,11 @@ import type { SelectOption } from '@/materials/forms/Select/Select';
 
 // One checkbox in the group. Its value is added to the ticked list when the box is ticked.
 export type CheckboxOption = SelectOption & {
-	// A line under the label; on a disabled row, why it cannot be selected. Defaults to none.
+	// A line under the label; on a disabled row, why it cannot be selected.
 	description?: string;
-	// A short text at the end, such as an amount or how many rows a filter matches. Defaults to none.
+	// A short text at the end, such as an amount or how many rows a filter matches.
 	detail?: string;
-	// A member's face between the box and the label, when the options are people. Defaults to none.
+	// A member's face between the box and the label, when the options are people.
 	avatar?: AvatarProps;
 };
 
@@ -54,6 +50,11 @@ export type CheckboxGroupProps = {
 	className?: string;
 };
 
+/**
+ * CheckboxGroup is a set of related checkboxes that share one list of ticked values, such as "Which topics interest
+ * you?", or a list of rows to act on at once. Each option is a normal Checkbox, so it looks and behaves the same as one
+ * on its own. The group needs an accessible name: pass ariaLabel or aria-labelledby.
+ */
 const CheckboxGroup = ({
 	items = [],
 	value,

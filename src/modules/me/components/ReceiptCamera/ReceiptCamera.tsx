@@ -1,7 +1,3 @@
-// ReceiptCamera is the camera for the photo of a receipt, over the whole screen: the back camera with a frame to hold
-// the receipt in (Viewfinder), a round button that takes the photo, and a button to pick a photo or pdf that is already
-// on the phone.
-
 import { useRef } from 'react';
 import type { ChangeEvent } from 'react';
 
@@ -76,8 +72,14 @@ const CameraControls = ({
 	);
 };
 
-// The photo is taken in the browser (getUserMedia and a canvas), so nothing leaves the phone until the claim is
-// submitted.
+/**
+ * ReceiptCamera is the camera for the photo of a receipt, over the whole screen: the back camera with a frame to hold
+ * the receipt in (Viewfinder), a round button that takes the photo, and a button to pick a photo or pdf that is already
+ * on the phone.
+ *
+ * The photo is taken in the browser (getUserMedia and a canvas), so nothing leaves the phone until the claim is
+ * submitted.
+ */
 const ReceiptCamera = ({
 	onFile,
 	onClose,

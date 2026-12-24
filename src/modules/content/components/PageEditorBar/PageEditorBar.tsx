@@ -1,7 +1,3 @@
-// PageEditorBar is the bar on top of the page editor: back to the pages and the name of the page, the screen to look at
-// it on, then where the page stands beside the steps that change that (undo and redo, the gear of the page itself, the
-// eye that shows only the page, and the next step).
-
 import { SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -28,7 +24,7 @@ export type PageEditorBarProps = {
 	canRedo?: boolean;
 	// Called by the undo arrow. Defaults to none, which hides undo and redo, for a page that cannot be changed.
 	onUndo?: () => void;
-	// Called by the redo arrow. Defaults to none.
+	// Called by the redo arrow.
 	onRedo?: () => void;
 	// Whether the settings of the page are open, which marks the gear. Defaults to false.
 	isSettingsOpen?: boolean;
@@ -62,7 +58,13 @@ const DEVICES: { device: PreviewDevice; icon: IconName; label: string }[] = [
 	},
 ];
 
-// On a phone the steps sit at the bottom of the screen.
+/**
+ * PageEditorBar is the bar on top of the page editor: back to the pages and the name of the page, the screen to look at
+ * it on, then where the page stands beside the steps that change that (undo and redo, the gear of the page itself, the
+ * eye that shows only the page, and the next step).
+ *
+ * On a phone the steps sit at the bottom of the screen.
+ */
 const PageEditorBar = ({
 	title,
 	status,

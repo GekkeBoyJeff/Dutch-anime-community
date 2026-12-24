@@ -1,6 +1,3 @@
-// Storybook stories for IconMark: one icon on a tint of its own (Default), and a number instead of it (Value).
-// Every size, tone and outline is in the controls.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import IconMark, { ICON_MARK_TONES } from './IconMark';
@@ -15,13 +12,6 @@ const SHAPES: IconMarkShape[] = ['circle', 'square'];
 const meta: Meta<typeof IconMark> = {
 	title: 'Basics/IconMark',
 	component: IconMark,
-	parameters: {
-		docs: {
-			description: {
-				component: 'One icon or number on a tint of its own, in a circle or a rounded square, beside or above the words it stands for. The size, the tint and the outline are data: `size`, `tone` and `shape`.',
-			},
-		},
-	},
 	argTypes: {
 		size: {
 			control: 'inline-radio',

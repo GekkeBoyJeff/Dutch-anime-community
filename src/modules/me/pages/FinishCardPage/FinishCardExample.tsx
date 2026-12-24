@@ -1,7 +1,3 @@
-// FinishCardExample is what stands on the stage in place of the card while "Kaart afmaken" asks about notifications: two
-// notifications as a phone shows them, or the menu of a phone with the line to press. It is a picture of something, so
-// a screen reader skips it: the words of the step say the same.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -80,6 +76,11 @@ const AppIcon = () => (
 	</div>
 );
 
+/**
+ * FinishCardExample is what stands on the stage in place of the card while "Kaart afmaken" asks about notifications:
+ * two notifications as a phone shows them, or the menu of a phone with the line to press. It is a picture of something,
+ * so a screen reader skips it: the words of the step say the same.
+ */
 const FinishCardExample = ({ example }: FinishCardExampleProps) => {
 	if (example === 'share-menu') {
 		return (

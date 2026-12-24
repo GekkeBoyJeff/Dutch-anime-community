@@ -1,8 +1,3 @@
-// Storybook stories for SearchField: typing "jaarbeurs" finds an organisation with its addresses and two mails, with
-// the line that puts every match in the list (Default); an organisation chosen, as a chip in the field (Chosen); and a
-// field without results, which only filters the page as you type (FilterOnly). What the field finds opens once
-// something is typed, which the play function does; on a phone the search then takes the whole screen.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -14,12 +9,6 @@ const meta: Meta<typeof SearchField> = {
 	parameters: {
 		// Known: a hidden element in it can take the focus (aria-hidden-focus).
 		a11y: { test: 'todo' },
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'A search over a page: the field, with a chosen thing that narrows the search as a chip in it, the key "/" that puts the cursor in it and a cross that empties it. With results it finds as you type: under it what it found in sections, the typed word marked, each with its icon in a tile, and at the foot the line that puts every match in the page\'s list. On a phone that search takes the whole screen while it is used, with "Annuleren" beside the field. The page header shows it as the search over the page.',
-			},
-		},
 	},
 	args: {
 		value: '',

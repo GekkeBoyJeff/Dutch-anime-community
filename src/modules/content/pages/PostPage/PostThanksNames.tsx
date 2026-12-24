@@ -1,7 +1,3 @@
-// PostThanksNames is "Met dank aan" in the editor of a thank-you post: every name of the staff and every name added by
-// hand as a chip, switched off ones dimmed, and "Iemand toevoegen", which finds a member of the server by name or
-// Discord username, or takes the typed name of someone who is not.
-
 import { useState } from 'react';
 
 import type { Person } from '@/data/loadPeople';
@@ -39,6 +35,11 @@ export type PostThanksNamesProps = {
 // The value of the choice that adds the typed name of someone who is not in the Discord.
 const NAME_CHOICE = 'name';
 
+/**
+ * PostThanksNames is "Met dank aan" in the editor of a thank-you post: every name of the staff and every name added by
+ * hand as a chip, switched off ones dimmed, and "Iemand toevoegen", which finds a member of the server by name or
+ * Discord username, or takes the typed name of someone who is not.
+ */
 const PostThanksNames = ({
 	post,
 	staff,

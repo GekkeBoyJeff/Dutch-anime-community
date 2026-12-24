@@ -7,14 +7,6 @@ import RadioGroup from './RadioGroup';
 const meta: Meta<typeof RadioGroup> = {
 	title: 'Forms/RadioGroup',
 	component: RadioGroup,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A set of choices of which one can be selected: dots, option cards, option cards side by side, boxes of equal width with only their words, the rows of one list, round pictures in a row, or icons over their word. Name the group with ariaLabel.',
-			},
-		},
-	},
 	args: {
 		ariaLabel: 'Hoe was het?',
 		value: 'good',

@@ -1,7 +1,3 @@
-// ProgrammePartFields are the fields of one part of an event's programme: what, from when until when, where, for a con
-// whether only the staff sees it, and a host found by name. "Onderdeel toevoegen" on an event and the step "Programma"
-// of a con both ask for a part, so they ask the same.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -30,7 +26,7 @@ export type ProgrammePartValue = {
 	place: string;
 	// Whether only the con's staff and the event team see it, such as setting up.
 	isStaffOnly: boolean;
-	// The member who hosts it. Defaults to none.
+	// The member who hosts it.
 	host?: {
 		id: number;
 		name: string;
@@ -40,7 +36,7 @@ export type ProgrammePartValue = {
 export type ProgrammePartFieldsProps = {
 	// The part as it is filled in now.
 	value: ProgrammePartValue;
-	// The day of the con it is on ("2027-12-11"), which names the night after it in the list of times. Defaults to none.
+	// The day of the con it is on ("2027-12-11"), which names the night after it in the list of times.
 	day?: string;
 	// Asks whether only the staff sees it, for a con. Defaults to false.
 	canBeStaffOnly?: boolean;
@@ -54,6 +50,11 @@ export const DEFAULT_PART_MINUTES = 60;
 // The times go by a quarter of an hour, which is how far a part on a con day usually moves.
 const TIME_STEP = 15;
 
+/**
+ * ProgrammePartFields are the fields of one part of an event's programme: what, from when until when, where, for a con
+ * whether only the staff sees it, and a host found by name. "Onderdeel toevoegen" on an event and the step "Programma"
+ * of a con both ask for a part, so they ask the same.
+ */
 const ProgrammePartFields = ({
 	value,
 	day,

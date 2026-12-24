@@ -1,13 +1,5 @@
 'use client';
 
-// Menu is a short list that opens from one element, the round ⋯ button or the one put in it: actions, links or a
-// choice, as rows. An action that removes something comes last, in red ("Verwijderen"); a row with a line under its
-// words shows its icon on a tile; a setting that is on or off shows a switch ("Staff ziet dit"); a choice ticks the
-// picked item (the access of a role in "Beheer"); a choice of colours shows them as a grid of round swatches. Any of
-// them may have a small heading above its items ("Toevoegen aan pagina 3"), more actions after them below a line (the
-// closing of an answer in "Berichten"), and a grey line at the bottom ("Alleen de mailboxen die je hebt"). On a phone
-// the same menu can open as a sheet from the bottom instead.
-
 // 'use client' makes this component also run in the browser: Base UI keeps whether the menu is open in React state.
 
 import { Drawer } from '@base-ui/react/drawer';
@@ -34,7 +26,7 @@ export type MenuItem = {
 	// whose items have one lays them out as a grid of swatches. The text is then only read out by screen readers. Leave
 	// it out for anything else.
 	color?: string;
-	// A line under the text on what the item does ("Bij Informatie van Zomer 2027"). Defaults to none.
+	// A line under the text on what the item does ("Bij Informatie van Zomer 2027").
 	description?: string;
 	// How many things wait behind the item, beside its name ("Concepten 1"). Leave it out when nothing waits.
 	count?: number;
@@ -60,9 +52,9 @@ export type MenuProps = {
 	// Makes the menu a choice: the label of the picked item, which gets a tick ("Lezen").
 	value?: string;
 	// A small heading above the items, which says what is chosen ("Afsluiting van deze mail") or where the actions
-	// work ("Toevoegen aan pagina 3"). Defaults to none.
+	// work ("Toevoegen aan pagina 3").
 	heading?: string;
-	// More actions and links after the items, below a line ("Aanpassen in deze mail"). Defaults to none.
+	// More actions and links after the items, below a line ("Aanpassen in deze mail").
 	actions?: MenuItem[];
 	// A grey line at the bottom, below a line, on what the menu holds ("Alleen de mailboxen die je hebt"). Defaults to
 	// none.
@@ -97,7 +89,7 @@ type MenuItemContentProps = {
 };
 
 type MenuChoiceProps = {
-	// The small heading above the items. Defaults to none.
+	// The small heading above the items.
 	heading?: string;
 	// The items to choose from, top to bottom.
 	items: MenuItem[];
@@ -118,7 +110,7 @@ type MenuItemSwitchProps = {
 };
 
 type MenuActionsProps = {
-	// A small heading above the actions, which says where they work. Defaults to none.
+	// A small heading above the actions, which says where they work.
 	heading?: string;
 	// The actions and links, top to bottom.
 	items: MenuItem[];
@@ -527,8 +519,18 @@ const MenuSheet = ({
 	);
 };
 
-// Base UI's Menu handles arrow-key focus, typing a letter to jump to an item, and keeping the list on the screen: a
-// list that has no room below its trigger, such as one opened from the bottom of a phone, opens above it.
+/**
+ * Menu is a short list that opens from one element, the round ⋯ button or the one put in it: actions, links or a
+ * choice, as rows. An action that removes something comes last, in red ("Verwijderen"); a row with a line under its
+ * words shows its icon on a tile; a setting that is on or off shows a switch ("Staff ziet dit"); a choice ticks the
+ * picked item (the access of a role in "Beheer"); a choice of colours shows them as a grid of round swatches. Any of
+ * them may have a small heading above its items ("Toevoegen aan pagina 3"), more actions after them below a line (the
+ * closing of an answer in "Berichten"), and a grey line at the bottom ("Alleen de mailboxen die je hebt"). On a phone
+ * the same menu can open as a sheet from the bottom instead.
+ *
+ * Base UI's Menu handles arrow-key focus, typing a letter to jump to an item, and keeping the list on the screen: a
+ * list that has no room below its trigger, such as one opened from the bottom of a phone, opens above it.
+ */
 const Menu = ({
 	items,
 	value,

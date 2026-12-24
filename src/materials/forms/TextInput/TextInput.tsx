@@ -1,14 +1,5 @@
 'use client';
 
-// TextInput is a one-line text box for names, email addresses, amounts and searches. Inside a Field it is labelled,
-// described and marked invalid automatically. `className` goes on the box around the <input>, every other attribute on
-// the <input> itself. A date or time field opens the browser's calendar or clock when it is clicked, and can still be
-// typed in.
-// As `plain` it is a line of text typed in place, such as the name of a page or the title of a question: no box and no
-// line until the pointer is on it or it has the focus, so it reads as the text it holds.
-// A consumer can set the side the text stands on with --text-input-align (end, for a word at the right end of a scale);
-// not set, the text starts at the start.
-
 // 'use client' makes this component also run in the browser: Base UI's input reads the Field around it through React
 // context, which Next.js allows only there.
 import { Input } from '@base-ui/react/input';
@@ -33,17 +24,28 @@ export type TextInputProps = Omit<ComponentProps<'input'>, 'size' | 'prefix'> & 
 	size?: TextInputSize;
 	// How the field looks (see TextInputVariant). Defaults to field.
 	variant?: TextInputVariant;
-	// An icon in front of the text, such as `discord` for a name that comes from Discord or `search`. Defaults to none.
+	// An icon in front of the text, such as `discord` for a name that comes from Discord or `search`.
 	icon?: IconName;
-	// A short text in front of the value, such as "€" for an amount. Defaults to none.
+	// A short text in front of the value, such as "€" for an amount.
 	prefix?: string;
 };
 
 // The kinds of field whose value the browser also lets you pick, from a calendar or a clock.
 const PICKER_TYPES = new Set(['date', 'time', 'datetime-local']);
 
-// With `readOnly` the field shows data the member cannot change here (it comes from Discord). It then looks like a
-// bare line, so it never reads as something to fill in.
+/**
+ * TextInput is a one-line text box for names, email addresses, amounts and searches. Inside a Field it is labelled,
+ * described and marked invalid automatically. `className` goes on the box around the `<input>`, every other attribute
+ * on the `<input>` itself. A date or time field opens the browser's calendar or clock when it is clicked, and can still
+ * be typed in.
+ * As `plain` it is a line of text typed in place, such as the name of a page or the title of a question: no box and no
+ * line until the pointer is on it or it has the focus, so it reads as the text it holds.
+ * A consumer can set the side the text stands on with --text-input-align (end, for a word at the right end of a scale);
+ * not set, the text starts at the start.
+ *
+ * With `readOnly` the field shows data the member cannot change here (it comes from Discord). It then looks like a
+ * bare line, so it never reads as something to fill in.
+ */
 const TextInput = ({
 	size = 'default',
 	variant = 'field',

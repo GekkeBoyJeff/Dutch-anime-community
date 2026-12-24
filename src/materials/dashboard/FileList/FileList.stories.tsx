@@ -1,6 +1,3 @@
-// Storybook stories for FileList: three documents of a con, each with its size, who uploaded it and when, two marked
-// for the staff, with a button that saves it and a ⋯ menu.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -34,14 +31,6 @@ const ACTIONS: MenuItem[] = [
 const meta: Meta<typeof FileList> = {
 	title: 'Dashboard/FileList',
 	component: FileList,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'Files as rows, such as the documents of a convention: each with a file icon, its name, a line under it, a tag, a button that saves it and a ⋯ menu. The whole row opens the file.',
-			},
-		},
-	},
 	args: {
 		items: [
 			{

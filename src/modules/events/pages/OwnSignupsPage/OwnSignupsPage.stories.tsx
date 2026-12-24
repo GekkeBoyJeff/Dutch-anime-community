@@ -1,8 +1,3 @@
-// Storybook stories for OwnSignupsPage: "Mijn aanmeldingen" with the weekly online evening the viewer signed up for and
-// the meetup where they wait second, then the picnic they went to under "Geweest" (Default), a member who signed up for
-// nothing (Empty), and the page when loading fails (Failed). Mock Service Worker answers the events and the sign-ups,
-// and for the cons their staff, roster and visits: the page shows a part of the same list as "Overzicht".
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -14,7 +9,6 @@ const meta: Meta<typeof OwnSignupsPage> = {
 	title: 'Dashboard/Events/OwnSignupsPage',
 	component: OwnSignupsPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -24,9 +18,6 @@ const meta: Meta<typeof OwnSignupsPage> = {
 		},
 		msw: EVENT_LIST_ANSWERS,
 		docs: {
-			description: {
-				component: '"Evenementen › Mijn aanmeldingen": the events the viewer signed up for or waits for, one row each, per month (on a phone per day), then the ones they went to.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

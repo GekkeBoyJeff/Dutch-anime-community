@@ -1,6 +1,3 @@
-// PostCoverHead is the head of a post in its editor, as on the site: the photo filling it, with the title and the short
-// description typed on it at the bottom, "Andere foto" at the top right and how much of the description is used.
-
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
@@ -26,6 +23,10 @@ type PostCoverHeadProps = {
 	onIntroChange: (intro: string) => void;
 };
 
+/**
+ * PostCoverHead is the head of a post in its editor, as on the site: the photo filling it, with the title and the short
+ * description typed on it at the bottom, "Andere foto" at the top right and how much of the description is used.
+ */
 const PostCoverHead = ({
 	photoPath,
 	title,

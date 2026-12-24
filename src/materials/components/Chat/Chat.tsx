@@ -1,6 +1,3 @@
-// Chat is a chat window as on Discord: the channel on top and the messages under it, where a bot's answer sits one step
-// in, its drawn face on a warm tint. A picture can rest on its top edge, such as Amelia peeking over it.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
@@ -11,9 +8,9 @@ import type { ChatMessageProps } from '@/materials/components/ChatMessage/ChatMe
 export type ChatProps = {
 	// The channel on top, without the hash: 'welkom'. Leave it out for no bar on top.
 	channel?: string;
-	// The messages, top to bottom. Defaults to none.
+	// The messages, top to bottom.
 	items?: ChatMessageProps[];
-	// A picture that rests on the window's top edge, near the right: Amelia peeking over it. Defaults to none.
+	// A picture that rests on the window's top edge, near the right: Amelia peeking over it.
 	media?: MediaProps;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
@@ -26,6 +23,10 @@ const IMAGE_SIZE: MediaSize = {
 	desktop: 96,
 };
 
+/**
+ * Chat is a chat window as on Discord: the channel on top and the messages under it, where a bot's answer sits one step
+ * in, its drawn face on a warm tint. A picture can rest on its top edge, such as Amelia peeking over it.
+ */
 const Chat = ({
 	channel,
 	items = [],

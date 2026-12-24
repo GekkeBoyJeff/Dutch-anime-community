@@ -1,7 +1,3 @@
-// SurveyConditionFields is the fields of one page's rule in a survey draft: per condition the question on an earlier
-// page it looks at, how it looks at the answer and which answers, "+ Nog een voorwaarde", and where everyone goes for
-// whom the conditions do not all hold. The label of the rule opens them in its panel, on the canvas and on a phone.
-
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Menu from '@/materials/components/Menu/Menu';
@@ -183,8 +179,14 @@ const SurveyConditionRow = ({
 	</div>
 );
 
-// Every change is handed up at once, as the page's whole rule, so the editor saves it and can take it back. A condition
-// that no longer fits its question, and "Anders" leading to a page that no longer comes after, show in red.
+/**
+ * SurveyConditionFields is the fields of one page's rule in a survey draft: per condition the question on an earlier
+ * page it looks at, how it looks at the answer and which answers, "+ Nog een voorwaarde", and where everyone goes for
+ * whom the conditions do not all hold. The label of the rule opens them in its panel, on the canvas and on a phone.
+ *
+ * Every change is handed up at once, as the page's whole rule, so the editor saves it and can take it back. A condition
+ * that no longer fits its question, and "Anders" leading to a page that no longer comes after, show in red.
+ */
 const SurveyConditionFields = ({
 	page,
 	pages,

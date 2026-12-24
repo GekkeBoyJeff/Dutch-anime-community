@@ -1,7 +1,3 @@
-// CardAnimeField is the field of the favourite anime on your member card, under "Jij › Gegevens" and in "Kaart afmaken":
-// while you type it suggests the anime you may mean, in English first, with abbreviations and typos understood. An anime
-// it does not know can be typed as well.
-
 import { useQuery } from '@tanstack/react-query';
 import { useDeferredValue, useMemo, useState } from 'react';
 
@@ -23,8 +19,14 @@ export type CardAnimeFieldProps = {
 const MAX_LENGTH = 100;
 const SUGGESTION_COUNT = 5;
 
-// The titles load once the field gets the cursor: nobody else on the page needs them. Until they are there, and when
-// they do not load, the field takes what is typed. The search runs in the background, so typing never waits for it.
+/**
+ * CardAnimeField is the field of the favourite anime on your member card, under "Jij › Gegevens" and in "Kaart
+ * afmaken": while you type it suggests the anime you may mean, in English first, with abbreviations and typos
+ * understood. An anime it does not know can be typed as well.
+ *
+ * The titles load once the field gets the cursor: nobody else on the page needs them. Until they are there, and when
+ * they do not load, the field takes what is typed. The search runs in the background, so typing never waits for it.
+ */
 const CardAnimeField = ({
 	value,
 	onValueChange,

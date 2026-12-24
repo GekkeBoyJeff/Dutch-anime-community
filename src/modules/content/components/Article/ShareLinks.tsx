@@ -1,10 +1,5 @@
 'use client';
 
-// ShareLinks is "Delen" and "Kopieer de link" beside the tag of a post, under its photo. Delen opens the phone's or
-// browser's own share sheet (the Web Share API) with the post's address; a browser without one (most desktop
-// browsers) gets the address on its clipboard instead. A copy turns the link's icon into a check for a moment, and a
-// status line (role="status") tells a screen reader. On a phone both are only their icons.
-
 // 'use client' makes this component also run in the browser: it handles a click and reads the page's address, which
 // only exist there.
 import { useShare } from '@/hooks/useShare';
@@ -16,6 +11,12 @@ type ShareLinksProps = {
 	title: string;
 };
 
+/**
+ * ShareLinks is "Delen" and "Kopieer de link" beside the tag of a post, under its photo. Delen opens the phone's or
+ * browser's own share sheet (the Web Share API) with the post's address; a browser without one (most desktop
+ * browsers) gets the address on its clipboard instead. A copy turns the link's icon into a check for a moment, and a
+ * status line (role="status") tells a screen reader. On a phone both are only their icons.
+ */
 const ShareLinks = ({ title }: ShareLinksProps) => {
 	const { isCopied, copy, share } = useShare();
 

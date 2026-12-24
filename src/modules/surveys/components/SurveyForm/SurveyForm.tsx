@@ -1,8 +1,3 @@
-// SurveyForm is one survey being filled in: first how, then its pages one by one with the pages an earlier answer skips
-// left out, up to "Versturen". The page around it keeps where the member is and their answers, and decides what sending
-// does and what follows: the survey page (SurveyFill) sends them to the database, "Doorlopen" in the editor keeps
-// nothing.
-
 import { useState } from 'react';
 
 import { buildSurveyFillUrl } from '@/lib/urls/buildSurveyUrls';
@@ -44,11 +39,11 @@ export type SurveyFormProps = {
 	onSend: (mode: FillMode, discordName: string | undefined) => void;
 	// Whether the answers are being sent: "Versturen" shows a spinner then. Defaults to false.
 	isPending?: boolean;
-	// Why sending went wrong, under the page. Defaults to none.
+	// Why sending went wrong, under the page.
 	sendError?: string;
-	// Called by "Weghalen", which a signed-in member with answers of their own gets. Defaults to none.
+	// Called by "Weghalen", which a signed-in member with answers of their own gets.
 	onRemove?: () => void;
-	// Why "Weghalen" went wrong, under the note. Defaults to none.
+	// Why "Weghalen" went wrong, under the note.
 	removeError?: string;
 };
 
@@ -300,8 +295,15 @@ const SurveyFormStep = ({
 	</>
 );
 
-// How the member fills it in, the Discord name they type and the order of the shuffled choices stay here: the page
-// around it gets them with "Versturen".
+/**
+ * SurveyForm is one survey being filled in: first how, then its pages one by one with the pages an earlier answer skips
+ * left out, up to "Versturen". The page around it keeps where the member is and their answers, and decides what sending
+ * does and what follows: the survey page (SurveyFill) sends them to the database, "Doorlopen" in the editor keeps
+ * nothing.
+ *
+ * How the member fills it in, the Discord name they type and the order of the shuffled choices stay here: the page
+ * around it gets them with "Versturen".
+ */
 const SurveyForm = ({
 	fill,
 	progress,

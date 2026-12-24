@@ -1,7 +1,3 @@
-// Storybook stories for RolesPage: "Beheer › Rollen" with the roles as a new database fills the access table (Default),
-// and the page when loading fails (Failed). Mock Service Worker answers the access table, who holds which internal role,
-// and how many members each rank has.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -110,7 +106,6 @@ const meta: Meta<typeof RolesPage> = {
 	// ACCESS_CELLS and ROLE_HOLDERS are shared data, not stories.
 	excludeStories: ['ACCESS_CELLS', 'ROLE_HOLDERS'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -124,9 +119,6 @@ const meta: Meta<typeof RolesPage> = {
 			http.head('*/rest/v1/members', answerRankCount),
 		],
 		docs: {
-			description: {
-				component: '"Beheer › Rollen": the seven ranks from Discord and the three internal roles, each with what it may do in one line and how many people have it. A role opens its own page.',
-			},
 			story: {
 				inline: false,
 				height: '44rem',

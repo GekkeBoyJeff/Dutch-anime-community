@@ -1,8 +1,3 @@
-// FactList is a list of short facts, each a label with what it says: the programme of an event (a time and what
-// happens), what is good to know before you go, who Amelia is, the sums of a year on "Geld", or a member's own details
-// on "Jij", what to know about a con, or the questions of a form with their answers. The labels line up in one column,
-// as wide as the longest label or of one fixed width, or stand above their values in two columns or in one.
-
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -15,19 +10,19 @@ export type Fact = {
 	label: string;
 	// What it says: 'Iedereen, onder de 16 met toestemming van je ouders.'.
 	value: string;
-	// Where the value leads, such as the site of a con. Defaults to none.
+	// Where the value leads, such as the site of a con.
 	url?: string;
 	// Marks the row as a total in the 'end-value' list: the label medium and as dark as the value. Defaults to false.
 	isTotal?: boolean;
 	// Colours the value in the 'end-value' list: green for a gain ('positive'), red for a loss ('negative'). Defaults to
 	// none.
 	tone?: 'positive' | 'negative';
-	// A button at the end of the row in the 'stacked' list, such as one that copies a phone number. Defaults to none.
+	// A button at the end of the row in the 'stacked' list, such as one that copies a phone number.
 	action?: ButtonProps;
 };
 
 export type FactListProps = {
-	// The rows, in the order they are read. Defaults to none.
+	// The rows, in the order they are read.
 	items?: Fact[];
 	// How the rows look: 'standard', a medium label beside a softer value, with a line above and below every row;
 	// 'strong-value', a small grey label beside a medium value, with more room per row, no line above the first row or
@@ -42,6 +37,12 @@ export type FactListProps = {
 	variant?: 'standard' | 'strong-value' | 'end-value' | 'grid' | 'label-column' | 'stacked' | 'two-column';
 };
 
+/**
+ * FactList is a list of short facts, each a label with what it says: the programme of an event (a time and what
+ * happens), what is good to know before you go, who Amelia is, the sums of a year on "Geld", or a member's own details
+ * on "Jij", what to know about a con, or the questions of a form with their answers. The labels line up in one column,
+ * as wide as the longest label or of one fixed width, or stand above their values in two columns or in one.
+ */
 const FactList = ({
 	items = [],
 	variant = 'standard',

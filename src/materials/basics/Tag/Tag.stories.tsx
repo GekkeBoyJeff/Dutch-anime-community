@@ -5,14 +5,6 @@ import Tag from './Tag';
 const meta: Meta<typeof Tag> = {
 	title: 'Basics/Tag',
 	component: Tag,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A small label for a fact, a kind or a status. Tags cannot be clicked; for a filter use Pill.',
-			},
-		},
-	},
 };
 
 export default meta;

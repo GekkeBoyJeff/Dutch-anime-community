@@ -1,7 +1,3 @@
-// Storybook stories for ConnectedEvent: a meetup's page with who goes and the places left brought up to date (Default),
-// the same meetup for a member who signed up, with the address (Going), once it is full (Full), and the page as it was
-// built when the live numbers do not load (Failed). Mock Service Worker answers who_goes() and the address.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -67,9 +63,6 @@ const meta: Meta<typeof ConnectedEvent> = {
 			http.post('*/rest/v1/rpc/who_goes', () => HttpResponse.json([WHO_GOES])),
 		],
 		docs: {
-			description: {
-				component: 'An event\'s page on the site: the EventDetail block as it was built, with who goes, the places left, the waiting list and your own place asked again in the browser. "Ik ga" leads a signed-in member to the event in the dashboard and anyone else to "Inloggen" first; who goes gets the address, "In je agenda" and "Afmelden".',
-			},
 			story: {
 				inline: false,
 				height: '60rem',

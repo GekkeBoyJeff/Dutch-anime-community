@@ -1,9 +1,3 @@
-// Storybook stories for SurveyPage: a sent survey at its results, page by page with every kind of question, its rule
-// and its follow-up questions (Default), the results filtered in the address on who said Nee to "Kom je volgend jaar
-// weer?" (Filtered), its "Vragen" tab (Questions), its "Wie" tab (People), a draft, which leads to its editor (Draft), a
-// survey that does not exist (Missing), and the page when loading fails (Failed). Mock Service
-// Worker answers the survey with its pages, its numbers and the first answers to each open question.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -101,7 +95,6 @@ const meta: Meta<typeof SurveyPage> = {
 		'SURVEY_ANSWERS',
 	],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -112,9 +105,6 @@ const meta: Meta<typeof SurveyPage> = {
 		},
 		msw: SURVEY_ANSWERS,
 		docs: {
-			description: {
-				component: 'One sent survey under "Inhoud › Enquêtes": its results, in three tabs ("Resultaten", "Vragen" with its pages, "Wie"), with "Exporteren" and, while it runs, "Sluiten". A draft leads to its editor.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

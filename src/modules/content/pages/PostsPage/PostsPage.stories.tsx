@@ -1,7 +1,3 @@
-// Storybook stories for PostsPage: "Inhoud › Posts" with a draft, a paid partnership that is live, a thank-you post and
-// a post that went offline (Default), no posts yet (Empty), and the page when loading fails (Failed). Mock Service Worker
-// answers the posts.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -45,7 +41,6 @@ const meta: Meta<typeof PostsPage> = {
 	title: 'Dashboard/Content/PostsPage',
 	component: PostsPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -57,9 +52,6 @@ const meta: Meta<typeof PostsPage> = {
 			http.get('*/rest/v1/posts', () => HttpResponse.json(POSTS)),
 		],
 		docs: {
-			description: {
-				component: '"Inhoud › Posts": every post with its kind, status and date; a row opens the post. "Nieuwe post" asks for the kind first and opens the new post at once.',
-			},
 			story: {
 				inline: false,
 				height: '32rem',

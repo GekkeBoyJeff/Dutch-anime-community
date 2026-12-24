@@ -1,8 +1,5 @@
 'use client';
 
-// CookieConsent is a cookie bar at the bottom of the page: accept all, reject all, or open a panel to pick per category.
-// The choice is saved in the browser, so the bar stays away on later visits.
-
 // 'use client' makes this component also run in the browser: the saved choice lives in the browser's localStorage.
 import { useState, useSyncExternalStore } from 'react';
 
@@ -25,7 +22,7 @@ export type CookieConsentCategory = {
 
 export type CookieConsentProps = {
 	// The kinds of cookie the visitor can switch on or off in the preferences panel. Without any, the
-	// bar only offers accept and reject. Defaults to none.
+	// bar only offers accept and reject.
 	items?: CookieConsentCategory[];
 };
 
@@ -80,6 +77,10 @@ const makeConsentStore = () => {
 // page over (hydrates) without a mismatch, and hides the bar once it has read the choice.
 const readOnServer = () => null;
 
+/**
+ * CookieConsent is a cookie bar at the bottom of the page: accept all, reject all, or open a panel to pick per
+ * category. The choice is saved in the browser, so the bar stays away on later visits.
+ */
 const CookieConsent = ({ items = [] }: CookieConsentProps) => {
 	// useSyncExternalStore reads a value that lives outside React (here localStorage) and renders again whenever the
 	// store says it changed. useState with a function makes the store once, on the first render.

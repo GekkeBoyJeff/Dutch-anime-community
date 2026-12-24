@@ -1,10 +1,5 @@
 'use client';
 
-// Field is one form field: a label, the control, and a hint or an error under it, or as a settings row the label and
-// the hint on the left and the control on the right. It ties those parts together for screen readers (the label points
-// at the control, the hint and error are read with it, and the control is marked invalid) and runs the browser's own
-// checks (required, type="email", minLength …).
-
 // 'use client' makes this component also run in the browser: Base UI's field keeps whether the control is valid with
 // React hooks, which Next.js allows only there.
 import { Field as BaseField } from '@base-ui/react/field';
@@ -35,7 +30,7 @@ export type FieldProps = {
 	// one.
 	description?: string;
 	// How many characters the field holds against the most it may, at the end of the label's line and in red when it is
-	// over. Defaults to none.
+	// over.
 	count?: FieldCount;
 	// The message under the control once the field is invalid; defaults to the browser's own message.
 	error?: string;
@@ -78,6 +73,12 @@ const FieldLabel = ({ label, labelEmphasis }: FieldLabelProps) => {
 	);
 };
 
+/**
+ * Field is one form field: a label, the control, and a hint or an error under it, or as a settings row the label and
+ * the hint on the left and the control on the right. It ties those parts together for screen readers (the label points
+ * at the control, the hint and error are read with it, and the control is marked invalid) and runs the browser's own
+ * checks (required, type="email", minLength …).
+ */
 const Field = ({
 	label,
 	labelEmphasis,

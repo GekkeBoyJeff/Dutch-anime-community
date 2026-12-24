@@ -1,12 +1,5 @@
 'use client';
 
-// StartPage is "Start", at /dashboard/: "what do I need to do now?". Everyone is greeted on the page colour above the
-// white panel, with what is planned ("Op de planning") under the greeting; the panel holds what belongs to their role,
-// built from parts that follow their access: a member's status, the next shift of someone on a con's staff, the yakuza's
-// and the Oyabun's (LeadersStart). On a con day the greeting wishes luck, with the con's numbers under it for the event
-// team (ConDayNumbers), and the day is the panel (ConDay). The page loads in one round and enters at once
-// (useStartFrame).
-
 import { useQuery } from '@tanstack/react-query';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -377,11 +370,11 @@ const MemberStatusRow = ({ support }: MemberStatusRowProps) => (
 );
 
 type OwnStartProps = {
-	// The member's next shift. Defaults to none.
+	// The member's next shift.
 	upcoming?: UpcomingShift;
 	// The moment the page shows.
 	now: Date;
-	// What the member gave on Ko-fi, for "Supporter" (MemberStatusRow). Defaults to none.
+	// What the member gave on Ko-fi, for "Supporter" (MemberStatusRow).
 	support?: OwnSupport;
 };
 
@@ -426,11 +419,21 @@ const OwnStart = ({
 	);
 };
 
-// Everyone is greeted on the page colour with what is planned under the greeting, the event team's numbers on the
-// cards for whoever plans events (edit access to "Evenementen"), otherwise the member's own events first. In the
-// panel a member and the event team see their next shift and "Te doen", or their status; with access to "Leden" (the
-// yakuza) and to "Berichten" (the Oyabun) the panel is LeadersStart: what they can arrange. On the con day itself the
-// event team sees the con's numbers under the greeting, and the day is the panel (ConDay). The events and cons come from the same queries as "Evenementen", so the numbers agree.
+/**
+ * StartPage is "Start", at /dashboard/: "what do I need to do now?". Everyone is greeted on the page colour above the
+ * white panel, with what is planned ("Op de planning") under the greeting; the panel holds what belongs to their role,
+ * built from parts that follow their access: a member's status, the next shift of someone on a con's staff, the
+ * yakuza's and the Oyabun's (LeadersStart). On a con day the greeting wishes luck, with the con's numbers under it for
+ * the event team (ConDayNumbers), and the day is the panel (ConDay). The page loads in one round and enters at once
+ * (useStartFrame).
+ *
+ * Everyone is greeted on the page colour with what is planned under the greeting, the event team's numbers on the
+ * cards for whoever plans events (edit access to "Evenementen"), otherwise the member's own events first. In the
+ * panel a member and the event team see their next shift and "Te doen", or their status; with access to "Leden" (the
+ * yakuza) and to "Berichten" (the Oyabun) the panel is LeadersStart: what they can arrange. On the con day itself the
+ * event team sees the con's numbers under the greeting, and the day is the panel (ConDay). The events and cons come
+ * from the same queries as "Evenementen", so the numbers agree.
+ */
 const StartPage = () => {
 	const dashboard = useDashboard();
 	const { modules, own } = dashboard;

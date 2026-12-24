@@ -1,12 +1,5 @@
 'use client';
 
-// Interactive is the one definition of "something you can click": it picks the right element (<button>, <Link> or <a>)
-// from the url, refuses unsafe links and gives a small vibration on phones that support it. A link to a page of this
-// site asks for that page's data ahead when the pointer rests on it, a finger touches it or it gets the focus
-// (usePagePrefetch), and in the dashboard opens that page with the page transition (usePageTransition), unless a page
-// with changes that are not saved asks first (useLeaveGuard). It has no layout of its own: Button, Link, Pill and the
-// rows, tiles and chips built on it give it theirs; only an icon on its own is centred.
-
 // 'use client' makes this component also run in the browser: it handles clicks and vibrates the phone (useHaptics).
 
 import Link from 'next/link';
@@ -79,6 +72,14 @@ const isSafeHref = (address: string): boolean => {
 	return !scheme || ['http:', 'https:', 'mailto:', 'tel:'].includes(scheme);
 };
 
+/**
+ * Interactive is the one definition of "something you can click": it picks the right element (`<button>`, `<Link>` or
+ * `<a>`) from the url, refuses unsafe links and gives a small vibration on phones that support it. A link to a page of
+ * this site asks for that page's data ahead when the pointer rests on it, a finger touches it or it gets the focus
+ * (usePagePrefetch), and in the dashboard opens that page with the page transition (usePageTransition), unless a page
+ * with changes that are not saved asks first (useLeaveGuard). It has no layout of its own: Button, Link, Pill and the
+ * rows, tiles and chips built on it give it theirs; only an icon on its own is centred.
+ */
 const Interactive = ({
 	url,
 	target,

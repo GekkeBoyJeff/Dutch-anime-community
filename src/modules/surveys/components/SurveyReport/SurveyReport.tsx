@@ -1,7 +1,3 @@
-// SurveyReport is the pdf of a sent survey's results on A4 sheets: a cover with its title, its period, four figures and
-// what it was, then page by page each question's card with its follow-up questions, and every open answer at the back.
-// It measures what it holds to split it into sheets, so it shows small in "Exporteren" what the pdf will be.
-
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 
@@ -77,14 +73,14 @@ export type SurveyReportProps = {
 	filteredText?: string;
 	// Whether a cover with the figures comes first.
 	hasCover: boolean;
-	// Every answer to each open question that has any. Defaults to none.
+	// Every answer to each open question that has any.
 	answers?: SurveyReportAnswers[];
 	// Whether the answers follow the results, on sheets of their own; they are measured either way.
 	hasAnswerSheets: boolean;
 	// 'paper' at full size, to print through PrintSheet; 'preview' small, each sheet with its number and what is on it,
 	// the cover larger. Defaults to 'paper'.
 	variant?: 'paper' | 'preview';
-	// Called with how many sheets it takes, each time it has measured them. Defaults to none.
+	// Called with how many sheets it takes, each time it has measured them.
 	onSheetCountChange?: (count: SurveyReportSheetCount) => void;
 };
 
@@ -335,7 +331,7 @@ type SurveyReportSheetProps = {
 	place: string;
 	// The day the pdf is made, at its foot.
 	madeOn: string;
-	// The column of blocks, for the hidden sheet that measures. Defaults to none.
+	// The column of blocks, for the hidden sheet that measures.
 	columnRef?: RefObject<HTMLDivElement | null>;
 };
 
@@ -535,9 +531,15 @@ const describeSheet = (blocks: SurveyReportBlock[]): string => {
 	return first && 'pageName' in first ? first.pageName : 'Open antwoorden';
 };
 
-// The sheets in the state are those of the blocks it measured; until it has measured the blocks it holds now (when it
-// appears, or when its results or answers change), it draws only the hidden column, and measures it before the screen
-// shows anything. In the preview the cover stands large beside the next two sheets, and the rest follow below.
+/**
+ * SurveyReport is the pdf of a sent survey's results on A4 sheets: a cover with its title, its period, four figures and
+ * what it was, then page by page each question's card with its follow-up questions, and every open answer at the back.
+ * It measures what it holds to split it into sheets, so it shows small in "Exporteren" what the pdf will be.
+ *
+ * The sheets in the state are those of the blocks it measured; until it has measured the blocks it holds now (when it
+ * appears, or when its results or answers change), it draws only the hidden column, and measures it before the screen
+ * shows anything. In the preview the cover stands large beside the next two sheets, and the rest follow below.
+ */
 const SurveyReport = ({
 	survey,
 	pages,

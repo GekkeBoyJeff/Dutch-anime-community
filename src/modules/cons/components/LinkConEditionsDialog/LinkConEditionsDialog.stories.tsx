@@ -1,6 +1,3 @@
-// Storybook stories for LinkConEditionsDialog: "Bestaande con koppelen" of a convention with three cons under
-// Evenementen to choose from, found by name or place (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,11 +7,7 @@ const meta: Meta<typeof LinkConEditionsDialog> = {
 	title: 'Dashboard/Cons/LinkConEditionsDialog',
 	component: LinkConEditionsDialog,
 	parameters: {
-		layout: 'padded',
 		docs: {
-			description: {
-				component: '"Bestaande con koppelen" of a convention: the cons under Evenementen without a convention, found by name or place, of which several are ticked at once to become its editions. It only picks them; the tab that opens it links them.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

@@ -1,5 +1,3 @@
-// NotificationList is the signed-in member's unread notifications, under the bell and on the "Meldingen" page.
-
 import { animateListRows } from '@/lib/animateListRows';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -42,9 +40,13 @@ const GROUPS = [
 	},
 ];
 
-// The rows stand under "Vandaag" and "Eerder": an icon in a small square, what happened with a line under it, and when.
-// Pressing a row opens where it leads and counts as reading it. The rows in a group glide (animateListRows), not the
-// groups as well: rows are what comes and goes, when loading again brings new ones and when one that was read leaves.
+/**
+ * NotificationList is the signed-in member's unread notifications, under the bell and on the "Meldingen" page.
+ *
+ * The rows stand under "Vandaag" and "Eerder": an icon in a small square, what happened with a line under it, and when.
+ * Pressing a row opens where it leads and counts as reading it. The rows in a group glide (animateListRows), not the
+ * groups as well: rows are what comes and goes, when loading again brings new ones and when one that was read leaves.
+ */
 const NotificationList = ({
 	items,
 	onItemOpen,

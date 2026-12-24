@@ -1,5 +1,3 @@
-// Storybook stories for NotificationList: a few unread notifications from today and before.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import NotificationList from './NotificationList';
@@ -7,14 +5,6 @@ import NotificationList from './NotificationList';
 const meta: Meta<typeof NotificationList> = {
 	title: 'Dashboard/NotificationList',
 	component: NotificationList,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The unread notifications under the bell and on the notifications page, grouped under Vandaag and Eerder.',
-			},
-		},
-	},
 };
 
 export default meta;

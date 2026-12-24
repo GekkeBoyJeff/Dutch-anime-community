@@ -1,8 +1,3 @@
-// Storybook stories for SurveyRuleLabel: "Bij Ja" on the arrow into the second page of a draft after a con, with its
-// panel open on the fields of the rule (Default); the same label once the first question became an open question, red,
-// with its panel saying what is wrong and offering to put the question back (NoLongerHolds); and the label as a sent
-// survey shows it above the page, only to read (Sent). Changes go to the story's actions.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -16,11 +11,7 @@ const meta: Meta<typeof SurveyRuleLabel> = {
 	parameters: {
 		// Known: its Popover has no name for a screen reader (aria-dialog-name).
 		a11y: { test: 'todo' },
-		layout: 'padded',
 		docs: {
-			description: {
-				component: 'The label of a survey page\'s rule, which opens the rule in a panel under it: "Bij Ja" on the arrow into the page on the canvas (`wording` arrow), "Alleen bij Ja op vraag 1" above the page in the list on a phone (`wording` only). Once the rule no longer holds (`problems`) the label is red, and the panel first says what is wrong, with "Regel aanpassen" and, with `before` (the pages when the rule last held), "Vraag 1 terugzetten". Without `onItemsChange` it is only read.',
-			},
 			// An open panel stands over the page, so each story gets its own frame on the docs page.
 			story: {
 				inline: false,

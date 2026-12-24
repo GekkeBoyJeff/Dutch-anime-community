@@ -1,6 +1,3 @@
-// Storybook stories for SurveysPage: "Inhoud › Enquêtes" with a survey that runs, a draft and one that closed (Default),
-// without any survey (Empty), and the page when loading fails (Failed). Mock Service Worker answers the surveys.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -29,7 +26,6 @@ const meta: Meta<typeof SurveysPage> = {
 	title: 'Dashboard/Surveys/SurveysPage',
 	component: SurveysPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -41,9 +37,6 @@ const meta: Meta<typeof SurveysPage> = {
 			http.get('*/rest/v1/surveys', () => HttpResponse.json(SURVEYS)),
 		],
 		docs: {
-			description: {
-				component: '"Inhoud › Enquêtes": every survey with its status, how many answered and when it closes. A row opens the survey; "Nieuwe enquête" asks for a copy of an earlier survey or a blank one, makes it and opens it. The surveys after a con are listed here too.',
-			},
 			story: {
 				inline: false,
 				height: '32rem',

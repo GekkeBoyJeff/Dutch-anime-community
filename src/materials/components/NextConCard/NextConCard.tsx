@@ -1,6 +1,3 @@
-// NextConCard is the next con DAC goes to in one card: the date, the name, when and where, a few facts as tags from the
-// desktop up, and the button.
-
 import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
 import DateTile from '@/materials/basics/DateTile/DateTile';
@@ -16,12 +13,16 @@ export type NextConCardProps = {
 	title: string;
 	// When and where: 'Za 21 en zo 22 november · Jaarbeurs Utrecht'.
 	sub: string;
-	// Short facts as tags, from the desktop up: 'Fan Village, hal 7', 'DAC Meet za 15:00'. Defaults to none.
+	// Short facts as tags, from the desktop up: 'Fan Village, hal 7', 'DAC Meet za 15:00'.
 	tags?: string[];
 	// The button: 'Ik ga ook', to the con in the agenda.
 	action?: Action;
 };
 
+/**
+ * NextConCard is the next con DAC goes to in one card: the date, the name, when and where, a few facts as tags from the
+ * desktop up, and the button.
+ */
 const NextConCard = ({
 	day,
 	month,

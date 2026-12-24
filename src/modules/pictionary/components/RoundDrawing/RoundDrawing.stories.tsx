@@ -1,10 +1,3 @@
-// Storybook stories for RoundDrawing: a round of Attack on Titan before its time starts, every hint closed and "Start de
-// tijd" waiting (Default); the same with hint 2 open, large on the sheet (HintOpen); drawing on this screen, with hint 3
-// opened as well (OnScreen); drawing on paper, the clock on the sheet (OnPaper); the time up, with the dialog that asks
-// how it ended (TimeUp); and drawing on this screen without a card, with the field that names the anime still empty
-// (OwnIdea). The page holds the round, so a tap on a hint, "Start de tijd", "Geraden!" or an anime named is only
-// reported.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -28,12 +21,8 @@ const meta: Meta<typeof RoundDrawing> = {
 	title: 'Dashboard/Pictionary/RoundDrawing',
 	component: RoundDrawing,
 	parameters: {
-		layout: 'padded',
 		fullScreenTool: true,
 		docs: {
-			description: {
-				component: 'A round of Anime Pictionary from the first hint to how it ended: the sheet, where the player opens a hint and starts the time and then draws on this screen or sees the clock while drawing on paper, and beside it the panel with the anime and its hints, which only the drawer sees, with "Geraden!" to end it; in a round without a card the panel holds the player\'s own idea instead, with the field where they name its anime. On a tablet and a phone the panel stands under the sheet; on a phone, while the time runs, it holds only the hints opened.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

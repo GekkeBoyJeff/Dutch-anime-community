@@ -1,11 +1,5 @@
 'use client';
 
-// TeamList is the "Team per groep" block: the people of the team as rows, under a head per group that says how many
-// they are, what the group does and what each of its roles does. A row shows a person's face, name, role and the
-// start of what they wrote about themselves; hovering it shows all of that and the site role they hold besides
-// ("Ook redacteur"), and a click opens their member card large (CardViewer), from where a visitor goes through the rest
-// of the team.
-
 // 'use client' makes this block also run in the browser: the open member card is state there.
 
 import { useState } from 'react';
@@ -31,10 +25,9 @@ import type { TeamPerson } from '@/modules/members/data/team';
 
 // What the editor writes for one group.
 export type TeamListGroup = {
-	// The anchor of the group, so a button can jump to it: 'de-leiding' for '#de-leiding'. Defaults to none.
+	// The anchor of the group, so a button can jump to it: 'de-leiding' for '#de-leiding'.
 	id?: string;
 	// What the group does, in a sentence: 'Zij houden de server veilig en prettig: tickets, meldingen, warns en bans.'.
-	// Defaults to none.
 	text?: string;
 };
 
@@ -45,19 +38,19 @@ export type TeamListResponsibilities = Partial<Record<RoleKey, string[]>>;
 export type TeamListProps = {
 	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset?: Colorset;
-	// A head above the groups: label, title, intro and a link. Defaults to none.
+	// A head above the groups: label, title, intro and a link.
 	heading?: SectionHeadProps;
 	// The heading level of the block: 1 when the block opens the page, 2 lower on a page. The page sets it from the
 	// block's place (PageBlocks). With a head, the head takes it and the groups the level under it; without one, the
 	// groups take it. Defaults to 2.
 	level?: 1 | 2;
-	// The people of the team, highest rank first. loadTeam fills them from the roles. Defaults to none.
+	// The people of the team, highest rank first. loadTeam fills them from the roles.
 	items?: TeamPerson[];
-	// What the editor wrote for each group. A group without people is left out. Defaults to none.
+	// What the editor wrote for each group. A group without people is left out.
 	groups?: Partial<Record<TeamGroup, TeamListGroup>>;
-	// What each role does (see TeamListResponsibilities). Defaults to none.
+	// What each role does (see TeamListResponsibilities).
 	responsibilities?: TeamListResponsibilities;
-	// An id, so a button can jump to the team: 'team' for 'Wie wat doet' on Over DAC. Defaults to none.
+	// An id, so a button can jump to the team: 'team' for 'Wie wat doet' on Over DAC.
 	id?: string;
 };
 
@@ -247,6 +240,13 @@ const TeamListPerson = ({
 	);
 };
 
+/**
+ * TeamList is the "Team per groep" block: the people of the team as rows, under a head per group that says how many
+ * they are, what the group does and what each of its roles does. A row shows a person's face, name, role and the
+ * start of what they wrote about themselves; hovering it shows all of that and the site role they hold besides
+ * ("Ook redacteur"), and a click opens their member card large (CardViewer), from where a visitor goes through the rest
+ * of the team. A group without people is left out.
+ */
 const TeamList = ({
 	colorset = 'light',
 	heading,

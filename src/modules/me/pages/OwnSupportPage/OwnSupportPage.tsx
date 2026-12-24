@@ -1,12 +1,5 @@
 'use client';
 
-// OwnSupportPage is "Jij › Supporter", at /dashboard/jij/supporter/: under only the breadcrumb, a dark block that names
-// the page ("Supporter") with your tier, since when you give on Ko-fi and how much in all, or ("Supporter worden")
-// "Steun DAC" with Amelia without a tier; what each tier gets, as a table of the
-// three tiers side by side from the tablet up and one tier at a time on a phone; the switch for your name on the Thank
-// you wall once you gave; and the button to Ko-fi. It reads the same card as Jij, Start and the card button
-// (ownCardQuery), which holds what my_support() says about you.
-
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 
@@ -334,6 +327,14 @@ const SupporterPerks = (props: SupporterPerksProps) => (
 	</div>
 );
 
+/**
+ * OwnSupportPage is "Jij › Supporter", at /dashboard/jij/supporter/: under only the breadcrumb, a dark block that names
+ * the page ("Supporter") with your tier, since when you give on Ko-fi and how much in all, or ("Supporter worden")
+ * "Steun DAC" with Amelia without a tier; what each tier gets, as a table of the
+ * three tiers side by side from the tablet up and one tier at a time on a phone; the switch for your name on the Thank
+ * you wall once you gave; and the button to Ko-fi. It reads the same card as Jij, Start and the card button
+ * (ownCardQuery), which holds what `my_support()` says about you.
+ */
 const OwnSupportPage = () => {
 	const { own } = useDashboard();
 	const card = useQuery(ownCardQuery(own));

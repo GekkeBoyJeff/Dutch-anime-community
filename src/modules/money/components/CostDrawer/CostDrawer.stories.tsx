@@ -1,5 +1,3 @@
-// Storybook stories for CostDrawer: the "Kosten toevoegen" panel, open, for a new cost on an event.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -14,9 +12,6 @@ const meta: Meta<typeof CostDrawer> = {
 	parameters: {
 		layout: 'fullscreen',
 		docs: {
-			description: {
-				component: 'Kosten toevoegen or aanpassen: a panel from the right with the amount, what it was, the event or Algemeen, the category, the date, how it was paid and the invoice. The page saves or removes it; while it does, that button shows a spinner (isSaving, isRemoving) and the other one is off.',
-			},
 			// An open drawer covers the page, so the story gets its own frame on the docs page.
 			story: {
 				inline: false,

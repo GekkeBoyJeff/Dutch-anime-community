@@ -1,6 +1,3 @@
-// FileList is files as rows: each with a file icon, its name, a line under it (its size, who added it and when), a tag, a
-// button that saves it and a ⋯ menu, such as the documents of a convention. The whole row opens the file.
-
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -11,15 +8,15 @@ export type FileListItem = {
 	key: string;
 	// The file's name ("Plattegrond hal 7.pdf").
 	name: string;
-	// A line under the name ("880 kB · Name · 4 dec"). Defaults to none.
+	// A line under the name ("880 kB · Name · 4 dec").
 	sub?: string;
-	// A tag at the end of the row ("Staff ziet dit"). Defaults to none.
+	// A tag at the end of the row ("Staff ziet dit").
 	tag?: TagProps;
 	// Opens the file.
 	onOpen: () => void;
 	// Saves the file, from a round button with an arrow down at the end of the row. Defaults to none: no button.
 	onDownload?: () => void;
-	// The ⋯ menu at the end of the row. Defaults to none.
+	// The ⋯ menu at the end of the row.
 	actions?: MenuItem[];
 };
 
@@ -28,6 +25,10 @@ export type FileListProps = {
 	items: FileListItem[];
 };
 
+/**
+ * FileList is files as rows: each with a file icon, its name, a line under it (its size, who added it and when), a tag,
+ * a button that saves it and a ⋯ menu, such as the documents of a convention. The whole row opens the file.
+ */
 const FileList = ({ items }: FileListProps) => (
 	<ul>
 		{items.map((file) => (

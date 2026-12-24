@@ -1,6 +1,3 @@
-// RoundStamp is DAC's stamp on the answer of a round: DAC's logo beside the event and the day it was played, small on a
-// chip in the corner of the drawing, or large under the answer of a round drawn on paper.
-
 import { classNames } from '@/lib/classNames';
 import Media from '@/materials/basics/Media/Media';
 
@@ -29,6 +26,10 @@ const TEXT_SIZES: Record<RoundStampSize, string> = {
 	l: 'is-large',
 };
 
+/**
+ * RoundStamp is DAC's stamp on the answer of a round: DAC's logo beside the event and the day it was played, small on a
+ * chip in the corner of the drawing, or large under the answer of a round drawn on paper.
+ */
 const RoundStamp = ({
 	eventName,
 	day,

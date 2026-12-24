@@ -1,9 +1,5 @@
 'use client';
 
-// PackingPage is "Evenementen › Meenemen", at /dashboard/evenementen/meenemen/?id=…: what the con's staff brings, and
-// who brings it. Everyone ticks only their own things, because only who brings a thing knows it is packed; the event
-// team adds and removes things.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -43,7 +39,7 @@ type PackingTableProps = {
 	items: Tables<'packing_list'>[];
 	// The con's staff, for who brings each thing.
 	staff: ConEditionStaff[];
-	// The viewer's own staff id: only their things can be ticked. Defaults to none.
+	// The viewer's own staff id: only their things can be ticked.
 	ownStaffId?: number;
 	// Whether the viewer is on the event team: then each row can be removed.
 	canEdit: boolean;
@@ -281,8 +277,14 @@ const AddPackingItemCard = ({
 	);
 };
 
-// The database refuses a tick on someone else's thing too (the update policy on packing_list); the lock on the page
-// only shows it.
+/**
+ * PackingPage is "Evenementen › Meenemen", at /dashboard/evenementen/meenemen/?id=…: what the con's staff brings, and
+ * who brings it. Everyone ticks only their own things, because only who brings a thing knows it is packed; the event
+ * team adds and removes things.
+ *
+ * The database refuses a tick on someone else's thing too (the update policy on `packing_list`); the lock on the page
+ * only shows it.
+ */
 const PackingPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));

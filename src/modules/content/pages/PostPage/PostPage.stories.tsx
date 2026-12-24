@@ -1,11 +1,3 @@
-// Storybook stories for PostPage: a news post "Van DAC" being written, with its photo, short description and text, and
-// its settings beside it (Default); a news post with a partner who pays for it, live until far ahead (Partnership); a
-// thank-you post with the figures, photos and staff of its con, one of whom is switched off (ThankYou); a post that
-// does not exist (Missing); and the page when loading fails (Failed). Mock Service Worker answers the post, its paid
-// partnership, the events, who wrote it, the staff of the con, the media library that "Kies een foto" opens and the
-// members that "Iemand toevoegen" finds.
-// "Voorbeeld" opens the post in frames of /voorbeeld/, which Storybook does not serve.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -30,7 +22,6 @@ const meta: Meta<typeof PostPage> = {
 	title: 'Dashboard/Content/PostPage',
 	component: PostPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -45,9 +36,6 @@ const meta: Meta<typeof PostPage> = {
 			...POST_ANSWERS,
 		],
 		docs: {
-			description: {
-				component: 'The editor of one post: the post as it will be on the site, with its settings beside it (in a sheet on a phone). Every change is saved as you type, and "Publiceren" puts the post on the site.',
-			},
 			story: {
 				inline: false,
 				height: '56rem',

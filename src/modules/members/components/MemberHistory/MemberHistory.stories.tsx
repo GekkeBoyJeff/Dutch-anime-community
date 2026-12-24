@@ -1,7 +1,3 @@
-// Storybook stories for MemberHistory: the card "Geschiedenis" of a dossier with every kind of entry, newest first: a
-// note, a link, a yellow warn that counts (with "Intrekken"), a revoked red warn, a lifted ban and when they joined
-// (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,14 +6,6 @@ import MemberHistory from './MemberHistory';
 const meta: Meta<typeof MemberHistory> = {
 	title: 'Dashboard/Members/MemberHistory',
 	component: MemberHistory,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'Everything that happened to a member as one timeline, newest first, with a filter for "Alles", "Warns" and "Notities". A warn that counts gets "Intrekken" and a note "Verwijderen", for those who may edit Leden; a warn or ban that no longer counts shows quieter. The tab "Notities" shows the same card with only the notes, without the filter.',
-			},
-		},
-	},
 	args: {
 		items: [
 			{

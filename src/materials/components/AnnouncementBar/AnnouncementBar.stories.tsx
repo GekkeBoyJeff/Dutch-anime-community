@@ -7,11 +7,6 @@ const meta: Meta<typeof AnnouncementBar> = {
 	component: AnnouncementBar,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'One line of news above the site\'s menu. The `lead` is bold; the link is optional.',
-			},
-		},
 	},
 	args: {
 		lead: 'Dutch Comic Con winter',

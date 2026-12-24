@@ -1,7 +1,3 @@
-// EditionStaffStep is the step "Staff" of a new edition of a con: who helped last time, to tick (all at once too), and
-// a search for anyone else: a member, or a name that is added as someone without an account, whom the event team plans
-// in. Only members hear that they are on the staff, once the edition is published.
-
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/getFirstName';
 import { RANK_LABELS } from '@/lib/ranksAndRoles';
@@ -43,6 +39,11 @@ const formatPersonLine = (person: PickedStaff, ownMemberId: number): string | un
 	return [person.rank && RANK_LABELS[person.rank], person.memberId === ownMemberId && 'jij'].filter(Boolean).join(' · ') || undefined;
 };
 
+/**
+ * EditionStaffStep is the step "Staff" of a new edition of a con: who helped last time, to tick (all at once too), and
+ * a search for anyone else: a member, or a name that is added as someone without an account, whom the event team plans
+ * in. Only members hear that they are on the staff, once the edition is published.
+ */
 const EditionStaffStep = ({
 	value,
 	latest,

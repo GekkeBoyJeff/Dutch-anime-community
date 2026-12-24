@@ -1,7 +1,3 @@
-// EventPhotoField is the photo part of the plan form ("Evenementen › Nieuw evenement" and "Aanpassen"): a drop area
-// while there is no photo, and the photo with "Vervangen" and "Weghalen" once there is one. The page saves the photo;
-// this part only picks it.
-
 import { useRef } from 'react';
 
 import type { PickedImage } from '@/data/uploadImage';
@@ -16,6 +12,11 @@ export type EventPhotoFieldProps = {
 	onChange: (photo?: PickedImage) => void;
 };
 
+/**
+ * EventPhotoField is the photo part of the plan form ("Evenementen › Nieuw evenement" and "Aanpassen"): a drop area
+ * while there is no photo, and the photo with "Vervangen" and "Weghalen" once there is one. The page saves the photo;
+ * this part only picks it.
+ */
 const EventPhotoField = ({
 	photo,
 	onChange,

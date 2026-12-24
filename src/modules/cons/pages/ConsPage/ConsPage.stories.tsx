@@ -1,8 +1,3 @@
-// Storybook stories for ConsPage: "Cons" with four conventions, with a stand, events or both, and with and without a
-// next edition, as the conventions table answers with their editions (Default), for who may read "Cons" but not change
-// it, so without "Nieuwe conventie" (ReadOnly), without any convention (Empty), and when loading fails (Failed). Mock
-// Service Worker answers the page's requests.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -118,7 +113,6 @@ const meta: Meta<typeof ConsPage> = {
 	component: ConsPage,
 	excludeStories: ['CONVENTIONS', 'CONS_PEOPLE'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -131,9 +125,6 @@ const meta: Meta<typeof ConsPage> = {
 			http.post('*/rest/v1/rpc/cons_people', () => HttpResponse.json(CONS_PEOPLE)),
 		],
 		docs: {
-			description: {
-				component: '"Cons": every convention DAC goes to, with what DAC does there (a stand, events or both), its next edition, how many editions it had and who at DAC keeps the contact; a search and a filter on what DAC does, where a convention with both counts under both. "Nieuwe conventie" makes one and opens it.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

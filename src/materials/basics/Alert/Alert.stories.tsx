@@ -1,7 +1,3 @@
-// Storybook stories for Alert: a warning above a form (Default), something to wait for (Open), good news (Good), what is
-// fixed (Neutral), something that went wrong (Error), and an offer with the button that takes it (WithAction). Every tone
-// is in the controls.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,14 +6,6 @@ import Alert, { ALERT_TONES } from './Alert';
 const meta: Meta<typeof Alert> = {
 	title: 'Basics/Alert',
 	component: Alert,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'A message that stays in the page, with its colour for what it asks of the reader. Screen readers read a warning and an error out straight away.',
-			},
-		},
-	},
 	argTypes: {
 		tone: {
 			control: 'inline-radio',

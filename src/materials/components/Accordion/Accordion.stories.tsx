@@ -5,14 +5,6 @@ import Accordion from './Accordion';
 const meta: Meta<typeof Accordion> = {
 	title: 'Components/Accordion',
 	component: Accordion,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'Questions between thin lines that each open to show their answer, such as the questions at the bottom of a page.',
-			},
-		},
-	},
 };
 
 export default meta;

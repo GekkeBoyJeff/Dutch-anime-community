@@ -1,6 +1,3 @@
-// AvailabilityForm is where someone on a con's staff passes on when they can, for an event team that deals out the
-// roster: per day the whole day, a part of it from when until when, or not, and a line for the team. The page saves it.
-
 import { formatDate, formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
 import Title from '@/materials/basics/Title/Title';
 import Field from '@/materials/forms/Field/Field';
@@ -150,6 +147,10 @@ const DayFields = ({
 	);
 };
 
+/**
+ * AvailabilityForm is where someone on a con's staff passes on when they can, for an event team that deals out the
+ * roster: per day the whole day, a part of it from when until when, or not, and a line for the team. The page saves it.
+ */
 const AvailabilityForm = ({
 	days,
 	value,

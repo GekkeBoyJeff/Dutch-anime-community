@@ -1,6 +1,3 @@
-// MailBanner is the picture with DAC's leaves and name on yellow that mail-sync puts under every closing, at its size in
-// the mail or smaller where the space is narrower.
-
 import Media from '@/materials/basics/Media/Media';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 
@@ -16,6 +13,10 @@ export const MAIL_BANNER: MediaProps = {
 	className: 'mail-banner',
 };
 
+/**
+ * MailBanner is the picture with DAC's leaves and name on yellow that mail-sync puts under every closing, at its size
+ * in the mail or smaller where the space is narrower.
+ */
 const MailBanner = () => (
 	<Media
 		variant={MAIL_BANNER.variant}

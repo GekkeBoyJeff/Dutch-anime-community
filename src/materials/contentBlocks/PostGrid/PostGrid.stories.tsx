@@ -1,6 +1,3 @@
-// Storybook stories for the PostGrid block. Default shows the editor's startProps with example posts in place of what
-// loadPostGrid reads from Supabase.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import PostGrid from './PostGrid';
@@ -11,11 +8,6 @@ const meta: Meta<typeof PostGrid> = {
 	component: PostGrid,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'The newest posts as news cards, under a head with a link to all news: three in a row on a desktop, the first two on a tablet (side by side) and on a phone (one under the other).',
-			},
-		},
 	},
 };
 

@@ -1,7 +1,3 @@
-// Storybook stories for EventPreview: the side of the event form for the meetup, filled in but for its photo, with "Goed
-// om te weten" and what is still needed to publish (Default), and a con with its photo, its days, its stand and the
-// con-ticket note (Con).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { getDutchDay, getDutchTime } from '@/lib/formatDates';
@@ -16,13 +12,7 @@ const meta: Meta<typeof EventPreview> = {
 	title: 'Dashboard/Events/EventPreview',
 	component: EventPreview,
 	parameters: {
-		layout: 'padded',
 		column: 5,
-		docs: {
-			description: {
-				component: 'The side of the event form: how the event will look in the agenda while it is being filled in, then what is still needed before it can be published.',
-			},
-		},
 	},
 	args: {
 		// The meetup as the form holds it, filled in but for its photo.

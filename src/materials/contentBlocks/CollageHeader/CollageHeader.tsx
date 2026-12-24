@@ -1,8 +1,3 @@
-// CollageHeader is the "Kop met fotocollage" block: the head of a page with the words in the middle and a collage of
-// photos floating around them, as on Over DAC; a photo with a title is a square print with a caption under it, as the faces
-// of the team on Het team (TeamCollageHeader). The photos drift with a CSS animation that stops when the visitor asks
-// for less motion.
-
 import { classNames } from '@/lib/classNames';
 import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
@@ -22,7 +17,7 @@ export type CollageHeaderPhoto = MediaProps & {
 	// The bold word under a square photo: the first name of the person on it, 'Yuki'. Defaults to none: the photo keeps
 	// the shape of its place and has nothing under it.
 	title?: string;
-	// The words beside the title, from the tablet up: their role, 'Oyabun'. Defaults to none.
+	// The words beside the title, from the tablet up: their role, 'Oyabun'.
 	detail?: string;
 };
 
@@ -42,7 +37,7 @@ export type CollageHeaderProps = {
 	actions?: Action[];
 	// Six photos of the community, or of the people of the team with their name under each: the first three float on
 	// the left, the last three on the right. A tablet shows the first two of each side, a phone three in a row above
-	// the words (the first, the second and the fourth). Defaults to none.
+	// the words (the first, the second and the fourth).
 	items?: CollageHeaderPhoto[];
 	// An image that peeks up from the bottom edge under the buttons, from the tablet up: Amelia, the DAC mascot.
 	mascotUrl?: string;
@@ -68,6 +63,12 @@ const SQUARE_IMAGE_SIZE: MediaSize = {
 	desktop: 176,
 };
 
+/**
+ * CollageHeader is the "Kop met fotocollage" block: the head of a page with the words in the middle and a collage of
+ * photos floating around them, as on Over DAC; a photo with a title is a square print with a caption under it, as the
+ * faces of the team on Het team (TeamCollageHeader). The photos drift with a CSS animation that stops when the visitor
+ * asks for less motion.
+ */
 const CollageHeader = ({
 	colorset = 'white',
 	label,

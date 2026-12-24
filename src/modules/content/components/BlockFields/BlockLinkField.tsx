@@ -1,8 +1,3 @@
-// A button or a text link: its name, then one row with its words and where it leads ("Bekijk de agenda", "Naar
-// /agenda"). The row opens to its words and its address one under the other, and closes again with the same row or
-// "Inklappen", like an item of a list. Emptying both takes the link away; a look or an icon it has stays, and then both
-// are asked for. One without the other is asked for at once, as "Ter goedkeuring" does, so such a link opens by itself.
-
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -25,7 +20,7 @@ type BlockLinkFieldProps = {
 	value: unknown;
 	// Whether the fields are locked, for someone who may only read.
 	disabled: boolean;
-	// The field being asked for: when it is in this link, the link opens (see BlockFieldFocusRequest). Defaults to none.
+	// The field being asked for: when it is in this link, the link opens (see BlockFieldFocusRequest).
 	focusRequest?: BlockFieldFocusRequest;
 	// The head of the field's group already says its name ("Knop" under "Knop"), so it is only read out. Defaults to
 	// false.
@@ -34,6 +29,12 @@ type BlockLinkFieldProps = {
 	onChange: (value: unknown) => void;
 };
 
+/**
+ * A button or a text link: its name, then one row with its words and where it leads ("Bekijk de agenda", "Naar
+ * /agenda"). The row opens to its words and its address one under the other, and closes again with the same row or
+ * "Inklappen", like an item of a list. Emptying both takes the link away; a look or an icon it has stays, and then both
+ * are asked for. One without the other is asked for at once, as "Ter goedkeuring" does, so such a link opens by itself.
+ */
 const BlockLinkField = ({
 	field,
 	fullPath,

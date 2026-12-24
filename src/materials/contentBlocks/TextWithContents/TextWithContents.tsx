@@ -1,8 +1,5 @@
 'use client';
 
-// TextWithContents is the "Tekst met inhoudsopgave" block: a long text in parts, with a list of its parts beside it
-// that marks the part being read, so the reader keeps their place. The whole Privacy page is one.
-
 import { useEffect, useState } from 'react';
 
 import Column from '@/materials/basics/Column/Column';
@@ -43,6 +40,10 @@ export type TextWithContentsProps = {
 	items: TextWithContentsPart[];
 };
 
+/**
+ * TextWithContents is the "Tekst met inhoudsopgave" block: a long text in parts, with a list of its parts beside it
+ * that marks the part being read, so the reader keeps their place. The whole Privacy page is one.
+ */
 const TextWithContents = ({
 	colorset = 'white',
 	heading,

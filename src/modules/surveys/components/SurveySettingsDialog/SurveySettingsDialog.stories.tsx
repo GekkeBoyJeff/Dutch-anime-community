@@ -1,6 +1,3 @@
-// Storybook stories for SurveySettingsDialog: "Instellingen" of a draft with its title, two ways to fill it in and its
-// closing day (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,11 +7,7 @@ const meta: Meta<typeof SurveySettingsDialog> = {
 	title: 'Dashboard/Surveys/SurveySettingsDialog',
 	component: SurveySettingsDialog,
 	parameters: {
-		layout: 'padded',
 		docs: {
-			description: {
-				component: '"Instellingen" of a survey draft in one dialog: its title, the ways it can be filled in (at least one) and the last day answers come in. The "Instellingen" card of the editor opens it; without a draft it is closed.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

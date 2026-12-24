@@ -1,6 +1,3 @@
-// PostSettings is the settings of a post, beside it in the editor and in a sheet on a phone: where it stands, from whom
-// it is, its event or partner, a paid partnership, and where the post appears on the site.
-
 import { useState } from 'react';
 
 import Pill from '@/materials/basics/Pill/Pill';
@@ -352,9 +349,14 @@ const PostPlacesCard = () => {
 	);
 };
 
-// For "Nieuws": from whom, and with a partner "Betaalde samenwerking" with the amount and the last day. For a
-// "Bedankpost": the event, and which of its parts go on the post. What is typed in the amount and the link stays here,
-// because the field shows it as typed while the post keeps only what can be saved.
+/**
+ * PostSettings is the settings of a post, beside it in the editor and in a sheet on a phone: where it stands, from whom
+ * it is, its event or partner, a paid partnership, and where the post appears on the site.
+ *
+ * For "Nieuws": from whom, and with a partner "Betaalde samenwerking" with the amount and the last day. For a
+ * "Bedankpost": the event, and which of its parts go on the post. What is typed in the amount and the link stays here,
+ * because the field shows it as typed while the post keeps only what can be saved.
+ */
 const PostSettings = ({
 	post,
 	partnership,

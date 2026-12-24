@@ -1,9 +1,5 @@
 'use client';
 
-// NewClaimPage is "Jij › Declaraties › Nieuw", at /dashboard/jij/declaraties/nieuw/: claiming back money you paid for
-// DAC. First the photo of the receipt, then the amount and the details; the account number is optional, because the
-// treasurer can also pay in cash.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -201,9 +197,15 @@ const ClaimForm = ({
 	</Card>
 );
 
-// On a phone the camera opens over the page; the upload of a photo or pdf is always there too. "Nieuwe foto en
-// opnieuw indienen" on a rejected claim opens this form filled in from it (?opnieuw=…), as a new claim with a new
-// photo.
+/**
+ * NewClaimPage is "Jij › Declaraties › Nieuw", at /dashboard/jij/declaraties/nieuw/: claiming back money you paid for
+ * DAC. First the photo of the receipt, then the amount and the details; the account number is optional, because the
+ * treasurer can also pay in cash.
+ *
+ * On a phone the camera opens over the page; the upload of a photo or pdf is always there too. "Nieuwe foto en
+ * opnieuw indienen" on a rejected claim opens this form filled in from it (?opnieuw=…), as a new claim with a new
+ * photo.
+ */
 const NewClaimPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();

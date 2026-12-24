@@ -1,6 +1,3 @@
-// Storybook story for EventDescriptionFields: both texts of an event filled in (Default). The page keeps the event, so
-// typing here changes nothing.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -12,13 +9,7 @@ const meta: Meta<typeof EventDescriptionFields> = {
 	title: 'Dashboard/Events/EventDescriptionFields',
 	component: EventDescriptionFields,
 	parameters: {
-		layout: 'padded',
 		column: 5,
-		docs: {
-			description: {
-				component: 'The two texts of an event: the short description for lists and the description for its page.',
-			},
-		},
 	},
 	args: {
 		value: {

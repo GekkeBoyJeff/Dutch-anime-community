@@ -1,15 +1,3 @@
-// Storybook stories for StartPage: "Start" as the Oyabun of the story dashboard sees it, greeted on the page colour with
-// what is planned under the greeting, the event team's numbers on the cards, and in the white panel the four numbers,
-// the claims to pay and the new messages (Default); a member's Start, with their own events first and their status,
-// supporter tier and badges in the panel (Member), with steps of their card still to do (MemberCardNotFinished), with
-// nothing signed up (MemberNothingSignedUp), with nothing planned
-// (MemberNothingPlanned) and with a shift at a con in two days, which the panel then holds with "Te doen"
-// (MemberWithShift); the Oyabun on the staff of the con of today, greeted with luck and the con's numbers under the
-// greeting (OnConDay); and the page when loading fails (Failed). Mock Service Worker answers the queries Start reads: the
-// events, the own card and badges, the new roles, the member's claims, and the queries of "Leden", "Geld", "Berichten",
-// "Jij", "Evenementen" and "Inhoud" the leaders' parts read. The yakuza's panel is in LeadersStart's stories and the
-// con day in ConDay's.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -209,7 +197,6 @@ const meta: Meta<typeof StartPage> = {
 	title: 'Dashboard/Start/StartPage',
 	component: StartPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -248,9 +235,6 @@ const meta: Meta<typeof StartPage> = {
 			http.get('*/rest/v1/surveys', () => HttpResponse.json([])),
 		],
 		docs: {
-			description: {
-				component: '"Start": "what do I need to do now?". Everyone is greeted on the page colour with what is planned under the greeting; the white panel holds what belongs to their role: a member\'s status, the next shift of someone on a con\'s staff, the yakuza\'s and the Oyabun\'s parts, and on a con day the shift. The story dashboard is an Oyabun with access to every module; the member\'s stories use a member\'s dashboard.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

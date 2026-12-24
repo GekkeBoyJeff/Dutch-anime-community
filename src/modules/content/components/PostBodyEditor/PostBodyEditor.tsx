@@ -1,7 +1,3 @@
-// PostBodyEditor is the text of a post as it will be on the site: headings, paragraphs, lists and quotes, each with its
-// mark in the margin. The bar above makes bold, italic, a link, a heading or a list; typing "/" in an empty line offers
-// the same.
-
 import DOMPurify from 'isomorphic-dompurify';
 import type { KeyboardEvent } from 'react';
 import { useRef, useState } from 'react';
@@ -190,9 +186,15 @@ const PostBodyInsertMenu = ({
 	);
 };
 
-// No pictures in the text: the photos of a post sit above it and, for a thank-you post, under it. Each paragraph is its
-// own editable element, so the browser does the typing; the HTML is read back from it. Pasted text comes in plain, so
-// no styles from another site sneak in. The site cleans the HTML again when it shows it.
+/**
+ * PostBodyEditor is the text of a post as it will be on the site: headings, paragraphs, lists and quotes, each with its
+ * mark in the margin. The bar above makes bold, italic, a link, a heading or a list; typing "/" in an empty line offers
+ * the same.
+ *
+ * No pictures in the text: the photos of a post sit above it and, for a thank-you post, under it. Each paragraph is its
+ * own editable element, so the browser does the typing; the HTML is read back from it. Pasted text comes in plain, so
+ * no styles from another site sneak in. The site cleans the HTML again when it shows it.
+ */
 const PostBodyEditor = ({
 	value,
 	onChange,

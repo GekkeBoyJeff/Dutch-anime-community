@@ -1,6 +1,3 @@
-// Storybook stories for the EventGrid block. Default shows the editor's startProps with example events in place of
-// what loadEventGrid reads from Supabase.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import EventGrid from './EventGrid';
@@ -11,11 +8,6 @@ const meta: Meta<typeof EventGrid> = {
 	component: EventGrid,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'The next few events under the page of one event: three event cards in a row on a desktop, the first two on a tablet, all of them stacked on a phone.',
-			},
-		},
 	},
 };
 

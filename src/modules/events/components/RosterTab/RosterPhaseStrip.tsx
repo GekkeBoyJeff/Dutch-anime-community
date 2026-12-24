@@ -1,6 +1,3 @@
-// RosterPhaseStrip is the strip above a con's roster for the event team: the phase as a tag, what it means, the rules of
-// the blocks, and the step the phase asks.
-
 import { formatDate } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import Button from '@/materials/basics/Button/Button';
@@ -41,10 +38,14 @@ const describePhase = ({ settings, phase }: LoadedConEdition): string => {
 export type RosterPhaseStripProps = {
 	// The con, for the phase and the rules of its blocks.
 	edition: LoadedConEdition;
-	// The step the phase asks of the event team. Defaults to none.
+	// The step the phase asks of the event team.
 	action?: ButtonProps;
 };
 
+/**
+ * RosterPhaseStrip is the strip above a con's roster for the event team: the phase as a tag, what it means, the rules
+ * of the blocks, and the step the phase asks.
+ */
 const RosterPhaseStrip = ({
 	edition,
 	action,

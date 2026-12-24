@@ -1,5 +1,3 @@
-// Rating is a score shown as a row of stars, such as 4.5 out of 5.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 
@@ -15,6 +13,9 @@ export type RatingProps = {
 	className?: string;
 };
 
+/**
+ * Rating is a score shown as a row of stars, such as 4.5 out of 5.
+ */
 const Rating = ({
 	value,
 	max = 5,

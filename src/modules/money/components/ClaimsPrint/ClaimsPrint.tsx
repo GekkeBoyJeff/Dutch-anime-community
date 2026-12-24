@@ -1,7 +1,3 @@
-// ClaimsPrint is the pdf of the claims to pay: one A4 with who gets what on which account (in full, to type into the
-// bank app), the total, and after it a page per receipt. The site never moves money itself; the treasurer pays from
-// this list.
-
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { getFileName } from '@/lib/getFileName';
@@ -29,6 +25,11 @@ const formatAccount = (claim: ClaimRow): string => {
 	return claim.account_holder ? `${claim.iban} · ${claim.account_holder}` : claim.iban;
 };
 
+/**
+ * ClaimsPrint is the pdf of the claims to pay: one A4 with who gets what on which account (in full, to type into the
+ * bank app), the total, and after it a page per receipt. The site never moves money itself; the treasurer pays from
+ * this list.
+ */
 const ClaimsPrint = ({
 	items,
 	receiptUrls,

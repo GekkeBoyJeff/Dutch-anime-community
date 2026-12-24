@@ -1,6 +1,3 @@
-// MediaPicker is "Kies een foto": the media library in a dialog, newest first, with an upload on top. The photo fields of
-// a block, a post and a page's settings open it; a new upload is chosen at once.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -20,11 +17,16 @@ export type MediaPickerProps = {
 	onClose: () => void;
 	// Called with the chosen photo by "Kiezen".
 	onPick: (media: Tables<'media'>) => void;
-	// The event a new upload belongs to, such as the con of a thank-you post. Defaults to none.
+	// The event a new upload belongs to, such as the con of a thank-you post.
 	eventId?: number;
 };
 
-// It loads the library itself, once it opens, and shows no grid while it loads.
+/**
+ * MediaPicker is "Kies een foto": the media library in a dialog, newest first, with an upload on top. The photo fields
+ * of a block, a post and a page's settings open it; a new upload is chosen at once.
+ *
+ * It loads the library itself, once it opens, and shows no grid while it loads.
+ */
 const MediaPicker = ({
 	open,
 	onClose,

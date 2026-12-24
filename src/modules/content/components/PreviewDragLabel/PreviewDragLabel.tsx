@@ -1,6 +1,3 @@
-// PreviewDragLabel is the name of a dragged block beside the pointer in the page editor's preview. It moves over the
-// whole page, outside the blocks, so it is drawn at the end of <body>.
-
 import { createPortal } from 'react-dom';
 
 export type PreviewDragLabelProps = {
@@ -12,6 +9,10 @@ export type PreviewDragLabelProps = {
 	y: number;
 };
 
+/**
+ * PreviewDragLabel is the name of a dragged block beside the pointer in the page editor's preview. It moves over the
+ * whole page, outside the blocks, so it is drawn at the end of `<body>`.
+ */
 const PreviewDragLabel = ({
 	value,
 	x,

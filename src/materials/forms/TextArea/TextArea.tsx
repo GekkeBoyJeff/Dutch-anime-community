@@ -1,9 +1,5 @@
 'use client';
 
-// TextArea is a text box for several lines, such as a message or a description. It looks like a TextInput, and inside
-// a Field it is labelled and described automatically. It can only be resized vertically, so it never breaks the layout
-// sideways.
-
 // 'use client' makes this component also run in the browser: Base UI's field control reads the Field around it
 // through React context, which Next.js allows only there.
 import { Field } from '@base-ui/react/field';
@@ -20,6 +16,11 @@ export type TextAreaProps = ComponentProps<'textarea'> & {
 	size?: TextInputSize;
 };
 
+/**
+ * TextArea is a text box for several lines, such as a message or a description. It looks like a TextInput, and inside
+ * a Field it is labelled and described automatically. It can only be resized vertically, so it never breaks the layout
+ * sideways.
+ */
 const TextArea = ({
 	size = 'default',
 	rows = 4,

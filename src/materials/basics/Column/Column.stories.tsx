@@ -7,11 +7,6 @@ const meta: Meta<typeof Column> = {
 	component: Column,
 	parameters: {
 		grid: true,
-		docs: {
-			description: {
-				component: 'One cell of the 12-column grid, always inside a Columns. `span` is how many columns it takes, `offset` how many it skips; both take one number or one per breakpoint.',
-			},
-		},
 	},
 	argTypes: {
 		span: { control: 'object' },

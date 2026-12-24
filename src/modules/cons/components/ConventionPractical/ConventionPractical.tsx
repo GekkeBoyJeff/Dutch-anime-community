@@ -1,8 +1,3 @@
-// ConventionPractical is a con's "Informatie" as it is read: a line on top that says who reads it and who changed it
-// last, with its buttons at its end, then a row per part: "Waar" first, with the place in bold, its address and "Route",
-// then each part with its icon, its name and its lines two by two, and for an edition its files and who to ask. On a
-// phone the buttons stand under the line and each name over what it holds.
-
 import type { Person } from '@/data/loadPeople';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -39,7 +34,7 @@ export type PracticalPlace = {
 export type ConventionPracticalProps = {
 	// The line on top: "De staff van elke editie leest dit · bijgewerkt door Fleur op 4 dec".
 	text: string;
-	// The buttons at the end of the line on top, such as "Informatie aanpassen", drawn outlined. Defaults to none.
+	// The buttons at the end of the line on top, such as "Informatie aanpassen", drawn outlined.
 	actions?: ButtonProps[];
 	// Where the con is, the first row "Waar".
 	place: PracticalPlace;
@@ -56,6 +51,12 @@ const buildRouteUrl = (address: string): string => (
 	`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`
 );
 
+/**
+ * ConventionPractical is a con's "Informatie" as it is read: a line on top that says who reads it and who changed it
+ * last, with its buttons at its end, then a row per part: "Waar" first, with the place in bold, its address and
+ * "Route", then each part with its icon, its name and its lines two by two, and for an edition its files and who to
+ * ask. On a phone the buttons stand under the line and each name over what it holds.
+ */
 const ConventionPractical = ({
 	text,
 	actions = [],

@@ -1,7 +1,3 @@
-// ConDayNumbers is the con's numbers of today for the event team, under the greeting on Start on a con day: how long
-// the stand is still open, the cards scanned, the first times and who stands there now by the roster. Once the day is
-// over, the open places of the next day take the place of who stands there.
-
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
@@ -98,6 +94,11 @@ const buildRosterTile = (edition: LoadedConEdition, today: ConEditionDay, now: D
 	};
 };
 
+/**
+ * ConDayNumbers is the con's numbers of today for the event team, under the greeting on Start on a con day: how long
+ * the stand is still open, the cards scanned, the first times and who stands there now by the roster. Once the day is
+ * over, the open places of the next day take the place of who stands there.
+ */
 const ConDayNumbers = ({
 	edition,
 	today,

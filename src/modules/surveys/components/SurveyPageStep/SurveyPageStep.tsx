@@ -1,7 +1,3 @@
-// SurveyPageStep is one page of a survey being filled in: its questions under each other on one screen, each with the
-// follow-up questions its answer opens in a tinted box under it. Which page shows, and how far someone is, the page
-// around it decides.
-
 import SurveyQuestionStep from '@/modules/surveys/components/SurveyQuestionStep/SurveyQuestionStep';
 import { isSurveyConditionMet } from '@/modules/surveys/lib/findShownSurveyPages';
 import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers } from '@/modules/surveys/lib/surveyPages';
@@ -19,9 +15,15 @@ export type SurveyPageStepProps = {
 	onAnswerChange: (questionKey: string, answer: SurveyAnswer | undefined) => void;
 };
 
-// A follow-up question shows when its showWhen holds for the answer to the question above it, as the database decides
-// when the answers are sent (find_shown_survey_pages()); one that does not show is not required, and the database does
-// not keep its answer.
+/**
+ * SurveyPageStep is one page of a survey being filled in: its questions under each other on one screen, each with the
+ * follow-up questions its answer opens in a tinted box under it. Which page shows, and how far someone is, the page
+ * around it decides.
+ *
+ * A follow-up question shows when its showWhen holds for the answer to the question above it, as the database decides
+ * when the answers are sent (`find_shown_survey_pages()`); one that does not show is not required, and the database
+ * does not keep its answer.
+ */
 const SurveyPageStep = ({
 	page,
 	answers,

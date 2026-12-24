@@ -1,6 +1,3 @@
-// Storybook stories for the PostOverview block. Default shows the editor's startProps with example posts in place of
-// what loadAllPosts reads from Supabase.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import PostOverview from './PostOverview';
@@ -13,11 +10,6 @@ const meta: Meta<typeof PostOverview> = {
 		// Known: a heading level is skipped (heading-order).
 		a11y: { test: 'todo' },
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'The page Nieuws: the head, the filters with how many posts each keeps, and every post as a news card, the newest with who wrote it. "Meer laden" shows the next page.',
-			},
-		},
 	},
 };
 

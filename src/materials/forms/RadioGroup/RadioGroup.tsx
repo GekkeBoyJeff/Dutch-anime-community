@@ -1,9 +1,5 @@
 'use client';
 
-// RadioGroup is a set of choices of which exactly one can be chosen, such as a time slot or the kind of event. The
-// group is one stop for the Tab key and the arrow keys move between choices. Each choice is a label with the dot in it,
-// so the whole row or card can be clicked.
-
 // 'use client' makes this component also run in the browser: Base UI's radio group and useHaptics use React hooks,
 // which Next.js allows only there.
 import { Radio } from '@base-ui/react/radio';
@@ -44,17 +40,17 @@ export type RadioGroupVariant = 'default' | 'card' | 'box' | 'list' | 'face' | '
 export type RadioGroupOption = SelectOption & {
 	// The text beside the dot (may contain HTML).
 	label: string;
-	// A line under the label. Defaults to none.
+	// A line under the label.
 	description?: string;
 	// The icon of a tile, or above the title of a card, for a choice between kinds (online, meetup, con); beside cards
-	// with a picture it stands in the place of one, for a picture still to choose. Defaults to none.
+	// with a picture it stands in the place of one, for a picture still to choose.
 	icon?: IconName;
-	// A picture before the text of a card, such as the one an event gets, or the picture of a face. Defaults to none.
+	// A picture before the text of a card, such as the one an event gets, or the picture of a face.
 	media?: MediaProps;
 	// A small heading above a face where a new group starts ("Discord", "Amelia"); a line parts it from the group before
-	// it. Defaults to none.
+	// it.
 	heading?: string;
-	// The logo or the letters of a con before the text of a card. Defaults to none.
+	// The logo or the letters of a con before the text of a card.
 	letterMark?: LetterMarkProps;
 	// What is wrong with the choice, in red in the place of its description, such as a file that is no photo. Defaults to
 	// none.
@@ -133,6 +129,11 @@ const groupFaces = (items: RadioGroupOption[]): FaceGroup[] => {
 	return groups;
 };
 
+/**
+ * RadioGroup is a set of choices of which exactly one can be chosen, such as a time slot or the kind of event. The
+ * group is one stop for the Tab key and the arrow keys move between choices. Each choice is a label with the dot in it,
+ * so the whole row or card can be clicked.
+ */
 const RadioGroup = ({
 	items,
 	value,

@@ -1,6 +1,3 @@
-// PostGrid is the "Posts naast elkaar" block: the newest posts as cards in a row, as on Home and Community (news from
-// DAC, from the cons and groups it works with, and thank-you posts).
-
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -17,7 +14,7 @@ export type PostGridProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The newest posts, newest first; the first three are shown. loadPostGrid fills them. Defaults to none.
+	// The newest posts, newest first; the first three are shown. loadPostGrid fills them.
 	items?: PostCardProps[];
 	// The section's colour: Paper ('light') where the section above is white. Defaults to White ('white').
 	colorset?: Colorset;
@@ -27,6 +24,10 @@ export type PostGridProps = {
 // card on its own.
 const SHOWN_POSTS = 3;
 
+/**
+ * PostGrid is the "Posts naast elkaar" block: the newest posts as cards in a row, as on Home and Community (news from
+ * DAC, from the cons and groups it works with, and thank-you posts).
+ */
 const PostGrid = ({
 	heading,
 	level = 2,

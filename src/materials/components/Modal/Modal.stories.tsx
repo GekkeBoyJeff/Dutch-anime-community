@@ -1,7 +1,3 @@
-// Storybook stories for Modal: a dialog with a field and its cross, a red yes/no question that removes something and
-// so has no cross, a question with a third way out between its two buttons, a wide one, a drawer from the right and
-// one about a person, with their face above the title.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -19,10 +15,6 @@ const meta: Meta<typeof Modal> = {
 	parameters: {
 		layout: 'fullscreen',
 		docs: {
-			description: {
-				component:
-					'A dialog for a decision that needs a second look. It always says what happens next. Its cancel button takes the place of the cross where it is the obvious way back: in a yes/no question, which holds nothing but its text, a cancel button and a main button, and in the sheet on a phone; every other dialog, one with fields or facts in it too, has its cross. Escape and a click beside it close it too. On a phone it is a sheet from the bottom that a finger drags down to close (the grip on top shows that it can), with its buttons stacked: the main one on top, then `action`, and the cancel button at the bottom. As a drawer (`isDrawer`) it is a panel from the right for adding something to a list without leaving it; the form goes in as its children.',
-			},
 			// An open dialog covers the page, so each story gets its own frame on the docs page.
 			story: {
 				inline: false,

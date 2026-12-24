@@ -1,8 +1,3 @@
-// ConventionEditions is the tab "Edities" of a convention: its editions as a table, without a line around it, of what
-// the system counts of each (the stand, the staff, the members scanned there and the costs), with their average on top,
-// sorting by every column, ten per page and a filter per group of editions ("Zomer", "Winter"), the group of the newest
-// edition first. Whoever may change Cons and Evenementen links cons that are already under Evenementen to it here.
-
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -223,6 +218,12 @@ const buildAverageRow = (editions: ConventionEdition[]): DataTableItem | undefin
 	};
 };
 
+/**
+ * ConventionEditions is the tab "Edities" of a convention: its editions as a table, without a line around it, of what
+ * the system counts of each (the stand, the staff, the members scanned there and the costs), with their average on top,
+ * sorting by every column, ten per page and a filter per group of editions ("Zomer", "Winter"), the group of the newest
+ * edition first. Whoever may change Cons and Evenementen links cons that are already under Evenementen to it here.
+ */
 const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
 	const { modules } = useDashboard();
 	const link = useLinkConEditions();

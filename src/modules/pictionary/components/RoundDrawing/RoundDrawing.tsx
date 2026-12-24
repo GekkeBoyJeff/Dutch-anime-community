@@ -1,11 +1,3 @@
-// RoundDrawing is a round of Anime Pictionary from the first hint to how it ended: the sheet, where the player opens a
-// hint and starts the time and then draws on this screen or sees the clock while drawing on paper, and beside it the
-// panel with the anime and its hints, which only the drawer sees, with "Geraden!" to end it; in a round without a card
-// the panel holds the player's own idea instead, with the field where they name its anime. On a tablet and a phone the
-// panel stands under the sheet; on a phone it holds "Start de tijd", and while the time runs only the hints opened.
-// The panel is a Card; the sheet is not, because it is as high as the room the page leaves, and a Card's flex boxes
-// would grow with a clock or start text taller than that, where the sheet cuts it evenly at the top and the bottom.
-
 import { useState } from 'react';
 
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
@@ -534,6 +526,15 @@ const TimeUpDialog = ({
 	</Modal>
 );
 
+/**
+ * RoundDrawing is a round of Anime Pictionary from the first hint to how it ended: the sheet, where the player opens a
+ * hint and starts the time and then draws on this screen or sees the clock while drawing on paper, and beside it the
+ * panel with the anime and its hints, which only the drawer sees, with "Geraden!" to end it; in a round without a card
+ * the panel holds the player's own idea instead, with the field where they name its anime. On a tablet and a phone the
+ * panel stands under the sheet; on a phone it holds "Start de tijd", and while the time runs only the hints opened.
+ * The panel is a Card; the sheet is not, because it is as high as the room the page leaves, and a Card's flex boxes
+ * would grow with a clock or start text taller than that, where the sheet cuts it evenly at the top and the bottom.
+ */
 const RoundDrawing = ({
 	anime,
 	catalog,

@@ -1,6 +1,3 @@
-// Storybook stories for ConventionPractical: a convention's "Informatie" as Cons reads it, with "Informatie aanpassen",
-// "Waar" first and then three parts, one with a line without a label (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -9,14 +6,6 @@ import ConventionPractical from './ConventionPractical';
 const meta: Meta<typeof ConventionPractical> = {
 	title: 'Dashboard/Cons/ConventionPractical',
 	component: ConventionPractical,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'A convention\'s "Informatie" as it is read: a line on top that says who reads it and who changed it last, with its buttons at its end, then a row per part: "Waar" first, with the place in bold, its address and "Route", then each part with its icon, its name and its lines two by two. On a phone the buttons stand under the line and each name over its lines.',
-			},
-		},
-	},
 	args: {
 		text: 'De staff van elke editie leest dit · bijgewerkt door Fleur op 4 dec',
 		actions: [

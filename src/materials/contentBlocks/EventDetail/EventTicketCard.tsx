@@ -1,6 +1,3 @@
-// EventTicketCard is an event's sign-up as a card, from the tablet up: the first line (with a mark when you go), a note,
-// a link, the button on the right, and who goes under it.
-
 import { classNames } from '@/lib/classNames';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Link from '@/materials/basics/Link/Link';
@@ -14,7 +11,7 @@ import EventTicketButton from './EventTicketButton';
 export type EventTicketCardProps = {
 	// The sign-up.
 	ticket: EventTicket;
-	// Who goes, under the line. Defaults to none.
+	// Who goes, under the line.
 	going?: AvatarStackProps;
 	// What the button without a url does.
 	onAction?: () => void;
@@ -22,6 +19,10 @@ export type EventTicketCardProps = {
 	signUpUrl?: string;
 };
 
+/**
+ * EventTicketCard is an event's sign-up as a card, from the tablet up: the first line (with a mark when you go), a
+ * note, a link, the button on the right, and who goes under it.
+ */
 const EventTicketCard = ({
 	ticket,
 	going,

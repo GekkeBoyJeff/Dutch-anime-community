@@ -1,6 +1,3 @@
-// DownloadRows is the "Downloads" block: rows of a text with a download button beside a preview, such as the logo and
-// the photos for the press on Contact. The files themselves are ZIPs in public/.
-
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import type { ResponsiveSpan } from '@/materials/basics/Column/Column';
@@ -49,7 +46,7 @@ export type DownloadRowsPhotos = {
 	text: string;
 	// The file with all the photos.
 	action: DownloadRowsFile;
-	// A few of the photos as a preview: the first large, the next two beside it. Defaults to none.
+	// A few of the photos as a preview: the first large, the next two beside it.
 	items?: MediaProps[];
 };
 
@@ -66,7 +63,7 @@ export type DownloadRowsProps = {
 	logo?: DownloadRowsLogo;
 	// The row with the photos. Leave it out for none.
 	photos?: DownloadRowsPhotos;
-	// An id, so a link can jump to this section: 'logo-en-fotos' for 'Logo en foto’s' in the footer. Defaults to none.
+	// An id, so a link can jump to this section: 'logo-en-fotos' for 'Logo en foto’s' in the footer.
 	id?: string;
 };
 
@@ -155,6 +152,10 @@ const SIDE_IMAGE_SIZE: MediaSize = {
 	desktop: 285,
 };
 
+/**
+ * DownloadRows is the "Downloads" block: rows of a text with a download button beside a preview, such as the logo and
+ * the photos for the press on Contact. The files themselves are ZIPs in public/.
+ */
 const DownloadRows = ({
 	colorset = 'light',
 	heading,

@@ -1,6 +1,3 @@
-// While the page loads, the editor shows its own shape (the bar, the blocks, the page and the fields) in pale blocks, so
-// nothing jumps when they arrive.
-
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Skeleton from '@/materials/basics/Skeleton/Skeleton';
@@ -11,6 +8,10 @@ import { EDITOR_COLUMNS } from './PageEditor';
 // How many rows of blocks and fields the editor shows while the page loads.
 const SKELETON_ROW_COUNT = 5;
 
+/**
+ * While the page loads, the editor shows its own shape (the bar, the blocks, the page and the fields) in pale blocks,
+ * so nothing jumps when they arrive.
+ */
 const PageEditorLoading = () => {
 	return (
 		<div

@@ -1,7 +1,3 @@
-// AnimeCard is one anime in the stack: its cover, and over the bottom of it a white panel with the title, the year, kind
-// and episodes, and from a tablet up three genres. A stack can fade the panel out with --anime-card-text-opacity (0 to
-// 1) for a card that lies behind another, which then shows only its cover; not set, it shows.
-
 import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -21,6 +17,11 @@ const CARD_SIZE: MediaSize = {
 	desktop: 300,
 };
 
+/**
+ * AnimeCard is one anime in the stack: its cover, and over the bottom of it a white panel with the title, the year,
+ * kind and episodes, and from a tablet up three genres. A stack can fade the panel out with --anime-card-text-opacity
+ * (0 to 1) for a card that lies behind another, which then shows only its cover; not set, it shows.
+ */
 const AnimeCard = ({
 	anime,
 }: AnimeCardProps) => (

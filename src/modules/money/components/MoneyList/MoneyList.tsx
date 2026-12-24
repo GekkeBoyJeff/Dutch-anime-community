@@ -1,8 +1,5 @@
 'use client';
 
-// MoneyList is the rows of "Geld › Kosten", of one event's costs (in "Geld" and in the event's own "Kosten" tab) and of
-// "Inkomsten", per month: each with its date, what it was, the event and who paid, its category and its amount.
-
 import { useState } from 'react';
 
 import { animateListRows } from '@/lib/animateListRows';
@@ -45,10 +42,10 @@ export type MoneyListRow = {
 	// A claim that is not paid yet: it shows in the list, but counts in no total, because a claim becomes a cost only
 	// when it is paid. Defaults to false.
 	isPending?: boolean;
-	// The row's own page, such as a claim's, opened as a link. Defaults to none.
+	// The row's own page, such as a claim's, opened as a link.
 	url?: string;
 	// Opens the row to change it, such as a cost in a panel. Without it and without url the row is only read (no button,
-	// no arrow), as for the event team, who cannot change a cost. Defaults to none.
+	// no arrow), as for the event team, who cannot change a cost.
 	onSelect?: () => void;
 };
 
@@ -59,7 +56,7 @@ export type MoneyListProps = {
 	isIncome?: boolean;
 	// How many rows show before "Meer laden", which shows this many more. Defaults to all.
 	pageSize?: number;
-	// A last line with the total, such as "Samen · 7 kosten". Defaults to none.
+	// A last line with the total, such as "Samen · 7 kosten".
 	total?: string;
 };
 
@@ -133,8 +130,13 @@ const MoneyListRowText = ({
 	</>
 );
 
-// A row with a url or onSelect opens with a click. It shows the rows it is given and loads nothing: a shape of the
-// dashboard tier.
+/**
+ * MoneyList is the rows of "Geld › Kosten", of one event's costs (in "Geld" and in the event's own "Kosten" tab) and of
+ * "Inkomsten", per month: each with its date, what it was, the event and who paid, its category and its amount.
+ *
+ * A row with a url or onSelect opens with a click. It shows the rows it is given and loads nothing: a shape of the
+ * dashboard tier.
+ */
 const MoneyList = ({
 	items,
 	isIncome = false,

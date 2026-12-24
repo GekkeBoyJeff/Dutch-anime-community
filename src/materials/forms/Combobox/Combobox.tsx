@@ -1,9 +1,5 @@
 'use client';
 
-// Combobox is a field for choosing one option from a long list, such as a province: typing in it narrows the list
-// under it to the options whose label holds what was typed. It looks like a text field with a search icon, with Select's
-// list under it; a list short enough to scan without typing is a Select.
-
 // 'use client' makes this component also run in the browser: Base UI's combobox keeps what was typed and whether the
 // list is open with React hooks, which Next.js allows only there.
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
@@ -19,7 +15,7 @@ export type ComboboxProps = {
 	value: string | null;
 	// Called with the new value when the choice changes, and with null when the field is cleared.
 	onValueChange: (value: string | null) => void;
-	// Text in the field while nothing is typed or chosen, such as "Zoek je provincie". Defaults to none.
+	// Text in the field while nothing is typed or chosen, such as "Zoek je provincie".
 	placeholder?: string;
 	// Accessible name for the field; use this or aria-labelledby. The field needs one of the two.
 	ariaLabel?: string;
@@ -27,6 +23,11 @@ export type ComboboxProps = {
 	'aria-labelledby'?: string;
 };
 
+/**
+ * Combobox is a field for choosing one option from a long list, such as a province: typing in it narrows the list
+ * under it to the options whose label holds what was typed. It looks like a text field with a search icon, with
+ * Select's list under it; a list short enough to scan without typing is a Select.
+ */
 const Combobox = ({
 	items,
 	value,

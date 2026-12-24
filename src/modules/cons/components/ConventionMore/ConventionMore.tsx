@@ -1,6 +1,3 @@
-// ConventionMore is "Meer" on a convention's page on a phone, where its row of tabs has no room for every part: the
-// parts without a tab of their own there, each a row with how many it holds, that opens the part.
-
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
@@ -19,6 +16,10 @@ export type ConventionMoreProps = {
 	items: ConventionMoreItem[];
 };
 
+/**
+ * ConventionMore is "Meer" on a convention's page on a phone, where its row of tabs has no room for every part: the
+ * parts without a tab of their own there, each a row with how many it holds, that opens the part.
+ */
 const ConventionMore = ({ items }: ConventionMoreProps) => (
 	<Card variant="filled">
 		<ul>

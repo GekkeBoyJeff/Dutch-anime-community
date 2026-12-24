@@ -1,8 +1,3 @@
-// Actions is a row of buttons, such as "Word lid" and "Lees meer" under a heading. It renders nothing when there
-// are none.
-// A consumer that wants the buttons to share the row sets --actions-button-flex (the flex of each button; not set,
-// each button keeps its own width).
-
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonVariant } from '@/materials/basics/Button/Button';
@@ -24,7 +19,7 @@ export type Action = {
 };
 
 export type ActionsProps = {
-	// The buttons, in order. Defaults to none.
+	// The buttons, in order.
 	actions?: Action[];
 	// The look of every button that does not set its own variant. Defaults to primary.
 	defaultVariant?: 'primary' | 'secondary' | 'outline';
@@ -32,6 +27,12 @@ export type ActionsProps = {
 	className?: string;
 };
 
+/**
+ * Actions is a row of buttons, such as "Word lid" and "Lees meer" under a heading. It renders nothing when there
+ * are none.
+ * A consumer that wants the buttons to share the row sets --actions-button-flex (the flex of each button; not set,
+ * each button keeps its own width).
+ */
 const Actions = ({
 	actions = [],
 	defaultVariant = 'primary',

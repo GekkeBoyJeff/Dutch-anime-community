@@ -1,7 +1,3 @@
-// Storybook stories for YearOverview: this year with its costs per con, "Meetups" and "Algemeen", its incomes per kind,
-// the result and the balances (Default), and the year when loading it fails (Failed). Mock Service Worker answers the
-// year's costs and incomes, its totals and whether it has a balance on 1 January.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
@@ -36,13 +32,9 @@ const meta: Meta<typeof YearOverview> = {
 	// YEAR_ANSWERS is shared data, not a story: YearOverviewPage answers with it too.
 	excludeStories: ['YEAR_ANSWERS'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: YEAR_ANSWERS,
 		docs: {
-			description: {
-				component: 'One year on "Geld › Jaaroverzicht", under the year switch: costs per con, "Meetups" and "Algemeen", incomes per kind, the result and the balances, with "Saldo op 1 januari aanpassen". The same goes on paper when the page prints. It loads the year itself, so a year that fails leaves the switch on screen.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

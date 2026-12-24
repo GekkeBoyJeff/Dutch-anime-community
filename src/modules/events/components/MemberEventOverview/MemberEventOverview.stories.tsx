@@ -1,7 +1,3 @@
-// Storybook stories for MemberEventOverview: a member's "Overzicht" of the full meetup, where they wait second on the
-// waiting list, with the picture of its kind and what it is, their place on the list, who comes, "Goed om te weten" and
-// the programme (Default). Never confirm "Van de wachtlijst af" in its sheet: it saves.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -13,13 +9,9 @@ const meta: Meta<typeof MemberEventOverview> = {
 	title: 'Dashboard/Events/MemberEventOverview',
 	component: MemberEventOverview,
 	parameters: {
-		layout: 'padded',
 		// The sign-up card's sheets and the programme save by themselves.
 		dashboard: true,
 		docs: {
-			description: {
-				component: 'A member\'s "Overzicht" of an event: the photo and what it is on the left, the sign-up card, who comes and "Goed om te weten" on the right, and the programme under it. The event team sees its own overview instead.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

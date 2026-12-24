@@ -1,7 +1,3 @@
-// SurveyQuestionFields is one question of a survey draft as it is changed: its title, its choices or its scale with the
-// words at the ends, the settings of its kind, its kind and whether it is required, and the follow-up questions under
-// its answers. The canvas opens it on the question's card; the list on a phone opens it in a sheet.
-
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -38,7 +34,7 @@ export type SurveyQuestionChange = {
 	// The field it was made in ("title", "follow-up <key>:items.2"): typing in one field is one step for "Ongedaan
 	// maken".
 	field: string;
-	// When choices or scores were added or taken away: whose answers moved, and where each went. Defaults to none.
+	// When choices or scores were added or taken away: whose answers moved, and where each went.
 	moved?: SurveyAnswersMove;
 };
 
@@ -335,7 +331,7 @@ const SurveySettingFields = ({
 };
 
 type SurveyAnswerFieldsProps = SurveyAnswerPartProps & {
-	// The scores that open a follow-up question, marked on a scale. Defaults to none.
+	// The scores that open a follow-up question, marked on a scale.
 	markedValues?: number[];
 };
 
@@ -550,7 +546,13 @@ const SurveyFollowUpFields = ({
 	);
 };
 
-// Every change is handed up at once, as the whole question, so the editor saves it and can take it back.
+/**
+ * SurveyQuestionFields is one question of a survey draft as it is changed: its title, its choices or its scale with the
+ * words at the ends, the settings of its kind, its kind and whether it is required, and the follow-up questions under
+ * its answers. The canvas opens it on the question's card; the list on a phone opens it in a sheet.
+ *
+ * Every change is handed up at once, as the whole question, so the editor saves it and can take it back.
+ */
 const SurveyQuestionFields = ({
 	question,
 	number,

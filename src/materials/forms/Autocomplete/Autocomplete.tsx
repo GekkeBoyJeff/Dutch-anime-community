@@ -1,10 +1,5 @@
 'use client';
 
-// Autocomplete is a text field that suggests while you type: what was found stands in a list under it, each suggestion
-// with a line that tells it from the others, and choosing one fills it in. What you type counts as well, so something
-// the list does not know can be filled in too; where only a choice from the list counts, use Combobox. Whoever uses it
-// does the searching and passes the suggestions.
-
 // 'use client' makes this component also run in the browser: Base UI's autocomplete keeps the open list and the marked
 // suggestion with React hooks, which Next.js allows only there.
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete';
@@ -16,7 +11,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 export type AutocompleteOption = {
 	// What choosing it fills in ("Frieren: Beyond Journey's End").
 	value: string;
-	// The line under it that tells it from the others ("Sousou no Frieren · serie · 2023"). Defaults to none.
+	// The line under it that tells it from the others ("Sousou no Frieren · serie · 2023").
 	description?: string;
 };
 
@@ -27,16 +22,23 @@ export type AutocompleteProps = {
 	onValueChange: (value: string) => void;
 	// The suggestions for what is typed now, the best first.
 	items: AutocompleteOption[];
-	// The grey text in the empty field. Defaults to none.
+	// The grey text in the empty field.
 	placeholder?: string;
 	// The most characters the field takes. Defaults to no limit.
 	maxLength?: number;
-	// Called when the field gets the cursor, to load what the search needs only once someone uses it. Defaults to none.
+	// Called when the field gets the cursor, to load what the search needs only once someone uses it.
 	onFocus?: () => void;
 };
 
-// The list opens once something is found for what was typed, with the best suggestion marked, which Enter chooses; it
-// closes with a choice, Escape or a press beside it. Inside a Field the label names it.
+/**
+ * Autocomplete is a text field that suggests while you type: what was found stands in a list under it, each suggestion
+ * with a line that tells it from the others, and choosing one fills it in. What you type counts as well, so something
+ * the list does not know can be filled in too; where only a choice from the list counts, use Combobox. Whoever uses it
+ * does the searching and passes the suggestions.
+ *
+ * The list opens once something is found for what was typed, with the best suggestion marked, which Enter chooses; it
+ * closes with a choice, Escape or a press beside it. Inside a Field the label names it.
+ */
 const Autocomplete = ({
 	value,
 	onValueChange,

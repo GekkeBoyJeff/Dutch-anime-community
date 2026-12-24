@@ -1,5 +1,3 @@
-// Column is one cell of the 12-column grid. Always place it inside a <Columns> row.
-
 import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -15,7 +13,7 @@ export type ResponsiveSpan = Responsive<ColumnSpan>;
 export type ColumnProps = {
 	// How many of the 12 columns the cell takes. Leave it out for the full width.
 	span?: ResponsiveSpan;
-	// How many empty columns come before the cell. Defaults to none.
+	// How many empty columns come before the cell.
 	offset?: ResponsiveSpan;
 	// The content of the cell.
 	children?: ReactNode;
@@ -23,6 +21,9 @@ export type ColumnProps = {
 	className?: string;
 };
 
+/**
+ * Column is one cell of the 12-column grid. Always place it inside a `<Columns>` row.
+ */
 const Column = ({
 	span,
 	offset,

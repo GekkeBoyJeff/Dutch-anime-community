@@ -1,13 +1,5 @@
 'use client';
 
-// DashboardHeader is the same header on every page of the dashboard, so it always says where you are: on the page
-// colour above the page's white panel (where the frame draws gold dots and DAC's logo faint behind it at the right),
-// the breadcrumb (with a way back on a detail), then the title large and heavy with its facts, the actions, a search over the page and the
-// tabs of a detail. It reads the same modules and path as DashboardMenu (through findPlace), so the two can never say
-// different things. Below the desktop width it puts its buttons in the tab bar at the bottom instead (useTabBarSlot). A
-// page that opens with a name or a greeting has no breadcrumb and its buttons under its title, and a page whose content
-// names itself has only the breadcrumb (DashboardHeaderVariant).
-
 import { createPortal } from 'react-dom';
 
 import { useTabBarSlot } from '@/hooks/useTabBarSlot';
@@ -76,7 +68,7 @@ export type HeaderStep = {
 	count: number;
 	// Its name ("Naam en foto").
 	label: string;
-	// A word after the name ("niet verplicht"). Defaults to none.
+	// A word after the name ("niet verplicht").
 	note?: string;
 };
 
@@ -107,7 +99,7 @@ export type DashboardHeaderProps = {
 	// For a detail inside a detail, such as all answers to one question of a survey: the detail it belongs to, as a
 	// step in the breadcrumb that the way back leads to. Leave it out for a plain detail.
 	parent?: Crumb;
-	// The facts under the title, such as the date and the place of an event; never a paragraph. Defaults to none.
+	// The facts under the title, such as the date and the place of an event; never a paragraph.
 	facts?: MetaItem[];
 	// A tag beside the title, such as the kind of event ("Con"). It is always drawn as a pill.
 	tag?: TagProps;
@@ -127,13 +119,13 @@ export type DashboardHeaderProps = {
 	// The buttons on the right, the main one last, or before one that stands beside it. They only show with edit access
 	// to the module (or on a page that is the viewer's own, see isOwn); with read access the header says "Alleen lezen"
 	// instead. Below the desktop width each goes where its mobilePlace says, by default in the row at the top of the tab
-	// bar. Defaults to none.
+	// bar.
 	actions?: HeaderAction[];
-	// The parts of a detail, as tabs under the title ("Overzicht", "Programma", "Rooster" …). Defaults to none.
+	// The parts of a detail, as tabs under the title ("Overzicht", "Programma", "Rooster" …).
 	tabs?: HeaderTab[];
 	// A search over the page (SearchField), such as the forms of "Berichten › Formulieren": on a desktop at the right of
 	// the title, before the actions; below it under the title and the tabs, at full width. Only the default header has
-	// one. Defaults to none.
+	// one.
 	search?: SearchFieldProps;
 	// A page that is the viewer's own inside a module they only read, such as their own blocks at a con or signing up
 	// for an event: it shows no "Alleen lezen" and does show the actions, because there they do change things.
@@ -209,7 +201,7 @@ const getMenuItem = (action: HeaderAction): MenuItem => ({
 type HeaderTrailProps = {
 	// The steps of the breadcrumb, the last one the page you are on.
 	items: Crumb[];
-	// Where the way back leads. Defaults to none.
+	// Where the way back leads.
 	backUrl?: string;
 };
 
@@ -335,6 +327,15 @@ const BottomActions = ({ actions }: BottomActionsProps) => {
 	);
 };
 
+/**
+ * DashboardHeader is the same header on every page of the dashboard, so it always says where you are: on the page
+ * colour above the page's white panel (where the frame draws gold dots and DAC's logo faint behind it at the right),
+ * the breadcrumb (with a way back on a detail), then the title large and heavy with its facts, the actions, a search
+ * over the page and the tabs of a detail. It reads the same modules and path as DashboardMenu (through findPlace), so
+ * the two can never say different things. Below the desktop width it puts its buttons in the tab bar at the bottom
+ * instead (useTabBarSlot). A page that opens with a name or a greeting has no breadcrumb and its buttons under its
+ * title, and a page whose content names itself has only the breadcrumb (DashboardHeaderVariant).
+ */
 const DashboardHeader = ({
 	modules,
 	ownModule,

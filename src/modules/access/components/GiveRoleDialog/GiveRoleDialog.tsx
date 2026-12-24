@@ -1,8 +1,3 @@
-// GiveRoleDialog is "Beheer › Interne rollen › Rol geven": find a member by name and give them "Redacteur",
-// "Penningmeester" or (for the Oyabun) "Web-developer". The database checks the same rules (RLS on
-// member_internal_roles), logs the step and sends the member a notification; this dialog only asks, and the page gives
-// the role (useGiveRole).
-
 import { useState } from 'react';
 
 import { INTERNAL_ROLES, RANK_LABELS } from '@/lib/ranksAndRoles';
@@ -22,7 +17,7 @@ export type RoleGrant = {
 };
 
 export type GiveRoleDialogProps = {
-	// The role already chosen when the dialog opens, from a role's own panel. Defaults to none.
+	// The role already chosen when the dialog opens, from a role's own panel.
 	initialRole?: InternalRole;
 	// Whether the viewer is the Oyabun: only the Oyabun gives "Web-developer".
 	isOyabun: boolean;
@@ -34,6 +29,12 @@ export type GiveRoleDialogProps = {
 	onConfirm: (grant: RoleGrant) => void;
 };
 
+/**
+ * GiveRoleDialog is "Beheer › Interne rollen › Rol geven": find a member by name and give them "Redacteur",
+ * "Penningmeester" or (for the Oyabun) "Web-developer". The database checks the same rules (RLS on
+ * `member_internal_roles`), logs the step and sends the member a notification; this dialog only asks, and the page
+ * gives the role (useGiveRole).
+ */
 const GiveRoleDialog = ({
 	initialRole,
 	isOyabun,

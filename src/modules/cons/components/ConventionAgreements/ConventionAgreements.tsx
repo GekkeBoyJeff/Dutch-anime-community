@@ -1,6 +1,3 @@
-// ConventionAgreements is what was agreed with a con, newest first: each line with the face and first name of who wrote
-// it down and the day, under a one-line field that writes down a new line when the page passes the convention.
-
 import { useState } from 'react';
 
 import type { Person } from '@/data/loadPeople';
@@ -67,6 +64,10 @@ const ConventionAgreementForm = ({ conventionId }: ConventionAgreementFormProps)
 	);
 };
 
+/**
+ * ConventionAgreements is what was agreed with a con, newest first: each line with the face and first name of who wrote
+ * it down and the day, under a one-line field that writes down a new line when the page passes the convention.
+ */
 const ConventionAgreements = ({
 	items,
 	conventionId,

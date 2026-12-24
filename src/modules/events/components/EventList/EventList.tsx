@@ -1,11 +1,5 @@
 'use client';
 
-// EventList is a list of events for the dashboard, one row per event: "Overzicht", "Mijn aanmeldingen", "Concepten" and
-// "Geweest" all show events this way, so an event looks the same wherever it appears. From a tablet up a row has fixed
-// columns (the date, what it is, how it stands, its picture and at the end the ⋯ menu or an arrow) and the rows stand
-// per month; on a phone the date is a heading above the events of that day. How an event stands comes with it
-// (toEventListItem knows the viewer and the sign-ups); this list only lays it out.
-
 // 'use client' makes this component also run in the browser: useMediaQuery reads the width of the screen there.
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -43,9 +37,8 @@ export type EventListStatus = {
 	// How it reads (see EventListTone). Defaults to 'default'.
 	tone?: EventListTone;
 	// An icon, so a colour never stands alone: before the second line, or without one before the first; not on a phone.
-	// Defaults to none.
 	icon?: IconName;
-	// How full the event is, as a thin bar beside the first line ("14 van 20"); not on a phone. Defaults to none.
+	// How full the event is, as a thin bar beside the first line ("14 van 20"); not on a phone.
 	progress?: ProgressProps;
 };
 
@@ -68,7 +61,7 @@ export type EventListItem = {
 	place?: string;
 	// The photo. Without one the row has a cream tile with the icon of its kind.
 	photoUrl?: string;
-	// How it stands (see EventListStatus). Defaults to none.
+	// How it stands (see EventListStatus).
 	status?: EventListStatus;
 	// Where the row leads: the event's page.
 	url: string;
@@ -176,7 +169,7 @@ const groupByMonth = (items: EventListItem[]): EventGroup[] => groupEvents(
 type EventStatusProps = {
 	// How the event stands.
 	status: EventListStatus;
-	// "Elke donderdag" for a weekly event, which takes the second line when the status has none. Defaults to none.
+	// "Elke donderdag" for a weekly event, which takes the second line when the status has none.
 	weekly?: string;
 };
 
@@ -336,6 +329,13 @@ const WideEventRow = ({
 	);
 };
 
+/**
+ * EventList is a list of events for the dashboard, one row per event: "Overzicht", "Mijn aanmeldingen", "Concepten" and
+ * "Geweest" all show events this way, so an event looks the same wherever it appears. From a tablet up a row has fixed
+ * columns (the date, what it is, how it stands, its picture and at the end the ⋯ menu or an arrow) and the rows stand
+ * per month; on a phone the date is a heading above the events of that day. How an event stands comes with it
+ * (toEventListItem knows the viewer and the sign-ups); this list only lays it out.
+ */
 const EventList = ({
 	items,
 	variant = 'coming',

@@ -1,7 +1,3 @@
-// QuoteSwiper is the "Citaten" block: quotes in large cards that you swipe through one at a time, the next one peeking
-// in, and a note under them that asks for your own story. Members on their first meetup, for example, so a newcomer
-// hears it from members rather than from DAC.
-
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
@@ -15,9 +11,9 @@ import Swiper from '@/materials/components/Swiper/Swiper';
 
 // One quote as the page editor stores it.
 type QuoteSwiperItem = {
-	// What the member said. Defaults to none.
+	// What the member said.
 	quote?: string;
-	// Who said it. Defaults to none.
+	// Who said it.
 	member?: QuoteCardMember;
 };
 
@@ -27,15 +23,19 @@ export type QuoteSwiperProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The quotes, one card each, in the order you swipe through them. Defaults to none.
+	// The quotes, one card each, in the order you swipe through them.
 	items?: QuoteSwiperItem[];
 	// The note under the quotes, such as "Ook een verhaal?" with a link to Discord. Without a title there is no note.
-	// Defaults to none.
 	note?: NoteProps;
 	// The section's colour. Defaults to Paper ('light').
 	colorset?: Colorset;
 };
 
+/**
+ * QuoteSwiper is the "Citaten" block: quotes in large cards that you swipe through one at a time, the next one peeking
+ * in, and a note under them that asks for your own story. Members on their first meetup, for example, so a newcomer
+ * hears it from members rather than from DAC.
+ */
 const QuoteSwiper = ({
 	heading,
 	level = 2,

@@ -1,10 +1,3 @@
-// Storybook stories for RosterTab: the con's "Rooster" on its day for the event team, with the phase, the gap and Third
-// Member's request to get out of the last block open in the panel beside the roster (Default), and the same roster for
-// someone on the staff, with their own blocks and the notice (Staff); with three people asked to fill the gap (Asked); while the staff chooses, with who has
-// not yet (Open); while the event team deals out the roster (Dealing), once it is sent (Sent), and what the staff sees until
-// then (StaffWaiting). The con day is today, so the times are counted from the moment the story opens. Never press a
-// button that saves: "Laten staan", "Uit het rooster", "… inplannen", "Herinnering sturen", "Versturen" and the like.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
@@ -34,13 +27,9 @@ const meta: Meta<typeof RosterTab> = {
 	// Shared data, not stories: EventPage and "Mijn blokken" show the same request.
 	excludeStories: ['ROSTER_REQUEST'],
 	parameters: {
-		layout: 'padded',
 		// Deciding a request, filling a gap and opening the roster again save from the tab.
 		dashboard: true,
 		docs: {
-			description: {
-				component: 'The "Rooster" tab of a con. The event team sees the phase above the roster with the step it asks, and in a panel beside the roster puts people in a block, decides a request to get out, or sees who has not chosen yet; someone on the staff sees the same roster with their own blocks dark.',
-			},
 			story: {
 				inline: false,
 				height: '44rem',

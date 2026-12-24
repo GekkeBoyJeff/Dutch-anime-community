@@ -1,7 +1,3 @@
-// Storybook stories for ListItem: a row that leads on (Default), one with how many it holds (WithCount), a person with
-// a tag (Person), with buttons (Actions), a file with a menu (WithMenu), a part of a programme (Time), one that only
-// stands there (Muted), a row of settings (Setting), one that removes something (Danger), and the row just added (New).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -11,14 +7,8 @@ const meta: Meta<typeof ListItem> = {
 	title: 'Components/ListItem',
 	component: ListItem,
 	parameters: {
-		layout: 'padded',
 		// A row stands in a list.
 		list: true,
-		docs: {
-			description: {
-				component: 'One row of a list: at the start a face, an icon or a time, then a title with a line under it, and at the end a tag, a short text, buttons, a menu or an arrow. It draws the line between itself and the row above it. With a url or onClick the whole row can be pressed.',
-			},
-		},
 	},
 };
 

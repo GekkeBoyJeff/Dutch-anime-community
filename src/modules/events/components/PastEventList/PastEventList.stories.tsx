@@ -1,5 +1,3 @@
-// Storybook stories for PastEventList: three events that have been, with the button for the rest of the year (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import PastEventList from './PastEventList';
@@ -9,11 +7,6 @@ const meta: Meta<typeof PastEventList> = {
 	component: PastEventList,
 	parameters: {
 		dashboardPanel: true,
-		docs: {
-			description: {
-				component: 'The events that have been, under "Geweest", as rows with a line around them, with a button for more where there is more.',
-			},
-		},
 	},
 };
 
