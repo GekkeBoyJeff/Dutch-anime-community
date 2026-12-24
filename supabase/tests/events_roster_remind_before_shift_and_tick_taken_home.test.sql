@@ -4,6 +4,7 @@
 -- rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(12);
 
@@ -11,24 +12,11 @@ select plan(12);
 -- Test people and cons, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('d2000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-shift-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 5) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '6200000000000000' || person.number,
-	('d2000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	person.name,
-	person.handle,
-	'stand_staff'
-from (
-	values
-		(1, 'sr_soon', 'Ayla Soon'),
-		(2, 'sr_with', 'Mika With'),
-		(3, 'sr_later', 'Sem Later'),
-		(4, 'sr_started', 'Eva Started'),
-		(5, 'sr_concept', 'Bram Concept')
-) as person (number, handle, name);
+select pg_temp.make_member('sr_soon', 'stand_staff');
+select pg_temp.make_member('sr_with', 'stand_staff', name => 'Mika With');
+select pg_temp.make_member('sr_later', 'stand_staff');
+select pg_temp.make_member('sr_started', 'stand_staff');
+select pg_temp.make_member('sr_concept', 'stand_staff');
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values
@@ -124,32 +112,6 @@ returns text
 language sql
 as $$
 	select to_char(moment at time zone 'Europe/Amsterdam', 'FMHH24:MI');
-$$;
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
 $$;
 
 -- How many rows a statement changed, to see what RLS let through.

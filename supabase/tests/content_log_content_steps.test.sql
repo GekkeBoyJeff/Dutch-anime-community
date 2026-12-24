@@ -3,23 +3,12 @@
 -- that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(4);
 
--- Test people, created as the database owner so RLS does not get in the way.
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e2000000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-content-logs' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 2) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('7200000000000000001', 'e2000000-0000-4000-8000-000000000001', 'Name Surname', 'cl_editor', 'stand_staff'),
-	('7200000000000000002', 'e2000000-0000-4000-8000-000000000002', 'Name Surname', 'cl_developer', 'stand_staff');
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor'::public.internal_role from public.members where discord_handle = 'cl_editor'
-union all
-select id, 'web_developer'::public.internal_role from public.members where discord_handle = 'cl_developer';
+select pg_temp.make_member('cl_editor', 'stand_staff', 'editor');
+select pg_temp.make_member('cl_developer', 'stand_staff', 'web_developer');
 
 -- A page with an empty live version and a waiting version, and a post ready to publish.
 insert into public.pages (path, title) values ('/pgtap-log-pagina', 'Pgtap log pagina');
@@ -35,21 +24,6 @@ from public.pages as page
 cross join (select id from public.members where discord_handle = 'cl_editor') as editor
 where page.path = '/pgtap-log-pagina';
 insert into public.posts (kind, title, intro, photo_path) values ('news', 'Pgtap log post', 'Kort.', '/media/dac-stand.jpg');
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads), as the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 create function pg_temp.post_id()
 returns bigint

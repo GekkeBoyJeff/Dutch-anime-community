@@ -5,6 +5,7 @@
 -- rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(15);
 
@@ -12,30 +13,12 @@ select plan(15);
 -- Test people, a con and two conventions, created as the database owner so RLS does not get in the way here
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e3000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-practical-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
 -- The manager and the editor change Cons, the reader only reads it (through the treasurer role, whose Cons cell is set
 -- to read here), and the staff member stands at an edition of convention A.
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7300000000000000' || person.number,
-	('e3000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'sp_manager', 'event_manager'),
-		(2, 'sp_editor', 'member'),
-		(3, 'sp_reader', 'member'),
-		(4, 'sp_staff', 'stand_staff')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select member.id, given.internal_role::public.internal_role
-from (values ('sp_editor', 'editor'), ('sp_reader', 'treasurer')) as given (handle, internal_role)
-join public.members as member on member.discord_handle = given.handle;
+select pg_temp.make_member('sp_manager', 'event_manager');
+select pg_temp.make_member('sp_editor', internal_role => 'editor');
+select pg_temp.make_member('sp_reader', internal_role => 'treasurer');
+select pg_temp.make_member('sp_staff', 'stand_staff');
 
 update public.module_access set access = 'read' where internal_role = 'treasurer' and module = 'cons';
 
@@ -46,14 +29,6 @@ values
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values ('pgtap-practical-a1', 'con', 'published', 'Practical A zomer', now() + interval '30 days', now() + interval '31 days', 'Jaarbeurs Utrecht');
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
 
 create function pg_temp.convention_id(convention_name text)
 returns bigint
@@ -125,21 +100,6 @@ as $$
 	)
 	from public.convention_practical_parts as part
 	where part.convention_id = pg_temp.convention_id(convention_name);
-$$;
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
 $$;
 
 

@@ -4,6 +4,7 @@
 -- end; it makes its own people, mailbox and cons.
 
 begin;
+\ir test_people.psql
 
 select plan(6);
 
@@ -11,26 +12,10 @@ select plan(6);
 -- Test people, a mailbox and cons, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('ec000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-organisations-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7960000000000000' || person.number,
-	('ec000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'mo_holder', 'yakuza'),
-		(2, 'mo_developer', 'member'),
-		(3, 'mo_oyabun', 'oyabun'),
-		(4, 'mo_member', 'member')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'web_developer' from public.members where discord_handle = 'mo_developer';
+select pg_temp.make_member('mo_holder', 'yakuza');
+select pg_temp.make_member('mo_developer', internal_role => 'web_developer');
+select pg_temp.make_member('mo_oyabun', 'oyabun');
+select pg_temp.make_member('mo_member');
 
 insert into public.mailboxes (address)
 values ('pgtap-mo@dutchanimecommunity.nl');
@@ -58,21 +43,6 @@ join (
 		('Comic Con pgtap', 'Joost', 'Pers', 'Comic Con', null),
 		('Winter Con pgtap', 'Mark Peters', 'Standhouders', 'Jaarbeurs Utrecht', 'mark@jaarbeurs.invalid')
 ) as contact (convention, name, role, organisation, email) on contact.convention = convention.name;
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 -- The organisations this test made, as the signed-in person gets them.
 create function pg_temp.test_organisations()

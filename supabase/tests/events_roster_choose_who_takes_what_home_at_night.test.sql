@@ -3,19 +3,14 @@
 -- after the last day. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(18);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9f00000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-night-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('79900000000060001', 'e9f00000-0000-4000-8000-000000000001', 'Name Surname 1', 'night_manager', 'event_manager'),
-	('79900000000060002', 'e9f00000-0000-4000-8000-000000000002', 'Name Surname 2', 'night_first', 'member'),
-	('79900000000060003', 'e9f00000-0000-4000-8000-000000000003', 'Name Surname 3', 'night_second', 'member'),
-	('79900000000060004', 'e9f00000-0000-4000-8000-000000000004', 'Name Surname 4', 'night_third', 'member');
+select pg_temp.make_member('night_manager', 'event_manager');
+select pg_temp.make_member('night_first');
+select pg_temp.make_member('night_second');
+select pg_temp.make_member('night_third');
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place, created_by)
 select 'pgtap-night', 'con', 'published', 'Con met een nacht', now() + interval '20 days', now() + interval '21 days', 'Utrecht', id
@@ -75,20 +70,6 @@ as $$
 	from public.staff
 	left join public.members as member on member.id = staff.member_id
 	where staff.event_id = pg_temp.event_id() and coalesce(member.discord_handle, 'nobody') = handle;
-$$;
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
 $$;
 
 insert into public.packing_list (event_id, name, staff_id)

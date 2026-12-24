@@ -7,6 +7,7 @@
 -- the end.
 
 begin;
+\ir test_people.psql
 
 select plan(22);
 
@@ -15,32 +16,13 @@ select plan(22);
 -- the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9200000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-con-survey-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 6) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7920000000000000' || person.number,
-	('e9200000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'cs_editor', 'stand_staff'),
-		(2, 'cs_event_manager', 'event_manager'),
-		(3, 'cs_scanned', 'member'),
-		(4, 'cs_not_scanned', 'member'),
-		(5, 'cs_staff', 'stand_staff'),
-		(6, 'cs_web_developer', 'stand_staff')
-) as person (number, handle, rank);
-
 -- The redactie edits Inhoud and Evenementen; a web developer edits Inhoud only, so reads no con that is a concept.
-insert into public.member_internal_roles (member_id, internal_role)
-select id, role.internal_role::public.internal_role
-from public.members
-join (values ('cs_editor', 'editor'), ('cs_web_developer', 'web_developer')) as role (handle, internal_role)
-	on role.handle = discord_handle;
+select pg_temp.make_member('cs_editor', 'stand_staff', 'editor');
+select pg_temp.make_member('cs_event_manager', 'event_manager');
+select pg_temp.make_member('cs_scanned');
+select pg_temp.make_member('cs_not_scanned');
+select pg_temp.make_member('cs_staff', 'stand_staff');
+select pg_temp.make_member('cs_web_developer', 'stand_staff', 'web_developer');
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values
@@ -92,21 +74,6 @@ values ('Pgtap vorige editie', '[
 		]}
 	]}
 ]');
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 -- The ids of test rows. Security definer, so they are found whoever is signed in.
 create function pg_temp.event_id(event_slug text)

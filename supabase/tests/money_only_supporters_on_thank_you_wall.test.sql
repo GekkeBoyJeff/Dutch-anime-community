@@ -5,6 +5,7 @@
 -- choice, not the wall's. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(25);
 
@@ -21,7 +22,8 @@ from generate_series(1, 10) as number;
 -- 1 gives € 5 in two donations, 2 gives € 13 and keeps their name off, 3 and 4 helped at a con and 3 had their name on
 -- under the old rule, 5 neither gave nor helped, 6 gave € 13 under a Ko-fi name that is linked to 7 later on, 8 shows
 -- that they go, 9 only has their name on for the wall and 10 gives € 2, less than the first tier. 11 gave but deleted
--- their account.
+-- their account. Written out, not with make_member: the checks read their names and their choice for the wall, and an
+-- update refuses that choice for someone who does not support DAC.
 insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank, show_on_thank_you_wall, shows_in_who_goes)
 values
 	('67000000000000001', 'd7000000-0000-4000-8000-000000000001', 'Giver Shown', 'support_giver', 'member', false, false),
@@ -93,32 +95,6 @@ select event.id, member.id, 'signed_up'
 from public.events as event
 cross join public.members as member
 where event.slug = 'pgtap-support-meetup' and member.discord_handle in ('support_goer', 'support_waller');
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
 
 
 -- ---------------------------------------------------------------------------------------------------

@@ -5,6 +5,7 @@
 -- transaction that is rolled back at the end; it makes its own people and page.
 
 begin;
+\ir test_people.psql
 
 select plan(20);
 
@@ -12,26 +13,8 @@ select plan(20);
 -- A test editor, a test web developer and a page, made as the database owner.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e4000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-free-fields-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 2) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7400000000000000' || person.number,
-	('e4000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'sf_editor', 'stand_staff'),
-		(2, 'sf_developer', 'stand_staff')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor'::public.internal_role from public.members where discord_handle = 'sf_editor'
-union all
-select id, 'web_developer'::public.internal_role from public.members where discord_handle = 'sf_developer';
+select pg_temp.make_member('sf_editor', 'stand_staff', 'editor');
+select pg_temp.make_member('sf_developer', 'stand_staff', 'web_developer');
 
 -- The page under test, live with a header and the questions.
 insert into public.pages (path, title) values ('/pgtap-vrije-velden', 'Pgtap vrije velden');
@@ -42,21 +25,6 @@ update public.pages set live_version_id = (
 	select version.id from public.page_versions as version join public.pages as page on page.id = version.page_id
 	where page.path = '/pgtap-vrije-velden'
 ) where path = '/pgtap-vrije-velden';
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 -- The ids of test rows. Security definer, so they find the row whoever is signed in.
 create function pg_temp.page_id()

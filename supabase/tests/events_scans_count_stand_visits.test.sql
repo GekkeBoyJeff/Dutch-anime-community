@@ -3,20 +3,14 @@
 -- get nothing. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(8);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('d3000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-visits-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '6300000000000000' || number,
-	('d3000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid,
-	'Name Surname ' || number,
-	'visits_member_' || number,
-	'member'
-from generate_series(1, 4) as number;
+select pg_temp.make_member('visits_member_1');
+select pg_temp.make_member('visits_member_2');
+select pg_temp.make_member('visits_member_3');
+select pg_temp.make_member('visits_member_4');
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values
@@ -37,21 +31,6 @@ join public.events as event on event.id = day.event_id
 cross join public.members as member
 where (event.slug = 'pgtap-visits-past' and member.discord_handle in ('visits_member_2', 'visits_member_3', 'visits_member_4'))
 	or (event.slug = 'pgtap-visits-concept' and member.discord_handle = 'visits_member_2');
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 create function pg_temp.event_id(event_slug text)
 returns bigint

@@ -3,6 +3,7 @@
 -- the two. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(9);
 
@@ -10,43 +11,20 @@ select plan(9);
 -- Test people, created as the database owner so RLS does not get in the way here
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e2000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-cons-people-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 5) as number;
-
 -- The manager and the editor may change Cons, the reader only reads it (through the treasurer role, whose Cons cell is
--- set to read here), and the yakuza has none. The second manager has no account any more.
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank, discord_avatar_url)
-select '7200000000000000' || person.number,
-	case when person.number <= 5 then ('e2000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid end,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank,
-	'https://example.com/' || person.handle || '.png'
-from (
-	values
-		(1, 'cp_manager', 'event_manager'),
-		(2, 'cp_editor', 'member'),
-		(3, 'cp_reader', 'member'),
-		(4, 'cp_yakuza', 'yakuza'),
-		(5, 'cp_member', 'member'),
-		(6, 'cp_gone', 'event_manager')
-) as person (number, handle, rank);
+-- set to read here), and the yakuza has none. The second manager has no account any more, so it is written out:
+-- make_member always makes one.
+select pg_temp.make_member('cp_manager', 'event_manager', name => 'Name Surname 1');
+select pg_temp.make_member('cp_editor', internal_role => 'editor', name => 'Name Surname 2');
+select pg_temp.make_member('cp_reader', internal_role => 'treasurer');
+select pg_temp.make_member('cp_yakuza', 'yakuza', name => 'Name Surname 4');
+select pg_temp.make_member('cp_member');
+insert into public.members (discord_id, discord_name, discord_handle, rank)
+values ('72000000000000006', 'Name Surname 6', 'cp_gone', 'event_manager');
 
-insert into public.member_internal_roles (member_id, internal_role)
-select member.id, given.internal_role::public.internal_role
-from (values ('cp_editor', 'editor'), ('cp_reader', 'treasurer')) as given (handle, internal_role)
-join public.members as member on member.discord_handle = given.handle;
+update public.members set discord_avatar_url = 'https://example.com/' || discord_handle || '.png' where discord_handle like 'cp\_%';
 
 update public.module_access set access = 'read' where internal_role = 'treasurer' and module = 'cons';
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
 
 -- The test people's ids, to ask cons_people() about and to pick them out of list_cons_editors().
 create function pg_temp.test_people()
@@ -55,21 +33,6 @@ language sql
 security definer
 as $$
 	select array_agg(id) from public.members where discord_handle like 'cp\_%';
-$$;
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
 $$;
 
 

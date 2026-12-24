@@ -6,27 +6,15 @@
 -- Everything runs in one transaction that is rolled back at the end; it makes its own people, cons and scans.
 
 begin;
+\ir test_people.psql
 
 select plan(22);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-scanning-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 5) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7900000000000000' || person.number,
-	('e9000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'sc_stand', 'stand_staff'),
-		(2, 'sc_member', 'member'),
-		(3, 'sc_crew', 'member'),
-		(4, 'sc_visitor_one', 'member'),
-		(5, 'sc_visitor_two', 'member')
-) as person (number, handle, rank);
+select pg_temp.make_member('sc_stand', 'stand_staff');
+select pg_temp.make_member('sc_member');
+select pg_temp.make_member('sc_crew');
+select pg_temp.make_member('sc_visitor_one', name => 'Name Surname 4');
+select pg_temp.make_member('sc_visitor_two');
 
 -- A member without an account cannot be found or counted by name.
 insert into public.members (discord_id, discord_name, discord_handle, rank)
@@ -73,34 +61,12 @@ where event.slug = 'pgtap-scan-today'
 	and con_day.day = (now() at time zone 'Europe/Amsterdam')::date - 1
 	and member.discord_handle = 'sc_visitor_two';
 
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
 create function pg_temp.event_id(event_slug text)
 returns bigint
 language sql
 security definer
 as $$
 	select id from public.events where slug = event_slug;
-$$;
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
 $$;
 
 -- How many scans a member has, read as the owner: whoever scans may not read the scans table itself.

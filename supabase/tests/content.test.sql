@@ -7,6 +7,7 @@
 -- own people, page and posts. No block or partner holds a javascript: link.
 
 begin;
+\ir test_people.psql
 
 select plan(73);
 
@@ -14,29 +15,11 @@ select plan(73);
 -- Test people, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e1000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-content-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 5) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7100000000000000' || person.number,
-	('e1000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'co_member', 'member'),
-		(2, 'co_yakuza', 'yakuza'),
-		(3, 'co_editor', 'stand_staff'),
-		(4, 'co_developer', 'stand_staff'),
-		(5, 'co_head_yakuza', 'head_yakuza')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor'::public.internal_role from public.members where discord_handle = 'co_editor'
-union all
-select id, 'web_developer'::public.internal_role from public.members where discord_handle = 'co_developer';
+select pg_temp.make_member('co_member');
+select pg_temp.make_member('co_yakuza', 'yakuza');
+select pg_temp.make_member('co_editor', 'stand_staff', 'editor');
+select pg_temp.make_member('co_developer', 'stand_staff', 'web_developer');
+select pg_temp.make_member('co_head_yakuza', 'head_yakuza');
 
 -- Home, which may never be removed. A fresh database has no pages, so the test makes it unless it is already there.
 insert into public.pages (path, title)
@@ -52,32 +35,6 @@ update public.pages set live_version_id = (
 	select version.id from public.page_versions as version join public.pages as page on page.id = version.page_id
 	where page.path = '/pgtap-pagina'
 ) where path = '/pgtap-pagina';
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
 
 -- The ids of test rows. Security definer, so they find the row whoever is signed in; RLS would hide it from most.
 create function pg_temp.page_id()

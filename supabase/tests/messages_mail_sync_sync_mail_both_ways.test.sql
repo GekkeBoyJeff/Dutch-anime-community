@@ -6,6 +6,7 @@
 -- Everything runs in one transaction that is rolled back at the end; it makes its own people, mailboxes and mail.
 
 begin;
+\ir test_people.psql
 
 select plan(36);
 
@@ -13,21 +14,8 @@ select plan(36);
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e8000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-mailsync-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 2) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7800000000000000' || person.number,
-	('e8000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'ms_holder', 'yakuza'),
-		(2, 'ms_member', 'member')
-) as person (number, handle, rank);
+select pg_temp.make_member('ms_holder', 'yakuza');
+select pg_temp.make_member('ms_member');
 
 -- Mailbox a is held by the yakuza, b by nobody.
 insert into public.mailboxes (address)
@@ -40,44 +28,6 @@ values (
 	(select id from public.mailboxes where address = 'pgtap-sync-a@dutchanimecommunity.nl'),
 	(select id from public.members where discord_handle = 'ms_holder')
 );
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- mail-sync: the secret key, which runs as service_role.
-create function pg_temp.as_mail_sync()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-	set local role service_role;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
 
 -- The lookups below read as the owner, whoever is signed in.
 create function pg_temp.mailbox_id(letter text)
@@ -126,7 +76,7 @@ returns void
 language plpgsql
 as $$
 begin
-	perform pg_temp.as_mail_sync();
+	perform pg_temp.as_service();
 	insert into public.mail_messages (direction, mailbox_id, folder_id, imap_uid, message_id, from_address, to_address, subject, body)
 	values ('in', pg_temp.mailbox_id('a'), pg_temp.folder_id('a', folder), uid, mail_message_id, sender, 'pgtap-sync-a@dutchanimecommunity.nl', 'Vraag', 'Hoi');
 	perform pg_temp.sign_out();
@@ -134,7 +84,7 @@ end;
 $$;
 
 -- The folders mail-sync finds on the server, with the UIDVALIDITY it read.
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 insert into public.mail_folders (mailbox_id, role, path, uid_validity)
 values
 	(pg_temp.mailbox_id('a'), 'inbox', 'INBOX', '1700000000'),
@@ -169,7 +119,7 @@ select throws_ok(
 );
 select pg_temp.sign_out();
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select throws_ok(
 	format($$ insert into public.mail_folders (mailbox_id, role, path) values (%s, 'inbox', 'INBOX2') $$, pg_temp.mailbox_id('a')),
 	'23505',
@@ -197,7 +147,7 @@ select throws_ok(
 	'a UID is in a folder only once'
 );
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select throws_ok(
 	format(
 		$$ insert into public.mail_messages (direction, mailbox_id, folder_id, imap_uid, message_id, from_address, to_address) values ('in', %s, %s, 9, '<s4@pgtap.invalid>', 'vier@pgtap.invalid', 'pgtap-sync-a@dutchanimecommunity.nl') $$,
@@ -271,7 +221,7 @@ select is(
 	'a mail already in the server''s Trash is not listed'
 );
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select lives_ok(
 	$$ delete from public.mail_server_removals $$,
 	'mail-sync empties the Trash list'
@@ -314,7 +264,7 @@ select throws_ok(
 );
 select pg_temp.sign_out();
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select lives_ok(
 	format($$ select public.reset_mail_folder(%s, '1800000000') $$, pg_temp.folder_id('a', 'inbox')),
 	'mail-sync resets a folder the server rebuilt'
@@ -346,7 +296,7 @@ select is(
 -- Two mails in one conversation, one alone, and an answer in Sent to the one alone.
 update public.mail_messages set imap_uid = 40 where id = pg_temp.mail_id('<r1@pgtap.invalid>');
 select pg_temp.receive('<v1@pgtap.invalid>', 'samen@pgtap.invalid', 'inbox', 41);
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 insert into public.mail_messages (direction, mailbox_id, folder_id, imap_uid, message_id, from_address, to_address, subject, in_reply_to)
 values ('in', pg_temp.mailbox_id('a'), pg_temp.folder_id('a', 'inbox'), 42, '<v2@pgtap.invalid>', 'samen@pgtap.invalid', 'pgtap-sync-a@dutchanimecommunity.nl', 'Re: Vraag', '<v1@pgtap.invalid>');
 select pg_temp.sign_out();
@@ -369,7 +319,7 @@ select throws_ok(
 select pg_temp.sign_out();
 
 -- The server's inbox still holds UID 5, 40 and 42.
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select is(
 	public.remove_vanished_mail(pg_temp.folder_id('a', 'inbox'), array[5, 40, 42]::bigint[], 43),
 	2,
@@ -394,7 +344,7 @@ select is(
 	'nothing it removed goes on the Trash list: not the gone mails, not the answer kept in Sent'
 );
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select is(
 	public.remove_vanished_mail(pg_temp.folder_id('a', 'inbox'), array[5, 40, 42]::bigint[], 43),
 	0,
@@ -405,7 +355,7 @@ select pg_temp.sign_out();
 
 -- A mail newer than the list (it arrived while mail-sync listed the folder) stays.
 select pg_temp.receive('<n1@pgtap.invalid>', 'nieuw@pgtap.invalid', 'inbox', 44);
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select is(
 	public.remove_vanished_mail(pg_temp.folder_id('a', 'inbox'), array[5, 40, 42]::bigint[], 43),
 	0,
@@ -421,7 +371,7 @@ select 'out', pg_temp.mailbox_id('a'), pg_temp.folder_id('a', 'sent'), answer.ui
 from public.mail_conversations as conversation, (values (8, '<f1@pgtap.invalid>'), (9, '<f2@pgtap.invalid>')) as answer (uid, message_id)
 where conversation.contact_address = 'formulier@pgtap.invalid';
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select is(
 	public.remove_vanished_mail(pg_temp.folder_id('a', 'sent'), array[9]::bigint[], 9),
 	1,
@@ -440,7 +390,7 @@ select ok(
 -- 7. What mail-sync may change
 -- ---------------------------------------------------------------------------------------------------
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select lives_ok(
 	format(
 		$$ update public.mail_messages set read_at = now(), is_seen_on_server = true, folder_id = %s, imap_uid = 50 where id = %s $$,

@@ -4,6 +4,7 @@
 -- is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(14);
 
@@ -11,41 +12,18 @@ select plan(14);
 -- Test people and a convention, created as the database owner so RLS does not get in the way here
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('da000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-logo-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 3) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('67000000000000001', 'da000000-0000-4000-8000-000000000001', 'Logo Cons', 'logo_cons', 'event_manager'),
-	('67000000000000002', 'da000000-0000-4000-8000-000000000002', 'Logo Member', 'logo_member', 'member'),
-	('67000000000000003', 'da000000-0000-4000-8000-000000000003', 'Logo Reader', 'logo_reader', 'member');
+select pg_temp.make_member('logo_cons', 'event_manager');
+select pg_temp.make_member('logo_member');
+select pg_temp.make_member('logo_reader', internal_role => 'treasurer');
 
 -- The reader gets read access to Cons through the treasurer role, whose Cons cell is set to read here.
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'treasurer' from public.members where discord_handle = 'logo_reader';
-
 update public.module_access set access = 'read' where internal_role = 'treasurer' and module = 'cons';
 
 insert into public.conventions (name, short_name, has_stand, has_events, place)
 values ('Con logo pgtap', 'CL', true, false, 'Breda');
 
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	-- Storage refuses a direct delete unless this is on, as its API turns it on for a removal.
-	perform set_config('storage.allow_delete_query', 'true', true);
-	set local role authenticated;
-end;
-$$;
+-- Storage refuses a direct delete unless this is on, as its API turns it on for a removal. It holds for the whole test.
+select set_config('storage.allow_delete_query', 'true', true);
 
 -- Runs a statement and returns how many rows it touched: RLS leaves out rows without an error.
 create function pg_temp.rows_changed(statement text)

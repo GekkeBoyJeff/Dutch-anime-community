@@ -1,0 +1,96 @@
+-- The test people and sign-ins a test reads in. It holds only a sequence and functions in pg_temp, which end with the
+-- test's session, and ends in .psql because pg_prove runs every .sql file as a test.
+
+-- members.discord_id is unique and 17 to 20 digits.
+create sequence pg_temp.test_people_discord_number start 99000000000000001;
+
+-- The account signs in with email, not Discord, so the trigger that links a Discord account to its member leaves it
+-- alone. Give a name only when a check reads it.
+create function pg_temp.make_member(
+	handle text,
+	rank public.member_rank default 'member',
+	internal_role public.internal_role default null,
+	name text default 'Name Surname'
+)
+returns void
+language plpgsql
+as $$
+declare
+	user_id uuid := gen_random_uuid();
+	new_member_id bigint;
+begin
+	insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
+	values (user_id, 'pgtap-' || handle || '@test.invalid', '{"provider": "email"}', '{}');
+
+	insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
+	values (nextval('pg_temp.test_people_discord_number')::text, user_id, make_member.name, handle, make_member.rank)
+	returning id into new_member_id;
+
+	if make_member.internal_role is not null then
+		insert into public.member_internal_roles (member_id, internal_role)
+		values (new_member_id, make_member.internal_role);
+	end if;
+end;
+$$;
+
+-- auth.uid() reads the user id from the JWT claims. A handle without an account stops the test: signed in as nobody, a
+-- check that expects a refusal would pass by itself.
+create function pg_temp.sign_in(handle text)
+returns void
+language plpgsql
+as $$
+declare
+	user_id uuid;
+begin
+	reset role;
+	select auth_user_id into user_id from public.members where discord_handle = handle;
+	if user_id is null then
+		raise exception 'sign_in: no member with the handle % has an account', handle;
+	end if;
+	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
+	set local role authenticated;
+end;
+$$;
+
+create function pg_temp.sign_out()
+returns void
+language plpgsql
+as $$
+begin
+	reset role;
+	perform set_config('request.jwt.claims', '', true);
+end;
+$$;
+
+-- A visitor without an account.
+create function pg_temp.as_anon()
+returns void
+language plpgsql
+as $$
+begin
+	reset role;
+	perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+	set local role anon;
+end;
+$$;
+
+-- The secret key, as the Edge Functions use it.
+create function pg_temp.as_service()
+returns void
+language plpgsql
+as $$
+begin
+	reset role;
+	perform set_config('request.jwt.claims', '', true);
+	set local role service_role;
+end;
+$$;
+
+-- Security definer, so it finds the member whoever is signed in.
+create function pg_temp.member_id(handle text)
+returns bigint
+language sql
+security definer
+as $$
+	select id from public.members where discord_handle = handle;
+$$;

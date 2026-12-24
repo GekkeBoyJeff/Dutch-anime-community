@@ -5,21 +5,9 @@
 -- the end; it makes its own people and forms.
 
 begin;
+\ir test_people.psql
 
 select plan(10);
-
--- Someone without an account: the anon role, no claims and no request headers.
-create function pg_temp.as_anon()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
-	perform set_config('request.headers', '', true);
-	set local role anon;
-end;
-$$;
 
 -- Sends a form with this Discord name, as anon, from its own address so the limit per address never gets in the way.
 create function pg_temp.send(sender text, discord_handle text)
@@ -47,26 +35,7 @@ as $$
 $$;
 
 -- The Oyabun, who reads the forms.
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-values ('eb000000-0000-4000-8000-000000000001', 'pgtap-form-discord-1@test.invalid', '{"provider": "email"}', '{}');
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values ('79500000000000001', 'eb000000-0000-4000-8000-000000000001', 'Name Surname 1', 'fd_oyabun', 'oyabun');
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
+select pg_temp.make_member('fd_oyabun', 'oyabun');
 
 
 -- ---------------------------------------------------------------------------------------------------

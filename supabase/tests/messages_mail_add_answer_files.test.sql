@@ -7,6 +7,7 @@
 -- the end; it makes its own people, mailboxes, mail, form and files.
 
 begin;
+\ir test_people.psql
 
 select plan(25);
 
@@ -14,27 +15,11 @@ select plan(25);
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('ed000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-answer-files-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 5) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7970000000000000' || person.number,
-	('ed000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'af_holder', 'yakuza'),
-		(2, 'af_other_holder', 'yakuza'),
-		(3, 'af_developer', 'member'),
-		(4, 'af_oyabun', 'oyabun'),
-		(5, 'af_member', 'member')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'web_developer' from public.members where discord_handle = 'af_developer';
+select pg_temp.make_member('af_holder', 'yakuza');
+select pg_temp.make_member('af_other_holder', 'yakuza');
+select pg_temp.make_member('af_developer', internal_role => 'web_developer');
+select pg_temp.make_member('af_oyabun', 'oyabun');
+select pg_temp.make_member('af_member');
 
 -- af_holder holds mailbox a, af_other_holder mailbox b.
 insert into public.mailboxes (address)
@@ -49,53 +34,7 @@ join public.members as member
 	on (mailbox.address = 'pgtap-af-a@dutchanimecommunity.nl' and member.discord_handle = 'af_holder')
 	or (mailbox.address = 'pgtap-af-b@dutchanimecommunity.nl' and member.discord_handle = 'af_other_holder');
 
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
-
--- mail-sync, with the secret key.
-create function pg_temp.as_mail_sync()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-	set local role service_role;
-end;
-$$;
-
 -- The lookups below read as the owner, whoever is signed in.
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
-
 -- A path in the folder of a test person: "<member id>/<name>".
 create function pg_temp.path_of(handle text, file_name text)
 returns text
@@ -156,7 +95,7 @@ end;
 $$;
 
 -- A mail that comes in to mailbox a and one to mailbox b, the way mail-sync stores them, and a form of the site.
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 insert into public.mail_messages (direction, mailbox_id, message_id, from_address, to_address, subject, body)
 select 'in', id, '<af-' || right(split_part(address, '@', 1), 1) || '@pgtap.invalid>', 'klant@pgtap.invalid', address, 'Een vraag', 'Hoi, een vraag'
 from public.mailboxes
@@ -341,7 +280,7 @@ select is_empty($$ select 1 from storage.objects where bucket_id = 'mail-answer-
 -- 4. mail-sync puts a file in Sent (3)
 -- ---------------------------------------------------------------------------------------------------
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select throws_ok(
 	format(
 		$$ update public.mail_attachments set part = '2' where storage_path = %L $$,

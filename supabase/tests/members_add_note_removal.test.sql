@@ -6,6 +6,7 @@
 -- transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(36);
 
@@ -13,68 +14,18 @@ select plan(36);
 -- Test people, notes and helpers
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('c1000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-nr' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 8) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '4100000000000000' || lpad(person.number::text, 2, '0'),
-	('c1000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname',
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'nr_member', 'member'),
-		(2, 'nr_yakuza', 'yakuza'),
-		(3, 'nr_yakuza2', 'yakuza'),
-		(4, 'nr_head', 'head_yakuza'),
-		(5, 'nr_oyabun', 'oyabun'),
-		(6, 'nr_webdev', 'yakuza'),
-		(7, 'nr_reader', 'stand_staff'),
-		(8, 'nr_webdev_only', 'member')
-) as person (number, handle, rank);
+select pg_temp.make_member('nr_member');
+select pg_temp.make_member('nr_yakuza', 'yakuza');
+select pg_temp.make_member('nr_yakuza2', 'yakuza');
+select pg_temp.make_member('nr_head', 'head_yakuza');
+select pg_temp.make_member('nr_oyabun', 'oyabun');
+select pg_temp.make_member('nr_webdev', 'yakuza', 'web_developer');
+select pg_temp.make_member('nr_reader', 'stand_staff', 'editor');
+select pg_temp.make_member('nr_webdev_only', internal_role => 'web_developer');
 
 -- A web developer who is also a yakuza, so Leden is open to them, and one who is a member, without Leden; a stand staff
 -- member who reads Leden through the editor role, given read access to it here.
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'web_developer' from public.members where discord_handle in ('nr_webdev', 'nr_webdev_only');
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor' from public.members where discord_handle = 'nr_reader';
 update public.module_access set access = 'read' where internal_role = 'editor' and module = 'members';
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
-
--- Lookups as the database owner (security definer), so they also work while signed in.
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
 
 -- Five notes about the member written by the yakuza, and one by the other yakuza.
 insert into public.member_notes (member_id, body, written_by)

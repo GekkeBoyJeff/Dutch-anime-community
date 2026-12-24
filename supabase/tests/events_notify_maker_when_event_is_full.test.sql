@@ -4,6 +4,7 @@
 -- transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(7);
 
@@ -12,23 +13,10 @@ select plan(7);
 -- spot is taken, so the functions that take one are not needed here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9300000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-full-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7930000000000000' || person.number,
-	('e9300000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'fu_maker', 'event_manager'),
-		(2, 'fu_one', 'member'),
-		(3, 'fu_two', 'member'),
-		(4, 'fu_three', 'member')
-) as person (number, handle, rank);
+select pg_temp.make_member('fu_maker', 'event_manager');
+select pg_temp.make_member('fu_one');
+select pg_temp.make_member('fu_two');
+select pg_temp.make_member('fu_three');
 
 insert into public.events (slug, kind, status, name, starts_at, place, signup_limit, created_by)
 select seeded.slug, 'meetup', seeded.status::public.event_status, seeded.name, now() + interval '7 days', 'Den Haag',

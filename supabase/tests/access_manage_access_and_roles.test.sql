@@ -5,58 +5,17 @@
 -- back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(33);
 
--- Test people, created as the database owner so RLS does not get in the way. All are called Name Surname, so the
--- notification starts with "Name gaf je …".
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('c0000000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-manage' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 6) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('4000000000000000001', 'c0000000-0000-4000-8000-000000000001', 'Name Surname', 'manage_member', 'member'),
-	('4000000000000000002', 'c0000000-0000-4000-8000-000000000002', 'Name Surname', 'manage_yakuza', 'yakuza'),
-	('4000000000000000003', 'c0000000-0000-4000-8000-000000000003', 'Name Surname', 'manage_head', 'head_yakuza'),
-	('4000000000000000004', 'c0000000-0000-4000-8000-000000000004', 'Name Surname', 'manage_oyabun', 'oyabun'),
-	('4000000000000000005', 'c0000000-0000-4000-8000-000000000005', 'Name Surname', 'manage_editor', 'stand_staff'),
-	('4000000000000000006', 'c0000000-0000-4000-8000-000000000006', 'Name Surname', 'manage_web_developer', 'stand_staff');
-
-insert into public.member_internal_roles (member_id, internal_role)
-select member.id, given.internal_role::public.internal_role
-from (
-	values
-		('manage_editor', 'editor'),
-		('manage_web_developer', 'web_developer')
-) as given (handle, internal_role)
-join public.members as member on member.discord_handle = given.handle;
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads), as the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
+-- Test people. All are called Name Surname, so the notification starts with "Name gaf je …".
+select pg_temp.make_member('manage_member');
+select pg_temp.make_member('manage_yakuza', 'yakuza');
+select pg_temp.make_member('manage_head', 'head_yakuza');
+select pg_temp.make_member('manage_oyabun', 'oyabun');
+select pg_temp.make_member('manage_editor', 'stand_staff', 'editor');
+select pg_temp.make_member('manage_web_developer', 'stand_staff', 'web_developer');
 
 -- The id of one cell of the access table, for the list that save_module_access() takes.
 create function pg_temp.cell(cell_rank text, cell_role text, cell_module text)

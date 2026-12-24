@@ -5,12 +5,14 @@
 -- test people below never stay in the database.
 
 begin;
+\ir test_people.psql
 
 select plan(73);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people: one per rank, one per internal role (on top of the member rank) and the combinations
--- from the role overview. Created as the database owner, so RLS does not get in the way here.
+-- from the role overview. Created as the database owner, so RLS does not get in the way here. Written out, not with
+-- make_member: the checks count them by their Discord ids, and number 15 signs in by its account id.
 -- ---------------------------------------------------------------------------------------------------
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
@@ -55,33 +57,6 @@ from (
 		('oyabun_editor', 'editor')
 ) as given (handle, internal_role)
 join public.members as member on member.discord_handle = given.handle;
-
--- Signs in as a test person: puts their user id in the JWT claims (what auth.uid() reads) and switches
--- to the authenticated role, as a request from the browser would.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
 
 -- A person's access to every module, as one object such as {"start": "edit", ...}.
 create function pg_temp.access_of(handle text)

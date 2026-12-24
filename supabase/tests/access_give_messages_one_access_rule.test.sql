@@ -6,6 +6,7 @@
 -- Everything runs in one transaction that is rolled back at the end; it makes its own people.
 
 begin;
+\ir test_people.psql
 
 select plan(20);
 
@@ -13,66 +14,18 @@ select plan(20);
 -- Test people, created as the database owner so RLS does not get in the way here. Nobody holds a mailbox.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('eb000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-open-messages-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 6) as number;
+select pg_temp.make_member('om_yakuza', 'yakuza');
+select pg_temp.make_member('om_head', 'head_yakuza');
+select pg_temp.make_member('om_oyabun', 'oyabun');
+select pg_temp.make_member('om_trial', 'trial_yakuza');
+select pg_temp.make_member('om_member');
+select pg_temp.make_member('om_developer', internal_role => 'web_developer');
 
--- Everyone can sign in except om_no_account, a yakuza whose account was removed.
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7970000000000000' || person.number,
-	case when person.number <= 6 then ('eb000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid end,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'om_yakuza', 'yakuza'),
-		(2, 'om_head', 'head_yakuza'),
-		(3, 'om_oyabun', 'oyabun'),
-		(4, 'om_trial', 'trial_yakuza'),
-		(5, 'om_member', 'member'),
-		(6, 'om_developer', 'member'),
-		(7, 'om_no_account', 'yakuza')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'web_developer' from public.members where discord_handle = 'om_developer';
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
+-- A yakuza whose account was removed: a member without a row in auth.users, who cannot sign in.
+insert into public.members (discord_id, discord_name, discord_handle, rank)
+values ('79700000000000007', 'Name Surname 7', 'om_no_account', 'yakuza');
 
 -- The lookups below read as the owner, whoever is signed in.
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
-
 create function pg_temp.own_closing(handle text)
 returns text
 language sql
