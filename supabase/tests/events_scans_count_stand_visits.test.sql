@@ -1,6 +1,5 @@
--- pgTAP tests for stand_visits() (migration count_stand_visits): a member gets the number of stand visits of a con
--- that is over, but still cannot read the scans themselves; a con that is not over, a concept and someone signed out
--- get nothing. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for stand_visits(): a member gets the number of stand visits of a con that is over without reading the
+-- scans themselves, and nothing for a con that is not over, a concept, or when signed out.
 
 begin;
 \ir test_people.psql

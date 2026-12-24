@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import type { SurveyReportAnswers } from '@/modules/surveys/data/surveys';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import type { SurveyFollowUp } from '@/modules/surveys/lib/surveyPages';
 import {
@@ -13,7 +14,6 @@ import {
 } from '@/modules/surveys/surveysStoryData';
 
 import SurveyReport from './SurveyReport';
-import type { SurveyReportAnswers } from './SurveyReport';
 
 // The survey after a con, open for a week and closed since.
 const CON_SURVEY = {

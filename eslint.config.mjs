@@ -93,12 +93,16 @@ const config = [
 	},
 	limitImports(['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULES, MATERIALS, DATA]),
 	limitImports(['src/data/**/*.{ts,tsx}'], [MODULES, MATERIALS, HOOKS]),
-	// The shapes; the blocks of the site are below, because they load through a module.
-	limitImports(['src/materials/{basics,components,forms,structures,dashboard}/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULES, DATA]),
+	// The shapes, and a part that stands in the folder of the one block that draws it; the blocks of the site are below,
+	// because they load through a module.
+	limitImports(
+		['src/materials/{basics,components,forms,structures,dashboard}/**/*.{ts,tsx}', 'src/materials/contentBlocks/*/*/**/*.{ts,tsx}'],
+		[SUPABASE_PACKAGE, MODULES, DATA],
+	),
 	limitImports(
 		['src/materials/contentBlocks/**/*.{ts,tsx}', 'src/modules/*/{pages,components}/**/*.{ts,tsx}'],
 		[SUPABASE_PACKAGE, PAGES],
-		{ paths: [SUPABASE_CLIENT] },
+		{ ignores: ['src/materials/contentBlocks/*/*/**'], paths: [SUPABASE_CLIENT] },
 	),
 	// "Inhoud" may read the list of blocks: the page editor and the site are built from it.
 	limitImports(['src/modules/*/{lib,hooks}/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULE_INSIDE, MATERIALS, DATA], { ignores: ['src/modules/content/lib/**'] }),

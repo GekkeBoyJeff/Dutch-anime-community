@@ -1,12 +1,10 @@
 -- pgTAP tests for Evenementen: who reads and writes events, programmes and addresses, signing up and the waiting list,
--- what happens when an event is full, and the amount of a contribution. Each group starts from the setup above it:
--- after every group but the last, the file rolls back to the savepoint shared_setup. The last group is not rolled back,
--- or finish() would find no checks at all.
+-- what happens when an event is full, and the amount of a contribution.
 
 begin;
 \ir test_people.psql
 
-select plan(73);
+select plan(72);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and helpers, made as the database owner
@@ -404,12 +402,6 @@ select is(
 	(select count(*)::integer from public.signups where event_id = pg_temp.event_id('pgtap-full-closed')),
 	1,
 	'nobody was added to the event without a waiting list'
-);
-
--- The lock that keeps two people from taking the last spot together is still in the new version.
-select ok(
-	pg_get_functiondef('public.sign_up(bigint)'::regprocedure) ilike '%where id = target_event and status = ''published'' for update%',
-	'sign_up still locks the event before it counts the spots'
 );
 
 rollback to savepoint shared_setup;

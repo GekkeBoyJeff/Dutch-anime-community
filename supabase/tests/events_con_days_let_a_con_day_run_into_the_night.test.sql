@@ -1,6 +1,5 @@
--- pgTAP tests for a day of a con that runs into the night (migration let_a_con_day_run_into_the_night): it may close
--- before 6:00 the morning after and no later, its blocks run on until it closes, and until then it is the day that is
--- on. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for a day of a con that runs into the night: it may close before 6:00 the morning after and no later, its
+-- blocks run on until it closes, and until then it is the day that is on.
 
 begin;
 

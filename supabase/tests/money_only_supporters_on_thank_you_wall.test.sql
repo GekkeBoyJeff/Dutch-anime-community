@@ -1,8 +1,6 @@
--- pgTAP tests for the Thank you wall of who gave only (migration only_supporters_on_thank_you_wall): switching your
--- name on is refused without a Ko-fi donation, also for a helper, and allowed for any amount; switching it off and
--- saving other fields always work; the wall names and counts only who gave, below the first tier without one;
--- my_support() tells the signed-in member about their own support and nobody else's; who_goes() follows its own
--- choice, not the wall's. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests that only who gave is on the Thank you wall: switching your name on needs a Ko-fi donation, the wall
+-- names and counts only who gave, my_support() tells a member about their own support, and who_goes() follows the
+-- member's own choice to show they go, not the wall's.
 
 begin;
 \ir test_people.psql

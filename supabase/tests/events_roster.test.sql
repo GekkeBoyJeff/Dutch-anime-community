@@ -1,7 +1,5 @@
 -- pgTAP tests for the roster of a con: who fills it, planning people and asking out, filling a gap, "Ik ben later", a
--- part of the programme that moves, who takes what home at night, and the push before a shift. Each group starts from
--- the setup above it: after every group but the last, the file rolls back to the savepoint shared_setup. The last group
--- is not rolled back, or finish() would find no checks at all.
+-- part of the programme that moves, who takes what home at night, and the push before a shift.
 
 begin;
 \ir test_people.psql
@@ -155,7 +153,7 @@ as $$
 	select array_agg(id) from public.staff where event_id = pg_temp.event_id(event_slug);
 $$;
 
-create function pg_temp.told(handle text, title_part text)
+create function pg_temp.notifications_titled(handle text, title_part text)
 returns text
 language sql
 security definer
@@ -166,7 +164,7 @@ as $$
 	where member.discord_handle = handle and notification.title like '%' || title_part || '%';
 $$;
 
-select is(pg_temp.told('first', 'staff van Con op indeling'), 'Je staat in de staff van Con op indeling: Geef door wanneer je kunt.', 'Who is on the staff of a dealt out roster is asked when they can');
+select is(pg_temp.notifications_titled('first', 'staff van Con op indeling'), 'Je staat in de staff van Con op indeling: Geef door wanneer je kunt.', 'Who is on the staff of a dealt out roster is asked when they can');
 
 -- The staff passes on when they can.
 
@@ -216,8 +214,8 @@ select throws_ok(format('select public.remind_staff(%s, %L)', pg_temp.event_id()
 
 select pg_temp.sign_in('manager');
 select is(public.remind_staff(pg_temp.event_id(), array[pg_temp.staff_id('second'), pg_temp.staff_id('second', 'pgtap-chosen')]), 1, 'Only who is named on this con is reminded');
-select is(pg_temp.told('first', 'Geef door'), null, 'Who is not named is left alone');
-select isnt(pg_temp.told('second', 'Geef door'), null, 'Who is gets the reminder');
+select is(pg_temp.notifications_titled('first', 'Geef door'), null, 'Who is not named is left alone');
+select isnt(pg_temp.notifications_titled('second', 'Geef door'), null, 'Who is gets the reminder');
 
 select lives_ok(
 	format('select public.assign_to_block(%s, array[%s, %s])', pg_temp.block_id(1, 2), pg_temp.staff_id('first'), pg_temp.staff_id('second')),
@@ -227,7 +225,7 @@ select lives_ok(
 	format('select public.assign_to_block(%s, array[%s])', pg_temp.block_id(1, 3), pg_temp.staff_id('first')),
 	'And one of them in the next'
 );
-select is(pg_temp.told('first', 'ingepland'), null, 'Nobody is told while the roster is dealt out');
+select is(pg_temp.notifications_titled('first', 'ingepland'), null, 'Nobody is told while the roster is dealt out');
 select is((select count(*)::integer from public.roster_entries where staff_id in (pg_temp.staff_id('first'), pg_temp.staff_id('second'))), 3, 'The event team reads the roster');
 
 select pg_temp.sign_in('first');
@@ -259,8 +257,8 @@ select is(
 );
 select is(public.send_roster(pg_temp.event_id()), 2, 'Sending tells everyone with an account');
 select is(public.roster_phase(pg_temp.event_id()), 'fixed', 'After that the roster is fixed');
-select ok(pg_temp.told('first', 'Je blokken voor Con op indeling') like '% 12:00 – 16:00', 'Two blocks after each other are told as one stretch');
-select is(pg_temp.told('second', 'Het rooster van Con op indeling'), 'Het rooster van Con op indeling is er: Je bent deze keer niet ingedeeld.', 'Who has no block hears that too');
+select ok(pg_temp.notifications_titled('first', 'Je blokken voor Con op indeling') like '% 12:00 – 16:00', 'Two blocks after each other are told as one stretch');
+select is(pg_temp.notifications_titled('second', 'Het rooster van Con op indeling'), 'Het rooster van Con op indeling is er: Je bent deze keer niet ingedeeld.', 'Who has no block hears that too');
 select throws_ok(format('select public.send_roster(%s)', pg_temp.event_id()), '23514', null, 'It is not sent twice');
 select is(
 	pg_temp.rows_changed($change$ delete from public.roster_entries where staff_id = pg_temp.staff_id('first') $change$),
@@ -276,7 +274,7 @@ select is((select count(*)::integer from public.roster_entries where staff_id = 
 select public.choose_blocks(pg_temp.day_id(1, 'pgtap-chosen'), true, array[pg_temp.block_id(1, 1, 'pgtap-chosen')]);
 select pg_temp.sign_in('manager');
 select is(public.remind_staff(pg_temp.event_id('pgtap-chosen'), array[pg_temp.staff_id('second', 'pgtap-chosen')]), 1, 'The staff is reminded to choose');
-select isnt(pg_temp.told('second', 'Kies je blokken'), null, 'In the words of a con whose staff chooses');
+select isnt(pg_temp.notifications_titled('second', 'Kies je blokken'), null, 'In the words of a con whose staff chooses');
 
 reset role;
 insert into public.staff_days (staff_id, day_id, can_come, available_from, available_until)
@@ -438,7 +436,7 @@ select pg_temp.staff_id('third'), day_id, false from public.blocks where id = pg
 update public.con_editions set min_per_block = 1 where event_id = pg_temp.event_id();
 insert into public.roster_entries (block_id, staff_id) values (pg_temp.block_id(1, 1), pg_temp.staff_id('first'));
 
-create function pg_temp.told(handle text)
+create function pg_temp.last_notification(handle text)
 returns text
 language sql
 security definer
@@ -470,8 +468,8 @@ select is(
 	public.ask_staff(pg_temp.block_id(1, 2), array[pg_temp.staff_id('first'), pg_temp.staff_id('second'), pg_temp.staff_id('nobody')]),
 	2, 'The event team asks two at once; who has no account cannot answer, so is left out'
 );
-select matches(pg_temp.told('first'), '^Kun je [a-z]+ tot 14:00 blijven\? \| Con met een gat · Wie het eerst ja zegt, staat erin\.$', 'Who stands right before it is asked to stay');
-select matches(pg_temp.told('second'), '^Kun je [a-z]+ 12:00 – 14:00 op de stand staan\?', 'Who does not is asked to stand there');
+select matches(pg_temp.last_notification('first'), '^Kun je [a-z]+ tot 14:00 blijven\? \| Con met een gat · Wie het eerst ja zegt, staat erin\.$', 'Who stands right before it is asked to stay');
+select matches(pg_temp.last_notification('second'), '^Kun je [a-z]+ 12:00 – 14:00 op de stand staan\?', 'Who does not is asked to stand there');
 select throws_ok(
 	$call$ select public.ask_staff(pg_temp.block_id(1, 2), array[pg_temp.staff_id('first')]) $call$,
 	'P0002', 'ask_staff: nobody to ask', 'Nobody is asked twice'
@@ -500,10 +498,10 @@ select throws_ok(
 select pg_temp.sign_in('first');
 select is(public.answer_ask(pg_temp.ask_id(1, 2), true), true, 'The first to say yes stands in the block');
 select is((select count(*)::integer from public.roster_entries where block_id = pg_temp.block_id(1, 2) and staff_id = pg_temp.staff_id('first')), 1, 'In the roster too');
-select matches(pg_temp.told('manager'), '^Name kan tot 14:00 blijven \| [a-z]+ 12:00 – 14:00 · Con met een gat$', 'The event manager hears it');
+select matches(pg_temp.last_notification('manager'), '^Name kan tot 14:00 blijven \| [a-z]+ 12:00 – 14:00 · Con met een gat$', 'The event manager hears it');
 select is((select filled_by from public.shift_asks), pg_temp.staff_id('first'), 'The ask says who filled it');
-select is(pg_temp.told('third'), 'Al geregeld: Name staat er 12:00 – 14:00 | Je hoeft niets te doen. · Con met een gat', 'Who had not answered hears it is arranged');
-select isnt(pg_temp.told('second'), pg_temp.told('third'), 'Who said no does not');
+select is(pg_temp.last_notification('third'), 'Al geregeld: Name staat er 12:00 – 14:00 | Je hoeft niets te doen. · Con met een gat', 'Who had not answered hears it is arranged');
+select isnt(pg_temp.last_notification('second'), pg_temp.last_notification('third'), 'Who said no does not');
 
 select pg_temp.sign_in('third');
 select is(public.answer_ask(pg_temp.ask_id(1, 2), true), false, 'A yes after that is too late');
@@ -516,11 +514,11 @@ select pg_temp.sign_in('manager');
 select is(public.ask_staff(pg_temp.block_id(1, 3), array[pg_temp.staff_id('second'), pg_temp.staff_id('third')]), 2, 'Another block is asked about');
 select lives_ok($call$ select public.assign_to_block(pg_temp.block_id(1, 3), array[pg_temp.staff_id('nobody')]) $call$, 'Then the event team plans someone in itself');
 select isnt((select filled_at from public.shift_asks where block_id = pg_temp.block_id(1, 3)), null, 'Which closes the ask');
-select is(pg_temp.told('second'), 'Al geregeld: Iemand staat er 14:00 – 16:00 | Je hoeft niets te doen. · Con met een gat', 'And tells who was asked');
+select is(pg_temp.last_notification('second'), 'Al geregeld: Iemand staat er 14:00 – 16:00 | Je hoeft niets te doen. · Con met een gat', 'And tells who was asked');
 select is(public.ask_staff(pg_temp.block_id(1, 4), array[pg_temp.staff_id('second')]), 1, 'A third block');
 select pg_temp.sign_in('second');
 select is(public.answer_ask(pg_temp.ask_id(1, 4), false), false, 'The only one asked says no');
-select matches(pg_temp.told('manager'), '^Niemand die je vroeg kan \| [a-z]+ 16:00 – 18:00', 'The event manager hears that nobody can');
+select matches(pg_temp.last_notification('manager'), '^Niemand die je vroeg kan \| [a-z]+ 16:00 – 18:00', 'The event manager hears that nobody can');
 select pg_temp.sign_in('first');
 select throws_ok($call$ select public.answer_ask(pg_temp.ask_id(1, 4), true) $call$, '42501', null, 'Who was not asked cannot answer');
 select is((select count(*)::integer from public.shift_asks where block_id = pg_temp.block_id(1, 4)), 0, 'Nor read the ask');
@@ -536,8 +534,8 @@ select lives_ok($call$ select public.assign_to_block(pg_temp.block_id(2, 3), arr
 select is((select filled_at from public.shift_asks where block_id = pg_temp.block_id(2, 3)), null, 'One is not enough, so the ask stays open');
 select pg_temp.sign_in('third');
 select is(public.answer_ask(pg_temp.ask_id(2, 3), true), true, 'Another says yes');
-select ok(pg_temp.told('second') not like 'Al geregeld: Name staat er 14:00 – 16:00%', 'Who stands there already does not hear that there is nothing to do');
-select ok(pg_temp.told('first') like 'Al geregeld: Name staat er 14:00 – 16:00%', 'Who does not, does');
+select ok(pg_temp.last_notification('second') not like 'Al geregeld: Name staat er 14:00 – 16:00%', 'Who stands there already does not hear that there is nothing to do');
+select ok(pg_temp.last_notification('first') like 'Al geregeld: Name staat er 14:00 – 16:00%', 'Who does not, does');
 select pg_temp.sign_in('second');
 select is(public.answer_ask(pg_temp.ask_id(2, 3), true), true, 'And a late yes of who stands there is still true');
 
@@ -561,7 +559,7 @@ reset role;
 update public.con_editions set team_fills_roster = true where event_id = pg_temp.event_id();
 select pg_temp.sign_in('manager');
 select lives_ok($call$ select public.assign_to_block(pg_temp.block_id(2, 2), array[pg_temp.staff_id('third')]) $call$, 'The event team puts someone else there while it deals out');
-select ok(pg_temp.told('second') not like 'Al geregeld: Name staat er 12:00 – 14:00%', 'Who was asked does not hear who stands there');
+select ok(pg_temp.last_notification('second') not like 'Al geregeld: Name staat er 12:00 – 14:00%', 'Who was asked does not hear who stands there');
 
 rollback to savepoint shared_setup;
 
@@ -711,7 +709,7 @@ values
 	(pg_temp.event_id(), pg_temp.today(), '10:30', 30, 'Quiz', (select id from public.members where discord_handle = 'third')),
 	(pg_temp.event_id(), pg_temp.today() + 1, '10:30', 30, 'Karaoke', (select id from public.members where discord_handle = 'third'));
 
-create function pg_temp.told(handle text)
+create function pg_temp.programme_notifications(handle text)
 returns text
 language sql
 security definer
@@ -724,22 +722,22 @@ $$;
 
 select pg_temp.sign_in('manager');
 select lives_ok($call$ update public.programme_items set title = 'Anime Quiz', note = 'Bij de stand' where title = 'Quiz' $call$, 'Another title');
-select is(pg_temp.told('third'), null, 'Tells nobody');
+select is(pg_temp.programme_notifications('third'), null, 'Tells nobody');
 select lives_ok($call$ update public.programme_items set starts_at = '15:30' where title = 'Anime Quiz' $call$, 'Another time');
-select is(pg_temp.told('third'), 'Anime Quiz begint om 15:30 | Was 10:30 · Con met een quiz', 'Tells the host');
-select is(pg_temp.told('second'), 'Anime Quiz begint om 15:30 | Was 10:30 · Con met een quiz', 'And who stands there by then');
-select is(pg_temp.told('first'), null, 'Not who stands there earlier');
-select is(pg_temp.told('manager'), null, 'Nor who moved it');
+select is(pg_temp.programme_notifications('third'), 'Anime Quiz begint om 15:30 | Was 10:30 · Con met een quiz', 'Tells the host');
+select is(pg_temp.programme_notifications('second'), 'Anime Quiz begint om 15:30 | Was 10:30 · Con met een quiz', 'And who stands there by then');
+select is(pg_temp.programme_notifications('first'), null, 'Not who stands there earlier');
+select is(pg_temp.programme_notifications('manager'), null, 'Nor who moved it');
 select lives_ok($call$ update public.programme_items set duration_minutes = 60 where title = 'Anime Quiz' $call$, 'A longer part');
-select ok(pg_temp.told('third') like '%; Anime Quiz duurt tot 16:30 | Con met een quiz', 'Says until when');
+select ok(pg_temp.programme_notifications('third') like '%; Anime Quiz duurt tot 16:30 | Con met een quiz', 'Says until when');
 select lives_ok($call$ update public.programme_items set starts_at = '12:00' where title = 'Karaoke' $call$, 'A part of tomorrow');
-select matches(pg_temp.told('third'), '; Karaoke begint [a-z]+ 12:00 \| Was [a-z]+ 10:30 · Con met een quiz$', 'Tells its host too, with the day');
+select matches(pg_temp.programme_notifications('third'), '; Karaoke begint [a-z]+ 12:00 \| Was [a-z]+ 10:30 · Con met een quiz$', 'Tells its host too, with the day');
 reset role;
 update public.con_edition_days set day = day - 30 where event_id = pg_temp.event_id();
 delete from public.notifications where href like '%deel=programma';
 select pg_temp.sign_in('manager');
 select lives_ok($call$ update public.programme_items set starts_at = '13:00' where title = 'Anime Quiz' $call$, 'A part of a con that is not on now');
-select is(pg_temp.told('third'), null, 'Tells nobody');
+select is(pg_temp.programme_notifications('third'), null, 'Tells nobody');
 reset role;
 update public.con_edition_days set day = day + 30 where event_id = pg_temp.event_id();
 
@@ -750,7 +748,7 @@ update public.con_editions set team_fills_roster = true, roster_sent_at = null w
 delete from public.notifications where href like '%deel=programma';
 select pg_temp.sign_in('manager');
 update public.programme_items set starts_at = '15:00' where title = 'Anime Quiz';
-select is(pg_temp.told('second'), null, 'While the roster is dealt out only the host is told');
+select is(pg_temp.programme_notifications('second'), null, 'While the roster is dealt out only the host is told');
 
 rollback to savepoint shared_setup;
 
@@ -778,7 +776,7 @@ as $$
 	from unnest(things, handles) as pick (thing, handle);
 $$;
 
-create function pg_temp.told(handle text)
+create function pg_temp.last_tonight_notification(handle text)
 returns text
 language sql
 security definer
@@ -799,17 +797,17 @@ select lives_ok(
 	$call$ select public.arrange_night(pg_temp.day_id(1), pg_temp.picks(array['Camera', 'Prijzen'], array['second', 'second'])) $call$,
 	'The event team chooses who takes what'
 );
-select matches(pg_temp.told('second'), '^Neem vannacht mee: Camera en Prijzen \| Breng het [a-z]+ 10:00 terug · Con met een nacht$', 'They hear what, and when it has to be back');
+select matches(pg_temp.last_tonight_notification('second'), '^Neem vannacht mee: Camera en Prijzen \| Breng het [a-z]+ 10:00 terug · Con met een nacht$', 'They hear what, and when it has to be back');
 select isnt((select night_arranged_at from public.con_edition_days where id = pg_temp.day_id(1)), null, 'The night is arranged');
 select is((select night_arranged_at from public.con_edition_days where id = pg_temp.day_id(2)), null, 'Only that one');
 select lives_ok(
 	$call$ select public.arrange_night(pg_temp.day_id(1), pg_temp.picks(array['Camera', 'Prijzen'], array['second', 'third'])) $call$,
 	'It can change'
 );
-select matches(pg_temp.told('third'), '^Neem vannacht mee: Prijzen ', 'Who gets something hears it');
-select matches(pg_temp.told('second'), '^Neem vannacht mee: Camera en Prijzen ', 'Who keeps a part is not told again');
+select matches(pg_temp.last_tonight_notification('third'), '^Neem vannacht mee: Prijzen ', 'Who gets something hears it');
+select matches(pg_temp.last_tonight_notification('second'), '^Neem vannacht mee: Camera en Prijzen ', 'Who keeps a part is not told again');
 select lives_ok($call$ select public.arrange_night(pg_temp.day_id(1), pg_temp.picks(array['Camera'], array['second'])) $call$, 'Less goes home');
-select is(pg_temp.told('third'), 'Je hoeft vannacht toch niets mee te nemen | Con met een nacht', 'Who has nothing left hears that');
+select is(pg_temp.last_tonight_notification('third'), 'Je hoeft vannacht toch niets mee te nemen | Con met een nacht', 'Who has nothing left hears that');
 select is((select count(*)::integer from public.packing_nights), 1, 'One thing goes home');
 select throws_ok($call$ select public.arrange_night(pg_temp.day_id(2), '[]') $call$, '23514', 'arrange_night: the con has no day after this one', 'After the last day there is no night to arrange');
 select throws_ok(

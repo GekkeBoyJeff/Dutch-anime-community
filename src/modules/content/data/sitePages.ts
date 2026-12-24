@@ -15,7 +15,6 @@ import { getFirstName } from '@/lib/getFirstName';
 import { notify } from '@/lib/notify';
 import { SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { LivePageVersion } from '@/modules/content/components/PageVersionList/PageVersionList';
 import { loadContentPeople, loadWebDeveloperName } from '@/modules/content/data/contentPeople';
 import { loadSiteLinks } from '@/modules/content/data/siteLinks';
 import type { PageBlock, PageContent, PageSettings } from '@/modules/content/lib/pageVersion';
@@ -118,6 +117,20 @@ export const useRemoveSitePage = () => useSave({
 
 // The props of a menu bar or a footer, as stored on a version (navigation, footer).
 export type PartProps = PageBlock['props'];
+
+// A version of the page that was live, newest first.
+export type LivePageVersion = {
+	id: number;
+	blocks: PageBlock[];
+	// When it went live, and the first name of who approved it.
+	decidedAt: string;
+	approverName: string;
+	// The settings of the page in that version, which "Terugzetten" puts back with the blocks.
+	settings: PageSettings;
+	// The page's own menu bar and footer in that version, put back too. Defaults to none: it followed Home.
+	navigation?: PageBlock['props'];
+	footer?: PageBlock['props'];
+};
 
 // The page as it is live, its open version (a draft, waiting, or sent back), the versions that were live, and the
 // names and other pages the editor needs.

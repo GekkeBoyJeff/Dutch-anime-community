@@ -11,12 +11,12 @@ import { useSave } from '@/data/useSave';
 import { getDutchMoment, parseDutchDateTime } from '@/lib/formatDates';
 import { getConventionLogoUrl } from '@/modules/cons/data/conventionLogos';
 import { getEditionName } from '@/modules/cons/lib/getEditionName';
-import type { PickedStaff } from '@/modules/events/components/AddStaffDialog/AddStaffDialog';
-import type { ProgrammePartDraft } from '@/modules/events/components/EditionProgrammeStep/EditionProgrammeStep';
+import type { ProgrammePartValue } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
 import { drawConventionPicture } from '@/modules/events/data/conventionPicture';
 import { buildEventRow, getSavedText, getStoredAddress, insertEvent, loadEventDraftSource, saveWithPhoto, toEventDraft } from '@/modules/events/data/eventDraft';
 import type { EventDraft } from '@/modules/events/data/eventDraft';
 import { buildProgrammeRow, toProgrammePartValue } from '@/modules/events/data/programme';
+import type { PickedStaff } from '@/modules/events/data/staff';
 import { getConDayHours } from '@/modules/events/lib/calculateConDay';
 import { isSamePerson } from '@/modules/events/lib/isSamePerson';
 import type { Enums, Tables } from '@/types/database.types';
@@ -89,6 +89,16 @@ export const EMPTY_CON_DRAFT: ConDraft = {
 // What a one-off con without a name is called while it is a draft: the database asks every event for a name. The steps
 // read it back as no name, so they still ask for one.
 const UNNAMED_EDITION = 'Nieuwe editie';
+
+// A part of the programme as the steps hold it until the edition is saved.
+export type ProgrammePartDraft = ProgrammePartValue & {
+	// Tells the parts apart.
+	key: string;
+	// Its row, once it is saved.
+	id?: number;
+	// Which day of the con it is on, counted from 0, so it stays on that day when the dates move.
+	dayIndex: number;
+};
 
 // A con as its steps hold it: the event, the con, and its programme.
 export type EditionDraft = {

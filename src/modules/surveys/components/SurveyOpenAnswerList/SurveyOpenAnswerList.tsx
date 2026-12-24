@@ -14,16 +14,6 @@ import type { SurveyAnswerSelection } from '@/modules/surveys/data/surveys';
 import { openAnswersQuery } from '@/modules/surveys/data/surveys';
 import type { SurveyAsked, SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
 
-// One answer as its card shows it.
-export type SurveyOpenAnswerItem = {
-	// What was written.
-	text: string;
-	// Who gave it: "Anoniem", "Discord-naam" or "Ingelogd", or for edit access the name it was given with.
-	answeredBy: string;
-	// Under a follow-up question that several answers open, the answer that opened it ("Gaf een 2"); none otherwise.
-	openingAnswer?: string;
-};
-
 export type SurveyOpenAnswerListProps = {
 	// The survey the question is in.
 	surveyId: number;

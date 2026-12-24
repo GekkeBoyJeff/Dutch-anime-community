@@ -1,8 +1,5 @@
--- pgTAP tests for the migration set_convention_practical: Cons with edit access saves the address and the parts of a
--- convention's Informatie at once (new, changed, removed and in order), an unchanged part keeps who changed it last, a
--- part of another convention is left alone, Cons with read access and the staff of an edition are refused with nothing
--- written, a save the table refuses writes nothing, and who may call it. Everything runs in one transaction that is
--- rolled back at the end.
+-- pgTAP tests for set_convention_practical(): Cons with edit access saves the address and the parts of a convention's
+-- Informatie at once, and anyone else, or a save the table refuses, writes nothing.
 
 begin;
 \ir test_people.psql

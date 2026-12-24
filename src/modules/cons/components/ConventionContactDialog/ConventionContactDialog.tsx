@@ -5,16 +5,7 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-// Someone at the con as the dialog hands them back: what was typed, an empty field for none.
-export type ConventionContactDraft = {
-	name: string;
-	role: string;
-	organisation: string;
-	email: string;
-	phone: string;
-	note: string;
-};
+import type { ConventionContactDraft } from '@/modules/cons/data/contacts';
 
 export type ConventionContactDialogProps = {
 	// The convention they are at, in the line under the title.

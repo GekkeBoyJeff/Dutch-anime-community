@@ -1,7 +1,6 @@
--- pgTAP tests for "is vol" (migration notify_maker_when_event_is_full): whoever made a published event with a limit
--- gets one notification when its last spot is taken; not before, not a second time after a cancellation, not for a
--- spot that is only offered, not for an event without a limit and not for a concept. Everything runs in one
--- transaction that is rolled back at the end.
+-- pgTAP tests for "is vol": whoever made a published event with a limit gets one notification when its last spot is
+-- taken, and none before, after a cancellation, for a spot that is only offered, for an event without a limit or for a
+-- concept.
 
 begin;
 \ir test_people.psql

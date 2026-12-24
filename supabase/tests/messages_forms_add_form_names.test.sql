@@ -1,7 +1,5 @@
--- pgTAP tests for the names of the forms (migration add_form_names): submit_form_message() stores the name of the form
--- it came from, trimmed, stores none for a call without it (a site built before the names), refuses a name longer than
--- 80 characters, and stays open to visitors. Everything runs in one transaction that is rolled back at the end; it
--- makes its own forms.
+-- pgTAP tests for the name of the form a message came from: submit_form_message() stores it trimmed, none for a call
+-- without it, refuses one over 80 characters, and stays open to visitors.
 
 begin;
 \ir test_people.psql

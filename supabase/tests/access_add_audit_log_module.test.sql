@@ -1,7 +1,6 @@
--- pgTAP tests for the module of a step in the audit log (migration add_audit_log_module): every kind of step has its
--- module, a new step gets it from its action, a kind of step without a module cannot be written, and Leden reads only
--- the steps of its own module while Beheer reads them all. Everything runs in one transaction that is rolled back at
--- the end.
+-- pgTAP tests for the module of each step in the audit log: every kind of step has one, a new step takes it from its
+-- action, a kind without one cannot be written, and Leden reads only the steps of its own module while Beheer reads
+-- them all.
 
 begin;
 \ir test_people.psql

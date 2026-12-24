@@ -1,7 +1,5 @@
--- pgTAP tests for the migration add_practical_part_icons: a part of Informatie has an icon from the fixed set, the info
--- sign when none is given; set_convention_practical() saves a part's icon, counts a changed icon as a change and keeps
--- a part's icon when none is sent; and who may write the column. Everything runs in one transaction that is rolled back
--- at the end.
+-- pgTAP tests for the icon of a part of Informatie: one of the fixed set, the info sign when none is given, saved and
+-- kept by set_convention_practical(), and who may write it.
 
 begin;
 \ir test_people.psql

@@ -1,7 +1,6 @@
--- pgTAP tests for the subject and the fields of a form (migration form_message_subject_and_fields): submit_form_message()
--- stores both trimmed, keeps the fields in their order and drops anything else in them, and refuses a missing or long
--- subject and fields that are not a short list of labels with values. Everything runs in one transaction that is
--- rolled back at the end.
+-- pgTAP tests for the subject and the fields of a form: submit_form_message() stores both trimmed, keeps the fields in
+-- their order and drops anything else, and refuses a missing or long subject and fields that are not a short list of
+-- labels with values.
 
 begin;
 \ir test_people.psql

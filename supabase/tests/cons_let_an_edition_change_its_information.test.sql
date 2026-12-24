@@ -1,9 +1,5 @@
--- pgTAP tests for an edition's own Informatie (migration let_an_edition_change_its_information): the event team saves
--- what differs from the convention at once (a part hidden, a part changed, a part of its own), the staff of the edition
--- reads it and a plain member does not, the staff may not change it, a part of another convention and a part of its own
--- without a name are refused, the staff gets the name of who changed it, removing the convention's part takes its
--- change along, and who may call the function.
--- Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the Informatie of one edition: what the event team changes for it, who reads it, what is refused, and
+-- that removing the convention's part takes the change along.
 
 begin;
 \ir test_people.psql

@@ -1,8 +1,5 @@
--- pgTAP tests for asking the work of mail-sync in one call (migration gather_mail_sync_work): that start_mail_sync adds
--- the mailboxes of the secrets, claims them, and gives a mailbox with its folders and work only to the run that holds
--- it; what find_mail_sync_work lists, and what it leaves out; how finish_mail_sync lets go and stores how a run
--- went; that only mail-sync calls the three; and the triggers that ask mail-sync to send a new answer at once.
--- Everything runs in one transaction that is rolled back at the end; it makes its own people, mailboxes and mail.
+-- pgTAP tests for the work of mail-sync in one call: what start_mail_sync, find_mail_sync_work and finish_mail_sync do,
+-- that only mail-sync calls them, and the triggers that ask mail-sync to send a new answer at once.
 
 begin;
 \ir test_people.psql

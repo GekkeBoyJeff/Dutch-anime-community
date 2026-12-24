@@ -1,6 +1,5 @@
--- pgTAP tests for changing a con people are in (migration keep_the_roster_when_a_con_changes): a day on which someone
--- stands or a card was scanned stays, and so does who fills the roster once someone stands in it; an empty day goes, and
--- a con that is deleted takes everything along. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for changing a con people are in: a day on which someone stands or a card was scanned stays, and so does
+-- who fills the roster once someone stands in it; an empty day goes, and a con that is deleted takes everything along.
 
 begin;
 \ir test_people.psql

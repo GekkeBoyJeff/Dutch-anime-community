@@ -1,8 +1,5 @@
--- pgTAP tests for the Discord name of a form (migration add_form_discord_name): submit_form_message() stores it cleaned
--- (without "@", in lower case), stores nothing for an empty field or a call without it, refuses what cannot be a
--- Discord name, and still stores nothing a bot filled in; the column refuses an uncleaned name; and the Oyabun reads the
--- Discord name of a form, which "Formulieren" shows with it. Everything runs in one transaction that is rolled back at
--- the end; it makes its own people and forms.
+-- pgTAP tests for the Discord name of a form: submit_form_message() stores it cleaned or not at all and refuses what
+-- cannot be one, the column refuses an uncleaned name, and the Oyabun reads it.
 
 begin;
 \ir test_people.psql

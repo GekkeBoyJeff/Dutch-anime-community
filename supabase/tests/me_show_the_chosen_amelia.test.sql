@@ -1,7 +1,5 @@
--- pgTAP tests for the migrations that let a member pick an Amelia (add_amelia_card_photos, show_the_chosen_amelia,
--- add_more_card_photos, show_more_card_photos): the photo on a member's card follows
--- their choice at once, the Discord photo shows only to who picked it, and a member may pick an Amelia themselves.
--- Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for the Amelia a member picks: the photo on their card follows the choice at once, the Discord photo
+-- shows only to who picked it, and a member may pick an Amelia themselves.
 
 begin;
 

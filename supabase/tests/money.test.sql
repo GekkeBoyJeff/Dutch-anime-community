@@ -1,14 +1,11 @@
--- pgTAP tests for Geld (migration create_money): who reads and writes costs, incomes, Ko-fi names, claims and start
--- balances; the steps of a claim (submit, approve, reject, pay) and who may take each, with the rule that nobody decides
--- on their own claim; a claim that becomes a cost only when paid; the totals per event and the year overview; a Ko-fi
--- donation stored once however often the webhook sends it; the supporter tier from all donations ever; the Thank you
--- wall for anon without any amount; the receipts bucket; a deleted account. Everything runs in one transaction that is
--- rolled back at the end; it makes its own people, event and year.
+-- pgTAP tests for Geld: who reads and writes costs, incomes, Ko-fi names, claims and balances; the steps of a claim and
+-- who takes each; the totals; Ko-fi donations and the supporter tier; the Thank you wall; who reads and uploads
+-- receipts; and a deleted account.
 
 begin;
 \ir test_people.psql
 
-select plan(69);
+select plan(71);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and an event, created as the database owner so RLS does not get in the way here.
@@ -157,6 +154,11 @@ select id, 'Tanken pgtap', 3150, current_date, id || '/bon-tanken.jpg' from publ
 
 select pg_temp.sign_in('mo_yakuza');
 select is((select count(*)::int from public.expense_claims), 0, 'a yakuza without Geld reads no claims');
+select is(
+	(select count(*)::int from storage.objects where bucket_id = 'receipts' and name = pg_temp.member_id('mo_stand_staff') || '/bon-trein.jpg'),
+	0,
+	'a yakuza without Geld reads no one else''s receipt'
+);
 select throws_ok(
 	format('select public.approve_expense_claim(%s)', pg_temp.claim_id('Treinkaartje pgtap')),
 	'42501', null, 'a yakuza without Geld cannot approve'
@@ -164,6 +166,11 @@ select throws_ok(
 
 select pg_temp.sign_in('mo_treasurer');
 select ok((select count(*)::int from public.expense_claims) >= 3, 'the treasurer reads every claim');
+select is(
+	(select count(*)::int from storage.objects where bucket_id = 'receipts' and name = pg_temp.member_id('mo_stand_staff') || '/bon-trein.jpg'),
+	1,
+	'the treasurer reads someone else''s receipt'
+);
 select throws_ok(
 	format('select public.approve_expense_claim(%s)', pg_temp.claim_id('Tanken pgtap')),
 	'42501', null, 'the treasurer cannot approve their own claim'

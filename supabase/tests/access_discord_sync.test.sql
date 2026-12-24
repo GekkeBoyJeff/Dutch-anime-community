@@ -1,7 +1,6 @@
--- pgTAP tests for what the Edge Function discord-sync may do (migration discord_sync): the secret key
--- (role service_role) writes the Discord fields and the rank of a member and nothing else; a signed-in
--- member still cannot change his own rank; and the table that maps Discord roles to ranks is closed to the
--- browser. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for what the Edge Function discord-sync may do: with the secret key it writes a member's Discord fields
+-- and rank and nothing else, a signed-in member still cannot change their own rank, and the table that maps Discord
+-- roles to ranks stays closed to the browser.
 
 begin;
 

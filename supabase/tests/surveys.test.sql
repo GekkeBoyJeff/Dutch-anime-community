@@ -1,13 +1,5 @@
--- pgTAP tests for Enquêtes (migrations create_surveys and put_survey_questions_on_pages): who reads and writes surveys
--- and their pages; that a draft is Inhoud's alone and a sent survey no longer changes; that sending refuses pages that
--- are not right, opens the survey, notifies the audience, keeps who it went to and logs it; that each kind of question
--- takes a right answer and refuses a wrong one; that the rules decide which pages and follow-up questions show, that
--- only what showed is required and kept; that an anonymous response is never linked to the member; that Inhoud with
--- read access reads the numbers and the open answers without names and never a response; that the results and the
--- open answers take filters; that each member answers once (account mode changes its own answers instead); that a
--- visitor without an account reads a sent survey, answers anonymously or with a typed Discord name, and is held to 20
--- answers per internet address; and that a closed survey refuses answers. Everything runs in one transaction that is
--- rolled back at the end.
+-- pgTAP tests for Enquêtes: who reads and writes surveys and their pages, sending, each kind of question and the rules
+-- that show them, answers by members and by visitors without an account, anonymous answers, and the results.
 
 begin;
 \ir test_people.psql

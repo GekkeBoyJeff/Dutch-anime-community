@@ -30,3 +30,26 @@ export const createButtonLookFields = (defaultVariant: ButtonVariant): BlockFiel
 		startValue: 'arrow-right',
 	},
 ];
+
+// The list "Knoppen", stored as the prop actions: per button its words, its address, and its look and icon, with
+// defaultVariant as above.
+export const createActionsField = (defaultVariant: ButtonVariant): BlockField => ({
+	kind: 'list',
+	path: 'actions',
+	label: 'Knoppen',
+	noun: ['knop', 'knoppen'],
+	fields: [
+		{
+			kind: 'text',
+			path: 'value',
+			label: 'Tekst',
+			max: 30,
+		},
+		{
+			kind: 'address',
+			path: 'url',
+			label: 'Naar',
+		},
+		...createButtonLookFields(defaultVariant),
+	],
+});

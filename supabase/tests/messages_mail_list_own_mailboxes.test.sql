@@ -1,8 +1,5 @@
--- pgTAP tests for the mailboxes a member sends new mail from (migrations list_own_mailboxes and
--- let_yakuza_hold_mailboxes): each member gets only the mailboxes they hold, with the names of the others who hold them;
--- a web developer who holds none gets none, also though they may read and answer every mailbox; and a holder who falls
--- below yakuza gets none and is no longer named as another holder. Everything runs in one transaction that is rolled back at the end; it makes
--- its own people and mailboxes.
+-- pgTAP tests for the mailboxes a member sends new mail from: only those they hold, with the others who hold them; none
+-- for a web developer who holds none, and none for a holder who falls below yakuza.
 
 begin;
 \ir test_people.psql

@@ -1,7 +1,5 @@
--- pgTAP tests for the team card without a banner (migration remove_card_banners): the two columns of the banner and the
--- banner's column of team_members() are gone, no policy lets anyone at the bucket card-banners any more, and
--- list_expired_files() names a file left in that bucket, also in the folder of a member who still has a site account,
--- so remove-expired-files empties it. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests that the team card has no banner any more: its columns and that of team_members() are gone, no policy
+-- opens the bucket card-banners, and list_expired_files() names a file left there, so remove-expired-files empties it.
 
 begin;
 \ir test_people.psql

@@ -1,10 +1,5 @@
--- pgTAP tests for the notifications of new mail and new forms (migration notify_new_forms_and_name_the_mailbox): that a
--- mail that came in names its mailbox and, under it, the organisation of the con contact who sent it (the first by name
--- when the address belongs to several, migration name_the_same_organisation_in_new_mail), else the sender's name, else
--- their address, then the subject; that a form from the site tells whoever may use "Formulieren" and nobody
--- else, with its subject, the sender's name and the form's name, leading to the form; and that nobody calls the
--- trigger's function. Everything runs in one transaction that is rolled back at the end; it makes its own people,
--- mailbox, con and forms.
+-- pgTAP tests for the notifications of new mail and new forms: a mail that came in names its mailbox and who sent it, a
+-- form from the site tells whoever may use "Formulieren" and nobody else, and nobody calls the trigger's function.
 
 begin;
 \ir test_people.psql
