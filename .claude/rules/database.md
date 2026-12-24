@@ -42,7 +42,10 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
   error;`); in `src`, a query ends in `.throwOnError()` (`dashboard-pages.md`, "A data file"). No
   helper layers around the client.
 - One migration per change, named after what it does (`20261201000000_create_events.sql`), with a header comment that
-  says what it changes and why.
+  says what it changes and why. The reason for a security rule (who may read, write or call it, why a right is not
+  given, why a function runs as its owner) goes on the object itself with `comment on`, so `supabase/database/` shows
+  it beside the definition, and a migration that drops and makes the object again writes it again; a rule on the files
+  cannot carry one (Supabase owns `storage.objects`), so its reason goes on the column that holds the file's path.
 - **How the database is now** stands in `supabase/database/`: a file per table, function and type, `storage.sql` for who may do
   what with the files, `jobs.sql` for what runs by itself. Read there, not in the migrations.
 - That folder and `src/types/database.types.ts` follow from the migrations: the workflow "Database files" adds them to the pull
