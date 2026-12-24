@@ -25,7 +25,7 @@ import type { SurveyNumbers, SurveyResultPageItem } from '@/modules/surveys/data
 import { surveyResultsQuery } from '@/modules/surveys/data/surveys';
 import { describeSurveyAnswers, describeSurveyFilters, listSurveyQuestionChoices } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode, FILL_MODES } from '@/modules/surveys/lib/fillModes';
-import { getSurveyKindTone } from '@/modules/surveys/lib/getSurveyKindTone';
+import { getSurveyKindTone } from '@/modules/surveys/lib/questionKinds';
 import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyQuestionTitle, listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import { describeSurveyCounts } from '@/modules/surveys/pages/SurveyPage/describeSurveyCounts';
