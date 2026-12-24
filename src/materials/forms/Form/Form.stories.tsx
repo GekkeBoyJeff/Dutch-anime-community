@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import Button from '@/materials/basics/Button/Button';
 import Field from '@/materials/forms/Field/Field';
@@ -9,6 +10,9 @@ import Form from './Form';
 const meta: Meta<typeof Form> = {
 	title: 'Forms/Form',
 	component: Form,
+	args: {
+		onSubmit: fn(),
+	},
 	// The fields and the button are JSX children, so the render puts one Field and a submit Button inside;
 	// everything else comes from args.
 	render: (args) => (

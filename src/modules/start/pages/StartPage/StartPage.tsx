@@ -34,17 +34,18 @@ import SupporterTier from '@/modules/me/components/SupporterTier/SupporterTier';
 import type { OwnSupport } from '@/modules/me/data/ownCard';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import { getCardSteps, getStepsLeft } from '@/modules/me/lib/cardSteps';
-import ConDay from '@/modules/start/components/ConDay/ConDay';
-import ConDayNumbers from '@/modules/start/components/ConDayNumbers/ConDayNumbers';
-import LeadersStart from '@/modules/start/components/LeadersStart/LeadersStart';
-import NextShiftCard from '@/modules/start/components/NextShiftCard/NextShiftCard';
-import type { UpcomingShift } from '@/modules/start/components/NextShiftCard/NextShiftCard';
-import PlannedEvents from '@/modules/start/components/PlannedEvents/PlannedEvents';
-import TodoCard from '@/modules/start/components/TodoCard/TodoCard';
 import type { LeadersAccess } from '@/modules/start/data/leadersStart';
 import type { StartFrame } from '@/modules/start/data/start';
 import { useStartFrame } from '@/modules/start/data/start';
 import type { MembersWish } from '@/modules/surveys/data/surveys';
+
+import ConDay from './ConDay/ConDay';
+import ConDayNumbers from './ConDayNumbers/ConDayNumbers';
+import LeadersStart from './LeadersStart/LeadersStart';
+import NextShiftCard from './NextShiftCard/NextShiftCard';
+import type { UpcomingShift } from './NextShiftCard/NextShiftCard';
+import PlannedEvents from './PlannedEvents/PlannedEvents';
+import TodoCard from './TodoCard';
 
 // How many days ahead a con makes a week busy for the yakuza.
 const QUIET_WEEK_DAYS = 7;

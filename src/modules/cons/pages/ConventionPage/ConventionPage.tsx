@@ -18,27 +18,28 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { HeaderAction, HeaderTab } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import ConventionContactFacts from '@/modules/cons/components/ConventionContactFacts/ConventionContactFacts';
-import ConventionContacts from '@/modules/cons/components/ConventionContacts/ConventionContacts';
-import ConventionContactSheet, { buildContactActions, formatContactLine } from '@/modules/cons/components/ConventionContactSheet/ConventionContactSheet';
 import ConventionDialog from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import type { ConsEditor, ConventionDraft } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
-import ConventionDocuments from '@/modules/cons/components/ConventionDocuments/ConventionDocuments';
-import ConventionEditions from '@/modules/cons/components/ConventionEditions/ConventionEditions';
-import ConventionMail from '@/modules/cons/components/ConventionMail/ConventionMail';
-import ConventionMore from '@/modules/cons/components/ConventionMore/ConventionMore';
-import type { ConventionMoreItem } from '@/modules/cons/components/ConventionMore/ConventionMore';
-import ConventionOverview from '@/modules/cons/components/ConventionOverview/ConventionOverview';
 import ConventionPractical from '@/modules/cons/components/ConventionPractical/ConventionPractical';
 import ConventionPracticalEditor from '@/modules/cons/components/ConventionPracticalEditor/ConventionPracticalEditor';
 import type { PracticalDraft } from '@/modules/cons/components/ConventionPracticalEditor/ConventionPracticalEditor';
-import DeleteConventionDialog from '@/modules/cons/components/DeleteConventionDialog/DeleteConventionDialog';
 import type { ConventionContact, LoadedConvention } from '@/modules/cons/data/conventions';
 import { conventionQuery, loadConsEditors, useChangeConvention, useRemoveConvention } from '@/modules/cons/data/conventions';
 import { useSaveConventionPractical } from '@/modules/cons/data/practicalParts';
 import { CONVENTION_ACTIVITIES, formatConventionActivities, getConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionsPerYear } from '@/modules/cons/lib/formatEditionsPerYear';
 import { formatPracticalChange } from '@/modules/cons/lib/formatPracticalChange';
+
+import ConventionContactFacts from './ConventionContactFacts/ConventionContactFacts';
+import ConventionContacts from './ConventionContacts/ConventionContacts';
+import ConventionContactSheet, { buildContactActions, formatContactLine } from './ConventionContactSheet/ConventionContactSheet';
+import ConventionDocuments from './ConventionDocuments/ConventionDocuments';
+import ConventionEditions from './ConventionEditions/ConventionEditions';
+import ConventionMail from './ConventionMail/ConventionMail';
+import type { ConventionMoreItem } from './ConventionMore/ConventionMore';
+import ConventionMore from './ConventionMore/ConventionMore';
+import ConventionOverview from './ConventionOverview/ConventionOverview';
+import DeleteConventionDialog from './DeleteConventionDialog/DeleteConventionDialog';
 
 // The tabs that &deel= can name; without one the page shows "Overzicht". "Mail" comes after them for who may change
 // Cons only, because it shows who wrote to DAC, and "Meer" on a phone only.
