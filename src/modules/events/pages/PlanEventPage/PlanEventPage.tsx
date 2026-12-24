@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { buildEventPageUrl, buildNewEditionUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/urls/buildEventUrls';
@@ -580,8 +579,8 @@ const PlanEventPage = () => {
 	const searchParams = useSearchParams();
 	const editId = Number(searchParams.get('id')) || undefined;
 	const copyId = Number(searchParams.get('kopie')) || undefined;
-	const { modules, own, setMenuPath } = useDashboard();
-	const canEdit = hasEditAccess(modules, 'events');
+	const { access, own, setMenuPath } = useDashboard();
+	const canEdit = access.events === 'edit';
 	const deleteEvent = useDeleteEvent();
 	const save = useSaveEventDraft();
 	const plan = useQuery({

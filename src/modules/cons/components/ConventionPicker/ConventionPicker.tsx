@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { matchesSearch } from '@/lib/matchesSearch';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
@@ -100,11 +99,11 @@ const ConventionPicker = ({
 	value,
 	onValueChange,
 }: ConventionPickerProps) => {
-	const { modules } = useDashboard();
+	const { access } = useDashboard();
 	const conventions = useQuery(conventionsQuery());
 	const create = useCreateConvention();
 	const [isNewOpen, setIsNewOpen] = useState(false);
-	const canCreate = hasEditAccess(modules, 'cons');
+	const canCreate = access.cons === 'edit';
 
 	const handleCreate = (convention: ConventionDraft) => create.mutate(convention, {
 		onSuccess: (conventionId) => {

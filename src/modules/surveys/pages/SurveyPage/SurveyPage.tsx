@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatCount } from '@/lib/formatCount';
 import { formatDate } from '@/lib/formatDates';
 import { buildSurveyEditorUrl, buildSurveyPageUrl } from '@/lib/urls/buildSurveyUrls';
@@ -185,11 +184,11 @@ const SentSurveyScreen = ({
 const SurveyPage = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();
-	const { modules } = useDashboard();
+	const { access } = useDashboard();
 	const surveyId = Number(searchParams.get('id'));
 	const part = RESULTS_PARTS.find((name) => name === searchParams.get('deel')) ?? 'resultaten';
 	const filters = readSurveyFilters(searchParams);
-	const canEdit = hasEditAccess(modules, 'content');
+	const canEdit = access.content === 'edit';
 	const loaded = useQuery(surveyQuery(surveyId));
 	const survey = loaded.data?.survey;
 	const [dialog, setDialog] = useState<SurveyDialog>();

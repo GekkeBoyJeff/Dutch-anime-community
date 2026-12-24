@@ -6,9 +6,7 @@ import Link from 'next/link';
 import { useRef, type FocusEvent, type HTMLAttributes, type MouseEvent, type PointerEvent, type Ref } from 'react';
 
 import { useHaptics } from '@/hooks/useHaptics';
-import { useHoldMove } from '@/hooks/useLeaveGuard';
-import { usePagePrefetch } from '@/hooks/usePagePrefetch';
-import { usePageTransition } from '@/hooks/usePageTransition';
+import { usePageMove } from '@/hooks/usePageMove';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -76,7 +74,7 @@ const isSafeHref = (address: string): boolean => {
  * Interactive is the one definition of "something you can click": it picks the right element (`<button>`, `<Link>` or
  * `<a>`) from the url, refuses unsafe links and gives a small vibration on phones that support it. A link to a page of
  * this site asks for that page's data ahead when the pointer rests on it, a finger touches it or it gets the focus
- * (usePagePrefetch), and in the dashboard opens that page with the page transition (usePageTransition), unless a page
+ * (usePageMove), and in the dashboard opens that page with the page transition (usePageTransition.ts), unless a page
  * with changes that are not saved asks first (useLeaveGuard). It has no layout of its own: Button, Link, Pill and the
  * rows, tiles and chips built on it give it theirs; only an icon on its own is centred.
  */
@@ -102,9 +100,7 @@ const Interactive = ({
 	...rest
 }: InteractiveElementProps) => {
 	const { playHaptic } = useHaptics();
-	const prefetchPage = usePagePrefetch();
-	const startPageTransition = usePageTransition();
-	const holdMove = useHoldMove();
+	const { prefetchPage, startPageTransition, leaveGuard } = usePageMove();
 	const prefetchTimer = useRef<number>(undefined);
 	// The link that was clicked, for the page transition, which Next.js only gives a way to stop its own navigation.
 	const clickedLink = useRef<HTMLElement>(undefined);
@@ -217,10 +213,10 @@ const Interactive = ({
 	};
 
 	// In the dashboard a page with changes that are not saved holds the move back and asks first (useLeaveGuard);
-	// otherwise the page transition navigates instead of the link (usePageTransition). Next.js calls this only for a
+	// otherwise the page transition navigates instead of the link (usePageTransition.ts). Next.js calls this only for a
 	// navigation it makes itself, so a click with ⌘ or Ctrl still opens a new tab.
 	const handleNavigate = (event: { preventDefault: () => void }) => {
-		if (holdMove(href, isScrollKept)) {
+		if (leaveGuard.holdMove(href, isScrollKept)) {
 			event.preventDefault();
 			return;
 		}

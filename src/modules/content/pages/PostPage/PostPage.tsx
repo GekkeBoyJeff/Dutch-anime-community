@@ -7,7 +7,6 @@ import { useState } from 'react';
 import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSiteHost } from '@/lib/buildSiteUrl';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
 import { buildPostPreviewUrl, buildPostSitePath, POSTS_URL } from '@/lib/urls/buildContentUrls';
@@ -56,9 +55,9 @@ const getPostHeader = (edited: PostDraft | undefined): DashboardPageHeader => ({
  */
 const PostPage = () => {
 	const searchParams = useSearchParams();
-	const { modules, own } = useDashboard();
+	const { access, own } = useDashboard();
 	const postId = Number(searchParams.get('id'));
-	const canEdit = hasEditAccess(modules, 'content');
+	const canEdit = access.content === 'edit';
 	const loadedPost = useQuery(postQuery(postId, own.id));
 	const { hasSaveFailed, scheduleSave, flushSave } = usePostAutosave(postId, own.id);
 	const router = useRouter();
