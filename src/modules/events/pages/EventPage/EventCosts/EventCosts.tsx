@@ -67,12 +67,7 @@ const EventCostOverview = ({
 
 	return (
 		<Columns className="event-costs">
-			<Column
-				span={{
-					default: 12,
-					tablet: 4,
-				}}
-			>
+			<Column span={{ tablet: 4 }}>
 				<NumberTile
 					label="Kosten"
 					value={costs.totalCents}
@@ -80,12 +75,7 @@ const EventCostOverview = ({
 					context={costCount}
 				/>
 			</Column>
-			<Column
-				span={{
-					default: 12,
-					tablet: 4,
-				}}
-			>
+			<Column span={{ tablet: 4 }}>
 				<NumberTile
 					label="Declaraties open"
 					value={costs.openClaims.length}
@@ -93,12 +83,7 @@ const EventCostOverview = ({
 				/>
 			</Column>
 			{previous && (
-				<Column
-					span={{
-						default: 12,
-						tablet: 4,
-					}}
-				>
+				<Column span={{ tablet: 4 }}>
 					<NumberTile
 						label="Vorige keer"
 						value={previous.totalCents}
@@ -108,10 +93,7 @@ const EventCostOverview = ({
 				</Column>
 			)}
 
-			<Column
-				span={12}
-				className="event-costs-tools"
-			>
+			<Column className="event-costs-tools">
 				<Button
 					value="Kosten toevoegen"
 					icon="plus"
@@ -119,7 +101,7 @@ const EventCostOverview = ({
 				/>
 			</Column>
 
-			<Column span={12}>
+			<Column>
 				<Card variant="outline">
 					{rows.length > 0 && (
 						<MoneyList

@@ -104,10 +104,7 @@ const IncomeTiles = ({
 			/>
 		</Column>
 		<Column
-			span={{
-				default: 12,
-				tablet: 4,
-			}}
+			span={{ tablet: 4 }}
 			className="is-hidden"
 		>
 			<NumberTile
@@ -193,7 +190,7 @@ const IncomesPage = () => {
 									kofiCount={sums.kofiCount}
 									otherCents={sums.otherCents}
 								/>
-								<Column span={{ default: 12 }}>
+								<Column>
 									<Card
 										variant="outline"
 										title="Alle inkomsten"
@@ -237,7 +234,7 @@ const IncomesPage = () => {
 										)}
 									</Card>
 								</Column>
-								<Column span={{ default: 12 }}>
+								<Column>
 									<Hint
 										icon="heart"
 										text="Ko-fi zet elke donatie hier met de Ko-fi-naam. Koppel je die aan een lid, dan krijgt dat lid de supportersrand op de kaart."

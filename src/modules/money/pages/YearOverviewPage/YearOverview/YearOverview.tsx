@@ -189,12 +189,7 @@ const YearFigures = ({
 	return (
 		<>
 			<Columns className="year-overview">
-				<Column
-					span={{
-						default: 12,
-						tablet: 6,
-					}}
-				>
+				<Column span={{ tablet: 6 }}>
 					<Card
 						variant="outline"
 						title={`Kosten ${overview.year}`}
@@ -205,12 +200,7 @@ const YearFigures = ({
 						/>
 					</Card>
 				</Column>
-				<Column
-					span={{
-						default: 12,
-						tablet: 6,
-					}}
-				>
+				<Column span={{ tablet: 6 }}>
 					<Card
 						variant="outline"
 						title={`Inkomsten ${overview.year}`}
@@ -221,10 +211,7 @@ const YearFigures = ({
 						/>
 					</Card>
 				</Column>
-				<Column
-					span={{ default: 12 }}
-					className="is-first"
-				>
+				<Column className="is-first">
 					<Card variant="outline">
 						<FactList
 							variant="end-value"

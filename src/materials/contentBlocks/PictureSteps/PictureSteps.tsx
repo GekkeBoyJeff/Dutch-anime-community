@@ -75,15 +75,11 @@ const PictureSteps = ({
 					{items.map((step, index) => (
 						<Column
 							key={step.title}
-							span={{
-								default: 12,
-								desktop: 3,
-							}}
+							span={{ desktop: 3 }}
 						>
 							<Columns>
 								<Column
 									span={{
-										default: 12,
 										tablet: 6,
 										desktop: 12,
 									}}
@@ -92,7 +88,6 @@ const PictureSteps = ({
 								</Column>
 								<Column
 									span={{
-										default: 12,
 										tablet: 6,
 										desktop: 12,
 									}}

@@ -48,7 +48,6 @@ const EventGrid = ({
 						<Column
 							key={item.title}
 							span={{
-								default: 12,
 								tablet: 6,
 								desktop: 4,
 							}}

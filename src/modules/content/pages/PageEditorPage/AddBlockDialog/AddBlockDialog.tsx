@@ -200,10 +200,7 @@ const AddBlockDialog = ({
 		>
 			<Columns>
 				<Column
-					span={{
-						default: 12,
-						desktop: 7,
-					}}
+					span={{ desktop: 7 }}
 					className="add-block-dialog-body"
 				>
 					<TextInput
@@ -225,10 +222,7 @@ const AddBlockDialog = ({
 					{matching.length === 0 && <p className="body is-small add-block-dialog-none">Geen blok met dat woord.</p>}
 				</Column>
 				<Column
-					span={{
-						default: 12,
-						desktop: 5,
-					}}
+					span={{ desktop: 5 }}
 					className={classNames('add-block-dialog-aside', picked && 'is-picked')}
 				>
 					<AddBlockPreview blockName={picked} />

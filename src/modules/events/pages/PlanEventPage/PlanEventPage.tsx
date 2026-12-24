@@ -92,10 +92,7 @@ const CONTRIBUTIONS = [
 ];
 
 // "Wat en hoe" and "Bedrag" stand side by side from a tablet up: each has a sentence under it, too long for half a phone.
-const CONTRIBUTION_SPAN = {
-	default: 12,
-	tablet: 6,
-} as const;
+const CONTRIBUTION_SPAN = { tablet: 6 } as const;
 
 const REPEATS = [
 	{
@@ -698,10 +695,7 @@ const PlanEventPage = () => {
 
 						<Columns>
 							<Column
-								span={{
-									default: 12,
-									desktop: 7,
-								}}
+								span={{ desktop: 7 }}
 								className="plan-event-form"
 							>
 								<PlanEventForm
@@ -713,10 +707,7 @@ const PlanEventPage = () => {
 							</Column>
 
 							<Column
-								span={{
-									default: 12,
-									desktop: 5,
-								}}
+								span={{ desktop: 5 }}
 								className="plan-event-preview"
 							>
 								<EventPreview

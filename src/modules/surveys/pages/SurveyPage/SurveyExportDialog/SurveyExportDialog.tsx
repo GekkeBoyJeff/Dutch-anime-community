@@ -170,12 +170,7 @@ const SurveyExportDialog = ({
 				className={classNames('survey-export-dialog', isPdf && 'has-preview')}
 			>
 				<Columns>
-					<Column
-						span={{
-							default: 12,
-							tablet: isPdf ? 5 : 12,
-						}}
-					>
+					<Column span={{ tablet: isPdf ? 5 : 12 }}>
 						<Title
 							value="Bestand"
 							size="caption"
@@ -225,12 +220,7 @@ const SurveyExportDialog = ({
 						<p className="survey-export-dialog-summary">{describeExport(format, pages, sheetCount?.sheets, results.data?.numbers.responses)}</p>
 					</Column>
 					{isPdf && (
-						<Column
-							span={{
-								default: 12,
-								tablet: 7,
-							}}
-						>
+						<Column span={{ tablet: 7 }}>
 							<div
 								className="survey-export-dialog-preview"
 								data-colorset="secondary"

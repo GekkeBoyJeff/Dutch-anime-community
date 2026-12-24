@@ -222,10 +222,7 @@ const MessageInbox = ({
 			{!isEmpty && (
 				<Columns>
 					<Column
-						span={{
-							default: 12,
-							desktop: 4,
-						}}
+						span={{ desktop: 4 }}
 						className="message-inbox-list"
 					>
 						{archive && (
@@ -252,10 +249,7 @@ const MessageInbox = ({
 						)}
 					</Column>
 					<Column
-						span={{
-							default: 12,
-							desktop: 8,
-						}}
+						span={{ desktop: 8 }}
 						className="message-inbox-open"
 					>
 						{newMail && (

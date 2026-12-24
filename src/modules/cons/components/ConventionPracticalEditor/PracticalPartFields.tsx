@@ -112,7 +112,6 @@ const PracticalPartFields = ({
 			<Columns>
 				<Column
 					span={{
-						default: 12,
 						tablet: 4,
 						desktop: 3,
 					}}
@@ -204,7 +203,6 @@ const PracticalPartFields = ({
 				</Column>
 				<Column
 					span={{
-						default: 12,
 						tablet: 8,
 						desktop: 9,
 					}}

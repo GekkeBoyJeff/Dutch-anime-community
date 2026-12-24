@@ -20,28 +20,13 @@ type Story = StoryObj<typeof Columns>;
 export const Default: Story = {
 	render: (args) => (
 		<Columns {...args}>
-			<Column
-				span={{
-					default: 12,
-					tablet: 4,
-				}}
-			>
+			<Column span={{ tablet: 4 }}>
 				1 / 3
 			</Column>
-			<Column
-				span={{
-					default: 12,
-					tablet: 4,
-				}}
-			>
+			<Column span={{ tablet: 4 }}>
 				2 / 3
 			</Column>
-			<Column
-				span={{
-					default: 12,
-					tablet: 4,
-				}}
-			>
+			<Column span={{ tablet: 4 }}>
 				3 / 3
 			</Column>
 		</Columns>

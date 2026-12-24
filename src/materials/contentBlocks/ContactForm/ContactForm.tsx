@@ -282,12 +282,7 @@ const ContactForm = ({
 				/>
 
 				<Columns>
-					<Column
-						span={{
-							default: 12,
-							desktop: 7,
-						}}
-					>
+					<Column span={{ desktop: 7 }}>
 						{state === 'sent' && (
 							<div
 								className="contact-form-sent"
@@ -308,7 +303,6 @@ const ContactForm = ({
 										<Column
 											key={field.name}
 											span={{
-												default: 12,
 												tablet: field.isWide || field.kind === 'select' || field.kind === 'message' ? 12 : 6,
 											}}
 										>
@@ -368,10 +362,7 @@ const ContactForm = ({
 
 					{items.length > 0 && (
 						<Column
-							span={{
-								default: 12,
-								desktop: 4,
-							}}
+							span={{ desktop: 4 }}
 							offset={{
 								desktop: 8,
 							}}

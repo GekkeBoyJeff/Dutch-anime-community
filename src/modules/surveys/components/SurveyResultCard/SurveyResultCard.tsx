@@ -143,19 +143,13 @@ const SurveyOpenQuestionPart = ({
 	followUps,
 }: SurveyOpenQuestionPartProps) => (
 	<Columns>
-		<Column
-			span={{
-				default: 12,
-				desktop: followUps.length > 0 ? 9 : 12,
-			}}
-		>
+		<Column span={{ desktop: followUps.length > 0 ? 9 : 12 }}>
 			{firstAnswers.length > 0 && (
 				<Columns>
 					{firstAnswers.map((answer, place) => (
 						<Column
 							key={place}
 							span={{
-								default: 12,
 								tablet: 6,
 								desktop: 4,
 							}}
@@ -175,12 +169,7 @@ const SurveyOpenQuestionPart = ({
 			)}
 		</Column>
 		{followUps.length > 0 && (
-			<Column
-				span={{
-					default: 12,
-					desktop: 3,
-				}}
-			>
+			<Column span={{ desktop: 3 }}>
 				<Stack>
 					{followUps.map((followUp) => (
 						<Card
@@ -251,12 +240,7 @@ const SurveyResultCard = ({
 			)}
 			{!isOpenQuestion && (
 				<Columns>
-					<Column
-						span={{
-							default: 12,
-							desktop: skip ? 7 : 12,
-						}}
-					>
+					<Column span={{ desktop: skip ? 7 : 12 }}>
 						<SurveyQuestionChart
 							question={question}
 							counts={counts}
@@ -267,12 +251,7 @@ const SurveyResultCard = ({
 						/>
 					</Column>
 					{skip && (
-						<Column
-							span={{
-								default: 12,
-								desktop: 5,
-							}}
-						>
+						<Column span={{ desktop: 5 }}>
 							<p className="survey-result-card-skip">
 								<Icon name="branch" />
 								<span>

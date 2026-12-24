@@ -109,12 +109,7 @@ const GroupedCards = ({
 
 					return (
 						<Columns key={group.title}>
-							<Column
-								span={{
-									default: 12,
-									desktop: 4,
-								}}
-							>
+							<Column span={{ desktop: 4 }}>
 								<Title value={group.title} size={3} />
 								{group.intro && (
 									<p className="body grouped-cards-group-intro">{group.intro}</p>
@@ -124,12 +119,7 @@ const GroupedCards = ({
 								</p>
 							</Column>
 
-							<Column
-								span={{
-									default: 12,
-									desktop: 8,
-								}}
-							>
+							<Column span={{ desktop: 8 }}>
 								<Columns
 									scroll={{
 										default: 83,
@@ -138,10 +128,7 @@ const GroupedCards = ({
 									{cons.map((con) => (
 										<Column
 											key={con.name}
-											span={{
-												default: 12,
-												tablet: getConSpan(cons.length),
-											}}
+											span={{ tablet: getConSpan(cons.length) }}
 										>
 											{con.media?.src && (
 												<Media

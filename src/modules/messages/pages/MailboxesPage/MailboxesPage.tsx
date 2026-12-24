@@ -312,12 +312,7 @@ const MailboxesPage = () => {
 			>
 				{(loaded) => (
 					<Columns>
-						<Column
-							span={{
-								default: 12,
-								desktop: 8,
-							}}
-						>
+						<Column span={{ desktop: 8 }}>
 							<ul className="mailboxes-list">
 								{loaded.mailboxes.map((mailbox) => (
 									<MailboxRow
@@ -334,12 +329,7 @@ const MailboxesPage = () => {
 								))}
 							</ul>
 						</Column>
-						<Column
-							span={{
-								default: 12,
-								desktop: 4,
-							}}
-						>
+						<Column span={{ desktop: 4 }}>
 							<Stack>
 								<Card
 									variant="filled"

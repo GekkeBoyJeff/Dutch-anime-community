@@ -136,12 +136,7 @@ const DonationPicker = ({
 		>
 			<Container>
 				<Columns>
-					<Column
-						span={{
-							default: 12,
-							desktop: 6,
-						}}
-					>
+					<Column span={{ desktop: 6 }}>
 						{label && (
 							<p className="donation-picker-label">{label}</p>
 						)}
@@ -158,10 +153,7 @@ const DonationPicker = ({
 						)}
 					</Column>
 					<Column
-						span={{
-							default: 12,
-							desktop: 5,
-						}}
+						span={{ desktop: 5 }}
 						offset={{ desktop: 7 }}
 						className="donation-picker-choice"
 					>
@@ -178,12 +170,7 @@ const DonationPicker = ({
 							/>
 						)}
 					</Column>
-					<Column
-						span={{
-							default: 12,
-							desktop: 5,
-						}}
-					>
+					<Column span={{ desktop: 5 }}>
 						<div
 							className="donation-picker-card"
 							data-colorset="primary"
@@ -226,19 +213,13 @@ const DonationPicker = ({
 							)}
 						</div>
 					</Column>
-					<Column
-						span={{
-							default: 12,
-							desktop: 7,
-						}}
-					>
+					<Column span={{ desktop: 7 }}>
 						<Columns scroll={{ default: 80 }}>
 							{SUPPORTER_REWARDS.map(({ reward, tier }, index) => (
 								<Column
 									key={reward.picture}
 									// Two wide and two narrow tiles, each row the other way round.
 									span={{
-										default: 12,
 										tablet: 6,
 										desktop: index === 0 || index === 3 ? 7 : 5,
 									}}

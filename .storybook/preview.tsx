@@ -258,7 +258,6 @@ const withSetting: Decorator = (Story, context) => {
 			<Columns>
 				<Column
 					span={{
-						default: 12,
 						tablet: 6,
 						desktop: context.parameters.column,
 					}}

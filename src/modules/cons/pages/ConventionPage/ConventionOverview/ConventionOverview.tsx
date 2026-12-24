@@ -336,12 +336,7 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 
 	return (
 		<Columns className="convention-overview">
-			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
-			>
+			<Column span={{ desktop: 8 }}>
 				<Stack>
 					<Card
 						variant="inset"
@@ -392,10 +387,7 @@ const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
 				</Stack>
 			</Column>
 			<Column
-				span={{
-					default: 12,
-					desktop: 4,
-				}}
+				span={{ desktop: 4 }}
 				className="convention-overview-side"
 			>
 				<Stack>

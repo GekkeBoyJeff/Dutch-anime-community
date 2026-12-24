@@ -52,7 +52,6 @@ const PostGrid = ({
 						<Column
 							key={post.title}
 							span={{
-								default: 12,
 								tablet: 6,
 								desktop: 4,
 							}}

@@ -377,12 +377,7 @@ const RolePage = () => {
 						)}
 
 						<Columns>
-							<Column
-								span={{
-									default: 12,
-									desktop: 8,
-								}}
-							>
+							<Column span={{ desktop: 8 }}>
 								<Card
 									variant="outline"
 									title="Toegang per module"
@@ -419,12 +414,7 @@ const RolePage = () => {
 								</Card>
 							</Column>
 
-							<Column
-								span={{
-									default: 12,
-									desktop: 4,
-								}}
-							>
+							<Column span={{ desktop: 4 }}>
 								<Stack>
 									<RolePeopleCard role={details} />
 									<RoleChangeCard item={details.lastChange} />

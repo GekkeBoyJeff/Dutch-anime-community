@@ -584,10 +584,7 @@ const MailClosingPage = () => {
 					return (
 						<Columns>
 							<Column
-								span={{
-									default: 12,
-									desktop: 4,
-								}}
+								span={{ desktop: 4 }}
 								className="mail-closing-settings"
 							>
 								<MailClosingSettings
@@ -605,12 +602,7 @@ const MailClosingPage = () => {
 								/>
 							</Column>
 							{!isPhone && (
-								<Column
-									span={{
-										default: 12,
-										desktop: 8,
-									}}
-								>
+								<Column span={{ desktop: 8 }}>
 									<MailClosingPreview
 										closing={previewClosing}
 										members={previewMembers}

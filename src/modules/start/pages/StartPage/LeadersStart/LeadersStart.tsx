@@ -347,21 +347,11 @@ const OyabunStart = ({
 			</Column>
 		))}
 		{!isPhone && (
-			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
-			>
+			<Column span={{ desktop: 8 }}>
 				<ClaimsToPayCard items={data.claimsToPay ?? []} />
 			</Column>
 		)}
-		<Column
-			span={{
-				default: 12,
-				desktop: 4,
-			}}
-		>
+		<Column span={{ desktop: 4 }}>
 			<NewMessagesCard items={data.newForms ?? []} />
 		</Column>
 	</Columns>
@@ -398,33 +388,18 @@ const YakuzaStart = ({
 		return (
 			<Columns className="leaders-start">
 				{data.wish && (
-					<Column
-						span={{
-							default: 12,
-							desktop: 8,
-						}}
-					>
+					<Column span={{ desktop: 8 }}>
 						<MembersWishCard wish={data.wish} />
 					</Column>
 				)}
-				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
-				>
+				<Column span={{ desktop: 4 }}>
 					<QuickLinksCard
 						memberCount={data.memberCount ?? 0}
 						canPlanEvent={false}
 						onSearchMember={onSearchMember}
 					/>
 				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
-				>
+				<Column span={{ desktop: 4 }}>
 					<OwnThingsCard items={data.ownThings} />
 				</Column>
 			</Columns>
@@ -434,32 +409,17 @@ const YakuzaStart = ({
 	return (
 		<Columns className="leaders-start">
 			{upcoming && (
-				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
-				>
+				<Column span={{ desktop: 4 }}>
 					<NextShiftCard
 						upcoming={upcoming}
 						now={now}
 					/>
 				</Column>
 			)}
-			<Column
-				span={{
-					default: 12,
-					desktop: 4,
-				}}
-			>
+			<Column span={{ desktop: 4 }}>
 				<OwnThingsCard items={data.ownThings} />
 			</Column>
-			<Column
-				span={{
-					default: 12,
-					desktop: 4,
-				}}
-			>
+			<Column span={{ desktop: 4 }}>
 				<QuickLinksCard
 					memberCount={data.memberCount ?? 0}
 					canPlanEvent={canEditEvents}

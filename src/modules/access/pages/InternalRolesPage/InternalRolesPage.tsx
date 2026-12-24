@@ -328,12 +328,7 @@ const InternalRolesPage = () => {
 					return (
 						<>
 							<Columns>
-								<Column
-									span={{
-										default: 12,
-										desktop: openRole ? 7 : 8,
-									}}
-								>
+								<Column span={{ desktop: openRole ? 7 : 8 }}>
 									<div className="internal-roles-stack">
 										<RoleHoldersCard
 											items={loaded.holders}
@@ -348,10 +343,7 @@ const InternalRolesPage = () => {
 								</Column>
 
 								<Column
-									span={{
-										default: 12,
-										desktop: openRole ? 5 : 4,
-									}}
+									span={{ desktop: openRole ? 5 : 4 }}
 									className="internal-roles-panel"
 								>
 									{!openRole && <RoleOverviewCard onOpen={setOpenRole} />}
