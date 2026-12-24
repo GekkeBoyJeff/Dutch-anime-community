@@ -17,7 +17,10 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
+      # Two commits deep: the Build step compares the pull request with its base.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -29,13 +32,24 @@ jobs:
       - run: npm test
       # The site is built from the pages, events and posts in the hosted test project, the way `npm run build` does
       # with LOCAL_DEV=true. Without a database the build has nothing to render.
+      # STORED_BLOCKS=stop lets a stored block that does not fit its editor file stop the build (content-blocks.md). The
+      # test project holds the migrations of develop and gets a pull request's own only after the merge, so into develop
+      # it stops only without a migration, and into another base it only reports. The commit checked out is the pull
+      # request merged into its base, and its first parent (HEAD^1) is that base.
       - name: Build
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_PUBLISHABLE_KEY }}
           # The pages' addresses in the sitemap, the structured data and the link previews are full addresses.
           NEXT_PUBLIC_SITE_URL: https://test.dutchanimecommunity.nl
-        run: npm run build
+        run: |
+          migrations=$(git diff --name-only HEAD^1 HEAD -- supabase/migrations)
+          if [ "$GITHUB_BASE_REF" = main ]; then
+            export STORED_BLOCKS=stop
+          elif [ "$GITHUB_BASE_REF" = develop ] && [ -z "$migrations" ]; then
+            export STORED_BLOCKS=stop
+          fi
+          npm run build
 
   # Every story once in Chrome, which the runner already has: a story fails when it throws, when its loader asks for
   # something its rows do not have, or on a new accessibility problem. A job of its own, so it runs beside the others.
