@@ -8,8 +8,9 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Title from '@/materials/basics/Title/Title';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import AppCard from '@/modules/apps/components/AppCard/AppCard';
-import type { AppCardProps } from '@/modules/apps/components/AppCard/AppCard';
+
+import AppCard from './AppCard/AppCard';
+import type { AppCardProps } from './AppCard/AppCard';
 
 const APPS: AppCardProps[] = [
 	{

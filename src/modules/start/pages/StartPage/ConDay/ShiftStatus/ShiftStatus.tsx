@@ -8,7 +8,8 @@ import { useRequestWithdrawal } from '@/modules/events/data/roster';
 import { findLateArrival } from '@/modules/events/lib/calculateRoster';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import { findContactName } from '@/modules/events/lib/findContactName';
-import ShiftLateDialog from '@/modules/start/components/ShiftLateDialog/ShiftLateDialog';
+
+import ShiftLateDialog from './ShiftLateDialog/ShiftLateDialog';
 
 export type ShiftStatusProps = {
 	// The con, for what the viewer said about their shift and who hears it.

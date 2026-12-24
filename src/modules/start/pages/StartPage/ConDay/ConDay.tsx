@@ -19,12 +19,13 @@ import { findNextOwnShift, isRosterHidden } from '@/modules/events/lib/calculate
 import { findContactName } from '@/modules/events/lib/findContactName';
 import { findConTasks } from '@/modules/events/lib/findConTasks';
 import { isOwnDayDone } from '@/modules/events/lib/isOwnDayDone';
-import DoneShiftCard from '@/modules/start/components/DoneShiftCard/DoneShiftCard';
-import PackingNightCard from '@/modules/start/components/PackingNightCard/PackingNightCard';
-import ShiftAskCard from '@/modules/start/components/ShiftAskCard/ShiftAskCard';
-import ShiftCard from '@/modules/start/components/ShiftCard/ShiftCard';
-import ShiftStatus from '@/modules/start/components/ShiftStatus/ShiftStatus';
 import type { Tables } from '@/types/database.types';
+
+import DoneShiftCard from './DoneShiftCard/DoneShiftCard';
+import PackingNightCard from './PackingNightCard/PackingNightCard';
+import ShiftAskCard from './ShiftAskCard/ShiftAskCard';
+import ShiftCard from './ShiftCard/ShiftCard';
+import ShiftStatus from './ShiftStatus/ShiftStatus';
 
 // The whole minutes from one moment to the next, rounded up, and never below 0.
 const countMinutesBetween = (from: Date, to: Date): number => Math.max(Math.ceil((to.getTime() - from.getTime()) / MILLISECONDS_PER_MINUTE), 0);
