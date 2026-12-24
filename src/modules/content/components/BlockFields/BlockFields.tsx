@@ -10,7 +10,7 @@ import PageEditorPanelGroup from '@/modules/content/components/PageEditorPanelGr
 import { getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import type { FieldSection } from '@/modules/content/lib/blockEditor';
 import { formatBlockSummary } from '@/modules/content/lib/blockLines';
-import { copyWithFieldValue, filterVisibleSections, isShown } from '@/modules/content/lib/blockValues';
+import { copyWithValueAt, filterVisibleSections, isShown } from '@/modules/content/lib/blockValues';
 import { findRequiredPaths } from '@/modules/content/lib/pageProblems';
 import type { PageBlock } from '@/modules/content/lib/pageVersion';
 
@@ -83,7 +83,7 @@ const BlockFieldsSection = ({
 						isRequired={findRequiredPaths(section.fields, block.props).includes(blockField.path)}
 						focusRequest={focusRequest}
 						isLabelHidden={'label' in blockField && blockField.label === section.title}
-						onChange={(value) => onChange(copyWithFieldValue(block.props, blockField, value), blockField.path)}
+						onChange={(value) => onChange(copyWithValueAt(block.props, blockField.path, value), blockField.path)}
 					/>
 				</BlockFieldSlot>
 			))}

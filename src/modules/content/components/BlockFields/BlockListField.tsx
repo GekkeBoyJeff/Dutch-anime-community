@@ -17,7 +17,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import type { BlockField, BlockList } from '@/modules/content/lib/blockEditor';
 import { getItemLine, getItemSubline } from '@/modules/content/lib/blockLines';
-import { copyWithFieldValue, copyWithValueAt, getItemsAt, getTextValue, getValueAt, isShown } from '@/modules/content/lib/blockValues';
+import { copyWithValueAt, getItemsAt, getTextValue, getValueAt, isShown } from '@/modules/content/lib/blockValues';
 import { findRequiredPaths } from '@/modules/content/lib/pageProblems';
 
 import BlockFieldInput, { BlockFieldSlot } from './BlockFieldInput';
@@ -175,7 +175,7 @@ const ListItemBody = ({
 						isRequired={findRequiredPaths(list.fields, item).includes(itemField.path)}
 						focusRequest={focusRequest}
 						hasLegend
-						onChange={(value) => onChange(copyWithFieldValue(item, itemField, value))}
+						onChange={(value) => onChange(copyWithValueAt(item, itemField.path, value))}
 					/>
 				</BlockFieldSlot>
 			))}
