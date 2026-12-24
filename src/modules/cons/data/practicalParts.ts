@@ -184,12 +184,6 @@ export const editionPracticalQuery = (conventionId: number, eventId: number) => 
 	queryFn: () => loadEditionPractical(conventionId, eventId),
 });
 
-// The convention and what was typed in "Informatie aanpassen".
-type ConventionPracticalChange = {
-	conventionId: number;
-	draft: PracticalDraft;
-};
-
 // A part as set_convention_practical() takes it: trimmed, and without the lines that were added but left empty.
 const toPartJson = (part: PracticalDraftPart) => ({
 	id: part.id,
@@ -207,7 +201,7 @@ const toPartJson = (part: PracticalDraftPart) => ({
 // parts that were taken out, adds the new ones, and writes only the parts that changed, so the others keep who changed
 // them last.
 export const useSaveConventionPractical = () => useSave({
-	save: ({ conventionId, draft }: ConventionPracticalChange) => getSupabase()
+	save: ({ conventionId, draft }: { conventionId: number; draft: PracticalDraft }) => getSupabase()
 		.rpc('set_convention_practical', {
 			target_convention: conventionId,
 			convention_address: draft.address,
@@ -243,15 +237,9 @@ const toEditionPartJson = (part: PracticalDraftPart) => {
 	};
 };
 
-// The edition and what was typed in "Informatie aanpassen voor deze editie".
-type EditionPracticalChange = {
-	eventId: number;
-	parts: PracticalDraftPart[];
-};
-
 // "Opslaan" on an edition's Informatie: what differs from the convention, all at once, through set_edition_practical().
 export const useSaveEditionPractical = () => useSave({
-	save: ({ eventId, parts }: EditionPracticalChange) => getSupabase()
+	save: ({ eventId, parts }: { eventId: number; parts: PracticalDraftPart[] }) => getSupabase()
 		.rpc('set_edition_practical', {
 			target_event: eventId,
 			parts: parts.map(toEditionPartJson).filter((part) => part !== undefined),

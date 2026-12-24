@@ -6,6 +6,7 @@ import { formatFileSize } from '@/lib/formatFileSize';
 import { getFirstName } from '@/lib/getFirstName';
 import { matchesSearch } from '@/lib/matchesSearch';
 import Stack from '@/materials/basics/Stack/Stack';
+import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -33,8 +34,6 @@ import {
 	useUploadConventionDocuments,
 } from '@/modules/cons/data/documents';
 
-import { STAFF_TAG } from './staffTag';
-
 export type ConventionDocumentsProps = {
 	// The convention with its editions and their documents, as its page loaded it.
 	convention: LoadedConvention;
@@ -42,6 +41,13 @@ export type ConventionDocumentsProps = {
 
 // The value of "Alle edities" in the choice of edition.
 const ALL_EDITIONS = 'all';
+
+// The tag beside a document that the staff of its edition reads.
+const STAFF_TAG: TagProps = {
+	value: 'Staff ziet dit',
+	tone: 'good-text',
+	icon: 'eye',
+};
 
 // The row of a document, here and under "Bestanden" on the "Overzicht": its name opens the file, the line under it
 // says how large it is and who uploaded it when ("2,4 MB · Name · 4 dec"), a tag says when its staff reads it, and the
