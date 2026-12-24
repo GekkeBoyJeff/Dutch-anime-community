@@ -23,13 +23,14 @@ import type { MailConversation, MailFrame } from '@/modules/messages/data/mail';
 import { useDeleteConversation, useMailFrame, useMarkMailRead } from '@/modules/messages/data/mail';
 import type { MessageChange } from '@/modules/messages/data/messages';
 import { useChangeMessage } from '@/modules/messages/data/messages';
-import type { MailScope, MailSearchHandlers } from '@/modules/messages/lib/buildMailSearchResults';
-import { buildMailSearchResults, MAIL_SEARCH_REACH, matchesMailConversation } from '@/modules/messages/lib/buildMailSearchResults';
 import { formatMailboxName } from '@/modules/messages/lib/formatMailboxName';
 import { isMailboxPaused } from '@/modules/messages/lib/isMailboxPaused';
 import { buildTopicChoices } from '@/modules/messages/lib/messageTopics';
 import { NO_SUBJECT } from '@/modules/messages/lib/noSubject';
 import { removeGreeting } from '@/modules/messages/lib/removeGreeting';
+
+import { buildMailSearchResults, MAIL_SEARCH_REACH, matchesMailConversation } from './buildMailSearchResults';
+import type { MailScope, MailSearchHandlers } from './buildMailSearchResults';
 
 // The choices of the Filter: the mailboxes, for whoever may use more than one; the topics; and only the unread ones or
 // the ones with a file.
