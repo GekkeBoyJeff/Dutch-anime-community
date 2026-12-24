@@ -13,9 +13,6 @@ export type FormValues = Record<string, unknown>;
 export type FormProps = {
 	// Called with the values once every Field is valid. The page does not reload.
 	onSubmit: (values: FormValues) => void;
-	// When the Fields check their values: on submit (then again on every change), when a field loses
-	// focus, or on every change. Defaults to 'onSubmit'.
-	validationMode?: 'onSubmit' | 'onBlur' | 'onChange';
 	// Extra classes on the <form>.
 	className?: string;
 	// The Fields and the submit button.
@@ -31,7 +28,6 @@ export type FormProps = {
  */
 const Form = ({
 	onSubmit,
-	validationMode = 'onSubmit',
 	className,
 	children,
 	ref,
@@ -40,7 +36,6 @@ const Form = ({
 		<BaseForm
 			ref={ref}
 			className={classNames('form', className)}
-			validationMode={validationMode}
 			onFormSubmit={onSubmit}
 		>
 			{children}

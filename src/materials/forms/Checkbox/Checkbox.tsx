@@ -25,7 +25,7 @@ export type CheckboxSize = 'default' | 'small';
 
 // On which side of its label the box of a card stands: before it, or at the end of the card, where the label and a face
 // come first, such as who to plan in a block.
-export type CheckboxBoxPosition = 'start' | 'end';
+export type CheckboxControlPosition = 'start' | 'end';
 
 export type CheckboxProps = {
 	// The key the checkbox is submitted under in a form; a CheckboxGroup passes it.
@@ -47,8 +47,8 @@ export type CheckboxProps = {
 	variant?: CheckboxVariant;
 	// How large a checkbox with a label is (see CheckboxSize). Defaults to default.
 	size?: CheckboxSize;
-	// On which side of its label the box of a card stands (see CheckboxBoxPosition). Defaults to start.
-	boxPosition?: CheckboxBoxPosition;
+	// On which side of its label the box of a card stands (see CheckboxControlPosition). Defaults to start.
+	controlPosition?: CheckboxControlPosition;
 	// The text beside the box; leave it out for just the box.
 	label?: string;
 	// A member's face before the label, such as one of the people to choose.
@@ -59,8 +59,6 @@ export type CheckboxProps = {
 	detail?: string;
 	// Accessible name, needed when there is no visible label.
 	ariaLabel?: string;
-	// Extra classes on the root element: the label, or the box when there is no label.
-	className?: string;
 };
 
 /**
@@ -81,13 +79,12 @@ const Checkbox = ({
 	disabled,
 	variant = 'default',
 	size = 'default',
-	boxPosition = 'start',
+	controlPosition = 'start',
 	label,
 	avatar,
 	description,
 	detail,
 	ariaLabel,
-	className,
 }: CheckboxProps) => {
 	// playHaptic() gives a short vibration on a phone, the same feedback every control gives when it is used.
 	const { playHaptic } = useHaptics();
@@ -106,7 +103,7 @@ const Checkbox = ({
 			value={value}
 			readOnly={isLocked}
 			disabled={disabled}
-			className={classNames('checkbox', isLocked && 'is-locked', !label && className)}
+			className={classNames('checkbox', isLocked && 'is-locked')}
 			aria-label={ariaLabel}
 			onCheckedChange={handleCheckedChange}
 		>
@@ -142,10 +139,9 @@ const Checkbox = ({
 				'checkbox-field',
 				`is-${variant}`,
 				size !== 'default' && `is-${size}`,
-				boxPosition === 'end' && 'is-box-last',
+				controlPosition === 'end' && 'is-control-end',
 				isLocked && 'is-locked',
 				detail && 'has-detail',
-				className,
 			)}
 		>
 			{box}

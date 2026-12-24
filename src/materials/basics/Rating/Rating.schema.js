@@ -16,9 +16,5 @@ export const ratingSchema = {
 			description: 'The score in words for screen readers, e.g. \'4 out of 5 stars\'. Defaults to \'{value}/{max}\'.',
 			type: 'string',
 		},
-		className: {
-			description: 'Extra class names on the root element, for the consumer\'s own styling.',
-			type: 'string',
-		},
 	},
 };

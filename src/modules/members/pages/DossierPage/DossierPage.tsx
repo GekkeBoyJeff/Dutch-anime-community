@@ -5,7 +5,6 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { buildDossierUrl, MEMBERS_URL } from '@/lib/urls/buildMemberUrls';
 import type { MemberTab } from '@/lib/urls/buildMemberUrls';
@@ -130,7 +129,7 @@ const DossierPage = () => {
 	const searchParams = useSearchParams();
 	const memberId = Number(searchParams.get('id'));
 	const part: MemberTab = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
-	const { modules, own } = useDashboard();
+	const { access, own } = useDashboard();
 	const dossier = useQuery(dossierQuery(memberId));
 	const giveWarn = useGiveWarn();
 	const banMember = useBanMember();
@@ -141,7 +140,7 @@ const DossierPage = () => {
 	const [banRequest, setBanRequest] = useState<BanRequest>();
 	const [isLinkOpen, setIsLinkOpen] = useState(false);
 	const [warnToRevoke, setWarnToRevoke] = useState<DossierWarn>();
-	const canEdit = hasEditAccess(modules, 'members');
+	const canEdit = access.members === 'edit';
 	const loadedDossier = dossier.data ?? undefined;
 	// Nobody warns, bans or revokes a warn of themselves (the database refuses it), so their own dossier offers none of
 	// those buttons.

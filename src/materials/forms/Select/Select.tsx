@@ -53,8 +53,6 @@ export type SelectProps = {
 	required?: boolean;
 	// Accessible name, needed when there is no visible label.
 	ariaLabel?: string;
-	// Extra classes on the trigger.
-	className?: string;
 };
 
 // Whether an entry of `items` is a group with a heading rather than a single option. The `item is …` return type
@@ -83,7 +81,6 @@ const Select = ({
 	disabled,
 	required,
 	ariaLabel,
-	className,
 }: SelectProps) => {
 	const renderOption = (option: SelectOption) => (
 		<BaseSelect.Item
@@ -153,7 +150,7 @@ const Select = ({
 			required={required}
 		>
 			<BaseSelect.Trigger
-				className={classNames('select', size !== 'default' && `is-${size}`, variant !== 'field' && `is-${variant}`, className)}
+				className={classNames('select', size !== 'default' && `is-${size}`, variant !== 'field' && `is-${variant}`)}
 				aria-label={ariaLabel}
 			>
 				<BaseSelect.Value

@@ -1,4 +1,3 @@
-import { classNames } from '@/lib/classNames';
 import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
 import Button from '@/materials/basics/Button/Button';
@@ -56,8 +55,6 @@ export type FooterProps = {
 	navColumns?: FooterColumn[];
 	// Small links in the bottom line beside the copyright, e.g. "Cookies".
 	legalLinks?: FooterLink[];
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
 /**
@@ -73,14 +70,13 @@ const Footer = ({
 	socials = [],
 	navColumns = [],
 	legalLinks = [],
-	className,
 }: FooterProps) => {
 	// The site is a static export, so this is the year in which the page was built; a build in a new year updates it.
 	const year = new Date().getFullYear();
 
 	return (
 		<footer
-			className={classNames('footer', className)}
+			className="footer"
 			data-colorset="white"
 		>
 			<div className="footer-top">

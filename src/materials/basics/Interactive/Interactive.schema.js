@@ -40,10 +40,10 @@ export const interactiveSchema = {
 		},
 		icon: {
 			...iconSchema.properties.name,
-			description: 'Shows only this icon; `value` then becomes the name a screen reader reads out.',
+			description: 'An icon. Interactive itself then shows only the icon, and `value` becomes the name a screen reader reads out; Button, Link and Pill show it beside their text.',
 		},
 		value: {
-			description: 'The visible text, or with an icon the hidden accessible name.',
+			description: 'The visible text; with an icon on Interactive itself, only a screen reader reads it.',
 			type: 'string',
 		},
 		ariaLabel: {

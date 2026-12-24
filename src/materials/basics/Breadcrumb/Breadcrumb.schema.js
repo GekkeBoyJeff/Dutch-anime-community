@@ -4,7 +4,7 @@ export const breadcrumbSchema = {
 	title: 'Breadcrumb',
 	type: 'object',
 	additionalProperties: false,
-	required: ['items'],
+	required: ['items', 'icon'],
 	properties: {
 		items: {
 			description: 'The steps, from the top down: "Evenementen", "Dutch Comic Con winter".',
@@ -27,11 +27,7 @@ export const breadcrumbSchema = {
 		},
 		icon: {
 			...iconSchema.properties.name,
-			description: 'The icon between two steps, such as chevron-right. Defaults to none: the character ›.',
-		},
-		className: {
-			description: 'Extra class names on the root element, for the consumer\'s own styling.',
-			type: 'string',
+			description: 'The icon between two steps, such as chevron-right.',
 		},
 	},
 };

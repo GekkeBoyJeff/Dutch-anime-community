@@ -7,29 +7,40 @@
 // without a link (a filter it writes in the address) keeps it too, and the browser's back and forward bring back where
 // the page stood when it was left. The
 // dashboard's layout makes the function (useCreatePageTransition) and hands it to the links through
-// PageTransitionContext; Interactive calls it when Next.js is about to navigate and the leave guard (useLeaveGuard)
+// usePageMove; Interactive calls it when Next.js is about to navigate and the leave guard (useLeaveGuard)
 // lets the move go.
 // Why: only the page moves, and how it moves says where you went: to another module, to a page beside this one, or
 // into a detail and back, where the row you tapped and the detail you see are one thing. The menu and the bars are
 // never part of the picture, so they can be tapped throughout, and the new page is the real page, not a picture of
 // it. Outside the dashboard there is no function, so the site's links navigate as they always did.
-// Use: const startPageTransition = usePageTransition(); if (startPageTransition?.(url, link, isScrollKept)) { event.preventDefault(); }
+// Use: const { startPageTransition, finishPageUpdate } = useCreatePageTransition(map);
 
 import { useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { getPageTransition } from '@/lib/getPageTransition';
 import type { PageTransition } from '@/lib/getPageTransition';
 
+// The classes of other components that the transition looks for, each with the component that draws it: a class
+// renamed there is renamed here too.
+// MenuPanel: the menu of the tab bar.
+const MENU_PANEL = '.menu-panel';
+// DashboardPage: the page, its part on the page colour, what its white panel holds, and its loading shape.
+const DASHBOARD_PAGE = '.dashboard-page';
+const DASHBOARD_PAGE_HEAD = '.dashboard-page-head';
+const DASHBOARD_PAGE_BODY = '.dashboard-page-body';
+const DASHBOARD_PAGE_LOADING = '.dashboard-page-loading';
+// DashboardPanel: the page's white panel.
+const DASHBOARD_PANEL = '.dashboard-panel';
+// DashboardHeader: the header of a page, a detail's too.
+const DASHBOARD_HEADER = '.dashboard-header';
+// DashboardShell: the frame's main, the one element that scrolls.
+const DASHBOARD_SHELL_MAIN = '.dashboard-shell-main';
+
 // Starts the move to `url` after a click on `link`, and says whether it took the move over: then the transition
 // navigates, not the link.
 export type StartPageTransition = (url: string, link: HTMLElement, isScrollKept: boolean) => boolean;
-
-// The function the links call. Without the dashboard's layout around them it starts nothing, so the link navigates.
-export const PageTransitionContext = createContext<StartPageTransition>(() => false);
-
-export const usePageTransition = () => useContext(PageTransitionContext);
 
 // The longest the screen may stand still for the next page. From the picture of the old page until React has drawn the
 // new one, with its data when the cache holds it, the browser shows nothing new. After this time the transition is
@@ -41,7 +52,7 @@ const UPDATE_TIMEOUT_MS = 150;
 // A link in a dialog or a menu navigates without the transition: the browser draws the picture of the old page above
 // everything, so the dialog or menu that closes would vanish under it. The menu of the tab bar (MenuPanel) is a menu
 // too.
-const OVERLAY_SELECTOR = '[role="dialog"], [role="menu"], .menu-panel';
+const OVERLAY_SELECTOR = `[role="dialog"], [role="menu"], ${MENU_PANEL}`;
 
 // A face (Avatar, which draws its photo through Media) or a photo (Media).
 const PICTURE_SELECTOR = '.avatar, .media:not(.avatar .media)';
@@ -66,7 +77,7 @@ type PageTransitionPhase = 'old' | 'new';
 // menu.
 const isTransitionShown = (kind: PageTransition, link: HTMLElement): boolean => {
 	const isMotionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const isMenuOpen = document.querySelector('.menu-panel') !== null;
+	const isMenuOpen = document.querySelector(MENU_PANEL) !== null;
 
 	return kind !== 'none' && !isMotionReduced && 'startViewTransition' in document && !link.closest(OVERLAY_SELECTOR) && !isMenuOpen;
 };
@@ -91,9 +102,9 @@ const getClipInMain = (element: Element, main: Element): string => {
 const markOldPage = (kind: PageTransition) => {
 	const root = document.documentElement;
 	const isBeside = kind === 'forward' || kind === 'back';
-	const page = document.querySelector(isBeside ? '.dashboard-page-body' : '.dashboard-page > .dashboard-panel');
-	const head = document.querySelector('.dashboard-page-head');
-	const main = page?.closest('.dashboard-shell-main');
+	const page = document.querySelector(isBeside ? DASHBOARD_PAGE_BODY : `${DASHBOARD_PAGE} > ${DASHBOARD_PANEL}`);
+	const head = document.querySelector(DASHBOARD_PAGE_HEAD);
+	const main = page?.closest(DASHBOARD_SHELL_MAIN);
 
 	if (page && main) {
 		root.style.setProperty('--dashboard-page-clip', getClipInMain(page, main));
@@ -127,7 +138,7 @@ const getLinkBox = (link: HTMLElement): HTMLElement => {
 // Whether a box shows whole, inside the window and inside the frame's main, which scrolls. Its picture is never cut off
 // by the main, so a box scrolled partly out of it would show over the bar at the top.
 const isShownWhole = (box: HTMLElement): boolean => {
-	const main = box.closest('.dashboard-shell-main');
+	const main = box.closest(DASHBOARD_SHELL_MAIN);
 
 	if (!main) {
 		return false;
@@ -154,7 +165,7 @@ const getSubject = (box: HTMLElement): PageTransitionSubject => {
 
 // The detail's header on the page on screen, when it shows whole.
 const findHeaderSubject = (): PageTransitionSubject | undefined => {
-	const header = document.querySelector<HTMLElement>('.dashboard-page-head > .dashboard-header');
+	const header = document.querySelector<HTMLElement>(`${DASHBOARD_PAGE_HEAD} > ${DASHBOARD_HEADER}`);
 
 	return header && isShownWhole(header) ? getSubject(header) : undefined;
 };
@@ -172,7 +183,7 @@ const getDetailAddress = (url: URL): string => {
 // The row or card on the page on screen that links to the detail at `detailUrl` and shows whole.
 const findRowSubject = (detailUrl: URL): PageTransitionSubject | undefined => {
 	const address = getDetailAddress(detailUrl);
-	const links = [...document.querySelectorAll<HTMLAnchorElement>('.dashboard-page a[href]')].filter((link) => getDetailAddress(new URL(link.href)) === address);
+	const links = [...document.querySelectorAll<HTMLAnchorElement>(`${DASHBOARD_PAGE} a[href]`)].filter((link) => getDetailAddress(new URL(link.href)) === address);
 	const box = links.map(getLinkBox).find((candidate) => isShownWhole(candidate) && isRowSized(candidate));
 
 	return box && getSubject(box);
@@ -185,7 +196,7 @@ const findOldSubject = (kind: PageTransition, link: HTMLElement): PageTransition
 		return findHeaderSubject();
 	}
 
-	if (kind !== 'deeper' || !link.closest('.dashboard-page')) {
+	if (kind !== 'deeper' || !link.closest(DASHBOARD_PAGE)) {
 		return undefined;
 	}
 
@@ -198,7 +209,7 @@ const findOldSubject = (kind: PageTransition, link: HTMLElement): PageTransition
 // links back into it. None while the page's data loads, when the header is not the detail's yet and a list has no
 // rows: the row then fades with the page.
 const findNewSubject = (kind: PageTransition, detailUrl: URL): PageTransitionSubject | undefined => {
-	if (document.querySelector('.dashboard-page .dashboard-page-loading')) {
+	if (document.querySelector(`${DASHBOARD_PAGE} ${DASHBOARD_PAGE_LOADING}`)) {
 		return undefined;
 	}
 
@@ -286,7 +297,7 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 			isHistoryMove.current = true;
 		};
 		const handleScroll = (event: Event) => {
-			if (event.target instanceof Element && event.target.matches('.dashboard-shell-main')) {
+			if (event.target instanceof Element && event.target.matches(DASHBOARD_SHELL_MAIN)) {
 				scrollPositions.current.set(`${window.location.pathname}${window.location.search}`, event.target.scrollTop);
 			}
 		};
@@ -384,7 +395,7 @@ export const useCreatePageTransition = (map?: ViewerMap) => {
 	// started (the browser's back button, the search, a page that sends you on after a save), the new page enters as it
 	// always does, so the kind of an earlier move goes.
 	const finishPageUpdate = useCallback(() => {
-		const main = document.querySelector('.dashboard-shell-main');
+		const main = document.querySelector(DASHBOARD_SHELL_MAIN);
 		const { pathname, search } = window.location;
 		const isQueryOnly = pathname === lastPathname.current;
 		// A link says itself whether it keeps the place; a move without one keeps it when it changes only the query.
