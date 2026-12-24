@@ -4,10 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import { getDutchDay } from '@/lib/formatDates';
-import PictionaryPublicScreen from '@/modules/pictionary/components/PictionaryPublicScreen/PictionaryPublicScreen';
 import { todayRoundsQuery } from '@/modules/pictionary/data/todayRounds';
-import { useReceivePublicScreen } from '@/modules/pictionary/hooks/useReceivePublicScreen';
 import { useRoundNow } from '@/modules/pictionary/hooks/useRoundNow';
+
+import PictionaryPublicScreen from './PictionaryPublicScreen/PictionaryPublicScreen';
+import { useReceivePublicScreen } from './useReceivePublicScreen';
 
 /**
  * PictionaryScreenPage is "Publieksscherm", at /dashboard/apps/pictionary/scherm/: the second window of Anime

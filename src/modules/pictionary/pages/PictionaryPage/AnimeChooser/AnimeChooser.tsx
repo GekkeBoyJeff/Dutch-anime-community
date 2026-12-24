@@ -15,10 +15,6 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import AnimeFilterSheet from '@/modules/pictionary/components/AnimeFilterSheet/AnimeFilterSheet';
-import AnimeResults from '@/modules/pictionary/components/AnimeResults/AnimeResults';
-import type { FoundAnime } from '@/modules/pictionary/components/AnimeResults/AnimeResults';
-import AnimeStack from '@/modules/pictionary/components/AnimeStack/AnimeStack';
 import TodayDrawings from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
 import type { TodayDrawing } from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
@@ -38,6 +34,11 @@ import {
 import { canDrawAnime, findAnimeHints } from '@/modules/pictionary/lib/findAnimeHints';
 import { getCatalogFailedState } from '@/modules/pictionary/lib/readAnimeCatalog';
 import { EMPTY_SEARCH_RESULT, searchAnime } from '@/modules/pictionary/lib/searchAnime';
+
+import AnimeFilterSheet from './AnimeFilterSheet/AnimeFilterSheet';
+import type { FoundAnime } from './AnimeResults/AnimeResults';
+import AnimeResults from './AnimeResults/AnimeResults';
+import AnimeStack from './AnimeStack/AnimeStack';
 
 export type AnimeChooserProps = {
 	// The anime to choose from and their hand-written hints, or null while they load.

@@ -10,7 +10,6 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import Field from '@/materials/forms/Field/Field';
-import AnimePicker from '@/modules/pictionary/components/AnimePicker/AnimePicker';
 import DrawingView from '@/modules/pictionary/components/DrawingView/DrawingView';
 import RoundStamp from '@/modules/pictionary/components/RoundStamp/RoundStamp';
 import type { AnimeCatalog, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
@@ -19,6 +18,7 @@ import type { RoundAnswer } from '@/modules/pictionary/lib/formatRoundOutcome';
 import { HINT_KINDS } from '@/modules/pictionary/lib/hintShape';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import { formatRoundTime } from '@/modules/pictionary/lib/savedRound';
+import AnimePicker from '@/modules/pictionary/pages/PictionaryPage/AnimePicker/AnimePicker';
 
 // How many of today's rounds on this device were guessed and how many were played, this one included.
 export type TodayRoundCount = {
