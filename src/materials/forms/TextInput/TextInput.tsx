@@ -16,10 +16,10 @@ export type TextInputSize = 'default' | 'small' | 'compact';
 // How a field looks: 'field' (a box with a line) or 'plain' (text typed in place, a line only on hover and focus).
 export type TextInputVariant = 'field' | 'plain';
 
-// Every attribute a native <input> takes (type, name, placeholder, value, onChange, disabled, readOnly, ref, …)
-// plus the props below. The native `size` (a width in characters) and `prefix` attributes are left out because
-// this component uses those names for its own props.
-export type TextInputProps = Omit<ComponentProps<'input'>, 'size' | 'prefix'> & {
+// Every attribute a native <input> takes (type, name, placeholder, value, disabled, readOnly, ref, …) plus the props
+// below. The native `size` (a width in characters) and `prefix` attributes are left out because this component uses
+// those names for its own props, and `onChange` because the text comes through onValueChange.
+export type TextInputProps = Omit<ComponentProps<'input'>, 'size' | 'prefix' | 'onChange'> & {
 	// How tall the field is (see TextInputSize). Defaults to default.
 	size?: TextInputSize;
 	// How the field looks (see TextInputVariant). Defaults to field.
@@ -28,6 +28,8 @@ export type TextInputProps = Omit<ComponentProps<'input'>, 'size' | 'prefix'> & 
 	icon?: IconName;
 	// A short text in front of the value, such as "€" for an amount.
 	prefix?: string;
+	// Called on every change with the new text ('' when cleared).
+	onValueChange?: (value: string) => void;
 };
 
 // The kinds of field whose value the browser also lets you pick, from a calendar or a clock.
@@ -54,6 +56,7 @@ const TextInput = ({
 	type = 'text',
 	className,
 	onClick,
+	onValueChange,
 	...rest
 }: TextInputProps) => {
 	// A click on a date or time field opens its picker, so nobody has to type a date or a time; a field reached with the
@@ -85,6 +88,7 @@ const TextInput = ({
 				type={type}
 				className="text-input-control"
 				onClick={handleClick}
+				onValueChange={onValueChange}
 				{...rest}
 			/>
 		</span>

@@ -43,6 +43,8 @@ CREATE POLICY "Who opens Berichten writes their own closing" ON public.mail_clos
     (((member_id = ( SELECT private.current_member_id() AS current_member_id)) AND (( SELECT private.access_level('messages'::public.dashboard_module) AS access_level) =
     'edit'::public.access)));
 
+COMMENT ON TABLE public.mail_closings IS 'DAC''s closing for every answer, and a member''s own. Whoever may open Berichten reads DAC''s and writes their own, a member reads only their own, and only a web developer changes DAC''s; member_id is in no update grant, so a closing never changes hands.';
+
 ALTER TABLE public.mail_closings
   ENABLE ROW LEVEL SECURITY;
 

@@ -25,4 +25,6 @@ CREATE FUNCTION public.search_thanks_members (
 	limit 8;
 $function$;
 
+COMMENT ON FUNCTION public.search_thanks_members(text) IS 'Finds members in the server by name or username, for the names under a thank-you post, for Inhoud with edit access only. Security definer because access to Inhoud gives no read on the members table. It gives only what the choice needs: the member id, the name and the username, of at most eight members.';
+
 GRANT ALL ON FUNCTION public.search_thanks_members(text) TO authenticated;

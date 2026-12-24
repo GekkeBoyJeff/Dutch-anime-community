@@ -120,12 +120,7 @@ const SignupList = ({
 
 	return (
 		<Columns>
-			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
-			>
+			<Column span={{ desktop: 8 }}>
 				<Card
 					variant="outline"
 					title={`Aangemeld · ${countLabel}`}
@@ -177,12 +172,7 @@ const SignupList = ({
 				</Card>
 			</Column>
 
-			<Column
-				span={{
-					default: 12,
-					desktop: 4,
-				}}
-			>
+			<Column span={{ desktop: 4 }}>
 				<WaitingListCard
 					offered={offered}
 					waiting={waiting}

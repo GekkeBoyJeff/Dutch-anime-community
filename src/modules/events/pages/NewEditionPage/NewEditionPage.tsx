@@ -659,10 +659,7 @@ const NewEditionPage = () => {
 				{() => (
 					<Columns className="new-edition-layout">
 						<Column
-							span={{
-								default: 12,
-								desktop: 3,
-							}}
+							span={{ desktop: 3 }}
 							className="new-edition-side"
 						>
 							<StepList
@@ -674,10 +671,7 @@ const NewEditionPage = () => {
 							/>
 						</Column>
 						<Column
-							span={{
-								default: 12,
-								desktop: 9,
-							}}
+							span={{ desktop: 9 }}
 							className="new-edition-step-content"
 						>
 							<StepHead

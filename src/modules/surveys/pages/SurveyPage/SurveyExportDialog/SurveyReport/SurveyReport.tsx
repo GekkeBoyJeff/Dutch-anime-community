@@ -613,12 +613,7 @@ const SurveyReport = ({
 			{variant === 'preview' && (
 				<Columns>
 					{hasCover && (
-						<Column
-							span={{
-								default: 12,
-								desktop: 8,
-							}}
-						>
+						<Column span={{ desktop: 8 }}>
 							<SurveyReportThumbnail
 								caption="1 · Voorkant"
 								isCover

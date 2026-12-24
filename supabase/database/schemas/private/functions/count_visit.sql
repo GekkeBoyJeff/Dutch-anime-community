@@ -60,3 +60,5 @@ begin
 	return answer;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.count_visit(bigint,public.members,boolean) IS 'The one function that adds scans: it counts a visitor once per event, and says when they were counted. Only a scanned card shows the visitor''s favourite anime and whether they are banned: its code is secret, so the visitor is there; a banned member''s scan still counts.';

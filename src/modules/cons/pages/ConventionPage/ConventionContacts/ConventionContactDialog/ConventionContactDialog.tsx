@@ -67,9 +67,9 @@ const ConventionContactDialog = ({
 				<TextInput
 					value={draft.name}
 					maxLength={100}
-					onChange={(change) => setDraft({
+					onValueChange={(value) => setDraft({
 						...draft,
-						name: change.target.value,
+						name: value,
 					})}
 				/>
 			</Field>
@@ -89,9 +89,9 @@ const ConventionContactDialog = ({
 					value={draft.organisation}
 					placeholder="Mag leeg"
 					maxLength={100}
-					onChange={(change) => setDraft({
+					onValueChange={(value) => setDraft({
 						...draft,
-						organisation: change.target.value,
+						organisation: value,
 					})}
 				/>
 			</Field>
@@ -101,9 +101,9 @@ const ConventionContactDialog = ({
 					value={draft.email}
 					placeholder="Mag leeg"
 					maxLength={200}
-					onChange={(change) => setDraft({
+					onValueChange={(value) => setDraft({
 						...draft,
-						email: change.target.value,
+						email: value,
 					})}
 				/>
 			</Field>
@@ -113,9 +113,9 @@ const ConventionContactDialog = ({
 					value={draft.phone}
 					placeholder="Mag leeg"
 					maxLength={40}
-					onChange={(change) => setDraft({
+					onValueChange={(value) => setDraft({
 						...draft,
-						phone: change.target.value,
+						phone: value,
 					})}
 				/>
 			</Field>
@@ -125,9 +125,9 @@ const ConventionContactDialog = ({
 					value={draft.note}
 					placeholder="Mag leeg"
 					maxLength={500}
-					onChange={(change) => setDraft({
+					onValueChange={(value) => setDraft({
 						...draft,
-						note: change.target.value,
+						note: value,
 					})}
 				/>
 			</Field>

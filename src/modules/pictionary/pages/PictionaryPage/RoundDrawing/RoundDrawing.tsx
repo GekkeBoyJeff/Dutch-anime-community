@@ -596,10 +596,7 @@ const RoundDrawing = ({
 		<>
 			<Columns className="round-drawing">
 				<Column
-					span={{
-						default: 12,
-						desktop: 8,
-					}}
+					span={{ desktop: 8 }}
 					className="round-drawing-sheet"
 				>
 					{!isStarted && (
@@ -625,12 +622,7 @@ const RoundDrawing = ({
 						/>
 					)}
 				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
-				>
+				<Column span={{ desktop: 4 }}>
 					<RoundPanel
 						anime={anime}
 						catalog={catalog}

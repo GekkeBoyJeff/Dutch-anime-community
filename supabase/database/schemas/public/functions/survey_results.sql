@@ -88,4 +88,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.survey_results(bigint,jsonb) IS 'The numbers of a sent survey, for anyone with access to Inhoud. Only edit access also gets, per response that carries a name, its id and that name, because the redactie may not read the members table itself; those people chose to answer with a name, so linking the name to the answers is what they asked for. Read access gets the numbers without names.';
+
 GRANT ALL ON FUNCTION public.survey_results(bigint, jsonb) TO authenticated;

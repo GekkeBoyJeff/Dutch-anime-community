@@ -20,6 +20,8 @@ CREATE POLICY "Cons writes down what was agreed" ON public.convention_agreements
   TO authenticated
   WITH CHECK ((( SELECT private.access_level('cons'::public.dashboard_module) AS access_level) = 'edit'::public.access));
 
+COMMENT ON TABLE public.convention_agreements IS 'What was agreed with a convention, for Cons alone. A line is written once, under the name of whoever writes it: written_by comes from its default and is not in the insert grant, and there is no update or delete grant, so together the lines are the history of what was agreed.';
+
 ALTER TABLE public.convention_agreements
   ENABLE ROW LEVEL SECURITY;
 

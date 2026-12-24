@@ -26,4 +26,6 @@ CREATE FUNCTION public.search_hosts (
 	limit 8;
 $function$;
 
+COMMENT ON FUNCTION public.search_hosts(text) IS 'Finds members by name or Discord handle, to pick the host of a programme part, for the event team only. Security definer because the event team may not read the members table.';
+
 GRANT ALL ON FUNCTION public.search_hosts(text) TO authenticated;

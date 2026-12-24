@@ -76,10 +76,7 @@ const Gallery = ({
 					{items.map((item) => (
 						<Column
 							key={item.media.src}
-							span={{
-								default: 12,
-								tablet: 4,
-							}}
+							span={{ tablet: 4 }}
 						>
 							<Media
 								{...item.media}

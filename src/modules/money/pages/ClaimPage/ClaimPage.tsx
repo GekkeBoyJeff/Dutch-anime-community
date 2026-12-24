@@ -214,20 +214,10 @@ const ClaimPage = () => {
 				{(claimData) => (
 					<>
 						<Columns>
-							<Column
-								span={{
-									default: 12,
-									desktop: 5,
-								}}
-							>
+							<Column span={{ desktop: 5 }}>
 								<ClaimReceiptCard path={claimData.claim.receipt_path} />
 							</Column>
-							<Column
-								span={{
-									default: 12,
-									desktop: 7,
-								}}
-							>
+							<Column span={{ desktop: 7 }}>
 								<div className="claim-stack">
 									<ClaimDetailsCard
 										claim={claimData.claim}

@@ -61,4 +61,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.approve_page_version(bigint,timestamp with time zone) IS 'Puts a version of a page live with its settings, for a web developer only: a waiting version, or an open one the web developer changed last themselves. When seen_at is given (when the web developer last saw the version), a version that changed after that is refused (PT409). Security definer because no role may write the status of a version or update a page.';
+
 GRANT ALL ON FUNCTION public.approve_page_version(bigint, timestamp WITH time zone) TO authenticated;

@@ -73,7 +73,7 @@ const EditionStaffStep = ({
 				aria-label="Zoek een lid, of typ een naam"
 				maxLength={100}
 				value={search.field.query}
-				onChange={(change) => search.field.onQueryChange(change.target.value)}
+				onValueChange={search.field.onQueryChange}
 			/>
 
 			{typedName === '' && latest && latestStaff.length > 0 && (

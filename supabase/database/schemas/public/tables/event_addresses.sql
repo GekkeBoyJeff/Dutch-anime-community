@@ -33,6 +33,8 @@ CREATE POLICY "Signed-up members and the event team read the address" ON public.
     ((signup.event_id = event_addresses.event_id) AND (signup.member_id = ( SELECT private.current_member_id() AS current_member_id)) AND (signup.status =
     'signed_up'::public.signup_status))))));
 
+COMMENT ON TABLE public.event_addresses IS 'The exact address of an event, in a table of its own so RLS can hide it: only a member with a spot (not on the waiting list) and the event team read it, and anon never does. An event without a row here has no address beyond its place.';
+
 ALTER TABLE public.event_addresses
   ENABLE ROW LEVEL SECURITY;
 

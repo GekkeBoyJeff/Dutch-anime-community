@@ -285,9 +285,9 @@ const TextToolbar = ({
 					<TextInput
 						size="small"
 						value={link.text}
-						onChange={(event) => setLink({
+						onValueChange={(value) => setLink({
 							...link,
-							text: event.target.value,
+							text: value,
 						})}
 					/>
 				</Field>
@@ -297,9 +297,9 @@ const TextToolbar = ({
 						inputMode="url"
 						placeholder={linkPlaceholder}
 						value={link.address}
-						onChange={(event) => setLink({
+						onValueChange={(value) => setLink({
 							...link,
-							address: event.target.value,
+							address: value,
 						})}
 					/>
 				</Field>

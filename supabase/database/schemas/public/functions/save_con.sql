@@ -125,4 +125,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.save_con(bigint,public.event_status,jsonb) IS 'Saves a con and its parts all at once. It runs as whoever calls it, so the policies and grants of each table it writes decide who may. The blocks are the exception: generate_blocks() remakes them as its owner and itself refuses anyone without edit access to Evenementen.';
+
 GRANT ALL ON FUNCTION public.save_con(bigint, public.event_status, jsonb) TO authenticated;

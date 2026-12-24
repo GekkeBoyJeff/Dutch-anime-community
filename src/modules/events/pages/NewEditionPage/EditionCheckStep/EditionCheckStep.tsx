@@ -119,7 +119,7 @@ const PlaceDialog = ({
 						icon="map-pin"
 						maxLength={200}
 						value={draft.place}
-						onChange={(change) => changeDraft({ place: change.target.value })}
+						onValueChange={(value) => changeDraft({ place: value })}
 					/>
 				</Field>
 			)}
@@ -133,7 +133,7 @@ const PlaceDialog = ({
 						maxLength={100}
 						placeholder="F12"
 						value={conDraft.stand}
-						onChange={(change) => changeCon({ stand: change.target.value })}
+						onValueChange={(value) => changeCon({ stand: value })}
 					/>
 				</Field>
 				<Field label="Ingang voor de staff">
@@ -141,7 +141,7 @@ const PlaceDialog = ({
 						maxLength={100}
 						placeholder="Hal 7"
 						value={conDraft.staffEntrance}
-						onChange={(change) => changeCon({ staffEntrance: change.target.value })}
+						onValueChange={(value) => changeCon({ staffEntrance: value })}
 					/>
 				</Field>
 			</FieldRow>
@@ -149,7 +149,7 @@ const PlaceDialog = ({
 				<TextInput
 					type="datetime-local"
 					value={conDraft.setupAt}
-					onChange={(change) => changeCon({ setupAt: change.target.value })}
+					onValueChange={(value) => changeCon({ setupAt: value })}
 				/>
 			</Field>
 			<Switch
@@ -165,7 +165,7 @@ const PlaceDialog = ({
 						maxLength={300}
 						placeholder="https://"
 						value={conDraft.ticketUrl}
-						onChange={(change) => changeCon({ ticketUrl: change.target.value })}
+						onValueChange={(value) => changeCon({ ticketUrl: value })}
 					/>
 				</Field>
 			)}
@@ -212,10 +212,7 @@ const EditionCheckStep = ({
 	return (
 		<Columns className="edition-check-step">
 			<Column
-				span={{
-					default: 12,
-					desktop: 7,
-				}}
+				span={{ desktop: 7 }}
 				className="edition-check-step-parts"
 			>
 				{buildEditionParts(form, start).map(({ step, dialog, title, facts }) => {
@@ -258,12 +255,7 @@ const EditionCheckStep = ({
 					);
 				})}
 			</Column>
-			<Column
-				span={{
-					default: 12,
-					desktop: 5,
-				}}
-			>
+			<Column span={{ desktop: 5 }}>
 				<div>
 					<EventPreview
 						draft={{

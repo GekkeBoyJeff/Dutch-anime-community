@@ -67,7 +67,7 @@ const SearchChoice = ({
 				icon="search"
 				placeholder={placeholder}
 				value={query}
-				onChange={(change) => onQueryChange(change.target.value)}
+				onValueChange={onQueryChange}
 			/>
 		</Field>
 		{action && (

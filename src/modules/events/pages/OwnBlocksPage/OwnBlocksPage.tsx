@@ -218,7 +218,7 @@ const WithdrawalDialog = ({
 				<TextInput
 					maxLength={200}
 					value={reason}
-					onChange={(change) => setReason(change.target.value)}
+					onValueChange={setReason}
 				/>
 			</Field>
 		</Modal>
@@ -758,12 +758,7 @@ const OwnBlocksPage = () => {
 						)}
 						{day && current && saved && !isDealtOut && (
 							<Columns>
-								<Column
-									span={{
-										default: 12,
-										desktop: 8,
-									}}
-								>
+								<Column span={{ desktop: 8 }}>
 									<OwnBlocksDay
 										edition={loadedEdition}
 										dayIndex={dayIndex}
@@ -777,10 +772,7 @@ const OwnBlocksPage = () => {
 									/>
 								</Column>
 								<Column
-									span={{
-										default: 12,
-										desktop: 4,
-									}}
+									span={{ desktop: 4 }}
 									className="own-blocks-side"
 								>
 									<OwnBlocksPanel

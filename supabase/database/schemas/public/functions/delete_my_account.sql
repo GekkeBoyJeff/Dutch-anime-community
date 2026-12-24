@@ -18,4 +18,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.delete_my_account() IS 'Account verwijderen under Jij: the signed-in member is forgotten (forget_member()). It takes no argument on purpose, so it can only ever delete the account of whoever calls it; security definer because a member may not do these steps themselves. An access token already handed out stays valid until it expires but belongs to no member any more, so every rule that asks for the member gives it nothing; it still reads what anyone signed in reads, such as published events.';
+
 GRANT ALL ON FUNCTION public.delete_my_account() TO authenticated;

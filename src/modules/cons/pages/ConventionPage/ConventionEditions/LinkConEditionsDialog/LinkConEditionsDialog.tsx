@@ -60,7 +60,7 @@ const LinkConEditionsDialog = ({
 						placeholder="Zoek een con"
 						aria-label="Zoek een con op naam of plek"
 						value={search}
-						onChange={(change) => setSearch(change.target.value)}
+						onValueChange={setSearch}
 					/>
 					<Title
 						id={headingId}

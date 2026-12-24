@@ -1,6 +1,5 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import type { ChangeEvent } from 'react';
 
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -72,10 +71,6 @@ const DeleteAccount = () => {
 		setIsOpen(true);
 	};
 
-	const handleTypedChange = (event: ChangeEvent<HTMLInputElement>) => {
-		setTyped(event.target.value);
-	};
-
 	const handleDelete = () => deleteAccount.mutate(undefined, {
 		onSuccess: () => router.replace('/account-verwijderd/'),
 	});
@@ -117,7 +112,7 @@ const DeleteAccount = () => {
 					<TextInput
 						value={typed}
 						autoComplete="off"
-						onChange={handleTypedChange}
+						onValueChange={setTyped}
 					/>
 				</Field>
 			</Modal>

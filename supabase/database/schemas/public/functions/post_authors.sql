@@ -14,6 +14,8 @@ CREATE FUNCTION public.post_authors()
 	where post.status = 'published';
 $function$;
 
+COMMENT ON FUNCTION public.post_authors() IS 'Who published each published post, by the name the dashboard shows, for the build of the site. Security definer because anon may not read the members table; it gives only that name, and only for published posts.';
+
 GRANT ALL ON FUNCTION public.post_authors() TO anon;
 
 GRANT ALL ON FUNCTION public.post_authors() TO authenticated;

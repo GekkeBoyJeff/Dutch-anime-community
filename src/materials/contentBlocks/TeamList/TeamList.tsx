@@ -112,10 +112,7 @@ const TeamListHead = ({
 
 	return (
 		<Column
-			span={{
-				default: 12,
-				desktop: 4,
-			}}
+			span={{ desktop: 4 }}
 			className="team-list-head"
 		>
 			<p className="body is-caption team-list-count">
@@ -136,7 +133,6 @@ const TeamListHead = ({
 						<Column
 							key={role}
 							span={{
-								default: 12,
 								tablet: 6,
 								desktop: 12,
 							}}
@@ -296,20 +292,12 @@ const TeamList = ({
 							responsibilities={responsibilities}
 							element={getGroupElement(level, heading !== undefined)}
 						/>
-						<Column
-							span={{
-								default: 12,
-								desktop: 8,
-							}}
-						>
+						<Column span={{ desktop: 8 }}>
 							<Columns>
 								{teamGroup.people.map((person) => (
 									<Column
 										key={person.card.handle}
-										span={{
-											default: 12,
-											tablet: 6,
-										}}
+										span={{ tablet: 6 }}
 									>
 										<TeamListPerson
 											person={person}

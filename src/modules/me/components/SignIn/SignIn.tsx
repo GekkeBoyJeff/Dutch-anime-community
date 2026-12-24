@@ -257,10 +257,7 @@ const SignIn = () => {
 			<Container>
 				<Columns>
 					<Column
-						span={{
-							default: 12,
-							desktop: 6,
-						}}
+						span={{ desktop: 6 }}
 						className="sign-in-text"
 					>
 						<SectionHead
@@ -298,12 +295,7 @@ const SignIn = () => {
 						)}
 					</Column>
 
-					<Column
-						span={{
-							default: 12,
-							desktop: 6,
-						}}
-					>
+					<Column span={{ desktop: 6 }}>
 						<CardStage
 							card={{
 								rank: 'member',

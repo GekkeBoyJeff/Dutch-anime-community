@@ -31,3 +31,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.protect_fixed_access_cells() IS 'Trigger on module_access that keeps the fixed cells (fixed_access) as they are and every cell in its place, whoever inserts, updates or deletes a row: save_module_access() for Beheer or a migration, since no role has a write grant on the table. A cell may change its access, never its rank, internal role or module, and a fixed cell can be neither changed nor deleted row by row; a TRUNCATE fires no row trigger, so this one does not stop it.';

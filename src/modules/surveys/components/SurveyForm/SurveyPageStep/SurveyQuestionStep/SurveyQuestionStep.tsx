@@ -181,7 +181,7 @@ const SurveyTextField = ({
 				rows={6}
 				maxLength={maxLength}
 				value={text}
-				onChange={(change) => onAnswerChange(change.target.value)}
+				onValueChange={onAnswerChange}
 			/>
 		);
 	}
@@ -191,7 +191,7 @@ const SurveyTextField = ({
 			aria-labelledby={titleId}
 			maxLength={maxLength}
 			value={text}
-			onChange={(change) => onAnswerChange(change.target.value)}
+			onValueChange={onAnswerChange}
 		/>
 	);
 };

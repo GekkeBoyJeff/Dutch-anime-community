@@ -29,4 +29,6 @@ CREATE FUNCTION public.my_badges()
 	order by min(scan.scanned_on) desc, event.id desc;
 $function$;
 
+COMMENT ON FUNCTION public.my_badges() IS 'One row per con where the signed-in member''s card was scanned, for their badges. Security definer because a member may not read conventions; it gives only what a badge shows, and only about the caller.';
+
 GRANT ALL ON FUNCTION public.my_badges() TO authenticated;

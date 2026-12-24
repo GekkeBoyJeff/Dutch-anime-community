@@ -188,10 +188,7 @@ const EditionProgrammeStep = ({
 					return (
 						<Column
 							key={day.day}
-							span={{
-								default: 12,
-								desktop: 6,
-							}}
+							span={{ desktop: 6 }}
 						>
 							<section className="edition-programme-step-day">
 								<div className="edition-programme-step-head">

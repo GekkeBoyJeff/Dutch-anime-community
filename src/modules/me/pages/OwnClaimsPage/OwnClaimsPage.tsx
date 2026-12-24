@@ -68,12 +68,7 @@ const OwnClaimsPage = () => {
 								format={formatEuros}
 							/>
 						</Column>
-						<Column
-							span={{
-								default: 12,
-								desktop: 6,
-							}}
-						>
+						<Column span={{ desktop: 6 }}>
 							{loaded.items.length > 0 && (
 								<Card variant="outline">
 									<ul>

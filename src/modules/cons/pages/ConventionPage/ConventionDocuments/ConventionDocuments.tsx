@@ -104,7 +104,7 @@ const ConventionDocumentNameDialog = ({
 				<TextInput
 					value={name}
 					maxLength={200}
-					onChange={(change) => setName(change.target.value)}
+					onValueChange={setName}
 				/>
 			</Field>
 		</Modal>

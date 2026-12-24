@@ -41,6 +41,8 @@ CREATE POLICY "Geld removes incomes, except Ko-fi" ON public.incomes
   TO authenticated
   USING (((( SELECT private.access_level('money'::public.dashboard_module) AS access_level) = 'edit'::public.access) AND (kind <> 'kofi'::public.income_kind)));
 
+COMMENT ON TABLE public.incomes IS 'What DAC received. Geld reads them and adds, changes and removes any income but a Ko-fi donation: those come only from the Edge Function kofi-webhook, with the secret key, which may add a row and read kofi_transaction_id, so a donation Ko-fi sends twice is stored once.';
+
 ALTER TABLE public.incomes
   ENABLE ROW LEVEL SECURITY;
 

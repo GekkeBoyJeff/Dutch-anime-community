@@ -42,6 +42,8 @@ CREATE POLICY "The web developer removes pages, except Home" ON public.pages
   TO authenticated
   USING ((( SELECT private.is_web_developer() AS is_web_developer) AND (path <> '/'::text)));
 
+COMMENT ON TABLE public.pages IS 'The pages of the site. Only a web developer adds or removes one, because that changes the menu and the addresses, and Home is never removed. anon, which the build of the site reads with, sees only pages that are live, and no role may update a page: only approve_page_version() sets its live version and the settings that go live, so a page never goes live without a web developer.';
+
 ALTER TABLE public.pages
   ENABLE ROW LEVEL SECURITY;
 

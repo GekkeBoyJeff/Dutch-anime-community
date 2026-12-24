@@ -7,7 +7,7 @@ import type { Responsive } from '@/lib/responsive';
 // A number of the 12 grid columns.
 export type ColumnSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
-// One number for every screen width, or one per screen such as `{ default: 12, tablet: 6, desktop: 4 }`.
+// One number for every screen width, or one per screen such as `{ tablet: 6, desktop: 4 }`.
 export type ResponsiveSpan = Responsive<ColumnSpan>;
 
 export type ColumnProps = {

@@ -307,23 +307,13 @@ const AnimeHintsPage = () => {
 					{!emptyState && !edited && <Spinner ariaLabel="De hints laden" />}
 					{!emptyState && edited && (
 						<Columns>
-							<Column
-								span={{
-									default: 12,
-									desktop: 3,
-								}}
-							>
+							<Column span={{ desktop: 3 }}>
 								<AnimeHintsAnime
 									edited={edited}
 									writtenCount={writtenCount}
 								/>
 							</Column>
-							<Column
-								span={{
-									default: 12,
-									desktop: 9,
-								}}
-							>
+							<Column span={{ desktop: 9 }}>
 								<Stack>
 									<Card
 										title="Hints"

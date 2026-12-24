@@ -48,12 +48,7 @@ const MemberOverviewTab = ({
 				/>
 			)}
 			<Columns>
-				<Column
-					span={{
-						default: 12,
-						desktop: 5,
-					}}
-				>
+				<Column span={{ desktop: 5 }}>
 					<Stack>
 						<Card title="Status">
 							<WarnStatus
@@ -91,12 +86,7 @@ const MemberOverviewTab = ({
 						</Card>
 					</Stack>
 				</Column>
-				<Column
-					span={{
-						default: 12,
-						desktop: 7,
-					}}
-				>
+				<Column span={{ desktop: 7 }}>
 					<MemberHistory items={buildHistory(dossier, onRevoke)} />
 				</Column>
 			</Columns>

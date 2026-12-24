@@ -9,4 +9,6 @@ CREATE FUNCTION private.can_see_con (
 	select private.access_level('events') = 'edit' or private.is_con_staff(target_event);
 $function$;
 
+COMMENT ON FUNCTION private.can_see_con(bigint) IS 'Whether the signed-in member may see the staff, roster and packing list of a con: the event team (edit access to Evenementen), or the con''s own staff. The policies of the roster ask it as the signed-in member.';
+
 GRANT ALL ON FUNCTION private.can_see_con(bigint) TO authenticated;

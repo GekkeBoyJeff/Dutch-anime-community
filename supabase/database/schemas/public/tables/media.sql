@@ -40,6 +40,10 @@ CREATE POLICY "Inhoud removes media" ON public.media
   TO authenticated
   USING ((( SELECT private.access_level('content'::public.dashboard_module) AS access_level) = 'edit'::public.access));
 
+COMMENT ON TABLE public.media IS 'The photos and files the site uses, uploaded under Inhoud › Media. Only Inhoud reads and edits the rows and anon has no grant on them: the files are served from the public bucket media, and a page or a post holds the address of each photo it shows.';
+
+COMMENT ON COLUMN public.media.path IS 'The path of the file in the public bucket media, under a random name, so a photo nobody used yet cannot be found without its path; or a file of the site itself, starting with /. It never starts with a scheme such as javascript: (media_path_check), because the site puts it in a picture.';
+
 ALTER TABLE public.media
   ENABLE ROW LEVEL SECURITY;
 

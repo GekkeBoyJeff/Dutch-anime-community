@@ -4,6 +4,8 @@ CREATE TABLE public.discord_rank_roles (
   discord_role_name text
 );
 
+COMMENT ON TABLE public.discord_rank_roles IS 'Which Discord role gives which rank. No policy and no grant for the browser: only discord-sync and amelia-webhook read it, with the secret key.';
+
 ALTER TABLE public.discord_rank_roles
   ENABLE ROW LEVEL SECURITY;
 

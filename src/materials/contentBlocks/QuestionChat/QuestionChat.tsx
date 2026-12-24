@@ -101,12 +101,7 @@ const QuestionChat = ({
 			<Container>
 				<Columns>
 					{heading && (
-						<Column
-							span={{
-								default: 12,
-								desktop: 5,
-							}}
-						>
+						<Column span={{ desktop: 5 }}>
 							<SectionHead
 								{...heading}
 								level={level}
@@ -115,10 +110,7 @@ const QuestionChat = ({
 					)}
 
 					<Column
-						span={{
-							default: 12,
-							desktop: 7,
-						}}
+						span={{ desktop: 7 }}
 						className="question-chat-chat"
 					>
 						<Chat
@@ -130,10 +122,7 @@ const QuestionChat = ({
 
 					{note?.title && (
 						<Column
-							span={{
-								default: 12,
-								desktop: 5,
-							}}
+							span={{ desktop: 5 }}
 							className="question-chat-note"
 						>
 							<Title

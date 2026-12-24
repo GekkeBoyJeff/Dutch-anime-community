@@ -20,4 +20,6 @@ CREATE FUNCTION public.scans_per_hour (
 	order by 1, 2;
 $function$;
 
+COMMENT ON FUNCTION public.scans_per_hour(bigint) IS 'The visits counted per hour on each day of a con. Security invoker: the policy on scans decides which scans it counts, all of them for the event team and the con''s own staff, only their own for any other member.';
+
 GRANT ALL ON FUNCTION public.scans_per_hour(bigint) TO authenticated;

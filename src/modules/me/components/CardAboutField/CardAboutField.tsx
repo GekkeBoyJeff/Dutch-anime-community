@@ -35,7 +35,7 @@ const CardAboutField = ({
 			maxLength={MAX_LENGTH}
 			rows={3}
 			placeholder="Wie ben je, wat doe je bij DAC, waar kunnen ze je over aanspreken?"
-			onChange={(change) => onValueChange(change.target.value)}
+			onValueChange={onValueChange}
 		/>
 	</Field>
 );

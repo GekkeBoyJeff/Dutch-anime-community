@@ -187,7 +187,7 @@ const AnimeChooser = ({
 						aria-label="Zoek een anime"
 						enterKeyHint="search"
 						disabled={!loaded}
-						onChange={(event) => setText(event.target.value)}
+						onValueChange={setText}
 						onKeyDown={handleSearchKeyDown}
 					/>
 					{(text || isSearchOpen) && (
@@ -244,12 +244,7 @@ const AnimeChooser = ({
 				/>
 			) : (
 				<Columns>
-					<Column
-						span={{
-							default: 12,
-							desktop: 8,
-						}}
-					>
+					<Column span={{ desktop: 8 }}>
 						<Card
 							ariaLabel="Wat ga je tekenen?"
 							className="anime-chooser-stack"
@@ -322,10 +317,7 @@ const AnimeChooser = ({
 						</Card>
 					</Column>
 					<Column
-						span={{
-							default: 12,
-							desktop: 4,
-						}}
+						span={{ desktop: 4 }}
 						className="anime-chooser-side"
 					>
 						<Card

@@ -55,7 +55,7 @@ const BlockAddressField = ({
 				placeholder={ADDRESS_PLACEHOLDER}
 				value={value}
 				disabled={disabled}
-				onChange={(change) => onChange(change.target.value)}
+				onValueChange={onChange}
 			/>
 		</Field>
 	);

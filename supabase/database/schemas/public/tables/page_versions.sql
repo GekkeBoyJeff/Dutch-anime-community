@@ -72,6 +72,8 @@ CREATE POLICY "The site reads live versions" ON public.page_versions
    FROM public.pages page
   WHERE (page.live_version_id = page_versions.id))));
 
+COMMENT ON TABLE public.page_versions IS 'Every version of a page: the open one being edited or waiting, the live one and the ones before it. Inhoud with edit access writes a version while it is open, but its status is in no insert or update grant, so sending, approving and sending back go only through their functions; anon reads only the live version of a page, never a draft.';
+
 ALTER TABLE public.page_versions
   ENABLE ROW LEVEL SECURITY;
 

@@ -153,12 +153,7 @@ const OwnBadgesContent = ({ badges }: OwnBadgesContentProps) => {
 
 	return (
 		<Columns>
-			<Column
-				span={{
-					default: 12,
-					desktop: next ? 8 : 12,
-				}}
-			>
+			<Column span={{ desktop: next ? 8 : 12 }}>
 				{items.length === 0 ? (
 					<Card
 						variant="filled"
@@ -193,10 +188,7 @@ const OwnBadgesContent = ({ badges }: OwnBadgesContentProps) => {
 
 			{next && (
 				<Column
-					span={{
-						default: 12,
-						desktop: 4,
-					}}
+					span={{ desktop: 4 }}
 					// Its own height beside the years; level with the card without badges, as the empty page shows it.
 					className={items.length > 0 ? 'own-badges-next-column' : undefined}
 				>

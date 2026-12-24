@@ -21,4 +21,6 @@ CREATE FUNCTION private.are_pictionary_hint_texts_short (
 	end;
 $function$;
 
+COMMENT ON FUNCTION private.are_pictionary_hint_texts_short(jsonb) IS 'Whether every text of the hints is short enough to read at a glance, for the check on pictionary_anime.hints. That check runs while someone at the stand saves hints, so it runs as that member and authenticated may execute it.';
+
 GRANT ALL ON FUNCTION private.are_pictionary_hint_texts_short(jsonb) TO authenticated;

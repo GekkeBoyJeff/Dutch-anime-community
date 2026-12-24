@@ -234,12 +234,7 @@ const EventDetail = ({
 				)}
 
 				<Columns>
-					<Column
-						span={{
-							default: 12,
-							desktop: 5,
-						}}
-					>
+					<Column span={{ desktop: 5 }}>
 						{media?.src ? (
 							<Media
 								{...media}
@@ -284,10 +279,7 @@ const EventDetail = ({
 					</Column>
 
 					<Column
-						span={{
-							default: 12,
-							desktop: 6,
-						}}
+						span={{ desktop: 6 }}
 						offset={{
 							desktop: 6,
 						}}

@@ -391,12 +391,7 @@ const ClaimsPage = () => {
 
 						{tab === 'open' && inTab.length > 0 && (
 							<Columns>
-								<Column
-									span={{
-										default: 12,
-										desktop: 7,
-									}}
-								>
+								<Column span={{ desktop: 7 }}>
 									<OpenClaimList
 										items={inTab}
 										people={people}
@@ -405,12 +400,7 @@ const ClaimsPage = () => {
 									/>
 								</Column>
 								{selected && !(isBelowDesktop && claimToReject) && (
-									<Column
-										span={{
-											default: 12,
-											desktop: 5,
-										}}
-									>
+									<Column span={{ desktop: 5 }}>
 										<ClaimPanel
 											claim={selected}
 											people={people}

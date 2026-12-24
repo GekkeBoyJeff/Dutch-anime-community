@@ -138,7 +138,6 @@ const ConventionPracticalEditor = ({
 					<Columns>
 						<Column
 							span={{
-								default: 12,
 								tablet: 4,
 								desktop: 3,
 							}}
@@ -154,7 +153,6 @@ const ConventionPracticalEditor = ({
 						</Column>
 						<Column
 							span={{
-								default: 12,
 								tablet: 8,
 								desktop: 9,
 							}}
@@ -168,9 +166,9 @@ const ConventionPracticalEditor = ({
 									value={value.address}
 									maxLength={200}
 									placeholder="Bijv. Jaarbeursplein 6, Utrecht"
-									onChange={(change) => onValueChange({
+									onValueChange={(address) => onValueChange({
 										...value,
-										address: change.target.value,
+										address,
 									})}
 								/>
 							</Field>

@@ -14,6 +14,8 @@ CREATE POLICY "Who may use the mailbox reads its folders" ON public.mail_folders
   TO authenticated
   USING (private.can_use_mailbox(mailbox_id));
 
+COMMENT ON TABLE public.mail_folders IS 'The folders of a mailbox on the mail server, read by whoever may use the mailbox; only mail-sync (the secret key) writes them.';
+
 ALTER TABLE public.mail_folders
   ENABLE ROW LEVEL SECURITY;
 

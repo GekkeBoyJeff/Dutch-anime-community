@@ -17,4 +17,6 @@ CREATE FUNCTION public.set_convention_mail_addresses (
 	);
 $function$;
 
+COMMENT ON FUNCTION public.set_convention_mail_addresses(bigint,text[]) IS 'Makes the mail addresses of a convention exactly these, in one go. Security invoker: the policies on convention_mail_addresses decide, so only Cons with edit access changes them.';
+
 GRANT ALL ON FUNCTION public.set_convention_mail_addresses(bigint, text[]) TO authenticated;

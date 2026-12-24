@@ -95,10 +95,7 @@ const PhotoCardGrid = ({
 					{items.map((item) => (
 						<Column
 							key={`${item.title} ${item.line ?? ''}`}
-							span={{
-								default: 12,
-								desktop: 3,
-							}}
+							span={{ desktop: 3 }}
 						>
 							<PhotoCard
 								title={item.title}

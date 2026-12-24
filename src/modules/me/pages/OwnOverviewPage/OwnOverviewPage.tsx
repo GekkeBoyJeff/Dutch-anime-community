@@ -190,20 +190,10 @@ const OwnAccount = ({ ownCard }: OwnAccountProps) => (
 			element="h2"
 		/>
 		<Columns>
-			<Column
-				span={{
-					default: 12,
-					desktop: 8,
-				}}
-			>
+			<Column span={{ desktop: 8 }}>
 				<OwnProfileCard ownCard={ownCard} />
 			</Column>
-			<Column
-				span={{
-					default: 12,
-					desktop: 4,
-				}}
-			>
+			<Column span={{ desktop: 4 }}>
 				<OwnSettingsCard />
 			</Column>
 		</Columns>
@@ -236,38 +226,18 @@ const OwnOverviewPage = () => {
 							<Columns>
 								{!isFine && (
 									<>
-										<Column
-											span={{
-												default: 12,
-												desktop: 4,
-											}}
-										>
+										<Column span={{ desktop: 4 }}>
 											<OwnStatus />
 										</Column>
-										<Column
-											span={{
-												default: 12,
-												desktop: 8,
-											}}
-										>
+										<Column span={{ desktop: 8 }}>
 											<OwnReasonsCard ownCard={ownCard} />
 										</Column>
 									</>
 								)}
-								<Column
-									span={{
-										default: 12,
-										desktop: 4,
-									}}
-								>
+								<Column span={{ desktop: 4 }}>
 									<SupporterTier support={ownCard.support} />
 								</Column>
-								<Column
-									span={{
-										default: 12,
-										desktop: 8,
-									}}
-								>
+								<Column span={{ desktop: 8 }}>
 									<BadgeStamps />
 								</Column>
 							</Columns>

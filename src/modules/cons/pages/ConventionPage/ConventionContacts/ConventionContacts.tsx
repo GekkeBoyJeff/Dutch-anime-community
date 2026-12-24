@@ -186,9 +186,9 @@ const ConventionMemberDialog = ({
 					value={draft.role}
 					placeholder="Bijv. Panels en facturen"
 					maxLength={100}
-					onChange={(change) => setDraft({
+					onValueChange={(value) => setDraft({
 						...draft,
-						role: change.target.value,
+						role: value,
 					})}
 				/>
 			</Field>

@@ -78,10 +78,7 @@ const MAIL_LINE_WIDTHS = ['92%', '86%', '64%', '90%', '40%'];
 const InboxLoading = () => (
 	<Columns>
 		<Column
-			span={{
-				default: 12,
-				desktop: 4,
-			}}
+			span={{ desktop: 4 }}
 			className="dashboard-page-loading-list"
 		>
 			<div className="dashboard-page-loading-bar">
@@ -115,10 +112,7 @@ const InboxLoading = () => (
 			))}
 		</Column>
 		<Column
-			span={{
-				default: 12,
-				desktop: 8,
-			}}
+			span={{ desktop: 8 }}
 			className="dashboard-page-loading-conversation"
 		>
 			<div className="dashboard-page-loading-head">

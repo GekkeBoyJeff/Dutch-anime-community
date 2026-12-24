@@ -85,7 +85,7 @@ const FilterBar = <Value extends string, SecondValue extends string = string>({
 				placeholder={search.placeholder}
 				aria-label={search.ariaLabel}
 				value={search.value}
-				onChange={(change) => search.onValueChange(change.target.value)}
+				onValueChange={search.onValueChange}
 			/>
 		)}
 		{hint && <Hint text={hint} />}

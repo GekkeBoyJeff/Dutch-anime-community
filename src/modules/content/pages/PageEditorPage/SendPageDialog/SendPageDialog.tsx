@@ -156,7 +156,7 @@ const SendPageDialog = ({
 					rows={3}
 					maxLength={1000}
 					value={message}
-					onChange={(event) => onMessageChange(event.target.value)}
+					onValueChange={onMessageChange}
 				/>
 			</Field>
 		</Modal>
