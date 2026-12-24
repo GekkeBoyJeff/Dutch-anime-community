@@ -10,7 +10,6 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth, formatWhen } from '@/lib/formatDates';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
-import type { EventOption, PartnershipDraft } from '@/modules/content/components/PostSettings/PostSettings';
 import { loadContentPeople } from '@/modules/content/data/contentPeople';
 import { loadStaff } from '@/modules/content/data/thanks';
 import { eventChoicesQuery } from '@/modules/events/data/eventChoices';
@@ -99,6 +98,21 @@ export const useAddPost = () => useSave({
 	failure: 'De post is niet gemaakt. Probeer het nog eens.',
 	refresh: [postsQuery().queryKey],
 });
+
+// A paid partnership while it is being filled in: the amount in cents (0 while empty) and the last day (yyyy-mm-dd).
+export type PartnershipDraft = {
+	amountCents: number;
+	liveUntil: string;
+};
+
+// An event to pick: its name, and its name with its days ("Dutch Comic Con winter · 21 – 22 november").
+export type EventOption = {
+	id: number;
+	name: string;
+	// Its days: "21 – 22 november".
+	days: string;
+	label: string;
+};
 
 // Everything the editor starts with.
 export type LoadedPost = {

@@ -4,8 +4,8 @@ import DOMPurify from 'isomorphic-dompurify';
 import type { SyntheticEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type { ConversationAttachment } from '@/modules/messages/components/MessageConversation/MessageConversation';
 import { mailPictureQuery } from '@/modules/messages/data/mailPictures';
+import type { ConversationAttachment } from '@/modules/messages/data/messages';
 
 export type MailHtmlProps = {
 	// The mail's row, which mail-image checks the member may read before it fetches a picture from the web.

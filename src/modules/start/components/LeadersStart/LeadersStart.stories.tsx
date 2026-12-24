@@ -3,11 +3,10 @@ import { HttpResponse } from 'msw/http';
 
 import { CON_EVENT, CON_TODAY, OWN_SHIFT } from '@/modules/events/eventsStoryData';
 import { APPROVED_CLAIM, OWN_OPEN_CLAIM } from '@/modules/money/moneyStoryData';
-import type { LeadersStartData } from '@/modules/start/data/leadersStart';
+import type { LeadersStartData, NewForm } from '@/modules/start/data/leadersStart';
 import { CHOICE_QUESTION, NUMBERS, OPEN_QUESTION, SURVEY } from '@/modules/surveys/surveysStoryData';
 
 import LeadersStart from './LeadersStart';
-import type { NewForm } from './LeadersStart';
 
 // A form for "Help mee" nobody read yet, as Start shows it.
 export const NEW_FORM: NewForm = {
