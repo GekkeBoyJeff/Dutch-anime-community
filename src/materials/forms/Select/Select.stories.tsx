@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import Select from './Select';
 
@@ -6,6 +7,7 @@ const meta: Meta<typeof Select> = {
 	title: 'Forms/Select',
 	component: Select,
 	args: {
+		onValueChange: fn(),
 		ariaLabel: 'Onderwerp',
 		placeholder: 'Kies een onderwerp',
 		value: null,

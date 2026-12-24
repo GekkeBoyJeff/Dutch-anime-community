@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import { demoImage, demoVideo } from '@/materials/materialsStoryData';
 
@@ -7,6 +8,9 @@ import VideoLightbox from './VideoLightbox';
 const meta: Meta<typeof VideoLightbox> = {
 	title: 'Components/VideoLightbox',
 	component: VideoLightbox,
+	args: {
+		onOpenChange: fn(),
+	},
 	parameters: {
 		layout: 'fullscreen',
 		docs: {

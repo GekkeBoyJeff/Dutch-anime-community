@@ -47,7 +47,7 @@ would be called `page.tsx`, so none is found by its name.
 
 - `src/materials/`: `basics`, `components`, `forms`, `structures`, `dashboard` (shapes for any screen of the dashboard) and
   `contentBlocks` (`content-blocks.md`). A part made for one block or one shape of the dashboard, and drawn only there,
-  stands in a folder of its own, with its stylesheet and story, inside that one's folder
+  stands in a folder of its own, with its stylesheet, story and schema, inside that one's folder
   (`contentBlocks/SlidingRows/SlidingRow/`, `dashboard/DashboardMenu/UserChip/`). A shape with a general name stays in
   its tier (the first five above), also with one user (`Tabs`, `Note`), and so does a piece of the dashboard's frame
   (`DashboardMenu`, `DashboardHeader`).
