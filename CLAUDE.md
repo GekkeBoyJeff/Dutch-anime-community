@@ -49,7 +49,7 @@ the README and the rule of their topic; Storybook shows what exists, with three 
   | You add | Places |
   | --- | --- |
   | a text, a style, a prop | 0 |
-  | a shape in `src/materials` | 4: `.tsx`, `.scss`, story, its line in the list of stylesheets |
+  | a shape in `src/materials` | 5: `.tsx`, `.schema.js`, `.scss`, story, its line in the list of stylesheets |
 
   A block, a page, a table and a subject: the recipe at the end of `content-blocks.md`, `dashboard-pages.md`,
   `database.md` and `placing-code.md`. When it costs more, the structure is wrong: say so instead of making the files. A
@@ -103,7 +103,7 @@ beside its file), a route nobody may lose (`e2e/`). Not for a label or a date.
 
 ```bash
 npm run dev            # dev server on :3000
-npm run check          # tsc + eslint + knip + names
+npm run check          # tsc + shapes + eslint + knip + names
 npm test               # the Vitest tests
 npm run test:stories   # every story once in Chrome
 npm run storybook      # the component library on :6006

@@ -173,7 +173,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `npm run dev` | the dev server on http://localhost:3000 |
 | `npm run build` | the static export into `out/`, then the service worker (`out/sw.js`) |
 | `npm run start` | the built site (`out/`) on http://localhost:3000 |
-| `npm run check` | TypeScript, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
+| `npm run check` | TypeScript, the shapes check, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
 | `npm run lint`, `typecheck`, `unused`, `names` | one of those four alone |
 | `npm test` | the Vitest tests, each `*.test.ts` beside the file it tests |
 | `npm run test:stories` | every story once in Chrome, in about half a minute; `npm run test:stories -- BansPage` only the stories of one file |
@@ -217,8 +217,10 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 Where a file goes follows from what it is and what it is about, never from how many screens use it
 (`.claude/rules/placing-code.md`).
 
-Every component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`. A content
-block also has `<Name>.editor.ts`: the fields the page editor shows for it.
+Every component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`. A shape
+in `src/materials` also has `<Name>.schema.js`, its props for `npm run check` and the table in Storybook
+(`.claude/rules/components.md`, "Schemas"); a content block has `<Name>.editor.ts` instead: the fields the page editor
+shows for it.
 
 ## How do I…
 
@@ -249,11 +251,12 @@ a stylesheet is nested and loaded are in `.claude/rules/scss.md`, and explained 
 
 ## `npm run check`, and what to do when it fails
 
-Run it before you call something done. It runs four tools after each other and stops at the first that fails:
+Run it before you call something done. It runs five tools after each other and stops at the first that fails:
 
 | Tool | What it checks | A failure looks like | What you do |
 | --- | --- | --- | --- |
 | `tsc` (TypeScript) | that every value has the type the code expects | `src/app/…/page.tsx(12,5): error TS2322: Type 'string' is not assignable to type 'number'.` | open that file at that line; pass the right type, or fix the type |
+| `scripts/checkShapes.mjs` | that every use of a shape (in JSX and in the args of its stories) fits the schema beside it (`<Name>.schema.js`), and that each schema fits its words (`scripts/schemaWords.mjs`) and its own component (`.claude/rules/components.md`, "Schemas") | `src/…/X.tsx:12: <Button> variant: "secondry" is written here, and it takes one of 13 values (…)` | use a name and a value the schema gives; when the shape itself changed, change its schema with it |
 | `eslint` | the code rules, among them the import rule below | `src/…/X.tsx  4:1  error  …  no-restricted-imports` | read the message; it says what to do |
 | `knip` | files (stylesheets too), exports and packages that nothing uses | `Unused files (1)  src/lib/oldHelper.ts` or `Unused exports (1)` | a stylesheet you still need goes in its list, `globalStyles.ts` or `dashboardStyles.ts` (`.claude/rules/scss.md`, "Where it is loaded"); anything else: remove what is unused, or use it where it was meant to be |
 | `scripts/checkNames.mjs` | that no class or custom property in a stylesheet, and no file name, in `src/` uses a Dutch word (`scripts/dutchWords.mjs`), and that no two files have the same name | `src/…/x.scss:12: class "leden-row" uses the Dutch word "leden": use "members".` | rename it to the English word the message gives, in the stylesheet and the markup |

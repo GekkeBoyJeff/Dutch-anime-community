@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { setupWorker } from 'msw/browser';
 import { http, HttpResponse } from 'msw/http';
 import { mswLoader } from 'msw-storybook-addon/csf3';
+import type { ArgTypesEnhancer, InputType, SBEnumType, SBType } from 'storybook/internal/types';
 import { useEffect, useMemo } from 'storybook/preview-api';
 import { expect, mocked, sb, waitFor } from 'storybook/test';
 
@@ -24,6 +25,8 @@ import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel'
 import { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 import { openPublicScreen } from '@/modules/pictionary/lib/publicScreen';
+
+import { describeSchema, NAMED_VALUES } from '../scripts/schemaWords.mjs';
 
 import './docs.css';
 import { withImageSizes } from './withImageSizes';
@@ -383,7 +386,91 @@ const withSiteFrame: Decorator = (Story, context) => {
 	);
 };
 
+// A shape's schema as the table reads it; scripts/schemaWords.mjs lists the words it may hold.
+type PropSchema = {
+	description?: string;
+	type?: string;
+	enum?: (string | number | boolean | null)[];
+	kind?: string;
+	anyOf?: PropSchema[];
+};
+type ShapeSchema = {
+	properties?: Record<string, PropSchema>;
+	required?: string[];
+	anyOf?: ShapeSchema[];
+};
+
+// The schema beside every shape (<Name>.schema.js), by its path from this folder.
+const SHAPE_SCHEMAS = import.meta.glob<Record<string, ShapeSchema>>('../src/materials/**/*.schema.js', { eager: true });
+
+// What a prop takes as Storybook's own type, so Storybook picks the control itself, as it does for a type it reads in the
+// code: a text field, a switch, radio buttons or a select for a list, none for a function, and an object field for the
+// rest.
+const toStorybookType = (schema: PropSchema, takes: string): SBType => {
+	if (schema.kind === 'function') {
+		return { name: 'function' };
+	}
+
+	if (schema.enum) {
+		return { name: 'enum', value: schema.enum as SBEnumType['value'] };
+	}
+
+	if (schema.type === 'string' || schema.type === 'boolean') {
+		return { name: schema.type };
+	}
+
+	return schema.type === 'number' || schema.type === 'integer' ? { name: 'number' } : { name: 'other', value: takes };
+};
+
+// The table of props on the Docs page of a shape comes from its schema, found by the path of the story file
+// (./src/materials/basics/Button/Button.stories.tsx → ../src/materials/basics/Button/Button.schema.js): per prop its
+// description, whether it is required and in words what it takes, with every value of a long list under it; its default
+// is the one Storybook reads in the component. What a story file writes in its own argTypes (a control, options) still
+// wins. A prop the schema does not name is left out of what this returns, but Storybook adds a row for an arg a story
+// gives. Props that are one shape or another (DashboardPage) show every prop once, required when every shape requires it.
+const withSchemaArgTypes: ArgTypesEnhancer = (context) => {
+	const schemaPath = String(context.parameters.fileName ?? '').replace(/^\.\//, '../').replace(/\.stories\.[jt]sx$/, '.schema.js');
+	const schema = Object.values(SHAPE_SCHEMAS[schemaPath] ?? {})[0];
+
+	if (!schema) {
+		return context.argTypes;
+	}
+
+	const shapes = schema.anyOf ?? [schema];
+	const names = [...new Set(shapes.flatMap((shape) => Object.keys(shape.properties ?? {})))];
+	const argTypes: Record<string, InputType> = {};
+
+	for (const name of names) {
+		// Every name comes from at least one shape.
+		const found = shapes.flatMap((shape) => shape.properties?.[name] ?? []) as [PropSchema, ...PropSchema[]];
+		const takes = [...new Set(found.map(describeSchema))].join(', or ');
+		const [first] = found;
+		const given: InputType = context.argTypes[name] ?? {};
+		const written = Object.fromEntries(Object.entries(given).filter(([key]) => !['name', 'description', 'type', 'table'].includes(key)));
+
+		argTypes[name] = {
+			name,
+			description: first.description,
+			type: {
+				...toStorybookType(first, takes),
+				required: shapes.every((shape) => shape.required?.includes(name)),
+			},
+			table: {
+				type: {
+					summary: takes,
+					detail: (first.enum?.length ?? 0) > NAMED_VALUES ? first.enum?.join('\n') : undefined,
+				},
+				defaultValue: given.table?.defaultValue,
+			},
+			...written,
+		};
+	}
+
+	return argTypes as typeof context.argTypes;
+};
+
 const preview: Preview = {
+	argTypesEnhancers: [withSchemaArgTypes],
 	tags: ['autodocs'],
 	parameters: {
 		nextjs: { appDirectory: true },
