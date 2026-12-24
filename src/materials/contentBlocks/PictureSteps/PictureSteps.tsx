@@ -8,8 +8,9 @@ import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import StepPicture from '@/materials/components/StepPicture/StepPicture';
-import type { StepPictureProps } from '@/materials/components/StepPicture/StepPicture';
+
+import StepPicture from './StepPicture/StepPicture';
+import type { StepPictureProps } from './StepPicture/StepPicture';
 
 // A text link with an arrow under a step, to where you take it ('Inloggen met Discord').
 export type PictureStepLink = {

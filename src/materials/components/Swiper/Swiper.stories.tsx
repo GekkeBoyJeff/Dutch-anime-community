@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import QuoteCard from '@/materials/components/QuoteCard/QuoteCard';
+import QuoteCard from '@/materials/contentBlocks/QuoteSwiper/QuoteCard/QuoteCard';
 
 import Swiper from './Swiper';
 
