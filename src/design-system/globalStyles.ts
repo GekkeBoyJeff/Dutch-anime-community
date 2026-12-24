@@ -114,7 +114,6 @@ import '@/materials/contentBlocks/PhotoMosaic/PhotoViewer/PhotoViewer.scss';
 import '@/materials/components/VideoLightbox/VideoLightbox.scss';
 import '@/materials/components/Swiper/Swiper.scss';
 import '@/materials/components/Tabs/Tabs.scss';
-import '@/materials/dashboard/DashboardMenu/UserChip/UserChip.scss';
 import '@/materials/components/EmptyState/EmptyState.scss';
 import '@/materials/components/InlineError/InlineError.scss';
 

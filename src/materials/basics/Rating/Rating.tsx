@@ -9,8 +9,6 @@ export type RatingProps = {
 	max?: number;
 	// The score in words for screen readers, e.g. '4 out of 5 stars'. Defaults to '{value}/{max}'.
 	ariaLabel?: string;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
 /**
@@ -20,7 +18,6 @@ const Rating = ({
 	value,
 	max = 5,
 	ariaLabel,
-	className,
 }: RatingProps) => {
 	const score = Math.min(Math.max(value, 0), max);
 	const wholeStars = Math.floor(score);
@@ -31,7 +28,7 @@ const Rating = ({
 		<span
 			role="img"
 			aria-label={ariaLabel ?? `${value}/${max}`}
-			className={classNames('rating', className)}
+			className="rating"
 		>
 			{Array.from({ length: max }, (_, index) => {
 				const isFull = index < wholeStars;

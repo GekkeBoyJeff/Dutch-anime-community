@@ -41,9 +41,5 @@ export const actionsSchema = {
 			description: 'The look of every button that does not set its own variant. Defaults to primary.',
 			enum: ['primary', 'secondary', 'outline'],
 		},
-		className: {
-			description: 'Extra class names on the root element, for the consumer\'s own styling.',
-			type: 'string',
-		},
 	},
 };

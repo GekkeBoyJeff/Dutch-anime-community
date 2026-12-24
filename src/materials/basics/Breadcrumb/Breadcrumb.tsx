@@ -1,4 +1,3 @@
-import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -14,10 +13,8 @@ export type Crumb = {
 export type BreadcrumbProps = {
 	// The steps, from the top down: "Evenementen", "Dutch Comic Con winter".
 	items: Crumb[];
-	// The icon between two steps, such as chevron-right. Defaults to none: the character ›.
-	icon?: IconName;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
+	// The icon between two steps, such as chevron-right.
+	icon: IconName;
 };
 
 /**
@@ -27,12 +24,11 @@ export type BreadcrumbProps = {
 const Breadcrumb = ({
 	items,
 	icon,
-	className,
 }: BreadcrumbProps) => {
 	return (
 		<nav
 			aria-label="Breadcrumb"
-			className={classNames('breadcrumb', 'body', 'is-caption', className)}
+			className="breadcrumb body is-caption"
 		>
 			<ol className="breadcrumb-list">
 				{items.map((item, index) => {
@@ -58,13 +54,12 @@ const Breadcrumb = ({
 								</span>
 							)}
 							{!isLast && (
-								// The › is decoration: the list already tells a screen reader that these are steps.
+								// The icon is decoration: the list already tells a screen reader that these are steps.
 								<span
 									className="breadcrumb-separator"
 									aria-hidden="true"
 								>
-									{icon && <Icon name={icon} />}
-									{!icon && '›'}
+									<Icon name={icon} />
 								</span>
 							)}
 						</li>
