@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { ProgrammePartDraft } from '@/modules/events/components/EditionProgrammeStep/EditionProgrammeStep';
+import type { ProgrammePartDraft } from '@/modules/events/data/editionDraft';
 
 import { moveProgramme, pickConDays } from './planConDays';
 

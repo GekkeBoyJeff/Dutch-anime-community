@@ -15,18 +15,8 @@ import Modal from '@/materials/components/Modal/Modal';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import ProgrammePartFields, { DEFAULT_PART_MINUTES } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
 import type { ProgrammePartValue } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
-import type { ConDayDraft } from '@/modules/events/data/editionDraft';
+import type { ConDayDraft, ProgrammePartDraft } from '@/modules/events/data/editionDraft';
 import { addMinutes, isLaterOnDay } from '@/modules/events/lib/calculateConDay';
-
-// A part of the programme as the steps hold it until the edition is saved.
-export type ProgrammePartDraft = ProgrammePartValue & {
-	// Tells the parts apart.
-	key: string;
-	// Its row, once it is saved.
-	id?: number;
-	// Which day of the con it is on, counted from 0, so it stays on that day when the dates move.
-	dayIndex: number;
-};
 
 // The newest edition, whose programme can be taken over.
 type LatestProgramme = {

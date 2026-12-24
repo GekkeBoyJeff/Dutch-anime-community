@@ -1,12 +1,11 @@
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { getDutchDay, getDutchTime, parseDutchDateTime } from '@/lib/formatDates';
 import { demoImage } from '@/materials/materialsStoryData';
-import type { SignupPerson } from '@/modules/events/components/SignupList/SignupList';
 import type { ConEditionDay, ConEditionStaff, LoadedConEdition, ShiftAsk } from '@/modules/events/data/conEdition';
 import { EMPTY_CON_DRAFT } from '@/modules/events/data/editionDraft';
 import type { ConDayDraft, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
 import { EMPTY_EVENT_DRAFT } from '@/modules/events/data/eventDraft';
-import type { LoadedEvent } from '@/modules/events/data/events';
+import type { LoadedEvent, SignupPerson } from '@/modules/events/data/events';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import type { Tables } from '@/types/database.types';
 
