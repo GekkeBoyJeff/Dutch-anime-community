@@ -1,16 +1,17 @@
 // What: the query each dashboard page loads first, by its address, so a link can fetch it ahead while the pointer rests
-// on it or a finger touches it (the layout's prefetch, src/hooks/usePagePrefetch.ts), and the dashboard the first page
-// of each module a moment after it opens (src/hooks/usePrefetchModules.ts).
+// on it or a finger touches it (the layout's prefetch, src/hooks/usePageMove.ts), and the dashboard the first
+// page of each module a moment after it opens (src/hooks/usePrefetchModules.ts).
 // Why: a page whose data is already in the cache opens with it, without showing its loading shape.
 // Use: prefetchPageQuery(queryClient, '/dashboard/leden/lid/?id=4', map, own);
 //
 // Each entry is the query the page passes to DashboardPage, with the same arguments, taken from the address and the
 // signed-in member. A page that narrows a query with `select` shares its cache entry, so its base query is listed;
 // Start, whose frame combines several queries, lists the first of them, the events. Not listed: the page editor, which
-// forgets its page as soon as it closes (gcTime 0), so a page fetched ahead would be gone before it opens; the pages
-// without a query of their own (Apps, the placeholders); and Anime Pictionary with its library and the page of one
-// anime's hints, which start from several queries and, like the page editor, forget one of them, the hints, as soon as
-// they close (gcTime 0).
+// forgets its page as soon as it closes (gcTime 0), so a page fetched ahead would be gone before it opens; the survey
+// editor, which waits for its survey as it is loaded again on opening (surveyEditorQuery), so a copy fetched ahead
+// would never be shown; the pages without a query of their own (Apps, the placeholders); and Anime Pictionary with its
+// library and the page of one anime's hints, which start from several queries and, like the page editor, forget one of
+// them, the hints, as soon as they close (gcTime 0).
 
 import type { QueryClient } from '@tanstack/react-query';
 

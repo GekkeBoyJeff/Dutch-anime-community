@@ -21,7 +21,7 @@ export type SearchChoiceProps = {
 	// The value of the chosen one.
 	value?: string;
 	// Where the dot of a choice stands (see RadioGroup). Defaults to RadioGroup's own.
-	dotPosition?: RadioGroupProps['dotPosition'];
+	controlPosition?: RadioGroupProps['controlPosition'];
 	// A row above the choices that makes what is not there yet ("Nieuwe conventie").
 	action?: ListItemProps;
 	// 'none' says nothing was found; 'failed' shows an error with a retry. Defaults to nothing to say.
@@ -51,7 +51,7 @@ const SearchChoice = ({
 	query,
 	items,
 	value,
-	dotPosition,
+	controlPosition,
 	action,
 	status,
 	noneText,
@@ -85,7 +85,7 @@ const SearchChoice = ({
 		{items.length > 0 && (
 			<RadioGroup
 				variant="card"
-				dotPosition={dotPosition}
+				controlPosition={controlPosition}
 				ariaLabel={label}
 				items={items}
 				value={value ?? ''}

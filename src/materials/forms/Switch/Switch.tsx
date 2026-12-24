@@ -24,8 +24,6 @@ export type SwitchProps = {
 	disabled?: boolean;
 	// How big the row is (see SwitchSize). Defaults to default.
 	size?: SwitchSize;
-	// Extra classes on the root element.
-	className?: string;
 };
 
 /**
@@ -40,7 +38,6 @@ const Switch = ({
 	onCheckedChange,
 	disabled,
 	size = 'default',
-	className,
 }: SwitchProps) => {
 	// playHaptic() gives a short vibration on a phone, the same feedback every control gives when it is used.
 	const { playHaptic } = useHaptics();
@@ -51,7 +48,7 @@ const Switch = ({
 	};
 
 	return (
-		<label className={classNames('switch', size !== 'default' && `is-${size}`, disabled && 'is-disabled', className)}>
+		<label className={classNames('switch', size !== 'default' && `is-${size}`, disabled && 'is-disabled')}>
 			<span className="switch-text">
 				<span className="switch-label">{label}</span>
 				{description && (

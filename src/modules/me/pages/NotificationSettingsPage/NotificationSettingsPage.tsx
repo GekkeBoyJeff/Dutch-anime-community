@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { isClosedToViewer } from '@/lib/dashboardModules';
-import { FORMS_URL, MAIL_URL } from '@/lib/urls/buildMessageUrls';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -15,53 +14,15 @@ import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import Switch from '@/materials/forms/Switch/Switch';
 import { pushChoicesQuery, pushDeviceQuery, tellPushResult, UNSUPPORTED_PUSH_TEXT, useSavePushChoice, useSubscribeToPush } from '@/modules/me/data/push';
 import { getMeHeader } from '@/modules/me/lib/getMeHeader';
+import { NOTIFICATION_KINDS } from '@/modules/notifications/lib/notificationKinds';
 import type { Enums } from '@/types/database.types';
 
-// One kind of notification in the list, with what it is about.
-type KindRow = {
-	kind: Enums<'notification_kind'>;
-	label: string;
-	description: string;
-	// The page the notifications are about: only who may open it can get them, so only they see the switch. Defaults to
-	// none: everyone gets them.
-	url?: string;
-};
+// The kinds of notification with a switch, in the order of the list.
+const KINDS = (Object.keys(NOTIFICATION_KINDS) as Enums<'notification_kind'>[]).flatMap((kind) => {
+	const { setting } = NOTIFICATION_KINDS[kind];
 
-// The kinds of notification, in the order of the list.
-const KINDS: KindRow[] = [
-	{
-		kind: 'events',
-		label: 'Evenementen',
-		description: 'Nieuwe meetups en cons',
-	},
-	{
-		kind: 'reminders',
-		label: 'Herinneringen',
-		description: 'De dag voor een evenement',
-	},
-	{
-		kind: 'waitlist',
-		label: 'Wachtlijst',
-		description: 'Als er een plek vrijkomt',
-	},
-	{
-		kind: 'surveys',
-		label: 'Enquêtes',
-		description: 'Als er een is voor jou',
-	},
-	{
-		kind: 'forms',
-		label: 'Formulieren',
-		description: 'Een nieuw formulier van de site',
-		url: FORMS_URL,
-	},
-	{
-		kind: 'mail',
-		label: 'Mail',
-		description: 'Nieuwe mail, ook antwoorden op een formulier',
-		url: MAIL_URL,
-	},
-];
+	return setting ? [{ kind, ...setting }] : [];
+});
 
 /**
  * NotificationSettingsPage is "Jij › Meldingen", at /dashboard/jij/meldingen/: which kinds of notification you get as a

@@ -2,9 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatFileSize } from '@/lib/formatFileSize';
-import type { Access } from '@/lib/ranksAndRoles';
 import { buildConventionUrl } from '@/lib/urls/buildConsUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -23,8 +21,6 @@ export type ConPracticalProps = {
 	eventName: string;
 	// The convention it is an edition of, whose Informatie shows.
 	conventionId: number;
-	// The viewer's access to Cons: with edit access "Aanpassen in Cons" shows, and the edition's own form.
-	consAccess: Access;
 };
 
 /**
@@ -38,15 +34,14 @@ const ConPractical = ({
 	eventId,
 	eventName,
 	conventionId,
-	consAccess,
 }: ConPracticalProps) => {
-	const { modules, own } = useDashboard();
+	const { access, own } = useDashboard();
 	const practical = useQuery(editionPracticalQuery(conventionId, eventId));
 	const save = useSaveEditionPractical();
 	const [isEditing, setIsEditing] = useState(false);
 	// What was typed in the edition's form; none until something is, so the form shows the edition as it is saved.
 	const [draft, setDraft] = useState<PracticalDraft>();
-	const canEdit = hasEditAccess(modules, 'events') || consAccess === 'edit';
+	const canEdit = access.events === 'edit' || access.cons === 'edit';
 
 	const stopEditing = () => {
 		setIsEditing(false);
@@ -93,7 +88,7 @@ const ConPractical = ({
 					});
 				}
 
-				if (consAccess === 'edit') {
+				if (access.cons === 'edit') {
 					actions.push({
 						value: 'Aanpassen in Cons',
 						icon: 'arrow-up-right',

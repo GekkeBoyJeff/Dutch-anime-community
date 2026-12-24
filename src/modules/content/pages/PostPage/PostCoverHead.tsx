@@ -1,5 +1,4 @@
 import Button from '@/materials/basics/Button/Button';
-import Media from '@/materials/basics/Media/Media';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 
@@ -37,14 +36,10 @@ const PostCoverHead = ({
 	onIntroChange,
 }: PostCoverHeadProps) => (
 	<div className="post-editor-head">
-		{photoPath ? (
-			<Media
-				src={getMediaUrl(photoPath)}
-				alt=""
-			/>
-		) : (
-			<PhotoPlaceholder name="online" />
-		)}
+		<PhotoPlaceholder
+			media={photoPath ? { src: getMediaUrl(photoPath) } : undefined}
+			name="online"
+		/>
 		{photoPath && (
 			<span
 				className="post-editor-head-shade"

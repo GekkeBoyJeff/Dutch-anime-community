@@ -83,7 +83,7 @@ const HintFields = ({
 							ariaLabel={`Hint ${number} verplaatsen met de pijltjes`}
 							{...drag.getHandleProps(index, items.length)}
 						/>
-						<IconMark value={number} size="s" />
+						<IconMark value={number} size={32} />
 						<Select
 							variant="chip"
 							placeholder="Soort"

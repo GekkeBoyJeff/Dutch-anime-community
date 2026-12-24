@@ -150,8 +150,8 @@ export const SideBySide: Story = {
 	args: {
 		ariaLabel: 'Wat DAC er doet',
 		variant: 'card',
-		boxPosition: 'end',
-		isSideBySide: true,
+		controlPosition: 'end',
+		columns: 2,
 		value: ['events'],
 		items: [
 			{

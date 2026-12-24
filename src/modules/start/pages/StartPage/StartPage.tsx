@@ -6,7 +6,7 @@ import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { DashboardModule } from '@/lib/dashboardModules';
-import { filterModulesByKeys, getModuleAccess, hasEditAccess, isClosedToViewer } from '@/lib/dashboardModules';
+import { filterModulesByKeys, isClosedToViewer } from '@/lib/dashboardModules';
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { countDaysBetween, formatDate, formatDateTitle } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
@@ -22,6 +22,7 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
+import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { toEventCard } from '@/modules/events/data/events';
 import type { LoadedEvent } from '@/modules/events/data/events';
@@ -30,11 +31,10 @@ import BadgeStamps from '@/modules/me/components/BadgeStamps/BadgeStamps';
 import CardStepsLeft from '@/modules/me/components/CardStepsLeft/CardStepsLeft';
 import OwnStatus from '@/modules/me/components/OwnStatus/OwnStatus';
 import SupporterTier from '@/modules/me/components/SupporterTier/SupporterTier';
-import type { OwnSupport } from '@/modules/me/data/ownCard';
+import type { OwnCard } from '@/modules/me/data/ownCard';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import { getCardSteps, getStepsLeft } from '@/modules/me/lib/cardSteps';
-import type { LeadersAccess } from '@/modules/start/data/leadersStart';
-import type { StartFrame } from '@/modules/start/data/start';
+import type { LeadersAccess, StartFrame } from '@/modules/start/data/start';
 import { useStartFrame } from '@/modules/start/data/start';
 import type { MembersWish } from '@/modules/surveys/data/surveys';
 
@@ -322,25 +322,30 @@ const NewForYouCard = ({ items }: NewForYouCardProps) => (
 );
 
 type MemberStatusRowProps = {
-	// What the member gave on Ko-fi, for "Supporter". Defaults to none while their card has not loaded, or when it
-	// failed, which "Je status" beside it says.
-	support?: OwnSupport;
+	// The member's card, for "Je status" and "Supporter". While it loads "Supporter" shows nothing, and when it failed
+	// "Je status" says so.
+	ownCard: QueryContentQuery<OwnCard>;
 };
 
 // The member's status, supporter tier and badges, side by side on a computer and under each other on a tablet; on a
 // phone only their status.
-const MemberStatusRow = ({ support }: MemberStatusRowProps) => (
+const MemberStatusRow = ({ ownCard }: MemberStatusRowProps) => (
 	<Columns className="start-own">
 		<Column span={{ desktop: 4 }}>
-			<OwnStatus />
+			<QueryContent
+				query={ownCard}
+				failedText="Je status is niet geladen."
+			>
+				{(card) => <OwnStatus ownCard={card} />}
+			</QueryContent>
 		</Column>
 		<Column
 			span={{ desktop: 4 }}
 			className="is-hidden"
 		>
-			{support && (
+			{ownCard.data && (
 				<SupporterTier
-					support={support}
+					support={ownCard.data.support}
 					layout="row"
 				/>
 			)}
@@ -359,8 +364,8 @@ type OwnStartProps = {
 	upcoming?: UpcomingShift;
 	// The moment the page shows.
 	now: Date;
-	// What the member gave on Ko-fi, for "Supporter" (MemberStatusRow).
-	support?: OwnSupport;
+	// The member's card, for "Je status" and "Supporter" (MemberStatusRow).
+	ownCard: QueryContentQuery<OwnCard>;
 };
 
 // The panel of a member and of the event team: with a shift coming, that shift beside what to do before it ("Te
@@ -368,7 +373,7 @@ type OwnStartProps = {
 const OwnStart = ({
 	upcoming,
 	now,
-	support,
+	ownCard,
 }: OwnStartProps) => {
 	if (upcoming) {
 		return (
@@ -388,7 +393,7 @@ const OwnStart = ({
 
 	return (
 		<>
-			<MemberStatusRow support={support} />
+			<MemberStatusRow ownCard={ownCard} />
 			<TodoCard />
 		</>
 	);
@@ -411,7 +416,7 @@ const OwnStart = ({
  */
 const StartPage = () => {
 	const dashboard = useDashboard();
-	const { modules, own } = dashboard;
+	const { access, own } = dashboard;
 	// On a phone Start greets with "Hoi" and keeps its words short. The dashboard draws a page only in the browser, once
 	// it knows who is signed in, so the width is known at the first render.
 	const isPhone = useMediaQuery(PHONE_QUERY);
@@ -419,24 +424,24 @@ const StartPage = () => {
 	// the yakuza's version; "Berichten › Formulieren", which only the Oyabun opens, the Oyabun's. That is the page, not
 	// the module: whoever may hold a mailbox, and every web developer, opens "Berichten" without "Formulieren". The
 	// database still decides what each part may read.
-	const canOpenMembers = getModuleAccess(modules, 'members') !== 'none';
+	const canOpenMembers = access.members !== 'none';
 	const leadersAccess: LeadersAccess | undefined = canOpenMembers
 		? {
 			canOpenMembers,
-			canOpenMoney: getModuleAccess(modules, 'money') !== 'none',
+			canOpenMoney: access.money !== 'none',
 			canOpenMessages: !isClosedToViewer(dashboard, FORMS_URL),
-			canOpenContent: getModuleAccess(modules, 'content') !== 'none',
+			canOpenContent: access.content !== 'none',
 		}
 		: undefined;
 	const frame = useStartFrame(own, leadersAccess);
-	// The card "Jij" shows, which "Je status" reads too, for the name in the header and the member's "Supporter".
+	// The card "Jij" shows, for the name in the header and the member's "Je status" and "Supporter".
 	const ownCard = useQuery(ownCardQuery(own));
 	const isInTeam = own.teamGroup !== undefined;
 	// The steps of their card a member still has to do; none while the card loads.
 	const stepsLeft = ownCard.data ? getStepsLeft(isInTeam, ownCard.data.answeredSteps) : [];
 	const now = new Date();
 	// Whoever may change "Evenementen" plans events, so sees the drafts and the numbers.
-	const canEditEvents = hasEditAccess(modules, 'events');
+	const canEditEvents = access.events === 'edit';
 	const upcoming = frame.data && findFirstShift(frame.data.editions, now);
 	const isYakuza = leadersAccess !== undefined && !leadersAccess.canOpenMessages;
 	const viewer: StartViewer = {
@@ -552,7 +557,7 @@ const StartPage = () => {
 								<OwnStart
 									upcoming={upcoming}
 									now={now}
-									support={ownCard.data?.support}
+									ownCard={ownCard}
 								/>
 							)}
 						</>

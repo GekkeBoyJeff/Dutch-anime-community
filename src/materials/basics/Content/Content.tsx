@@ -12,10 +12,6 @@ export type ContentProps = {
 	// The type: 'large' for an intro (body-l), 'standard' for running text (body) and 'small' for meta
 	// (small). Leave it out to keep the type around it, for a label inside a button, tab or menu.
 	size?: 'small' | 'standard' | 'large';
-	// An id, so another element can point at this text (for example with aria-describedby).
-	id?: string;
-	// An ARIA role, e.g. 'alert' or 'status' to have screen readers read the text out when it changes.
-	role?: string;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
 };
@@ -37,8 +33,6 @@ const Content = ({
 	value,
 	element: Tag = 'div',
 	size,
-	id,
-	role,
 	className,
 }: ContentProps) => {
 	const safeHtml = value
@@ -57,8 +51,6 @@ const Content = ({
 				size && size !== 'standard' && `is-${size}`,
 				className,
 			)}
-			id={id}
-			role={role}
 		>
 			{safeHtml && parse(safeHtml)}
 		</Tag>

@@ -4,7 +4,6 @@ import Button from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
@@ -140,16 +139,9 @@ const RoundResultPaper = ({
 						<DrawingView drawing={drawing} />
 					</div>
 				)}
-				{!drawing && media?.src && (
-					<Media
-						src={media.src}
-						alt={media.alt}
-						ratio="2by3"
-						size={COVER_SIZE}
-					/>
-				)}
-				{!drawing && !media?.src && (
+				{!drawing && (
 					<PhotoPlaceholder
+						media={media}
 						ratio="2by3"
 						size={COVER_SIZE}
 					/>
@@ -180,7 +172,7 @@ const RoundResultFacts = ({ items }: RoundResultFactsProps) => (
 				>
 					<IconMark
 						icon={fact.icon}
-						size="s"
+						size={32}
 						tone={fact.tone}
 					/>
 					<span className="round-result-fact-text">

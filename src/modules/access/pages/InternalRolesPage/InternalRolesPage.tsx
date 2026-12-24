@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { findModule, getModuleLabel, hasEditAccess } from '@/lib/dashboardModules';
+import { findModule, getModuleLabel } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
@@ -277,7 +277,7 @@ const RolePanel = ({
  * step in the log and tells the member about a new role.
  */
 const InternalRolesPage = () => {
-	const { modules, own } = useDashboard();
+	const { access, own } = useDashboard();
 	const internalRoles = useQuery(internalRolesQuery());
 	const giveRole = useGiveRole();
 	const removeRole = useRemoveRole();
@@ -288,7 +288,7 @@ const InternalRolesPage = () => {
 	const [removing, setRemoving] = useState<RoleHolder>();
 
 	// Edit access to Beheer gives and takes roles; read access sees them. The database decides either way.
-	const canEdit = hasEditAccess(modules, 'manage');
+	const canEdit = access.manage === 'edit';
 	// "Web-developer" is given and taken only by the Oyabun.
 	const canChange = (role: InternalRole) => canEdit && (role !== 'web_developer' || own.isOyabun);
 

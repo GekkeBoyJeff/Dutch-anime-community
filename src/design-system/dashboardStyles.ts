@@ -16,6 +16,7 @@ import '@/modules/messages/components/MessageComposer/AddressField/AddressField.
 import '@/materials/dashboard/DashboardHeader/DashboardHeader.scss';
 import '@/materials/dashboard/DashboardPanel/DashboardPanel.scss';
 import '@/materials/dashboard/DashboardPage/DashboardPage.scss';
+import '@/materials/dashboard/DashboardMenu/UserChip/UserChip.scss';
 import '@/materials/dashboard/DashboardMenu/DashboardMenu.scss';
 import '@/materials/dashboard/DashboardShell/DashboardShell.scss';
 import '@/modules/dashboard/components/DashboardSearch/DashboardSearch.scss';

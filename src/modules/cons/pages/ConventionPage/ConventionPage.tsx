@@ -7,7 +7,6 @@ import { useRef, useState } from 'react';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { notify } from '@/lib/notify';
 import type { ConventionPart } from '@/lib/urls/buildConsUrls';
 import { buildConventionUrl, CONS_URL } from '@/lib/urls/buildConsUrls';
@@ -246,10 +245,7 @@ const toConventionDraft = ({ convention, logoUrl }: LoadedConvention): Conventio
 // Informatie as "Informatie aanpassen" starts it: as it is saved.
 const toPracticalDraft = ({ convention, practicalParts }: LoadedConvention): PracticalDraft => ({
 	address: convention.address ?? '',
-	parts: practicalParts.map((part) => ({
-		...part,
-		key: part.key,
-	})),
+	parts: practicalParts,
 });
 
 // The convention and who may keep its contact, as "Aanpassen" opened with them.
@@ -275,8 +271,8 @@ type ConventionEditing = {
 const ConventionPage = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();
-	const { modules, own } = useDashboard();
-	const canEdit = hasEditAccess(modules, 'cons');
+	const { access, own } = useDashboard();
+	const canEdit = access.cons === 'edit';
 	const conventionId = Number(searchParams.get('id'));
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const parts: ConventionPart[] = [...PARTS];
@@ -388,7 +384,7 @@ const ConventionPage = () => {
 		part,
 		canEdit,
 		isPhone,
-		canCreateEdition: hasEditAccess(modules, 'events'),
+		canCreateEdition: access.events === 'edit',
 		onEdit: handleEdit,
 	});
 

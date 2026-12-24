@@ -36,12 +36,6 @@
 		backdrop-filter: blur($glass-blur);
 	}
 
-	&.is-dark {
-		background-color: $glass-dark;
-		color: $color-on-dark;
-		backdrop-filter: blur($glass-blur);
-	}
-
 	&.is-good {
 		background-color: $tint-green;
 		color: $tint-green-text;

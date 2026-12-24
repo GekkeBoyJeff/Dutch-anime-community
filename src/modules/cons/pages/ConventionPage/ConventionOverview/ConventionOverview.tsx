@@ -2,7 +2,6 @@ import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { buildPhoneUrl } from '@/lib/buildPhoneUrl';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatCount } from '@/lib/formatCount';
 import { formatEuros } from '@/lib/formatEuros';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/urls/buildConsUrls';
@@ -28,6 +27,7 @@ import { formatConventionActivities, getConventionActivities } from '@/modules/c
 import { formatEditionsPerYear } from '@/modules/cons/lib/describeConventionEditions';
 import ConventionAgreements from '@/modules/cons/pages/ConventionPage/ConventionAgreements/ConventionAgreements';
 import { buildContactKeeperItem } from '@/modules/cons/pages/ConventionPage/ConventionContacts/ConventionContacts';
+import { formatContactLine } from '@/modules/cons/pages/ConventionPage/ConventionContactSheet/ConventionContactSheet';
 import { buildConventionDocumentItem } from '@/modules/cons/pages/ConventionPage/ConventionDocuments/ConventionDocuments';
 
 export type ConventionOverviewProps = {
@@ -132,7 +132,7 @@ const buildPersonItem = (person: ConventionContact, conventionId: number): Keyed
 		key: String(person.id),
 		avatar: { name: person.name },
 		title: person.name,
-		sub: [person.role, person.organisation].filter(Boolean).join(' · '),
+		sub: formatContactLine(person),
 		url: buildConventionContactUrl(conventionId, person.id, 'overzicht'),
 		actions,
 	};
@@ -316,10 +316,10 @@ const PhoneOverview = ({
  * From a tablet up the sections stand without cards, the side column beyond a line.
  */
 const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
-	const { modules } = useDashboard();
+	const { access } = useDashboard();
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	// The people at the con and the newest mail are contact data, which only whoever may change Cons sees.
-	const canEdit = hasEditAccess(modules, 'cons');
+	const canEdit = access.cons === 'edit';
 	const { nextEdition, contact } = convention;
 	const conventionId = convention.convention.id;
 	const previousEdition = convention.editions.findLast((edition) => edition.isPast);

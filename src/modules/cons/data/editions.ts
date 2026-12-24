@@ -65,17 +65,11 @@ export const loadUnlinkedConEditions = async (): Promise<UnlinkedConEdition[]> =
 		}]));
 };
 
-// The cons to link, and the convention they become editions of.
-type ConEditionsLink = {
-	conventionId: number;
-	eventIds: number[];
-};
-
 // "Bestaande con koppelen" under "Edities": the chosen cons become editions of the convention, with their staff, roster
 // and sign-ups as they are. The database leaves a con it may not change untouched without an error, so the rows it
 // changed come back and count.
 export const useLinkConEditions = () => useSave({
-	save: async ({ conventionId, eventIds }: ConEditionsLink) => {
+	save: async ({ conventionId, eventIds }: { conventionId: number; eventIds: number[] }) => {
 		const { data } = await getSupabase()
 			.from('con_editions')
 			.update({ convention_id: conventionId })

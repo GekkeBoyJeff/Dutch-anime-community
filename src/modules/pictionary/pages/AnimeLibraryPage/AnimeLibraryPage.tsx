@@ -4,7 +4,6 @@ import { useSearchParams } from 'next/navigation';
 import { useDeferredValue, useMemo, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatCount } from '@/lib/formatCount';
 import { BACK_TO_GAME, buildAnimeHintsUrl } from '@/lib/urls/buildPictionaryUrls';
 import Button from '@/materials/basics/Button/Button';
@@ -475,14 +474,14 @@ const AnimeLibraryItems = ({
  */
 const AnimeLibraryPage = () => {
 	const searchParams = useSearchParams();
-	const { modules } = useDashboard();
+	const { access } = useDashboard();
 	const catalogAndHints = useAnimeCatalogAndHints();
 	const loaded = catalogAndHints.data;
 	const [choices, setChoices] = useState(() => readLibraryChoices(searchParams));
 	const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 	const screen = useWaitingPublicScreen();
 	// Locking the anime protects nothing; the database refuses a save from anyone without edit access to "Apps".
-	const canEdit = hasEditAccess(modules, 'apps');
+	const canEdit = access.apps === 'edit';
 	// The search runs in the background on the text typed last, so the field keeps up with every key.
 	const searchedText = useDeferredValue(choices.text);
 	const libraryAnime = useMemo(() => (loaded ? buildLibraryAnime(loaded) : []), [loaded]);

@@ -1,6 +1,7 @@
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
+import { getFirstName } from '@/lib/getFirstName';
 import { buildFinishCardUrl } from '@/lib/urls/buildOwnUrls';
 import Alert from '@/materials/basics/Alert/Alert';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -49,7 +50,7 @@ const FinishCardSteps = ({
 			<FinishCardFrame
 				card={card}
 				caption="Zo ziet je kaart eruit"
-				title={`Welkom bij DAC, ${name.split(' ')[0]}`}
+				title={`Welkom bij DAC, ${getFirstName(name)}`}
 				text={isInTeam
 					? 'Je staat in het team. Maak je kaart af in vijf stappen, ongeveer twee minuten.'
 					: 'Je kaart staat klaar. Maak hem af in vier stappen, ongeveer een minuut.'}

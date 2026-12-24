@@ -1,5 +1,4 @@
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -45,19 +44,11 @@ const AnimePosterContent = ({
 }: AnimePosterProps) => (
 	<>
 		<span className="anime-poster-cover">
-			{anime.picture ? (
-				<Media
-					src={anime.picture}
-					alt=""
-					ratio="2by3"
-					size={COVER_SIZE}
-				/>
-			) : (
-				<PhotoPlaceholder
-					ratio="2by3"
-					size={COVER_SIZE}
-				/>
-			)}
+			<PhotoPlaceholder
+				media={anime.picture ? { src: anime.picture } : undefined}
+				ratio="2by3"
+				size={COVER_SIZE}
+			/>
 			<Tag
 				{...tag}
 				isPill

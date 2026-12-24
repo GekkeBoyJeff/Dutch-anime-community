@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
-import { hasEditAccess } from '@/lib/dashboardModules';
 import { formatCount } from '@/lib/formatCount';
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
@@ -16,6 +15,7 @@ import type { ConventionEdition, LoadedConvention } from '@/modules/cons/data/co
 import type { EditionNumbers, UnlinkedConEdition } from '@/modules/cons/data/editions';
 import { loadUnlinkedConEditions, useLinkConEditions } from '@/modules/cons/data/editions';
 import { formatEditionCount } from '@/modules/cons/lib/describeConventionEditions';
+import { buildValueCell } from '@/modules/cons/pages/ConventionPage/buildValueCell';
 
 import LinkConEditionsDialog from './LinkConEditionsDialog/LinkConEditionsDialog';
 
@@ -108,22 +108,6 @@ const sortEditions = (editions: ConventionEdition[], sort: DataTableSort): Conve
 
 		return firstValue < secondValue ? -direction : direction;
 	});
-};
-
-// A value in its column or, when there is none, "—" in the quiet colour.
-const buildValueCell = (value: string | undefined) => {
-	if (value === undefined) {
-		return {
-			kind: 'text' as const,
-			value: '—',
-			tone: 'quiet' as const,
-		};
-	}
-
-	return {
-		kind: 'text' as const,
-		value,
-	};
 };
 
 // What an edition that is still to come says where its scanned members will stand.
@@ -225,7 +209,7 @@ const buildAverageRow = (editions: ConventionEdition[]): DataTableItem | undefin
  * edition first. Whoever may change Cons and Evenementen links cons that are already under Evenementen to it here.
  */
 const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
-	const { modules } = useDashboard();
+	const { access } = useDashboard();
 	const link = useLinkConEditions();
 	const [group, setGroup] = useState(ALL_EDITIONS);
 	const [sort, setSort] = useState(NEWEST_FIRST);
@@ -234,7 +218,7 @@ const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
 	const [unlinked, setUnlinked] = useState<UnlinkedConEdition[]>();
 	const { editions } = convention;
 	// Linking changes the con under Evenementen, so it needs both.
-	const canLink = hasEditAccess(modules, 'cons') && hasEditAccess(modules, 'events');
+	const canLink = access.cons === 'edit' && access.events === 'edit';
 	// The groups in the order of their newest edition: "Zomer" before "Winter" when the newest edition is in summer.
 	const newestGroups = editions.toReversed().map(getEditionGroup);
 	const groups = [...new Set(newestGroups)].filter(Boolean);

@@ -84,7 +84,7 @@ export const CardsWithLetterMark: Story = {
 	args: {
 		ariaLabel: 'Conventie',
 		variant: 'card',
-		dotPosition: 'end',
+		controlPosition: 'end',
 		value: 'dcc',
 		items: [
 			{

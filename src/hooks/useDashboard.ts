@@ -1,8 +1,8 @@
 // What: the signed-in member's dashboard, as the layout loaded it: the modules and pages they see, with the counts
-// beside the pages, who they are, a way to open the search and their own card, and a way for a page to tell the menu
-// which page to mark (setMenuPath).
+// beside the pages, what they may do per module, who they are, a way to open the search and their own card, and a way
+// for a page to tell the menu which page to mark (setMenuPath).
 // Why: every page header needs the same modules (and counts) as the menu, without loading them again.
-// Use: const { modules, ownModule } = useDashboard();
+// Use: const { access } = useDashboard(); const canEdit = access.events === 'edit';
 
 import { createContext, useContext } from 'react';
 

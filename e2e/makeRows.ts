@@ -1,5 +1,5 @@
-// What: the members, pages, events, conventions, claims, posts and surveys a route test starts from, made in the local
-// database.
+// What: the members, pages, events, conventions, the staff of a con, claims, posts and surveys a route test starts
+// from, made in the local database.
 // Why: there is no seed. Every test makes its own rows with a name of its own, so it can run again and again on the same
 // database, and never depends on what another test left behind.
 // Use: const editor = await makeMember('editor', { roles: ['editor'] }); await signIn(page, editor);
@@ -98,27 +98,59 @@ export const makeMeetup = (name: string): { id: number } => insertRow(`
 	values (${quote(`route-${buildUniqueNumber()}`)}, 'meetup', 'published', ${quote(name)}, now() + interval '14 days', now() + interval '14 days 4 hours', 'Utrecht')
 `);
 
-// A convention in Utrecht where DAC has a stand, with a number after its name: a name is unique.
-export const makeConvention = (name: string): { id: number } => insertRow(`
-	insert into public.conventions (name, short_name, place, has_stand)
-	values (${quote(`${name} ${buildUniqueNumber()}`)}, 'Test', 'Utrecht', true)
-`);
+// A convention in Utrecht where DAC has a stand, with a number after its name (a name is unique), and one part of its
+// Informatie.
+export const makeConvention = (name: string): { id: number } => {
+	const convention = insertRow(`
+		insert into public.conventions (name, short_name, place, has_stand)
+		values (${quote(`${name} ${buildUniqueNumber()}`)}, 'Test', 'Utrecht', true)
+	`);
 
-// A published con in two weeks: an event of the kind con, with its edition at the convention.
+	queryDatabase(`
+		insert into public.convention_practical_parts (convention_id, title, facts)
+		values (${convention.id}, 'Binnenkomen', '[{"label": "Ingang", "value": "Hal 1, bij de kassa"}]')
+	`);
+
+	return convention;
+};
+
+// A published con in two weeks: an event of the kind con, with its edition at the convention and one day from 10:00 to
+// 18:00 in blocks of two hours, the length an edition starts with. The event runs from that opening to that closing, as
+// the steps save it.
 export const makeCon = (name: string, conventionId: number): { id: number } => {
 	const con = insertRow(`
 		insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
-		values (${quote(`route-${buildUniqueNumber()}`)}, 'con', 'published', ${quote(name)}, now() + interval '14 days', now() + interval '14 days 8 hours', 'Utrecht')
+		values (
+			${quote(`route-${buildUniqueNumber()}`)}, 'con', 'published', ${quote(name)},
+			(current_date + 14 + time '10:00') at time zone 'Europe/Amsterdam', (current_date + 14 + time '18:00') at time zone 'Europe/Amsterdam', 'Utrecht'
+		)
 	`);
 
 	// The database makes the edition of a new con itself.
 	queryDatabase(`update public.con_editions set convention_id = ${conventionId} where event_id = ${con.id}`);
+	// A day comes with its blocks, as generate_blocks() splits it; only the event team may call that.
+	queryDatabase(`
+		with con_day as (
+			insert into public.con_edition_days (event_id, day, opens_at, closes_at)
+			values (${con.id}, current_date + 14, '10:00', '18:00')
+			returning id, day
+		)
+		insert into public.blocks (day_id, starts_at, ends_at)
+		select con_day.id, block_start, block_start + interval '2 hours'
+		from con_day
+		cross join generate_series((con_day.day + time '10:00') at time zone 'Europe/Amsterdam', (con_day.day + time '16:00') at time zone 'Europe/Amsterdam', interval '2 hours') as block_start
+	`);
 
 	return con;
 };
 
-// An open claim of this member, with e2e/receipt.pdf as its receipt in their folder of the bucket receipts.
-export const makeClaim = async (memberId: number): Promise<{ id: number }> => {
+// This member on the staff of this con.
+export const makeStaff = (eventId: number, memberId: number): { id: number } => insertRow(`
+	insert into public.staff (event_id, member_id) values (${eventId}, ${memberId})
+`);
+
+// An open claim of this member for this event, with e2e/receipt.pdf as its receipt in their folder of the bucket receipts.
+export const makeClaim = async (memberId: number, eventId: number): Promise<{ id: number }> => {
 	const { url, secretKey } = readLocalSupabase();
 	const receiptPath = `${memberId}/route-${buildUniqueNumber()}.pdf`;
 	const receipt = readFileSync('e2e/receipt.pdf');
@@ -129,16 +161,17 @@ export const makeClaim = async (memberId: number): Promise<{ id: number }> => {
 	}
 
 	return insertRow(`
-		insert into public.expense_claims (member_id, description, amount_cents, receipt_date, receipt_path)
-		values (${memberId}, 'Treinkaartje', 1840, current_date, ${quote(receiptPath)})
+		insert into public.expense_claims (member_id, event_id, description, amount_cents, receipt_date, receipt_path)
+		values (${memberId}, ${eventId}, 'Treinkaartje', 1840, current_date, ${quote(receiptPath)})
 	`);
 };
 
 // A news post that is still a draft.
 export const makePost = (title: string): { id: number } => insertRow(`insert into public.posts (kind, title) values ('news', ${quote(title)})`);
 
-// A survey with one page holding one open question under this key: a draft, or sent with this status.
-export const makeSurvey = (title: string, questionKey: string, status: Enums<'survey_status'>): { id: number } => {
+// A survey with one page holding one open question under this key: a draft, or sent with this status. Defaults to a
+// survey about no con; with a con's id it is the survey after that con.
+export const makeSurvey = (title: string, questionKey: string, status: Enums<'survey_status'>, conId?: number): { id: number } => {
 	const pages = JSON.stringify([
 		{
 			key: 'page',
@@ -156,7 +189,10 @@ export const makeSurvey = (title: string, questionKey: string, status: Enums<'su
 		},
 	]);
 
-	return insertRow(`insert into public.surveys (title, status, sent_at, pages) values (${quote(title)}, ${quote(status)}, ${status === 'draft' ? 'null' : 'now()'}, ${quote(pages)})`);
+	return insertRow(`
+		insert into public.surveys (title, status, sent_at, pages, event_id)
+		values (${quote(title)}, ${quote(status)}, ${status === 'draft' ? 'null' : 'now()'}, ${quote(pages)}, ${conId ?? 'null'})
+	`);
 };
 
 // Signs in through the form the login page has in `next dev`, and waits for the dashboard, which opens on finishing their

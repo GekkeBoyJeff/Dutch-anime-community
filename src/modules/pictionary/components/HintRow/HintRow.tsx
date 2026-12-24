@@ -37,7 +37,7 @@ const HintRow = ({
 				className="hint-row"
 				onClick={onOpen}
 			>
-				<IconMark value={number} size="s" />
+				<IconMark value={number} size={32} />
 				<span className="hint-row-text">
 					<span className="body is-caption hint-row-kind">{`Hint ${number}`}</span>
 					<span className="body hint-row-closed">Tik om te openen</span>
@@ -51,7 +51,7 @@ const HintRow = ({
 		<div className={classNames('hint-row', tag && 'is-drawn')}>
 			<IconMark
 				value={number}
-				size="s"
+				size={32}
 				tone={tag ? 'dark' : 'default'}
 			/>
 			<span className="hint-row-text">

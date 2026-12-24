@@ -63,7 +63,7 @@ const TimelineItem = ({
 	<li className={classNames('timeline-item', isQuiet && 'is-quiet')}>
 		<IconMark
 			icon={icon}
-			size="s"
+			size={32}
 			tone={tone}
 		/>
 		<div className="timeline-item-body">
