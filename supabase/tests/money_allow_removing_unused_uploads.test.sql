@@ -1,6 +1,5 @@
--- pgTAP tests for removing uploads nothing points at (migration allow_removing_unused_uploads): a member removes their
--- own receipt while no claim or cost points at it, never someone else's, and the helper may be called only by a
--- signed-in member. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests that a member removes their own receipt while no claim or cost points at it, never someone else's, and
+-- that only a signed-in member calls the helper.
 
 begin;
 \ir test_people.psql

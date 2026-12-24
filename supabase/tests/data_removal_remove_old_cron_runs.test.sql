@@ -1,6 +1,5 @@
--- pgTAP tests for the nightly removal of old cron runs (migration remove_old_cron_runs): the job runs at 02:30 UTC, and
--- its command removes the runs that ended more than a week ago and keeps the newer ones. Everything runs in one
--- transaction that is rolled back at the end.
+-- pgTAP tests for the nightly removal of old cron runs: the job runs at 02:30 UTC and removes the runs that ended more
+-- than a week ago, not the newer ones.
 
 begin;
 

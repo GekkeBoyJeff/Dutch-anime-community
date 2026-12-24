@@ -1,6 +1,5 @@
--- pgTAP tests for saving a con in one go (migration save_a_con_all_at_once): a new con goes out with its days, blocks,
--- staff, programme and packing list; a change keeps what it does not name; a refusal leaves everything as it was; and
--- only the event team saves. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for saving a con in one go: a new con goes out with its days, blocks, staff, programme and packing list;
+-- a change keeps what it does not name; a refusal leaves everything as it was; and only the event team saves.
 
 begin;
 \ir test_people.psql

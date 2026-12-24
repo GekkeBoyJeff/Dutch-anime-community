@@ -1,7 +1,6 @@
--- pgTAP tests for a con and the con day (migration create_conventions): the three phases of the roster, the minimum
--- and the maximum per block, the blocks from the opening hours, a request "Ik kan toch niet" and its decision,
--- planning someone in, scanning a card (once per con, the first visit, whoever may scan), the packing list, and who
--- reads and writes what. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for a con and its days: the three phases of the roster, the minimum and maximum per block, the blocks
+-- from the opening hours, "Ik kan toch niet", planning someone in, scanning a card, the packing list, and who reads and
+-- writes what.
 
 begin;
 \ir test_people.psql

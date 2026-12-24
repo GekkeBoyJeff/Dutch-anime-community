@@ -1,6 +1,5 @@
--- pgTAP tests for when the staff of a con hears they are on it (migration tell_staff_once_a_con_is_published): not while
--- it is a draft, everyone once when it is published, and at once when they are added after that. Everything runs in one
--- transaction that is rolled back at the end.
+-- pgTAP tests for when the staff of a con hears they are on it: not while it is a draft, everyone once when it is
+-- published, and at once when they are added after that.
 
 begin;
 

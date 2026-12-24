@@ -1,10 +1,6 @@
--- pgTAP tests for the survey after a con (migrations survey_after_a_con, put_survey_questions_on_pages,
--- replace_con_survey_template_with_copy and count_a_cons_staff): the fixed template is gone, and Inhoud with edit access
--- makes the survey of a con as any other, a copy of an earlier one, linked to the con in the same insert; only to a con
--- it can see, at most one per con, and the link never changes afterwards. The redactie counts a con's staff without
--- reading it, and nobody without Inhoud counts it. Sending it to who was scanned or to the con's staff reaches exactly
--- them, and a survey about no con cannot use those groups. Everything runs in one transaction that is rolled back at
--- the end.
+-- pgTAP tests for the survey after a con: Inhoud makes it like any other or as a copy, linked once to a con it can see,
+-- at most one per con; the redactie counts the con's staff; and sending it to who was scanned or to the staff reaches
+-- exactly them.
 
 begin;
 \ir test_people.psql

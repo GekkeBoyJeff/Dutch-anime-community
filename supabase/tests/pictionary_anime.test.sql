@@ -1,12 +1,6 @@
--- pgTAP tests for Anime Pictionary's hints (migrations create_pictionary_anime and turn_pictionary_hints_into_text): RLS
--- is on; stand-staff and an event manager read the hints, add an anime and change one with the upsert the game sends; a
--- member and someone with only an internal role (editor) read nothing and write nothing, and with read access to Apps
--- that editor reads but saves nothing; nobody removes a row or changes the anime a sequel shares. An anime has one to
--- three hints, each a known kind and a text with something in it, and a new save keeps every text to at most 60
--- characters and six words; the words are counted with the same cases as countHintWords in
+-- pgTAP tests for the hints of Anime Pictionary: who reads and writes them, and the shape of a row and of its one to
+-- three hints, whose words are counted with the same cases as countHintWords in
 -- src/modules/pictionary/lib/hintShape.test.ts.
--- Everything runs in one transaction that is rolled back at the end. The migrations' own rows are already there, so the
--- test rows use MAL ids no anime has (900000001 and up).
 
 begin;
 \ir test_people.psql
@@ -22,6 +16,7 @@ select pg_temp.make_member('pa_event_manager', 'event_manager');
 select pg_temp.make_member('pa_member');
 select pg_temp.make_member('pa_editor', internal_role => 'editor');
 
+-- The database already holds the real anime, so the test rows use MAL ids no anime has (900000001 and up).
 insert into public.pictionary_anime (mal_id, hints)
 values (900000001, '[{"kind": "object", "text": "Een"}, {"kind": "place", "text": "Twee"}, {"kind": "moment", "text": "Drie"}]');
 

@@ -1,10 +1,6 @@
--- pgTAP tests for the mailboxes and their conversations (migration create_mailboxes_and_conversations): who reads a
--- mailbox and its mail (its holder while they may hold one, every web developer; not a holder who dropped below
--- yakuza, not the Oyabun without a mailbox, not other members, not anon); how a mail that comes in finds its
--- conversation, and who hears about it; that an answer goes out from the conversation's mailbox in the same thread; the
--- answers to forms; and who reads the files of a mail. Who sets the holders, and several holders of one mailbox, are in
--- give_mailboxes_several_holders.test.sql. Everything runs in one transaction that is rolled back at the end; it makes
--- its own people, mailboxes and mail.
+-- pgTAP tests for the mailboxes and their conversations: who reads a mailbox and its mail, how a mail that comes in
+-- finds its conversation and who hears of it, an answer in the same thread, answers to forms, and who reads the files
+-- of a mail.
 
 begin;
 \ir test_people.psql
@@ -22,7 +18,8 @@ select pg_temp.make_member('mb_head_yakuza', 'head_yakuza');
 select pg_temp.make_member('mb_oyabun', 'oyabun');
 select pg_temp.make_member('mb_member');
 
--- Mailbox a is held by a yakuza, b by a yakuza who drops below it further on, c by nobody.
+-- Mailbox a is held by a yakuza, b by a yakuza who drops below it further on, c by nobody. Who sets the holders is
+-- tested in messages_mail_give_mailboxes_several_holders.test.sql.
 insert into public.mailboxes (address)
 values
 	('pgtap-a@dutchanimecommunity.nl'),

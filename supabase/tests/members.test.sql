@@ -1,7 +1,5 @@
 -- pgTAP tests for Leden: warns and bans, member links and the message in Discord they are about, notes and removing
--- them, Amelia's member file, and the moderation log. Each group starts from the setup above it: after every group but
--- the last, the file rolls back to the savepoint shared_setup. The last group is not rolled back, or finish() would
--- find no checks at all.
+-- them, Amelia's member file, and the moderation log.
 
 begin;
 \ir test_people.psql

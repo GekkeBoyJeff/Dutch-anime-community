@@ -1,6 +1,5 @@
--- pgTAP tests for the migration add_cons_people: who gets the names and photos of the members Cons names
--- (cons_people), who gets the members who may change Cons (list_cons_editors) and who is among them, and who may call
--- the two. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for cons_people() and list_cons_editors(): who gets the names and photos of the members Cons names, who
+-- gets the members who may change Cons and who is among them, and who may call the two.
 
 begin;
 \ir test_people.psql

@@ -1,8 +1,5 @@
--- pgTAP tests for the documents of a removed convention and their files (migration remove_files_of_removed_documents):
--- removing a convention removes the documents of its editions, a draft one included, and keeps the editions and every
--- other document; list_expired_files() names the files in convention-documents older than a day that no document
--- points at, also those a removed convention or edition left behind. Everything runs in one transaction that is rolled
--- back at the end.
+-- pgTAP tests that removing a convention removes the documents of its editions and nothing else, and that
+-- list_expired_files() names the files in convention-documents that no document points at any more.
 
 begin;
 \ir test_people.psql

@@ -1,9 +1,5 @@
--- pgTAP tests for syncing the mail both ways (migration sync_mail_both_ways): who reads a mailbox's folders; that a
--- mail's place on the server is unique per folder and always in its own mailbox; who deletes a conversation, and that
--- its mails then go on the list for the server's Trash (not one already in Trash, not one without a place); that the
--- nightly clean-up fills that list the same way; that only mail-sync reads the list, resets a folder and removes the
--- mail that left the server, and what those two functions do; and what mail-sync may change.
--- Everything runs in one transaction that is rolled back at the end; it makes its own people, mailboxes and mail.
+-- pgTAP tests for syncing the mail both ways: who reads the folders of a mailbox, where a mail stands on the server,
+-- deleting a conversation and the list for the server's Trash, and what only mail-sync may read and change.
 
 begin;
 \ir test_people.psql

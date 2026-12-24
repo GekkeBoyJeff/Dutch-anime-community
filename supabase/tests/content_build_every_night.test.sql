@@ -1,6 +1,5 @@
--- pgTAP tests for the nightly build (migration build_every_night): the job runs every hour, the function starts a build
--- only when it is 04:00 in Amsterdam, in winter time and in summer time, and only the database runs it. Everything runs
--- in one transaction that is rolled back at the end.
+-- pgTAP tests for the nightly build: the job runs every hour, starts a build only when it is 04:00 in Amsterdam, in
+-- winter and in summer time, and only the database runs it.
 
 begin;
 

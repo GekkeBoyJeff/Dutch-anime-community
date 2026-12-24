@@ -1,7 +1,5 @@
--- pgTAP tests for the nightly clean-up's schedule (migration schedule_removing_old_personal_data): the job runs at 01:30
--- UTC with both steps, only the database runs the call to remove-expired-files, and that call goes to the Edge Function
--- only when the Vault has the project's address and key. Everything runs in one transaction that is rolled back at the
--- end.
+-- pgTAP tests for the schedule of the nightly clean-up: the job runs at 01:30 UTC with both steps, only the database
+-- runs its call to remove-expired-files, and the call goes out only when the Vault has the project's address and key.
 
 begin;
 

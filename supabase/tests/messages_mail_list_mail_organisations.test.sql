@@ -1,7 +1,5 @@
--- pgTAP tests for the organisations of the cons in Mail (migration list_mail_organisations): whoever answers mail or
--- forms gets each organisation's addresses once, with the name and role behind each, and without the contacts that have
--- no organisation or no address; anyone else gets none. Everything runs in one transaction that is rolled back at the
--- end; it makes its own people, mailbox and cons.
+-- pgTAP tests for the organisations of the cons in Mail: whoever answers mail or forms gets each organisation's
+-- addresses once, with the name and role behind each, and anyone else gets none.
 
 begin;
 \ir test_people.psql

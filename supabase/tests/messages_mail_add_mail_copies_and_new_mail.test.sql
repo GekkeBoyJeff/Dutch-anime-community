@@ -1,7 +1,6 @@
--- pgTAP tests for copies and a new mail (migration add_mail_copies_and_new_mail): an answer keeps its Aan, Cc and Bcc
--- as typed, cleaned, and refuses an address that is none; only who may use a mailbox writes a new mail from it;
--- mail-sync gets the copies to send; and a delivery report about a copy counts. Everything runs in one transaction that
--- is rolled back at the end; it makes its own people, mailbox and mail.
+-- pgTAP tests for copies and a new mail: an answer keeps its Aan, Cc and Bcc cleaned and refuses an address that is
+-- none; only who may use a mailbox writes a new mail from it; mail-sync gets the copies to send; and a delivery report
+-- about a copy counts.
 
 begin;
 \ir test_people.psql
