@@ -11,9 +11,9 @@ import type { DossierMember } from '@/modules/members/data/dossier';
 import type { NewLink } from '@/modules/members/data/links';
 import { linkedMemberSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
-import { isDiscordMessageUrl } from '@/modules/members/lib/isDiscordMessageUrl';
 import type { LinkKind } from '@/modules/members/lib/linkKinds';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
+import { isDiscordMessageUrl } from '@/modules/members/pages/DossierPage/isDiscordMessageUrl';
 
 export type MemberLinkDialogProps = {
 	// The member whose dossier it opens from; the search leaves them out.

@@ -5,31 +5,40 @@ paths:
 
 # Placing code
 
-One question decides: **does it know anything of members, money, events or another subject?**
+One question decides: **whose is it: one screen's, one subject's, or nobody's?**
 
 | Answer | Where it lives |
 | --- | --- |
-| Yes | its module, `src/modules/<subject>/` |
-| No, and you see it | a shape in `src/materials/` |
-| No, and you do not see it | `src/data/`, `src/hooks/` or `src/lib/` |
+| One screen's: only one screen of its own subject uses it, also when another part of that screen draws it | that screen's folder, `src/modules/<subject>/pages/<Name>Page/` |
+| One subject's: it knows members, money, events or another subject, and more than one screen uses it, or another subject, a block or a route (also when that is only one) | `components/`, `lib/` or `hooks/` of its module |
+| Nobody's: it knows no subject | a shape in `src/materials/` when you see it, else `src/data/`, `src/hooks/` or `src/lib/` |
 
-Who uses a file never matters, so a file never moves because a second screen uses it.
+Two things have a fixed place: loading and saving stand in `data/<topic>.ts`, and a content block stands in
+`src/materials/contentBlocks/`.
+
+**Laid out by screen so far: `members` and `access`.** In these, a part, a function or a hook of one screen moves to
+`components/`, `lib/` or `hooks/` once a second screen, another subject, a block or a route needs it: one move,
+because every name is unique. The other subjects get this layout one at a time, and the change that does it adds its
+subject here. Until then they keep the layout they have, for a new file too: a part with a story of its own stands in
+`components/`, and a function or a hook in `lib/` or `hooks/`, also when only one screen uses it; only a part without a
+story stands as a file beside its screen (`PostPage/PostAuthor.tsx`). None of it moves in a change about something else.
 
 ## In a module
 
 | Folder | What is in it |
 | --- | --- |
-| `pages/<Name>Page/` | a screen; its route in `src/app` is one line that re-exports it. A screen of the site whose route loads its data (`SignIn`, `Article`) is a component |
-| `components/<Name>/` | a part, dialog or card, also when other subjects use it (`MemberCard`) |
+| `pages/<Name>Page/` | a screen; its route in `src/app` is one line that re-exports it. In a subject laid out by screen (above), also everything only that screen uses: a part with a story in a folder (`<Part>/`), a part without as a file (`<Part>.tsx`), `use<Thing>.ts`, `<function>.ts`. A file imports what stands in its own folder with a short path (`./WarnDialog/WarnDialog`), and a neighbour or a file of its screen by its full path from `@/`, never with `../`. A screen of the site whose route loads its data (`SignIn`, `Article`) is a component |
+| `components/<Name>/` | a part, dialog or card that more than one screen draws, or another subject, a block or a route (`MemberCard`); in a subject not yet laid out by screen, also one with a story that only one screen draws (above) |
 | `data/<topic>.ts` | the loader, query and saves of one topic: the only code that talks to Supabase or the network |
 | `lib/<verbThing>.ts` | a plain function, a constant, a type |
 | `hooks/use<Thing>.ts` | a hook without markup and without loading |
 | `<subject>StoryData.ts` | example rows that stories in more than one file show; for shapes, `src/materials/materialsStoryData.ts` |
 
-A folder exists only when something is in it. A part that only one component uses stands beside it in the same folder,
-without a story of its own (`BlockFields/BlockLinkField.tsx`). A file is one thing you read in one go: cut when a part
-has state of its own or a second user, never to get under a number. One exported component per file; parts only it uses
-may stay in the file.
+A folder exists only when something is in it. A part that only one other part draws stands in that part's folder: in
+every subject as a file when it has no story of its own (`BlockFields/BlockLinkField.tsx`,
+`PostPage/PostThanksNames.tsx`), and in a subject laid out by screen also as a folder (`MemberOverviewTab/WarnStatus/`).
+A file is one thing you read in one go: cut when a part has state of its own or a second user, never to get under a
+number. One exported component per file; parts only it uses may stay in the file.
 
 A screen does not stand in its route folder in `src/app`: that puts Dutch folder names in import paths, and every screen
 would be called `page.tsx`, so none is found by its name.
@@ -77,8 +86,9 @@ key, apart from `receipts` and `search`, which say why beside them.
 ## Who may use whom
 
 `app` → `modules` → `materials` → `data`, `hooks`, `lib`: the arrow means "uses", and each uses only what stands after it.
-ESLint holds this, and says what to do instead. A type may come from anywhere. Two exceptions: a content block loads
-through modules, and `modules/content` reads the list of blocks, for the page editor and the site.
+ESLint holds this, and says what to do instead. A type may come from anywhere, except from the folder of a screen
+(stories aside, until they go). Two exceptions: a content block loads through modules, and `modules/content` reads the
+list of blocks, for the page editor and the site.
 
 A module may use another one. When both then use each other, or the reason is only that two things look alike, ask first.
 Copying from another module is never the way: what looks the same goes to `materials`, what calculates the same stays with the

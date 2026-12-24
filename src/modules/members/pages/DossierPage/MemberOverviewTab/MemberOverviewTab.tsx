@@ -6,10 +6,11 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
-import MemberHistory, { buildHistory } from '@/modules/members/components/MemberHistory/MemberHistory';
-import WarnStatus from '@/modules/members/components/WarnStatus/WarnStatus';
 import type { Dossier, DossierWarn } from '@/modules/members/data/dossier';
 import { getStandingTag, RED_WARNS_FOR_A_BAN } from '@/modules/members/lib/getStanding';
+import MemberHistory, { buildHistory } from '@/modules/members/pages/DossierPage/MemberHistory/MemberHistory';
+
+import WarnStatus from './WarnStatus/WarnStatus';
 
 export type MemberOverviewTabProps = {
 	// The member's whole dossier, as the dossier page loaded it.
