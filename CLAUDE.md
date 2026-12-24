@@ -5,7 +5,7 @@ it without asking, also without an assistant.
 
 This file holds what is true everywhere. The rules in `.claude/rules/` load by themselves when a matching file is read or edited.
 What a tool can check is not written down: ESLint, knip and the names check say it when it matters. Explanations for people are
-the guides in Storybook (`src/stories/`) and the README.
+the README and the rule of their topic; Storybook shows what exists, with three reference pages.
 
 ## Git
 
@@ -51,8 +51,9 @@ the guides in Storybook (`src/stories/`) and the README.
   | a text, a style, a prop | 0 |
   | a shape in `src/materials` | 4: `.tsx`, `.scss`, story, its line in the list of stylesheets |
 
-  A block, a page, a table and a subject: as their rule says. When it costs more, the structure is wrong: say so instead
-  of making the files. A change that adds more lines than it removes says why in its report.
+  A block, a page, a table and a subject: the recipe at the end of `content-blocks.md`, `dashboard-pages.md`,
+  `database.md` and `placing-code.md`. When it costs more, the structure is wrong: say so instead of making the files. A
+  change that adds more lines than it removes says why in its report.
 - **Measure before you advise.** A remark of the owner is a problem to look into, not a decision to carry out. Say which way is
   best and what it is based on, also when that is not what was said.
 - Ask before you assume, one question at a time, each with your recommended choice; never what was answered before. When the owner

@@ -3,7 +3,8 @@ import next from 'eslint-config-next/core-web-vitals';
 import storybook from 'eslint-plugin-storybook';
 
 // v16 ships a native flat config: spread it directly, no FlatCompat (that's what crashes on ESLint 9).
-// Who may use whom (.claude/rules/placing-code.md): shared code (data, hooks, lib) → materials → modules → app. Each ban below
+// Who may use whom (.claude/rules/placing-code.md): app → modules → materials → shared code (data, hooks, lib); the arrow
+// means "uses". Each ban below
 // is one thing a file may not import at run time; a type may come from anywhere, because it is gone once the site is built.
 const ban = (pattern, message) => ({
 	...pattern,
@@ -126,8 +127,7 @@ const config = [
 			],
 		},
 	},
-	// Serwist writes its service worker into public/ on a PWA build; a generated, minified
-	// artifact has no author to fix its style. Same grouping as .gitignore:11-13.
+	// Built output, the notes outside git and the Edge Functions (Deno, with imports of their own): not ours to lint.
 	{ ignores: ['.next/**', 'out/**', 'docs/**', 'storybook-static/**', 'supabase/functions/**'] },
 	...storybook.configs['flat/recommended'],
 	// Mistakes with TanStack Query that show only later, such as a value the loader uses but the query's key does not name:
