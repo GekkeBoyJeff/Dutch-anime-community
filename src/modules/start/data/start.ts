@@ -15,6 +15,7 @@ import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conE
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { eventsQuery } from '@/modules/events/data/events';
+import type { TodayScans } from '@/modules/events/data/scan';
 import { todayScansQuery } from '@/modules/events/data/scan';
 import { findConDayOn } from '@/modules/events/lib/calculateConDay';
 import { ownBadgesQuery } from '@/modules/me/data/ownBadges';
@@ -27,14 +28,6 @@ import { isPaidLately } from '@/modules/start/lib/isPaidLately';
 
 // How long "Nieuw voor jou" shows the modules a new internal role opened: two weeks after the role was given.
 const NEW_ROLE_DAYS = 14;
-
-// What was scanned at the stand today: every card, and the cards that were never scanned before.
-export type TodayScans = {
-	// Every card scanned today.
-	scanned: number;
-	// The cards scanned today that were never scanned before.
-	firstTime: number;
-};
 
 // A con whose day is today, with that day and what was scanned so far.
 export type ConToday = {

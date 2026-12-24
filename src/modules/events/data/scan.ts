@@ -14,7 +14,6 @@ import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { findConDayOn, getNextDay } from '@/modules/events/lib/calculateConDay';
-import type { TodayScans } from '@/modules/start/data/start';
 import type { Database } from '@/types/database.types';
 
 // One scan of the event as the scanner lists it: the visitor, the day (in the Netherlands) and the moment they were
@@ -149,6 +148,14 @@ export const badgeScanQuery = (eventId: number | undefined) => queryOptions({
 	queryKey: ['events', 'badge-scan', eventId ?? 'today'],
 	queryFn: () => loadBadgeScan(eventId),
 });
+
+// What was scanned at the stand today: every card, and the cards that were never scanned before.
+export type TodayScans = {
+	// Every card scanned today.
+	scanned: number;
+	// The cards scanned today that were never scanned before.
+	firstTime: number;
+};
 
 // head: true only counts, without reading the rows.
 const loadTodayScans = async (dayId: number): Promise<TodayScans> => {

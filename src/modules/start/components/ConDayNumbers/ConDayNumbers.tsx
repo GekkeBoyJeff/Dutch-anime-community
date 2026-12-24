@@ -3,8 +3,8 @@ import { formatDate } from '@/lib/formatDates';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
+import type { TodayScans } from '@/modules/events/data/scan';
 import { countShortBy } from '@/modules/events/lib/calculateRoster';
-import type { TodayScans } from '@/modules/start/data/start';
 
 export type ConDayNumbersProps = {
 	// The con of today.
