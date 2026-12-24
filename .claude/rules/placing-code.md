@@ -86,9 +86,9 @@ key, apart from `receipts` and `search`, which say why beside them.
 ## Who may use whom
 
 `app` → `modules` → `materials` → `data`, `hooks`, `lib`: the arrow means "uses", and each uses only what stands after it.
-ESLint holds this, and says what to do instead. A type may come from anywhere, except from the folder of a screen
-(stories aside, until they go). Two exceptions: a content block loads through modules, and `modules/content` reads the
-list of blocks, for the page editor and the site.
+ESLint holds this, and says what to do instead. A type may come from anywhere, except from the folder of a screen.
+Two exceptions: a content block loads through modules, and `modules/content` reads the list of blocks, for the page
+editor and the site.
 
 A module may use another one. When both then use each other, or the reason is only that two things look alike, ask first.
 Copying from another module is never the way: what looks the same goes to `materials`, what calculates the same stays with the

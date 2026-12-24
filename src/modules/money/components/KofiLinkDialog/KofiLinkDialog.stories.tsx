@@ -2,9 +2,24 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import { KOFI_DONATION } from '@/modules/money/pages/IncomesPage/IncomesPage.stories';
+import type { IncomeRow } from '@/modules/money/data/incomes';
+import { THIS_YEAR } from '@/modules/money/moneyStoryData';
 
 import KofiLinkDialog from './KofiLinkDialog';
+
+// A Ko-fi donation whose name is not linked to a member yet.
+const KOFI_DONATION: IncomeRow = {
+	id: 12,
+	kind: 'kofi',
+	source: 'animefan99',
+	description: null,
+	amount_cents: 500,
+	received_on: `${THIS_YEAR}-06-02`,
+	event_id: null,
+	kofi_transaction_id: 'story-kofi-2',
+	created_at: `${THIS_YEAR}-06-02T08:00:00Z`,
+	created_by: null,
+};
 
 // The members search_money_members() finds for what was typed.
 const FOUND_MEMBERS = [

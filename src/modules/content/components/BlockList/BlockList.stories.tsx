@@ -2,21 +2,21 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { faqListEditor } from '@/materials/contentBlocks/FaqList/FaqList.editor';
-import { BLOCK_MENU_ITEMS, HEADER_BLOCK, MEDIA_TEXT_BLOCK } from '@/modules/content/contentStoryData';
+import { BLOCK_MENU_ITEMS, HEADER_BLOCK, HOME_NAVIGATION, MEDIA_TEXT_BLOCK } from '@/modules/content/contentStoryData';
 import { copyWithValueAt } from '@/modules/content/lib/blockValues';
 import type { PageBlock } from '@/modules/content/lib/pageVersion';
 
 import BlockList from './BlockList';
 
 // "Vragen", the block the draft adds, as a new one starts: a link under its intro and four questions.
-export const FAQ_BLOCK: PageBlock = {
+const FAQ_BLOCK: PageBlock = {
 	id: 'vragen',
 	block: 'FaqList',
 	props: faqListEditor.startProps as PageBlock['props'],
 };
 
 // The blocks of the draft, in their order: "Tekst met beeld" has a new title and "Vragen" is new.
-export const DRAFT_BLOCKS: PageBlock[] = [
+const DRAFT_BLOCKS: PageBlock[] = [
 	HEADER_BLOCK,
 	{
 		...MEDIA_TEXT_BLOCK,
@@ -25,34 +25,9 @@ export const DRAFT_BLOCKS: PageBlock[] = [
 	FAQ_BLOCK,
 ];
 
-// Home's menu bar and footer as they are stored, which every page without its own follows. Their pictures are files of
-// the site that Storybook serves.
-export const HOME_NAVIGATION: PageBlock['props'] = {
-	brand: {
-		title: 'Dutch Anime Community',
-		src: '/media/dac-logo-cutout.svg',
-	},
-	login: {
-		value: 'Inloggen',
-		url: '/login',
-	},
-	items: [
-		{
-			value: 'Agenda',
-			url: '/agenda',
-		},
-		{
-			value: 'Over DAC',
-			url: '/over-dac',
-		},
-		{
-			value: 'Help mee',
-			url: '/help-mee',
-		},
-	],
-};
-
-export const HOME_FOOTER: PageBlock['props'] = {
+// Home's footer as it is stored, which every page without its own follows. Its picture is a file of the site that
+// Storybook serves.
+const HOME_FOOTER: PageBlock['props'] = {
 	brand: {
 		title: 'Dutch Anime Community',
 		src: '/media/dac-logo.svg',
@@ -63,7 +38,6 @@ export const HOME_FOOTER: PageBlock['props'] = {
 const meta: Meta<typeof BlockList> = {
 	title: 'Dashboard/Content/BlockList',
 	component: BlockList,
-	excludeStories: ['FAQ_BLOCK', 'DRAFT_BLOCKS', 'HOME_NAVIGATION', 'HOME_FOOTER'],
 	args: {
 		items: DRAFT_BLOCKS,
 		selectedId: 'community',

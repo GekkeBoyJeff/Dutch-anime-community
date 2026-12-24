@@ -65,12 +65,14 @@ survive a structured clone: no functions.
 ## Adding a page
 
 1. The address: a route folder with its Dutch name in `src/app/dashboard/`, whose `page.tsx` re-exports the page in one
-   line, and a constant in `src/lib/urls/build<Subject>Urls.ts`. A detail of one thing is a page with `?id=`.
+   line, and a constant in `src/lib/urls/build<Subject>Urls.ts`. A detail of one thing is a page with `?id=`, and gets
+   an entry in `DETAILS` of `e2e/addresses.spec.ts`, the test that opens every address, on a row that test makes
+   (`e2e/makeRows.ts`).
 2. The menu: the page in its module's `pages` in `MODULES` (`src/lib/dashboardModules.ts`). A detail is not in the menu;
    an address whose screen belongs under a page of the menu goes in that page's `otherUrls`.
 3. The loader, its query and the saves in the file of their topic in `data/`. Reuse a query that exists for the data.
 4. Loading ahead: its constant and its query in `PAGE_PREFETCHES` (`pageQueries.ts`), or in that file's header why not.
-5. The page: `pages/<Name>Page/<Name>Page.tsx` with `'use client'`, inside `DashboardPage`, with its story in the
-   dashboard's frame (`dashboardFrame: true`; `components.md`, "Stories"); a stylesheet, listed in `dashboardStyles.ts`,
-   only when it has styles of its own. `NotificationsPage` is the smallest page.
+5. The page: `pages/<Name>Page/<Name>Page.tsx` with `'use client'`, inside `DashboardPage`, without a story
+   (`components.md`, "Stories"); a stylesheet, listed in `dashboardStyles.ts`, only when it has styles of its own.
+   `NotificationsPage` is the smallest page.
 6. Open it as a member who may edit, one who may only read, and one without access.

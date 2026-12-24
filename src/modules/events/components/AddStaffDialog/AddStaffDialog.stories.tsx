@@ -1,35 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import AddStaffDialog from './AddStaffDialog';
+import { HOST_SEARCH_ANSWERS } from '@/modules/events/eventsStoryData';
 
-// The members search_hosts() finds for any search of two letters or more, as "Staff toevoegen" and the host of a
-// programme part ask it.
-export const HOST_SEARCH_ANSWERS = [
-	http.post('*/rest/v1/rpc/search_hosts', () => HttpResponse.json([
-		{
-			member_id: 2,
-			name: 'Second Member',
-			avatar_url: null,
-			handle: 'secondmember',
-			rank: 'stand_staff',
-		},
-		{
-			member_id: 4,
-			name: 'Fourth Member',
-			avatar_url: null,
-			handle: 'fourthmember',
-			rank: 'member',
-		},
-	])),
-];
+import AddStaffDialog from './AddStaffDialog';
 
 const meta: Meta<typeof AddStaffDialog> = {
 	title: 'Dashboard/Events/AddStaffDialog',
 	component: AddStaffDialog,
-	// The search's answer is shared data, not a story: every part that opens this dialog or searches a host answers it.
-	excludeStories: ['HOST_SEARCH_ANSWERS'],
 	parameters: {
 		// The member search reads a query.
 		dashboard: true,

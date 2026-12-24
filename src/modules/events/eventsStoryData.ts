@@ -1,3 +1,5 @@
+import { http, HttpResponse } from 'msw/http';
+
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { getDutchDay, getDutchTime, parseDutchDateTime } from '@/lib/formatDates';
 import { demoImage } from '@/materials/materialsStoryData';
@@ -344,8 +346,8 @@ export const EDITION_START: NewEditionStart = {
 // The events list, as the events table gives it (every column): a weekly evening that shows at its next time, so it
 // stays to come, and a meetup far ahead for the same reason, which asks € 3 at the door. Neither is a con, so no staff
 // or roster is asked for, and neither has a photo, so no picture is asked from storage. `as const` keeps each kind and
-// status as the word it is, so a story can take the meetup as an event row. Start, a post's settings and the sign-up
-// card answer with them too.
+// status as the word it is, so a story can take the meetup as an event row. A post's settings and the sign-up card
+// answer with them too.
 export const EVENTS = [
 	{
 		id: 1,
@@ -465,7 +467,7 @@ const buildComingDay = (id: number, daysAhead: number, staffIds: number[][]): Co
 };
 
 // The con two weeks from now, over two days, while its staff still chooses: Third Member and the friend without an
-// account stand nowhere yet, and one block is a person short. "Mijn blokken" shows the same con.
+// account stand nowhere yet, and one block is a person short.
 export const OPEN_CON: LoadedConEdition = {
 	...CON_TODAY,
 	settings: {
@@ -586,4 +588,25 @@ export const MEETUP_PEOPLE: SignupPerson[] = [
 		status: 'waitlist',
 		since: '2026-11-23T20:00:00Z',
 	},
+];
+
+// The members search_hosts() finds for any search of two letters or more, as "Staff toevoegen" and the host of a
+// programme part ask it.
+export const HOST_SEARCH_ANSWERS = [
+	http.post('*/rest/v1/rpc/search_hosts', () => HttpResponse.json([
+		{
+			member_id: 2,
+			name: 'Second Member',
+			avatar_url: null,
+			handle: 'secondmember',
+			rank: 'stand_staff',
+		},
+		{
+			member_id: 4,
+			name: 'Fourth Member',
+			avatar_url: null,
+			handle: 'fourthmember',
+			rank: 'member',
+		},
+	])),
 ];

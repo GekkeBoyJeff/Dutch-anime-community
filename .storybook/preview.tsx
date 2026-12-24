@@ -8,14 +8,13 @@ import { setupWorker } from 'msw/browser';
 import { http, HttpResponse } from 'msw/http';
 import { mswLoader } from 'msw-storybook-addon/csf3';
 import { useEffect, useMemo } from 'storybook/preview-api';
-import { expect, mocked, sb, waitFor } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import { defaultFont } from '@/design-system/fonts';
 import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
 import { buildViewerMap } from '@/lib/dashboardModules';
-import type { InternalRole } from '@/lib/ranksAndRoles';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -23,14 +22,9 @@ import Section, { COLORSETS, type Colorset } from '@/materials/basics/Section/Se
 import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 import { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
-import { openPublicScreen } from '@/modules/pictionary/lib/publicScreen';
 
 import './docs.css';
 import { withImageSizes } from './withImageSizes';
-
-// Anime Pictionary opens its "Publieksscherm" in a second window at the first click, at an address Storybook does not
-// have; every story keeps that window closed (beforeEach below), and the rest of the file works as it is.
-sb.mock('../src/modules/pictionary/lib/publicScreen.ts', { spy: true });
 
 // What the design calls each colorset; the code keeps its own names.
 const COLORSET_NAMES: Record<Colorset, string> = {
@@ -42,10 +36,9 @@ const COLORSET_NAMES: Record<Colorset, string> = {
 	dark: 'Plum',
 };
 
-// The dashboard a part reads from the layout, as the Oyabun with edit access to every module sees it, with the internal
-// roles it is given; a web developer also sees the pages only a web developer sees ("Berichten › Mailboxen"), worked out
-// from the roles as the dashboard does for a real member.
-const buildStoryDashboard = (roles: InternalRole[]): DashboardValue => ({
+// The dashboard a part reads from the layout, as the Oyabun with edit access to every module and no internal role sees
+// it, worked out as the dashboard does for a real member.
+const STORY_DASHBOARD: DashboardValue = {
 	...buildViewerMap({
 		access: {
 			start: 'edit',
@@ -60,8 +53,8 @@ const buildStoryDashboard = (roles: InternalRole[]): DashboardValue => ({
 			me: 'edit',
 		},
 		rank: 'oyabun',
-		hasInternalRole: roles.length > 0,
-		isWebDeveloper: roles.includes('web_developer'),
+		hasInternalRole: false,
+		isWebDeveloper: false,
 	}),
 	own: {
 		id: 1,
@@ -70,47 +63,14 @@ const buildStoryDashboard = (roles: InternalRole[]): DashboardValue => ({
 		rankLabel: 'Oyabun',
 		rank: 'oyabun',
 		joinedAt: '2023-01-20T12:00:00Z',
-		roles,
+		roles: [],
 		isOyabun: true,
-		isWebDeveloper: roles.includes('web_developer'),
+		isWebDeveloper: false,
 		teamGroup: 'leadership',
 	},
 	openSearch: () => {},
 	openCard: () => {},
 	setMenuPath: () => {},
-});
-
-const STORY_DASHBOARD = buildStoryDashboard([]);
-const STORY_WEB_DEVELOPER_DASHBOARD = buildStoryDashboard(['web_developer']);
-
-// The dashboard as a member without an internal role sees it: Start, "Evenementen" to read, and "Jij", with the access
-// the database gives the rank of member.
-const STORY_MEMBER_DASHBOARD: DashboardValue = {
-	...STORY_DASHBOARD,
-	...buildViewerMap({
-		access: {
-			start: 'edit',
-			events: 'read',
-			cons: 'none',
-			apps: 'none',
-			members: 'none',
-			money: 'none',
-			content: 'none',
-			messages: 'none',
-			manage: 'none',
-			me: 'edit',
-		},
-		rank: 'member',
-		hasInternalRole: false,
-		isWebDeveloper: false,
-	}),
-	own: {
-		...STORY_DASHBOARD.own,
-		rankLabel: 'Lid',
-		rank: 'member',
-		isOyabun: false,
-		teamGroup: undefined,
-	},
 };
 
 // The site's font stands on the page before a story draws, as the root layout of the app has it: a picture drawn on a
@@ -193,34 +153,23 @@ const withQueryCache: Decorator = (Story) => {
 };
 
 // `dashboard: true` gives a part what the dashboard's layout hands to every page besides its cache: the dashboard
-// (useDashboard). `dashboard: 'web-developer'` gives the same as a web developer, for a page only a web developer sees,
-// and `dashboard: 'member'` the dashboard of a member without an internal role, for a page that differs for them.
+// (useDashboard).
 const withDashboard: Decorator = (Story, context) => {
 	if (!context.parameters.dashboard) {
 		return <Story />;
 	}
 
-	let dashboard = STORY_DASHBOARD;
-
-	if (context.parameters.dashboard === 'web-developer') {
-		dashboard = STORY_WEB_DEVELOPER_DASHBOARD;
-	}
-
-	if (context.parameters.dashboard === 'member') {
-		dashboard = STORY_MEMBER_DASHBOARD;
-	}
-
 	return (
-		<DashboardContext.Provider value={dashboard}>
+		<DashboardContext.Provider value={STORY_DASHBOARD}>
 			<Story />
 		</DashboardContext.Provider>
 	);
 };
 
 // A part of the dashboard has the buttons the dashboard's layout gives its frame (DASHBOARD_BUTTONS): small, with the
-// icon before the words where a button names neither; a page's story, which names its address, those of its module
-// (getPageButtons), as the layout gives the open page. A part of a full-screen tool (`fullScreenTool: true`) keeps the
-// site's, as the layout draws those tools outside its frame.
+// icon before the words where a button names neither; a story that names an address (DashboardPage), those of its
+// module (getPageButtons), as the layout gives the open page. A part of a full-screen tool (`fullScreenTool: true`)
+// keeps the site's, as the layout draws those tools outside its frame.
 const withDashboardButtons: Decorator = (Story, context) => {
 	const isFramedDashboard = context.title.startsWith('Dashboard/') && !context.parameters.fullScreenTool;
 	const pathname: string | undefined = context.parameters.nextjs?.navigation?.pathname;
@@ -337,8 +286,7 @@ const PAGE_LEVEL_GROUPS = ['ContentBlocks/', 'Structures/', 'Site/'];
 
 // Only on the story's own page: on the Docs page the frame would lock the scrolling of the page. A part of a tool that
 // fills the screen stands without it, as the tool does in the dashboard, and so does a part that draws a frame of its own
-// (`siteFrame: false`: the dashboard's frame, and the screens of the site that draw their own: the preview, the survey
-// page, the page after deleting an account).
+// (`siteFrame: false`: the dashboard's frame, and the parts of the survey page, which draws its own).
 const withSiteFrame: Decorator = (Story, context) => {
 	// A dashboard page brings its own white panel (DashboardPanel), with its header on the page colour above it or in it,
 	// so its story stands where the dashboard's frame puts a page (`dashboardFrame: true`): on the page colour, with the
@@ -450,9 +398,6 @@ const preview: Preview = {
 		colorset: 'white',
 	},
 	loaders: [mswLoader(startStoryWorker)],
-	beforeEach: () => {
-		mocked(openPublicScreen).mockImplementation(() => undefined);
-	},
 	afterEach: ({ name }) => expectLoaded(name),
 	decorators: [withDashboard, withDashboardButtons, withQueryCache, withSetting, withSiteFrame, withSiteStyles, withImageSizes],
 };
