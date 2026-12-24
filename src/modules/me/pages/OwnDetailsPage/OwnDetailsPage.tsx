@@ -16,11 +16,12 @@ import CardAboutField from '@/modules/me/components/CardAboutField/CardAboutFiel
 import CardAnimeField from '@/modules/me/components/CardAnimeField/CardAnimeField';
 import CardNameField from '@/modules/me/components/CardNameField/CardNameField';
 import CardPhotoField from '@/modules/me/components/CardPhotoField/CardPhotoField';
-import DeleteAccount from '@/modules/me/components/DeleteAccount/DeleteAccount';
 import DownloadOwnData from '@/modules/me/components/DownloadOwnData/DownloadOwnData';
 import type { OwnDetails, OwnProfile } from '@/modules/me/data/ownDetails';
 import { ownDetailsQuery, useSaveOwnDetails } from '@/modules/me/data/ownDetails';
 import { getMeHeader } from '@/modules/me/lib/getMeHeader';
+
+import DeleteAccount from './DeleteAccount/DeleteAccount';
 
 type OwnDetailsFormProps = {
 	// What the form shows: what the member typed, over the details as they loaded.

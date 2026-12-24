@@ -19,12 +19,7 @@ import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import EditorBar from '@/materials/dashboard/EditorBar/EditorBar';
-import SendSurveyDialog from '@/modules/surveys/components/SendSurveyDialog/SendSurveyDialog';
-import SurveyCanvas from '@/modules/surveys/components/SurveyCanvas/SurveyCanvas';
 import SurveyPageList from '@/modules/surveys/components/SurveyPageList/SurveyPageList';
-import SurveySettingsDialog from '@/modules/surveys/components/SurveySettingsDialog/SurveySettingsDialog';
-import type { SurveySettingsDraft } from '@/modules/surveys/components/SurveySettingsDialog/SurveySettingsDialog';
-import SurveyWalkthrough from '@/modules/surveys/components/SurveyWalkthrough/SurveyWalkthrough';
 import type { SendSurveyAudience } from '@/modules/surveys/data/surveys';
 import {
 	loadSurveyAudiences,
@@ -38,6 +33,12 @@ import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { findSurveyProblems, isSurveyRuleProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import type { StoredSurveyPage } from '@/modules/surveys/lib/surveyPages';
 import type { Enums, Tables } from '@/types/database.types';
+
+import SendSurveyDialog from './SendSurveyDialog/SendSurveyDialog';
+import SurveyCanvas from './SurveyCanvas/SurveyCanvas';
+import type { SurveySettingsDraft } from './SurveySettingsDialog/SurveySettingsDialog';
+import SurveySettingsDialog from './SurveySettingsDialog/SurveySettingsDialog';
+import SurveyWalkthrough from './SurveyWalkthrough/SurveyWalkthrough';
 
 // Whether the pages on screen are saved: 'saving' while a save waits or runs, 'failed' when the last one did not go
 // through (the next change tries again).

@@ -1,6 +1,7 @@
-import PageDiff from '@/modules/content/components/PageDiff/PageDiff';
-import PageEditorPanel from '@/modules/content/components/PageEditorPanel/PageEditorPanel';
 import type { PageChange } from '@/modules/content/lib/pageChanges';
+
+import PageDiff from './PageDiff/PageDiff';
+import PageEditorPanel from './PageEditorPanel/PageEditorPanel';
 
 type PageChangesPanelProps = {
 	// "Wijzigingen", or "Wat <naam> veranderde" for the web developer who reviews it.

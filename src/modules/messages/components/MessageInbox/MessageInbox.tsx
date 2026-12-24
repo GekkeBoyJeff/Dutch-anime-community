@@ -17,10 +17,11 @@ import FilterMenu from '@/materials/dashboard/FilterMenu/FilterMenu';
 import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import MessageComposer from '@/modules/messages/components/MessageComposer/MessageComposer';
 import type { MessageComposerProps } from '@/modules/messages/components/MessageComposer/MessageComposer';
-import MessageConversation from '@/modules/messages/components/MessageConversation/MessageConversation';
-import type { MessageConversationProps } from '@/modules/messages/components/MessageConversation/MessageConversation';
-import type { MessageRow } from '@/modules/messages/components/MessageList/MessageList';
-import MessageList from '@/modules/messages/components/MessageList/MessageList';
+
+import MessageConversation from './MessageConversation/MessageConversation';
+import type { MessageConversationProps } from './MessageConversation/MessageConversation';
+import type { MessageRow } from './MessageList/MessageList';
+import MessageList from './MessageList/MessageList';
 
 // The archive at the right of the filter: how much is in it, and whether the list shows it instead of the inbox.
 export type InboxArchive = {

@@ -156,7 +156,8 @@ the addresses are in the test project under Authentication › Users.
 **The local database** is for the database tests, the generated types and the route tests (`npm run test:routes`); the test
 data lives in the test project.
 It runs in Docker, here through [Colima](https://github.com/abiosoft/colima), with the
-[Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started):
+[Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) in the version of
+`supabase/cli-version`, the one GitHub uses:
 
 ```bash
 colima start                 # Docker, once after starting the computer
@@ -173,8 +174,8 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `npm run dev` | the dev server on http://localhost:3000 |
 | `npm run build` | the static export into `out/`, then the service worker (`out/sw.js`) |
 | `npm run start` | the built site (`out/`) on http://localhost:3000 |
-| `npm run check` | TypeScript, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
-| `npm run lint`, `typecheck`, `unused`, `names` | one of those four alone |
+| `npm run check` | TypeScript, the shapes check, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
+| `npm run lint`, `typecheck`, `shapes`, `unused`, `names` | one of those five alone |
 | `npm test` | the Vitest tests, each `*.test.ts` beside the file it tests |
 | `npm run test:stories` | every story once in Chrome, in about half a minute; `npm run test:stories -- RosterTab` only the stories of one file |
 | `npm run test:routes` | five routes a member walks through the real app, and every address of the dashboard opened once (`addresses.spec.ts`), on the local Supabase (`supabase start` first) |
@@ -218,8 +219,9 @@ Where a file goes follows from whose it is: one screen's, one subject's or nobod
 which also lists the subjects laid out by screen so far).
 
 Every shared component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`; a
-small part of one screen is one `.tsx` beside it. A content block also has `<Name>.editor.ts`: the fields the page editor
-shows for it.
+small part of one screen is one `.tsx` beside it. A shape in `src/materials` also has `<Name>.schema.js`, its props for
+`npm run check` and the table in Storybook (`.claude/rules/components.md`, "Schemas"); a content block has
+`<Name>.editor.ts` instead: the fields the page editor shows for it.
 
 ## How do I…
 
@@ -250,11 +252,12 @@ a stylesheet is nested and loaded are in `.claude/rules/scss.md`, and explained 
 
 ## `npm run check`, and what to do when it fails
 
-Run it before you call something done. It runs four tools after each other and stops at the first that fails:
+Run it before you call something done. It runs five tools after each other and stops at the first that fails:
 
 | Tool | What it checks | A failure looks like | What you do |
 | --- | --- | --- | --- |
 | `tsc` (TypeScript) | that every value has the type the code expects | `src/app/…/page.tsx(12,5): error TS2322: Type 'string' is not assignable to type 'number'.` | open that file at that line; pass the right type, or fix the type |
+| `scripts/checkShapes.mjs` | that every use of a shape (in JSX and in the args of its stories) fits the schema beside it (`<Name>.schema.js`), and that each schema fits its words (`scripts/schemaWords.mjs`) and its own component (`.claude/rules/components.md`, "Schemas") | `src/…/X.tsx:12: <Button> variant: "secondry" is written here, and it takes one of 13 values (…)` | use a name and a value the schema gives; when the shape itself changed, change its schema with it |
 | `eslint` | the code rules, among them the import rule below | `src/…/X.tsx  4:1  error  …  no-restricted-imports` | read the message; it says what to do |
 | `knip` | files (stylesheets too), exports and packages that nothing uses | `Unused files (1)  src/lib/oldHelper.ts` or `Unused exports (1)` | a stylesheet you still need goes in its list, `globalStyles.ts` or `dashboardStyles.ts` (`.claude/rules/scss.md`, "Where it is loaded"); anything else: remove what is unused, or use it where it was meant to be |
 | `scripts/checkNames.mjs` | that no class or custom property in a stylesheet, and no file name, in `src/` uses a Dutch word (`scripts/dutchWords.mjs`), and that no two files have the same name | `src/…/x.scss:12: class "leden-row" uses the Dutch word "leden": use "members".` | rename it to the English word the message gives, in the stylesheet and the markup |
@@ -298,8 +301,10 @@ checks on a pull request still catch the names.
 ## Checks and deploy
 
 - **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, the Vitest tests beside the files they
-  test (`npm test`), every story once in Chrome, a build against the test project, the pgTAP tests in a fresh local
-  database, and five routes through the real app and every address of the dashboard on a local Supabase.
+  test (`npm test`), every story once in Chrome, a build against the test project, five routes through the real app
+  and every address of the dashboard on a local Supabase, and the pgTAP tests in a fresh local database. The pgTAP
+  tests run only when the pull request changes a file they read, such as one in `supabase/` (the job "database" lists
+  them); otherwise that job skips its steps and still reports green.
 - **Database files** (`.github/workflows/write-database-files.yml`, on a pull request with a migration): adds a commit with
   the TypeScript types and `supabase/database/` when they do not match the migrations yet. GitHub holds the checks of its
   own commit until someone presses "Approve workflows to run" in the pull request.

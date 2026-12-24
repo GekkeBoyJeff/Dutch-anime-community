@@ -17,7 +17,6 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import SurveyOpenAnswerList from '@/modules/surveys/components/SurveyOpenAnswerList/SurveyOpenAnswerList';
 import type { QuestionAnswers, SurveyAnswerSelection, SurveyOpenAnswer } from '@/modules/surveys/data/surveys';
 import { ALL_ANSWERS, loadAllOpenAnswers, questionAnswersQuery } from '@/modules/surveys/data/surveys';
 import type { SurveyCsvResponse } from '@/modules/surveys/lib/buildSurveyCsv';
@@ -28,6 +27,8 @@ import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
 import { readSurveyFilters } from '@/modules/surveys/lib/readSurveyFilters';
 import type { SurveyCondition } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyQuestionTitle, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
+
+import SurveyOpenAnswerList from './SurveyOpenAnswerList/SurveyOpenAnswerList';
 
 // How long after the last keystroke the search runs.
 const SEARCH_DELAY = 300;

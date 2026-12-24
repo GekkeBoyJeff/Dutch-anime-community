@@ -21,23 +21,23 @@ import Modal from '@/materials/components/Modal/Modal';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import MediaPicker from '@/modules/content/components/MediaPicker/MediaPicker';
-import PostBodyEditor from '@/modules/content/components/PostBodyEditor/PostBodyEditor';
-import PostSettings from '@/modules/content/components/PostSettings/PostSettings';
-import PreviewScreen from '@/modules/content/components/PreviewScreen/PreviewScreen';
 import type { PostDraft } from '@/modules/content/data/posts';
 import { postQuery, usePostAutosave, usePublishPost } from '@/modules/content/data/posts';
 import { loadThanks } from '@/modules/content/data/thanks';
-import { usePostDraft } from '@/modules/content/hooks/usePostDraft';
-import { findPostPublishProblem } from '@/modules/content/lib/findPostPublishProblem';
-import { formatPostPublishText } from '@/modules/content/lib/formatPostPublishText';
-import { formatPostStepLine } from '@/modules/content/lib/formatPostStepLine';
-import { getPostStep } from '@/modules/content/lib/getPostStep';
 
+import { findPostPublishProblem } from './findPostPublishProblem';
+import { formatPostPublishText } from './formatPostPublishText';
+import { formatPostStepLine } from './formatPostStepLine';
+import { getPostStep } from './getPostStep';
 import PostAuthor from './PostAuthor';
+import PostBodyEditor from './PostBodyEditor/PostBodyEditor';
 import PostCoverHead from './PostCoverHead';
 import PostMeta from './PostMeta';
+import PostSettings from './PostSettings/PostSettings';
 import PostThanksSection from './PostThanksSection';
+import PreviewScreen from './PreviewScreen/PreviewScreen';
 import PublishPostDialog from './PublishPostDialog';
+import { usePostDraft } from './usePostDraft';
 
 // The header of a post: its title as typed. Where it stands is the first card beside it (PostSettings). Until the post
 // has loaded, or when it does not exist, only "Post".

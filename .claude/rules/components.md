@@ -21,6 +21,38 @@ heading, quote, table or list (`#`, `>`, `|`, `-`, `*` or `+` with a space after
 5. Fixed Dutch words stand in the component, not in a prop.
 6. Never spread a stored object onto an element: it could carry `dangerouslySetInnerHTML`.
 
+## Schemas
+
+- Every shape has `<Name>.schema.js` beside `<Name>.tsx`, a part in its own folder inside a block's or a shape's folder
+  too; a content block has none (its editor file gives its schema). One export, `<name>Schema`: a plain object in JSON
+  Schema (draft-07) with `title` the name of the shape and, per prop, the `//` line above it in the type as its
+  `description` (a tag between backticks); change the two together. Storybook makes the table of props on the Docs
+  page from it.
+- The words it may use: `title`, `description`, `type`, `enum`, `properties`, `required`, `additionalProperties`,
+  `items`, `anyOf`, and two of this project: `kind` for a value JSON Schema has no type for, or any value (`function`,
+  `node`, `ref`, `component`, `element`, `date`, `regexp`, `any`), and `takesHtmlAttributes` for a shape that hands the
+  rest to an HTML element (`takesHtmlAttributes: 'HTMLAttributes'`, an interface of `@types/react`). No `$ref`: it
+  throws in jsonschema. No `default`: it stands in the component, where Storybook reads it; a description may name it
+  in words, and nothing compares those with the component.
+- A schema that holds another shape imports that schema (`{ ...buttonSchema, description: '…' }`,
+  `const { children, ref, ...clickableProperties } = interactiveSchema.properties`). A list of values its component
+  exports, it imports from there (`enum: COLORSETS`), unless Node cannot load that component (it imports `next/link` or
+  `next/image`): then the list is written out, in the same order. No file in `src` imports a schema but another schema,
+  its own component neither: it would end up in the site. Storybook's preview and the check read them all.
+- `npm run check` (`scripts/checkShapes.mjs`) lays every use of a shape in `src`, in JSX and in the args of its stories,
+  beside its schema: a name it does not take, a required prop that is missing, a written-out value it does not allow.
+  A story's required props count over its args, its meta's and the tag its `render` hands the args to. It lays every
+  schema beside its own component: a prop the component takes that the schema does not name, a name it never takes
+  (unless the rest it passes on takes it), a required prop that gets a default, and an optional one the component calls
+  or reads a field of without testing it.
+- It does not see a computed value (a variable, a call, a field of a row), the value of an HTML attribute (only its
+  name), what a function gets, that `value` is one of `items`, a value typed outside a use (`const action:
+  ButtonProps`, a list in an editor file), a name inside an item built elsewhere (`.map()`) only partly, the required
+  props of a story whose `render` does not hand its args to the shape, and the parts of a subject not at all: they have
+  no schema. Beside its own component it compares only the names the component takes out of its argument: not the
+  type, kind or values a prop takes, not the names inside an item or an object, and that a prop is required only when
+  the component calls it or reads a field of it. Once the types are gone, nothing else checks those.
+
 ## A shape and a subject's part
 
 - A shape (`src/materials`) gets everything as props. It loads nothing, and knows no subject.
@@ -55,7 +87,8 @@ developers › Movement".
   and keeps its story: that story guards that a script in a received mail does not run.
 - A page has none: `e2e/addresses.spec.ts` opens every address of the dashboard with each tab or step its address
   picks, `/voorbeeld/`, `/enquete/` and `/account-verwijderd/`.
-- `args` are the props, as plain data: no wrapper, no `style`, no JSX.
+- `args` are the props, as plain data: no wrapper, no `style`, no JSX. A story gives every prop the schema requires, a
+  function as `fn()` from `storybook/test`.
 - A story file has no header and does not describe its component (`docs.description.component`): the Docs page shows the
   component's own.
 - `Default`, and one for each variant that looks really different. No stories for a theme, hover, focus or disabled.
@@ -70,8 +103,9 @@ developers › Movement".
 
 ## Adding a shape
 
-1. Create `src/materials/<tier>/<Name>/` with `<Name>.tsx` (the component and its `<Name>Props`), `<Name>.scss` and
-   `<Name>.stories.tsx`. A basic uses only basics; `dashboard` is for a shape only the dashboard draws.
+1. Create `src/materials/<tier>/<Name>/` with `<Name>.tsx` (the component and its `<Name>Props`), `<Name>.schema.js`
+   ("Schemas"), `<Name>.scss` and `<Name>.stories.tsx`. A basic uses only basics; `dashboard` is for a shape only the
+   dashboard draws.
 2. List its stylesheet in `globalStyles.ts`, or in `dashboardStyles.ts`, after the components it uses (`scss.md`).
 3. A picture goes through `Media` with `size` (the widest it is drawn: the panel "Beeldmaten" under its story), `ratio`
    and `crop`. A photo in `public/media` gets its widths from `npm run images`; one that is replaced gets a new name,

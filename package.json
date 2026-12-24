@@ -15,13 +15,14 @@
 		"typecheck": "tsc --noEmit",
 		"unused": "knip",
 		"names": "node scripts/checkNames.mjs",
+		"shapes": "node scripts/checkShapes.mjs",
 		"test": "vitest run --project unit",
 		"test:stories": "vitest run --project stories",
 		"test:routes": "playwright test",
-		"check": "tsc --noEmit && eslint . && knip && node scripts/checkNames.mjs",
+		"check": "tsc --noEmit && node scripts/checkShapes.mjs && eslint . && knip && node scripts/checkNames.mjs",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build",
-		"db:types": "supabase gen types typescript --db-url postgresql://postgres:postgres@127.0.0.1:54322/postgres > src/types/database.types.ts",
+		"db:types": "supabase gen types typescript --local > src/types/database.types.ts",
 		"db:files": "node scripts/writeDatabaseFiles.mjs"
 	},
 	"dependencies": {

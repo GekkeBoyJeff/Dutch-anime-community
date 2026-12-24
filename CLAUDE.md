@@ -4,7 +4,7 @@ The goal of this codebase: someone who has never seen it, a junior included, fin
 it without asking, also without an assistant.
 
 This file holds what is true everywhere. The rules in `.claude/rules/` load by themselves when a matching file is read or edited.
-What a tool can check is not written down: ESLint, knip and the names check say it when it matters. Explanations for people are
+What a tool can check is not written down: ESLint, knip, the names check and the shapes check say it when it matters. Explanations for people are
 the README and the rule of their topic; Storybook shows what exists, with three reference pages.
 
 ## Git
@@ -50,7 +50,7 @@ the README and the rule of their topic; Storybook shows what exists, with three 
   | --- | --- |
   | a text, a style, a prop | 0 |
   | a small part of one screen | 1: `<Part>.tsx` beside the screen, styled in the screen's stylesheet |
-  | a shape in `src/materials` | 4: `.tsx`, `.scss`, story, its line in the list of stylesheets |
+  | a shape in `src/materials` | 5: `.tsx`, `.schema.js`, `.scss`, story, its line in the list of stylesheets |
 
   A block, a page, a table and a subject: the recipe at the end of `content-blocks.md`, `dashboard-pages.md`,
   `database.md` and `placing-code.md`. When it costs more, the structure is wrong: say so instead of making the files. A
@@ -78,7 +78,8 @@ the README and the rule of their topic; Storybook shows what exists, with three 
 
 ## Tests
 
-Run what your change touches; everything together runs once, in GitHub, on every pull request.
+Run what your change touches; everything together runs once, in GitHub, on every pull request (the database tests when
+it changes what they read).
 
 | You change | You run |
 | --- | --- |
@@ -104,7 +105,7 @@ beside its file), a route nobody may lose (`e2e/`). Not for a label or a date.
 
 ```bash
 npm run dev            # dev server on :3000
-npm run check          # tsc + eslint + knip + names
+npm run check          # tsc + shapes + eslint + knip + names
 npm test               # the Vitest tests
 npm run test:stories   # every story once in Chrome
 npm run storybook      # the component library on :6006

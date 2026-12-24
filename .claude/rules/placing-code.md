@@ -16,8 +16,8 @@ One question decides: **whose is it: one screen's, one subject's, or nobody's?**
 Two things have a fixed place: loading and saving stand in `data/<topic>.ts`, and a content block stands in
 `src/materials/contentBlocks/`.
 
-**Laid out by screen so far: `members` and `access`.** In these, a part, a function or a hook of one screen moves to
-`components/`, `lib/` or `hooks/` once a second screen, another subject, a block or a route needs it: one move,
+**Laid out by screen so far: `members`, `access` and `surveys`.** In these, a part, a function or a hook of one screen
+moves to `components/`, `lib/` or `hooks/` once a second screen, another subject, a block or a route needs it: one move,
 because every name is unique. The other subjects get this layout one at a time, and the change that does it adds its
 subject here. Until then they keep the layout they have, for a new file too: a part with a story of its own stands in
 `components/`, and a function or a hook in `lib/` or `hooks/`, also when only one screen uses it; only a part without a
@@ -47,7 +47,7 @@ would be called `page.tsx`, so none is found by its name.
 
 - `src/materials/`: `basics`, `components`, `forms`, `structures`, `dashboard` (shapes for any screen of the dashboard) and
   `contentBlocks` (`content-blocks.md`). A part made for one block or one shape of the dashboard, and drawn only there,
-  stands in a folder of its own, with its stylesheet and story, inside that one's folder
+  stands in a folder of its own, with its stylesheet, story and schema, inside that one's folder
   (`contentBlocks/SlidingRows/SlidingRow/`, `dashboard/DashboardMenu/UserChip/`). A shape with a general name stays in
   its tier (the first five above), also with one user (`Tabs`, `Note`), and so does a piece of the dashboard's frame
   (`DashboardMenu`, `DashboardHeader`).

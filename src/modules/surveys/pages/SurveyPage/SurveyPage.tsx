@@ -16,14 +16,15 @@ import Modal from '@/materials/components/Modal/Modal';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import SurveyExportDialog from '@/modules/surveys/components/SurveyExportDialog/SurveyExportDialog';
-import SurveyResults from '@/modules/surveys/components/SurveyResults/SurveyResults';
 import { surveyQuery, useCloseSurvey } from '@/modules/surveys/data/surveys';
 import { readSurveyFilters } from '@/modules/surveys/lib/readSurveyFilters';
 import { SURVEY_AUDIENCE_LABELS } from '@/modules/surveys/lib/surveyAudiences';
 import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyStatusTag, isSurveyOpen } from '@/modules/surveys/lib/surveyStatus';
 import type { Tables } from '@/types/database.types';
+
+import SurveyExportDialog from './SurveyExportDialog/SurveyExportDialog';
+import SurveyResults from './SurveyResults/SurveyResults';
 
 // The tabs of a sent survey, as ?deel= names them.
 const RESULTS_PARTS: SurveyResultsPart[] = ['resultaten', 'vragen', 'wie'];

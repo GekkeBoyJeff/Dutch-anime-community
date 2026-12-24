@@ -20,11 +20,12 @@ import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import ReceiptCamera from '@/modules/me/components/ReceiptCamera/ReceiptCamera';
 import type { ClaimDraft } from '@/modules/me/data/ownClaims';
 import { claimFormQuery, useSubmitClaim } from '@/modules/me/data/ownClaims';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import { GENERAL } from '@/modules/money/lib/getCostGroup';
+
+import ReceiptCamera from './ReceiptCamera/ReceiptCamera';
 
 // Where the camera for the receipt stands: open over the page, closed (the upload shows, with "Foto maken"), or
 // unavailable (it did not start: no camera, no permission, or a browser without camera access; only the upload).

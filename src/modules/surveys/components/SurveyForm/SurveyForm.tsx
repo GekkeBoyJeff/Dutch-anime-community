@@ -8,12 +8,13 @@ import Title from '@/materials/basics/Title/Title';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import SurveyPageStep from '@/modules/surveys/components/SurveyPageStep/SurveyPageStep';
 import type { SurveyFillData } from '@/modules/surveys/data/surveyFill';
 import { FILL_MODES } from '@/modules/surveys/lib/fillModes';
 import { findShownSurveyPageKeys, findShownSurveyPages, isSurveyAnswerGiven } from '@/modules/surveys/lib/findShownSurveyPages';
 import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers } from '@/modules/surveys/lib/surveyPages';
 import type { Enums } from '@/types/database.types';
+
+import SurveyPageStep from './SurveyPageStep/SurveyPageStep';
 
 // Where the member is: choosing how, or at a page (its place among the pages that show, from 0). The pages before it
 // no longer change: a rule only looks at earlier pages, which the member left.

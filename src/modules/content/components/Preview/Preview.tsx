@@ -15,7 +15,6 @@ import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import PageBlocks from '@/materials/contentBlocks/PageBlocks/PageBlocks';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 import Article from '@/modules/content/components/Article/Article';
-import PreviewDragLabel from '@/modules/content/components/PreviewDragLabel/PreviewDragLabel';
 import { buildPageFrame, type PageFrame } from '@/modules/content/data/pageFrame';
 import { fillPreviewBlocks, pageFillsQuery, previewFrameQuery, previewQuery } from '@/modules/content/data/preview';
 import type { PreviewContent } from '@/modules/content/data/preview';
@@ -24,6 +23,8 @@ import { useEditorEvents } from '@/modules/content/hooks/useEditorEvents';
 import { useEditorMarks, type ScrollRequest } from '@/modules/content/hooks/useEditorMarks';
 import type { PageBlock } from '@/modules/content/lib/pageVersion';
 import { tellEditor, type EditorMarks, type EditorMessage } from '@/modules/content/lib/previewMessages';
+
+import PreviewDragLabel from './PreviewDragLabel/PreviewDragLabel';
 
 // A post lives under /nieuws/, so its preview gets the frame of a post: that of the page above it (buildPageFrame).
 const POST_PATH = buildPostSitePath('post');
