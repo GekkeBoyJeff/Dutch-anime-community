@@ -75,7 +75,7 @@ const ConventionChoices = ({
 			query={search}
 			items={choices}
 			value={value === null ? NO_CONVENTION : String(value)}
-			dotPosition="end"
+			controlPosition="end"
 			action={onCreate && {
 				title: 'Nieuwe conventie',
 				sub: 'Een con waar DAC nog niet heen ging',

@@ -41,8 +41,8 @@ export const checkboxSchema = {
 			description: 'How large a checkbox with a label is (see CheckboxSize). Defaults to default.\n\nHow large a checkbox with a label is: default, or small for a dense popup such as the Filter of a list, with smaller type and less room around a row.',
 			enum: ['default', 'small'],
 		},
-		boxPosition: {
-			description: 'On which side of its label the box of a card stands (see CheckboxBoxPosition). Defaults to start.\n\nOn which side of its label the box of a card stands: before it, or at the end of the card, where the label and a face come first, such as who to plan in a block.',
+		controlPosition: {
+			description: 'On which side of its label the box of a card stands (see CheckboxControlPosition). Defaults to start.\n\nOn which side of its label the box of a card stands: before it, or at the end of the card, where the label and a face come first, such as who to plan in a block.',
 			enum: ['start', 'end'],
 		},
 		label: {
@@ -63,10 +63,6 @@ export const checkboxSchema = {
 		},
 		ariaLabel: {
 			description: 'Accessible name, needed when there is no visible label.',
-			type: 'string',
-		},
-		className: {
-			description: 'Extra classes on the root element: the label, or the box when there is no label.',
 			type: 'string',
 		},
 	},

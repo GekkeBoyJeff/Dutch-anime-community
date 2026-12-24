@@ -179,8 +179,8 @@ const ConventionDialog = ({
 				<CheckboxGroup
 					ariaLabel="Wat DAC er doet"
 					variant="card"
-					boxPosition="end"
-					isSideBySide
+					controlPosition="end"
+					columns={2}
 					value={draft.activities}
 					items={ACTIVITY_ITEMS}
 					onValueChange={handleActivitiesChange}

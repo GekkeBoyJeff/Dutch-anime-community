@@ -241,7 +241,7 @@ const BlockPanel = ({
 				{able.length > 0 && (
 					<CheckboxGroup
 						variant="card"
-						boxPosition="end"
+						controlPosition="end"
 						ariaLabel="Wie kan"
 						value={chosenIds}
 						onValueChange={onChosenIdsChange}
@@ -260,7 +260,7 @@ const BlockPanel = ({
 					<p className="body is-small block-panel-title">{isAsking ? 'Niet te vragen' : 'Kan niet'}</p>
 					<CheckboxGroup
 						variant="card"
-						boxPosition="end"
+						controlPosition="end"
 						ariaLabel="Wie niet kan"
 						value={[]}
 						onValueChange={() => {}}
