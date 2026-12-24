@@ -28,10 +28,9 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import type { AuditLogItem } from '@/modules/access/components/AuditLogTable/AuditLogTable';
-import type { AccessChange } from '@/modules/access/components/SaveAccessDialog/SaveAccessDialog';
 import SaveAccessDialog from '@/modules/access/components/SaveAccessDialog/SaveAccessDialog';
 import { loadAffectedMembers, useSaveAccess } from '@/modules/access/data/access';
-import type { AccessCell } from '@/modules/access/data/access';
+import type { AccessCell, AccessChange } from '@/modules/access/data/access';
 import type { LoadedRole } from '@/modules/access/data/roles';
 import { roleQuery } from '@/modules/access/data/roles';
 

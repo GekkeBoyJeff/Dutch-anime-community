@@ -8,10 +8,9 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import type { Rank } from '@/lib/ranksAndRoles';
-import type { DossierLink } from '@/modules/members/components/MemberLinksTab/MemberLinksTab';
-import type { DossierNote } from '@/modules/members/components/MemberNotesTab/MemberNotesTab';
 import { getStanding, isCounting } from '@/modules/members/lib/getStanding';
 import type { Standing } from '@/modules/members/lib/getStanding';
+import type { LinkKind } from '@/modules/members/lib/linkKinds';
 import type { Enums } from '@/types/database.types';
 
 // A member as a name: the name they chose in the dashboard, or else their Discord name.
@@ -69,6 +68,29 @@ export type LinkedMember = {
 	handle: string;
 	avatarUrl?: string;
 	isInServer: boolean;
+};
+
+export type DossierNote = {
+	id: number;
+	body: string;
+	createdAt: string;
+	writtenBy?: string;
+	// The member who wrote it, to tell a viewer's own notes apart.
+	writerId?: number;
+	// When the note was removed by archiving it, and by whom; only an archived note has them.
+	archivedAt?: string;
+	archivedBy?: string;
+};
+
+export type DossierLink = {
+	id: number;
+	other: LinkedMember;
+	kind: LinkKind;
+	note: string;
+	createdAt: string;
+	addedBy?: string;
+	// The link to the message in Discord the link is about, when the moderator pasted one.
+	messageUrl?: string;
 };
 
 export type Dossier = {
