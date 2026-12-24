@@ -54,6 +54,11 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
   a hosted project: its runner sits in a Docker container that cannot reach the pooler.
 - There is no seed. Every test file is one transaction that rolls back and makes all its own rows, Home included (the
   database refuses Home without its menu bar and footer). A test never assumes rows a migration does not make.
+- A test goes in a file of its subject, never in a new file per migration: beside the tests of the same table or
+  function, or, for a table or function without tests yet, in `supabase/tests/<subject>.test.sql`, which that test
+  starts when there is none. `<subject>` is the subject's folder in `src/modules`, followed by the part it is about when
+  the subject's files have one (`events_roster`, `messages_mail`); its other files start with that name and `_`. The
+  tests of what removes old data across every subject go in files that start with `data_removal`.
 
 ## Trying things with data
 
@@ -65,8 +70,8 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 
 - **A table**: one migration with the table, `revoke all` and the grants it needs, and its RLS policies; a pgTAP test for
   every policy.
-- **A column**: the migration with its own pgTAP file, the column in the `select` and in the save of its data file, and
-  the field on the screen.
+- **A column**: the migration with its pgTAP test, the column in the `select` and in the save of its data file, and the
+  field on the screen.
 - **An Edge Function**: `supabase/functions/<name>/index.ts`, its `verify_jwt` with the reason in `supabase/config.toml`,
   and, when the browser calls it, the call in a data file. It is deployed by hand, with its secrets per project
   (`reference/projects.md` of the skill write-migration).

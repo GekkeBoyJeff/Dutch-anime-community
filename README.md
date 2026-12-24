@@ -235,8 +235,8 @@ block also has `<Name>.editor.ts`: the fields the page editor shows for it.
 
 1. **A branch per change**, from `develop` or the base the owner named, named after what it does:
    `feature/<verb>-<what>-<kind>`, such as `feature/fix-survey-remove-error-page` (CLAUDE.md, "Git").
-2. **`npm run check`** once, just before the commit; a migration also gets its own pgTAP file. A change that must look the
-   same is compared before and after (the skill `.claude/skills/compare-before-after/`).
+2. **`npm run check`** once, just before the commit; a migration also gets pgTAP tests, in a test file of its subject. A
+   change that must look the same is compared before and after (the skill `.claude/skills/compare-before-after/`).
 3. **A commit says What, How and Why**, each on a line of its own, then the text under it.
 4. **A pull request into `develop`**, or into the base the owner named. What happens from `develop`, to the test site
    and to live, is in "Checks and deploy" below.
