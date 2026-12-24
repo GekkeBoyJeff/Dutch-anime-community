@@ -73,5 +73,7 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 - **A column**: the migration with its pgTAP test, the column in the `select` and in the save of its data file, and the
   field on the screen.
 - **An Edge Function**: `supabase/functions/<name>/index.ts`, its `verify_jwt` with the reason in `supabase/config.toml`,
-  and, when the browser calls it, the call in a data file. It is deployed by hand, with its secrets per project
-  (`reference/projects.md` of the skill write-migration).
+  and, when the browser calls it, the call in a data file. Its name goes in the `FUNCTIONS` list of the workflow of each
+  project that runs it (`deploy-directadmin.yml` for test, `migrate-live.yml` for live), and GitHub deploys it after the
+  merge (README, "Checks and deploy"). Its secrets are set by hand per project (`reference/projects.md` of the skill
+  write-migration).

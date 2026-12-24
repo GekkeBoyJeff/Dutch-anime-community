@@ -52,11 +52,17 @@ These are the parts that are set by hand, outside the migrations. Check them wit
 
 ## Deploying an Edge Function
 
-This writes to a hosted project, so the owner approves it at that moment (CLAUDE.md, "Environment").
+GitHub deploys them after the merge (README, "Checks and deploy"); which names, see the recipe "An Edge Function" in
+`.claude/rules/database.md`.
 
-- `supabase functions deploy <name> --project-ref <ref> --use-api`. `--use-api` bundles the function on Supabase's side;
-  bundling on this machine needs Docker (Colima) running and fails with "failed to open eszip" without it.
 - Whether the platform checks a JWT follows `[functions.<name>] verify_jwt` in `supabase/config.toml`. Functions called
   by the database or by an outside service (with the secret key, or Ko-fi's token) have it off and check the caller
   themselves.
-- Afterwards, `supabase functions list --project-ref <ref>` shows the new version.
+- Nothing deletes a function on a project. When one goes from the repository, its name goes from `FUNCTIONS` too; it
+  keeps running on the project, the run's summary names it, and it is deleted with
+  `supabase functions delete <name> --project-ref <ref>`.
+- A deploy GitHub did not do (the README says when) is done by hand:
+  `supabase functions deploy <name> --project-ref <ref> --use-api`. `--use-api` bundles on Supabase's side; without it
+  the CLI needs Docker (Colima) and fails with "failed to open eszip".
+- By hand, deploying or deleting writes to a hosted project, so the owner approves it at that moment (CLAUDE.md,
+  "Environment").
