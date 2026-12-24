@@ -5,9 +5,10 @@ import { useState } from 'react';
 
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import YearOverview from '@/modules/money/components/YearOverview/YearOverview';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
 import { yearOverviewQuery } from '@/modules/money/data/yearOverview';
+
+import YearOverview from './YearOverview/YearOverview';
 
 /**
  * YearOverviewPage is "Geld › Jaaroverzicht", at /dashboard/geld/jaaroverzicht/: the year on one A4. DAC is no
