@@ -1,8 +1,8 @@
 -- pgTAP tests for the time of day in the notifications the database writes (migration
 -- write_hours_without_leading_zero): that private.format_clock_time() writes "9:40" in Dutch time, in winter and in
 -- summer; that the time span of a con's roster and the reminder of an event use it; and that the browser cannot call
--- it. The push before a shift: remind_before_shift_and_tick_taken_home.test.sql. Everything runs in one transaction that
--- is rolled back at the end; it makes its own person and event.
+-- it. The push before a shift: events_roster.test.sql. Everything runs in one transaction that is rolled back at the
+-- end; it makes its own person and event.
 
 begin;
 \ir test_people.psql

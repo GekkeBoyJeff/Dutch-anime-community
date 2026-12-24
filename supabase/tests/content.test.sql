@@ -1,18 +1,15 @@
--- pgTAP tests for Inhoud (migration create_content, with the rules of arrange_blocks_and_page_settings): what the site
--- (anon) reads (live pages and published posts, never a concept, never the amount of a partnership); who reads and
--- writes pages, versions, posts, partnerships and media; that only the web developer adds and removes pages; that
--- editors add, arrange, hide and change blocks; that a page never goes live without the web developer's approval (send,
--- send back, approve), and never unseen; that publishing a paid partnership makes exactly one income in Geld; and that
--- an ended partnership goes offline. Everything runs in one transaction that is rolled back at the end; it makes its
--- own people, page and posts. No block or partner holds a javascript: link.
+-- pgTAP tests for Inhoud: pages and their versions, approval, posts and paid partnerships, media, the menu bar and
+-- footer per page, and addresses of more parts. Each group starts from the setup above it: after every group but the
+-- last, the file rolls back to the savepoint shared_setup. The last group is not rolled back, or finish() would find no
+-- checks at all.
 
 begin;
 \ir test_people.psql
 
-select plan(73);
+select plan(119);
 
 -- ---------------------------------------------------------------------------------------------------
--- Test people, created as the database owner so RLS does not get in the way here.
+-- Test people and Home, made as the database owner
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.make_member('co_member');
@@ -25,6 +22,16 @@ select pg_temp.make_member('co_head_yakuza', 'head_yakuza');
 insert into public.pages (path, title)
 select '/', 'Home'
 where not exists (select 1 from public.pages where path = '/');
+
+savepoint shared_setup;
+
+-- ===================================================================================================
+-- Inhoud: what the site (anon) reads (live pages and published posts, never a concept, never the amount of a
+-- partnership); who reads and writes pages, versions, posts, partnerships and media; that only the web developer adds
+-- and removes pages; that editors add, arrange, hide and change blocks; that a page never goes live without the web
+-- developer's approval (send, send back, approve), and never unseen; that publishing a paid partnership makes exactly
+-- one income in Geld; and that an ended partnership goes offline. No block or partner holds a javascript: link.
+-- ===================================================================================================
 
 -- A page with a live version of two blocks, made as the owner.
 insert into public.pages (path, title) values ('/pgtap-pagina', 'Pgtap pagina');
@@ -81,7 +88,6 @@ as $$
 	where member.discord_handle = handle and notification.title = notification_title;
 $$;
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- Pages: only the web developer adds and removes them
 -- ---------------------------------------------------------------------------------------------------
@@ -117,7 +123,6 @@ delete from public.pages where path = '/';
 select is((select count(*)::int from public.pages where path = '/'), 1, 'Home cannot be removed');
 delete from public.pages where path = '/pgtap-nieuw';
 select is((select count(*)::int from public.pages where path = '/pgtap-nieuw'), 0, 'the web developer removes a page');
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- Versions: editors add, arrange, hide and change blocks; a block keeps its shape and safe links
@@ -228,7 +233,6 @@ select throws_ok(
 	'23514', null, 'the web developer cannot put a javascript: link in a block either'
 );
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- Approval: send, send back, send again, approve
 -- ---------------------------------------------------------------------------------------------------
@@ -311,7 +315,6 @@ select is(
 	1, 'the version before it is kept as replaced'
 );
 select is(pg_temp.notification_count('co_editor', 'Pgtap pagina staat live'), 1, 'the editor hears it is live');
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- Posts and paid partnerships
@@ -410,7 +413,6 @@ select is(
 	'ended', 'after its last day a partnership is offline'
 );
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- Media and names
 -- ---------------------------------------------------------------------------------------------------
@@ -428,6 +430,254 @@ select lives_ok(
 	$$ insert into public.media (path, file_name, alt) values ('pgtap.jpg', 'pgtap.jpg', 'Een test') $$,
 	'an editor adds media'
 );
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- The menu bar and footer per page: Home always holds both, another page may hold its own or none (then it follows
+-- Home); they get the checks of the blocks; the current item of the menu goes live on approval; the site reads them;
+-- the record of its own kind is gone, and the web developer removes pages, never Home.
+-- ===================================================================================================
+
+-- Home, live with its menu bar and footer.
+insert into public.page_versions (page_id, blocks, status, navigation, footer)
+select id, '[]', 'live', '{"brand": {"title": "DAC", "src": "/media/dac-logo.svg"}}', '{"brand": {"title": "DAC", "src": "/media/dac-logo.svg"}}'
+from public.pages where path = '/' and live_version_id is null;
+update public.pages set live_version_id = (
+	select version.id from public.page_versions as version join public.pages as page on page.id = version.page_id
+	where page.path = '/' and version.status = 'live'
+	order by version.id desc
+	limit 1
+) where path = '/' and live_version_id is null;
+
+-- The page under test, and a page to remove.
+insert into public.pages (path, title) values ('/pgtap-eigen', 'Pgtap eigen'), ('/pgtap-weg', 'Pgtap weg');
+
+-- The open version of the page under test. Security definer, so it finds the row whoever is signed in.
+create function pg_temp.open_version_id()
+returns bigint
+language sql
+security definer
+as $$
+	select version.id
+	from public.page_versions as version
+	join public.pages as page on page.id = version.page_id
+	where page.path = '/pgtap-eigen' and version.status in ('draft', 'waiting', 'returned');
+$$;
+
+-- ---------------------------------------------------------------------------------------------------
+-- Home holds them; another page may follow Home
+-- ---------------------------------------------------------------------------------------------------
+
+select hasnt_column('public', 'pages', 'kind', 'the menu bar and footer are no record of their own any more');
+
+select pg_temp.sign_in('co_editor');
+select throws_ok(
+	$$ insert into public.page_versions (page_id, blocks) select id, '[]' from public.pages where path = '/' $$,
+	'23514', null, 'a version of Home without a menu bar and a footer cannot be'
+);
+select lives_ok(
+	$$ insert into public.page_versions (page_id, blocks) select id, '[]' from public.pages where path = '/pgtap-eigen' $$,
+	'a version of another page without them follows Home'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The checks of the blocks
+-- ---------------------------------------------------------------------------------------------------
+
+select throws_ok(
+	format($$ update public.page_versions set navigation = '[]' where id = %s $$, pg_temp.open_version_id()),
+	'23514', null, 'a menu bar is the props of Navigation, an object'
+);
+select throws_ok(
+	format($$ update public.page_versions set navigation = '{"items": [{"value": "X", "url": "javascript:alert(1)"}]}' where id = %s $$, pg_temp.open_version_id()),
+	'23514', null, 'a link in the menu bar is never javascript:'
+);
+select throws_ok(
+	format($$ update public.page_versions set footer = '{"about": {"dangerouslySetInnerHTML": {"__html": "<b>x</b>"}}}' where id = %s $$, pg_temp.open_version_id()),
+	'23514', null, 'the footer holds no raw HTML'
+);
+select throws_ok(
+	format($$ update public.page_versions set active_menu_url = 'agenda' where id = %s $$, pg_temp.open_version_id()),
+	'23514', null, 'the current item is an address on the site'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- Its own menu bar and current item go live on approval, and the site reads them
+-- ---------------------------------------------------------------------------------------------------
+
+select lives_ok(
+	format(
+		$$ update public.page_versions set navigation = '{"brand": {"title": "Eigen", "src": "/media/dac-logo.svg"}, "items": [{"value": "Agenda", "url": "/agenda"}]}', active_menu_url = '/agenda' where id = %s $$,
+		pg_temp.open_version_id()
+	),
+	'an editor gives the page its own menu bar and chooses its current item'
+);
+select is(
+	(select active_menu_url from public.pages where path = '/pgtap-eigen'),
+	null, 'until it is approved the page has no current item'
+);
+select lives_ok(
+	format($$ select public.send_page_for_approval(%s) $$, pg_temp.open_version_id()),
+	'the editor sends it'
+);
+
+select pg_temp.sign_in('co_developer');
+select lives_ok(
+	$$ select public.approve_page_version(version.id) from public.page_versions as version join public.pages as page on page.id = version.page_id
+	where page.path = '/pgtap-eigen' and version.status = 'waiting' $$,
+	'the web developer approves it'
+);
+select is(
+	(select active_menu_url from public.pages where path = '/pgtap-eigen'),
+	'/agenda', 'the current item is live'
+);
+
+reset role;
+select set_config('request.jwt.claims', '', true);
+set local role anon;
+select is(
+	(
+		select version.navigation -> 'brand' ->> 'title'
+		from public.pages as page
+		join public.page_versions as version on version.id = page.live_version_id
+		where page.path = '/pgtap-eigen'
+	),
+	'Eigen', 'the site reads the menu bar of a live page'
+);
+select ok(
+	(
+		select version.footer is not null
+		from public.pages as page
+		join public.page_versions as version on version.id = page.live_version_id
+		where page.path = '/'
+	),
+	'the site reads the footer of Home'
+);
+select is(
+	(select active_menu_url from public.pages where path = '/pgtap-eigen'),
+	'/agenda', 'the site reads the current item'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The web developer removes pages, never Home
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('co_developer');
+delete from public.pages where path = '/pgtap-weg';
+select is((select count(*)::int from public.pages where path = '/pgtap-weg'), 0, 'the web developer removes a page');
+delete from public.pages where path = '/';
+select is((select count(*)::int from public.pages where path = '/'), 1, 'but never Home');
+
+select pg_temp.sign_in('co_editor');
+delete from public.pages where path = '/pgtap-eigen';
+select is((select count(*)::int from public.pages where path = '/pgtap-eigen'), 1, 'an editor removes no page');
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- Addresses with more parts and the menu as data: an address may have more parts, but never one where the code has a
+-- route of its own; a version is checked the same way and goes live with such an address; the menu's columns are gone
+-- (the menu bar itself is tested in the group above).
+-- ===================================================================================================
+
+-- The open version of the page under test. Security definer, so it finds the row whoever is signed in.
+create function pg_temp.open_version_id()
+returns bigint
+language sql
+security definer
+as $$
+	select version.id
+	from public.page_versions as version
+	join public.pages as page on page.id = version.page_id
+	where page.title = 'Pgtap genest' and version.status in ('draft', 'waiting', 'returned');
+$$;
+
+-- ---------------------------------------------------------------------------------------------------
+-- Addresses with more parts
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('co_developer');
+select lives_ok(
+	$$ insert into public.pages (path, title) values ('/pgtap-over/geschiedenis', 'Pgtap genest') $$,
+	'the web developer adds a page at an address of two parts'
+);
+select lives_ok(
+	$$ insert into public.pages (path, title) values ('/pgtap-a/b-c/d', 'Pgtap diep') $$,
+	'an address may have more parts'
+);
+select throws_ok($$ insert into public.pages (path, title) values ('/pgtap-over/', 'X') $$, '23514', null, 'an address does not end in a slash');
+select throws_ok($$ insert into public.pages (path, title) values ('/pgtap-over//x', 'X') $$, '23514', null, 'an address has no empty part');
+select throws_ok($$ insert into public.pages (path, title) values ('/pgtap-Over/x', 'X') $$, '23514', null, 'an address has no capitals');
+select throws_ok($$ insert into public.pages (path, title) values ('/pgtap-over/-x', 'X') $$, '23514', null, 'a part does not start with a dash');
+select throws_ok(
+	format($$ insert into public.pages (path, title) values ('/%s', 'X') $$, repeat('a', 80)),
+	'23514', null, 'an address is at most 80 characters'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- Never where the code has a route or a folder of its own
+-- ---------------------------------------------------------------------------------------------------
+
+select throws_ok($$ insert into public.pages (path, title) values ('/dashboard', 'X') $$, '23514', null, 'not the dashboard');
+select throws_ok($$ insert into public.pages (path, title) values ('/dashboard/x', 'X') $$, '23514', null, 'not under the dashboard');
+select throws_ok($$ insert into public.pages (path, title) values ('/login', 'X') $$, '23514', null, 'not sign-in');
+select throws_ok($$ insert into public.pages (path, title) values ('/voorbeeld', 'X') $$, '23514', null, 'not the preview of the editor');
+select throws_ok($$ insert into public.pages (path, title) values ('/enquete', 'X') $$, '23514', null, 'not the survey page');
+select throws_ok($$ insert into public.pages (path, title) values ('/e', 'X') $$, '23514', null, 'not the old survey address');
+select throws_ok($$ insert into public.pages (path, title) values ('/account-verwijderd', 'X') $$, '23514', null, 'not the page after deleting an account');
+select throws_ok($$ insert into public.pages (path, title) values ('/media/x', 'X') $$, '23514', null, 'not the media folder');
+select throws_ok($$ insert into public.pages (path, title) values ('/downloads', 'X') $$, '23514', null, 'not the downloads folder');
+select throws_ok($$ insert into public.pages (path, title) values ('/404', 'X') $$, '23514', null, 'not the 404 page');
+select throws_ok($$ insert into public.pages (path, title) values ('/events/x', 'X') $$, '23514', null, 'not under /events, where the events are');
+select throws_ok($$ insert into public.pages (path, title) values ('/nieuws/x', 'X') $$, '23514', null, 'not under /nieuws, where the posts are');
+select lives_ok(
+	$$ insert into public.pages (path, title) values ('/events', 'Pgtap events'), ('/e-sports', 'Pgtap e-sports'), ('/login-hulp', 'Pgtap hulp') $$,
+	'/events itself, and a word that only starts like a route, are fine'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- A version is checked the same way and goes live with its address
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('co_editor');
+select lives_ok(
+	$$ insert into public.page_versions (page_id, blocks)
+	select id, '[{"id": "a", "block": "PageHeader", "props": {"title": "Geschiedenis"}}]' from public.pages where title = 'Pgtap genest' $$,
+	'an editor starts a version of the page'
+);
+select throws_ok(
+	format($$ update public.page_versions set path = '/nieuws/geschiedenis' where id = %s $$, pg_temp.open_version_id()),
+	'23514', null, 'a version cannot move the page under /nieuws'
+);
+select lives_ok(
+	format($$ update public.page_versions set path = '/pgtap-over/het-begin' where id = %s $$, pg_temp.open_version_id()),
+	'a version moves the page to another address of two parts'
+);
+select lives_ok(
+	format($$ select public.send_page_for_approval(%s) $$, pg_temp.open_version_id()),
+	'the editor sends it'
+);
+
+select pg_temp.sign_in('co_developer');
+select lives_ok(
+	format($$ select public.approve_page_version(%s) $$, pg_temp.open_version_id()),
+	'the web developer approves it'
+);
+select is(
+	(select path || ' ' || array_to_string(old_paths, ',') from public.pages where title = 'Pgtap genest'),
+	'/pgtap-over/het-begin /pgtap-over/geschiedenis',
+	'the page has its new address and keeps the old one'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The menu is data of the menu bar, not of the pages
+-- ---------------------------------------------------------------------------------------------------
+
+reset role;
+select set_config('request.jwt.claims', '', true);
+select hasnt_column('public', 'pages', 'menu_place', 'a page has no place in the menu of its own');
+select hasnt_column('public', 'page_versions', 'menu_line', 'a version has no line in the menu');
 
 select * from finish();
 
