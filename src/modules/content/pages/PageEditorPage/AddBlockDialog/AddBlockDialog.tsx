@@ -12,12 +12,12 @@ import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import BlockIcon from '@/modules/content/components/BlockIcon/BlockIcon';
 import SitePreview from '@/modules/content/components/SitePreview/SitePreview';
 import { BLOCKS, SITE_PARTS } from '@/modules/content/lib/blockDefinitions';
 import { BLOCK_GROUPS } from '@/modules/content/lib/blockEditor';
 import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 import type { PageBlock } from '@/modules/content/lib/pageVersion';
+import BlockIcon from '@/modules/content/pages/PageEditorPage/BlockIcon/BlockIcon';
 
 export type AddBlockDialogProps = {
 	// Whether the dialog is open.

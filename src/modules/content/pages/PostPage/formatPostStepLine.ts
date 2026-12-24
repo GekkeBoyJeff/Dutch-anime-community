@@ -4,8 +4,9 @@
 // Use: <Tag {...getPostStep(post)} value={formatPostStepLine(post)} />
 
 import { formatDate } from '@/lib/formatDates';
-import { getPostStep } from '@/modules/content/lib/getPostStep';
 import type { Tables } from '@/types/database.types';
+
+import { getPostStep } from './getPostStep';
 
 export const formatPostStepLine = (post: Tables<'posts'>): string => {
 	const step = getPostStep(post);

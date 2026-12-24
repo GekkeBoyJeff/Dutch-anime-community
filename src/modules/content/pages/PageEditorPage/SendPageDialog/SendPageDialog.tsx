@@ -3,9 +3,9 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
-import PageDiff from '@/modules/content/components/PageDiff/PageDiff';
 import type { PageChange } from '@/modules/content/lib/pageChanges';
 import type { PageProblem } from '@/modules/content/lib/pageProblems';
+import PageDiff from '@/modules/content/pages/PageEditorPage/PageDiff/PageDiff';
 
 export type SendPageDialogProps = {
 	// Whether the dialog is open.

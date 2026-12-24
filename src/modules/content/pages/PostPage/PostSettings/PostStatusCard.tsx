@@ -1,7 +1,7 @@
 import { formatDate } from '@/lib/formatDates';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
-import { getPostStep } from '@/modules/content/lib/getPostStep';
+import { getPostStep } from '@/modules/content/pages/PostPage/getPostStep';
 import type { Tables } from '@/types/database.types';
 
 type PostStatusCardProps = {

@@ -1,8 +1,9 @@
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import BlockFields from '@/modules/content/components/BlockFields/BlockFields';
-import type { BlockFieldFocusRequest } from '@/modules/content/components/BlockFields/BlockFields';
-import type { BlockListPart } from '@/modules/content/components/BlockList/BlockList';
 import type { PartProps } from '@/modules/content/data/sitePages';
+
+import BlockFields from './BlockFields/BlockFields';
+import type { BlockFieldFocusRequest } from './BlockFields/BlockFields';
+import type { BlockListPart } from './BlockList/BlockList';
 
 type PagePartPanelProps = {
 	// The menu bar or the footer the page shows.

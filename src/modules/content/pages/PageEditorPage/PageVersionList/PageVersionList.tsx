@@ -4,11 +4,11 @@ import { formatDate } from '@/lib/formatDates';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
-import PageDiff from '@/modules/content/components/PageDiff/PageDiff';
-import PageEditorPanel from '@/modules/content/components/PageEditorPanel/PageEditorPanel';
 import type { LivePageVersion } from '@/modules/content/data/sitePages';
 import { findVersionChanges } from '@/modules/content/lib/pageChanges';
 import type { PageChange } from '@/modules/content/lib/pageChanges';
+import PageDiff from '@/modules/content/pages/PageEditorPage/PageDiff/PageDiff';
+import PageEditorPanel from '@/modules/content/pages/PageEditorPage/PageEditorPanel/PageEditorPanel';
 
 export type PageVersionListProps = {
 	// The versions that were live, newest first; the first is on the site now.

@@ -9,11 +9,11 @@ import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
-import BlockIcon from '@/modules/content/components/BlockIcon/BlockIcon';
 import { getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 import { formatBlockSummary } from '@/modules/content/lib/blockLines';
 import type { PageBlock } from '@/modules/content/lib/pageVersion';
+import BlockIcon from '@/modules/content/pages/PageEditorPage/BlockIcon/BlockIcon';
 
 // Where a dragged block would land: the gap (0 above the first block) and the dragged block's name.
 export type BlockDrop = {

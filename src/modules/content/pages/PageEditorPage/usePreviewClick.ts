@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 
-import type { BlockFieldFocusRequest } from '@/modules/content/components/BlockFields/BlockFields';
 import type { ClickedContent } from '@/modules/content/components/SitePreview/SitePreview';
-import type { PageEditorPanelKey } from '@/modules/content/hooks/usePageEditorChoice';
-import { findClickedField } from '@/modules/content/lib/findClickedField';
 import type { PageBlock } from '@/modules/content/lib/pageVersion';
 import { isPartId } from '@/modules/content/lib/pageVersion';
+
+import type { BlockFieldFocusRequest } from './BlockFields/BlockFields';
+import { findClickedField } from './findClickedField';
+import type { PageEditorPanelKey } from './usePageEditorChoice';
 
 type PreviewClickOptions = {
 	// The blocks of the draft, in their order.

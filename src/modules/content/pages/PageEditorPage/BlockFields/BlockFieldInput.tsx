@@ -2,18 +2,18 @@ import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Switch from '@/materials/forms/Switch/Switch';
-import BlockEventField from '@/modules/content/components/BlockEventField/BlockEventField';
-import BlockImageField from '@/modules/content/components/BlockImageField/BlockImageField';
-import BlockTypedField from '@/modules/content/components/BlockTypedField/BlockTypedField';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import type { BlockField } from '@/modules/content/lib/blockEditor';
 import { getItemsAt, getTextValue, getValueAt } from '@/modules/content/lib/blockValues';
 import { SAFE_LINK } from '@/modules/content/lib/pageProblems';
+import BlockImageField from '@/modules/content/pages/PageEditorPage/BlockImageField/BlockImageField';
+import BlockTypedField from '@/modules/content/pages/PageEditorPage/BlockTypedField/BlockTypedField';
 
 import BlockAddressField from './BlockAddressField';
 import BlockAnchorField from './BlockAnchorField';
 import BlockChoiceField from './BlockChoiceField';
 import BlockColorsetField from './BlockColorsetField';
+import BlockEventField from './BlockEventField';
 import type { BlockFieldFocusRequest } from './BlockFields';
 import BlockFocusField from './BlockFocusField';
 import BlockIconField from './BlockIconField';
