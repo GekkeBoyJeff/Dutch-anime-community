@@ -3,10 +3,7 @@ import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
 import type { NavLink } from '@/materials/structures/Navigation/Navigation';
-import { HOME_NAVIGATION } from '@/modules/content/components/BlockList/BlockList.stories';
-import { PAGE_SETTINGS } from '@/modules/content/contentStoryData';
-import { MEDIA } from '@/modules/content/pages/MediaPage/MediaPage.stories';
-import { PAGES } from '@/modules/content/pages/SitePagesPage/SitePagesPage.stories';
+import { HOME_NAVIGATION, MEDIA, PAGE_SETTINGS } from '@/modules/content/contentStoryData';
 
 import PageSettingsPanel from './PageSettingsPanel';
 
@@ -29,8 +26,7 @@ const meta: Meta<typeof PageSettingsPanel> = {
 	args: {
 		settings: PAGE_SETTINGS,
 		canEdit: true,
-		// The other pages of the list.
-		takenPaths: PAGES.filter((page) => page.path !== PAGE_SETTINGS.path).map((page) => page.path),
+		takenPaths: ['/', '/help-mee', '/huisregels'],
 		navItems: HOME_NAVIGATION.items as NavLink[],
 		liveSince: 'Live sinds 20 november',
 		onChange: fn(),

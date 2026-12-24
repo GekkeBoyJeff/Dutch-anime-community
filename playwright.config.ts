@@ -1,5 +1,5 @@
-// What: the settings of the route tests (e2e/): a few routes a member walks through the real app, in Chrome, on the
-// local database.
+// What: the settings of the route tests (e2e/): a few routes a member walks through the real app, and every address of
+// the dashboard opened once, in Chrome, on the local database.
 // Why: signing in, saving and publishing go through the screens, the queries and the database's own rules at once, and no
 // other test covers the three together. They run on the local database, so nothing reaches the test project or live.
 // Use: supabase start (not only the database: signing in and files too), then npm run test:routes. It starts a dev

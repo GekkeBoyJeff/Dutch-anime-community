@@ -1,7 +1,6 @@
--- pgTAP tests for deleting your own account (migration delete_my_account): the member's personal data, internal
--- roles, notifications and Auth user go; the members row stays with its Discord ID as "Verwijderd lid"; another
--- member is untouched; and only a signed-in member can call it, for himself alone. Everything runs in one
--- transaction that is rolled back at the end.
+-- pgTAP tests for deleting your own account: the personal data, internal roles, notifications and Auth user go, the
+-- members row stays with its Discord ID as "Verwijderd lid", another member is untouched, and only a signed-in member
+-- deletes, only themselves.
 
 begin;
 

@@ -1,6 +1,5 @@
--- pgTAP tests for migration web_developer_column_and_more_logs: only the oyabun changes what the web_developer role
--- opens, a claim marked paid and an event published each write a log row, and Beheer reads those rows. Everything
--- runs in one transaction that is rolled back at the end.
+-- pgTAP tests that only the oyabun changes what the web_developer role opens, and that a claim marked paid and an event
+-- published each write a log row that Beheer reads.
 
 begin;
 \ir test_people.psql

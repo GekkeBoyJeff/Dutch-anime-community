@@ -28,11 +28,12 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import type { AuditLogItem } from '@/modules/access/components/AuditLogTable/AuditLogTable';
-import SaveAccessDialog from '@/modules/access/components/SaveAccessDialog/SaveAccessDialog';
 import { loadAffectedMembers, useSaveAccess } from '@/modules/access/data/access';
 import type { AccessCell, AccessChange } from '@/modules/access/data/access';
 import type { LoadedRole } from '@/modules/access/data/roles';
 import { roleQuery } from '@/modules/access/data/roles';
+
+import SaveAccessDialog from './SaveAccessDialog/SaveAccessDialog';
 
 // The choice being made in the sheet on a phone: the module's cell and the access picked so far.
 type AccessPick = {

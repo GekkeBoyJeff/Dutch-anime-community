@@ -1,8 +1,5 @@
--- pgTAP tests for the migration name_cons_people_for_staff: which names cons_people() gives a member without Cons. The
--- staff of an edition and the event team get who keeps the contact with a convention they may read and who changed a
--- part of its Informatie, which they read whole (migration let_the_staff_read_all_information); nobody gets a random
--- member, a member among the con's contacts, or the people of a convention the caller is not on. Everything runs in one
--- transaction that is rolled back at the end.
+-- pgTAP tests for the names cons_people() gives a member without Cons: the staff of an edition and the event team get
+-- who keeps the contact and who changed Informatie of a convention they may read, and nobody else.
 
 begin;
 \ir test_people.psql

@@ -1,10 +1,6 @@
--- pgTAP tests for who goes to an event (migration show_who_goes): anyone may ask; the count is who signed up, not the
--- waiting list; the places left count a freed place that was offered as taken; only who chose to show that they go
--- (migration only_supporters_on_thank_you_wall) is shown, by first name and in the order they signed up, at most five;
--- a concept is never returned; the photo is the one on their card, never the Discord photo of someone who chose Amelia
--- (migration one_rule_for_member_photos); the waiting list is counted, and a member who is signed in sees only their own
--- place on the list (migration tell_who_goes_the_waiting_list). Everything runs in one transaction that is rolled back
--- at the end.
+-- pgTAP tests for who_goes(): anyone may ask how many go and how many places are left; it shows by first name and card
+-- photo at most five members, only those who chose to be shown; it never returns a concept; and a signed-in member
+-- sees only their own place on the waiting list.
 
 begin;
 

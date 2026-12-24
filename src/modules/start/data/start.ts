@@ -11,24 +11,30 @@ import type { OwnMember } from '@/data/viewer';
 import type { ModuleKey } from '@/lib/dashboardModules';
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
-import type { LoadedConEdition } from '@/modules/events/data/conEdition';
+import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { eventsQuery } from '@/modules/events/data/events';
+import type { TodayScans } from '@/modules/events/data/scan';
 import { todayScansQuery } from '@/modules/events/data/scan';
 import { findConDayOn } from '@/modules/events/lib/calculateConDay';
 import { ownBadgesQuery } from '@/modules/me/data/ownBadges';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import { ownClaimsQuery } from '@/modules/me/data/ownClaims';
 import type { ClaimRow } from '@/modules/money/data/claims';
-import type { ConToday } from '@/modules/start/components/ConDayNumbers/ConDayNumbers';
-import type { LeadersAccess } from '@/modules/start/components/LeadersStart/LeadersStart';
-import type { LeadersStartData } from '@/modules/start/data/leadersStart';
+import type { LeadersAccess, LeadersStartData } from '@/modules/start/data/leadersStart';
 import { useLeadersStart } from '@/modules/start/data/leadersStart';
 import { isPaidLately } from '@/modules/start/lib/isPaidLately';
 
 // How long "Nieuw voor jou" shows the modules a new internal role opened: two weeks after the role was given.
 const NEW_ROLE_DAYS = 14;
+
+// A con whose day is today, with that day and what was scanned so far.
+export type ConToday = {
+	edition: LoadedConEdition;
+	day: ConEditionDay;
+	scans: TodayScans;
+};
 
 // What the first screen of "Start" shows: the events that are still to come, the cons the member is on the staff of and
 // the con of today when there is one, which choose its shape, and the queries of the two parts the page draws under

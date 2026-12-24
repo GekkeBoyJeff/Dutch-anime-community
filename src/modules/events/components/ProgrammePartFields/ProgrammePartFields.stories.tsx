@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { HOST_SEARCH_ANSWERS } from '@/modules/events/components/AddStaffDialog/AddStaffDialog.stories';
+import { HOST_SEARCH_ANSWERS } from '@/modules/events/eventsStoryData';
 
 import ProgrammePartFields from './ProgrammePartFields';
 

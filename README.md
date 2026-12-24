@@ -49,8 +49,8 @@ the chosen block's fields on the right. A page is published after the web develo
 
 ![The page editor: the list of blocks on the left, the page in the middle, the fields of the chosen block on the right](.github/readme/editor.webp)
 
-**Storybook** ([storybook.dutchanimecommunity.nl](https://storybook.dutchanimecommunity.nl)) shows every component on
-its own with made-up data, beside "Start here", "For designers" and three reference pages "For developers".
+**Storybook** ([storybook.dutchanimecommunity.nl](https://storybook.dutchanimecommunity.nl)) shows every shape, and
+every part that gets its data as props, on its own with made-up data, beside "Start here", "For designers" and three reference pages "For developers".
 
 ![Storybook: the "Start here" page, with its pages and the components on the left](.github/readme/storybook.webp)
 
@@ -176,8 +176,8 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `npm run check` | TypeScript, the shapes check, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
 | `npm run lint`, `typecheck`, `unused`, `names` | one of those four alone |
 | `npm test` | the Vitest tests, each `*.test.ts` beside the file it tests |
-| `npm run test:stories` | every story once in Chrome, in about half a minute; `npm run test:stories -- BansPage` only the stories of one file |
-| `npm run test:routes` | five routes a member walks through the real app, on the local Supabase (`supabase start` first) |
+| `npm run test:stories` | every story once in Chrome, in about half a minute; `npm run test:stories -- RosterTab` only the stories of one file |
+| `npm run test:routes` | five routes a member walks through the real app, and every address of the dashboard opened once (`addresses.spec.ts`), on the local Supabase (`supabase start` first) |
 | `npm run storybook` | Storybook on http://localhost:6006 |
 | `npm run build-storybook` | Storybook as a static site, as it is deployed |
 | `npm run images` | the widths of the photos in `public/media`, after adding or replacing one |
@@ -195,7 +195,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `src/app/dashboard/` | the dashboard's addresses, one folder per module; Start, at `/dashboard/`, in `(start)/` |
 | `src/app/enquete/` | a survey that anyone with the link fills in, also without an account |
 | `src/data/` | the loading every subject shares: the Supabase clients, `useSave`, the cache and its copy on the device, who is signed in, uploading a picture |
-| `src/modules/<subject>/` | everything of one subject together: its screens in `pages/`, its other components in `components/`, its loaders, queries and saves in `data/`, its functions in `lib/` and its hooks in `hooks/`. Which subjects there are, and their names: "The subjects" in `.claude/rules/placing-code.md` |
+| `src/modules/<subject>/` | everything of one subject together: its screens in `pages/`, in the subjects laid out by screen each with what only it uses (`.claude/rules/placing-code.md`), its shared parts in `components/`, its loaders, queries and saves in `data/`, its functions in `lib/` and its hooks in `hooks/`. Which subjects there are, and their names: "The subjects" in `.claude/rules/placing-code.md` |
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
@@ -204,7 +204,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `src/materials/dashboard/` | shapes for any screen of the dashboard, which know no subject: DashboardPage (its frame), DashboardMenu, DataTable, FilterBar … |
 | `src/lib/` | plain functions, constants and settings every subject shares: dates, amounts, `dashboardModules.ts` (the dashboard's menu), and every address in `urls/` |
 | `src/hooks/` | React hooks every subject shares, without markup and without loading |
-| `e2e/` | five routes a member walks through the real app, tested on the local Supabase |
+| `e2e/` | five routes a member walks through the real app, and every address of the dashboard opened once, tested on the local Supabase |
 | `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, `globalStyles.ts`: every stylesheet every page shares, in one fixed order, and `dashboardStyles.ts`: those of the dashboard, in order |
 | `src/stories/` | the pages in Storybook (MDX): "Start here", "For designers" and, in `developers/`, three reference pages: Data and the cache, Movement, Styling |
 | `supabase/migrations/` | the database, one change per file, in date order |
@@ -214,13 +214,13 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `.claude/` | the working rules: rules, skills, the reviewer agent and the hooks (see "Rules" below) |
 | `.github/` | the workflows (checks and deploys) and the pictures of this README |
 
-Where a file goes follows from what it is and what it is about, never from how many screens use it
-(`.claude/rules/placing-code.md`).
+Where a file goes follows from whose it is: one screen's, one subject's or nobody's (`.claude/rules/placing-code.md`,
+which also lists the subjects laid out by screen so far).
 
-Every component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`. A shape
-in `src/materials` also has `<Name>.schema.js`, its props for `npm run check` and the table in Storybook
-(`.claude/rules/components.md`, "Schemas"); a content block has `<Name>.editor.ts` instead: the fields the page editor
-shows for it.
+Every shared component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`; a
+small part of one screen is one `.tsx` beside it. A shape in `src/materials` also has `<Name>.schema.js`, its props for
+`npm run check` and the table in Storybook (`.claude/rules/components.md`, "Schemas"); a content block has
+`<Name>.editor.ts` instead: the fields the page editor shows for it.
 
 ## How do I…
 
@@ -262,11 +262,12 @@ Run it before you call something done. It runs five tools after each other and s
 | `scripts/checkNames.mjs` | that no class or custom property in a stylesheet, and no file name, in `src/` uses a Dutch word (`scripts/dutchWords.mjs`), and that no two files have the same name | `src/…/x.scss:12: class "leden-row" uses the Dutch word "leden": use "members".` | rename it to the English word the message gives, in the stylesheet and the markup |
 
 The rules that ESLint guards here:
-- **`no-restricted-imports`**: never import from `src/app`. Where a file goes instead: `.claude/rules/placing-code.md`.
+- **`no-restricted-imports`**: never import from `src/app`, never by a path that goes up a folder (`../`), and from the
+  folder of a screen only its route imports, not even a type. Where a file goes instead: `.claude/rules/placing-code.md`.
 - **`import/order`**: imports sorted by where they come from (packages first, then `@/…`, then `./…`). Moving the line
   fixes it.
 - **`@typescript-eslint/no-restricted-imports`**: who may use whom. Shared code uses no module, only a `data` folder talks to
-  Supabase, only a route imports a page, and a function or a hook uses only the types of a component or a loader. The
+  Supabase, and a function or a hook uses only the types of a component or a loader. The
   message says what to do instead.
 - **`no-nested-ternary`**, **`@typescript-eslint/consistent-type-definitions`** (`type`, never `interface`) and
   **`@next/next/no-img-element`** (every picture through Media) are errors.
@@ -300,7 +301,7 @@ checks on a pull request still catch the names.
 
 - **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, the Vitest tests beside the files they
   test (`npm test`), every story once in Chrome, a build against the test project, the pgTAP tests in a fresh local
-  database, and five routes through the real app on a local Supabase.
+  database, and five routes through the real app and every address of the dashboard on a local Supabase.
 - **Database files** (`.github/workflows/write-database-files.yml`, on a pull request with a migration): adds a commit with
   the TypeScript types and `supabase/database/` when they do not match the migrations yet. GitHub holds the checks of its
   own commit until someone presses "Approve workflows to run" in the pull request.
@@ -361,8 +362,8 @@ its own. Without `SUPABASE_ACCESS_TOKEN` a run deploys no function and says so o
 
 ## Read further
 
-Storybook ([online](https://storybook.dutchanimecommunity.nl), or `npm run storybook`) for every component and the
-reference pages; `CLAUDE.md` and `.claude/` for the rules, the skills and the agent (see "Rules" above).
+Storybook ([online](https://storybook.dutchanimecommunity.nl), or `npm run storybook`) for every shape, every part that gets its
+data as props, and the reference pages; `CLAUDE.md` and `.claude/` for the rules, the skills and the agent (see "Rules" above).
 
 ## License
 

@@ -15,13 +15,12 @@ developers › Data and the cache".
 
 One file per topic in the module's `data/`, with the loader, its query and its saves together:
 
-- **The loader** returns rows in the shape the component shows, typed with that component's props. A data file
-  imports nothing from a page's folder (`pages/`), not even a type. Every request ends in `.throwOnError()`, so there
-  is no `if (error)`. It never returns `undefined`.
-- **In `members`, `access` and `surveys`** the type of what a loader returns, and of what a save takes, stands in the
-  data file, not in the component, and the screen and its parts import it from there. Their data files import no type
-  from a part that only one screen draws. A type of a component that more than one screen, another subject, a block or a
-  route draws (`MemberCardProps`, `AuditLogItem`), or of a shape in `src/materials`, may be used as it is.
+- **The loader** returns rows in the shape the component shows. The type of what it returns, and of what a save takes,
+  stands in the data file, and the screen and its parts import it from there. A data file imports nothing from a
+  page's folder (`pages/`), not even a type, and no type from a part that only one screen draws. A type of a component
+  that more than one screen, another subject, a block or a route draws (`MemberCardProps`, `AuditLogItem`), or of a
+  shape in `src/materials`, may be used as it is. Every request ends in `.throwOnError()`, so there is no
+  `if (error)`. It never returns `undefined`.
 - **The query** is `xQuery()`, `queryOptions` with a key that starts with the subject: `['members', 'bans']`.
 - **A save** is `useX()`, built with `useSave({ save, success, failure, refresh })`. `refresh` names the keys that load again, usually
   the whole subject: only what is on screen loads. A switch that saves by itself is `useSaveSwitch`. `useMutation` itself only when
@@ -66,12 +65,14 @@ survive a structured clone: no functions.
 ## Adding a page
 
 1. The address: a route folder with its Dutch name in `src/app/dashboard/`, whose `page.tsx` re-exports the page in one
-   line, and a constant in `src/lib/urls/build<Subject>Urls.ts`. A detail of one thing is a page with `?id=`.
+   line, and a constant in `src/lib/urls/build<Subject>Urls.ts`. A detail of one thing is a page with `?id=`, and gets
+   an entry in `DETAILS` of `e2e/addresses.spec.ts`, the test that opens every address, on a row that test makes
+   (`e2e/makeRows.ts`).
 2. The menu: the page in its module's `pages` in `MODULES` (`src/lib/dashboardModules.ts`). A detail is not in the menu;
    an address whose screen belongs under a page of the menu goes in that page's `otherUrls`.
 3. The loader, its query and the saves in the file of their topic in `data/`. Reuse a query that exists for the data.
 4. Loading ahead: its constant and its query in `PAGE_PREFETCHES` (`pageQueries.ts`), or in that file's header why not.
-5. The page: `pages/<Name>Page/<Name>Page.tsx` with `'use client'`, inside `DashboardPage`, with its story in the
-   dashboard's frame (`dashboardFrame: true`; `components.md`, "Stories"); a stylesheet, listed in `dashboardStyles.ts`,
-   only when it has styles of its own. `NotificationsPage` is the smallest page.
+5. The page: `pages/<Name>Page/<Name>Page.tsx` with `'use client'`, inside `DashboardPage`, without a story
+   (`components.md`, "Stories"); a stylesheet, listed in `dashboardStyles.ts`, only when it has styles of its own.
+   `NotificationsPage` is the smallest page.
 6. Open it as a member who may edit, one who may only read, and one without access.

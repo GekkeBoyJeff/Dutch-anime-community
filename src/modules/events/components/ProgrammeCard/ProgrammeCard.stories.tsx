@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { HOST_SEARCH_ANSWERS } from '@/modules/events/components/AddStaffDialog/AddStaffDialog.stories';
-import { CON_TODAY, HOST_NAMES, PROGRAMME } from '@/modules/events/eventsStoryData';
+import { CON_TODAY, HOST_NAMES, HOST_SEARCH_ANSWERS, PROGRAMME } from '@/modules/events/eventsStoryData';
 
 import ProgrammeCard from './ProgrammeCard';
 

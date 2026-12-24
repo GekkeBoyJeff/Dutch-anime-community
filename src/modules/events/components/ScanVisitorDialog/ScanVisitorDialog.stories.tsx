@@ -5,7 +5,7 @@ import { fn } from 'storybook/test';
 import ScanVisitorDialog from './ScanVisitorDialog';
 
 // The visitors search_visitors() finds for any search of two letters or more.
-export const VISITOR_SEARCH_ANSWERS = [
+const VISITOR_SEARCH_ANSWERS = [
 	http.post('*/rest/v1/rpc/search_visitors', () => HttpResponse.json([
 		{
 			member_id: 2,
@@ -25,8 +25,6 @@ export const VISITOR_SEARCH_ANSWERS = [
 const meta: Meta<typeof ScanVisitorDialog> = {
 	title: 'Dashboard/Events/ScanVisitorDialog',
 	component: ScanVisitorDialog,
-	// The search's answer is shared data, not a story: the scanner's stories answer it too.
-	excludeStories: ['VISITOR_SEARCH_ANSWERS'],
 	parameters: {
 		// The search reads a query.
 		dashboard: true,

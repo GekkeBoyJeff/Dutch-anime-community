@@ -1,6 +1,5 @@
--- pgTAP tests for the migration count_convention_editions: the numbers convention_edition_numbers() gives per edition
--- of a convention (its staff, the members scanned there once per day, its costs or none), which editions it counts, who
--- gets them, and who may call it. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests for convention_edition_numbers(): the staff, the members scanned there once per day and the costs of each
+-- edition of a convention, which editions it counts, and who gets them.
 
 begin;
 \ir test_people.psql

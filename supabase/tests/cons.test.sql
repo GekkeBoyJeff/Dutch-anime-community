@@ -1,7 +1,5 @@
--- pgTAP tests for the module Cons: who has it, the conventions with their contacts, what was agreed, Informatie,
--- documents and files, the logo of a convention, and whether DAC has a stand or runs events there. Each group starts
--- from the setup above it: after every group but the last, the file rolls back to the savepoint shared_setup. The last
--- group is not rolled back, or finish() would find no checks at all.
+-- pgTAP tests for Cons: who has it, the conventions with their contacts, what was agreed, Informatie, documents and
+-- files, the logo, and whether DAC has a stand or runs events there.
 
 begin;
 \ir test_people.psql

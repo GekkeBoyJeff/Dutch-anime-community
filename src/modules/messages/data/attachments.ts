@@ -9,8 +9,8 @@ import { useState } from 'react';
 import { getSupabase } from '@/data/supabase';
 import { downloadFile } from '@/lib/downloadFile';
 import { notify } from '@/lib/notify';
-import type { ConversationAttachment } from '@/modules/messages/components/MessageConversation/MessageConversation';
 import { ANSWER_FILES_BUCKET } from '@/modules/messages/data/messages';
+import type { ConversationAttachment } from '@/modules/messages/data/messages';
 
 // The kinds of picture the dashboard shows from a blob: on the dashboard's own origin, where a picture can be opened in a
 // tab of its own, so only kinds that never run script (no SVG). A file of a mail opens in a tab when it is one of them,

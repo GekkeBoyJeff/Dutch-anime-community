@@ -1,11 +1,10 @@
--- pgTAP tests for the migration add_yellow_colorset: a block's tile may be "Geel" ('yellow') besides the five colorsets
--- it had, and a colour outside them is still refused. The check is a pure function of the block, so it is called
--- directly; nothing is stored. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests that a block's tile may be "Geel" ('yellow') besides the five other colorsets, and nothing else.
 
 begin;
 
 select plan(4);
 
+-- The check is a pure function of the block, so it is called directly and nothing is stored.
 select ok(
 	private.is_block_shape('{"id": "a", "block": "MediaText", "props": {"colorset": "yellow"}}'),
 	'a tile may be yellow'

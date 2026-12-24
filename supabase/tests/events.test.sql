@@ -1,7 +1,5 @@
 -- pgTAP tests for Evenementen: who reads and writes events, programmes and addresses, signing up and the waiting list,
--- what happens when an event is full, and the amount of a contribution. Each group starts from the setup above it:
--- after every group but the last, the file rolls back to the savepoint shared_setup. The last group is not rolled back,
--- or finish() would find no checks at all.
+-- what happens when an event is full, and the amount of a contribution.
 
 begin;
 \ir test_people.psql

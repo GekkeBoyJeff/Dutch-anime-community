@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+
 import query from '@tanstack/eslint-plugin-query';
 import next from 'eslint-config-next/core-web-vitals';
 import storybook from 'eslint-plugin-storybook';
@@ -6,6 +8,7 @@ import storybook from 'eslint-plugin-storybook';
 // Who may use whom (.claude/rules/placing-code.md): app → modules → materials → shared code (data, hooks, lib); the arrow
 // means "uses". Each ban below
 // is one thing a file may not import at run time; a type may come from anywhere, because it is gone once the site is built.
+// The folder of a page is the one exception, further down: from there not even a type.
 const ban = (pattern, message) => ({
 	...pattern,
 	allowTypeImports: true,
@@ -20,16 +23,32 @@ const MATERIALS = ban({ group: ['@/materials/**'] }, 'This file draws nothing, s
 const MATERIALS_BUT_BLOCKS = ban({ regex: '^@/materials/(?!contentBlocks/contentBlocks$|.+\\.editor$)' }, 'This file draws nothing, so it uses no component; only the list of blocks and their editor files.');
 const DATA = ban({ group: ['@/data/**'] }, 'This file loads nothing: the page reads a query from a data folder and passes on what it gives.');
 const HOOKS = ban({ group: ['@/hooks/**'] }, 'A loader is no component, so it uses no hook.');
-const PAGES = {
-	regex: '^@/(?:materials|modules)/(?:[^/]+/)*(?!(?:Dashboard|Placeholder)Page/)[A-Z][A-Za-z]*Page/[A-Z][A-Za-z]*Page$',
-	caseSensitive: true,
-	message: 'Only a route in src/app imports a page. Share what both need as a component.',
-};
 
 const SUPABASE_CLIENT = {
 	name: '@/data/supabase',
 	message: 'Only a data folder talks to Supabase: read a query or call a save from the module\'s data/.',
 };
+
+const APP = {
+	group: ['@/app', '@/app/*', '@/app/**'],
+	message: 'Never import from src/app: where a file goes instead is in .claude/rules/placing-code.md.',
+};
+// A file reaches down with ./ and everything else by its address from @/ , never up.
+const FOLDER_ABOVE = {
+	regex: '(?:^|/)\\.\\.(?:/|$)',
+	message: 'No path that goes up a folder: import it by its address from @/ .',
+};
+// Each screen folder, as members/pages/DossierPage.
+const SCREEN_FOLDERS = readdirSync(new URL('src/modules/', import.meta.url), { recursive: true })
+	.filter((path) => /^[a-z]+\/pages\/[A-Z][A-Za-z]*Page$/.test(path));
+// Only a route imports from the folder of a screen, a type included. A file in that folder may also reach the rest of
+// its own folder.
+const pageFolders = (ownFolder) => ({
+	regex: `^@/modules/${ownFolder ? `(?!${ownFolder}/)` : ''}[a-z]+/pages/`,
+	message: 'Only a route in src/app imports from a page\'s folder, not even a type. What a second screen needs goes to components/, lib/ or hooks/ of its subject; the type of what a loader returns or a save takes goes to its data file.',
+});
+// A function or a hook that stands loose beside its screen.
+const LOOSE_SCREEN_FILES = ['src/modules/*/pages/**/*.ts'];
 
 // The bans for a set of files. ESLint takes only the last set that matches a file, so no file may be in two of them.
 const limitImports = (files, patterns, { ignores = [], paths = [] } = {}) => ({
@@ -37,6 +56,14 @@ const limitImports = (files, patterns, { ignores = [], paths = [] } = {}) => ({
 	ignores,
 	rules: {
 		'@typescript-eslint/no-restricted-imports': ['error', { paths, patterns }],
+	},
+});
+
+// The same for the bans that hold for a type too. Here a later set takes the place of an earlier one for its files.
+const restrictImports = (files, patterns) => ({
+	files,
+	rules: {
+		'no-restricted-imports': ['error', { patterns }],
 	},
 });
 
@@ -74,23 +101,12 @@ const config = [
 		},
 	},
 	// Nothing imports from src/app through @/app: src/app holds the addresses, and everything else has a place of its own
-	// by what it is (.claude/rules/placing-code.md).
-	{
-		files: ['src/**/*.{ts,tsx}'],
-		rules: {
-			'no-restricted-imports': [
-				'error',
-				{
-					patterns: [
-						{
-							group: ['@/app', '@/app/*', '@/app/**'],
-							message: 'Never import from src/app: where a file goes instead is in .claude/rules/placing-code.md.',
-						},
-					],
-				},
-			],
-		},
-	},
+	// by what it is (.claude/rules/placing-code.md). No path goes up a folder, and what stands in the folder of a screen is
+	// that screen's alone.
+	restrictImports(['src/**/*.{ts,tsx}'], [APP, pageFolders(), FOLDER_ABOVE]),
+	...SCREEN_FOLDERS.map((folder) => restrictImports([`src/modules/${folder}/**/*.{ts,tsx}`], [APP, pageFolders(folder), FOLDER_ABOVE])),
+	// The ones that do import from a page's folder: a route and the two lists of stylesheets.
+	restrictImports(['src/app/**/*.{ts,tsx}', 'src/design-system/{globalStyles,dashboardStyles}.ts'], [APP, FOLDER_ABOVE]),
 	limitImports(['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULES, MATERIALS, DATA]),
 	limitImports(['src/data/**/*.{ts,tsx}'], [MODULES, MATERIALS, HOOKS]),
 	// The shapes, and a part that stands in the folder of the one block that draws it; the blocks of the site are below,
@@ -101,9 +117,11 @@ const config = [
 	),
 	limitImports(
 		['src/materials/contentBlocks/**/*.{ts,tsx}', 'src/modules/*/{pages,components}/**/*.{ts,tsx}'],
-		[SUPABASE_PACKAGE, PAGES],
-		{ ignores: ['src/materials/contentBlocks/*/*/**'], paths: [SUPABASE_CLIENT] },
+		[SUPABASE_PACKAGE],
+		{ ignores: ['src/materials/contentBlocks/*/*/**', ...LOOSE_SCREEN_FILES], paths: [SUPABASE_CLIENT] },
 	),
+	// A function or a hook that stands beside its screen keeps the bans of lib/ and hooks/.
+	limitImports(LOOSE_SCREEN_FILES, [SUPABASE_PACKAGE, MODULE_INSIDE, MATERIALS, DATA]),
 	// "Inhoud" may read the list of blocks: the page editor and the site are built from it.
 	limitImports(['src/modules/*/{lib,hooks}/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULE_INSIDE, MATERIALS, DATA], { ignores: ['src/modules/content/lib/**'] }),
 	limitImports(['src/modules/content/lib/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULE_INSIDE, MATERIALS_BUT_BLOCKS, DATA]),

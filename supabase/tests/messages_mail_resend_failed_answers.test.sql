@@ -1,8 +1,5 @@
--- pgTAP tests for sending a refused answer again (migration resend_failed_answers): that resend_answer() clears the
--- error of an answer the mail server refused, so mail-sync sends it again, and keeps its Message-ID; that a holder of
--- the mailbox, a web developer and, for an answer to a form, the Oyabun may do it, and nobody else; and that it refuses
--- an answer that waits or went out, a mail that came in, and anyone without an account. Everything runs in one
--- transaction that is rolled back at the end; it makes its own people, mailboxes, mail and form.
+-- pgTAP tests for resend_answer(): it clears the error of a refused answer so mail-sync sends it again with its
+-- Message-ID, for a holder, a web developer and, for a form, the Oyabun, and refuses any other answer or caller.
 
 begin;
 \ir test_people.psql

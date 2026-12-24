@@ -1,5 +1,4 @@
--- pgTAP tests for a draft without a date (migration let_a_draft_wait_for_its_date): a new edition can be saved before its
--- days are chosen, and goes out only with a date. Everything runs in one transaction that is rolled back at the end.
+-- pgTAP tests that a new edition can be saved as a draft before its days are chosen, and goes out only with a date.
 
 begin;
 
