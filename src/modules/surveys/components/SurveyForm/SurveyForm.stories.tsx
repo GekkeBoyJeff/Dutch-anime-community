@@ -6,8 +6,8 @@ import { SURVEY_PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyForm from './SurveyForm';
 
-import '@/modules/surveys/components/SurveyPageStep/SurveyPageStep.scss';
-import '@/modules/surveys/components/SurveyQuestionStep/SurveyQuestionStep.scss';
+import './SurveyPageStep/SurveyPageStep.scss';
+import './SurveyPageStep/SurveyQuestionStep/SurveyQuestionStep.scss';
 import './SurveyForm.scss';
 
 // A sent survey that closes far ahead, open to every way of filling in, for a visitor who is not signed in.

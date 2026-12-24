@@ -21,15 +21,15 @@ import Select from '@/materials/forms/Select/Select';
 import AnswerBars from '@/modules/surveys/components/AnswerBars/AnswerBars';
 import SurveyPageList from '@/modules/surveys/components/SurveyPageList/SurveyPageList';
 import SurveyResultCard, { isWideSurveyResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import SurveyResultPageHead from '@/modules/surveys/components/SurveyResultPageHead/SurveyResultPageHead';
 import type { SurveyNumbers, SurveyResultPageItem } from '@/modules/surveys/data/surveys';
 import { surveyResultsQuery } from '@/modules/surveys/data/surveys';
 import { describeSurveyAnswers, describeSurveyFilters, listSurveyQuestionChoices } from '@/modules/surveys/lib/describeSurveyCondition';
-import { describeSurveyCounts } from '@/modules/surveys/lib/describeSurveyCounts';
 import { describeFillMode, FILL_MODES } from '@/modules/surveys/lib/fillModes';
 import { getSurveyKindTone } from '@/modules/surveys/lib/getSurveyKindTone';
 import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyQuestionTitle, listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
+import { describeSurveyCounts } from '@/modules/surveys/pages/SurveyPage/describeSurveyCounts';
+import SurveyResultPageHead from '@/modules/surveys/pages/SurveyPage/SurveyResultPageHead/SurveyResultPageHead';
 import type { Tables } from '@/types/database.types';
 
 export type SurveyResultsProps = {

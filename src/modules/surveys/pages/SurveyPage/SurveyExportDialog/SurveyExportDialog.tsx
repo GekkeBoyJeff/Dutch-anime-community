@@ -16,8 +16,6 @@ import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Switch from '@/materials/forms/Switch/Switch';
-import SurveyReport, { listSurveyReportFigures } from '@/modules/surveys/components/SurveyReport/SurveyReport';
-import type { SurveyReportSheetCount } from '@/modules/surveys/components/SurveyReport/SurveyReport';
 import { loadResponses, surveyReportAnswersQuery, surveyResultsQuery } from '@/modules/surveys/data/surveys';
 import { buildSurveyCsv } from '@/modules/surveys/lib/buildSurveyCsv';
 import { describeSurveyFilters } from '@/modules/surveys/lib/describeSurveyCondition';
@@ -25,6 +23,9 @@ import { areSurveyConditionsMet } from '@/modules/surveys/lib/findShownSurveyPag
 import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyQuestionTitle, listSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import type { Tables } from '@/types/database.types';
+
+import type { SurveyReportSheetCount } from './SurveyReport/SurveyReport';
+import SurveyReport, { listSurveyReportFigures } from './SurveyReport/SurveyReport';
 
 export type SurveyExportDialogProps = {
 	// The sent survey.
