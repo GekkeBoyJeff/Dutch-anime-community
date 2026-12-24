@@ -9,6 +9,7 @@
 -- test rows use MAL ids no anime has (900000001 and up).
 
 begin;
+\ir test_people.psql
 
 select plan(28);
 
@@ -16,47 +17,16 @@ select plan(28);
 -- Test people, and two rows, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9200000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-pictionary-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7920000000000000' || person.number,
-	('e9200000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'pa_stand_staff', 'stand_staff'),
-		(2, 'pa_event_manager', 'event_manager'),
-		(3, 'pa_member', 'member'),
-		(4, 'pa_editor', 'member')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor' from public.members where discord_handle = 'pa_editor';
+select pg_temp.make_member('pa_stand_staff', 'stand_staff');
+select pg_temp.make_member('pa_event_manager', 'event_manager');
+select pg_temp.make_member('pa_member');
+select pg_temp.make_member('pa_editor', internal_role => 'editor');
 
 insert into public.pictionary_anime (mal_id, hints)
 values (900000001, '[{"kind": "object", "text": "Een"}, {"kind": "place", "text": "Twee"}, {"kind": "moment", "text": "Drie"}]');
 
 insert into public.pictionary_anime (mal_id, hints_from)
 values (900000002, 900000001);
-
--- Signs in as a test person for the statements that follow.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 -- Saves these hints for a new anime as the database owner, so only the checks decide.
 create function pg_temp.save_hints(hints_text text)

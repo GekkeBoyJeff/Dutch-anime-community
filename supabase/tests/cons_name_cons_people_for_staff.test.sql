@@ -5,6 +5,7 @@
 -- transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(9);
 
@@ -12,25 +13,21 @@ select plan(9);
 -- Test people, cons and conventions, created as the database owner so RLS does not get in the way here
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e3000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-cons-staff-names-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 3) as number;
-
 -- The first three sign in: someone on the staff of convention A's edition, a yakuza (the event team, without Cons) and
 -- a member with neither. The others are only named: who keeps the contact with A and with B, who changed each of the
--- two parts of A and the part of B, a member of DAC among A's contacts, and a member nothing points at.
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank, discord_avatar_url)
+-- two parts of A and the part of B, a member of DAC among A's contacts, and a member nothing points at. They have no
+-- account, so they are written out: make_member always makes one.
+select pg_temp.make_member('sn_staff', 'stand_staff');
+select pg_temp.make_member('sn_yakuza', 'yakuza');
+select pg_temp.make_member('sn_member');
+insert into public.members (discord_id, discord_name, discord_handle, rank, discord_avatar_url)
 select '7300000000000000' || lpad(person.number::text, 2, '0'),
-	case when person.number <= 3 then ('e3000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid end,
 	'Name Surname ' || person.number,
 	person.handle,
 	person.rank::public.member_rank,
 	'https://example.com/' || person.handle || '.png'
 from (
 	values
-		(1, 'sn_staff', 'stand_staff'),
-		(2, 'sn_yakuza', 'yakuza'),
-		(3, 'sn_member', 'member'),
 		(4, 'sn_keeper_a', 'event_manager'),
 		(5, 'sn_updater_a', 'event_manager'),
 		(6, 'sn_cons_updater_a', 'event_manager'),
@@ -42,14 +39,6 @@ from (
 
 -- Whoever signs in here has no Cons, whatever the access matrix gives these ranks today.
 update public.module_access set access = 'none' where rank in ('member', 'stand_staff', 'yakuza') and module = 'cons';
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
 
 create function pg_temp.event_id(event_slug text)
 returns bigint
@@ -106,21 +95,6 @@ language sql
 security definer
 as $$
 	select array_agg(id) from public.members where discord_handle like 'sn\_%';
-$$;
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
 $$;
 
 

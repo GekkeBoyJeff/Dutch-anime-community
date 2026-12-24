@@ -4,46 +4,19 @@
 -- is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(9);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('d1000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-full-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '6100000000000000' || person.number,
-	('d1000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'full_member_1', 'member'),
-		(2, 'full_member_2', 'member'),
-		(3, 'full_member_3', 'member'),
-		(4, 'full_event_manager', 'event_manager')
-) as person (number, handle, rank);
+select pg_temp.make_member('full_member_1');
+select pg_temp.make_member('full_member_2');
+select pg_temp.make_member('full_member_3');
+select pg_temp.make_member('full_event_manager', 'event_manager');
 
 insert into public.events (slug, kind, status, name, starts_at, place, signup_limit)
 values
 	('pgtap-full-waitlist', 'meetup', 'published', 'Samen naar de bios', now() + interval '10 days', 'Leiden', 1),
 	('pgtap-full-closed', 'meetup', 'published', 'Spelletjesmiddag', now() + interval '10 days', 'Den Haag', 1);
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 create function pg_temp.event_id(event_slug text)
 returns bigint

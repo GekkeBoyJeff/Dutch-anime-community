@@ -7,6 +7,7 @@
 -- people, mailboxes and mail.
 
 begin;
+\ir test_people.psql
 
 select plan(44);
 
@@ -14,32 +15,20 @@ select plan(44);
 -- Test people and mailboxes, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('ea000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-holders-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 8) as number;
-
 -- Everyone can sign in except gh_no_account, a yakuza whose account was removed.
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7940000000000000' || person.number,
-	case when person.number <= 8 then ('ea000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid end,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'gh_yakuza', 'yakuza'),
-		(2, 'gh_head', 'head_yakuza'),
-		(3, 'gh_other_yakuza', 'yakuza'),
-		(4, 'gh_developer', 'member'),
-		(5, 'gh_oyabun', 'oyabun'),
-		(6, 'gh_member', 'member'),
-		(7, 'gh_trial', 'trial_yakuza'),
-		(8, 'gh_event_manager', 'event_manager'),
-		(9, 'gh_no_account', 'yakuza')
-) as person (number, handle, rank);
+select pg_temp.make_member('gh_yakuza', 'yakuza', name => 'Name Surname 1');
+select pg_temp.make_member('gh_head', 'head_yakuza', name => 'Name Surname 2');
+select pg_temp.make_member('gh_other_yakuza', 'yakuza', name => 'Name Surname 3');
+select pg_temp.make_member('gh_developer', internal_role => 'web_developer');
+select pg_temp.make_member('gh_oyabun', 'oyabun', name => 'Name Surname 5');
+select pg_temp.make_member('gh_member');
+select pg_temp.make_member('gh_trial', 'trial_yakuza');
+select pg_temp.make_member('gh_event_manager', 'event_manager');
 
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'web_developer' from public.members where discord_handle = 'gh_developer';
+-- Without an account, so written out: make_member always makes one.
+insert into public.members (discord_id, discord_name, discord_handle, rank)
+values
+	('79400000000000009', 'Name Surname 9', 'gh_no_account', 'yakuza');
 
 -- One of them has a Discord photo, which the list of who may hold a mailbox gives with their rank.
 update public.members set discord_avatar_url = 'https://pgtap.invalid/gh-yakuza.webp' where discord_handle = 'gh_yakuza';
@@ -58,56 +47,6 @@ cross join public.members as member
 where (mailbox.address = 'pgtap-gh-a@dutchanimecommunity.nl' and member.discord_handle in ('gh_yakuza', 'gh_head'))
 	or (mailbox.address = 'pgtap-gh-c@dutchanimecommunity.nl' and member.discord_handle = 'gh_no_account');
 
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Someone without an account: the anon role, no claims.
-create function pg_temp.as_anon()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
-	set local role anon;
-end;
-$$;
-
--- mail-sync: the secret key, which runs as service_role.
-create function pg_temp.as_mail_sync()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-	set local role service_role;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
-
 -- The lookups below read as the owner, whoever is signed in. A mailbox goes by the letter in its address.
 create function pg_temp.mailbox_id(letter text)
 returns bigint
@@ -115,14 +54,6 @@ language sql
 security definer
 as $$
 	select id from public.mailboxes where address = 'pgtap-gh-' || letter || '@dutchanimecommunity.nl';
-$$;
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
 $$;
 
 create function pg_temp.handle(target_member_id bigint)
@@ -190,7 +121,7 @@ returns void
 language plpgsql
 as $$
 begin
-	perform pg_temp.as_mail_sync();
+	perform pg_temp.as_service();
 	insert into public.mail_messages (direction, mailbox_id, message_id, from_address, to_address, subject, body)
 	values ('in', pg_temp.mailbox_id(letter), mail_message_id, 'klant@pgtap.invalid', 'pgtap-gh-' || letter || '@dutchanimecommunity.nl', mail_subject, 'Hoi');
 	perform pg_temp.sign_out();
@@ -386,7 +317,7 @@ select throws_ok(
 );
 select is((select count(*) from public.mailbox_holders), 0::bigint, 'who holds which mailbox is for the web developers to read');
 
-select pg_temp.as_mail_sync();
+select pg_temp.as_service();
 select throws_ok(
 	$$ select * from public.mailbox_holders $$,
 	'42501',

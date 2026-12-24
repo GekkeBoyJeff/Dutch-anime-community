@@ -5,6 +5,7 @@
 -- is rolled back at the end; it makes its own person and event.
 
 begin;
+\ir test_people.psql
 
 select plan(7);
 
@@ -12,11 +13,7 @@ select plan(7);
 -- A test person with a spot on an event tomorrow at 9:30, created as the database owner.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-values ('ec100000-0000-4000-8000-000000000001', 'pgtap-hours-1@test.invalid', '{"provider": "email"}', '{}');
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values ('79800000000000001', 'ec100000-0000-4000-8000-000000000001', 'Name Surname', 'wh_member', 'member');
+select pg_temp.make_member('wh_member');
 
 insert into public.events (slug, kind, status, name, starts_at, place)
 values (

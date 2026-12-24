@@ -3,6 +3,7 @@
 -- gets them, and who may call it. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(6);
 
@@ -10,30 +11,14 @@ select plan(6);
 -- Test people, cons and conventions, created as the database owner so RLS does not get in the way here
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e5000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-edition-numbers-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 6) as number;
-
 -- The manager has Cons and Evenementen; the reader reads Cons through the treasurer role, whose Cons cell is set to
 -- read here and whose Evenementen cell to none; the yakuza has no Cons. The visitors are scanned, the helper is staff.
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7500000000000000' || person.number,
-	('e5000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'en_manager', 'event_manager'),
-		(2, 'en_reader', 'member'),
-		(3, 'en_yakuza', 'yakuza'),
-		(4, 'en_visitor_one', 'member'),
-		(5, 'en_visitor_two', 'member'),
-		(6, 'en_helper', 'stand_staff')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'treasurer' from public.members where discord_handle = 'en_reader';
+select pg_temp.make_member('en_manager', 'event_manager');
+select pg_temp.make_member('en_reader', internal_role => 'treasurer');
+select pg_temp.make_member('en_yakuza', 'yakuza');
+select pg_temp.make_member('en_visitor_one');
+select pg_temp.make_member('en_visitor_two');
+select pg_temp.make_member('en_helper', 'stand_staff');
 
 update public.module_access set access = 'read' where internal_role = 'treasurer' and module = 'cons';
 update public.module_access set access = 'none' where internal_role = 'treasurer' and module = 'events';
@@ -71,14 +56,6 @@ as $$
 	select id from public.conventions where name = convention_name;
 $$;
 
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
-
 update public.con_editions set convention_id = pg_temp.convention_id('Con A pgtap numbers')
 where event_id in (
 	pg_temp.event_id('pgtap-numbers-a-past'),
@@ -112,21 +89,6 @@ values
 	(pg_temp.event_id('pgtap-numbers-a-past'), 'Standhuur pgtap', 'stand_rent', 30000, current_date, 'dac_account'),
 	(pg_temp.event_id('pgtap-numbers-a-past'), 'Printwerk pgtap', 'print', 24500, current_date, 'dac_account'),
 	(pg_temp.event_id('pgtap-numbers-b'), 'Standhuur pgtap', 'stand_rent', 9900, current_date, 'dac_account');
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 
 -- ---------------------------------------------------------------------------------------------------

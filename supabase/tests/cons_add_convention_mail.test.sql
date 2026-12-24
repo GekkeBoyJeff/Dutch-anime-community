@@ -6,6 +6,7 @@
 -- transaction that is rolled back at the end; it makes its own people, mailboxes, conventions and mail.
 
 begin;
+\ir test_people.psql
 
 select plan(20);
 
@@ -13,29 +14,13 @@ select plan(20);
 -- Test people, mailboxes, a convention and its mail, created as the database owner so RLS does not get in the way here
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e4000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-convention-mail-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
 -- The head yakuza may change Cons and holds the mailbox info; the event manager may change Cons but may hold no
 -- mailbox; the yakuza holds info too, but has no Cons; the reader only reads Cons (through the treasurer role, whose
 -- Cons cell is set to read here).
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7300000000000000' || person.number,
-	('e4000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'cm_head', 'head_yakuza'),
-		(2, 'cm_manager', 'event_manager'),
-		(3, 'cm_yakuza', 'yakuza'),
-		(4, 'cm_reader', 'member')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'treasurer' from public.members where discord_handle = 'cm_reader';
+select pg_temp.make_member('cm_head', 'head_yakuza');
+select pg_temp.make_member('cm_manager', 'event_manager');
+select pg_temp.make_member('cm_yakuza', 'yakuza');
+select pg_temp.make_member('cm_reader', internal_role => 'treasurer');
 
 update public.module_access set access = 'read' where internal_role = 'treasurer' and module = 'cons';
 
@@ -77,32 +62,6 @@ select id, 'Other Name', 'Programma', 'office@pgtap-elsewhere.example'
 from public.conventions
 where name = 'Pgtap Second Con';
 
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
 -- Stores a mail that came in, the way mail-sync does (as service_role); the database puts it in its conversation.
 create function pg_temp.receive(
 	mailbox_name text,
@@ -117,9 +76,7 @@ returns void
 language plpgsql
 as $$
 begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-	set local role service_role;
+	perform pg_temp.as_service();
 	insert into public.mail_messages (direction, mailbox_id, message_id, in_reply_to, from_address, to_address, subject, body, sent_or_received_at)
 	select 'in', mailbox.id, mail_message_id, answered_message_id, sender, mailbox.address, mail_subject, mail_body, received_at
 	from public.mailboxes as mailbox

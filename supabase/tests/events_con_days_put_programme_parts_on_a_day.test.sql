@@ -3,19 +3,14 @@
 -- con's staff, not by another member or the site. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(14);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9800000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-programme-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 4) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('79800000000000001', 'e9800000-0000-4000-8000-000000000001', 'Name Surname 1', 'programme_planner', 'event_manager'),
-	('79800000000000002', 'e9800000-0000-4000-8000-000000000002', 'Name Surname 2', 'programme_staff', 'member'),
-	('79800000000000003', 'e9800000-0000-4000-8000-000000000003', 'Name Surname 3', 'programme_visitor', 'member'),
-	('79800000000000004', 'e9800000-0000-4000-8000-000000000004', 'Name Surname 4', 'programme_host', 'member');
+select pg_temp.make_member('programme_planner', 'event_manager');
+select pg_temp.make_member('programme_staff');
+select pg_temp.make_member('programme_visitor');
+select pg_temp.make_member('programme_host');
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 values ('pgtap-programme-con', 'con', 'published', 'Con met programma', '2027-12-11 10:00+01', '2027-12-12 17:00+01', 'Utrecht');
@@ -51,20 +46,6 @@ values
 
 insert into public.staff (event_id, member_id)
 select pg_temp.event_id(), id from public.members where discord_handle = 'programme_staff';
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 select pg_temp.sign_in('programme_planner');
 

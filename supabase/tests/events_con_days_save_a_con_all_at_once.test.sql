@@ -3,26 +3,13 @@
 -- only the event team saves. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(23);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('ebf00000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-save-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 3) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('79900000000080001', 'ebf00000-0000-4000-8000-000000000001', 'Name Surname 1', 'save_manager', 'event_manager'),
-	('79900000000080002', 'ebf00000-0000-4000-8000-000000000002', 'Name Surname 2', 'save_staff', 'member'),
-	('79900000000080003', 'ebf00000-0000-4000-8000-000000000003', 'Name Surname 3', 'save_visitor', 'member');
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
+select pg_temp.make_member('save_manager', 'event_manager');
+select pg_temp.make_member('save_staff');
+select pg_temp.make_member('save_visitor');
 
 insert into public.events (slug, kind, status, name, created_by)
 values ('pgtap-save', 'con', 'concept', 'Nieuwe editie', pg_temp.member_id('save_manager'));
@@ -40,20 +27,6 @@ returns date
 language sql
 as $$
 	select (now() at time zone 'Europe/Amsterdam')::date + 30 + number;
-$$;
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
 $$;
 
 -- A new con goes out: two days, a member and someone without an account, a part, and what the member brought last time.

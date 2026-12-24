@@ -10,6 +10,7 @@
 -- rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(132);
 
@@ -17,44 +18,13 @@ select plan(132);
 -- Test people, created as the database owner so RLS does not get in the way here.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e8000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-surveys-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 6) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank, in_server)
-select '7800000000000000' || person.number,
-	('e8000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank,
-	true
-from (
-	values
-		(1, 'sv_member', 'member'),
-		(2, 'sv_member_two', 'member'),
-		(3, 'sv_yakuza', 'yakuza'),
-		(4, 'sv_editor', 'stand_staff'),
-		(5, 'sv_event_manager', 'event_manager'),
-		(6, 'sv_member_three', 'member')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor'::public.internal_role from public.members where discord_handle = 'sv_editor';
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
+select pg_temp.make_member('sv_member');
+select pg_temp.make_member('sv_member_two');
+select pg_temp.make_member('sv_yakuza', 'yakuza');
+select pg_temp.make_member('sv_editor', 'stand_staff', 'editor');
+select pg_temp.make_member('sv_event_manager', 'event_manager');
+select pg_temp.make_member('sv_member_three', name => 'Name Surname 6');
+update public.members set in_server = true where discord_handle like 'sv\_%';
 
 -- Acts as a visitor without an account (the anon role), coming from the given internet address, the way PostgREST
 -- passes it on in request.headers.
@@ -77,14 +47,6 @@ language sql
 security definer
 as $$
 	select id from public.surveys where title = survey_title;
-$$;
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
 $$;
 
 -- The staff count as the database owner sees it, to compare count_staff() and the audience count with.

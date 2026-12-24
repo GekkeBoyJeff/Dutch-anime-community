@@ -5,6 +5,7 @@
 -- transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(59);
 
@@ -12,68 +13,16 @@ select plan(59);
 -- Test people and helpers
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('c0000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-md' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 7) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '4000000000000000' || lpad(person.number::text, 2, '0'),
-	('c0000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname',
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'md_member', 'member'),
-		(2, 'md_member2', 'member'),
-		(3, 'md_editor', 'stand_staff'),
-		(4, 'md_trial', 'trial_yakuza'),
-		(5, 'md_yakuza', 'yakuza'),
-		(6, 'md_head', 'head_yakuza'),
-		(7, 'md_treasurer', 'member')
-) as person (number, handle, rank);
+select pg_temp.make_member('md_member');
+select pg_temp.make_member('md_member2');
+select pg_temp.make_member('md_editor', 'stand_staff', 'editor');
+select pg_temp.make_member('md_trial', 'trial_yakuza');
+select pg_temp.make_member('md_yakuza', 'yakuza');
+select pg_temp.make_member('md_head', 'head_yakuza');
+select pg_temp.make_member('md_treasurer', internal_role => 'treasurer');
 
 -- Someone from Amelia's member file who never signed in.
 insert into public.members (discord_id, discord_name, discord_handle) values ('400000000000000099', 'Name Surname', 'md_no_account');
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor' from public.members where discord_handle = 'md_editor';
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'treasurer' from public.members where discord_handle = 'md_treasurer';
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
-
--- A lookup as the database owner (security definer), so it also works while signed in as someone who may not read
--- members.
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
-$$;
 
 
 -- How many warns of a colour count for someone, read as the database owner.

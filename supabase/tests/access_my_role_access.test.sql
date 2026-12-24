@@ -3,19 +3,14 @@
 -- a signed-in user may call it. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(8);
 
--- Test people, created as the database owner so RLS does not get in the way.
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('b0000000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-role' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 3) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('3000000000000000001', 'b0000000-0000-4000-8000-000000000001', 'Name Surname', 'role_editor', 'trial_yakuza'),
-	('3000000000000000002', 'b0000000-0000-4000-8000-000000000002', 'Name Surname', 'role_none', 'member'),
-	('3000000000000000003', 'b0000000-0000-4000-8000-000000000003', 'Name Surname', 'role_treasurer', 'yakuza');
+-- Test people. Their roles carry the moment they were given, so the roles are written out.
+select pg_temp.make_member('role_editor', 'trial_yakuza');
+select pg_temp.make_member('role_none');
+select pg_temp.make_member('role_treasurer', 'yakuza');
 
 insert into public.member_internal_roles (member_id, internal_role, granted_at)
 select member.id, given.internal_role::public.internal_role, given.granted_at::timestamptz
@@ -25,21 +20,6 @@ from (
 		('role_treasurer', 'treasurer', '2026-10-01 10:00+02')
 ) as given (handle, internal_role, granted_at)
 join public.members as member on member.discord_handle = given.handle;
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads), as the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 -- An editor gets what the editor role gives: edit on Evenementen, Cons and Inhoud, with when it was given.
 select pg_temp.sign_in('role_editor');

@@ -4,21 +4,9 @@
 -- rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(12);
-
--- Someone without an account: the anon role, no claims and no request headers.
-create function pg_temp.as_anon()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
-	perform set_config('request.headers', '', true);
-	set local role anon;
-end;
-$$;
 
 -- Sends a form with this subject and these fields, as anon, from its own address so the limit per address never
 -- gets in the way.

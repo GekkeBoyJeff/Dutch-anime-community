@@ -7,13 +7,9 @@
 -- transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(49);
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-as $$ select id from public.members where discord_handle = handle $$;
 
 create function pg_temp.event_id(event_slug text)
 returns bigint
@@ -45,7 +41,7 @@ as $$ select make_date(extract(year from pg_temp.today())::integer - years_back,
 
 -- The people. Four with a site account: one not active for two years and a day, one a day inside that, one whose old
 -- sign-in has a fresh session (an installed app), one who never signed in at all. The others come from Amelia's
--- member file only.
+-- member file only. Written out, not with make_member: when they last signed in and were seen is what is tested.
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data, last_sign_in_at)
 values
 	('e0000000-0000-4000-8000-000000000001', 'pgtap-clean-old@test.invalid', '{"provider": "email"}', '{}', pg_temp.past('2 years')),

@@ -4,6 +4,7 @@
 -- menu_and_footer_per_page.test.sql). Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(28);
 
@@ -11,41 +12,8 @@ select plan(28);
 -- Test people, made as the database owner.
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e3000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-nested-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 2) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7300000000000000' || person.number,
-	('e3000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	'stand_staff'::public.member_rank
-from (
-	values
-		(1, 'na_editor'),
-		(2, 'na_developer')
-) as person (number, handle);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor'::public.internal_role from public.members where discord_handle = 'na_editor'
-union all
-select id, 'web_developer'::public.internal_role from public.members where discord_handle = 'na_developer';
-
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
+select pg_temp.make_member('na_editor', 'stand_staff', 'editor');
+select pg_temp.make_member('na_developer', 'stand_staff', 'web_developer');
 
 -- The open version of the page under test. Security definer, so it finds the row whoever is signed in.
 create function pg_temp.open_version_id()

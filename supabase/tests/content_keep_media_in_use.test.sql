@@ -7,6 +7,7 @@
 -- call the functions. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(21);
 
@@ -14,24 +15,8 @@ select plan(21);
 -- Test people, photos, pages and posts, made as the database owner so RLS does not get in the way here
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('c0000000-0000-4000-8000-0000000004' || lpad(number::text, 2, '0'))::uuid, 'pgtap-kmu' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 2) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '4400000000000000' || lpad(person.number::text, 2, '0'),
-	('c0000000-0000-4000-8000-0000000004' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname',
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'kmu_editor', 'stand_staff'),
-		(2, 'kmu_member', 'member')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor'::public.internal_role from public.members where discord_handle = 'kmu_editor';
+select pg_temp.make_member('kmu_editor', 'stand_staff', 'editor');
+select pg_temp.make_member('kmu_member');
 
 -- One photo per place it can be in: "/media/…" is a file of the site itself, the others are files in the bucket.
 insert into public.media (path, file_name)
@@ -117,20 +102,6 @@ begin
 	delete from storage.objects where bucket_id = 'media' and name = any (file_names);
 	get diagnostics removed = row_count;
 	return removed;
-end;
-$$;
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
 end;
 $$;
 

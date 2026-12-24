@@ -6,32 +6,17 @@
 -- Everything runs in one transaction that is rolled back at the end; it makes its own people, events and scans.
 
 begin;
+\ir test_people.psql
 
 select plan(24);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e9500000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-meetup-scan-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 5) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7950000000000000' || person.number,
-	('e9500000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'ms_stand', 'stand_staff'),
-		(2, 'ms_editor', 'member'),
-		(3, 'ms_member', 'member'),
-		(4, 'ms_visitor_one', 'member'),
-		(5, 'ms_visitor_two', 'member')
-) as person (number, handle, rank);
+select pg_temp.make_member('ms_stand', 'stand_staff');
+select pg_temp.make_member('ms_editor', internal_role => 'editor');
+select pg_temp.make_member('ms_member');
+select pg_temp.make_member('ms_visitor_one');
+select pg_temp.make_member('ms_visitor_two');
 
 -- The editor role plans events (edit access to Evenementen) but has no Apps.
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor' from public.members where discord_handle = 'ms_editor';
-
 -- A meetup today, one today without an end, one next month, one three days ago, a draft today, an online event today,
 -- and a con with a day today.
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
@@ -49,34 +34,12 @@ select id, (now() at time zone 'Europe/Amsterdam')::date, '10:00', '17:00'
 from public.events
 where slug = 'pgtap-meetup-con';
 
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
 create function pg_temp.event_id(event_slug text)
 returns bigint
 language sql
 security definer
 as $$
 	select id from public.events where slug = event_slug;
-$$;
-
-create function pg_temp.member_id(handle text)
-returns bigint
-language sql
-security definer
-as $$
-	select id from public.members where discord_handle = handle;
 $$;
 
 create function pg_temp.card_of(handle text)

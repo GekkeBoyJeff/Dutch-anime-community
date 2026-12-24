@@ -3,17 +3,12 @@
 -- a con that is deleted takes everything along. Everything runs in one transaction that is rolled back at the end.
 
 begin;
+\ir test_people.psql
 
 select plan(10);
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('eaf00000-0000-4000-8000-00000000000' || number)::uuid, 'pgtap-keep-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 2) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-values
-	('79900000000070001', 'eaf00000-0000-4000-8000-000000000001', 'Name Surname 1', 'keep_manager', 'event_manager'),
-	('79900000000070002', 'eaf00000-0000-4000-8000-000000000002', 'Name Surname 2', 'keep_staff', 'member');
+select pg_temp.make_member('keep_manager', 'event_manager');
+select pg_temp.make_member('keep_staff');
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place, created_by)
 select 'pgtap-keep', 'con', 'published', 'Con met drie dagen', now() + interval '20 days', now() + interval '22 days', 'Utrecht', id
@@ -46,20 +41,6 @@ from generate_series(1, 3) as number;
 
 insert into public.staff (event_id, member_id)
 select pg_temp.event_id(), id from public.members where discord_handle = 'keep_staff';
-
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
 
 -- Nobody stands anywhere yet: the event team may still choose who fills the roster.
 
