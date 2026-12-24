@@ -6,7 +6,7 @@ import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conE
 import { useTickTakeHomeItem } from '@/modules/events/data/packing';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
-import ShiftCard from '@/modules/start/components/ShiftCard/ShiftCard';
+import ShiftCard from '@/modules/start/pages/StartPage/ConDay/ShiftCard/ShiftCard';
 
 type TakeHomeListProps = {
 	// The con of today, whose loaded data the tick goes into.
