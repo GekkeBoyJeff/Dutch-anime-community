@@ -5,7 +5,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 # Start here
 
 The website and the dashboard of the Dutch Anime Community (DAC), the Dutch-language anime community on Discord: every
-component on its own, with made-up data. What the site and the dashboard do, and how to start, is in the
+shape, and every part that gets its data as props, on its own with made-up data. What the site and the dashboard do, and how to start, is in the
 [README](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/README.md); how the code is split is in its
 ["How it fits together"](https://github.com/GekkeBoyJeff/Dutch-anime-community/blob/develop/README.md#how-it-fits-together).
 
@@ -20,11 +20,12 @@ component on its own, with made-up data. What the site and the dashboard do, and
 - **ContentBlocks**: the blocks a page is made of, in the groups of "Blok toevoegen" in the page editor
   ([For designers](?path=/docs/for-designers--docs), "How a page is built").
 - **Structures**: the frame of the site: SiteFrame, Navigation, Footer, Article.
-- **Site**: the screens of the site outside the blocks: signing in, filling in a survey, the page editor's preview.
+- **Site**: pieces of the site outside the blocks: signing in, the form of a survey, a page built from its blocks.
 - **Dashboard**: the dashboard's own pieces (DashboardPage, DataTable …), then per subject (Events, Members, Money …)
-  its pages and the parts written for them.
+  the parts written for its screens. A whole screen, and a part that loads its own data, is not here: look at it on
+  the test site.
 
-Every component has a **Docs** page beside its stories: what it is, every story, and a table of its props. The toolbar
+Every component shown here has a **Docs** page beside its stories: what it is, every story, and a table of its props. The toolbar
 at the top switches the **Colorset** (White, Paper, Cream, Butter, Yellow, Plum) and the screen width (Telefoon 390, Tablet 834,
 Desktop 1440); [For designers](?path=/docs/for-designers--docs) explains the panels under a story.
 

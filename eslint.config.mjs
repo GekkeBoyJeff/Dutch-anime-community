@@ -105,9 +105,8 @@ const config = [
 	// that screen's alone.
 	restrictImports(['src/**/*.{ts,tsx}'], [APP, pageFolders(), FOLDER_ABOVE]),
 	...SCREEN_FOLDERS.map((folder) => restrictImports([`src/modules/${folder}/**/*.{ts,tsx}`], [APP, pageFolders(folder), FOLDER_ABOVE])),
-	// The ones that do import from a page's folder: a route, the two lists of stylesheets, and the stories, until a screen
-	// has none.
-	restrictImports(['src/app/**/*.{ts,tsx}', 'src/design-system/{globalStyles,dashboardStyles}.ts', 'src/**/*.stories.tsx'], [APP, FOLDER_ABOVE]),
+	// The ones that do import from a page's folder: a route and the two lists of stylesheets.
+	restrictImports(['src/app/**/*.{ts,tsx}', 'src/design-system/{globalStyles,dashboardStyles}.ts'], [APP, FOLDER_ABOVE]),
 	limitImports(['src/lib/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULES, MATERIALS, DATA]),
 	limitImports(['src/data/**/*.{ts,tsx}'], [MODULES, MATERIALS, HOOKS]),
 	// The shapes, and a part that stands in the folder of the one block that draws it; the blocks of the site are below,
