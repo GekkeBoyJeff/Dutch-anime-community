@@ -10,6 +10,8 @@ CREATE POLICY "Members read their own participation" ON public.survey_participan
   TO authenticated
   USING ((member_id = ( SELECT private.current_member_id() AS current_member_id)));
 
+COMMENT ON TABLE public.survey_participants IS 'Who took part in a survey, one row per member, for "once per member", and deliberately nothing else. A member reads only their own rows; nobody reads who else took part, because that list beside the anonymous answers is exactly what must stay apart.';
+
 ALTER TABLE public.survey_participants
   ENABLE ROW LEVEL SECURITY;
 

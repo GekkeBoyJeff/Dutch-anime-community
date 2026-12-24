@@ -9,10 +9,10 @@ import EventPublishChecklist from '@/modules/events/components/EventPublishCheck
 import type { ConDraft } from '@/modules/events/data/editionDraft';
 import type { EventDraft } from '@/modules/events/data/eventDraft';
 import { getStoredContribution } from '@/modules/events/data/eventDraft';
+import { formatConDays } from '@/modules/events/lib/describeConDay';
+import { formatContribution } from '@/modules/events/lib/describeEvent';
+import { getStoredAgeNote } from '@/modules/events/lib/describeEventForm';
 import { getEventPlaceholder } from '@/modules/events/lib/eventKinds';
-import { formatConDays } from '@/modules/events/lib/formatConDays';
-import { formatContribution } from '@/modules/events/lib/formatContribution';
-import { getStoredAgeNote } from '@/modules/events/lib/getStoredAgeNote';
 
 // What is still missing before the event can be published.
 export type MissingEventFields = {

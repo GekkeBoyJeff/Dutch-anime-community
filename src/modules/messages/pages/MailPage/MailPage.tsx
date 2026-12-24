@@ -12,22 +12,19 @@ import { MAIL_URL, NEW_MAIL_PARAM, NEW_MAIL_URL } from '@/lib/urls/buildMessageU
 import type { AlertProps } from '@/materials/basics/Alert/Alert';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
-import type { AddressChoice } from '@/materials/dashboard/AddressField/AddressField';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildFilterMenuHeaderAction } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import MessageInbox from '@/modules/messages/components/MessageInbox/MessageInbox';
 import type { InboxArchive } from '@/modules/messages/components/MessageInbox/MessageInbox';
-import type { MailConversation, MailFrame } from '@/modules/messages/data/mail';
+import type { AddressChoice, MailConversation, MailFrame } from '@/modules/messages/data/mail';
 import { useDeleteConversation, useMailFrame, useMarkMailRead } from '@/modules/messages/data/mail';
 import type { MessageChange } from '@/modules/messages/data/messages';
 import { useChangeMessage } from '@/modules/messages/data/messages';
-import { formatMailboxName } from '@/modules/messages/lib/formatMailboxName';
-import { isMailboxPaused } from '@/modules/messages/lib/isMailboxPaused';
+import { formatMailboxName, isMailboxPaused } from '@/modules/messages/lib/describeMailbox';
+import { NO_SUBJECT, removeGreeting } from '@/modules/messages/lib/formatMessageText';
 import { buildTopicChoices } from '@/modules/messages/lib/messageTopics';
-import { NO_SUBJECT } from '@/modules/messages/lib/noSubject';
-import { removeGreeting } from '@/modules/messages/lib/removeGreeting';
 
 import { buildMailSearchResults, MAIL_SEARCH_REACH, matchesMailConversation } from './buildMailSearchResults';
 import type { MailScope, MailSearchHandlers } from './buildMailSearchResults';

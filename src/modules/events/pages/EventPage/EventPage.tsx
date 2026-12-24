@@ -25,8 +25,8 @@ import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import type { EventDetails, EventRow, LoadedEvent } from '@/modules/events/data/events';
 import { eventDetailsQuery, usePublishEvent } from '@/modules/events/data/events';
 import { findRosterGaps, isRosterHidden } from '@/modules/events/lib/calculateRoster';
+import { formatEventDateLine } from '@/modules/events/lib/describeEvent';
 import { formatEventPlace } from '@/modules/events/lib/eventKinds';
-import { formatEventDateLine } from '@/modules/events/lib/formatEventDateLine';
 import { useMarkEventNotificationsRead } from '@/modules/notifications/data/notifications';
 import ConSurvey from '@/modules/surveys/components/ConSurvey/ConSurvey';
 

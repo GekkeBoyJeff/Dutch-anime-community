@@ -17,12 +17,12 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
-import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 import Field from '@/materials/forms/Field/Field';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import DayCalendar from '@/modules/events/components/DayCalendar/DayCalendar';
 import { useAskStaff } from '@/modules/events/data/conDay';
 import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition, RosterPhase } from '@/modules/events/data/conEdition';
 import { useAssignToBlock, useDecideWithdrawal, useFixRoster, useRemindStaff, useRemoveFromBlock, useReopenRoster, useSendRoster } from '@/modules/events/data/roster';
@@ -31,7 +31,7 @@ import type { RosterCalendarOptions } from '@/modules/events/lib/buildRosterCale
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import { findConDayOn } from '@/modules/events/lib/calculateConDay';
 import { canStandInBlock, countShortBy, findWaitingStaff, getStaffFace, isRosterHidden } from '@/modules/events/lib/calculateRoster';
-import { formatToTell } from '@/modules/events/lib/formatNotified';
+import { formatToTell } from '@/modules/events/lib/describeRoster';
 
 import BlockPanel from './BlockPanel/BlockPanel';
 import type { BlockPanelWay } from './BlockPanel/BlockPanel';
@@ -144,7 +144,7 @@ const RequestPanel = ({
 					maxLength={300}
 					placeholder="Bijvoorbeeld: kun je tot 15:00 blijven?"
 					value={answer}
-					onChange={(change) => setAnswer(change.target.value)}
+					onValueChange={setAnswer}
 				/>
 			</Field>
 		</SidePanel>
@@ -365,7 +365,7 @@ const ReopenRosterDialog = ({
 				<TextInput
 					type="datetime-local"
 					value={until}
-					onChange={(change) => setUntil(change.target.value)}
+					onValueChange={setUntil}
 				/>
 			</Field>
 		</Modal>

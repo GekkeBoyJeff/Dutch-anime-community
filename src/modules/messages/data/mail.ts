@@ -8,7 +8,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import { combineQueries } from '@/data/combineQueries';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { AddressFieldSection } from '@/materials/dashboard/AddressField/AddressField';
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import { mailOrganisationsQuery } from '@/modules/cons/data/contacts';
 import type { MailOrganisation } from '@/modules/cons/data/contacts';
 import type { ComposerMailbox } from '@/modules/messages/components/MessageComposer/MessageComposer';
@@ -139,6 +139,22 @@ export type MailFrame = {
 	knownAddresses: Map<string, string>;
 	// What the fields Aan, Cc and Bcc suggest: each organisation with its addresses, then everyone else who wrote.
 	addressSections: AddressFieldSection[];
+};
+
+// A mail address, with the name of whom it belongs to.
+export type AddressChoice = {
+	address: string;
+	// Whose it is ("Mark Peters"): on its chip before the address, and under it in the suggestions. Defaults to none:
+	// the address alone.
+	name?: string;
+};
+
+// The addresses to suggest under one heading: an organisation with its addresses, or the people who wrote.
+export type AddressFieldSection = {
+	heading: string;
+	// The icon before the heading.
+	icon: IconName;
+	items: AddressChoice[];
 };
 
 // Each organisation of the cons with its addresses, then everyone else who wrote, as Aan, Cc and Bcc suggest them.

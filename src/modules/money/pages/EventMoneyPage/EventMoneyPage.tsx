@@ -21,8 +21,8 @@ import { toCostRow, useRemoveCost, useSaveCost } from '@/modules/money/data/cost
 import type { CostRow } from '@/modules/money/data/costs';
 import type { LoadedMoneyEventCosts } from '@/modules/money/data/costsOfYear';
 import { moneyEventCostsQuery } from '@/modules/money/data/costsOfYear';
-import type { CostPayerFilter } from '@/modules/money/lib/costPayers';
-import { COST_PAYER_FILTERS, isPaidBy } from '@/modules/money/lib/costPayers';
+import type { CostPayerFilter } from '@/modules/money/lib/describeCost';
+import { COST_PAYER_FILTERS, isPaidBy } from '@/modules/money/lib/describeCost';
 
 // The header: "Kosten" until the event has loaded (undefined), then its name, photo, days and kind. "Kosten toevoegen"
 // shows unless the event does not exist (null).

@@ -24,11 +24,11 @@ import AnimeRow from '@/modules/pictionary/components/AnimeRow/AnimeRow';
 import PictionaryBar from '@/modules/pictionary/components/PictionaryBar/PictionaryBar';
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { useAnimeCatalogAndHints } from '@/modules/pictionary/data/animeCatalog';
-import { useWaitingPublicScreen } from '@/modules/pictionary/hooks/useWaitingPublicScreen';
+import { useWaitingPublicScreen } from '@/modules/pictionary/hooks/useSendPublicScreen';
 import { isDeckWorthy, isInDeck } from '@/modules/pictionary/lib/animeDeck';
 import type { AnimeFilters } from '@/modules/pictionary/lib/animeFilters';
 import { DEFAULT_ANIME_FILTERS } from '@/modules/pictionary/lib/animeFilters';
-import { getHintTag } from '@/modules/pictionary/lib/getHintTag';
+import { getHintTag } from '@/modules/pictionary/lib/findAnimeHints';
 import { hasTooManyWords } from '@/modules/pictionary/lib/hintShape';
 import { getCatalogFailedState, getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import { SEARCH_TIP, searchAnime } from '@/modules/pictionary/lib/searchAnime';
@@ -380,9 +380,9 @@ const AnimeLibraryTools = ({
 				aria-label="Zoek een anime"
 				enterKeyHint="search"
 				disabled={!counts}
-				onChange={(event) => onChoicesChange({
+				onValueChange={(value) => onChoicesChange({
 					...choices,
-					text: event.target.value,
+					text: value,
 				})}
 			/>
 			<Select

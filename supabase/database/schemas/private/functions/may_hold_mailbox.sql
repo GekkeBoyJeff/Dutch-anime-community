@@ -16,4 +16,6 @@ CREATE FUNCTION private.may_hold_mailbox (
 	);
 $function$;
 
+COMMENT ON FUNCTION private.may_hold_mailbox(bigint) IS 'Whether a member may hold a mailbox: they can sign in and their rank is yakuza or higher. A holder who drops below that or deletes their account loses the mailbox at once. Security definer, so the check reads the member''s rank whoever asks.';
+
 GRANT ALL ON FUNCTION private.may_hold_mailbox(bigint) TO authenticated;

@@ -17,7 +17,7 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { TOPICS } from '@/modules/messages/lib/messageTopics';
-import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
+import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
 import type { ClaimToPay, LeadersAccess, LeadersStartData, NewForm, OwnThing } from '@/modules/start/data/leadersStart';
 import NextShiftCard from '@/modules/start/pages/StartPage/NextShiftCard/NextShiftCard';
 import type { UpcomingShift } from '@/modules/start/pages/StartPage/NextShiftCard/NextShiftCard';

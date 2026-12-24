@@ -38,6 +38,8 @@ CREATE POLICY "Cons removes contacts" ON public.convention_contacts
   TO authenticated
   USING ((( SELECT private.access_level('cons'::public.dashboard_module) AS access_level) = 'edit'::public.access));
 
+COMMENT ON TABLE public.convention_contacts IS 'The people around a convention: someone at the con, with their organisation, e-mail, phone and note, or a member of DAC with what they do there. The people at the con are contact data, so in this table only Cons with edit access reads them; list_mail_organisations() gives who may answer mail only the organisation and e-mail of contacts that have both, with one name and role per pair, and the notice of a new mail from a contact names their organisation. Read access to Cons reads only the rows of members of DAC, which hold no organisation, e-mail, phone or note (convention_contacts_member_check), because a member is reached through DAC itself.';
+
 ALTER TABLE public.convention_contacts
   ENABLE ROW LEVEL SECURITY;
 

@@ -16,4 +16,6 @@ CREATE FUNCTION public.list_cons_editors()
 	order by 2;
 $function$;
 
+COMMENT ON FUNCTION public.list_cons_editors() IS 'The members who may change Cons and can sign in, for the choice of who keeps the contact with a convention, and only for Cons with edit access. Security definer because Cons may not read the members table; member_access_level() gives each member''s access the way every policy of Cons works it out.';
+
 GRANT ALL ON FUNCTION public.list_cons_editors() TO authenticated;

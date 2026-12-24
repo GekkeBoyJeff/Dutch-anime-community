@@ -19,6 +19,8 @@ CREATE FUNCTION public.event_hosts()
 	where event.status = 'published' and member.auth_user_id is not null;
 $function$;
 
+COMMENT ON FUNCTION public.event_hosts() IS 'The member who made each published event, as the site shows them: their name, their rank and their card photo; a deleted account is left out. Security definer because anon may not read members; it returns these things only.';
+
 GRANT ALL ON FUNCTION public.event_hosts() TO anon;
 
 GRANT ALL ON FUNCTION public.event_hosts() TO authenticated;

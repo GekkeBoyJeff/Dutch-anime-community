@@ -49,4 +49,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.remove_vanished_mail(bigint,bigint[],bigint) IS 'For mail-sync alone (service_role): removes from the dashboard the mail that is gone from a folder on the server. Security definer because mail-sync has no delete grant on mail_messages or mail_conversations; it removes the mail of that folder the server no longer lists, and a conversation, with the answers left in it but not their copies on the server, only when no mail that came in is left in it and it is not a form''s.';
+
 GRANT ALL ON FUNCTION public.remove_vanished_mail(bigint, bigint[], bigint) TO service_role;

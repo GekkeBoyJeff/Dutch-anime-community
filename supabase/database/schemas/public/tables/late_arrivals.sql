@@ -14,6 +14,8 @@ CREATE POLICY "The event team and the staff read who is later" ON public.late_ar
     ((staff.id = late_arrivals.staff_id) AND ( SELECT private.can_see_con(staff.event_id) AS can_see_con) AND ((( SELECT private.access_level('events'::public.dashboard_module) AS
     access_level) = 'edit'::public.access) OR (NOT ( SELECT private.is_roster_hidden(staff.event_id) AS is_roster_hidden)))))));
 
+COMMENT ON TABLE public.late_arrivals IS 'That someone on the staff arrives later at their shift, read by the event team and the con''s own staff, but not by the staff while the event team deals out the roster. Only report_late() writes it, and the line that comes with it is not kept here: it goes only into the notification to whoever made the event, so nobody else reads it.';
+
 ALTER TABLE public.late_arrivals
   ENABLE ROW LEVEL SECURITY;
 

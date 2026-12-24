@@ -73,4 +73,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.survey_open_answers(bigint,text,jsonb,integer,text,integer,integer) IS 'The answers to one open question, for anyone with access to Inhoud; only edit access gets the name an answer carries. They come in the order of the responses'' random ids: the same every time, and saying nothing about who answered when.';
+
 GRANT ALL ON FUNCTION public.survey_open_answers(bigint, text, jsonb, integer, text, integer, integer) TO authenticated;

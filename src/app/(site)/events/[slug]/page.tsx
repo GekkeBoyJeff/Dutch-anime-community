@@ -5,13 +5,13 @@ import { buildShareMetadata } from '@/lib/buildShareMetadata';
 import { buildBreadcrumbs, buildGraph } from '@/lib/buildStructuredData';
 import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
 import JsonLd from '@/materials/basics/JsonLd/JsonLd';
-import ConnectedEvent from '@/materials/contentBlocks/ConnectedEvent/ConnectedEvent';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventGrid from '@/materials/contentBlocks/EventGrid/EventGrid';
 import FaqList from '@/materials/contentBlocks/FaqList/FaqList';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 import { loadPageFrame } from '@/modules/content/data/livePage';
 import { findEventReport, loadPublishedPosts } from '@/modules/content/data/sitePosts';
+import ConnectedEvent from '@/modules/events/components/ConnectedEvent/ConnectedEvent';
 import { loadPublishedEvents, loadPublishedWhoGoes } from '@/modules/events/data/siteEvents';
 import { buildPastEventPage } from '@/modules/events/lib/buildPastEventPage';
 

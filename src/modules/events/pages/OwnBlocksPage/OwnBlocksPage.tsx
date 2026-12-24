@@ -21,7 +21,6 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import DayCalendar from '@/materials/dashboard/DayCalendar/DayCalendar';
 import Quote from '@/materials/dashboard/Quote/Quote';
 import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
@@ -29,6 +28,7 @@ import Field from '@/materials/forms/Field/Field';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import DayCalendar from '@/modules/events/components/DayCalendar/DayCalendar';
 import type { ConEditionBlock, ConEditionDay, ConEditionSettings, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import { useChooseBlocks, usePassAvailability, useRemoveRequest, useRequestWithdrawal } from '@/modules/events/data/roster';
@@ -36,10 +36,7 @@ import { buildRosterCalendar } from '@/modules/events/lib/buildRosterCalendar';
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import { buildRosterPhaseTag } from '@/modules/events/lib/buildRosterPhaseTag';
 import { buildStaffDay, countShortBy, findOwnRequest, isRosterHidden } from '@/modules/events/lib/calculateRoster';
-import { findContactName } from '@/modules/events/lib/findContactName';
-import { formatBlockCount } from '@/modules/events/lib/formatBlockCount';
-import { formatRequestTime } from '@/modules/events/lib/formatRequestTime';
-import { formatSignupDeadline } from '@/modules/events/lib/formatSignupDeadline';
+import { findContactName, formatBlockCount, formatRequestTime, formatSignupDeadline } from '@/modules/events/lib/describeRoster';
 
 import AvailabilityForm from './AvailabilityForm/AvailabilityForm';
 import type { AvailabilityDraft, DayPresence } from './AvailabilityForm/AvailabilityForm';
@@ -221,7 +218,7 @@ const WithdrawalDialog = ({
 				<TextInput
 					maxLength={200}
 					value={reason}
-					onChange={(change) => setReason(change.target.value)}
+					onValueChange={setReason}
 				/>
 			</Field>
 		</Modal>

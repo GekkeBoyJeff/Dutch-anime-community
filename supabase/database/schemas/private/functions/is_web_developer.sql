@@ -12,4 +12,6 @@ CREATE FUNCTION private.is_web_developer()
 	);
 $function$;
 
+COMMENT ON FUNCTION private.is_web_developer() IS 'Whether the signed-in member holds the internal role web_developer, which only the oyabun gives. The policies and functions that let only a web developer add or remove pages, approve a page, give mailboxes or change DAC''s closing ask this; policies run as the signed-in member, so authenticated may execute it.';
+
 GRANT ALL ON FUNCTION private.is_web_developer() TO authenticated;

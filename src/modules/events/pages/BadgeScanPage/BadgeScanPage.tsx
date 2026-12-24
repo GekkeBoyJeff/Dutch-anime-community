@@ -489,7 +489,7 @@ const TodayList = ({
 				value={query}
 				placeholder="Zoek in vandaag"
 				aria-label="Zoek een bezoeker van vandaag"
-				onChange={(change) => onQueryChange(change.target.value)}
+				onValueChange={onQueryChange}
 			/>
 			{foundScans.length > 0 && (
 				<ul>

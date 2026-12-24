@@ -10,10 +10,10 @@ import { SITE_NAME } from '@/lib/buildSiteUrl';
 import { downloadFile } from '@/lib/downloadFile';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import type { Colorset } from '@/materials/basics/Section/Section';
-import { formatRoundOutcome } from '@/modules/pictionary/lib/formatRoundOutcome';
-import type { RoundAnswer } from '@/modules/pictionary/lib/formatRoundOutcome';
 import { getDrawingSize, renderDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import type { DrawingSize, PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
+import { formatRoundOutcome } from '@/modules/pictionary/lib/savedRound';
+import type { RoundAnswer } from '@/modules/pictionary/lib/savedRound';
 
 // The colour roles of the ground (GROUND_COLORSET) and of the white card, and the font.
 type PictureStyle = {

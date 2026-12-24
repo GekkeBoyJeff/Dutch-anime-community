@@ -187,7 +187,7 @@ const AnimeChooser = ({
 						aria-label="Zoek een anime"
 						enterKeyHint="search"
 						disabled={!loaded}
-						onChange={(event) => setText(event.target.value)}
+						onValueChange={setText}
 						onKeyDown={handleSearchKeyDown}
 					/>
 					{(text || isSearchOpen) && (

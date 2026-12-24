@@ -15,8 +15,8 @@ import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { CostRow } from '@/modules/money/data/costs';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
-import type { CostCategory } from '@/modules/money/lib/costCategories';
-import { COST_CATEGORIES } from '@/modules/money/lib/costCategories';
+import type { CostCategory } from '@/modules/money/lib/describeCost';
+import { COST_CATEGORIES } from '@/modules/money/lib/describeCost';
 import type { Database } from '@/types/database.types';
 
 // The columns of a cost that the cost panel fills in.
@@ -178,7 +178,7 @@ const CostDrawer = ({
 					maxLength={100}
 					placeholder="DAC Krant, 200 stuks"
 					value={draft.description}
-					onChange={(change) => updateDraft({ description: change.target.value })}
+					onValueChange={(value) => updateDraft({ description: value })}
 				/>
 			</Field>
 			{!isForEventsOnly && (
@@ -237,7 +237,7 @@ const CostDrawer = ({
 						type="date"
 						icon="calendar"
 						value={draft.date}
-						onChange={(change) => updateDraft({ date: change.target.value })}
+						onValueChange={(value) => updateDraft({ date: value })}
 					/>
 				</Field>
 				{!isClaim && (

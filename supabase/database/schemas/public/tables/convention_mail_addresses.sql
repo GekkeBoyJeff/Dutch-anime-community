@@ -23,6 +23,8 @@ CREATE POLICY "Cons with edit access removes mail addresses" ON public.conventio
   TO authenticated
   USING ((( SELECT private.access_level('cons'::public.dashboard_module) AS access_level) = 'edit'::public.access));
 
+COMMENT ON TABLE public.convention_mail_addresses IS 'The addresses and whole domains whose mail belongs to a convention, for Cons with edit access alone, because who wrote to DAC is contact data. A table of its own and not a column of conventions: everyone who reads a convention would read such a column, and RLS cannot hide a column.';
+
 ALTER TABLE public.convention_mail_addresses
   ENABLE ROW LEVEL SECURITY;
 

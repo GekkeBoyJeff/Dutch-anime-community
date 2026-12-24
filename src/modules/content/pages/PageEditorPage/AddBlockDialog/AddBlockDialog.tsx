@@ -209,7 +209,7 @@ const AddBlockDialog = ({
 						placeholder="Zoek een blok"
 						aria-label="Zoek een blok"
 						value={search}
-						onChange={(change) => setSearch(change.target.value)}
+						onValueChange={setSearch}
 					/>
 					{matching.length > 0 && (
 						<AddBlockOptions

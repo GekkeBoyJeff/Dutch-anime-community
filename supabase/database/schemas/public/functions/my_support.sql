@@ -20,4 +20,6 @@ CREATE FUNCTION public.my_support()
 	where income.kind = 'kofi' and kofi_name.member_id = private.current_member_id();
 $function$;
 
+COMMENT ON FUNCTION public.my_support() IS 'What the dashboard knows about the signed-in member''s own support: their tier, their first donation, their total and whether they may be on the Thank you wall. Security definer because a member without access to Geld may not read incomes or Ko-fi names, and no member may execute private.supporter_tier or private.may_be_on_thank_you_wall, which it uses. It only ever answers about the caller.';
+
 GRANT ALL ON FUNCTION public.my_support() TO authenticated;

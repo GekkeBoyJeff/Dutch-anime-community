@@ -26,7 +26,7 @@ import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/da
 import { useAnimeCatalogAndHints } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
 import { useSaveAnimeHints } from '@/modules/pictionary/data/animeHints';
-import { useWaitingPublicScreen } from '@/modules/pictionary/hooks/useWaitingPublicScreen';
+import { useWaitingPublicScreen } from '@/modules/pictionary/hooks/useSendPublicScreen';
 import { isDeckWorthy } from '@/modules/pictionary/lib/animeDeck';
 import { getGenreLabels } from '@/modules/pictionary/lib/animeFilters';
 import { canDrawAnime } from '@/modules/pictionary/lib/findAnimeHints';

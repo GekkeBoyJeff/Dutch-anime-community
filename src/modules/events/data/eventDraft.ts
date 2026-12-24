@@ -13,7 +13,7 @@ import { getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
 import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { loadEvents } from '@/modules/events/data/events';
-import { EVERYONE_AGE, getStoredAgeNote } from '@/modules/events/lib/getStoredAgeNote';
+import { EVERYONE_AGE, getStoredAgeNote } from '@/modules/events/lib/describeEventForm';
 import { orderProgramme } from '@/modules/events/lib/orderProgramme';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
 

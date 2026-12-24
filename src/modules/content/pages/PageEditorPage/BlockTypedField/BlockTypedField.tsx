@@ -68,7 +68,7 @@ const BlockTypedField = ({
 					rows={3}
 					value={value}
 					disabled={disabled}
-					onChange={(change) => onChange(change.target.value)}
+					onValueChange={onChange}
 				/>
 			)}
 			{!isMultiline && (
@@ -76,7 +76,7 @@ const BlockTypedField = ({
 					size="compact"
 					value={value}
 					disabled={disabled}
-					onChange={(change) => onChange(change.target.value)}
+					onValueChange={onChange}
 				/>
 			)}
 		</Field>

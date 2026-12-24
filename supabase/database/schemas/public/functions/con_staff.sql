@@ -22,4 +22,6 @@ CREATE FUNCTION public.con_staff (
 	order by staff.created_at, staff.id;
 $function$;
 
+COMMENT ON FUNCTION public.con_staff(bigint) IS 'The names and photos of a con''s staff, for its Staff tab and roster, only for a con the caller may see as the event team or as its staff. Security definer because only Leden and Beheer read every row of the members table (any other member reads only their own), so this gives exactly that staff.';
+
 GRANT ALL ON FUNCTION public.con_staff(bigint) TO authenticated;

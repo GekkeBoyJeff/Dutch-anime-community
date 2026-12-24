@@ -24,8 +24,7 @@ import type { ClaimRejection } from '@/modules/money/components/RejectClaimDialo
 import type { MoneyClaim } from '@/modules/money/data/claims';
 import { claimQuery, useApproveClaim, usePayClaims, useRejectClaim } from '@/modules/money/data/claims';
 import { buildClaimSteps } from '@/modules/money/lib/buildClaimSteps';
-import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
-import { maskIban } from '@/modules/money/lib/maskIban';
+import { CLAIM_STATUSES, maskIban } from '@/modules/money/lib/describeClaim';
 
 import ClaimReceiptCard from './ClaimReceiptCard';
 

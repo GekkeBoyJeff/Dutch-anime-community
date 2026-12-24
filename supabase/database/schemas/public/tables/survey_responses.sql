@@ -16,6 +16,10 @@ CREATE POLICY "Inhoud (edit) reads responses; members read their own" ON public.
     (((( SELECT private.access_level('content'::public.dashboard_module) AS access_level) = 'edit'::public.access) OR (member_id = ( SELECT private.current_member_id() AS
     current_member_id))));
 
+COMMENT ON TABLE public.survey_responses IS 'One filled-in survey. No time on purpose, because a time could be matched with when someone was seen online, and a random id (version 4) that says nothing about when or in which order. A response says how it was filled in and in whose name, so it is read only by Inhoud with edit access and by the member who answered with their account; read access to Inhoud gets the answers only through survey_results() and survey_open_answers(), without names, and there is no write grant: only functions write them, those of the survey and forget_member() and remove_expired_data(), which make a response anonymous when its member is forgotten or a year after the survey''s closing day.';
+
+COMMENT ON COLUMN public.survey_responses.discord_handle IS 'The Discord name the person typed, for a survey filled in with a Discord name. Only its length is checked (1 to 100 characters), not whose name it is, so it is a name, not proof of who answered.';
+
 ALTER TABLE public.survey_responses
   ENABLE ROW LEVEL SECURITY;
 

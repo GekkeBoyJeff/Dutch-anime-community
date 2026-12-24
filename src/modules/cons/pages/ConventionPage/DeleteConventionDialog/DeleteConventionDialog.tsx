@@ -137,7 +137,7 @@ const DeleteConventionDialog = ({
 				<TextInput
 					value={typed}
 					autoComplete="off"
-					onChange={(change) => setTyped(change.target.value)}
+					onValueChange={setTyped}
 				/>
 			</Field>
 		</Modal>

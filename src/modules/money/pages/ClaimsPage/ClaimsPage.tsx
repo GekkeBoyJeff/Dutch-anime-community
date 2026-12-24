@@ -30,8 +30,8 @@ import type { ClaimRejection } from '@/modules/money/components/RejectClaimDialo
 import type { MoneyClaim } from '@/modules/money/data/claims';
 import { claimsQuery, loadReceiptUrl, useApproveClaim, usePayClaims, useRejectClaim } from '@/modules/money/data/claims';
 import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
-import type { ClaimStatus } from '@/modules/money/lib/claimStatuses';
-import { maskIban } from '@/modules/money/lib/maskIban';
+import type { ClaimStatus } from '@/modules/money/lib/describeClaim';
+import { maskIban } from '@/modules/money/lib/describeClaim';
 
 import ClaimPanel from './ClaimPanel';
 import ClaimsPrint from './ClaimsPrint/ClaimsPrint';

@@ -53,4 +53,6 @@ CREATE FUNCTION public.find_message_senders (
 	where member.in_server;
 $function$;
 
+COMMENT ON FUNCTION public.find_message_senders(text[]) IS 'The member behind each address that wrote to a form, for who may use the forms, or that is the other side of a conversation in a mailbox the caller may use, also one the mailbox began with a new mail; any other address gives no row, so the caller learns nothing about it. Only a confirmed sign-in address of a member in the server counts, and the sender of a mail can be forged, so it is a hint and not proof. Security definer because nobody may read auth.users and not every holder may read the members table or the scans; it checks the access to each address itself.';
+
 GRANT ALL ON FUNCTION public.find_message_senders(text[]) TO authenticated;

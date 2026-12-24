@@ -15,6 +15,8 @@ CREATE POLICY "The event team and the staff read who can come which day" ON publ
    FROM public.staff
   WHERE ((staff.id = staff_days.staff_id) AND ( SELECT private.can_see_con(staff.event_id) AS can_see_con)))));
 
+COMMENT ON TABLE public.staff_days IS 'Whether someone on the staff can come on a day of a con, read by the event team and the con''s own staff. There is no write grant, so only the functions of the roster write it.';
+
 ALTER TABLE public.staff_days
   ENABLE ROW LEVEL SECURITY;
 

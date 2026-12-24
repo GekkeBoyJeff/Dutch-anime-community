@@ -89,7 +89,7 @@ const PageSettingsPanel = ({
 						className="page-settings-panel-address"
 						value={settings.path.slice(1)}
 						disabled={!canEdit || isHome}
-						onChange={(event) => changeSetting('path', `/${event.target.value.trim().toLowerCase()}`)}
+						onValueChange={(value) => changeSetting('path', `/${value.trim().toLowerCase()}`)}
 					/>
 				</Field>
 				<Field

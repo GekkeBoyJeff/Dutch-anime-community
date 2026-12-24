@@ -104,7 +104,7 @@ const MemberLinkDialog = ({
 					rows={3}
 					maxLength={1000}
 					value={note}
-					onChange={(change) => setNote(change.target.value)}
+					onValueChange={setNote}
 				/>
 			</Field>
 
@@ -117,7 +117,7 @@ const MemberLinkDialog = ({
 					type="url"
 					placeholder="https://discord.com/channels/…"
 					value={messageUrl}
-					onChange={(change) => setMessageUrl(change.target.value)}
+					onValueChange={setMessageUrl}
 				/>
 			</Field>
 

@@ -81,7 +81,7 @@ const RejectClaimDialog = ({
 					maxLength={1000}
 					placeholder="Kun je een scherpere foto sturen? Dan keur ik hem meteen goed."
 					value={message}
-					onChange={(change) => setMessage(change.target.value)}
+					onValueChange={setMessage}
 				/>
 			</Field>
 		</Modal>

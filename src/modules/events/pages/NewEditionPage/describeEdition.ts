@@ -10,12 +10,12 @@ import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/getFirstName';
 import type { NewEditionStep } from '@/lib/urls/buildEventUrls';
 import type { Fact } from '@/materials/components/FactList/FactList';
-import { getEditionName } from '@/modules/cons/lib/getEditionName';
+import { getEditionName } from '@/modules/cons/lib/describeConventionEditions';
 import type { ConDraft, EditionDraft, NewEditionStart, ProgrammePartDraft } from '@/modules/events/data/editionDraft';
 import { countBlocksInDay, hasConDayHours } from '@/modules/events/lib/calculateConDay';
-import { formatBlockCount } from '@/modules/events/lib/formatBlockCount';
-import { formatConDays } from '@/modules/events/lib/formatConDays';
-import { getStoredAgeNote } from '@/modules/events/lib/getStoredAgeNote';
+import { formatConDays } from '@/modules/events/lib/describeConDay';
+import { getStoredAgeNote } from '@/modules/events/lib/describeEventForm';
+import { formatBlockCount } from '@/modules/events/lib/describeRoster';
 import { isSamePerson } from '@/modules/events/lib/isSamePerson';
 
 // The con as it is saved and published, which the steps then change; undefined for a draft and a new edition.

@@ -22,4 +22,6 @@ CREATE FUNCTION public.list_mail_organisations()
 	order by lower(btrim(contact.organisation)), lower(contact.email), contact.id;
 $function$;
 
+COMMENT ON FUNCTION public.list_mail_organisations() IS 'The organisations of the cons with their addresses, for whoever answers mail or forms (can_answer_mail()): of each contact at a con only the organisation, the address, the name and the role, what they need to find someone to write to. Their phone and the note on them stay with Cons.';
+
 GRANT ALL ON FUNCTION public.list_mail_organisations() TO authenticated;

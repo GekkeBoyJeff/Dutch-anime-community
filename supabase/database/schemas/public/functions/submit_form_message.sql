@@ -133,6 +133,8 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.submit_form_message(public.message_topic,text,text,text,text,text,jsonb,text,text,text) IS 'Stores a form from the site; anyone may call it, also without an account. Security definer because nobody has an insert grant on form_messages, so every form passes these checks: a form that fills the hidden field `website`, which a person never sees, returns first with the same answer, so a bot neither learns it was caught nor uses up anyone''s limit, and past its limits (per e-mail address, per internet address and in all, each per hour) it refuses with PT429, so nobody floods Berichten.';
+
 GRANT ALL ON FUNCTION public.submit_form_message(public.message_topic, text, text, text, text, text, jsonb, text, text, text) TO anon;
 
 GRANT ALL ON FUNCTION public.submit_form_message(public.message_topic, text, text, text, text, text, jsonb, text, text, text) TO authenticated;

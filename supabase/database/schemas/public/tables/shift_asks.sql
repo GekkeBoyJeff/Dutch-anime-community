@@ -23,6 +23,8 @@ CREATE POLICY "The event team and who was asked read the ask" ON public.shift_as
     ((answer.ask_id = shift_asks.id) AND (staff.member_id = ( SELECT private.current_member_id() AS current_member_id)) AND (NOT ( SELECT private.is_roster_hidden(staff.event_id)
     AS is_roster_hidden)))))));
 
+COMMENT ON TABLE public.shift_asks IS 'An ask from the event team to fill one block. It says who stands where, so someone on the staff who was asked reads it only while the event team is not dealing out the roster; only ask_staff() and the trigger that closes a filled ask write it.';
+
 ALTER TABLE public.shift_asks
   ENABLE ROW LEVEL SECURITY;
 

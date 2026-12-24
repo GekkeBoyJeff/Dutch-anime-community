@@ -169,7 +169,7 @@ const EditionNameStep = ({
 						required
 						maxLength={100}
 						value={draft.name}
-						onChange={(change) => changeDraft({ name: change.target.value })}
+						onValueChange={(value) => changeDraft({ name: value })}
 					/>
 				</Field>
 				{!start.convention && (
@@ -181,7 +181,7 @@ const EditionNameStep = ({
 							icon="map-pin"
 							maxLength={200}
 							value={draft.place}
-							onChange={(change) => changeDraft({ place: change.target.value })}
+							onValueChange={(value) => changeDraft({ place: value })}
 						/>
 					</Field>
 				)}

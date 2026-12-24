@@ -46,7 +46,7 @@ const RevokeWarnDialog = ({
 					rows={3}
 					maxLength={200}
 					value={reason}
-					onChange={(change) => setReason(change.target.value)}
+					onValueChange={setReason}
 				/>
 			</Field>
 		</Modal>

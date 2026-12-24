@@ -157,7 +157,7 @@ const NewSitePageDialog = ({
 				<TextInput
 					value={title}
 					maxLength={100}
-					onChange={(change) => onTitleChange(change.target.value)}
+					onValueChange={onTitleChange}
 				/>
 			</Field>
 			<Field
@@ -171,7 +171,7 @@ const NewSitePageDialog = ({
 					className="site-pages-form-address"
 					value={address}
 					// While typing a hyphen or a slash may still end the address; the ends are tidied when it is made.
-					onChange={(change) => onAddressChange(change.target.value.toLowerCase().replace(/[^a-z0-9/-]/g, '-'))}
+					onValueChange={(value) => onAddressChange(value.toLowerCase().replace(/[^a-z0-9/-]/g, '-'))}
 				/>
 			</Field>
 		</Modal>

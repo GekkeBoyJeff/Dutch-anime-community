@@ -17,4 +17,6 @@ CREATE FUNCTION public.media_uses (
 	order by uses.kind, uses.title;
 $function$;
 
+COMMENT ON FUNCTION public.media_uses(bigint) IS 'The pages and posts that show one photo of the media library, for its removal in Inhoud › Media. It runs as the caller, so only who may open Inhoud reads the photo''s row and gets an answer; anyone else gets none.';
+
 GRANT ALL ON FUNCTION public.media_uses(bigint) TO authenticated;

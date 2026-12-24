@@ -181,9 +181,9 @@ const AvailabilityForm = ({
 				maxLength={200}
 				placeholder="Ik kom met de trein, zondag pas om 12:00."
 				value={value.note}
-				onChange={(change) => onValueChange({
+				onValueChange={(note) => onValueChange({
 					...value,
-					note: change.target.value,
+					note,
 				})}
 			/>
 		</Field>

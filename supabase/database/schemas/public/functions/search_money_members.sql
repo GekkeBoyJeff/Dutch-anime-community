@@ -27,4 +27,6 @@ CREATE FUNCTION public.search_money_members (
 	limit 8;
 $function$;
 
+COMMENT ON FUNCTION public.search_money_members(text) IS 'Finds members by name or Discord handle, to link a Ko-fi name, for Geld with edit access only. Security definer because Geld may not read the members table.';
+
 GRANT ALL ON FUNCTION public.search_money_members(text) TO authenticated;

@@ -1,5 +1,5 @@
 // What: the sums over a con's roster: how short a block is, which blocks are short, one staff member's day, when someone
-// can come, who still has to choose or pass on when they can, and a member's next shift.
+// can come, who still has to choose or pass on when they can, a member's next shift, and whether their day is done.
 // Why: the con's page, "Mijn blokken" and Start all count the roster the same way.
 // Use: const gaps = findRosterGaps(edition);
 
@@ -233,4 +233,17 @@ export const findNextOwnShift = (edition: LoadedConEdition, now: Date): OwnShift
 	}
 
 	return undefined;
+};
+
+// Whether the viewer stood at the stand today and every one of their shifts today is over. On a con day ConDay picks
+// its version by it (what goes home instead of the roster), and the page its title ("Goed gedaan"), so both decide it
+// the same way.
+export const isOwnDayDone = (edition: LoadedConEdition, today: ConEditionDay, now: Date): boolean => {
+	if (edition.ownStaffId === undefined) {
+		return false;
+	}
+
+	const lastStretch = buildStaffDay(edition, edition.ownStaffId, today).stretches.at(-1);
+
+	return lastStretch !== undefined && lastStretch.endsAt <= now;
 };

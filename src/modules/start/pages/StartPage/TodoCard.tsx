@@ -10,7 +10,7 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { countOwnPacking } from '@/modules/events/lib/countOwnPacking';
-import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
+import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
 import { paidClaimsQuery } from '@/modules/start/data/start';
 
 export type TodoCardProps = {

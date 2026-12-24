@@ -46,4 +46,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.start_mail_sync(text[]) IS 'For mail-sync alone (service_role): claims the mailboxes for one run, for at most ten minutes, and hands that run their work. A run that starts while the claim holds skips those mailboxes, so two runs do not work on one mailbox at the same time and do not both send the same answer.';
+
 GRANT ALL ON FUNCTION public.start_mail_sync(text[]) TO service_role;

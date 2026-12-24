@@ -64,7 +64,7 @@ const EventGoodToKnowFields = ({
 					maxLength={200}
 					placeholder="Een spel als je wilt; er zijn er genoeg"
 					value={value.bringAlong}
-					onChange={(change) => onChange({ bringAlong: change.target.value })}
+					onValueChange={(bringAlong) => onChange({ bringAlong })}
 				/>
 			</Field>
 			<Field
