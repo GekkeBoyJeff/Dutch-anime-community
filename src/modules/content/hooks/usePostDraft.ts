@@ -6,8 +6,7 @@
 
 import { useState } from 'react';
 
-import type { PartnershipDraft } from '@/modules/content/components/PostSettings/PostSettings';
-import type { LoadedPost, PostDraft } from '@/modules/content/data/posts';
+import type { LoadedPost, PartnershipDraft, PostDraft } from '@/modules/content/data/posts';
 import type { Tables, TablesUpdate } from '@/types/database.types';
 
 export const usePostDraft = (start: LoadedPost | undefined, scheduleSave: (draft: PostDraft) => void) => {

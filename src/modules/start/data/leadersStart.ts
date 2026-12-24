@@ -15,10 +15,10 @@ import { ownClaimsQuery } from '@/modules/me/data/ownClaims';
 import { memberNumbersQuery } from '@/modules/members/data/members';
 import type { FormMessage } from '@/modules/messages/data/forms';
 import { formsQuery } from '@/modules/messages/data/forms';
+import type { MessageTopic } from '@/modules/messages/lib/messageTopics';
 import type { ClaimRow, MoneyClaim } from '@/modules/money/data/claims';
 import { claimsQuery } from '@/modules/money/data/claims';
 import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
-import type { ClaimToPay, LeadersAccess, NewForm, OwnThing } from '@/modules/start/components/LeadersStart/LeadersStart';
 import { isPaidLately } from '@/modules/start/lib/isPaidLately';
 import type { MembersWish } from '@/modules/surveys/data/surveys';
 import { membersWishQuery } from '@/modules/surveys/data/surveys';
@@ -40,6 +40,14 @@ export type LeadersStartData = {
 // Oldest first, by when they were sent in.
 const sortBySubmitted = (first: ClaimRow, second: ClaimRow): number => new Date(first.submitted_at).getTime() - new Date(second.submitted_at).getTime();
 
+// A declaration waiting to be paid, with who asked for it and where it was for.
+export type ClaimToPay = {
+	claim: ClaimRow;
+	person?: MoneyPerson;
+	// The event it was for ("Dutch Comic Con winter"), or "Algemeen".
+	group: string;
+};
+
 // "Geld": every approved declaration that waits to be paid, oldest first, with its claimant and event, out of the
 // claims "Geld › Declaraties" works with.
 const toClaimsToPay = (claims: MoneyClaim[], people: Map<number, MoneyPerson>): ClaimToPay[] => {
@@ -51,6 +59,15 @@ const toClaimsToPay = (claims: MoneyClaim[], people: Map<number, MoneyPerson>): 
 		person: claim.claimant,
 		group: claim.eventName,
 	}));
+};
+
+// A form from the site that is not read yet and still in the inbox.
+export type NewForm = {
+	id: number;
+	name: string;
+	message: string;
+	topic: MessageTopic;
+	created_at: string;
 };
 
 // "Berichten": the forms nobody read yet and nobody archived, newest first as "Berichten › Formulieren" loads them. The
@@ -76,6 +93,11 @@ const selectOwnThingClaims = ({ claims }: { claims: ClaimRow[] }): ClaimRow[] =>
 	return shown.toSorted(sortBySubmitted);
 };
 
+// One of the member's own things: a declaration on its way, or a coming event they host a part of.
+export type OwnThing =
+	| { kind: 'claim'; claim: ClaimRow }
+	| { kind: 'host'; event: LoadedEvent; time: string };
+
 // "Van jou": the member's declarations, then each coming event where they host a part of the programme, once, at the
 // time of their first part there.
 const buildOwnThings = (claims: ClaimRow[], hosting: { event_id: number; starts_at: string }[], events: LoadedEvent[]): OwnThing[] => {
@@ -98,6 +120,14 @@ const buildOwnThings = (claims: ClaimRow[], hosting: { event_id: number; starts_
 	}
 
 	return things;
+};
+
+// Which modules the member may open, from my_access().
+export type LeadersAccess = {
+	canOpenMembers: boolean;
+	canOpenMoney: boolean;
+	canOpenMessages: boolean;
+	canOpenContent: boolean;
 };
 
 // The parts for LeadersStart, side by side, which Start's frame starts together with its own queries; a part without

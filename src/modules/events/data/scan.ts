@@ -14,7 +14,7 @@ import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { getDutchDay, parseDutchDateTime } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { findConDayOn, getNextDay } from '@/modules/events/lib/calculateConDay';
-import type { TodayScans } from '@/modules/start/components/ConDayNumbers/ConDayNumbers';
+import type { TodayScans } from '@/modules/start/data/start';
 import type { Database } from '@/types/database.types';
 
 // One scan of the event as the scanner lists it: the visitor, the day (in the Netherlands) and the moment they were

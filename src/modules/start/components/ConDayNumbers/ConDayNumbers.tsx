@@ -4,21 +4,7 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { countShortBy } from '@/modules/events/lib/calculateRoster';
-
-// What was scanned at the stand today: every card, and the cards that were never scanned before.
-export type TodayScans = {
-	// Every card scanned today.
-	scanned: number;
-	// The cards scanned today that were never scanned before.
-	firstTime: number;
-};
-
-// A con whose day is today, with that day and what was scanned so far.
-export type ConToday = {
-	edition: LoadedConEdition;
-	day: ConEditionDay;
-	scans: TodayScans;
-};
+import type { TodayScans } from '@/modules/start/data/start';
 
 export type ConDayNumbersProps = {
 	// The con of today.
