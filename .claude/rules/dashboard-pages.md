@@ -15,8 +15,13 @@ developers › Data and the cache".
 
 One file per topic in the module's `data/`, with the loader, its query and its saves together:
 
-- **The loader** returns rows in the shape the component shows, typed with that component's props. Every request ends in
-  `.throwOnError()`, so there is no `if (error)`. It never returns `undefined`.
+- **The loader** returns rows in the shape the component shows, typed with that component's props. A data file
+  imports nothing from a page's folder (`pages/`), not even a type. Every request ends in `.throwOnError()`, so there
+  is no `if (error)`. It never returns `undefined`.
+- **In `members`, `access` and `surveys`** the type of what a loader returns, and of what a save takes, stands in the
+  data file, not in the component, and the screen and its parts import it from there. Their data files import no type
+  from a part that only one screen draws. A type of a component that more than one screen, another subject, a block or a
+  route draws (`MemberCardProps`, `AuditLogItem`), or of a shape in `src/materials`, may be used as it is.
 - **The query** is `xQuery()`, `queryOptions` with a key that starts with the subject: `['members', 'bans']`.
 - **A save** is `useX()`, built with `useSave({ save, success, failure, refresh })`. `refresh` names the keys that load again, usually
   the whole subject: only what is on screen loads. A switch that saves by itself is `useSaveSwitch`. `useMutation` itself only when

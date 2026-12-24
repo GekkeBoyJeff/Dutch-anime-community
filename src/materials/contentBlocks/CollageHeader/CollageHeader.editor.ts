@@ -3,59 +3,20 @@
 // fields change together. Its words, its buttons and its picture are also those of TeamCollageHeader, the same head
 // with the faces of the team as its photos.
 
-import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
+import { createActionsField } from '@/materials/basics/Actions/Actions.editor';
+import { createPhotoFields } from '@/materials/basics/Media/Media.editor';
+import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
 import type { BlockEditor, FieldSection } from '@/modules/content/lib/blockEditor';
 
 // The head's words and its buttons.
 export const COLLAGE_HEADER_WORD_SECTIONS: FieldSection[] = [
 	{
 		title: 'Kop',
-		fields: [
-			{
-				kind: 'text',
-				path: 'label',
-				label: 'Woord boven de titel',
-				max: 30,
-				hint: 'Meestal het woord uit het menu.',
-			},
-			{
-				kind: 'text',
-				path: 'title',
-				label: 'Titel',
-				max: 60,
-			},
-			{
-				kind: 'textarea',
-				path: 'intro',
-				label: 'Intro',
-				max: 200,
-			},
-		],
+		fields: createHeadingWordFields(''),
 	},
 	{
 		title: 'Knoppen',
-		fields: [
-			{
-				kind: 'list',
-				path: 'actions',
-				label: 'Knoppen',
-				noun: ['knop', 'knoppen'],
-				fields: [
-					{
-						kind: 'text',
-						path: 'value',
-						label: 'Tekst',
-						max: 30,
-					},
-					{
-						kind: 'address',
-						path: 'url',
-						label: 'Naar',
-					},
-					...createButtonLookFields('primary'),
-				],
-			},
-		],
+		fields: [createActionsField('primary')],
 	},
 ];
 
@@ -132,28 +93,7 @@ export const collageHeaderEditor: BlockEditor = {
 					path: 'items',
 					label: 'Foto’s',
 					noun: ['foto', 'foto’s'],
-					fields: [
-						{
-							kind: 'image',
-							path: 'src',
-							label: 'Foto',
-							altPath: 'alt',
-						},
-						{
-							kind: 'textarea',
-							path: 'alt',
-							label: 'Beschrijving',
-							max: 120,
-							hint: 'Voor wie de foto niet ziet.',
-						},
-						{
-							kind: 'focus',
-							path: 'crop',
-							label: 'Wat in beeld blijft',
-							srcPath: 'src',
-							hint: 'Sleep de stip naar wat in beeld moet blijven als de foto wordt bijgesneden.',
-						},
-					],
+					fields: createPhotoFields(''),
 					maxItems: 6,
 				},
 			],

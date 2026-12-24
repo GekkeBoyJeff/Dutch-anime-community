@@ -2,7 +2,7 @@
 // new block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields
 // change together.
 
-import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
+import { createActionsField } from '@/materials/basics/Actions/Actions.editor';
 import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
 import type { BlockEditor } from '@/modules/content/lib/blockEditor';
@@ -171,28 +171,7 @@ export const photoCardGridEditor: BlockEditor = {
 		},
 		{
 			title: 'Onder de foto’s',
-			fields: [
-				{
-					kind: 'list',
-					path: 'actions',
-					label: 'Knoppen',
-					noun: ['knop', 'knoppen'],
-					fields: [
-						{
-							kind: 'text',
-							path: 'value',
-							label: 'Tekst',
-							max: 30,
-						},
-						{
-							kind: 'address',
-							path: 'url',
-							label: 'Naar',
-						},
-						...createButtonLookFields('primary'),
-					],
-				},
-			],
+			fields: [createActionsField('primary')],
 		},
 		ANCHOR_SECTION,
 	],

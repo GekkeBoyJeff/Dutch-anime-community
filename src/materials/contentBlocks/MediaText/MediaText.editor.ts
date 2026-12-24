@@ -3,6 +3,7 @@
 // change together.
 
 import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
+import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
 import type { BlockEditor, OnlyFor } from '@/modules/content/lib/blockEditor';
 
 // The fields that only a large picture uses: a small one is shown whole, at its own size, as decoration.
@@ -41,27 +42,7 @@ export const mediaTextEditor: BlockEditor = {
 	sections: [
 		{
 			title: 'Kop',
-			fields: [
-				{
-					kind: 'text',
-					path: 'heading.label',
-					label: 'Woord boven de titel',
-					max: 30,
-					hint: 'Meestal het woord uit het menu.',
-				},
-				{
-					kind: 'text',
-					path: 'heading.title',
-					label: 'Titel',
-					max: 60,
-				},
-				{
-					kind: 'textarea',
-					path: 'heading.intro',
-					label: 'Intro',
-					max: 200,
-				},
-			],
+			fields: createHeadingWordFields('heading.'),
 		},
 		{
 			title: 'Tekst',

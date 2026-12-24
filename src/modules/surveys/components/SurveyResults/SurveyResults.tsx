@@ -21,9 +21,8 @@ import Select from '@/materials/forms/Select/Select';
 import AnswerBars from '@/modules/surveys/components/AnswerBars/AnswerBars';
 import SurveyPageList from '@/modules/surveys/components/SurveyPageList/SurveyPageList';
 import SurveyResultCard, { isWideSurveyResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { SurveyQuestionResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
 import SurveyResultPageHead from '@/modules/surveys/components/SurveyResultPageHead/SurveyResultPageHead';
-import type { SurveyNumbers } from '@/modules/surveys/data/surveys';
+import type { SurveyNumbers, SurveyResultPageItem } from '@/modules/surveys/data/surveys';
 import { surveyResultsQuery } from '@/modules/surveys/data/surveys';
 import { describeSurveyAnswers, describeSurveyFilters, listSurveyQuestionChoices } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeSurveyCounts } from '@/modules/surveys/lib/describeSurveyCounts';
@@ -275,16 +274,6 @@ const SurveyResultsBar = ({
 			</div>
 		</div>
 	);
-};
-
-// One page of a sent survey's results, as its loader shapes it: the page, its place, how many it showed to, and its
-// questions with their numbers.
-export type SurveyResultPageItem = {
-	page: StoredSurveyPage;
-	// Its place among the pages, from 0, for "Pagina 2".
-	place: number;
-	people: number;
-	results: SurveyQuestionResult[];
 };
 
 type SurveyResultPageProps = {

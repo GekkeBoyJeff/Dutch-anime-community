@@ -2,6 +2,7 @@
 // toevoegen", the props a new block starts with, and the fields an editor may change. It sits beside the block, so its
 // props and its fields change together.
 
+import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
 import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 export const textWithContentsEditor: BlockEditor = {
@@ -41,27 +42,7 @@ export const textWithContentsEditor: BlockEditor = {
 	sections: [
 		{
 			title: 'Kop',
-			fields: [
-				{
-					kind: 'text',
-					path: 'heading.label',
-					label: 'Woord boven de titel',
-					max: 30,
-					hint: 'Meestal het woord uit het menu.',
-				},
-				{
-					kind: 'text',
-					path: 'heading.title',
-					label: 'Titel',
-					max: 60,
-				},
-				{
-					kind: 'textarea',
-					path: 'heading.intro',
-					label: 'Intro',
-					max: 200,
-				},
-			],
+			fields: createHeadingWordFields('heading.'),
 		},
 		{
 			title: 'Tekst',

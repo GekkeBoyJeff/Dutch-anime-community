@@ -7,22 +7,13 @@ import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { DossierMember, LinkedMember } from '@/modules/members/data/dossier';
+import type { DossierMember } from '@/modules/members/data/dossier';
+import type { NewLink } from '@/modules/members/data/links';
 import { linkedMemberSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
 import { isDiscordMessageUrl } from '@/modules/members/lib/isDiscordMessageUrl';
 import type { LinkKind } from '@/modules/members/lib/linkKinds';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
-
-// A link as the dialog sends it: from the member of the dossier to the other member, with the link to the message in
-// Discord it is about, or none.
-export type NewLink = {
-	member: DossierMember;
-	other: LinkedMember;
-	kind: LinkKind;
-	note: string;
-	messageUrl?: string;
-};
 
 export type MemberLinkDialogProps = {
 	// The member whose dossier it opens from; the search leaves them out.

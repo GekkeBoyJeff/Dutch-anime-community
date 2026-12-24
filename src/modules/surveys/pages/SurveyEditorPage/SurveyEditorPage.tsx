@@ -20,12 +20,12 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import EditorBar from '@/materials/dashboard/EditorBar/EditorBar';
 import SendSurveyDialog from '@/modules/surveys/components/SendSurveyDialog/SendSurveyDialog';
-import type { SendSurveyAudience } from '@/modules/surveys/components/SendSurveyDialog/SendSurveyDialog';
 import SurveyCanvas from '@/modules/surveys/components/SurveyCanvas/SurveyCanvas';
 import SurveyPageList from '@/modules/surveys/components/SurveyPageList/SurveyPageList';
 import SurveySettingsDialog from '@/modules/surveys/components/SurveySettingsDialog/SurveySettingsDialog';
 import type { SurveySettingsDraft } from '@/modules/surveys/components/SurveySettingsDialog/SurveySettingsDialog';
 import SurveyWalkthrough from '@/modules/surveys/components/SurveyWalkthrough/SurveyWalkthrough';
+import type { SendSurveyAudience } from '@/modules/surveys/data/surveys';
 import {
 	loadSurveyAudiences,
 	surveyEditorQuery,

@@ -5,8 +5,18 @@
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { NewLink } from '@/modules/members/components/MemberLinkDialog/MemberLinkDialog';
-import type { DossierLink } from '@/modules/members/components/MemberLinksTab/MemberLinksTab';
+import type { DossierLink, DossierMember, LinkedMember } from '@/modules/members/data/dossier';
+import type { LinkKind } from '@/modules/members/lib/linkKinds';
+
+// A link as the dialog sends it: from the member of the dossier to the other member, with the link to the message in
+// Discord it is about, or none.
+export type NewLink = {
+	member: DossierMember;
+	other: LinkedMember;
+	kind: LinkKind;
+	note: string;
+	messageUrl?: string;
+};
 
 // Adds a link: "Koppeling toevoegen" under "Koppelingen" of a dossier.
 export const useAddLink = () => useSave({
