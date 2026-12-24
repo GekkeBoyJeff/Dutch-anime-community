@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import { demoImage } from '@/materials/materialsStoryData';
 
@@ -8,6 +9,7 @@ const meta: Meta<typeof RadioGroup> = {
 	title: 'Forms/RadioGroup',
 	component: RadioGroup,
 	args: {
+		onValueChange: fn(),
 		ariaLabel: 'Hoe was het?',
 		value: 'good',
 		items: [

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import CheckboxGroup from './CheckboxGroup';
 
@@ -6,6 +7,7 @@ const meta: Meta<typeof CheckboxGroup> = {
 	title: 'Forms/CheckboxGroup',
 	component: CheckboxGroup,
 	args: {
+		onValueChange: fn(),
 		ariaLabel: 'Pushmeldingen',
 		value: ['events'],
 		items: [
