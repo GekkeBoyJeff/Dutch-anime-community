@@ -1,9 +1,5 @@
 'use client';
 
-// BansPage is "Leden › Bans", at /dashboard/leden/bans/: who is banned now, and the bans that were lifted. A ban is
-// given from a dossier and has no end date; an unban goes through the separate unban Discord server, and Amelia then
-// moves it here under "Opgeheven".
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -20,6 +16,11 @@ import { bansQuery } from '@/modules/members/data/bans';
 
 type BanFilter = 'standing' | 'lifted';
 
+/**
+ * BansPage is "Leden › Bans", at /dashboard/leden/bans/: who is banned now, and the bans that were lifted. A ban is
+ * given from a dossier and has no end date; an unban goes through the separate unban Discord server, and Amelia then
+ * moves it here under "Opgeheven".
+ */
 const BansPage = () => {
 	const bans = useQuery(bansQuery());
 	const [filter, setFilter] = useState<BanFilter>('standing');

@@ -1,11 +1,5 @@
 'use client';
 
-// Viewfinder is what a camera shows while it looks: the live picture, a frame of four corners to hold something in,
-// and the line under it that says what to do. On a phone and a tablet the picture fills the whole screen (CameraScreen),
-// dimmed outside the frame; on a computer it fills the panel the page gives it. While the camera is off the frame stays
-// in the same place, smaller and dim, with an icon in it and what the page says about the camera under it; turning the
-// camera on opens the frame, and until the picture plays its corners breathe and the line says the camera is starting.
-
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 
@@ -32,7 +26,7 @@ export type ViewfinderProps = {
 	// Defaults to 'yellow': the camera is looking.
 	tone?: ViewfinderTone;
 	// What stands under the dim frame instead of the hint while the camera is off: what the camera is for, or how to
-	// allow it. Defaults to none.
+	// allow it.
 	children?: ReactNode;
 };
 
@@ -40,6 +34,14 @@ export type ViewfinderProps = {
 // picture of another size or scale and switches in its first moments; shown at once, the picture would jump.
 const STEADY_PICTURE_MS = 400;
 
+/**
+ * Viewfinder is what a camera shows while it looks: the live picture, a frame of four corners to hold something in,
+ * and the line under it that says what to do. On a phone and a tablet the picture fills the whole screen
+ * (CameraScreen), dimmed outside the frame; on a computer it fills the panel the page gives it. While the camera is off
+ * the frame stays in the same place, smaller and dim, with an icon in it and what the page says about the camera under
+ * it; turning the camera on opens the frame, and until the picture plays its corners breathe and the line says the
+ * camera is starting.
+ */
 const Viewfinder = ({
 	videoRef,
 	hint,

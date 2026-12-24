@@ -1,11 +1,5 @@
 'use client';
 
-// MemberCard is the card every DAC member gets when they log in: on the front their photo, name, Discord handle,
-// favourite anime and how often the card was scanned at the DAC stand at a convention (or, for someone in the team, who
-// is at the stand to work, the group they are in); on the back the QR code that is scanned there. Its colour and
-// pattern come from the member's rank, and a supporter (someone who gave on Ko-fi) gets a rim in the metal of their
-// tier.
-
 // 'use client' makes this component also run in the browser: the side that shows, the drag and the 3D scene are state
 // and effects that only exist there.
 
@@ -85,7 +79,7 @@ export type MemberCardProps = {
 	// The photo the member picked for their card: their Discord photo. Without it (no Discord photo, or they keep theirs
 	// hidden) the card shows Amelia.
 	photoUrl?: string;
-	// The supporter tier, if the member ever gave on Ko-fi. Defaults to none.
+	// The supporter tier, if the member ever gave on Ko-fi.
 	tier?: MemberCardTier;
 	// The tier as the card writes it at the foot, for a page that names its tiers itself, such as the amounts on Steun
 	// DAC. Defaults to the tier's own name: Shatei, Kaikei or Kyoudai.
@@ -111,7 +105,7 @@ export type MemberCardProps = {
 	// that can be turned starts on it. Defaults to the front.
 	side?: MemberCardSide;
 	// The angle in degrees an interactive card swings in from when it appears: 90 or -90 starts it on its edge, and the
-	// spring of a turn brings it to its front. Without 3D it is there at once. Defaults to none.
+	// spring of a turn brings it to its front. Without 3D it is there at once.
 	turnIn?: number;
 	// Shows "Voorkant" and "Achterkant" under an interactive card, as in the large view. Without it the card itself
 	// is the stop for the keyboard (the arrow keys turn it). Defaults to false.
@@ -185,6 +179,13 @@ type CardDrag = {
 	distanceX: number;
 };
 
+/**
+ * MemberCard is the card every DAC member gets when they log in: on the front their photo, name, Discord handle,
+ * favourite anime and how often the card was scanned at the DAC stand at a convention (or, for someone in the team, who
+ * is at the stand to work, the group they are in); on the back the QR code that is scanned there. Its colour and
+ * pattern come from the member's rank, and a supporter (someone who gave on Ko-fi) gets a rim in the metal of their
+ * tier.
+ */
 const MemberCard = ({
 	rank,
 	rankLabel,

@@ -1,9 +1,5 @@
 'use client';
 
-// DashboardSearch is the search of the dashboard, opened with ⌘K or from the menu: a field, the scopes, the results
-// grouped by kind, a preview of the chosen one and the keys at the foot. It only finds what your rank may open, and
-// says so.
-
 import { Command } from 'cmdk';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
@@ -43,9 +39,9 @@ export type SearchFact = {
 export type SearchPreview = {
 	// The line under the name in the preview ("@namesurname · Lid").
 	subtitle?: string;
-	// A few facts. Defaults to none.
+	// A few facts.
 	facts?: SearchFact[];
-	// The buttons at the foot of the preview ("Dossier", "Warn geven"). Defaults to none.
+	// The buttons at the foot of the preview ("Dossier", "Warn geven").
 	actions?: ButtonProps[];
 };
 
@@ -84,7 +80,7 @@ export type DashboardSearchProps = {
 	value: string;
 	// The kinds the member can find: a scope that holds none of them is left out.
 	kinds: SearchKind[];
-	// What was found for the query, only what the member's rank may open. Defaults to none.
+	// What was found for the query, only what the member's rank may open.
 	items?: SearchResult[];
 	// Whether what was typed is still being looked up: "Zoeken…" with a spinner stands above the results, and "Niets
 	// gevonden" waits until it is done. Defaults to false.
@@ -284,8 +280,14 @@ const SearchPreviewPanel = ({ result }: SearchPreviewPanelProps) => {
 	);
 };
 
-// On a phone it fills the screen, so it also works at the door of a con. The list and its arrow keys come from the cmdk
-// library.
+/**
+ * DashboardSearch is the search of the dashboard, opened with ⌘K or from the menu: a field, the scopes, the results
+ * grouped by kind, a preview of the chosen one and the keys at the foot. It only finds what your rank may open, and
+ * says so.
+ *
+ * On a phone it fills the screen, so it also works at the door of a con. The list and its arrow keys come from the cmdk
+ * library.
+ */
 const DashboardSearch = ({
 	open,
 	value,

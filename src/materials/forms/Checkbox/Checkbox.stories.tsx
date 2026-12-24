@@ -5,14 +5,6 @@ import Checkbox from './Checkbox';
 const meta: Meta<typeof Checkbox> = {
 	title: 'Forms/Checkbox',
 	component: Checkbox,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A single tick-box: empty, ticked or locked. As a row it selects one item of a list; as a card it is one of a few choices to tick.',
-			},
-		},
-	},
 	args: {
 		label: 'Ik ga akkoord met de huisregels',
 	},

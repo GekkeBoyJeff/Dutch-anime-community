@@ -1,8 +1,3 @@
-// EditionDaysStep is the step "Dagen" of a new edition of a con: the first and the last day on a calendar, and per day
-// its opening hours, taken over from last time, to choose from a list per half hour. The list for closing goes on into
-// the night, so a day can run until the next morning. From a tablet up the hours stand in the rows; on a phone a row
-// opens the day in a sheet.
-
 import { useState } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -153,6 +148,12 @@ const DaySheet = ({
 	</Modal>
 );
 
+/**
+ * EditionDaysStep is the step "Dagen" of a new edition of a con: the first and the last day on a calendar, and per day
+ * its opening hours, taken over from last time, to choose from a list per half hour. The list for closing goes on into
+ * the night, so a day can run until the next morning. From a tablet up the hours stand in the rows; on a phone a row
+ * opens the day in a sheet.
+ */
 const EditionDaysStep = ({
 	items,
 	blockMinutes,

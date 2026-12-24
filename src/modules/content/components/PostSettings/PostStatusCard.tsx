@@ -1,6 +1,3 @@
-// PostStatusCard is "Status", first beside a post in its editor: whether the post is a draft, on the site or offline, as
-// a tag with a dot, and one sentence about what that means.
-
 import { formatDate } from '@/lib/formatDates';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
@@ -25,6 +22,10 @@ const describePostStep = (post: Tables<'posts'>): string => {
 	return `Opgeslagen om ${formatDate(post.updated_at, 'time')}. Na Publiceren staat hij op de site, en zet de site de datum boven de tekst.`;
 };
 
+/**
+ * PostStatusCard is "Status", first beside a post in its editor: whether the post is a draft, on the site or offline,
+ * as a tag with a dot, and one sentence about what that means.
+ */
 const PostStatusCard = ({ post }: PostStatusCardProps) => (
 	<Card
 		variant="filled"

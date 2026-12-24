@@ -1,7 +1,3 @@
-// Storybook stories for EditionProgrammeStep: a programme over two days, with parts for the staff only and one after
-// midnight (Default), nothing yet with last time's programme to take over (Empty), and the step before the days are
-// chosen (WithoutDays). The page keeps the parts, so adding one here changes nothing.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -52,14 +48,6 @@ const EDITION_PROGRAMME: ProgrammePartDraft[] = [
 const meta: Meta<typeof EditionProgrammeStep> = {
 	title: 'Dashboard/Events/EditionProgrammeStep',
 	component: EditionProgrammeStep,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The step "Programma" of a new edition of a con: per day what happens when, between the doors opening and closing, which come from the step "Dagen". Last time\'s programme can be taken over at once. A part is added and changed under its day, on a phone in a sheet.',
-			},
-		},
-	},
 	args: {
 		days: EDITION_DAYS,
 		items: EDITION_PROGRAMME,

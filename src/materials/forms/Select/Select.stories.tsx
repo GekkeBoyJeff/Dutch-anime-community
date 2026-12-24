@@ -5,14 +5,6 @@ import Select from './Select';
 const meta: Meta<typeof Select> = {
 	title: 'Forms/Select',
 	component: Select,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A dropdown for choosing one option, with the look of a text field (or, as `chip`, a cream chip for a choice above a list): a styled list with typing to jump and arrow keys.',
-			},
-		},
-	},
 	args: {
 		ariaLabel: 'Onderwerp',
 		placeholder: 'Kies een onderwerp',

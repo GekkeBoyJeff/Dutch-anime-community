@@ -1,8 +1,3 @@
-// SearchChoice is a search with what it found as choices under it, to choose one of: a member in a dialog, or the
-// convention of a con. The field, a row to make something that is not there yet, an error with a retry when the search
-// failed, a line when it found nothing, and the choices. Its parts stack among the rest of what it sits in, so the space
-// there lies between them.
-
 import InlineError from '@/materials/components/InlineError/InlineError';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import type { ListItemProps } from '@/materials/components/ListItem/ListItem';
@@ -23,11 +18,11 @@ export type SearchChoiceProps = {
 	query: string;
 	// What was found, each a choice with its name and a line under it.
 	items: RadioGroupOption[];
-	// The value of the chosen one. Defaults to none.
+	// The value of the chosen one.
 	value?: string;
 	// Where the dot of a choice stands (see RadioGroup). Defaults to RadioGroup's own.
 	dotPosition?: RadioGroupProps['dotPosition'];
-	// A row above the choices that makes what is not there yet ("Nieuwe conventie"). Defaults to none.
+	// A row above the choices that makes what is not there yet ("Nieuwe conventie").
 	action?: ListItemProps;
 	// 'none' says nothing was found; 'failed' shows an error with a retry. Defaults to nothing to say.
 	status?: SearchChoiceStatus;
@@ -40,10 +35,16 @@ export type SearchChoiceProps = {
 	onQueryChange: (query: string) => void;
 	// Called with the value of the chosen one.
 	onValueChange: (value: string) => void;
-	// Called by the retry after a failed search. Defaults to none.
+	// Called by the retry after a failed search.
 	onRetry?: () => void;
 };
 
+/**
+ * SearchChoice is a search with what it found as choices under it, to choose one of: a member in a dialog, or the
+ * convention of a con. The field, a row to make something that is not there yet, an error with a retry when the search
+ * failed, a line when it found nothing, and the choices. Its parts stack among the rest of what it sits in, so the
+ * space there lies between them.
+ */
 const SearchChoice = ({
 	label,
 	placeholder,

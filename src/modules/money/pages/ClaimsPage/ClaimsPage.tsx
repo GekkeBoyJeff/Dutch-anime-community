@@ -1,9 +1,5 @@
 'use client';
 
-// ClaimsPage is "Geld › Declaraties", at /dashboard/geld/declaraties/: claims from receipt to paid. Open claims are
-// approved or rejected; approved ones are exported as a pdf and marked paid after paying in the bank app or in cash
-// (the site never moves money); paid ones are listed for the record. Only "Geld" reads every claim.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -62,7 +58,7 @@ type OpenClaimListProps = {
 	items: MoneyClaim[];
 	// The people the claims point at, for their faces.
 	people: Map<number, MoneyPerson>;
-	// The claim open in the side panel. Defaults to none.
+	// The claim open in the side panel.
 	selectedId?: number;
 	// Opens a claim in the side panel.
 	onSelect: (claim: MoneyClaim) => void;
@@ -284,8 +280,14 @@ const PayClaimsDialog = ({
 	);
 };
 
-// Open claims are checked in the side panel (ClaimPanel); approved ones are ticked, then exported with their receipts
-// (ClaimsPrint) or marked paid.
+/**
+ * ClaimsPage is "Geld › Declaraties", at /dashboard/geld/declaraties/: claims from receipt to paid. Open claims are
+ * approved or rejected; approved ones are exported as a pdf and marked paid after paying in the bank app or in cash
+ * (the site never moves money); paid ones are listed for the record. Only "Geld" reads every claim.
+ *
+ * Open claims are checked in the side panel (ClaimPanel); approved ones are ticked, then exported with their receipts
+ * (ClaimsPrint) or marked paid.
+ */
 const ClaimsPage = () => {
 	const { own } = useDashboard();
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);

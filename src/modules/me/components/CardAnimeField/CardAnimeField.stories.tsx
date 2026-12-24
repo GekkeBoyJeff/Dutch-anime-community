@@ -1,6 +1,3 @@
-// Storybook stories for CardAnimeField: an anime filled in (Default), and the suggestions for what is typed (Suggestions).
-// Mock Service Worker answers the list of titles that the build makes.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { expect, fn, screen, waitFor } from 'storybook/test';
@@ -50,7 +47,6 @@ const meta: Meta<typeof CardAnimeField> = {
 	parameters: {
 		dashboardPanel: true,
 		msw: [ANIME_TITLES_ANSWER],
-		docs: { description: { component: 'Your favourite anime, with suggestions while you type. An anime the list does not know can be typed as well.' } },
 	},
 	args: {
 		value: 'Frieren',

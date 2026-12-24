@@ -1,6 +1,3 @@
-// The point of a photo that stays in view when the site crops it: the photo with a dot on it. Drag or tap the dot to
-// where it must stay, or move it with the arrow keys. It is the photo's object-position on the site.
-
 import type { KeyboardEvent, PointerEvent } from 'react';
 
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -10,7 +7,7 @@ import Field from '@/materials/forms/Field/Field';
 type BlockFocusFieldProps = {
 	// The name above the field.
 	label: string;
-	// The line under the field that helps to fill it in. Defaults to none.
+	// The line under the field that helps to fill it in.
 	hint?: string;
 	// The photo the point is on; without a photo the field shows nothing.
 	src: string;
@@ -45,6 +42,10 @@ const parseFocusPoint = (value: string): [number, number] => {
 // A percentage between 0 and 100, rounded.
 const clampPercent = (number: number): number => Math.round(Math.min(100, Math.max(0, number)));
 
+/**
+ * The point of a photo that stays in view when the site crops it: the photo with a dot on it. Drag or tap the dot to
+ * where it must stay, or move it with the arrow keys. It is the photo's object-position on the site.
+ */
 const BlockFocusField = ({
 	label,
 	hint,

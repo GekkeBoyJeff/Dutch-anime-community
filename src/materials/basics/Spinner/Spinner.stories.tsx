@@ -5,9 +5,6 @@ import Spinner from './Spinner';
 const meta: Meta<typeof Spinner> = {
 	title: 'Basics/Spinner',
 	component: Spinner,
-	parameters: {
-		docs: { description: { component: 'A small spinning ring that shows something is loading. Screen readers hear its label instead.' } },
-	},
 };
 
 export default meta;

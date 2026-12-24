@@ -1,8 +1,5 @@
 'use client';
 
-// PostOverview is the "Overzicht van posts" block, the whole Nieuws page: the head, a row of filters with how many
-// posts each has ("Nieuws · 8"), and every post as a card, a page at a time behind "Meer laden".
-
 import { useState } from 'react';
 
 import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -48,7 +45,7 @@ export type PostOverviewProps = {
 	level?: 1 | 2;
 	// The filters, in order. The first one is chosen when the page opens.
 	filters: PostOverviewFilter[];
-	// Every post, newest first; loadAllPosts fills them. Only the newest shows who wrote it. Defaults to none.
+	// Every post, newest first; loadAllPosts fills them. Only the newest shows who wrote it.
 	items?: PostOverviewItem[];
 	// The text on the button that shows the next posts: 'Meer laden'.
 	moreLabel: string;
@@ -62,6 +59,10 @@ const PAGE_SIZES = {
 	desktop: 9,
 };
 
+/**
+ * PostOverview is the "Overzicht van posts" block, the whole Nieuws page: the head, a row of filters with how many
+ * posts each has ("Nieuws · 8"), and every post as a card, a page at a time behind "Meer laden".
+ */
 const PostOverview = ({
 	colorset = 'white',
 	heading,

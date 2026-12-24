@@ -1,9 +1,5 @@
 'use client';
 
-// FormsPage is "Berichten › Formulieren", at /dashboard/berichten/: what visitors sent through the contact form of the
-// site, for the Oyabun only (RLS gives the forms to nobody else). A form is read once it is opened, and goes to the
-// archive when it is done with, the same as a mail; the Oyabun answers it from contact@.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -134,11 +130,17 @@ const ANSWERED_TAG: TagProps = {
 	tone: 'good',
 };
 
-// The Filter and the archive, the list, and the open form beside it as a conversation: the form with its fields first,
-// the answers beside it, what they wrote back by mail with its files, and the field to answer. The header holds the
-// search over them. A reply by mail puts the form at the top of the list, with its time and text, unread and back in the
-// inbox. On a phone and a tablet the list and the open form are each the whole page: ?id= says which form is open, and
-// its page has no header.
+/**
+ * FormsPage is "Berichten › Formulieren", at /dashboard/berichten/: what visitors sent through the contact form of the
+ * site, for the Oyabun only (RLS gives the forms to nobody else). A form is read once it is opened, and goes to the
+ * archive when it is done with, the same as a mail; the Oyabun answers it from contact@.
+ *
+ * The Filter and the archive, the list, and the open form beside it as a conversation: the form with its fields first,
+ * the answers beside it, what they wrote back by mail with its files, and the field to answer. The header holds the
+ * search over them. A reply by mail puts the form at the top of the list, with its time and text, unread and back in
+ * the inbox. On a phone and a tablet the list and the open form are each the whole page: ?id= says which form is open,
+ * and its page has no header.
+ */
 const FormsPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();

@@ -1,13 +1,3 @@
-// Storybook stories for NewEditionPage: "Nieuwe editie" from Evenementen, on the first step with the conventions to
-// choose from (Default); from a convention (?conventie=), on "Naam en foto" with its picture (FromConvention), on
-// "Dagen" before a day is picked (DaysEmpty) and on "Controleren", which says what is missing (CheckMissing); and a
-// draft to go on with (?id=) on each later step as its address names it (?stap=), filled in. "Naam en foto" of a con
-// without a convention asks its place and a photo (WithoutConvention). A published con is changed in the same steps, from
-// every part at once (Published) and in one of them (PublishedDays); another con to take over (Copy); and one that is
-// gone says so (Gone). A step's links do not move a story, so each step has its own. Mock Service Worker answers the
-// conventions, the newest edition and the draft: its event, settings, days, programme and staff. Never press
-// "Publiceren", "Opslaan" or "Opslaan als concept": they save.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -204,9 +194,6 @@ const meta: Meta<typeof NewEditionPage> = {
 			...EVENT_ANSWERS,
 		],
 		docs: {
-			description: {
-				component: '"Nieuwe editie": an edition of a con in seven steps. Which con, its name and picture, its days, its programme, the roster, who helps, and a check before it is published. It can be saved as a draft at every step, also while something is missing, and gone on with later. A published con is changed in the same steps.',
-			},
 			story: {
 				inline: false,
 				height: '56rem',

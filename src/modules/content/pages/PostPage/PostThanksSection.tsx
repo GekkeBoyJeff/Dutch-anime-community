@@ -1,6 +1,3 @@
-// PostThanksSection is what a thank-you post takes from its event, under its text in its editor: the figures, the photos
-// and the staff, each part that is switched off as a line that says so.
-
 import type { Person } from '@/data/loadPeople';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -32,6 +29,10 @@ export type PostThanksSectionProps = {
 // The widest a photo of the event is drawn: a small tile, so many photos load quickly.
 const THUMBNAIL_SIZE = 96;
 
+/**
+ * PostThanksSection is what a thank-you post takes from its event, under its text in its editor: the figures, the
+ * photos and the staff, each part that is switched off as a line that says so.
+ */
 const PostThanksSection = ({
 	post,
 	eventName,

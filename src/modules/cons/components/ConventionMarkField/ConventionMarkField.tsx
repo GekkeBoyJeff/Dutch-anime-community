@@ -1,8 +1,3 @@
-// ConventionMarkField is the square beside a convention's name in its dialog: its logo, or its letters on its colour,
-// with a small pencil. Pressing it opens a panel (a sheet on a phone) to upload a logo, change it or take it away, and
-// to choose the letters and the colour a convention without a logo shows, which its members' badges keep. The dialog
-// saves; this part only picks.
-
 import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 
@@ -53,6 +48,12 @@ export type ConventionMarkFieldProps = {
 	onLogoChange: (logo?: PickedImage) => void;
 };
 
+/**
+ * ConventionMarkField is the square beside a convention's name in its dialog: its logo, or its letters on its colour,
+ * with a small pencil. Pressing it opens a panel (a sheet on a phone) to upload a logo, change it or take it away, and
+ * to choose the letters and the colour a convention without a logo shows, which its members' badges keep. The dialog
+ * saves; this part only picks.
+ */
 const ConventionMarkField = ({
 	shortName,
 	suggestedShortName,

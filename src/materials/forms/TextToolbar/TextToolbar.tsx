@@ -1,9 +1,5 @@
 'use client';
 
-// TextToolbar is the bar of text tools for an editable text: bold, italic and a link as icons, with any tools the field
-// adds, those after them behind a thin line. The link opens its fields under the button, on a phone a sheet from the
-// bottom, with the selected words filled in. It works on the editable text that holds the selection.
-
 // 'use client' makes this component also run in the browser: Base UI keeps the bar's keyboard focus there, and the
 // component reads the selection there.
 
@@ -24,7 +20,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 export type TextToolbarItem = {
 	// The name of the tool, shown as its text.
 	value: string;
-	// An icon before the text ('plus' for a tool that puts something in). Defaults to none.
+	// An icon before the text ('plus' for a tool that puts something in).
 	icon?: IconName;
 	// Whether the tool is switched on now, for a tool that switches ("Lijst" while the cursor is in a list). Leave it
 	// out for a tool that does something once.
@@ -37,7 +33,7 @@ export type TextToolbarItem = {
 };
 
 export type TextToolbarProps = {
-	// The tools the field adds, in order. Defaults to none.
+	// The tools the field adds, in order.
 	items?: TextToolbarItem[];
 	// Whether the fields of a link are open. The field keeps track of it, so it can open them from somewhere else too
 	// (a "/" menu).
@@ -180,8 +176,14 @@ const insertLink = (target: TextToolbarLinkTarget, text: string, url: string) =>
 	document.execCommand('insertHTML', false, link.outerHTML);
 };
 
-// Base UI's Toolbar moves the keyboard focus between the tools with the arrow keys, and the Tab key in and out of the
-// bar at once.
+/**
+ * TextToolbar is the bar of text tools for an editable text: bold, italic and a link as icons, with any tools the field
+ * adds, those after them behind a thin line. The link opens its fields under the button, on a phone a sheet from the
+ * bottom, with the selected words filled in. It works on the editable text that holds the selection.
+ *
+ * Base UI's Toolbar moves the keyboard focus between the tools with the arrow keys, and the Tab key in and out of the
+ * bar at once.
+ */
 const TextToolbar = ({
 	items = [],
 	isLinkOpen,

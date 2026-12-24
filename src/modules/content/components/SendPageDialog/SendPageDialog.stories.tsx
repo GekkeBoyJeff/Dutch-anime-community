@@ -1,7 +1,3 @@
-// Storybook stories for SendPageDialog: "Naar Second sturen?" with what the draft changes and a word for the web
-// developer (Default), "Nog niet klaar om te versturen" with a field that is too long and a hidden block (NotReady), and
-// "Over DAC publiceren?" as the web developer publishes their own change (Publish).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -13,11 +9,7 @@ const meta: Meta<typeof SendPageDialog> = {
 	title: 'Dashboard/Content/SendPageDialog',
 	component: SendPageDialog,
 	parameters: {
-		layout: 'padded',
 		docs: {
-			description: {
-				component: 'What "Ter goedkeuring" opens: first what must be fixed before the page can be sent, otherwise what changes and a word for the web developer, who approves it. The web developer publishes their own change the same way.',
-			},
 			story: {
 				inline: false,
 				height: '44rem',

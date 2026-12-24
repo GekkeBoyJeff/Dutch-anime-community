@@ -1,8 +1,3 @@
-// SurveyResults is a sent survey, in three tabs: "Resultaten" with its numbers and then its questions page by page, each
-// in a chart of its kind with its follow-up questions under it, narrowed to one page or to who gave an answer; "Vragen"
-// with its pages and what was asked on them; and "Wie" with who answered with a name. Its page holds the header with
-// "Exporteren" and "Sluiten".
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -375,9 +370,16 @@ const SurveyPeopleTable = ({ numbers }: SurveyPeopleTableProps) => (
 	</>
 );
 
-// The page picker and the filters stand outside the frame of the results and need only the pages, so they show at once
-// and a filter that fails to load can still be taken away; while new filters load, the results shown stay until the
-// new ones are there.
+/**
+ * SurveyResults is a sent survey, in three tabs: "Resultaten" with its numbers and then its questions page by page,
+ * each in a chart of its kind with its follow-up questions under it, narrowed to one page or to who gave an answer;
+ * "Vragen" with its pages and what was asked on them; and "Wie" with who answered with a name. Its page holds the
+ * header with "Exporteren" and "Sluiten".
+ *
+ * The page picker and the filters stand outside the frame of the results and need only the pages, so they show at once
+ * and a filter that fails to load can still be taken away; while new filters load, the results shown stay until the
+ * new ones are there.
+ */
 const SurveyResults = ({
 	survey,
 	pages,

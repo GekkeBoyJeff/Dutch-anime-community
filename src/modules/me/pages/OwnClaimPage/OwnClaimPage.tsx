@@ -1,9 +1,5 @@
 'use client';
 
-// OwnClaimPage is "Jij › Declaraties" › one claim, at /dashboard/jij/declaraties/declaratie/?id=…: what you claimed and
-// where it stands, from "Ingediend" through the treasurer's decision to "Betaald". A rejected claim shows why, with one
-// button to send it again with a new photo.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 
@@ -34,8 +30,14 @@ const getOwnClaimHeader = (ownClaim: { claim: Tables<'expense_claims'>; eventNam
 	};
 };
 
-// The site is a static export, so there is one built page for every claim: the claim comes from ?id= and is read in
-// the browser.
+/**
+ * OwnClaimPage is "Jij › Declaraties" › one claim, at /dashboard/jij/declaraties/declaratie/?id=…: what you claimed and
+ * where it stands, from "Ingediend" through the treasurer's decision to "Betaald". A rejected claim shows why, with one
+ * button to send it again with a new photo. It only opens a claim of your own.
+ *
+ * The site is a static export, so there is one built page for every claim: the claim comes from ?id= and is read in
+ * the browser.
+ */
 const OwnClaimPage = () => {
 	const searchParams = useSearchParams();
 	const claimId = Number(searchParams.get('id'));

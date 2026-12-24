@@ -1,9 +1,3 @@
-// Storybook stories for SignUpCard: the meetup the viewer can still sign up for (Default), signed up with the address
-// and "In je agenda" (SignedUp), second on the waiting list once it is full (Waitlist), a spot offered from the waiting
-// list (Offered), and full without a waiting list (Closed). The sheets open from the card's buttons, or with `sheet` in
-// the controls. Below the desktop width the card hides what the page's button in the tab bar does instead. Never
-// confirm a sheet or press "In je agenda": they save or download.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -25,14 +19,10 @@ const meta: Meta<typeof SignUpCard> = {
 	title: 'Dashboard/Events/SignUpCard',
 	component: SignUpCard,
 	parameters: {
-		layout: 'padded',
 		// Signing up, taking a spot and cancelling save from the card's sheets.
 		dashboard: true,
 		column: 4,
 		docs: {
-			description: {
-				component: 'The card on an event\'s page where a member signs up, sees that they are on the list or the waiting list, adds the event to their calendar and cancels. Each step asks in a dialog, which on a phone is a sheet that slides up.',
-			},
 			story: {
 				inline: false,
 				height: '32rem',

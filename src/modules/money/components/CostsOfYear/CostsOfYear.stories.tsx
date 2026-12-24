@@ -1,7 +1,3 @@
-// Storybook stories for CostsOfYear: this year on "Geld › Kosten" with its total, its bars, "Dit jaar" and every cost
-// (Default), and the year when loading it fails, with the year switch still on screen (Failed). Mock Service Worker
-// answers the year's costs, its open claims, its totals and who claimed.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
@@ -15,7 +11,6 @@ const meta: Meta<typeof CostsOfYear> = {
 	title: 'Dashboard/Money/CostsOfYear',
 	component: CostsOfYear,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [
 			http.get('*/rest/v1/costs', () => HttpResponse.json(COSTS)),
@@ -24,9 +19,6 @@ const meta: Meta<typeof CostsOfYear> = {
 			http.post('*/rest/v1/rpc/money_people', () => HttpResponse.json(MONEY_PEOPLE)),
 		],
 		docs: {
-			description: {
-				component: 'One year on "Geld › Kosten": the year switch with the year\'s total and its bars per con, "Meetups" and "Algemeen", the year in four numbers beside it, then every cost in a list. It loads the year itself, so a year that fails to load keeps the switch on screen, with a retry under it.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

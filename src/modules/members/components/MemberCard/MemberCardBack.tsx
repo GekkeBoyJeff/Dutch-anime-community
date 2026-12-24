@@ -1,6 +1,3 @@
-// The back: on the member's own card the QR code that the stand scans; on anyone else's card (on Het team) what that
-// person wrote about themselves.
-
 import { create as createQrCode } from 'qrcode';
 
 import { classNames } from '@/lib/classNames';
@@ -37,10 +34,14 @@ type MemberCardBackProps = {
 	name: string;
 	// The Discord handle, with the @.
 	handle: string;
-	// What the member wrote about themselves. Defaults to none.
+	// What the member wrote about themselves.
 	about?: string;
 };
 
+/**
+ * The back: on the member's own card the QR code that the stand scans; on anyone else's card (on Het team) what that
+ * person wrote about themselves.
+ */
 const MemberCardBack = ({
 	qrCode,
 	name,

@@ -1,14 +1,5 @@
 'use client';
 
-// MailPage is "Berichten › Mail", at /dashboard/berichten/mail/: the mail of DAC's mailboxes, one conversation per
-// thread, for whoever holds a mailbox and for the web developers. The Filter chooses by mailbox (for whoever may use more
-// than one, who then also sees in the list which mailbox each conversation came in at), by topic, the unread ones and
-// the ones with a file; the archive shows what was put away. The search in the header finds organisations of the cons,
-// addresses and mails as you type, through the inbox and the archive, under the field; the list changes only when "Alle
-// … mails" puts every match in it, or a chosen organisation or address narrows it to all of its mail.
-// The Edge Function mail-sync keeps it in step with the mailboxes every minute, both ways (reading, archiving,
-// deleting), and sends the answers. Mail is not forwarded from here.
-
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
@@ -160,6 +151,16 @@ const buildPausedAlerts = (mailboxes: MailFrame['mailboxes']): AlertProps[] => {
 	}));
 };
 
+/**
+ * MailPage is "Berichten › Mail", at /dashboard/berichten/mail/: the mail of DAC's mailboxes, one conversation per
+ * thread, for whoever holds a mailbox and for the web developers. The Filter chooses by mailbox (for whoever may use
+ * more than one, who then also sees in the list which mailbox each conversation came in at), by topic, the unread ones
+ * and the ones with a file; the archive shows what was put away. The search in the header finds organisations of the
+ * cons, addresses and mails as you type, through the inbox and the archive, under the field; the list changes only when
+ * "Alle … mails" puts every match in it, or a chosen organisation or address narrows it to all of its mail.
+ * The Edge Function mail-sync keeps it in step with the mailboxes every minute, both ways (reading, archiving,
+ * deleting), and sends the answers. Mail is not forwarded from here.
+ */
 const MailPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();

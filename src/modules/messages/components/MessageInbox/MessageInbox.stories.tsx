@@ -1,9 +1,3 @@
-// Storybook stories for MessageInbox: the inbox of "Berichten › Formulieren" with three forms in the inbox, one of them
-// not read yet, the Filter with its topics and one form in the archive, the first one open beside the list (Default);
-// and the list narrowed to one organisation by the search, with its addresses and "Mail sturen" above it in the place of
-// the Filter and the archive, and how many mails it has (Narrowed). Without rows and without an open form the empty state is one card over the whole width.
-// Mock Service Worker answers the closing that the answer field of the open form shows.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
@@ -23,17 +17,11 @@ const meta: Meta<typeof MessageInbox> = {
 	title: 'Dashboard/Messages/MessageInbox',
 	component: MessageInbox,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [
 			http.get('*/rest/v1/mail_closings', () => HttpResponse.json(MAIL_CLOSINGS)),
 			http.post('*/rest/v1/rpc/list_mailbox_holders', () => HttpResponse.json([])),
 		],
-		docs: {
-			description: {
-				component: 'The inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with its chosen filters (or "Inbox" without a Filter) and, on the right, the archive with how much is in it, or in their place what the search narrowed the list to, as a card; the list; and the open conversation beside it. Where nothing is open and the list is empty, one card over the whole width says so. The search stands in the page header. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says which one is open (`hasOpen`).',
-			},
-		},
 	},
 	args: {
 		filter: {

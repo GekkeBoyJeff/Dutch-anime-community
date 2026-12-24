@@ -1,6 +1,3 @@
-// BanDialog is the dialog that bans a member, from their dossier: from the button "Ban", or by itself, filled in, after
-// a third red warn.
-
 import { useState } from 'react';
 
 import Alert from '@/materials/basics/Alert/Alert';
@@ -32,7 +29,12 @@ export type BanDialogProps = {
 	onConfirm: (ban: NewBan) => void;
 };
 
-// A ban has no end date and needs no second yes.
+/**
+ * BanDialog is the dialog that bans a member, from their dossier: from the button "Ban", or by itself, filled in, after
+ * a third red warn. "Bannen" stays off until there is a reason.
+ *
+ * A ban has no end date and needs no second yes.
+ */
 const BanDialog = ({
 	member,
 	reason: startReason = '',

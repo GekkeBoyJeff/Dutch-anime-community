@@ -1,8 +1,3 @@
-// SaveAccessDialog is the question before "Opslaan" on a role's page in "Beheer › Rollen": per changed module what the
-// role gets or loses, how many people that reaches with a few of their faces, and who keeps what is taken away through
-// another role, then that it works at once. The page loads who each change affects before it opens the dialog, and
-// saves the changes (useSaveAccess).
-
 import { getModuleLabel } from '@/lib/dashboardModules';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
@@ -137,6 +132,12 @@ const CHANGING = {
 	confirmLabel: 'Opslaan',
 } as const;
 
+/**
+ * SaveAccessDialog is the question before "Opslaan" on a role's page in "Beheer › Rollen": per changed module what the
+ * role gets or loses, how many people that reaches with a few of their faces, and who keeps what is taken away through
+ * another role, then that it works at once. The page loads who each change affects before it opens the dialog, and
+ * saves the changes (useSaveAccess).
+ */
 const SaveAccessDialog = ({
 	items,
 	isPending,

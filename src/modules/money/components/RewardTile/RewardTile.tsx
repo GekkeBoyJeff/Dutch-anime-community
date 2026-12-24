@@ -1,7 +1,3 @@
-// RewardTile is one thing a supporter gets, on "Steun DAC": from which tier, its title and a sentence, and a picture of it.
-// Once the amount someone chose reaches that tier it stands in colour with a check; before that it is grey and says from
-// which amount. A press anywhere on it chooses its tier.
-
 import { classNames } from '@/lib/classNames';
 import { formatPrice } from '@/lib/formatEuros';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -29,6 +25,11 @@ export type RewardTileProps = {
 	onChoose: () => void;
 };
 
+/**
+ * RewardTile is one thing a supporter gets, on "Steun DAC": from which tier, its title and a sentence, and a picture of
+ * it. Once the amount someone chose reaches that tier it stands in colour with a check; before that it is grey and says
+ * from which amount. A press anywhere on it chooses its tier.
+ */
 const RewardTile = ({
 	reward,
 	tier,

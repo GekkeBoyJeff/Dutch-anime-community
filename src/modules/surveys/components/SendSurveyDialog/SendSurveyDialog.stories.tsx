@@ -1,6 +1,3 @@
-// Storybook stories for SendSurveyDialog: the survey after a con, with six questions on three pages, sent from its
-// editor (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -18,9 +15,6 @@ const meta: Meta<typeof SendSurveyDialog> = {
 	parameters: {
 		layout: 'fullscreen',
 		docs: {
-			description: {
-				component: 'Enquête versturen: who gets a push and the link to share yourself. After sending, nobody can change the survey.',
-			},
 			// An open dialog covers the page, so each story gets its own frame on the docs page.
 			story: {
 				inline: false,

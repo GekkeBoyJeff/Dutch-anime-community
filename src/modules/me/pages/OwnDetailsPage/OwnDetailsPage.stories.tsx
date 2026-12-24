@@ -1,7 +1,3 @@
-// Storybook stories for OwnDetailsPage: "Jij › Gegevens" of a member in the team, with the form filled in from their own
-// row, "Over jou", and the card "Je gegevens" (Default), and the page when loading fails (Failed). Mock Service Worker
-// answers the row.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -25,7 +21,6 @@ const meta: Meta<typeof OwnDetailsPage> = {
 	title: 'Dashboard/Me/OwnDetailsPage',
 	component: OwnDetailsPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -38,9 +33,6 @@ const meta: Meta<typeof OwnDetailsPage> = {
 			ANIME_TITLES_ANSWER,
 		],
 		docs: {
-			description: {
-				component: '"Jij › Gegevens": what you can change about yourself (the name on your card, your favourite anime, the photo on your card, whether the site shows that you go to an event; in the team also a few words for the back of your card), downloading everything DAC keeps about you, and deleting your account. "Opslaan" is in the header; Enter in a field saves too.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

@@ -1,8 +1,3 @@
-// ConventionMail is the tab "Mail" of a convention: a band with the addresses and domains whose mail belongs to the con
-// and "Adres" to change them, and under it the mail from those addresses and from its contacts in DAC's mailboxes, a
-// row each, newest first. Only who may change Cons has the tab; a mail opens in "Berichten › Mail" for whoever may read
-// its mailbox.
-
 import { useState } from 'react';
 
 import { splitLines } from '@/lib/splitLines';
@@ -23,8 +18,15 @@ export type ConventionMailProps = {
 	convention: LoadedConvention;
 };
 
-// "Adres" opens a dialog with the addresses and whole domains, one per line; they are saved in lower case, as the
-// database keeps them, and each once.
+/**
+ * ConventionMail is the tab "Mail" of a convention: a band with the addresses and domains whose mail belongs to the con
+ * and "Adres" to change them, and under it the mail from those addresses and from its contacts in DAC's mailboxes, a
+ * row each, newest first. Only who may change Cons has the tab; a mail opens in "Berichten › Mail" for whoever may read
+ * its mailbox.
+ *
+ * "Adres" opens a dialog with the addresses and whole domains, one per line; they are saved in lower case, as the
+ * database keeps them, and each once.
+ */
 const ConventionMail = ({ convention }: ConventionMailProps) => {
 	const changeAddresses = useChangeConventionMailAddresses();
 	// What is typed in "Adres"; the dialog is open while it is here.

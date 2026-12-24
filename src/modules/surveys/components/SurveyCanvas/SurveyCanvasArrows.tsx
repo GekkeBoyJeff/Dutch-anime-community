@@ -1,7 +1,3 @@
-// The arrows between the cards, in one picture as large as the row, so they move and zoom with it, and their labels on
-// the row at the measured points: a rule's label above the arrow into its page, which opens the rule, and on the line
-// past the page who skips it.
-
 import { classNames } from '@/lib/classNames';
 import Tag from '@/materials/basics/Tag/Tag';
 import SurveyRuleLabel from '@/modules/surveys/components/SurveyRuleLabel/SurveyRuleLabel';
@@ -175,6 +171,11 @@ type SurveyCanvasArrowsProps = {
 	onItemsChange?: SurveyPagesChange;
 };
 
+/**
+ * The arrows between the cards, in one picture as large as the row, so they move and zoom with it, and their labels on
+ * the row at the measured points: a rule's label above the arrow into its page, which opens the rule, and on the line
+ * past the page who skips it.
+ */
 const SurveyCanvasArrows = ({
 	layout,
 	pages,

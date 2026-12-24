@@ -1,9 +1,5 @@
 'use client';
 
-// AmountPicker is the choice of how much to give to DAC, once, on Ko-fi: a bar with the amount of each supporter tier and
-// "Eigen bedrag", which turns the bar into a field for an amount of your own, and under it the button that opens Ko-fi
-// with the amount in its words.
-
 // 'use client' makes this component also run in the browser: it handles clicks and typing.
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
@@ -34,6 +30,11 @@ const TYPED_AMOUNT_PATTERN = /^\d*(?:[.,]\d{0,2})?$/;
 
 const focusField = (input: HTMLInputElement | null) => input?.focus();
 
+/**
+ * AmountPicker is the choice of how much to give to DAC, once, on Ko-fi: a bar with the amount of each supporter tier
+ * and "Eigen bedrag", which turns the bar into a field for an amount of your own, and under it the button that opens
+ * Ko-fi with the amount in its words.
+ */
 const AmountPicker = ({
 	value,
 	onValueChange,

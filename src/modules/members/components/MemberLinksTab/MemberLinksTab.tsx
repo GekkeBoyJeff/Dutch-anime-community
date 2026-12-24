@@ -1,6 +1,3 @@
-// MemberLinksTab is the tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added
-// it, and beside it what links are for. The same link shows at the other member.
-
 import { formatDate } from '@/lib/formatDates';
 import { buildDossierUrl } from '@/lib/urls/buildMemberUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -46,8 +43,13 @@ const KIND_TONES: Record<LinkKind, 'default' | 'yellow' | 'red'> = {
 	other: 'default',
 };
 
-// Below the desktop width only the list shows, with one line under it; "Koppeling toevoegen" is then the button in the
-// tab bar (the dossier passes it to the header).
+/**
+ * MemberLinksTab is the tab "Koppelingen" of a dossier: who this member is linked to, what kind and why, with who added
+ * it, and beside it what links are for. The same link shows at the other member.
+ *
+ * Below the desktop width only the list shows, with one line under it; "Koppeling toevoegen" is then the button in the
+ * tab bar (the dossier passes it to the header).
+ */
 const MemberLinksTab = ({
 	name,
 	items,

@@ -1,10 +1,7 @@
 'use client';
 
-// SignIn is the head of "Inloggen": signing in with Discord, beside the empty member card that signing in fills. It
-// says what you get by signing in and what DAC asks for, and shows whoever is not a member yet the way to the Discord
-// server. In the installed app it fills the screen without the site around it: the stage of the splash screen with Amelia,
-// and the same words on a white sheet at the foot. 'use client': this runs in the browser, because the session lives
-// there; the site is a static export, so no server knows who is signed in.
+// 'use client': this runs in the browser, because the session lives there; the site is a static export, so no server
+// knows who is signed in.
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -168,10 +165,17 @@ const DiscordSignIn = ({ onSignIn }: { onSignIn: () => void }) => (
 	</>
 );
 
-// Signing in is done entirely by Supabase Auth: it sends you to Discord, Discord sends you back here, and the Supabase
-// client turns that into a session. Once there is a session, this page asks the Edge Function discord-sync to copy your
-// rank from the DAC Discord server, and then sends you on: to the page in ?terug= (Dutch for "back"), or else to the
-// dashboard, which opens on finishing your card for as long as that is not done.
+/**
+ * SignIn is the head of "Inloggen": signing in with Discord, beside the empty member card that signing in fills. It
+ * says what you get by signing in and what DAC asks for, and shows whoever is not a member yet the way to the Discord
+ * server. In the installed app it fills the screen without the site around it: the stage of the splash screen with
+ * Amelia, and the same words on a white sheet at the foot.
+ *
+ * Signing in is done entirely by Supabase Auth: it sends you to Discord, Discord sends you back here, and the Supabase
+ * client turns that into a session. Once there is a session, this page asks the Edge Function discord-sync to copy your
+ * rank from the DAC Discord server, and then sends you on: to the page in ?terug= (Dutch for "back"), or else to the
+ * dashboard, which opens on finishing your card for as long as that is not done.
+ */
 const SignIn = () => {
 	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(true);

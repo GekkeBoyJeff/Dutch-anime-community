@@ -1,6 +1,3 @@
-// The front: the member's photo in its ring, name, handle and favourite anime, and at the foot the visits (or the group
-// of the team) and the supporter tier.
-
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
@@ -19,16 +16,20 @@ type MemberCardFrontProps = {
 	photoUrl?: string;
 	// The empty card of the login page: no photo.
 	isEmpty: boolean;
-	// The group of the team, shown at the foot in place of the visits. Defaults to none.
+	// The group of the team, shown at the foot in place of the visits.
 	teamGroup?: string;
 	// How many times the card was scanned at the DAC stand.
 	visits: number;
-	// The supporter tier's name, written at the foot: 'Kaikei'. Defaults to none.
+	// The supporter tier's name, written at the foot: 'Kaikei'.
 	tierLabel?: string;
 	// The card's size, which decides how wide the photo is drawn.
 	size: MemberCardSize;
 };
 
+/**
+ * The front: the member's photo in its ring, name, handle and favourite anime, and at the foot the visits (or the group
+ * of the team) and the supporter tier.
+ */
 const MemberCardFront = ({
 	name,
 	handle,

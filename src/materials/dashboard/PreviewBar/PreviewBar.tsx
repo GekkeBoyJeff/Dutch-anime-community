@@ -1,6 +1,3 @@
-// PreviewBar is the strip above something that is only shown as an example over the screen it came from, such as a post
-// before it is live or a survey filled in by its maker: it says so, and leads back or on.
-
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 
@@ -11,6 +8,10 @@ export type PreviewBarProps = {
 	actions: ButtonProps[];
 };
 
+/**
+ * PreviewBar is the strip above something that is only shown as an example over the screen it came from, such as a post
+ * before it is live or a survey filled in by its maker: it says so, and leads back or on.
+ */
 const PreviewBar = ({
 	text,
 	actions,

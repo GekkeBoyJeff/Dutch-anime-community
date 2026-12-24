@@ -1,7 +1,3 @@
-// Storybook stories for SurveyReport: the pdf of the survey after a con on A4, a cover with its figures and then its
-// three pages of results (Default); the same with every open answer at the back (WithAnswers); and the sheets small,
-// as "Exporteren" shows them (Preview).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
@@ -57,14 +53,6 @@ const ANSWERS: SurveyReportAnswers[] = [
 const meta: Meta<typeof SurveyReport> = {
 	title: 'Dashboard/Surveys/SurveyReport',
 	component: SurveyReport,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The pdf of a sent survey\'s results on A4 sheets: a cover with its title, its period, four figures and what it was, then page by page each question\'s card with its follow-up questions, and with `hasAnswerSheets` every open answer at the back. It splits itself into sheets by measuring what it holds; as `preview` it shows the sheets small, each with its number and what is on it, as "Exporteren" does. On paper it prints through PrintSheet.',
-			},
-		},
-	},
 	args: {
 		survey: CON_SURVEY,
 		pages: PAGES,

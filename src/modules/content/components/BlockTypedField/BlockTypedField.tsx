@@ -1,8 +1,3 @@
-// BlockTypedField is a field you type in, in the page editor: the basic Field with a TextInput or a TextArea, with how
-// many characters it holds against the most it may ("25 / 60") on the right of its name. Too long, or empty where it
-// must be filled in, it turns red and says why at once, as "Ter goedkeuring" does; the fields of a block and the
-// settings of the page both use it, so every count stands in the same place.
-
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
@@ -12,7 +7,7 @@ export type BlockTypedFieldProps = {
 	label: string;
 	// The most characters it may hold. Defaults to none: no limit and no count.
 	max?: number;
-	// The line under the field that helps to fill it in. Defaults to none.
+	// The line under the field that helps to fill it in.
 	hint?: string;
 	// A few lines instead of one. Defaults to false.
 	isMultiline?: boolean;
@@ -29,6 +24,12 @@ export type BlockTypedFieldProps = {
 	onChange: (value: string) => void;
 };
 
+/**
+ * BlockTypedField is a field you type in, in the page editor: the basic Field with a TextInput or a TextArea, with how
+ * many characters it holds against the most it may ("25 / 60") on the right of its name. Too long, or empty where it
+ * must be filled in, it turns red and says why at once, as "Ter goedkeuring" does; the fields of a block and the
+ * settings of the page both use it, so every count stands in the same place.
+ */
 const BlockTypedField = ({
 	label,
 	max,

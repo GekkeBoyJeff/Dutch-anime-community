@@ -1,7 +1,3 @@
-// Storybook stories for OwnClaimsPage: "Jij › Declaraties" with an open, an approved, a rejected and a paid claim and
-// the two totals (Default), without any claim (Empty), and the page when loading fails (Failed). Mock Service Worker
-// answers the claims and the events they were for.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -96,7 +92,6 @@ const meta: Meta<typeof OwnClaimsPage> = {
 	title: 'Dashboard/Me/OwnClaimsPage',
 	component: OwnClaimsPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -109,9 +104,6 @@ const meta: Meta<typeof OwnClaimsPage> = {
 			http.get('*/rest/v1/events', () => HttpResponse.json(MONEY_EVENTS)),
 		],
 		docs: {
-			description: {
-				component: '"Jij › Declaraties": the money you paid for DAC and get back, what you still get and what was paid out this year, and each claim with the event it was for and where it stands. Everyone from stand-staff up has this page.',
-			},
 			story: {
 				inline: false,
 				height: '36rem',

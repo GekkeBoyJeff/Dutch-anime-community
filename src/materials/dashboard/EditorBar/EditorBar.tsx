@@ -1,8 +1,3 @@
-// EditorBar is the bar on top of an editor that fills the screen (a page of the site, a survey): back to where it came
-// from, the name of what is edited and whether it is saved, then the tools and the next steps. Below the width of a
-// computer the next steps stand at the bottom of the screen, where a thumb reaches them. It has no surface of its own:
-// the editor decides what it stands on.
-
 import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -31,22 +26,21 @@ export type EditorBarProps = {
 	// Where it stands: 'Concept · opgeslagen 14:02'.
 	status: string;
 	// Stands in place of the status when something asks for attention ("Wacht op jou", "1 regel klopt niet meer").
-	// Defaults to none.
 	tag?: TagProps;
-	// Round buttons before the next steps. Defaults to none.
+	// Round buttons before the next steps.
 	tools?: EditorBarTool[];
-	// A ⋯ menu below the width of a computer, for what the editor has elsewhere on a wider screen. Defaults to none.
+	// A ⋯ menu below the width of a computer, for what the editor has elsewhere on a wider screen.
 	menuItems?: MenuItem[];
 	// The next steps, last the main one.
 	actions: ButtonProps[];
-	// What stands in the middle, such as the screen a page is looked at on. Defaults to none.
+	// What stands in the middle, such as the screen a page is looked at on.
 	children?: ReactNode;
 };
 
 type EditorBarStatusProps = {
 	// Where it stands.
 	status: string;
-	// Stands in its place. Defaults to none.
+	// Stands in its place.
 	tag?: TagProps;
 };
 
@@ -70,6 +64,12 @@ const EditorBarStatus = ({
 	</span>
 );
 
+/**
+ * EditorBar is the bar on top of an editor that fills the screen (a page of the site, a survey): back to where it came
+ * from, the name of what is edited and whether it is saved, then the tools and the next steps. Below the width of a
+ * computer the next steps stand at the bottom of the screen, where a thumb reaches them. It has no surface of its own:
+ * the editor decides what it stands on.
+ */
 const EditorBar = ({
 	backUrl,
 	backLabel,

@@ -1,7 +1,3 @@
-// Storybook stories for DayCalendar: a con day with the programme beside who stands on the stand, each person's stretch
-// in six lanes, how many stand per block and a line for now (Default); and the same day as one item per block with its
-// faces and a box to tick, as on a phone while choosing blocks (Blocks).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -13,14 +9,6 @@ const at = (time: string) => new Date(`2026-11-21T${time}:00+01:00`);
 const meta: Meta<typeof DayCalendar> = {
 	title: 'Dashboard/DayCalendar',
 	component: DayCalendar,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'One day as a calendar: the hours down the side, a narrow column beside a wide one, each with what happens when, a column of numbers per stretch at the end, and a line for now. Items that overlap stand side by side in lanes; yours are dark, an open place has a dashed edge, what is over fades.',
-			},
-		},
-	},
 	args: {
 		startsAt: at('09:00'),
 		endsAt: at('18:30'),

@@ -5,14 +5,6 @@ import Pill from './Pill';
 const meta: Meta<typeof Pill> = {
 	title: 'Basics/Pill',
 	component: Pill,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A filter pill above a list: one of a row of choices such as the kinds of event above the agenda. The chosen one (`active`) fills in; an icon can stand before the text, and a count after it, after a dot or apart in a smaller grey (`isCountApart`).',
-			},
-		},
-	},
 };
 
 export default meta;

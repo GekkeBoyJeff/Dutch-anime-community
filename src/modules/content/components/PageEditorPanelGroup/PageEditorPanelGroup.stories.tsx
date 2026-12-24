@@ -1,6 +1,3 @@
-// Storybook stories for PageEditorPanelGroup: the group "Kop" of a block's fields, with its small title, a line under it
-// and two fields (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -12,13 +9,7 @@ const meta: Meta<typeof PageEditorPanelGroup> = {
 	title: 'Dashboard/Content/PageEditorPanelGroup',
 	component: PageEditorPanelGroup,
 	parameters: {
-		layout: 'padded',
 		column: 4,
-		docs: {
-			description: {
-				component: 'One group in a panel of the page editor: a small title, a line under it, and its fields one under the other, with a line between two groups.',
-			},
-		},
 	},
 	args: {
 		title: 'Kop',

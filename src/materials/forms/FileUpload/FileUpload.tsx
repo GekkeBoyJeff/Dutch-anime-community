@@ -1,10 +1,5 @@
 'use client';
 
-// FileUpload is a drop area for files that also opens the file picker when clicked: a block with its words in the
-// middle, or one slim line above a list. Underneath is a real <input type="file">, so keyboard and screen reader users
-// get the browser's own file input. It refuses files of the wrong type or size and names them; the accepted files go
-// to onFiles.
-
 // 'use client' makes this component also run in the browser: it keeps the refused files in React state and listens
 // for files dropped on it.
 import { Input } from '@base-ui/react/input';
@@ -34,10 +29,10 @@ export type FileUploadProps = {
 	maxSize?: number;
 	// Something is being uploaded or processed: shows a spinner and blocks new files. Defaults to false.
 	isPending?: boolean;
-	// A hint on the allowed types and size: under the label in the area, after the label in the bar. Defaults to none.
+	// A hint on the allowed types and size: under the label in the area, after the label in the bar.
 	description?: string;
 	// The words that open the same file picker, e.g. "Kies een bestand": a button-styled part under the hint in the area,
-	// an underlined link after the label and "of" in the bar. Defaults to none.
+	// an underlined link after the label and "of" in the bar.
 	buttonLabel?: string;
 	// How the drop area looks (see FileUploadVariant). Defaults to area.
 	variant?: FileUploadVariant;
@@ -63,6 +58,12 @@ const isAcceptedFile = (file: File, accept: string) => {
 	});
 };
 
+/**
+ * FileUpload is a drop area for files that also opens the file picker when clicked: a block with its words in the
+ * middle, or one slim line above a list. Underneath is a real `<input type="file">`, so keyboard and screen reader
+ * users get the browser's own file input. It refuses files of the wrong type or size and names them; the accepted files
+ * go to onFiles.
+ */
 const FileUpload = ({
 	label,
 	onFiles,

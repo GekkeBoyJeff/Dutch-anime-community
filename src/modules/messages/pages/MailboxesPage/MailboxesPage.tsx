@@ -1,11 +1,5 @@
 'use client';
 
-// MailboxesPage is "Berichten › Mailboxen", at /dashboard/berichten/mailboxen/, for the web developers alone: who holds
-// each mailbox of DAC, one or more members or nobody, how the Edge Function mail-sync last did with it and what is in
-// its inbox, and beside them how mail-sync is doing and how it works. Every holder reads and answers its mail in
-// "Berichten › Mail" and hears about new mail; without a holder, the web developers do. The holders are ticked in a list
-// that opens under the box that names them.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -259,6 +253,13 @@ const MailboxRow = ({
 	);
 };
 
+/**
+ * MailboxesPage is "Berichten › Mailboxen", at /dashboard/berichten/mailboxen/, for the web developers alone: who holds
+ * each mailbox of DAC, one or more members or nobody, how the Edge Function mail-sync last did with it and what is in
+ * its inbox, and beside them how mail-sync is doing and how it works. Every holder reads and answers its mail in
+ * "Berichten › Mail" and hears about new mail; without a holder, the web developers do. The holders are ticked in a
+ * list that opens under the box that names them.
+ */
 const MailboxesPage = () => {
 	const mailboxes = useQuery(mailboxesQuery());
 	const setMailboxHolders = useSetMailboxHolders();

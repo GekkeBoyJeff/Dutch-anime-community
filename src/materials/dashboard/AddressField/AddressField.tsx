@@ -1,9 +1,5 @@
 'use client';
 
-// AddressField is the field of the mail addresses a mail goes to: each chosen one as a chip with its face, name and
-// address, and while typing the people and organisations that match, grouped under their organisation, each address on
-// a tile, to choose; a full address typed becomes a chip of its own.
-
 import { Combobox } from '@base-ui/react/combobox';
 import { useState } from 'react';
 
@@ -46,11 +42,11 @@ export type AddressFieldProps = {
 	ariaLabel: string;
 	// The addresses it suggests while typing: what matches the heading, an address or a name shows.
 	sections: AddressFieldSection[];
-	// The addresses other fields of the mail hold, grey in the suggestions. Defaults to none.
+	// The addresses other fields of the mail hold, grey in the suggestions.
 	taken?: AddressFieldTaken[];
 	// How many addresses it holds at most; once full, it has no place to type. Defaults to no limit.
 	max?: number;
-	// The grey text in the empty field ("Toevoegen"). Defaults to none.
+	// The grey text in the empty field ("Toevoegen").
 	placeholder?: string;
 };
 
@@ -107,10 +103,16 @@ const buildSuggestionGroups = (sections: AddressFieldSection[], typed: string, v
 	return groups;
 };
 
-// The list opens once something is typed, its first suggestion marked. A choice, by click or Enter, becomes a chip and
-// empties the typing; a chip's cross, or Backspace in the empty field, takes it off. A chip shows the name in front and
-// the address after it, on a phone only the name; an address without a name stands in front itself, with its first
-// letter as the face. An address that stands in another field of the mail is shown but cannot be chosen.
+/**
+ * AddressField is the field of the mail addresses a mail goes to: each chosen one as a chip with its face, name and
+ * address, and while typing the people and organisations that match, grouped under their organisation, each address on
+ * a tile, to choose; a full address typed becomes a chip of its own.
+ *
+ * The list opens once something is typed, its first suggestion marked. A choice, by click or Enter, becomes a chip and
+ * empties the typing; a chip's cross, or Backspace in the empty field, takes it off. A chip shows the name in front and
+ * the address after it, on a phone only the name; an address without a name stands in front itself, with its first
+ * letter as the face. An address that stands in another field of the mail is shown but cannot be chosen.
+ */
 const AddressField = ({
 	value,
 	onValueChange,

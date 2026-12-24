@@ -1,12 +1,5 @@
 'use client';
 
-// DashboardMenu is the dashboard's one menu, which always says where you are: a module, and the pages of the one you
-// are in, never more levels. Both of its forms are in the HTML, and the stylesheet shows the one that fits the screen:
-// a column on a desktop (Sidebar), and below the desktop width a bar at the top like the site's (TopBar) and a card at
-// the bottom (TabBar) with a row of icons, whose middle tab opens every module and page in the menu (MenuPanel) under
-// the top bar, in place of the page, and above them the open page's buttons. Beside the logo (desktop) and in the top
-// bar sits the bell, or for a member, who has no list of notifications, the button to their own card.
-
 import type { Ref } from 'react';
 import { useState } from 'react';
 
@@ -72,7 +65,7 @@ type PageLinksProps = {
 	pages: ModulePage[];
 	// The page you are on, which is marked.
 	currentPage?: ModulePage;
-	// Signs the member out; with it the list ends with "Uitloggen" (under the pages of "Jij"). Defaults to none.
+	// Signs the member out; with it the list ends with "Uitloggen" (under the pages of "Jij").
 	onSignOut?: () => void;
 };
 
@@ -134,7 +127,7 @@ type TabBarProps = {
 	place: DashboardPlace;
 	// Signs the member out, from "Uitloggen" at the foot of the menu.
 	onSignOut: () => void;
-	// Gets the element for the open page's buttons, at the top of the card. Defaults to none.
+	// Gets the element for the open page's buttons, at the top of the card.
 	tabBarSlotRef?: Ref<HTMLDivElement>;
 };
 
@@ -576,6 +569,14 @@ const TabBar = ({
 	);
 };
 
+/**
+ * DashboardMenu is the dashboard's one menu, which always says where you are: a module, and the pages of the one you
+ * are in, never more levels. Both of its forms are in the HTML, and the stylesheet shows the one that fits the screen:
+ * a column on a desktop (Sidebar), and below the desktop width a bar at the top like the site's (TopBar) and a card at
+ * the bottom (TabBar) with a row of icons, whose middle tab opens every module and page in the menu (MenuPanel) under
+ * the top bar, in place of the page, and above them the open page's buttons. Beside the logo (desktop) and in the top
+ * bar sits the bell, or for a member, who has no list of notifications, the button to their own card.
+ */
 const DashboardMenu = ({
 	modules,
 	ownModule,

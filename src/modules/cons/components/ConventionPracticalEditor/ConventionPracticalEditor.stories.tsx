@@ -1,8 +1,3 @@
-// Storybook stories for ConventionPracticalEditor: "Informatie" of a convention while it is changed, with its address
-// and two parts as rows (Default), the same on a phone (Phone), "Opslaan" with a part that has no name (WithoutTitle),
-// and the form of one edition, with a part of the convention as it is, one hidden, one changed and one of its own
-// (Edition).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
 
@@ -11,14 +6,6 @@ import ConventionPracticalEditor from './ConventionPracticalEditor';
 const meta: Meta<typeof ConventionPracticalEditor> = {
 	title: 'Dashboard/Cons/ConventionPracticalEditor',
 	component: ConventionPracticalEditor,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The form of a convention\'s "Informatie": a bar that says the change holds for every edition and the staff reads it, with "Annuleren" and "Opslaan" on a computer, the row "Waar" with the address, and each part as a row: its icon, a field for its name and a ⋯ menu (its icon, up, down, "Onderdeel weghalen") on the left, and its lines on the right, each a label that may stay empty, what it says and a cross. An emptied line is not saved. A part without a name turns red only once "Opslaan" is pressed.',
-			},
-		},
-	},
 	args: {
 		conventionName: 'Dutch Comic Con',
 		place: 'Jaarbeurs Utrecht',

@@ -1,7 +1,3 @@
-// AppCard is one app on "Apps": a small picture of its own screen, its name, what it does in one line, and where it
-// runs. Its name is the link to the app, stretched over the whole tile, as on every card; an app that is not there yet
-// says so and links nowhere.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -24,7 +20,7 @@ export type AppCardProps = {
 	facts: MetaItem[];
 	// Where the app opens. Defaults to none: the app is not there yet, and the tile links nowhere.
 	url?: string;
-	// A word beside the name for an app that is not there yet ("Binnenkort"). Defaults to none.
+	// A word beside the name for an app that is not there yet ("Binnenkort").
 	tag?: string;
 };
 
@@ -41,6 +37,11 @@ const SCREEN_SIZES: Record<AppCardProps['screen'], MediaSize> = {
 	},
 };
 
+/**
+ * AppCard is one app on "Apps": a small picture of its own screen, its name, what it does in one line, and where it
+ * runs. Its name is the link to the app, stretched over the whole tile, as on every card; an app that is not there yet
+ * says so and links nowhere.
+ */
 const AppCard = ({
 	media,
 	screen,

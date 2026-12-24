@@ -1,6 +1,3 @@
-// Tag is a small label for a fact, a kind or a status. Tags are labels, never buttons: they have no hover or focus. For
-// something you can click, use Pill or Button.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -45,7 +42,7 @@ export type TagProps = {
 	value: string;
 	// How the tag looks (see TagTone). Defaults to default.
 	tone?: TagTone;
-	// An icon before the text, such as an eye before "Alleen lezen". Defaults to none.
+	// An icon before the text, such as an eye before "Alleen lezen".
 	icon?: IconName;
 	// How large the tag is (see TagSize). Defaults to default.
 	size?: TagSize;
@@ -61,6 +58,10 @@ export type TagProps = {
 // The tones that are a status, and so get a dot before the text when they have no icon.
 const STATUS_TONES: TagTone[] = ['good', 'yellow', 'red', 'open', 'expired'];
 
+/**
+ * Tag is a small label for a fact, a kind or a status. Tags are labels, never buttons: they have no hover or focus. For
+ * something you can click, use Pill or Button.
+ */
 const Tag = ({
 	value,
 	tone = 'default',

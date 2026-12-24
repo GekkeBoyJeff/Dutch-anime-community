@@ -1,8 +1,3 @@
-// Storybook stories for OwnClaimPage: one of your claims that was approved and paid, from "Ingediend" to "Betaald"
-// (Default), one that was rejected, with why and "Nieuwe foto en opnieuw indienen" (Rejected), a claim that is not
-// yours or does not exist (Missing), and the page when loading fails (Failed). Mock Service Worker answers the claim,
-// the treasurer's name and who decided and paid.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -68,7 +63,6 @@ const meta: Meta<typeof OwnClaimPage> = {
 	title: 'Dashboard/Me/OwnClaimPage',
 	component: OwnClaimPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -83,9 +77,6 @@ const meta: Meta<typeof OwnClaimPage> = {
 			http.post('*/rest/v1/rpc/money_people', () => HttpResponse.json(PEOPLE)),
 		],
 		docs: {
-			description: {
-				component: 'One of your claims on "Jij › Declaraties": what you claimed and where it stands, from "Ingediend" through the treasurer\'s decision to "Betaald". A rejected claim shows why, with one button to send it again with a new photo. You only see your own claims.',
-			},
 			story: {
 				inline: false,
 				height: '36rem',

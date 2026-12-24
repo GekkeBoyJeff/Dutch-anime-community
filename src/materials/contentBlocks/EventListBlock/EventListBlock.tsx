@@ -1,7 +1,3 @@
-// EventListBlock is the "Lijst van evenementen" block: the next three events, as the rows of the agenda beside the
-// head on a desktop and under it on a tablet and a phone, with the link to the whole agenda under the intro or under the
-// rows. When nothing is planned, one card asks members to propose something themselves.
-
 import { PAST_EVENTS_URL } from '@/lib/urls/buildEventUrls';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
@@ -24,7 +20,7 @@ export type EventListBlockProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The next events, in date order. loadEventList fills in the next three from Evenementen. Defaults to none.
+	// The next events, in date order. loadEventList fills in the next three from Evenementen.
 	items?: EventRowsItem[];
 	// The channel on Discord where members propose an event, opened by "Zelf iets voorstellen" when nothing is planned.
 	// Without it that button is left out.
@@ -36,6 +32,11 @@ export type EventListBlockProps = {
 // The drawing of Amelia in the card for an empty agenda, at its largest.
 const IMAGE_SIZE = 176;
 
+/**
+ * EventListBlock is the "Lijst van evenementen" block: the next three events, as the rows of the agenda beside the
+ * head on a desktop and under it on a tablet and a phone, with the link to the whole agenda under the intro or under
+ * the rows. When nothing is planned, one card asks members to propose something themselves.
+ */
 const EventListBlock = ({
 	heading,
 	level = 2,

@@ -1,9 +1,3 @@
-// FinishCardFrame is the full screen of "Kaart afmaken": the member's card on its stage and the question of this step, beside
-// each other from the desktop width. Below it the page never scrolls: the bar on top and the buttons stay in view, a longer
-// question slides its white sheet over the foot of the card, and scrolls inside it when that is not enough. The card keeps
-// its size from step to step. Without room for both (suggestions above the keyboard, a phone on its side) it makes way for
-// the question.
-
 import type { ReactNode } from 'react';
 
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
@@ -26,7 +20,7 @@ import type { FinishCardExampleProps } from './FinishCardExample';
 export type FinishCardPosition = {
 	number: number;
 	count: number;
-	// More about this step, after a dot ("welkom terug"). Defaults to none.
+	// More about this step, after a dot ("welkom terug").
 	note?: string;
 };
 
@@ -41,7 +35,7 @@ export type FinishCardFrameProps = {
 	position?: FinishCardPosition;
 	// The question ("Hoe heet je op je kaart?").
 	title: string;
-	// One or two sentences under it. Defaults to none.
+	// One or two sentences under it.
 	text?: string;
 	// The step before this one. Defaults to none: no way back.
 	backUrl?: string;
@@ -49,17 +43,24 @@ export type FinishCardFrameProps = {
 	canLeave: boolean;
 	// The buttons, the main one first. One of type 'submit' is pressed by Enter in the field.
 	actions: ButtonProps[];
-	// A line under the buttons. Defaults to none.
+	// A line under the buttons.
 	note?: string;
 	// Called by the button of type 'submit' and by Enter in the field. Defaults to none: the buttons are links or have an
 	// onClick of their own.
 	onSubmit?: () => void;
-	// The field of this step, or what it asks about. Defaults to none.
+	// The field of this step, or what it asks about.
 	children?: ReactNode;
 };
 
 const ignoreSubmit = () => {};
 
+/**
+ * FinishCardFrame is the full screen of "Kaart afmaken": the member's card on its stage and the question of this step,
+ * beside each other from the desktop width. Below it the page never scrolls: the bar on top and the buttons stay in
+ * view, a longer question slides its white sheet over the foot of the card, and scrolls inside it when that is not
+ * enough. The card keeps its size from step to step. Without room for both (suggestions above the keyboard, a phone on
+ * its side) it makes way for the question.
+ */
 const FinishCardFrame = ({
 	card,
 	caption,

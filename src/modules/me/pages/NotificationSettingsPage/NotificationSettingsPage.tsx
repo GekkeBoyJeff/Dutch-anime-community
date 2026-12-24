@@ -1,9 +1,5 @@
 'use client';
 
-// NotificationSettingsPage is "Jij › Meldingen", at /dashboard/jij/meldingen/: which kinds of notification you get as a
-// push, each on or off, and whether the phone or browser you are using gets them, with the button that turns push on
-// for it. A push only reaches someone who put the dashboard on their phone as an app (a PWA).
-
 import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -67,6 +63,13 @@ const KINDS: KindRow[] = [
 	},
 ];
 
+/**
+ * NotificationSettingsPage is "Jij › Meldingen", at /dashboard/jij/meldingen/: which kinds of notification you get as a
+ * push, each on or off, and whether the phone or browser you are using gets them, with the button that turns push on
+ * for it. A push only reaches someone who put the dashboard on their phone as an app (a PWA). "Formulieren" and
+ * "Mail" show only for whoever may open their page in "Berichten". Turning a kind on also turns push on for this
+ * device when it gets none yet.
+ */
 const NotificationSettingsPage = () => {
 	const dashboard = useDashboard();
 	const choices = useQuery(pushChoicesQuery());

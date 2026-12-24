@@ -1,8 +1,3 @@
-// EventCard is one event in an agenda: a photo with how soon it is and the cost as tags, the date, what happens, time
-// and place, who comes, who hosts it, and a link to add it to your calendar. It is a card in the card colour of the
-// section around it. With a url the whole card is the link and lifts on hover; the calendar link stays clickable on its
-// own.
-
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import DateLine from '@/materials/basics/DateLine/DateLine';
@@ -39,12 +34,12 @@ export type EventCardProps = {
 	placeLabel?: string;
 	// What it costs, shown as a tag on the photo, e.g. "Gratis" or "Eigen conticket".
 	tag?: string;
-	// How soon it is, shown as a tag on the photo before the cost, e.g. "Over 10 dagen". Defaults to none.
+	// How soon it is, shown as a tag on the photo before the cost, e.g. "Over 10 dagen".
 	countdown?: string;
 	// Who comes, as a round tag under the time and place: "Aangemeld" (good, with a check), "Wachtlijst · plek 3"
-	// (yellow, with a clock) or "23 aangemeld" with an icon. Defaults to none.
+	// (yellow, with a clock) or "23 aangemeld" with an icon.
 	status?: TagProps;
-	// The photo at the top. Defaults to none.
+	// The photo at the top.
 	media?: MediaProps;
 	// What shows at the top when there is no photo (see PhotoPlaceholder): Amelia on a soft colour, or a TV for
 	// something online. Defaults to the grey frame.
@@ -68,6 +63,12 @@ const IMAGE_SIZE: MediaSize = {
 	desktop: 384,
 };
 
+/**
+ * EventCard is one event in an agenda: a photo with how soon it is and the cost as tags, the date, what happens, time
+ * and place, who comes, who hosts it, and a link to add it to your calendar. It is a card in the card colour of the
+ * section around it. With a url the whole card is the link and lifts on hover; the calendar link stays clickable on its
+ * own.
+ */
 const EventCard = ({
 	variant,
 	title,

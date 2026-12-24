@@ -1,6 +1,3 @@
-// HintCount is how many of an anime's own hints are written in Anime Pictionary: three dots, one filled per hint, and
-// "1 van 3 hints".
-
 import { classNames } from '@/lib/classNames';
 import { MAX_HINTS } from '@/modules/pictionary/lib/hintShape';
 
@@ -9,6 +6,10 @@ export type HintCountProps = {
 	value: number;
 };
 
+/**
+ * HintCount is how many of an anime's own hints are written in Anime Pictionary: three dots, one filled per hint, and
+ * "1 van 3 hints".
+ */
 const HintCount = ({ value }: HintCountProps) => (
 	<span className="hint-count">
 		{Array.from({ length: MAX_HINTS }, (_, index) => (

@@ -8,14 +8,6 @@ import FieldSet from './FieldSet';
 const meta: Meta<typeof FieldSet> = {
 	title: 'Forms/FieldSet',
 	component: FieldSet,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'One section of a form: a name and the fields under it. Screen readers read the name with every field in it.',
-			},
-		},
-	},
 	args: {
 		legend: 'Wanneer en waar',
 	},

@@ -1,7 +1,3 @@
-// EventPreview is the side of the event form: how the event will look in the agenda while it is being filled in (the
-// photo, the date in words above the name, where, the short description and "Goed om te weten"; for a con the
-// con-ticket note), then what is still needed before it can be published.
-
 import { formatDate, formatDateTitle, parseDutchDateTime } from '@/lib/formatDates';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -64,6 +60,11 @@ const buildGoodToKnow = (bringAlong: string, ageNote: string, contribution: stri
 	return lines.filter((line) => line.text);
 };
 
+/**
+ * EventPreview is the side of the event form: how the event will look in the agenda while it is being filled in (the
+ * photo, the date in words above the name, where, the short description and "Goed om te weten"; for a con the
+ * con-ticket note), then what is still needed before it can be published.
+ */
 const EventPreview = ({
 	draft,
 	conDraft,

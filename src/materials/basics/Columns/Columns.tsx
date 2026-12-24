@@ -1,7 +1,3 @@
-// Columns is a row of the 12-column grid: put <Column> cells inside and give each a span. The space between the cells
-// is the one gutter of the grid (24 on a desktop, 16 on a tablet, 12 on a phone), so cards in rows of two, three or
-// four always line up with each other.
-
 import type { CSSProperties, ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -28,6 +24,11 @@ export type ColumnsProps = {
 	className?: string;
 };
 
+/**
+ * Columns is a row of the 12-column grid: put `<Column>` cells inside and give each a span. The space between the cells
+ * is the one gutter of the grid (24 on a desktop, 16 on a tablet, 12 on a phone), so cards in rows of two, three or
+ * four always line up with each other.
+ */
 const Columns = ({
 	children,
 	scroll,

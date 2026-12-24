@@ -1,6 +1,3 @@
-// Alert is a message that stays in the page, with its colour for what it asks of the reader: a warning above a form, what
-// the event team answered, or an offer with the button that takes it.
-
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -16,16 +13,21 @@ export type AlertTone = (typeof ALERT_TONES)[number];
 export type AlertProps = {
 	// What the message asks; it sets the colour (see ALERT_TONES). Defaults to 'info'.
 	tone?: AlertTone;
-	// A bold title above the message. Defaults to none.
+	// A bold title above the message.
 	title?: string;
 	// The message.
 	text: string;
-	// An icon before the title and the message ("warning", a clock, a lock). Defaults to none.
+	// An icon before the title and the message ("warning", a clock, a lock).
 	icon?: IconName;
-	// A button at the end, under the message where there is no room beside it. Defaults to none.
+	// A button at the end, under the message where there is no room beside it.
 	action?: ButtonProps;
 };
 
+/**
+ * Alert is a message that stays in the page, with its colour for what it asks of the reader: a warning above a form,
+ * what the event team answered, or an offer with the button that takes it. Screen readers read a warning and an error
+ * out at once.
+ */
 const Alert = ({
 	tone = 'info',
 	title,

@@ -1,7 +1,3 @@
-// Storybook stories for the Hero block: Default as a new block starts in the page editor (its startProps), the head of
-// Home with key figures; WithoutFigures the head of an info page; WithAction that of "Word lid" with its button;
-// WithNextCon a head with the next con in the photo (under it on a phone); and WithoutPhoto on its colour.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import Hero from './Hero';
@@ -12,11 +8,6 @@ const meta: Meta<typeof Hero> = {
 	component: Hero,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'The opening section of a page: the photo fills it and the words stand on it at the bottom. With key figures (Home) the words stand in the bottom left under each other and the photo darkens from the left; without them the title is larger, the intro stands beside it and the photo darkens towards the bottom.',
-			},
-		},
 	},
 };
 

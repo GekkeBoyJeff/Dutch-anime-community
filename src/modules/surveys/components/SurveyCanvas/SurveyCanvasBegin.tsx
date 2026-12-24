@@ -1,5 +1,3 @@
-// "Begin": with edit access a button that opens the settings, otherwise only shown.
-
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
@@ -40,6 +38,9 @@ const SurveyCanvasBeginContent = ({
 	</>
 );
 
+/**
+ * "Begin": with edit access a button that opens the settings, otherwise only shown.
+ */
 const SurveyCanvasBegin = ({
 	fillModes,
 	closingDay,

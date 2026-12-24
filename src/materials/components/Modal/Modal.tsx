@@ -1,14 +1,5 @@
 'use client';
 
-// Modal is a dialog over the page for a decision that needs a second look: a title, a line that says what happens
-// next, what the page puts in it, and two buttons, sometimes a third way out between them, or none when what it holds
-// acts by itself; on a phone a sheet from the bottom, its buttons stacked with the main one on top and the way back at
-// the bottom. Its cancel button takes the place of the cross where it is the obvious way back: in a yes/no question,
-// which holds nothing but its text and its two answers, and in the sheet on a phone. Every other dialog has its cross.
-// A dialog about one person shows their face above the title, with the head centred. As a drawer (`isDrawer`) it is a
-// panel from the right instead, for a form you fill without leaving the list behind it.
-// A consumer can change the room between the parts it puts in with --modal-content-gap; not set, spacing(l).
-
 // 'use client' makes this component also run in the browser: Base UI keeps whether the dialog is open in React state,
 // and the component reads the screen's width there.
 
@@ -37,7 +28,6 @@ export type ModalProps = {
 	// none.
 	text?: string;
 	// The face of the one person the dialog is about, large above the title, which centres the head: someone at a con.
-	// Defaults to none.
 	avatar?: AvatarProps;
 	// What the decision needs, between the title and the buttons: a field, the facts it affects. In a drawer, the
 	// form; it scrolls between the heading and the buttons when it is taller than the screen. Its parts stack with the
@@ -67,7 +57,7 @@ export type ModalProps = {
 	// whose main button is the only way on, such as "Terug naar bewerken". On a phone it stands at the bottom.
 	cancelLabel?: string;
 	// One more way out, between the cancel button and the main one, such as "Niet opslaan" beside "Verder bewerken" and
-	// "Opslaan", in the look it names ('outline-danger' for one that throws something away). Defaults to none.
+	// "Opslaan", in the look it names ('outline-danger' for one that throws something away).
 	action?: ButtonProps;
 	// Called when the main button is pressed. The dialog stays open until the parent closes it.
 	onConfirm?: () => void;
@@ -166,14 +156,25 @@ const ModalBody = ({
 // behind its button.
 const FIELD_SELECTOR = '.modal-content :is(input:not([type="hidden"], [hidden], [aria-hidden="true"], [tabindex="-1"], :disabled), textarea:not(:disabled), [role="combobox"])';
 
-// On a phone the dialog is a sheet from the bottom (Base UI's Drawer): a finger drags it down to close it, it opens
-// with the focus on the sheet so the keyboard waits for a tap, and it rises above the keyboard while a field is typed
-// in. Its colour reaches on below its bottom edge (a shadow of the sheet's own background, which neither scrolls nor
-// shows beside the sheet): a phone's keyboard can leave gaps around it, such as the floating, rounded keyboard of iOS
-// 26, and through them the sheet is seen instead of the page. From the tablet up it is a dialog in the middle, which a
-// mouse drag must never close. A modal starts closed, so on the built site the switch to the sheet after loading
-// changes nothing on screen. The dialog and the drawer open with the focus in their first field, or, without one, on
-// their first button: the cross, or the cancel button where it takes the place of the cross.
+/**
+ * Modal is a dialog over the page for a decision that needs a second look: a title, a line that says what happens
+ * next, what the page puts in it, and two buttons, sometimes a third way out between them, or none when what it holds
+ * acts by itself; on a phone a sheet from the bottom, its buttons stacked with the main one on top and the way back at
+ * the bottom. Its cancel button takes the place of the cross where it is the obvious way back: in a yes/no question,
+ * which holds nothing but its text and its two answers, and in the sheet on a phone. Every other dialog has its cross.
+ * A dialog about one person shows their face above the title, with the head centred. As a drawer (`isDrawer`) it is a
+ * panel from the right instead, for a form you fill without leaving the list behind it.
+ * A consumer can change the room between the parts it puts in with --modal-content-gap; not set, spacing(l).
+ *
+ * On a phone the dialog is a sheet from the bottom (Base UI's Drawer): a finger drags it down to close it, it opens
+ * with the focus on the sheet so the keyboard waits for a tap, and it rises above the keyboard while a field is typed
+ * in. Its colour reaches on below its bottom edge (a shadow of the sheet's own background, which neither scrolls nor
+ * shows beside the sheet): a phone's keyboard can leave gaps around it, such as the floating, rounded keyboard of iOS
+ * 26, and through them the sheet is seen instead of the page. From the tablet up it is a dialog in the middle, which a
+ * mouse drag must never close. A modal starts closed, so on the built site the switch to the sheet after loading
+ * changes nothing on screen. The dialog and the drawer open with the focus in their first field, or, without one, on
+ * their first button: the cross, or the cancel button where it takes the place of the cross.
+ */
 const Modal = (props: ModalProps) => {
 	const {
 		open,

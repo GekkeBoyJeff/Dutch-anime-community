@@ -1,6 +1,3 @@
-// Storybook stories for ShiftCard: the viewer's shift that is on now, with who stands with them (Default), and the same
-// shift once it is over (Done).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { CON_TODAY, OWN_SHIFT } from '@/modules/events/eventsStoryData';
@@ -11,14 +8,8 @@ const meta: Meta<typeof ShiftCard> = {
 	title: 'Dashboard/Start/ShiftCard',
 	component: ShiftCard,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		column: 5,
-		docs: {
-			description: {
-				component: 'One shift of the viewer on a con day: a label, its times, where it is and who stands with them. Light yellow for the shift that is on or still to come, a light surface once it is over.',
-			},
-		},
 	},
 	args: {
 		edition: CON_TODAY,

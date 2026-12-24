@@ -7,11 +7,6 @@ const meta: Meta<typeof Article> = {
 	component: Article,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'One post of Inhoud › Posts as its own page at /nieuws/<slug>: the photo filling the head with the title and the description (on white without a photo); under it the kind with Delen and Kopieer de link, and the facts with an icon (Geplaatst op, the event, the partner); the text, a thank-you post\'s figures, photos and who helped, and who wrote it. Meer nieuws beside the text, under it on a tablet and a phone.',
-			},
-		},
 	},
 };
 

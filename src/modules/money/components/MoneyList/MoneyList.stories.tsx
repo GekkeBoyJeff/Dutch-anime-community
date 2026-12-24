@@ -1,5 +1,3 @@
-// Storybook stories for MoneyList: costs and claims per month (Default), and money coming in (Income).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import MoneyList from './MoneyList';
@@ -7,14 +5,6 @@ import MoneyList from './MoneyList';
 const meta: Meta<typeof MoneyList> = {
 	title: 'Dashboard/MoneyList',
 	component: MoneyList,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The costs, claims or incomes of Geld and of one event, per month: the date, what it was, the event and who paid, the category and the amount. A claim that is not paid yet counts in no total.',
-			},
-		},
-	},
 };
 
 export default meta;

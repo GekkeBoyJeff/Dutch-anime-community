@@ -1,8 +1,3 @@
-// BlockList is the blocks of a page on the left of the editor, in their order on the page: each with its name and a line
-// about what is in it, to choose, drag to another place, or change through its ⋯ menu, between the menu bar above and
-// the footer under them. Between two rows "+ Blok hier" appears under the pointer (or the keyboard) to add a block right
-// there.
-
 import { useEffect, useRef } from 'react';
 
 import { useDragOrder } from '@/hooks/useDragOrder';
@@ -37,10 +32,9 @@ export type BlockListPart = {
 export type BlockListProps = {
 	// The blocks of the page, in their order.
 	items: PageBlock[];
-	// The block whose fields are open. Defaults to none.
+	// The block whose fields are open.
 	selectedId?: string;
 	// The block under the pointer, here or in the page in the middle: its row lights up as if the pointer were on it.
-	// Defaults to none.
 	hoveredId?: string;
 	// Whether blocks can be dragged, added, duplicated, hidden and removed, by the grip, the ⋯ menu, a right-click and
 	// "Blok toevoegen": with edit access to "Inhoud".
@@ -196,9 +190,16 @@ const BlockListPartRow = ({
 	);
 };
 
-// Drag a row anywhere to move it (the others slide aside, the page shows where it lands; on a touch screen by its handle,
-// so the list still scrolls), open its ⋯ menu or right-click it for the rest. A hidden block stays in the list, dimmed,
-// with a crossed-out eye. The chosen row is dark, so it stands out from the row under the pointer.
+/**
+ * BlockList is the blocks of a page on the left of the editor, in their order on the page: each with its name and a
+ * line about what is in it, to choose, drag to another place, or change through its ⋯ menu, between the menu bar above
+ * and the footer under them. Between two rows "+ Blok hier" appears under the pointer (or the keyboard) to add a block
+ * right there.
+ *
+ * Drag a row anywhere to move it (the others slide aside, the page shows where it lands; on a touch screen by its
+ * handle, so the list still scrolls), open its ⋯ menu or right-click it for the rest. A hidden block stays in the list,
+ * dimmed, with a crossed-out eye. The chosen row is dark, so it stands out from the row under the pointer.
+ */
 const BlockList = ({
 	items,
 	selectedId,

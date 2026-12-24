@@ -1,9 +1,3 @@
-// PictionaryBar is the bar on top of Anime Pictionary (a ToolBar). Off a round it shows the way back, DAC's logo with
-// the app's name, a pill about the "Publieksscherm" that opens it, the link to the library (for whoever may change
-// "Apps") and the settings; in a round the button that stops it, the clock with "+ 30 sec", what the "Publieksscherm"
-// shows, and the settings under ⋯. In the library and on the page of one anime's hints the way back to the game, the
-// app's name and the pill. With it comes the strip behind a phone's status bar, as these screens have no DashboardShell.
-
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -48,16 +42,16 @@ export type PictionaryBarProps = {
 	// Whether a round is on screen, from choosing its hint to its result: the bar then leaves out the logo and the
 	// app's name, and puts the settings and opening the "Publieksscherm" again under ⋯. Defaults to false.
 	isRound?: boolean;
-	// The round's clock, while the player draws on this screen. Defaults to none.
+	// The round's clock, while the player draws on this screen.
 	clock?: ToolBarClock;
-	// Adds ADD_SECONDS to the round: "+ 30 sec" beside the clock, so only with a clock. Defaults to none.
+	// Adds ADD_SECONDS to the round: "+ 30 sec" beside the clock, so only with a clock.
 	onTimeAdd?: () => void;
 	// What the "Publieksscherm" does now, for the pill (PublicScreenStatus).
 	screenStatus: PublicScreenStatus;
 	// Opens the "Publieksscherm", or brings it to the front: the pill off a round, an item under ⋯ in one. Defaults to
 	// none.
 	onScreenOpen?: () => void;
-	// The address of the library of hints; without it the bar shows no link to it. Defaults to none.
+	// The address of the library of hints; without it the bar shows no link to it.
 	libraryUrl?: string;
 	// Opens the settings: a button off a round, an item under ⋯ in one. Defaults to none: off a round no button, as in
 	// the library and on the page of one anime's hints, which have no round.
@@ -125,6 +119,14 @@ const getAppActions = (libraryUrl?: string, onSettingsOpen?: () => void): Button
 	return actions;
 };
 
+/**
+ * PictionaryBar is the bar on top of Anime Pictionary (a ToolBar). Off a round it shows the way back, DAC's logo with
+ * the app's name, a pill about the "Publieksscherm" that opens it, the link to the library (for whoever may change
+ * "Apps") and the settings; in a round the button that stops it, the clock with "+ 30 sec", what the "Publieksscherm"
+ * shows, and the settings under ⋯. In the library and on the page of one anime's hints the way back to the game, the
+ * app's name and the pill. With it comes the strip behind a phone's status bar, as these screens have no
+ * DashboardShell.
+ */
 const PictionaryBar = ({
 	action,
 	isRound = false,

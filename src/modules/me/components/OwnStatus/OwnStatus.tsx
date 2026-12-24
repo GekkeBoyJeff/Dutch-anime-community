@@ -1,7 +1,3 @@
-// OwnStatus is the card "Je status" on "Start" and "Jij": where the signed-in member stands with the house rules, as one
-// row that leads to the house rules, or with a warn or a ban to "Jij", where "Waarom" says why. It loads the card
-// itself, from the query "Jij" shows it from, and shows nothing while it loads.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -36,6 +32,11 @@ const formatStatusLine = (own: OwnCard): string => {
 	return `Telt tot ${formatDate(lastEnd, 'dayWithYear')}`;
 };
 
+/**
+ * OwnStatus is the card "Je status" on "Start" and "Jij": where the signed-in member stands with the house rules, as
+ * one row that leads to the house rules, or with a warn or a ban to "Jij", where "Waarom" says why. It loads the card
+ * itself, from the query "Jij" shows it from, and shows nothing while it loads.
+ */
 const OwnStatus = () => {
 	const { own } = useDashboard();
 	const ownCard = useQuery(ownCardQuery(own));

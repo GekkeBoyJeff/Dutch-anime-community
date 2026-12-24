@@ -1,8 +1,3 @@
-// Storybook stories for RolePage: the rank Stand-staff, with two of its members who also have an internal role and its
-// newest change in the log (Default), the internal role Redacteur (InternalRole), a role that does not exist (Missing),
-// and the page when loading fails (Failed). Mock Service Worker answers the access table, who holds which internal role,
-// the members of the rank, the log and who made its change; the save itself is refused.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -89,7 +84,6 @@ const meta: Meta<typeof RolePage> = {
 	title: 'Dashboard/Access/RolePage',
 	component: RolePage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -105,9 +99,6 @@ const meta: Meta<typeof RolePage> = {
 			http.get('*/rest/v1/audit_log', () => HttpResponse.json(LAST_CHANGE)),
 		],
 		docs: {
-			description: {
-				component: 'One role of "Beheer › Rollen": per module "Bewerken", "Lezen" or "Geen", who has the role, and its newest change in the log. A change shows "Annuleren" and "Opslaan"; "Opslaan" first says who it affects, and who keeps it through another role. On a phone each module opens a sheet with the choices.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

@@ -1,7 +1,3 @@
-// StepPicture is a small picture of what you will see at one step of joining DAC ("Word lid"), drawn as the real thing:
-// the Discord invite, the rules with the roles to pick, a chat in #general, or the login on the site. Each step has its
-// own tint, so the four read as a row.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
@@ -92,6 +88,11 @@ const STEP_COLORSETS: Partial<Record<JoinStep, Colorset>> = {
 	login: 'secondary',
 };
 
+/**
+ * StepPicture is a small picture of what you will see at one step of joining DAC ("Word lid"), drawn as the real thing:
+ * the Discord invite, the rules with the roles to pick, a chat in #general, or the login on the site. Each step has its
+ * own tint, so the four read as a row.
+ */
 const StepPicture = (props: StepPictureProps) => {
 	const { step } = props;
 

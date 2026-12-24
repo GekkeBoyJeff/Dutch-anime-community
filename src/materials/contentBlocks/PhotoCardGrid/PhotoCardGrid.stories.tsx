@@ -1,6 +1,3 @@
-// Storybook stories for the PhotoCardGrid block: the words at the bottom of the photos (Default, as a new block starts
-// in the page editor) and at the top, with an arrow (TextOnTop).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import PhotoCardGrid from './PhotoCardGrid';
@@ -11,11 +8,6 @@ const meta: Meta<typeof PhotoCardGrid> = {
 	component: PhotoCardGrid,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'A head above tall photo cards with a small line and a title on each photo, four in a row on a desktop; a tablet and a phone scroll through them sideways. Facts and buttons under the photos when it has them.',
-			},
-		},
 	},
 };
 

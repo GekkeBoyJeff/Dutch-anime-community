@@ -1,7 +1,3 @@
-// IconFactList is a short list of facts, each a line with an icon before it and a grey line under it: when and where an
-// event is, or when a post was placed, the event it is about and the partner it is with. A fact may link, then with
-// words before the link ("Samen met …").
-
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -10,15 +6,15 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 export type IconFact = {
 	// The icon before the line: 'calendar', 'map-pin', 'ticket', 'users'.
 	icon: IconName;
-	// Words before a link: 'Samen met'. Defaults to none.
+	// Words before a link: 'Samen met'.
 	lead?: string;
 	// The line: 'Zaterdag 17 januari', 'Geplaatst op 12 november 2026', or the link's text.
 	value: string;
 	// Where the line links, underlined; an address on another site opens in a new tab. Defaults to none: plain words.
 	url?: string;
-	// The grey line under it: '13:00 tot 18:00', 'Bijgewerkt op 13 november om 10:15'. Defaults to none.
+	// The grey line under it: '13:00 tot 18:00', 'Bijgewerkt op 13 november om 10:15'.
 	note?: string;
-	// A word in a grey box after the line, for what is filled in later: 'publicatiedatum'. Defaults to none.
+	// A word in a grey box after the line, for what is filled in later: 'publicatiedatum'.
 	placeholder?: string;
 };
 
@@ -27,6 +23,11 @@ export type IconFactListProps = {
 	items: IconFact[];
 };
 
+/**
+ * IconFactList is a short list of facts, each a line with an icon before it and a grey line under it: when and where an
+ * event is, or when a post was placed, the event it is about and the partner it is with. A fact may link, then with
+ * words before the link ("Samen met …").
+ */
 const IconFactList = ({ items }: IconFactListProps) => (
 	<ul className="icon-fact-list">
 		{items.map((fact) => (

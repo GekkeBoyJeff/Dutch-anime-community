@@ -1,10 +1,3 @@
-// Storybook stories for FinishCardPage: "Kaart afmaken" of a member who just signed in for the first time (Default), each
-// step as its address names it (Name, Photo, Anime, Notifications), the step only someone in the team has (About), the
-// question about notifications on an iPhone in the browser (NotificationsOnIphone), the end (Done), and the page when
-// loading fails (Failed). Mock Service Worker answers the member's row and card, the titles of anime, and no stored push
-// subscription, so "Done" says notifications are off. What it says after a yes that the device refused cannot be shown:
-// the tests have no key for pushes, and without one no device is asked.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -68,9 +61,6 @@ const meta: Meta<typeof FinishCardPage> = {
 		nextjs: openAt(),
 		msw: answerMember(NEW_MEMBER),
 		docs: {
-			description: {
-				component: '"Kaart afmaken", after the first sign-in: the name, the photo, the favourite anime, for the team a few words about yourself, and whether you want notifications, one question at a time beside the card that changes with it. Every "Verder" saves its step; "Later" leaves the rest for Start.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

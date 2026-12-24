@@ -1,7 +1,3 @@
-// HintFields is the hints of one anime of Anime Pictionary as rows to fill in and order: each row its number, its kind
-// with the kind's icon, and what to draw with how many words it has (at most six), dragged by its grip into another
-// order. A filled row is emptied with ×, and goes last; a text written before the six-word rule says it is too long.
-
 import { useId } from 'react';
 
 import { moveItem, useDragOrder } from '@/hooks/useDragOrder';
@@ -46,6 +42,11 @@ const KIND_ITEMS: SelectOption[] = Object.entries(HINT_KINDS).map(([kind, { labe
 	icon,
 }));
 
+/**
+ * HintFields is the hints of one anime of Anime Pictionary as rows to fill in and order: each row its number, its kind
+ * with the kind's icon, and what to draw with how many words it has (at most six), dragged by its grip into another
+ * order. A filled row is emptied with ×, and goes last; a text written before the six-word rule says it is too long.
+ */
 const HintFields = ({
 	items,
 	onItemsChange,

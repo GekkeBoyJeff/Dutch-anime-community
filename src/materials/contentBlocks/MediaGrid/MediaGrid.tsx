@@ -1,7 +1,3 @@
-// MediaGrid is the "Beelden met tekst" block: a head above photos in a row of four, each with a title and a sentence
-// under it, and notes under the photos when there are any. Such as what DAC brings to a con ("Voor cons en partners")
-// or what a donation pays for (Steun DAC). A phone swipes through the photos, a tablet shows two to a row.
-
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -20,13 +16,13 @@ import type { SectionHeadProps } from '@/materials/components/SectionHead/Sectio
 
 // One photo with its title and text.
 export type MediaGridItem = {
-	// The photo. It is cropped to the same shape as the others. Defaults to none.
+	// The photo. It is cropped to the same shape as the others.
 	media?: MediaProps;
 	// What shows when there is no photo (see PhotoPlaceholder): a TV for something online. Defaults to the grey frame.
 	placeholder?: PhotoPlaceholderName;
 	// What it is: 'Een DAC-stand'.
 	title: string;
-	// One or two sentences on it. Defaults to none.
+	// One or two sentences on it.
 	text?: string;
 };
 
@@ -38,7 +34,7 @@ export type MediaGridNote = {
 	icon?: IconName;
 	// The note in a few words: 'Voor het team'.
 	title: string;
-	// One or two sentences. Defaults to none.
+	// One or two sentences.
 	text?: string;
 };
 
@@ -46,14 +42,14 @@ export type MediaGridProps = {
 	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The head above the photos (see SectionHeadProps): a word above the title, one sentence with a full stop and an
-	// intro. Defaults to none.
+	// intro.
 	heading?: SectionHeadProps;
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The photos, four in a row on a desktop. Defaults to none.
+	// The photos, four in a row on a desktop.
 	items?: MediaGridItem[];
-	// The notes under the photos, two in a row from the tablet up. Defaults to none.
+	// The notes under the photos, two in a row from the tablet up.
 	notes?: MediaGridNote[];
 };
 
@@ -64,6 +60,11 @@ const IMAGE_SIZE: MediaSize = {
 	desktop: 296,
 };
 
+/**
+ * MediaGrid is the "Beelden met tekst" block: a head above photos in a row of four, each with a title and a sentence
+ * under it, and notes under the photos when there are any. Such as what DAC brings to a con ("Voor cons en partners")
+ * or what a donation pays for (Steun DAC). A phone swipes through the photos, a tablet shows two to a row.
+ */
 const MediaGrid = ({
 	colorset = 'white',
 	heading,

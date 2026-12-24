@@ -1,7 +1,3 @@
-// Storybook stories for BlockEventField: the field of the block "Evenement in detail" with the coming meetup chosen,
-// the published events to choose from and the draft left out (Default), and the field when the events do not load
-// (Failed). Mock Service Worker answers the events "Inhoud" chooses from.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
@@ -19,15 +15,11 @@ const meta: Meta<typeof BlockEventField> = {
 	component: BlockEventField,
 	excludeStories: ['EVENT_CHOICES'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [
 			http.get('*/rest/v1/events', () => HttpResponse.json(EVENT_CHOICES)),
 		],
 		docs: {
-			description: {
-				component: 'The field of the block "Evenement in detail": which published event it shows, chosen by name and date, the coming ones first. A draft is not in the list, because the site only shows published events.',
-			},
 			story: {
 				inline: false,
 				height: '24rem',

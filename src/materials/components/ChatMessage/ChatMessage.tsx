@@ -1,6 +1,3 @@
-// ChatMessage is one message as on Discord: the round face of who wrote it, their name and the time, and what they
-// wrote, in a bubble on the background of the colour set. A bot carries the small tag "Bot" beside its name.
-
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
@@ -11,9 +8,8 @@ export type ChatMessageProps = {
 	// Who wrote it: 'Noor', or 'Amelia'.
 	name: string;
 	// Their face: a photo, or Amelia's drawing for the DAC bot. Without a photo it shows the letters of the name.
-	// Defaults to none.
 	avatar?: AvatarProps;
-	// When it was sent: '19:42'. Defaults to none.
+	// When it was sent: '19:42'.
 	time?: string;
 	// What they wrote. May contain <strong> for a word in bold.
 	text: string;
@@ -24,6 +20,10 @@ export type ChatMessageProps = {
 	className?: string;
 };
 
+/**
+ * ChatMessage is one message as on Discord: the round face of who wrote it, their name and the time, and what they
+ * wrote, in a bubble on the background of the colour set. A bot carries the small tag "Bot" beside its name.
+ */
 const ChatMessage = ({
 	name,
 	avatar,

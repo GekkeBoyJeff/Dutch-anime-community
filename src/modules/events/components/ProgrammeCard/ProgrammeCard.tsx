@@ -1,7 +1,3 @@
-// ProgrammeCard is the programme of an event: per part its time, what happens, a line under it and who hosts it; for a
-// con under a heading per day, with the parts that are for the staff only. Members read it on the event's page; the
-// event team adds parts with a host from the community, changes (ProgrammeItemDialog), moves and removes them.
-
 import { useState } from 'react';
 
 import { animateListRows } from '@/lib/animateListRows';
@@ -124,6 +120,11 @@ const ProgrammeList = ({
 	</ul>
 );
 
+/**
+ * ProgrammeCard is the programme of an event: per part its time, what happens, a line under it and who hosts it; for a
+ * con under a heading per day, with the parts that are for the staff only. Members read it on the event's page; the
+ * event team adds parts with a host from the community, changes (ProgrammeItemDialog), moves and removes them.
+ */
 const ProgrammeCard = ({
 	eventId,
 	items,

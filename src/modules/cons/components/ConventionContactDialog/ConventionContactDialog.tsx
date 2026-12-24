@@ -1,7 +1,3 @@
-// ConventionContactDialog is the dialog "Contact toevoegen" and "Contact aanpassen" under a convention's "Contacten":
-// the name of someone at the con, their role there out of a fixed list, who they work for, how to reach them and a
-// note, one field under the other. This dialog only asks; the part around it saves.
-
 import { useState } from 'react';
 
 import Modal from '@/materials/components/Modal/Modal';
@@ -46,7 +42,13 @@ const NEW_CONTACT: ConventionContactDraft = {
 	note: '',
 };
 
-// A name and a role are needed; the rest may stay empty.
+/**
+ * ConventionContactDialog is the dialog "Contact toevoegen" and "Contact aanpassen" under a convention's "Contacten":
+ * the name of someone at the con, their role there out of a fixed list, who they work for, how to reach them and a
+ * note, one field under the other. This dialog only asks; the part around it saves.
+ *
+ * A name and a role are needed; the rest may stay empty.
+ */
 const ConventionContactDialog = ({
 	conventionName,
 	contact,

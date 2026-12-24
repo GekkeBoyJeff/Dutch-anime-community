@@ -1,7 +1,3 @@
-// ProgrammeItemDialog is "Onderdeel toevoegen" and "Onderdeel aanpassen": one part of an event's programme, for a con
-// with the day it is on. The "Programma" tab opens it for every part, and Start on a con day for a part of today that
-// gets another time. It saves the part itself.
-
 import { useState } from 'react';
 
 import Modal from '@/materials/components/Modal/Modal';
@@ -41,7 +37,13 @@ export type ProgrammeItemDialogProps = {
 	onClose: () => void;
 };
 
-// Drawn only while it is open, so it starts from the part as it is now.
+/**
+ * ProgrammeItemDialog is "Onderdeel toevoegen" and "Onderdeel aanpassen": one part of an event's programme, for a con
+ * with the day it is on. The "Programma" tab opens it for every part, and Start on a con day for a part of today that
+ * gets another time. It saves the part itself.
+ *
+ * Drawn only while it is open, so it starts from the part as it is now.
+ */
 const ProgrammeItemDialog = ({
 	eventId,
 	item,

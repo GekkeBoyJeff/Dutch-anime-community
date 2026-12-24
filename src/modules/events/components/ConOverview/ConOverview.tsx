@@ -1,7 +1,3 @@
-// ConOverview is the "Overzicht" tab of a con, for the event team: at a glance how full the roster is and how much is
-// packed, the facts of the day, what still needs arranging (a gap, a request, things not packed) and the first of the
-// staff; for a draft also what it still needs before it can be published. On a phone what to arrange comes first.
-
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { capitalize } from '@/lib/capitalize';
@@ -91,6 +87,11 @@ const formatStaffDays = (edition: LoadedConEdition, staffId: number): string => 
 	return dayTexts.join(' · ');
 };
 
+/**
+ * ConOverview is the "Overzicht" tab of a con, for the event team: at a glance how full the roster is and how much is
+ * packed, the facts of the day, what still needs arranging (a gap, a request, things not packed) and the first of the
+ * staff; for a draft also what it still needs before it can be published. On a phone what to arrange comes first.
+ */
 const ConOverview = ({
 	edition,
 	contactName,

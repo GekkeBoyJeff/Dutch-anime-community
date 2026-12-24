@@ -5,9 +5,6 @@ import Container from './Container';
 const meta: Meta<typeof Container> = {
 	title: 'Basics/Container',
 	component: Container,
-	parameters: {
-		docs: { description: { component: 'The content of a section, centred. Wider than 1440 it stops growing.' } },
-	},
 };
 
 export default meta;

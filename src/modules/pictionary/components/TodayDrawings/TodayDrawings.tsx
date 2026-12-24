@@ -1,7 +1,3 @@
-// TodayDrawings is the rounds of Anime Pictionary played today on this device: each drawing (for a round drawn on paper,
-// the anime's cover) with its anime and how its round ended, small on a card under "Vandaag getekend" and how many
-// rounds there were, or large in a row of cards of their own.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
@@ -121,6 +117,11 @@ const TodayDrawingItem = ({
 	</li>
 );
 
+/**
+ * TodayDrawings is the rounds of Anime Pictionary played today on this device: each drawing (for a round drawn on
+ * paper, the anime's cover) with its anime and how its round ended, small on a card under "Vandaag getekend" and how
+ * many rounds there were, or large in a row of cards of their own.
+ */
 const TodayDrawings = ({
 	items,
 	layout = 'card',

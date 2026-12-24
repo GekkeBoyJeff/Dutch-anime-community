@@ -1,6 +1,3 @@
-// MarkedText is a text with every place a typed word stands in marked, case ignored: how a list that finds as you type
-// shows why a row was found.
-
 import type { ReactNode } from 'react';
 
 export type MarkedTextProps = {
@@ -10,6 +7,10 @@ export type MarkedTextProps = {
 	query: string;
 };
 
+/**
+ * MarkedText is a text with every place a typed word stands in marked, case ignored: how a list that finds as you type
+ * shows why a row was found.
+ */
 const MarkedText = ({
 	text,
 	query,

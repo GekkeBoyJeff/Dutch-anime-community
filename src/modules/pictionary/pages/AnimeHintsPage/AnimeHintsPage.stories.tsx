@@ -1,10 +1,3 @@
-// Storybook stories for AnimeHintsPage: the hints of Spy x Family, opened from the library's "Half af", with its first
-// hint written and two rows that wait, so it needs two more before the stack deals it (Default); Attack on Titan, whose
-// third hint was written before the six-word rule and must be shortened before it saves (LongHint); an address that
-// names no anime of the library (Missing); the page when the anime do not load (Failed); and the page for a member who
-// may not change "Apps" (NoEditAccess). Mock Service Worker answers the catalog file (Storybook does not serve
-// public/apps/), the hints and their save.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -53,9 +46,6 @@ const meta: Meta<typeof AnimeHintsPage> = {
 			http.post('*/rest/v1/pictionary_anime', () => new HttpResponse(null, { status: 201 })),
 		],
 		docs: {
-			description: {
-				component: 'Where someone at the stand writes the hints of one anime of Anime Pictionary, a full screen of its own that the library opens (?id=<MAL id>, with the library\'s choices after it for the way back). Beside the anime\'s cover, its place on AniList, its facts and how many hints it still needs before the stack deals it, it holds the hints as rows to fill in and order, and under them how the drawer sees them in a round. "Opslaan" saves them and goes back to the library as it was. Only whoever may change "Apps" writes hints.',
-			},
 			story: {
 				inline: false,
 				height: '56rem',

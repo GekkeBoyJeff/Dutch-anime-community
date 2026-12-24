@@ -1,7 +1,3 @@
-// SurveyWalkthrough is "Doorlopen": a survey draft filled in the way a member gets it, over its editor, without keeping
-// the answers. A bar says so and starts again or stops, the steps show the page the member is on and the pages their
-// answers so far skip, and the fill-in itself (SurveyForm) stands in a phone; on a phone it fills the screen.
-
 import { useRef, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -45,8 +41,14 @@ const getCurrentStep = (pages: StoredSurveyPage[], shownPageKeys: string[], prog
 	return pages.findIndex((page) => page.key === shownPageKeys[progress.place]);
 };
 
-// It is only drawn while it is open, so it covers the editor for as long as it is there: the editor behind it stands
-// still and Escape closes it (useOverlay). "Versturen" keeps nothing: it only moves on to the end, which says so.
+/**
+ * SurveyWalkthrough is "Doorlopen": a survey draft filled in the way a member gets it, over its editor, without keeping
+ * the answers. A bar says so and starts again or stops, the steps show the page the member is on and the pages their
+ * answers so far skip, and the fill-in itself (SurveyForm) stands in a phone; on a phone it fills the screen.
+ *
+ * It is only drawn while it is open, so it covers the editor for as long as it is there: the editor behind it stands
+ * still and Escape closes it (useOverlay). "Versturen" keeps nothing: it only moves on to the end, which says so.
+ */
 const SurveyWalkthrough = ({
 	survey,
 	pages,

@@ -5,13 +5,6 @@ import Note from './Note';
 const meta: Meta<typeof Note> = {
 	title: 'Components/Note',
 	component: Note,
-	parameters: {
-		docs: {
-			description: {
-				component: 'A small note in a line-drawn box under or beside the main content of a block: a title, a sentence and one button or link.',
-			},
-		},
-	},
 };
 
 export default meta;

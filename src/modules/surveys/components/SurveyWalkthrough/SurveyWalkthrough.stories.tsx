@@ -1,8 +1,3 @@
-// Storybook stories for SurveyWalkthrough: "Doorlopen" of the editor's draft after a con, at its start (Default); on the
-// second page after Ja, with a 2 that opens "Wat kan beter?" (SecondPage); and after Nee, which skips the second page,
-// sent, at its end, which says nothing was kept (Sent). No request is answered, so a send that tried to keep the answers
-// would fail. Pick the phone in the toolbar for the fill-in over the whole screen.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
 
@@ -17,9 +12,6 @@ const meta: Meta<typeof SurveyWalkthrough> = {
 		layout: 'fullscreen',
 		dashboard: true,
 		docs: {
-			description: {
-				component: '"Doorlopen": a survey draft filled in the way a member gets it, over its editor, without keeping the answers. A bar says so and starts again or stops, the steps show the page the member is on and the pages their answers so far skip, and the fill-in itself stands in a phone; on a phone it fills the screen.',
-			},
 			story: {
 				inline: false,
 				height: '56rem',

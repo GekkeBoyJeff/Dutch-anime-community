@@ -1,9 +1,5 @@
 'use client';
 
-// DossierPage is a member's dossier, at /dashboard/leden/lid/?id=…: where they stand (yellow and red warns, a ban),
-// their details and their history, with tabs for the notes and the links. It is one static page for every member,
-// because the site is a static export.
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -121,8 +117,14 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 	};
 };
 
-// "Warn geven" and "Ban" open their dialogs. A third red warn is a reason to ban, so after a warn that makes a third
-// red the ban dialog opens by itself, filled in with "Derde rode warn".
+/**
+ * DossierPage is a member's dossier, at /dashboard/leden/lid/?id=…: where they stand (yellow and red warns, a ban),
+ * their details and their history, with tabs for the notes and the links. It is one static page for every member,
+ * because the site is a static export.
+ *
+ * "Warn geven" and "Ban" open their dialogs. A third red warn is a reason to ban, so after a warn that makes a third
+ * red the ban dialog opens by itself, filled in with "Derde rode warn".
+ */
 const DossierPage = () => {
 	const searchParams = useSearchParams();
 	const memberId = Number(searchParams.get('id'));

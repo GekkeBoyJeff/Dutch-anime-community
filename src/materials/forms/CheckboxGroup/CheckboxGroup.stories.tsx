@@ -5,14 +5,6 @@ import CheckboxGroup from './CheckboxGroup';
 const meta: Meta<typeof CheckboxGroup> = {
 	title: 'Forms/CheckboxGroup',
 	component: CheckboxGroup,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A set of checkboxes that share one list of ticked values, as boxes or as rows, with a face where the options are people. Name the group with ariaLabel.',
-			},
-		},
-	},
 	args: {
 		ariaLabel: 'Pushmeldingen',
 		value: ['events'],

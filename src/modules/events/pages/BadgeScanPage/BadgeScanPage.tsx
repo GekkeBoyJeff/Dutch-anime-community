@@ -1,14 +1,5 @@
 'use client';
 
-// BadgeScanPage is "Kaart scannen", at /dashboard/evenementen/scannen/: the camera over the whole screen, for whoever
-// may use Apps, for a con's own staff and for the event team at a meetup, on the day of a con or a meetup. Opened from
-// Apps it counts for the con of today, else the meetup of today; from an event's page (?id=) for that event. Every card
-// it reads counts a visit, once per event: a bar over the top of the frame says for a few seconds what the scan did
-// while the camera reads on, and tapping a counted bar shows the visitor's whole card. A visit counted by mistake is
-// taken back with "Ongedaan", on the bar, on the whole card or on the newest row of "Vandaag". "Vandaag" lists the day's
-// visitors: beside the camera on a laptop, under it on a tablet, as a second tab on a phone. A visitor whose card will
-// not scan is found by their username. Without internet a scan waits in the tab and counts as soon as it is back.
-
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -514,8 +505,19 @@ const TodayList = ({
 	);
 };
 
-// The database decides who may scan and what a scan counts (can_scan, count_visit); the page reads the QR code with
-// useQrCamera and says what came back.
+/**
+ * BadgeScanPage is "Kaart scannen", at /dashboard/evenementen/scannen/: the camera over the whole screen, for whoever
+ * may use Apps, for a con's own staff and for the event team at a meetup, on the day of a con or a meetup. Opened from
+ * Apps it counts for the con of today, else the meetup of today; from an event's page (?id=) for that event. Every card
+ * it reads counts a visit, once per event: a bar over the top of the frame says for a few seconds what the scan did
+ * while the camera reads on, and tapping a counted bar shows the visitor's whole card. A visit counted by mistake is
+ * taken back with "Ongedaan", on the bar, on the whole card or on the newest row of "Vandaag". "Vandaag" lists the
+ * day's visitors: beside the camera on a laptop, under it on a tablet, as a second tab on a phone. A visitor whose card
+ * will not scan is found by their username. Without internet a scan waits in the tab and counts as soon as it is back.
+ *
+ * The database decides who may scan and what a scan counts (`can_scan`, `count_visit`); the page reads the QR code with
+ * useQrCamera and says what came back.
+ */
 const BadgeScanPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();

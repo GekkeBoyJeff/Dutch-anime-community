@@ -5,13 +5,6 @@ import StepPicture from './StepPicture';
 const meta: Meta<typeof StepPicture> = {
 	title: 'Components/StepPicture',
 	component: StepPicture,
-	parameters: {
-		docs: {
-			description: {
-				component: 'A small picture of what you will see at one step of joining DAC, drawn as the real thing. It stands above the title and text of the step, in a row of four on a desktop.',
-			},
-		},
-	},
 };
 
 export default meta;

@@ -1,8 +1,5 @@
 'use client';
 
-// Logo is one organisation's logo, drawn as heavy as the logos beside it whatever its shape: a wide logo comes out lower
-// and a round one smaller, so a row of logos looks even instead of the widest one shouting.
-
 // 'use client' makes this component also run in the browser: it measures the shape of the picture once it has loaded.
 import { classNames } from '@/lib/classNames';
 import Media from '@/materials/basics/Media/Media';
@@ -42,6 +39,10 @@ const measureLogo = (logo: HTMLDivElement | null) => {
 	return () => image.removeEventListener('load', setRatio);
 };
 
+/**
+ * Logo is one organisation's logo, drawn as heavy as the logos beside it whatever its shape: a wide logo comes out
+ * lower and a round one smaller, so a row of logos looks even instead of the widest one shouting.
+ */
 const Logo = ({
 	media,
 	className,

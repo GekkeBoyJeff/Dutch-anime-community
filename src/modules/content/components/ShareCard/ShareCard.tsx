@@ -1,10 +1,3 @@
-// ShareCard is the image a shared link shows for a page, an event or a post without a photo of its own: like a poster,
-// its title in coloured blocks on DAC's ink, what it is in a green block above it, the site's name in dim blocks along
-// the top and the bottom, and Amelia waving and the logo as stickers, 1200 × 630. The build draws it into a PNG with
-// next/og, which reads inline styles only, so no stylesheet and no Media; with <img> barred by ESLint, a picture is
-// drawn as a background. So its colours are the values of theme.scss written out, its type is Geist Bold, and the
-// pictures come in as addresses next/og can read.
-
 import { SHARE_CARD_SIZE } from '@/lib/urls/buildContentUrls';
 import { SHARE_CARD_BLOCK } from '@/modules/content/lib/fitShareCardTitle';
 
@@ -126,6 +119,14 @@ const EdgeRow = ({
 	</div>
 );
 
+/**
+ * ShareCard is the image a shared link shows for a page, an event or a post without a photo of its own: like a poster,
+ * its title in coloured blocks on DAC's ink, what it is in a green block above it, the site's name in dim blocks along
+ * the top and the bottom, and Amelia waving and the logo as stickers, 1200 × 630. The build draws it into a PNG with
+ * next/og, which reads inline styles only, so no stylesheet and no Media; with `<img>` barred by ESLint, a picture is
+ * drawn as a background. So its colours are the values of theme.scss written out, its type is Geist Bold, and the
+ * pictures come in as addresses next/og can read.
+ */
 const ShareCard = ({
 	titleLines,
 	titleSize,

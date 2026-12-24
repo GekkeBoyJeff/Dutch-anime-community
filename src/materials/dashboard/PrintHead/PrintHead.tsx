@@ -1,6 +1,3 @@
-// PrintHead is the top of a printed DAC page: the name "Dutch Anime Community" with what the page is under it, and a
-// line below them, as on the claims to pay and the year overview.
-
 import Title from '@/materials/basics/Title/Title';
 
 export type PrintHeadProps = {
@@ -8,6 +5,10 @@ export type PrintHeadProps = {
 	text: string;
 };
 
+/**
+ * PrintHead is the top of a printed DAC page: the name "Dutch Anime Community" with what the page is under it, and a
+ * line below them, as on the claims to pay and the year overview.
+ */
 const PrintHead = ({ text }: PrintHeadProps) => (
 	<header className="print-head">
 		<Title

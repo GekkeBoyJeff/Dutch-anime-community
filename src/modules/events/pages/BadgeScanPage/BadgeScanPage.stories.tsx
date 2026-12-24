@@ -1,10 +1,3 @@
-// Storybook stories for BadgeScanPage: "Kaart scannen" on the day of a con, opened from Apps, with the day's visitors
-// beside or under the camera (Default); on the day of a meetup (Meetup); on a day without a con or a meetup
-// (NoEventToday); for someone who may not scan there (CannotScan); and when loading fails (Failed). The camera itself
-// waits behind "Camera aanzetten" until a visitor of Storybook asks for it, so no story asks the browser for the camera
-// on its own. Mock Service Worker answers the con or the meetup of today, its scans, the visitor search, counting a
-// visitor found by name and taking a visit back. The scans are of today, so "Vandaag" lists them whenever the story is opened.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -130,9 +123,6 @@ const meta: Meta<typeof BadgeScanPage> = {
 			...VISITOR_SEARCH_ANSWERS,
 		],
 		docs: {
-			description: {
-				component: '"Kaart scannen", for whoever may use Apps, a con\'s own staff and the event team at a meetup, on the day of a con or a meetup: the camera over the whole screen, a bar after each scan with "Ongedaan" to take a visit back, and "Vandaag" with the day\'s visitors (beside the camera on a laptop, under it on a tablet, as a tab on a phone). A visitor counts once per event; one whose card will not scan is found by their username.',
-			},
 			story: {
 				inline: false,
 				height: '44rem',

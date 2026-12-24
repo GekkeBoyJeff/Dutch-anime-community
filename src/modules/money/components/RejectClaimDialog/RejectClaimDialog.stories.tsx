@@ -1,6 +1,3 @@
-// Storybook stories for RejectClaimDialog: "Declaratie afkeuren" for an open claim, with the usual reasons and a word to
-// the member (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -12,11 +9,7 @@ const meta: Meta<typeof RejectClaimDialog> = {
 	title: 'Dashboard/Money/RejectClaimDialog',
 	component: RejectClaimDialog,
 	parameters: {
-		layout: 'padded',
 		docs: {
-			description: {
-				component: '"Declaratie afkeuren": why, and a word to the member, who gets both as a push. The dialog only asks; the page rejects the claim, and the database refuses a claim of your own.',
-			},
 			story: {
 				inline: false,
 				height: '36rem',

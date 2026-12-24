@@ -1,10 +1,5 @@
 'use client';
 
-// DonationPicker is the "Donatiekiezer" block, at the top of Steun DAC: why to give, the choice of an amount for Ko-fi, and
-// under it what that amount gives: your member card, which takes the metal edge of the tier, and a tile for each reward,
-// in colour once the amount reaches it. The tiers, their amounts and their rewards come from the code (supporterTiers.ts),
-// because the database gives a member their tier by the same amounts.
-
 // 'use client' makes this block also run in the browser: it keeps the chosen amount in state, so the card and the rewards
 // follow it.
 
@@ -32,11 +27,11 @@ import { SUPPORTER_REWARDS } from '@/modules/money/lib/supporterTiers';
 // The tile of the example member card, as the page stores it. The card is always a plain member's ("Lid") with a made-up
 // code on its back, and it takes the edge and the name of the tier that is chosen.
 type DonationPickerCard = {
-	// A word in a pill above its title: 'Extra'. Defaults to none.
+	// A word in a pill above its title: 'Extra'.
 	label?: string;
-	// The title of the tile: 'Je kaart glimt mee'. Defaults to none.
+	// The title of the tile: 'Je kaart glimt mee'.
 	title?: string;
-	// The line under it: 'Met de rand van je niveau.'. Defaults to none.
+	// The line under it: 'Met de rand van je niveau.'.
 	text?: string;
 	// The name on the card: 'Name Surname'.
 	name: string;
@@ -46,9 +41,9 @@ type DonationPickerCard = {
 	favoriteAnime: string;
 	// How many times the card was scanned at the stand.
 	visits: number;
-	// The line under the card that says it can be turned. Defaults to none.
+	// The line under the card that says it can be turned.
 	dragHint?: string;
-	// The line under the card while its back shows. Defaults to none.
+	// The line under the card while its back shows.
 	backHint?: string;
 };
 
@@ -66,7 +61,7 @@ export type DonationPickerProps = {
 	intro?: string;
 	// The tile of the example member card (see DonationPickerCard).
 	card: DonationPickerCard;
-	// The line under the button: 'Eenmalig, via Ko-fi.'. Defaults to none.
+	// The line under the button: 'Eenmalig, via Ko-fi.'.
 	note?: string;
 	// For someone who would rather help than give, after that line: a question in bold, a sentence and a link to Help mee.
 	// Leave it out for none.
@@ -77,13 +72,13 @@ export type DonationPickerProps = {
 const EXAMPLE_CARD_TOKEN = 'dac-demo-7f3k9q2m';
 
 type DonationPickerLineProps = {
-	// The line about giving. Defaults to none.
+	// The line about giving.
 	note?: string;
-	// The question in bold: 'Liever tijd dan geld?'. Defaults to none.
+	// The question in bold: 'Liever tijd dan geld?'.
 	title?: string;
-	// The sentence after it. Defaults to none.
+	// The sentence after it.
 	text?: string;
-	// The link at the end, to Help mee. Defaults to none.
+	// The link at the end, to Help mee.
 	action?: Action;
 };
 
@@ -111,6 +106,12 @@ const DonationPickerLine = ({
 	</p>
 );
 
+/**
+ * DonationPicker is the "Donatiekiezer" block, at the top of Steun DAC: why to give, the choice of an amount for Ko-fi,
+ * and under it what that amount gives: your member card, which takes the metal edge of the tier, and a tile for each
+ * reward, in colour once the amount reaches it. The tiers, their amounts and their rewards come from the code
+ * (supporterTiers.ts), because the database gives a member their tier by the same amounts.
+ */
 const DonationPicker = ({
 	colorset = 'light',
 	label,

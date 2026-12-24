@@ -1,10 +1,3 @@
-// Storybook stories for SurveyFill: a sent survey on three pages that takes answers, with the three ways to fill it in
-// (Default), a survey that is closed (Closed), one that does not exist (Missing), and the page when loading fails
-// (Failed). Mock Service Worker answers the survey with its pages, and "Versturen", so the page ends at "Bedankt!".
-// SkippedPage goes through it: Nee on the first page skips the second, so the last is "Pagina 2 van 2". A follow-up
-// question opening shows in SurveyPageStep's stories. Storybook keeps no session, so the states of a signed-in member
-// show in SurveyForm's stories, and "already filled in" not at all.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { expect } from 'storybook/test';
@@ -47,9 +40,6 @@ const meta: Meta<typeof SurveyFill> = {
 			http.post('*/rest/v1/rpc/submit_survey_response', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
-			description: {
-				component: 'The page of a sent survey at /enquete/?id=, for anyone with the link: the survey to fill in (first how, fully anonymous, with a Discord name or signed in, then page by page, then "Bedankt!"), or why it cannot be filled in. A signed-in member can come back to change or remove their answers.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

@@ -1,5 +1,3 @@
-// Storybook stories for CardNameField: a name filled in (Default), and a name that is missing (Missing).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,7 +8,6 @@ const meta: Meta<typeof CardNameField> = {
 	component: CardNameField,
 	parameters: {
 		dashboardPanel: true,
-		docs: { description: { component: 'The name on your member card. Empty, the card shows the name on Discord.' } },
 	},
 	args: {
 		label: 'Naam',

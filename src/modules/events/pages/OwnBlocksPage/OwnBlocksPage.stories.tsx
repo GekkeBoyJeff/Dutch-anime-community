@@ -1,13 +1,3 @@
-// Storybook stories for OwnBlocksPage: "Mijn blokken" of a con two weeks from now while the staff still chooses, with
-// the viewer's block ticked and every block that is not full open to tick (Default), once the roster is fixed, with
-// only the gap to join and "Ik kan toch niet" (Fixed), while a request waits (Asked), after an answer that asks them to
-// stay (Answered) and with a block the event team put them in (PlannedIn); on a con whose event team deals out the
-// roster while they pass on when they can (Passing), once they did (Passed) and with their blocks (Sent); a con without
-// days yet (Empty), a con the viewer is not on the
-// staff of (Missing), and the page when loading fails (Failed). The days are counted from the moment the story opens.
-// Mock Service Worker answers the con with its day, blocks, staff, roster and phase. Never press "Opslaan" or
-// another button that saves: "Versturen", "Doorgeven", "Vraag intrekken", "Oké, ik blijf".
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
@@ -63,7 +53,6 @@ const meta: Meta<typeof OwnBlocksPage> = {
 	// COMING_CON is shared data, not a story: the scanner shows the same con on a day it is not on.
 	excludeStories: ['COMING_CON'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -74,9 +63,6 @@ const meta: Meta<typeof OwnBlocksPage> = {
 		},
 		msw: [...buildConAnswers(COMING_CON), ...EVENT_LIST_ANSWERS],
 		docs: {
-			description: {
-				component: '"Mijn blokken", for someone on a con\'s staff: per day whether they can come, and which blocks they take. While the roster is open they choose and change freely; once it is fixed they can only fill a gap, and getting out is a request to the event team.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

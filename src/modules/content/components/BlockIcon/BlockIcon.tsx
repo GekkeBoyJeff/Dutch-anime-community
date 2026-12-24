@@ -1,7 +1,3 @@
-// BlockIcon is the icon of a kind of block on a square in the colour of its group in "Blok toevoegen", or an icon on a
-// light grey square for what is no block (the page itself, its versions, its changes), so the same kind of thing looks
-// the same in the list of blocks, above its fields and in "Blok toevoegen".
-
 import { classNames } from '@/lib/classNames';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
@@ -47,7 +43,13 @@ const GROUP_LOOKS: Record<BlockGroup, { color: CategoryColor; icon: IconName }> 
 	},
 };
 
-// A block the editor does not know, or no group, gets the light grey square too.
+/**
+ * BlockIcon is the icon of a kind of block on a square in the colour of its group in "Blok toevoegen", or an icon on a
+ * light grey square for what is no block (the page itself, its versions, its changes), so the same kind of thing looks
+ * the same in the list of blocks, above its fields and in "Blok toevoegen".
+ *
+ * A block the editor does not know, or no group, gets the light grey square too.
+ */
 const BlockIcon = ({
 	definition,
 	icon,

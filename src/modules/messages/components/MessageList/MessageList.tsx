@@ -1,7 +1,3 @@
-// MessageList is the list of "Berichten › Formulieren" and "Berichten › Mail": per message who sent it, the mailbox it
-// came in at and the time, the subject, and the start of its newest text, after the writer when that is an answer of
-// DAC.
-
 import { animateListRows } from '@/lib/animateListRows';
 import { classNames } from '@/lib/classNames';
 import { formatWhen } from '@/lib/formatDates';
@@ -21,9 +17,9 @@ export type MessageRow = {
 	at: string;
 	// The line under the sender: the subject of a mail, the message of a form.
 	title: string;
-	// The mailbox it came in at, before the time: 'info@' for info@…. Defaults to none.
+	// The mailbox it came in at, before the time: 'info@' for info@….
 	mailbox?: string;
-	// Where it stands, as a small tag before the time ("Archief" in a list that holds the archive too). Defaults to none.
+	// Where it stands, as a small tag before the time ("Archief" in a list that holds the archive too).
 	tag?: TagProps;
 	// The start of the newest text, under the subject. Empty leaves it out.
 	preview: string;
@@ -44,8 +40,14 @@ export type MessageListProps = {
 	pageUrl: string;
 };
 
-// A row links to the same page with ?id=, which opens the message beside the list. The list keeps its scroll position,
-// instead of jumping to the top as a new page would.
+/**
+ * MessageList is the list of "Berichten › Formulieren" and "Berichten › Mail": per message who sent it, the mailbox it
+ * came in at and the time, the subject, and the start of its newest text, after the writer when that is an answer of
+ * DAC.
+ *
+ * A row links to the same page with ?id=, which opens the message beside the list. The list keeps its scroll position,
+ * instead of jumping to the top as a new page would.
+ */
 const MessageList = ({
 	items,
 	selectedId,

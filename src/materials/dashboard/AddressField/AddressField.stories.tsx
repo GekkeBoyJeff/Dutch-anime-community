@@ -1,7 +1,3 @@
-// Storybook stories for AddressField: the field Cc of a mail whose Aan holds an address of an organisation, which
-// typing finds grouped under that organisation, the address in Aan grey. The suggestions open once something is typed,
-// which the play function does; the chosen addresses and how many it holds at most are in the controls.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 

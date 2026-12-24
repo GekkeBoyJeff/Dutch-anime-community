@@ -1,6 +1,3 @@
-// ClaimPanel is the side panel of "Geld › Declaraties › Open": one claim with its receipt, what it was for, the account,
-// its steps, and "Afkeuren" or "Goedkeuren", so the treasurer checks it without leaving the list.
-
 import { animateListRows } from '@/lib/animateListRows';
 import { formatEuros } from '@/lib/formatEuros';
 import FactList from '@/materials/components/FactList/FactList';
@@ -33,6 +30,11 @@ export type ClaimPanelProps = {
 	onClose: () => void;
 };
 
+/**
+ * ClaimPanel is the side panel of "Geld › Declaraties › Open": one claim with its receipt, what it was for, the
+ * account, its steps, and "Afkeuren" or "Goedkeuren", so the treasurer checks it without leaving the list. Nobody
+ * decides on their own claim: on it a line says someone else of "Geld" decides.
+ */
 const ClaimPanel = ({
 	claim,
 	people,

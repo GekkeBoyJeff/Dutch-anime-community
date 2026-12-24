@@ -1,11 +1,5 @@
 'use client';
 
-// RichTextField is a few lines of text with bold, italic and links to a web page or an e-mail address, under a
-// TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, such as the name of whoever answers: the
-// field shows it as a chip and stores it as its text ("{name}"). On a phone the bar stands on the keyboard while the
-// field has focus. The field is as tall as what is typed, unless its consumer gives `.rich-text-field` a smallest or
-// largest height: the text then fills that height, and scrolls inside it once it is longer.
-
 // 'use client' makes this component also run in the browser: the browser holds the text while someone types, and the
 // component follows the keyboard there.
 
@@ -39,9 +33,9 @@ export type RichTextFieldProps = {
 	onValueChange: (html: string) => void;
 	// The name a screen reader reads out for the text ("Afsluiting").
 	ariaLabel: string;
-	// The stand-ins the text may hold, each with a tool at the start of the bar that puts it in. Defaults to none.
+	// The stand-ins the text may hold, each with a tool at the start of the bar that puts it in.
 	tokens?: RichTextToken[];
-	// The grey text shown while nothing is typed ("Schrijf een antwoord aan Anouk"). Defaults to none.
+	// The grey text shown while nothing is typed ("Schrijf een antwoord aan Anouk").
 	placeholder?: string;
 	// 'field': the text with its own bar, from the tablet up in a box with the bar inside, on a phone flat under it.
 	// 'plain': only the text, without a box, inside a box its consumer draws; the bar stands just above words while they
@@ -56,7 +50,7 @@ export type RichTextFieldProps = {
 	isReadOnly?: boolean;
 	// A picture that always stands under the text, inside the field, and that nobody can change or take out, such as the
 	// banner under a closing; its caption says so, after a lock. Its width and shape come from its className, the
-	// consumer's class for that picture. Defaults to none.
+	// consumer's class for that picture.
 	media?: MediaProps;
 };
 
@@ -196,6 +190,13 @@ const RichTextBar = ({
 	</div>
 );
 
+/**
+ * RichTextField is a few lines of text with bold, italic and links to a web page or an e-mail address, under a
+ * TextToolbar; its HTML is cleaned. A token is a stand-in the text may hold, such as the name of whoever answers: the
+ * field shows it as a chip and stores it as its text ("{name}"). On a phone the bar stands on the keyboard while the
+ * field has focus. The field is as tall as what is typed, unless its consumer gives `.rich-text-field` a smallest or
+ * largest height: the text then fills that height, and scrolls inside it once it is longer.
+ */
 const RichTextField = ({
 	value,
 	onValueChange,

@@ -1,9 +1,3 @@
-// AnimeStack is the stack of anime to choose from: the card on top, which a finger or a mouse throws left for another or
-// right to draw it, and the next two tilted behind it; beside it ↶ for the one before and → for another, and under it
-// "Deze teken ik" (on a phone ↶ and → stand beside that button). The arrow keys and a presentation clicker go back and
-// forth, and Enter chooses. While the anime are still shuffled it holds an empty card of the same size with a spinner,
-// and its buttons wait.
-
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { CSSProperties } from 'react';
 
@@ -60,6 +54,13 @@ const getCardPlace = (index: number, thrownDirection: SwipeDirection | null): An
 	return PLACES[index - 1] ?? 'waiting';
 };
 
+/**
+ * AnimeStack is the stack of anime to choose from: the card on top, which a finger or a mouse throws left for another
+ * or right to draw it, and the next two tilted behind it; beside it ↶ for the one before and → for another, and under
+ * it "Deze teken ik" (on a phone ↶ and → stand beside that button). The arrow keys and a presentation clicker go back
+ * and forth, and Enter chooses. While the anime are still shuffled it holds an empty card of the same size with a
+ * spinner, and its buttons wait.
+ */
 const AnimeStack = ({
 	items,
 	canGoBack,

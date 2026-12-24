@@ -1,9 +1,3 @@
-// Storybook stories for ConSurvey: the survey after a con on its "Enquête" page, with how many answered of who was
-// scanned, the share of the first choice of its single-choice question, and a card per other question with its chart
-// or first open answers and its follow-up questions (Default), a con without a sent survey (Missing), and the page
-// when loading fails (Failed). Mock Service Worker answers the con's survey with its pages, the scans, the numbers and
-// the first answers to each open question.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -42,7 +36,6 @@ const meta: Meta<typeof ConSurvey> = {
 	// The survey and its answers are shared data, not stories: "Na afloop" and the con's page show the same survey.
 	excludeStories: ['CON_SURVEY', 'CON_SURVEY_ANSWERS'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -56,9 +49,6 @@ const meta: Meta<typeof ConSurvey> = {
 		},
 		msw: CON_SURVEY_ANSWERS,
 		docs: {
-			description: {
-				component: 'The survey after a con, on the con\'s own "Enquête" page, with the survey\'s own header: how many answered of who was scanned, the share of the first answer of the first choice questions, then a card per question with its chart or first open answers and its follow-up questions. The same survey is under "Inhoud" too.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

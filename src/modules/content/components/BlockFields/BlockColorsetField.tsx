@@ -1,6 +1,3 @@
-// "Vlak": the colour set of the block's section on the site, as a row of swatches that each show the colour they give
-// (the swatch takes its colorset's own background), with "Standaard" first: the colour the block has itself.
-
 import { classNames } from '@/lib/classNames';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import type { Colorset } from '@/materials/basics/Section/Section';
@@ -18,6 +15,10 @@ type BlockColorsetFieldProps = {
 // The choices of "Vlak": "Standaard" (empty), then the colorsets.
 const COLORSET_CHOICES: (Colorset | '')[] = ['', ...SECTION_COLORSETS];
 
+/**
+ * "Vlak": the colour set of the block's section on the site, as a row of swatches that each show the colour they give
+ * (the swatch takes its colorset's own background), with "Standaard" first: the colour the block has itself.
+ */
 const BlockColorsetField = ({
 	value,
 	disabled,

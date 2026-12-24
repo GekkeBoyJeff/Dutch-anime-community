@@ -1,7 +1,3 @@
-// DateTile is a date as a small block: "21 NOV" at the start of a row in a list, with the weekday above it when the
-// day of the week matters (a roster, a con day), or "JAN 17" beside the date on an event's page. The block keeps
-// every row's dates in one column.
-
 import { classNames } from '@/lib/classNames';
 
 export type DateTileProps = {
@@ -18,6 +14,11 @@ export type DateTileProps = {
 	className?: string;
 };
 
+/**
+ * DateTile is a date as a small block: "21 NOV" at the start of a row in a list, with the weekday above it when the
+ * day of the week matters (a roster, a con day), or "JAN 17" beside the date on an event's page. The block keeps
+ * every row's dates in one column.
+ */
 const DateTile = ({
 	day,
 	month,

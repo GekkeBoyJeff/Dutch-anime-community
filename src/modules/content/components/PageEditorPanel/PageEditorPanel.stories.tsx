@@ -1,6 +1,3 @@
-// Storybook stories for PageEditorPanel: the panel of the page itself, behind the gear, with two groups of fields
-// (Default), and the panel of a block, with the colour of its group and its ⋯ menu (Block).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -16,13 +13,7 @@ const meta: Meta<typeof PageEditorPanel> = {
 	title: 'Dashboard/Content/PageEditorPanel',
 	component: PageEditorPanel,
 	parameters: {
-		layout: 'padded',
 		column: 4,
-		docs: {
-			description: {
-				component: 'One panel on the right of the page editor: a head with the tile, the name and a line about what it shows, with its ⋯ menu, and under it what the panel holds, mostly fields in groups (PageEditorPanelGroup).',
-			},
-		},
 	},
 	args: {
 		tile: { icon: 'settings' },

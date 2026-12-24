@@ -1,10 +1,5 @@
 'use client';
 
-// MediaPage is "Inhoud › Media", at /dashboard/inhoud/media/: the photos the pages and posts of the site use, newest
-// first. Upload adds photos (to an event, so a thank-you post finds the photos of its con); a photo opens in a drawer
-// to say what is on it, change its event or remove it. A photo a page or a post still shows is not removed: a dialog
-// lists where it is.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -259,7 +254,14 @@ const MediaDrawer = ({
 	);
 };
 
-// The files are in a public bucket under a random name, because the site serves them as they are.
+/**
+ * MediaPage is "Inhoud › Media", at /dashboard/inhoud/media/: the photos the pages and posts of the site use, newest
+ * first. Upload adds photos (to an event, so a thank-you post finds the photos of its con); a photo opens in a drawer
+ * to say what is on it, change its event or remove it. A photo a page or a post still shows is not removed: a dialog
+ * lists where it is.
+ *
+ * The files are in a public bucket under a random name, because the site serves them as they are.
+ */
 const MediaPage = () => {
 	const { modules } = useDashboard();
 	const canEdit = hasEditAccess(modules, 'content');

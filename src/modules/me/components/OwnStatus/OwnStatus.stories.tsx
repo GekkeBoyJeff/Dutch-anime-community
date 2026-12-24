@@ -1,8 +1,3 @@
-// Storybook stories for OwnStatus: "Je status" for a member in good standing, a row that leads to the house rules
-// (Default), with a warn that counts, a row that leads to "Jij" (Warned), and when loading the card fails (Failed). Mock
-// Service Worker answers the card: the member's row, the secret behind the QR code, their warns, ban and what they gave
-// on Ko-fi, and their visits to the stand.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -40,16 +35,12 @@ const meta: Meta<typeof OwnStatus> = {
 	title: 'Dashboard/Me/OwnStatus',
 	component: OwnStatus,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [
 			...CARD_ANSWERS,
 			http.post('*/rest/v1/rpc/my_warns', () => HttpResponse.json([])),
 		],
 		docs: {
-			description: {
-				component: '"Je status" on "Start" and "Jij": where you stand with the house rules, as one row. In order it leads to the house rules; with a warn or a ban to "Jij", where "Waarom" says why.',
-			},
 			story: {
 				inline: false,
 				height: '14rem',

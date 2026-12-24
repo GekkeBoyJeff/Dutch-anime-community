@@ -1,7 +1,3 @@
-// IncomeDialog is "Inkomsten toevoegen" under "Geld › Inkomsten": a sponsor, sales at the stand, a contribution at the
-// door. The same dialog changes or removes one. It only asks; the page saves (useSaveIncome) or removes
-// (useRemoveIncome).
-
 import { useState } from 'react';
 
 import { getDutchDay } from '@/lib/formatDates';
@@ -37,8 +33,14 @@ export type IncomeDialogProps = {
 // The kinds the treasurer adds by hand. Ko-fi is not among them: donations come in by themselves.
 const MANUAL_KINDS: Exclude<IncomeKind, 'kofi'>[] = ['sale', 'sponsor', 'contribution', 'other'];
 
-// Ko-fi donations are not added here: the webhook stores them, and the database refuses a Ko-fi income from the
-// browser. The page mounts the dialog per income, so the form starts fresh each time.
+/**
+ * IncomeDialog is "Inkomsten toevoegen" under "Geld › Inkomsten": a sponsor, sales at the stand, a contribution at the
+ * door. The same dialog changes or removes one. It only asks; the page saves (useSaveIncome) or removes
+ * (useRemoveIncome).
+ *
+ * Ko-fi donations are not added here: the webhook stores them, and the database refuses a Ko-fi income from the
+ * browser. The page mounts the dialog per income, so the form starts fresh each time.
+ */
 const IncomeDialog = ({
 	income,
 	events,

@@ -1,6 +1,3 @@
-// BlockEventField is the field of the block "Evenement in detail": which published event it shows, chosen by name and
-// date. A draft is not in the list, because the site only shows published events.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { formatDate } from '@/lib/formatDates';
@@ -14,7 +11,7 @@ import { eventChoicesQuery } from '@/modules/events/data/eventChoices';
 export type BlockEventFieldProps = {
 	// The field's label, as the block's editor file names it.
 	label: string;
-	// The line under the label that helps to fill it in. Defaults to none.
+	// The line under the label that helps to fill it in.
 	hint?: string;
 	// The slug of the chosen event; empty when none is chosen yet.
 	value: string;
@@ -37,8 +34,13 @@ const buildEventOption = (event: EventChoice): SelectOption => ({
 	label: `${event.name} · ${formatDate(event.starts_at, 'dayWithYear')}`,
 });
 
-// The events that are still to come stand first, the soonest on top; then the ones that were, the last one on top. The
-// choices of "Inhoud" hold a draft too for the event team (RLS), which the field leaves out.
+/**
+ * BlockEventField is the field of the block "Evenement in detail": which published event it shows, chosen by name and
+ * date. A draft is not in the list, because the site only shows published events.
+ *
+ * The events that are still to come stand first, the soonest on top; then the ones that were, the last one on top. The
+ * choices of "Inhoud" hold a draft too for the event team (RLS), which the field leaves out.
+ */
 const BlockEventField = ({
 	label,
 	hint,

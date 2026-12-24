@@ -1,6 +1,3 @@
-// The menu bar or the footer on the right: the fields of the page's own, or, while the page follows Home's, a line that
-// says so with a way to make one of its own.
-
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import BlockFields from '@/modules/content/components/BlockFields/BlockFields';
 import type { BlockFieldFocusRequest } from '@/modules/content/components/BlockFields/BlockFields';
@@ -16,12 +13,16 @@ type PagePartPanelProps = {
 	canEdit: boolean;
 	// Whether "Weer Home volgen" may let go of the page's own part: never on Home, which every page follows.
 	canFollowHome: boolean;
-	// The field to bring into view after a click on its text in the page (see BlockFieldFocusRequest). Defaults to none.
+	// The field to bring into view after a click on its text in the page (see BlockFieldFocusRequest).
 	focusRequest?: BlockFieldFocusRequest;
 	// Called with the part's new props, and the step it belongs to for "Ongedaan maken"; undefined follows Home again.
 	onChange: (props: PartProps | undefined, group?: string) => void;
 };
 
+/**
+ * The menu bar or the footer on the right: the fields of the page's own, or, while the page follows Home's, a line that
+ * says so with a way to make one of its own.
+ */
 const PagePartPanel = ({
 	part,
 	label,

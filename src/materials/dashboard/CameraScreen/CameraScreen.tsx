@@ -1,10 +1,5 @@
 'use client';
 
-// CameraScreen is the screen of a camera over the whole dashboard: on a phone and a tablet a dark screen that the
-// camera's picture fills, like a phone's own camera; on a computer a light page with the camera in a panel of its own.
-// On top the bar of every full-screen tool (ToolBar) with the button that closes it, what the screen is for, a pill
-// about it and its one other action; under it whatever the camera shows (a Viewfinder, its buttons, a list).
-
 import type { ReactNode } from 'react';
 
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
@@ -20,10 +15,9 @@ export type CameraScreenProps = {
 	// Closes the screen.
 	onClose: () => void;
 	// A round button at the end of the bar ("Zoek op gebruikersnaam"), with its icon and its name for a screen reader.
-	// Defaults to none.
 	action?: ButtonProps;
 	// A pill about what the camera counts for ("Dutch Comic Con winter · 63 vandaag"): under the bar on a phone and a
-	// tablet, in it on a computer. Defaults to none.
+	// tablet, in it on a computer.
 	tag?: TagProps;
 	// What the screen holds under its bar.
 	children: ReactNode;
@@ -31,8 +25,15 @@ export type CameraScreenProps = {
 	className?: string;
 };
 
-// The colours follow the width: dark where the camera fills the screen, with DAC's light logo in the bar, light where
-// the camera has a panel of its own.
+/**
+ * CameraScreen is the screen of a camera over the whole dashboard: on a phone and a tablet a dark screen that the
+ * camera's picture fills, like a phone's own camera; on a computer a light page with the camera in a panel of its own.
+ * On top the bar of every full-screen tool (ToolBar) with the button that closes it, what the screen is for, a pill
+ * about it and its one other action; under it whatever the camera shows (a Viewfinder, its buttons, a list).
+ *
+ * The colours follow the width: dark where the camera fills the screen, with DAC's light logo in the bar, light where
+ * the camera has a panel of its own.
+ */
 const CameraScreen = ({
 	title,
 	onClose,

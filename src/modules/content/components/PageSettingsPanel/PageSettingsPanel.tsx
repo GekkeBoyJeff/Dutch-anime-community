@@ -1,6 +1,3 @@
-// PageSettingsPanel is the page itself, behind the gear in the editor's bar: its title, its address, which item of the
-// menu bar is current on it, the text and picture for Google and a shared link, and whether it is on the site.
-
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -39,8 +36,13 @@ export type PageSettingsPanelProps = {
 // The value of "Actief in het menu" when no item is chosen; the setting itself is then empty.
 const NO_ACTIVE_ITEM = 'none';
 
-// Like the blocks, a change here goes live when the web developer approves it. Home keeps its address and stays on the
-// site.
+/**
+ * PageSettingsPanel is the page itself, behind the gear in the editor's bar: its title, its address, which item of the
+ * menu bar is current on it, the text and picture for Google and a shared link, and whether it is on the site.
+ *
+ * Like the blocks, a change here goes live when the web developer approves it. Home keeps its address and stays on the
+ * site.
+ */
 const PageSettingsPanel = ({
 	settings,
 	canEdit,

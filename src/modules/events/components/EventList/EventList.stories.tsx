@@ -1,7 +1,3 @@
-// Storybook stories for EventList: what is coming per month with how each event stands for the event team (Default), the
-// same for a member, whose rows end with an arrow (Member), a draft whose days are not chosen yet (Undated), and what has
-// been (Past). On a phone the same rows stand per day.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -13,11 +9,6 @@ const meta: Meta<typeof EventList> = {
 	component: EventList,
 	parameters: {
 		dashboardPanel: true,
-		docs: {
-			description: {
-				component: 'Events in the dashboard, one row per event. From a tablet up in fixed columns per month: the date, what it is, how it stands, its picture and the ⋯ menu or an arrow; on a phone the date is a heading above the events of that day. `status` says how an event stands, in two short lines that a phone joins into one; what has been (`variant="past"`) has a line around its rows.',
-			},
-		},
 	},
 };
 

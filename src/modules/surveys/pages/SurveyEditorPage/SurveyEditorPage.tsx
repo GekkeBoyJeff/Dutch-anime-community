@@ -1,10 +1,5 @@
 'use client';
 
-// SurveyEditorPage is the editor of a survey draft over the whole screen, at /dashboard/inhoud/enquetes/bewerken/?id=…:
-// a bar with the way back, the title, whether it is saved, what stops it from being sent, "Doorlopen" and "Versturen";
-// from the desktop width the pages on a canvas, below it the pages as a list. Every change is saved a moment after it
-// is made, and can be taken back.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -88,7 +83,7 @@ type SurveyEditorBarProps = {
 	// Whether the pages are saved.
 	saveState: SurveySaveState;
 	// What stops the draft from being sent ("1 regel klopt niet meer"), in red before the steps; "Versturen" waits until
-	// it is gone. Defaults to none.
+	// it is gone.
 	problem?: string;
 	// Edit access to "Inhoud": whether it is saved, the ⋯ menu and "Versturen" show.
 	canEdit: boolean;
@@ -416,9 +411,16 @@ const SurveyEditor = ({
 	);
 };
 
-// A draft opens in the editor; a sent survey no longer changes, so it leads to its results; a survey that does not exist
-// says so; a load that fails shows the error with "Opnieuw proberen". While it loads, the plane stands empty. The editor
-// draws its own bar, so it stands outside DashboardPage.
+/**
+ * SurveyEditorPage is the editor of a survey draft over the whole screen, at /dashboard/inhoud/enquetes/bewerken/?id=…:
+ * a bar with the way back, the title, whether it is saved, what stops it from being sent, "Doorlopen" and "Versturen";
+ * from the desktop width the pages on a canvas, below it the pages as a list. Every change is saved a moment after it
+ * is made, and can be taken back.
+ *
+ * A draft opens in the editor; a sent survey no longer changes, so it leads to its results; a survey that does not
+ * exist says so; a load that fails shows the error with "Opnieuw proberen". While it loads, the plane stands empty. The
+ * editor draws its own bar, so it stands outside DashboardPage.
+ */
 const SurveyEditorPage = () => {
 	const searchParams = useSearchParams();
 	const surveyId = Number(searchParams.get('id'));

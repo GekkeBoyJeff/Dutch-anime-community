@@ -1,7 +1,3 @@
-// CardGrid is the "Kaarten" block: a head above cards in rows of two, three or four, each with a title, a sentence or
-// two and, when it has one, a mark above the title (its number, an icon or a short code) and a button. Such as what DAC
-// stands for (Over DAC), how to report something (Regels en veiligheid) or the commands of Amelia.
-
 import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
 import Column from '@/materials/basics/Column/Column';
@@ -19,15 +15,15 @@ import type { SectionHeadProps } from '@/materials/components/SectionHead/Sectio
 
 // One card.
 export type CardGridItem = {
-	// An icon above the title, in a small rounded square: 'heart-filled'. Defaults to none.
+	// An icon above the title, in a small rounded square: 'heart-filled'.
 	icon?: IconName;
-	// A short code above the title, in a dark chip, such as a command you type to Amelia: '!regels'. Defaults to none.
+	// A short code above the title, in a dark chip, such as a command you type to Amelia: '!regels'.
 	code?: string;
 	// What the card is about, in a few words: 'Gratis'.
 	title: string;
-	// One or two sentences under the title. Defaults to none.
+	// One or two sentences under the title.
 	text?: string;
-	// A button at the bottom of the card: 'Naar #contact-staff'. Without a variant it is 'primary'. Defaults to none.
+	// A button at the bottom of the card: 'Naar #contact-staff'. Without a variant it is 'primary'.
 	action?: Action;
 };
 
@@ -38,7 +34,7 @@ export type CardGridProps = {
 	// The section's colour, one of the colorsets. Defaults to Paper ('light'), so the white cards stand out.
 	colorset?: Colorset;
 	// The head above the cards (see SectionHeadProps): a word above the title, one sentence with a full stop and an
-	// intro. Defaults to none.
+	// intro.
 	heading?: SectionHeadProps;
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
@@ -48,9 +44,9 @@ export type CardGridProps = {
 	// Puts the card's place in the list above its title (01, 02, …), for steps that happen in this order. Defaults to
 	// false.
 	isNumbered?: boolean;
-	// The cards, in their order. Defaults to none.
+	// The cards, in their order.
 	items?: CardGridItem[];
-	// An id, so a link can jump to the cards: 'commands' for 'Alle commands' on the Amelia page. Defaults to none.
+	// An id, so a link can jump to the cards: 'commands' for 'Alle commands' on the Amelia page.
 	id?: string;
 };
 
@@ -77,6 +73,11 @@ const formatCardNumber = (index: number): string => {
 	return String(index + 1).padStart(2, '0');
 };
 
+/**
+ * CardGrid is the "Kaarten" block: a head above cards in rows of two, three or four, each with a title, a sentence or
+ * two and, when it has one, a mark above the title (its number, an icon or a short code) and a button. Such as what DAC
+ * stands for (Over DAC), how to report something (Regels en veiligheid) or the commands of Amelia.
+ */
 const CardGrid = ({
 	colorset = 'light',
 	heading,

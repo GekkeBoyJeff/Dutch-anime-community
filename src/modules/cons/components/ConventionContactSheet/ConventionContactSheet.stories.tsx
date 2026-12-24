@@ -1,6 +1,3 @@
-// Storybook stories for ConventionContactSheet: someone at a con with a phone, an e-mail address and a note, added by a
-// member of DAC (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -12,11 +9,7 @@ const meta: Meta<typeof ConventionContactSheet> = {
 	title: 'Dashboard/Cons/ConventionContactSheet',
 	component: ConventionContactSheet,
 	parameters: {
-		layout: 'padded',
 		docs: {
-			description: {
-				component: 'One person at a con in a dialog over the convention\'s page, from a tablet up: their letters, name, role and organisation, "Bellen" and "Mailen" first, then what is known about them (ConventionContactFacts). On a phone the page shows them itself.',
-			},
 			story: {
 				inline: false,
 				height: '36rem',

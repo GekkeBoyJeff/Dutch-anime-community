@@ -1,7 +1,3 @@
-// AnimePicker is a field for choosing any anime of Anime Pictionary's catalog by typing: under it stand the anime the
-// search finds, abbreviations and typos included, each as a row with its cover, title and facts, the best match first,
-// which Enter chooses. Once one is chosen the field holds its title, with its row under it.
-
 import { useDeferredValue, useMemo, useState } from 'react';
 import type { ChangeEvent, KeyboardEvent } from 'react';
 
@@ -31,6 +27,11 @@ const ANY_ANIME: AnimeFilters = {
 	typeBucket: 'all',
 };
 
+/**
+ * AnimePicker is a field for choosing any anime of Anime Pictionary's catalog by typing: under it stand the anime the
+ * search finds, abbreviations and typos included, each as a row with its cover, title and facts, the best match first,
+ * which Enter chooses. Once one is chosen the field holds its title, with its row under it.
+ */
 const AnimePicker = ({
 	catalog,
 	value,

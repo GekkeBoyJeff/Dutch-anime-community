@@ -1,6 +1,3 @@
-// PostCard is one post in a list of news: the line with the kind and the date, the title and the first lines, with the
-// photo as a print peeking out of the bottom, on soft gold lines. There is no button: the whole post is one link.
-
 import type { CSSProperties } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -29,13 +26,13 @@ export type PostCardProps = {
 	// When it was posted, written out, e.g. "12 november". Lists and cards show it; the post itself does not. Defaults to
 	// none.
 	date?: string;
-	// The first lines of the post; the card shows two lines at most. Defaults to none.
+	// The first lines of the post; the card shows two lines at most.
 	intro?: string;
-	// The photo. Without one the grey frame shows (PhotoPlaceholder). Defaults to none.
+	// The photo. Without one the grey frame shows (PhotoPlaceholder).
 	media?: MediaProps;
-	// Who wrote it, shown under the first lines. On the news overview only the newest post gets it. Defaults to none.
+	// Who wrote it, shown under the first lines. On the news overview only the newest post gets it.
 	author?: PostCardAuthor;
-	// Where the post leads. The whole post is the link. Defaults to none.
+	// Where the post leads. The whole post is the link.
 	url?: string;
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
@@ -48,7 +45,12 @@ const PRINT_TILTS = ['-5deg', '4deg', '-3deg'];
 // The width the photo is drawn in its print, measured on the site.
 const IMAGE_SIZE = 240;
 
-// Hovering straightens the print, turns the lines behind it a little and underlines the title.
+/**
+ * PostCard is one post in a list of news: the line with the kind and the date, the title and the first lines, with the
+ * photo as a print peeking out of the bottom, on soft gold lines. There is no button: the whole post is one link.
+ *
+ * Hovering straightens the print, turns the lines behind it a little and underlines the title.
+ */
 const PostCard = ({
 	title,
 	label,

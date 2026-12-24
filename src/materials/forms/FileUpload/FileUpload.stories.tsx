@@ -5,14 +5,6 @@ import FileUpload from './FileUpload';
 const meta: Meta<typeof FileUpload> = {
 	title: 'Forms/FileUpload',
 	component: FileUpload,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A drop area for files over a real file input: a block with its words in the middle, or one slim line above a list. Files of the wrong type or size are refused and named.',
-			},
-		},
-	},
 };
 
 export default meta;

@@ -1,8 +1,3 @@
-// SectionHead is the head every section of the site opens with: a label (the word from the menu), a title of one
-// sentence and an intro, under each other. A link or the one button of a page head sits under the intro; every other
-// button goes under the section's content. It takes the width it is given, up to a readable line, so in a narrow column
-// beside its content it fills that column.
-
 import { classNames } from '@/lib/classNames';
 import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
@@ -39,6 +34,12 @@ export type SectionHeadProps = {
 	className?: string;
 };
 
+/**
+ * SectionHead is the head every section of the site opens with: a label (the word from the menu), a title of one
+ * sentence and an intro, under each other. A link or the one button of a page head sits under the intro; every other
+ * button goes under the section's content. It takes the width it is given, up to a readable line, so in a narrow column
+ * beside its content it fills that column.
+ */
 const SectionHead = ({
 	label,
 	title,

@@ -1,6 +1,3 @@
-// Storybook stories for EditorBar: a draft that is saved, with undo and redo and its next steps (Default), one with
-// something to solve first (WithProblem), and one with something in the middle (WithMiddle).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -9,14 +6,6 @@ import EditorBar from './EditorBar';
 const meta: Meta<typeof EditorBar> = {
 	title: 'Dashboard/EditorBar',
 	component: EditorBar,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The bar on top of an editor that fills the screen: back, the name of what is edited and whether it is saved, then the tools and the next steps. Below the width of a computer the next steps stand at the bottom of the screen.',
-			},
-		},
-	},
 	args: {
 		backUrl: '/dashboard/inhoud/enquetes/',
 		backLabel: 'Terug naar de enquêtes',

@@ -1,7 +1,3 @@
-// EventGoodToKnowFields are what visitors read under "Goed om te weten": what they bring, and from which age they may
-// come. An event is for everyone (16+) unless an older age is picked, or typed in under "Ouder". The plan form and the
-// steps of a con both ask for them.
-
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
@@ -31,6 +27,11 @@ export type EventGoodToKnowFieldsProps = {
 	onChange: (change: Partial<EventDraft>) => void;
 };
 
+/**
+ * EventGoodToKnowFields are what visitors read under "Goed om te weten": what they bring, and from which age they may
+ * come. An event is for everyone (16+) unless an older age is picked, or typed in under "Ouder". The plan form and the
+ * steps of a con both ask for them.
+ */
 const EventGoodToKnowFields = ({
 	value,
 	onChange,

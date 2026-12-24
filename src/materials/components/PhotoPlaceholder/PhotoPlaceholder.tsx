@@ -1,8 +1,3 @@
-// PhotoPlaceholder is what shows where a photo is missing: a TV on lilac for something online, Amelia (the DAC mascot)
-// on a soft colour otherwise. It takes the place of a Media, so it has the same frame, takes the same size and ratio, and
-// reads the same --media-radius and --media-block-size: a consumer styles the photo and its placeholder in one rule.
-// A consumer that wants Amelia smaller sets --photo-placeholder-amelia-size (her height in the frame; not set, 90%).
-
 import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses, getBreakpointValues } from '@/lib/responsive';
 import type { Responsive } from '@/lib/responsive';
@@ -16,14 +11,14 @@ import type { MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 export type PhotoPlaceholderName = 'online' | 'creative' | 'dusk' | 'clay' | 'butter' | 'sage';
 
 export type PhotoPlaceholderProps = {
-	// Which picture shows (see PhotoPlaceholderName). Without one only the grey frame shows. Defaults to none.
+	// Which picture shows (see PhotoPlaceholderName). Without one only the grey frame shows.
 	name?: PhotoPlaceholderName;
 	// The frame's largest width per screen width, as on the Media it stands in for; the drawing of Amelia is loaded at
 	// the width that fits it. Defaults to none: the drawing as it is.
 	size?: MediaSize;
 	// The frame's shape, as on Media: one for every screen width, or one per screen. Defaults to '16by10'.
 	ratio?: Responsive<MediaRatio>;
-	// Extra class names on the root element, for the consumer's own placement. Defaults to none.
+	// Extra class names on the root element, for the consumer's own placement.
 	className?: string;
 };
 
@@ -60,6 +55,13 @@ const getAmeliaSize = (size: MediaSize, ratio: Responsive<MediaRatio>): MediaSiz
 	};
 };
 
+/**
+ * PhotoPlaceholder is what shows where a photo is missing: a TV on lilac for something online, Amelia (the DAC mascot)
+ * on a soft colour otherwise. It takes the place of a Media, so it has the same frame, takes the same size and ratio,
+ * and reads the same --media-radius and --media-block-size: a consumer styles the photo and its placeholder in one
+ * rule. A consumer that wants Amelia smaller sets --photo-placeholder-amelia-size (her height in the frame; not set,
+ * 90%).
+ */
 const PhotoPlaceholder = ({
 	name,
 	size,

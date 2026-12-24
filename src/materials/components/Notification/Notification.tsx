@@ -1,12 +1,5 @@
 'use client';
 
-// Notification is the place where toasts appear: a short dark confirmation at the bottom centre of the screen, with
-// "Ongedaan maken" when the action can be undone, or a warning when something went wrong. In the dashboard's frame it
-// stands above the card of the tab bar and a button that floats there, never over them (--tab-bar-room and
-// --tab-bar-floating-room in base.scss). Place it once per page (the dashboard layout does); any code then shows a toast
-// with notify() from src/lib/notify.ts. Its view-transition name keeps the toasts above the page while a view transition
-// runs, which the browser otherwise draws over everything.
-
 // 'use client' makes this component also run in the browser: the list of toasts and their timers live there.
 
 import { Toast } from '@base-ui/react/toast';
@@ -45,7 +38,16 @@ const NotificationList = () => {
 	);
 };
 
-// Built on Base UI's Toast, which reads each toast out to screen readers and pauses the timer while you hover it.
+/**
+ * Notification is the place where toasts appear: a short dark confirmation at the bottom centre of the screen, with
+ * "Ongedaan maken" when the action can be undone, or a warning when something went wrong. In the dashboard's frame it
+ * stands above the card of the tab bar and a button that floats there, never over them (--tab-bar-room and
+ * --tab-bar-floating-room in base.scss). Place it once per page (the dashboard layout does); any code then shows a
+ * toast with notify() from src/lib/notify.ts. Its view-transition name keeps the toasts above the page while a view
+ * transition runs, which the browser otherwise draws over everything.
+ *
+ * Built on Base UI's Toast, which reads each toast out to screen readers and pauses the timer while you hover it.
+ */
 const Notification = () => {
 	return (
 		<Toast.Provider

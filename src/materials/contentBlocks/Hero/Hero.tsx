@@ -1,8 +1,3 @@
-// Hero is the "Kop op een foto" block: the opening of a page with its photo behind it and the words on it at the bottom:
-// a word above the title, the title, the intro, the buttons and maybe key figures (Home, the words on the left). Without
-// figures the title is larger with the intro beside it. With a next con, that con stands as a white bar under the
-// words, in the photo; on a phone as a white tile under the photo.
-
 import { classNames } from '@/lib/classNames';
 import type { Responsive } from '@/lib/responsive';
 import Actions from '@/materials/basics/Actions/Actions';
@@ -31,25 +26,24 @@ export type HeroProps = {
 	// The section's colour, one of the colorsets, for a hero without a photo. Defaults to Plum ('dark').
 	colorset?: Colorset;
 	// The word above the title: the word from the menu ('Community'), or on Home the name ('Dutch Anime Community · de
-	// grootste van Nederland'). Defaults to none.
+	// grootste van Nederland').
 	label?: string;
 	// The page's main title, the largest text on the page. May contain a <br> to choose where it breaks.
 	title: string;
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
 	level?: 1 | 2;
-	// One or two sentences under or beside the title. Defaults to none.
+	// One or two sentences under or beside the title.
 	intro?: string;
 	// The buttons under the intro: a primary one, then 'outline-on-photo'. The rest default to 'secondary'. Defaults to
 	// none.
 	actions?: Action[];
 	// Up to four fixed key figures under the buttons, never a live counter. With them the words stand under each other on
-	// the left. Defaults to none.
+	// the left.
 	items?: HeroFigure[];
-	// The photo behind the whole section, loaded straight away because the hero opens the page. Defaults to none.
+	// The photo behind the whole section, loaded straight away because the hero opens the page.
 	media?: MediaProps;
 	// The next con DAC goes to, as a white bar under the words, in the photo; on a phone under the photo.
-	// Defaults to none.
 	nextCon?: NextConCardProps;
 };
 
@@ -78,6 +72,12 @@ const FIGURES_CROP: Responsive<string> = {
 	desktop: '60% 35%',
 };
 
+/**
+ * Hero is the "Kop op een foto" block: the opening of a page with its photo behind it and the words on it at the
+ * bottom: a word above the title, the title, the intro, the buttons and maybe key figures (Home, the words on the
+ * left). Without figures the title is larger with the intro beside it. With a next con, that con stands as a white bar
+ * under the words, in the photo; on a phone as a white tile under the photo.
+ */
 const Hero = ({
 	colorset = 'dark',
 	label,

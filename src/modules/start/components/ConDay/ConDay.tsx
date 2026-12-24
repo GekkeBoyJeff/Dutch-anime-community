@@ -1,9 +1,3 @@
-// ConDay is "Start" on a con day, under the greeting: for someone on the con's staff first whether they can fill an open
-// place when the event team asks, then their shift with who stands with them, then the day as a calendar; once their
-// day is done, the shift that is over and the next one, and while the event team has not sent the roster only that. The
-// event team stands at the stand too, whatever their rank: they see the same about their own shift, then what to arrange
-// today and the day, and at the end of it who takes what home for the night and the day after.
-
 import { useState } from 'react';
 
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
@@ -154,7 +148,15 @@ export type ConDayProps = {
 	now: Date;
 };
 
-// Once the viewer's day is done, the next day of the con takes today's place below: their next shift, and that day.
+/**
+ * ConDay is "Start" on a con day, under the greeting: for someone on the con's staff first whether they can fill an
+ * open place when the event team asks, then their shift with who stands with them, then the day as a calendar; once
+ * their day is done, the shift that is over and the next one, and while the event team has not sent the roster only
+ * that. The event team stands at the stand too, whatever their rank: they see the same about their own shift, then what
+ * to arrange today and the day, and at the end of it who takes what home for the night and the day after.
+ *
+ * Once the viewer's day is done, the next day of the con takes today's place below: their next shift, and that day.
+ */
 const ConDay = ({
 	edition,
 	today,

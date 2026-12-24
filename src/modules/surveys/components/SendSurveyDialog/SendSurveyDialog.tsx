@@ -1,6 +1,3 @@
-// SendSurveyDialog is "Enquête versturen" in a draft's editor: the survey, who gets a push, and the link to share
-// yourself.
-
 import { useState } from 'react';
 
 import { formatDate } from '@/lib/formatDates';
@@ -45,9 +42,14 @@ export type SendSurveyDialogProps = {
 	onSend?: (audience: SurveyAudience) => void;
 };
 
-// After it is sent nobody can change it, so everyone answers the same questions. How many get the push nobody can know
-// (only those with the dashboard as an app on their phone do), so the dialog says so instead of a number. "Niet
-// versturen" keeps the survey as a draft. The page opens it by drawing it, with the groups it loaded for it.
+/**
+ * SendSurveyDialog is "Enquête versturen" in a draft's editor: the survey, who gets a push, and the link to share
+ * yourself.
+ *
+ * After it is sent nobody can change it, so everyone answers the same questions. How many get the push nobody can know
+ * (only those with the dashboard as an app on their phone do), so the dialog says so instead of a number. "Niet
+ * versturen" keeps the survey as a draft. The page opens it by drawing it, with the groups it loaded for it.
+ */
 const SendSurveyDialog = ({
 	title,
 	pages,

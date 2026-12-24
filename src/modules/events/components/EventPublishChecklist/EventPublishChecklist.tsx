@@ -1,7 +1,3 @@
-// EventPublishChecklist is "Nog nodig om te publiceren": what a draft needs before "Publiceren" works, each line
-// ticked once it is there. It shows in the event form and beside a draft, and follows the same rule as the "Publiceren"
-// button: a place, and for a meetup or a con a photo, which is the first thing people see in the agenda.
-
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
@@ -14,11 +10,11 @@ export type EventPublishChecklistProps = {
 	hasWhenAndWhere: boolean;
 	// Whether there is a photo.
 	hasPhoto: boolean;
-	// The photo's file name, under "Een foto" once it is known. Defaults to none.
+	// The photo's file name, under "Een foto" once it is known.
 	photoName?: string;
 	// The spots as the team set them ("12", "Geen limiet"). They are never missing (no limit is a choice too), but they
 	// are listed so the team sees them once more before it goes out. Leave it out in the form, whose preview shows the
-	// spots in its head already. Defaults to none.
+	// spots in its head already.
 	spots?: string;
 	// 'card' is a card with a heading (beside a draft); 'list' is the list under a small caption (in the form). Defaults
 	// to 'card'.
@@ -29,7 +25,7 @@ export type EventPublishChecklistProps = {
 type PublishRequirement = {
 	// What it is ("Een foto").
 	label: string;
-	// What is filled in, such as the number of spots or the photo's file name. Defaults to none.
+	// What is filled in, such as the number of spots or the photo's file name.
 	sub?: string;
 	// Whether it is there: then it shows a tick and "Klaar".
 	isDone: boolean;
@@ -58,6 +54,11 @@ const RequirementList = ({ items }: RequirementListProps) => (
 	</ul>
 );
 
+/**
+ * EventPublishChecklist is "Nog nodig om te publiceren": what a draft needs before "Publiceren" works, each line
+ * ticked once it is there. It shows in the event form and beside a draft, and follows the same rule as the "Publiceren"
+ * button: a place, and for a meetup or a con a photo, which is the first thing people see in the agenda.
+ */
 const EventPublishChecklist = ({
 	kind,
 	hasWhenAndWhere,

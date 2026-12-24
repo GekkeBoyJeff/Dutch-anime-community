@@ -1,7 +1,3 @@
-// StaffTab is the "Staff" tab of a con, for the event team: who helps and what they do each day, in words (never a bar
-// per hour), with filters and a search. Here the team adds a member (who then picks their own blocks) or someone without
-// an account as just a name (the team plans them in), and takes someone off the staff.
-
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -41,7 +37,7 @@ type StaffRowData = {
 	minutes: number;
 	// How many blocks they have over the con.
 	blockCount: number;
-	// The one day they can come on ("Alleen zaterdag"), when every other day they said no. Defaults to none.
+	// The one day they can come on ("Alleen zaterdag"), when every other day they said no.
 	onlyDay?: string;
 	// Whether they were just added: no blocks yet and no answer about any day.
 	isNew: boolean;
@@ -231,6 +227,11 @@ const StaffList = ({
 	</ul>
 );
 
+/**
+ * StaffTab is the "Staff" tab of a con, for the event team: who helps and what they do each day, in words (never a bar
+ * per hour), with filters and a search. Here the team adds a member (who then picks their own blocks) or someone
+ * without an account as just a name (the team plans them in), and takes someone off the staff.
+ */
 const StaffTab = ({ edition }: StaffTabProps) => {
 	const { loaded, settings, staff } = edition;
 	const addStaff = useAddStaff();

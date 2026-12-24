@@ -7,7 +7,6 @@ const meta: Meta<typeof CookieConsent> = {
 	component: CookieConsent,
 	parameters: {
 		layout: 'fullscreen',
-		docs: { description: { component: 'A cookie bar: accept all, reject all, or open a panel to pick per category. The choice is saved in localStorage, so the bar stays hidden on later visits.' } },
 	},
 	// The bar hides once a choice is saved, so every story starts without one.
 	beforeEach: () => {

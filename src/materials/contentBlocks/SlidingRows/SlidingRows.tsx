@@ -1,9 +1,5 @@
 'use client';
 
-// SlidingRows is the "Schuivende rijen" block: a section head, and under it a list of names, such as the cons DAC goes
-// to, sliding past from edge to edge in two rows that move the opposite way, or in one row. A name with a logo shows the
-// logo, as heavy as the logos beside it. A button under the rows stops them and sets them going again.
-
 // 'use client' makes this block also run in the browser: whether the rows stand still is state there.
 import { useState } from 'react';
 
@@ -31,7 +27,7 @@ export type SlidingRowsProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The names, in their order. Defaults to none.
+	// The names, in their order.
 	items?: SlidingRowsItem[];
 	// How many rows the names slide in: 2, or 1 so the page stays short (Home). With fewer than six names they always
 	// stand in one row (see MIN_ITEMS_FOR_TWO_ROWS). Defaults to 2.
@@ -57,6 +53,11 @@ const splitIntoRows = (items: SlidingItem[], rows: 1 | 2): SlidingItem[][] => {
 	return [topRow, bottomRow];
 };
 
+/**
+ * SlidingRows is the "Schuivende rijen" block: a section head, and under it a list of names, such as the cons DAC goes
+ * to, sliding past from edge to edge in two rows that move the opposite way, or in one row. A name with a logo shows
+ * the logo, as heavy as the logos beside it. A button under the rows stops them and sets them going again.
+ */
 const SlidingRows = ({
 	heading,
 	level = 2,

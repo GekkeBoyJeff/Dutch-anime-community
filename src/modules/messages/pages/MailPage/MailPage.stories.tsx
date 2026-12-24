@@ -1,15 +1,3 @@
-// Storybook stories for MailPage: "Berichten › Mail" with two mailboxes and three conversations, one of them in the
-// archive, the newest open beside the list, from an address no member has (Default), one conversation opened from the
-// address with ?id=, which a phone and a tablet show on its own, from the mail address of a member, with an answer the
-// mail server refused (OpenedFromAddress), "Nieuwe mail" opened from the address with ?nieuw, in the place of the
-// conversation, from one of the two mailboxes the member holds (NewMail), a mailbox without mail (Empty), a mailbox
-// whose mail cannot be fetched, with its warning above the list (MailboxNotFetched), a member who may hold a mailbox
-// but holds none yet (WithoutMailbox), and the page when loading fails (Failed).
-// Mock Service Worker answers the mailboxes (and those the member holds, for "Nieuwe mail") and the conversations with
-// their mails and files, who wrote the answers, the member who has a conversation's mail address, the organisations of
-// the cons that the search finds, the closing in the answer field, deleting one, sending an answer or a new mail, and
-// "Opnieuw versturen".
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -270,7 +258,6 @@ const meta: Meta<typeof MailPage> = {
 	title: 'Dashboard/Messages/MailPage',
 	component: MailPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -293,9 +280,6 @@ const meta: Meta<typeof MailPage> = {
 			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
-			description: {
-				component: '"Berichten › Mail": the mailboxes of DAC as chats, one per conversation, with a choice of mailbox for whoever may use more than one, views per topic and an archive, and the open conversation beside the list with its files and the field to answer. The name of who it is with is a button that shows who it is, found by their mail address: a member with their Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden", or only the address when no member has it. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; its ⋯ menu deletes a conversation after a confirmation; an answer the mail server refused has "Opnieuw versturen".',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

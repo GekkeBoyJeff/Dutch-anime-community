@@ -1,8 +1,3 @@
-// RoundResult is how a round of Anime Pictionary ended, on the drawer's screen: the drawing with DAC's stamp in it (for
-// a round drawn on paper, the anime's cover), the round's number and anime (for a round without a card not named yet,
-// with the field to name it), whether it was guessed, and its facts (the time, the hint drawn and today's guessed
-// rounds), with the way to the next round.
-
 import type { CSSProperties } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
@@ -202,6 +197,12 @@ const RoundResultFacts = ({ items }: RoundResultFactsProps) => (
 	</Card>
 );
 
+/**
+ * RoundResult is how a round of Anime Pictionary ended, on the drawer's screen: the drawing with DAC's stamp in it (for
+ * a round drawn on paper, the anime's cover), the round's number and anime (for a round without a card not named yet,
+ * with the field to name it), whether it was guessed, and its facts (the time, the hint drawn and today's guessed
+ * rounds), with the way to the next round.
+ */
 const RoundResult = ({
 	number,
 	answer,

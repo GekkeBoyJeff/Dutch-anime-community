@@ -5,14 +5,6 @@ import PhotoCard from './PhotoCard';
 const meta: Meta<typeof PhotoCard> = {
 	title: 'Components/PhotoCard',
 	component: PhotoCard,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'A tall photo with a small line and a title on it, for what happens at the stand, past meetups, where we stood and what DAC does. With a url the whole card is the link. With `isTextOnTop` the words sit at the top, the title with an arrow. Without a photo the placeholder shows, with dark words.',
-			},
-		},
-	},
 };
 
 export default meta;

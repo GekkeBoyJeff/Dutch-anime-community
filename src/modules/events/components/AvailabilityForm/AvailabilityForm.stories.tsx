@@ -1,6 +1,3 @@
-// Storybook stories for AvailabilityForm: a weekend with the whole Saturday, a part of the Sunday and a line for the
-// event team (Default). The page keeps what is filled in, so choosing here changes nothing.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -19,14 +16,6 @@ const DAYS: ConEditionDay[] = EDITION_DAYS.map((day, index) => ({
 const meta: Meta<typeof AvailabilityForm> = {
 	title: 'Dashboard/Events/AvailabilityForm',
 	component: AvailabilityForm,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'Where someone on a con\'s staff passes on when they can, for an event team that deals out the roster: per day the whole day, a part of it, or not, and a line for the team.',
-			},
-		},
-	},
 	args: {
 		days: DAYS,
 		value: {

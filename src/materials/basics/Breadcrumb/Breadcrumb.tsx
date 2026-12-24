@@ -1,6 +1,3 @@
-// Breadcrumb is the way up from the page you are on ("Evenementen › Dutch Comic Con winter"), small and quiet
-// above a title. Steps with a url link back; a last step without one is the page you are on, in the text colour.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -23,6 +20,10 @@ export type BreadcrumbProps = {
 	className?: string;
 };
 
+/**
+ * Breadcrumb is the way up from the page you are on ("Evenementen › Dutch Comic Con winter"), small and quiet
+ * above a title. Steps with a url link back; a last step without one is the page you are on, in the text colour.
+ */
 const Breadcrumb = ({
 	items,
 	icon,

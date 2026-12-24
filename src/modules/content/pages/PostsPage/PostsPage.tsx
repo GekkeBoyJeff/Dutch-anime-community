@@ -1,8 +1,5 @@
 'use client';
 
-// PostsPage is "Inhoud › Posts", at /dashboard/inhoud/posts/: every post with its kind, status and date; a row opens
-// the post. The editors write and publish posts themselves.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -105,7 +102,12 @@ const NewPostDialog = ({
 	);
 };
 
-// Once a post is added, its editor opens.
+/**
+ * PostsPage is "Inhoud › Posts", at /dashboard/inhoud/posts/: every post with its kind, status and date; a row opens
+ * the post. The editors write and publish posts themselves.
+ *
+ * Once a post is added, its editor opens.
+ */
 const PostsPage = () => {
 	const posts = useQuery(postsQuery());
 	const router = useRouter();

@@ -1,9 +1,5 @@
 'use client';
 
-// Accordion is a list of questions between thin lines, where each question opens to show its answer: the "Vragen" at
-// the bottom of most pages. A plus shows a row can open, a minus that it is open. Base UI handles the keyboard, the
-// screen reader attributes and the open and close animation.
-
 // 'use client' makes this component also run in the browser: Base UI opens and closes the rows with React hooks.
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 
@@ -32,6 +28,11 @@ export type AccordionProps = {
 	className?: string;
 };
 
+/**
+ * Accordion is a list of questions between thin lines, where each question opens to show its answer: the "Vragen" at
+ * the bottom of most pages. A plus shows a row can open, a minus that it is open. Base UI handles the keyboard, the
+ * screen reader attributes and the open and close animation.
+ */
 const Accordion = ({
 	items,
 	open,

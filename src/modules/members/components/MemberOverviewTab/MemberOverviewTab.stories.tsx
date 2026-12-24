@@ -1,7 +1,3 @@
-// Storybook stories for MemberOverviewTab: the tab "Overzicht" of a member with a yellow warn that counts, a revoked red
-// one, a lifted ban, a note and a link (Default), and of the same member with a ban that stands, which shows first
-// (Banned).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -103,14 +99,6 @@ const STANDING_BAN = {
 const meta: Meta<typeof MemberOverviewTab> = {
 	title: 'Dashboard/Members/MemberOverviewTab',
 	component: MemberOverviewTab,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'The tab "Overzicht" of a dossier: a ban that stands first, then where the member stands (their yellow and red warns, a ban), their details from Discord, and their whole history. "Intrekken" shows for a warn that counts when the dossier passes `onRevoke`.',
-			},
-		},
-	},
 	args: {
 		dossier: DOSSIER,
 		onRevoke: fn(),

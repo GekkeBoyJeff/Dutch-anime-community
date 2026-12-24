@@ -1,8 +1,3 @@
-// Footer is the footer under every public page: a white card below the page, as wide as the white panel that holds
-// the page. At the top the logo and name with a button such as "Steun DAC", then one sentence about DAC with round
-// buttons to the social networks beside four groups of links, and at the bottom the copyright with who made the
-// website under it, and the small links beside them (above them on a phone).
-
 import { classNames } from '@/lib/classNames';
 import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
@@ -51,21 +46,26 @@ export type FooterSocial = {
 export type FooterProps = {
 	// The logo and name at the top.
 	brand: FooterBrand;
-	// Buttons beside the name, e.g. "Steun DAC". Defaults to none.
+	// Buttons beside the name, e.g. "Steun DAC".
 	actions?: Action[];
-	// One sentence about DAC above the social buttons. Defaults to none.
+	// One sentence about DAC above the social buttons.
 	about?: string;
-	// Round buttons to social networks. Defaults to none.
+	// Round buttons to social networks.
 	socials?: FooterSocial[];
 	// Groups of links, e.g. "Meedoen" and "DAC": four in a row from the tablet width up, two by two on a phone.
-	// Defaults to none.
 	navColumns?: FooterColumn[];
-	// Small links in the bottom line beside the copyright, e.g. "Cookies". Defaults to none.
+	// Small links in the bottom line beside the copyright, e.g. "Cookies".
 	legalLinks?: FooterLink[];
 	// Extra class names on the root element, for the consumer's own styling.
 	className?: string;
 };
 
+/**
+ * Footer is the footer under every public page: a white card below the page, as wide as the white panel that holds
+ * the page. At the top the logo and name with a button such as "Steun DAC", then one sentence about DAC with round
+ * buttons to the social networks beside four groups of links, and at the bottom the copyright with who made the
+ * website under it, and the small links beside them (above them on a phone).
+ */
 const Footer = ({
 	brand,
 	actions,

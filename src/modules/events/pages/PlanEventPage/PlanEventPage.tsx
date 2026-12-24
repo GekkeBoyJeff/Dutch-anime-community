@@ -1,10 +1,5 @@
 'use client';
 
-// PlanEventPage is "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change
-// one, ?kopie= to start from a copy): the form of a meetup or an online event, with beside it how the event will look on
-// the site and what is still needed to publish. A con is made and changed in the steps of "Nieuwe editie", which
-// choosing it here opens. Only the event team gets here; the database refuses anyone else.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -577,6 +572,12 @@ const PlanEventForm = ({
 	</Card>
 );
 
+/**
+ * PlanEventPage is "Evenementen › Nieuw evenement" and "Aanpassen", at /dashboard/evenementen/plannen/ (?id= to change
+ * one, ?kopie= to start from a copy): the form of a meetup or an online event, with beside it how the event will look
+ * on the site and what is still needed to publish. A con is made and changed in the steps of "Nieuwe editie", which
+ * choosing it here opens. Only the event team gets here; the database refuses anyone else.
+ */
 const PlanEventPage = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();

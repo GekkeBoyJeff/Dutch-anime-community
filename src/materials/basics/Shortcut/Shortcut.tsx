@@ -1,5 +1,3 @@
-// Shortcut is one key on the keyboard, drawn as a small key cap, such as esc beside a search field.
-
 import { classNames } from '@/lib/classNames';
 
 export type ShortcutProps = {
@@ -9,6 +7,9 @@ export type ShortcutProps = {
 	className?: string;
 };
 
+/**
+ * Shortcut is one key on the keyboard, drawn as a small key cap, such as esc beside a search field.
+ */
 const Shortcut = ({
 	value,
 	className,

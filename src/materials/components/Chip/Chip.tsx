@@ -1,6 +1,3 @@
-// Chip is one person or thing in a row of them, such as who stands on a block of the roster, the addresses a mail goes to
-// or the filters a list has: a face, an icon or a number, its name, and a cross that takes it out. A row of them wraps.
-
 import type { ComponentPropsWithRef } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -20,13 +17,13 @@ export type ChipTone = 'default' | 'dark';
 export type ChipProps = ComponentPropsWithRef<'span'> & {
 	// Who or what it is: 'Name', 'Alleen nieuw'.
 	value: string;
-	// More about it after the name, such as an address; a phone leaves it out. Defaults to none.
+	// More about it after the name, such as an address; a phone leaves it out.
 	sub?: string;
-	// A face at the start (see Avatar). Defaults to none.
+	// A face at the start (see Avatar).
 	avatar?: AvatarProps;
-	// An icon at the start. Defaults to none.
+	// An icon at the start.
 	icon?: IconName;
-	// A number or an icon on a coloured square at the start (see IconMark). Defaults to none.
+	// A number or an icon on a coloured square at the start (see IconMark).
 	mark?: IconMarkProps;
 	// How it looks (see ChipTone). Defaults to 'default'.
 	tone?: ChipTone;
@@ -36,6 +33,11 @@ export type ChipProps = ComponentPropsWithRef<'span'> & {
 	onRemove?: () => void;
 };
 
+/**
+ * Chip is one person or thing in a row of them, such as who stands on a block of the roster, the addresses a mail goes
+ * to or the filters a list has: a face, an icon or a number, its name, and a cross that takes it out. A row of them
+ * wraps.
+ */
 const Chip = ({
 	value,
 	sub,

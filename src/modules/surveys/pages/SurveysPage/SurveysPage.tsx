@@ -1,9 +1,5 @@
 'use client';
 
-// SurveysPage is "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/: every survey with its status, how many answered
-// and when it closes. A row opens the survey (a draft in its editor, a sent one at its results); "Nieuwe enquête" asks
-// for a copy of an earlier survey or a blank one, makes it and opens it in its editor.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -68,7 +64,13 @@ const toSurveyRow = (survey: Tables<'surveys'>): DataTableItem => {
 	};
 };
 
-// The surveys after a con are listed here too; they start from the con's "Na afloop" tab.
+/**
+ * SurveysPage is "Inhoud › Enquêtes", at /dashboard/inhoud/enquetes/: every survey with its status, how many answered
+ * and when it closes. A row opens the survey (a draft in its editor, a sent one at its results); "Nieuwe enquête" asks
+ * for a copy of an earlier survey or a blank one, makes it and opens it in its editor.
+ *
+ * The surveys after a con are listed here too; they start from the con's "Na afloop" tab.
+ */
 const SurveysPage = () => {
 	const router = useRouter();
 	const surveys = useQuery(surveysQuery());

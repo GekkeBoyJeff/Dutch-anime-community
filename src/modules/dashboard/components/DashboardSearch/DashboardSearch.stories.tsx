@@ -1,6 +1,3 @@
-// Storybook stories for DashboardSearch: the open search with two members, an event and two things to do, and a search
-// for a convention with its editions, someone at the con and a document. An ordinary member gets only the scopes they can use.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -11,11 +8,6 @@ const meta: Meta<typeof DashboardSearch> = {
 	component: DashboardSearch,
 	parameters: {
 		layout: 'fullscreen',
-		docs: {
-			description: {
-				component: 'The search of the dashboard (⌘K): scopes, results grouped by kind, a preview of the chosen one and the keys. It only finds what your rank may open.',
-			},
-		},
 	},
 };
 

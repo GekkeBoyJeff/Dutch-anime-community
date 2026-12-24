@@ -1,7 +1,3 @@
-// OpeningSplash puts the splash screen over the dashboard when the installed app was just opened, with the first name of
-// whoever is signed in as soon as the copy on the device gives it. What it lies over always stands in the same element,
-// so the page behind it is not made anew when the splash goes.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
@@ -30,6 +26,11 @@ const isFromLink = () => false;
 
 const isFromServer = () => true;
 
+/**
+ * OpeningSplash puts the splash screen over the dashboard when the installed app was just opened, with the first name
+ * of whoever is signed in as soon as the copy on the device gives it. What it lies over always stands in the same
+ * element, so the page behind it is not made anew when the splash goes.
+ */
 const OpeningSplash = ({ children }: OpeningSplashProps) => {
 	const { data: viewer } = useQuery(viewerQuery());
 	// React takes the server's answer only for HTML that came from the server. Whoever comes from the site through a link

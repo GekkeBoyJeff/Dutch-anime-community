@@ -1,8 +1,5 @@
 'use client';
 
-// SitePagesPage is "Inhoud › Pagina's", at /dashboard/inhoud/: every page of the site, with its step, when it was last
-// changed and by whom. A row opens the page editor, where the editors change a page and send it for approval.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -116,9 +113,9 @@ type NewSitePageDialogProps = {
 	title: string;
 	// The address as typed, without the site's host in front.
 	address: string;
-	// What is wrong with the address as typed. Defaults to none.
+	// What is wrong with the address as typed.
 	pathProblem?: string;
-	// Why the page was not made, after "Maken". Defaults to none.
+	// Why the page was not made, after "Maken".
 	error?: string;
 	// Whether the page is being made.
 	isPending: boolean;
@@ -217,9 +214,14 @@ const DeleteSitePageDialog = ({
 	);
 };
 
-// Only the web developer adds a page (a title and an address, no templates) and removes one from its ⋯, because that
-// touches the addresses of the site. The database refuses both to anyone else; hiding the buttons only
-// keeps the screen honest.
+/**
+ * SitePagesPage is "Inhoud › Pagina's", at /dashboard/inhoud/: every page of the site, with its step, when it was last
+ * changed and by whom. A row opens the page editor, where the editors change a page and send it for approval.
+ *
+ * Only the web developer adds a page (a title and an address, no templates) and removes one from its ⋯, because that
+ * touches the addresses of the site. The database refuses both to anyone else; hiding the buttons only
+ * keeps the screen honest.
+ */
 const SitePagesPage = () => {
 	const { own } = useDashboard();
 	const sitePages = useQuery(sitePagesQuery());

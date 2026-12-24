@@ -1,9 +1,5 @@
 'use client';
 
-// RolePage is one role of "Beheer › Rollen", at /dashboard/beheer/rol/?id=yakuza: a rank from Discord or an internal
-// role, with its access per module ("Bewerken", "Lezen" or "Geen"), who has it, and its newest change in the log. A
-// change is saved through the dialog that first says who it affects (SaveAccessDialog).
-
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -231,11 +227,17 @@ const ModuleRow = ({
 	);
 };
 
-// "Opslaan" first loads who each change affects and shows it in a dialog; the dialog saves every change together
-// through save_module_access(). Start has no choice, because everyone has it; the Oyabun's Beheer and your own last
-// Beheer keep their control locked, with the reason under the module's name, and so does every module of the
-// web-developer role for anyone but the Oyabun, with the reason above them. The database refuses those changes too;
-// the screen only explains it.
+/**
+ * RolePage is one role of "Beheer › Rollen", at /dashboard/beheer/rol/?id=yakuza: a rank from Discord or an internal
+ * role, with its access per module ("Bewerken", "Lezen" or "Geen"), who has it, and its newest change in the log. A
+ * change is saved through the dialog that first says who it affects (SaveAccessDialog).
+ *
+ * "Opslaan" first loads who each change affects and shows it in a dialog; the dialog saves every change together
+ * through `save_module_access()`. Start has no choice, because everyone has it; the Oyabun's Beheer and your own last
+ * Beheer keep their control locked, with the reason under the module's name, and so does every module of the
+ * web-developer role for anyone but the Oyabun, with the reason above them. The database refuses those changes too;
+ * the screen only explains it.
+ */
 const RolePage = () => {
 	const searchParams = useSearchParams();
 	const roleKey = searchParams.get('id') ?? '';

@@ -1,10 +1,3 @@
-// Storybook stories for AfterCon: "Na afloop" of the con of today, with the cards scanned compared with the con before
-// it, the busiest hours, its costs and a survey that still takes answers (Default), the same con before a survey was
-// made, with "Een enquête?" (NoSurvey), with a survey that is still a draft (DraftSurvey), and the tab when loading fails
-// (Failed). Mock Service Worker answers the scans, the scans per hour, the con before it with its number of scans, the
-// survey, the treasurer's name, and the costs and claims. In NoSurvey, "Een enquête?" opens "Nieuwe enquête" with no
-// survey to copy, because the surveys answer empty there.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -49,13 +42,9 @@ const meta: Meta<typeof AfterCon> = {
 	// AFTER_CON_ANSWERS is shared data, not a story: EventPage asks the same on "Na afloop".
 	excludeStories: ['AFTER_CON_ANSWERS'],
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [...AFTER_CON_ANSWERS, ...COST_ANSWERS],
 		docs: {
-			description: {
-				component: 'The "Na afloop" tab of a con, for the event team: only what can be counted. The cards scanned compared with the con before, the first visits, what it cost, and per day the scans per hour, for the roster of the next con; beside it what is left to do: the survey, the open claims and the photos.',
-			},
 			story: {
 				inline: false,
 				height: '44rem',

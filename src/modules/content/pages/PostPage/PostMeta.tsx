@@ -1,7 +1,3 @@
-// PostMeta is what stands under a post's photo in its editor, as on the site: the kind of post (with the yellow tag of a
-// paid partnership), Delen and the link in grey, and the facts with an icon: "Geplaatst op" with a grey box for the date
-// the site fills in, the event, and the partner it is with. Nothing here links: a click would leave the post.
-
 import { formatDate } from '@/lib/formatDates';
 import Icon from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -57,6 +53,11 @@ const buildEditorFacts = (post: Tables<'posts'>, events: EventOption[], paidBy: 
 	return facts;
 };
 
+/**
+ * PostMeta is what stands under a post's photo in its editor, as on the site: the kind of post (with the yellow tag of
+ * a paid partnership), Delen and the link in grey, and the facts with an icon: "Geplaatst op" with a grey box for the
+ * date the site fills in, the event, and the partner it is with. Nothing here links: a click would leave the post.
+ */
 const PostMeta = ({
 	post,
 	events,

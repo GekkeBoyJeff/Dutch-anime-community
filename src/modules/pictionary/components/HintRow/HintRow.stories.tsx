@@ -1,7 +1,3 @@
-// Storybook stories for HintRow: a hint still closed, which a tap opens (Default), and the hint the player draws, open
-// in yellow with its kind and "Je tekent" (Drawn). Without its tag (in the controls) it is open but not drawn, as the
-// preview beside an anime's hints shows the first.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -13,14 +9,8 @@ const meta: Meta<typeof HintRow> = {
 	title: 'Dashboard/Pictionary/HintRow',
 	component: HintRow,
 	parameters: {
-		layout: 'padded',
 		fullScreenTool: true,
 		column: 4,
-		docs: {
-			description: {
-				component: 'One of an anime\'s hints in Anime Pictionary as a row: its number, then closed "Hint n · Tik om te openen" with an eye, which a tap opens, or open its kind with the kind\'s icon and its words, in yellow with what it is to the drawer once it is drawn ("Je tekent", "Erbij"). Closed and open it is as high, so nothing moves when a hint opens.',
-			},
-		},
 	},
 	args: {
 		hint: null,

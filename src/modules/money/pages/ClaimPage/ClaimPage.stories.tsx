@@ -1,8 +1,3 @@
-// Storybook stories for ClaimPage: an open claim of someone else, with "Afkeuren" and "Goedkeuren" (Default), an
-// approved claim without an account number, with "Op betaald zetten" and the line to agree on cash (Approved), a claim
-// that does not exist or may not be seen (Missing), and the page when loading fails (Failed). Mock Service Worker
-// answers the claim, who claimed and decided, and the link to its receipt.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -19,7 +14,6 @@ const meta: Meta<typeof ClaimPage> = {
 	title: 'Dashboard/Money/ClaimPage',
 	component: ClaimPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -34,9 +28,6 @@ const meta: Meta<typeof ClaimPage> = {
 			http.post('*/storage/v1/object/sign/receipts/*', () => HttpResponse.json(RECEIPT_LINK)),
 		],
 		docs: {
-			description: {
-				component: 'One claim in "Geld › Declaraties": its receipt, its details and its steps, with "Afkeuren", "Goedkeuren" or "Op betaald zetten" depending on where it stands. Without an account number it says to agree on cash; on your own claim it says someone else decides.',
-			},
 			story: {
 				inline: false,
 				height: '44rem',

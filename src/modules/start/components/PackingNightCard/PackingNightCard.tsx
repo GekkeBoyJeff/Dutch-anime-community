@@ -1,6 +1,3 @@
-// PackingNightCard is "Vannacht mee naar huis" on Start for the event team, on a con of more days: per thing on the packing list
-// who takes it home tonight, or that it stays at the stand. "Laten weten" saves it and tells them.
-
 import { useState } from 'react';
 
 import { formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
@@ -25,6 +22,10 @@ export type PackingNightCardProps = {
 // What stays at the stand in the choice of who takes a thing.
 const AT_STAND = '';
 
+/**
+ * PackingNightCard is "Vannacht mee naar huis" on Start for the event team, on a con of more days: per thing on the
+ * packing list who takes it home tonight, or that it stays at the stand. "Laten weten" saves it and tells them.
+ */
 const PackingNightCard = ({
 	edition,
 	day,

@@ -1,8 +1,3 @@
-// ScanVisitorDialog is "Zoek een bezoeker" in "Kaart scannen": a visitor whose card will not scan is found by the
-// username under its QR code, each with their face, and counted with the "Tellen" on their row. A visitor already
-// counted at this event shows when instead. It only says whom to count; the scanner counts them, as a scan of the card
-// would.
-
 import { useState } from 'react';
 
 import { formatDate } from '@/lib/formatDates';
@@ -28,6 +23,12 @@ export type ScanVisitorDialogProps = {
 	onClose: () => void;
 };
 
+/**
+ * ScanVisitorDialog is "Zoek een bezoeker" in "Kaart scannen": a visitor whose card will not scan is found by the
+ * username under its QR code, each with their face, and counted with the "Tellen" on their row. A visitor already
+ * counted at this event shows when instead. It only says whom to count; the scanner counts them, as a scan of the card
+ * would.
+ */
 const ScanVisitorDialog = ({
 	open,
 	eventId,

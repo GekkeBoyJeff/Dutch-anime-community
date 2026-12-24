@@ -1,6 +1,3 @@
-// AnimeFilterSheet is the sheet with the stack's filters on a phone: the kind, a season and any number of genres. The
-// button counts the anime that are left, and only applies the choice when pressed.
-
 import { useState } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
@@ -38,8 +35,13 @@ export type AnimeFilterSheetProps = {
 	onClose: () => void;
 };
 
-// The sheet keeps its own choice until "Toon"; the parent mounts it again with each opening, so it starts from the
-// filters that apply.
+/**
+ * AnimeFilterSheet is the sheet with the stack's filters on a phone: the kind, a season and any number of genres. The
+ * button counts the anime that are left, and only applies the choice when pressed.
+ *
+ * The sheet keeps its own choice until "Toon"; the parent mounts it again with each opening, so it starts from the
+ * filters that apply.
+ */
 const AnimeFilterSheet = ({
 	open,
 	filters,

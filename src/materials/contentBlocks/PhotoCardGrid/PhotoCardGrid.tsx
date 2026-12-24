@@ -1,8 +1,3 @@
-// PhotoCardGrid is the "Fotokaarten" block: a head above tall photo cards, four in a row on a desktop, each with a
-// small line and a title on the photo, and when it has them facts and buttons under the photos. Such as the last
-// meetups (Agenda), what you do at the stand (Home) or what DAC does (Home, Community). A tablet and a phone
-// scroll through the cards sideways.
-
 import Actions from '@/materials/basics/Actions/Actions';
 import type { Action } from '@/materials/basics/Actions/Actions';
 import Column from '@/materials/basics/Column/Column';
@@ -22,14 +17,14 @@ export type PhotoCardGridItem = {
 	// What the photo is of: 'Spelletjesmiddag'.
 	title: string;
 	// The small line with the title: where or when ('Za 25 oktober · Den Haag'), or the scene ('Elke week op
-	// Discord.'). Defaults to none.
+	// Discord.').
 	line?: string;
-	// The photo that fills the card. Defaults to none.
+	// The photo that fills the card.
 	media?: MediaProps;
 	// What fills the card when there is no photo (see PhotoPlaceholder): a TV for something online, or Amelia. Defaults
 	// to the grey frame.
 	placeholder?: PhotoPlaceholderName;
-	// Where the card leads. The whole card is the link. Defaults to none.
+	// Where the card leads. The whole card is the link.
 	url?: string;
 };
 
@@ -37,7 +32,7 @@ export type PhotoCardGridProps = {
 	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset?: Colorset;
 	// The head above the photos (see SectionHeadProps): a word above the title, one sentence with a full stop, an intro
-	// and a link to more. Defaults to none.
+	// and a link to more.
 	heading?: SectionHeadProps;
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
@@ -45,21 +40,27 @@ export type PhotoCardGridProps = {
 	// Puts the words at the top of every card in body size, the title with an arrow, as for what DAC does on Home.
 	// Defaults to false: a small line and a title at the bottom.
 	isTextOnTop?: boolean;
-	// The cards. Four fit in a row on a desktop. Defaults to none.
+	// The cards. Four fit in a row on a desktop.
 	items?: PhotoCardGridItem[];
 	// Where the cards come from: 'own', the cards in items, or 'pastEvents', the newest events that took place, each
 	// with the main photo of its report and a link to it (loadPastEventCards fills them in when the site is built).
 	// Defaults to 'own'.
 	source?: 'own' | 'pastEvents';
-	// Short facts as tags under the photos: 'Za 21 en zo 22 november', 'Fan Village, hal 7'. Defaults to none.
+	// Short facts as tags under the photos: 'Za 21 en zo 22 november', 'Fan Village, hal 7'.
 	facts?: string[];
 	// The buttons beside the facts, the main one first ('Ik ga ook'). Buttons without a variant are 'primary'. Defaults
 	// to none.
 	actions?: Action[];
-	// An id, so a link can jump to the block: 'geweest' for the past meetups on the agenda page. Defaults to none.
+	// An id, so a link can jump to the block: 'geweest' for the past meetups on the agenda page.
 	id?: string;
 };
 
+/**
+ * PhotoCardGrid is the "Fotokaarten" block: a head above tall photo cards, four in a row on a desktop, each with a
+ * small line and a title on the photo, and when it has them facts and buttons under the photos. Such as the last
+ * meetups (Agenda), what you do at the stand (Home) or what DAC does (Home, Community). A tablet and a phone
+ * scroll through the cards sideways.
+ */
 const PhotoCardGrid = ({
 	colorset = 'white',
 	heading,

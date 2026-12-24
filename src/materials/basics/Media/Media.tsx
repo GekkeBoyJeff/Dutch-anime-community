@@ -1,15 +1,5 @@
 'use client';
 
-// Media is every picture or video on the site and in the dashboard: a <figure> with one picture or one video, in a
-// frame whose shape you give it, or a picture at its own size without a frame (a logo, an illustration). A video shows
-// its poster (the picture until it plays) and either plays at once, muted, or waits for the play button.
-
-// A consumer places and sizes Media on its root, `.media` nested in the consumer's own classes, and never styles
-// Media's inner classes. A plain picture fills its root, and a root without a size of its own takes the size of the
-// picture. Inside, a consumer changes only these custom properties; each one not set keeps Media's own look:
-// --media-radius (the corners of the frame, or of a plain picture), --media-background (behind a picture with clear
-// parts, and while it loads) and, for a framed picture, --media-block-size (a fixed height instead of the shape).
-
 // 'use client' makes this component also run in the browser: pressing the play button of a video is React state.
 
 // The picture itself is next/image. It writes the <img> with a srcset of the image's widths (src/lib/imageWidths.mjs)
@@ -61,12 +51,12 @@ export type MediaProps = {
 	// per screen. Defaults to the top centre, '50% 0%', where faces usually are.
 	crop?: Responsive<string>;
 	// For a video: the picture shown until the video plays. Without autoplay it carries a play button, and the video
-	// loads only when that is pressed. Defaults to none.
+	// loads only when that is pressed.
 	poster?: string;
 	// For a video: plays as soon as it can, muted and looping (browsers only allow autoplay without sound); the poster
 	// shows until it starts. Defaults to false.
 	autoplay?: boolean;
-	// One line of text under the frame. Defaults to none.
+	// One line of text under the frame.
 	caption?: string;
 	// Loads at once and ahead of other pictures, instead of when scrolled into view; only for the first picture on a
 	// page. Defaults to false.
@@ -74,7 +64,7 @@ export type MediaProps = {
 	// Loads with the page and draws in the same frame as it, without fading in: for a small picture that is usually in
 	// the browser's cache already, such as a face, so it never blinks when you go to another page. Defaults to false.
 	isInstant?: boolean;
-	// Extra classes on the figure, for the consumer's own placement. Defaults to none.
+	// Extra classes on the figure, for the consumer's own placement.
 	className?: string;
 };
 
@@ -151,7 +141,19 @@ const fadeInWhenLoaded = (image: HTMLImageElement | null) => {
 	image.addEventListener('error', show, { once: true });
 };
 
-// Until the play button is pressed only the poster loads, so no video file is downloaded before someone asks for it.
+/**
+ * Media is every picture or video on the site and in the dashboard: a `<figure>` with one picture or one video, in a
+ * frame whose shape you give it, or a picture at its own size without a frame (a logo, an illustration). A video shows
+ * its poster (the picture until it plays) and either plays at once, muted, or waits for the play button.
+ *
+ * A consumer places and sizes Media on its root, `.media` nested in the consumer's own classes, and never styles
+ * Media's inner classes. A plain picture fills its root, and a root without a size of its own takes the size of the
+ * picture. Inside, a consumer changes only these custom properties; each one not set keeps Media's own look:
+ * --media-radius (the corners of the frame, or of a plain picture), --media-background (behind a picture with clear
+ * parts, and while it loads) and, for a framed picture, --media-block-size (a fixed height instead of the shape).
+ *
+ * Until the play button is pressed only the poster loads, so no video file is downloaded before someone asks for it.
+ */
 const Media = ({
 	type = 'image',
 	src,

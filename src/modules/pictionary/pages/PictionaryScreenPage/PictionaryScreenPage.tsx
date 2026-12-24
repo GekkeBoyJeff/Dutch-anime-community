@@ -1,11 +1,5 @@
 'use client';
 
-// PictionaryScreenPage is "Publieksscherm", at /dashboard/apps/pictionary/scherm/: the second window of Anime
-// Pictionary, which the host drags to the beamer. It shows the audience only what they may see: "Raad mee!" with
-// today's drawings between rounds, the round's clock with the drawing as it is made, and the answer once the round
-// ended; never the hints before that. The game in the other window tells it what to show, and the screen counts the
-// round's clock itself.
-
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
@@ -15,6 +9,13 @@ import { todayRoundsQuery } from '@/modules/pictionary/data/todayRounds';
 import { useReceivePublicScreen } from '@/modules/pictionary/hooks/useReceivePublicScreen';
 import { useRoundNow } from '@/modules/pictionary/hooks/useRoundNow';
 
+/**
+ * PictionaryScreenPage is "Publieksscherm", at /dashboard/apps/pictionary/scherm/: the second window of Anime
+ * Pictionary, which the host drags to the beamer. It shows the audience only what they may see: "Raad mee!" with
+ * today's drawings between rounds, the round's clock with the drawing as it is made, and the answer once the round
+ * ended; never the hints before that. The game in the other window tells it what to show, and the screen counts the
+ * round's clock itself.
+ */
 const PictionaryScreenPage = () => {
 	// Today's rounds, which the game keeps on this device: both windows are of one browser, so they read the same rounds.
 	const todayRounds = useQuery(todayRoundsQuery(getDutchDay(new Date())));

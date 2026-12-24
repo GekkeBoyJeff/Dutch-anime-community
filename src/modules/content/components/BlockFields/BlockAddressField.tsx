@@ -1,7 +1,3 @@
-// An address: a page of the site, a web page or an e-mail address, in the basic Field with a TextInput. What is wrong
-// with it shows at once (findAddressProblem): the database refuses anything but a safe address, because a javascript:
-// link would run code on the site, and the editor also wants a web address to be one.
-
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { findAddressProblem } from '@/modules/content/lib/pageProblems';
@@ -12,7 +8,7 @@ const ADDRESS_PLACEHOLDER = '/agenda of https://…';
 type BlockAddressFieldProps = {
 	// The name above the field.
 	label: string;
-	// The line under the field that helps to fill it in. Defaults to none.
+	// The line under the field that helps to fill it in.
 	hint?: string;
 	// It must be filled in now (the words of a link are there); empty, it says requiredMessage. Defaults to false.
 	isRequired?: boolean;
@@ -26,6 +22,11 @@ type BlockAddressFieldProps = {
 	onChange: (value: string) => void;
 };
 
+/**
+ * An address: a page of the site, a web page or an e-mail address, in the basic Field with a TextInput. What is wrong
+ * with it shows at once (findAddressProblem): the database refuses anything but a safe address, because a javascript:
+ * link would run code on the site, and the editor also wants a web address to be one.
+ */
 const BlockAddressField = ({
 	label,
 	hint,

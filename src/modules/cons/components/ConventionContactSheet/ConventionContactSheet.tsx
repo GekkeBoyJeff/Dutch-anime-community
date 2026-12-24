@@ -1,7 +1,3 @@
-// ConventionContactSheet is one person at a con in a dialog over the convention's page, from a tablet up: their letters,
-// name, role and organisation, "Bellen" and "Mailen" first, then everything that is known about them. On a phone the
-// page shows them itself.
-
 import { buildPhoneUrl } from '@/lib/buildPhoneUrl';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -43,7 +39,13 @@ export const buildContactActions = (contact: ConventionContact): ButtonProps[] =
 	return actions;
 };
 
-// The dialog has no buttons of its own: "Bellen" and "Mailen" act by themselves, and it closes with its cross.
+/**
+ * ConventionContactSheet is one person at a con in a dialog over the convention's page, from a tablet up: their
+ * letters, name, role and organisation, "Bellen" and "Mailen" first, then everything that is known about them. On a
+ * phone the page shows them itself.
+ *
+ * The dialog has no buttons of its own: "Bellen" and "Mailen" act by themselves, and it closes with its cross.
+ */
 const ConventionContactSheet = ({
 	contact,
 	onClose,

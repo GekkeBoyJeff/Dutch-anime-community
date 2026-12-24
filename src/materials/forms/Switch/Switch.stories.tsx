@@ -5,14 +5,6 @@ import Switch from './Switch';
 const meta: Meta<typeof Switch> = {
 	title: 'Forms/Switch',
 	component: Switch,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'An on/off setting as a settings row: the label and a line on what it does, with the switch on the right.',
-			},
-		},
-	},
 };
 
 export default meta;

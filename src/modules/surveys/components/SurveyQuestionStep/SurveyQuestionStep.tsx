@@ -1,9 +1,3 @@
-// SurveyQuestionStep is one question of a survey being filled in: its title, and the field its kind answers with:
-// cards to choose one, cards to tick several, two boxes for yes or no, a box per score with the words at the ends,
-// a list (to search in when the question has a search) or a text box. A follow-up question, which opens under an
-// answer, has the small title of the box it opens in. The page around it shows how far someone is and "Vorige" and
-// "Volgende".
-
 import { useId } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -225,6 +219,13 @@ const SurveyAnswerField = (props: SurveyAnswerFieldProps) => {
 	return <SurveyTextField {...props} />;
 };
 
+/**
+ * SurveyQuestionStep is one question of a survey being filled in: its title, and the field its kind answers with:
+ * cards to choose one, cards to tick several, two boxes for yes or no, a box per score with the words at the ends,
+ * a list (to search in when the question has a search) or a text box. A follow-up question, which opens under an
+ * answer, has the small title of the box it opens in. The page around it shows how far someone is and "Vorige" and
+ * "Volgende".
+ */
 const SurveyQuestionStep = ({
 	question,
 	answer,

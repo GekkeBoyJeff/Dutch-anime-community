@@ -1,16 +1,3 @@
-// DataTable is a list of records as a table: a header row, then one row per item, each cell one kind of data (a title,
-// text, a tag or a few, or a person); a title cell links the whole row. Below the tablet width the header row and
-// the detail columns hide, the title shows its summary lines, and a row without a title stacks its cells.
-// Each kind draws existing components (a title Interactive, Icon, Avatar and LetterMark; a text with an address
-// Link; a tag Tag; a person Avatar), so DataTable only places them and a kind looks the same in every
-// table. A consumer can set --data-table-frame (none) for a table without the line around it, and
-// --data-table-cell-padding for the room on every side of each row's cells at every width; not set, the line shows and
-// a cell has 12 px around it, 16 at its sides from the tablet up.
-// A page may also let its headings sort the rows (a chevron marks the column and its direction), put a row such as an
-// average above them on the colour of a card, end every row that leads somewhere in an icon such as a chevron, and show
-// the rows a page at a time, with which rows show on the left under the table and ‹ and › on the right; it sorts the
-// rows itself.
-
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
@@ -44,20 +31,19 @@ type DataTableTitleCell = {
 	value: string;
 	// Where the row leads. Defaults to none: the name is plain text, as in the summary row.
 	url?: string;
-	// A line under the name: '@name_surname'. Defaults to none.
+	// A line under the name: '@name_surname'.
 	sub?: string;
 	// The line under the name below the tablet width, in place of the sub, standing in for the detail columns:
-	// 'Nieuws · 3 dec'. Defaults to none.
+	// 'Nieuws · 3 dec'.
 	summary?: string;
 	// A second line under the summary below the tablet width, in the text colour, for what matters most in the row:
-	// 'Zomer 2027 · 12 – 13 juni'. Defaults to none.
+	// 'Zomer 2027 · 12 – 13 juni'.
 	summaryHighlight?: string;
-	// An icon in a square before the name, from the tablet width up. Defaults to none.
+	// An icon in a square before the name, from the tablet width up.
 	icon?: IconName;
-	// A face before the name. Defaults to none.
+	// A face before the name.
 	avatar?: AvatarProps;
 	// For a con: its logo, or its short name ('DCC') in a square of its colour, before the name; the table sets its size.
-	// Defaults to none.
 	letterMark?: LetterMarkProps;
 };
 
@@ -67,12 +53,12 @@ type DataTableTextCell = {
 	// The text: '3 dec 2026'.
 	value: string;
 	// Where the text leads, such as 'mailto:' and an e-mail address: the text is then a text link of its own, above the
-	// row's link. Defaults to none.
+	// row's link.
 	url?: string;
 	// The colour of the text: quiet is the secondary colour, for what matters less ('Twee weken geleden'). Defaults
 	// to the text colour.
 	tone?: 'quiet';
-	// A line under the text in the secondary colour: 'sinds 2023' under '9 edities'. Defaults to none.
+	// A line under the text in the secondary colour: 'sinds 2023' under '9 edities'.
 	sub?: string;
 };
 
@@ -110,7 +96,7 @@ export type DataTableItem = {
 	id: string | number;
 	// The cells, one per column in the same order; undefined leaves that cell empty.
 	cells: (DataTableCell | undefined)[];
-	// The ⋯ menu at the end of the row ('Verwijderen'). Defaults to none.
+	// The ⋯ menu at the end of the row ('Verwijderen').
 	actions?: MenuItem[];
 };
 
@@ -139,9 +125,8 @@ export type DataTableProps = {
 	// The rows, in order; with `pages`, all of them, of which the table shows one page.
 	items: DataTableItem[];
 	// A row above the rows that is never sorted with them, such as an average or a total; its title cell has no url.
-	// Defaults to none.
 	summaryRow?: DataTableItem;
-	// The column the rows are sorted by, marked in its heading; the page sorts `items` itself. Defaults to none.
+	// The column the rows are sorted by, marked in its heading; the page sorts `items` itself.
 	sort?: DataTableSort;
 	// Makes every heading a button that sorts by its column, and is called with the new sort: the same column turns the
 	// other way, another column starts ascending. Defaults to none: the headings are plain text.
@@ -401,6 +386,20 @@ const DataTablePager = ({
 	);
 };
 
+/**
+ * DataTable is a list of records as a table: a header row, then one row per item, each cell one kind of data (a title,
+ * text, a tag or a few, or a person); a title cell links the whole row. Below the tablet width the header row and
+ * the detail columns hide, the title shows its summary lines, and a row without a title stacks its cells.
+ * Each kind draws existing components (a title Interactive, Icon, Avatar and LetterMark; a text with an address
+ * Link; a tag Tag; a person Avatar), so DataTable only places them and a kind looks the same in every
+ * table. A consumer can set --data-table-frame (none) for a table without the line around it, and
+ * --data-table-cell-padding for the room on every side of each row's cells at every width; not set, the line shows and
+ * a cell has 12 px around it, 16 at its sides from the tablet up.
+ * A page may also let its headings sort the rows (a chevron marks the column and its direction), put a row such as an
+ * average above them on the colour of a card, end every row that leads somewhere in an icon such as a chevron, and show
+ * the rows a page at a time, with which rows show on the left under the table and ‹ and › on the right; it sorts the
+ * rows itself.
+ */
 const DataTable = ({
 	columns,
 	items,

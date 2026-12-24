@@ -1,6 +1,3 @@
-// SignupList is the "Aanmeldingen" tab of an event, for the event team: who comes (name, rank, since when), the waiting
-// list in order, and an export as a csv file.
-
 import { downloadCsv } from '@/lib/downloadCsv';
 import { formatDate } from '@/lib/formatDates';
 import { RANK_LABELS } from '@/lib/ranksAndRoles';
@@ -123,6 +120,10 @@ const WaitingListCard = ({
 	);
 };
 
+/**
+ * SignupList is the "Aanmeldingen" tab of an event, for the event team: who comes (name, rank, since when), the waiting
+ * list in order, and an export as a csv file.
+ */
 const SignupList = ({
 	eventName,
 	limit,

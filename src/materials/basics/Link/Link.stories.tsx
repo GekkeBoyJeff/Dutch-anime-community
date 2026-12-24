@@ -5,14 +5,6 @@ import Link from './Link';
 const meta: Meta<typeof Link> = {
 	title: 'Basics/Link',
 	component: Link,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'A text link, underlined on hover and focus, with an optional icon before or after the text.',
-			},
-		},
-	},
 };
 
 export default meta;

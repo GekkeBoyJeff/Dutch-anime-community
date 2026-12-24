@@ -1,5 +1,3 @@
-// "Terugsturen naar <naam>": the web developer sends a version back with a word on why; the page stays as it was.
-
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
@@ -19,6 +17,9 @@ type ReturnPageDialogProps = {
 	onConfirm: () => void;
 };
 
+/**
+ * "Terugsturen naar `<naam>`": the web developer sends a version back with a word on why; the page stays as it was.
+ */
 const ReturnPageDialog = ({
 	open,
 	senderName,

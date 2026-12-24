@@ -5,13 +5,6 @@ import PhotoPlaceholder from './PhotoPlaceholder';
 const meta: Meta<typeof PhotoPlaceholder> = {
 	title: 'Components/PhotoPlaceholder',
 	component: PhotoPlaceholder,
-	parameters: {
-		docs: {
-			description: {
-				component: 'What shows where a photo is missing, in the same frame as Media: a TV on lilac for something online, Amelia waving on lilac for something creative, and on the site Amelia on a soft colour (dusk, clay, butter, sage). Without a name only the grey frame shows.',
-			},
-		},
-	},
 	argTypes: {
 		name: {
 			control: 'inline-radio',

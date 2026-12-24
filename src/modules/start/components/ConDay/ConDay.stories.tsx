@@ -1,14 +1,3 @@
-// Storybook stories for ConDay: "Start" on a con day for someone on the staff whose shift is on now, with their shift
-// and today as a calendar (Default); half an hour before it starts, with "Ik ben later" (BeforeShift), and once they said
-// so (Later), which the event team sees too (EventTeamLater); asked to
-// fill an open place (Asked); the same at a con that is an edition of a convention, with "Goed om te weten" under
-// the shift (AtConvention); the same day for the event team, with their own shift, what to arrange and the day (EventTeam), and half an hour before
-// the shift of who made the con, whom nobody has to tell (EventTeamBeforeShift); the end of the viewer's day, with their shift that is over and what goes home (DayDone); and a con whose event team has not sent the
-// roster it deals out, so there is no day to see (RosterNotSent). On a con
-// of two days, the viewer's day done with something to take home tonight (DayDoneNight), and for the event team the first
-// day closed, with who takes what home (EventTeamClosed). The con day is today, so the times are counted from
-// the moment the story opens, its blocks on whole hours.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
@@ -32,13 +21,9 @@ const meta: Meta<typeof ConDay> = {
 	title: 'Dashboard/Start/ConDay',
 	component: ConDay,
 	parameters: {
-		layout: 'padded',
 		// "Mee naar huis" saves a tick by itself, so it needs the dashboard's query cache.
 		dashboard: true,
 		docs: {
-			description: {
-				component: '"Start" on a con day under the greeting: for someone on the con\'s staff their shift with who stands with them, then the day as a calendar; once their day is done, the shift that is over with what goes home, and the next one. The event team sees what to arrange today, then the day.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

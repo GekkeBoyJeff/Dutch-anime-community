@@ -1,6 +1,3 @@
-// Storybook stories for PageVersionList: "Versies" of the page "Over DAC", with the draft of now on top and the two
-// versions that were live under it, each with "Terugzetten" (Default).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -12,13 +9,7 @@ const meta: Meta<typeof PageVersionList> = {
 	title: 'Dashboard/Content/PageVersionList',
 	component: PageVersionList,
 	parameters: {
-		layout: 'padded',
 		column: 4,
-		docs: {
-			description: {
-				component: '"Versies" in the page editor: who changed the page, when, and who approved it, newest first on a line, each with what it changed and a way to put a version that was live back.',
-			},
-		},
 	},
 	args: {
 		items: [

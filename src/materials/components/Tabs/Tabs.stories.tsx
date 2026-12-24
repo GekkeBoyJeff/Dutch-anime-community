@@ -5,14 +5,6 @@ import Tabs from './Tabs';
 const meta: Meta<typeof Tabs> = {
 	title: 'Components/Tabs',
 	component: Tabs,
-	parameters: {
-		docs: {
-			description: {
-				component:
-					'Tabs under a page title, one link per part of one thing, such as an event. A count beside a tab says how much waits there; `value` marks the page you are on. Two views of one page that are not pages of their own look the same through the `tabs` of SegmentedControl.',
-			},
-		},
-	},
 };
 
 export default meta;

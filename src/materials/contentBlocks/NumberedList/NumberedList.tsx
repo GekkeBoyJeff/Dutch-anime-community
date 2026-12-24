@@ -1,6 +1,3 @@
-// NumberedList is the "Genummerde lijst" block: a head with a numbered list under it, two to a row from the tablet up,
-// each item a short title and a sentence on a hairline, such as the house rules on "Regels en veiligheid".
-
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -27,7 +24,7 @@ export type NumberedListProps = {
 	// The heading level of the title: 1 when the block opens the page (Regels en veiligheid), so its title is the page's
 	// only <h1>; 2 for a section lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The items, numbered in this order. Defaults to none.
+	// The items, numbered in this order.
 	items?: NumberedListItem[];
 };
 
@@ -36,6 +33,10 @@ const formatItemNumber = (index: number): string => {
 	return String(index + 1).padStart(2, '0');
 };
 
+/**
+ * NumberedList is the "Genummerde lijst" block: a head with a numbered list under it, two to a row from the tablet up,
+ * each item a short title and a sentence on a hairline, such as the house rules on "Regels en veiligheid".
+ */
 const NumberedList = ({
 	colorset = 'white',
 	heading,

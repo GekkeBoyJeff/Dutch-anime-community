@@ -1,6 +1,3 @@
-// ClaimReceipt is the photo of a claim's receipt (or a file icon with a pdf's name), which opens full size in a new
-// tab, or the line that it was removed. Used on the claim panel of "Geld › Declaraties" and on a claim's own page.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { getFileName } from '@/lib/getFileName';
@@ -16,8 +13,13 @@ export type ClaimReceiptProps = {
 	path: string | null;
 };
 
-// The bucket is private, so the picture comes through a signed link that works for an hour; until it has loaded only
-// the file's name shows.
+/**
+ * ClaimReceipt is the photo of a claim's receipt (or a file icon with a pdf's name), which opens full size in a new
+ * tab, or the line that it was removed. Used on the claim panel of "Geld › Declaraties" and on a claim's own page.
+ *
+ * The bucket is private, so the picture comes through a signed link that works for an hour; until it has loaded only
+ * the file's name shows.
+ */
 const ClaimReceipt = ({ path }: ClaimReceiptProps) => {
 	const receipt = useQuery(receiptUrlQuery(path));
 

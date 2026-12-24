@@ -1,12 +1,5 @@
 'use client';
 
-// ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its short name, what DAC does there, its place,
-// how often it comes back and its site in the header, with "Aanpassen" (which also holds "Conventie verwijderen") and
-// "Nieuwe editie", and under it its tabs "Overzicht", "Contacten", "Informatie", "Documenten", "Edities" and, for
-// whoever may change Cons, "Mail" (&deel=), with someone at the con opened over them, or on a phone in their place
-// (&contact=). A phone has room for four tabs: the first three and "Meer", a list of the others. It is one static page
-// for every convention, because the site is a static export.
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
@@ -264,11 +257,20 @@ type ConventionEditing = {
 	editors: ConsEditor[];
 };
 
-// "Aanpassen" first loads who may keep the contact, and "Nieuwe editie" what it takes over from the latest edition, so
-// each dialog opens with what it shows and does not change while it is open. "Conventie verwijderen" in "Aanpassen"
-// closes it and asks again in its own dialog; after that the page goes back to the list, and after "Nieuwe editie" to the
-// new edition's plan form. The form of Informatie keeps what was typed while another tab is open, until it is saved or
-// cancelled.
+/**
+ * ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its short name, what DAC does there, its place,
+ * how often it comes back and its site in the header, with "Aanpassen" (which also holds "Conventie verwijderen") and
+ * "Nieuwe editie", and under it its tabs "Overzicht", "Contacten", "Informatie", "Documenten", "Edities" and, for
+ * whoever may change Cons, "Mail" (&deel=), with someone at the con opened over them, or on a phone in their place
+ * (&contact=). A phone has room for four tabs: the first three and "Meer", a list of the others. It is one static page
+ * for every convention, because the site is a static export.
+ *
+ * "Aanpassen" first loads who may keep the contact, and "Nieuwe editie" what it takes over from the latest edition, so
+ * each dialog opens with what it shows and does not change while it is open. "Conventie verwijderen" in "Aanpassen"
+ * closes it and asks again in its own dialog; after that the page goes back to the list, and after "Nieuwe editie" to
+ * the new edition's plan form. The form of Informatie keeps what was typed while another tab is open, until it is saved
+ * or cancelled.
+ */
 const ConventionPage = () => {
 	const searchParams = useSearchParams();
 	const router = useRouter();

@@ -1,6 +1,3 @@
-// Storybook stories for ShiftStatus: before the viewer said anything (Default), once they said they come later (Later),
-// and once they asked out of the shift (AskedOut). Never send the dialog: it saves.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { CON_TODAY, LATE_CON, OWN_SHIFT } from '@/modules/events/eventsStoryData';
@@ -11,14 +8,8 @@ const meta: Meta<typeof ShiftStatus> = {
 	title: 'Dashboard/Start/ShiftStatus',
 	component: ShiftStatus,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		column: 5,
-		docs: {
-			description: {
-				component: 'Whether the viewer is on time for a shift that starts later today: "Ik ben later", from when they are there, or that they asked out of it.',
-			},
-		},
 	},
 	args: {
 		edition: CON_TODAY,

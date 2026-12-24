@@ -1,7 +1,3 @@
-// DeleteEventDialog is the dialog that deletes an event, from its ⋯ menu on "Overzicht" and "Concepten" and from the
-// bottom of its form. Everyone on its list (with a spot or waiting) gets a notification that it does not go ahead, with
-// an optional message. This dialog only asks; the page deletes the event (useDeleteEvent).
-
 import { useState } from 'react';
 
 import { capitalize } from '@/lib/capitalize';
@@ -24,6 +20,11 @@ export type DeleteEventDialogProps = {
 	onConfirm: (message?: string) => void;
 };
 
+/**
+ * DeleteEventDialog is the dialog that deletes an event, from its ⋯ menu on "Overzicht" and "Concepten" and from the
+ * bottom of its form. Everyone on its list (with a spot or waiting) gets a notification that it does not go ahead, with
+ * an optional message. This dialog only asks; the page deletes the event (useDeleteEvent).
+ */
 const DeleteEventDialog = ({
 	event,
 	isPending,

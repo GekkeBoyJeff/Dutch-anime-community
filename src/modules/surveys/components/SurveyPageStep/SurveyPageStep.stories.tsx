@@ -1,7 +1,3 @@
-// Storybook stories for SurveyPageStep: the page about the stand, where a 2 opens "Wat kan beter?" under the score
-// (Default), and the last page, where Nee and a filled-in remark each open their follow-up question (LastPage). The
-// survey here is the one the fill-in page's stories go through.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -18,12 +14,6 @@ const meta: Meta<typeof SurveyPageStep> = {
 	parameters: {
 		// A part of the survey page's white panel, not a page: it stands on its own, with room around it.
 		siteFrame: false,
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'One page of a survey being filled in at /enquete/: its questions under each other on one screen, each with the follow-up questions its answer opens in a tinted box under it.',
-			},
-		},
 	},
 	args: {
 		page: STAND_PAGE,

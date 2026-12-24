@@ -1,8 +1,5 @@
 'use client';
 
-// FaqList is the "Vragen" block: questions that each open to their answer, with the head beside them, as the last block
-// of most pages above the footer.
-
 // 'use client' makes this component also run in the browser: which questions are open is React state.
 import { useState } from 'react';
 
@@ -24,12 +21,16 @@ export type FaqListProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The questions and their answers, top to bottom. Defaults to none.
+	// The questions and their answers, top to bottom.
 	items?: AccordionItem[];
 	// The section's colour: White ('white') where the section above is Paper. Defaults to Paper ('light').
 	colorset?: Colorset;
 };
 
+/**
+ * FaqList is the "Vragen" block: questions that each open to their answer, with the head beside them, as the last block
+ * of most pages above the footer.
+ */
 const FaqList = ({
 	heading,
 	level = 2,

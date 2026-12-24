@@ -1,9 +1,5 @@
 'use client';
 
-// OwnBadgesPage is "Jij › Badges", at /dashboard/jij/badges/: a stamp for every con where your card was scanned at the
-// DAC stand, by year with the newest year first, and the next con where you can get one, dashed in its year and as
-// "Volgende kans" with the way to its page. Without a badge yet it says how you get one.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { formatDate } from '@/lib/formatDates';
@@ -98,7 +94,7 @@ type OwnBadgeYearProps = {
 	year: string;
 	// The badges of that year, the oldest first.
 	items: OwnBadge[];
-	// The next con, when it falls in that year. Defaults to none.
+	// The next con, when it falls in that year.
 	next?: OwnNextCon;
 };
 
@@ -211,6 +207,11 @@ const OwnBadgesContent = ({ badges }: OwnBadgesContentProps) => {
 	);
 };
 
+/**
+ * OwnBadgesPage is "Jij › Badges", at /dashboard/jij/badges/: a stamp for every con where your card was scanned at the
+ * DAC stand, by year with the newest year first, and the next con where you can get one, dashed in its year and as
+ * "Volgende kans" with the way to its page. Without a badge yet it says how you get one.
+ */
 const OwnBadgesPage = () => {
 	const badges = useQuery(ownBadgesQuery());
 

@@ -1,6 +1,3 @@
-// EventGrid is the "Evenementen naast elkaar" block: the next few events as cards in a row, under the page of one
-// event, so whoever does not go to this one sees what else is coming.
-
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -19,10 +16,14 @@ export type EventGridProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The next events, three in a row on a desktop. loadEventGrid fills them from Evenementen. Defaults to none.
+	// The next events, three in a row on a desktop. loadEventGrid fills them from Evenementen.
 	items?: EventCardProps[];
 };
 
+/**
+ * EventGrid is the "Evenementen naast elkaar" block: the next few events as cards in a row, under the page of one
+ * event, so whoever does not go to this one sees what else is coming.
+ */
 const EventGrid = ({
 	colorset = 'white',
 	heading,

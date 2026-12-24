@@ -1,12 +1,5 @@
 'use client';
 
-// Checkbox is a single tick-box, with or without a label beside it. It has the checkbox role for screen readers
-// (including the "mixed" state) and a hidden <input>, so it submits with a normal form. With a label the whole label
-// or row is clickable, and a member's face may stand between the box and the label; without one it is just the box,
-// for a cell in a table, so pass ariaLabel.
-// A consumer can change the label alone, not its description: --checkbox-label-color and --checkbox-label-decoration
-// (such as line-through for something already done); not set, the label has the text colour and no line.
-
 // 'use client' makes this component also run in the browser: Base UI's checkbox and useHaptics use React hooks, which
 // Next.js allows only there.
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
@@ -35,7 +28,7 @@ export type CheckboxSize = 'default' | 'small';
 export type CheckboxBoxPosition = 'start' | 'end';
 
 export type CheckboxProps = {
-	// The key the checkbox is submitted under in a form; a CheckboxGroup passes it. Defaults to none.
+	// The key the checkbox is submitted under in a form; a CheckboxGroup passes it.
 	name?: string;
 	// Whether it is ticked; left out inside a CheckboxGroup, which keeps the ticked values itself.
 	checked?: boolean;
@@ -56,20 +49,28 @@ export type CheckboxProps = {
 	size?: CheckboxSize;
 	// On which side of its label the box of a card stands (see CheckboxBoxPosition). Defaults to start.
 	boxPosition?: CheckboxBoxPosition;
-	// The text beside the box; leave it out for just the box. Defaults to none.
+	// The text beside the box; leave it out for just the box.
 	label?: string;
-	// A member's face before the label, such as one of the people to choose. Defaults to none.
+	// A member's face before the label, such as one of the people to choose.
 	avatar?: AvatarProps;
-	// A line under the label; on a disabled row, why it cannot be selected. Defaults to none.
+	// A line under the label; on a disabled row, why it cannot be selected.
 	description?: string;
 	// A short text at the end, such as an amount ("€ 18,40") or how many rows a filter matches; defaults to none.
 	detail?: string;
-	// Accessible name, needed when there is no visible label. Defaults to none.
+	// Accessible name, needed when there is no visible label.
 	ariaLabel?: string;
 	// Extra classes on the root element: the label, or the box when there is no label.
 	className?: string;
 };
 
+/**
+ * Checkbox is a single tick-box, with or without a label beside it. It has the checkbox role for screen readers
+ * (including the "mixed" state) and a hidden `<input>`, so it submits with a normal form. With a label the whole label
+ * or row is clickable, and a member's face may stand between the box and the label; without one it is just the box,
+ * for a cell in a table, so pass ariaLabel.
+ * A consumer can change the label alone, not its description: --checkbox-label-color and --checkbox-label-decoration
+ * (such as line-through for something already done); not set, the label has the text colour and no line.
+ */
 const Checkbox = ({
 	name,
 	checked,

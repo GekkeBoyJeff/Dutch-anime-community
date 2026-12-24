@@ -1,6 +1,3 @@
-// CardAboutField is the field of the few words someone in the team writes about themselves, for the back of their card on
-// Het team, under "Jij › Gegevens" and in "Kaart afmaken".
-
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
@@ -16,6 +13,10 @@ export type CardAboutFieldProps = {
 // The most characters the database keeps (members_about_check), which also fit on the back of the card.
 const MAX_LENGTH = 280;
 
+/**
+ * CardAboutField is the field of the few words someone in the team writes about themselves, for the back of their card
+ * on Het team, under "Jij › Gegevens" and in "Kaart afmaken".
+ */
 const CardAboutField = ({
 	value,
 	description,

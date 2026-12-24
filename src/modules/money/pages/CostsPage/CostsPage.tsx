@@ -1,9 +1,5 @@
 'use client';
 
-// CostsPage is "Geld › Kosten", at /dashboard/geld/: where the money went this year, as bars per con, "Meetups" and
-// "Algemeen", the year in four numbers beside it, then every cost in a list. Only "Geld" opens it (the hoofd yakuza,
-// the Oyabun and the treasurer); the database gives the costs to nobody else.
-
 import { useQuery, usePrefetchQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -15,8 +11,15 @@ import type { CostRow } from '@/modules/money/data/costs';
 import { costsOfYearQuery } from '@/modules/money/data/costsOfYear';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
 
-// The frame loads the events, which every year groups its costs by and the cost panel books on; the year, with its
-// switch, loads itself (CostsOfYear), so a year that fails to load never takes the switch away.
+/**
+ * CostsPage is "Geld › Kosten", at /dashboard/geld/: where the money went this year, as bars per con, "Meetups" and
+ * "Algemeen", the year in four numbers beside it, then every cost in a list. Only "Geld" opens it (the hoofd yakuza,
+ * the Oyabun and the treasurer); the database gives the costs to nobody else. An open or approved claim shows in the
+ * list but counts in no total until it is paid.
+ *
+ * The frame loads the events, which every year groups its costs by and the cost panel books on; the year, with its
+ * switch, loads itself (CostsOfYear), so a year that fails to load never takes the switch away.
+ */
 const CostsPage = () => {
 	const events = useQuery(moneyEventsQuery());
 	const saveCost = useSaveCost();

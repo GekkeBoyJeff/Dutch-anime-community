@@ -1,7 +1,3 @@
-// Storybook stories for InternalRolesPage: "Beheer › Interne rollen" with one member per internal role (Default), with
-// nobody holding one (Empty), and the page when loading fails (Failed). Mock Service Worker answers who holds which
-// role, the access table, and the search "Wie" of "Rol geven"; giving and taking away a role are refused.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -66,7 +62,6 @@ const meta: Meta<typeof InternalRolesPage> = {
 	title: 'Dashboard/Access/InternalRolesPage',
 	component: InternalRolesPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -80,9 +75,6 @@ const meta: Meta<typeof InternalRolesPage> = {
 			http.get('*/rest/v1/members', () => HttpResponse.json(FOUND_MEMBERS)),
 		],
 		docs: {
-			description: {
-				component: '"Beheer › Interne rollen": who is "Redacteur", "Penningmeester" or "Web-developer", and what each role gives. "Rol geven" opens a dialog with a member search; "Afhalen" asks first and says what the member loses.',
-			},
 			story: {
 				inline: false,
 				height: '40rem',

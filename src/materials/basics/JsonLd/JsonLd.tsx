@@ -1,6 +1,3 @@
-// JsonLd is a page's structured data for search engines: one schema.org object (from src/lib/buildStructuredData.ts)
-// written as a <script type="application/ld+json">, which a browser never runs.
-
 import type { StructuredDataNode } from '@/lib/buildStructuredData';
 
 export type JsonLdProps = {
@@ -8,6 +5,10 @@ export type JsonLdProps = {
 	data: StructuredDataNode;
 };
 
+/**
+ * JsonLd is a page's structured data for search engines: one schema.org object (from src/lib/buildStructuredData.ts)
+ * written as a `<script type="application/ld+json">`, which a browser never runs.
+ */
 const JsonLd = ({ data }: JsonLdProps) => (
 	<script
 		type="application/ld+json"

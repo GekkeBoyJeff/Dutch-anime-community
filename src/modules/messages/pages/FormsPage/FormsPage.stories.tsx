@@ -1,12 +1,3 @@
-// Storybook stories for FormsPage: "Berichten › Formulieren" with four forms, one of them in the archive, the newest
-// open beside the list, sent from the mail address of a member (Default); one form opened from the address with ?id=,
-// which a phone and a tablet show on its own, from an address no member has, with an answer the mail server refused
-// and what the sender wrote back by mail with a file (OpenedFromAddress); without any form (Empty); and the page when
-// loading fails (Failed). The forms show each way a form can stand on the site now: as it was, moved, changed and gone.
-// Mock Service Worker answers the forms with their conversations and who wrote the answers, the live pages with their
-// contact forms, the member who has a form's mail address, the closing in the answer field, sending an answer, and
-// "Opnieuw versturen".
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -333,7 +324,6 @@ const meta: Meta<typeof FormsPage> = {
 	title: 'Dashboard/Messages/FormsPage',
 	component: FormsPage,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		dashboardFrame: true,
 		nextjs: {
@@ -352,9 +342,6 @@ const meta: Meta<typeof FormsPage> = {
 			http.post('*/rest/v1/rpc/resend_answer', () => new HttpResponse(null, { status: 204 })),
 		],
 		docs: {
-			description: {
-				component: '"Berichten › Formulieren": what visitors sent through the contact forms of the site, as an inbox with a Filter by form (with where each form stands) and by answered or not, an archive, and the open form beside the list: a card of its questions, with a notice when the form moved, changed or left the site, then the answers and the field to answer. The sender\'s name is a button that shows who it is, found by their mail address: a member with their Discord name, since when they are a member, how often they came by the stand and "Bekijk in Leden", or only the address when no member has it. What the sender writes back by mail joins the chat with its files and puts the form on top of the list, unread. "Archiveren" beside its head (in the ⋯ menu on a phone) puts it in the archive, with "Ongedaan maken" in the toast; an answer the mail server refused has "Opnieuw versturen".',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

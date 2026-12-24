@@ -1,6 +1,3 @@
-// PictureSteps is the "Stappen met plaatjes" block: numbered steps, each with a small picture of what you will see,
-// such as how to join DAC (the Discord invite, the rules, a chat, the login on the site).
-
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -42,12 +39,16 @@ export type PictureStepsProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The steps, in order. They are numbered from 1. Defaults to none.
+	// The steps, in order. They are numbered from 1.
 	items?: PictureStepsItem[];
-	// An id, so a button can jump to the steps: 'stappen' for 'Zo werkt het' on Word lid. Defaults to none.
+	// An id, so a button can jump to the steps: 'stappen' for 'Zo werkt het' on Word lid.
 	id?: string;
 };
 
+/**
+ * PictureSteps is the "Stappen met plaatjes" block: numbered steps, each with a small picture of what you will see,
+ * such as how to join DAC (the Discord invite, the rules, a chat, the login on the site).
+ */
 const PictureSteps = ({
 	colorset = 'light',
 	heading,

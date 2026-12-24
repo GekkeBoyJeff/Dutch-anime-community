@@ -1,7 +1,3 @@
-// PreviewScreen is "Voorbeeld": a post as it will be on the site, over the whole screen, before anything is
-// live, on a computer, a tablet and a phone side by side, so all three can be checked at once. A bar on top says so and
-// leads back to the editor or on to the next step; a narrow window has no room for three, and shows the phone only.
-
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
@@ -14,7 +10,7 @@ export type PreviewScreenProps = {
 	src: string;
 	// The name of the post, for the frames' titles.
 	title: string;
-	// The next step beside "Terug naar bewerken" ("Ter goedkeuring", "Publiceren"). Defaults to none.
+	// The next step beside "Terug naar bewerken" ("Ter goedkeuring", "Publiceren").
 	action?: ButtonProps;
 	// Called by "Terug naar bewerken" and by Escape.
 	onClose: () => void;
@@ -36,8 +32,14 @@ const SCREENS: { device: PreviewDevice; label: string }[] = [
 	},
 ];
 
-// It is only drawn while it is open, so it covers the page for as long as it is there: the page behind it stands still
-// and Escape closes it (useOverlay).
+/**
+ * PreviewScreen is "Voorbeeld": a post as it will be on the site, over the whole screen, before anything is
+ * live, on a computer, a tablet and a phone side by side, so all three can be checked at once. A bar on top says so and
+ * leads back to the editor or on to the next step; a narrow window has no room for three, and shows the phone only.
+ *
+ * It is only drawn while it is open, so it covers the page for as long as it is there: the page behind it stands still
+ * and Escape closes it (useOverlay).
+ */
 const PreviewScreen = ({
 	src,
 	title,

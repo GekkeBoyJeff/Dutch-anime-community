@@ -1,6 +1,3 @@
-// MemberOverviewTab is the tab "Overzicht" of a dossier: the ban first when there is one, where the member stands
-// (their yellow and red warns, a ban), their details from Discord, and their whole history.
-
 import { uncapitalize } from '@/lib/capitalize';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import Alert from '@/materials/basics/Alert/Alert';
@@ -17,13 +14,17 @@ import { getStandingTag, RED_WARNS_FOR_A_BAN } from '@/modules/members/lib/getSt
 export type MemberOverviewTabProps = {
 	// The member's whole dossier, as the dossier page loaded it.
 	dossier: Dossier;
-	// Opens "Intrekken" for a warn that counts; only with edit access, and never on your own dossier. Defaults to none.
+	// Opens "Intrekken" for a warn that counts; only with edit access, and never on your own dossier.
 	onRevoke?: (warn: DossierWarn) => void;
 };
 
 // A Discord ID in groups of four digits, so it is easier to read and compare: "4127 0981 3346".
 const groupDigits = (discordId: string): string => discordId.replace(/(\d{4})(?=\d)/g, '$1 ');
 
+/**
+ * MemberOverviewTab is the tab "Overzicht" of a dossier: the ban first when there is one, where the member stands
+ * (their yellow and red warns, a ban), their details from Discord, and their whole history.
+ */
 const MemberOverviewTab = ({
 	dossier,
 	onRevoke,

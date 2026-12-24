@@ -1,8 +1,3 @@
-// MailHtml is a mail that came in, shown as its sender made it: its HTML in a frame in which nothing can run and that
-// loads nothing from the web, as high as the mail and in the type of the card around it, with its pictures fetched
-// through DAC's own server, so the sender never sees who opens it. MessageConversation shows it in the card of a mail
-// with HTML.
-
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useQueries } from '@tanstack/react-query';
 import DOMPurify from 'isomorphic-dompurify';
@@ -100,9 +95,16 @@ const buildMailFrame = (html: string): MailFrame => {
 // gives the same list until a picture arrives, so the frame is only filled in again then.
 const selectPictures = (results: UseQueryResult<Blob | null>[]) => results.map((result) => result.data);
 
-// This page reaches into the frame's document (allow-same-origin) to give it its type, its height and its pictures;
-// without allow-scripts nothing in that document runs, also if cleaning ever missed something. allow-popups with
-// allow-popups-to-escape-sandbox opens a link of the mail in a normal tab.
+/**
+ * MailHtml is a mail that came in, shown as its sender made it: its HTML in a frame in which nothing can run and that
+ * loads nothing from the web, as high as the mail and in the type of the card around it, with its pictures fetched
+ * through DAC's own server, so the sender never sees who opens it. MessageConversation shows it in the card of a mail
+ * with HTML.
+ *
+ * This page reaches into the frame's document (allow-same-origin) to give it its type, its height and its pictures;
+ * without allow-scripts nothing in that document runs, also if cleaning ever missed something. allow-popups with
+ * allow-popups-to-escape-sandbox opens a link of the mail in a normal tab.
+ */
 const MailHtml = ({
 	mailId,
 	html,

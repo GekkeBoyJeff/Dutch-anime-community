@@ -1,6 +1,3 @@
-// LetterMark is the rounded square that stands for something with a name, such as a con, beside its full name: its
-// logo, shown whole on white, or without one its short name ('DCC') in its colour.
-
 import { classNames } from '@/lib/classNames';
 import Media from '@/materials/basics/Media/Media';
 
@@ -25,6 +22,10 @@ export type LetterMarkProps = {
 	size?: LetterMarkSize;
 };
 
+/**
+ * LetterMark is the rounded square that stands for something with a name, such as a con, beside its full name: its
+ * logo, shown whole on white, or without one its short name ('DCC') in its colour.
+ */
 const LetterMark = ({
 	value,
 	tone,

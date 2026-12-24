@@ -1,11 +1,5 @@
 'use client';
 
-// OwnOverviewPage is "Jij › Overzicht", at /dashboard/jij/: your supporter tier beside your badges (which BadgeStamps
-// loads itself), and under "Account" your details with "Bewerken" beside the rows for whether pushes come, downloading
-// your data and signing out. With a warn or a ban, your status and why stand on top. Your name
-// stands large on the page colour above the page, with "Kaart tonen" under it, which opens your card on the full
-// screen, as the card button does. The card comes from loadOwnCard(), which "Start" uses too.
-
 import { useQuery } from '@tanstack/react-query';
 
 import { signOutEverywhere } from '@/data/session';
@@ -216,6 +210,13 @@ const OwnAccount = ({ ownCard }: OwnAccountProps) => (
 	</section>
 );
 
+/**
+ * OwnOverviewPage is "Jij › Overzicht", at /dashboard/jij/: your supporter tier beside your badges (which BadgeStamps
+ * loads itself), and under "Account" your details with "Bewerken" beside the rows for whether pushes come, downloading
+ * your data and signing out. With a warn or a ban, your status and why stand on top. Your name
+ * stands large on the page colour above the page, with "Kaart tonen" under it, which opens your card on the full
+ * screen, as the card button does. The card comes from loadOwnCard(), which "Start" uses too.
+ */
 const OwnOverviewPage = () => {
 	const { own, openCard } = useDashboard();
 	const card = useQuery(ownCardQuery(own));

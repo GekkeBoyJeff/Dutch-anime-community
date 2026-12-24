@@ -1,8 +1,3 @@
-// SitePreview is the site inside the dashboard, as it will be: the real preview page in an iframe, so it has the real
-// menu, footer and styles, and nothing in the dashboard can leak into it. The page editor, "Blok toevoegen" and
-// "Voorbeeld" show it; a consumer can set --site-preview-frame-radius and --site-preview-frame-shadow for the corners
-// and the shadow of the page in it (not set: square corners and no shadow).
-
 import { useEffect, useRef, useState } from 'react';
 
 import type { FramePage } from '@/modules/content/data/pageFrame';
@@ -37,18 +32,18 @@ export type SitePreviewProps = {
 	// item), sent with the blocks; the preview page draws the frame from it the way the site does. Defaults to none: no
 	// menu bar and footer (one block on its own in "Blok toevoegen").
 	frame?: FramePage;
-	// The chosen block in the editor: the frame scrolls to it and marks it with a dark line. Defaults to none.
+	// The chosen block in the editor: the frame scrolls to it and marks it with a dark line.
 	selectedId?: string;
-	// The chosen block's name, shown on its dark line. Defaults to none.
+	// The chosen block's name, shown on its dark line.
 	selectedLabel?: string;
-	// The block under the pointer, here or on its row in the list: marked with a light line. Defaults to none.
+	// The block under the pointer, here or on its row in the list: marked with a light line.
 	hoveredId?: string;
-	// The name of the block under the pointer, shown on its light line. Defaults to none.
+	// The name of the block under the pointer, shown on its light line.
 	hoveredLabel?: string;
 	// While a block is dragged: the gap it would land in (0 above the first block), shown as a yellow line. Defaults to
 	// none.
 	dropIndex?: number;
-	// The dragged block's name on the yellow line ("Vragen komt hier"). Defaults to none.
+	// The dragged block's name on the yellow line ("Vragen komt hier").
 	dropLabel?: string;
 	// The width the page is laid out at: a computer (1440), a tablet (834) or a phone (390); or 'screen', the width of the
 	// space the frame has, for the editor on a tablet or a phone: the page at its real size, in the layout of that width,
@@ -63,11 +58,11 @@ export type SitePreviewProps = {
 	// respond, but a link or a form never leaves the page. Defaults to false.
 	isInert?: boolean;
 	// Called when the pointer goes over a block in the frame, or off all of them. With the four onBlock props (and
-	// isInert) blocks can be chosen in the frame; leave them out for a preview that only shows. Defaults to none.
+	// isInert) blocks can be chosen in the frame; leave them out for a preview that only shows.
 	onBlockHover?: (blockId?: string) => void;
-	// Called when a block in the frame is clicked, with the words or the photo that was clicked in it. Defaults to none.
+	// Called when a block in the frame is clicked, with the words or the photo that was clicked in it.
 	onBlockClick?: (blockId: string, clicked: ClickedContent) => void;
-	// Called by a click beside the blocks: in the page between them, or in the space around the page. Defaults to none.
+	// Called by a click beside the blocks: in the page between them, or in the space around the page.
 	onDeselect?: () => void;
 	// Called on a right-click on a block in the frame, with the point in the window's pixels, to open a menu there. Leave
 	// it out and a right-click shows the browser's own menu.
@@ -75,7 +70,7 @@ export type SitePreviewProps = {
 	// Called when a block is dragged in the frame and let go above another (beforeId) or below the last. Leave it out and
 	// the blocks cannot be dragged there.
 	onBlockMove?: (blockId: string, beforeId?: string) => void;
-	// Called with one of the editor's keys (⌘D, Delete, ⌥↑…) pressed while the frame had the focus. Defaults to none.
+	// Called with one of the editor's keys (⌘D, Delete, ⌥↑…) pressed while the frame had the focus.
 	onKey?: (key: PressedKey) => void;
 };
 
@@ -115,10 +110,17 @@ const getPreviewZoom = (size: PreviewDeviceSize, space: { width: number; height:
 	return zoom;
 };
 
-// While someone edits a page, its blocks and the editor's marks go to the frame through postMessage, so the frame
-// follows every keystroke; the frame tells back what happens to its blocks (the pointer, a click, a right-click, a
-// drag, a key). Both sides only read messages from this same site, and this side only from its own frame, so no other
-// page can send the editor a fake click.
+/**
+ * SitePreview is the site inside the dashboard, as it will be: the real preview page in an iframe, so it has the real
+ * menu, footer and styles, and nothing in the dashboard can leak into it. The page editor, "Blok toevoegen" and
+ * "Voorbeeld" show it; a consumer can set --site-preview-frame-radius and --site-preview-frame-shadow for the corners
+ * and the shadow of the page in it (not set: square corners and no shadow).
+ *
+ * While someone edits a page, its blocks and the editor's marks go to the frame through postMessage, so the frame
+ * follows every keystroke; the frame tells back what happens to its blocks (the pointer, a click, a right-click, a
+ * drag, a key). Both sides only read messages from this same site, and this side only from its own frame, so no other
+ * page can send the editor a fake click.
+ */
 const SitePreview = ({
 	src,
 	blocks,

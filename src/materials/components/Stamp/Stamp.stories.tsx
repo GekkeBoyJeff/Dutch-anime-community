@@ -1,7 +1,3 @@
-// Storybook stories for Stamp: a con's badge in purple with its name and season in the circle and its name and day
-// under it (Default), the dashed stamp of the next con (Upcoming), and a small stamp as in a row of badges (Small).
-// Every colour a convention can have is in the tone control.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { LETTER_MARK_TONES } from '@/materials/basics/LetterMark/LetterMark';
@@ -11,14 +7,6 @@ import Stamp from './Stamp';
 const meta: Meta<typeof Stamp> = {
 	title: 'Components/Stamp',
 	component: Stamp,
-	parameters: {
-		layout: 'padded',
-		docs: {
-			description: {
-				component: 'A round stamp, such as the badge of a con where a member\'s card was scanned: a short name in a circle with two rings in its colour, with what it stands for under it. The colour is one of the tints of the design system that a convention can have. The circle is dashed in that colour for a stamp that is still to come, and empty for a place where a stamp can come; a small stamp holds only its name and year.',
-			},
-		},
-	},
 	argTypes: {
 		tone: {
 			control: 'inline-radio',

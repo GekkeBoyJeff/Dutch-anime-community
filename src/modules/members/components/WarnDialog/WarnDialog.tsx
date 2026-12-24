@@ -1,6 +1,3 @@
-// WarnDialog is the dialog "Warn geven", from a dossier: yellow or red, the reason, and the message in Discord it is
-// about when there is one.
-
 import { useState } from 'react';
 
 import { formatDate } from '@/lib/formatDates';
@@ -40,7 +37,12 @@ export type WarnDialogProps = {
 // The mute for a red in #regels, by how many reds count already: first a day, then a week. The third red is a ban.
 const RED_MUTES = ['een dag', 'een week'];
 
-// It says ahead when two yellows will become a red, when a red is a ban, and which mute to give in Discord.
+/**
+ * WarnDialog is the dialog "Warn geven", from a dossier: yellow or red, the reason, and the message in Discord it is
+ * about when there is one.
+ *
+ * It says ahead when two yellows will become a red, when a red is a ban, and which mute to give in Discord.
+ */
 const WarnDialog = ({
 	member,
 	standing,

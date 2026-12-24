@@ -1,6 +1,3 @@
-// PageHeader is the "Paginakop" block: the head of an info page in words (the word from the menu, a one-sentence title and
-// an intro), on white, as on Contact and Privacy. A head with a photo is the Hero block.
-
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
@@ -19,6 +16,10 @@ export type PageHeaderProps = {
 	level?: 1 | 2;
 };
 
+/**
+ * PageHeader is the "Paginakop" block: the head of an info page in words (the word from the menu, a one-sentence title
+ * and an intro), on white, as on Contact and Privacy. A head with a photo is the Hero block.
+ */
 const PageHeader = ({
 	colorset = 'white',
 	heading,

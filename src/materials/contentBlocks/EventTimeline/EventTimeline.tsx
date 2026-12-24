@@ -1,9 +1,7 @@
 'use client';
 
-// EventTimeline is the "Evenementen op een tijdlijn" block: the coming events, so a visitor picks something and signs
-// up. Per month the days stand on a dotted line, each with a card that says what, when, where and what it costs;
-// filters show one kind at a time. It also runs in the browser ('use client'), so the filters change which
-// events show without loading a page.
+// 'use client' makes this block also run in the browser, so the filters change which events show without loading a
+// page.
 
 import { useState } from 'react';
 
@@ -30,7 +28,7 @@ export type EventTimelineProps = {
 	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
 	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level?: 1 | 2;
-	// The coming events, in date order. loadEventTimeline fills them from Evenementen. Defaults to none.
+	// The coming events, in date order. loadEventTimeline fills them from Evenementen.
 	items?: EventRowsItem[];
 	// The section's colour: light (Paper) where the section above is white. Defaults to white.
 	colorset?: Colorset;
@@ -65,6 +63,11 @@ const FILTER_LABELS: Record<EventRowsKind, string> = {
 	con: 'Cons',
 };
 
+/**
+ * EventTimeline is the "Evenementen op een tijdlijn" block: the coming events, so a visitor picks something and signs
+ * up. Per month the days stand on a dotted line, each with a card that says what, when, where and what it costs;
+ * filters show one kind at a time.
+ */
 const EventTimeline = ({
 	heading,
 	level = 2,

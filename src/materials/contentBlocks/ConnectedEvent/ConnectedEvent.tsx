@@ -1,9 +1,6 @@
 'use client';
 
-// ConnectedEvent is an event's EventDetail block on its own page, with its sign-up asked again in the browser: the
-// places left, the waiting list, who goes, and your own place, with the address and "In je agenda" when you go. The
-// page is built ahead of time, so these would be stale: the browser loads them a moment later ('use client': this runs
-// in the browser, where the session lives too). Until then the page shows what was built.
+// 'use client': this runs in the browser, where the session lives too.
 
 import { useRouter } from 'next/navigation';
 
@@ -28,8 +25,15 @@ export type ConnectedEventProps = {
 	calendarProgramme: CalendarProgrammeItem[];
 };
 
-// "Ik ga" takes a member who is signed in to the event in the dashboard to sign up there, and anyone else to /login
-// first, then back here (?terug=). For who goes, the same button puts the event in their calendar.
+/**
+ * ConnectedEvent is an event's EventDetail block on its own page, with its sign-up asked again in the browser: the
+ * places left, the waiting list, who goes, and your own place, with the address and "In je agenda" when you go. The
+ * page is built ahead of time, so these would be stale: the browser loads them a moment later. Until then the page
+ * shows what was built.
+ *
+ * "Ik ga" takes a member who is signed in to the event in the dashboard to sign up there, and anyone else to /login
+ * first, then back here (?terug=). For who goes, the same button puts the event in their calendar.
+ */
 const ConnectedEvent = ({
 	event,
 	signUp,

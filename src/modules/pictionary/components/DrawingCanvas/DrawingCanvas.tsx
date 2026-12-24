@@ -1,7 +1,3 @@
-// DrawingCanvas is the paper the player draws on, on this device's screen, with a finger, a pen or the mouse; on it the
-// tools: the pen, the marker and the eraser, five colours, undo and clear. Two fingers zoom in on the paper and move it,
-// for the details; "100%" shows the whole drawing again.
-
 import { useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 
@@ -301,6 +297,11 @@ const DrawingPaper = ({
 	);
 };
 
+/**
+ * DrawingCanvas is the paper the player draws on, on this device's screen, with a finger, a pen or the mouse; on it the
+ * tools: the pen, the marker and the eraser, five colours, undo and clear. Two fingers zoom in on the paper and move
+ * it, for the details; "100%" shows the whole drawing again.
+ */
 const DrawingCanvas = ({
 	drawing,
 	onDrawingChange,

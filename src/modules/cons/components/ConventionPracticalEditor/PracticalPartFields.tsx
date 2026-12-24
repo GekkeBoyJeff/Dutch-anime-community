@@ -1,8 +1,3 @@
-// PracticalPartFields is one part of Informatie as a row of the form: its icon, name and ⋯ menu on the left, its lines
-// as fields on the right (label, what it says, a cross), with "Regel" under them; an empty line is not saved. In an
-// edition's form a part of the convention has "Tonen" instead of ⋯ and reads as the convention has it until "Aanpassen
-// voor deze editie"; "Terug naar die van de con" puts it back. On a phone the name stands over the lines.
-
 import { useState } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -79,6 +74,12 @@ export const EMPTY_LINE: Fact = {
 // A title holds at least one character that is not a space.
 const TITLE_PATTERN = '.*\\S.*';
 
+/**
+ * PracticalPartFields is one part of Informatie as a row of the form: its icon, name and ⋯ menu on the left, its lines
+ * as fields on the right (label, what it says, a cross), with "Regel" under them; an empty line is not saved. In an
+ * edition's form a part of the convention has "Tonen" instead of ⋯ and reads as the convention has it until "Aanpassen
+ * voor deze editie"; "Terug naar die van de con" puts it back. On a phone the name stands over the lines.
+ */
 const PracticalPartFields = ({
 	part,
 	index,

@@ -1,9 +1,3 @@
-// Storybook stories for SurveyResults: the "Resultaten" tab of a sent survey with its numbers on top and its questions
-// page by page, each in a chart of its kind with its follow-up questions (Default); the same filtered on who said Nee to
-// "Kom je volgend jaar weer?", every number counting only those 20 people (Filtered); and the tab when loading the
-// results fails (Failed). Mock Service Worker answers the survey with its pages, its numbers (narrowed when the request has
-// filters) and the first answers to each open question.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
@@ -97,13 +91,9 @@ const meta: Meta<typeof SurveyResults> = {
 	title: 'Dashboard/Surveys/SurveyResults',
 	component: SurveyResults,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: SURVEY_ANSWERS,
 		docs: {
-			description: {
-				component: 'A sent survey, in three tabs: "Resultaten" with how many answered, how many filled it in completely and how, then its questions page by page, each in a chart of its kind with its follow-up questions under it, narrowed to one page or, with "Filter op een antwoord" or "Alleen …" on a bar, to who gave an answer; "Vragen" with its pages and what was asked on them; and "Wie" with who answered with a name (only with edit access to "Inhoud"). Pick the tab with `part`.',
-			},
 			story: {
 				inline: false,
 				height: '52rem',

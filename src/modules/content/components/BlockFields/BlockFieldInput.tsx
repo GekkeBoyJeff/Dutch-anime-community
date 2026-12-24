@@ -1,7 +1,3 @@
-// One field of a block or of a list item, by its kind. An emptied text is taken out, so the block does what it does
-// without it (a button without a shorter phone text shows its normal text).
-
-
 import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -37,7 +33,7 @@ type BlockFieldInputProps = {
 	disabled: boolean;
 	// It must be filled in now: the description of a photo that is set (findRequiredPaths). Defaults to false.
 	isRequired?: boolean;
-	// The field being asked for, passed on to lists and lines (see BlockFieldFocusRequest). Defaults to none.
+	// The field being asked for, passed on to lists and lines (see BlockFieldFocusRequest).
 	focusRequest?: BlockFieldFocusRequest;
 	// A choice of buttons or a list draws its name over it, as in an open list item, which can hold more than one
 	// (where a story stands on the phone, the tablet and the computer). Defaults to false: a group's title names it.
@@ -49,6 +45,10 @@ type BlockFieldInputProps = {
 	onChange: (value: unknown) => void;
 };
 
+/**
+ * One field of a block or of a list item, by its kind. An emptied text is taken out, so the block does what it does
+ * without it (a button without a shorter phone text shows its normal text).
+ */
 const BlockFieldInput = ({
 	field,
 	fullPath,
@@ -273,7 +273,7 @@ const BlockFieldInput = ({
 type BlockFieldSlotProps = {
 	// The field's full path in the block's props, which names the slot.
 	fullPath: string;
-	// The field being asked for: when it is this one, the slot gets a ring. Defaults to none.
+	// The field being asked for: when it is this one, the slot gets a ring.
 	focusRequest?: BlockFieldFocusRequest;
 	// The field itself.
 	children: ReactNode;

@@ -1,8 +1,3 @@
-// SegmentedControl is a few choices of which one is chosen ("Alles 15 · Staff 10 · Met warn 3"): one track with the
-// chosen one white on it, a row of Pills with the chosen one in ink, or a row of tabs with a line under the chosen one,
-// which looks like Tabs but switches a view on the page instead of opening another. It is the one control for filtering a
-// list, for switching between days and for one choice out of a few, so such a choice always looks the same.
-
 import { classNames } from '@/lib/classNames';
 import { formatCount } from '@/lib/formatCount';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -21,7 +16,7 @@ export type SegmentedControlItem<Value extends string> = {
 	// A short line under the word in the track, such as the amount a supporter tier starts at ("€ 5,00"). Defaults to
 	// none.
 	sub?: string;
-	// An icon before the word. Defaults to none.
+	// An icon before the word.
 	icon?: IconName;
 };
 
@@ -54,8 +49,15 @@ export type SegmentedControlSize = 'default' | 'compact' | 'large';
 // two views of a flat page on a phone). On a phone the pills scroll sideways when they have no room.
 export type SegmentedControlVariant = 'track' | 'pills' | 'tabs';
 
-// Each choice is a toggle button (ariaPressed), so a screen reader hears which one is on. On a phone that has no room
-// for all choices the track scrolls sideways.
+/**
+ * SegmentedControl is a few choices of which one is chosen ("Alles 15 · Staff 10 · Met warn 3"): one track with the
+ * chosen one white on it, a row of Pills with the chosen one in ink, or a row of tabs with a line under the chosen one,
+ * which looks like Tabs but switches a view on the page instead of opening another. It is the one control for filtering
+ * a list, for switching between days and for one choice out of a few, so such a choice always looks the same.
+ *
+ * Each choice is a toggle button (ariaPressed), so a screen reader hears which one is on. On a phone that has no room
+ * for all choices the track scrolls sideways.
+ */
 const SegmentedControl = <Value extends string>({
 	items,
 	value,

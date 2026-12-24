@@ -5,9 +5,6 @@ import Progress from './Progress';
 const meta: Meta<typeof Progress> = {
 	title: 'Basics/Progress',
 	component: Progress,
-	parameters: {
-		docs: { description: { component: 'A bar that fills up to show how far a task has come.' } },
-	},
 	argTypes: {
 		value: { control: {
 			type: 'range',

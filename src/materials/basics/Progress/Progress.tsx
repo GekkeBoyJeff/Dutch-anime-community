@@ -1,7 +1,3 @@
-// Progress is a horizontal bar that fills up to show how far a task (an upload, a form) has come, or, without a value, a
-// part of it that runs along while nobody can say how far it is.
-// A consumer can give the filled part another colour with --progress-color; not set, it takes the text colour.
-
 import type { CSSProperties } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -15,6 +11,11 @@ export type ProgressProps = {
 	ariaLabel?: string;
 };
 
+/**
+ * Progress is a horizontal bar that fills up to show how far a task (an upload, a form) has come, or, without a value,
+ * a part of it that runs along while nobody can say how far it is.
+ * A consumer can give the filled part another colour with --progress-color; not set, it takes the text colour.
+ */
 const Progress = ({
 	value,
 	max = 100,

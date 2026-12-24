@@ -1,9 +1,3 @@
-// EventsOverview is "Evenementen › Overzicht" and "Concepten": one row per event, what is coming and then what has been.
-// Everyone reads it, and a member sees how each event stands for them; with edit access the rows give the event team's
-// numbers and a ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen"), the filters say how many events they hold, and the
-// header has "Nieuw evenement". The kind and the search narrow both lists. Drafts come back from the database only for
-// the event team, and say "Concept"; "Concepten" also lists the new editions whose days are not chosen yet.
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -173,6 +167,13 @@ const buildEmptyState = ({ isDraftsOnly, search, onClearSearch }: EmptyListReaso
 	};
 };
 
+/**
+ * EventsOverview is "Evenementen › Overzicht" and "Concepten": one row per event, what is coming and then what has
+ * been. Everyone reads it, and a member sees how each event stands for them; with edit access the rows give the event
+ * team's numbers and a ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen"), the filters say how many events they hold,
+ * and the header has "Nieuw evenement". The kind and the search narrow both lists. Drafts come back from the database
+ * only for the event team, and say "Concept"; "Concepten" also lists the new editions whose days are not chosen yet.
+ */
 const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 	const { modules, own } = useDashboard();
 	const events = useQuery(eventsQuery(own.id));

@@ -1,8 +1,3 @@
-// PageEditorPanel is one panel on the right of the page editor: a head with the tile, the name and a line about what it
-// shows, with its ⋯ menu, and under it what the panel holds, mostly fields in groups (PageEditorPanelGroup). The fields
-// of a block, the page itself, its versions and its changes all use it, so every panel has the same head and fades in
-// the same way.
-
 import type { ReactNode, Ref } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -23,16 +18,22 @@ export type PageEditorPanelProps = {
 	ariaLabel?: string;
 	// The ⋯ menu in the head. Defaults to none: no menu.
 	menuItems?: MenuItem[];
-	// A line at the end of the panel, under what it holds ("Deze pagina was nog nooit live."). Defaults to none.
+	// A line at the end of the panel, under what it holds ("Deze pagina was nog nooit live.").
 	note?: string;
-	// The consumer's own class on the panel. Defaults to none.
+	// The consumer's own class on the panel.
 	className?: string;
-	// The panel's element, for a consumer that looks for a field in it. Defaults to none.
+	// The panel's element, for a consumer that looks for a field in it.
 	ref?: Ref<HTMLElement>;
 	// What the panel holds: groups of fields, a list, a text.
 	children: ReactNode;
 };
 
+/**
+ * PageEditorPanel is one panel on the right of the page editor: a head with the tile, the name and a line about what it
+ * shows, with its ⋯ menu, and under it what the panel holds, mostly fields in groups (PageEditorPanelGroup). The fields
+ * of a block, the page itself, its versions and its changes all use it, so every panel has the same head and fades in
+ * the same way.
+ */
 const PageEditorPanel = ({
 	tile,
 	title,

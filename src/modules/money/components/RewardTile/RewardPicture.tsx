@@ -1,7 +1,3 @@
-// RewardPicture is the small picture of one reward in its tile, as it looks on Discord: a name in colour with the 35
-// colours there are, the voice chats with one of your own, Amelia who answers your command, or the names of the premium
-// roles. It is an example, so a screen reader skips it: the words of the tile say what it is.
-
 import type { CSSProperties } from 'react';
 
 import Icon from '@/materials/basics/Icon/Icon';
@@ -77,6 +73,11 @@ const PREMIUM_ROLES = [
 
 const VOICE_CHATS = ['Lounge', 'Anime-avond'];
 
+/**
+ * RewardPicture is the small picture of one reward in its tile, as it looks on Discord: a name in colour with the 35
+ * colours there are, the voice chats with one of your own, Amelia who answers your command, or the names of the premium
+ * roles. It is an example, so a screen reader skips it: the words of the tile say what it is.
+ */
 const RewardPicture = ({
 	picture,
 	memberName,

@@ -1,5 +1,3 @@
-// Storybook stories for CardPhotoField: your Discord photo chosen (Default), and one of the Amelias (Amelia).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -10,11 +8,6 @@ const meta: Meta<typeof CardPhotoField> = {
 	component: CardPhotoField,
 	parameters: {
 		dashboardPanel: true,
-		docs: {
-			description: {
-				component: 'The photo on your member card: your Discord photo, or one of the Amelias.',
-			},
-		},
 	},
 	args: {
 		value: 'discord',

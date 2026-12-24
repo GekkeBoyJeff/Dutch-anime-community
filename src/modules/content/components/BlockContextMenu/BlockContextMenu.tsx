@@ -1,6 +1,3 @@
-// BlockContextMenu is the menu of a block that opens at the pointer after a right-click, on the block in the page or on
-// its row in the list: adding a block above or under it, and the same actions as its ⋯ menu.
-
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
@@ -16,9 +13,14 @@ export type BlockContextMenuProps = {
 	onClose: () => void;
 };
 
-// It is the ⋯ Menu, opened from a button of no size at the pointer instead of from the round button, so it appears
-// where the person clicked: its top-left corner at the pointer, turned left or upwards only where there is no room.
-// The menu needs that button to open from and to give the focus back to when it closes; it is out of the tab order.
+/**
+ * BlockContextMenu is the menu of a block that opens at the pointer after a right-click, on the block in the page or on
+ * its row in the list: adding a block above or under it, and the same actions as its ⋯ menu.
+ *
+ * It is the ⋯ Menu, opened from a button of no size at the pointer instead of from the round button, so it appears
+ * where the person clicked: its top-left corner at the pointer, turned left or upwards only where there is no room.
+ * The menu needs that button to open from and to give the focus back to when it closes; it is out of the tab order.
+ */
 const BlockContextMenu = ({
 	x,
 	y,

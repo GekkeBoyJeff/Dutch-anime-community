@@ -7,7 +7,10 @@ paths:
 
 # Components
 
-A component is one job with a name. Its header says it in one sentence, "<Name> is …"; needing "and" twice means two components.
+A component is one job with a name. The `/** */` block directly above it says it in one sentence, "<Name> is …", and Storybook
+shows it on the Docs page; needing "and" twice means two components. The block is read as Markdown: a tag and a name with
+underscores go between backticks (`` `<button>` ``, `` `module_access` ``), and no line starts with a sign Markdown reads as a
+heading, quote, table or list (`#`, `>`, `|`, `-`, `*` or `+` with a space after it, a number with `.` or `)`).
 
 ## Props
 
@@ -46,6 +49,8 @@ developers › Movement".
 ## Stories
 
 - Every component with a folder has one. `args` are the props, as plain data: no wrapper, no `style`, no JSX.
+- A story file has no header and does not describe its component (`docs.description.component`): the Docs page shows the
+  component's own.
 - `Default`, and one for each variant that looks really different. No stories for a theme, hover, focus or disabled.
 - A component that loads answers its requests with Mock Service Worker (`parameters.msw`), and has a story for each state it
   draws: loaded, empty, missing. A failed load looks the same everywhere, so only `DashboardPage` has to show it.

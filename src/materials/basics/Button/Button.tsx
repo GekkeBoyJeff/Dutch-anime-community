@@ -1,12 +1,5 @@
 'use client';
 
-// Button is a button, or a link that looks like one: a word with an optional icon, or only an icon, in one of the looks
-// below. Without a url it is a real <button>; with a url it is a link.
-// A consumer that needs a narrower button sets --button-padding-inline (the space on both sides of the word; not set,
-// the standard and small button keep their own), and one whose row of icon-only buttons does not fit sets
-// --button-icon-only-size (their width and height; not set, a finger's tap target). A frame sets the size and the icon side of every button inside it that
-// names none of its own (useButtonDefaults): the dashboard's frame makes them small, with the icon first.
-
 // 'use client' lets the button read the defaults of the frame around it (useButtonDefaults).
 
 import type { HTMLAttributes } from 'react';
@@ -80,12 +73,22 @@ export type ButtonProps = InteractiveProps & {
 // The text always comes from `value`, never from children.
 type ButtonElementProps = ButtonProps & HTMLAttributes<HTMLElement> & { children?: never };
 
-// On hover and keyboard focus the button lifts a little and an icon after its words moves along (one before them, such
-// as a back arrow, stays still: it would move away from where it points); keyboard focus adds a ring around it, and
-// while it is pressed the button shrinks a little. A toggle button that is switched on (ariaPressed) is filled in the
-// selected colour, and so is a round white icon button while the popup it opens is open (Base UI marks it
-// data-popup-open), such as the ⋯ of Menu. While it is pending (a save that runs) its words and icon fade out and a
-// spinner turns in their place, so it keeps its colour and its size.
+/**
+ * Button is a button, or a link that looks like one: a word with an optional icon, or only an icon, in one of the looks
+ * below. Without a url it is a real `<button>`; with a url it is a link.
+ * A consumer that needs a narrower button sets --button-padding-inline (the space on both sides of the word; not set,
+ * the standard and small button keep their own), and one whose row of icon-only buttons does not fit sets
+ * --button-icon-only-size (their width and height; not set, a finger's tap target). A frame sets the size and the icon
+ * side of every button inside it that names none of its own (useButtonDefaults): the dashboard's frame makes them
+ * small, with the icon first.
+ *
+ * On hover and keyboard focus the button lifts a little and an icon after its words moves along (one before them, such
+ * as a back arrow, stays still: it would move away from where it points); keyboard focus adds a ring around it, and
+ * while it is pressed the button shrinks a little. A toggle button that is switched on (ariaPressed) is filled in the
+ * selected colour, and so is a round white icon button while the popup it opens is open (Base UI marks it
+ * data-popup-open), such as the ⋯ of Menu. While it is pending (a save that runs) its words and icon fade out and a
+ * spinner turns in their place, so it keeps its colour and its size.
+ */
 const Button = ({
 	variant = 'primary',
 	size,

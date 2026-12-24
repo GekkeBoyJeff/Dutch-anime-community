@@ -1,7 +1,3 @@
-// SidePanel is one thing to look at and decide, beside the list or the roster it comes from: who stands in a block, a
-// request to get out, or an expense claim. It is a card beside the list, or a sheet from the bottom where the list
-// takes the whole width.
-
 import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -18,7 +14,7 @@ export type SidePanelProps = {
 	title: string;
 	// The line under the title ("2 van min. 3 · nog 1 nodig").
 	text: string;
-	// A tag beside the title ("1 tekort", "Vraag"); not on the sheet, where the line says it. Defaults to none.
+	// A tag beside the title ("1 tekort", "Vraag"); not on the sheet, where the line says it.
 	tag?: TagProps;
 	// What the decision needs: who to choose from, what it would leave, a field. They stack with the panel's own space
 	// between them: put them in directly, not in a wrapper of your own.
@@ -31,7 +27,7 @@ export type SidePanelProps = {
 	isConfirmPending?: boolean;
 	// Called when the main button is pressed.
 	onConfirm?: () => void;
-	// The other way to decide, beside the main button ("Laten staan"). Defaults to none.
+	// The other way to decide, beside the main button ("Laten staan").
 	action?: ButtonProps;
 	// Shows it as a sheet instead of a card: the page passes whether its screen has no room for the panel beside its list.
 	// Defaults to false.
@@ -42,6 +38,11 @@ export type SidePanelProps = {
 	className?: string;
 };
 
+/**
+ * SidePanel is one thing to look at and decide, beside the list or the roster it comes from: who stands in a block, a
+ * request to get out, or an expense claim. It is a card beside the list, or a sheet from the bottom where the list
+ * takes the whole width.
+ */
 const SidePanel = ({
 	title,
 	text,

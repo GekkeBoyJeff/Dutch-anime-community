@@ -10,10 +10,6 @@ const meta: Meta<typeof Notification> = {
 	parameters: {
 		layout: 'fullscreen',
 		docs: {
-			description: {
-				component:
-					'A short confirmation at the bottom of the screen, with "Ongedaan maken" when it can be undone. Place it once per page; `notify({ title })` shows a toast.',
-			},
 			// A toast floats at the bottom of the screen, so each story gets its own frame on the docs page.
 			story: {
 				inline: false,

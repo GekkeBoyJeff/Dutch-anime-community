@@ -5,9 +5,6 @@ import Actions from './Actions';
 const meta: Meta<typeof Actions> = {
 	title: 'Basics/Actions',
 	component: Actions,
-	parameters: {
-		docs: { description: { component: 'A row of buttons, each made from a plain `{ value, url, variant, icon }` object. The row wraps onto a new line when it runs out of space.' } },
-	},
 	decorators: [
 		(Story) => (
 			<div style={{

@@ -1,7 +1,3 @@
-// AnimeRow is one anime in a list to choose from, in the library or under the field that names an anime: its cover, its
-// title and facts, its labels (how far its hints are), and an arrow; pressing it opens the anime's page (a link) or
-// chooses the anime (a button). The row that Enter chooses stands out and shows the Enter key instead of the arrow.
-
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -17,7 +13,7 @@ import { getAnimeFacts, getDisplayTitle } from '@/modules/pictionary/lib/readAni
 export type AnimeRowProps = {
 	// The anime the row shows.
 	anime: CatalogAnime;
-	// The labels beside its title: under the facts on a phone, at the end of the row from a tablet. Defaults to none.
+	// The labels beside its title: under the facts on a phone, at the end of the row from a tablet.
 	tags?: TagProps[];
 	// Whether Enter chooses this row. Defaults to false.
 	isEnterTarget?: boolean;
@@ -34,6 +30,11 @@ export type AnimeRowProps = {
 // The width of a cover in a row: small, so the list shows many anime at once.
 const COVER_SIZE = 40;
 
+/**
+ * AnimeRow is one anime in a list to choose from, in the library or under the field that names an anime: its cover, its
+ * title and facts, its labels (how far its hints are), and an arrow; pressing it opens the anime's page (a link) or
+ * chooses the anime (a button). The row that Enter chooses stands out and shows the Enter key instead of the arrow.
+ */
 const AnimeRow = ({
 	anime,
 	tags = [],

@@ -1,8 +1,3 @@
-// Storybook stories for PictionaryPublicScreen: the card the host sees when the window opens, connected to the game
-// (Default); "Raad mee!" with today's drawings between rounds, in full screen (Waiting); round 12 drawn on the game's
-// screen with 1:12 of its 1:30 left (Drawing); the same round drawn on paper, only its clock (OnPaper); and the answer,
-// Attack on Titan guessed in 0:42 with the hint that was drawn (Answer), and the same drawn on paper (AnswerOnPaper).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -42,9 +37,6 @@ const meta: Meta<typeof PictionaryPublicScreen> = {
 		layout: 'fullscreen',
 		fullScreenTool: true,
 		docs: {
-			description: {
-				component: 'What the audience sees on the "Publieksscherm" of Anime Pictionary, on DAC\'s yellow with the icons of the hint kinds: what to do with the window until it is in full screen, "Raad mee!" with today\'s drawings between rounds, the round\'s clock with the drawing as it is made (drawn on paper only the clock), and the answer with DAC\'s stamp once the round ended; never the hints before that.',
-			},
 			story: {
 				inline: false,
 				height: '45rem',

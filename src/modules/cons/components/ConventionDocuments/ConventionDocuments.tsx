@@ -1,8 +1,3 @@
-// ConventionDocuments is the tab "Documenten" of a convention: the documents of its editions under the name of each
-// edition in small grey capitals with their count, newest edition first, searched by name and narrowed to one edition,
-// each opening its file. With edit access to Cons a file is uploaded here, from a slim bar above the list, and in a
-// document's ⋯ menu it is saved, renamed, moved to another edition, marked for the staff or removed.
-
 import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
@@ -305,7 +300,14 @@ const ConventionDocumentGroups = ({
 	);
 };
 
-// Without editions there is nowhere for a document to go, so the tab says how to get one.
+/**
+ * ConventionDocuments is the tab "Documenten" of a convention: the documents of its editions under the name of each
+ * edition in small grey capitals with their count, newest edition first, searched by name and narrowed to one edition,
+ * each opening its file. With edit access to Cons a file is uploaded here, from a slim bar above the list, and in a
+ * document's ⋯ menu it is saved, renamed, moved to another edition, marked for the staff or removed.
+ *
+ * Without editions there is nowhere for a document to go, so the tab says how to get one.
+ */
 const ConventionDocuments = ({ convention }: ConventionDocumentsProps) => {
 	const { modules } = useDashboard();
 	const canEdit = hasEditAccess(modules, 'cons');

@@ -1,9 +1,6 @@
 'use client';
 
-// ContactForm is the "Contactformulier" block: a form that sends a message to the Oyabun under "Berichten", with the
-// other ways to reach DAC beside it. It is the head of Contact, and stands again at the bottom of the page
-// "Voor cons en partners".
-// It runs in the browser ('use client'): the site is plain files without a server, so the form is sent from there.
+// 'use client': the site is plain files without a server, so the form is sent from the browser.
 
 import { useRef, useState } from 'react';
 
@@ -93,7 +90,7 @@ export type ContactFormProps = {
 	// The form: its name for Berichten, its fields, the line about your data and the text on the button (see
 	// ContactFormContent).
 	form: ContactFormContent;
-	// The other ways to reach DAC, beside the form. Defaults to none.
+	// The other ways to reach DAC, beside the form.
 	items?: ContactFormContact[];
 	// 1 when the form is the head of the page (an <h1> in a <header>, on Contact), 2 when it stands lower on a page as a
 	// section with an <h2> (at the bottom of Voor cons en partners). The page sets it from the block's place
@@ -226,6 +223,11 @@ const ContactFormContacts = ({
 	);
 };
 
+/**
+ * ContactForm is the "Contactformulier" block: a form that sends a message to the Oyabun under "Berichten", with the
+ * other ways to reach DAC beside it. It is the head of Contact, and stands again at the bottom of the page
+ * "Voor cons en partners".
+ */
 const ContactForm = ({
 	colorset = 'white',
 	heading,

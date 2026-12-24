@@ -1,11 +1,5 @@
 'use client';
 
-// FilterMenu is the "Filter" button above a dashboard list and the choices it opens: a search over them, the choices in
-// sections, each with how many rows it matches, and "Filter wissen"; under the button each chosen one stands as a chip
-// that takes it off again. The button counts the chosen ones. On a phone the page opens it with a button of its own
-// beside its title, and the choices open as a sheet from the bottom, without the search, whose button says how many
-// rows they leave.
-
 import { useState } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
@@ -79,6 +73,13 @@ const findMatchingSections = (sections: FilterMenuSection[], query: string): Fil
 	return matchingSections.filter((section) => section.items.length > 0);
 };
 
+/**
+ * FilterMenu is the "Filter" button above a dashboard list and the choices it opens: a search over them, the choices in
+ * sections, each with how many rows it matches, and "Filter wissen"; under the button each chosen one stands as a chip
+ * that takes it off again. The button counts the chosen ones. On a phone the page opens it with a button of its own
+ * beside its title, and the choices open as a sheet from the bottom, without the search, whose button says how many
+ * rows they leave.
+ */
 const FilterMenu = ({
 	open,
 	onOpenChange,

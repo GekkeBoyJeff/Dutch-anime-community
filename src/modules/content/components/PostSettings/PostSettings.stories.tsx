@@ -1,7 +1,3 @@
-// Storybook stories for PostSettings: the settings of a news post "Van DAC" about a coming meetup (Default), of a news
-// post with a partner who pays for it (Partnership), and of a thank-you post with the switches for what goes on it
-// (ThankYou).
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
@@ -29,13 +25,9 @@ const meta: Meta<typeof PostSettings> = {
 	title: 'Dashboard/Content/PostSettings',
 	component: PostSettings,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		column: 4,
 		docs: {
-			description: {
-				component: 'The settings of a post, beside it in the editor and in a sheet on a phone: where it stands, from whom it is, its event or partner, a paid partnership, and where the post appears on the site.',
-			},
 			story: {
 				inline: false,
 				height: '48rem',

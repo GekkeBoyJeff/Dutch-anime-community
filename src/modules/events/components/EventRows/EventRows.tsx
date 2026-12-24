@@ -1,8 +1,3 @@
-// EventRows is a run of events on a gold dotted line, under the name of the month the first one falls in: per event the
-// day large with the weekday under it, a dot on the line, and a card with the kind and time, the name, the place,
-// what it costs when that is given, and the photo as a tilted print. The next event is larger, with its
-// countdown; a later month is written in gold above the day of its first event.
-
 import { classNames } from '@/lib/classNames';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -46,7 +41,7 @@ export type EventRowsItem = {
 	isNext?: boolean;
 	// How long until it starts, beside "Eerstvolgende": 'over 7 dagen'.
 	countdown?: string;
-	// The photo, shown slightly tilted in the card (the "print"). Defaults to none.
+	// The photo, shown slightly tilted in the card (the "print").
 	media?: MediaProps;
 	// What the print shows when there is no photo (see PhotoPlaceholder): Amelia on a soft colour, or a TV for something
 	// online. Without a photo and without this there is no print.
@@ -56,7 +51,7 @@ export type EventRowsItem = {
 };
 
 export type EventRowsProps = {
-	// The events, in date order. Defaults to none.
+	// The events, in date order.
 	items?: EventRowsItem[];
 	// The heading level of the month above the rows; the name of each event is one level deeper. Defaults to 3.
 	level?: 2 | 3;
@@ -177,6 +172,12 @@ const EventRowsRow = ({
 	);
 };
 
+/**
+ * EventRows is a run of events on a gold dotted line, under the name of the month the first one falls in: per event the
+ * day large with the weekday under it, a dot on the line, and a card with the kind and time, the name, the place,
+ * what it costs when that is given, and the photo as a tilted print. The next event is larger, with its
+ * countdown; a later month is written in gold above the day of its first event.
+ */
 const EventRows = ({
 	items = [],
 	level = 3,

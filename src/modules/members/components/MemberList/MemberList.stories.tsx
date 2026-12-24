@@ -1,6 +1,3 @@
-// Storybook stories for MemberList: the members of "Leden › Iedereen" as the members table answers (Default), no
-// member that matches (Empty), and the list when loading fails (Failed). Mock Service Worker answers the list's request.
-
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
@@ -65,15 +62,11 @@ const meta: Meta<typeof MemberList> = {
 	title: 'Dashboard/Members/MemberList',
 	component: MemberList,
 	parameters: {
-		layout: 'padded',
 		dashboard: true,
 		msw: [
 			http.get('*/rest/v1/members', () => HttpResponse.json(MEMBERS)),
 		],
 		docs: {
-			description: {
-				component: 'The members of "Leden › Iedereen": the filter and the search choose which, fifty at a time, with "Meer laden" for the next fifty.',
-			},
 			story: {
 				inline: false,
 				height: '22rem',
