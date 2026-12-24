@@ -245,10 +245,7 @@ const toConventionDraft = ({ convention, logoUrl }: LoadedConvention): Conventio
 // Informatie as "Informatie aanpassen" starts it: as it is saved.
 const toPracticalDraft = ({ convention, practicalParts }: LoadedConvention): PracticalDraft => ({
 	address: convention.address ?? '',
-	parts: practicalParts.map((part) => ({
-		...part,
-		key: part.key,
-	})),
+	parts: practicalParts,
 });
 
 // The convention and who may keep its contact, as "Aanpassen" opened with them.

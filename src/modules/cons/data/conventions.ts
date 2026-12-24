@@ -78,7 +78,6 @@ export type ConventionContact = {
 	role: string;
 	// Who they work for: "Jaarbeurs". Defaults to none.
 	organisation?: string;
-	// Defaults to none.
 	email?: string;
 	// As it was typed: "030 123 45 67". Defaults to none.
 	phone?: string;
@@ -402,15 +401,9 @@ export const useCreateConvention = () => useSave({
 	refresh: [['cons']],
 });
 
-// The convention as it was when "Aanpassen" opened, and what was typed for it there.
-type ConventionChange = {
-	convention: Tables<'conventions'>;
-	draft: ConventionDraft;
-};
-
 // "Aanpassen" on a convention: everything the dialog holds, and who at DAC keeps the contact.
 export const useChangeConvention = () => useSave({
-	save: ({ convention, draft }: ConventionChange) => saveWithLogo(draft, convention.logo_path, async (logoColumn) => {
+	save: ({ convention, draft }: { convention: Tables<'conventions'>; draft: ConventionDraft }) => saveWithLogo(draft, convention.logo_path, async (logoColumn) => {
 		await getSupabase()
 			.from('conventions')
 			.update({
