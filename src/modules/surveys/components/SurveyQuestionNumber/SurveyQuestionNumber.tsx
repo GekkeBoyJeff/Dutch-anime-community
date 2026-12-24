@@ -1,5 +1,5 @@
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import { getSurveyKindTone } from '@/modules/surveys/lib/getSurveyKindTone';
+import { getSurveyKindTone } from '@/modules/surveys/lib/questionKinds';
 import type { SurveyQuestionKind } from '@/modules/surveys/lib/surveyPages';
 
 export type SurveyQuestionNumberProps = {
