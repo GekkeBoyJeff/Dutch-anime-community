@@ -28,8 +28,9 @@ const writeSurveyFilters = (filters: SurveyCondition[]): string => filters
 // The address of a sent survey's page in the dashboard, or of one of its tabs. One static page reads ?id=, &deel= and
 // &filter=, because the site is a static export and the surveys are made after it is built. With filters, its results
 // count only the responses that gave those answers.
+export const SURVEY_PAGE_URL = '/dashboard/inhoud/enquetes/enquete/';
 export const buildSurveyPageUrl = (surveyId: number, part: SurveyResultsPart = 'resultaten', filters: SurveyCondition[] = []): string => {
-	const url = `${SURVEYS_URL}enquete/?id=${surveyId}`;
+	const url = `${SURVEY_PAGE_URL}?id=${surveyId}`;
 	const partUrl = part === 'resultaten' ? url : `${url}&deel=${part}`;
 
 	return `${partUrl}${writeSurveyFilters(filters)}`;
@@ -37,8 +38,9 @@ export const buildSurveyPageUrl = (surveyId: number, part: SurveyResultsPart = '
 
 // The address of every answer to one open question of a survey, by the question's key. With filters, the page counts
 // and shows only the responses that gave those answers, as the results did where "Alle 64" was pressed.
+export const SURVEY_ANSWERS_URL = '/dashboard/inhoud/enquetes/enquete/antwoorden/';
 export const buildSurveyAnswersUrl = (surveyId: number, questionKey: string, filters: SurveyCondition[] = []): string => (
-	`${SURVEYS_URL}enquete/antwoorden/?id=${surveyId}&vraag=${encodeURIComponent(questionKey)}${writeSurveyFilters(filters)}`
+	`${SURVEY_ANSWERS_URL}?id=${surveyId}&vraag=${encodeURIComponent(questionKey)}${writeSurveyFilters(filters)}`
 );
 
 // The address on the site where a member fills the survey in; the database writes the same one into the notification

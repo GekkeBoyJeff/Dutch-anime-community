@@ -6,6 +6,7 @@
 // protects nothing: the database refuses the data to anyone without access.
 // Use: const map = buildViewerMap(viewer); const { module, page } = findPlace(map.allModules, pathname);
 
+import type { Access, Rank } from '@/lib/ranksAndRoles';
 import { AUDIT_LOG_URL, INTERNAL_ROLES_URL, LINKS_URL, ROLES_URL } from '@/lib/urls/buildAccessUrls';
 import { APPS_URL } from '@/lib/urls/buildAppsUrls';
 import { CONS_URL } from '@/lib/urls/buildConsUrls';
@@ -20,13 +21,6 @@ import { SURVEYS_URL } from '@/lib/urls/buildSurveyUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Database } from '@/types/database.types';
-
-// What the signed-in member may do in a module: change things (edit), only look (read), or nothing (none). It comes
-// from their rank and internal roles; the database enforces it, the menu only follows it.
-export type Access = 'edit' | 'read' | 'none';
-
-// The access levels from least to most, as the database orders them, to compare two: a lower index is less access.
-export const ACCESS_ORDER: Access[] = ['none', 'read', 'edit'];
 
 // One page of a module, such as Declaraties under Geld.
 export type ModulePage = {
@@ -157,21 +151,6 @@ export const hasEditAccess = (modules: DashboardModule[], key: ModuleKey): boole
 
 // A module as the database names it ('money' for Geld).
 export type ModuleKey = Database['public']['Enums']['dashboard_module'];
-
-// A rank from Discord ('head_yakuza' for hoofd yakuza).
-export type Rank = Database['public']['Enums']['member_rank'];
-
-// The ranks as the dashboard writes them: under the member's name in the menu, on the member card, in the header of
-// Jij.
-export const RANK_LABELS: Record<Rank, string> = {
-	member: 'Lid',
-	stand_staff: 'Stand-staff',
-	event_manager: 'Event manager',
-	trial_yakuza: 'Trial yakuza',
-	yakuza: 'Yakuza',
-	head_yakuza: 'Hoofd yakuza',
-	oyabun: 'Oyabun',
-};
 
 // Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank, Formulieren too),
 // whether they hold an internal role, and whether they are a web developer.

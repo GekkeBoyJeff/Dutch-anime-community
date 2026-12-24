@@ -5,10 +5,10 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import { matchesSearch } from '@/lib/matchesSearch';
+import { RANK_LABELS } from '@/lib/ranksAndRoles';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Tag from '@/materials/basics/Tag/Tag';
 import Menu from '@/materials/components/Menu/Menu';

@@ -8,8 +8,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { combineQueries } from '@/data/combineQueries';
 import { useDashboard } from '@/hooks/useDashboard';
-import { combineQueries } from '@/lib/combineQueries';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import { ownDetailsQuery } from '@/modules/me/data/ownDetails';

@@ -7,8 +7,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { combineQueries } from '@/data/combineQueries';
 import { useDashboard } from '@/hooks/useDashboard';
-import { combineQueries } from '@/lib/combineQueries';
 import { hasEditAccess } from '@/lib/dashboardModules';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { buildCopyEventUrl, buildEditEventUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/urls/buildEventUrls';

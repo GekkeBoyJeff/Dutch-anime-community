@@ -21,7 +21,8 @@ export const MEDIA_URL = '/dashboard/inhoud/media/';
 export const buildPageEditorUrl = (id: number): string => `${SITE_PAGES_URL}pagina/?id=${id}`;
 
 // The editor of one post, a static page that reads ?id= as well.
-export const buildPostUrl = (id: number): string => `${POSTS_URL}post/?id=${id}`;
+export const POST_URL = '/dashboard/inhoud/posts/post/';
+export const buildPostUrl = (id: number): string => `${POST_URL}?id=${id}`;
 
 // The preview page of the site with a page's open version, as the page editor shows it in the middle.
 export const buildPagePreviewUrl = (id: number): string => `/voorbeeld/?pagina=${id}`;

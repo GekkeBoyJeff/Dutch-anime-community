@@ -5,9 +5,9 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
+import { combineQueries } from '@/data/combineQueries';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { combineQueries } from '@/lib/combineQueries';
 import type { AddressFieldSection } from '@/materials/dashboard/AddressField/AddressField';
 import { mailOrganisationsQuery } from '@/modules/cons/data/contacts';
 import type { MailOrganisation } from '@/modules/cons/data/contacts';

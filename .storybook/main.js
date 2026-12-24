@@ -75,8 +75,7 @@ const config = {
 			},
 		},
 	}),
-	// The pages that explain the framework first, the developers' pages in the order they are read, then the components
-	// from the smallest up.
+	// The pages that explain the framework first, then the components from the smallest up.
 	storySorts: [
 		{
 			order: [
@@ -84,11 +83,9 @@ const config = {
 				'For designers',
 				'For developers',
 				[
-					'1. Architecture',
-					'2. Conventions',
-					'3. Adding things',
-					'4. Data and the cache',
-					'5. Checks and deploy',
+					'Data and the cache',
+					'Movement',
+					'Styling',
 				],
 				'Basics',
 				'Components',

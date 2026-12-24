@@ -6,7 +6,7 @@
 // Use: const title = getTextValue(getValueAt(block.props, 'heading.title'));
 // const props = copyWithValueAt(block.props, 'heading.title', title);
 
-import type { BlockEditor, BlockField, FieldSection, OnlyFor } from '@/modules/content/lib/blockEditor';
+import type { BlockEditor, FieldSection, OnlyFor } from '@/modules/content/lib/blockEditor';
 
 // The value at a path in a block's props ("heading.title"), or undefined.
 export const getValueAt = (props: unknown, path: string): unknown => {
@@ -50,22 +50,6 @@ export const copyWithValueAt = <Value>(props: Value, path: string, newValue: unk
 	}
 
 	return copy;
-};
-
-// A copy of a holder (the block's props, or an item of a list) with one field changed. A new or removed photo at a `src`
-// also drops the width and height stored beside it: they are the size of the old file, and Media would keep the frame of
-// the new one at that width.
-export const copyWithFieldValue = <Holder>(holder: Holder, field: BlockField, newValue: unknown): Holder => {
-	const copy = copyWithValueAt(holder, field.path, newValue);
-	const keys = field.path.split('.');
-
-	if (field.kind !== 'image' || keys.at(-1) !== 'src') {
-		return copy;
-	}
-
-	const parent = keys.slice(0, -1).map((key) => `${key}.`).join('');
-
-	return copyWithValueAt(copyWithValueAt(copy, `${parent}width`, undefined), `${parent}height`, undefined);
 };
 
 // A value as text, for a field and for the list of changes.

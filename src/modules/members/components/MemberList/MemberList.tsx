@@ -5,8 +5,8 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { cleanSearch } from '@/lib/cleanSearch';
-import { RANK_LABELS } from '@/lib/dashboardModules';
 import { countDaysAgo, formatDate } from '@/lib/formatDates';
+import { RANK_LABELS } from '@/lib/ranksAndRoles';
 import { buildDossierUrl } from '@/lib/urls/buildMemberUrls';
 import Button from '@/materials/basics/Button/Button';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';

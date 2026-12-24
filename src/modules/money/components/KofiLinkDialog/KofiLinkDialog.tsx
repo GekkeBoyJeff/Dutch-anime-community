@@ -2,10 +2,10 @@
 // under that name, earlier and later, then counts for that member's supporter tier, which gives the rim of their member
 // card. This dialog only asks; the page links the name (useLinkKofiName).
 
-import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDate } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
 import { getFirstName } from '@/lib/getFirstName';
+import { RANK_LABELS } from '@/lib/ranksAndRoles';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';

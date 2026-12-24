@@ -11,7 +11,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
-import type { Rank } from '@/lib/dashboardModules';
+import type { Rank } from '@/lib/ranksAndRoles';
 import { buildMemberNameFilter } from '@/modules/members/data/buildMemberNameFilter';
 import { selectLinkedMembers, toLinkedMember } from '@/modules/members/data/dossier';
 

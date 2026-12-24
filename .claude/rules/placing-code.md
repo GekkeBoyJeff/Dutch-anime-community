@@ -39,23 +39,42 @@ would be called `page.tsx`, so none is found by its name.
 - `src/materials/`: `basics`, `components`, `forms`, `structures`, `dashboard` (shapes for any screen of the dashboard) and
   `contentBlocks` (`content-blocks.md`).
 - `src/data/`: the client, `useSave`, the cache, who is signed in. `src/lib/urls/`: every address, so subjects link to each
-  other without using each other's code. Who is signed in, the internal roles and the menu (`viewer`, `internalRoles`,
-  `dashboardModules`) are shared too, because every screen needs them. `src/lib/`: how a date, an amount, a list or a count reads (`formatDates`,
+  other without using each other's code. Who is signed in, the ranks, roles and access, and the menu (`viewer`,
+  `ranksAndRoles`, `dashboardModules`) are shared too, because every screen needs them. `src/lib/`: how a date, an amount, a list or a count reads (`formatDates`,
   `formatEuros` …), written once and never built with `Intl` anywhere else.
-- `src/app/`: addresses, layouts and their providers. `src/stories/`: the guides.
+- `src/app/`: addresses, layouts and their providers. `src/stories/`: Storybook's own pages.
 
 ## The subjects
 
-`access` (Beheer), `apps`, `cons`, `content` (Inhoud and the site's pages, posts and media), `events`, `me` (Jij, signing in),
-`members`, `messages` (Berichten), `money` (Geld), `notifications`, `pictionary`, `start`, `surveys`; and `dashboard` for what brings
-them together: the search, the counts in the menu, what a page loads ahead. The subject is also the first word of every query
-key. A new subject is one new folder, its menu entry in `src/lib/dashboardModules.ts`, and a word in this list.
+A subject is a folder in `src/modules`. Its key in the database (`dashboard_module`, also its `key` in the menu) is the same
+word, unless the table gives another.
+
+| Folder | Key in the database | Address | In the menu | File of its addresses |
+| --- | --- | --- | --- | --- |
+| `access` | `manage` | `/dashboard/beheer/` | Beheer | `src/lib/urls/buildAccessUrls.ts` |
+| `apps` | | `/dashboard/apps/` | Apps | `src/lib/urls/buildAppsUrls.ts` |
+| `cons` | | `/dashboard/cons/` | Cons | `src/lib/urls/buildConsUrls.ts` |
+| `content` | | `/dashboard/inhoud/` | Inhoud | `src/lib/urls/buildContentUrls.ts` |
+| `events` | | `/dashboard/evenementen/` | Evenementen | `src/lib/urls/buildEventUrls.ts` |
+| `me` | | `/dashboard/jij/` | Jij | `src/lib/urls/buildOwnUrls.ts` |
+| `members` | | `/dashboard/leden/` | Leden | `src/lib/urls/buildMemberUrls.ts` |
+| `messages` | | `/dashboard/berichten/` | Berichten | `src/lib/urls/buildMessageUrls.ts` |
+| `money` | | `/dashboard/geld/` | Geld | `src/lib/urls/buildMoneyUrls.ts` |
+| `notifications` | none | `/dashboard/meldingen/` | the bell | `src/lib/urls/buildNotificationUrls.ts` |
+| `pictionary` | `apps` | `/dashboard/apps/pictionary/` | a card in Apps | `src/lib/urls/buildPictionaryUrls.ts` |
+| `start` | | `/dashboard/` | Start | `DASHBOARD_URL` in `src/lib/dashboardModules.ts` |
+| `surveys` | `content` | `/dashboard/inhoud/enquetes/` | Inhoud › Enquêtes | `src/lib/urls/buildSurveyUrls.ts` |
+| `dashboard` | none | none | none | none |
+
+`content` also holds the site's own pages, posts and media, `me` signing in, and `dashboard` what brings the subjects
+together: the search, the counts in the menu, what a page loads ahead. The subject is also the first word of every query
+key, apart from `receipts` and `search`, which say why beside them.
 
 ## Who may use whom
 
-`data`, `hooks`, `lib` → `materials` → `modules` → `app`: each uses only what stands before it. ESLint holds this, and says
-what to do instead. A type may come from anywhere. Two exceptions: a content block loads through modules, and
-`modules/content` reads the list of blocks, for the page editor and the site.
+`app` → `modules` → `materials` → `data`, `hooks`, `lib`: the arrow means "uses", and each uses only what stands after it.
+ESLint holds this, and says what to do instead. A type may come from anywhere. Two exceptions: a content block loads
+through modules, and `modules/content` reads the list of blocks, for the page editor and the site.
 
 A module may use another one. When both then use each other, or the reason is only that two things look alike, ask first.
 Copying from another module is never the way: what looks the same goes to `materials`, what calculates the same stays with the
@@ -74,3 +93,12 @@ subject it is about.
   `MemberLinkDialog`, not `LinkDialog`. A page ends in `Page`, in English, never after its Dutch address.
 - Never `utils`, `helpers`, `common`, `misc`, `manager` or `service`, and no `index.ts` that re-exports.
 - No file for a call that works the same wherever it stands (`toSorted`, a plural one screen says).
+
+## Adding a subject
+
+1. A folder `src/modules/<subject>/`, its file of addresses `src/lib/urls/build<Subject>Urls.ts`, its menu entry in
+   `MODULES` (`src/lib/dashboardModules.ts`), and its row in "The subjects" above.
+2. Only when it gets access of its own: a migration that adds its key to the enum `dashboard_module` and nothing else
+   (Postgres lets a new value be used only once that migration is committed), then a second one with its cells in
+   `module_access` and a pgTAP test of who has it.
+3. Its first page: `dashboard-pages.md`, "Adding a page".

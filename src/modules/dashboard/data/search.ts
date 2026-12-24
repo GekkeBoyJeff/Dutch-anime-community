@@ -8,10 +8,11 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
-import { RANK_LABELS, getModuleAccess } from '@/lib/dashboardModules';
+import { getModuleAccess } from '@/lib/dashboardModules';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatDate, formatWhen } from '@/lib/formatDates';
+import { RANK_LABELS } from '@/lib/ranksAndRoles';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/urls/buildConsUrls';
 import { buildEventPageUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/urls/buildEventUrls';
 import { buildDossierUrl, buildGiveWarnUrl } from '@/lib/urls/buildMemberUrls';

@@ -11,10 +11,8 @@
 import { useState } from 'react';
 
 import { formatPeople } from '@/lib/formatPeople';
-import { TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/getTeamGroup';
-import type { TeamGroup } from '@/lib/getTeamGroup';
-import type { RoleKey } from '@/lib/internalRoles';
-import { getRoleName } from '@/lib/internalRoles';
+import { getRoleName, TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/ranksAndRoles';
+import type { RoleKey, TeamGroup } from '@/lib/ranksAndRoles';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

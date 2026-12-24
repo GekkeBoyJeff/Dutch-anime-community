@@ -50,9 +50,9 @@ the chosen block's fields on the right. A page is published after the web develo
 ![The page editor: the list of blocks on the left, the page in the middle, the fields of the chosen block on the right](.github/readme/editor.webp)
 
 **Storybook** ([storybook.dutchanimecommunity.nl](https://storybook.dutchanimecommunity.nl)) shows every component on
-its own with made-up data, and explains how the code is built: "Start here", "For designers" and "For developers".
+its own with made-up data, beside "Start here", "For designers" and three reference pages "For developers".
 
-![Storybook: the "Start here" page, with the list of guides and components on the left](.github/readme/storybook.webp)
+![Storybook: the "Start here" page, with its pages and the components on the left](.github/readme/storybook.webp)
 
 The pictures in this README come from the test project, with the names shown as "Name Surname" and the faces in photos
 blurred (`.claude/rules/readable-code.md`, "Comments").
@@ -90,8 +90,9 @@ flowchart LR
 ```
 
 - **Everything of one subject stands together** in `src/modules/<subject>/`. What knows no subject is shared: shapes in
-  `src/materials`, and loading, hooks and functions in `src/data`, `src/hooks` and `src/lib`. Each uses only what stands
-  before it: shared → `materials` → `modules` → `app` (`.claude/rules/placing-code.md`).
+  `src/materials`, and loading, hooks and functions in `src/data`, `src/hooks` and `src/lib`. Inside "In the browser"
+  an arrow means "uses", and each uses only what stands after it: `app` → `modules` → `materials` → shared
+  (`.claude/rules/placing-code.md`).
 - **Only a `data` folder talks to the outside world.** Every screen reads through a query (`xQuery()`), whose key starts with
   its subject (`['members', …]`), and every save in the dashboard goes through `useSave`, which loads again what it
   changed (`.claude/rules/dashboard-pages.md`).
@@ -100,6 +101,9 @@ flowchart LR
 - **The site is built ahead.** `npm run build` reads the pages from Supabase and writes each one as HTML. Publishing a
   page starts a new build of that site (the Edge Function `trigger-deploy`). What changes all the time (who goes, places
   left) is loaded over the built page in the browser.
+- **The dashboard is drawn in the browser.** Its layout draws a page only once it knows who is signed in, so the build
+  never reaches a page's data, and a detail of one thing is an address with `?id=` (`/dashboard/leden/lid/?id=15`): a
+  static export has no addresses it did not build.
 
 `npm run build` does two things: `next build` makes the site, then `serwist build` makes the service worker
 (`src/sw.ts` → `out/sw.js`, settings in `serwist.config.mjs`), which makes the site an installable app and shows push
@@ -108,6 +112,27 @@ way while you work. The built site (`npm run start`) runs on the port of `npm ru
 stays in the browser for that port: when you go back to `npm run dev`, remove it once (DevTools › Application › Service
 workers › Unregister), so it does not sit in front of dev.
 
+### One screen through the layers
+
+"Leden › Bans", the list of who is banned, touches every layer:
+
+```
+src/app/dashboard/leden/bans/page.tsx                the address
+src/modules/members/pages/BansPage/BansPage.tsx      the page
+src/materials/dashboard/DataTable/DataTable.tsx      a shape any screen fills with props
+src/modules/members/data/bans.ts                     the loader, the query and the save
+supabase/database/schemas/public/tables/bans.sql     the table, with who may see and change it
+```
+
+- **The address** is one line, `export { default } from '@/modules/members/pages/BansPage/BansPage';`. Its folder is
+  Dutch because it is the address; the page it shows has an English name.
+- **The page**, `BansPage`, starts with `'use client'`, reads `useQuery(bansQuery())`, and draws the list inside
+  `DashboardPage` with `FilterBar` and `DataTable`: shapes that take props and read no data.
+- **The data**, `bans.ts`, holds the topic: the loader, `bansQuery()` with the key `['members', 'bans']`, and
+  `useBanMember()`, which bans through the database function `ban_member()` and then loads everything about members
+  again.
+- **The table**, `bans.sql`, is the database as it is now, made from the migrations: its columns and its RLS policies.
+
 ## Start
 
 ```bash
@@ -115,7 +140,7 @@ nvm use                      # Node 26 (.nvmrc)
 npm ci                       # the packages, exactly as package-lock.json says
 cp .env.example .env.local   # fill in the values; ask the owner for them
 npm run dev                  # http://localhost:3000
-npm run storybook            # http://localhost:6006, every component on its own and the guides
+npm run storybook            # http://localhost:6006, every component on its own
 ```
 
 `LOCAL_DEV` at the top of `.env.local` picks the Supabase project that `npm run dev` and `npm run build` use:
@@ -124,8 +149,9 @@ npm run storybook            # http://localhost:6006, every component on its own
 
 Never add a `.env.development.local`: Next.js reads it before `.env.local`, so it would overrule that switch.
 
-To try things signed in as any rank, use the form "Inloggen als testaccount" on `/login/` (with `LOCAL_DEV=true`):
-Storybook's "For developers › 3. Adding things", "Trying it with data", says how.
+To try things signed in as any rank, use the form "Inloggen als testaccount" on `/login/` in `npm run dev`, with
+`LOCAL_DEV=true`: there is one test account per rank, the password is `TEST_ACCOUNT_PASSWORD` in your `.env.local`, and
+the addresses are in the test project under Authentication › Users.
 
 **The local database** is for the database tests, the generated types and the route tests (`npm run test:routes`); the test
 data lives in the test project.
@@ -150,11 +176,11 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `npm run check` | TypeScript, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
 | `npm run lint`, `typecheck`, `unused`, `names` | one of those four alone |
 | `npm test` | the Vitest tests, each `*.test.ts` beside the file it tests |
-| `npm run test:stories` | every story once in Chrome, in about half a minute |
+| `npm run test:stories` | every story once in Chrome, in about half a minute; `npm run test:stories -- BansPage` only the stories of one file |
 | `npm run test:routes` | five routes a member walks through the real app, on the local Supabase (`supabase start` first) |
 | `npm run storybook` | Storybook on http://localhost:6006 |
 | `npm run build-storybook` | Storybook as a static site, as it is deployed |
-| `npm run images` | the widths of the photos in `public/media`, after adding one, or replacing one under a new name (browsers keep a picture for a year) |
+| `npm run images` | the widths of the photos in `public/media`, after adding or replacing one |
 | `npm run pictionary` | Anime Pictionary's catalog in `public/apps/pictionary`, from AniList |
 | `npm run mail-banner` | the picture with DAC's name under the closing of a mail from "Berichten" (then deploy mail-sync) |
 | `npm run db:types` | the database's TypeScript types, from the local database |
@@ -166,21 +192,21 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | --- | --- |
 | `src/app/` | the addresses: a route file per page, of one line where its page is a component in a module; the layouts, with the query cache beside the root layout (`QueryCacheProvider.tsx`); the site's build routes |
 | `src/app/(site)/` | the public site. `[[...slug]]/page.tsx` builds every page made in the page editor, at its own address; a folder of its own only where the code makes the page (`login`, `events/[slug]`, `nieuws/[slug]`); `voorbeeld/` is the preview the page editor shows |
-| `src/app/dashboard/` | the dashboard's addresses, one folder per module (`evenementen`, `geld`, `leden`, `inhoud`, `berichten`, `beheer`, `jij` …); Start, at `/dashboard/`, in `(start)/` |
+| `src/app/dashboard/` | the dashboard's addresses, one folder per module; Start, at `/dashboard/`, in `(start)/` |
 | `src/app/enquete/` | a survey that anyone with the link fills in, also without an account |
 | `src/data/` | the loading every subject shares: the Supabase clients, `useSave`, the cache and its copy on the device, who is signed in, uploading a picture |
-| `src/modules/<subject>/` | everything of one subject together (`members`, `events`, `money` …): its screens in `pages/`, its other components in `components/`, its loaders, queries and saves in `data/`, its functions in `lib/` and its hooks in `hooks/`. `dashboard` holds what brings them together: the search, the counts in the menu, what a page loads ahead |
+| `src/modules/<subject>/` | everything of one subject together: its screens in `pages/`, its other components in `components/`, its loaders, queries and saves in `data/`, its functions in `lib/` and its hooks in `hooks/`. Which subjects there are, and their names: "The subjects" in `.claude/rules/placing-code.md` |
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
 | `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamList …), each named after its form, and `contentBlocks.ts`, the list of them |
 | `src/materials/structures/` | the frame of the site: SiteFrame, Navigation, Footer |
-| `src/materials/dashboard/` | shapes for any screen of the dashboard, which know no subject: DashboardPage (its frame), DashboardMenu, DataTable, FilterBar …; and `dashboardStyles.ts`, the stylesheets of the dashboard in order |
+| `src/materials/dashboard/` | shapes for any screen of the dashboard, which know no subject: DashboardPage (its frame), DashboardMenu, DataTable, FilterBar … |
 | `src/lib/` | plain functions, constants and settings every subject shares: dates, amounts, `dashboardModules.ts` (the dashboard's menu), and every address in `urls/` |
 | `src/hooks/` | React hooks every subject shares, without markup and without loading |
 | `e2e/` | five routes a member walks through the real app, tested on the local Supabase |
-| `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, and `globalStyles.ts`: every stylesheet every page shares, in one fixed order |
-| `src/stories/` | the guides in Storybook (MDX): "Start here", "For designers" and, in `developers/`, the pages "For developers" |
+| `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, `globalStyles.ts`: every stylesheet every page shares, in one fixed order, and `dashboardStyles.ts`: those of the dashboard, in order |
+| `src/stories/` | the pages in Storybook (MDX): "Start here", "For designers" and, in `developers/`, three reference pages: Data and the cache, Movement, Styling |
 | `supabase/migrations/` | the database, one change per file, in date order |
 | `supabase/database/` | how the database is now, to read: a file per table (with who may see and change it), function and type, the rules on stored files (`storage.sql`) and what runs by itself (`jobs.sql`). Made by `npm run db:files`, never by hand |
 | `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
@@ -196,44 +222,30 @@ block also has `<Name>.editor.ts`: the fields the page editor shows for it.
 
 ## How do I…
 
-The steps are in Storybook, on the page
-[For developers › 3. Adding things](https://storybook.dutchanimecommunity.nl/?path=/docs/for-developers-3-adding-things--docs)
-(in the repository: `src/stories/developers/AddingThings.mdx`). In short:
-
-- **…add a page to the site?** No code: "Inhoud › Pagina's › Nieuwe pagina" in the dashboard, filled with blocks.
-  [For designers](https://storybook.dutchanimecommunity.nl/?path=/docs/for-designers--docs) shows how a page is built,
-  the menu bar and the footer included.
-- **…add a component, or show a picture?** A folder in `src/materials/<tier>/` with `<Name>.tsx`, `<Name>.scss` and a
-  story, its stylesheet listed in `globalStyles.ts`; every picture goes through Media, with its `size`, `ratio` and
-  `crop`.
-- **…add a content block?** One folder in `src/materials/contentBlocks/`, with its editor file, and one line in
-  `contentBlocks.ts`, named after its form (`MediaText`, not `WhoAmeliaIs`).
-- **…add a page to the dashboard?** A route file, its place in the menu, its data in `src/modules/<subject>/data/` and the page
-  inside `DashboardPage`; the skill `.claude/skills/new-dashboard-page/` walks every step.
-- **…add a table?** A migration with the table and its RLS policies, and a pgTAP test for every policy (the skill
-  `.claude/skills/write-migration/`). GitHub writes the types and the readable files ("Checks and deploy").
-- **…try things with data?** `LOCAL_DEV=true` and `npm run dev` against the test project, the test accounts on
-  `/login/`, Storybook for one component, and `supabase test db` for the database rules.
-
-How the code is built around those steps (the layers, the conventions, the cache, the checks) is in the other pages
-under "For developers", starting at
-[1. Architecture](https://storybook.dutchanimecommunity.nl/?path=/docs/for-developers-1-architecture--docs).
+| You add | The recipe |
+| --- | --- |
+| a page on the site | no code: "Inhoud › Pagina's › Nieuwe pagina" in the dashboard, filled with blocks; [For designers](https://storybook.dutchanimecommunity.nl/?path=/docs/for-designers--docs) shows how a page is built, the menu bar and the footer included |
+| a shape, or a picture | `.claude/rules/components.md`, "Adding a shape" |
+| a content block | `.claude/rules/content-blocks.md`, "Adding a block" |
+| a page in the dashboard | `.claude/rules/dashboard-pages.md`, "Adding a page" |
+| a table, a column or an Edge Function | `.claude/rules/database.md`, "Adding a table, a column or an Edge Function" |
+| a subject | `.claude/rules/placing-code.md`, "Adding a subject" |
 
 ## How we work
 
-1. **A branch per change**, from `develop`, named after what it does: `feature/<verb>-<what>-<kind>`, such as
-   `feature/fix-survey-remove-error-page` (CLAUDE.md, "Git").
-2. **`npm run check`** once, just before the commit; a migration also gets its own pgTAP file. A change that must look the
-   same is compared before and after (the skill `.claude/skills/compare-before-after/`).
+1. **A branch per change**, from `develop` or the base the owner named, named after what it does:
+   `feature/<verb>-<what>-<kind>`, such as `feature/fix-survey-remove-error-page` (CLAUDE.md, "Git").
+2. **`npm run check`** once, just before the commit; a migration also gets pgTAP tests, in a test file of its subject. A
+   change that must look the same is compared before and after (the skill `.claude/skills/compare-before-after/`).
 3. **A commit says What, How and Why**, each on a line of its own, then the text under it.
-4. **A pull request into `develop`.** What happens from there, to the test site and to live, is in "Checks and deploy"
-   below.
+4. **A pull request into `develop`**, or into the base the owner named. What happens from `develop`, to the test site
+   and to live, is in "Checks and deploy" below.
 
 ## Styling
 
 Stylesheets have no comments. Every `.scss` file gets `src/design-system/_tokens.scss` and `_interactions.scss` put in
 front of it by the build (`styles.config.mjs`), so no file writes `@use`. The tokens, the colorsets, the mixins and how
-a stylesheet is nested and loaded are in `.claude/rules/scss.md`, and explained in Storybook, "For developers › 7. Styling".
+a stylesheet is nested and loaded are in `.claude/rules/scss.md`, and explained in Storybook, "For developers › Styling".
 
 ## `npm run check`, and what to do when it fails
 
@@ -247,12 +259,12 @@ Run it before you call something done. It runs four tools after each other and s
 | `scripts/checkNames.mjs` | that no class or custom property in a stylesheet, and no file name, in `src/` uses a Dutch word (`scripts/dutchWords.mjs`), and that no two files have the same name | `src/…/x.scss:12: class "leden-row" uses the Dutch word "leden": use "members".` | rename it to the English word the message gives, in the stylesheet and the markup |
 
 The rules that ESLint guards here:
-- **`no-restricted-imports`**: never import from `src/app`; a page never imports another page. Where a file goes
-  instead: `.claude/rules/placing-code.md`.
-- **`import/order`**: imports sorted by where they come from (packages first, then `@/…`, then `./…`), with a page's
-  own stylesheet last. Moving the line fixes it.
+- **`no-restricted-imports`**: never import from `src/app`. Where a file goes instead: `.claude/rules/placing-code.md`.
+- **`import/order`**: imports sorted by where they come from (packages first, then `@/…`, then `./…`). Moving the line
+  fixes it.
 - **`@typescript-eslint/no-restricted-imports`**: who may use whom. Shared code uses no module, only a `data` folder talks to
-  Supabase, and a function or a hook uses only the types of a component or a loader. The message says what to do instead.
+  Supabase, only a route imports a page, and a function or a hook uses only the types of a component or a loader. The
+  message says what to do instead.
 - **`no-nested-ternary`**, **`@typescript-eslint/consistent-type-definitions`** (`type`, never `interface`) and
   **`@next/next/no-img-element`** (every picture through Media) are errors.
 
@@ -265,7 +277,8 @@ handbook.
 **`CLAUDE.md`** (at the root): what is true everywhere. How to work, what to test, and when something is done.
 
 **Rules** (`.claude/rules/`): how code is written here, one file per topic. The `paths:` at the top of a rule say which
-files it is about; Claude Code loads it as soon as it reads or edits one of them.
+files it is about; Claude Code loads it as soon as it reads or edits one of them. A rule about something you add ends
+with its recipe ("How do I…" above).
 
 **Skills** (`.claude/skills/`): procedures, step by step, with their examples (`reference/`) and scripts (`scripts/`).
 Claude Code uses one by itself when a request fits its description; type `/` to see them and start one yourself.
@@ -337,7 +350,7 @@ that migrates can read them, and only from its own branch:
 ## Read further
 
 Storybook ([online](https://storybook.dutchanimecommunity.nl), or `npm run storybook`) for every component and the
-guides; `CLAUDE.md` and `.claude/` for the rules, the skills and the agent (see "Rules" above).
+reference pages; `CLAUDE.md` and `.claude/` for the rules, the skills and the agent (see "Rules" above).
 
 ## License
 

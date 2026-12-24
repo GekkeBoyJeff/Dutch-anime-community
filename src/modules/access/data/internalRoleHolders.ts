@@ -6,7 +6,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { getRoleLabel } from '@/lib/internalRoles';
+import { getRoleLabel } from '@/lib/ranksAndRoles';
 import type { RoleGrant } from '@/modules/access/components/GiveRoleDialog/GiveRoleDialog';
 import type { AccessCell } from '@/modules/access/data/access';
 import { loadAccessCells } from '@/modules/access/data/access';

@@ -6,12 +6,10 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import { RANK_LABELS, buildViewerMap } from '@/lib/dashboardModules';
-import type { Access, ModuleKey, Rank, ViewerMap } from '@/lib/dashboardModules';
-import { getTeamGroup } from '@/lib/getTeamGroup';
-import type { TeamGroup } from '@/lib/getTeamGroup';
-import type { InternalRole } from '@/lib/internalRoles';
-import { getRoleLabel } from '@/lib/internalRoles';
+import { buildViewerMap } from '@/lib/dashboardModules';
+import type { ModuleKey, ViewerMap } from '@/lib/dashboardModules';
+import { getRoleLabel, getTeamGroup, RANK_LABELS } from '@/lib/ranksAndRoles';
+import type { Access, InternalRole, Rank, TeamGroup } from '@/lib/ranksAndRoles';
 import type { DashboardMember } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 
 // The signed-in member: as the header of "Jij" shows them, and their member id, rank, roles and team group, which every

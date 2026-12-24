@@ -1,10 +1,10 @@
 // SignupList is the "Aanmeldingen" tab of an event, for the event team: who comes (name, rank, since when), the waiting
 // list in order, and an export as a csv file.
 
-import { RANK_LABELS } from '@/lib/dashboardModules';
-import type { Rank } from '@/lib/dashboardModules';
 import { downloadCsv } from '@/lib/downloadCsv';
 import { formatDate } from '@/lib/formatDates';
+import { RANK_LABELS } from '@/lib/ranksAndRoles';
+import type { Rank } from '@/lib/ranksAndRoles';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';

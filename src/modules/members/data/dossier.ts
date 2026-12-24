@@ -7,7 +7,7 @@ import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import type { Rank } from '@/lib/dashboardModules';
+import type { Rank } from '@/lib/ranksAndRoles';
 import type { DossierLink } from '@/modules/members/components/MemberLinksTab/MemberLinksTab';
 import type { DossierNote } from '@/modules/members/components/MemberNotesTab/MemberNotesTab';
 import { getStanding, isCounting } from '@/modules/members/lib/getStanding';

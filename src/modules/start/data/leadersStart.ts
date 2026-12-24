@@ -6,8 +6,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { combineQueries } from '@/lib/combineQueries';
-import type { CombinedQuery } from '@/lib/combineQueries';
+import { combineQueries } from '@/data/combineQueries';
+import type { CombinedQuery } from '@/data/combineQueries';
 import { formatTimeOfDay } from '@/lib/formatDates';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { hostedProgrammeQuery } from '@/modules/events/data/programme';
