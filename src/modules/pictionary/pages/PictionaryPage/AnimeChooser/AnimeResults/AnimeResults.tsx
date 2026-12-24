@@ -8,8 +8,7 @@ import AnimePoster from '@/modules/pictionary/components/AnimePoster/AnimePoster
 import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { TYPE_BUCKETS } from '@/modules/pictionary/lib/animeFilters';
 import type { AnimeTypeBucket } from '@/modules/pictionary/lib/animeFilters';
-import { canDrawAnime } from '@/modules/pictionary/lib/findAnimeHints';
-import { getHintTag } from '@/modules/pictionary/lib/getHintTag';
+import { canDrawAnime, getHintTag } from '@/modules/pictionary/lib/findAnimeHints';
 import { TYPE_NAMES, getAnimeFacts, getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import { SEARCH_TIP } from '@/modules/pictionary/lib/searchAnime';
 

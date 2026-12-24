@@ -14,9 +14,9 @@ import DrawingView from '@/modules/pictionary/components/DrawingView/DrawingView
 import RoundStamp from '@/modules/pictionary/components/RoundStamp/RoundStamp';
 import type { AnimeCatalog, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-import type { RoundAnswer } from '@/modules/pictionary/lib/formatRoundOutcome';
 import { HINT_KINDS } from '@/modules/pictionary/lib/hintShape';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
+import type { RoundAnswer } from '@/modules/pictionary/lib/savedRound';
 import { formatRoundTime } from '@/modules/pictionary/lib/savedRound';
 import AnimePicker from '@/modules/pictionary/pages/PictionaryPage/AnimePicker/AnimePicker';
 
