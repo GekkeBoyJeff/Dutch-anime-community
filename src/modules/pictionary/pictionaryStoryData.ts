@@ -1,9 +1,9 @@
 import type { TodayDrawing } from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
 import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-import type { RoundAnswer } from '@/modules/pictionary/lib/formatRoundOutcome';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
+import type { RoundAnswer } from '@/modules/pictionary/lib/savedRound';
 
 // Anime as the catalog file holds them. Every cover is a picture Storybook serves, so no cover is asked from AniList.
 export const ATTACK_ON_TITAN: CatalogAnime = {
