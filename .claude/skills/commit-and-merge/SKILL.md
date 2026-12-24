@@ -1,18 +1,20 @@
 ---
 name: commit-and-merge
-description: Commits a finished change on its own feature branch, pushes it, opens a pull request into develop and merges it once the checks are green, with a commit message that always answers What, How and Why in plain words. Runs only when the owner starts it with /commit-and-merge.
+description: Commits a finished change on its own feature branch, pushes it, opens a pull request into develop (or the base branch the owner named for a long piece of work) and merges it once the checks are green, with a commit message that always answers What, How and Why in plain words. Runs when the owner starts it with /commit-and-merge, or when the owner said in that conversation that the assistant may start it for that piece of work.
 disable-model-invocation: false
 argument-hint: "[what the change is about]"
 ---
 
 # Committing and merging
 
-The owner works through pull requests: a feature branch, a pull request into `develop`, green checks, a merge. GitHub
-then deletes the branch by itself, and the merge into `develop` updates the test database, the test site and Storybook.
-This skill walks that whole way for one change, and writes every commit and pull request in the same shape, so anyone
-can read the history without knowing the project.
+The owner works through pull requests: a feature branch, a pull request into the base, green checks, a merge. The base
+is `develop`, unless the owner named another base branch for a long piece of work. GitHub then deletes the branch by
+itself, and a merge into `develop` updates the test database, the test site and Storybook; a merge into another base
+deploys nothing. This skill walks that whole way for one change, and writes every commit and pull request in the same
+shape, so anyone can read the history without knowing the project.
 
-Starting this skill is the owner's request to commit, push and merge this one change (CLAUDE.md, "Git"). It does not
+Starting this skill is the request to commit, push and merge this one change (CLAUDE.md, "Git"). The owner starts it,
+or the assistant does when the owner said so in this conversation for this piece of work; without that, it does not
 carry over to the next change. What the owner said about the change, if anything: $ARGUMENTS
 
 ## Never
@@ -29,16 +31,17 @@ Everything under "Git" in CLAUDE.md holds here too. On top of it:
 
 1. **Look first.** `git status`, `git diff --stat` and `git diff --cached --stat`.
    - Something is already staged: stop and ask.
-   - The changes are more than one change (a workflow next to an unrelated skill): one commit per change, and a branch
-     of its own for each change that could be merged without the other. Ask when it is not clear.
+   - The changes belong to more than one task (a workflow next to an unrelated skill): a branch and a pull request for
+     each task. Ask when it is not clear.
 2. **Check.** `nvm use` (Node 26), then `npm run check`, and read the whole output. A changed migration also gets
    `supabase test db` when the local database runs; otherwise the "database" check in GitHub is its test. A change
    across several subjects, to the rules, the workflows or the database goes through the skill review-changes first
    (CLAUDE.md, "Done means"). Fix what fails first. Nothing red gets committed.
-3. **Branch.** On `develop` or `main`: `git fetch origin`, and if `develop` is behind, `git pull --ff-only`. Then
-   `git switch -c <branch>`, named as CLAUDE.md ("Git") says. Already on a feature branch for this change: stay there.
-4. **Stage by name.** `git add <file> …` with the files of this change only. A moved file goes with `git mv`; a
-   removed one is already staged by `git rm`.
+3. **Branch.** On `develop`, `main` or another base: `git fetch origin`, then `git switch -c <branch> origin/<base>`,
+   named as CLAUDE.md ("Git") says, so it starts from the base as it is on GitHub. Already on a feature branch of this
+   change, not the base itself: stay there.
+4. **Stage by name.** `git add <file> …` with the files of this change only. A moved or removed file is staged by its
+   old path too; `git mv` and `git rm` have already done that.
 5. **Commit from a file.** Write the message (see "The commit message") to a file in the scratchpad, then run
    `git commit -F <that file>` in a Bash call of its own: a user-level hook may block any Bash call that holds
    `git commit` together with `-n` or the word "verify" anywhere in it, even in another command on the same line.
@@ -47,21 +50,24 @@ Everything under "Git" in CLAUDE.md holds here too. On top of it:
      assistant or a co-author. A refusal means the message is wrong: fix it and commit again.
 6. **Push.** `git push -u origin <branch>`.
 7. **Pull request.** Write the body (see "The pull request") to a file, then
-   `gh pr create --base develop --head <branch> --title "<the commit's title>" --body-file <that file>`.
+   `gh pr create --base <base> --head <branch> --title "<the commit's title>" --body-file <that file>`.
 8. **Wait for the checks.** `gh pr checks <number> --watch --interval 15`.
    - Red: read why with `gh run view <run id> --log-failed`, fix it on the same branch, commit, push, wait again.
    - Red on "The types and supabase/database/ match the migrations": the workflow "Database files" adds a commit with them.
      `git pull`, ask the owner to press "Approve workflows to run" in the pull request, and wait again.
-   - A conflict with `develop`: on the branch, `git merge origin/develop` and solve it. Keep what both sides added, and
+   - A conflict with the base: on the branch, `git merge origin/<base>` and solve it. Keep what both sides added, and
      drop what one side removed on purpose: "Accept both changes" brings back what the other side deleted. Then
      `npm run check`, commit, push, wait again.
-9. **Merge.** `gh pr merge <number> --merge`: a merge commit, like the rest of the history. GitHub deletes the branch.
-10. **Follow the merge.** `gh run list --branch develop --limit 3`, then `gh run watch <run id> --exit-status` for
-    "Deploy to DirectAdmin" (it first brings the test database up to date, then builds the test site) and for the
-    Storybook deploy. When one fails, report the failing step; do not start it again blindly.
-11. **Tidy up.** `git switch develop`, `git pull --ff-only`, `git branch -d <branch>`, `git fetch --prune`.
+9. **Merge**, only when every check of step 8 is green: GitHub refuses a red merge into `develop` and `main`, but not
+   into another base. `gh pr merge <number> --merge`: a merge commit, like the rest of the history. GitHub deletes the
+   branch.
+10. **Follow the merge**, into `develop` only: a merge into another base deploys nothing, so skip this step.
+    `gh run list --branch develop --limit 3`, then `gh run watch <run id> --exit-status` for "Deploy to DirectAdmin" (it
+    first brings the test database up to date, then builds the test site) and for the Storybook deploy. When one fails,
+    report the failing step; do not start it again blindly.
+11. **Tidy up.** `git switch <base>`, `git pull --ff-only`, `git branch -d <branch>`, `git fetch --prune`.
 12. **Report** to the owner: the commit (hash and title), the pull request (number and link), the checks, the two
-    deploys, and anything you skipped and why.
+    deploys or that none followed, and anything you skipped and why.
 
 ## The commit message
 
@@ -120,12 +126,12 @@ changes behind without anyone noticing.
 - **Title:** the commit's title. With several commits, one title for the whole change.
 - **Body:** the same three parts as headings (`### What`, `### How`, `### Why`), the same plain words, and a fourth,
   `### Checked`: what was run and what came out ("`npm run check` passes", "the test site was opened and …"), or
-  that something was not checked.
+  that something was not checked, and one line `Size:` with what `git diff --shortstat origin/<base>...HEAD` prints.
 - The same rule as for commits: no assistant, no "Generated with" line.
 
 ## Done when
 
-- The pull request is merged into `develop`, its branch is gone on GitHub and locally, and you are on an up-to-date
-  `develop`.
-- Both deploys after the merge are green, or the owner knows which step failed.
+- The pull request is merged into its base, its branch is gone on GitHub and locally, and you are on the up-to-date
+  base.
+- After a merge into `develop`, both deploys are green, or the owner knows which step failed.
 - Every commit and the pull request answer What, How and Why, and name no assistant.

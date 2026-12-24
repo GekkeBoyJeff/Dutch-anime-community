@@ -16,7 +16,7 @@ The test for every file: someone who has never seen the project understands it w
 ## Language
 
 Everything in the code is English; only what a visitor or editor reads is Dutch. A route folder keeps its Dutch name because it
-is the address, but nothing takes its name from it: the page in `leden/` is `MembersPage` with the class `.members`. `npm run names`
+is the address, but nothing takes its name from it: the page in `meenemen/` is `PackingPage` with the class `.packing`. `npm run names`
 gives the English word for a Dutch one. Never rename a table, a column, an enum value or a block's props without the owner:
 stored data uses them.
 
@@ -31,18 +31,20 @@ stored data uses them.
 
 ## Comments
 
-- A file starts with what it is and why it exists, in a few lines; a new one in **at most five**, and shorten an older one when you
-  work in it. A helper, hook or script has `What:`, `Why:` and `Use:`. What does not fit belongs in a guide in Storybook.
-- A prop gets one line: what it does, and its default. An export of a data file gets one to three sentences.
-- Elsewhere only the why of what is not obvious: security, accessibility, a browser quirk. Nothing that repeats the code or tells
-  what changed, and none in the JSX or in SCSS.
+- Write a comment only for a why the code cannot show: security, accessibility, a browser quirk, the cache, an agreement
+  with the database. A file gets at most one sentence at its top, and only when its name does not say it. A component
+  and a migration have a header of their own (`components.md`, `database.md`).
+- An export of a data file gets one to three sentences.
+- Nothing that repeats the code or tells what changed, and none in the JSX or in SCSS.
 - Never point at what a reader cannot see (a plan, a board, a ticket, a date), and never name a real person: the repository is
   public.
+- This is for what you write: a header or a prop's line that is already there is not shortened or removed for it.
 
 ## Shape
 
 - The obvious version: a loop with a named total beats a clever `reduce`. Return early. No chain of more than two array methods.
 - Write what means the same once. What only looks alike stays apart; a shared version that asks who is calling is the sign.
 - Plain `type`s; no `Pick`, `Omit` or conditional types unless nothing simpler exists. No Zod, unless data comes from outside.
-- Arrow functions, tabs, single quotes; an object with more than one key and an element with more than two props get one per line.
+- Arrow functions, tabs, single quotes. An element with more than two props gets one per line; in new code an object that fits
+  on one line may stay on one line.
 - No JSX in a variable: it stays in the tree.

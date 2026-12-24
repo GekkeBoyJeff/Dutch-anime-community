@@ -10,10 +10,11 @@ the guides in Storybook (`src/stories/`) and the README.
 ## Git
 
 - Never run `git add`, `git commit`, `git push`, `git stash` or anything else that touches the index, unless the owner
-  asks in that message. One approval is not a standing mandate.
-- Committing, pushing and merging go through `/commit-and-merge`, which only the owner starts: a feature branch, a
-  pull request into `develop`, green checks, a merge. Never commit on `develop` or `main`, and never merge into `main`
-  unless the owner asks for it.
+  asks in that message. One approval is not a standing mandate; the next point is the only exception.
+- Committing, pushing and merging go through `/commit-and-merge`: a feature branch, a pull request into `develop` or the
+  base the owner named, green checks, a merge. One pull request per task, not per file or per step. The owner starts it,
+  or the assistant when the owner said so in that conversation for that piece of work. Never commit on `develop` or
+  `main`, and never merge into `main` unless the owner asks for it.
 - A branch is named after what it does: `feature/<verb>-<what>-<kind>`, in lower case with hyphens. The verb says what
   happens (`add`, `change`, `remove`, `fix`), then the part by its own name, then the kind of part in this project's
   word for it (`content-block`, `component`, `page`, `rule`, `skill`, `workflow`, `migration` …); a change across
@@ -42,6 +43,16 @@ the guides in Storybook (`src/stories/`) and the README.
   notice on the way is noted for the owner.
 - Build it the way the framework intends, at its root: no quick fix on a weak setup, no file, package or flag for what is there
   already. Nothing is described twice.
+- **Count before you add.** Before a new file, ask: does it exist already, can something be removed instead, and can it
+  stand in the file that uses it? The budget, in places (a new file, or a line in a list kept by hand):
+
+  | You add | Places |
+  | --- | --- |
+  | a text, a style, a prop | 0 |
+  | a shape in `src/materials` | 4: `.tsx`, `.scss`, story, its line in the list of stylesheets |
+
+  A block, a page, a table and a subject: as their rule says. When it costs more, the structure is wrong: say so instead
+  of making the files. A change that adds more lines than it removes says why in its report.
 - **Measure before you advise.** A remark of the owner is a problem to look into, not a decision to carry out. Say which way is
   best and what it is based on, also when that is not what was said.
 - Ask before you assume, one question at a time, each with your recommended choice; never what was answered before. When the owner
@@ -55,7 +66,8 @@ the guides in Storybook (`src/stories/`) and the README.
   time; edits to the same files and browser runs happen one after the other.
 - **One task per conversation.** Everything read stays in it and is read again at every step, so a long one costs the most and
   forgets the most.
-- When a feature goes, its files, tables and packages go in the same change. A component that nothing uses is the owner's call.
+- When a feature goes, its files, tables and packages go in the same change. A component nothing uses is the owner's
+  call: name it in the report, with its lines.
 
 ## Where things are
 
@@ -89,24 +101,16 @@ beside its file), a route nobody may lose (`e2e/`). Not for a label or a date.
 ## Commands
 
 ```bash
-npm run dev               # dev server on :3000
-npm run build             # static export into out/, then the service worker (out/sw.js)
-npm run start             # the built site (out/) on :3000
-npm run check             # tsc + eslint + knip + Dutch names: run before saying something is done
-npm test                  # the Vitest tests (*.test.ts beside the file they test)
-npm run test:stories      # every story once in Chrome, in about half a minute
-npm run test:routes       # five routes through the real app, on the local Supabase (supabase start first)
-npm run unused            # knip alone: unused files, exports and packages
-npm run names             # the names alone: no Dutch word, no name twice (scripts/checkNames.mjs)
-npm run storybook         # the component library on :6006
-npm run images            # make the widths of the photos in public/media, after adding or replacing one
-npm run pictionary        # build Pictionary's anime catalog in public/apps/pictionary from AniList
-npm run mail-banner       # make the picture with DAC's name under a mail's closing, then deploy mail-sync
-npm run db:types          # the TypeScript types from the local database
-npm run db:files          # supabase/database/: the database as it is now, to read; GitHub does this in a pull request
-supabase db start         # the local database only (after colima start)
-supabase db reset         # rebuild the local database from supabase/migrations
-supabase test db          # the pgTAP tests on the local database
+npm run dev            # dev server on :3000
+npm run check          # tsc + eslint + knip + names
+npm test               # the Vitest tests
+npm run test:stories   # every story once in Chrome
+npm run storybook      # the component library on :6006
+supabase db start      # the local database only (after colima start)
+supabase db reset      # rebuild the local database from supabase/migrations
+supabase test db       # the pgTAP tests on the local database
 ```
+
+The other scripts are in `package.json`, each with a line in the README.
 
 @AGENTS.md

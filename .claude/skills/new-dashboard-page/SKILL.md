@@ -28,8 +28,8 @@ where each file goes is in `.claude/rules/placing-code.md`. This skill is the or
 6. **The stylesheet**, only when the page has styles of its own: `<Name>Page.scss` in its folder, listed in
    `dashboardStyles.ts` (`scss.md`), on a wrapper as that rule says.
 7. **The story**: the page with its requests answered through `parameters.msw`, in the dashboard's frame
-   (`dashboardFrame: true`), and one story per state it draws (`components.md`, "Stories"). Run `/component-docs` and
-   `/write-stories` first (`AGENTS.md`).
+   (`dashboardFrame: true`), and one story per state it draws (`components.md`, "Stories"). Run `/component-docs` first
+   (`AGENTS.md`).
 8. **Check.** Its story (`npx vitest run --project stories <Name>Page`), then open the page in the dev server: as a member
    who may edit, one who may only read, and one without access (the layout then says the page does not exist). Then
    `npm run check`, just before the commit.
