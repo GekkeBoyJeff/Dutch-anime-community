@@ -52,6 +52,10 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 
 - pgTAP, locally: `colima start`, `supabase db start` (only the database), `supabase test db`. pgTAP cannot run against
   a hosted project: its runner sits in a Docker container that cannot reach the pooler.
+- Docker, and the Supabase CLI with it, needs the socket of the colima profile whose `colima status -p <profile>`
+  prints a "docker socket" line (`colima list` may show more than one as running): set `DOCKER_HOST` to that value.
+- `supabase test db` from a folder the virtual machine cannot see (colima shares the home folder, not `/tmp`) finds 0
+  files and still exits 0: read the number of files and tests it prints, not its exit code.
 - There is no seed. Every test file is one transaction that rolls back and makes all its own rows, Home included (the
   database refuses Home without its menu bar and footer). A test never assumes rows a migration does not make.
 - A test goes in a file of its subject, never in a new file per migration: beside the tests of the same table or
