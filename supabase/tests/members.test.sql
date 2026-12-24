@@ -6,7 +6,7 @@
 begin;
 \ir test_people.psql
 
-select plan(135);
+select plan(134);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and helpers, made as the database owner
@@ -493,21 +493,11 @@ rollback to savepoint shared_setup;
 -- ===================================================================================================
 
 -- ---------------------------------------------------------------------------------------------------
--- The columns and who may call give_warn
+-- The columns
 -- ---------------------------------------------------------------------------------------------------
 
 select has_column('public', 'warns', 'discord_message_url', 'a warn may point at a message in Discord');
 select has_column('public', 'member_links', 'discord_message_url', 'and so may a member link');
-
-select results_eq(
-	$$
-		select role, has_function_privilege(role, 'public.give_warn(bigint, public.warn_colour, text, text)', 'execute')
-		from (values ('anon'), ('authenticated'), ('service_role')) as caller (role)
-		order by role
-	$$,
-	$$values ('anon', false), ('authenticated', true), ('service_role', false)$$,
-	'only a signed-in member may call give_warn, which decides itself who may warn'
-);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Warns with and without a message

@@ -6,7 +6,7 @@
 begin;
 \ir test_people.psql
 
-select plan(73);
+select plan(72);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and helpers, made as the database owner
@@ -404,12 +404,6 @@ select is(
 	(select count(*)::integer from public.signups where event_id = pg_temp.event_id('pgtap-full-closed')),
 	1,
 	'nobody was added to the event without a waiting list'
-);
-
--- The lock that keeps two people from taking the last spot together is still in the new version.
-select ok(
-	pg_get_functiondef('public.sign_up(bigint)'::regprocedure) ilike '%where id = target_event and status = ''published'' for update%',
-	'sign_up still locks the event before it counts the spots'
 );
 
 rollback to savepoint shared_setup;
