@@ -25,7 +25,7 @@ import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import FileList from '@/materials/dashboard/FileList/FileList';
 import type { ConventionContact, ConventionEdition, LoadedConvention } from '@/modules/cons/data/conventions';
 import { formatConventionActivities, getConventionActivities } from '@/modules/cons/lib/conventionActivities';
-import { formatEditionsPerYear } from '@/modules/cons/lib/formatEditionsPerYear';
+import { formatEditionsPerYear } from '@/modules/cons/lib/describeConventionEditions';
 import ConventionAgreements from '@/modules/cons/pages/ConventionPage/ConventionAgreements/ConventionAgreements';
 import { buildContactKeeperItem } from '@/modules/cons/pages/ConventionPage/ConventionContacts/ConventionContacts';
 import { buildConventionDocumentItem } from '@/modules/cons/pages/ConventionPage/ConventionDocuments/ConventionDocuments';

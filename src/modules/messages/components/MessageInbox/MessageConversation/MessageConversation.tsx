@@ -28,7 +28,7 @@ import MessageComposer from '@/modules/messages/components/MessageComposer/Messa
 import { useOpenAttachment } from '@/modules/messages/data/attachments';
 import { useResendAnswer } from '@/modules/messages/data/messages';
 import type { ConversationAnswerState, ConversationForm, ConversationItem, ConversationMember, MessageChange, MessageTarget } from '@/modules/messages/data/messages';
-import { formatMailboxName } from '@/modules/messages/lib/formatMailboxName';
+import { formatMailboxName } from '@/modules/messages/lib/describeMailbox';
 
 import MailHtml from './MailHtml/MailHtml';
 

@@ -12,8 +12,7 @@ import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { SearchFieldResult, SearchFieldResults } from '@/materials/dashboard/SearchField/SearchField';
 import type { MailOrganisation } from '@/modules/cons/data/contacts';
 import type { MailConversation, MailFrame } from '@/modules/messages/data/mail';
-import { NO_SUBJECT } from '@/modules/messages/lib/noSubject';
-import { removeGreeting } from '@/modules/messages/lib/removeGreeting';
+import { NO_SUBJECT, removeGreeting } from '@/modules/messages/lib/formatMessageText';
 
 // What the search narrowed the list to: an organisation of the cons with its addresses, or one address with its name.
 export type MailScope = {

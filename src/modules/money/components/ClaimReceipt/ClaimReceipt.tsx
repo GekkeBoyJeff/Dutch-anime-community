@@ -6,7 +6,7 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import { receiptUrlQuery } from '@/modules/money/data/claims';
-import { isPicture } from '@/modules/money/lib/isPicture';
+import { isPicture } from '@/modules/money/lib/describeClaim';
 
 export type ClaimReceiptProps = {
 	// The receipt's path in the private bucket receipts; null once it was removed, two years after its money year.

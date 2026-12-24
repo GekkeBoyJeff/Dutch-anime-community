@@ -15,7 +15,7 @@ import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import type { ConventionEdition, LoadedConvention } from '@/modules/cons/data/conventions';
 import type { EditionNumbers, UnlinkedConEdition } from '@/modules/cons/data/editions';
 import { loadUnlinkedConEditions, useLinkConEditions } from '@/modules/cons/data/editions';
-import { formatEditionCount } from '@/modules/cons/lib/formatEditionCount';
+import { formatEditionCount } from '@/modules/cons/lib/describeConventionEditions';
 
 import LinkConEditionsDialog from './LinkConEditionsDialog/LinkConEditionsDialog';
 

@@ -14,7 +14,7 @@ import type { CostSave } from '@/modules/money/components/CostDrawer/CostDrawer'
 import type { MoneyListRow } from '@/modules/money/components/MoneyList/MoneyList';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import type { PeopleNames } from '@/modules/money/data/moneyPeople';
-import { COST_CATEGORIES } from '@/modules/money/lib/costCategories';
+import { COST_CATEGORIES } from '@/modules/money/lib/describeCost';
 import type { Tables } from '@/types/database.types';
 
 // A cost with, for a paid claim, who claimed it.

@@ -11,7 +11,7 @@ import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { IncomeFields, IncomeRow } from '@/modules/money/data/incomes';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
-import { GENERAL } from '@/modules/money/lib/getCostGroup';
+import { GENERAL } from '@/modules/money/lib/describeCost';
 import type { IncomeKind } from '@/modules/money/lib/incomeKinds';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
 

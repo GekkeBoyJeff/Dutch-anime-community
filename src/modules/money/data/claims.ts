@@ -17,8 +17,8 @@ import type { ClaimRejection } from '@/modules/money/components/RejectClaimDialo
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import { loadMoneyPeople } from '@/modules/money/data/moneyPeople';
 import type { MoneyPerson, PeopleNames } from '@/modules/money/data/moneyPeople';
-import type { ClaimStatus } from '@/modules/money/lib/claimStatuses';
-import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
+import type { ClaimStatus } from '@/modules/money/lib/describeClaim';
+import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
 import type { Tables } from '@/types/database.types';
 
 export type ClaimRow = Tables<'expense_claims'>;

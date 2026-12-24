@@ -23,11 +23,9 @@ import type { MailConversation, MailFrame } from '@/modules/messages/data/mail';
 import { useDeleteConversation, useMailFrame, useMarkMailRead } from '@/modules/messages/data/mail';
 import type { MessageChange } from '@/modules/messages/data/messages';
 import { useChangeMessage } from '@/modules/messages/data/messages';
-import { formatMailboxName } from '@/modules/messages/lib/formatMailboxName';
-import { isMailboxPaused } from '@/modules/messages/lib/isMailboxPaused';
+import { formatMailboxName, isMailboxPaused } from '@/modules/messages/lib/describeMailbox';
+import { NO_SUBJECT, removeGreeting } from '@/modules/messages/lib/formatMessageText';
 import { buildTopicChoices } from '@/modules/messages/lib/messageTopics';
-import { NO_SUBJECT } from '@/modules/messages/lib/noSubject';
-import { removeGreeting } from '@/modules/messages/lib/removeGreeting';
 
 import { buildMailSearchResults, MAIL_SEARCH_REACH, matchesMailConversation } from './buildMailSearchResults';
 import type { MailScope, MailSearchHandlers } from './buildMailSearchResults';

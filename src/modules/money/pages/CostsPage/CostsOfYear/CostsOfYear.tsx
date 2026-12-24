@@ -23,10 +23,8 @@ import type { CostRow } from '@/modules/money/data/costs';
 import { costsOfYearQuery } from '@/modules/money/data/costsOfYear';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
-import type { CostPayerFilter } from '@/modules/money/lib/costPayers';
-import { COST_PAYER_FILTERS, isPaidBy } from '@/modules/money/lib/costPayers';
-import type { CostGroupKey } from '@/modules/money/lib/getCostGroup';
-import { getCostGroup } from '@/modules/money/lib/getCostGroup';
+import type { CostGroupKey, CostPayerFilter } from '@/modules/money/lib/describeCost';
+import { COST_PAYER_FILTERS, getCostGroup, isPaidBy } from '@/modules/money/lib/describeCost';
 
 export type CostsOfYearProps = {
 	// The events a cost can be for, to group the costs and name their event.

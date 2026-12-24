@@ -20,7 +20,7 @@ import NumberField from '@/materials/forms/NumberField/NumberField';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import { useSaveStartBalance, yearOverviewQuery } from '@/modules/money/data/yearOverview';
 import type { LoadedYearOverview } from '@/modules/money/data/yearOverview';
-import { GENERAL, getCostGroup } from '@/modules/money/lib/getCostGroup';
+import { GENERAL, getCostGroup } from '@/modules/money/lib/describeCost';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
 
 export type YearOverviewProps = {

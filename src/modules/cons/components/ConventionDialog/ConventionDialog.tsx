@@ -11,7 +11,7 @@ import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { ConventionActivity } from '@/modules/cons/lib/conventionActivities';
 import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS } from '@/modules/cons/lib/conventionActivities';
-import { formatEditionsPerYear } from '@/modules/cons/lib/formatEditionsPerYear';
+import { formatEditionsPerYear } from '@/modules/cons/lib/describeConventionEditions';
 import type { Enums } from '@/types/database.types';
 
 import ConventionMarkField from './ConventionMarkField/ConventionMarkField';
