@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { fn } from 'storybook/test';
 
 import SegmentedControl from './SegmentedControl';
 
 const meta: Meta<typeof SegmentedControl> = {
 	title: 'Forms/SegmentedControl',
 	component: SegmentedControl,
+	args: {
+		onValueChange: fn(),
+	},
 };
 
 export default meta;

@@ -13,10 +13,10 @@ import type { OwnCard } from '@/modules/me/data/ownCard';
 import type { OwnDetails } from '@/modules/me/data/ownDetails';
 import { useAnswerCardStep } from '@/modules/me/data/ownDetails';
 import type { PushDevice } from '@/modules/me/data/push';
-import { useFinishCard } from '@/modules/me/hooks/useFinishCard';
 
 import FinishCardFrame from './FinishCardFrame';
 import NotificationsStep from './NotificationsStep';
+import { useFinishCard } from './useFinishCard';
 
 type FinishCardStepsProps = {
 	ownCard: OwnCard;

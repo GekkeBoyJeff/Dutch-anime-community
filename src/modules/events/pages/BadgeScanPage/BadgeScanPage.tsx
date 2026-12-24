@@ -32,11 +32,12 @@ import Viewfinder from '@/materials/dashboard/Viewfinder/Viewfinder';
 import type { ViewfinderTone } from '@/materials/dashboard/Viewfinder/Viewfinder';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import ScanVisitorDialog from '@/modules/events/components/ScanVisitorDialog/ScanVisitorDialog';
 import type { BadgeScanEvent, EventScan, ScanResult, ScanVisitor } from '@/modules/events/data/scan';
 import { badgeScanQuery, isUnknownCard, useDropWaitingScan, useScanVisitor, useUndoVisit, useWaitingScans } from '@/modules/events/data/scan';
 import type { MemberCardRank } from '@/modules/members/components/MemberCard/MemberCard';
 import MemberCard from '@/modules/members/components/MemberCard/MemberCard';
+
+import ScanVisitorDialog from './ScanVisitorDialog/ScanVisitorDialog';
 
 // The phone's two tabs: the camera, or the day's visitors.
 type ScanTab = 'scan' | 'today';

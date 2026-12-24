@@ -1,12 +1,13 @@
 // What: keeps the "Publieksscherm" up to date from the game: sends what the audience sees whenever it changes and the
-// line being drawn as it grows, and says whether the screen answers.
+// line being drawn as it grows, and says whether the screen answers; and the wait between rounds while a page
+// without a round is open.
 // Why: the host drags the "Publieksscherm" to the beamer; the game must show whether it is connected (the pill in the
 // bar) and a screen opened later must catch up at once.
 // Use: const isConnected = useSendPublicScreen(state, live);
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { HEARTBEAT_MS, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from '@/modules/pictionary/lib/publicScreen';
+import { getScreenStatus, HEARTBEAT_MS, openPublicScreen, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from '@/modules/pictionary/lib/publicScreen';
 import type { PublicScreenMessage, PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
 import type { DrawingStroke } from '@/modules/pictionary/lib/renderDrawing';
 
@@ -69,4 +70,20 @@ export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStrok
 	}, [live]);
 
 	return isConnected;
+};
+
+// What the "Publieksscherm" shows while such a page is open: the wait between rounds.
+const WAITING_SCREEN: PublicScreenState = { phase: 'waiting' };
+
+// Keeps the "Publieksscherm" on the wait between rounds while a page of Anime Pictionary without a round is open
+// (the library, one anime's hints), and gives that page's bar its pill and what tapping the pill does. The audience's
+// screen stays connected while someone writes hints, and every such page shows it the same way. As in the game, the
+// screen is kept up to date whether the player draws on this screen or on paper.
+export const useWaitingPublicScreen = () => {
+	const isConnected = useSendPublicScreen(WAITING_SCREEN, null);
+
+	return {
+		status: getScreenStatus(isConnected, WAITING_SCREEN, null),
+		onOpen: openPublicScreen,
+	};
 };

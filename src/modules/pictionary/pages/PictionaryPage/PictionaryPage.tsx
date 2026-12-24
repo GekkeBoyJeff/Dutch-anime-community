@@ -12,31 +12,31 @@ import { PICTIONARY_LIBRARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
 import type { ToolBarClock } from '@/materials/dashboard/ToolBar/ToolBar';
-import AnimeChooser from '@/modules/pictionary/components/AnimeChooser/AnimeChooser';
 import PictionaryBar from '@/modules/pictionary/components/PictionaryBar/PictionaryBar';
-import PictionarySettingsDialog from '@/modules/pictionary/components/PictionarySettingsDialog/PictionarySettingsDialog';
-import RoundDrawing from '@/modules/pictionary/components/RoundDrawing/RoundDrawing';
-import RoundResult from '@/modules/pictionary/components/RoundResult/RoundResult';
 import { useAnimeCatalogAndHints } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
 import { pictionaryEventsQuery } from '@/modules/pictionary/data/pictionaryEvents';
 import { todayRoundsQuery, useAddTodayRound, useNameTodayRound } from '@/modules/pictionary/data/todayRounds';
-import { useAnimeStack } from '@/modules/pictionary/hooks/useAnimeStack';
-import { usePictionaryRound } from '@/modules/pictionary/hooks/usePictionaryRound';
-import type { PictionaryResult } from '@/modules/pictionary/hooks/usePictionaryRound';
 import { useSendPublicScreen } from '@/modules/pictionary/hooks/useSendPublicScreen';
-import { downloadDrawing } from '@/modules/pictionary/lib/downloadDrawing';
 import { findAnimeHints } from '@/modules/pictionary/lib/findAnimeHints';
-import type { RoundAnswer } from '@/modules/pictionary/lib/formatRoundOutcome';
-import { loadPictionarySettings, savePictionarySettings } from '@/modules/pictionary/lib/pictionarySettings';
-import type { PictionarySettings } from '@/modules/pictionary/lib/pictionarySettings';
 import type { PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
 import { getScreenStatus, openPublicScreen } from '@/modules/pictionary/lib/publicScreen';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import { ADD_SECONDS, addSeconds, formatRoundTime, getRoundClock, OWN_IDEA_TITLE } from '@/modules/pictionary/lib/savedRound';
-import type { PictionaryRound, RoundDrawnTime } from '@/modules/pictionary/lib/savedRound';
+import type { PictionaryRound, RoundAnswer, RoundDrawnTime } from '@/modules/pictionary/lib/savedRound';
+
+import AnimeChooser from './AnimeChooser/AnimeChooser';
+import { downloadDrawing } from './downloadDrawing';
+import type { PictionarySettings } from './pictionarySettings';
+import { loadPictionarySettings, savePictionarySettings } from './pictionarySettings';
+import PictionarySettingsDialog from './PictionarySettingsDialog/PictionarySettingsDialog';
+import RoundDrawing from './RoundDrawing/RoundDrawing';
+import RoundResult from './RoundResult/RoundResult';
+import { useAnimeStack } from './useAnimeStack';
+import type { PictionaryResult } from './usePictionaryRound';
+import { usePictionaryRound } from './usePictionaryRound';
 
 // The game's settings on this device, the cons they offer, and the con in DAC's stamp: the one chosen in the settings,
 // or else the one that is today.

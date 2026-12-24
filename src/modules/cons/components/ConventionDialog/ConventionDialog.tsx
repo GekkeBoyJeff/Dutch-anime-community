@@ -9,11 +9,12 @@ import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import ConventionMarkField from '@/modules/cons/components/ConventionMarkField/ConventionMarkField';
 import type { ConventionActivity } from '@/modules/cons/lib/conventionActivities';
 import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionsPerYear } from '@/modules/cons/lib/formatEditionsPerYear';
 import type { Enums } from '@/types/database.types';
+
+import ConventionMarkField from './ConventionMarkField/ConventionMarkField';
 
 // A convention as the dialog hands it back: what was typed and chosen.
 export type ConventionDraft = {

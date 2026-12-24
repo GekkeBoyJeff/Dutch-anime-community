@@ -16,27 +16,23 @@ One question decides: **whose is it: one screen's, one subject's, or nobody's?**
 Two things have a fixed place: loading and saving stand in `data/<topic>.ts`, and a content block stands in
 `src/materials/contentBlocks/`.
 
-**Laid out by screen so far: `members`, `access` and `surveys`.** In these, a part, a function or a hook of one screen
-moves to `components/`, `lib/` or `hooks/` once a second screen, another subject, a block or a route needs it: one move,
-because every name is unique. The other subjects get this layout one at a time, and the change that does it adds its
-subject here. Until then they keep the layout they have, for a new file too: a part with a story of its own stands in
-`components/`, and a function or a hook in `lib/` or `hooks/`, also when only one screen uses it; only a part without a
-story stands as a file beside its screen (`PostPage/PostAuthor.tsx`). None of it moves in a change about something else.
+A part, a function or a hook of one screen moves to `components/`, `lib/` or `hooks/` once a second screen, another
+subject, a block or a route needs it: one move, because every name is unique.
 
 ## In a module
 
 | Folder | What is in it |
 | --- | --- |
-| `pages/<Name>Page/` | a screen; its route in `src/app` is one line that re-exports it. In a subject laid out by screen (above), also everything only that screen uses: a part with a story in a folder (`<Part>/`), a part without as a file (`<Part>.tsx`), `use<Thing>.ts`, `<function>.ts`. A file imports what stands in its own folder with a short path (`./WarnDialog/WarnDialog`), and a neighbour or a file of its screen by its full path from `@/`, never with `../`. A screen of the site whose route loads its data (`SignIn`, `Article`) is a component |
-| `components/<Name>/` | a part, dialog or card that more than one screen draws, or another subject, a block or a route (`MemberCard`); in a subject not yet laid out by screen, also one with a story that only one screen draws (above) |
+| `pages/<Name>Page/` | a screen; its route in `src/app` is one line that re-exports it. Also everything only that screen uses: a part with a story or a stylesheet in a folder (`<Part>/`), a part without either as a file (`<Part>.tsx`), `use<Thing>.ts`, `<function>.ts`. A file imports what stands in its own folder with a short path (`./WarnDialog/WarnDialog`), and a neighbour or a file of its screen by its full path from `@/`, never with `../`. A screen of the site whose route loads its data (`SignIn`, `Article`) is a component |
+| `components/<Name>/` | a part, dialog or card that more than one screen draws, or another subject, a block or a route (`MemberCard`) |
 | `data/<topic>.ts` | the loader, query and saves of one topic: the only code that talks to Supabase or the network |
 | `lib/<verbThing>.ts` | a plain function, a constant, a type |
 | `hooks/use<Thing>.ts` | a hook without markup and without loading |
 | `<subject>StoryData.ts` | example rows that stories in more than one file show; for shapes, `src/materials/materialsStoryData.ts` |
 
-A folder exists only when something is in it. A part that only one other part draws stands in that part's folder: in
-every subject as a file when it has no story of its own (`BlockFields/BlockLinkField.tsx`,
-`PostPage/PostThanksNames.tsx`), and in a subject laid out by screen also as a folder (`MemberOverviewTab/WarnStatus/`).
+A folder exists only when something is in it. A part that only one other part draws stands in that part's folder: as a
+file when it has no story and no stylesheet of its own (`BlockFields/BlockLinkField.tsx`,
+`PostPage/PostThanksNames.tsx`), else as a folder (`MemberOverviewTab/WarnStatus/`).
 A file is one thing you read in one go: cut when a part has state of its own or a second user, never to get under a
 number. One exported component per file; parts only it uses may stay in the file.
 
@@ -47,7 +43,7 @@ would be called `page.tsx`, so none is found by its name.
 
 - `src/materials/`: `basics`, `components`, `forms`, `structures`, `dashboard` (shapes for any screen of the dashboard) and
   `contentBlocks` (`content-blocks.md`). A part made for one block or one shape of the dashboard, and drawn only there,
-  stands in a folder of its own, with its stylesheet and story, inside that one's folder
+  stands in a folder of its own, with its stylesheet, story and schema, inside that one's folder
   (`contentBlocks/SlidingRows/SlidingRow/`, `dashboard/DashboardMenu/UserChip/`). A shape with a general name stays in
   its tier (the first five above), also with one user (`Tabs`, `Note`), and so does a piece of the dashboard's frame
   (`DashboardMenu`, `DashboardHeader`).

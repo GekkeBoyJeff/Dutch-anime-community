@@ -1,6 +1,7 @@
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { PageEditorPanelKey } from '@/modules/content/hooks/usePageEditorChoice';
+
+import type { PageEditorPanelKey } from './usePageEditorChoice';
 
 // A row in the left column that opens a panel of the page itself.
 type PageEditorMoreRow = {

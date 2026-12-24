@@ -5,11 +5,12 @@ import { useState } from 'react';
 
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import CostDrawer from '@/modules/money/components/CostDrawer/CostDrawer';
-import CostsOfYear from '@/modules/money/components/CostsOfYear/CostsOfYear';
 import { useRemoveCost, useSaveCost } from '@/modules/money/data/costs';
 import type { CostRow } from '@/modules/money/data/costs';
 import { costsOfYearQuery } from '@/modules/money/data/costsOfYear';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
+
+import CostsOfYear from './CostsOfYear/CostsOfYear';
 
 /**
  * CostsPage is "Geld › Kosten", at /dashboard/geld/: where the money went this year, as bars per con, "Meetups" and

@@ -20,20 +20,21 @@ import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import HintCount from '@/modules/pictionary/components/HintCount/HintCount';
-import HintFields, { EMPTY_HINT_DRAFT, isHintDraftEmpty } from '@/modules/pictionary/components/HintFields/HintFields';
-import type { HintDraft } from '@/modules/pictionary/components/HintFields/HintFields';
 import HintRow from '@/modules/pictionary/components/HintRow/HintRow';
 import PictionaryBar from '@/modules/pictionary/components/PictionaryBar/PictionaryBar';
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { useAnimeCatalogAndHints } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
 import { useSaveAnimeHints } from '@/modules/pictionary/data/animeHints';
-import { useWaitingPublicScreen } from '@/modules/pictionary/hooks/useWaitingPublicScreen';
+import { useWaitingPublicScreen } from '@/modules/pictionary/hooks/useSendPublicScreen';
 import { isDeckWorthy } from '@/modules/pictionary/lib/animeDeck';
 import { getGenreLabels } from '@/modules/pictionary/lib/animeFilters';
 import { canDrawAnime } from '@/modules/pictionary/lib/findAnimeHints';
 import { areHintsSavable, MAX_HINTS } from '@/modules/pictionary/lib/hintShape';
 import { getAnimeFacts, getCatalogFailedState, getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
+
+import type { HintDraft } from './HintFields/HintFields';
+import HintFields, { EMPTY_HINT_DRAFT, isHintDraftEmpty } from './HintFields/HintFields';
 
 // The anime whose hints the page writes.
 type EditedAnime = {

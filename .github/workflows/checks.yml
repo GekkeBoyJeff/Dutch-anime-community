@@ -1,7 +1,8 @@
 name: Checks
 
-# Every pull request runs the full check once: `npm run check`, the Vitest tests, every story, a build, the database
-# tests and the route tests. While working, you only run what your change touches (see CLAUDE.md); this is where everything is run together.
+# Every pull request runs the full check once: `npm run check`, the Vitest tests, every story, a build, the route tests,
+# and the database tests when it changes what they read (the job "database"). While working, you only run what your
+# change touches (see CLAUDE.md); this is where everything is run together.
 on:
   pull_request:
   workflow_dispatch:
@@ -28,7 +29,7 @@ jobs:
           fetch-depth: 2
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run check
@@ -64,7 +65,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run test:stories
@@ -77,11 +78,15 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version-file: .nvmrc
           cache: npm
+      - id: cli
+        run: |
+          version=$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' supabase/cli-version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: supabase/setup-cli@v3
         with:
-          version: 2.109.1
+          version: ${{ steps.cli.outputs.version }}
       - run: npm ci
       - name: Start Supabase
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor,postgres-meta,mailpit
@@ -89,23 +94,47 @@ jobs:
 
   # The pgTAP tests of every RLS policy and SQL function, on a fresh local database built from supabase/migrations.
   # Each test file runs in one transaction that is rolled back, and makes its own rows, so no seed is needed.
+  # A pull request that changes nothing this job reads skips the steps after the comparison and still ends green: the
+  # rules for develop and main wait for "database" (README, "Checks and deploy"). Started by hand, it does all its work.
   database:
     runs-on: ubuntu-latest
     steps:
+      # Two commits deep: the next step compares the pull request with its base.
       - uses: actions/checkout@v7
-      - uses: supabase/setup-cli@v3
         with:
-          version: 2.109.1
+          fetch-depth: 2
+      - name: Does this pull request change what the database job reads?
+        id: changes
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD -- supabase src/types/database.types.ts scripts/writeDatabaseFiles.mjs package.json .github/workflows/checks.yml)
+          if [ -z "$changed" ]; then
+            echo 'This pull request changes nothing the database job reads: its steps are skipped.'
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+          fi
+      - id: cli
+        if: steps.changes.outputs.skip != 'true'
+        run: |
+          version=$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' supabase/cli-version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: supabase/setup-cli@v3
+        if: steps.changes.outputs.skip != 'true'
+        with:
+          version: ${{ steps.cli.outputs.version }}
       - name: Start the database
+        if: steps.changes.outputs.skip != 'true'
         run: supabase db start
       - name: Database tests
+        if: steps.changes.outputs.skip != 'true'
         run: supabase test db
       # Without this they would quietly fall behind the migrations. The workflow "Database files" adds them when they are missing.
       - name: Write the files that follow from the migrations again
+        if: steps.changes.outputs.skip != 'true'
         run: |
           npm run db:types
           npm run db:files
       - name: The types and supabase/database/ match the migrations
+        if: steps.changes.outputs.skip != 'true'
         run: |
           git add --intent-to-add supabase/database
           git diff --exit-code -- src/types/database.types.ts supabase/database
