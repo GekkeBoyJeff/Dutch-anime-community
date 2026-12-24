@@ -4,7 +4,7 @@ The goal of this codebase: someone who has never seen it, a junior included, fin
 it without asking, also without an assistant.
 
 This file holds what is true everywhere. The rules in `.claude/rules/` load by themselves when a matching file is read or edited.
-What a tool can check is not written down: ESLint, knip and the names check say it when it matters. Explanations for people are
+What a tool can check is not written down: ESLint, knip, the names check and the shapes check say it when it matters. Explanations for people are
 the README and the rule of their topic; Storybook shows what exists, with three reference pages.
 
 ## Git

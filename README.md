@@ -174,7 +174,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `npm run build` | the static export into `out/`, then the service worker (`out/sw.js`) |
 | `npm run start` | the built site (`out/`) on http://localhost:3000 |
 | `npm run check` | TypeScript, the shapes check, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
-| `npm run lint`, `typecheck`, `unused`, `names` | one of those four alone |
+| `npm run lint`, `typecheck`, `shapes`, `unused`, `names` | one of those five alone |
 | `npm test` | the Vitest tests, each `*.test.ts` beside the file it tests |
 | `npm run test:stories` | every story once in Chrome, in about half a minute; `npm run test:stories -- RosterTab` only the stories of one file |
 | `npm run test:routes` | five routes a member walks through the real app, and every address of the dashboard opened once (`addresses.spec.ts`), on the local Supabase (`supabase start` first) |

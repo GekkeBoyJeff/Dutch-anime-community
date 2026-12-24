@@ -15,6 +15,7 @@
 		"typecheck": "tsc --noEmit",
 		"unused": "knip",
 		"names": "node scripts/checkNames.mjs",
+		"shapes": "node scripts/checkShapes.mjs",
 		"test": "vitest run --project unit",
 		"test:stories": "vitest run --project stories",
 		"test:routes": "playwright test",
