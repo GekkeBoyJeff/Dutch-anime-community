@@ -2,12 +2,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { loadForDialog } from '@/data/loadForDialog';
 import { buildCountTag } from '@/lib/buildCountTag';
 import { classNames } from '@/lib/classNames';
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate, formatDateTitle, getDutchMoment } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import { notify } from '@/lib/notify';
 import { MEDIA_URL } from '@/lib/urls/buildContentUrls';
 import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import { buildSurveyEditorUrl } from '@/lib/urls/buildSurveyUrls';
@@ -387,16 +387,7 @@ const AfterCon = ({
 	const [newSurvey, setNewSurvey] = useState<NewConSurvey>();
 
 	// What the dialog offers is loaded by the click, so it does not change while the dialog is open.
-	const handleOpenSurvey = async () => {
-		try {
-			setNewSurvey(await loadNewConSurvey(queryClient, event, edition.settings.convention_id));
-		} catch {
-			notify({
-				type: 'error',
-				title: 'De enquêtes zijn niet geladen. Probeer het opnieuw.',
-			});
-		}
-	};
+	const handleOpenSurvey = () => loadForDialog(() => loadNewConSurvey(queryClient, event, edition.settings.convention_id), setNewSurvey, 'De enquêtes zijn niet geladen. Probeer het opnieuw.');
 
 	const handleCreateSurvey = (source?: LoadedSurvey) => createSurvey.mutate({
 		source,

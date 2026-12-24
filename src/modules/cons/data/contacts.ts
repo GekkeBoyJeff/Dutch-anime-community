@@ -7,8 +7,9 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import { getSupabase } from '@/data/supabase';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import type { ConsEditor } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import type { ConventionContact, ConventionMember } from '@/modules/cons/data/conventions';
 
@@ -70,11 +71,11 @@ const toContactColumns = (draft: ConventionContactDraft) => ({
 // The toast when a contact was not saved: the database refuses an e-mail address that does not look like one (23514),
 // or something else failed. The dialog keeps the other checks (a name and a role, their lengths) from being broken.
 const describeContactFailure = (error: Error): string => {
-	if ('code' in error && error.code === '23514') {
+	if (hasErrorCode(error, '23514')) {
 		return 'Het e-mailadres klopt niet.';
 	}
 
-	return 'Opslaan lukte niet. Probeer het opnieuw.';
+	return SAVE_FAILURE;
 };
 
 const loadMailOrganisations = async (): Promise<MailOrganisation[]> => {
@@ -155,7 +156,7 @@ export const useAddConventionMember = () => useSave({
 		})
 		.throwOnError(),
 	success: ({ member }) => `${member.name} staat onder Bij DAC.`,
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	refresh: [['cons']],
 });
 
@@ -167,6 +168,6 @@ export const useChangeConventionMember = () => useSave({
 		.eq('id', member.id)
 		.throwOnError(),
 	success: 'Opgeslagen.',
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	refresh: [['cons']],
 });

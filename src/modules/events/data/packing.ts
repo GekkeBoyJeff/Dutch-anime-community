@@ -6,7 +6,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import { useSave, useSaveSwitch } from '@/data/useSave';
+import { SAVE_FAILURE, useSave, useSaveSwitch } from '@/data/useSave';
 import { formatList } from '@/lib/formatList';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 
@@ -147,6 +147,6 @@ export const useArrangeNight = () => useSave({
 
 		return `Opgeslagen. ${formatList(names)} ${names.length === 1 ? 'neemt' : 'nemen'} iets mee naar huis.`;
 	},
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	refresh: [['events']],
 });

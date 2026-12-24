@@ -7,10 +7,11 @@
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { removeImage, storePickedImage } from '@/data/uploadImage';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import type { ConsEditor, ConventionDraft } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
@@ -349,11 +350,11 @@ const toConventionColumns = (draft: ConventionDraft) => ({
 
 // The toast when a convention was not saved: a name is taken whatever its capitals (23505), or something else failed.
 const describeSaveFailure = (error: Error, name: string): string => {
-	if ('code' in error && error.code === '23505') {
+	if (hasErrorCode(error, '23505')) {
 		return `Er is al een conventie die ${name.trim()} heet.`;
 	}
 
-	return 'Opslaan lukte niet. Probeer het opnieuw.';
+	return SAVE_FAILURE;
 };
 
 // Saves a convention together with its logo: a logo just picked goes up first, `save` writes the row with the column

@@ -4,6 +4,7 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { getRoleLabel } from '@/lib/ranksAndRoles';
@@ -75,7 +76,7 @@ export const useGiveRole = () => useSave({
 	}).throwOnError(),
 	success: (grant) => `${grant.member.name} is nu ${getRoleLabel(grant.role).toLowerCase()}.`,
 	// 23505: they already have this role.
-	failure: (error, grant) => ('code' in error && error.code === '23505'
+	failure: (error, grant) => (hasErrorCode(error, '23505')
 		? `${grant.member.name} is al ${getRoleLabel(grant.role).toLowerCase()}.`
 		: 'Niet gegeven. Probeer het opnieuw.'),
 	refresh: [['access']],
@@ -100,7 +101,7 @@ export const useRemoveRole = () => useSave({
 	},
 	success: (holder) => `${getRoleLabel(holder.role)} afgehaald bij ${holder.name}.`,
 	// 23514: the database refuses to take away your own access to "Beheer".
-	failure: (error) => ('code' in error && error.code === '23514'
+	failure: (error) => (hasErrorCode(error, '23514')
 		? 'Dit is je eigen toegang tot Beheer. Die haal je niet weg.'
 		: 'Niet afgehaald. Probeer het opnieuw.'),
 	refresh: [['access']],

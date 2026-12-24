@@ -4,8 +4,9 @@
 // convention_mail() only them the conversations, which RLS otherwise gives only whoever may use the mailbox. The mail
 // stays in "Berichten › Mail", where it opens.
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import { getSupabase } from '@/data/supabase';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import { formatWhen } from '@/lib/formatDates';
 import { MAIL_URL } from '@/lib/urls/buildMessageUrls';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
@@ -61,11 +62,11 @@ type ConventionMailAddressesChange = {
 // The toast when the addresses were not saved: the database refuses an entry that is not an address or a domain in
 // lower case, and more than 20 of them (23514), or something else failed.
 const describeAddressesFailure = (error: Error): string => {
-	if ('code' in error && error.code === '23514') {
+	if (hasErrorCode(error, '23514')) {
 		return 'Een van de adressen klopt niet, of het zijn er meer dan 20.';
 	}
 
-	return 'Opslaan lukte niet. Probeer het opnieuw.';
+	return SAVE_FAILURE;
 };
 
 // "Adres" under "Mail": the addresses and whole domains whose mail belongs to the convention, besides its contacts'

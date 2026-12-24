@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
-import { useSave, useSaveSwitch } from '@/data/useSave';
+import { SAVE_FAILURE, useSave, useSaveSwitch } from '@/data/useSave';
 import { downloadFile } from '@/lib/downloadFile';
 import { notify } from '@/lib/notify';
 import { loadConsPeople } from '@/modules/cons/data/consPeople';
@@ -192,7 +192,7 @@ export const useRenameConventionDocument = () => useSave({
 		.eq('id', document.id)
 		.throwOnError(),
 	success: 'Opgeslagen.',
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	refresh: [['cons']],
 });
 
@@ -247,7 +247,7 @@ export const useSetDocumentForStaff = (conventionId: number) => {
 		mutationKey: [...queryKey, 'documents-for-staff'],
 		save: setDocumentForStaff,
 		show: ({ documentId, isForStaff }: ConventionDocumentForStaff, isBack) => showForStaff(documentId, isBack ? !isForStaff : isForStaff),
-		failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+		failure: SAVE_FAILURE,
 		refresh: ['cons'],
 	});
 };

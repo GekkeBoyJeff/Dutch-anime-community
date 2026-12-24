@@ -13,6 +13,9 @@ import type { QueryKey } from '@tanstack/react-query';
 import { notify } from '@/lib/notify';
 import type { NotificationItem } from '@/lib/notify';
 
+// The failure toast of a save that has no better words for what went wrong.
+export const SAVE_FAILURE = 'Opslaan lukte niet. Probeer het opnieuw.';
+
 type SaveOptions<TSaved, TResult> = {
 	// A Supabase call ends in .throwOnError(), so a database error makes the save fail.
 	save: (saved: TSaved) => PromiseLike<TResult>;

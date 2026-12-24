@@ -4,7 +4,7 @@
 // Whoever writes it down is noted by the column's default.
 
 import { getSupabase } from '@/data/supabase';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 
 // A line to write down, and the convention it was agreed with.
 type NewConventionAgreement = {
@@ -21,6 +21,6 @@ export const useWriteConventionAgreement = () => useSave({
 			text: text.trim(),
 		})
 		.throwOnError(),
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	refresh: [['cons']],
 });
