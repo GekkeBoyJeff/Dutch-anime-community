@@ -127,6 +127,19 @@ const config = [
 	limitImports(['src/modules/content/lib/**/*.{ts,tsx}'], [SUPABASE_PACKAGE, MODULE_INSIDE, MATERIALS_BUT_BLOCKS, DATA]),
 	limitImports(['src/modules/*/data/**/*.{ts,tsx}'], [MODULE_SCREENS, MATERIALS, HOOKS], { ignores: ['src/modules/content/data/**'] }),
 	limitImports(['src/modules/content/data/**/*.{ts,tsx}'], [MODULE_SCREENS, MATERIALS_BUT_BLOCKS, HOOKS]),
+	// A schema imports only from src/materials (another schema, or a list its component exports): npm run check and
+	// Storybook read it, never the site (.claude/rules/components.md, "Schemas").
+	{
+		files: ['src/materials/**/*.schema.js'],
+		rules: {
+			'no-restricted-imports': ['error', {
+				patterns: [{
+					regex: '^(?!@/materials/)',
+					message: 'A schema imports only from src/materials: another schema, or a list of values its component exports. npm run check and Storybook read it, never the site. See .claude/rules/components.md, "Schemas".',
+				}],
+			}],
+		},
+	},
 	// The routes, the types, the design system and the service worker.
 	limitImports(['src/{app,types,design-system}/**/*.{ts,tsx}', 'src/*.ts'], [SUPABASE_PACKAGE], { paths: [SUPABASE_CLIENT] }),
 	// Only a data folder talks to the network: a request to an outside service is a loader there (placing-code.md).
