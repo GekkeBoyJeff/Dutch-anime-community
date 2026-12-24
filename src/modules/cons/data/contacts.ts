@@ -33,31 +33,6 @@ export type ConventionContactDraft = {
 	note: string;
 };
 
-// Someone at the con to add, and the convention they are at.
-type NewConventionContact = {
-	conventionId: number;
-	draft: ConventionContactDraft;
-};
-
-// What was typed for a contact in "Aanpassen".
-type ConventionContactChange = {
-	contactId: number;
-	draft: ConventionContactDraft;
-};
-
-// A member of DAC to add, with what they do for the convention.
-type NewConventionMember = {
-	conventionId: number;
-	member: ConsEditor;
-	role: string;
-};
-
-// The new role of a member of DAC at the convention.
-type ConventionMemberChange = {
-	member: ConventionMember;
-	role: string;
-};
-
 // The columns "Contact toevoegen" and "Aanpassen" both save, as the database keeps them: an empty field is none.
 const toContactColumns = (draft: ConventionContactDraft) => ({
 	name: draft.name.trim(),
@@ -107,7 +82,7 @@ export const mailOrganisationsQuery = () => queryOptions({
 
 // "Contact toevoegen" under "Contacten".
 export const useAddConventionContact = () => useSave({
-	save: ({ conventionId, draft }: NewConventionContact) => getSupabase()
+	save: ({ conventionId, draft }: { conventionId: number; draft: ConventionContactDraft }) => getSupabase()
 		.from('convention_contacts')
 		.insert({
 			convention_id: conventionId,
@@ -121,7 +96,7 @@ export const useAddConventionContact = () => useSave({
 
 // "Aanpassen" in the ⋯ menu of a contact.
 export const useChangeConventionContact = () => useSave({
-	save: ({ contactId, draft }: ConventionContactChange) => getSupabase()
+	save: ({ contactId, draft }: { contactId: number; draft: ConventionContactDraft }) => getSupabase()
 		.from('convention_contacts')
 		.update(toContactColumns(draft))
 		.eq('id', contactId)
@@ -147,7 +122,7 @@ export const useRemoveConventionContact = () => useSave({
 // "Iemand van DAC" under "Bij DAC": a member who may change Cons, with what they do for this con. The database keeps a
 // member once per convention; the dialog offers only who is not on the list yet.
 export const useAddConventionMember = () => useSave({
-	save: ({ conventionId, member, role }: NewConventionMember) => getSupabase()
+	save: ({ conventionId, member, role }: { conventionId: number; member: ConsEditor; role: string }) => getSupabase()
 		.from('convention_contacts')
 		.insert({
 			convention_id: conventionId,
@@ -162,7 +137,7 @@ export const useAddConventionMember = () => useSave({
 
 // "Aanpassen" beside a member under "Bij DAC": what they do for this con.
 export const useChangeConventionMember = () => useSave({
-	save: ({ member, role }: ConventionMemberChange) => getSupabase()
+	save: ({ member, role }: { member: ConventionMember; role: string }) => getSupabase()
 		.from('convention_contacts')
 		.update({ role: role.trim() })
 		.eq('id', member.id)

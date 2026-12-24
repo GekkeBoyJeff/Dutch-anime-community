@@ -53,12 +53,6 @@ export const loadConventionMailAddresses = async (conventionId: number): Promise
 	return data.map((row) => row.address);
 };
 
-// The addresses and domains typed for a convention.
-type ConventionMailAddressesChange = {
-	conventionId: number;
-	addresses: string[];
-};
-
 // The toast when the addresses were not saved: the database refuses an entry that is not an address or a domain in
 // lower case, and more than 20 of them (23514), or something else failed.
 const describeAddressesFailure = (error: Error): string => {
@@ -73,7 +67,7 @@ const describeAddressesFailure = (error: Error): string => {
 // e-mail. set_convention_mail_addresses() takes out the ones left out and adds the new ones together, so a refused
 // entry changes nothing. The convention loads again, with its mail.
 export const useChangeConventionMailAddresses = () => useSave({
-	save: ({ conventionId, addresses }: ConventionMailAddressesChange) => getSupabase()
+	save: ({ conventionId, addresses }: { conventionId: number; addresses: string[] }) => getSupabase()
 		.rpc('set_convention_mail_addresses', {
 			target_convention: conventionId,
 			addresses,
