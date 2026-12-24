@@ -6,18 +6,7 @@ import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-// A con under Evenementen that is no edition of a convention yet.
-export type UnlinkedConEdition = {
-	// The event of the con.
-	eventId: number;
-	// Its whole name: "Dutch Comic Con Winter 2022".
-	name: string;
-	// Its days with the year: "10 – 11 dec 2022".
-	days: string;
-	// Where it is: "Jaarbeurs Utrecht".
-	place?: string;
-};
+import type { UnlinkedConEdition } from '@/modules/cons/data/editions';
 
 export type LinkConEditionsDialogProps = {
 	// The convention they become editions of, in the line under the title.

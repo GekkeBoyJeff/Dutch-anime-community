@@ -9,7 +9,6 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { ConventionContactDraft } from '@/modules/cons/components/ConventionContactDialog/ConventionContactDialog';
 import type { ConsEditor } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import type { ConventionContact, ConventionMember } from '@/modules/cons/data/conventions';
 
@@ -21,6 +20,16 @@ export type MailOrganisation = {
 		address: string;
 		name: string;
 	}[];
+};
+
+// Someone at the con as the dialog hands them back: what was typed, an empty field for none.
+export type ConventionContactDraft = {
+	name: string;
+	role: string;
+	organisation: string;
+	email: string;
+	phone: string;
+	note: string;
 };
 
 // Someone at the con to add, and the convention they are at.
