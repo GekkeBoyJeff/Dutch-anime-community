@@ -6,8 +6,7 @@ import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import { formatRoundOutcome } from '@/modules/pictionary/lib/formatRoundOutcome';
-import { formatRoundTime } from '@/modules/pictionary/lib/savedRound';
+import { formatRoundOutcome, formatRoundTime } from '@/modules/pictionary/lib/savedRound';
 
 // One round of today, as the card shows it.
 export type TodayDrawing = {

@@ -8,7 +8,7 @@ import { formatPeople } from '@/lib/formatPeople';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import type { WhoGoes } from '@/modules/events/data/whoGoes';
-import { formatGoingSentence } from '@/modules/events/lib/formatGoingSentence';
+import { formatGoingSentence } from '@/modules/events/lib/describeEvent';
 
 // The thank-you post of an event: a post on the news pages that names the event.
 export type EventReport = {

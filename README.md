@@ -196,7 +196,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `src/app/dashboard/` | the dashboard's addresses, one folder per module; Start, at `/dashboard/`, in `(start)/` |
 | `src/app/enquete/` | a survey that anyone with the link fills in, also without an account |
 | `src/data/` | the loading every subject shares: the Supabase clients, `useSave`, the cache and its copy on the device, who is signed in, uploading a picture |
-| `src/modules/<subject>/` | everything of one subject together: its screens in `pages/`, in the subjects laid out by screen each with what only it uses (`.claude/rules/placing-code.md`), its shared parts in `components/`, its loaders, queries and saves in `data/`, its functions in `lib/` and its hooks in `hooks/`. Which subjects there are, and their names: "The subjects" in `.claude/rules/placing-code.md` |
+| `src/modules/<subject>/` | everything of one subject together: its screens in `pages/`, each with what only it uses, its shared parts in `components/`, its loaders, queries and saves in `data/`, its functions in `lib/` and its hooks in `hooks/`. Which subjects there are, and their names: "The subjects" in `.claude/rules/placing-code.md` |
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
@@ -215,8 +215,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `.claude/` | the working rules: rules, skills, the reviewer agent and the hooks (see "Rules" below) |
 | `.github/` | the workflows (checks and deploys) and the pictures of this README |
 
-Where a file goes follows from whose it is: one screen's, one subject's or nobody's (`.claude/rules/placing-code.md`,
-which also lists the subjects laid out by screen so far).
+Where a file goes follows from whose it is: one screen's, one subject's or nobody's (`.claude/rules/placing-code.md`).
 
 Every shared component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`; a
 small part of one screen is one `.tsx` beside it. A shape in `src/materials` also has `<Name>.schema.js`, its props for

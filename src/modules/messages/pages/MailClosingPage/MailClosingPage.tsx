@@ -31,8 +31,8 @@ import MailBanner, { MAIL_BANNER } from '@/modules/messages/components/MailBanne
 import type { LoadedMailClosings, OwnClosingMember } from '@/modules/messages/data/closings';
 import { closingsQuery, useSaveMailClosings } from '@/modules/messages/data/closings';
 import type { PossibleMailboxHolder } from '@/modules/messages/data/mailboxes';
+import { FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/describeMailbox';
 import { CLOSING_NAME, fillClosing, summarizeClosing } from '@/modules/messages/lib/fillClosing';
-import { FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/formsMailbox';
 
 // Which closing the page shows: DAC's, for everyone, or the member's own.
 type MailClosingScope = 'everyone' | 'own';

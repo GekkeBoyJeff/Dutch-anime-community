@@ -12,8 +12,8 @@ import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { useCancelSignup, useSignUp, useTakeOfferedSpot } from '@/modules/events/data/signups';
+import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { downloadCalendarFile } from '@/modules/events/lib/downloadCalendarFile';
-import { formatContribution } from '@/modules/events/lib/formatContribution';
 import type { Tables } from '@/types/database.types';
 
 // Which sheet is open: the question before signing up, "it is full", taking a spot offered to you, "you are on it",

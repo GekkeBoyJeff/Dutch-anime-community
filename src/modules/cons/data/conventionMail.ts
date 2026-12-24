@@ -9,8 +9,8 @@ import { useSave } from '@/data/useSave';
 import { formatWhen } from '@/lib/formatDates';
 import { MAIL_URL } from '@/lib/urls/buildMessageUrls';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
+import { NO_SUBJECT } from '@/modules/messages/lib/formatMessageText';
 import { removeTopicMarker } from '@/modules/messages/lib/messageTopics';
-import { NO_SUBJECT } from '@/modules/messages/lib/noSubject';
 
 // The convention's newest mail, at most 50, newest first, a row each: who it is with, its subject and the start of its
 // newest mail (the subject without its [Topic], as "Berichten" writes it), its mailbox as a tag and when. Who may use a conversation's mailbox gets the start of the mail and a link

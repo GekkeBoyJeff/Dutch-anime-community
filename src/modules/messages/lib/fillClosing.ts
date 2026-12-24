@@ -5,7 +5,7 @@
 // Use: const closing = fillClosing(closings.everyone, own.name);
 // const short = summarizeClosing(closing);
 
-import { toPlainText } from '@/modules/messages/lib/toPlainText';
+import { toPlainText } from '@/modules/messages/lib/formatMessageText';
 
 // The stand-in in a stored closing where the name of who answers goes: the chip "Naam" in the field.
 export const CLOSING_NAME = '{name}';
