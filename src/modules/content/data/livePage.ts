@@ -21,6 +21,7 @@ import { buildPageFrame, loadFramePages, type PageFrame } from '@/modules/conten
 import { loadPublishedPosts } from '@/modules/content/data/sitePosts';
 import { fillBlock } from '@/modules/content/lib/pageVersion';
 import type { FillBlock, PageBlock, PageSettings } from '@/modules/content/lib/pageVersion';
+import type { StoredPage } from '@/modules/content/lib/storedBlockSchema';
 import { loadPublishedEvents } from '@/modules/events/data/siteEvents';
 import { findNextEventCard } from '@/modules/events/lib/findNextEventCard';
 import { loadTeamFaces } from '@/modules/members/data/team';
@@ -32,16 +33,20 @@ export type SitePage = {
 	blocks: PageBlock[];
 };
 
-// The addresses of the pages that are on the site, for the catch-all page to build. The site reads only pages with a
-// live version (RLS), so a page that was never approved has no address yet.
-export const loadPagePaths = async (): Promise<string[]> => {
+// The pages that are on the site, for the catch-all page to build: their addresses, and the blocks of their live version
+// as stored, which the build lays beside their editor files (checkStoredBlocks). The site reads only pages with a live
+// version (RLS), so a page that was never approved has no address yet.
+export const loadStoredPages = async (): Promise<StoredPage[]> => {
 	const { data } = await getBuildSupabase()
 		.from('pages')
-		.select('path')
+		.select('path, live_version:page_versions!pages_live_version_id_fkey (blocks)')
 		.eq('is_visible', true)
 		.throwOnError();
 
-	return data.map((page) => page.path);
+	return data.map((page) => ({
+		path: page.path,
+		blocks: (page.live_version?.blocks ?? []) as PageBlock[],
+	}));
 };
 
 // One address of the site: its path ('/agenda/'), the title and kind its share card shows, the address of its own

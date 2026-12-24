@@ -6,7 +6,8 @@ import { buildGraph, buildOrganization, buildWebSite } from '@/lib/buildStructur
 import JsonLd from '@/materials/basics/JsonLd/JsonLd';
 import PageBlocks from '@/materials/contentBlocks/PageBlocks/PageBlocks';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
-import { loadPage, loadPageFrame, loadPagePaths } from '@/modules/content/data/livePage';
+import { loadPage, loadPageFrame, loadStoredPages } from '@/modules/content/data/livePage';
+import { checkStoredBlocks } from '@/modules/content/lib/storedBlockSchema';
 
 // Every page of the site made in the page editor ("Inhoud › Pagina's"), at its own address: /, /agenda,
 // /over-dac/geschiedenis. Its blocks, title and description come from Supabase (livePage.ts), and so do its menu bar
@@ -27,11 +28,17 @@ export const dynamicParams = false;
 const getPath = (slug?: string[]): string => `/${(slug ?? []).join('/')}`;
 
 // The site is a static export, so the build makes one page per address that generateStaticParams returns: every page
-// that is on the site, Home as an address without parts.
+// that is on the site, Home as an address without parts. First the build lays the stored blocks of all of them beside
+// their editor files, here and not in livePage.ts, because the editors' preview takes livePage.ts into the browser.
+// `next dev` calls this on every visit, with NODE_ENV set to development; `next build` sets it to production.
 export const generateStaticParams = async () => {
-	const paths = await loadPagePaths();
+	const pages = await loadStoredPages();
 
-	return paths.map((path) => ({
+	if (process.env.NODE_ENV === 'production') {
+		checkStoredBlocks(pages);
+	}
+
+	return pages.map(({ path }) => ({
 		slug: path === '/' ? [] : path.slice(1).split('/'),
 	}));
 };
