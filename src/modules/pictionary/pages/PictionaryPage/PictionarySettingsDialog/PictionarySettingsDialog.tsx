@@ -5,9 +5,9 @@ import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedContro
 import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import type { PictionaryEvent } from '@/modules/pictionary/data/pictionaryEvents';
-import type { DrawingPlace, PictionarySettings } from '@/modules/pictionary/lib/pictionarySettings';
-import { MAX_ROUND_SECONDS, MIN_ROUND_SECONDS, ROUND_SECONDS_STEP } from '@/modules/pictionary/lib/pictionarySettings';
 import { formatRoundTime } from '@/modules/pictionary/lib/savedRound';
+import type { DrawingPlace, PictionarySettings } from '@/modules/pictionary/pages/PictionaryPage/pictionarySettings';
+import { MAX_ROUND_SECONDS, MIN_ROUND_SECONDS, ROUND_SECONDS_STEP } from '@/modules/pictionary/pages/PictionaryPage/pictionarySettings';
 
 export type PictionarySettingsDialogProps = {
 	// Whether the dialog is open.

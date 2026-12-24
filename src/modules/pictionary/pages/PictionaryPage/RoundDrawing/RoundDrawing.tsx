@@ -18,18 +18,19 @@ import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import Field from '@/materials/forms/Field/Field';
-import AnimePicker from '@/modules/pictionary/components/AnimePicker/AnimePicker';
-import DrawingCanvas from '@/modules/pictionary/components/DrawingCanvas/DrawingCanvas';
 import HintRow from '@/modules/pictionary/components/HintRow/HintRow';
 import RoundClock from '@/modules/pictionary/components/RoundClock/RoundClock';
 import type { AnimeCatalog, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
 import { getGenreLabels } from '@/modules/pictionary/lib/animeFilters';
-import type { DrawingPlace } from '@/modules/pictionary/lib/pictionarySettings';
 import { getAnimeFacts, getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import type { PictionaryRound, RoundDrawnTime } from '@/modules/pictionary/lib/savedRound';
 import { ADD_SECONDS, ADD_TIME_BUTTON, addSeconds, formatRoundTime, getDrawnTime, getRoundClock, OWN_IDEA_TITLE } from '@/modules/pictionary/lib/savedRound';
+import AnimePicker from '@/modules/pictionary/pages/PictionaryPage/AnimePicker/AnimePicker';
+import type { DrawingPlace } from '@/modules/pictionary/pages/PictionaryPage/pictionarySettings';
+
+import DrawingCanvas from './DrawingCanvas/DrawingCanvas';
 
 export type RoundDrawingProps = {
 	// The anime the player draws: the card's, or in a round without a card the one they named; null while they named

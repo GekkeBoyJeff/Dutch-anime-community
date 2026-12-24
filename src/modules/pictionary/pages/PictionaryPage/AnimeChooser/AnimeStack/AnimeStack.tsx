@@ -8,9 +8,10 @@ import { classNames } from '@/lib/classNames';
 import { isKeyTaken } from '@/lib/isKeyTaken';
 import Button from '@/materials/basics/Button/Button';
 import Spinner from '@/materials/basics/Spinner/Spinner';
-import AnimeCard from '@/modules/pictionary/components/AnimeCard/AnimeCard';
 import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
+
+import AnimeCard from './AnimeCard/AnimeCard';
 
 export type AnimeStackProps = {
 	// The card on top first, then the two behind it, then one that waits out of sight while its cover loads; empty while

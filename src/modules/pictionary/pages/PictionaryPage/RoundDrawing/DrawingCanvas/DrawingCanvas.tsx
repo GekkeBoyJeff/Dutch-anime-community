@@ -5,9 +5,10 @@ import Button from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import { useDrawingCanvas } from '@/modules/pictionary/hooks/useDrawingCanvas';
-import { usePinchZoom } from '@/modules/pictionary/hooks/usePinchZoom';
 import { PAPER_COLOR } from '@/modules/pictionary/lib/renderDrawing';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
+
+import { usePinchZoom } from './usePinchZoom';
 
 export type DrawingCanvasProps = {
 	// The drawing on the canvas, with every line drawn so far.
