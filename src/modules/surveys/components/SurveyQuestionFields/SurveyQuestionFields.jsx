@@ -1,0 +1,604 @@
+import { classNames } from '@/lib/classNames';
+import Button from '@/materials/basics/Button/Button';
+import Icon from '@/materials/basics/Icon/Icon';
+import Menu from '@/materials/components/Menu/Menu';
+import Field from '@/materials/forms/Field/Field';
+import NumberField from '@/materials/forms/NumberField/NumberField';
+import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
+import Select from '@/materials/forms/Select/Select';
+import Switch from '@/materials/forms/Switch/Switch';
+import TextInput from '@/materials/forms/TextInput/TextInput';
+import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
+import { toggleSurveyAnswer } from '@/modules/surveys/lib/changeSurveyPages';
+import { describeSurveyAnswers } from '@/modules/surveys/lib/describeSurveyCondition';
+import { changeQuestionKind, getQuestionKind, QUESTION_KINDS, startFollowUp } from '@/modules/surveys/lib/questionKinds';
+import {
+	DEFAULT_SCALE_MAX,
+	listSurveyAnswers,
+	MAX_SURVEY_ANSWER_LENGTH,
+	MAX_SURVEY_CHOICE,
+	MAX_SURVEY_SCALE_WORD,
+	MAX_SURVEY_TITLE,
+	OTHER_ANSWER,
+} from '@/modules/surveys/lib/surveyPages';
+
+const SCALES = [5, 10];
+
+// One kind in the select under a question; a score once per scale ("Cijfer · 1 tot 5"), so the scale is chosen there.
+const KIND_CHOICES = QUESTION_KINDS.flatMap((details) => {
+	if (details.kind !== 'rating') {
+		return [
+			{
+				value: details.kind,
+				label: details.label,
+				icon: details.icon,
+				kind: details.kind,
+			},
+		];
+	}
+
+	return SCALES.map((scaleMax) => ({
+		value: `rating-${scaleMax}`,
+		label: `${details.label} · 1 tot ${scaleMax}`,
+		icon: details.icon,
+		kind: details.kind,
+		scaleMax,
+	}));
+});
+
+// The answers after the one taken away move one place up. It gives, for each old place of an answer, its new place, or
+// undefined for the answer taken away.
+const moveAfterRemoved = (removed) => (place) => {
+	if (place === removed) {
+		return undefined;
+	}
+
+	return place > removed ? place - 1 : place;
+};
+
+// "Iets anders" moves one place on when a choice is added before it.
+const moveOtherOn = (otherPlace) => (place) => (place === otherPlace ? place + 1 : place);
+
+// The answer at one place is gone, such as "Iets anders" when it is switched off.
+const dropPlace = (gone) => (place) => (place === gone ? undefined : place);
+
+// A score that gets a shorter scale keeps the scores it still has.
+const keepUpTo = (max) => (place) => (place <= max ? place : undefined);
+
+// Where the scores go when a score gets another scale; nothing moves for any other change of kind.
+const getScaleMove = (asked, kind, scaleMax = DEFAULT_SCALE_MAX) => {
+	if (asked.kind !== 'rating' || kind !== 'rating') {
+		return undefined;
+	}
+
+	return keepUpTo(scaleMax);
+};
+
+// The choices of one choice, more choices or a list: a field for each, with a cross to take it away (never below two),
+// "Iets anders" after them when it is on, and "Keuze" to add one. A choice is known by its place, because an answer is
+// stored as the place of its choice, so the place is its key.
+const SurveyChoiceFields = ({
+	// The question or follow-up question whose answers these are.
+	question,
+	// Called with what changed, as the parts below hand it up: the fields that change, the field it was made in, and
+	// where the answers went.
+	onChange,
+}) => {
+	const { items } = question;
+
+	const handleAdd = () => onChange({ items: [...items, ''] }, 'items', question.hasOther ? moveOtherOn(items.length) : undefined);
+
+	return (
+		<div className="survey-question-fields-choices">
+			{items.map((item, place) => (
+				<div
+					key={place}
+					className="survey-question-fields-choice"
+				>
+					<TextInput
+						size="compact"
+						aria-label={`Keuze ${place + 1}`}
+						placeholder={`Keuze ${place + 1}`}
+						maxLength={MAX_SURVEY_CHOICE}
+						value={item}
+						onValueChange={(value) => onChange({ items: items.with(place, value) }, `items.${place}`)}
+					/>
+					<Button
+						variant="text"
+						icon="close"
+						ariaLabel={`Keuze ${place + 1} weghalen`}
+						disabled={items.length <= getQuestionKind(question.kind).choiceCount.min}
+						onClick={() => onChange({ items: items.toSpliced(place, 1) }, 'items', moveAfterRemoved(place))}
+					/>
+				</div>
+			))}
+			{question.hasOther && (
+				<span className="body is-small survey-question-fields-other">{OTHER_ANSWER}</span>
+			)}
+			<Button
+				variant="text"
+				icon="plus"
+				value="Keuze"
+				onClick={handleAdd}
+			/>
+		</div>
+	);
+};
+
+// The two words of a yes-or-no question, "Ja" and "Nee" unless the editor types others ("Ja, graag").
+const SurveyPairFields = ({
+	question,
+	onChange,
+}) => (
+	<div className="survey-question-fields-pair">
+		<TextInput
+			size="compact"
+			aria-label="Woord voor ja"
+			placeholder="Ja"
+			maxLength={MAX_SURVEY_CHOICE}
+			value={question.items[0] ?? ''}
+			onValueChange={(value) => onChange({ items: question.items.with(0, value) }, 'items.0')}
+		/>
+		<TextInput
+			size="compact"
+			aria-label="Woord voor nee"
+			placeholder="Nee"
+			maxLength={MAX_SURVEY_CHOICE}
+			value={question.items[1] ?? ''}
+			onValueChange={(value) => onChange({ items: question.items.with(1, value) }, 'items.1')}
+		/>
+	</div>
+);
+
+// A score: its scale, with the scores that open a follow-up question marked, and the words at its two ends ("Niks
+// aan", "Geweldig").
+const SurveyScaleFields = ({
+	question,
+	// The scores that open a follow-up question, marked on the scale.
+	markedValues,
+	onChange,
+}) => {
+	const scaleMax = question.scaleMax ?? DEFAULT_SCALE_MAX;
+
+	return (
+		<div className="survey-question-fields-scale">
+			<div className="survey-question-fields-scores">
+				{listSurveyAnswers(question).map((answer) => (
+					<span
+						key={answer.place}
+						className={classNames('survey-question-fields-score', markedValues.includes(answer.place) && 'is-chosen')}
+					>
+						{answer.word}
+					</span>
+				))}
+			</div>
+			<div className="survey-question-fields-ends">
+				<TextInput
+					variant="plain"
+					size="compact"
+					aria-label="Woord bij 1"
+					placeholder="Woord bij 1"
+					maxLength={MAX_SURVEY_SCALE_WORD}
+					value={question.lowLabel ?? ''}
+					onValueChange={(value) => onChange({ lowLabel: value || undefined }, 'lowLabel')}
+				/>
+				<TextInput
+					variant="plain"
+					size="compact"
+					className="survey-question-fields-high"
+					aria-label={`Woord bij ${scaleMax}`}
+					placeholder={`Woord bij ${scaleMax}`}
+					maxLength={MAX_SURVEY_SCALE_WORD}
+					value={question.highLabel ?? ''}
+					onValueChange={(value) => onChange({ highLabel: value || undefined }, 'highLabel')}
+				/>
+			</div>
+		</div>
+	);
+};
+
+// An open question: one line or a box of several lines, and how many characters it takes.
+const SurveyLengthFields = ({
+	question,
+	onChange,
+}) => (
+	<div className="survey-question-fields-length">
+		<SegmentedControl
+			ariaLabel="Lengte van het antwoord"
+			size="compact"
+			value={question.isLong ? 'long' : 'short'}
+			items={[
+				{
+					value: 'short',
+					label: 'Kort',
+				},
+				{
+					value: 'long',
+					label: 'Lang',
+				},
+			]}
+			onValueChange={(length) => onChange({ isLong: length === 'long' }, 'isLong')}
+		/>
+		<Field label="Hoeveel tekens">
+			<NumberField
+				size="compact"
+				min={1}
+				max={MAX_SURVEY_ANSWER_LENGTH}
+				value={question.maxLength ?? MAX_SURVEY_ANSWER_LENGTH}
+				onValueChange={(maxLength) => onChange({ maxLength: maxLength ?? undefined }, 'maxLength')}
+			/>
+		</Field>
+	</div>
+);
+
+// The switches and numbers of a kind with choices: "Iets anders" as an answer, the order shuffled, how many may be
+// ticked, and a search above a list.
+const SurveySettingFields = ({
+	question,
+	onChange,
+}) => {
+	const { settings } = getQuestionKind(question.kind);
+	const answerCount = listSurveyAnswers(question).length;
+
+	return (
+		<>
+			{settings.includes('hasOther') && (
+				<Switch
+					size="compact"
+					label="Iets anders als antwoord"
+					checked={question.hasOther ?? false}
+					onCheckedChange={(hasOther) => onChange({ hasOther }, 'hasOther', hasOther ? undefined : dropPlace(question.items.length))}
+				/>
+			)}
+			{settings.includes('isShuffled') && (
+				<Switch
+					size="compact"
+					label="Volgorde husselen"
+					checked={question.isShuffled ?? false}
+					onCheckedChange={(isShuffled) => onChange({ isShuffled }, 'isShuffled')}
+				/>
+			)}
+			{settings.includes('maxChoices') && (
+				<Field
+					label="Hooguit aan te vinken"
+					description="Leeg: zoveel als je wilt."
+				>
+					<NumberField
+						size="compact"
+						min={1}
+						max={answerCount}
+						value={question.maxChoices ?? null}
+						onValueChange={(maxChoices) => onChange({ maxChoices: maxChoices ?? undefined }, 'maxChoices')}
+					/>
+				</Field>
+			)}
+			{settings.includes('hasSearch') && (
+				<Switch
+					size="compact"
+					label="Zoeken in de lijst"
+					description="Handig vanaf 8 antwoorden."
+					checked={question.hasSearch ?? false}
+					onCheckedChange={(hasSearch) => onChange({ hasSearch }, 'hasSearch')}
+				/>
+			)}
+		</>
+	);
+};
+
+// The answers of a question as its kind writes them, then the settings of its kind.
+const SurveyAnswerFields = ({
+	question,
+	// The scores that open a follow-up question, marked on a scale.
+	markedValues = [],
+	onChange,
+}) => {
+	const { choices } = getQuestionKind(question.kind);
+
+	return (
+		<>
+			{choices === 'list' && (
+				<SurveyChoiceFields
+					question={question}
+					onChange={onChange}
+				/>
+			)}
+			{choices === 'pair' && (
+				<SurveyPairFields
+					question={question}
+					onChange={onChange}
+				/>
+			)}
+			{question.kind === 'rating' && (
+				<SurveyScaleFields
+					question={question}
+					markedValues={markedValues}
+					onChange={onChange}
+				/>
+			)}
+			{question.kind === 'open' && (
+				<SurveyLengthFields
+					question={question}
+					onChange={onChange}
+				/>
+			)}
+			<SurveySettingFields
+				question={question}
+				onChange={onChange}
+			/>
+		</>
+	);
+};
+
+// The kind of a question, with its icon; a score with its scale.
+const SurveyKindSelect = ({
+	// The question or follow-up question whose kind it is.
+	question,
+	// Called with the kind picked, and for a score its scale.
+	onKindChange,
+}) => (
+	<Select
+		size="compact"
+		ariaLabel="Soort vraag"
+		items={KIND_CHOICES}
+		value={question.kind === 'rating' ? `rating-${question.scaleMax ?? DEFAULT_SCALE_MAX}` : question.kind}
+		onValueChange={(value) => {
+			const choice = KIND_CHOICES.find((each) => each.value === value);
+
+			if (choice) {
+				onKindChange(choice.kind, choice.scaleMax);
+			}
+		}}
+	/>
+);
+
+// When a follow-up question shows: under an open question when it is filled in or left empty; under any other question
+// at one or more of its answers ("1 of 2"), ticked in a menu that stays open. The last answer stays ticked.
+const SurveyShowWhenMenu = ({
+	// The question the follow-up question hangs under.
+	parent,
+	// When the follow-up question shows.
+	showWhen,
+	// Called with when it shows after a change.
+	onChange,
+}) => {
+	if (parent.kind === 'open') {
+		const value = showWhen.operator === 'empty' ? 'leeg' : 'ingevuld';
+
+		return (
+			<Menu
+				value={value}
+				items={[
+					{ label: 'ingevuld' },
+					{ label: 'leeg' },
+				]}
+				onValueChange={(label) => onChange({
+					operator: label === 'leeg' ? 'empty' : 'filled',
+					values: [],
+				})}
+			>
+				<Button
+					variant="outline"
+					size="compact"
+					value={value}
+					icon="chevron-down"
+					iconPosition="end"
+				/>
+			</Menu>
+		);
+	}
+
+	const handleToggle = (place) => onChange({
+		operator: 'is',
+		values: toggleSurveyAnswer(showWhen.values, place),
+	});
+
+	return (
+		<Menu
+			items={listSurveyAnswers(parent).map((answer) => ({
+				label: answer.word,
+				checked: showWhen.values.includes(answer.place),
+				onClick: () => handleToggle(answer.place),
+			}))}
+		>
+			<Button
+				variant="outline"
+				size="compact"
+				value={describeSurveyAnswers(parent, showWhen.values) || 'Kies een antwoord'}
+				icon="chevron-down"
+				iconPosition="end"
+			/>
+		</Menu>
+	);
+};
+
+// One follow-up question: at which answer it shows, its title, its answers and settings, its kind and whether it is
+// required when it shows.
+const SurveyFollowUpFields = ({
+	// The question it hangs under.
+	parent,
+	// The follow-up question.
+	followUp,
+	// Called with the follow-up question after a change, the field it was in, and where its answers went.
+	onChange,
+	// Called by the cross: takes the follow-up question away.
+	onRemove,
+}) => {
+	const handleChange = (patch, field, toPlace) => onChange({
+		...followUp,
+		...patch,
+	}, field, toPlace);
+
+	return (
+		<div className="survey-question-fields-follow-up">
+			<div className="survey-question-fields-follow-up-head">
+				<Icon name="branch" />
+				<span className="survey-question-fields-follow-up-label">Vervolgvraag</span>
+				<Button
+					variant="text"
+					icon="close"
+					ariaLabel="Vervolgvraag weghalen"
+					onClick={onRemove}
+				/>
+			</div>
+			<div className="survey-question-fields-follow-up-when">
+				<span className="body is-small">{parent.kind === 'open' ? 'Als' : 'Bij'}</span>
+				<SurveyShowWhenMenu
+					parent={parent}
+					showWhen={followUp.showWhen}
+					onChange={(showWhen) => onChange({
+						...followUp,
+						showWhen,
+					}, 'showWhen')}
+				/>
+			</div>
+			<TextInput
+				size="compact"
+				aria-label="Vervolgvraag"
+				placeholder="Je vervolgvraag"
+				maxLength={MAX_SURVEY_TITLE}
+				value={followUp.title}
+				onValueChange={(value) => handleChange({ title: value }, 'title')}
+			/>
+			<SurveyAnswerFields
+				question={followUp}
+				onChange={handleChange}
+			/>
+			<div className="survey-question-fields-foot">
+				<SurveyKindSelect
+					question={followUp}
+					onKindChange={(kind, scaleMax) => onChange(changeQuestionKind(followUp, kind, scaleMax), 'kind', getScaleMove(followUp, kind, scaleMax))}
+				/>
+				<Switch
+					size="compact"
+					label="Verplicht"
+					checked={followUp.isRequired}
+					onCheckedChange={(isRequired) => handleChange({ isRequired }, 'isRequired')}
+				/>
+			</div>
+		</div>
+	);
+};
+
+/**
+ * SurveyQuestionFields is one question of a survey draft as it is changed: its title, its choices or its scale with the
+ * words at the ends, the settings of its kind, its kind and whether it is required, and the follow-up questions under
+ * its answers. The canvas opens it on the question's card; the list on a phone opens it in a sheet.
+ *
+ * Every change is handed up at once, as the whole question, so the editor saves it and can take it back.
+ */
+const SurveyQuestionFields = ({
+	// The question, with its follow-up questions.
+	question,
+	// Its number in the survey.
+	number,
+	// The items of its ⋯ menu: moving it and taking it away.
+	menuItems,
+	// Called on every change, with what the fields hand back:
+	// question: The question after the change, with its follow-up questions.
+	// field: The field it was made in ("title", "follow-up <key>:items.2"): typing in one field is one step for "Ongedaan
+	//   maken".
+	// moved: When choices or scores were added or taken away: whose answers moved, and where each went.
+	onChange,
+}) => {
+	const { answerWord } = getQuestionKind(question.kind);
+	const followUpValues = question.followUps.flatMap((followUp) => followUp.showWhen.values);
+
+	const handleChange = (patch, field, toPlace) => onChange({
+		question: {
+			...question,
+			...patch,
+		},
+		field,
+		moved: toPlace && {
+			key: question.key,
+			toPlace,
+		},
+	});
+
+	const handleFollowUpChange = (place, followUp, field, toPlace) => onChange({
+		question: {
+			...question,
+			followUps: question.followUps.with(place, followUp),
+		},
+		field: `follow-up ${followUp.key}:${field}`,
+		moved: toPlace && {
+			key: followUp.key,
+			toPlace,
+		},
+	});
+
+	const handleKindChange = (kind, scaleMax) => {
+		const toPlace = getScaleMove(question, kind, scaleMax);
+
+		onChange({
+			question: changeQuestionKind(question, kind, scaleMax),
+			field: 'kind',
+			moved: toPlace && {
+				key: question.key,
+				toPlace,
+			},
+		});
+	};
+
+	return (
+		<div className="survey-question-fields">
+			<div className="survey-question-fields-head">
+				<SurveyQuestionNumber
+					value={number}
+					kind={question.kind}
+				/>
+				<TextInput
+					variant="plain"
+					size="small"
+					aria-label={`Vraag ${number}`}
+					placeholder="Je vraag"
+					maxLength={MAX_SURVEY_TITLE}
+					value={question.title}
+					onValueChange={(value) => handleChange({ title: value }, 'title')}
+				/>
+			</div>
+			<SurveyAnswerFields
+				question={question}
+				markedValues={followUpValues}
+				onChange={handleChange}
+			/>
+			{question.followUps.map((followUp, place) => (
+				<SurveyFollowUpFields
+					key={followUp.key}
+					parent={question}
+					followUp={followUp}
+					onChange={(changed, field, toPlace) => handleFollowUpChange(place, changed, field, toPlace)}
+					onRemove={() => handleChange({ followUps: question.followUps.toSpliced(place, 1) }, 'followUps')}
+				/>
+			))}
+			<Button
+				variant="text"
+				icon="plus"
+				value={question.followUps.length === 0 ? 'Vervolgvraag' : `Vervolgvraag bij een ander ${answerWord}`}
+				onClick={() => handleChange({ followUps: [...question.followUps, startFollowUp(question, crypto.randomUUID())] }, 'followUps')}
+			/>
+			<div className="survey-question-fields-foot">
+				<SurveyKindSelect
+					question={question}
+					onKindChange={handleKindChange}
+				/>
+				<Switch
+					size="compact"
+					label="Verplicht"
+					checked={question.isRequired}
+					onCheckedChange={(isRequired) => handleChange({ isRequired }, 'isRequired')}
+				/>
+				<Menu items={menuItems}>
+					<Button
+						variant="text"
+						size="compact"
+						icon="dots"
+						ariaLabel={`Meer voor vraag ${number}`}
+					/>
+				</Menu>
+			</div>
+		</div>
+	);
+};
+
+export default SurveyQuestionFields;

@@ -26,11 +26,11 @@ export const slidingRowSchema = {
 			},
 		},
 		direction: {
-			description: 'Which way the items move. Defaults to \'left\'.',
+			description: 'Which way the items move.',
 			enum: ['left', 'right'],
 		},
 		isPaused: {
-			description: 'Whether the row stands still. Something that moves by itself for longer than five seconds needs a way to stop it, also without a mouse (WCAG 2.2.2), so the consumer shows a pause button and passes its state here. Defaults to false.',
+			description: 'Whether the row stands still. Something that moves by itself for longer than five seconds needs a way to stop it, also without a mouse (WCAG 2.2.2), so the consumer shows a pause button and passes its state here.',
 			type: 'boolean',
 		},
 		className: {

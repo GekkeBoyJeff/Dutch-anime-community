@@ -74,7 +74,7 @@ stylesheet in the partial's own folder names it alone, as Tabs.scss does: `@use 
 ## Restructuring a stylesheet
 
 1. Capture before (the skill compare-before-after), on every page and story that uses the component.
-2. Write down the tree of the component's own classes from its `.tsx` (indentation = nesting), from its main class
+2. Write down the tree of the component's own classes from its `.jsx` (indentation = nesting), from its main class
    down, with the root classes of the components it places where it styles them, and nothing of their insides.
 3. Move every rule to its node in that tree, keeping the declarations exactly as they are; root modifiers per rule 4.
 4. Check every property two rules both set (the traps above), then compare after, and `npm run build` compiles without

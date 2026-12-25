@@ -6,7 +6,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import type { InternalRole, ModuleKey, Rank, RoleKey } from '@/data/viewer';
+import type { InternalRole, Rank, RoleKey } from '@/data/viewer';
 import { MODULES } from '@/lib/dashboardModules';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
@@ -17,7 +17,7 @@ import { loadLastAccessChange } from '@/modules/access/data/auditLog';
 import type { AuditLogItem } from '@/modules/access/data/auditLog';
 import type { LoadedInternalRoles, RoleHolder } from '@/modules/access/data/internalRoleHolders';
 import { loadInternalRoles } from '@/modules/access/data/internalRoleHolders';
-import type { KeyedListItem } from '@/types/shapes';
+import type { KeyedListItem } from '@/types/shapeNames';
 
 // The ranks from "Lid" to "Oyabun", in the order of RANK_LABELS.
 const RANKS = Object.keys(RANK_LABELS) as Rank[];
@@ -39,7 +39,7 @@ const filterRoleCells = (cells: AccessCell[], role: RoleKey): AccessCell[] => ce
 // out, because everyone has it, and so is a module without cells (Berichten), whose access the database decides.
 const describeRoleAccess = (roleCells: AccessCell[], isRankRole: boolean): string => {
 	const modules = MODULES.filter((module) => module.key !== 'start' && roleCells.some((cell) => cell.module === module.key));
-	const getAccess = (key: ModuleKey) => roleCells.find((cell) => cell.module === key)?.access ?? 'none';
+	const getAccess = (key: string) => roleCells.find((cell) => cell.module === key)?.access ?? 'none';
 	const edited = modules.filter((module) => getAccess(module.key) === 'edit').map((module) => module.label);
 	const read = modules.filter((module) => getAccess(module.key) === 'read').map((module) => module.label);
 
@@ -95,7 +95,7 @@ const loadRoles = async () => {
 
 	return {
 		ranks: RANKS.map((rank, index) => toItem(rank, RANK_LABELS[rank], rankCounts[index] ?? 0)),
-		internalRoles: INTERNAL_ROLES.map((entry) => toItem(entry.key, entry.label, holders.filter((held) => held.role === entry.key).length)),
+		internalRoles: INTERNAL_ROLES.map((entry) => toItem(entry.key as InternalRole, entry.label, holders.filter((held) => held.role === entry.key).length)),
 	};
 };
 
@@ -167,15 +167,16 @@ const findRolePeople = (role: InternalRole, holders: RoleHolder[]) => {
 // One role, by the key in its page's ?id=; null for a key that is no rank and no internal role.
 const loadRole = async (key: string): Promise<LoadedRole | null> => {
 	if (isRank(key)) {
+		const rank = key as Rank;
 		const [roles, lastChange, rankPeople] = await Promise.all([
 			loadInternalRoles(),
-			loadLastAccessChange('rank', key),
-			loadRankPeople(key),
+			loadLastAccessChange('rank', rank),
+			loadRankPeople(rank),
 		]);
 
 		return {
 			...roles,
-			roleCells: filterRoleCells(roles.cells, key),
+			roleCells: filterRoleCells(roles.cells, rank),
 			countText: rankPeople.countText,
 			people: rankPeople.members.map((member): KeyedListItem => ({
 				key: String(member.id),
@@ -183,8 +184,8 @@ const loadRole = async (key: string): Promise<LoadedRole | null> => {
 				avatar: { src: member.avatarUrl },
 				sub: describeOtherRoles(member.id, roles.holders),
 			})),
-			key,
-			name: RANK_LABELS[key],
+			key: rank,
+			name: RANK_LABELS[rank],
 			isRank: true,
 			lastChange,
 		};

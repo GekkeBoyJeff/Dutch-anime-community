@@ -32,7 +32,7 @@ export const numberFieldSchema = {
 			type: 'number',
 		},
 		isMoney: {
-			description: 'Shows the number as an amount in euros ("€ 12,50"). An amount is typed, so it gets no − and + buttons. Defaults to false.',
+			description: 'Shows the number as an amount in euros ("€ 12,50"). An amount is typed, so it gets no − and + buttons.',
 			type: 'boolean',
 		},
 		disabled: {
@@ -44,7 +44,7 @@ export const numberFieldSchema = {
 			type: 'boolean',
 		},
 		size: {
-			description: 'How tall it is: default, small or compact, the same as TextInput (see TextInputSize), or large for an amount that stands out, with its number as large as a title. Defaults to default.',
+			description: 'How tall it is: default, small or compact, the same as TextInput, or large for an amount that stands out, with its number as large as a title.',
 			enum: ['compact', 'default', 'large', 'small'],
 		},
 	},

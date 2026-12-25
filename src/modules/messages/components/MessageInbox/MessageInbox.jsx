@@ -1,0 +1,230 @@
+import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { classNames } from '@/lib/classNames';
+import Alert from '@/materials/basics/Alert/Alert';
+import Button from '@/materials/basics/Button/Button';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
+import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import ListItem from '@/materials/components/ListItem/ListItem';
+import FilterMenu from '@/materials/dashboard/FilterMenu/FilterMenu';
+import MessageComposer from '@/modules/messages/components/MessageComposer/MessageComposer';
+
+import MessageConversation from './MessageConversation/MessageConversation';
+import MessageList from './MessageList/MessageList';
+
+// The card of what the search narrowed the list to: its icon in a tile, its name and addresses, and the button under it.
+const InboxSummaryCard = ({
+	icon,
+	title,
+	text,
+	// The button under it, such as "Mail sturen"; the inbox gives it its look.
+	action,
+}) => (
+	<div className="message-inbox-summary">
+		<ul>
+			<ListItem
+				mark={{
+					icon,
+					tone: 'muted',
+				}}
+				title={title}
+				sub={text}
+			/>
+		</ul>
+		{action && (
+			<Button
+				{...action}
+				variant="secondary"
+				isWide
+			/>
+		)}
+	</div>
+);
+
+// The value of the archive as a choice in the Filter, where a phone has it instead of its own button.
+const ARCHIVE_CHOICE = 'archive';
+
+// The Filter with the archive as its last choice, for a phone: ticking it shows the archive instead of the inbox.
+const addArchiveChoice = (filter, archive) => ({
+	...filter,
+	sections: [
+		...filter.sections,
+		{
+			heading: 'Archief',
+			items: [{
+				value: ARCHIVE_CHOICE,
+				label: 'Laat het archief zien',
+				detail: String(archive.count),
+				chip: 'Archief',
+			}],
+		},
+	],
+	value: archive.open ? [...filter.value, ARCHIVE_CHOICE] : filter.value,
+	onValueChange: (value) => {
+		archive.onOpenChange(value.includes(ARCHIVE_CHOICE));
+		filter.onValueChange(value.filter((chosen) => chosen !== ARCHIVE_CHOICE));
+	},
+});
+
+// The bar above the list: the Filter, or "Inbox" without one, and the archive at the right with how much is in it. On a
+// phone with a Filter the archive is the last choice of the Filter's sheet instead of a button of its own, and the bar is
+// empty until something is chosen: the button that opens the sheet stands in the page's header there.
+const InboxBar = ({
+	// The Filter, or none for the word "Inbox".
+	filter,
+	archive,
+}) => {
+	const isPhone = useMediaQuery(PHONE_QUERY);
+	const isArchiveInFilter = isPhone && filter !== undefined;
+	const shownFilter = isArchiveInFilter ? addArchiveChoice(filter, archive) : filter;
+	const isEmpty = isArchiveInFilter && shownFilter?.value.length === 0;
+
+	return (
+		<div className={classNames('message-inbox-bar', isEmpty && 'is-empty')}>
+			{shownFilter && <FilterMenu {...shownFilter} />}
+			{!filter && <p className="body is-small message-inbox-bar-label">Inbox</p>}
+			{!isArchiveInFilter && (
+				<Interactive
+					className={classNames('message-inbox-archive', archive.open && 'is-active')}
+					ariaPressed={archive.open}
+					onClick={() => archive.onOpenChange(!archive.open)}
+				>
+					<Icon name="archive" />
+					Archief
+					<span className="message-inbox-archive-count">{archive.count}</span>
+				</Interactive>
+			)}
+		</div>
+	);
+};
+
+/**
+ * MessageInbox is the inbox of "Berichten › Formulieren" and "Berichten › Mail": above the list the Filter button with
+ * its chosen filters and, on the right, the archive with how much is in it (on a phone a choice in the Filter), or in
+ * their place what the search narrowed the list to, such as an organisation, with "Mail sturen"; the list; and beside
+ * it the open conversation, or a new mail in its place.
+ * Where nothing is open and the list is empty, one card over the whole width says so. The search over it stands in the
+ * page's header. On a computer the list and the conversation fill the rest of the screen's height, each scrolling on
+ * its own. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says
+ * which one is open, and the conversation then fills the screen above the tab bar.
+ * The shape DashboardPage draws while an inbox loads follows the same columns: the list 4 and the conversation 8 of the
+ * 12 on a computer.
+ */
+const MessageInbox = ({
+	// The Filter button above the list and its choices; only with the archive. Defaults to none: the bar names the inbox
+	// ("Inbox") instead.
+	filter,
+	// The archive at the right of the filter: how much is in it, and whether the list shows it instead of the inbox.
+	// Defaults to none: no bar above the list at all, as while the search narrowed the list (summary) or for a member
+	// who has no mailbox yet.
+	archive,
+	// Warnings above the list, such as a mailbox whose new mail cannot be fetched.
+	alerts = [],
+	// What the search narrowed the list to, as a card above it: an organisation with its addresses, or one address with
+	// its name. Defaults to none: the list is the inbox or the archive.
+	// action: The button under it, such as "Mail sturen"; the inbox gives it its look.
+	summary,
+	// The line above the list that says what it holds ("6 mails, ook uit Archief").
+	caption,
+	// What stands where no message is: in the list's place beside the open conversation, or, with nothing open, as one
+	// card over the whole width.
+	empty,
+	// The conversations that the archive's choice, the search and the filter leave, newest first.
+	items,
+	// The conversation open beside the list, whose row the list marks on a computer.
+	openId,
+	// Whether a conversation in the address (?id=) or a new mail is open: a phone and a tablet then show only that one.
+	hasOpen,
+	// The page of the inbox, where a conversation opens with ?id=.
+	pageUrl,
+	// The conversation open beside the list, with its way back to the list on a phone and a tablet.
+	conversation,
+	// A new mail being written: in the place of the open conversation while `open`; while not, it stays as written, out of
+	// sight, until it is sent or thrown away.
+	newMail,
+}) => {
+	const isEmpty = items.length === 0 && !conversation && !newMail;
+	// Below the desktop width the list and the open conversation are never side by side, so no row is marked as open.
+	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
+
+	return (
+		<div className={classNames('message-inbox', hasOpen && 'has-open')}>
+			{isEmpty && archive && (
+				<InboxBar
+					filter={filter}
+					archive={archive}
+				/>
+			)}
+
+			{isEmpty && alerts.map((alert) => (
+				<Alert
+					key={alert.title}
+					{...alert}
+				/>
+			))}
+
+			{isEmpty && (
+				<div className="message-inbox-empty">
+					<EmptyState
+						{...empty}
+						size="page"
+					/>
+				</div>
+			)}
+
+			{!isEmpty && (
+				<Columns>
+					<Column
+						span={{ desktop: 4 }}
+						className="message-inbox-list"
+					>
+						{archive && (
+							<InboxBar
+								filter={filter}
+								archive={archive}
+							/>
+						)}
+						{alerts.map((alert) => (
+							<Alert
+								key={alert.title}
+								{...alert}
+							/>
+						))}
+						{summary && <InboxSummaryCard {...summary} />}
+						{caption && <p className="body is-caption message-inbox-caption">{caption}</p>}
+						{items.length === 0 && <EmptyState {...empty} />}
+						{items.length > 0 && (
+							<MessageList
+								pageUrl={pageUrl}
+								selectedId={isBelowDesktop ? undefined : openId}
+								items={items}
+							/>
+						)}
+					</Column>
+					<Column
+						span={{ desktop: 8 }}
+						className="message-inbox-open"
+					>
+						{newMail && (
+							<MessageComposer
+								{...newMail}
+								variant="new"
+							/>
+						)}
+						{!newMail?.open && conversation && (
+							<MessageConversation
+								key={openId}
+								{...conversation}
+							/>
+						)}
+					</Column>
+				</Columns>
+			)}
+		</div>
+	);
+};
+
+export default MessageInbox;

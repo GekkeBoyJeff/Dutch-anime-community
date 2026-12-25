@@ -1,0 +1,335 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+
+import { classNames } from '@/lib/classNames';
+import { formatDate, formatWhen } from '@/lib/formatDates';
+import { formatList } from '@/lib/formatList';
+import { getFirstName } from '@/lib/getFirstName';
+import { RANK_LABELS } from '@/lib/ranksAndRoles';
+import Alert from '@/materials/basics/Alert/Alert';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
+import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import Stack from '@/materials/basics/Stack/Stack';
+import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
+import Card from '@/materials/components/Card/Card';
+import FactList from '@/materials/components/FactList/FactList';
+import Popover from '@/materials/components/Popover/Popover';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
+import { mailboxesQuery, useSetMailboxHolders } from '@/modules/messages/data/mailboxes';
+import { FORMS_MAILBOX_ADDRESS, isMailboxPaused } from '@/modules/messages/lib/describeMailbox';
+
+// What mail-sync does after a refused sign-in, under the server's answer.
+const FAILED_SIGN_IN_TEXT = 'Mail-sync slaat deze mailbox over tot het wachtwoord in de instellingen van de mailserver klopt, en probeert het elk half uur opnieuw.';
+
+// How mail-sync last did with a mailbox: it fetched it, signing in fails, or it never got through.
+const getMailboxStatus = (mailbox) => {
+	if (isMailboxPaused(mailbox)) {
+		return 'failed';
+	}
+
+	return mailbox.last_synced_at ? 'good' : 'never';
+};
+
+// When mail-sync last did something: "Vandaag om 11:03", "Gisteren om 22:14" or "9 dec om 8:15".
+const formatSyncTime = (value) => `${formatWhen(value, 'day')} om ${formatDate(value, 'time')}`;
+
+// The line under the address: when mail-sync last fetched the mailbox, or since when signing in fails (since the last
+// time it worked).
+const formatStatus = (mailbox) => {
+	const lastSynced = mailbox.last_synced_at ? formatSyncTime(mailbox.last_synced_at).toLowerCase() : undefined;
+
+	if (isMailboxPaused(mailbox)) {
+		return lastSynced ? `Inloggen lukt niet sinds ${lastSynced}` : 'Inloggen lukt niet';
+	}
+
+	return lastSynced ? `Laatst opgehaald ${lastSynced}` : 'Nog nooit opgehaald';
+};
+
+// The line under that: what is in the inbox. The answers to the site's forms go out from one mailbox, whose own
+// conversations "Formulieren" holds, so that mailbox says so instead.
+const formatInbox = (mailbox) => {
+	if (mailbox.address === FORMS_MAILBOX_ADDRESS) {
+		return 'Antwoorden op formulieren gaan hiervandaan';
+	}
+
+	if (mailbox.inboxCount === 0) {
+		return mailbox.last_synced_at ? 'De inbox is leeg' : 'Nieuw, nog leeg';
+	}
+
+	const conversations = mailbox.inboxCount === 1 ? '1 gesprek' : `${mailbox.inboxCount} gesprekken`;
+
+	return mailbox.newCount > 0 ? `${conversations} in de inbox · ${mailbox.newCount} nieuw` : `${conversations} in de inbox`;
+};
+
+// The facts under the title: how many mailboxes there are, and how many of them cannot sign in.
+const buildMailboxFacts = (mailboxes) => {
+	const count = mailboxes.length === 1 ? '1 mailbox' : `${mailboxes.length} mailboxen`;
+	const failedCount = mailboxes.filter(isMailboxPaused).length;
+
+	return [{
+		icon: 'at-sign',
+		text: failedCount > 0 ? `${count} · ${failedCount} lukt niet` : count,
+	}];
+};
+
+// When mail-sync last fetched any mailbox, how often it runs, and for how many mailboxes signing in works.
+const buildSyncFacts = (mailboxes) => {
+	const syncedTimes = mailboxes.flatMap((mailbox) => (mailbox.last_synced_at ? [mailbox.last_synced_at] : []));
+	const lastSynced = syncedTimes.toSorted().at(-1);
+	const workingCount = mailboxes.filter((mailbox) => !isMailboxPaused(mailbox)).length;
+
+	return [
+		{
+			label: 'Laatste ronde',
+			value: lastSynced ? formatSyncTime(lastSynced) : 'Nog nooit',
+		},
+		{
+			label: 'Hoe vaak',
+			value: 'Elke minuut',
+		},
+		{
+			label: 'Gelukt',
+			value: `${workingCount} van de ${mailboxes.length} mailboxen`,
+		},
+	];
+};
+
+// The holders of a mailbox among the members who may hold one: a holder who lost that access holds it no more, and
+// leaves the choice when it is saved.
+const findMailboxHolders = (mailbox, possibleHolders) => possibleHolders
+	.filter((possibleHolder) => mailbox.holders.some((holder) => holder.member_id === possibleHolder.id));
+
+// Who holds a mailbox, in the box that opens the choice: one holder by their full name with their rank under it, more
+// by their first names with how many they are, and nobody with who hears about new mail instead.
+const describeHolders = (holders) => {
+	const [firstHolder] = holders;
+
+	if (!firstHolder) {
+		return {
+			names: 'Niemand',
+			sub: 'De web-developers krijgen de meldingen',
+		};
+	}
+
+	if (holders.length === 1) {
+		return {
+			names: firstHolder.name,
+			sub: RANK_LABELS[firstHolder.rank],
+		};
+	}
+
+	return {
+		names: formatList(holders.map((holder) => getFirstName(holder.name))),
+		sub: `${holders.length} houders`,
+	};
+};
+
+// One mailbox: its address with how mail-sync last did and what is in its inbox, who holds it in a box that opens the
+// list to tick them in, and under it what goes wrong when signing in to it fails.
+const MailboxRow = ({
+	// The mailbox, with who holds it, how mail-sync last did and what is in its inbox.
+	mailbox,
+	// Who holds it now.
+	holders,
+	// Every member who may hold a mailbox, to tick in the list.
+	possibleHolders,
+	// The ids of the members ticked so far while the list is open; undefined while it is closed.
+	chosenIds,
+	// Whether the holders being ticked are saved.
+	isSaving,
+	// Called when the list opens or closes without saving.
+	onOpenChange,
+	// Called with the ids of the members ticked.
+	onChosenIdsChange,
+	// Saves the ticked members as the holders ("Klaar").
+	onConfirm,
+}) => {
+	const { names, sub } = describeHolders(holders);
+	const isOpen = chosenIds !== undefined;
+
+	return (
+		<li className="mailboxes-row">
+			<div className="mailboxes-row-main">
+				<IconMark
+					icon="at-sign"
+					tone="muted"
+					shape="square"
+				/>
+				<div className="mailboxes-row-text">
+					<p className="body is-small mailboxes-row-address">{mailbox.address}</p>
+					<p className={classNames('body is-small mailboxes-row-status', `is-${getMailboxStatus(mailbox)}`)}>{formatStatus(mailbox)}</p>
+					<p className="body is-caption mailboxes-row-inbox">{formatInbox(mailbox)}</p>
+				</div>
+				<div className="mailboxes-row-holders">
+					<p className="body is-caption mailboxes-row-holders-label">{holders.length > 1 ? 'Houders' : 'Houder'}</p>
+					<Popover
+						open={isOpen}
+						onOpenChange={onOpenChange}
+						variant="list"
+						title="Kies een of meer · yakuza en hoger"
+						note={`${chosenIds?.length ?? 0} gekozen`}
+						confirmLabel="Klaar"
+						cancelLabel=""
+						isConfirmPending={isSaving}
+						onConfirm={onConfirm}
+						trigger={(
+							<Interactive
+								ariaLabel={`Houders van ${mailbox.address}: ${names}. Kies wie hem houdt.`}
+								ariaExpanded={isOpen}
+							>
+								{holders.length === 0 && (
+									<span className="mailboxes-row-holders-nobody">
+										<Icon name="user" />
+									</span>
+								)}
+								{holders.length > 0 && <AvatarStack items={holders.map((holder) => ({ src: holder.avatar_url || undefined }))} />}
+								<span className="mailboxes-row-holders-text">
+									<span className="body is-small mailboxes-row-holders-names">{names}</span>
+									<span className="body is-caption mailboxes-row-holders-sub">{sub}</span>
+								</span>
+								<Icon name="chevron-down" />
+							</Interactive>
+						)}
+					>
+						<CheckboxGroup
+							ariaLabel={`Houders van ${mailbox.address}`}
+							variant="row"
+							size="small"
+							items={possibleHolders.map((possibleHolder) => ({
+								value: String(possibleHolder.id),
+								label: possibleHolder.name,
+								description: RANK_LABELS[possibleHolder.rank],
+								avatar: {
+									src: possibleHolder.avatar_url || undefined,
+									name: possibleHolder.name,
+								},
+							}))}
+							value={chosenIds ?? []}
+							onValueChange={onChosenIdsChange}
+						/>
+					</Popover>
+				</div>
+			</div>
+			{isMailboxPaused(mailbox) && (
+				<Alert
+					tone="error"
+					icon="warning"
+					title="De mailserver weigert het wachtwoord"
+					text={mailbox.last_error ? `${mailbox.last_error} ${FAILED_SIGN_IN_TEXT}` : FAILED_SIGN_IN_TEXT}
+				/>
+			)}
+		</li>
+	);
+};
+
+/**
+ * MailboxesPage is "Berichten › Mailboxen", at /dashboard/berichten/mailboxen/, for the web developers alone: who holds
+ * each mailbox of DAC, one or more members or nobody, how the Edge Function mail-sync last did with it and what is in
+ * its inbox, and beside them how mail-sync is doing and how it works. Every holder reads and answers its mail in
+ * "Berichten › Mail" and hears about new mail; without a holder, the web developers do. The holders are ticked in a
+ * list that opens under the box that names them.
+ */
+const MailboxesPage = () => {
+	const mailboxes = useQuery(mailboxesQuery());
+	const setMailboxHolders = useSetMailboxHolders();
+	// The mailbox whose holders are being chosen, with the members ticked so far.
+	const [choice, setChoice] = useState();
+	const possibleHolders = mailboxes.data?.possibleHolders ?? [];
+
+	// Opening the list ticks who holds the mailbox now; closing it without "Klaar" leaves the holders as they are.
+	const handleOpenChange = (mailbox, isOpen) => {
+		if (!isOpen) {
+			setChoice(undefined);
+			return;
+		}
+
+		setChoice({
+			mailbox,
+			chosenIds: findMailboxHolders(mailbox, possibleHolders).map((holder) => String(holder.id)),
+		});
+	};
+
+	const handleChosenIdsChange = (chosenIds) => {
+		if (!choice) {
+			return;
+		}
+
+		setChoice({
+			mailbox: choice.mailbox,
+			chosenIds,
+		});
+	};
+
+	const handleConfirm = () => {
+		if (!choice) {
+			return;
+		}
+
+		setMailboxHolders.mutate({
+			mailbox: choice.mailbox,
+			holders: possibleHolders.filter((possibleHolder) => choice.chosenIds.includes(String(possibleHolder.id))),
+		}, {
+			onSuccess: () => setChoice(undefined),
+		});
+	};
+
+	return (
+		<DashboardPage
+			className="mailboxes"
+			facts={mailboxes.data ? buildMailboxFacts(mailboxes.data.mailboxes) : undefined}
+			query={mailboxes}
+			failedText="De mailboxen zijn niet geladen."
+		>
+			{(loaded) => (
+				<Columns>
+					<Column span={{ desktop: 8 }}>
+						<ul className="mailboxes-list">
+							{loaded.mailboxes.map((mailbox) => (
+								<MailboxRow
+									key={mailbox.id}
+									mailbox={mailbox}
+									holders={findMailboxHolders(mailbox, loaded.possibleHolders)}
+									possibleHolders={loaded.possibleHolders}
+									chosenIds={choice?.mailbox.id === mailbox.id ? choice.chosenIds : undefined}
+									isSaving={setMailboxHolders.isPending}
+									onOpenChange={(isOpen) => handleOpenChange(mailbox, isOpen)}
+									onChosenIdsChange={handleChosenIdsChange}
+									onConfirm={handleConfirm}
+								/>
+							))}
+						</ul>
+					</Column>
+					<Column span={{ desktop: 4 }}>
+						<Stack>
+							<Card
+								variant="filled"
+								title="Mail-sync"
+							>
+								<FactList
+									variant="end-value"
+									items={buildSyncFacts(loaded.mailboxes)}
+								/>
+							</Card>
+							<Card
+								variant="filled"
+								title="Hoe het werkt"
+							>
+								<p className="body is-small mailboxes-note">Mail-sync haalt elke minuut de nieuwe mail van elke mailbox op.</p>
+								<p className="body is-small mailboxes-note">Een mailbox heeft een of meer houders. Zij lezen en beantwoorden de mail in Berichten › Mail en krijgen een melding bij nieuwe mail. Zonder houder krijgen de web-developers de meldingen.</p>
+								<p className="body is-small mailboxes-note">Houder kan iemand zijn die yakuza of hoger is. Zakt iemand onder yakuza, dan is die geen houder meer.</p>
+							</Card>
+						</Stack>
+					</Column>
+				</Columns>
+			)}
+		</DashboardPage>
+	);
+};
+
+export default MailboxesPage;

@@ -56,6 +56,6 @@ explained in Storybook, "For developers › Styling".
 
 ## Where it is loaded
 
-A stylesheet is listed in `src/design-system/globalStyles.ts`, or for the dashboard in
-`src/design-system/dashboardStyles.ts`, after the components it uses: one list makes one cascade. A screen of the site is
+A stylesheet is listed in `src/design-system/globalStyles.js`, or for the dashboard in
+`src/design-system/dashboardStyles.js`, after the components it uses: one list makes one cascade. A screen of the site is
 imported by its route instead, and by its story when it has one.

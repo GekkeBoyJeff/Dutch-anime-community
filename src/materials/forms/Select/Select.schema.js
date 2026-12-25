@@ -78,10 +78,10 @@ export const selectSchema = {
 		},
 		size: {
 			...textInputSchema.properties.size,
-			description: 'default (52 high), small (46 high, the dashboard\'s forms) or compact (36 high, a narrow panel full of fields), the same as TextInput. Defaults to default.',
+			description: 'default (52 high), small (46 high, the dashboard\'s forms) or compact (36 high, a narrow panel full of fields), the same as TextInput.',
 		},
 		variant: {
-			description: 'How the select looks: field (the box of a text field) or chip (a cream chip without a line, the chosen option heavier with the arrow right after it, 36 high from the tablet width up and 44 below it, where a thumb needs that: a choice above a list, such as the mailbox on "Berichten › Mail"; it takes no size). Defaults to field.',
+			description: 'How the select looks: field (the box of a text field) or chip (a cream chip without a line, the chosen option heavier with the arrow right after it, 36 high from the tablet width up and 44 below it, where a thumb needs that: a choice above a list, such as the mailbox on "Berichten › Mail"; it takes no size).',
 			enum: ['field', 'chip'],
 		},
 		placeholder: {

@@ -10,7 +10,7 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { countDaysAgo, formatWhen } from '@/lib/formatDates';
 import { NOTIFICATION_KINDS } from '@/modules/notifications/lib/notificationKinds';
-import type { IconName } from '@/types/shapes';
+import type { IconName } from '@/types/shapeNames';
 
 // One unread notification as a row of NotificationList, under the bell and on "Meldingen". loadNotifications makes it
 // from a row of the table notifications.
@@ -22,7 +22,7 @@ export type NotificationListItem = {
 	// One line under it with the details ("Treinkaartje · € 18,40").
 	text?: string;
 	// The icon in the small square before it, after what the notification is about.
-	icon: IconName;
+	icon?: IconName;
 	// When it came, as the list writes it ("10 min", "Gisteren", "17 nov").
 	when: string;
 	// It came today: it stands under "Vandaag", the others under "Eerder".
@@ -56,7 +56,7 @@ const loadNotifications = async (): Promise<NotificationListItem[]> => {
 			text: row.body ?? undefined,
 			// A kind newer than this code (its migration runs before the new site is copied, and a tab may stay open on
 			// the old one) shows without an icon instead of failing the whole list.
-			icon: NOTIFICATION_KINDS[row.kind]?.icon,
+			icon: NOTIFICATION_KINDS[row.kind]?.icon as IconName | undefined,
 			when: formatWhen(row.created_at, 'ago'),
 			isToday,
 			url: row.href ?? undefined,

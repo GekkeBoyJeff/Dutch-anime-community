@@ -25,7 +25,7 @@ export const switchSchema = {
 			type: 'boolean',
 		},
 		size: {
-			description: 'How big the row is (see SwitchSize). Defaults to default.\n\nHow big the row is: default (a settings row between two hairlines) or compact (smaller type and switch, without the hairlines, for a narrow panel full of fields such as the page editor\'s).',
+			description: 'How big the row is: default (a settings row between two hairlines) or compact (smaller type and switch, without the hairlines, for a narrow panel full of fields such as the page editor\'s).',
 			enum: ['default', 'compact'],
 		},
 	},

@@ -1,0 +1,153 @@
+import { getModuleLabel } from '@/lib/dashboardModules';
+import { formatList } from '@/lib/formatList';
+import { formatPeople } from '@/lib/formatPeople';
+import { ACCESS_LABELS, ACCESS_ORDER } from '@/lib/ranksAndRoles';
+import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
+import Modal from '@/materials/components/Modal/Modal';
+
+const isLowered = (change) => ACCESS_ORDER.indexOf(change.to) < ACCESS_ORDER.indexOf(change.cell.access);
+
+// An access level inside a sentence: "Bewerken", "Lezen", or "geen toegang".
+const getLevelWord = (access) => (access === 'none' ? 'geen toegang' : ACCESS_LABELS[access]);
+
+// How many people a change reaches, and what that does for them: "3 mensen kunnen Inhoud dan bewerken", "1 persoon
+// ziet Evenementen niet meer".
+const describeReach = (change, moduleLabel) => {
+	const { count } = change.affected;
+
+	if (count === 0) {
+		return 'Dit raakt nu niemand';
+	}
+
+	const isOne = count === 1;
+	const people = formatPeople(count);
+	const can = isOne ? 'kan' : 'kunnen';
+
+	if (change.to === 'none') {
+		const see = isOne ? 'ziet' : 'zien';
+
+		return `${people} ${see} ${moduleLabel} niet meer`;
+	}
+
+	if (isLowered(change)) {
+		return `${people} ${can} ${moduleLabel} niet meer bewerken`;
+	}
+
+	if (change.to === 'edit') {
+		return `${people} ${can} ${moduleLabel} dan bewerken`;
+	}
+
+	return `${people} ${can} ${moduleLabel} dan lezen`;
+};
+
+// Who keeps what a change takes away: "Name Surname houdt het, via Redacteur." for each of them.
+const describeKept = (change) => change.affected.kept
+	.map((keeper) => {
+		const isAll = ACCESS_ORDER.indexOf(keeper.access) >= ACCESS_ORDER.indexOf(change.cell.access);
+		const kept = isAll ? 'het' : ACCESS_LABELS[keeper.access];
+
+		return `${keeper.name} houdt ${kept}, via ${formatList(keeper.via)}.`;
+	})
+	.join(' ');
+
+// What the role gets or loses: "Yakuza krijgt Bewerken op Inhoud, in plaats van Lezen.", "Stand-staff verliest Lezen op
+// Evenementen.", or "Yakuza verliest Bewerken op Inhoud en houdt Lezen."
+const ChangeSentence = ({
+	// The change to say in words.
+	change,
+	// The module's name ("Inhoud").
+	moduleLabel,
+}) => {
+	const from = change.cell.access;
+
+	if (!isLowered(change)) {
+		return (
+			<p className="body save-access-dialog-change">
+				{`${change.name} krijgt `}
+				<strong className="save-access-dialog-level">{ACCESS_LABELS[change.to]}</strong>
+				{` op ${moduleLabel}, in plaats van ${getLevelWord(from)}.`}
+			</p>
+		);
+	}
+
+	return (
+		<p className="body save-access-dialog-change">
+			{`${change.name} verliest `}
+			<strong className="save-access-dialog-level">{ACCESS_LABELS[from]}</strong>
+			{change.to === 'none' ? ` op ${moduleLabel}.` : ` op ${moduleLabel} en houdt ${ACCESS_LABELS[change.to]}.`}
+		</p>
+	);
+};
+
+// The title and main button: taking away when every change takes access away, red, or a change otherwise.
+const TAKING_AWAY = {
+	title: 'Toegang afnemen?',
+	variant: 'danger',
+	confirmLabel: 'Afnemen',
+};
+
+const CHANGING = {
+	title: 'Toegang aanpassen?',
+	variant: 'default',
+	confirmLabel: 'Opslaan',
+};
+
+/**
+ * SaveAccessDialog is the question before "Opslaan" on a role's page in "Beheer › Rollen": per changed module what the
+ * role gets or loses, how many people that reaches with a few of their faces, and who keeps what is taken away through
+ * another role, then that it works at once. The page loads who each change affects before it opens the dialog, and
+ * saves the changes (useSaveAccess).
+ */
+const SaveAccessDialog = ({
+	// The changes waiting to be saved. Defaults to none: the dialog is closed.
+	items,
+	// Shows a spinner on the main button while the changes are saved.
+	isPending,
+	// Closes the dialog without saving.
+	onClose,
+	// Saves every change in the dialog.
+	onConfirm,
+}) => {
+	const changes = items ?? [];
+	const isTakingAway = changes.length > 0 && changes.every(isLowered);
+
+	return (
+		<Modal
+			{...(isTakingAway ? TAKING_AWAY : CHANGING)}
+			open={items !== undefined}
+			onClose={onClose}
+			isConfirmPending={isPending}
+			onConfirm={onConfirm}
+			className="save-access-dialog"
+		>
+			<ul className="save-access-dialog-list">
+				{changes.map((change) => {
+					const moduleLabel = getModuleLabel(change.cell.module);
+
+					return (
+						<li
+							key={change.cell.id}
+							className="save-access-dialog-row"
+						>
+							<ChangeSentence
+								change={change}
+								moduleLabel={moduleLabel}
+							/>
+							<AvatarStack
+								items={change.affected.people}
+								moreCount={change.affected.count - change.affected.people.length}
+								value={describeReach(change, moduleLabel)}
+							/>
+							{change.affected.kept.length > 0 && (
+								<p className="body is-small save-access-dialog-kept">{describeKept(change)}</p>
+							)}
+						</li>
+					);
+				})}
+			</ul>
+			<p className="body is-small save-access-dialog-note">Het gaat meteen in. Niemand hoeft opnieuw in te loggen.</p>
+		</Modal>
+	);
+};
+
+export default SaveAccessDialog;

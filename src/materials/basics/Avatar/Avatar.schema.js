@@ -12,11 +12,11 @@ export const avatarSchema = {
 			type: 'string',
 		},
 		alt: {
-			description: 'What the photo shows, for screen readers. Usually empty, because the name stands next to it. Defaults to \'\'.',
+			description: 'What the photo shows, for screen readers. Usually empty, because the name stands next to it.',
 			type: 'string',
 		},
 		size: {
-			description: 'The diameter in pixels. Defaults to 40.\n\nThe diameters an avatar comes in, in pixels: 24 in a dashboard row or table, 32 in a row of faces or a person chip, 40 in a list item or the user chip, 48 beside a name (who wrote a post), 64 on a profile.',
+			description: 'The diameter in pixels: 24 in a dashboard row or table, 32 in a row of faces or a person chip, 40 in a list item or the user chip, 48 beside a name (who wrote a post), 64 on a profile.',
 			enum: [24, 32, 40, 48, 64],
 		},
 	},

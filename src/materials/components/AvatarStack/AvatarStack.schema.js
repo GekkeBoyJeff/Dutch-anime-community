@@ -6,7 +6,7 @@ export const avatarStackSchema = {
 	additionalProperties: false,
 	properties: {
 		items: {
-			description: 'The first few faces, each a member\'s photo or Amelia without one (see AvatarProps), in the order they signed up. Five is what fits beside the sentence.',
+			description: 'The first few faces, each a member\'s photo or Amelia without one (see Avatar), in the order they signed up. Five is what fits beside the sentence.',
 			type: 'array',
 			items: avatarSchema,
 		},
@@ -19,7 +19,7 @@ export const avatarStackSchema = {
 			type: 'string',
 		},
 		size: {
-			description: 'How large a face is, in pixels: 32, 24 beside small text, or 40 in the featured block of a menu. Defaults to 32.',
+			description: 'How large a face is, in pixels: 32, 24 beside small text, or 40 in the featured block of a menu.',
 			enum: [24, 32, 40],
 		},
 	},

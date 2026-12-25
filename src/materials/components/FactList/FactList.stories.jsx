@@ -1,0 +1,174 @@
+import { fn } from 'storybook/test';
+
+import FactList from './FactList';
+
+const meta = {
+	title: 'Components/FactList',
+	component: FactList,
+};
+
+export default meta;
+
+export const Default = {
+	args: {
+		items: [
+			{
+				label: 'Mee',
+				value: 'Je eigen spel, als je wilt. Drinken is er.',
+			},
+			{
+				label: 'Leeftijd',
+				value: '18+',
+			},
+			{
+				label: 'Toegang',
+				value: 'Begane grond, met een rustige hoek om even bij te komen.',
+			},
+		],
+	},
+};
+
+export const StrongValue = {
+	args: {
+		...Default.args,
+		variant: 'strong-value',
+	},
+};
+
+export const EndValue = {
+	args: {
+		variant: 'end-value',
+		items: [
+			{
+				label: 'Kosten',
+				value: '€ 201,30',
+			},
+			{
+				label: 'Inkomsten',
+				value: '€ 315,00',
+			},
+			{
+				label: 'Resultaat',
+				value: '+ € 113,70',
+				isTotal: true,
+				tone: 'positive',
+			},
+			{
+				label: 'Declaraties te betalen',
+				value: '€ 42,50',
+			},
+		],
+	},
+};
+
+export const Grid = {
+	args: {
+		variant: 'grid',
+		items: [
+			{
+				label: 'Lid sinds',
+				value: 'Januari 2024',
+			},
+			{
+				label: 'Foto op je kaart',
+				value: 'Discord-foto',
+			},
+			{
+				label: 'Favoriete anime',
+				value: 'Frieren',
+			},
+			{
+				label: 'Rang',
+				value: 'Lid',
+			},
+		],
+	},
+};
+
+export const LabelColumn = {
+	args: {
+		variant: 'label-column',
+		items: [
+			{
+				label: 'Ingang',
+				value: 'Hal 7, ingang voor standhouders aan de noordkant',
+			},
+			{
+				label: 'Polsbandjes',
+				value: '6 voor de stand; ophalen bij de infostand tijdens de opbouw',
+			},
+			{
+				label: 'Namen doorgeven',
+				value: 'Voor 1 juni, via het portaal',
+			},
+		],
+	},
+};
+
+export const Stacked = {
+	args: {
+		variant: 'stacked',
+		items: [
+			{
+				label: 'Naam',
+				value: 'Name Surname',
+			},
+			{
+				label: 'Wanneer kun je helpen?',
+				value: 'Zaterdag, en een keer op zondag',
+			},
+			{
+				label: 'Bericht',
+				value: 'Ik kom al twee jaar naar de stand en wil graag helpen, vooral met de fotobooth.',
+			},
+			{
+				label: 'Website',
+				value: 'example.com',
+				url: 'https://example.com',
+			},
+		],
+	},
+};
+
+// Informatie of a con: two by two, and a line without a label across both columns.
+export const TwoColumn = {
+	args: {
+		variant: 'two-column',
+		items: [
+			{
+				label: '',
+				value: 'Iedereen van de stand is er minstens 8 uur per dag',
+			},
+			{
+				label: 'Sponsors',
+				value: 'Geen merken of sponsors op de stand zonder toestemming',
+			},
+			{
+				label: 'Foto’s',
+				value: 'Van bezoekers alleen met hun toestemming',
+			},
+		],
+	},
+};
+
+export const WithAction = {
+	args: {
+		variant: 'stacked',
+		items: [
+			{
+				label: 'Organisatie',
+				value: 'Jaarbeurs',
+			},
+			{
+				label: 'E-mail',
+				value: 'name@example.com',
+				action: {
+					variant: 'outline',
+					icon: 'copy',
+					ariaLabel: 'E-mailadres kopiëren',
+					onClick: fn(),
+				},
+			},
+		],
+	},
+};

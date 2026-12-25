@@ -1,0 +1,82 @@
+// What: reading and changing a value at a path in a block's props ("heading.title"), or in an item of one of its
+// lists; and which of a block's fields and groups show for those values.
+// Why: a page is stored as a list of blocks with their props (table page_versions), and every field of the editor
+// stands for one path in them. The fields, the list, the preview, the list of changes and the problems all read and
+// change the props through here, so they read them the same way.
+// Use: const title = getTextValue(getValueAt(block.props, 'heading.title'));
+// const props = copyWithValueAt(block.props, 'heading.title', title);
+
+// The value at a path in a block's props ("heading.title"), or undefined.
+export const getValueAt = (props, path) => {
+	let value = props;
+
+	for (const key of path.split('.')) {
+		if (value === null || typeof value !== 'object') {
+			return undefined;
+		}
+
+		value = value[key];
+	}
+
+	return value;
+};
+
+// A copy of the props with one value changed at a path. Missing objects on the way are made (a number makes a list).
+// Undefined takes the value out: an emptied field is not set, so the block does what it does without it.
+export const copyWithValueAt = (props, path, newValue) => {
+	const copy = structuredClone(props);
+	const keys = path.split('.');
+	let target = copy;
+
+	for (let index = 0; index < keys.length - 1; index += 1) {
+		const key = keys[index] ?? '';
+		const isNextNumber = /^\d+$/.test(keys[index + 1] ?? '');
+
+		if (target[key] === null || typeof target[key] !== 'object') {
+			target[key] = isNextNumber ? [] : {};
+		}
+
+		target = target[key];
+	}
+
+	const last = keys.at(-1) ?? '';
+
+	if (newValue === undefined) {
+		delete target[last];
+	} else {
+		target[last] = newValue;
+	}
+
+	return copy;
+};
+
+// A value as text, for a field and for the list of changes.
+export const getTextValue = (value) => (typeof value === 'string' ? value : '');
+
+// The items of a list in a block or in an item, or none.
+export const getItemsAt = (holder, path) => {
+	const value = getValueAt(holder, path);
+
+	return Array.isArray(value) ? value : [];
+};
+
+// Whether a field or a group shows for this block or item: always, or only when a value of it is one of onlyFor's.
+export const isShown = (onlyFor, holder) => {
+	if (!onlyFor) {
+		return true;
+	}
+
+	const value = getTextValue(getValueAt(holder, onlyFor.path)) || onlyFor.defaultValue || '';
+
+	return onlyFor.values.includes(value);
+};
+
+// The groups of a block that show for its props: a group whose fields are all hidden goes too. A group without fields
+// is a line on where the rest comes from, and stays.
+export const filterVisibleSections = (definition, props) => definition.sections.filter((section) => {
+	if (!isShown(section.onlyFor, props)) {
+		return false;
+	}
+
+	return section.fields.length === 0 || section.fields.some((blockField) => isShown(blockField.onlyFor, props));
+});

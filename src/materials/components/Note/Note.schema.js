@@ -19,7 +19,7 @@ export const noteSchema = {
 			description: 'Where the note leads: its words and url, and for a button its look (outline by default) and icon. Leave it out for a note without a way on, as one filled in the page editor before its button is.',
 		},
 		actionStyle: {
-			description: 'How the action looks: a button, or a text link with an arrow for a quieter note, such as "Ook een verhaal?" under the stories. Defaults to \'button\'.',
+			description: 'How the action looks: a button, or a text link with an arrow for a quieter note, such as "Ook een verhaal?" under the stories.',
 			enum: ['button', 'link'],
 		},
 		className: {

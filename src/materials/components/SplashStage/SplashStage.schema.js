@@ -8,7 +8,7 @@ export const splashStageSchema = {
 			type: 'string',
 		},
 		isLeaving: {
-			description: 'Whether the scene makes way for what is behind it once she has said it: the circle fades where it stands and the lines fly past. Defaults to false.',
+			description: 'Whether the scene makes way for what is behind it once she has said it: the circle fades where it stands and the lines fly past.',
 			type: 'boolean',
 		},
 	},

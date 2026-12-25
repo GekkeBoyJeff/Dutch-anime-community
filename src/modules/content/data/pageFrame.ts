@@ -2,14 +2,17 @@
 // buildPageFrame chooses: the page's own, or Home's when it has none; for an address without a page of its own (an
 // event, a post, sign-in) those of the nearest page above it, with that page's current item.
 // Why: Home holds the menu bar and the footer that every page follows, and a page may hold its own (its editor). The
-// build (livePage.ts) and the preview of a page (Preview.tsx) both draw the frame through here, so they cannot differ.
+// build (livePage.ts) and the preview of a page (Preview.jsx) both draw the frame through here, so they cannot differ.
 // Use: const frame = buildPageFrame(await loadFramePages(supabase), '/nieuws/kom-langs', { teamFaces, nextEvent });
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { buildNavigation } from '@/modules/content/lib/buildNavigation';
 import type { Database } from '@/types/database.types';
-import type { AvatarProps, FooterProps, MenuFeaturedProps, NavBrand, NavigationProps, NavLink } from '@/types/shapes';
+import type { AvatarProps, FooterProps, MenuFeaturedProps, NavigationProps } from '@/types/shapes';
+
+type NavBrand = NavigationProps['brand'];
+type NavLink = NonNullable<NavigationProps['login']>;
 
 // What the menu shows that is not stored, read once while a page is built: the team's faces, and the card of the
 // next event (none when nothing is planned).
@@ -18,7 +21,7 @@ export type NavigationFills = {
 	nextEvent?: MenuFeaturedProps;
 };
 
-// The card beside a menu as stored: what Navigation shows (see MenuFeaturedProps), and whether it gets the team's faces.
+// The card beside a menu as stored: what Navigation shows (see MenuFeatured), and whether it gets the team's faces.
 export type SiteNavFeatured = MenuFeaturedProps & {
 	// Shows the first faces of Het team on the card (loadTeamFaces in src/modules/members/data/team.ts). Defaults to no
 	// faces.

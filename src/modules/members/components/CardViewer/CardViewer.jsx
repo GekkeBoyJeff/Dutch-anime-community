@@ -1,0 +1,390 @@
+'use client';
+
+// 'use client' makes this component also run in the browser: it opens as a dialog, listens to the arrow keys and
+// measures the room for the card.
+import { Dialog } from '@base-ui/react/dialog';
+import { useState } from 'react';
+
+import { centerInRow } from '@/lib/centerInRow';
+import { classNames } from '@/lib/classNames';
+import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
+import Button from '@/materials/basics/Button/Button';
+import GoldLines from '@/materials/basics/GoldLines/GoldLines';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import Media from '@/materials/basics/Media/Media';
+import Title from '@/materials/basics/Title/Title';
+import { STAGE_COLORSETS } from '@/modules/members/components/CardStage/CardStage';
+import MemberCard, { hasOwnName } from '@/modules/members/components/MemberCard/MemberCard';
+
+// The card is size L on every screen; fitCardToStage makes it smaller only when the screen has no room for it.
+const CARD_SIZE = 'l';
+
+// How wide a face at the foot is drawn, measured on the site.
+const FACE_SIZE = {
+	default: 36,
+	tablet: 48,
+};
+
+// Where a card comes in from, in degrees: on its edge, so it turns over that edge to its front. Going on, the card
+// comes from the right and the old one turns away to the left; going back the other way round.
+const TURN_IN = {
+	next: -90,
+	previous: 90,
+};
+
+// Keeps the card inside the room it has, so the view never scrolls: it measures the stage and shrinks the card when the
+// card is taller or wider than the stage, never larger than its own size. It also puts the card's height as shown on
+// .card-viewer-main, which holds both the stage and the text beside it, so a text that fits beside the card starts
+// level with its top. React calls this with the stage when it appears, and the function it returns when the stage
+// goes.
+const fitCardToStage = (stage) => {
+	if (!stage) {
+		return undefined;
+	}
+
+	const fit = () => {
+		const card = stage.querySelector('.card-viewer-card');
+
+		if (!card) {
+			return;
+		}
+
+		const scale = Math.min(1, stage.clientHeight / card.offsetHeight, stage.clientWidth / card.offsetWidth);
+		stage.style.setProperty('--card-viewer-fit', String(scale));
+		stage.parentElement?.style.setProperty('--card-viewer-card-height', `${card.offsetHeight * scale}px`);
+	};
+	const observer = new ResizeObserver(fit);
+
+	observer.observe(stage);
+
+	return () => observer.disconnect();
+};
+
+// What stands beside the card: the person's role and group, their name and handle, and what they do in the team.
+const CardViewerText = ({
+	// The card whose text it is, with the person's role, group and what they do.
+	item,
+	// Whether its card is going away: the text then fades with it.
+	isLeaving,
+}) => {
+	const { card, role, groupTitle, responsibilities = [] } = item;
+	const firstName = card.name.split(' ')[0];
+
+	return (
+		<div className={classNames('card-viewer-text', `is-${card.rank}`, isLeaving && 'is-leaving')}>
+			{role && (
+				<p className="body card-viewer-role">
+					{role}
+					{groupTitle && <span className="card-viewer-group">· {groupTitle}</span>}
+				</p>
+			)}
+			<Title
+				text={card.name}
+				size={1}
+				element={Dialog.Title}
+			/>
+			{hasOwnName(card) && (
+				<Dialog.Description className="body is-large card-viewer-handle">{card.handle}</Dialog.Description>
+			)}
+			{responsibilities.length > 0 && (
+				<div className="card-viewer-duties">
+					<p className="body is-caption card-viewer-label">Wat {firstName} doet</p>
+					<ul className="card-viewer-list">
+						{responsibilities.map((responsibility) => (
+							<li
+								key={responsibility}
+								className="body is-large card-viewer-item"
+							>
+								{responsibility}
+							</li>
+						))}
+					</ul>
+				</div>
+			)}
+		</div>
+	);
+};
+
+// The row under the card when there are several: the arrows, and between them a face for every card. When the row is
+// wider than the screen (a large team on a phone), the face of the card on screen stays in its middle.
+const CardViewerSteps = ({
+	// The cards to go through, one face each.
+	items,
+	// The place in items of the card that shows, whose face is marked.
+	value,
+	// Called by the arrow back.
+	onPrevious,
+	// Called by the arrow on.
+	onNext,
+	// Called with the place in items of the face that is clicked.
+	onFaceClick,
+}) => (
+	<div className="card-viewer-steps">
+		<Button
+			variant="secondary"
+			icon="arrow-left"
+			ariaLabel="Vorige"
+			onClick={onPrevious}
+		/>
+		<div
+			className="card-viewer-faces"
+			role="group"
+			aria-label="Alle kaarten"
+		>
+			{items.map((face, index) => (
+				<Interactive
+					key={`${face.card.handle}-${index}`}
+					ref={index === value ? centerInRow : undefined}
+					ariaLabel={face.card.name}
+					ariaCurrent={index === value ? 'step' : undefined}
+					onClick={() => onFaceClick(index)}
+				>
+					<span className={classNames('card-viewer-ring', `is-${face.card.rank}`)} />
+					<Media
+						variant="plain"
+						src={face.card.photoUrl || AMELIA_PHOTO}
+						alt=""
+						size={FACE_SIZE}
+						ratio="1by1"
+					/>
+				</Interactive>
+			))}
+		</div>
+		<Button
+			variant="secondary"
+			icon="arrow-right"
+			ariaLabel="Volgende"
+			onClick={onNext}
+		/>
+	</div>
+);
+
+/**
+ * CardViewer is a member card on the full screen, on a surface in the colour of its rank with the gold lines behind it.
+ * It shows one card (your own, from "Groot bekijken") or goes through several (the team, from "Bekijk ledenkaart").
+ * What an item tells about the person stands beside the card, or under it on a phone held upright where the screen is
+ * tall enough.
+ */
+const CardViewer = ({
+	// Whether the view is open. The parent keeps track of it.
+	open,
+	// The cards to go through, in order, each with what stands beside it; only the card is needed. With one card there
+	// are no faces, arrows or count.
+	// card: The member card.
+	// role: What the person does in the team: 'Oyabun', 'Redacteur'. It can differ from the rank on the card: a
+	//   redacteur's card can be a stand-staff card. Without it there is no role.
+	// groupTitle: The group the person stands in: 'De leiding'. Without it no group shows.
+	// responsibilities: What the person is responsible for: three short points under "Wat Yuki doet". Defaults to none,
+	//   which leaves out the list.
+	items,
+	// Which card shows, as its place in items. Defaults to 0, the first.
+	value = 0,
+	// Lets the card turn round to its back (a drag, a tap, or the switch under it): your own card to its QR code, someone
+	// in the team to what they wrote about themselves. Defaults to false: the card only tilts towards the pointer.
+	canTurn = false,
+	// Called with the new state when the view opens or closes (the close button, Escape).
+	onOpenChange,
+	// Called with the place in items of the card to show next: a face at the foot, an arrow or an arrow key. Only needed
+	// with more than one card.
+	onValueChange,
+}) => {
+	const [step, setStep] = useState('next');
+	// The card that goes away while the view moves to the next one: it turns away, and its text and its number in the
+	// count fade with it.
+	// index: Its place in items, for the number in the count.
+	// step: The way the card turns away, 'next' or 'previous': which way the cards were gone through last, so the cards
+	//   and the text move that way.
+	// arrivals: The count of arrivals when it came in, so its text and number keep their key (and are not made anew) while
+	//   they go.
+	const [leaving, setLeaving] = useState();
+	// Counts the cards that came in. The text and the number take it as their key, so they come in anew for every card,
+	// also when the view goes back to the card that was just going away.
+	const [arrivals, setArrivals] = useState(0);
+
+	const item = items[value];
+
+	if (!item) {
+		return null;
+	}
+
+	// The cards run round: before the first comes the last, after the last the first.
+	const previousIndex = (value - 1 + items.length) % items.length;
+	const nextIndex = (value + 1) % items.length;
+	const hasMoreThanOne = items.length > 1;
+	// While a card goes away, the count and the text still show it; the next card comes in once it has turned away.
+	const visibleItem = leaving ? leaving.item : item;
+	const visibleIndex = leaving ? leaving.index : value;
+	const visibleArrivals = leaving ? leaving.arrivals : arrivals;
+	const { card: visibleCard, role, responsibilities = [] } = visibleItem;
+	// Without a role or points, nothing stands beside the card: its name goes in the corner.
+	const hasText = Boolean(role) || responsibilities.length > 0;
+
+	// Goes to the card at that place: the card turns over the way the cards were gone through.
+	const handleGoTo = (index, newStep) => {
+		if (index === value) {
+			return;
+		}
+
+		setStep(newStep);
+		setArrivals(arrivals + 1);
+
+		// A second step while a card is still going away lets it finish, so nothing starts over halfway; the card of the
+		// last step comes in after.
+		if (!leaving) {
+			setLeaving({
+				item,
+				index: value,
+				step: newStep,
+				arrivals,
+			});
+		}
+
+		onValueChange?.(index);
+	};
+
+	// A face further on in the row turns the card on; one before it turns the card back.
+	const handleFaceClick = (index) => {
+		handleGoTo(index, index > value ? 'next' : 'previous');
+	};
+
+	// A card that may turn turns itself with the arrow keys while it has focus, and marks the key as handled: then the
+	// view stays on that card.
+	const handleKeyDown = (event) => {
+		if (!hasMoreThanOne || event.defaultPrevented) {
+			return;
+		}
+
+		if (event.key === 'ArrowLeft') {
+			handleGoTo(previousIndex, 'previous');
+		}
+
+		if (event.key === 'ArrowRight') {
+			handleGoTo(nextIndex, 'next');
+		}
+	};
+
+	// Only the end of the card's own turn counts, not an animation on the card inside it. The text and the number fade
+	// as long as the card turns, so they are gone by then too.
+	const handleLeavingEnd = (event) => {
+		if (event.target === event.currentTarget) {
+			setLeaving(undefined);
+		}
+	};
+
+	// A card still going away when the view closes must not go away again when it opens.
+	const handleOpenChange = (isOpen) => {
+		setLeaving(undefined);
+		onOpenChange(isOpen);
+	};
+
+	// Base UI's Dialog keeps focus inside, locks the page scroll and closes on Escape.
+	return (
+		<Dialog.Root
+			open={open}
+			onOpenChange={handleOpenChange}
+		>
+			<Dialog.Portal>
+				<Dialog.Popup
+					className={classNames('card-viewer', `is-${item.card.rank}`, `is-${step}`)}
+					data-colorset={STAGE_COLORSETS[item.card.rank]}
+					onKeyDown={handleKeyDown}
+				>
+					<div className="card-viewer-top">
+						<div className="card-viewer-place">
+							{!hasText && (
+								<>
+									<Title
+										text={visibleCard.name}
+										size={4}
+										element={Dialog.Title}
+									/>
+									{hasOwnName(visibleCard) && (
+										<Dialog.Description className="body is-small card-viewer-subtitle">{visibleCard.handle}</Dialog.Description>
+									)}
+								</>
+							)}
+							{hasMoreThanOne && (
+								<p className="title is-h4 card-viewer-count">
+									<span
+										key={visibleArrivals}
+										className={classNames('card-viewer-number', leaving && 'is-leaving')}
+									>
+										{visibleIndex + 1}
+									</span>
+									{' '}van {items.length}
+								</p>
+							)}
+						</div>
+						<Dialog.Close
+							render={(
+								<Button
+									variant="secondary"
+									icon="close"
+									ariaLabel="Sluiten"
+								/>
+							)}
+						/>
+					</div>
+
+					<div className="card-viewer-main">
+						<div
+							ref={fitCardToStage}
+							className="card-viewer-stage"
+						>
+							<GoldLines />
+							{leaving ? (
+								<div
+									key="leaving"
+									className={classNames('card-viewer-card', 'is-leaving', `is-${leaving.step}`)}
+									aria-hidden="true"
+									onAnimationEnd={handleLeavingEnd}
+								>
+									<MemberCard
+										{...leaving.item.card}
+										size={CARD_SIZE}
+									/>
+								</div>
+							) : (
+								<div
+									key={value}
+									className="card-viewer-card"
+								>
+									<MemberCard
+										{...item.card}
+										size={CARD_SIZE}
+										isInteractive
+										canTurn={canTurn}
+										hasSideSwitch={canTurn}
+										dragHint={canTurn ? 'Tik op de kaart om hem om te draaien' : undefined}
+										backHint={item.card.cardToken ? 'Scherm op vol licht, zodat de scanner hem leest' : undefined}
+										turnIn={TURN_IN[step]}
+									/>
+								</div>
+							)}
+						</div>
+
+						{hasText && (
+							<CardViewerText
+								key={visibleArrivals}
+								item={visibleItem}
+								isLeaving={Boolean(leaving)}
+							/>
+						)}
+					</div>
+
+					{hasMoreThanOne && (
+						<CardViewerSteps
+							items={items}
+							value={value}
+							onPrevious={() => handleGoTo(previousIndex, 'previous')}
+							onNext={() => handleGoTo(nextIndex, 'next')}
+							onFaceClick={handleFaceClick}
+						/>
+					)}
+				</Dialog.Popup>
+			</Dialog.Portal>
+		</Dialog.Root>
+	);
+};
+
+export default CardViewer;

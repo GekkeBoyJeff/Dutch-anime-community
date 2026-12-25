@@ -1,0 +1,71 @@
+import { NEXT_CON } from '@/materials/materialsStoryData';
+
+import Hero from './Hero';
+import { heroEditor } from './Hero.editor';
+
+const meta = {
+	title: 'ContentBlocks/Koppen/Hero',
+	component: Hero,
+	parameters: {
+		layout: 'fullscreen',
+	},
+};
+
+export default meta;
+
+export const Default = {
+	args: heroEditor.startProps,
+};
+
+export const WithoutFigures = {
+	args: {
+		label: 'Community',
+		title: 'Zo ziet een week bij DAC eruit.',
+		intro: 'Elke week iets op Discord, een paar keer per maand in het echt. Je kiest zelf wat je doet.',
+		media: {
+			src: '/media/spelletjesmiddag.webp',
+			alt: 'Leden van DAC samen op een meetup',
+		},
+	},
+};
+
+export const WithAction = {
+	args: {
+		label: 'Word lid',
+		title: 'Word lid. Het is gratis.',
+		intro: 'Watchparty’s en gamenights op Discord, meetups door het hele land en samen naar de cons. Je hebt alleen een Discord-account nodig.',
+		actions: [
+			{
+				value: 'Naar de Discord-server',
+				variant: 'primary',
+				url: 'https://discord.gg/example',
+				icon: 'arrow-up-right',
+			},
+		],
+		media: {
+			src: '/media/dac-meetup.webp',
+			alt: 'Leden van DAC op een meetup',
+		},
+	},
+};
+
+export const WithNextCon = {
+	args: {
+		label: 'Agenda',
+		title: 'Kom langs op de con.',
+		intro: 'Op Dutch Comic Con en Heroes Made in Asia staan we met een stand.',
+		media: {
+			src: '/media/dcc-winter-stand.webp',
+			alt: 'De groep bij de stand op Dutch Comic Con winter',
+		},
+		nextCon: NEXT_CON,
+	},
+};
+
+export const WithoutPhoto = {
+	args: {
+		label: 'Help mee',
+		title: 'Help mee, als er plek is.',
+		intro: 'DAC draait op vrijwilligers. Soms zoeken we mensen voor de stand, events of de site.',
+	},
+};

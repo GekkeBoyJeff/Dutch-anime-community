@@ -63,7 +63,7 @@ blurred (`.claude/rules/readable-code.md`, "Comments").
 | --- | --- | --- |
 | [Next.js](https://nextjs.org) | 16 | the addresses and the build, with the App Router, as a static export |
 | [React](https://react.dev) | 19 | the components |
-| [TypeScript](https://www.typescriptlang.org) | 5 | strict, with `noUncheckedIndexedAccess` |
+| [TypeScript](https://www.typescriptlang.org) | 5 | the data files and `src/types`, strict, with `noUncheckedIndexedAccess`; the rest is JavaScript (which files, and why: CLAUDE.md, "Where things are"). No `.ts` file stands in `src/app`: Next.js would take the project for TypeScript, write a `tsconfig.json` of its own and read that instead of `jsconfig.json`, which holds the `@/` paths. `jsconfig.json` also holds the options of the type check, because the editor checks a data file under it; `tsconfig.data.json` only says which files `npm run typecheck` reads |
 | [Sass](https://sass-lang.com) (`sass-embedded`) | 1 | global stylesheets that read the design system's tokens |
 | [Supabase](https://supabase.com) (`supabase-js`) | 2 | the database with its RLS, Discord sign-in, file storage and the Edge Functions |
 | [TanStack Query](https://tanstack.com/query) | 5 | the cache every screen loads its data through |
@@ -106,7 +106,7 @@ flowchart LR
   static export has no addresses it did not build.
 
 `npm run build` does two things: `next build` makes the site, then `serwist build` makes the service worker
-(`src/sw.ts` → `out/sw.js`, settings in `serwist.config.mjs`), which makes the site an installable app and shows push
+(`src/sw.js` → `out/sw.js`, settings in `serwist.config.mjs`), which makes the site an installable app and shows push
 notifications. The worker only exists in the built site: `npm run dev` has none, so nothing a worker caches gets in the
 way while you work. The built site (`npm run start`) runs on the port of `npm run dev`, and the worker it registers
 stays in the browser for that port: when you go back to `npm run dev`, remove it once (DevTools › Application › Service
@@ -117,9 +117,9 @@ workers › Unregister), so it does not sit in front of dev.
 "Leden › Bans", the list of who is banned, touches every layer:
 
 ```
-src/app/dashboard/leden/bans/page.tsx                the address
-src/modules/members/pages/BansPage/BansPage.tsx      the page
-src/materials/dashboard/DataTable/DataTable.tsx      a shape any screen fills with props
+src/app/dashboard/leden/bans/page.jsx                the address
+src/modules/members/pages/BansPage/BansPage.jsx      the page
+src/materials/dashboard/DataTable/DataTable.jsx      a shape any screen fills with props
 src/modules/members/data/bans.ts                     the loader, the query and the save
 supabase/database/schemas/public/tables/bans.sql     the table, with who may see and change it
 ```
@@ -174,16 +174,17 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `npm run dev` | the dev server on http://localhost:3000 |
 | `npm run build` | the static export into `out/`, then the service worker (`out/sw.js`) |
 | `npm run start` | the built site (`out/`) on http://localhost:3000 |
-| `npm run check` | TypeScript, the shapes check, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
-| `npm run lint`, `typecheck`, `shapes`, `unused`, `names` | one of those five alone |
-| `npm test` | the Vitest tests, each `*.test.ts` beside the file it tests |
+| `npm run check` | the shapes check, the check of the shape types, the type check of the data files, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
+| `npm run lint`, `typecheck`, `shapes`, `unused`, `names` | five of them alone (the shape types have no script of their own: `npm run shapes:types` writes the file, `npm run check` checks it) |
+| `npm test` | the Vitest tests, each `*.test.js` beside the file it tests (`*.test.ts` beside a data file) |
 | `npm run test:stories` | every story once in Chrome, in about half a minute; `npm run test:stories -- RosterTab` only the stories of one file |
-| `npm run test:routes` | the routes a member walks through the real app (`routes.spec.ts`), and every address of the dashboard opened once (`addresses.spec.ts`), on the local Supabase (`supabase start` first) |
+| `npm run test:routes` | the routes a member walks through the real app (`routes.spec.js`), and every address of the dashboard opened once (`addresses.spec.js`), on the local Supabase (`supabase start` first) |
 | `npm run storybook` | Storybook on http://localhost:6006 |
 | `npm run build-storybook` | Storybook as a static site, as it is deployed |
 | `npm run images` | the widths of the photos in `public/media`, after adding or replacing one |
 | `npm run pictionary` | Anime Pictionary's catalog in `public/apps/pictionary`, from AniList |
 | `npm run mail-banner` | the picture with DAC's name under the closing of a mail from "Berichten", written into mail-sync |
+| `npm run shapes:types` | `src/types/shapes.ts`, the props of each shape with a schema (`<Name>Props`), from the schema beside it; after a change to a schema (`npm run check` says so when it is behind) |
 | `npm run db:types` | the database's TypeScript types, from the local database |
 | `npm run db:files` | `supabase/database/`, the database as it is now, from the local database |
 
@@ -191,23 +192,23 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 
 | Folder | What is in it |
 | --- | --- |
-| `src/app/` | the addresses: a route file per page, of one line where its page is a component in a module; the layouts, with the query cache beside the root layout (`QueryCacheProvider.tsx`); the site's build routes |
-| `src/app/(site)/` | the public site. `[[...slug]]/page.tsx` builds every page made in the page editor, at its own address; a folder of its own only where the code makes the page (`login`, `events/[slug]`, `nieuws/[slug]`); `voorbeeld/` is the preview the page editor shows |
-| `src/app/dashboard/` | the dashboard's addresses, one folder per module; Start, at `/dashboard/`, in `page.tsx` beside the layout |
+| `src/app/` | the addresses: a route file per page, of one line where its page is a component in a module; the layouts, with the query cache beside the root layout (`QueryCacheProvider.jsx`); the site's build routes |
+| `src/app/(site)/` | the public site. `[[...slug]]/page.jsx` builds every page made in the page editor, at its own address; a folder of its own only where the code makes the page (`login`, `events/[slug]`, `nieuws/[slug]`); `voorbeeld/` is the preview the page editor shows |
+| `src/app/dashboard/` | the dashboard's addresses, one folder per module; Start, at `/dashboard/`, in `page.jsx` beside the layout |
 | `src/app/enquete/` | a survey that anyone with the link fills in, also without an account |
 | `src/data/` | the loading every subject shares: the Supabase clients, `useSave`, the cache and its copy on the device, who is signed in, uploading a picture |
 | `src/modules/<subject>/` | everything of one subject together: its screens in `pages/`, each with what only it uses, its shared parts in `components/`, its loaders, queries and saves in `data/`, its functions in `lib/` and its hooks in `hooks/`. Which subjects there are, and their names: "The subjects" in `.claude/rules/placing-code.md` |
 | `src/materials/basics/` | the smallest pieces: Button, Title, Media, Columns/Column, Section … |
 | `src/materials/components/` | pieces built from basics: Card, Modal, Menu, Tabs … |
 | `src/materials/forms/` | form fields: Field, TextInput, Select, NumberField … |
-| `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamList …), each named after its form, and `contentBlocks.ts`, the list of them |
+| `src/materials/contentBlocks/` | the blocks a page is built from (Hero, MediaText, EventTimeline, TeamList …), each named after its form, and `contentBlocks.js`, the list of them |
 | `src/materials/structures/` | the frame of the site: SiteFrame, Navigation, Footer |
 | `src/materials/dashboard/` | shapes for any screen of the dashboard, which know no subject: DashboardPage (its frame), DashboardMenu, DataTable, FilterBar … |
-| `src/lib/` | plain functions, constants and settings every subject shares: dates, amounts, `dashboardModules.ts` (the dashboard's menu), and every address in `urls/` |
+| `src/lib/` | plain functions, constants and settings every subject shares: dates, amounts, `dashboardModules.js` (the dashboard's menu), and every address in `urls/` |
 | `src/hooks/` | React hooks every subject shares, without markup and without loading |
-| `src/types/` | the types every subject shares: the database's (`database.types.ts`, made by `npm run db:types`, never by hand) and those of the shapes that the data files read (`shapes.ts`) |
+| `src/types/` | the types the data files read: the database's (`database.types.ts`, made by `npm run db:types`) and the props of each shape with a schema (`shapes.ts`, made by `npm run shapes:types`), both never by hand, and, by hand, the few names data files share for a part of a shape's props (`shapeNames.ts`) |
 | `e2e/` | the routes a member walks through the real app, and every address of the dashboard opened once, tested on the local Supabase |
-| `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, `globalStyles.ts`: every stylesheet every page shares, in one fixed order, and `dashboardStyles.ts`: those of the dashboard, in order |
+| `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, `globalStyles.js`: every stylesheet every page shares, in one fixed order, and `dashboardStyles.js`: those of the dashboard, in order |
 | `src/stories/` | the pages in Storybook (MDX): "Start here", "For designers" and, in `developers/`, three reference pages: Data and the cache, Movement, Styling |
 | `supabase/migrations/` | the database, one change per file, in date order |
 | `supabase/database/` | how the database is now, to read: a file per table (with who may see and change it), function and type, the rules on stored files (`storage.sql`) and what runs by itself (`jobs.sql`). Made by `npm run db:files`, never by hand |
@@ -218,10 +219,10 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 
 Where a file goes follows from whose it is: one screen's, one subject's or nobody's (`.claude/rules/placing-code.md`).
 
-Every shared component has its own folder: `<Name>.tsx` (with its props type), `<Name>.scss` and `<Name>.stories.tsx`; a
-small part of one screen is one `.tsx` beside it. A shape in `src/materials` also has `<Name>.schema.js`, its props for
+Every shared component has its own folder: `<Name>.jsx`, `<Name>.scss` and `<Name>.stories.jsx`; a
+small part of one screen is one `.jsx` beside it. A shape in `src/materials` also has `<Name>.schema.js`, its props for
 `npm run check` and the table in Storybook (`.claude/rules/components.md`, "Schemas"); a content block has
-`<Name>.editor.ts` instead: the fields the page editor shows for it.
+`<Name>.editor.js` instead: the fields the page editor shows for it.
 
 ## How do I…
 
@@ -254,27 +255,39 @@ Storybook, "For developers › Styling".
 
 ## `npm run check`, and what to do when it fails
 
-Run it before you call something done. It runs five tools after each other and stops at the first that fails:
+Run it before you call something done. It runs six tools after each other and stops at the first that fails:
 
 | Tool | What it checks | A failure looks like | What you do |
 | --- | --- | --- | --- |
-| `tsc` (TypeScript) | that every value has the type the code expects | `src/app/…/page.tsx(12,5): error TS2322: Type 'string' is not assignable to type 'number'.` | open that file at that line; pass the right type, or fix the type |
-| `scripts/checkShapes.mjs` | that every use of a shape (in JSX and in the args of its stories) fits the schema beside it (`<Name>.schema.js`), and that each schema fits its words (`scripts/schemaWords.mjs`) and its own component (`.claude/rules/components.md`, "Schemas") | `src/…/X.tsx:12: <Button> variant: "secondry" is written here, and it takes one of 13 values (…)` | use a name and a value the schema gives; when the shape itself changed, change its schema with it |
-| `eslint` | the code rules, among them the import rule below | `src/…/X.tsx  4:1  error  …  no-restricted-imports` | read the message; it says what to do |
-| `knip` | files (stylesheets too), exports and packages that nothing uses | `Unused files (1)  src/lib/oldHelper.ts` or `Unused exports (1)` | a stylesheet you still need goes in its list, `globalStyles.ts` or `dashboardStyles.ts` (`.claude/rules/scss.md`, "Where it is loaded"); anything else: remove what is unused, or use it where it was meant to be |
+| `scripts/checkShapes.mjs` | that every use of a shape (in JSX and in the args of its stories) fits the schema beside it (`<Name>.schema.js`), and that each schema fits its words (`scripts/schemaWords.mjs`) and its own component (`.claude/rules/components.md`, "Schemas") | `src/…/X.jsx:12: <Button> variant: "secondry" is written here, and it takes one of 13 values (…)` | use a name and a value the schema gives; when the shape itself changed, change its schema with it |
+| `scripts/writeShapeTypes.mjs --check` | that `src/types/shapes.ts`, the props of each shape with a schema, is what the schemas say | `src/types/shapes.ts is not what the schemas say: run npm run shapes:types and commit the file.` | run `npm run shapes:types` and commit the file with the schema you changed |
+| `tsc` (TypeScript, the data files and `src/types`) | that every value a data file loads, saves or returns has the type the database and the code expect | `src/modules/…/data/events.ts(12,5): error TS2322: Type 'string' is not assignable to type 'number'.` | open that file at that line; pass the right type, or fix the type |
+| `eslint` | the code rules, among them the import rule below | `src/…/X.jsx  4:1  error  …  no-restricted-imports` | read the message; it says what to do |
+| `knip` | files (stylesheets too), exports and packages that nothing uses | `Unused files (1)  src/lib/oldHelper.js` or `Unused exports (1)` | a stylesheet you still need goes in its list, `globalStyles.js` or `dashboardStyles.js` (`.claude/rules/scss.md`, "Where it is loaded"); anything else: remove what is unused, or use it where it was meant to be |
 | `scripts/checkNames.mjs` | that no class or custom property in a stylesheet, and no file name, in `src/` uses a Dutch word (`scripts/dutchWords.mjs`), and that no two files have the same name | `src/…/x.scss:12: class "leden-row" uses the Dutch word "leden": use "members".` | rename it to the English word the message gives, in the stylesheet and the markup |
 
 The rules that ESLint guards here:
 - **`no-restricted-imports`**: never import from `src/app`, never by a path that goes up a folder (`../`), and from the
-  folder of a screen only its route imports, not even a type. Where a file goes instead: `.claude/rules/placing-code.md`.
+  folder of a screen only its route imports. Where a file goes instead: `.claude/rules/placing-code.md`.
 - **`import/order`**: imports sorted by where they come from (packages first, then `@/…`, then `./…`). Moving the line
   fixes it.
-- **`@typescript-eslint/no-restricted-imports`**: who may use whom. Shared code uses no module, only a `data` folder talks to
-  Supabase, and a function or a hook uses only the types of a component or a loader. The
-  message says what to do instead.
-- **`no-nested-ternary`**, **`@typescript-eslint/consistent-type-definitions`** (`type`, never `interface`) and
-  **`@next/next/no-img-element`** (every picture through Media) are errors.
+- **`no-restricted-imports`**, per layer: who may use whom. Shared code uses no module, only a `data` folder talks to
+  Supabase, and a function or a hook uses no component and no loader. The message says what to do instead.
+- **`import/named`**, **`import/default`**, **`import/namespace`** and **`import/no-unresolved`**: a name that a file
+  does not export, or a path to a file that is not there (also a capital that differs: a Mac finds the file, GitHub
+  does not). Open the file the message names and import what it exports.
+- **`no-undef`**: a name that does not exist in the file, such as a typing mistake in a variable or a forgotten
+  import. Write the name as it is declared, or import it.
+- **The rules of ESLint's recommended set that the type check says for a TypeScript file**, in the JavaScript files:
+  a key written twice in an object, a `const` given a new value, code after a `return`, and fourteen more, each by
+  name in `eslint.config.mjs`; and **`react/jsx-filename-extension`**: a file with JSX ends in `.jsx`,
+  because the shapes check and Storybook find a component by it.
+- **`no-nested-ternary`**, **`@typescript-eslint/consistent-type-definitions`** (`type`, never `interface`, in the
+  TypeScript files) and **`@next/next/no-img-element`** (every picture through Media) are errors.
 
+What none of these tools sees (a value that is computed, the props of a part of a subject, the type a data file gives a
+value with `as`) is listed in `.claude/rules/components.md`, "Schemas", and `.claude/rules/dashboard-pages.md`, "A data
+file".
 
 ## Rules
 

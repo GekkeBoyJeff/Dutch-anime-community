@@ -4,6 +4,7 @@ export const dashboardShellSchema = {
 	title: 'DashboardShell',
 	anyOf: [
 		{
+			description: 'While who you are loads, and on the way to sign in.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['status'],
@@ -15,6 +16,7 @@ export const dashboardShellSchema = {
 			},
 		},
 		{
+			description: 'When who you are and what you may open did not load.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['status', 'onRetry'],
@@ -30,6 +32,7 @@ export const dashboardShellSchema = {
 			},
 		},
 		{
+			description: 'Once who you are has loaded.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['status', 'menu', 'isOnline', 'isClosed', 'children'],

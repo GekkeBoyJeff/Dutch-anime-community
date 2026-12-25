@@ -23,7 +23,7 @@ export const searchFieldSchema = {
 			kind: 'function',
 		},
 		results: {
-			description: 'What it finds as you type. Defaults to none: the field only filters the page as you type.\n\nWhat the field finds as you type.',
+			description: 'What it finds as you type. Defaults to none: the field only filters the page as you type.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['sections', 'emptyText'],
@@ -32,6 +32,7 @@ export const searchFieldSchema = {
 					description: 'The sections; a section without results is left out.',
 					type: 'array',
 					items: {
+						description: 'The things it found of one kind, under their heading ("Mails").',
 						type: 'object',
 						additionalProperties: false,
 						required: ['heading', 'items'],
@@ -101,7 +102,7 @@ export const searchFieldSchema = {
 			},
 		},
 		chip: {
-			description: 'The chosen thing that narrows the search.\n\nA chosen thing that narrows the search, as a chip in the field, and taking it off.',
+			description: 'The chosen thing that narrows the search, as a chip in the field, and taking it off.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['value', 'icon', 'onRemove'],

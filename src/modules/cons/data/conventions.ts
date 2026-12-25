@@ -26,7 +26,7 @@ import type { LoadedPracticalPart, PracticalChange } from '@/modules/cons/data/p
 import { getConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { getEditionName } from '@/modules/cons/lib/describeConventionEditions';
 import type { Enums, Tables } from '@/types/database.types';
-import type { KeyedListItem } from '@/types/shapes';
+import type { KeyedListItem } from '@/types/shapeNames';
 
 // Someone who may be chosen to keep the contact: a member who may change Cons.
 export type ConsEditor = {
@@ -261,7 +261,7 @@ export const toListedConvention = (row: ConventionRow, people: Map<number, Perso
 		shortName: row.short_name,
 		colour: row.colour,
 		logoUrl: getConventionLogoUrl(row.logo_path),
-		activities: getConventionActivities(row),
+		activities: getConventionActivities(row) as ConventionActivity[],
 		place: row.place,
 		editionCount: editions.length,
 		firstYear: firstEdition && formatDate(firstEdition.startsAt, 'year'),

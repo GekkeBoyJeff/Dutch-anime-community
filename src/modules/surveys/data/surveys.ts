@@ -13,7 +13,9 @@ import { formatPeople } from '@/lib/formatPeople';
 import type { EventRow } from '@/modules/events/data/events';
 import { SURVEY_AUDIENCE_LABELS } from '@/modules/surveys/lib/surveyAudiences';
 import type { Enums, Tables, TablesUpdate } from '@/types/database.types';
-import type { RadioGroupOption } from '@/types/shapes';
+import type { RadioGroupProps } from '@/types/shapes';
+
+type RadioGroupOption = RadioGroupProps['items'][number];
 
 // One page of a survey, as stored in surveys.pages.
 export type StoredSurveyPage = {

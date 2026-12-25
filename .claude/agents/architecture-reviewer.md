@@ -36,7 +36,7 @@ framework works without a source.
    The site is a static export: no server code, every read and write goes from the browser to Supabase, guarded by
    RLS. `'use client'` at
    the top of a page component and of a tier component with browser state; never in a subject's part, a hook or a data
-   file. Stylesheets are listed once in `globalStyles.ts` or `dashboardStyles.ts`. Would a newcomer find every new file
+   file. Stylesheets are listed once in `globalStyles.js` or `dashboardStyles.js`. Would a newcomer find every new file
    in one guess? Is there a file, folder, library, config entry or experimental flag that the framework or an existing
    file already covers?
 2. **Is it the simplest version, and the smallest?** Count the change: how many files and lines does it add, and which

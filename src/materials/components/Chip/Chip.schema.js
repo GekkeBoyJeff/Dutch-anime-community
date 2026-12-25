@@ -4,6 +4,7 @@ import { iconMarkSchema } from '@/materials/basics/IconMark/IconMark.schema';
 
 export const chipSchema = {
 	title: 'Chip',
+	description: 'Besides its own props it takes what Base UI hands to a chip in a field (a ref and the keys that walk along the chips).',
 	type: 'object',
 	additionalProperties: false,
 	takesHtmlAttributes: 'HTMLAttributes',
@@ -34,11 +35,11 @@ export const chipSchema = {
 			description: 'A number or an icon on a coloured square at the start (see IconMark).',
 		},
 		tone: {
-			description: 'How it looks (see ChipTone). Defaults to \'default\'.\n\nHow a chip looks: \'default\', white with a line, for a person or an address; \'dark\', for a choice that narrows what shows (a filter), where a press anywhere on it takes it off.',
+			description: 'How a chip looks: \'default\', white with a line, for a person or an address; \'dark\', for a choice that narrows what shows (a filter), where a press anywhere on it takes it off.',
 			enum: ['default', 'dark'],
 		},
 		isOff: {
-			description: 'Whether it is switched off: crossed out, such as someone who is not thanked after all. Defaults to false.',
+			description: 'Whether it is switched off: crossed out, such as someone who is not thanked after all.',
 			type: 'boolean',
 		},
 		onRemove: {

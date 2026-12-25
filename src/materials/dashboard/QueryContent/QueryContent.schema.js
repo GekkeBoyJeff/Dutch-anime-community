@@ -5,7 +5,7 @@ export const queryContentSchema = {
 	required: ['query', 'failedText', 'children'],
 	properties: {
 		query: {
-			description: 'The part\'s query, as useQuery gives it.\n\nThe part of a query\'s result it reads: TanStack Query\'s useQuery gives it as it is.',
+			description: 'The part\'s query, as TanStack Query\'s useQuery gives it: the part of its result it reads.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['status', 'data', 'refetch'],

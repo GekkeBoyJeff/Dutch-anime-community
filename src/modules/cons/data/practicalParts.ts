@@ -14,7 +14,7 @@ import type { ConventionDocument } from '@/modules/cons/data/documents';
 import { loadConventionDocuments } from '@/modules/cons/data/documents';
 import { mergeEditionParts } from '@/modules/cons/lib/mergeEditionParts';
 import type { Enums, Json } from '@/types/database.types';
-import type { Fact } from '@/types/shapes';
+import type { Fact } from '@/types/shapeNames';
 
 // Where the con is, for the row "Waar".
 export type PracticalPlace = {

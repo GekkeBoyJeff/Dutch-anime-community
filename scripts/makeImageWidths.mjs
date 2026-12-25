@@ -1,6 +1,6 @@
 // What: makes every image in public/media in each width of IMAGE_WIDTHS (src/lib/imageWidths.mjs), next to it:
 // dac-meetup.webp → dac-meetup-96.webp … dac-meetup-1920.webp. A width file whose image is gone is removed.
-// Why: the site's image loader (src/lib/getImageUrl.ts) points a browser at the width it needs, so that file must
+// Why: the site's image loader (src/lib/getImageUrl.js) points a browser at the width it needs, so that file must
 // exist. An image uploaded in the dashboard gets its widths at the upload (uploadImage.ts); an image in the repository
 // gets them here. The files go into git, like the image itself.
 // Use: after adding an image to public/media, or replacing one under a new name (public/.htaccess lets a browser keep a
