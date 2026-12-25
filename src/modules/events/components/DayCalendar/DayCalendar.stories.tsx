@@ -7,7 +7,7 @@ import DayCalendar from './DayCalendar';
 const at = (time: string) => new Date(`2026-11-21T${time}:00+01:00`);
 
 const meta: Meta<typeof DayCalendar> = {
-	title: 'Dashboard/DayCalendar',
+	title: 'Dashboard/Events/DayCalendar',
 	component: DayCalendar,
 	args: {
 		startsAt: at('09:00'),

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { NEXT_CON } from '@/materials/materialsStoryData';
+
 import Hero from './Hero';
 import { heroEditor } from './Hero.editor';
 
@@ -60,21 +62,7 @@ export const WithNextCon: Story = {
 			src: '/media/dcc-winter-stand.webp',
 			alt: 'De groep bij de stand op Dutch Comic Con winter',
 		},
-		nextCon: {
-			day: '21',
-			month: 'nov',
-			title: 'Volgende: Dutch Comic Con winter',
-			sub: 'Za 21 en zo 22 november · Jaarbeurs Utrecht',
-			tags: [
-				'Fan Village, hal 7',
-				'DAC Meet za 15:00',
-			],
-			action: {
-				value: 'Ik ga ook',
-				url: '/events/dutch-comic-con-winter/',
-				icon: 'arrow-up-right',
-			},
-		},
+		nextCon: NEXT_CON,
 	},
 };
 

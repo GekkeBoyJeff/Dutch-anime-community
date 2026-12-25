@@ -146,7 +146,7 @@ export const Divided: Story = {
 };
 
 // Two option cards side by side with the box at their end, such as what DAC does at a con.
-export const SideBySide: Story = {
+export const CardsInColumns: Story = {
 	args: {
 		ariaLabel: 'Wat DAC er doet',
 		variant: 'card',

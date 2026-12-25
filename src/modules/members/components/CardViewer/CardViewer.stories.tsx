@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { MEMBER_CARD } from '@/modules/members/membersStoryData';
+
 import CardViewer from './CardViewer';
 
 const meta: Meta<typeof CardViewer> = {
@@ -21,16 +23,7 @@ const meta: Meta<typeof CardViewer> = {
 		canTurn: true,
 		items: [
 			{
-				card: {
-					rank: 'member',
-					rankLabel: 'Lid',
-					name: 'Name Surname',
-					handle: '@name.surname',
-					favoriteAnime: 'Frieren: Beyond Journey’s End',
-					visits: 3,
-					photoUrl: '/media/demo-avatar.jpg',
-					cardToken: 'dac-demo-7f3k9q2m',
-				},
+				card: MEMBER_CARD,
 			},
 		],
 	},

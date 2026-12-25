@@ -55,13 +55,28 @@ const SendSurveyDialog = ({
 	const router = useRouter();
 	const send = useSendSurvey();
 	const [audience, setAudience] = useState(items[0]?.value);
+	// Whether "Versturen" is saving what is on screen (onFlush) before it sends: the button shows its spinner then too,
+	// so a second press cannot send twice.
+	const [isFlushing, setIsFlushing] = useState(false);
+
+	// While it saves the pages and sends, the dialog stays open: closed, it would seem to stop the sending, while the
+	// survey is sent all the same.
+	const handleClose = () => {
+		if (!isFlushing && !send.isPending) {
+			onClose();
+		}
+	};
 
 	const handleConfirm = async () => {
 		if (!audience) {
 			return;
 		}
 
-		if (!(await onFlush())) {
+		setIsFlushing(true);
+		const isSaved = await onFlush();
+		setIsFlushing(false);
+
+		if (!isSaved) {
 			notify({
 				title: 'Je laatste wijziging is niet opgeslagen. Probeer het opnieuw.',
 				type: 'error',
@@ -69,21 +84,31 @@ const SendSurveyDialog = ({
 			return;
 		}
 
-		send.mutate({
-			surveyId: survey.id,
-			audience,
-		}, { onSuccess: () => router.push(buildSurveyPageUrl(survey.id)) });
+		// Awaited, not a callback given to mutate(): the refresh after sending shows the survey as sent, so the page stops
+		// drawing the editor and this dialog, often before the send has finished, and TanStack Query runs such a callback
+		// only while its component is drawn.
+		try {
+			await send.mutateAsync({
+				surveyId: survey.id,
+				audience,
+			});
+		} catch {
+			// useSendSurvey says in a toast that it was not sent; the dialog stays open to try again.
+			return;
+		}
+
+		router.push(buildSurveyPageUrl(survey.id));
 	};
 
 	return (
 		<Modal
 			open
-			onClose={onClose}
+			onClose={handleClose}
 			title="Enquête versturen"
 			text="Daarna kan hij niet meer veranderen: iedereen beantwoordt dezelfde vragen."
 			confirmLabel="Versturen"
 			cancelLabel="Niet versturen"
-			isConfirmPending={send.isPending || isSaving}
+			isConfirmPending={send.isPending || isSaving || isFlushing}
 			onConfirm={handleConfirm}
 			size="wide"
 			className="send-survey-dialog"

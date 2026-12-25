@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
+import { WATCH_PARTY_FEATURED } from '@/materials/materialsStoryData';
+
 import MenuPanel from './MenuPanel';
 
 const meta: Meta<typeof MenuPanel> = {
@@ -69,16 +71,7 @@ export const Default: Story = {
 							url: '/help-mee',
 						},
 					],
-					featured: {
-						imageUrl: '/media/amelia-knuffel.webp',
-						caption: 'Elke vrijdag · 20:00',
-						title: 'Watchparty in #cinema',
-						text: 'Drie afleveringen, samen kijken en kletsen in de chat.',
-						action: {
-							value: 'Naar de agenda',
-							url: '/agenda',
-						},
-					},
+					featured: WATCH_PARTY_FEATURED,
 				},
 			},
 			{

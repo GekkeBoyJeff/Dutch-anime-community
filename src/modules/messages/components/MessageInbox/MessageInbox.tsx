@@ -175,6 +175,8 @@ const InboxBar = ({
  * page's header. On a computer the list and the conversation fill the rest of the screen's height, each scrolling on
  * its own. On a phone and a tablet the list and the open conversation are each the whole page: ?id= in the address says
  * which one is open, and the conversation then fills the screen above the tab bar.
+ * The shape DashboardPage draws while an inbox loads follows the same columns: the list 4 and the conversation 8 of the
+ * 12 on a computer.
  */
 const MessageInbox = ({
 	filter,

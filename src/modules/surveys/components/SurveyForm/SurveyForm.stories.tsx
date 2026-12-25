@@ -37,7 +37,7 @@ const meta: Meta<typeof SurveyForm> = {
 	component: SurveyForm,
 	parameters: {
 		// A part of the survey page's white panel, not a page: it stands on its own, with room around it.
-		siteFrame: false,
+		frame: 'none',
 	},
 	args: {
 		fill: FILL,

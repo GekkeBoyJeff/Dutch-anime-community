@@ -1,25 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { NEXT_CON } from '@/materials/materialsStoryData';
+
 import NextConCard from './NextConCard';
 
 const meta: Meta<typeof NextConCard> = {
 	title: 'Components/NextConCard',
 	component: NextConCard,
-	args: {
-		day: '21',
-		month: 'nov',
-		title: 'Volgende: Dutch Comic Con winter',
-		sub: 'Za 21 en zo 22 november · Jaarbeurs Utrecht',
-		tags: [
-			'Fan Village, hal 7',
-			'DAC Meet za 15:00',
-		],
-		action: {
-			value: 'Ik ga ook',
-			url: '/events/dutch-comic-con-winter/',
-			icon: 'arrow-up-right',
-		},
-	},
+	args: NEXT_CON,
 };
 
 export default meta;
