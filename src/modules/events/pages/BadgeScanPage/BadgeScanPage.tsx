@@ -34,8 +34,8 @@ import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedContro
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { BadgeScanEvent, EventScan, ScanResult, ScanVisitor } from '@/modules/events/data/scan';
 import { badgeScanQuery, isUnknownCard, useDropWaitingScan, useScanVisitor, useUndoVisit, useWaitingScans } from '@/modules/events/data/scan';
-import type { MemberCardRank } from '@/modules/members/components/MemberCard/MemberCard';
 import MemberCard from '@/modules/members/components/MemberCard/MemberCard';
+import { toCardRank } from '@/modules/members/lib/toCardRank';
 
 import ScanVisitorDialog from './ScanVisitorDialog/ScanVisitorDialog';
 
@@ -294,7 +294,7 @@ const ScanResultSheet = ({
 			element="h2"
 		/>
 		<MemberCard
-			rank={result.rank.replace('_', '-') as MemberCardRank}
+			rank={toCardRank(result.rank)}
 			rankLabel={RANK_LABELS[result.rank]}
 			name={result.name}
 			handle={result.handle ? `@${result.handle}` : ''}

@@ -9,11 +9,10 @@ import type { AnimationEvent, KeyboardEvent, PointerEvent } from 'react';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { MediaSize } from '@/materials/basics/Media/Media';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import type { CardMotion, CardScene } from '@/modules/members/lib/createCardScene';
 import { VIEW_DISTANCE, canUseWebGL, createCardScene, startCardLoop } from '@/modules/members/lib/createCardScene';
 import { SUPPORTER_TIERS } from '@/modules/money/lib/supporterTiers';
+import type { Enums } from '@/types/database.types';
 
 import MemberCardBack, { drawQrCode } from './MemberCardBack';
 import MemberCardFace from './MemberCardFace';
@@ -34,20 +33,11 @@ export type MemberCardRank =
 
 // The supporter tiers, from the total someone ever gave on Ko-fi, from small to large: Shatei silver, Kaikei gold,
 // Kyoudai opal, with the name in gold foil and the emblem in gold.
-export type MemberCardTier = 'shatei' | 'kaikei' | 'kyoudai';
+export type MemberCardTier = Enums<'supporter_tier'>;
 
 // The two sizes of the card: l on every screen; m smaller on a phone, so a card fits beside the margins, and l from the
 // tablet width up, where there is room. Each has its own type, so a card is never scaled.
 export type MemberCardSize = 'l' | 'm';
-
-// How wide the photo is drawn on each size of card, measured on the site.
-export const PHOTO_SIZES: Record<MemberCardSize, MediaSize> = {
-	l: 118,
-	m: {
-		default: 94,
-		tablet: 118,
-	},
-};
 
 // Whether a member gave a name of their own, or their name is only their Discord username. Who shows the username under
 // the name (the team card, CardViewer) leaves it out when it would only repeat the name.
@@ -81,9 +71,6 @@ export type MemberCardProps = {
 	photoUrl?: string;
 	// The supporter tier, if the member ever gave on Ko-fi.
 	tier?: MemberCardTier;
-	// The tier as the card writes it at the foot, for a page that names its tiers itself, such as the amounts on Steun
-	// DAC. Defaults to the tier's own name: Shatei, Kaikei or Kyoudai.
-	tierLabel?: string;
 	// The card's own code (the member's card_token), drawn as the QR code on the back, which the stand scans.
 	cardToken?: string;
 	// What the member wrote about themselves under "Jij › Gegevens", on the back of a card without its code: someone's
@@ -124,18 +111,6 @@ export type MemberCardProps = {
 const SIDE_LABELS: Record<MemberCardSide, string> = {
 	front: 'Voorkant',
 	back: 'Achterkant',
-};
-
-// The colours and lines of each rank come from a colorset, so the text on a dark card is light and on a light card
-// dark. The colorsets are the ones in theme.scss.
-export const RANK_COLORSETS: Record<MemberCardRank, Colorset> = {
-	member: 'secondary',
-	'stand-staff': 'primary',
-	'event-manager': 'primary',
-	'trial-yakuza': 'light',
-	yakuza: 'dark',
-	'head-yakuza': 'dark',
-	oyabun: 'dark',
 };
 
 // The ranks with a metal frame; their edge is lit as metal.
@@ -196,7 +171,6 @@ const MemberCard = ({
 	teamGroup,
 	photoUrl,
 	tier,
-	tierLabel,
 	cardToken,
 	about,
 	isEmpty = false,
@@ -612,7 +586,7 @@ const MemberCard = ({
 								isEmpty={isEmpty}
 								teamGroup={teamGroup}
 								visits={visits}
-								tierLabel={tier && (tierLabel ?? tierName)}
+								tierLabel={tier && tierName}
 								size={size}
 							/>
 						</MemberCardFace>

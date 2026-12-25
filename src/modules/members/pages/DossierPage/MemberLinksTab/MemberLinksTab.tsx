@@ -9,7 +9,7 @@ import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import type { DossierLink } from '@/modules/members/data/dossier';
-import { useRemoveLink } from '@/modules/members/data/links';
+import { useRemoveLink } from '@/modules/members/data/dossier';
 import type { LinkKind } from '@/modules/members/lib/linkKinds';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
 
