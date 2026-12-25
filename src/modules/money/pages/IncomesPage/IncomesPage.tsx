@@ -142,107 +142,106 @@ const IncomesPage = () => {
 		});
 
 	return (
-		<div className="incomes">
-			<DashboardPage
-				actions={[
-					{
-						value: 'Inkomsten toevoegen',
-						variant: 'outline',
-						icon: 'plus',
-						onClick: () => setDialog({ kind: 'income' }),
-					},
-				]}
-				query={loadedIncomes}
-				failedText="De inkomsten zijn niet geladen."
-			>
-				{(incomesData) => {
-					const { incomes } = incomesData;
-					const sums = sumIncomesOfYear(incomes, thisYear);
-					const ofKind = incomes.filter((income) => filter === 'all' || income.kind === filter);
-					const matching = ofKind.filter((income) => matchesSearch([income.source, formatIncomeSub(income, incomesData)], query));
-					const kindsPresent = Object.keys(INCOME_KINDS).filter((kind) => incomes.some((income) => income.kind === kind)) as IncomeKind[];
+		<DashboardPage
+			className="incomes"
+			actions={[
+				{
+					value: 'Inkomsten toevoegen',
+					variant: 'outline',
+					icon: 'plus',
+					onClick: () => setDialog({ kind: 'income' }),
+				},
+			]}
+			query={loadedIncomes}
+			failedText="De inkomsten zijn niet geladen."
+		>
+			{(incomesData) => {
+				const { incomes } = incomesData;
+				const sums = sumIncomesOfYear(incomes, thisYear);
+				const ofKind = incomes.filter((income) => filter === 'all' || income.kind === filter);
+				const matching = ofKind.filter((income) => matchesSearch([income.source, formatIncomeSub(income, incomesData)], query));
+				const kindsPresent = Object.keys(INCOME_KINDS).filter((kind) => incomes.some((income) => income.kind === kind)) as IncomeKind[];
 
-					return (
-						<>
-							<Columns>
-								<IncomeTiles
-									year={thisYear}
-									kofiCents={sums.kofiCents}
-									kofiCount={sums.kofiCount}
-									otherCents={sums.otherCents}
-								/>
-								<Column>
-									<Card
-										variant="outline"
-										title="Alle inkomsten"
-									>
-										<FilterBar
-											filters={{
-												items: [
-													{
-														value: 'all',
-														label: 'Alles',
-													},
-													...kindsPresent.map((kind) => ({
-														value: kind,
-														label: INCOME_KINDS[kind].label,
-													})),
-												],
-												value: filter,
-												ariaLabel: 'Soort',
-												onValueChange: setFilter,
-											}}
-											search={{
-												value: query,
-												placeholder: 'Zoek een naam of bron',
-												ariaLabel: 'Zoek een naam of bron',
-												onValueChange: setQuery,
-											}}
-										/>
-										{matching.length > 0 && (
-											<MoneyList
-												key={`${filter}-${query.trim().toLowerCase()}`}
-												items={matching.map((income) => toIncomeRow(income, incomesData, () => handleOpenIncome(income)))}
-												isIncome
-												pageSize={PAGE_SIZE}
-											/>
-										)}
-										{matching.length === 0 && (
-											<EmptyState
-												icon="euro"
-												text={incomes.length === 0 ? 'Nog geen inkomsten.' : 'Geen inkomsten die hierbij passen.'}
-											/>
-										)}
-									</Card>
-								</Column>
-								<Column>
-									<Hint
-										icon="heart"
-										text="Ko-fi zet elke donatie hier met de Ko-fi-naam. Koppel je die aan een lid, dan krijgt dat lid de supportersrand op de kaart."
+				return (
+					<>
+						<Columns>
+							<IncomeTiles
+								year={thisYear}
+								kofiCents={sums.kofiCents}
+								kofiCount={sums.kofiCount}
+								otherCents={sums.otherCents}
+							/>
+							<Column>
+								<Card
+									variant="outline"
+									title="Alle inkomsten"
+								>
+									<FilterBar
+										filters={{
+											items: [
+												{
+													value: 'all',
+													label: 'Alles',
+												},
+												...kindsPresent.map((kind) => ({
+													value: kind,
+													label: INCOME_KINDS[kind].label,
+												})),
+											],
+											value: filter,
+											ariaLabel: 'Soort',
+											onValueChange: setFilter,
+										}}
+										search={{
+											value: query,
+											placeholder: 'Zoek een naam of bron',
+											ariaLabel: 'Zoek een naam of bron',
+											onValueChange: setQuery,
+										}}
 									/>
-								</Column>
-							</Columns>
-
-							{dialog?.kind === 'income' && (
-								<IncomeDialog
-									income={dialog.income}
-									events={incomesData.events}
-									onClose={() => setDialog(undefined)}
+									{matching.length > 0 && (
+										<MoneyList
+											key={`${filter}-${query.trim().toLowerCase()}`}
+											items={matching.map((income) => toIncomeRow(income, incomesData, () => handleOpenIncome(income)))}
+											isIncome
+											pageSize={PAGE_SIZE}
+										/>
+									)}
+									{matching.length === 0 && (
+										<EmptyState
+											icon="euro"
+											text={incomes.length === 0 ? 'Nog geen inkomsten.' : 'Geen inkomsten die hierbij passen.'}
+										/>
+									)}
+								</Card>
+							</Column>
+							<Column>
+								<Hint
+									icon="heart"
+									text="Ko-fi zet elke donatie hier met de Ko-fi-naam. Koppel je die aan een lid, dan krijgt dat lid de supportersrand op de kaart."
 								/>
-							)}
+							</Column>
+						</Columns>
 
-							{dialog?.kind === 'kofi' && (
-								<KofiLinkDialog
-									income={dialog.income}
-									hasLink={incomesData.kofiLinks.has(dialog.income.source)}
-									onClose={() => setDialog(undefined)}
-								/>
-							)}
-						</>
-					);
-				}}
-			</DashboardPage>
-		</div>
+						{dialog?.kind === 'income' && (
+							<IncomeDialog
+								income={dialog.income}
+								events={incomesData.events}
+								onClose={() => setDialog(undefined)}
+							/>
+						)}
+
+						{dialog?.kind === 'kofi' && (
+							<KofiLinkDialog
+								income={dialog.income}
+								hasLink={incomesData.kofiLinks.has(dialog.income.source)}
+								onClose={() => setDialog(undefined)}
+							/>
+						)}
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

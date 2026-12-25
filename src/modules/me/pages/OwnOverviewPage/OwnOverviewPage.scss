@@ -1,6 +1,4 @@
 .own-overview {
-	display: contents;
-
 	.supporter-tier {
 		@include bp(desktop, true) {
 			--card-head-display: none;

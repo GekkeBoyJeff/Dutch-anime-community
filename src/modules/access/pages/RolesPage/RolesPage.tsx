@@ -46,30 +46,29 @@ const RolesPage = () => {
 	const roles = useQuery(rolesQuery());
 
 	return (
-		<div className="roles">
-			<DashboardPage
-				query={roles}
-				failedText="De rollen zijn niet geladen."
-			>
-				{(loaded) => (
-					<>
-						<Card variant="outline">
-							<RoleGroup
-								title="Rangen uit Discord"
-								items={loaded.ranks}
-							/>
-							<RoleGroup
-								title="Interne rollen"
-								items={loaded.internalRoles}
-							/>
-						</Card>
-						<p className="body is-small roles-note">
-							Rangen komen uit Discord en wisselen vanzelf. Interne rollen geef je onder Interne rollen. Jij en Start heeft iedereen.
-						</p>
-					</>
-				)}
-			</DashboardPage>
-		</div>
+		<DashboardPage
+			className="roles"
+			query={roles}
+			failedText="De rollen zijn niet geladen."
+		>
+			{(loaded) => (
+				<>
+					<Card variant="outline">
+						<RoleGroup
+							title="Rangen uit Discord"
+							items={loaded.ranks}
+						/>
+						<RoleGroup
+							title="Interne rollen"
+							items={loaded.internalRoles}
+						/>
+					</Card>
+					<p className="body is-small roles-note">
+						Rangen komen uit Discord en wisselen vanzelf. Interne rollen geef je onder Interne rollen. Jij en Start heeft iedereen.
+					</p>
+				</>
+			)}
+		</DashboardPage>
 	);
 };
 

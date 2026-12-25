@@ -42,7 +42,7 @@ export const checkboxSchema = {
 			enum: ['default', 'small'],
 		},
 		controlPosition: {
-			description: 'On which side of its label the box of a card stands (see CheckboxControlPosition). Defaults to start.\n\nOn which side of its label the box of a card stands: before it, or at the end of the card, where the label and a face come first, such as who to plan in a block.',
+			description: 'On which side of its label the box of a card stands: start (before it) or end (at the end of the card, where the label and a face come first, such as who to plan in a block). Defaults to start.',
 			enum: ['start', 'end'],
 		},
 		label: {

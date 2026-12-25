@@ -345,112 +345,111 @@ const RolePage = () => {
 	const pickedModule = picking && findModule(picking.cell.module);
 
 	return (
-		<div className="role">
-			<DashboardPage
-				{...getRoleHeader(loaded)}
-				actions={actions}
-				query={role}
-				failedText="De rol is niet geladen."
-				missing={{
-					title: 'Deze rol bestaat niet',
-					text: 'Misschien klopt de link niet.',
-					action: {
-						value: 'Naar Rollen',
-						url: ROLES_URL,
-					},
-				}}
-			>
-				{(details) => (
-					<>
-						{roleLockReason && (
-							<Hint
-								icon="lock"
-								text={roleLockReason}
+		<DashboardPage
+			className="role"
+			{...getRoleHeader(loaded)}
+			actions={actions}
+			query={role}
+			failedText="De rol is niet geladen."
+			missing={{
+				title: 'Deze rol bestaat niet',
+				text: 'Misschien klopt de link niet.',
+				action: {
+					value: 'Naar Rollen',
+					url: ROLES_URL,
+				},
+			}}
+		>
+			{(details) => (
+				<>
+					{roleLockReason && (
+						<Hint
+							icon="lock"
+							text={roleLockReason}
+						/>
+					)}
+
+					<Columns>
+						<Column span={{ desktop: 8 }}>
+							<Card
+								variant="outline"
+								title="Toegang per module"
+								className="role-access"
+							>
+								<ul className="role-modules">
+									{MODULES.map((module) => {
+										const cell = roleCells.find((item) => item.module === module.key);
+
+										// Berichten has no cell: the database decides who opens it (private.may_open_messages()).
+										if (!cell) {
+											return null;
+										}
+
+										const lockReason = findLockReason(cell);
+
+										return (
+											<ModuleRow
+												key={module.key}
+												module={module}
+												cell={cell}
+												access={getCellAccess(cell)}
+												lockReason={lockReason}
+												canChange={canEdit && !lockReason}
+												onChoose={(access) => handleChoose(cell, access)}
+												onPick={() => setPicking({
+													cell,
+													access: getCellAccess(cell),
+												})}
+											/>
+										);
+									})}
+								</ul>
+							</Card>
+						</Column>
+
+						<Column span={{ desktop: 4 }}>
+							<Stack>
+								<RolePeopleCard role={details} />
+								<RoleChangeCard item={details.lastChange} />
+							</Stack>
+						</Column>
+					</Columns>
+
+					<Modal
+						open={picking !== undefined}
+						onClose={() => setPicking(undefined)}
+						title={pickedModule?.label ?? ''}
+						text={picking ? `${details.name} · nu ${ACCESS_LABELS[getCellAccess(picking.cell)]}` : ''}
+						confirmLabel="Kiezen"
+						onConfirm={handlePickConfirm}
+					>
+						{picking && pickedModule && (
+							<RadioGroup
+								ariaLabel={`Toegang tot ${pickedModule.label}`}
+								variant="card"
+								value={picking.access}
+								items={ACCESS_CHOICES.map((choice) => ({
+									value: choice,
+									label: ACCESS_LABELS[choice],
+									description: describeChoice(choice, pickedModule),
+								}))}
+								onValueChange={(value) => setPicking({
+									cell: picking.cell,
+									access: ACCESS_CHOICES.find((choice) => choice === value) ?? picking.access,
+								})}
 							/>
 						)}
+					</Modal>
 
-						<Columns>
-							<Column span={{ desktop: 8 }}>
-								<Card
-									variant="outline"
-									title="Toegang per module"
-									className="role-access"
-								>
-									<ul className="role-modules">
-										{MODULES.map((module) => {
-											const cell = roleCells.find((item) => item.module === module.key);
-
-											// Berichten has no cell: the database decides who opens it (private.may_open_messages()).
-											if (!cell) {
-												return null;
-											}
-
-											const lockReason = findLockReason(cell);
-
-											return (
-												<ModuleRow
-													key={module.key}
-													module={module}
-													cell={cell}
-													access={getCellAccess(cell)}
-													lockReason={lockReason}
-													canChange={canEdit && !lockReason}
-													onChoose={(access) => handleChoose(cell, access)}
-													onPick={() => setPicking({
-														cell,
-														access: getCellAccess(cell),
-													})}
-												/>
-											);
-										})}
-									</ul>
-								</Card>
-							</Column>
-
-							<Column span={{ desktop: 4 }}>
-								<Stack>
-									<RolePeopleCard role={details} />
-									<RoleChangeCard item={details.lastChange} />
-								</Stack>
-							</Column>
-						</Columns>
-
-						<Modal
-							open={picking !== undefined}
-							onClose={() => setPicking(undefined)}
-							title={pickedModule?.label ?? ''}
-							text={picking ? `${details.name} · nu ${ACCESS_LABELS[getCellAccess(picking.cell)]}` : ''}
-							confirmLabel="Kiezen"
-							onConfirm={handlePickConfirm}
-						>
-							{picking && pickedModule && (
-								<RadioGroup
-									ariaLabel={`Toegang tot ${pickedModule.label}`}
-									variant="card"
-									value={picking.access}
-									items={ACCESS_CHOICES.map((choice) => ({
-										value: choice,
-										label: ACCESS_LABELS[choice],
-										description: describeChoice(choice, pickedModule),
-									}))}
-									onValueChange={(value) => setPicking({
-										cell: picking.cell,
-										access: ACCESS_CHOICES.find((choice) => choice === value) ?? picking.access,
-									})}
-								/>
-							)}
-						</Modal>
-
-						<SaveAccessDialog
-							items={pendingChanges}
-							isPending={saveAccess.isPending}
-							onClose={() => setPendingChanges(undefined)}
-							onConfirm={handleSave}
-						/>
-					</>
-				)}
-			</DashboardPage>
-		</div>
+					<SaveAccessDialog
+						items={pendingChanges}
+						isPending={saveAccess.isPending}
+						onClose={() => setPendingChanges(undefined)}
+						onConfirm={handleSave}
+					/>
+				</>
+			)}
+		</DashboardPage>
 	);
 };
 

@@ -23,7 +23,6 @@ const buildAnime = (malId: number, more: Partial<CatalogAnime> = {}): CatalogAni
 	status: 'FINISHED',
 	season: null,
 	picture: '/covers/anime.jpg',
-	color: null,
 	genres: [],
 	prequel: null,
 	...more,

@@ -665,73 +665,72 @@ const PlanEventPage = () => {
 	};
 
 	return (
-		<div className="plan-event">
-			<DashboardPage
-				{...getPlanHeader(existing)}
-				actions={start && buildPlanActions(existing, savingStatus, missing.whenAndWhere || missing.photo, handleSave, () => setIsPublishOpen(true))}
-				query={plan}
-				failedText="Het evenement is niet geladen."
-				missing={{
-					size: 'page',
-					title: 'Deze pagina bestaat niet',
-					text: 'Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff.',
-					action: {
-						value: 'Naar het overzicht',
-						url: EVENTS_URL,
-					},
-				}}
-			>
-				{() => (
-					<>
-						{isPublished && listCount > 0 && (
-							<Alert
-								tone="info"
-								text={formatChangeNotice(listCount)}
+		<DashboardPage
+			className="plan-event"
+			{...getPlanHeader(existing)}
+			actions={start && buildPlanActions(existing, savingStatus, missing.whenAndWhere || missing.photo, handleSave, () => setIsPublishOpen(true))}
+			query={plan}
+			failedText="Het evenement is niet geladen."
+			missing={{
+				size: 'page',
+				title: 'Deze pagina bestaat niet',
+				text: 'Amelia heeft overal gezocht, maar hier is niets. Mis je iets? Vraag het in #staff.',
+				action: {
+					value: 'Naar het overzicht',
+					url: EVENTS_URL,
+				},
+			}}
+		>
+			{() => (
+				<>
+					{isPublished && listCount > 0 && (
+						<Alert
+							tone="info"
+							text={formatChangeNotice(listCount)}
+						/>
+					)}
+
+					<Columns>
+						<Column
+							span={{ desktop: 7 }}
+							className="plan-event-form"
+						>
+							<PlanEventForm
+								draft={draft}
+								existing={existing}
+								onChange={updateDraft}
+								onDelete={() => setIsDeleteOpen(true)}
 							/>
-						)}
+						</Column>
 
-						<Columns>
-							<Column
-								span={{ desktop: 7 }}
-								className="plan-event-form"
-							>
-								<PlanEventForm
-									draft={draft}
-									existing={existing}
-									onChange={updateDraft}
-									onDelete={() => setIsDeleteOpen(true)}
-								/>
-							</Column>
+						<Column
+							span={{ desktop: 5 }}
+							className="plan-event-preview"
+						>
+							<EventPreview
+								draft={draft}
+								missing={isPublished ? undefined : missing}
+							/>
+						</Column>
+					</Columns>
 
-							<Column
-								span={{ desktop: 5 }}
-								className="plan-event-preview"
-							>
-								<EventPreview
-									draft={draft}
-									missing={isPublished ? undefined : missing}
-								/>
-							</Column>
-						</Columns>
+					<PublishEventDialog
+						name={draft.name || 'Het evenement'}
+						open={isPublishOpen}
+						isPending={save.isPending}
+						onClose={() => setIsPublishOpen(false)}
+						onConfirm={() => handleSave('published')}
+					/>
 
-						<PublishEventDialog
-							name={draft.name || 'Het evenement'}
-							open={isPublishOpen}
-							isPending={save.isPending}
-							onClose={() => setIsPublishOpen(false)}
-							onConfirm={() => handleSave('published')}
-						/>
-
-						<DeleteEventDialog
-							event={isDeleteOpen && existing ? toEventToDelete(existing) : undefined}
-							isPending={deleteEvent.isPending}
-							onClose={() => setIsDeleteOpen(false)}
-							onConfirm={handleDelete}
-						/>
-					</>
-				)}
-			</DashboardPage>
-		</div>
+					<DeleteEventDialog
+						event={isDeleteOpen && existing ? toEventToDelete(existing) : undefined}
+						isPending={deleteEvent.isPending}
+						onClose={() => setIsDeleteOpen(false)}
+						onConfirm={handleDelete}
+					/>
+				</>
+			)}
+		</DashboardPage>
 	);
 };
 
