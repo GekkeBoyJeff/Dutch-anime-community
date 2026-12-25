@@ -9,10 +9,10 @@ import CardAboutField from '@/modules/me/components/CardAboutField/CardAboutFiel
 import CardAnimeField from '@/modules/me/components/CardAnimeField/CardAnimeField';
 import CardNameField from '@/modules/me/components/CardNameField/CardNameField';
 import CardPhotoField from '@/modules/me/components/CardPhotoField/CardPhotoField';
+import FinishCardFrame from '@/modules/me/components/FinishCardFrame/FinishCardFrame';
+import NotificationsStep from '@/modules/me/components/NotificationsStep/NotificationsStep';
 import { useAnswerCardStep } from '@/modules/me/data/ownDetails';
 
-import FinishCardFrame from './FinishCardFrame';
-import NotificationsStep from './NotificationsStep';
 import { useFinishCard } from './useFinishCard';
 
 /**

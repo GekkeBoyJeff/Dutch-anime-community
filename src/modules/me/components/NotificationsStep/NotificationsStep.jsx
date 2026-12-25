@@ -7,9 +7,8 @@ import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Card from '@/materials/components/Card/Card';
+import FinishCardFrame from '@/modules/me/components/FinishCardFrame/FinishCardFrame';
 import { tellPushResult, useSubscribeToPush } from '@/modules/me/data/push';
-
-import FinishCardFrame from './FinishCardFrame';
 
 // What DAC sends a notification for. Someone in the team is reminded of their blocks on the stand as well.
 const buildReasons = (isInTeam) => [
