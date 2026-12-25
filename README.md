@@ -178,7 +178,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `npm run lint`, `typecheck`, `shapes`, `unused`, `names` | one of those five alone |
 | `npm test` | the Vitest tests, each `*.test.ts` beside the file it tests |
 | `npm run test:stories` | every story once in Chrome, in about half a minute; `npm run test:stories -- RosterTab` only the stories of one file |
-| `npm run test:routes` | the routes a member walks through the real app, and every address of the dashboard opened once (`addresses.spec.ts`), on the local Supabase (`supabase start` first) |
+| `npm run test:routes` | the routes a member walks through the real app (`routes.spec.ts`), and every address of the dashboard opened once (`addresses.spec.ts`), on the local Supabase (`supabase start` first) |
 | `npm run storybook` | Storybook on http://localhost:6006 |
 | `npm run build-storybook` | Storybook as a static site, as it is deployed |
 | `npm run images` | the widths of the photos in `public/media`, after adding or replacing one |

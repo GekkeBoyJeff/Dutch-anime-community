@@ -1,11 +1,11 @@
-// The routes that may never break without anyone noticing: signing in and finishing your card, saving a page and publishing it, saving a
-// post's paid partnership, handing in a claim and signing up for an event. Each starts as its own member, and looks at the end at what the
-// database holds, not only at what the screen says.
+// The routes that may never break without anyone noticing: signing in and finishing your card, saving a page and
+// publishing it, saving a post's paid partnership, handing in a claim, signing up for an event and sending a survey.
+// Each starts as its own member, and looks at the end at what the database holds, not only at what the screen says.
 
 import { expect, test } from 'playwright/test';
 
 import { queryDatabase } from './localSupabase';
-import { makeMeetup, makeMember, makePage, makePost, signIn } from './makeRows';
+import { makeMeetup, makeMember, makePage, makePost, makeSurvey, signIn } from './makeRows';
 
 test('a new member signs in, finishes their card and sees Start', async ({ page }) => {
 	const member = await makeMember('visitor');
@@ -126,4 +126,23 @@ test('a member signs up for an event', async ({ page }) => {
 
 	await expect.poll(() => queryDatabase(`select status from public.signups where event_id = ${meetup.id} and member_id = ${member.id}`))
 		.toEqual([{ status: 'signed_up' }]);
+});
+
+test('an editor sends a survey, and its results open', async ({ page }) => {
+	const editor = await makeMember('sender', { roles: ['editor'] });
+	const survey = makeSurvey('Een enquête om te versturen', 'question', 'draft');
+
+	await signIn(page, editor);
+	await page.goto(`/dashboard/inhoud/enquetes/bewerken/?id=${survey.id}`);
+	await page.getByRole('button', { name: 'Versturen', exact: true }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Versturen', exact: true }).click();
+	await expect(page).toHaveURL(`/dashboard/inhoud/enquetes/enquete/?id=${survey.id}`);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Een enquête om te versturen');
+
+	expect(queryDatabase(`select status, audience from public.surveys where id = ${survey.id}`)).toEqual([
+		{
+			status: 'open',
+			audience: 'everyone',
+		},
+	]);
 });
