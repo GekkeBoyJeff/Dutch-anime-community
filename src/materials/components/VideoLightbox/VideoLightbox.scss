@@ -18,7 +18,7 @@
 		aspect-ratio: 16 / 9;
 		overflow: hidden;
 		border-radius: $rounded-m;
-		background-color: var(--color-on-light);
+		background-color: $color-on-light;
 		box-shadow: $shadow-medium;
 
 		.media {
@@ -44,7 +44,7 @@
 		border-radius: $rounded-full;
 		@include type-size(title-3);
 		line-height: 1;
-		color: var(--background-white);
+		color: $background-white;
 		background-color: $overlay;
 	}
 }

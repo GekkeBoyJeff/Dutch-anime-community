@@ -9,7 +9,7 @@
 	isolation: isolate;
 	border-radius: $card-radius;
 	background-color: $border;
-	color: var(--color-on-dark);
+	color: $color-on-dark;
 	transition: box-shadow $speed $ease;
 
 	&::before {
@@ -17,7 +17,7 @@
 		position: absolute;
 		inset: 0;
 		z-index: -1;
-		background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--color-on-light) 78%, transparent) 100%);
+		background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, $color-on-light 78%, transparent) 100%);
 	}
 
 	> .media,
@@ -82,7 +82,7 @@
 		justify-content: flex-start;
 
 		&::before {
-			background: linear-gradient(180deg, color-mix(in srgb, var(--color-on-light) 62%, transparent) 0%, color-mix(in srgb, var(--color-on-light) 18%, transparent) 34%, transparent 52%);
+			background: linear-gradient(180deg, color-mix(in srgb, $color-on-light 62%, transparent) 0%, color-mix(in srgb, $color-on-light 18%, transparent) 34%, transparent 52%);
 		}
 
 		.photo-card-text {
@@ -101,7 +101,7 @@
 
 	&.has-placeholder {
 		justify-content: flex-start;
-		color: var(--color-on-light);
+		color: $color-on-light;
 
 		&::before {
 			content: none;

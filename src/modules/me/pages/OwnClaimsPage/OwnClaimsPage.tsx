@@ -29,81 +29,79 @@ const OwnClaimsPage = () => {
 	const thisYear = new Date().getFullYear();
 
 	return (
-		<div className="own-claims">
-			<DashboardPage
-				{...getMeHeader(own)}
-				actions={[
-					{
-						value: 'Nieuwe declaratie',
-						icon: 'plus',
-						url: NEW_CLAIM_URL,
-					},
-				]}
-				query={claims}
-				failedText="Je declaraties zijn niet geladen."
-			>
-				{(loaded) => (
-					<Columns>
-						<Column
-							span={{
-								default: 6,
-								desktop: 3,
-							}}
-						>
-							<NumberTile
-								label="Nog te ontvangen"
-								value={loaded.toReceiveCents}
-								format={formatEuros}
+		<DashboardPage
+			{...getMeHeader(own)}
+			actions={[
+				{
+					value: 'Nieuwe declaratie',
+					icon: 'plus',
+					url: NEW_CLAIM_URL,
+				},
+			]}
+			query={claims}
+			failedText="Je declaraties zijn niet geladen."
+		>
+			{(loaded) => (
+				<Columns>
+					<Column
+						span={{
+							default: 6,
+							desktop: 3,
+						}}
+					>
+						<NumberTile
+							label="Nog te ontvangen"
+							value={loaded.toReceiveCents}
+							format={formatEuros}
+						/>
+					</Column>
+					<Column
+						span={{
+							default: 6,
+							desktop: 3,
+						}}
+					>
+						<NumberTile
+							label={`Uitbetaald ${thisYear}`}
+							value={loaded.paidThisYearCents}
+							format={formatEuros}
+						/>
+					</Column>
+					<Column span={{ desktop: 6 }}>
+						{loaded.items.length > 0 && (
+							<Card variant="outline">
+								<ul>
+									{loaded.items.map((claim) => (
+										<ListItem
+											key={claim.id}
+											mark={{
+												icon: 'file',
+												tone: 'muted',
+											}}
+											title={claim.description}
+											sub={claim.eventName}
+											tag={{
+												value: claim.status.label,
+												tone: claim.status.tone,
+												isPill: true,
+											}}
+											url={buildOwnClaimUrl(claim.id)}
+										/>
+									))}
+								</ul>
+							</Card>
+						)}
+						{loaded.items.length === 0 && (
+							<EmptyState
+								icon="file"
+								title="Nog geen declaraties"
+								text="Betaalde je iets voor DAC? Maak een foto van de bon en dien hem in."
 							/>
-						</Column>
-						<Column
-							span={{
-								default: 6,
-								desktop: 3,
-							}}
-						>
-							<NumberTile
-								label={`Uitbetaald ${thisYear}`}
-								value={loaded.paidThisYearCents}
-								format={formatEuros}
-							/>
-						</Column>
-						<Column span={{ desktop: 6 }}>
-							{loaded.items.length > 0 && (
-								<Card variant="outline">
-									<ul>
-										{loaded.items.map((claim) => (
-											<ListItem
-												key={claim.id}
-												mark={{
-													icon: 'file',
-													tone: 'muted',
-												}}
-												title={claim.description}
-												sub={claim.eventName}
-												tag={{
-													value: claim.status.label,
-													tone: claim.status.tone,
-													isPill: true,
-												}}
-												url={buildOwnClaimUrl(claim.id)}
-											/>
-										))}
-									</ul>
-								</Card>
-							)}
-							{loaded.items.length === 0 && (
-								<EmptyState
-									icon="file"
-									title="Nog geen declaraties"
-									text="Betaalde je iets voor DAC? Maak een foto van de bon en dien hem in."
-								/>
-							)}
-						</Column>
-					</Columns>
-				)}
-			</DashboardPage>
-		</div>
+						)}
+					</Column>
+				</Columns>
+			)}
+		</DashboardPage>
 	);
 };
 

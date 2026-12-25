@@ -35,10 +35,10 @@
 		position: absolute;
 		inset: 0;
 		z-index: -1;
-		background: linear-gradient(180deg, color-mix(in srgb, var(--color-on-light) 5%, transparent) 0%, color-mix(in srgb, var(--color-on-light) 20%, transparent) 30%, color-mix(in srgb, var(--color-on-light) 86%, transparent) 72%);
+		background: linear-gradient(180deg, color-mix(in srgb, $color-on-light 5%, transparent) 0%, color-mix(in srgb, $color-on-light 20%, transparent) 30%, color-mix(in srgb, $color-on-light 86%, transparent) 72%);
 
 		@include bp(desktop) {
-			background: linear-gradient(180deg, color-mix(in srgb, var(--color-on-light) 8%, transparent) 0%, color-mix(in srgb, var(--color-on-light) 16%, transparent) 35%, color-mix(in srgb, var(--color-on-light) 80%, transparent) 100%);
+			background: linear-gradient(180deg, color-mix(in srgb, $color-on-light 8%, transparent) 0%, color-mix(in srgb, $color-on-light 16%, transparent) 35%, color-mix(in srgb, $color-on-light 80%, transparent) 100%);
 		}
 	}
 
@@ -113,7 +113,7 @@
 			}
 
 			.hero-next-con {
-				margin-block-start: var(--section-gap);
+				margin-block-start: $section-gap;
 			}
 		}
 	}

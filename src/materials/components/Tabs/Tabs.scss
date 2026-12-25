@@ -1,3 +1,5 @@
+@use 'tabRow' as *;
+
 @property --tabs-fade {
 	syntax: '<length>';
 	inherits: false;

@@ -1,3 +1,5 @@
+@use 'bottomSheet' as *;
+
 .modal-backdrop {
 	@include overlay-backdrop;
 }

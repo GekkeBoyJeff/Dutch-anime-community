@@ -1,3 +1,9 @@
+body:has(.site-frame) {
+	block-size: 100dvh;
+	overflow: hidden;
+	background-color: $secondary;
+}
+
 .site-frame {
 	display: flex;
 	flex-direction: column;
@@ -11,17 +17,17 @@
 		flex: 1;
 		flex-direction: column;
 		inline-size: 100%;
-		max-inline-size: var(--page-size);
+		max-inline-size: $page-size;
 		min-block-size: 0;
 		margin-inline: auto;
 		padding-block-end: page-margin(bottom);
-		border-start-start-radius: var(--panel-radius);
-		border-start-end-radius: var(--panel-radius);
+		border-start-start-radius: $panel-radius;
+		border-start-end-radius: $panel-radius;
 		overflow-x: clip;
 		overflow-y: auto;
 		scrollbar-width: thin;
 		scrollbar-color: $color-tertiary transparent;
-		scroll-padding-block-start: var(--section-gap);
+		scroll-padding-block-start: $section-gap;
 		scroll-timeline: --page-scroll block;
 
 		> .navigation {
@@ -39,16 +45,16 @@
 				position: absolute;
 				inset-block-start: 100%;
 				inset-inline: 0;
-				block-size: var(--panel-radius);
+				block-size: $panel-radius;
 				background:
-					radial-gradient(circle at 100% 100%, transparent var(--panel-radius), $background calc(var(--panel-radius) + 0.5px)) left top / var(--panel-radius) var(--panel-radius) no-repeat,
-					radial-gradient(circle at 0 100%, transparent var(--panel-radius), $background calc(var(--panel-radius) + 0.5px)) right top / var(--panel-radius) var(--panel-radius) no-repeat;
+					radial-gradient(circle at 100% 100%, transparent $panel-radius, $background calc($panel-radius + 0.5px)) left top / $panel-radius $panel-radius no-repeat,
+					radial-gradient(circle at 0 100%, transparent $panel-radius, $background calc($panel-radius + 0.5px)) right top / $panel-radius $panel-radius no-repeat;
 				pointer-events: none;
 			}
 		}
 
 		&.has-hidden-navigation > .navigation {
-			transform: translateY(calc(-100% - var(--panel-radius)));
+			transform: translateY(calc(-100% - $panel-radius));
 		}
 
 		.site-frame-panel {
@@ -56,22 +62,22 @@
 			flex: 1 0 auto;
 			flex-direction: column;
 			inline-size: 100%;
-			border-radius: var(--panel-radius);
+			border-radius: $panel-radius;
 			overflow: clip;
 
 			.site-frame-main {
 				flex: 1;
 
 				> .section {
-					margin-inline: var(--section-gap);
-					margin-block-start: var(--section-gap);
+					margin-inline: $section-gap;
+					margin-block-start: $section-gap;
 
 					&[data-colorset='white'] {
 						background-color: transparent;
 					}
 
 					&:last-child {
-						margin-block-end: var(--section-gap);
+						margin-block-end: $section-gap;
 					}
 				}
 			}
@@ -79,7 +85,7 @@
 
 		.footer {
 			inline-size: 100%;
-			margin-block-start: var(--section-gap);
+			margin-block-start: $section-gap;
 		}
 	}
 }

@@ -661,7 +661,7 @@
 					--member-card-tier-text: #{$metal-opal-text-on-light};
 
 					.member-card-name {
-						background: linear-gradient(100deg, $metal-gold-text-on-light, var(--primary-text-on-light) 46%, $metal-gold-text-on-light);
+						background: linear-gradient(100deg, $metal-gold-text-on-light, $primary-text-on-light 46%, $metal-gold-text-on-light);
 						background-clip: text;
 						color: transparent;
 					}
