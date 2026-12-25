@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
@@ -26,7 +25,7 @@ const FOUND_MEMBERS = [
 	},
 ];
 
-const meta: Meta<typeof MemberLinkDialog> = {
+const meta = {
 	title: 'Dashboard/Members/MemberLinkDialog',
 	component: MemberLinkDialog,
 	parameters: {
@@ -50,6 +49,4 @@ const meta: Meta<typeof MemberLinkDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MemberLinkDialog>;
-
-export const Default: Story = {};
+export const Default = {};

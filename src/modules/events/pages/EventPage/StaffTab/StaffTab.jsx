@@ -10,44 +10,17 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { ConEditionStaff, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { useAddStaff, useRemoveStaff } from '@/modules/events/data/staff';
-import type { StaffDay } from '@/modules/events/lib/calculateRoster';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
 import { formatDayTitle } from '@/modules/events/lib/describeConDay';
 import { formatBlockCount } from '@/modules/events/lib/describeRoster';
-import type { SegmentedControlItem } from '@/types/shapes';
 
 import AddStaffDialog from './AddStaffDialog/AddStaffDialog';
 
-export type StaffTabProps = {
-	// The con with its staff and roster.
-	edition: LoadedConEdition;
-};
-
-// The filters above the list.
-type StaffFilter = 'all' | 'noBlocks' | 'oneDay' | 'noAccount';
-
-// One person of the staff with what they do over the con.
-type StaffRowData = {
-	// The person.
-	person: ConEditionStaff;
-	// What they do each day, in the order of the con's days.
-	perDay: StaffDay[];
-	// Their minutes on the stand over the con.
-	minutes: number;
-	// How many blocks they have over the con.
-	blockCount: number;
-	// The one day they can come on ("Alleen zaterdag"), when every other day they said no.
-	onlyDay?: string;
-	// Whether they were just added: no blocks yet and no answer about any day.
-	isNew: boolean;
-};
-
 // The day someone can only come on, when every other day they said "Kan niet" ("Alleen zaterdag").
-const findOnlyDay = (edition: LoadedConEdition, person: ConEditionStaff): string | undefined => {
+const findOnlyDay = (edition, person) => {
 	const comingDays = edition.days.filter((day) => edition.canCome.get(`${person.id}:${day.id}`) !== false);
-	const isOff = (dayId: number) => edition.canCome.get(`${person.id}:${dayId}`) === false;
+	const isOff = (dayId) => edition.canCome.get(`${person.id}:${dayId}`) === false;
 	const offCount = edition.days.filter((day) => isOff(day.id)).length;
 
 	const [onlyDay] = comingDays;
@@ -60,7 +33,7 @@ const findOnlyDay = (edition: LoadedConEdition, person: ConEditionStaff): string
 };
 
 // Who someone is under their name: their rank, or that they have no account.
-const formatStaffSub = (person: ConEditionStaff, isNew: boolean): string => {
+const formatStaffSub = (person, isNew) => {
 	if (!person.rank) {
 		return 'Geen account · het event-team deelt in';
 	}
@@ -69,7 +42,13 @@ const formatStaffSub = (person: ConEditionStaff, isNew: boolean): string => {
 };
 
 // Every person of the staff with their days, hours and blocks.
-const buildStaffRows = (edition: LoadedConEdition): StaffRowData[] => edition.staff.map((person) => {
+// returns.person: The person.
+// returns.perDay: What they do each day, in the order of the con's days.
+// returns.minutes: Their minutes on the stand over the con.
+// returns.blockCount: How many blocks they have over the con.
+// returns.onlyDay: The one day they can come on ("Alleen zaterdag"), when every other day they said no.
+// returns.isNew: Whether they were just added: no blocks yet and no answer about any day.
+const buildStaffRows = (edition) => edition.staff.map((person) => {
 	const perDay = edition.days.map((day) => buildStaffDay(edition, person.id, day));
 	let minutes = 0;
 	let blockCount = 0;
@@ -92,7 +71,8 @@ const buildStaffRows = (edition: LoadedConEdition): StaffRowData[] => edition.st
 });
 
 // Whether a row passes a filter.
-const matchesStaffFilter = (row: StaffRowData, filter: StaffFilter): boolean => {
+// filter: The filters above the list.
+const matchesStaffFilter = (row, filter) => {
 	if (filter === 'noBlocks') {
 		return row.blockCount === 0;
 	}
@@ -109,7 +89,7 @@ const matchesStaffFilter = (row: StaffRowData, filter: StaffFilter): boolean => 
 };
 
 // The filters above the list, each with how many it holds.
-const buildStaffFilters = (rows: StaffRowData[]): SegmentedControlItem<StaffFilter>[] => [
+const buildStaffFilters = (rows) => [
 	{
 		value: 'all',
 		label: 'Iedereen',
@@ -132,21 +112,15 @@ const buildStaffFilters = (rows: StaffRowData[]): SegmentedControlItem<StaffFilt
 	},
 ];
 
-type StaffListProps = {
-	// The con, for its days.
-	edition: LoadedConEdition;
-	// The people to list, after the filter and the search.
-	items: StaffRowData[];
-	// Called by "Uit de staff" with the person.
-	onRemove: (person: ConEditionStaff) => void;
-};
-
 // The staff as rows under a head row (from a desktop up): who, what they do each day, their hours, and the ⋯ menu.
 const StaffList = ({
+	// The con, for its days.
 	edition,
+	// The people to list, after the filter and the search.
 	items,
+	// Called by "Uit de staff" with the person.
 	onRemove,
-}: StaffListProps) => (
+}) => (
 	<ul className="staff-tab-list">
 		<li
 			className="staff-tab-row is-head"
@@ -233,14 +207,17 @@ const StaffList = ({
  * per hour), with filters and a search. Here the team adds a member (who then picks their own blocks) or someone
  * without an account as just a name (the team plans them in), and takes someone off the staff.
  */
-const StaffTab = ({ edition }: StaffTabProps) => {
+const StaffTab = ({
+	// The con with its staff and roster.
+	edition,
+}) => {
 	const { loaded, settings, staff } = edition;
 	const addStaff = useAddStaff();
 	const removeStaff = useRemoveStaff();
-	const [filter, setFilter] = useState<StaffFilter>('all');
+	const [filter, setFilter] = useState('all');
 	const [search, setSearch] = useState('');
 	const [isAddOpen, setIsAddOpen] = useState(false);
-	const [leaving, setLeaving] = useState<ConEditionStaff>();
+	const [leaving, setLeaving] = useState();
 	const rows = buildStaffRows(edition);
 	const filtered = rows.filter((row) => matchesSearch([row.person.name], search) && matchesStaffFilter(row, filter));
 

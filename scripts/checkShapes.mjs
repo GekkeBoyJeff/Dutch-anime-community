@@ -1,23 +1,23 @@
-// What: lays every use of a shape in src/ beside the schema next to it (<Name>.schema.js beside <Name>.tsx): in JSX and
+// What: lays every use of a shape in src/ beside the schema next to it (<Name>.schema.js beside <Name>.jsx): in JSX and
 // in the args of the shape's stories, a name the shape does not take, a required prop that is missing and a value
 // written out in the file that the schema does not allow. It also lays each schema beside its own component (the props
 // the component takes, which of them it gives a default, and where it passes the rest), checks every schema against the
 // closed list of words in schemaWords.mjs, and names a shape without a schema and a file that imports one.
 // Why: a schema says what a shape takes; without this, nothing says which files still use a prop after it was renamed,
-// and nothing keeps a schema equal to its component. It runs the schemas (and a component a schema takes a list from,
-// such as Icon.tsx for the names of the icons), and reads every other file as it is written without running it, so a
-// value that is computed (a variable, a call, a field of a row) is not checked.
-// Use: npm run check (after tsc), or node scripts/checkShapes.mjs from the project's folder.
+// and nothing keeps a schema equal to its component. It runs the schemas (and the plain list a schema takes from beside
+// its component, such as icons.js for the names of the icons), and reads every other file as it is written without
+// running it, so a value that is computed (a variable, a call, a field of a row) is not checked.
+// Use: npm run check (its first step), or node scripts/checkShapes.mjs from the project's folder.
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { registerHooks } from 'node:module';
-import { basename, dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, extname, join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { Validator } from 'jsonschema';
 import ts from 'typescript';
 
-import { describeSchema, listSchemaMistakes } from './schemaWords.mjs';
+import { resolveSourceImports } from './resolveSourceImports.mjs';
+import { describeSchema, listLeftOutAttributes, listSchemaMistakes } from './schemaWords.mjs';
 
 const SOURCE_FOLDER = resolve('src');
 // The tiers of src/materials whose components are shapes; the content blocks get their schema from their editor file.
@@ -25,50 +25,16 @@ const SHAPE_TIERS = ['basics', 'components', 'forms', 'structures', 'dashboard']
 const validator = new Validator();
 
 // 1. Node reads the schemas. A schema imports another with `@/…`, as every file of the project does, and may take a
-// list from its component (Icon.schema.js the names of the icons from Icon.tsx); Node learns that path here, and reads
-// a .tsx or .jsx file once TypeScript has taken out its types and its JSX.
-registerHooks({
-	resolve: (specifier, context, nextResolve) => {
-		if (specifier.startsWith('@/')) {
-			const base = join(SOURCE_FOLDER, specifier.slice(2));
-			const path = ['', '.js', '.ts', '.tsx', '.jsx'].map((extension) => `${base}${extension}`).find((candidate) => existsSync(candidate) && statSync(candidate).isFile());
-
-			if (path) {
-				return nextResolve(pathToFileURL(path).href, context);
-			}
-		}
-
-		return nextResolve(specifier, context);
-	},
-	load: (url, context, nextLoad) => {
-		if (!/\.[jt]sx$/.test(url)) {
-			return nextLoad(url, context);
-		}
-
-		const file = fileURLToPath(url);
-		const { outputText } = ts.transpileModule(readFileSync(file, 'utf8'), {
-			fileName: file,
-			compilerOptions: {
-				module: ts.ModuleKind.ESNext,
-				target: ts.ScriptTarget.ES2022,
-				jsx: ts.JsxEmit.ReactJSX,
-			},
-		});
-
-		return {
-			format: 'module',
-			source: outputText,
-			shortCircuit: true,
-		};
-	},
-});
+// list from the plain file beside its component (Icon.schema.js the names of the icons from icons.js); Node learns that
+// path here.
+resolveSourceImports();
 
 const files = readdirSync(SOURCE_FOLDER, { recursive: true })
-	.filter((name) => /\.(tsx|ts|jsx|js|mjs)$/.test(name) && !name.endsWith('.d.ts'))
+	.filter((name) => /\.(jsx|js|mjs|ts)$/.test(name) && !name.endsWith('.d.ts'))
 	.map((name) => join(SOURCE_FOLDER, name));
 const short = (file) => relative(process.cwd(), file);
 const toCamel = (name) => `${name[0].toLowerCase()}${name.slice(1)}`;
-const shapeNameOf = (file) => basename(file).replace(/\.[jt]sx$/, '');
+const shapeNameOf = (file) => basename(file).replace(/\.jsx$/, '');
 
 const messages = [];
 // While the options of an anyOf are tried, their messages go here first.
@@ -115,8 +81,10 @@ const listAttributes = (interfaceName) => {
 };
 const isHtmlAttribute = (interfaceName, name) => /^(data|aria)-/.test(name) || listAttributes(interfaceName).has(name);
 
-// 3. Every file, parsed (without types), and what its imports point to.
-const sources = new Map(files.map((file) => [file, ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)]));
+// 3. Every file, parsed as what its extension says, and what its imports point to.
+const SCRIPT_KINDS = { '.jsx': ts.ScriptKind.JSX, '.ts': ts.ScriptKind.TS };
+const scriptKindOf = (file) => SCRIPT_KINDS[extname(file)] ?? ts.ScriptKind.JS;
+const sources = new Map(files.map((file) => [file, ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, scriptKindOf(file))]));
 const resolveImport = (fromFile, specifier) => {
 	let base;
 
@@ -128,7 +96,7 @@ const resolveImport = (fromFile, specifier) => {
 		return undefined;
 	}
 
-	return [base, ...['.tsx', '.ts', '.jsx', '.js'].map((extension) => `${base}${extension}`)].find((candidate) => sources.has(candidate));
+	return [base, ...['.jsx', '.js', '.ts'].map((extension) => `${base}${extension}`)].find((candidate) => sources.has(candidate));
 };
 
 // A schema is for this check and for Storybook only: a file that imports one would bring it, and its words, into the site.
@@ -154,7 +122,6 @@ for (const [file, source] of sources) {
 
 // The import a name of a file comes from: its default import, or one of its named imports.
 const findImport = (file, name) => sources.get(file).statements.find((statement) => ts.isImportDeclaration(statement)
-	&& !statement.importClause?.isTypeOnly
 	&& (statement.importClause?.name?.text === name || (statement.importClause?.namedBindings?.elements ?? []).some((element) => element.name.text === name)));
 
 // The shape a tag in a file stands for: the default export of a component file with a schema, imported by any name, or
@@ -174,7 +141,7 @@ const findShape = (file, tagName) => {
 const unwrap = (node) => {
 	let current = node;
 
-	while (current && (ts.isParenthesizedExpression(current) || ts.isAsExpression(current) || ts.isSatisfiesExpression(current) || ts.isNonNullExpression(current))) {
+	while (current && ts.isParenthesizedExpression(current)) {
 		current = current.expression;
 	}
 
@@ -321,8 +288,8 @@ const arrayOption = (schema) => (schema.type === 'array' ? schema : (schema.anyO
 const BARE = Symbol('a prop without a value');
 
 // Lays what is written at `node` beside `schema`.
-// `isFollowed`: the value was reached through a name. TypeScript lets such an object hold more names than the shape
-// takes (only an object written at the place itself must have none extra), so neither does this check.
+// `isFollowed`: the value was reached through a name. Such an object may hold more names than the shape takes; only an
+// object written at the place itself must have none extra.
 const checkValue = (file, node, schema, place, { fallback, depth = 0, isFollowed = false } = {}) => {
 	if (!schema) {
 		return;
@@ -471,6 +438,8 @@ const checkObject = (file, node, { entries, hasUnknownPart }, schema, place, { i
 			checkValue(file, entry.value, schema.additionalProperties, join(entry.name), { fallback: entry.node, depth, isFollowed });
 		} else if (schema.additionalProperties === true || isFollowed) {
 			continue;
+		} else if (schema.takesHtmlAttributes && listLeftOutAttributes(schema).includes(entry.name)) {
+			report(file, entry.node, `${label} "${entry.name}" is not a name it takes: it has one way to control, onValueChange (components.md, "Props")`);
 		} else if (schema.takesHtmlAttributes && entry.name !== 'children' && isHtmlAttribute(schema.takesHtmlAttributes, entry.name)) {
 			// children are content, not an attribute: only a shape whose schema names them takes them.
 			continue;
@@ -599,7 +568,7 @@ for (const file of files.filter((name) => name.endsWith('.schema.js'))) {
 	const name = basename(file, '.schema.js');
 	const variable = `${toCamel(name)}Schema`;
 	const declaration = sources.get(file).statements.filter(ts.isVariableStatement).flatMap((statement) => statement.declarationList.declarations).find((candidate) => candidate.name.getText() === variable);
-	const componentFile = ['.tsx', '.jsx'].map((extension) => join(dirname(file), `${name}${extension}`)).find(existsSync);
+	const componentFile = join(dirname(file), `${name}.jsx`);
 	let exported;
 
 	try {
@@ -633,20 +602,20 @@ for (const file of files.filter((name) => name.endsWith('.schema.js'))) {
 		report(file, findPlace(declaration?.initializer, { path: [], word: 'title' }), `${basename(file)} has the title "${schema.title}": the title is the name of the shape, "${name}"`);
 	}
 
-	if (componentFile) {
+	if (existsSync(componentFile)) {
 		shapeByFile.set(componentFile, { name, schema, schemaFile: file });
 	} else {
-		report(file, null, `${basename(file)} has no ${name}.tsx or ${name}.jsx beside it`);
+		report(file, null, `${basename(file)} has no ${name}.jsx beside it`);
 	}
 }
 
-// A shape: a component in a tier of src/materials (tier/Name/Name.tsx), or a part in a folder of its own inside the
-// folder of one block or one shape (tier/Name/Part/Part.tsx).
+// A shape: a component in a tier of src/materials (tier/Name/Name.jsx), or a part in a folder of its own inside the
+// folder of one block or one shape (tier/Name/Part/Part.jsx).
 const isShape = (file) => {
 	const parts = relative(join(SOURCE_FOLDER, 'materials'), file).split('/');
 	const name = shapeNameOf(file);
 
-	if (!/\.[jt]sx$/.test(file) || file.includes('.stories.')) {
+	if (!file.endsWith('.jsx') || file.includes('.stories.')) {
 		return false;
 	}
 
@@ -835,7 +804,7 @@ for (const [file, source] of sources) {
 
 	visit(source);
 
-	if (/\.stories\.[jt]sx$/.test(file)) {
+	if (file.endsWith('.stories.jsx')) {
 		checkStories(file, source);
 	}
 }

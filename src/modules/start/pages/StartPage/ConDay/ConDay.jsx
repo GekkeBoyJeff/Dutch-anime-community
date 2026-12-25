@@ -11,15 +11,12 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import ConPracticalRow from '@/modules/events/components/ConPracticalRow/ConPracticalRow';
 import DayCalendar from '@/modules/events/components/DayCalendar/DayCalendar';
 import ProgrammeItemDialog from '@/modules/events/components/ProgrammeItemDialog/ProgrammeItemDialog';
-import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
-import type { OwnShift } from '@/modules/events/data/events';
 import { buildRosterCalendar } from '@/modules/events/lib/buildRosterCalendar';
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import { findNextConDay, getBlockHours, isTomorrow } from '@/modules/events/lib/calculateConDay';
 import { findNextOwnShift, isOwnDayDone, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { findContactName } from '@/modules/events/lib/describeRoster';
 import { findConTasks } from '@/modules/events/lib/findConTasks';
-import type { Tables } from '@/types/database.types';
 
 import DoneShiftCard from './DoneShiftCard/DoneShiftCard';
 import PackingNightCard from './PackingNightCard/PackingNightCard';
@@ -28,10 +25,10 @@ import ShiftCard from './ShiftCard/ShiftCard';
 import ShiftStatus from './ShiftStatus/ShiftStatus';
 
 // The whole minutes from one moment to the next, rounded up, and never below 0.
-const countMinutesBetween = (from: Date, to: Date): number => Math.max(Math.ceil((to.getTime() - from.getTime()) / MILLISECONDS_PER_MINUTE), 0);
+const countMinutesBetween = (from, to) => Math.max(Math.ceil((to.getTime() - from.getTime()) / MILLISECONDS_PER_MINUTE), 0);
 
 // A number of minutes in words: "2 uur 55", "29 minuten", "3 uur".
-const formatDuration = (minutes: number): string => {
+const formatDuration = (minutes) => {
 	const hours = Math.floor(minutes / 60);
 	const rest = minutes % 60;
 
@@ -43,14 +40,14 @@ const formatDuration = (minutes: number): string => {
 };
 
 // Where the shift is: the stand and the staff entrance ("Stand F12 · ingang staff Hal 7").
-const formatShiftPlace = (edition: LoadedConEdition): string => [
+const formatShiftPlace = (edition) => [
 	edition.settings.stand && `Stand ${edition.settings.stand}`,
 	edition.settings.staff_entrance && `ingang staff ${edition.settings.staff_entrance}`,
 ].filter(Boolean).join(' · ');
 
 // The label above a shift that is still to come: "Jouw shift · over 29 minuten" today, "Morgen · zondag 22 november" on
 // the next day, or the weekday and date further on.
-const formatShiftLabel = (shift: OwnShift, today: ConEditionDay, now: Date): string => {
+const formatShiftLabel = (shift, today, now) => {
 	if (shift.day.id === today.id) {
 		return shift.startsAt <= now
 			? `Nu op de stand · nog ${formatDuration(countMinutesBetween(now, shift.endsAt))}`
@@ -60,32 +57,23 @@ const formatShiftLabel = (shift: OwnShift, today: ConEditionDay, now: Date): str
 	return isTomorrow(today, shift.day) ? `Morgen · ${formatDate(shift.day.date, 'weekdayDay')}` : formatDateTitle(shift.day.date, 'weekdayDay');
 };
 
-type DayCardProps = {
-	// The con, with its roster and programme.
-	edition: LoadedConEdition;
-	// The day shown.
-	day: ConEditionDay;
-	// The heading above it: "Vandaag", or "Morgen · zondag".
-	title: string;
-	// Whether the screen is a phone: then one item per block, else everyone's stretch in lanes.
-	isPhone: boolean;
-	// The moment the page shows, as a line on the day.
-	now: Date;
-	// Whether the viewer may change a part of the programme by pressing it.
-	canEdit: boolean;
-};
-
 // A day of the con as a calendar, with the programme and who stands on the stand, and the way to the whole roster. The
 // event team presses a part of the programme to give it another time.
 const DayCard = ({
+	// The con, with its roster and programme.
 	edition,
+	// The day shown.
 	day,
+	// The heading above it: "Vandaag", or "Morgen · zondag".
 	title,
+	// Whether the screen is a phone: then one item per block, else everyone's stretch in lanes.
 	isPhone,
+	// The moment the page shows, as a line on the day.
 	now,
+	// Whether the viewer may change a part of the programme by pressing it.
 	canEdit,
-}: DayCardProps) => {
-	const [openPart, setOpenPart] = useState<Tables<'programme_items'>>();
+}) => {
+	const [openPart, setOpenPart] = useState();
 	const eventId = edition.loaded.event.id;
 
 	return (
@@ -120,7 +108,7 @@ const DayCard = ({
 // The asks that still want something of the viewer, with their block and day: a question they have not answered, until
 // the block starts, or that someone else was first, until they have seen it. Whoever stands there by now has nothing left
 // to answer.
-const findOwnAsks = (edition: LoadedConEdition, now: Date) => edition.shiftAsks.flatMap((ask) => {
+const findOwnAsks = (edition, now) => edition.shiftAsks.flatMap((ask) => {
 	const day = edition.days.find((item) => item.blocks.some((block) => block.id === ask.blockId));
 	const block = day?.blocks.find((item) => item.id === ask.blockId);
 	const answer = ask.answers.find((item) => item.staffId === edition.ownStaffId);
@@ -136,19 +124,6 @@ const findOwnAsks = (edition: LoadedConEdition, now: Date) => edition.shiftAsks.
 		: [];
 });
 
-export type ConDayProps = {
-	// The con of today, which the viewer is on the staff of.
-	edition: LoadedConEdition;
-	// Today among the con's days.
-	today: ConEditionDay;
-	// Whether the viewer plans events (edit access to "Evenementen"): then also what to arrange today.
-	canEditEvents: boolean;
-	// Whether the screen is a phone: then the day shows one item per block.
-	isPhone: boolean;
-	// The moment the page shows.
-	now: Date;
-};
-
 /**
  * ConDay is "Start" on a con day, under the greeting: for someone on the con's staff first whether they can fill an
  * open place when the event team asks, then their shift with who stands with them, then the day as a calendar; once
@@ -159,12 +134,17 @@ export type ConDayProps = {
  * Once the viewer's day is done, the next day of the con takes today's place below: their next shift, and that day.
  */
 const ConDay = ({
+	// The con of today, which the viewer is on the staff of.
 	edition,
+	// Today among the con's days.
 	today,
+	// Whether the viewer plans events (edit access to "Evenementen"): then also what to arrange today.
 	canEditEvents,
+	// Whether the screen is a phone: then the day shows one item per block.
 	isPhone,
+	// The moment the page shows.
 	now,
-}: ConDayProps) => {
+}) => {
 	// Nobody has a shift until the event team sends the roster it deals out; only the team sees it before.
 	const isSent = !isRosterHidden(edition.settings);
 	const nextShift = isSent ? findNextOwnShift(edition, now) : undefined;

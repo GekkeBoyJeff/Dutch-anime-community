@@ -10,7 +10,7 @@
 
 import type { UseQueryResult } from '@tanstack/react-query';
 
-import type { QueryContentQuery } from '@/types/shapes';
+import type { QueryContentQuery } from '@/types/shapeNames';
 
 // A part a frame waits for: TanStack Query's result, or what combineQueries returns.
 type WaitedQuery = {

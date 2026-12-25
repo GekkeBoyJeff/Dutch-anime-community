@@ -2,14 +2,6 @@ import { classNames } from '@/lib/classNames';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Media from '@/materials/basics/Media/Media';
 
-export type SplashStageProps = {
-	// What Amelia says while she hops: 'Hoi!'. Defaults to none: she stands still and says nothing.
-	greeting?: string;
-	// Whether the scene makes way for what is behind it once she has said it: the circle fades where it stands and the lines
-	// fly past. Defaults to false.
-	isLeaving?: boolean;
-};
-
 /**
  * SplashStage is the scene the app opens with: Amelia hugging Discord's mascot in a white circle before the gold lines.
  * The circle hides her below its edge and lets her bow stick out above it. With a greeting she ducks, hops up and says
@@ -20,7 +12,7 @@ export type SplashStageProps = {
 const SplashStage = ({
 	greeting,
 	isLeaving = false,
-}: SplashStageProps) => (
+}) => (
 	<div
 		className={classNames('splash-stage', greeting && 'is-greeting', isLeaving && 'is-leaving')}
 		aria-hidden="true"

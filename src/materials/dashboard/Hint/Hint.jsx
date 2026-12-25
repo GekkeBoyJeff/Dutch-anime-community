@@ -1,12 +1,4 @@
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/types/shapes';
-
-export type HintProps = {
-	// The line itself ("Naam, Discord-naam en rang komen uit Discord.").
-	text: string;
-	// An icon before it that says where it comes from, such as Discord or a lock.
-	icon?: IconName;
-};
 
 /**
  * Hint is one muted line under a list or a form field that says where something comes from or what happens next
@@ -15,7 +7,7 @@ export type HintProps = {
 const Hint = ({
 	text,
 	icon,
-}: HintProps) => {
+}) => {
 	return (
 		<p className="hint">
 			{icon && <Icon name={icon} />}

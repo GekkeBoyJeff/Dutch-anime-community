@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { CON_TODAY, LATE_CON, OWN_SHIFT } from '@/modules/events/eventsStoryData';
 
 import ShiftStatus from './ShiftStatus';
 
-const meta: Meta<typeof ShiftStatus> = {
+const meta = {
 	title: 'Dashboard/Start/ShiftStatus',
 	component: ShiftStatus,
 	parameters: {
@@ -19,17 +17,15 @@ const meta: Meta<typeof ShiftStatus> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ShiftStatus>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Later: Story = {
+export const Later = {
 	args: {
 		edition: LATE_CON,
 	},
 };
 
-export const AskedOut: Story = {
+export const AskedOut = {
 	args: {
 		edition: {
 			...CON_TODAY,

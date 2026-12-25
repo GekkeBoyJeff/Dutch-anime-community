@@ -2,9 +2,7 @@
 // block starts with, and the fields an editor may change. It sits beside the block, so its props and its fields change
 // together.
 
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
-
-export const photoMosaicEditor: BlockEditor = {
+export const photoMosaicEditor = {
 	label: 'Foto’s',
 	group: 'pictures',
 	startProps: {

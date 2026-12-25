@@ -2,88 +2,10 @@ import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
 import ChatMessage from '@/materials/components/ChatMessage/ChatMessage';
-import type { Colorset } from '@/types/shapes';
-
-// The four steps of joining DAC, in order: the invite to the Discord server, the rules and the roles you pick, a
-// chat in #general, and logging in on the site for your member card.
-export type JoinStep = 'invite' | 'rules' | 'general' | 'login';
-
-// A role in the rules step, and whether the picture shows it picked.
-export type StepPictureRole = {
-	// The role's name: 'Anime'.
-	name: string;
-	// Shows the role picked, with a tick. Defaults to false.
-	isPicked?: boolean;
-};
-
-// One message in the #general step.
-export type StepPictureMessage = {
-	// Who wrote it: 'Name Surname'.
-	name: string;
-	// What they wrote.
-	text: string;
-};
-
-// Step 1: the invite to the Discord server.
-export type StepPictureInvite = {
-	// Which step this is.
-	step: 'invite';
-	// The server's name: 'Dutch Anime Community'.
-	server: string;
-	// How many are online: '1.000+ online'.
-	online: string;
-	// How many members there are: '4.500+ leden'.
-	members: string;
-	// The words on the button: 'Lid worden'.
-	button: string;
-};
-
-// Step 2: the rules, the box to tick and the roles to pick.
-export type StepPictureRules = {
-	// Which step this is.
-	step: 'rules';
-	// The channel: '# regels'.
-	channel: string;
-	// The first rules: 'Wees aardig, ook als grap.'.
-	rules: string[];
-	// The line beside the ticked box: 'Ik heb de regels gelezen'.
-	agreement: string;
-	// The question above the roles: 'Kies je rollen'.
-	question: string;
-	// The roles to pick from, some of them shown picked.
-	roles: StepPictureRole[];
-};
-
-// Step 3: a chat in #general, someone asks and a newcomer answers.
-export type StepPictureGeneral = {
-	// Which step this is.
-	step: 'general';
-	// The channel: '# general'.
-	channel: string;
-	// The chat, top to bottom.
-	messages: StepPictureMessage[];
-};
-
-// Step 4: logging in on the site for your member card.
-export type StepPictureLogin = {
-	// Which step this is.
-	step: 'login';
-	// The site's address: 'dutchanimecommunity.nl'.
-	address: string;
-	// The title: 'Log in op de site'.
-	title: string;
-	// The line under the title: 'Met je Discord-account. Je kaart staat dan klaar.'.
-	text: string;
-	// The words on the Discord button: 'Inloggen met Discord'.
-	button: string;
-};
-
-// Which step to draw (see JoinStep), with the words of that picture.
-export type StepPictureProps = StepPictureInvite | StepPictureRules | StepPictureGeneral | StepPictureLogin;
 
 // Two steps sit on a colour surface of their own: #general on the 'primary' colorset (light yellow), the login on
 // 'secondary' (light beige). The other two get a tint.
-const STEP_COLORSETS: Partial<Record<JoinStep, Colorset>> = {
+const STEP_COLORSETS = {
 	general: 'primary',
 	login: 'secondary',
 };
@@ -93,7 +15,7 @@ const STEP_COLORSETS: Partial<Record<JoinStep, Colorset>> = {
  * the Discord invite, the rules with the roles to pick, a chat in #general, or the login on the site. Each step has its
  * own tint, so the four read as a row.
  */
-const StepPicture = (props: StepPictureProps) => {
+const StepPicture = (props) => {
 	const { step } = props;
 
 	// Hidden from screen readers: the picture sits above the step's title and text, which say the same in words.

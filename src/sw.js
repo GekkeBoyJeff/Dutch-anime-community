@@ -1,6 +1,4 @@
-/// <reference lib="webworker" />
-
-import { ExpirationPlugin, NetworkFirst, Serwist, type PrecacheEntry, type SerwistGlobalConfig } from 'serwist';
+import { ExpirationPlugin, NetworkFirst, Serwist } from 'serwist';
 
 // The service worker: a script the browser runs beside the site, which can answer requests from a cache and show push
 // notifications. It is what makes the site and the dashboard one installable app. `npm run build` bundles this file into
@@ -12,25 +10,6 @@ import { ExpirationPlugin, NetworkFirst, Serwist, type PrecacheEntry, type Serwi
 //   no connection.
 // - A new build's worker takes over at once (skipWaiting + clientsClaim) and deletes every cache that is
 //   not its own, including those an older worker left behind.
-
-declare global {
-	// Only an interface can add to a global type that TypeScript already declares (declaration merging).
-	// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
-	interface WorkerGlobalScope extends SerwistGlobalConfig {
-		// The list of files to precache, filled in at build time.
-		__SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
-	}
-}
-
-declare const self: ServiceWorkerGlobalScope;
-
-// What send-push (supabase/functions/send-push) puts in a push message.
-type PushPayload = {
-	title: string;
-	body?: string | null;
-	href?: string | null;
-	tag?: string;
-};
 
 // Every cache this worker makes. Activating removes every other cache, also those an older worker left behind.
 const PRECACHE_NAME = 'dac-precache';
@@ -45,6 +24,7 @@ const DEFAULT_HREF = '/dashboard/';
 const PICTIONARY_PATH = '/apps/pictionary/';
 
 const serwist = new Serwist({
+	// The list of files to precache, filled in at build time.
 	precacheEntries: self.__SW_MANIFEST,
 	precacheOptions: {
 		cacheName: PRECACHE_NAME,
@@ -80,7 +60,7 @@ const serwist = new Serwist({
 });
 
 // Only a path on this site is opened, so a push can never send someone elsewhere.
-const getSameOriginUrl = (href: string | null | undefined): string => {
+const getSameOriginUrl = (href) => {
 	const url = new URL(href || DEFAULT_HREF, self.location.origin);
 
 	return url.origin === self.location.origin ? url.href : new URL(DEFAULT_HREF, self.location.origin).href;
@@ -95,7 +75,8 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-	const payload = event.data?.json() as PushPayload | undefined;
+	// What send-push (supabase/functions/send-push) puts in a push message.
+	const payload = event.data?.json();
 
 	if (!payload?.title) {
 		return;
@@ -115,7 +96,7 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
 	event.notification.close();
 
-	const url = (event.notification.data as { url?: string } | null)?.url ?? getSameOriginUrl(DEFAULT_HREF);
+	const url = event.notification.data?.url ?? getSameOriginUrl(DEFAULT_HREF);
 
 	const openLink = async () => {
 		const windows = await self.clients.matchAll({ type: 'window' });

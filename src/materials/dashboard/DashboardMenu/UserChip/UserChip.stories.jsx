@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import UserChip from './UserChip';
 
-const meta: Meta<typeof UserChip> = {
+const meta = {
 	title: 'Dashboard/UserChip',
 	component: UserChip,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof UserChip>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		name: 'Name',
 		avatarUrl: '/media/demo-avatar.jpg',

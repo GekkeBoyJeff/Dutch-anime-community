@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import CountBar from './CountBar';
 
-const meta: Meta<typeof CountBar> = {
+const meta = {
 	title: 'Dashboard/CountBar',
 	component: CountBar,
 	parameters: {
@@ -12,9 +10,7 @@ const meta: Meta<typeof CountBar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CountBar>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		label: 'Plekken bezet',
 		value: 9,

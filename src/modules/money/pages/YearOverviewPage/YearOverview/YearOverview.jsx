@@ -16,36 +16,16 @@ import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
-import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import { useSaveStartBalance, yearOverviewQuery } from '@/modules/money/data/yearOverview';
-import type { LoadedYearOverview } from '@/modules/money/data/yearOverview';
 import { GENERAL, getCostGroup } from '@/modules/money/lib/describeCost';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
-import type { Fact } from '@/types/shapes';
-
-export type YearOverviewProps = {
-	// The year chosen in the switch. Everything here shows the year that has loaded, which lags while the next one
-	// loads.
-	year: number;
-	// The events a cost can be for, to put the costs per con, "Meetups" and "Algemeen".
-	events: Map<number, MoneyEvent>;
-	// Whether the page asked to print: the print sheet opens the browser's print dialog with just the overview.
-	isPrinting: boolean;
-	// Called when printing is done or cancelled.
-	onPrinted: () => void;
-};
-
-// One line of the overview: a con, "Meetups" or "Algemeen" under "Kosten"; a kind of income under "Inkomsten". The key
-// adds up the amounts of one line; the label is what the line says.
-type YearOverviewLine = {
-	key: string;
-	label: string;
-	cents: number;
-};
 
 // Adds up amounts per key, the largest first; "Algemeen" always last, as what is left over.
-const groupAmountsByKey = (amounts: YearOverviewLine[]): YearOverviewLine[] => {
-	const lines = new Map<string, YearOverviewLine>();
+// amounts: The amounts, each with its cents and the line of the overview it belongs to: a con, "Meetups" or
+//   "Algemeen" under "Kosten"; a kind of income under "Inkomsten". The key adds up the amounts of one line; the label
+//   is what the line says.
+const groupAmountsByKey = (amounts) => {
+	const lines = new Map();
 
 	for (const amount of amounts) {
 		const line = lines.get(amount.key);
@@ -62,7 +42,7 @@ const groupAmountsByKey = (amounts: YearOverviewLine[]): YearOverviewLine[] => {
 };
 
 // The lines of one part of the overview as facts, on screen and on paper, ending with their total ("Samen").
-const buildLineFacts = (lines: YearOverviewLine[], totalCents: number): Fact[] => [
+const buildLineFacts = (lines, totalCents) => [
 	...lines.map((line) => ({
 		label: line.label,
 		value: formatEuros(line.cents),
@@ -74,30 +54,21 @@ const buildLineFacts = (lines: YearOverviewLine[], totalCents: number): Fact[] =
 	},
 ];
 
-type YearOverviewPrintProps = {
-	// The loaded year.
-	overview: LoadedYearOverview;
-	// The costs per con, "Meetups" and "Algemeen".
-	costLines: YearOverviewLine[];
-	// The incomes per kind.
-	incomeLines: YearOverviewLine[];
-	// The result of the year: received minus paid, in cents.
-	resultCents: number;
-	// Who prints it, at the bottom of the page.
-	makerName: string;
-	// Called when printing is done or cancelled.
-	onPrinted: () => void;
-};
-
 // The year on paper, for "Printen of pdf": one A4 with the costs, the incomes and the result.
 const YearOverviewPrint = ({
+	// The loaded year.
 	overview,
+	// The costs per con, "Meetups" and "Algemeen".
 	costLines,
+	// The incomes per kind.
 	incomeLines,
+	// The result of the year: received minus paid, in cents.
 	resultCents,
+	// Who prints it, at the bottom of the page.
 	makerName,
+	// Called when printing is done or cancelled.
 	onPrinted,
-}: YearOverviewPrintProps) => (
+}) => (
 	<PrintSheet
 		className="year-overview-print"
 		onDone={onPrinted}
@@ -152,27 +123,19 @@ const YearOverviewPrint = ({
 	</PrintSheet>
 );
 
-type YearFiguresProps = {
-	// The loaded year.
-	overview: LoadedYearOverview;
-	// The events a cost can be for, to put the costs per con, "Meetups" and "Algemeen".
-	events: Map<number, MoneyEvent>;
-	// Whether the print sheet is open.
-	isPrinting: boolean;
-	// Called when printing is done or cancelled.
-	onPrinted: () => void;
-	// Opens "Saldo op 1 januari".
-	onEditStartBalance: () => void;
-};
-
 // The figures of one loaded year: costs, incomes, the result and the balances, on screen and on paper.
 const YearFigures = ({
+	// The loaded year.
 	overview,
+	// The events a cost can be for, to put the costs per con, "Meetups" and "Algemeen".
 	events,
+	// Whether the print sheet is open.
 	isPrinting,
+	// Called when printing is done or cancelled.
 	onPrinted,
+	// Opens "Saldo op 1 januari".
 	onEditStartBalance,
-}: YearFiguresProps) => {
+}) => {
 	const { own } = useDashboard();
 	const costLines = groupAmountsByKey(overview.costs.map((cost) => ({
 		...getCostGroup(cost.event_id, events),
@@ -266,17 +229,22 @@ const YearFigures = ({
  * of pdf". It loads the year itself, so a year that fails to load leaves the switch on screen, with a retry under it.
  */
 const YearOverview = ({
+	// The year chosen in the switch. Everything here shows the year that has loaded, which lags while the next one
+	// loads.
 	year,
+	// The events a cost can be for, to put the costs per con, "Meetups" and "Algemeen".
 	events,
+	// Whether the page asked to print: the print sheet opens the browser's print dialog with just the overview.
 	isPrinting,
+	// Called when printing is done or cancelled.
 	onPrinted,
-}: YearOverviewProps) => {
+}) => {
 	const yearOverview = useQuery(yearOverviewQuery(year));
 	const saveStartBalance = useSaveStartBalance();
 	// The balance being typed in "Saldo op 1 januari", or undefined while that dialog is closed.
-	const [startEuros, setStartEuros] = useState<number | null>();
+	const [startEuros, setStartEuros] = useState();
 
-	const handleSaveStart = (overview: LoadedYearOverview) => saveStartBalance.mutate({
+	const handleSaveStart = (overview) => saveStartBalance.mutate({
 		year: overview.year,
 		cents: Math.round((startEuros ?? 0) * 100),
 		hasStartBalance: overview.hasStartBalance,

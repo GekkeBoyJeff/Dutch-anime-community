@@ -14,7 +14,8 @@ import { buildDossierUrl } from '@/lib/urls/buildMemberUrls';
 import { formatMailboxName } from '@/modules/messages/lib/describeMailbox';
 import { toPlainText } from '@/modules/messages/lib/formatMessageText';
 import { cutQuotedHtml, cutQuotedReply } from '@/modules/messages/lib/replyMarker';
-import type { AvatarProps, Fact } from '@/types/shapes';
+import type { Fact } from '@/types/shapeNames';
+import type { AvatarProps } from '@/types/shapes';
 
 // What MailHtml shows of a mail that came in with HTML; toReceivedMailItem makes it.
 export type MailHtmlProps = {

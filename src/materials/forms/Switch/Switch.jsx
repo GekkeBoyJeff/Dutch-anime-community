@@ -7,25 +7,6 @@ import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import { useHaptics } from '@/hooks/useHaptics';
 import { classNames } from '@/lib/classNames';
 
-// How big the row is: default (a settings row between two hairlines) or compact (smaller type and switch, without the
-// hairlines, for a narrow panel full of fields such as the page editor's).
-export type SwitchSize = 'default' | 'compact';
-
-export type SwitchProps = {
-	// What the switch turns on, e.g. "Enquêtes".
-	label: string;
-	// A line under the label on what it does, e.g. "Als er een nieuwe voor je klaarstaat"; defaults to none.
-	description?: string;
-	// Whether it is on.
-	checked: boolean;
-	// Called with the new state when the switch flips.
-	onCheckedChange: (checked: boolean) => void;
-	// Blocks interaction and dims the switch; defaults to false.
-	disabled?: boolean;
-	// How big the row is (see SwitchSize). Defaults to default.
-	size?: SwitchSize;
-};
-
 /**
  * Switch is an on/off setting as a settings row: the label and a line on what it does on the left, the switch on the
  * right, between two hairlines, as in a list of push settings. It has the switch role for screen readers, and the whole
@@ -38,11 +19,11 @@ const Switch = ({
 	onCheckedChange,
 	disabled,
 	size = 'default',
-}: SwitchProps) => {
+}) => {
 	// playHaptic() gives a short vibration on a phone, the same feedback every control gives when it is used.
 	const { playHaptic } = useHaptics();
 
-	const handleCheckedChange = (isChecked: boolean) => {
+	const handleCheckedChange = (isChecked) => {
 		playHaptic();
 		onCheckedChange(isChecked);
 	};

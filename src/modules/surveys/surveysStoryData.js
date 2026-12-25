@@ -1,14 +1,11 @@
 import { buildSurveyAnswersUrl } from '@/lib/urls/buildSurveyUrls';
-import type { SurveyNumbers, SurveyQuestionResult, SurveyResultPageItem } from '@/modules/surveys/data/surveyResults';
-import type { StoredSurveyPage, SurveyFollowUp, SurveyQuestion } from '@/modules/surveys/data/surveys';
 import { describeSurveySkip } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import { findSurveyProblems } from '@/modules/surveys/lib/findSurveyProblems';
 import { numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
-import type { Tables } from '@/types/database.types';
 
 // A question with one choice, as "Wat leden willen" on Start shows the first of the newest survey.
-export const CHOICE_QUESTION: SurveyQuestion = {
+export const CHOICE_QUESTION = {
 	key: 'activity',
 	kind: 'single',
 	title: 'Wat wil je volgend jaar doen?',
@@ -19,7 +16,7 @@ export const CHOICE_QUESTION: SurveyQuestion = {
 
 // The open question, the last of the survey, which need not be answered, with a yes-or-no follow-up question once it is
 // filled in.
-export const OPEN_QUESTION: SurveyQuestion = {
+export const OPEN_QUESTION = {
 	key: 'anything-else',
 	kind: 'open',
 	title: 'Nog iets kwijt?',
@@ -42,7 +39,7 @@ export const OPEN_QUESTION: SurveyQuestion = {
 };
 
 // The score on "De stand", with the open follow-up question "Wat kan beter?" for who gave a 1 or a 2.
-export const SCORE_QUESTION: SurveyQuestion = {
+export const SCORE_QUESTION = {
 	key: 'stand-score',
 	kind: 'rating',
 	title: 'Hoe vond je de stand?',
@@ -68,7 +65,7 @@ export const SCORE_QUESTION: SurveyQuestion = {
 };
 
 // Yes or no, on the first page; the second page shows only after Ja.
-export const STAND_QUESTION: SurveyQuestion = {
+export const STAND_QUESTION = {
 	key: 'at-stand',
 	kind: 'yes_no',
 	title: 'Was je bij de stand van DAC?',
@@ -78,7 +75,7 @@ export const STAND_QUESTION: SurveyQuestion = {
 };
 
 // The open follow-up question of one line that "Iets anders" opens.
-export const DONE_MORE_QUESTION: SurveyFollowUp = {
+export const DONE_MORE_QUESTION = {
 	key: 'stand-done-more',
 	kind: 'open',
 	title: 'Wat nog meer?',
@@ -93,7 +90,7 @@ export const DONE_MORE_QUESTION: SurveyFollowUp = {
 };
 
 // Several choices with "Iets anders", which need not be answered.
-export const DONE_QUESTION: SurveyQuestion = {
+export const DONE_QUESTION = {
 	key: 'stand-done',
 	kind: 'multiple',
 	title: 'Wat heb je gedaan?',
@@ -104,7 +101,7 @@ export const DONE_QUESTION: SurveyQuestion = {
 };
 
 // A list of the twelve provinces with a search, which need not be answered.
-export const PROVINCE_QUESTION: SurveyQuestion = {
+export const PROVINCE_QUESTION = {
 	key: 'province',
 	kind: 'list',
 	title: 'Waar woon je?',
@@ -128,7 +125,7 @@ export const PROVINCE_QUESTION: SurveyQuestion = {
 };
 
 // The page about the stand, which shows only to those who said Ja on the first page.
-export const STAND_PAGE: StoredSurveyPage = {
+export const STAND_PAGE = {
 	key: 'the-stand',
 	title: 'De stand',
 	rule: {
@@ -144,7 +141,7 @@ export const STAND_PAGE: StoredSurveyPage = {
 };
 
 // The last page, about next year: one choice with its follow-up question, the provinces and the open question.
-export const LAST_PAGE: StoredSurveyPage = {
+export const LAST_PAGE = {
 	key: 'next-year',
 	title: 'Volgend jaar',
 	questions: [
@@ -177,7 +174,7 @@ export const LAST_PAGE: StoredSurveyPage = {
 // The pages of the survey after a con, as surveys.pages stores them: "Over jou" with a yes-or-no question; "De stand",
 // which only those who said Ja see, with a score and more choices, each with a follow-up question; and "Volgend jaar"
 // with one choice and its follow-up question, a list of the twelve provinces and the open question.
-export const PAGES: StoredSurveyPage[] = [
+export const PAGES = [
 	{
 		key: 'about-you',
 		title: 'Over jou',
@@ -189,7 +186,7 @@ export const PAGES: StoredSurveyPage[] = [
 
 // A sent survey that still takes answers (it closes far ahead), pushed to every member who has the app, as the surveys
 // table gives it.
-export const SURVEY: Tables<'surveys'> = {
+export const SURVEY = {
 	id: 12,
 	title: 'Wat wil je volgend jaar doen?',
 	status: 'open',
@@ -207,7 +204,7 @@ export const SURVEY: Tables<'surveys'> = {
 };
 
 // A draft with the same questions, not sent yet.
-const DRAFT_SURVEY: Tables<'surveys'> = {
+const DRAFT_SURVEY = {
 	...SURVEY,
 	id: 13,
 	title: 'Hoe was de meetup?',
@@ -220,16 +217,9 @@ const DRAFT_SURVEY: Tables<'surveys'> = {
 	sent_by: null,
 };
 
-// One answer to an open question as survey_open_answers() gives it to edit access: with the name for a Discord name
-// and for who logged in, and under a follow-up question the answer above it that opened it.
-type StoryOpenAnswer = {
-	text: string;
-	opened_by: number | null;
-	mode: Tables<'survey_responses'>['mode'];
-	name: string | null;
-};
-
-const toAnonymousAnswer = (text: string): StoryOpenAnswer => ({
+// One answer to an open question as survey_open_answers() gives it to edit access: with the name for a Discord name and
+// for who logged in, and under a follow-up question the answer above it that opened it.
+const toAnonymousAnswer = (text) => ({
 	text,
 	opened_by: null,
 	mode: 'anonymous',
@@ -237,7 +227,7 @@ const toAnonymousAnswer = (text: string): StoryOpenAnswer => ({
 });
 
 // Every answer to the open question, in the order of the responses; one says no more than "nee", two carry a name.
-export const OPEN_ANSWERS: StoryOpenAnswer[] = [
+export const OPEN_ANSWERS = [
 	{
 		text: 'Dank jullie wel, ik heb drie nieuwe vrienden gemaakt bij Pictionary!',
 		opened_by: null,
@@ -265,7 +255,7 @@ export const OPEN_ANSWERS: StoryOpenAnswer[] = [
 // What survey_results() gives (jsonb, one object): how many answered of how many got it, how, the two who answered
 // with a name, per page how many saw it (the 62 who said Nee skipped "De stand"), and per question and follow-up
 // question how many answered and gave each answer.
-export const NUMBERS: SurveyNumbers = {
+export const NUMBERS = {
 	responses: 214,
 	complete: 197,
 	modes: {
@@ -357,8 +347,8 @@ export const NUMBERS: SurveyNumbers = {
 
 // The pages of the survey after a con (PAGES), after the first question became an open question: "Ja" and "Nee" are
 // gone, so the rule of the second page no longer holds.
-export const BROKEN_RULE_PAGES: StoredSurveyPage[] = PAGES.with(0, {
-	...PAGES[0] as StoredSurveyPage,
+export const BROKEN_RULE_PAGES = PAGES.with(0, {
+	...PAGES[0],
 	questions: [
 		{
 			key: 'at-stand',
@@ -377,7 +367,7 @@ export const BROKEN_RULE_PROBLEMS = findSurveyProblems(BROKEN_RULE_PAGES);
 
 // The draft as the surveys table gives it, with the pages of the survey after a con (PAGES), about a con and open to
 // every way of filling in.
-export const EDITOR_SURVEY: Tables<'surveys'> = {
+export const EDITOR_SURVEY = {
 	...DRAFT_SURVEY,
 	id: 14,
 	event_id: 31,
@@ -388,7 +378,7 @@ export const EDITOR_SURVEY: Tables<'surveys'> = {
 };
 
 // The numbers of one question or follow-up question.
-const countAnswers = (key: string) => {
+const countAnswers = (key) => {
 	const numbers = NUMBERS.questions.find((entry) => entry.key === key);
 
 	return {
@@ -413,7 +403,7 @@ const FOLLOW_UP_ANSWERS = [
 
 // A question of the survey as its results show it, the way loadQuestionResults builds it from survey_results() and
 // survey_open_answers().
-export const toResult = (question: SurveyQuestion): SurveyQuestionResult => {
+export const toResult = (question) => {
 	const page = PAGES.find((each) => each.questions.includes(question));
 
 	return {
@@ -439,7 +429,7 @@ export const toResult = (question: SurveyQuestion): SurveyQuestionResult => {
 };
 
 // Every page of the survey with how many it showed to and its questions' results, as loadQuestionResults gives them.
-export const RESULT_PAGES: SurveyResultPageItem[] = PAGES.map((page, place) => ({
+export const RESULT_PAGES = PAGES.map((page, place) => ({
 	page,
 	place,
 	people: NUMBERS.pages.find((each) => each.key === page.key)?.people ?? 0,

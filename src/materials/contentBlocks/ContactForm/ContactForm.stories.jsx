@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import ContactForm from './ContactForm';
 import { contactFormEditor } from './ContactForm.editor';
 
-const meta: Meta<typeof ContactForm> = {
+const meta = {
 	title: 'ContentBlocks/Formulieren/ContactForm',
 	component: ContactForm,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof ContactForm> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ContactForm>;
-
-export const Default: Story = {
+export const Default = {
 	args: contactFormEditor.startProps,
 };

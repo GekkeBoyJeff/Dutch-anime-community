@@ -7,36 +7,22 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { HintKind } from '@/modules/pictionary/data/animeHints';
 import { countHintWords, hasTooManyWords, HINT_KINDS, isHintKind, MAX_HINT_LENGTH, MAX_HINT_WORDS } from '@/modules/pictionary/lib/hintShape';
-import type { SelectOption } from '@/types/shapes';
-
-// One hint while it is written: a new one has no kind and no words yet.
-export type HintDraft = {
-	// What sort of thing it is, or null while none is chosen.
-	kind: HintKind | null;
-	// What to draw, as typed.
-	text: string;
-};
-
-export type HintFieldsProps = {
-	// The hints, a row each, in their order.
-	items: HintDraft[];
-	// Called with every hint after one changed, moved or was emptied.
-	onItemsChange: (items: HintDraft[]) => void;
-};
 
 // A row that waits for a hint.
-export const EMPTY_HINT_DRAFT: HintDraft = {
+export const EMPTY_HINT_DRAFT = {
 	kind: null,
 	text: '',
 };
 
 // Whether a row holds nothing yet: no kind and no words. Saving leaves such a row out.
-export const isHintDraftEmpty = (draft: HintDraft): boolean => draft.kind === null && draft.text.trim() === '';
+// draft.kind: What sort of thing it is, or null while none is chosen.
+//   A key of HINT_KINDS.
+// draft.text: What to draw, as typed.
+export const isHintDraftEmpty = (draft) => draft.kind === null && draft.text.trim() === '';
 
 // The kinds to choose from, each with its icon.
-const KIND_ITEMS: SelectOption[] = Object.entries(HINT_KINDS).map(([kind, { label, icon }]) => ({
+const KIND_ITEMS = Object.entries(HINT_KINDS).map(([kind, { label, icon }]) => ({
 	value: kind,
 	label,
 	icon,
@@ -48,18 +34,23 @@ const KIND_ITEMS: SelectOption[] = Object.entries(HINT_KINDS).map(([kind, { labe
  * order. A filled row is emptied with ×, and goes last; a text written before the six-word rule says it is too long.
  */
 const HintFields = ({
+	// The hints while they are written, a row each, in their order; a new one has no kind and no words yet.
+	// kind: What sort of thing it is, or null while none is chosen.
+	//   A key of HINT_KINDS.
+	// text: What to draw, as typed.
 	items,
+	// Called with every hint after one changed, moved or was emptied.
 	onItemsChange,
-}: HintFieldsProps) => {
+}) => {
 	const drag = useDragOrder({
 		onMove: (from, to) => onItemsChange(moveItem(items, from, to)),
 	});
 	// The start of the id of each row's word count, which its field points at for a screen reader.
 	const countId = useId();
 
-	const changeItem = (place: number, change: HintDraft) => onItemsChange(items.with(place, change));
+	const changeItem = (place, change) => onItemsChange(items.with(place, change));
 
-	const emptyItem = (place: number) => onItemsChange([...items.toSpliced(place, 1), EMPTY_HINT_DRAFT]);
+	const emptyItem = (place) => onItemsChange([...items.toSpliced(place, 1), EMPTY_HINT_DRAFT]);
 
 	return (
 		<ol className="hint-fields">

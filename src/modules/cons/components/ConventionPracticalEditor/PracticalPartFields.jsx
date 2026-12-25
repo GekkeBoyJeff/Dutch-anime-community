@@ -13,37 +13,14 @@ import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { PracticalDraftPart } from '@/modules/cons/data/practicalParts';
-import type { Fact } from '@/types/shapes';
 
 import PracticalIconDialog from './PracticalIconDialog';
-
-export type PracticalPartFieldsProps = {
-	// The part as it is typed.
-	part: PracticalDraftPart;
-	// Its place in the list, counted from 0.
-	index: number;
-	// The first place a part may move to: after the convention's parts in an edition's form, else 0.
-	firstMovable: number;
-	// How many parts there are, so the last one cannot go down.
-	count: number;
-	// What "Onderdeel weghalen" says it does: "Uit de informatie van alle edities van Dutch Comic Con".
-	removeText: string;
-	// Opens with the cursor in its title, for a part just added.
-	isAdded: boolean;
-	// Called with the whole part after every change.
-	onChange: (part: PracticalDraftPart) => void;
-	// Called with its new place, counted from 0, by "Omhoog" and "Omlaag".
-	onMove: (index: number) => void;
-	// "Onderdeel weghalen".
-	onRemove: () => void;
-};
 
 // The table keeps at most 30 lines per part, so "Regel" goes at the thirtieth.
 const MAX_LINES = 30;
 
 // A new line.
-export const EMPTY_LINE: Fact = {
+export const EMPTY_LINE = {
 	label: '',
 	value: '',
 };
@@ -58,22 +35,31 @@ const TITLE_PATTERN = '.*\\S.*';
  * voor deze editie"; "Terug naar die van de con" puts it back. On a phone the name stands over the lines.
  */
 const PracticalPartFields = ({
+	// The part as it is typed.
 	part,
+	// Its place in the list, counted from 0.
 	index,
+	// The first place a part may move to: after the convention's parts in an edition's form, else 0.
 	firstMovable,
+	// How many parts there are, so the last one cannot go down.
 	count,
+	// What "Onderdeel weghalen" says it does: "Uit de informatie van alle edities van Dutch Comic Con".
 	removeText,
+	// Opens with the cursor in its title, for a part just added.
 	isAdded,
+	// Called with the whole part after every change.
 	onChange,
+	// Called with its new place, counted from 0, by "Omhoog" and "Omlaag".
 	onMove,
+	// "Onderdeel weghalen".
 	onRemove,
-}: PracticalPartFieldsProps) => {
+}) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [isChoosingIcon, setIsChoosingIcon] = useState(false);
 	// What a screen reader reads of its fields, counted from 1.
 	const number = index + 1;
 
-	const changeLine = (place: number, line: Fact) => onChange({
+	const changeLine = (place, line) => onChange({
 		...part,
 		facts: part.facts.with(place, line),
 	});

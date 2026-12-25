@@ -7,29 +7,15 @@ import { getFirstName } from '@/lib/getFirstName';
 import Chip from '@/materials/components/Chip/Chip';
 import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
-import type { ConEditionBlock, ConEditionDay, ConEditionStaff, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildStaffDay, canStandInBlock, countShortBy, findOpenAsk, getStaffFace, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatNotified, formatToTell } from '@/modules/events/lib/describeRoster';
 
-// What ticking someone does: 'plan' puts them in the block, 'ask' asks them whether they can.
-export type BlockPanelWay = 'plan' | 'ask';
-
-// Someone who could stand in a block, with what they do that day.
-type BlockCandidate = {
-	person: ConEditionStaff;
-	description: string;
-	// Whether they can, from what they said about the day.
-	canStand: boolean;
-	// Their place in the list: the lowest first.
-	order: number;
-};
-
 // What someone can and does on the day of a block, under their name: "Staat er 10:00 – 12:00 · een blok langer", and
 // while the event team deals out the roster what they passed on ("Kan 12:00 – 17:00 · nog niets").
-const describeCandidate = (edition: LoadedConEdition, person: ConEditionStaff, day: ConEditionDay, isNext: boolean): string => {
+const describeCandidate = (edition, person, day, isNext) => {
 	const { text, blocks } = buildStaffDay(edition, person.id, day);
 	const note = edition.passedNotes.get(person.id);
-	const words: string[] = [];
+	const words = [];
 
 	if (person.memberId === undefined) {
 		words.push('Geen account');
@@ -54,8 +40,9 @@ const describeCandidate = (edition: LoadedConEdition, person: ConEditionStaff, d
 
 // Who from the staff could stand in a block: those standing right before or after it first ("een blok langer"), then
 // those with other blocks that day, then those with none, and last whoever said they cannot. Only who is not in the
-// block yet.
-const findCandidates = (edition: LoadedConEdition, block: ConEditionBlock, day: ConEditionDay): BlockCandidate[] => {
+// block yet. Each is someone who could stand in the block, with what they do that day, whether they can (canStand, from
+// what they said about the day) and their place in the list (order, the lowest first).
+const findCandidates = (edition, block, day) => {
 	const candidates = edition.staff.filter((person) => !block.staffIds.includes(person.id));
 	const unsortedCandidates = candidates.map((person) => {
 		const own = day.blocks.filter((item) => item.staffIds.includes(person.id));
@@ -76,7 +63,7 @@ const findCandidates = (edition: LoadedConEdition, block: ConEditionBlock, day: 
 
 // Why someone cannot be asked about a block, or undefined when they can: without an account they cannot answer, and
 // whoever has no block that day is not at the con.
-const findAskObstacle = (edition: LoadedConEdition, person: ConEditionStaff, block: ConEditionBlock, day: ConEditionDay): string | undefined => {
+const findAskObstacle = (edition, person, block, day) => {
 	const answer = findOpenAsk(edition, block)?.answers.find((item) => item.staffId === person.id);
 
 	if (person.memberId === undefined) {
@@ -91,7 +78,8 @@ const findAskObstacle = (edition: LoadedConEdition, person: ConEditionStaff, blo
 };
 
 // What the panel says above the choices, on its button and under them, for each way and for who is ticked.
-const getPanelWords = (way: BlockPanelWay, isHidden: boolean, block: ConEditionBlock, chosen: ConEditionStaff[]) => {
+// way: What ticking someone does: 'plan' puts them in the block, 'ask' asks them whether they can.
+const getPanelWords = (way, isHidden, block, chosen) => {
 	const names = formatList(chosen.map((person) => getFirstName(person.name)));
 
 	if (way === 'ask') {
@@ -121,52 +109,39 @@ const getPanelWords = (way: BlockPanelWay, isHidden: boolean, block: ConEditionB
 	};
 };
 
-export type BlockPanelProps = {
-	// The con, for its staff, who can come when, and the minimum and the maximum per block.
-	edition: LoadedConEdition;
-	// The block to put people in, which has not started.
-	block: ConEditionBlock;
-	// The day it is on.
-	day: ConEditionDay;
-	// What ticking someone does (see BlockPanelWay).
-	way: BlockPanelWay;
-	// The ids of the staff ticked, as text.
-	chosenIds: string[];
-	// Whether they are being put in, or asked.
-	isPending: boolean;
-	// Called with the ids ticked after every tick.
-	onChosenIdsChange: (chosenIds: string[]) => void;
-	// Called by the main button with who is ticked: "… inplannen", or "Vraag 3 mensen".
-	onConfirm: (people: ConEditionStaff[]) => void;
-	// Goes to the other way: "Zelf iemand inplannen" while asking, "Iemand vragen" while planning. Defaults to none: only
-	// a con day has both.
-	onWayChange?: (way: BlockPanelWay) => void;
-	// Called by the × of someone who stands in the block. Defaults to none: no ×, because the roster is out and leaving a
-	// block takes a request.
-	onRemove?: (person: ConEditionStaff) => void;
-	// Called when the sheet closes on a phone.
-	onClose: () => void;
-};
-
 /**
  * BlockPanel is the panel beside a con's roster for one block: who stands in it now, and who could, one or more to
  * tick, with whoever cannot greyed under them. Whoever is ticked is put in, no more than fit in the block, or on a con
- * day asked, with whoever says yes first standing in it (see BlockPanelWay). The roster saves it; while it is dealt
+ * day asked, with whoever says yes first standing in it. The roster saves it; while it is dealt
  * out, someone who stands in the block can be taken out again.
  */
 const BlockPanel = ({
+	// The con, for its staff, who can come when, and the minimum and the maximum per block.
 	edition,
+	// The block to put people in, which has not started.
 	block,
+	// The day it is on.
 	day,
+	// What ticking someone does.
+	// One of 'plan', 'ask'.
 	way,
+	// The ids of the staff ticked, as text.
 	chosenIds,
+	// Whether they are being put in, or asked.
 	isPending,
+	// Called with the ids ticked after every tick.
 	onChosenIdsChange,
+	// Called by the main button with who is ticked: "… inplannen", or "Vraag 3 mensen".
 	onConfirm,
+	// Goes to the other way: "Zelf iemand inplannen" while asking, "Iemand vragen" while planning. Defaults to none: only
+	// a con day has both.
 	onWayChange,
+	// Called by the × of someone who stands in the block. Defaults to none: no ×, because the roster is out and leaving a
+	// block takes a request.
 	onRemove,
+	// Called when the sheet closes on a phone.
 	onClose,
-}: BlockPanelProps) => {
+}) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const { settings, staff } = edition;
 	const isAsking = way === 'ask';

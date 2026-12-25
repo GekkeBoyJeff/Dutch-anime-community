@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import DownloadRows from './DownloadRows';
 import { downloadRowsEditor } from './DownloadRows.editor';
 
-const meta: Meta<typeof DownloadRows> = {
+const meta = {
 	title: 'ContentBlocks/Lijsten/DownloadRows',
 	component: DownloadRows,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof DownloadRows> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DownloadRows>;
-
-export const Default: Story = {
+export const Default = {
 	args: downloadRowsEditor.startProps,
 };

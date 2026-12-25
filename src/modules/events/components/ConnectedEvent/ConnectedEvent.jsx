@@ -7,21 +7,10 @@ import { useRouter } from 'next/navigation';
 import { getSession } from '@/data/session';
 import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
-import type { CalendarEvent, CalendarProgrammeItem, EventDetailProps, EventSignUpFacts } from '@/modules/events/data/siteEvents';
 import { useEventAddress } from '@/modules/events/data/useEventAddress';
 import { useWhoGoes } from '@/modules/events/data/useWhoGoes';
 import { downloadCalendarFile } from '@/modules/events/lib/buildCalendarFile';
 import { buildEventSignUp } from '@/modules/events/lib/buildEventSignUp';
-
-export type ConnectedEventProps = {
-	// The event, as the page hands it over.
-	event: EventDetailProps;
-	// What its sign-up is made from, to say it again with who goes now.
-	signUp: EventSignUpFacts;
-	// What "In je agenda" puts in a calendar: the event and its programme.
-	calendar: CalendarEvent;
-	calendarProgramme: CalendarProgrammeItem[];
-};
 
 /**
  * ConnectedEvent is an event's EventDetail block on its own page, with its sign-up asked again in the browser: the
@@ -33,11 +22,14 @@ export type ConnectedEventProps = {
  * first, then back here (?terug=). For who goes, the same button puts the event in their calendar.
  */
 const ConnectedEvent = ({
+	// The event, as the page hands it over.
 	event,
+	// What its sign-up is made from, to say it again with who goes now.
 	signUp,
+	// What "In je agenda" puts in a calendar: the event and its programme.
 	calendar,
 	calendarProgramme,
-}: ConnectedEventProps) => {
+}) => {
 	const router = useRouter();
 	const { id, slug } = calendar.event;
 	const live = useWhoGoes([slug]).get(slug);

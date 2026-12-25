@@ -3,15 +3,13 @@
 // together. Who is in the team comes from the roles; per group the editor writes what it does, its anchor and what each
 // of its roles does.
 
-import type { TeamGroup } from '@/data/viewer';
 import { getRoleName, TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/ranksAndRoles';
 import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor, BlockField, FieldSection } from '@/modules/content/lib/blockEditor';
 
 // The fields of one group: what it does, its anchor, and the points of each of its roles.
-const createGroupSection = (group: TeamGroup): FieldSection => {
-	const roleFields: BlockField[] = TEAM_GROUP_ROLES[group].map((role) => ({
+const createGroupSection = (group) => {
+	const roleFields = TEAM_GROUP_ROLES[group].map((role) => ({
 		kind: 'lines',
 		path: `responsibilities.${role}`,
 		label: getRoleName(role),
@@ -40,7 +38,7 @@ const createGroupSection = (group: TeamGroup): FieldSection => {
 	};
 };
 
-export const teamListEditor: BlockEditor = {
+export const teamListEditor = {
 	label: 'Team per groep',
 	group: 'lists',
 	dataFrom: 'de rollen',

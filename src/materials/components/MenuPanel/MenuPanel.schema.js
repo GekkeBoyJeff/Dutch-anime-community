@@ -40,7 +40,7 @@ export const menuPanelSchema = {
 						type: 'string',
 					},
 					menu: {
-						description: 'The pages under this one: in place under its row, or in the second column on a tablet (the layout \'columns\'). Defaults to none: the row is a plain link.\n\nThe pages under a row of the menu, and a highlighted block beside them.',
+						description: 'The pages under this one, and a highlighted block beside them: in place under its row, or in the second column on a tablet (the layout \'columns\'). Defaults to none: the row is a plain link.',
 						type: 'object',
 						additionalProperties: false,
 						required: ['items'],
@@ -99,7 +99,7 @@ export const menuPanelSchema = {
 			items: buttonSchema,
 		},
 		layout: {
-			description: 'Where a group\'s pages show on a tablet: in a second column beside the rows (\'columns\'), or unfolding under their row, as on a phone (\'list\'). Defaults to \'columns\'.',
+			description: 'Where a group\'s pages show on a tablet: in a second column beside the rows (\'columns\'), or unfolding under their row, as on a phone (\'list\').',
 			enum: ['columns', 'list'],
 		},
 	},

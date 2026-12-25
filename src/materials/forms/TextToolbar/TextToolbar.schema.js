@@ -50,7 +50,7 @@ export const textToolbarSchema = {
 			kind: 'function',
 		},
 		linkPattern: {
-			description: 'The addresses a link may have, the same rule the field cleans its HTML with, so "Toevoegen" never puts in a link the field would drop. Defaults to LINK_ADDRESS_PATTERN.',
+			description: 'The addresses a link may have, the same rule the field cleans its HTML with, so "Toevoegen" never puts in a link the field would drop.',
 			kind: 'regexp',
 		},
 		linkPlaceholder: {
@@ -58,7 +58,7 @@ export const textToolbarSchema = {
 			type: 'string',
 		},
 		variant: {
-			description: '\'dark\': a dark bar of its own, which stands apart over or above the text. \'plain\': only the tools, grey, in a row of tools its field or the field\'s consumer draws (the bottom row of a mail in "Berichten", the bar on a phone\'s keyboard). Defaults to \'dark\'.',
+			description: '\'dark\': a dark bar of its own, which stands apart over or above the text. \'plain\': only the tools, grey, in a row of tools its field or the field\'s consumer draws (the bottom row of a mail in "Berichten", the bar on a phone\'s keyboard).',
 			enum: ['dark', 'plain'],
 		},
 	},

@@ -8,20 +8,18 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import type { DrawingStroke } from '@/modules/pictionary/data/todayRounds';
 import { HEARTBEAT_MS, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from '@/modules/pictionary/lib/publicScreen';
-import type { PublicScreenMessage, PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
 
-export const useReceivePublicScreen = (onRoundsChange: () => void) => {
+export const useReceivePublicScreen = (onRoundsChange) => {
 	// Until the game says otherwise, the audience waits for the next round.
-	const [state, setState] = useState<PublicScreenState>({ phase: 'waiting' });
-	const [live, setLive] = useState<DrawingStroke | null>(null);
+	const [state, setState] = useState({ phase: 'waiting' });
+	const [live, setLive] = useState(null);
 	// When the game last said it was there. A ref, and the connection a boolean, so the page renders only when it flips.
 	const lastPingAtRef = useRef(0);
 	const [isConnected, setIsConnected] = useState(false);
 	const [hasHeardGame, setHasHeardGame] = useState(false);
 	// What the screen showed before the last state, to tell the wait after an answer from the wait before a round.
-	const phaseRef = useRef<PublicScreenState['phase']>('waiting');
+	const phaseRef = useRef('waiting');
 	// An effect event calls the latest callback without opening the channel again.
 	const handleRoundsChange = useEffectEvent(onRoundsChange);
 
@@ -31,7 +29,7 @@ export const useReceivePublicScreen = (onRoundsChange: () => void) => {
 			setIsConnected((wasConnected) => wasConnected && Date.now() - lastPingAtRef.current < SILENCE_MS);
 		}, HEARTBEAT_MS);
 
-		channel.onmessage = (event: MessageEvent<PublicScreenMessage>) => {
+		channel.onmessage = (event) => {
 			const message = event.data;
 
 			if (message.type === 'state') {
@@ -48,7 +46,7 @@ export const useReceivePublicScreen = (onRoundsChange: () => void) => {
 			}
 
 			if (message.type === 'ping') {
-				channel.postMessage({ type: 'pong' } satisfies PublicScreenMessage);
+				channel.postMessage({ type: 'pong' });
 				lastPingAtRef.current = Date.now();
 				setIsConnected(true);
 				setHasHeardGame(true);
@@ -58,7 +56,7 @@ export const useReceivePublicScreen = (onRoundsChange: () => void) => {
 				setIsConnected(false);
 			}
 		};
-		channel.postMessage({ type: 'hello' } satisfies PublicScreenMessage);
+		channel.postMessage({ type: 'hello' });
 
 		return () => {
 			window.clearInterval(timer);

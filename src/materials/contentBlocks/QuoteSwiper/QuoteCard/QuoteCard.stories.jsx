@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import QuoteCard from './QuoteCard';
 
-const meta: Meta<typeof QuoteCard> = {
+const meta = {
 	title: 'Components/QuoteCard',
 	component: QuoteCard,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof QuoteCard>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		quote: 'Mijn eerste con in m’n eentje, en toch stond ik op de groepsfoto.',
 		member: {

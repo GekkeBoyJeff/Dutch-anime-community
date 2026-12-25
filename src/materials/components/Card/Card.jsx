@@ -1,49 +1,11 @@
-import type { ReactNode } from 'react';
-
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
-import type { TitleProps } from '@/materials/basics/Title/Title';
-import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
-import type { ButtonProps, ButtonVariant } from '@/types/shapes';
-
-// The surfaces a card can have (see CardProps).
-type CardVariant = 'outline' | 'filled' | 'inset' | 'plain';
-
-export type CardProps = {
-	// The surface. Leave it out for the standard card, on the colorset's background with a thin line around it and the
-	// colorset's card shadow; 'outline' is only a thin line around it, with no fill or shadow of its own; 'filled' fills
-	// it with the colorset's card colour (cream on white), with no line or shadow, for a part that stands apart from
-	// the cards around it (a preview, a sign-up, the end of a list); 'inset' puts the head above the surface instead of
-	// in it, its title semibold, and fills the surface with the colorset's card colour, with a thin line around it;
-	// 'plain' has no surface at all, for a page that is drawn without cards: a small heading, in grey capitals on a
-	// phone, over what it holds.
-	variant?: CardVariant;
-	// The title in the head, an h2.
-	title?: string;
-	// A short grey note on the right of the head, beside the title ("In een ronde", "34 rondes").
-	note?: string;
-	// A text link with an arrow on the right of the head, to where the card's subject continues ("Agenda"). A card has
-	// a link or an action, not both.
-	link?: SectionHeadLink;
-	// One button on the right of the head ("Exporteren"). Card draws it as an outline button: small with a word, round
-	// with only an icon, which then needs an ariaLabel; the filled and the plain card as a text button, the plain one as a
-	// strong one when the action asks for 'text-strong' (adding one more, "Contact toevoegen"). A card has a link or an
-	// action, not both.
-	action?: ButtonProps;
-	// The name a screen reader reads for the card. Defaults to its title; a card whose heading sits in what it holds
-	// passes that heading's text.
-	ariaLabel?: string;
-	// What the card holds under its head.
-	children?: ReactNode;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
-};
 
 // How the head's button looks: outlined on a card with a line; a text button on the filled card and on the plain one,
 // there strong when it adds one more.
-const getActionVariant = (cardVariant: CardVariant | undefined, action: ButtonProps): ButtonVariant => {
+const getActionVariant = (cardVariant, action) => {
 	if (cardVariant === 'filled') {
 		return 'text';
 	}
@@ -57,7 +19,7 @@ const getActionVariant = (cardVariant: CardVariant | undefined, action: ButtonPr
 
 // The look of the title in the head: small over a plain card, larger and semibold over an inset one, and a card's own
 // heading, semibold in the size of running text, on the standard and the outline card.
-const getHeadSize = (variant: CardVariant | undefined): TitleProps['size'] => {
+const getHeadSize = (variant) => {
 	if (variant === 'plain') {
 		return 'section';
 	}
@@ -96,7 +58,7 @@ const Card = ({
 	ariaLabel,
 	children,
 	className,
-}: CardProps) => (
+}) => (
 	<article
 		className={classNames(
 			'card',

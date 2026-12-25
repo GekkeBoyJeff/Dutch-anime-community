@@ -9,15 +9,12 @@ import { notify } from '@/lib/notify';
 import { buildPostPreviewUrl } from '@/lib/urls/buildContentUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import MediaPicker from '@/modules/content/components/MediaPicker/MediaPicker';
-import type { PostDraft } from '@/modules/content/data/posts';
 import { postQuery, usePostAutosave, useShowChosenStaff } from '@/modules/content/data/posts';
 import { loadThanks } from '@/modules/content/data/thanks';
 
@@ -34,7 +31,7 @@ import { usePostDraft } from './usePostDraft';
 
 // The header of a post: its title as typed. Where it stands is the first card beside it (PostSettings). Until the post
 // has loaded, or when it does not exist, only "Post".
-const getPostHeader = (edited: PostDraft | undefined): DashboardPageHeader => ({
+const getPostHeader = (edited) => ({
 	title: edited?.post.title || (edited ? 'Nieuwe post' : 'Post'),
 });
 
@@ -55,7 +52,7 @@ const PostPage = () => {
 	const loadedPost = useQuery(postQuery(postId, own.id));
 	const showChosenStaff = useShowChosenStaff(postId, own.id);
 	// Which photo Media is open for: the large photo at the top, or one more for the photos of a thank-you post.
-	const [pickingPhotoFor, setPickingPhotoFor] = useState<'cover' | 'thanks'>();
+	const [pickingPhotoFor, setPickingPhotoFor] = useState();
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const [isPublishOpen, setIsPublishOpen] = useState(false);
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -66,7 +63,7 @@ const PostPage = () => {
 
 	// A thank-you post takes its figures, photos and staff from the event that is chosen; they load once, for this
 	// choice.
-	const handleChooseEvent = async (eventId: number | null) => {
+	const handleChooseEvent = async (eventId) => {
 		if (!edited || edited.post.kind === 'news' || eventId === null) {
 			handleChangePost({ event_id: eventId });
 

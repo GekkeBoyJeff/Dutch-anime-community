@@ -1,7 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
-import type { SurveyReportAnswers } from '@/modules/surveys/data/surveyResults';
-import type { SurveyFollowUp } from '@/modules/surveys/data/surveys';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import {
 	NUMBERS,
@@ -19,16 +15,16 @@ import SurveyReport from './SurveyReport';
 const CON_SURVEY = {
 	...SURVEY,
 	title: 'Hoe was Dutch Comic Con zomer?',
-	status: 'closed' as const,
-	audience: 'scanned' as const,
+	status: 'closed',
+	audience: 'scanned',
 	sent_at: '2026-11-24T10:00:00Z',
 	closes_on: '2026-11-30',
 };
 
 // Every answer to "Wat kan beter?", each with the score that opened it, and to "Nog iets kwijt?".
-const ANSWERS: SurveyReportAnswers[] = [
+const ANSWERS = [
 	{
-		asked: SCORE_QUESTION.followUps[0] as SurveyFollowUp,
+		asked: SCORE_QUESTION.followUps[0],
 		parent: SCORE_QUESTION,
 		items: [
 			'Meer plek om te zitten, na een uur lopen wil je even zitten.',
@@ -51,7 +47,7 @@ const ANSWERS: SurveyReportAnswers[] = [
 	},
 ];
 
-const meta: Meta<typeof SurveyReport> = {
+const meta = {
 	title: 'Dashboard/Surveys/SurveyReport',
 	component: SurveyReport,
 	args: {
@@ -66,18 +62,16 @@ const meta: Meta<typeof SurveyReport> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SurveyReport>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const WithAnswers: Story = {
+export const WithAnswers = {
 	args: {
 		answers: ANSWERS,
 		hasAnswerSheets: true,
 	},
 };
 
-export const Preview: Story = {
+export const Preview = {
 	args: {
 		answers: ANSWERS,
 		variant: 'preview',

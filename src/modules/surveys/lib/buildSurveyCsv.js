@@ -6,24 +6,13 @@
 // Use: downloadCsv(buildSurveyCsv(questions, responses), `${makeAddressPart(survey.title)}.csv`);
 // formatSurveyAnswer(question, answers[question.key])
 
-import type { SurveyAnswer, SurveyAnswers, SurveyAsked } from '@/modules/surveys/data/surveys';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import { getSurveyQuestionTitle, listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
-import type { Enums } from '@/types/database.types';
-
-// One response as a row of the csv takes it.
-export type SurveyCsvResponse = {
-	mode: Enums<'survey_fill_mode'>;
-	// The name it was given with; null when anonymous, and always for read access.
-	name: string | null;
-	// Its answers by question key; a question it did not answer has none.
-	answers: SurveyAnswers;
-};
 
 // One answer as the text of a cell: an open answer as written, a choice or a score by its words from
 // listSurveyAnswers() (so "Iets anders" and a score up to 10 too), the ticked choices in their order joined by commas;
 // empty when the question was not answered.
-export const formatSurveyAnswer = (asked: SurveyAsked, answer: SurveyAnswer | undefined): string => {
+export const formatSurveyAnswer = (asked, answer) => {
 	if (answer === undefined) {
 		return '';
 	}
@@ -39,7 +28,10 @@ export const formatSurveyAnswer = (asked: SurveyAsked, answer: SurveyAnswer | un
 };
 
 // The rows: a head with "Ingevuld", "Naam" and each question's title, then a row per response.
-export const buildSurveyCsv = (questions: SurveyAsked[], responses: SurveyCsvResponse[]): string[][] => [
+// responses: The responses, each as a row of the csv takes it.
+// responses.name: The name it was given with; null when anonymous, and always for read access.
+// responses.answers: Its answers by question key; a question it did not answer has none.
+export const buildSurveyCsv = (questions, responses) => [
 	['Ingevuld', 'Naam', ...questions.map(getSurveyQuestionTitle)],
 	...responses.map((response) => [
 		describeFillMode(response.mode),

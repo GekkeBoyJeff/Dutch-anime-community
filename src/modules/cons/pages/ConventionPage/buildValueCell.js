@@ -1,15 +1,15 @@
 // A value in its column of a table or, when there is none, "—" in the quiet colour.
-export const buildValueCell = (value: string | undefined) => {
+export const buildValueCell = (value) => {
 	if (!value) {
 		return {
-			kind: 'text' as const,
+			kind: 'text',
 			value: '—',
-			tone: 'quiet' as const,
+			tone: 'quiet',
 		};
 	}
 
 	return {
-		kind: 'text' as const,
+		kind: 'text',
 		value,
 	};
 };

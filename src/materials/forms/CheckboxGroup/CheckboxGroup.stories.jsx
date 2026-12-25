@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import CheckboxGroup from './CheckboxGroup';
 
-const meta: Meta<typeof CheckboxGroup> = {
+const meta = {
 	title: 'Forms/CheckboxGroup',
 	component: CheckboxGroup,
 	args: {
@@ -29,12 +28,10 @@ const meta: Meta<typeof CheckboxGroup> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CheckboxGroup>;
-
-export const Default: Story = {};
+export const Default = {};
 
 // Rows to act on at once, such as declarations to pay out. One cannot be selected and says why.
-export const Rows: Story = {
+export const Rows = {
 	args: {
 		ariaLabel: 'Declaraties',
 		variant: 'row',
@@ -64,7 +61,7 @@ export const Rows: Story = {
 };
 
 // Small rows of people, each with their face and their rank under the name, such as who holds a mailbox.
-export const People: Story = {
+export const People = {
 	args: {
 		ariaLabel: 'Houders',
 		variant: 'row',
@@ -101,7 +98,7 @@ export const People: Story = {
 };
 
 // Option cards, a few choices of which any can be ticked, such as what someone did at the stand.
-export const Cards: Story = {
+export const Cards = {
 	args: {
 		ariaLabel: 'Wat heb je gedaan?',
 		variant: 'card',
@@ -125,7 +122,7 @@ export const Cards: Story = {
 
 // A list of rows with a line above, between and below them, each with a line under its label, such as the cons to link
 // to a convention.
-export const Divided: Story = {
+export const Divided = {
 	args: {
 		ariaLabel: 'Cons zonder conventie',
 		isDivided: true,
@@ -146,7 +143,7 @@ export const Divided: Story = {
 };
 
 // Two option cards side by side with the box at their end, such as what DAC does at a con.
-export const CardsInColumns: Story = {
+export const CardsInColumns = {
 	args: {
 		ariaLabel: 'Wat DAC er doet',
 		variant: 'card',

@@ -8,38 +8,17 @@ import Content from '@/materials/basics/Content/Content';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 
-// One kind of cookie the visitor can switch on or off. Essential cookies are always on and need no entry.
-export type CookieConsentCategory = {
-	// The key saved in the visitor's choice. Keep it the same over time.
-	id: string;
-	// The name shown in the preferences panel.
-	label: string;
-	// A short line about what this kind of cookie is for.
-	text?: string;
-	// Ticked when the panel opens. The visitor can still untick it. Defaults to false.
-	isOnByDefault?: boolean;
-};
-
-export type CookieConsentProps = {
-	// The kinds of cookie the visitor can switch on or off in the preferences panel. Without any, the
-	// bar only offers accept and reject.
-	items?: CookieConsentCategory[];
-};
-
 // The localStorage key the visitor's choice is saved under.
 export const CONSENT_STORAGE_KEY = 'cookie-consent';
-
-// Which category ids the visitor allowed.
-type ConsentChoices = Record<string, boolean>;
 
 // Reads and writes the saved choice in localStorage, and tells React when it changes (also from another
 // tab), so the bar can hide itself as soon as a choice is made.
 const makeConsentStore = () => {
-	const listeners = new Set<() => void>();
+	const listeners = new Set();
 	const notify = () => listeners.forEach((listener) => listener());
 
-	const subscribe = (listener: () => void) => {
-		const handleStorage = (event: StorageEvent) => {
+	const subscribe = (listener) => {
+		const handleStorage = (event) => {
 			if (event.key === CONSENT_STORAGE_KEY) {
 				notify();
 			}
@@ -55,7 +34,7 @@ const makeConsentStore = () => {
 	};
 
 	// localStorage throws in some private windows; then the visitor simply has not chosen yet.
-	const read = (): string | null => {
+	const read = () => {
 		try {
 			return window.localStorage.getItem(CONSENT_STORAGE_KEY);
 		} catch {
@@ -63,7 +42,8 @@ const makeConsentStore = () => {
 		}
 	};
 
-	const write = (choices: ConsentChoices) => {
+	// choices: Which category ids the visitor allowed.
+	const write = (choices) => {
 		try {
 			window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(choices));
 		} catch {}
@@ -81,24 +61,24 @@ const readOnServer = () => null;
  * CookieConsent is a cookie bar at the bottom of the page: accept all, reject all, or open a panel to pick per
  * category. The choice is saved in the browser, so the bar stays away on later visits.
  */
-const CookieConsent = ({ items = [] }: CookieConsentProps) => {
+const CookieConsent = ({ items = [] }) => {
 	// useSyncExternalStore reads a value that lives outside React (here localStorage) and renders again whenever the
 	// store says it changed. useState with a function makes the store once, on the first render.
 	const [store] = useState(makeConsentStore);
 	const savedChoice = useSyncExternalStore(store.subscribe, store.read, readOnServer);
 
-	const buildAllChoices = (isOn: boolean): ConsentChoices =>
+	const buildAllChoices = (isOn) =>
 		Object.fromEntries(items.map((category) => [category.id, isOn]));
 
 	const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
-	const [selection, setSelection] = useState<ConsentChoices>(() =>
+	const [selection, setSelection] = useState(() =>
 		Object.fromEntries(items.map((category) => [category.id, category.isOnByDefault ?? false])),
 	);
 
 	const hasCategories = items.length > 0;
 	const isPicking = isPreferencesOpen && hasCategories;
 
-	const decide = (choices: ConsentChoices) => {
+	const decide = (choices) => {
 		store.write(choices);
 		setIsPreferencesOpen(false);
 	};
@@ -108,7 +88,7 @@ const CookieConsent = ({ items = [] }: CookieConsentProps) => {
 	const handleSaveSelection = () => decide(selection);
 	const handleOpenPreferences = () => setIsPreferencesOpen(true);
 
-	const toggleCategory = (id: string, isChecked: boolean) => {
+	const toggleCategory = (id, isChecked) => {
 		setSelection((current) => ({
 			...current,
 			[id]: isChecked,

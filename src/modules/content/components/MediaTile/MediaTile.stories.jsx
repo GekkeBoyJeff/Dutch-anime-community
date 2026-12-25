@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import MediaTile from './MediaTile';
 
-const meta: Meta<typeof MediaTile> = {
+const meta = {
 	title: 'Dashboard/Content/MediaTile',
 	component: MediaTile,
 	parameters: {
@@ -18,15 +17,13 @@ const meta: Meta<typeof MediaTile> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MediaTile>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		sub: 'Animecon · 4 dec, 14:02',
 	},
 };
 
-export const Chosen: Story = {
+export const Chosen = {
 	args: {
 		isChosen: true,
 	},

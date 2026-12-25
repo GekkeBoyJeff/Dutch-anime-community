@@ -2,7 +2,6 @@ import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { getDutchMoment, parseDutchDateTime } from '@/lib/formatDates';
-import type { NewEditionStep } from '@/lib/urls/buildEventUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
@@ -16,13 +15,10 @@ import EventAddressFields from '@/modules/events/components/EventAddressFields/E
 import EventDescriptionFields from '@/modules/events/components/EventDescriptionFields/EventDescriptionFields';
 import EventGoodToKnowFields from '@/modules/events/components/EventGoodToKnowFields/EventGoodToKnowFields';
 import EventPreview from '@/modules/events/components/EventPreview/EventPreview';
-import type { ConDraft, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
-import type { EventDraft } from '@/modules/events/data/eventDraft';
-import type { EditionCheckPart, MissingPart } from '@/modules/events/pages/NewEditionPage/describeEdition';
 import { buildEditionParts } from '@/modules/events/pages/NewEditionPage/describeEdition';
 
 // The word on a part's button: "Kiezen" while nothing of it is filled in, "Aanvullen" while something is missing.
-const getStepLabel = (problems: MissingPart[]): string => {
+const getStepLabel = (problems) => {
 	if (problems.length === 0) {
 		return 'Aanpassen';
 	}
@@ -30,25 +26,17 @@ const getStepLabel = (problems: MissingPart[]): string => {
 	return problems.some((problem) => problem.isEmpty) ? 'Kiezen' : 'Aanvullen';
 };
 
-type PartDialogProps = {
-	// The edition as it is filled in so far.
-	form: EditionDraft;
-	// Whether it is an edition of a convention, whose place it takes over.
-	hasConvention: boolean;
-	// Called with the edition as it was changed, on "Klaar".
-	onConfirm: (form: EditionDraft) => void;
-	// Called when it closes without changing anything.
-	onClose: () => void;
-};
-
 // "Teksten": what the event's page and the agenda say about the con, taken over from last time.
 const TextsDialog = ({
+	// The edition as it is filled in so far.
 	form,
+	// Called with the edition as it was changed, on "Klaar".
 	onConfirm,
+	// Called when it closes without changing anything.
 	onClose,
-}: PartDialogProps) => {
+}) => {
 	const [draft, setDraft] = useState(form.draft);
-	const changeDraft = (change: Partial<EventDraft>) => setDraft((current) => ({
+	const changeDraft = (change) => setDraft((current) => ({
 		...current,
 		...change,
 	}));
@@ -82,17 +70,18 @@ const TextsDialog = ({
 // needs a ticket of the con and where those are sold.
 const PlaceDialog = ({
 	form,
+	// Whether it is an edition of a convention, whose place it takes over.
 	hasConvention,
 	onConfirm,
 	onClose,
-}: PartDialogProps) => {
+}) => {
 	const [draft, setDraft] = useState(form.draft);
 	const [conDraft, setConDraft] = useState(form.conDraft);
-	const changeDraft = (change: Partial<EventDraft>) => setDraft((current) => ({
+	const changeDraft = (change) => setDraft((current) => ({
 		...current,
 		...change,
 	}));
-	const changeCon = (change: Partial<ConDraft>) => setConDraft((current) => ({
+	const changeCon = (change) => setConDraft((current) => ({
 		...current,
 		...change,
 	}));
@@ -174,33 +163,25 @@ const PlaceDialog = ({
 	);
 };
 
-export type EditionCheckStepProps = {
-	// The con as it is filled in so far.
-	form: EditionDraft;
-	// What the steps started from: the convention with its picture, and the newest edition.
-	start: NewEditionStart;
-	// Called with the con after a change.
-	onFormChange: (form: EditionDraft) => void;
-	// What is still missing: its part is marked and says what.
-	missing: MissingPart[];
-	// The address of a step, for a part's "Aanpassen".
-	buildStepUrl: (step: NewEditionStep) => string;
-};
-
 /**
  * EditionCheckStep is the step "Controleren" of a con, and what a published con opens on to be changed: every part with
  * "Aanpassen", marked when it still misses something, and beside it how the con stands in the agenda. The texts and the
  * place have no step of their own, so they open in a dialog here.
  */
 const EditionCheckStep = ({
+	// The con as it is filled in so far.
 	form,
+	// Called with the con after a change.
 	onFormChange,
+	// What the steps started from: the convention with its picture, and the newest edition.
 	start,
+	// What is still missing: its part is marked and says what.
 	missing,
+	// The address of a step, for a part's "Aanpassen".
 	buildStepUrl,
-}: EditionCheckStepProps) => {
-	const [openDialog, setOpenDialog] = useState<EditionCheckPart['dialog']>();
-	const dialogProps: PartDialogProps = {
+}) => {
+	const [openDialog, setOpenDialog] = useState();
+	const dialogProps = {
 		form,
 		hasConvention: start.convention !== undefined,
 		onConfirm: (changed) => {

@@ -3,7 +3,6 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { signOutEverywhere } from '@/data/session';
-import type { OwnMember } from '@/data/viewer';
 import { useDashboard } from '@/hooks/useDashboard';
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
@@ -17,13 +16,11 @@ import FactList from '@/materials/components/FactList/FactList';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import BadgeStamps from '@/modules/me/components/BadgeStamps/BadgeStamps';
 import DownloadOwnData from '@/modules/me/components/DownloadOwnData/DownloadOwnData';
 import OwnStatus from '@/modules/me/components/OwnStatus/OwnStatus';
 import SupporterTier from '@/modules/me/components/SupporterTier/SupporterTier';
-import type { OwnCard } from '@/modules/me/data/ownCard';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import { CARD_PHOTOS } from '@/modules/me/lib/cardPhotos';
 import { getMeHeader } from '@/modules/me/lib/getMeHeader';
@@ -34,7 +31,7 @@ const NEW_MEMBER_MS = 7 * MILLISECONDS_PER_DAY;
 
 // The header: Jij's own name on the page colour above the page, with under it since when you are a member ("Lid sinds
 // 2024", or "Lid sinds deze week" in your first seven days) before your Discord name, and "Kaart tonen".
-const getOwnOverviewHeader = (own: OwnMember, openCard: () => void, now: Date): DashboardPageHeader => {
+const getOwnOverviewHeader = (own, openCard, now) => {
 	const isNew = now.getTime() - new Date(own.joinedAt).getTime() < NEW_MEMBER_MS;
 	const since = isNew ? 'deze week' : formatDate(own.joinedAt, 'year');
 
@@ -56,13 +53,11 @@ const getOwnOverviewHeader = (own: OwnMember, openCard: () => void, now: Date): 
 	};
 };
 
-type OwnReasonsCardProps = {
-	// The member's card, with the ban and the warns that count now.
-	ownCard: OwnCard;
-};
-
 // The card "Waarom": the ban and each warn that counts, and where to go when you do not agree.
-const OwnReasonsCard = ({ ownCard }: OwnReasonsCardProps) => (
+const OwnReasonsCard = ({
+	// The member's card, with the ban and the warns that count now.
+	ownCard,
+}) => (
 	<Card title="Waarom">
 		<ol>
 			{ownCard.ban && (
@@ -89,13 +84,11 @@ const OwnReasonsCard = ({ ownCard }: OwnReasonsCardProps) => (
 	</Card>
 );
 
-type OwnProfileCardProps = {
-	// The member's card, with their name, Discord name, rank, photo choice and favourite anime.
-	ownCard: OwnCard;
-};
-
 // Your name and Discord name with "Bewerken" to "Jij › Gegevens", and what Discord and your choices say about you.
-const OwnProfileCard = ({ ownCard }: OwnProfileCardProps) => (
+const OwnProfileCard = ({
+	// The member's card, with their name, Discord name, rank, photo choice and favourite anime.
+	ownCard,
+}) => (
 	<Card
 		variant="inset"
 		ariaLabel={ownCard.name}
@@ -176,13 +169,11 @@ const OwnSettingsCard = () => {
 	);
 };
 
-type OwnAccountProps = {
-	// The member's card, with their name, Discord name, rank, photo choice and favourite anime.
-	ownCard: OwnCard;
-};
-
 // "Account": your details, and beside them on a laptop (under them on a tablet and a phone) your settings.
-const OwnAccount = ({ ownCard }: OwnAccountProps) => (
+const OwnAccount = ({
+	// The member's card, with their name, Discord name, rank, photo choice and favourite anime.
+	ownCard,
+}) => (
 	<section className="own-overview-account">
 		<Title
 			text="Account"

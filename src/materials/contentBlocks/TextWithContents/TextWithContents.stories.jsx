@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import TextWithContents from './TextWithContents';
 import { textWithContentsEditor } from './TextWithContents.editor';
 
-const meta: Meta<typeof TextWithContents> = {
+const meta = {
 	title: 'ContentBlocks/Tekst/TextWithContents',
 	component: TextWithContents,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof TextWithContents> = {
 
 export default meta;
 
-type Story = StoryObj<typeof TextWithContents>;
-
-export const Default: Story = {
+export const Default = {
 	args: textWithContentsEditor.startProps,
 };

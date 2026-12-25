@@ -7,31 +7,6 @@ import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { TITLE_MAX_LENGTH, useSaveSurveySettings } from '@/modules/surveys/data/surveys';
 import { FILL_MODES } from '@/modules/surveys/lib/fillModes';
-import type { Enums, Tables } from '@/types/database.types';
-
-// What the dialog holds while the settings are changed.
-type SurveySettingsDraft = {
-	// The survey's title.
-	title: string;
-	// The ways it can be filled in.
-	fillModes: Enums<'survey_fill_mode'>[];
-	// The closing day as yyyy-mm-dd, as the date field gives it.
-	closesOn: string;
-};
-
-export type SurveySettingsDialogProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// The draft whose settings it changes, kept up to date by its query.
-	survey: Tables<'surveys'>;
-	// Called when it closes, also once the settings are saved.
-	onClose: () => void;
-};
-
-// What: whether a ticked value is one of the ways to fill a survey in.
-// Why: CheckboxGroup hands back strings; this keeps the ticked list typed as ways, in the order they were ticked.
-// Use: values.filter(isFillMode).
-const isFillMode = (value: string): value is Enums<'survey_fill_mode'> => FILL_MODES.some((fillMode) => fillMode.value === value);
 
 /**
  * SurveySettingsDialog is "Instellingen" of a survey draft in one dialog: its title, the ways it can be filled in (at
@@ -39,12 +14,19 @@ const isFillMode = (value: string): value is Enums<'survey_fill_mode'> => FILL_M
  * them.
  */
 const SurveySettingsDialog = ({
+	// Whether the dialog is open.
 	open,
+	// The draft whose settings it changes, kept up to date by its query.
 	survey,
+	// Called when it closes, also once the settings are saved.
 	onClose,
-}: SurveySettingsDialogProps) => {
+}) => {
 	const saveSettings = useSaveSurveySettings();
-	const [draft, setDraft] = useState<SurveySettingsDraft>();
+	// What the dialog holds while the settings are changed.
+	// title: The survey's title.
+	// fillModes: The ways it can be filled in.
+	// closesOn: The closing day as yyyy-mm-dd, as the date field gives it.
+	const [draft, setDraft] = useState();
 	// What is typed over the survey's own settings; none while the dialog is closed.
 	const settings = open
 		? draft ?? {
@@ -115,7 +97,7 @@ const SurveySettingsDialog = ({
 							value={settings.fillModes}
 							onValueChange={(values) => setDraft({
 								...settings,
-								fillModes: values.filter(isFillMode),
+								fillModes: values,
 							})}
 							items={FILL_MODES}
 						/>

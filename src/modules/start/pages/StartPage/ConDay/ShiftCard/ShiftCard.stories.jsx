@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { CON_TODAY, OWN_SHIFT } from '@/modules/events/eventsStoryData';
 
 import ShiftCard from './ShiftCard';
 
-const meta: Meta<typeof ShiftCard> = {
+const meta = {
 	title: 'Dashboard/Start/ShiftCard',
 	component: ShiftCard,
 	parameters: {
@@ -21,11 +19,9 @@ const meta: Meta<typeof ShiftCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ShiftCard>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Done: Story = {
+export const Done = {
 	args: {
 		label: 'Je shift zit erop · dank je!',
 		text: 'Zaterdag · Stand B12',

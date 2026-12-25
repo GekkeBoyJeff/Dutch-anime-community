@@ -8,147 +8,15 @@ import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Menu from '@/materials/components/Menu/Menu';
-import type { AvatarProps, IconName, LetterMarkProps, MenuItem, TagProps, TagTone } from '@/types/shapes';
 
-// One column of the table.
-export type DataTableColumn = {
-	// The text in the header row: 'Naam'.
-	heading: string;
-	// Hidden below the tablet width, where the name's summary line stands in for it. Defaults to false.
-	isDetail?: boolean;
-	// Keeps the text on one line, such as a date with a time. Defaults to false.
-	isNowrap?: boolean;
-};
-
-// The name of the item, as a link: the whole row opens it.
-type DataTableTitleCell = {
-	kind: 'title';
-	// The name: 'Contact'.
-	value: string;
-	// Where the row leads. Defaults to none: the name is plain text, as in the summary row.
-	url?: string;
-	// A line under the name: '@name_surname'.
-	sub?: string;
-	// The line under the name below the tablet width, in place of the sub, standing in for the detail columns:
-	// 'Nieuws · 3 dec'.
-	summary?: string;
-	// A second line under the summary below the tablet width, in the text colour, for what matters most in the row:
-	// 'Zomer 2027 · 12 – 13 juni'.
-	summaryHighlight?: string;
-	// An icon in a square before the name, from the tablet width up.
-	icon?: IconName;
-	// A face before the name.
-	avatar?: AvatarProps;
-	// For a con: its logo, or its short name ('DCC') in a square of its colour, before the name; the table sets its size.
-	letterMark?: LetterMarkProps;
-};
-
-// A line of text: a date, a count, a reason, or an address that opens, such as an e-mail address.
-type DataTableTextCell = {
-	kind: 'text';
-	// The text: '3 dec 2026'.
-	value: string;
-	// Where the text leads, such as 'mailto:' and an e-mail address: the text is then a text link of its own, above the
-	// row's link.
-	url?: string;
-	// The colour of the text: quiet is the secondary colour, for what matters less ('Twee weken geleden'). Defaults
-	// to the text colour.
-	tone?: 'quiet';
-	// A line under the text in the secondary colour: 'sinds 2023' under '9 edities'.
-	sub?: string;
-};
-
-// A status or a rank as a Tag pill.
-type DataTableTagCell = {
-	kind: 'tag';
-	// The words on the tag: 'Live'.
-	value: string;
-	// The colour of the tag (see Tag). Defaults to default.
-	tone?: TagTone;
-};
-
-// A few tags side by side, such as what DAC does at a con: 'Stand' and 'Events'.
-type DataTableTagsCell = {
-	kind: 'tags';
-	// The tags, in order; each its words, its colour and its icon (see Tag).
-	items: TagProps[];
-};
-
-// One person: their face and their name.
-type DataTablePersonCell = {
-	kind: 'person';
-	// The name: 'Name Surname'.
-	name: string;
-	// Their face (see Avatar).
-	avatar: AvatarProps;
-};
-
-// One cell, as data: what kind it is decides how it looks, the same on every page.
-type DataTableCell = DataTableTitleCell | DataTableTextCell | DataTableTagCell | DataTableTagsCell | DataTablePersonCell;
-
-// One row of the table.
-export type DataTableItem = {
-	// A key that stays the same for this item.
-	id: string | number;
-	// The cells, one per column in the same order; undefined leaves that cell empty.
-	cells: (DataTableCell | undefined)[];
-	// The ⋯ menu at the end of the row ('Verwijderen').
-	actions?: MenuItem[];
-};
-
-// Which column the rows are sorted by, and which way: ascending is A to Z, the lowest number or the earliest date first.
-export type DataTableSort = {
-	// The column's place in `columns`, from 0.
-	column: number;
-	direction: 'ascending' | 'descending';
-};
-
-// The rows split over pages: which page shows, and the line under the table that says which rows these are.
-type DataTablePages = {
-	// The page that shows, from 1.
-	page: number;
-	// How many rows one page holds.
-	pageSize: number;
-	// What the rows are, in the plural, for the line under the table: 'edities' in "1 – 9 van 9 edities".
-	itemName: string;
-	// Called with the page to show, when ‹ or › is pressed.
-	onPageChange: (page: number) => void;
-};
-
-export type DataTableProps = {
-	// The columns, in order.
-	columns: DataTableColumn[];
-	// The rows, in order; with `pages`, all of them, of which the table shows one page.
-	items: DataTableItem[];
-	// A row above the rows that is never sorted with them, such as an average or a total; its title cell has no url.
-	summaryRow?: DataTableItem;
-	// The column the rows are sorted by, marked in its heading; the page sorts `items` itself.
-	sort?: DataTableSort;
-	// Makes every heading a button that sorts by its column, and is called with the new sort: the same column turns the
-	// other way, another column starts ascending. Defaults to none: the headings are plain text.
-	onSortChange?: (sort: DataTableSort) => void;
-	// Shows the rows a page at a time, with the line "1 – 10 van 23 edities" and ‹ and › under the table; the summary row
-	// stays above every page. Defaults to none: every row shows.
-	pages?: DataTablePages;
-	// An icon at the end of every row whose title links, such as 'chevron-right', to say that the row opens. Defaults to
-	// none.
-	trailingIcon?: IconName;
-	// How the rows look below the tablet width: 'lines', with a line between them, or 'cards', each a cream card of its
-	// own, for a short list of things to open, such as the conventions. Defaults to 'lines'.
-	phoneLook?: 'lines' | 'cards';
-};
-
-// Whether a row has a ⋯ menu: actions, at least one. A type guard (`item is …`), so where it is true TypeScript knows
-// the row's actions are there.
-const hasItemActions = (item: DataTableItem): item is DataTableItem & { actions: MenuItem[] } => (item.actions ?? []).length > 0;
-
-type DataTableTitleProps = {
-	// The title cell of a row.
-	cell: DataTableTitleCell;
-};
+// Whether a row has a ⋯ menu: actions, at least one.
+const hasItemActions = (item) => (item.actions ?? []).length > 0;
 
 // The contents of a title cell: the icon, face or short name, the name as the row's link, and the lines under it.
-const DataTableTitle = ({ cell }: DataTableTitleProps) => {
+const DataTableTitle = ({
+	// The title cell of a row.
+	cell,
+}) => {
 	return (
 		<span className="data-table-name">
 			{cell.icon && (
@@ -186,13 +54,11 @@ const DataTableTitle = ({ cell }: DataTableTitleProps) => {
 	);
 };
 
-type DataTableCellContentProps = {
-	// One cell of a row, of any kind.
-	cell: DataTableCell;
-};
-
 // The contents of one cell, by its kind.
-const DataTableCellContent = ({ cell }: DataTableCellContentProps) => {
+const DataTableCellContent = ({
+	// One cell of a row, of any kind.
+	cell,
+}) => {
 	if (cell.kind === 'title') {
 		return <DataTableTitle cell={cell} />;
 	}
@@ -260,29 +126,21 @@ const DataTableCellContent = ({ cell }: DataTableCellContentProps) => {
 	}
 };
 
-type DataTableRowProps = {
-	// The row's record.
-	item: DataTableItem;
-	// The table's columns, in order.
-	columns: DataTableColumn[];
-	// Whether any row of the table has a ⋯ menu, so every row keeps a cell for it.
-	hasActions: boolean;
-	// The table's icon at the end of a row that links (see DataTableProps). Defaults to none: no cell for it.
-	trailingIcon?: IconName;
-	// Whether this is the summary row above the others. Defaults to false.
-	isSummary?: boolean;
-};
-
 // One row: a cell per column, the cell of the ⋯ menu and the cell of the icon at its end. A row without a title cell
 // stacks its cells on a phone.
 const DataTableRow = ({
+	// The row's record.
 	item,
+	// The table's columns, in order.
 	columns,
+	// Whether any row of the table has a ⋯ menu, so every row keeps a cell for it.
 	hasActions,
+	// The icon at the end of a row that links, the table's trailingIcon. Defaults to none: no cell for it.
 	trailingIcon,
+	// Whether this is the summary row above the others. Defaults to false.
 	isSummary = false,
-}: DataTableRowProps) => {
-	const titleCell = item.cells.find((cell): cell is DataTableTitleCell => cell?.kind === 'title');
+}) => {
+	const titleCell = item.cells.find((cell) => cell?.kind === 'title');
 
 	return (
 		<tr className={classNames('data-table-row', !titleCell && 'is-stacked', isSummary && 'is-summary')}>
@@ -324,7 +182,7 @@ const DataTableRow = ({
 };
 
 // The sort after a heading is pressed: the column it is sorted by turns the other way, another column starts ascending.
-const getNextSort = (sort: DataTableSort | undefined, column: number): DataTableSort => {
+const getNextSort = (sort, column) => {
 	if (sort?.column === column && sort.direction === 'ascending') {
 		return {
 			column,
@@ -338,18 +196,13 @@ const getNextSort = (sort: DataTableSort | undefined, column: number): DataTable
 	};
 };
 
-type DataTablePagerProps = {
-	// The pages of the table.
-	pages: DataTablePages;
-	// How many rows all pages hold together.
-	total: number;
-};
-
 // The line under the table: which rows show of how many, and ‹ and › to the page before and after, each off at its end.
 const DataTablePager = ({
+	// The pages of the table.
 	pages,
+	// How many rows all pages hold together.
 	total,
-}: DataTablePagerProps) => {
+}) => {
 	const first = (pages.page - 1) * pages.pageSize + 1;
 	const last = Math.min(pages.page * pages.pageSize, total);
 
@@ -405,7 +258,7 @@ const DataTable = ({
 	pages,
 	trailingIcon,
 	phoneLook = 'lines',
-}: DataTableProps) => {
+}) => {
 	const hasActions = items.some(hasItemActions);
 	// The cells the columns do not count: the ⋯ menu's and the icon's at the end of a row.
 	const extraCellCount = Number(hasActions) + Number(Boolean(trailingIcon));

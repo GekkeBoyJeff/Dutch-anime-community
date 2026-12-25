@@ -1,20 +1,10 @@
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { IconName } from '@/types/shapes';
-
-import type { PageEditorPanelKey } from './usePageEditorChoice';
-
-// A row in the left column that opens a panel of the page itself.
-type PageEditorMoreRow = {
-	panel: PageEditorPanelKey;
-	icon: IconName;
-	value: string;
-	text: string;
-};
 
 // "Pagina", "Versies" and "Wijzigingen" under the blocks, each with the line that says what it holds now. On a computer
-// the gear opens "Pagina" and "Versies", so only "Wijzigingen" shows there.
-export const buildMoreRows = (liveSince: string | undefined, changesLine: string, isBelowDesktop: boolean): PageEditorMoreRow[] => {
-	const changesRow: PageEditorMoreRow = {
+// the gear opens "Pagina" and "Versies", so only "Wijzigingen" shows there. Each is a row in the left column that opens
+// a panel of the page itself.
+export const buildMoreRows = (liveSince, changesLine, isBelowDesktop) => {
+	const changesRow = {
 		panel: 'changes',
 		icon: 'edit',
 		value: 'Wijzigingen',
@@ -42,20 +32,15 @@ export const buildMoreRows = (liveSince: string | undefined, changesLine: string
 	];
 };
 
-type PageEditorMoreRowsProps = {
-	// The rows, in order.
-	items: PageEditorMoreRow[];
-	// Called with the panel of the row that is pressed.
-	onOpen: (panel: PageEditorPanelKey) => void;
-};
-
 /**
  * The rows under the blocks that open the page itself, its versions or its changes.
  */
 const PageEditorMoreRows = ({
+	// The rows, in order.
 	items,
+	// Called with the panel of the row that is pressed.
 	onOpen,
-}: PageEditorMoreRowsProps) => {
+}) => {
 	return (
 		<nav aria-label="De pagina zelf">
 			<ul>

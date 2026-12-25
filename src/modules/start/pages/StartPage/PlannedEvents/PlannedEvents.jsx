@@ -4,19 +4,16 @@ import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Swiper from '@/materials/components/Swiper/Swiper';
 import EventCard from '@/modules/events/components/EventCard/EventCard';
-import type { EventCardProps } from '@/modules/events/data/events';
-
-export type PlannedEventsProps = {
-	// The coming events: a member's own first, then by date; the event team's by date.
-	items: EventCardProps[];
-};
 
 /**
  * PlannedEvents is "Op de planning" on Start, on the page colour under the greeting: the coming events as cards in a
  * row you swipe or step through, with "Alles" to every event, or, with nothing planned, one card that says a
  * notification follows and leads to the events the member went to.
  */
-const PlannedEvents = ({ items }: PlannedEventsProps) => (
+const PlannedEvents = ({
+	// The coming events: a member's own first, then by date; the event team's by date.
+	items,
+}) => (
 	<section className="planned-events">
 		{items.length > 0 ? (
 			<Swiper

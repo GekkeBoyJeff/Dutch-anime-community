@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import MemberLinksTab from './MemberLinksTab';
 
-const meta: Meta<typeof MemberLinksTab> = {
+const meta = {
 	title: 'Dashboard/Members/MemberLinksTab',
 	component: MemberLinksTab,
 	parameters: {
@@ -47,6 +46,4 @@ const meta: Meta<typeof MemberLinksTab> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MemberLinksTab>;
-
-export const Default: Story = {};
+export const Default = {};

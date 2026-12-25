@@ -29,10 +29,10 @@ const ORIGINAL_MAIL = /^-{2,}\s*(oorspronkelijk bericht|original message)\s*-{2,
 const HEAD_LINES = 3;
 
 // A line as a mail app may quote it: without the quote marks and the invisible characters some apps put in front.
-const toPlainLine = (line: string): string => line.replace(/^[\s>\uFEFF\u200B]+/, '').trimEnd();
+const toPlainLine = (line) => line.replace(/^[\s>\uFEFF\u200B]+/, '').trimEnd();
 
 // Whether Outlook's head starts at this place: "Van:" with its date line a few lines under it.
-const isHeadStart = (lines: string[], place: number): boolean => {
+const isHeadStart = (lines, place) => {
 	const headLines = lines.slice(place + 1, place + 1 + HEAD_LINES).map(toPlainLine);
 
 	return HEAD_OPENING.test(toPlainLine(lines[place] ?? '')) && headLines.some((headLine) => HEAD_DATE.test(headLine));
@@ -40,7 +40,7 @@ const isHeadStart = (lines: string[], place: number): boolean => {
 
 // Whether a quote of an earlier mail starts at this place: the reply line, what a mail app writes above a quote, or
 // Outlook's head with the underscores above it.
-const isQuoteStart = (lines: string[], place: number): boolean => {
+const isQuoteStart = (lines, place) => {
 	const line = toPlainLine(lines[place] ?? '');
 
 	if (line.includes(REPLY_MARKER) || ORIGINAL_MAIL.test(line)) {
@@ -63,7 +63,7 @@ const isQuoteStart = (lines: string[], place: number): boolean => {
 
 // What was typed in a mail that came in, without the quote of an earlier mail under it. A mail without a quote, or one
 // whose new text stands under the quote (nothing is left above it), is kept whole, so no typed words are lost.
-export const cutQuotedReply = (text: string): string => {
+export const cutQuotedReply = (text) => {
 	const lines = text.split('\n');
 	const quoteStart = lines.findIndex((line, place) => isQuoteStart(lines, place));
 
@@ -83,17 +83,11 @@ const QUOTE_SELECTOR = 'blockquote[type="cite"], .gmail_quote, .gmail_attr, #div
 // The elements a mail app writes a line or a paragraph in: the text of the HTML reads as lines from one to the next.
 const LINE_TAGS = new Set(['P', 'DIV', 'LI', 'UL', 'OL', 'TABLE', 'TR', 'TD', 'TH', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'CENTER', 'PRE']);
 
-// One line of the text of a mail's HTML, and the text node or <hr> it starts at.
-type HtmlLine = {
-	text: string;
-	start: Node;
-};
-
 // The text of a mail's HTML as a mail app would quote it in a text: a line per paragraph, cell and <br>, each with the
 // node it starts at. An <hr> reads as the row of underscores Outlook writes in a text above its head.
-const readHtmlLines = (body: HTMLElement): HtmlLine[] => {
-	const lines: HtmlLine[] = [];
-	let line: HtmlLine | undefined;
+const readHtmlLines = (body) => {
+	const lines = [];
+	let line;
 
 	const endLine = () => {
 		if (line) {
@@ -103,7 +97,7 @@ const readHtmlLines = (body: HTMLElement): HtmlLine[] => {
 		line = undefined;
 	};
 
-	const readNode = (node: Node) => {
+	const readNode = (node) => {
 		if (node.nodeType === Node.TEXT_NODE) {
 			const text = (node.textContent ?? '').replace(/\s+/g, ' ');
 
@@ -153,13 +147,13 @@ const readHtmlLines = (body: HTMLElement): HtmlLine[] => {
 };
 
 // Whether a node comes before another one in the mail; a node that holds the other comes before it.
-const isBefore = (node: Node, other: Node): boolean => (node.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+const isBefore = (node, other) => (node.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
 // Where the quote of an earlier mail starts in the HTML: the first of the elements a mail app puts a quote in and the
 // first line that starts a quote by the rule of the text (isQuoteStart: the reply line, "Op … schreef:" or "On …
 // wrote:", Outlook's head under an <hr> or a row of underscores). So the opening above an element, such as the line
 // above Apple Mail's quote, goes with it.
-const findQuoteStart = (body: HTMLElement): Node | undefined => {
+const findQuoteStart = (body) => {
 	const lines = readHtmlLines(body);
 	const texts = lines.map((line) => line.text);
 	const quoteLine = lines.find((line, place) => isQuoteStart(texts, place));
@@ -173,7 +167,7 @@ const findQuoteStart = (body: HTMLElement): Node | undefined => {
 };
 
 // Whether a node shows nothing: blank text, a line break, or an element without text or a picture.
-const isEmptyNode = (node: Node): boolean => {
+const isEmptyNode = (node) => {
 	if (node.nodeName === 'IMG') {
 		return false;
 	}
@@ -182,13 +176,13 @@ const isEmptyNode = (node: Node): boolean => {
 		return (node.textContent ?? '').trim() === '';
 	}
 
-	return node.nodeType !== Node.ELEMENT_NODE || ((node.textContent ?? '').trim() === '' && !(node as Element).querySelector('img'));
+	return node.nodeType !== Node.ELEMENT_NODE || ((node.textContent ?? '').trim() === '' && !node.querySelector('img'));
 };
 
 // Takes off what the cut leaves empty at the end of an element: the lines of white a mail app writes above a quote,
 // and the emptied elements that held where the quote started (`cutPath`). Only those are looked into, so a cell left
 // empty on purpose in a signature's table stays.
-const removeEmptyEnd = (element: Node, cutPath: Set<Node>) => {
+const removeEmptyEnd = (element, cutPath) => {
 	let last = element.lastChild;
 
 	while (last) {
@@ -208,8 +202,8 @@ const removeEmptyEnd = (element: Node, cutPath: Set<Node>) => {
 };
 
 // The elements around a node, up to the body of the mail.
-const findAncestors = (node: Node): Set<Node> => {
-	const ancestors = new Set<Node>();
+const findAncestors = (node) => {
+	const ancestors = new Set();
 
 	for (let parent = node.parentNode; parent && parent.nodeName !== 'BODY'; parent = parent.parentNode) {
 		ancestors.add(parent);
@@ -221,7 +215,7 @@ const findAncestors = (node: Node): Set<Node> => {
 // What was typed in a mail's HTML, without the quote of an earlier mail under it: everything from where the quote
 // starts (findQuoteStart) to the end of the mail goes, also what stands after the quote. Like cutQuotedReply, a mail
 // without a quote, or one with nothing left above its quote, is kept whole, so no typed words are lost.
-export const cutQuotedHtml = (html: string): string => {
+export const cutQuotedHtml = (html) => {
 	const mail = new DOMParser().parseFromString(html, 'text/html');
 	const quoteStart = findQuoteStart(mail.body);
 

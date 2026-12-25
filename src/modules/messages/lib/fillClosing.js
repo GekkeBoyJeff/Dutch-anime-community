@@ -11,18 +11,18 @@ import { toPlainText } from '@/modules/messages/lib/formatMessageText';
 export const CLOSING_NAME = '{name}';
 
 // A name as text inside HTML: a name with < or & in it stays a name.
-const escapeHtml = (text: string): string => text
+const escapeHtml = (text) => text
 	.replaceAll('&', '&amp;')
 	.replaceAll('<', '&lt;')
 	.replaceAll('>', '&gt;')
 	.replaceAll('"', '&quot;');
 
 // A stored closing with the name of who answers in place of {name}, as it is shown and as it goes out.
-export const fillClosing = (body: string, name: string): string => body.replaceAll(CLOSING_NAME, escapeHtml(name));
+export const fillClosing = (body, name) => body.replaceAll(CLOSING_NAME, escapeHtml(name));
 
 // A filled closing in short, in the answer field and beside "Die van DAC": its first line, then on a second line the
 // next two, joined by " · " ("Groetjes," and "Yuki Tan · Dutch Anime Community").
-export const summarizeClosing = (html: string): string => {
+export const summarizeClosing = (html) => {
 	const trimmedLines = toPlainText(html).split('\n').map((line) => line.trim());
 	const [firstLine = '', ...nextLines] = trimmedLines.filter(Boolean);
 	const secondLine = nextLines.slice(0, 2).join(' · ');

@@ -2,86 +2,27 @@ import { BELOW_DESKTOP_QUERY, PHONE_QUERY } from '@/design-system/breakpoints.mj
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Alert from '@/materials/basics/Alert/Alert';
-import type { AlertProps } from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import FilterMenu from '@/materials/dashboard/FilterMenu/FilterMenu';
-import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import MessageComposer from '@/modules/messages/components/MessageComposer/MessageComposer';
-import type { MessageComposerProps } from '@/modules/messages/components/MessageComposer/MessageComposer';
-import type { ButtonProps, IconName } from '@/types/shapes';
 
 import MessageConversation from './MessageConversation/MessageConversation';
-import type { MessageConversationProps } from './MessageConversation/MessageConversation';
-import type { MessageRow } from './MessageList/MessageList';
 import MessageList from './MessageList/MessageList';
-
-// The archive at the right of the filter: how much is in it, and whether the list shows it instead of the inbox.
-export type InboxArchive = {
-	count: number;
-	open: boolean;
-	onOpenChange: (open: boolean) => void;
-};
-
-// What the search narrowed the list to, as a card above it: an organisation with its addresses, or one address with its
-// name.
-export type InboxSummary = {
-	icon: IconName;
-	title: string;
-	text: string;
-	// The button under it, such as "Mail sturen"; the inbox gives it its look.
-	action?: ButtonProps;
-};
-
-// A new mail being written: in the place of the open conversation while `open`; while not, it stays as written, out of
-// sight, until it is sent or thrown away.
-export type InboxNewMail = MessageComposerProps & {
-	open: boolean;
-};
-
-export type MessageInboxProps = {
-	// The Filter button above the list and its choices; only with the archive. Defaults to none: the bar names the inbox
-	// ("Inbox") instead.
-	filter?: FilterMenuProps;
-	// The archive at the right of the filter. Defaults to none: no bar above the list at all, as while the search narrowed
-	// the list (summary) or for a member who has no mailbox yet.
-	archive?: InboxArchive;
-	// Warnings above the list, such as a mailbox whose new mail cannot be fetched.
-	alerts?: AlertProps[];
-	// What the search narrowed the list to, as a card above it. Defaults to none: the list is the inbox or the archive.
-	summary?: InboxSummary;
-	// The line above the list that says what it holds ("6 mails, ook uit Archief").
-	caption?: string;
-	// What stands where no message is: in the list's place beside the open conversation, or, with nothing open, as one
-	// card over the whole width.
-	empty: EmptyStateProps;
-	// The conversations that the archive's choice, the search and the filter leave, newest first.
-	items: MessageRow[];
-	// The conversation open beside the list, whose row the list marks on a computer.
-	openId?: number;
-	// Whether a conversation in the address (?id=) or a new mail is open: a phone and a tablet then show only that one.
-	hasOpen: boolean;
-	// The page of the inbox, where a conversation opens with ?id=.
-	pageUrl: string;
-	// The conversation open beside the list, with its way back to the list on a phone and a tablet.
-	conversation?: MessageConversationProps;
-	// A new mail being written, in the place of the open conversation while it is open.
-	newMail?: InboxNewMail;
-};
 
 // The card of what the search narrowed the list to: its icon in a tile, its name and addresses, and the button under it.
 const InboxSummaryCard = ({
 	icon,
 	title,
 	text,
+	// The button under it, such as "Mail sturen"; the inbox gives it its look.
 	action,
-}: InboxSummary) => (
+}) => (
 	<div className="message-inbox-summary">
 		<ul>
 			<ListItem
@@ -107,7 +48,7 @@ const InboxSummaryCard = ({
 const ARCHIVE_CHOICE = 'archive';
 
 // The Filter with the archive as its last choice, for a phone: ticking it shows the archive instead of the inbox.
-const addArchiveChoice = (filter: FilterMenuProps, archive: InboxArchive): FilterMenuProps => ({
+const addArchiveChoice = (filter, archive) => ({
 	...filter,
 	sections: [
 		...filter.sections,
@@ -128,19 +69,14 @@ const addArchiveChoice = (filter: FilterMenuProps, archive: InboxArchive): Filte
 	},
 });
 
-type InboxBarProps = {
-	// The Filter, or none for the word "Inbox".
-	filter?: FilterMenuProps;
-	archive: InboxArchive;
-};
-
 // The bar above the list: the Filter, or "Inbox" without one, and the archive at the right with how much is in it. On a
 // phone with a Filter the archive is the last choice of the Filter's sheet instead of a button of its own, and the bar is
 // empty until something is chosen: the button that opens the sheet stands in the page's header there.
 const InboxBar = ({
+	// The Filter, or none for the word "Inbox".
 	filter,
 	archive,
-}: InboxBarProps) => {
+}) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const isArchiveInFilter = isPhone && filter !== undefined;
 	const shownFilter = isArchiveInFilter ? addArchiveChoice(filter, archive) : filter;
@@ -178,19 +114,38 @@ const InboxBar = ({
  * 12 on a computer.
  */
 const MessageInbox = ({
+	// The Filter button above the list and its choices; only with the archive. Defaults to none: the bar names the inbox
+	// ("Inbox") instead.
 	filter,
+	// The archive at the right of the filter: how much is in it, and whether the list shows it instead of the inbox.
+	// Defaults to none: no bar above the list at all, as while the search narrowed the list (summary) or for a member
+	// who has no mailbox yet.
 	archive,
+	// Warnings above the list, such as a mailbox whose new mail cannot be fetched.
 	alerts = [],
+	// What the search narrowed the list to, as a card above it: an organisation with its addresses, or one address with
+	// its name. Defaults to none: the list is the inbox or the archive.
+	// action: The button under it, such as "Mail sturen"; the inbox gives it its look.
 	summary,
+	// The line above the list that says what it holds ("6 mails, ook uit Archief").
 	caption,
+	// What stands where no message is: in the list's place beside the open conversation, or, with nothing open, as one
+	// card over the whole width.
 	empty,
+	// The conversations that the archive's choice, the search and the filter leave, newest first.
 	items,
+	// The conversation open beside the list, whose row the list marks on a computer.
 	openId,
+	// Whether a conversation in the address (?id=) or a new mail is open: a phone and a tablet then show only that one.
 	hasOpen,
+	// The page of the inbox, where a conversation opens with ?id=.
 	pageUrl,
+	// The conversation open beside the list, with its way back to the list on a phone and a tablet.
 	conversation,
+	// A new mail being written: in the place of the open conversation while `open`; while not, it stays as written, out of
+	// sight, until it is sent or thrown away.
 	newMail,
-}: MessageInboxProps) => {
+}) => {
 	const isEmpty = items.length === 0 && !conversation && !newMail;
 	// Below the desktop width the list and the open conversation are never side by side, so no row is marked as open.
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);

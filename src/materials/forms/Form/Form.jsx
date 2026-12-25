@@ -3,23 +3,8 @@
 // 'use client' makes this component also run in the browser: Base UI's form shares its state with the fields through
 // React context, which Next.js allows only there.
 import { Form as BaseForm } from '@base-ui/react/form';
-import type { ReactNode, Ref } from 'react';
 
 import { classNames } from '@/lib/classNames';
-
-// The values of a submitted form, keyed by the `name` of each Field.
-export type FormValues = Record<string, unknown>;
-
-export type FormProps = {
-	// Called with the values once every Field is valid. The page does not reload.
-	onSubmit: (values: FormValues) => void;
-	// Extra classes on the <form>.
-	className?: string;
-	// The Fields and the submit button.
-	children?: ReactNode;
-	// Ref to the <form> element. In React 19 a ref is a plain prop, so no forwardRef is needed.
-	ref?: Ref<HTMLFormElement>;
-};
 
 /**
  * Form is a `<form>` that checks its Fields before it submits. When a field is invalid it shows the field's error and
@@ -31,7 +16,7 @@ const Form = ({
 	className,
 	children,
 	ref,
-}: FormProps) => {
+}) => {
 	return (
 		<BaseForm
 			ref={ref}

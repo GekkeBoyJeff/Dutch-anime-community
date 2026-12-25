@@ -6,18 +6,8 @@ import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
-import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { useArrangeNight } from '@/modules/events/data/packing';
 import { formatNotified } from '@/modules/events/lib/describeRoster';
-
-export type PackingNightCardProps = {
-	// The con, with its packing list and its staff.
-	edition: LoadedConEdition;
-	// The day the night comes after.
-	day: ConEditionDay;
-	// The con's next day, when everything has to be back.
-	nextDay: ConEditionDay;
-};
 
 // What stays at the stand in the choice of who takes a thing.
 const AT_STAND = '';
@@ -27,20 +17,23 @@ const AT_STAND = '';
  * packing list who takes it home tonight, or that it stays at the stand. "Laten weten" saves it and tells them.
  */
 const PackingNightCard = ({
+	// The con, with its packing list and its staff.
 	edition,
+	// The day the night comes after.
 	day,
+	// The con's next day, when everything has to be back.
 	nextDay,
-}: PackingNightCardProps) => {
+}) => {
 	const arrangeNight = useArrangeNight();
 	const { packing, packingNights, staff } = edition;
 	const savedPicks = new Map(packingNights.filter((night) => night.day_id === day.id).map((night) => [night.item_id, night.staff_id]));
 	// Who takes each thing, by the thing's id, while it is being chosen. Undefined until something changes.
-	const [draft, setDraft] = useState<Map<number, number>>();
+	const [draft, setDraft] = useState();
 	const picks = draft ?? savedPicks;
 	const takers = staff.filter((person) => [...picks.values()].includes(person.id));
 	const hint = formatNotified(takers) || (takers.length > 0 ? 'Jij neemt iets mee.' : 'Alles blijft op de stand.');
 
-	const handleChange = (itemId: number, staffId: string | null) => {
+	const handleChange = (itemId, staffId) => {
 		const next = new Map(picks);
 
 		if (staffId) {

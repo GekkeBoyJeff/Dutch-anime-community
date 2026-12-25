@@ -3,9 +3,8 @@
 // fields change together.
 
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const eventGridEditor: BlockEditor = {
+export const eventGridEditor = {
 	label: 'Evenementen naast elkaar',
 	group: 'eventsAndPosts',
 	dataFrom: 'Evenementen',

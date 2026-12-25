@@ -20,6 +20,6 @@ export const YEAR_OVERVIEW_URL = '/dashboard/geld/jaaroverzicht/';
 // The address of one claim's page, and of every cost of one event, opened from its bar on "Kosten". Each is one static
 // page that reads ?id=, because the site is a static export and the claims and events are made after it is built.
 export const CLAIM_URL = '/dashboard/geld/declaraties/declaratie/';
-export const buildClaimUrl = (claimId: number): string => `${CLAIM_URL}?id=${claimId}`;
+export const buildClaimUrl = (claimId) => `${CLAIM_URL}?id=${claimId}`;
 export const EVENT_MONEY_URL = '/dashboard/geld/evenement/';
-export const buildEventMoneyUrl = (eventId: number): string => `${EVENT_MONEY_URL}?id=${eventId}`;
+export const buildEventMoneyUrl = (eventId) => `${EVENT_MONEY_URL}?id=${eventId}`;

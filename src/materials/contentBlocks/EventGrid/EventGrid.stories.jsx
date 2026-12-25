@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import EventGrid from './EventGrid';
 import { eventGridEditor } from './EventGrid.editor';
 
-const meta: Meta<typeof EventGrid> = {
+const meta = {
 	title: 'ContentBlocks/Agenda en nieuws/EventGrid',
 	component: EventGrid,
 	parameters: {
@@ -13,9 +11,7 @@ const meta: Meta<typeof EventGrid> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventGrid>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		...eventGridEditor.startProps,
 		items: [

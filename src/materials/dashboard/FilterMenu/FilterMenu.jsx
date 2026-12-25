@@ -12,46 +12,12 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Chip from '@/materials/components/Chip/Chip';
 import Popover from '@/materials/components/Popover/Popover';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
-import type { CheckboxOption } from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-
-// One choice: a checkbox with how many rows it matches as its detail, and the text of its chip.
-export type FilterMenuChoice = CheckboxOption & {
-	// The text of its chip under the button, when that is shorter than its label ("info@" for a whole mail address).
-	// Defaults to the label.
-	chip?: string;
-};
-
-// One section of choices, such as the mailboxes.
-export type FilterMenuSection = {
-	// The heading over the section ("Mailbox").
-	heading: string;
-	// Its choices. Their values are unique across all sections.
-	items: FilterMenuChoice[];
-};
-
-export type FilterMenuProps = {
-	// Whether the choices are open. The page keeps track of it, because on a phone its own button opens them.
-	open: boolean;
-	// Called with whether the choices open or close.
-	onOpenChange: (open: boolean) => void;
-	// The sections of choices; a section without choices is left out.
-	sections: FilterMenuSection[];
-	// The values of the chosen choices; an empty list when none is chosen.
-	value: string[];
-	// Called with the new list of chosen values.
-	onValueChange: (value: string[]) => void;
-	// The grey text in the search over the choices ("Zoek een mailbox of onderwerp").
-	searchPlaceholder: string;
-	// How many rows the chosen choices leave, on the button that closes the sheet on a phone ("Laat 6 zien").
-	resultCount: number;
-};
 
 // The page's own button that opens the choices on a phone, where the Filter button above the list is hidden: a round
 // "Filter" beside the page's title in its header. A page passes it with its FilterMenu, and leaves it out without one.
-export const buildFilterMenuHeaderAction = (onOpen: () => void): HeaderAction => ({
+export const buildFilterMenuHeaderAction = (onOpen) => ({
 	ariaLabel: 'Filter',
 	icon: 'list-filter',
 	variant: 'outline',
@@ -60,10 +26,10 @@ export const buildFilterMenuHeaderAction = (onOpen: () => void): HeaderAction =>
 });
 
 // The text of a choice: its label, or else its value, as Select shows it.
-const getChoiceText = (item: CheckboxOption): string => item.label ?? item.value;
+const getChoiceText = (item) => item.label ?? item.value;
 
 // The sections with only the choices whose text holds what was typed, and without the sections that keep none.
-const findMatchingSections = (sections: FilterMenuSection[], query: string): FilterMenuSection[] => {
+const findMatchingSections = (sections, query) => {
 	const typed = query.trim().toLowerCase();
 	const matchingSections = sections.map((section) => ({
 		...section,
@@ -88,7 +54,7 @@ const FilterMenu = ({
 	onValueChange,
 	searchPlaceholder,
 	resultCount,
-}: FilterMenuProps) => {
+}) => {
 	const [query, setQuery] = useState('');
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const allItems = sections.flatMap((section) => section.items);
@@ -97,7 +63,7 @@ const FilterMenu = ({
 
 	// Each section's group sees only its own choices; what it ticks replaces those, and the choices of the other sections
 	// stay.
-	const handleSectionChange = (section: FilterMenuSection, sectionValue: string[]) => {
+	const handleSectionChange = (section, sectionValue) => {
 		const otherValues = value.filter((chosen) => !section.items.some((item) => item.value === chosen));
 
 		onValueChange([...otherValues, ...sectionValue]);

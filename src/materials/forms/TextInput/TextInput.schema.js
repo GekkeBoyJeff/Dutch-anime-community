@@ -2,6 +2,7 @@ import { iconSchema } from '@/materials/basics/Icon/Icon.schema';
 
 export const textInputSchema = {
 	title: 'TextInput',
+	description: 'Every attribute a native `<input>` takes (type, name, placeholder, value, disabled, readOnly, ref, …) plus the props below. The native `size` (a width in characters) and `prefix` attributes are left out because this component uses those names for its own props, and `onChange` because the text comes through onValueChange.',
 	type: 'object',
 	additionalProperties: false,
 	takesHtmlAttributes: 'InputHTMLAttributes',
@@ -15,7 +16,7 @@ export const textInputSchema = {
 			type: 'string',
 		},
 		type: {
-			description: 'The kind of field, as on an `<input>`. Defaults to \'text\'. A date or time field opens the browser\'s calendar or clock when it is clicked.',
+			description: 'The kind of field, as on an `<input>`. A date or time field opens the browser\'s calendar or clock when it is clicked.',
 			type: 'string',
 		},
 		onClick: {
@@ -23,11 +24,11 @@ export const textInputSchema = {
 			kind: 'function',
 		},
 		size: {
-			description: 'How tall the field is (see TextInputSize). Defaults to default.\n\nHow tall a field is: default 52 (the site and the dashboard), small 46 (a smaller form, such as the sign-in), compact 36 with small type, square corners and no shadow (a narrow panel full of fields, such as the page editor\'s).',
+			description: 'How tall a field is: default 52 (the site and the dashboard), small 46 (a smaller form, such as the sign-in), compact 36 with small type, square corners and no shadow (a narrow panel full of fields, such as the page editor\'s).',
 			enum: ['default', 'small', 'compact'],
 		},
 		variant: {
-			description: 'How the field looks (see TextInputVariant). Defaults to field.\n\nHow a field looks: \'field\' (a box with a line) or \'plain\' (text typed in place, a line only on hover and focus).',
+			description: 'How a field looks: \'field\' (a box with a line) or \'plain\' (text typed in place, a line only on hover and focus).',
 			enum: ['field', 'plain'],
 		},
 		icon: {

@@ -4,7 +4,6 @@
 
 import { Dialog } from '@base-ui/react/dialog';
 import { useRef } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
 
 import { useShare } from '@/hooks/useShare';
 import { classNames } from '@/lib/classNames';
@@ -15,41 +14,24 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
-import type { MediaProps, MediaRatio, MediaSize, Responsive } from '@/types/shapes';
-
-export type PhotoViewerProps = {
-	// Whether the viewer is open. The parent keeps track of it.
-	open: boolean;
-	// Called with the new state every time it opens or closes (Escape, a click beside the panel, the cross).
-	onOpenChange: (open: boolean) => void;
-	// What the photos are of, over the grid and under one photo on a phone: "Zo ziet de stand eruit.". May contain a
-	// little HTML, as a block's title does.
-	title: string;
-	// The photos, in order.
-	items: MediaProps[];
-	// The photo that shows large, counted from 0. Defaults to none: all of them in the grid.
-	value?: number;
-	// Called with the photo to show large, or with none for "Alle foto’s".
-	onValueChange: (value?: number) => void;
-};
 
 // How far a finger moves sideways before it counts as a swipe to the next or the previous photo, in pixels.
 const SWIPE_DISTANCE = 40;
 
 // One photo large: the width of a phone, or most of the panel from the tablet up.
-const PHOTO_SIZE: MediaSize = {
+const PHOTO_SIZE = {
 	default: 400,
 	tablet: 1000,
 	desktop: 1440,
 };
 
 // A photo in the grid: two side by side on a phone, four from the tablet up; square on a phone, wide from the tablet.
-const GRID_SIZE: MediaSize = {
+const GRID_SIZE = {
 	default: 200,
 	tablet: 240,
 	desktop: 320,
 };
-const GRID_RATIO: Responsive<MediaRatio> = {
+const GRID_RATIO = {
 	default: '1by1',
 	tablet: '16by10',
 };
@@ -67,19 +49,19 @@ const PhotoViewer = ({
 	items,
 	value,
 	onValueChange,
-}: PhotoViewerProps) => {
+}) => {
 	const { isCopied, share } = useShare();
 	// Where the finger or the pointer went down on the photo, to tell a swipe from a tap.
-	const swipeStart = useRef<number>(undefined);
+	const swipeStart = useRef(undefined);
 	const photo = value === undefined ? undefined : items[value];
 
-	const showPhoto = (index: number) => {
+	const showPhoto = (index) => {
 		if (index >= 0 && index < items.length) {
 			onValueChange(index);
 		}
 	};
 
-	const handleKeyDown = (event: KeyboardEvent) => {
+	const handleKeyDown = (event) => {
 		if (value === undefined) {
 			return;
 		}
@@ -93,7 +75,7 @@ const PhotoViewer = ({
 		}
 	};
 
-	const handlePointerUp = (event: PointerEvent) => {
+	const handlePointerUp = (event) => {
 		if (swipeStart.current === undefined || value === undefined) {
 			return;
 		}

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { loadForDialog } from '@/data/loadForDialog';
-import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildConventionContactUrl } from '@/lib/urls/buildConsUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
@@ -12,12 +11,10 @@ import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { ConventionContactDraft } from '@/modules/cons/data/contacts';
 import {
 	useAddConventionContact,
 	useAddConventionMember,
@@ -25,39 +22,32 @@ import {
 	useChangeConventionMember,
 	useRemoveConventionContact,
 } from '@/modules/cons/data/contacts';
-import type { ConsEditor, ConventionContact, ConventionMember, LoadedConvention } from '@/modules/cons/data/conventions';
 import { loadConsEditors } from '@/modules/cons/data/conventions';
 import { buildValueCell } from '@/modules/cons/pages/ConventionPage/buildValueCell';
 import ConventionAgreements from '@/modules/cons/pages/ConventionPage/ConventionAgreements/ConventionAgreements';
 import { formatContactLine } from '@/modules/cons/pages/ConventionPage/ConventionContactSheet/ConventionContactSheet';
-import type { MenuItem } from '@/types/shapes';
 
 import ConventionContactDialog from './ConventionContactDialog/ConventionContactDialog';
-
-export type ConventionContactsProps = {
-	// The convention with the people around it and what was agreed, as its page loaded it.
-	convention: LoadedConvention;
-};
 
 // How many lines of what was agreed show, newest first, until "Alles" shows the rest.
 const AGREEMENTS_SHOWN = 5;
 
 // Who at DAC keeps the contact with the organisation: a row of the list under "Bij DAC" on the "Overzicht", and the first
 // person in the band "Bij DAC" here.
-export const buildContactKeeperItem = (keeper: Person) => ({
+export const buildContactKeeperItem = (keeper) => ({
 	avatar: { src: keeper.avatarUrl },
 	title: keeper.name,
 	sub: 'Contact met de organisatie',
 });
 
 // The e-mail address of someone at the con as a link that writes to them, or "—" when it is not known.
-const buildEmailCell = (email: string | undefined) => {
+const buildEmailCell = (email) => {
 	if (!email) {
 		return buildValueCell(email);
 	}
 
 	return {
-		kind: 'text' as const,
+		kind: 'text',
 		value: email,
 		url: `mailto:${email}`,
 	};
@@ -65,7 +55,7 @@ const buildEmailCell = (email: string | undefined) => {
 
 // The row of someone at the con: their initials, name and organisation as the link to their contact, then their role,
 // e-mail, phone and, quieter, their note; on a phone the role and organisation stand under the name instead.
-const buildContactRow = (contact: ConventionContact, conventionId: number, actions: MenuItem[]): DataTableItem => ({
+const buildContactRow = (contact, conventionId, actions) => ({
 	id: contact.id,
 	cells: [
 		{
@@ -92,7 +82,7 @@ const buildContactRow = (contact: ConventionContact, conventionId: number, actio
 });
 
 // Someone at the con as "Aanpassen" starts: as they are saved, an empty field for what is not known.
-const toContactDraft = (contact: ConventionContact): ConventionContactDraft => ({
+const toContactDraft = (contact) => ({
 	name: contact.name,
 	role: contact.role,
 	organisation: contact.organisation ?? '',
@@ -101,38 +91,24 @@ const toContactDraft = (contact: ConventionContact): ConventionContactDraft => (
 	note: contact.note ?? '',
 });
 
-// A member of DAC as their dialog hands them back: who, when they are added, and what they do for this con.
-type ConventionMemberDraft = {
-	memberId: number | null;
-	role: string;
-};
-
-type ConventionMemberDialogProps = {
-	// The convention, in the line under the title.
-	conventionName: string;
-	// Who may be chosen, for "Iemand van DAC"; empty when a member's role changes.
-	editors: ConsEditor[];
-	// The member whose role changes. Defaults to none: someone is added.
-	member?: ConventionMember;
-	// Shows a spinner on the main button while it is saved.
-	isPending: boolean;
-	// Closes the dialog without saving.
-	onClose: () => void;
-	// Saves who was chosen and what was typed.
-	onConfirm: (draft: ConventionMemberDraft) => void;
-};
-
 // "Iemand van DAC": someone who may change Cons, and what they do for this con; or, for a member on the list, only what
 // they do.
 const ConventionMemberDialog = ({
+	// The convention, in the line under the title.
 	conventionName,
+	// Who may be chosen, for "Iemand van DAC"; empty when a member's role changes.
 	editors,
+	// The member whose role changes. Defaults to none: someone is added.
 	member,
+	// Shows a spinner on the main button while it is saved.
 	isPending,
+	// Closes the dialog without saving.
 	onClose,
+	// Saves who was chosen and what was typed, as the dialog hands the member of DAC back: who, when they are added, and
+	// what they do for this con.
 	onConfirm,
-}: ConventionMemberDialogProps) => {
-	const [draft, setDraft] = useState<ConventionMemberDraft>({
+}) => {
+	const [draft, setDraft] = useState({
 		memberId: member?.memberId ?? null,
 		role: member?.role ?? '',
 	});
@@ -180,26 +156,20 @@ const ConventionMemberDialog = ({
 	);
 };
 
-// The dialog for someone at the con while it is open: empty for "Contact toevoegen", or with the contact to change.
-type ContactRequest = {
-	contact?: ConventionContact;
-};
-
-type ConventionPeopleCardProps = {
-	// The convention with the people at the con.
-	convention: LoadedConvention;
-};
-
 // "Mensen bij de con", only for whoever may change Cons: a row per person, each opening their contact; with "Contact
 // toevoegen", and in the ⋯ of a row "Aanpassen" and "Verwijderen".
-const ConventionPeopleCard = ({ convention }: ConventionPeopleCardProps) => {
+const ConventionPeopleCard = ({
+	// The convention with the people at the con.
+	convention,
+}) => {
 	const addContact = useAddConventionContact();
 	const changeContact = useChangeConventionContact();
 	const removeContact = useRemoveConventionContact();
-	const [contactRequest, setContactRequest] = useState<ContactRequest>();
+	// The dialog for someone at the con while it is open: empty for "Contact toevoegen", or with the contact to change.
+	const [contactRequest, setContactRequest] = useState();
 	const { id, name } = convention.convention;
 
-	const handleSave = (draft: ConventionContactDraft) => {
+	const handleSave = (draft) => {
 		const close = { onSuccess: () => setContactRequest(undefined) };
 		const contact = contactRequest?.contact;
 
@@ -218,7 +188,7 @@ const ConventionPeopleCard = ({ convention }: ConventionPeopleCardProps) => {
 		}, close);
 	};
 
-	const buildContactMenu = (contact: ConventionContact): MenuItem[] => [
+	const buildContactMenu = (contact) => [
 		{
 			label: 'Aanpassen',
 			icon: 'edit',
@@ -287,31 +257,21 @@ const ConventionPeopleCard = ({ convention }: ConventionPeopleCardProps) => {
 	);
 };
 
-// The dialog for a member of DAC while it is open: who may be added, or the member whose role changes.
-type MemberRequest = {
-	editors: ConsEditor[];
-	member?: ConventionMember;
-};
-
-type ConventionMembersBandProps = {
-	// The convention with who keeps the contact and the members around it.
-	convention: LoadedConvention;
-	// Shows "Iemand van DAC" and the ⋯ beside each member.
-	canEdit: boolean;
-};
-
 // "Bij DAC", a band side by side: who keeps the contact with the organisation, then each member with what they do for
 // this con, with "Aanpassen" and "Verwijderen" in their ⋯; who keeps the contact has no ⋯, because that changes in
 // "Aanpassen" of the convention. "Iemand van DAC" first loads who may change Cons, so the
 // dialog opens with that choice and does not change while it is open; who is already under "Bij DAC" is left out of it.
 const ConventionMembersBand = ({
+	// The convention with who keeps the contact and the members around it.
 	convention,
+	// Shows "Iemand van DAC" and the ⋯ beside each member.
 	canEdit,
-}: ConventionMembersBandProps) => {
+}) => {
 	const addMember = useAddConventionMember();
 	const changeMember = useChangeConventionMember();
 	const removeMember = useRemoveConventionContact();
-	const [memberRequest, setMemberRequest] = useState<MemberRequest>();
+	// The dialog for a member of DAC while it is open: who may be added, or the member whose role changes.
+	const [memberRequest, setMemberRequest] = useState();
 	const { id, name, contact_member_id: keeperId } = convention.convention;
 
 	const handleAdd = () => loadForDialog(loadConsEditors, (editors) => {
@@ -320,7 +280,7 @@ const ConventionMembersBand = ({
 		setMemberRequest({ editors: editors.filter((editor) => !listedIds.includes(editor.memberId)) });
 	}, 'Niet geladen wie je kunt kiezen. Probeer het opnieuw.');
 
-	const handleSave = (draft: ConventionMemberDraft) => {
+	const handleSave = (draft) => {
 		const close = { onSuccess: () => setMemberRequest(undefined) };
 		const member = memberRequest?.member;
 		const chosen = memberRequest?.editors.find((editor) => editor.memberId === draft.memberId);
@@ -343,7 +303,7 @@ const ConventionMembersBand = ({
 		}
 	};
 
-	const buildMemberMenu = (member: ConventionMember): MenuItem[] => [
+	const buildMemberMenu = (member) => [
 		{
 			label: 'Aanpassen',
 			icon: 'edit',
@@ -445,7 +405,10 @@ const ConventionMembersBand = ({
  * this con side by side, and what was agreed with the con. With edit access to Cons they are added, changed and removed
  * here, and what was agreed is written down here.
  */
-const ConventionContacts = ({ convention }: ConventionContactsProps) => {
+const ConventionContacts = ({
+	// The convention with the people around it and what was agreed, as its page loaded it.
+	convention,
+}) => {
 	const { access } = useDashboard();
 	const canEdit = access.cons === 'edit';
 	const [isEveryAgreementShown, setIsEveryAgreementShown] = useState(false);

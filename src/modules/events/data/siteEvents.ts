@@ -24,7 +24,10 @@ import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
 import { formatProgrammeTime, orderProgramme } from '@/modules/events/lib/orderProgramme';
 import type { Database, Enums, Tables } from '@/types/database.types';
-import type { AvatarStackProps, Colorset, Fact, IconName, MediaProps, MenuFeaturedProps, PhotoPlaceholderName, StructuredDataNode } from '@/types/shapes';
+import type { Fact, IconName, PhotoPlaceholderName, StructuredDataNode } from '@/types/shapeNames';
+import type { AvatarStackProps, MediaProps, MenuFeaturedProps, SectionProps } from '@/types/shapes';
+
+type Colorset = NonNullable<SectionProps['colorset']>;
 
 // What happens at the event, in a few sentences under a title.
 type EventAbout = {
@@ -250,6 +253,14 @@ export type CalendarEvent = {
 // A part of an event's programme as its calendar file (.ics) writes it in the description: its day, when it starts
 // and its title, as programme_items stores them.
 export type CalendarProgrammeItem = Pick<Tables<'programme_items'>, 'day' | 'starts_at' | 'title'>;
+
+// What buildEventSignUp makes of the sign-up for the page of an event: its ticket, who goes and the line under the
+// place, as EventDetailProps names them.
+type EventSignUp = {
+	ticket: EventTicket;
+	going?: AvatarStackProps;
+	placeNote?: string;
+};
 
 // What the sign-up is made from: the event as the build reads it.
 export type EventSignUpFacts = {
@@ -505,7 +516,7 @@ const buildEventPage = (event: SiteEventRow, programme: ProgrammeRow[], host: Ho
 		dateLabel,
 		timeLabel,
 		placeLabel: event.place ?? '',
-		...buildEventSignUp(signUp),
+		...(buildEventSignUp(signUp) as EventSignUp),
 		host: buildEventHost(event, host),
 		about: about
 			? {

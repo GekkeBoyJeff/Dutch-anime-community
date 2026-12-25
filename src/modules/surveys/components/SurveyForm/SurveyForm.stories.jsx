@@ -1,7 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { SurveyFillData } from '@/modules/surveys/data/surveyFill';
 import { PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyForm from './SurveyForm';
@@ -11,7 +9,7 @@ import './SurveyPageStep/SurveyQuestionStep/SurveyQuestionStep.scss';
 import './SurveyForm.scss';
 
 // A sent survey that closes far ahead, open to every way of filling in, for a visitor who is not signed in.
-const FILL: SurveyFillData = {
+const FILL = {
 	survey: {
 		id: 12,
 		title: 'Hoe was de con?',
@@ -32,7 +30,7 @@ const STAND_ANSWERS = {
 	'stand-done': [0, 1],
 };
 
-const meta: Meta<typeof SurveyForm> = {
+const meta = {
 	title: 'Site/SurveyForm',
 	component: SurveyForm,
 	parameters: {
@@ -51,11 +49,9 @@ const meta: Meta<typeof SurveyForm> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SurveyForm>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Page: Story = {
+export const Page = {
 	args: {
 		progress: {
 			name: 'page',
@@ -65,7 +61,7 @@ export const Page: Story = {
 	},
 };
 
-export const OwnAnswers: Story = {
+export const OwnAnswers = {
 	args: {
 		fill: {
 			...FILL,

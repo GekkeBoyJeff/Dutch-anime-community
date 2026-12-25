@@ -1,9 +1,6 @@
 import { fn } from 'storybook/test';
 
 import { buildViewerMap } from '@/lib/dashboardModules';
-import type { NextConCardProps } from '@/materials/contentBlocks/Hero/NextConCard/NextConCard';
-import type { DashboardMenuProps } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
-import type { AvatarProps, MediaProps, MenuFeaturedProps } from '@/types/shapes';
 
 // The dashboard as the Oyabun sees it, with edit access to every module and no internal role, worked out as the
 // dashboard does for a real member.
@@ -27,7 +24,7 @@ export const OYABUN_VIEWER_MAP = buildViewerMap({
 
 // The menu of a yakuza who is also the treasurer, on "Geld › Declaraties", with a few modules, "Jij", "Help" and the
 // bell.
-export const DASHBOARD_MENU: DashboardMenuProps = {
+export const DASHBOARD_MENU = {
 	currentPath: '/dashboard/geld/declaraties/',
 	modules: [
 		{
@@ -188,20 +185,19 @@ export const DASHBOARD_MENU: DashboardMenuProps = {
 };
 
 // A demo image and video that other stories import, so every story uses the same files.
-// `satisfies` keeps `src` typed as a plain string, so a story can use `demoImage.src` as a url.
 export const demoImage = {
-	type: 'image' as const,
+	type: 'image',
 	src: '/media/demo.png',
 	alt: 'Demo image',
-} satisfies MediaProps;
+};
 export const demoVideo = {
-	type: 'video' as const,
+	type: 'video',
 	src: '/media/demo.mp4',
 	alt: 'Demo video',
-} satisfies MediaProps;
+};
 
 // A row of faces: five, and three, every other one without a photo.
-export const FACES: AvatarProps[] = [
+export const FACES = [
 	{
 		src: '/media/demo-avatar.jpg',
 	},
@@ -216,7 +212,7 @@ export const FACES: AvatarProps[] = [
 		src: '/media/demo-avatar.jpg',
 	},
 ];
-export const THREE_FACES: AvatarProps[] = [
+export const THREE_FACES = [
 	{
 		src: '/media/demo-avatar.jpg',
 	},
@@ -228,7 +224,7 @@ export const THREE_FACES: AvatarProps[] = [
 ];
 
 // What the menus of "Community" (the watch party) and "Over DAC" (the team) show beside their pages.
-export const WATCH_PARTY_FEATURED: MenuFeaturedProps = {
+export const WATCH_PARTY_FEATURED = {
 	imageUrl: '/media/amelia-knuffel.webp',
 	caption: 'Elke vrijdag · 20:00',
 	title: 'Watchparty in #cinema',
@@ -238,7 +234,7 @@ export const WATCH_PARTY_FEATURED: MenuFeaturedProps = {
 		url: '/agenda',
 	},
 };
-export const TEAM_FEATURED: MenuFeaturedProps = {
+export const TEAM_FEATURED = {
 	faces: FACES,
 	caption: 'Het team',
 	title: 'Iedereen met een rol',
@@ -250,7 +246,7 @@ export const TEAM_FEATURED: MenuFeaturedProps = {
 };
 
 // The next con as the Hero of "Agenda" shows it.
-export const NEXT_CON: NextConCardProps = {
+export const NEXT_CON = {
 	day: '21',
 	month: 'nov',
 	title: 'Volgende: Dutch Comic Con winter',

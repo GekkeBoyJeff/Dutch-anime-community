@@ -6,17 +6,12 @@
 
 import { createContext, useContext } from 'react';
 
-import type { ButtonSize } from '@/types/shapes';
-
-// The size and the icon side a frame gives every button inside it that names none of its own.
-export type ButtonDefaults = {
-	// The size of a button with words (see ButtonSize).
-	size?: ButtonSize;
-	// Where the icon goes: before the words (start) or after them (end).
-	iconPosition?: 'start' | 'end';
-};
-
-// Without a frame that sets them, a button keeps its own defaults.
-export const ButtonDefaultsContext = createContext<ButtonDefaults>({});
+// The size and the icon side a frame gives every button inside it that names none of its own. Without a frame that
+// sets them, a button keeps its own defaults.
+// size: The size of a button with words.
+//   A size of Button.
+// iconPosition: Where the icon goes: before the words (start) or after them (end).
+//   An iconPosition of Button.
+export const ButtonDefaultsContext = createContext({});
 
 export const useButtonDefaults = () => useContext(ButtonDefaultsContext);

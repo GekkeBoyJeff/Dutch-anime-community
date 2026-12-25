@@ -26,18 +26,13 @@ export const SHARE_CARD_BLOCK = {
 // so "Zo was de DAC-stand / op Abunai 2026:" beats a first line of only "Zo was de".
 const EVEN_ENOUGH = 1.02;
 
-type ShareCardSplit = {
-	lines: string[];
-	widths: number[];
-};
-
 // Every way to cut the words into `count` lines, in order.
-const getSplits = (words: string[], count: number): string[][] => {
+const getSplits = (words, count) => {
 	if (count === 1) {
 		return [[words.join(' ')]];
 	}
 
-	const splits: string[][] = [];
+	const splits = [];
 
 	for (let cut = 1; cut <= words.length - count + 1; cut += 1) {
 		for (const rest of getSplits(words.slice(cut), count - 1)) {
@@ -49,7 +44,7 @@ const getSplits = (words: string[], count: number): string[][] => {
 };
 
 // How uneven the lines are: the sum of how much shorter each line is than the longest, squared.
-const getUnevenness = ({ widths }: ShareCardSplit) => {
+const getUnevenness = ({ widths }) => {
 	const widest = Math.max(...widths);
 	let unevenness = 0;
 
@@ -61,8 +56,8 @@ const getUnevenness = ({ widths }: ShareCardSplit) => {
 };
 
 // The split into `count` lines whose longest line is shortest, the most even of those that come close.
-const findBestSplit = async (words: string[], count: number, measureWidth: (text: string) => Promise<number>) => {
-	const splits: ShareCardSplit[] = [];
+const findBestSplit = async (words, count, measureWidth) => {
+	const splits = [];
 
 	for (const lines of getSplits(words, count)) {
 		const widths = await Promise.all(lines.map(measureWidth));
@@ -79,7 +74,7 @@ const findBestSplit = async (words: string[], count: number, measureWidth: (text
 	return evenestSplits[0];
 };
 
-export const fitShareCardTitle = async (title: string, hasLabel: boolean, measureWidth: (text: string) => Promise<number>) => {
+export const fitShareCardTitle = async (title, hasLabel, measureWidth) => {
 	const words = title.split(/\s+/).filter(Boolean);
 	const height = hasLabel ? TITLE_HEIGHT_WITH_LABEL : TITLE_HEIGHT;
 	let best = {
@@ -90,7 +85,8 @@ export const fitShareCardTitle = async (title: string, hasLabel: boolean, measur
 	for (let count = 1; count <= Math.min(MOST_LINES, words.length); count += 1) {
 		const split = await findBestSplit(words, count, measureWidth);
 
-		// A title of at least `count` words always has a split into `count` lines; TypeScript cannot see that.
+		// A title of at least `count` words always has a split into `count` lines; only a width that is no number
+		// (NaN) leaves none close enough to the shortest.
 		if (!split) {
 			continue;
 		}

@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { EMPTY_DRAWING } from '@/modules/pictionary/lib/renderDrawing';
@@ -18,7 +17,7 @@ const ROUND_START = Date.parse('2026-01-01T12:00:00Z');
 const ROUND_SECONDS = 90;
 const DRAWING_NOW = ROUND_START + 18 * 1000;
 
-const meta: Meta<typeof RoundDrawing> = {
+const meta = {
 	title: 'Dashboard/Pictionary/RoundDrawing',
 	component: RoundDrawing,
 	parameters: {
@@ -52,11 +51,9 @@ const meta: Meta<typeof RoundDrawing> = {
 
 export default meta;
 
-type Story = StoryObj<typeof RoundDrawing>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const HintOpen: Story = {
+export const HintOpen = {
 	args: {
 		round: {
 			...STORY_ROUND,
@@ -65,7 +62,7 @@ export const HintOpen: Story = {
 	},
 };
 
-export const OnScreen: Story = {
+export const OnScreen = {
 	args: {
 		round: {
 			...STORY_ROUND,
@@ -78,7 +75,7 @@ export const OnScreen: Story = {
 	},
 };
 
-export const OnPaper: Story = {
+export const OnPaper = {
 	args: {
 		round: {
 			...STORY_ROUND,
@@ -91,7 +88,7 @@ export const OnPaper: Story = {
 	},
 };
 
-export const TimeUp: Story = {
+export const TimeUp = {
 	args: {
 		round: {
 			...STORY_ROUND,
@@ -104,7 +101,7 @@ export const TimeUp: Story = {
 	},
 };
 
-export const OwnIdea: Story = {
+export const OwnIdea = {
 	args: {
 		anime: null,
 		hints: [],

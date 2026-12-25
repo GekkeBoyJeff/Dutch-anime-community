@@ -5,10 +5,7 @@
 // at once while the page loads its own data.
 // Use: <DashboardPage {...getMeHeader(own)} actions={…} query={…} failedText="…">
 
-import type { OwnMember } from '@/data/viewer';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
-
-export const getMeHeader = (own: OwnMember): DashboardPageHeader => ({
+export const getMeHeader = (own) => ({
 	title: own.name,
 	facts: [
 		{ text: own.handle },

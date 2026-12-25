@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { demoImage, demoVideo } from '@/materials/materialsStoryData';
 
 import VideoLightbox from './VideoLightbox';
 
-const meta: Meta<typeof VideoLightbox> = {
+const meta = {
 	title: 'Components/VideoLightbox',
 	component: VideoLightbox,
 	args: {
@@ -25,9 +24,7 @@ const meta: Meta<typeof VideoLightbox> = {
 
 export default meta;
 
-type Story = StoryObj<typeof VideoLightbox>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		open: true,
 		src: demoVideo.src,

@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
@@ -6,7 +5,7 @@ import { MEDIA } from '@/modules/content/contentStoryData';
 
 import BlockImageField from './BlockImageField';
 
-const meta: Meta<typeof BlockImageField> = {
+const meta = {
 	title: 'Dashboard/Content/BlockImageField',
 	component: BlockImageField,
 	parameters: {
@@ -32,6 +31,4 @@ const meta: Meta<typeof BlockImageField> = {
 
 export default meta;
 
-type Story = StoryObj<typeof BlockImageField>;
-
-export const Default: Story = {};
+export const Default = {};

@@ -2,15 +2,8 @@
 // Why: a photo in the library and a news post can both belong to an event.
 // Use: <Select items={buildEventItems(events)} … />, where an empty value means none
 
-import type { SelectOption } from '@/types/shapes';
-
-// An event with how the field names it: its name, or its name with its days.
-type EventChoice = {
-	id: number;
-	label: string;
-};
-
-export const buildEventItems = (events: EventChoice[]): SelectOption[] => [
+// events: The events, each with how the field names it: its name, or its name with its days.
+export const buildEventItems = (events) => [
 	{
 		value: '',
 		label: 'Geen evenement',

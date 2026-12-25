@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Button from '@/materials/basics/Button/Button';
@@ -7,7 +6,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import Form from './Form';
 
-const meta: Meta<typeof Form> = {
+const meta = {
 	title: 'Forms/Form',
 	component: Form,
 	args: {
@@ -37,8 +36,6 @@ const meta: Meta<typeof Form> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Form>;
-
-export const Default: Story = {};
+export const Default = {};
 
 // An error from a server, shown under the Field with the same name.

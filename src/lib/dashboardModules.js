@@ -6,7 +6,6 @@
 // protects nothing: the database refuses the data to anyone without access.
 // Use: const map = buildViewerMap(viewer); const { module, page } = findPlace(map.allModules, pathname);
 
-import type { Access, DashboardLink, DashboardModule, ModuleKey, ModulePage, Rank, ViewerMap } from '@/data/viewer';
 import { AUDIT_LOG_URL, INTERNAL_ROLES_URL, LINKS_URL, ROLES_URL } from '@/lib/urls/buildAccessUrls';
 import { APPS_URL } from '@/lib/urls/buildAppsUrls';
 import { CONS_URL } from '@/lib/urls/buildConsUrls';
@@ -18,30 +17,22 @@ import { CLAIMS_URL, COSTS_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/url
 import { FINISH_CARD_URL, NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/urls/buildOwnUrls';
 import { PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import { SURVEYS_URL } from '@/lib/urls/buildSurveyUrls';
-import type { ButtonProps, IconName } from '@/types/shapes';
-
-// Where a path is in the dashboard: its module, the page that stays marked, and whether the path is a detail under
-// that page (one event, one member) rather than the page itself.
-export type DashboardPlace = {
-	module?: DashboardModule;
-	page?: ModulePage;
-	isDetail: boolean;
-};
 
 // Where the dashboard starts, and its Start page: the start of every address in it. The database leads a notification
 // here when it has no page of its own (private.notify_internal_role_given(), private.send_shift_reminders()).
 export const DASHBOARD_URL = '/dashboard/';
 
 // The part of a path that names the page: everything before its query or anchor.
-export const getPagePath = (url: string): string => url.split(/[?#]/)[0] ?? url;
+export const getPagePath = (url) => url.split(/[?#]/)[0] ?? url;
 
-// Finds where `currentPath` is: the page (or module without pages) whose url is the longest start of the path. A
-// detail ("/dashboard/leden/lid/?id=7") starts with its list's url ("/dashboard/leden/"), so that list is the page
-// that stays marked. A page's otherUrls count as its own, for a screen whose address lies elsewhere. The menu and the
-// page header both call this, so they can never disagree about where you are.
-export const findPlace = (modules: DashboardModule[], currentPath: string): DashboardPlace => {
+// Finds where `currentPath` is: the page (or module without pages) whose url is the longest start of the path. A detail
+// ("/dashboard/leden/lid/?id=7") starts with its list's url ("/dashboard/leden/"), so that list is the page that stays
+// marked. A page's otherUrls count as its own, for a screen whose address lies elsewhere. The menu and the page header
+// both call this, so they can never disagree about where you are. It gives its module, the page that stays marked, and
+// whether the path is a detail under that page (one event, one member) rather than the page itself.
+export const findPlace = (modules, currentPath) => {
 	const path = getPagePath(currentPath);
-	let place: DashboardPlace = { isDetail: false };
+	let place = { isDetail: false };
 	let matchLength = -1;
 
 	for (const dashboardModule of modules) {
@@ -82,59 +73,28 @@ export const findPlace = (modules: DashboardModule[], currentPath: string): Dash
 };
 
 // Whether the page at `path` opens full screen, without the dashboard's menu and header (fullScreenUrls).
-export const isFullScreenPage = (path: string): boolean => {
+export const isFullScreenPage = (path) => {
 	const pagePath = getPagePath(path);
 
 	return [...MODULES, OWN_MODULE].some((entry) => entry.fullScreenUrls?.some((url) => pagePath.startsWith(url)));
 };
 
-// Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank, Formulieren too),
-// whether they hold an internal role, and whether they are a web developer.
-export type Viewer = {
-	access: Record<ModuleKey, Access>;
-	rank: Rank;
-	// Whether they hold at least one internal role (editor, treasurer, web developer), which gives access on top of the
-	// rank.
-	hasInternalRole: boolean;
-	isWebDeveloper: boolean;
-};
-
-// One page in the map. `shows` leaves a page out for some people, on top of the access to its module. `isMenuOnly`
-// keeps it in the menu but out of the tabs under the title on a tablet and a phone. `otherUrls` are addresses
-// elsewhere whose screens belong under this page: the menu marks it there, and the breadcrumb names it.
-type PageEntry = {
-	label: string;
-	icon: IconName;
-	url: string;
-	shows?: (viewer: Viewer) => boolean;
-	isMenuOnly?: boolean;
-	otherUrls?: string[];
-};
-
-// One module in the map. `description` says what it holds, under its name on a role's page in Beheer ("Kosten,
-// inkomsten, declaraties, jaaroverzicht"); Berichten has none, because Beheer does not set who opens it.
-// `buttonIconPosition` is the side of the icon on the buttons of its pages.
-export type ModuleEntry = {
-	key: ModuleKey;
-	label: string;
-	icon: IconName;
-	description?: string;
-	url: string;
-	pages: PageEntry[];
-	buttonIconPosition?: ButtonProps['iconPosition'];
-	// Addresses in the module that open full screen, without the menu and the header, each with every address under it:
-	// a tool for the stand or the podium, or finishing your card. Defaults to none.
-	fullScreenUrls?: string[];
-};
-
 // The site's forms are the Oyabun's alone, as private.can_use_forms() decides in the database; the rest of Berichten
 // opens for more people.
-const canUseForms = (viewer: Viewer): boolean => viewer.rank === 'oyabun';
+const canUseForms = (viewer) => viewer.rank === 'oyabun';
 
 // The modules in menu order. Start, Cons and Apps have no pages. A module opens on its first page, so that page has the
 // module's url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static
 // export. The roles of "Beheer › Rollen" read it too: what each role may do, and a role's row per module.
-export const MODULES: ModuleEntry[] = [
+// description: What the module holds, under its name on a role's page in Beheer ("Kosten, inkomsten, declaraties,
+//   jaaroverzicht"); Berichten has none, because Beheer does not set who opens it.
+// buttonIconPosition: The side of the icon on the buttons of its pages.
+// pages: Its pages. `shows` leaves a page out for some people, on top of the access to its module. `isMenuOnly` keeps
+//   it in the menu but out of the tabs under the title on a tablet and a phone. `otherUrls` are addresses elsewhere
+//   whose screens belong under this page: the menu marks it there, and the breadcrumb names it.
+// fullScreenUrls: Addresses in the module that open full screen, without the menu and the header, each with every
+//   address under it: a tool for the stand or the podium, or finishing your card. Defaults to none.
+export const MODULES = [
 	{
 		key: 'start',
 		label: 'Start',
@@ -348,14 +308,14 @@ export const MODULES: ModuleEntry[] = [
 ];
 
 // The module of the map with this key ('money'), for a screen that names a module or shows its icon by its key.
-export const findModule = (key: ModuleKey): ModuleEntry | undefined => MODULES.find((entry) => entry.key === key);
+export const findModule = (key) => MODULES.find((entry) => entry.key === key);
 
 // The name of a module as the menu writes it ('Geld' for money).
-export const getModuleLabel = (key: ModuleKey): string => findModule(key)?.label ?? key;
+export const getModuleLabel = (key) => findModule(key)?.label ?? key;
 
 // Jij, the member's own module. It is not in the list of modules: it opens from the member's name at the foot of
 // the menu.
-const OWN_MODULE: ModuleEntry = {
+const OWN_MODULE = {
 	key: 'me',
 	label: 'Jij',
 	icon: 'user',
@@ -390,21 +350,22 @@ const OWN_MODULE: ModuleEntry = {
 
 // The pages that have a place in the dashboard but no screen yet ("Binnenkort"). Koppelingen is a page of Beheer
 // above; Help and the handbook stand on their own.
-const HELP_PAGE: DashboardLink = {
+const HELP_PAGE = {
 	label: 'Help',
 	url: '/dashboard/help/',
 	icon: 'info',
 };
 
-const HANDBOOK_PAGE: DashboardLink = {
+const HANDBOOK_PAGE = {
 	label: 'Handboek',
 	url: '/dashboard/handboek/',
 	icon: 'book',
 };
 
-// Turns a module of the map into a module of the menu, with the viewer's access and only the pages they see. The
-// module opens on the first of those pages: "Mail" for whoever has Berichten only for the mail.
-const toDashboardModule = (entry: ModuleEntry, viewer: Viewer, hasAllPages: boolean): DashboardModule => {
+// Turns a module of the map into a module of the menu, with the viewer's access and only the pages they see; with
+// hasAllPages every page stays (allModules). The module opens on the first of those pages: "Mail" for whoever has
+// Berichten only for the mail.
+const toDashboardModule = (entry, viewer, hasAllPages) => {
 	const pages = entry.pages
 		.filter((page) => hasAllPages || !page.shows || page.shows(viewer))
 		.map((page) => ({
@@ -428,7 +389,10 @@ const toDashboardModule = (entry: ModuleEntry, viewer: Viewer, hasAllPages: bool
 
 // The dashboard as this viewer sees it. The modules keep their access, also 'none', so the header and the
 // no-access check can still find where a path belongs; the menu leaves those out itself.
-export const buildViewerMap = (viewer: Viewer): ViewerMap => ({
+// viewer: Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank,
+//   Formulieren too), whether they hold at least one internal role (editor, treasurer, web developer), which gives
+//   access on top of the rank, and whether they are a web developer.
+export const buildViewerMap = (viewer) => ({
 	modules: MODULES.map((entry) => toDashboardModule(entry, viewer, false)),
 	ownModule: toDashboardModule(OWN_MODULE, viewer, false),
 	// The handbook is for the moderators, so Help shows for those with access to Leden.
@@ -440,12 +404,12 @@ export const buildViewerMap = (viewer: Viewer): ViewerMap => ({
 
 // The viewer's modules with these keys (as my_access() and the database name them), in menu order. A key the viewer
 // has no module for is left out.
-export const filterModulesByKeys = (map: ViewerMap, keys: ModuleKey[]): DashboardModule[] => map.modules.filter((module) => keys.includes(module.key));
+export const filterModulesByKeys = (map, keys) => map.modules.filter((module) => keys.includes(module.key));
 
 // Whether the page at `path` is closed to the viewer. A path in a module without access is closed, and so is a page
 // that the viewer's map leaves out ("Concepten" without edit access). A path outside the modules ("Help",
 // "Handboek") is open.
-export const isClosedToViewer = (map: ViewerMap, path: string): boolean => {
+export const isClosedToViewer = (map, path) => {
 	const { module, page } = findPlace(map.allModules, path);
 
 	if (!module) {
@@ -467,14 +431,14 @@ export const isClosedToViewer = (map: ViewerMap, path: string): boolean => {
 
 // The link of the page at `path` that stands outside the modules, Help or the handbook, for its title; none for a page
 // of a module. Every viewer gets the title, also one whose menu leaves the handbook out.
-export const findHelpLink = (path: string): DashboardLink | undefined => {
+export const findHelpLink = (path) => {
 	const pagePath = getPagePath(path);
 
 	return [HELP_PAGE, HANDBOOK_PAGE].find((link) => pagePath.startsWith(link.url));
 };
 
 // Everything the search can open for this viewer: each page they see, and Help and the handbook when they have them.
-export const getSearchablePages = (map: ViewerMap): DashboardLink[] => {
+export const getSearchablePages = (map) => {
 	const modules = [...map.modules, map.ownModule].filter((module) => module.access !== 'none');
 	const pages = modules.flatMap((module) => {
 		if (module.pages.length === 0) {

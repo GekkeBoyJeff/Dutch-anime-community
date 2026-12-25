@@ -18,7 +18,7 @@ import type { MoneyPerson, PeopleNames } from '@/modules/money/data/moneyPeople'
 import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
 import { GENERAL_LABEL, getEventName } from '@/modules/money/lib/describeCost';
 import type { Enums, Tables } from '@/types/database.types';
-import type { CategoryColor } from '@/types/shapes';
+import type { CategoryColor } from '@/types/shapeNames';
 
 // One cost, claim or income in the list.
 export type MoneyListRow = {
@@ -42,7 +42,7 @@ export type MoneyListRow = {
 	category: {
 		// The name ("Standhuur").
 		value: string;
-		// The colour of its square (see CategoryColor).
+		// The colour of its square.
 		color: CategoryColor;
 	};
 	// The amount in cents, so sums stay exact.
@@ -67,7 +67,7 @@ type ClaimRejection = {
 };
 
 // Where a claim stands, as the database keeps it (the enum expense_claim_status), with its word and colour in
-// describeClaim.ts.
+// describeClaim.js.
 export type ClaimStatus = Enums<'expense_claim_status'>;
 
 export type ClaimRow = Tables<'expense_claims'>;

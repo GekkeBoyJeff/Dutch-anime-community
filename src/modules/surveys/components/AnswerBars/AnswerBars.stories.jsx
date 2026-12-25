@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import AnswerBars from './AnswerBars';
 
-const meta: Meta<typeof AnswerBars> = {
+const meta = {
 	title: 'Dashboard/AnswerBars',
 	component: AnswerBars,
 	parameters: {
@@ -13,9 +12,7 @@ const meta: Meta<typeof AnswerBars> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AnswerBars>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		total: 200,
 		items: [
@@ -46,7 +43,7 @@ export const Default: Story = {
 	},
 };
 
-export const Small: Story = {
+export const Small = {
 	parameters: {
 		column: 4,
 	},

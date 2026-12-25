@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Article from './Article';
 
-const meta: Meta<typeof Article> = {
+const meta = {
 	title: 'Structures/Article',
 	component: Article,
 	parameters: {
@@ -12,9 +10,7 @@ const meta: Meta<typeof Article> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Article>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		post: {
 			kind: 'news',
@@ -70,7 +66,7 @@ export const Default: Story = {
 
 // A thank-you post: the figures of the con, its seven photos in the photo block on Paper (five show, the last says +2,
 // with Alle 7 foto’s), and the staff who want to be on the site.
-export const ThankYou: Story = {
+export const ThankYou = {
 	args: {
 		post: {
 			kind: 'thankYou',
@@ -151,7 +147,7 @@ export const ThankYou: Story = {
 };
 
 // News with a partner, not paid: "Samen met" under the photo, with their site; and no photo, so the head is in words.
-export const WithPartnerWithoutPhoto: Story = {
+export const WithPartnerWithoutPhoto = {
 	args: {
 		post: {
 			kind: 'news',
@@ -182,7 +178,7 @@ export const WithPartnerWithoutPhoto: Story = {
 };
 
 // A paid partnership: the yellow "In samenwerking met …" beside the kind, the partner's name linking to their site.
-export const Partnership: Story = {
+export const Partnership = {
 	args: {
 		post: {
 			kind: 'partnership',

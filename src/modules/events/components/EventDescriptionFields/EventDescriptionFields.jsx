@@ -1,23 +1,17 @@
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { EventDraft } from '@/modules/events/data/eventDraft';
-
-export type EventDescriptionFieldsProps = {
-	// The event as it is filled in now.
-	value: EventDraft;
-	// Called with what changed.
-	onChange: (change: Partial<EventDraft>) => void;
-};
 
 /**
  * EventDescriptionFields are the two texts of an event: the short description for lists and the description for its
  * page. The plan form and the steps of a con both ask for them.
  */
 const EventDescriptionFields = ({
+	// The event as it is filled in now.
 	value,
+	// Called with what changed.
 	onChange,
-}: EventDescriptionFieldsProps) => (
+}) => (
 	<>
 		<Field
 			label="Korte beschrijving"

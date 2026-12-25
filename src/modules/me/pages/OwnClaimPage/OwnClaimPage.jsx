@@ -11,14 +11,12 @@ import Button from '@/materials/basics/Button/Button';
 import Card from '@/materials/components/Card/Card';
 import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { ownClaimQuery } from '@/modules/me/data/ownClaims';
 import { buildClaimSteps } from '@/modules/money/lib/buildClaimSteps';
-import type { Tables } from '@/types/database.types';
 
 // The header: "Declaratie" until the claim has loaded, or when it is not the member's own; then its amount, what it was
 // for and for which event.
-const getOwnClaimHeader = (ownClaim: { claim: Tables<'expense_claims'>; eventName: string } | null | undefined): DashboardPageHeader => {
+const getOwnClaimHeader = (ownClaim) => {
 	if (!ownClaim) {
 		return { title: 'Declaratie' };
 	}

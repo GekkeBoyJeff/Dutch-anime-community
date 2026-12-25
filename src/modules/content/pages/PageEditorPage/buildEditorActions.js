@@ -1,19 +1,7 @@
 // The next steps in the bar: "Ter goedkeuring" for an editor; "Publiceren" for the web developer's own change;
 // "Terugsturen" and "Goedkeuren en publiceren" for a version that waits for them.
 
-import type { ButtonProps } from '@/types/shapes';
-
 // What decides the next steps in the bar.
-type EditorActionsSource = {
-	isReview: boolean;
-	isWebDeveloper: boolean;
-	hasChanges: boolean;
-	isDraftMine: boolean;
-	onSend: () => void;
-	onReturn: () => void;
-	onApprove: () => void;
-};
-
 export const buildEditorActions = ({
 	isReview,
 	isWebDeveloper,
@@ -22,7 +10,7 @@ export const buildEditorActions = ({
 	onSend,
 	onReturn,
 	onApprove,
-}: EditorActionsSource): ButtonProps[] => {
+}) => {
 	if (isReview) {
 		return [
 			{

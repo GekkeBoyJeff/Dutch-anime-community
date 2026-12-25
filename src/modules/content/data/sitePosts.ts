@@ -17,7 +17,10 @@ import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import { formatPartnerSite } from '@/modules/content/lib/formatPartnerSite';
 import type { Database } from '@/types/database.types';
-import type { IconFact, MediaProps, StructuredDataNode } from '@/types/shapes';
+import type { StructuredDataNode } from '@/types/shapeNames';
+import type { IconFactListProps, MediaProps } from '@/types/shapes';
+
+type IconFact = IconFactListProps['items'][number];
 
 // The kinds of post, which the filters keep. A news post with a paid partner is still news, but lists call it
 // "Samenwerking"; the word "betaald" never shows on the site.

@@ -6,52 +6,9 @@ import { countDaysAgo, formatDate, formatDateTitle } from '@/lib/formatDates';
 import Card from '@/materials/components/Card/Card';
 import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
-import type { Dossier, DossierNote, DossierWarn } from '@/modules/members/data/dossier';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
-import type { IconMarkTone, IconName } from '@/types/shapes';
 
-// What happened to a member, newest first: warns, bans, notes, links and when they joined.
-type HistoryKind = 'yellow' | 'red' | 'ban' | 'note' | 'link' | 'joined';
-
-// One thing that happened to a member, as a line of the timeline.
-export type HistoryEntry = {
-	// A key that stays the same for this entry: "warn-12", "note-3".
-	key: string;
-	// What happened; it picks the icon and its colour, and which filter shows it.
-	kind: HistoryKind;
-	// When it happened, for the order.
-	at: string;
-	// The line itself: "Gele warn · spoilers zonder spoilertag".
-	title: string;
-	// Who and when: "Name Surname · 10 november 2026".
-	meta?: string;
-	// The message in Discord it is about, as the link "Bericht in Discord" after the meta; it opens in a new tab. Defaults
-	// to none.
-	messageUrl?: string;
-	// Whether it still counts: "Telt tot 10 november 2027", or who removed a note and when.
-	status?: string;
-	// The text that came with it, in a box: the note, the reason of a ban.
-	quote?: string;
-	// Shows the entry quieter: a warn that no longer counts, a lifted ban. Defaults to false.
-	isQuiet?: boolean;
-	// Shows "Intrekken", which revokes the warn; only for a warn that counts, with edit access.
-	onRevoke?: () => void;
-	// Shows "Verwijderen" in a menu, which removes the note; only for a note, with edit access.
-	onRemove?: () => void;
-};
-
-type HistoryFilter = 'all' | 'warns' | 'notes';
-
-export type MemberHistoryProps = {
-	// The entries, newest first.
-	items: HistoryEntry[];
-	// The title of the card. Defaults to "Geschiedenis".
-	title?: string;
-	// Shows the filter "Alles", "Warns", "Notities". Defaults to true.
-	hasFilter?: boolean;
-};
-
-const ICONS: Record<HistoryKind, IconName> = {
+const ICONS = {
 	yellow: 'flag',
 	red: 'flag',
 	ban: 'ban',
@@ -61,7 +18,7 @@ const ICONS: Record<HistoryKind, IconName> = {
 };
 
 // The colour of each kind's circle: what counts against a member in yellow and red, what the team wrote in purple.
-const TONES: Record<HistoryKind, IconMarkTone> = {
+const TONES = {
 	yellow: 'yellow',
 	red: 'red',
 	ban: 'red',
@@ -71,12 +28,12 @@ const TONES: Record<HistoryKind, IconMarkTone> = {
 };
 
 // "vandaag", or the day written out: "10 november 2026".
-const formatDay = (value: string): string => (countDaysAgo(value) === 0 ? 'vandaag' : formatDate(value, 'dayWithYear'));
+const formatDay = (value) => (countDaysAgo(value) === 0 ? 'vandaag' : formatDate(value, 'dayWithYear'));
 
-const joinMeta = (parts: (string | undefined)[]): string => parts.filter(Boolean).join(' · ');
+const joinMeta = (parts) => parts.filter(Boolean).join(' · ');
 
 // Whether a warn still counts, in words.
-const formatWarnStatus = (warn: DossierWarn): string => {
+const formatWarnStatus = (warn) => {
 	if (warn.revokedAt) {
 		return `Ingetrokken: ${warn.revokeReason ?? ''}`;
 	}
@@ -92,8 +49,21 @@ const formatWarnStatus = (warn: DossierWarn): string => {
 	return `Telde tot ${formatDate(warn.countsUntil, 'dayWithYear')}`;
 };
 
-// One note as an entry: who wrote it and when, the note itself, and for a removed one who removed it and when.
-export const buildNoteEntry = (note: DossierNote, onRemove?: () => void): HistoryEntry => {
+// One note as an entry of the timeline: who wrote it and when, the note itself, and for a removed one who removed it
+// and when. Every entry, also those of buildHistory, has these parts:
+// returns.key: A key that stays the same for this entry: "warn-12", "note-3".
+// returns.kind: What happened, a key of ICONS; it picks the icon and its colour, and which filter shows it.
+// returns.at: When it happened, for the order.
+// returns.title: The line itself: "Gele warn · spoilers zonder spoilertag".
+// returns.meta: Who and when: "Name Surname · 10 november 2026".
+// returns.messageUrl: The message in Discord it is about, as the link "Bericht in Discord" after the meta; it opens in
+//   a new tab. Defaults to none.
+// returns.status: Whether it still counts: "Telt tot 10 november 2027", or who removed a note and when.
+// returns.quote: The text that came with it, in a box: the note, the reason of a ban.
+// returns.isQuiet: Shows the entry quieter: a warn that no longer counts, a lifted ban. Defaults to false.
+// returns.onRevoke: Shows "Intrekken", which revokes the warn; only for a warn that counts, with edit access.
+// returns.onRemove: Shows "Verwijderen" in a menu, which removes the note; only for a note, with edit access.
+export const buildNoteEntry = (note, onRemove) => {
 	const removedStatus = note.archivedAt
 		? joinMeta([note.archivedBy && `Verwijderd door ${note.archivedBy}`, formatDay(note.archivedAt)])
 		: undefined;
@@ -111,8 +81,8 @@ export const buildNoteEntry = (note: DossierNote, onRemove?: () => void): Histor
 };
 
 // Every warn, ban, note and link of a dossier as one timeline, newest first, ending with "Lid geworden".
-export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) => void): HistoryEntry[] => {
-	const entries: HistoryEntry[] = [];
+export const buildHistory = (dossier, onRevoke) => {
+	const entries = [];
 
 	for (const warn of dossier.warns) {
 		entries.push({
@@ -171,7 +141,7 @@ export const buildHistory = (dossier: Dossier, onRevoke?: (warn: DossierWarn) =>
 	return sorted;
 };
 
-const FILTERS: { value: HistoryFilter; label: string }[] = [
+const FILTERS = [
 	{
 		value: 'all',
 		label: 'Alles',
@@ -187,7 +157,7 @@ const FILTERS: { value: HistoryFilter; label: string }[] = [
 ];
 
 // Which entries a filter shows: "Warns" shows warns and bans, "Notities" the notes.
-const isShown = (entry: HistoryEntry, filter: HistoryFilter): boolean => {
+const isShown = (entry, filter) => {
 	if (filter === 'warns') {
 		return ['yellow', 'red', 'ban'].includes(entry.kind);
 	}
@@ -207,11 +177,14 @@ const isShown = (entry: HistoryEntry, filter: HistoryFilter): boolean => {
  * A warn that counts gets "Intrekken", and a note "Verwijderen", for those who may edit Leden.
  */
 const MemberHistory = ({
+	// The entries buildHistory or buildNoteEntry makes, newest first.
 	items,
+	// The title of the card. Defaults to "Geschiedenis".
 	title = 'Geschiedenis',
+	// Shows the filter "Alles", "Warns", "Notities". Defaults to true.
 	hasFilter = true,
-}: MemberHistoryProps) => {
-	const [filter, setFilter] = useState<HistoryFilter>('all');
+}) => {
+	const [filter, setFilter] = useState('all');
 	const visibleItems = items.filter((entry) => isShown(entry, filter));
 
 	return (

@@ -10,15 +10,12 @@ import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import FileList from '@/materials/dashboard/FileList/FileList';
-import type { FileListItem } from '@/materials/dashboard/FileList/FileList';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { ConventionEdition, LoadedConvention } from '@/modules/cons/data/conventions';
-import type { ConventionDocument } from '@/modules/cons/data/documents';
 import {
 	CONVENTION_DOCUMENT_MAX_SIZE,
 	CONVENTION_DOCUMENT_TYPES,
@@ -30,18 +27,12 @@ import {
 	useSetDocumentForStaff,
 	useUploadConventionDocuments,
 } from '@/modules/cons/data/documents';
-import type { MenuItem, SelectOption, TagProps } from '@/types/shapes';
-
-export type ConventionDocumentsProps = {
-	// The convention with its editions and their documents, as its page loaded it.
-	convention: LoadedConvention;
-};
 
 // The value of "Alle edities" in the choice of edition.
 const ALL_EDITIONS = 'all';
 
 // The tag beside a document that the staff of its edition reads.
-const STAFF_TAG: TagProps = {
+const STAFF_TAG = {
 	value: 'Staff ziet dit',
 	tone: 'good-text',
 	icon: 'eye',
@@ -50,7 +41,7 @@ const STAFF_TAG: TagProps = {
 // The row of a document, here and under "Bestanden" on the "Overzicht": its name opens the file, the line under it
 // says how large it is and who uploaded it when ("2,4 MB · Name · 4 dec"), a tag says when its staff reads it, and the
 // button at its end saves the file.
-export const buildConventionDocumentItem = (document: ConventionDocument, actions?: MenuItem[]): FileListItem => ({
+export const buildConventionDocumentItem = (document, actions) => ({
 	key: String(document.id),
 	name: document.name,
 	sub: [
@@ -66,30 +57,23 @@ export const buildConventionDocumentItem = (document: ConventionDocument, action
 
 // The edition a new file goes to: the one chosen, or under "Alle edities" the next one, or the last one when none is
 // planned. None when the convention has no editions.
-const findUploadEdition = (convention: LoadedConvention, choice: string): ConventionEdition | undefined => {
+const findUploadEdition = (convention, choice) => {
 	const chosen = convention.editions.find((edition) => String(edition.eventId) === choice);
 
 	return chosen ?? convention.nextEdition ?? convention.editions.at(-1);
 };
 
-type ConventionDocumentNameDialogProps = {
-	// The document to rename.
-	document: ConventionDocument;
-	// Shows a spinner on "Opslaan" while it is saved.
-	isPending: boolean;
-	// Closes the dialog without saving.
-	onClose: () => void;
-	// Saves the name typed.
-	onConfirm: (name: string) => void;
-};
-
 // "Naam wijzigen": the name the list shows, starting from the one it has.
 const ConventionDocumentNameDialog = ({
+	// The document to rename.
 	document,
+	// Shows a spinner on "Opslaan" while it is saved.
 	isPending,
+	// Closes the dialog without saving.
 	onClose,
+	// Saves the name typed.
 	onConfirm,
-}: ConventionDocumentNameDialogProps) => {
+}) => {
 	const [name, setName] = useState(document.name);
 
 	return (
@@ -114,28 +98,20 @@ const ConventionDocumentNameDialog = ({
 	);
 };
 
-type ConventionDocumentEditionDialogProps = {
-	// The document to move.
-	document: ConventionDocument;
-	// The editions it can move to: every other edition of the convention.
-	editions: ConventionEdition[];
-	// Shows a spinner on "Verplaatsen" while it is saved.
-	isPending: boolean;
-	// Closes the dialog without saving.
-	onClose: () => void;
-	// Moves the document to the edition chosen.
-	onConfirm: (edition: ConventionEdition) => void;
-};
-
 // "Naar een andere editie": one of the convention's other editions.
 const ConventionDocumentEditionDialog = ({
+	// The document to move.
 	document,
+	// The editions it can move to: every other edition of the convention.
 	editions,
+	// Shows a spinner on "Verplaatsen" while it is saved.
 	isPending,
+	// Closes the dialog without saving.
 	onClose,
+	// Moves the document to the edition chosen.
 	onConfirm,
-}: ConventionDocumentEditionDialogProps) => {
-	const [eventId, setEventId] = useState<string | null>(null);
+}) => {
+	const [eventId, setEventId] = useState(null);
 	const chosen = editions.find((edition) => String(edition.eventId) === eventId);
 
 	return (
@@ -164,49 +140,33 @@ const ConventionDocumentEditionDialog = ({
 	);
 };
 
-// The documents of one edition, as the list shows them under its name.
-type ConventionDocumentGroup = {
-	edition: ConventionEdition;
-	documents: ConventionDocument[];
-};
-
-// The dialog of a document's ⋯ menu while it is open.
-type ConventionDocumentRequest = {
-	document: ConventionDocument;
-	kind: 'rename' | 'move';
-};
-
-type ConventionDocumentGroupsProps = {
-	// The convention, for its editions and to know whether it has documents at all.
-	convention: LoadedConvention;
-	// The editions with the documents that are chosen and found, newest edition first.
-	groups: ConventionDocumentGroup[];
-	// Gives each document its ⋯ menu; without it a document only opens and saves.
-	canEdit: boolean;
-};
-
 // The editions, each with its name in small grey capitals and its count, and its documents under it, each with a button
 // that saves it and, with edit access, its ⋯ menu: "Downloaden", "Naam wijzigen", "Naar een andere editie" (when there
 // is another), "Staff ziet dit" and "Verwijderen". They stand in the tab's Stack, so each edition enters in its turn.
 const ConventionDocumentGroups = ({
+	// The convention, for its editions and to know whether it has documents at all.
 	convention,
+	// The editions with the documents that are chosen and found, newest edition first, each with its documents as the
+	// list shows them under its name.
 	groups,
+	// Gives each document its ⋯ menu; without it a document only opens and saves.
 	canEdit,
-}: ConventionDocumentGroupsProps) => {
+}) => {
 	const rename = useRenameConventionDocument();
 	const move = useMoveConventionDocument();
 	const remove = useRemoveConventionDocument();
 	const setForStaff = useSetDocumentForStaff(convention.convention.id);
-	const [request, setRequest] = useState<ConventionDocumentRequest>();
+	// The dialog of a document's ⋯ menu while it is open.
+	const [request, setRequest] = useState();
 	const close = { onSuccess: () => setRequest(undefined) };
 
 	// The ⋯ menu of a document, for whoever may change Cons; none without edit access.
-	const buildDocumentMenu = (document: ConventionDocument, edition: ConventionEdition): MenuItem[] | undefined => {
+	const buildDocumentMenu = (document, edition) => {
 		if (!canEdit) {
 			return undefined;
 		}
 
-		const items: MenuItem[] = [
+		const items = [
 			{
 				label: 'Downloaden',
 				icon: 'download',
@@ -312,7 +272,10 @@ const ConventionDocumentGroups = ({
  *
  * Without editions there is nowhere for a document to go, so the tab says how to get one.
  */
-const ConventionDocuments = ({ convention }: ConventionDocumentsProps) => {
+const ConventionDocuments = ({
+	// The convention with its editions and their documents, as its page loaded it.
+	convention,
+}) => {
 	const { access } = useDashboard();
 	const canEdit = access.cons === 'edit';
 	const upload = useUploadConventionDocuments();
@@ -352,7 +315,7 @@ const ConventionDocuments = ({ convention }: ConventionDocumentsProps) => {
 							label: 'Alle edities',
 							icon: 'calendar',
 						},
-						...newestEditions.map((edition): SelectOption => ({
+						...newestEditions.map((edition) => ({
 							value: String(edition.eventId),
 							label: edition.name,
 							icon: 'calendar',

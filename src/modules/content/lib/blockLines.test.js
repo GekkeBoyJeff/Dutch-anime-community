@@ -1,13 +1,11 @@
-// Tests for the text that names an item of a list in the page editor (getItemLine in blockLines.ts): the list in a
+// Tests for the text that names an item of a list in the page editor (getItemLine in blockLines.js): the list in a
 // block's fields and the list of changes both name an item by it.
 
 import { describe, expect, it } from 'vitest';
 
-import type { BlockList } from '@/modules/content/lib/blockEditor';
-
 import { getItemLine } from './blockLines';
 
-const RULES: BlockList = {
+const RULES = {
 	kind: 'list',
 	path: 'rules',
 	label: 'Regels',

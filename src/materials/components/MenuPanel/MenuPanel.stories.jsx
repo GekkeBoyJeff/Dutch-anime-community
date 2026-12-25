@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { WATCH_PARTY_FEATURED } from '@/materials/materialsStoryData';
 
 import MenuPanel from './MenuPanel';
 
-const meta: Meta<typeof MenuPanel> = {
+const meta = {
 	title: 'Components/MenuPanel',
 	component: MenuPanel,
 	args: {
@@ -27,9 +26,7 @@ const meta: Meta<typeof MenuPanel> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MenuPanel>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: [
 			{
@@ -100,7 +97,7 @@ export const Default: Story = {
 	},
 };
 
-export const Counts: Story = {
+export const Counts = {
 	args: {
 		layout: 'list',
 		items: [

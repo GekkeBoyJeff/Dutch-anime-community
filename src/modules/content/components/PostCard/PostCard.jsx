@@ -1,10 +1,7 @@
-import type { CSSProperties } from 'react';
-
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { PostCardProps } from '@/modules/content/data/sitePosts';
 
 // The print leans a little, each post its own way, so a row of cards looks like loose photos. The angle
 // follows from the title, so a post leans the same way wherever it shows up.
@@ -18,6 +15,8 @@ const IMAGE_SIZE = 240;
  * photo as a print peeking out of the bottom, on soft gold lines. There is no button: the whole post is one link.
  *
  * Hovering straightens the print, turns the lines behind it a little and underlines the title.
+ *
+ * What each prop means stands in `PostCardProps`, in `src/modules/content/data/sitePosts.ts`.
  */
 const PostCard = ({
 	title,
@@ -27,10 +26,10 @@ const PostCard = ({
 	media,
 	author,
 	url,
-}: PostCardProps) => {
+}) => {
 	const printStyle = {
 		'--post-card-tilt': PRINT_TILTS[title.length % PRINT_TILTS.length],
-	} as CSSProperties;
+	};
 
 	return (
 		<article className="post-card">

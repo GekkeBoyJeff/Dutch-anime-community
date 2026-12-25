@@ -1,9 +1,6 @@
-import type { ClaimRow, MoneyClaim } from '@/modules/money/data/claims';
-import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
-
 // The open claim of Third Member as the expense_claims table gives it; the reject dialog and the pdf show the same
 // claim.
-const OPEN_CLAIM: ClaimRow = {
+const OPEN_CLAIM = {
 	id: 34,
 	member_id: 3,
 	event_id: 3,
@@ -25,7 +22,7 @@ const OPEN_CLAIM: ClaimRow = {
 };
 
 // The story member's own claim, open, for no event: Geld cannot decide on it, and "Van jou" on Start lists it.
-export const OWN_OPEN_CLAIM: ClaimRow = {
+export const OWN_OPEN_CLAIM = {
 	id: 35,
 	member_id: 1,
 	event_id: null,
@@ -47,7 +44,7 @@ export const OWN_OPEN_CLAIM: ClaimRow = {
 };
 
 // An approved claim of Second Member for the meetup, waiting to be paid; Start lists it among the claims to pay.
-export const APPROVED_CLAIM: ClaimRow = {
+export const APPROVED_CLAIM = {
 	id: 33,
 	member_id: 2,
 	event_id: 2,
@@ -70,7 +67,7 @@ export const APPROVED_CLAIM: ClaimRow = {
 
 // The open claim of Third Member as Geld shows it, with the name of its event and of who claimed it. The receipt is a
 // pdf, so the panel shows the file's name instead of asking storage for a picture.
-export const MONEY_CLAIM: MoneyClaim = {
+export const MONEY_CLAIM = {
 	...OPEN_CLAIM,
 	eventName: 'Animecon',
 	claimantName: 'Third Member',
@@ -80,8 +77,7 @@ export const MONEY_CLAIM: MoneyClaim = {
 export const THIS_YEAR = new Date().getFullYear();
 
 // The events as Geld reads them, newest first: a con, a meetup and a weekly evening. None has a photo, so no picture is
-// asked from storage. `as const` keeps each kind as the word it is, so the stories that take the events shaped
-// (MONEY_EVENT_MAP) can use it.
+// asked from storage.
 const MONEY_EVENTS = [
 	{
 		id: 3,
@@ -107,10 +103,10 @@ const MONEY_EVENTS = [
 		ends_at: null,
 		photo_path: null,
 	},
-] as const;
+];
 
 // The events as the page hands them on, by id: MONEY_EVENTS shaped as moneyEventsQuery shapes them.
-export const MONEY_EVENT_MAP = new Map<number, MoneyEvent>(MONEY_EVENTS.map((event) => [event.id, {
+export const MONEY_EVENT_MAP = new Map(MONEY_EVENTS.map((event) => [event.id, {
 	id: event.id,
 	name: event.name,
 	kind: event.kind,

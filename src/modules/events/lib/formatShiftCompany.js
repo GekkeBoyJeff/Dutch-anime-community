@@ -6,15 +6,11 @@
 import { formatDate } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/getFirstName';
-import type { ConEditionStaff, LoadedConEdition } from '@/modules/events/data/conEdition';
-import type { OwnShift } from '@/modules/events/data/events';
 
-// Someone who stands in the viewer's shift, and when they first join it.
-type ShiftCompany = { person: ConEditionStaff; joinsAt: Date };
-
-// The staff who stand in the viewer's shift besides them.
-export const findShiftCompany = (edition: LoadedConEdition, shift: OwnShift): ShiftCompany[] => {
-	const company: ShiftCompany[] = [];
+// The staff who stand in the viewer's shift besides them. Each is someone who stands in the viewer's shift, with when
+// they first join it.
+export const findShiftCompany = (edition, shift) => {
+	const company = [];
 
 	for (const block of shift.day.blocks) {
 		if (block.startsAt < shift.startsAt || block.endsAt > shift.endsAt) {
@@ -37,8 +33,8 @@ export const findShiftCompany = (edition: LoadedConEdition, shift: OwnShift): Sh
 };
 
 // Once the shift is over everyone is named at once. Undefined when the viewer stands alone.
-export const formatShiftCompany = (company: ShiftCompany[], shift: OwnShift, isOver: boolean): string | undefined => {
-	const firstNames = (people: ShiftCompany[]) => formatList(people.map((item) => getFirstName(item.person.name)));
+export const formatShiftCompany = (company, shift, isOver) => {
+	const firstNames = (people) => formatList(people.map((item) => getFirstName(item.person.name)));
 
 	if (company.length === 0) {
 		return undefined;

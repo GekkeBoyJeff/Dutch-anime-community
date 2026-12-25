@@ -1,16 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
-import type { IconMarkShape, IconMarkSize } from '@/types/shapes';
-
-import IconMark, { ICON_MARK_TONES } from './IconMark';
+import IconMark from './IconMark';
+import { ICON_MARK_TONES } from './iconMarkTones';
 
 // The five sizes, smallest first, for the size control.
-const SIZES: IconMarkSize[] = [24, 32, 40, 48, 64];
+const SIZES = [24, 32, 40, 48, 64];
 
 // The two outlines, for the shape control.
-const SHAPES: IconMarkShape[] = ['circle', 'square'];
+const SHAPES = ['circle', 'square'];
 
-const meta: Meta<typeof IconMark> = {
+const meta = {
 	title: 'Basics/IconMark',
 	component: IconMark,
 	argTypes: {
@@ -31,9 +28,7 @@ const meta: Meta<typeof IconMark> = {
 
 export default meta;
 
-type Story = StoryObj<typeof IconMark>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		icon: 'check',
 		size: 40,
@@ -42,7 +37,7 @@ export const Default: Story = {
 	},
 };
 
-export const Value: Story = {
+export const Value = {
 	args: {
 		value: 1,
 		size: 24,

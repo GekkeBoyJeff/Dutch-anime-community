@@ -1,42 +1,15 @@
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { MissingEventFields } from '@/modules/events/lib/describeEventForm';
-import type { Enums } from '@/types/database.types';
-
-export type EventPublishChecklistProps = {
-	// The kind: an online event needs no photo.
-	kind: Enums<'event_kind'>;
-	// What is still missing (findMissingEventFields).
-	missing: MissingEventFields;
-	// The photo's file name, under "Een foto" once it is known.
-	photoName?: string;
-	// The spots as the team set them ("12", "Geen limiet"). They are never missing (no limit is a choice too), but they
-	// are listed so the team sees them once more before it goes out. Leave it out in the form, whose preview shows the
-	// spots in its head already.
-	spots?: string;
-	// 'card' is a card with a heading (beside a draft); 'list' is the list under a small caption (in the form). Defaults
-	// to 'card'.
-	layout?: 'card' | 'list';
-};
-
-// One thing a draft needs.
-type PublishRequirement = {
-	// What it is ("Een foto").
-	label: string;
-	// What is filled in, such as the number of spots or the photo's file name.
-	sub?: string;
-	// Whether it is there: then it shows a tick and "Klaar".
-	isDone: boolean;
-};
-
-type RequirementListProps = {
-	// What the draft needs, in the order the form asks for it.
-	items: PublishRequirement[];
-};
 
 // The requirements as a list, each with a tick once it is there and a clock until then.
-const RequirementList = ({ items }: RequirementListProps) => (
+const RequirementList = ({
+	// What the draft needs, in the order the form asks for it. One thing a draft needs.
+	// label: What it is ("Een foto").
+	// sub: What is filled in, such as the number of spots or the photo's file name.
+	// isDone: Whether it is there: then it shows a tick and "Klaar".
+	items,
+}) => (
 	<ul>
 		{items.map((requirement) => (
 			<ListItem
@@ -60,13 +33,21 @@ const RequirementList = ({ items }: RequirementListProps) => (
  * photo, which is the first thing people see in the agenda.
  */
 const EventPublishChecklist = ({
+	// The kind: an online event needs no photo.
 	kind,
+	// What is still missing (findMissingEventFields).
 	missing,
+	// The photo's file name, under "Een foto" once it is known.
 	photoName,
+	// The spots as the team set them ("12", "Geen limiet"). They are never missing (no limit is a choice too), but they
+	// are listed so the team sees them once more before it goes out. Leave it out in the form, whose preview shows the
+	// spots in its head already.
 	spots,
+	// 'card' is a card with a heading (beside a draft); 'list' is the list under a small caption (in the form). Defaults
+	// to 'card'.
 	layout = 'card',
-}: EventPublishChecklistProps) => {
-	const requirements: PublishRequirement[] = [
+}) => {
+	const requirements = [
 		{
 			label: 'Naam, datum en plek',
 			isDone: !missing.whenAndWhere,

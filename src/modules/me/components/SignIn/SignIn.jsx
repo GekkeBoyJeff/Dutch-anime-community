@@ -25,7 +25,6 @@ import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import SplashStage from '@/materials/components/SplashStage/SplashStage';
 import Field from '@/materials/forms/Field/Field';
 import Form from '@/materials/forms/Form/Form';
-import type { FormValues } from '@/materials/forms/Form/Form';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { isCardUnfinished } from '@/modules/me/data/ownDetails';
 import CardStage from '@/modules/members/components/CardStage/CardStage';
@@ -41,7 +40,7 @@ const DESTINATION_STORAGE_KEY = 'dac-login:return-path';
 // Turns ?terug= into a path on this site, or the dashboard when it is missing or points elsewhere.
 // Never pass an address from the URL on unchecked: /login/?terug=https://evil.example would otherwise
 // send someone who just signed in to another site (an "open redirect").
-const getSafeDestination = (returnPath: string | null): string => {
+const getSafeDestination = (returnPath) => {
 	if (!returnPath || !URL.canParse(returnPath, window.location.origin)) {
 		return DASHBOARD_URL;
 	}
@@ -90,7 +89,7 @@ const TestAccountSignIn = () => {
 	}
 
 	// The login page's own listener notices the new session and continues from there.
-	const handleSignIn = async (values: FormValues) => {
+	const handleSignIn = async (values) => {
 		const { error } = await signInWithPassword(String(values.email), String(values.password));
 
 		setHasFailed(Boolean(error));
@@ -141,7 +140,7 @@ const TestAccountSignIn = () => {
 };
 
 // The Discord button, what DAC asks for, and for whoever is not a member yet the way to the Discord server.
-const DiscordSignIn = ({ onSignIn }: { onSignIn: () => void }) => (
+const DiscordSignIn = ({ onSignIn }) => (
 	<>
 		<Button
 			variant="discord"
@@ -188,7 +187,7 @@ const SignIn = () => {
 	useEffect(() => {
 		// Copies the rank from Discord, then leaves this page. A failed sync does not stop you: you keep the
 		// rank from your last sync, and the next sign-in tries again.
-		const syncAndContinue = async (userId: string) => {
+		const syncAndContinue = async (userId) => {
 			if (hasStartedSync.current) {
 				return;
 			}

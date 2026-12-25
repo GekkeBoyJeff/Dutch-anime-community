@@ -6,20 +6,14 @@ import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { rolesQuery } from '@/modules/access/data/roles';
-import type { KeyedListItem } from '@/types/shapes';
-
-type RoleGroupProps = {
-	// The name of the group ("Rangen uit Discord").
-	title: string;
-	// The roles in it, in order, each as its row.
-	items: KeyedListItem[];
-};
 
 // One group of roles under its name and how many there are.
 const RoleGroup = ({
+	// The name of the group ("Rangen uit Discord").
 	title,
+	// The roles in it, in order, each as its row.
 	items,
-}: RoleGroupProps) => (
+}) => (
 	<div className="roles-group">
 		<h2 className="title is-caption roles-group-title">
 			{title}

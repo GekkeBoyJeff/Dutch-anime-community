@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import FaqList from './FaqList';
 import { faqListEditor } from './FaqList.editor';
 
-const meta: Meta<typeof FaqList> = {
+const meta = {
 	title: 'ContentBlocks/Lijsten/FaqList',
 	component: FaqList,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof FaqList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof FaqList>;
-
-export const Default: Story = {
+export const Default = {
 	args: faqListEditor.startProps,
 };

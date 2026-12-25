@@ -11,11 +11,6 @@ import { PICTURE_FONTS } from '@/lib/pictureFont';
 import { buildStartupImageName, IPHONE_SCREENS } from '@/lib/startupImages';
 import StartupImage from '@/modules/dashboard/components/StartupImage/StartupImage';
 
-type StartupImageRouteContext = {
-	// The image's file name, such as 390x844-3x.png.
-	params: Promise<{ image: string }>;
-};
-
 // The site is a static export: every image is written once, during the build, and no other address exists.
 export const dynamic = 'force-static';
 export const dynamicParams = false;
@@ -49,7 +44,10 @@ const loadPictures = async () => {
 // The pictures are the same on every image, so the build makes them once.
 const PICTURES = await loadPictures();
 
-export const GET = async (_request: Request, { params }: StartupImageRouteContext) => {
+export const GET = async (_request, {
+	// The image's file name, such as 390x844-3x.png.
+	params,
+}) => {
 	const { image } = await params;
 	const screen = IPHONE_SCREENS.find((each) => buildStartupImageName(each) === image);
 

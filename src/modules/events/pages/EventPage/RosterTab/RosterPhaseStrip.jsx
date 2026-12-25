@@ -2,13 +2,11 @@ import { formatDate } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildRosterPhaseTag } from '@/modules/events/lib/buildRosterPhaseTag';
 import { formatSignUpDeadline } from '@/modules/events/lib/describeRoster';
-import type { ButtonProps } from '@/types/shapes';
 
 // The day after the closing date, from when the roster is fixed ("woensdag 19 nov").
-const formatFixedSince = (closesAt: string): string => {
+const formatFixedSince = (closesAt) => {
 	const next = new Date(closesAt);
 
 	next.setMinutes(next.getMinutes() + 1);
@@ -16,7 +14,7 @@ const formatFixedSince = (closesAt: string): string => {
 };
 
 // What the phase of the roster means for the event team.
-const describePhase = ({ settings, phase }: LoadedConEdition): string => {
+const describePhase = ({ settings, phase }) => {
 	const closesAt = settings.signup_closes_at;
 
 	switch (phase) {
@@ -35,21 +33,16 @@ const describePhase = ({ settings, phase }: LoadedConEdition): string => {
 	}
 };
 
-export type RosterPhaseStripProps = {
-	// The con, for the phase and the rules of its blocks.
-	edition: LoadedConEdition;
-	// The step the phase asks of the event team.
-	action?: ButtonProps;
-};
-
 /**
  * RosterPhaseStrip is the strip above a con's roster for the event team: the phase as a tag, what it means, the rules
  * of the blocks, and the step the phase asks.
  */
 const RosterPhaseStrip = ({
+	// The con, for the phase and the rules of its blocks.
 	edition,
+	// The step the phase asks of the event team.
 	action,
-}: RosterPhaseStripProps) => {
+}) => {
 	const { block_minutes: blockMinutes, min_per_block: min, max_per_block: max } = edition.settings;
 
 	return (

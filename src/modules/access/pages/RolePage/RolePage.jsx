@@ -5,10 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { loadForDialog } from '@/data/loadForDialog';
-import type { Access } from '@/data/viewer';
 import { useDashboard } from '@/hooks/useDashboard';
 import { findModule, MODULES } from '@/lib/dashboardModules';
-import type { ModuleEntry } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { ACCESS_LABELS } from '@/lib/ranksAndRoles';
 import { AUDIT_LOG_URL, ROLES_URL } from '@/lib/urls/buildAccessUrls';
@@ -20,46 +18,34 @@ import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import { loadAffectedMembers, useSaveAccess } from '@/modules/access/data/access';
-import type { AccessCell, AccessChange } from '@/modules/access/data/access';
-import type { AuditLogItem } from '@/modules/access/data/auditLog';
-import type { LoadedRole } from '@/modules/access/data/roles';
 import { roleQuery } from '@/modules/access/data/roles';
-import type { IconName } from '@/types/shapes';
 
 import SaveAccessDialog from './SaveAccessDialog/SaveAccessDialog';
 
-// The choice being made in the sheet on a phone: the module's cell and the access picked so far.
-type AccessPick = {
-	cell: AccessCell;
-	access: Access;
-};
-
 // The short words of the choices beside a module.
-const CHOICE_LABELS: Record<Access, string> = {
+const CHOICE_LABELS = {
 	edit: 'Bewerken',
 	read: 'Lezen',
 	none: 'Geen',
 };
 
 // The choices beside a module, from most to least.
-const ACCESS_CHOICES: Access[] = ['edit', 'read', 'none'];
+const ACCESS_CHOICES = ['edit', 'read', 'none'];
 
 // The icon before the access a module shows on a phone; no access has none.
-const LEVEL_ICONS: Record<Access, IconName | undefined> = {
+const LEVEL_ICONS = {
 	edit: 'success',
 	read: 'eye',
 	none: undefined,
 };
 
 // What a choice gives, under it in the sheet on a phone.
-const describeChoice = (access: Access, module: ModuleEntry): string => {
+const describeChoice = (access, module) => {
 	if (access === 'none') {
 		return `${module.label} staat niet in hun menu`;
 	}
@@ -73,7 +59,7 @@ const describeChoice = (access: Access, module: ModuleEntry): string => {
 
 // The header: "Rol" until the role has loaded (or when it does not exist), then its name, where it comes from and how
 // many people have it.
-const getRoleHeader = (loaded: LoadedRole | undefined): DashboardPageHeader => {
+const getRoleHeader = (loaded) => {
 	if (!loaded) {
 		return { title: 'Rol' };
 	}
@@ -85,13 +71,11 @@ const getRoleHeader = (loaded: LoadedRole | undefined): DashboardPageHeader => {
 	};
 };
 
-type RolePeopleCardProps = {
-	// The role, with how many have it and the first few of them.
-	role: LoadedRole;
-};
-
 // The card "Wie": how many have the role and the first few of them, and where the role is given.
-const RolePeopleCard = ({ role }: RolePeopleCardProps) => (
+const RolePeopleCard = ({
+	// The role, with how many have it and the first few of them.
+	role,
+}) => (
 	<Card
 		variant="outline"
 		title="Wie"
@@ -113,13 +97,11 @@ const RolePeopleCard = ({ role }: RolePeopleCardProps) => (
 	</Card>
 );
 
-type RoleChangeCardProps = {
-	// The newest change of the role's access. Defaults to none: it never changed.
-	item?: AuditLogItem;
-};
-
 // The card "Laatst aangepast": who changed the role's access last, what and when, with a link to the whole log.
-const RoleChangeCard = ({ item }: RoleChangeCardProps) => (
+const RoleChangeCard = ({
+	// The newest change of the role's access. Defaults to none: it never changed.
+	item,
+}) => (
 	<Card
 		variant="outline"
 		title="Laatst aangepast"
@@ -142,34 +124,25 @@ const RoleChangeCard = ({ item }: RoleChangeCardProps) => (
 	</Card>
 );
 
-type ModuleRowProps = {
-	// The module of the row.
-	module: ModuleEntry;
-	// The role's cell for this module, with the access it has saved.
-	cell: AccessCell;
-	// The access the row shows: the one chosen and not saved yet, or the saved one.
-	access: Access;
-	// Why the access cannot change here, or undefined when it can.
-	lockReason?: string;
-	// Whether the viewer may change it: edit access to Beheer, and no lock.
-	canChange: boolean;
-	// Takes a choice from the control beside the module.
-	onChoose: (access: Access) => void;
-	// Opens the sheet with the choices, on a phone.
-	onPick: () => void;
-};
-
 // One module of the role: its name and what it holds, and its access as the control beside it, or on a phone as a
 // word that opens the sheet with the choices. Start has no choice: everyone has it.
 const ModuleRow = ({
+	// The module of the row.
 	module,
+	// The role's cell for this module, with the access it has saved.
 	cell,
+	// The access the row shows: the one chosen and not saved yet, or the saved one.
+	// A key of ACCESS_LABELS.
 	access,
+	// Why the access cannot change here, or undefined when it can.
 	lockReason,
+	// Whether the viewer may change it: edit access to Beheer, and no lock.
 	canChange,
+	// Takes a choice from the control beside the module.
 	onChoose,
+	// Opens the sheet with the choices, on a phone.
 	onPick,
-}: ModuleRowProps) => {
+}) => {
 	const isEveryone = module.key === 'start';
 	const isChanged = access !== cell.access;
 	const canPick = canChange && !isEveryone;
@@ -245,28 +218,29 @@ const RolePage = () => {
 	const role = useQuery(roleQuery(roleKey));
 	const saveAccess = useSaveAccess();
 	// The access chosen but not saved yet: cell id → access.
-	const [draft, setDraft] = useState<Record<number, Access>>({});
-	const [picking, setPicking] = useState<AccessPick>();
+	const [draft, setDraft] = useState({});
+	// The choice being made in the sheet on a phone: the module's cell and the access picked so far.
+	const [picking, setPicking] = useState();
 	// The changes in the save dialog, once "Opslaan" has loaded who they affect.
-	const [pendingChanges, setPendingChanges] = useState<AccessChange[]>();
+	const [pendingChanges, setPendingChanges] = useState();
 
 	const loaded = role.data ?? undefined;
 	const cells = loaded?.cells ?? [];
 	const roleCells = loaded?.roleCells ?? [];
-	const getCellAccess = (cell: AccessCell): Access => draft[cell.id] ?? cell.access;
+	const getCellAccess = (cell) => draft[cell.id] ?? cell.access;
 	const changedCells = roleCells.filter((cell) => getCellAccess(cell) !== cell.access);
 
 	// Only the Oyabun gives the web-developer role, so only the Oyabun changes what it opens.
 	const roleLockReason = roleKey === 'web_developer' && !own.isOyabun ? 'Alleen de Oyabun past Web-developer aan.' : undefined;
 	const canEdit = access.manage === 'edit' && !roleLockReason;
-	const isOwnCell = (cell: AccessCell): boolean => cell.rank === own.rank
+	const isOwnCell = (cell) => cell.rank === own.rank
 		|| (cell.internal_role !== null && own.roles.includes(cell.internal_role));
 	// The Beheer cells that give the viewer edit access now: the last one of them stays.
 	const ownManageCells = cells.filter((cell) => cell.module === 'manage' && isOwnCell(cell) && getCellAccess(cell) === 'edit');
 
 	// Why one module cannot change, or undefined when it can: the same rules as private.fixed_access() and
 	// save_module_access() in the database, which refuse these changes whatever the screen shows.
-	const findLockReason = (cell: AccessCell): string | undefined => {
+	const findLockReason = (cell) => {
 		if (cell.module === 'manage' && cell.rank === 'oyabun') {
 			return 'De Oyabun houdt altijd Beheer.';
 		}
@@ -278,7 +252,7 @@ const RolePage = () => {
 		return undefined;
 	};
 
-	const handleChoose = (cell: AccessCell, access: Access) => setDraft((current) => ({
+	const handleChoose = (cell, access) => setDraft((current) => ({
 		...current,
 		[cell.id]: access,
 	}));
@@ -324,7 +298,7 @@ const RolePage = () => {
 		});
 	};
 
-	const actions: HeaderAction[] = changedCells.length === 0
+	const actions = changedCells.length === 0
 		? []
 		: [
 			{

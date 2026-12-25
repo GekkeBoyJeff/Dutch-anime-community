@@ -6,8 +6,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { AnimeCatalog, AnimeTitle } from '@/modules/pictionary/data/animeCatalog';
-
 // The site is a static export: the list is written once, during the build.
 export const dynamic = 'force-static';
 
@@ -18,8 +16,8 @@ const TITLE_COUNT = 5000;
 const SYNONYM_COUNT = 3;
 
 export const GET = async () => {
-	const catalog = JSON.parse(await readFile(CATALOG_FILE, 'utf8')) as AnimeCatalog;
-	const titles: AnimeTitle[] = catalog.data.slice(0, TITLE_COUNT).map((anime) => ({
+	const catalog = JSON.parse(await readFile(CATALOG_FILE, 'utf8'));
+	const titles = catalog.data.slice(0, TITLE_COUNT).map((anime) => ({
 		mal_id: anime.mal_id,
 		title: anime.title,
 		title_english: anime.title_english,

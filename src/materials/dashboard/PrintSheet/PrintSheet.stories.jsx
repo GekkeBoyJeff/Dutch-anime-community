@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import PrintSheet from './PrintSheet';
 
-const meta: Meta<typeof PrintSheet> = {
+const meta = {
 	title: 'Dashboard/PrintSheet',
 	component: PrintSheet,
 	args: {
@@ -16,9 +15,7 @@ const meta: Meta<typeof PrintSheet> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PrintSheet>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		children: 'Jaaroverzicht 2026 · Dutch Anime Community',
 	},

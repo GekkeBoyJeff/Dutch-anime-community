@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatDate, formatDateTitle, formatTimeSpan, formatWhen, parseDutchDateTime } from '@/lib/formatDates';
-import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/getFirstName';
@@ -23,41 +22,24 @@ import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedContro
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import DayCalendar from '@/modules/events/components/DayCalendar/DayCalendar';
 import { useAskStaff } from '@/modules/events/data/conDay';
-import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition, RosterPhase } from '@/modules/events/data/conEdition';
 import { useAssignToBlock, useDecideWithdrawal, useFixRoster, useRemindStaff, useRemoveFromBlock, useReopenRoster, useSendRoster } from '@/modules/events/data/roster';
 import { buildRosterCalendar } from '@/modules/events/lib/buildRosterCalendar';
-import type { RosterCalendarOptions } from '@/modules/events/lib/buildRosterCalendar';
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import { findConDayOn } from '@/modules/events/lib/calculateConDay';
 import { canStandInBlock, countShortBy, findWaitingStaff, getStaffFace, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatToTell } from '@/modules/events/lib/describeRoster';
-import type { ButtonProps } from '@/types/shapes';
 
 import BlockPanel from './BlockPanel/BlockPanel';
-import type { BlockPanelWay } from './BlockPanel/BlockPanel';
 import RosterPhaseStrip from './RosterPhaseStrip';
 
-export type RosterTabProps = {
-	// The con with its roster.
-	edition: LoadedConEdition;
-	// Whether the viewer is on the event team: then the phase strip, filling gaps and deciding requests.
-	canEdit: boolean;
-	// The name of the con's contact person, whom staff asks to get out of the roster. Defaults to none: the notice then
-	// names "het event-team".
-	contactName?: string;
-};
-
-// What the panel beside the roster shows: a request, or a block to put people in.
-type RosterSelection = { kind: 'request'; id: number } | { kind: 'block'; id: number };
-
 // The day a block is on.
-const findBlockDay = (days: ConEditionDay[], block: ConEditionBlock): ConEditionDay | undefined => days.find((day) => day.id === block.dayId);
+const findBlockDay = (days, block) => days.find((day) => day.id === block.dayId);
 
 // What taking someone out of their blocks leaves: enough people, or how many short, and who would stand alone.
-const buildWithdrawalWarning = (edition: LoadedConEdition, request: ConEditionWithdrawal, requestBlocks: ConEditionBlock[]): string => {
+const buildWithdrawalWarning = (edition, request, requestBlocks) => {
 	const { settings, staff } = edition;
 	let worstShort = 0;
-	let leftAlone: string | undefined;
+	let leftAlone;
 
 	for (const block of requestBlocks) {
 		const remaining = block.staffIds.filter((staffId) => staffId !== request.staff_id);
@@ -78,27 +60,19 @@ const buildWithdrawalWarning = (edition: LoadedConEdition, request: ConEditionWi
 	return `Zeg je ja, dan ${left}. De staff ziet het gat in de app en kan het vullen.`;
 };
 
-type RequestPanelProps = {
-	// The con, for its staff, its blocks and the minimum per block.
-	edition: LoadedConEdition;
-	// The request "Ik kan toch niet" to decide.
-	request: ConEditionWithdrawal;
-	// Whether the decision is being saved.
-	isPending: boolean;
-	// Called with true to take the person out of the roster, with false to leave them in, and the line for them.
-	onDecide: (isRemoved: boolean, answer: string) => void;
-	// Called when the sheet closes on a phone.
-	onClose: () => void;
-};
-
 // The panel for a request: who asks, for which blocks, why, the gap it would leave, and a line for who asked.
 const RequestPanel = ({
+	// The con, for its staff, its blocks and the minimum per block.
 	edition,
+	// The request "Ik kan toch niet" to decide.
 	request,
+	// Whether the decision is being saved.
 	isPending,
+	// Called with true to take the person out of the roster, with false to leave them in, and the line for them.
 	onDecide,
+	// Called when the sheet closes on a phone.
 	onClose,
-}: RequestPanelProps) => {
+}) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const [answer, setAnswer] = useState('');
 	const { days, staff } = edition;
@@ -152,10 +126,10 @@ const RequestPanel = ({
 };
 
 // Who a reminder goes to: whoever still has to do something and has an account, but not the viewer themselves.
-const findReminded = (waiting: ConEditionStaff[]): ConEditionStaff[] => waiting.filter((person) => person.memberId !== undefined && !person.isMe);
+const findReminded = (waiting) => waiting.filter((person) => person.memberId !== undefined && !person.isMe);
 
 // What someone who has not chosen or passed on yet did say, per day: "Kan zondag niet · zaterdag nog niets".
-const describeWaiting = (edition: LoadedConEdition, person: ConEditionStaff): string => {
+const describeWaiting = (edition, person) => {
 	if (person.memberId === undefined) {
 		return 'Geen account: jij zet diegene erin';
 	}
@@ -173,28 +147,20 @@ const describeWaiting = (edition: LoadedConEdition, person: ConEditionStaff): st
 	return `Kan ${formatList(refused.map((day) => formatDate(day.date, 'weekday')))} niet, verder nog niets gekozen`;
 };
 
-type WaitingPanelProps = {
-	// The con, for its phase and what everyone said.
-	edition: LoadedConEdition;
-	// Who still has to choose or to pass on when they can, and who has no account and stands nowhere yet.
-	items: ConEditionStaff[];
-	// Whether the reminder is being sent.
-	isPending: boolean;
-	// Called by "Inplannen" beside someone without an account.
-	onPlan: (person: ConEditionStaff) => void;
-	// Called by "Herinnering sturen" with who it goes to.
-	onRemind: (people: ConEditionStaff[]) => void;
-};
-
 // The panel while the staff still chooses, or passes on when they can: who has not, and a reminder for them once the con
 // is published.
 const WaitingPanel = ({
+	// The con, for its phase and what everyone said.
 	edition,
+	// Who still has to choose or to pass on when they can, and who has no account and stands nowhere yet.
 	items,
+	// Whether the reminder is being sent.
 	isPending,
+	// Called by "Inplannen" beside someone without an account.
 	onPlan,
+	// Called by "Herinnering sturen" with who it goes to.
 	onRemind,
-}: WaitingPanelProps) => {
+}) => {
 	const reminded = edition.loaded.event.status === 'published' ? findReminded(items) : [];
 
 	return (
@@ -241,13 +207,11 @@ const WaitingPanel = ({
 	);
 };
 
-type StaffRosterActionsProps = {
-	// The con.
-	eventId: number;
-};
-
 // The ways on for someone on the staff, under the roster: "Mijn blokken" and "Meenemen".
-const StaffRosterActions = ({ eventId }: StaffRosterActionsProps) => (
+const StaffRosterActions = ({
+	// The con.
+	eventId,
+}) => (
 	<div className="roster-tab-actions">
 		<Button
 			variant="outline"
@@ -262,25 +226,18 @@ const StaffRosterActions = ({ eventId }: StaffRosterActionsProps) => (
 	</div>
 );
 
-type SendRosterDialogProps = {
-	// The con, for who hears it and which blocks are short.
-	edition: LoadedConEdition;
-	// Whether the roster is being sent.
-	isPending: boolean;
-	// Called by "Versturen".
-	onConfirm: () => void;
-	// Called by "Nog niet" and when it closes.
-	onClose: () => void;
-};
-
 // "Rooster versturen?": who hears their blocks, whom the event team has to tell itself, who said after being put in a
 // block that they cannot, and what is still short.
 const SendRosterDialog = ({
+	// The con, for who hears it and which blocks are short.
 	edition,
+	// Whether the roster is being sent.
 	isPending,
+	// Called by "Versturen".
 	onConfirm,
+	// Called by "Nog niet" and when it closes.
 	onClose,
-}: SendRosterDialogProps) => {
+}) => {
 	const { loaded, staff, days, settings } = edition;
 	const told = staff.filter((person) => person.memberId !== undefined);
 	const gaps = days.flatMap((day) => day.blocks.filter((block) => countShortBy(block, settings) > 0).map((block) => (
@@ -324,28 +281,20 @@ const SendRosterDialog = ({
 	);
 };
 
-type ReopenRosterDialogProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// Whether the event team fills the roster: then the blocks are hidden again until it is sent once more.
-	isTeamFillingRoster: boolean;
-	// Whether the roster is being opened: the button shows a spinner then.
-	isPending: boolean;
-	// Called when the dialog closes without opening the roster.
-	onClose: () => void;
-	// Called by "Openzetten" with the moment until which staff choose again; the tab saves.
-	onConfirm: (until: Date) => void;
-};
-
 // "Weer openzetten": until when the staff choose and change their own blocks, or pass on when they can, again. The
 // moment must lie ahead.
 const ReopenRosterDialog = ({
+	// Whether the dialog is open.
 	open,
+	// Whether the event team fills the roster: then the blocks are hidden again until it is sent once more.
 	isTeamFillingRoster,
+	// Whether the roster is being opened: the button shows a spinner then.
 	isPending,
+	// Called when the dialog closes without opening the roster.
 	onClose,
+	// Called by "Openzetten" with the moment until which staff choose again; the tab saves.
 	onConfirm,
-}: ReopenRosterDialogProps) => {
+}) => {
 	const [until, setUntil] = useState('');
 
 	return (
@@ -376,26 +325,19 @@ const ReopenRosterDialog = ({
 const NoDaysNote = () => <p className="body is-small">Nog geen dagen. Zet de dagen en openingstijden bij Aanpassen; daarna komen de blokken.</p>;
 
 // The day the roster opens on: the one that is on during the con, else its first day.
-const findStartDayIndex = (days: ConEditionDay[]): number => Math.max(days.findIndex((day) => day === findConDayOn(days, new Date())), 0);
-
-type RosterDaysProps = {
-	// The con with its roster.
-	edition: LoadedConEdition;
-	// The day shown, as its place among the con's days.
-	dayIndex: number;
-	// Called with another day from the day switch.
-	onDayIndexChange: (dayIndex: number) => void;
-	// How the day is drawn. Its layout follows the width: per person on a tablet and a computer, per block on a phone.
-	options: RosterCalendarOptions;
-};
+const findStartDayIndex = (days) => Math.max(days.findIndex((day) => day === findConDayOn(days, new Date())), 0);
 
 // The day switch, with how many open places each day has, and the day as a calendar.
 const RosterDays = ({
+	// The con with its roster.
 	edition,
+	// The day shown, as its place among the con's days.
 	dayIndex,
+	// Called with another day from the day switch.
 	onDayIndexChange,
+	// How the day is drawn. Its layout follows the width: per person on a tablet and a computer, per block on a phone.
 	options,
-}: RosterDaysProps) => {
+}) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const day = edition.days[dayIndex];
 
@@ -427,14 +369,7 @@ const RosterDays = ({
 };
 
 // The step the phase asks of the event team, as the strip's button.
-type PhaseSteps = {
-	onFix: () => void;
-	onReopen: () => void;
-	onSend: () => void;
-	isFixing: boolean;
-};
-
-const buildPhaseAction = (phase: RosterPhase, isPublished: boolean, { onFix, onReopen, onSend, isFixing }: PhaseSteps): ButtonProps | undefined => {
+const buildPhaseAction = (phase, isPublished, { onFix, onReopen, onSend, isFixing }) => {
 	switch (phase) {
 		case 'open':
 			return {
@@ -462,15 +397,13 @@ const buildPhaseAction = (phase: RosterPhase, isPublished: boolean, { onFix, onR
 	}
 };
 
-type TeamRosterProps = {
-	// The con with its roster and the open requests.
-	edition: LoadedConEdition;
-};
-
 // The roster as the event team runs it: the phase strip with its step, the day, and beside it the panel for what is
 // pressed: a block to put people in, or a request. From a tablet up it opens on the first request, and while the staff
 // still chooses on who has not.
-const TeamRoster = ({ edition }: TeamRosterProps) => {
+const TeamRoster = ({
+	// The con with its roster and the open requests.
+	edition,
+}) => {
 	const { loaded, settings, days, staff, withdrawals, phase } = edition;
 	const eventId = loaded.event.id;
 	const isPublished = loaded.event.status === 'published';
@@ -483,8 +416,9 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 	const reopenRoster = useReopenRoster();
 	const sendRoster = useSendRoster();
 	const remindStaff = useRemindStaff();
-	// What was pressed. Undefined until then: a sheet that comes up by itself on a phone would hide the day.
-	const [selection, setSelection] = useState<RosterSelection>();
+	// What was pressed, which the panel beside the roster shows: a request, or a block to put people in. Undefined until
+	// then: a sheet that comes up by itself on a phone would hide the day.
+	const [selection, setSelection] = useState();
 	// The day of the request the panel opens on, else the day the roster opens on.
 	const [dayIndex, setDayIndex] = useState(() => {
 		const firstRequest = withdrawals[0];
@@ -492,11 +426,11 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 
 		return requestDayIndex >= 0 ? requestDayIndex : findStartDayIndex(days);
 	});
-	const [chosenIds, setChosenIds] = useState<string[]>([]);
+	const [chosenIds, setChosenIds] = useState([]);
 	// On a con day the panel of a block first asks who can, and puts someone in itself when the event team wants to.
 	const canAsk = phase === 'on_the_day';
-	const [way, setWay] = useState<BlockPanelWay>(canAsk ? 'ask' : 'plan');
-	const [newEntries, setNewEntries] = useState<Set<string>>(new Set());
+	const [way, setWay] = useState(canAsk ? 'ask' : 'plan');
+	const [newEntries, setNewEntries] = useState(new Set());
 	const [isReopenOpen, setIsReopenOpen] = useState(false);
 	const [isSendOpen, setIsSendOpen] = useState(false);
 	const firstRequest = isPhone ? undefined : withdrawals[0];
@@ -508,7 +442,7 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 	const isWaitingShown = waiting.length > 0 && !shownRequest && !block;
 	const hasPanel = shownRequest !== undefined || block !== undefined || isWaitingShown;
 
-	const handleOpenBlock = (opened: ConEditionBlock, chosen: string[] = []) => {
+	const handleOpenBlock = (opened, chosen = []) => {
 		setSelection({
 			kind: 'block',
 			id: opened.id,
@@ -517,7 +451,7 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 	};
 
 	// Someone without an account goes in a block with room: the first one that is short, else the first with a place left.
-	const handlePlan = (person: ConEditionStaff) => {
+	const handlePlan = (person) => {
 		const coming = days.flatMap((day) => day.blocks.filter((item) => !item.hasStarted && item.staffIds.length < settings.max_per_block && !item.staffIds.includes(person.id)));
 		const target = coming.find((item) => countShortBy(item, settings) > 0) ?? coming[0];
 
@@ -527,7 +461,7 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 		}
 	};
 
-	const handleDecide = (isRemoved: boolean, answer: string) => {
+	const handleDecide = (isRemoved, answer) => {
 		if (!shownRequest) {
 			return;
 		}
@@ -540,7 +474,7 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 		}, { onSuccess: () => setSelection(undefined) });
 	};
 
-	const handleAssign = (people: ConEditionStaff[]) => {
+	const handleAssign = (people) => {
 		if (!block) {
 			return;
 		}
@@ -559,7 +493,7 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 		});
 	};
 
-	const handleAsk = (people: ConEditionStaff[]) => {
+	const handleAsk = (people) => {
 		if (!block) {
 			return;
 		}
@@ -693,19 +627,14 @@ const TeamRoster = ({ edition }: TeamRosterProps) => {
 	);
 };
 
-type StaffRosterProps = {
-	// The con with its roster.
-	edition: LoadedConEdition;
-	// The name of the con's contact person, whom staff asks to get out of the roster. Defaults to none: "het event-team".
-	contactName?: string;
-};
-
 // The roster as someone on the staff reads it: the notice about it, the day with the programme and their own blocks
 // dark, once there is a roster to read, and the ways on to "Mijn blokken" and "Meenemen".
 const StaffRoster = ({
+	// The con with its roster.
 	edition,
+	// The name of the con's contact person, whom staff asks to get out of the roster. Defaults to none: "het event-team".
 	contactName,
-}: StaffRosterProps) => {
+}) => {
 	const { loaded, settings, days } = edition;
 	const contact = contactName ? getFirstName(contactName) : 'het event-team';
 	const [dayIndex, setDayIndex] = useState(() => findStartDayIndex(days));
@@ -742,10 +671,14 @@ const StaffRoster = ({
  * blokken" and "Meenemen"; while the event team deals out the roster there is no day to see yet.
  */
 const RosterTab = ({
+	// The con with its roster.
 	edition,
+	// Whether the viewer is on the event team: then the phase strip, filling gaps and deciding requests.
 	canEdit,
+	// The name of the con's contact person, whom staff asks to get out of the roster. Defaults to none: the notice then
+	// names "het event-team".
 	contactName,
-}: RosterTabProps) => (
+}) => (
 	<div className="roster-tab">
 		{canEdit && <TeamRoster edition={edition} />}
 		{!canEdit && (

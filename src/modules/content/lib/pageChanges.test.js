@@ -1,13 +1,11 @@
-// Tests for the list of changes from one version of a page to another (pageChanges.ts): the web developer approves a
+// Tests for the list of changes from one version of a page to another (pageChanges.js): the web developer approves a
 // page by it, so every change must be in it, also one outside the editor's fields.
 
 import { describe, expect, it } from 'vitest';
 
-import type { PageBlock, PageContent, PageSettings } from '@/modules/content/data/sitePages';
 import { BLOCKS } from '@/modules/content/lib/blockDefinitions';
 
 import { findVersionChanges, groupChanges } from './pageChanges';
-import type { PageChange } from './pageChanges';
 
 // A kind of block of this test beside the real ones, so no answer here hangs on the fields a real block has.
 BLOCKS.TestTimeline = {
@@ -60,7 +58,7 @@ BLOCKS.TestTimeline = {
 	],
 };
 
-const SETTINGS: PageSettings = {
+const SETTINGS = {
 	title: 'Over DAC',
 	path: '/over-dac',
 	description: '',
@@ -69,15 +67,15 @@ const SETTINGS: PageSettings = {
 	activeMenuUrl: '/over',
 };
 
-const buildTimeline = (id: string, props: PageBlock['props'] = {}): PageBlock => ({ id, block: 'TestTimeline', props });
+const buildTimeline = (id, props = {}) => ({ id, block: 'TestTimeline', props });
 
 // A block without fields: one the editor does not know, which the list names by its kind.
-const buildNote = (id: string): PageBlock => ({ id, block: 'Noot', props: {} });
+const buildNote = (id) => ({ id, block: 'Noot', props: {} });
 
-const buildVersion = (blocks: PageBlock[], settings = SETTINGS): PageContent => ({ blocks, settings });
+const buildVersion = (blocks, settings = SETTINGS) => ({ blocks, settings });
 
 // The changes of one block from these props to those, as field, before and after.
-const listFieldChanges = (before: PageBlock['props'], after: PageBlock['props']) => findVersionChanges(
+const listFieldChanges = (before, after) => findVersionChanges(
 	buildVersion([buildTimeline('b1', before)]),
 	buildVersion([buildTimeline('b1', after)]),
 ).map((change) => [change.field, change.before, change.after]);
@@ -281,11 +279,11 @@ describe('findVersionChanges', () => {
 
 describe('groupChanges', () => {
 	it('groups the changes per block in the order each first comes, a removed block without a way to go to it', () => {
-		const titleChange: PageChange = { key: 'page-title', blockLabel: 'Pagina', kind: 'changed' };
-		const moved: PageChange = { key: 'b1-moved', blockId: 'b1', blockLabel: 'Tijdlijn', blockTitle: 'Wie we zijn', kind: 'moved' };
-		const pathChange: PageChange = { ...titleChange, key: 'page-path' };
-		const removed: PageChange = { key: 'b2', blockId: 'b2', blockLabel: 'Noot', kind: 'removed' };
-		const countChange: PageChange = { ...moved, key: 'b1-count', kind: 'changed' };
+		const titleChange = { key: 'page-title', blockLabel: 'Pagina', kind: 'changed' };
+		const moved = { key: 'b1-moved', blockId: 'b1', blockLabel: 'Tijdlijn', blockTitle: 'Wie we zijn', kind: 'moved' };
+		const pathChange = { ...titleChange, key: 'page-path' };
+		const removed = { key: 'b2', blockId: 'b2', blockLabel: 'Noot', kind: 'removed' };
+		const countChange = { ...moved, key: 'b1-count', kind: 'changed' };
 
 		expect(groupChanges([titleChange, moved, pathChange, removed, countChange])).toEqual([
 			{ key: 'page', label: 'Pagina', changes: [titleChange, pathChange] },

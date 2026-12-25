@@ -1,12 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 
 import SiteFrame from './SiteFrame';
 
-const meta: Meta<typeof SiteFrame> = {
+const meta = {
 	title: 'Structures/SiteFrame',
 	component: SiteFrame,
 	parameters: {
@@ -43,10 +41,8 @@ const meta: Meta<typeof SiteFrame> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SiteFrame>;
-
 // SiteFrame holds the page's blocks, which are JSX, so this one story puts a block in with a render.
-export const Default: Story = {
+export const Default = {
 	render: (args) => (
 		<SiteFrame {...args}>
 			<Section colorset="white">

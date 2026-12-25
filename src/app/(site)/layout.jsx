@@ -1,9 +1,7 @@
-import type { ReactNode } from 'react';
-
 import SignedInProvider from './SignedInProvider';
 
 // The layout of every public page. The route group (site) shares it without changing the address. It draws nothing of
-// its own: every page draws the site's frame itself (SiteFrame.tsx), because a page may have its own menu bar and
+// its own: every page draws the site's frame itself (SiteFrame.jsx), because a page may have its own menu bar and
 // footer, and a layout cannot know which page it holds. It only follows whether the visitor is signed in
 // (SignedInProvider), for the menu bar of every page.
 
@@ -13,12 +11,10 @@ import SignedInProvider from './SignedInProvider';
 // request.
 export const dynamic = 'force-static';
 
-type SiteLayoutProps = {
+const SiteLayout = ({
 	// The page at the current address.
-	children: ReactNode;
-};
-
-const SiteLayout = ({ children }: SiteLayoutProps) => (
+	children,
+}) => (
 	<SignedInProvider>
 		{children}
 	</SignedInProvider>

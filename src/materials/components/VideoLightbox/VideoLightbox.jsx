@@ -8,19 +8,6 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
-export type VideoLightboxProps = {
-	// Whether the lightbox is open. The parent keeps track of it.
-	open: boolean;
-	// Called with the new state every time it opens or closes (Escape, a click on the backdrop, the close button).
-	onOpenChange: (open: boolean) => void;
-	// The address of the video file.
-	src?: string;
-	// A picture behind the video, shown until the video's first frame is there.
-	poster?: string;
-	// The video's title, read out by screen readers.
-	title?: string;
-};
-
 /**
  * VideoLightbox is a full-screen overlay that plays one video file. Open it from a play button and close it with
  * Escape, the backdrop or the close button.
@@ -33,7 +20,7 @@ const VideoLightbox = ({
 	src,
 	poster,
 	title,
-}: VideoLightboxProps) => {
+}) => {
 	return (
 		<Dialog.Root
 			open={open}

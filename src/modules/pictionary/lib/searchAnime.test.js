@@ -1,15 +1,12 @@
-// Tests for the search of Anime Pictionary (searchAnime.ts): which kind of match ranks above which, how many letters
+// Tests for the search of Anime Pictionary (searchAnime.js): which kind of match ranks above which, how many letters
 // off a typo may be, when the typo pass runs, and what the search offers of another kind than the one chosen.
 
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
-import type { AnimeFilters } from '@/modules/pictionary/lib/animeFilters';
-
 import { searchAnime, searchAnimeTitles } from './searchAnime';
 
 // A series of 2020 with only a title, nobody tracking it, and what a test gives it on top.
-const buildAnime = (malId: number, title: string, more: Partial<CatalogAnime> = {}): CatalogAnime => ({
+const buildAnime = (malId, title, more = {}) => ({
 	mal_id: malId,
 	title,
 	title_english: null,
@@ -27,14 +24,14 @@ const buildAnime = (malId: number, title: string, more: Partial<CatalogAnime> = 
 });
 
 // `count` anime "<name> 1", "<name> 2" …, from MAL id `firstId` on.
-const buildNumberedAnime = (name: string, count: number, firstId: number, more: Partial<CatalogAnime> = {}) => (
+const buildNumberedAnime = (name, count, firstId, more = {}) => (
 	Array.from({ length: count }, (_, index) => buildAnime(firstId + index, `${name} ${index + 1}`, more))
 );
 
 // The titles found for a text, best first.
-const findTitles = (list: CatalogAnime[], text: string) => searchAnimeTitles(list, text).map((found) => found.title);
+const findTitles = (list, text) => searchAnimeTitles(list, text).map((found) => found.title);
 
-const SERIES: AnimeFilters = { typeBucket: 'series', season: null, genres: [] };
+const SERIES = { typeBucket: 'series', season: null, genres: [] };
 
 describe('searchAnimeTitles', () => {
 	it('finds nothing without words', () => {

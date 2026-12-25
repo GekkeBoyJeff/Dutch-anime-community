@@ -1,35 +1,16 @@
 import { useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { useDrawingCanvas } from '@/modules/pictionary/hooks/useDrawingCanvas';
 import { PAPER_COLOR } from '@/modules/pictionary/lib/renderDrawing';
-import type { IconName } from '@/types/shapes';
 
 import { usePinchZoom } from './usePinchZoom';
 
-export type DrawingCanvasProps = {
-	// The drawing on the canvas, with every line drawn so far.
-	drawing: PictionaryDrawing;
-	// Called with the drawing after every change, also while a line is being drawn.
-	onDrawingChange: (drawing: PictionaryDrawing) => void;
-};
-
-type DrawingTool = 'pen' | 'marker' | 'eraser';
-
-// One tool in the player's hand: its name for screen readers, its icon, and the line it draws, as a fraction of the
-// canvas width.
-type DrawingToolItem = {
-	label: string;
-	icon: IconName;
-	lineWidth: number;
-};
-
-// The tools, in the order the toolbar shows them: the pen draws a line, the marker a thick one, and the eraser draws
-// with the paper's colour, wider still.
-const DRAWING_TOOLS: Record<DrawingTool, DrawingToolItem> = {
+// The tools in the player's hand, in the order the toolbar shows them: the pen draws a line, the marker a thick one,
+// and the eraser draws with the paper's colour, wider still. Each has its name for screen readers, its icon, and the
+// line it draws, as a fraction of the canvas width.
+const DRAWING_TOOLS = {
 	pen: {
 		label: 'Pen',
 		icon: 'edit',
@@ -47,19 +28,14 @@ const DRAWING_TOOLS: Record<DrawingTool, DrawingToolItem> = {
 	},
 };
 
-const TOOL_ORDER = Object.keys(DRAWING_TOOLS) as DrawingTool[];
-
-// One colour of the pen and the marker (#rrggbb), with its name for screen readers.
-type PenColor = {
-	label: string;
-	color: string;
-};
+const TOOL_ORDER = Object.keys(DRAWING_TOOLS);
 
 // The colour in hand at the start.
 const BLACK = '#1f1620';
 
-// The colours, in the order the toolbar shows them.
-const PEN_COLORS: PenColor[] = [
+// The colours of the pen and the marker (#rrggbb), in the order the toolbar shows them, each with its name for screen
+// readers.
+const PEN_COLORS = [
 	{
 		label: 'Zwart',
 		color: BLACK,
@@ -86,39 +62,29 @@ const PEN_COLORS: PenColor[] = [
 const MIN_POINT_DISTANCE = 0.002;
 
 // Where the pointer is, as fractions of the canvas width.
-const getCanvasPoint = (event: PointerEvent<HTMLCanvasElement>): [number, number] => {
+const getCanvasPoint = (event) => {
 	const box = event.currentTarget.getBoundingClientRect();
 
 	return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.width];
 };
 
-type DrawingToolsProps = {
-	// The tool in hand.
-	tool: DrawingTool;
-	// The colour the pen and the marker draw with (#rrggbb).
-	color: string;
-	// Whether the drawing has a line to undo or clear.
-	canUndo: boolean;
-	// Called with the tool picked.
-	onToolChange: (tool: DrawingTool) => void;
-	// Called with the colour picked.
-	onColorChange: (color: string) => void;
-	// Takes the last line back.
-	onUndo: () => void;
-	// Wipes the whole drawing.
-	onClear: () => void;
-};
-
 // The toolbar on the paper: the tools, the colours, undo and clear. On a phone it leaves the marker out, for room.
 const DrawingTools = ({
+	// The tool in hand, a key of DRAWING_TOOLS.
 	tool,
+	// The colour the pen and the marker draw with (#rrggbb).
 	color,
+	// Whether the drawing has a line to undo or clear.
 	canUndo,
+	// Called with the tool picked.
 	onToolChange,
+	// Called with the colour picked.
 	onColorChange,
+	// Takes the last line back.
 	onUndo,
+	// Wipes the whole drawing.
 	onClear,
-}: DrawingToolsProps) => (
+}) => (
 	<div
 		className="drawing-canvas-tools"
 		role="toolbar"
@@ -172,37 +138,30 @@ const DrawingTools = ({
 	</div>
 );
 
-type DrawingPaperProps = {
-	// The drawing on the paper, with every line drawn so far.
-	drawing: PictionaryDrawing;
-	// The colour of a new line (#rrggbb).
-	color: string;
-	// The thickness of a new line, as a fraction of the canvas width.
-	lineWidth: number;
-	// Called with the drawing after every change, also while a line is being drawn.
-	onDrawingChange: (drawing: PictionaryDrawing) => void;
-};
-
 // The paper itself: a line follows the pointer, and two fingers zoom in, with "100%" to show the whole drawing again.
 const DrawingPaper = ({
+	// The drawing on the paper, with every line drawn so far.
 	drawing,
+	// The colour of a new line (#rrggbb).
 	color,
+	// The thickness of a new line, as a fraction of the canvas width.
 	lineWidth,
+	// Called with the drawing after every change, also while a line is being drawn.
 	onDrawingChange,
-}: DrawingPaperProps) => {
-	const canvasRef = useRef<HTMLCanvasElement>(null);
+}) => {
+	const canvasRef = useRef(null);
 	const size = useDrawingCanvas(canvasRef, drawing, 'fill');
 	const { zoom, resetZoom, addFinger, moveFinger, removeFinger } = usePinchZoom();
 	const { steps, live } = drawing;
 	// The canvas's shape now, kept with the drawing so other screens show it the same.
 	const aspect = size.width > 0 ? size.height / size.width : drawing.aspect;
 	const isZoomed = zoom.scale > 1;
-	// The canvas grows from its top-left corner and moves by fractions of its own size (see usePinchZoom.ts).
+	// The canvas grows from its top-left corner and moves by fractions of its own size (see usePinchZoom.js).
 	const zoomTransform = isZoomed
 		? `translate(${zoom.x * 100}%, ${zoom.y * 100}%) scale(${zoom.scale})`
 		: undefined;
 
-	const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
+	const handlePointerDown = (event) => {
 		const isPinching = addFinger(event);
 
 		// A second finger starts a pinch, and the line the first finger began is taken back.
@@ -232,7 +191,7 @@ const DrawingPaper = ({
 		});
 	};
 
-	const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
+	const handlePointerMove = (event) => {
 		const isPinching = moveFinger(event);
 
 		if (isPinching || !live) {
@@ -256,7 +215,7 @@ const DrawingPaper = ({
 		});
 	};
 
-	const handlePointerUp = (event: PointerEvent<HTMLCanvasElement>) => {
+	const handlePointerUp = (event) => {
 		const wasPinching = removeFinger(event);
 
 		if (wasPinching || !live) {
@@ -304,15 +263,17 @@ const DrawingPaper = ({
  * it, for the details; "100%" shows the whole drawing again.
  */
 const DrawingCanvas = ({
+	// The drawing on the canvas, with every line drawn so far.
 	drawing,
+	// Called with the drawing after every change, also while a line is being drawn.
 	onDrawingChange,
-}: DrawingCanvasProps) => {
-	const [tool, setTool] = useState<DrawingTool>('pen');
+}) => {
+	const [tool, setTool] = useState('pen');
 	const [color, setColor] = useState(BLACK);
 	const { steps } = drawing;
 
 	// A colour picked while the eraser is in hand puts the pen back, so the next line shows it.
-	const handleColorChange = (nextColor: string) => {
+	const handleColorChange = (nextColor) => {
 		setColor(nextColor);
 
 		if (tool === 'eraser') {

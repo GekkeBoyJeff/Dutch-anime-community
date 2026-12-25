@@ -1,8 +1,8 @@
 // What: the round of Anime Pictionary on stage, how the last one ended, the drawing made in it and the time its clock
 // is read at, with what the player and the host do to them: choose an anime or draw one of their own without a card,
 // open a hint, start, stop, end, name the anime of a round without a card after it ended, and go back to choosing.
-// Why: the round is kept in the tab (savedRound.ts), so a laptop that reloads in the middle of a round comes back to it;
-// every change goes through here, so the tab's copy and the screen never differ. A round ends here, so the last
+// Why: the round is kept in the tab (savedRound.js), so a laptop that reloads in the middle of a round comes back to
+// it; every change goes through here, so the tab's copy and the screen never differ. A round ends here, so the last
 // screen, the "Publieksscherm", the saved picture and today's rounds show the same ending.
 // Use: const { round, result, drawing, now, changeDrawing, changeRound, choose, chooseOwnIdea, start, stop, end,
 // nameResultAnime, clearResult } = usePictionaryRound(); start(number) with the round's number of the day,
@@ -11,27 +11,24 @@
 
 import { useState } from 'react';
 
-import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
-import type { EndedRound, PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { useRoundNow } from '@/modules/pictionary/hooks/useRoundNow';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import { EMPTY_DRAWING } from '@/modules/pictionary/lib/renderDrawing';
 import { clearRound, loadRound, OWN_IDEA_TITLE, saveRound } from '@/modules/pictionary/lib/savedRound';
-import type { PictionaryRound, RoundDrawnTime } from '@/modules/pictionary/lib/savedRound';
 
 export const usePictionaryRound = () => {
-	const [round, setRound] = useState<PictionaryRound | null>(loadRound);
-	const [result, setResult] = useState<EndedRound | null>(null);
-	const [drawing, setDrawing] = useState<PictionaryDrawing>(EMPTY_DRAWING);
+	const [round, setRound] = useState(loadRound);
+	const [result, setResult] = useState(null);
+	const [drawing, setDrawing] = useState(EMPTY_DRAWING);
 	// The time the round's clock is read at, in the bar and on paper alike.
 	const now = useRoundNow(round?.startedAt ?? null);
 
-	const changeRound = (nextRound: PictionaryRound) => {
+	const changeRound = (nextRound) => {
 		saveRound(nextRound);
 		setRound(nextRound);
 	};
 
-	const choose = (anime: CatalogAnime) => {
+	const choose = (anime) => {
 		changeRound({
 			isOwnIdea: false,
 			malId: anime.mal_id,
@@ -60,7 +57,7 @@ export const usePictionaryRound = () => {
 	};
 
 	// The time starts, with the hint the player opened or their own idea, and the round gets its number of the day.
-	const start = (number: number) => {
+	const start = (number) => {
 		if (round) {
 			changeRound({
 				...round,
@@ -79,13 +76,13 @@ export const usePictionaryRound = () => {
 	// Only a round whose time runs can end; it is numbered when its time starts. A guess took as long as the round was
 	// drawn, so one called after the time ran out took the round's time. It ends with the anime on screen: a round
 	// without a card whose anime is not named, or not loaded again after a reload, goes by "Zelf bedacht".
-	const end = (isGuessed: boolean, drawnTime: RoundDrawnTime, anime: CatalogAnime | undefined): EndedRound | null => {
+	const end = (isGuessed, drawnTime, anime) => {
 		if (!round || round.number === null) {
 			return null;
 		}
 
 		const guessedAfterSeconds = isGuessed ? drawnTime.seconds : null;
-		const endedRound: EndedRound = {
+		const endedRound = {
 			number: round.number,
 			isOwnIdea: round.isOwnIdea,
 			malId: anime?.mal_id ?? null,
@@ -106,12 +103,12 @@ export const usePictionaryRound = () => {
 	};
 
 	// The anime of a round without a card, named after it ended, for the last screen and the "Publieksscherm".
-	const nameResultAnime = (anime: CatalogAnime): EndedRound | null => {
+	const nameResultAnime = (anime) => {
 		if (!result) {
 			return null;
 		}
 
-		const namedRound: EndedRound = {
+		const namedRound = {
 			...result,
 			malId: anime.mal_id,
 			title: getDisplayTitle(anime),

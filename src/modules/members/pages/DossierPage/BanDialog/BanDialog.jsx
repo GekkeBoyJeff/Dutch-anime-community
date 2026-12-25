@@ -6,17 +6,6 @@ import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { useBanMember } from '@/modules/members/data/bans';
-import type { DossierMember } from '@/modules/members/data/dossier';
-
-export type BanDialogProps = {
-	// The member who is banned, by name in the title.
-	member: DossierMember;
-	// The reason it opens with: "Derde rode warn" when it opens by itself after a third red warn. Defaults to empty,
-	// as from the button "Ban".
-	reason?: string;
-	// Closes the dialog: without a ban, or once the member is banned.
-	onClose: () => void;
-};
 
 /**
  * BanDialog is the dialog that bans a member, from their dossier: from the button "Ban", or by itself, filled in, after
@@ -26,10 +15,14 @@ export type BanDialogProps = {
  * is done.
  */
 const BanDialog = ({
+	// The member who is banned, by name in the title.
 	member,
+	// The reason it opens with: "Derde rode warn" when it opens by itself after a third red warn. Defaults to empty,
+	// as from the button "Ban".
 	reason: startReason = '',
+	// Closes the dialog: without a ban, or once the member is banned.
 	onClose,
-}: BanDialogProps) => {
+}) => {
 	const banMember = useBanMember();
 	// While the ban is being saved the dialog stays open: closed and opened again, a second press would send a second
 	// ban.

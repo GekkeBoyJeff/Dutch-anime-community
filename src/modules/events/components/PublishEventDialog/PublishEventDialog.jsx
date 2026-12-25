@@ -1,31 +1,23 @@
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 
-export type PublishEventDialogProps = {
-	// The name of the event, in the question ("Samen naar de bios publiceren?").
-	name: string;
-	// Whether the dialog is open.
-	open: boolean;
-	// Whether the event is being published: "Publiceren" shows a spinner then.
-	isPending: boolean;
-	// Called when it closes.
-	onClose: () => void;
-	// Called when "Publiceren" is pressed; the page publishes the event and closes the dialog.
-	onConfirm: () => void;
-};
-
 /**
  * PublishEventDialog is the question before an event goes live, from its page and from its form: where the event will
  * appear (the agenda, and a notification for whoever has those switched on). Nothing is posted in Discord, so it says
  * to share the link yourself.
  */
 const PublishEventDialog = ({
+	// The name of the event, in the question ("Samen naar de bios publiceren?").
 	name,
+	// Whether the dialog is open.
 	open,
+	// Whether the event is being published: "Publiceren" shows a spinner then.
 	isPending,
+	// Called when it closes.
 	onClose,
+	// Called when "Publiceren" is pressed; the page publishes the event and closes the dialog.
 	onConfirm,
-}: PublishEventDialogProps) => {
+}) => {
 	return (
 		<Modal
 			open={open}

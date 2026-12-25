@@ -8,49 +8,31 @@ import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/getFirstName';
-import type { NewEditionStep } from '@/lib/urls/buildEventUrls';
 import { getEditionName } from '@/modules/cons/lib/describeConventionEditions';
-import type { ConDraft, EditionDraft, NewEditionStart, ProgrammePartDraft } from '@/modules/events/data/editionDraft';
 import { countBlocksInDay, hasConDayHours } from '@/modules/events/lib/calculateConDay';
 import { formatConDays } from '@/modules/events/lib/describeConDay';
 import { getStoredAgeNote } from '@/modules/events/lib/describeEventForm';
 import { formatBlockCount } from '@/modules/events/lib/describeRoster';
 import { isSamePerson } from '@/modules/events/lib/isSamePerson';
-import type { Fact } from '@/types/shapes';
 
 // The con as it is saved and published, which the steps then change; undefined for a draft and a new edition.
-export const getPublishedEvent = ({ saved }: NewEditionStart) => (saved?.event.status === 'published' ? saved.event : undefined);
+export const getPublishedEvent = ({ saved }) => (saved?.event.status === 'published' ? saved.event : undefined);
 
 // "Zaterdag 11 dec" for a day of the con, in the check.
-const formatDayName = (day: string): string => formatDateTitle(day, 'weekdayShortDay');
+const formatDayName = (day) => formatDateTitle(day, 'weekdayShortDay');
 
 // "Dinsdag 7 december, 23:59" for a moment as the database stores it, such as when signing up closes.
-export const formatMoment = (moment: string): string => `${formatDateTitle(moment, 'weekdayDay')}, ${formatDate(moment, 'time')}`;
+export const formatMoment = (moment) => `${formatDateTitle(moment, 'weekdayDay')}, ${formatDate(moment, 'time')}`;
 
-const formatRosterWay = ({ team_fills_roster: isTeamFillingRoster }: ConDraft): string => (isTeamFillingRoster ? 'Jij deelt iedereen in' : 'Iedereen kiest zelf');
-
-// One part of the edition in the check: its title, what was filled in, and its step to change it.
-export type EditionCheckPart = {
-	// The step that asks for it. Defaults to none: the part has a dialog of its own here.
-	step?: NewEditionStep;
-	// The dialog that asks for it. Defaults to none: the part is a step.
-	dialog?: 'texts' | 'place';
-	title: string;
-	facts: Fact[];
-};
-
-// Something the edition still needs before it can be published: the step or the dialog that asks for it, how the line
-// beside "Publiceren" names it ("de dagen") and what its part says in the check.
-export type MissingPart = Pick<EditionCheckPart, 'step' | 'dialog'> & {
-	name: string;
-	text: string;
-	// Whether nothing of the step is filled in yet, rather than something in it missing or wrong. Defaults to false.
-	isEmpty?: boolean;
-};
+const formatRosterWay = ({ team_fills_roster: isTeamFillingRoster }) => (isTeamFillingRoster ? 'Jij deelt iedereen in' : 'Iedereen kiest zelf');
 
 // What is still missing. With a convention the place and the picture are always there; a one-off con asks for both.
-export const findMissingParts = ({ draft, conDraft }: EditionDraft, hasConvention: boolean): MissingPart[] => {
-	const missing: MissingPart[] = [];
+// Each is something the edition still needs before it can be published: the step or the dialog that asks for it, how
+// the line beside "Publiceren" names it ("de dagen") and what its part says in the check.
+// returns.isEmpty: Whether nothing of the step is filled in yet, rather than something in it missing or wrong. Defaults
+//   to false.
+export const findMissingParts = ({ draft, conDraft }, hasConvention) => {
+	const missing = [];
 	const hasRosterNumbers = (conDraft.min_per_block ?? 0) >= 1 && (conDraft.max_per_block ?? 0) >= (conDraft.min_per_block ?? 0);
 
 	if (!draft.name.trim()) {
@@ -105,7 +87,7 @@ export const findMissingParts = ({ draft, conDraft }: EditionDraft, hasConventio
 };
 
 // The line under a step that is done, in the list of steps.
-export const buildStepSub = (step: NewEditionStep, form: EditionDraft, { convention }: NewEditionStart): string | undefined => {
+export const buildStepSub = (step, form, { convention }) => {
 	const { draft, conDraft, programme } = form;
 
 	switch (step) {
@@ -135,21 +117,21 @@ export const buildStepSub = (step: NewEditionStep, form: EditionDraft, { convent
 
 // What last time's staff brought, of whoever is on the staff again, for a con that goes out for the first time; a published
 // one has a packing list of its own.
-export const findPackingToCopy = ({ conDraft }: EditionDraft, start: NewEditionStart) => {
+export const findPackingToCopy = ({ conDraft }, start) => {
 	const packing = getPublishedEvent(start) ? [] : start.latest?.packing ?? [];
 
 	return packing.filter((item) => conDraft.staff.some((person) => isSamePerson(person, item.person)));
 };
 
 // "Opbouw 9:00 · Meet & greet 13:00" for the programme of one day.
-const formatDayProgramme = (programme: ProgrammePartDraft[], dayIndex: number): string => {
+const formatDayProgramme = (programme, dayIndex) => {
 	const parts = programme.filter((part) => part.dayIndex === dayIndex);
 
 	return parts.map((part) => `${part.title} ${formatTimeOfDay(part.startsAt)}`).join(' · ') || 'Geen programma';
 };
 
 // What the check says about the picture: the convention's, until the con has one of its own. A published con always has.
-const formatPicture = ({ draft }: EditionDraft, start: NewEditionStart): string => {
+const formatPicture = ({ draft }, start) => {
 	if (draft.photo?.path && getPublishedEvent(start)) {
 		return 'De afbeelding die er nu bij staat';
 	}
@@ -157,8 +139,13 @@ const formatPicture = ({ draft }: EditionDraft, start: NewEditionStart): string 
 	return draft.photo || !start.convention ? 'Een eigen foto' : `De afbeelding van ${start.convention.name}`;
 };
 
-// Every part of the edition, in the order of the steps, then what has a dialog of its own.
-export const buildEditionParts = (form: EditionDraft, start: NewEditionStart): EditionCheckPart[] => {
+// Every part of the edition, in the order of the steps, then what has a dialog of its own. Each is one part of the
+// edition in the check: its title, what was filled in, and its step to change it.
+// returns.step: The step that asks for it. Defaults to none: the part has a dialog of its own here.
+//   A step of NEW_EDITION_STEPS.
+// returns.dialog: The dialog that asks for it. Defaults to none: the part is a step.
+//   One of 'texts', 'place'.
+export const buildEditionParts = (form, start) => {
 	const { draft, conDraft, programme } = form;
 	const { convention, latest } = start;
 	const withoutAccount = conDraft.staff.filter((person) => person.memberId === undefined);

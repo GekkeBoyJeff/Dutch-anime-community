@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Column from '@/materials/basics/Column/Column';
 
 import Columns from './Columns';
 
-const meta: Meta<typeof Columns> = {
+const meta = {
 	title: 'Basics/Columns',
 	component: Columns,
 	parameters: {
@@ -14,10 +12,8 @@ const meta: Meta<typeof Columns> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Columns>;
-
 // Columns only holds Column cells, which are JSX, so this one story builds them in a render.
-export const Default: Story = {
+export const Default = {
 	render: (args) => (
 		<Columns {...args}>
 			<Column span={{ tablet: 4 }}>

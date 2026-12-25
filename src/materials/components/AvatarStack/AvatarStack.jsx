@@ -1,6 +1,5 @@
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarStackProps } from '@/types/shapes';
 
 /**
  * AvatarStack is a few overlapping faces and a line about them: who else is going to an event (it shows a newcomer that
@@ -12,7 +11,7 @@ const AvatarStack = ({
 	moreCount = 0,
 	value,
 	size = 32,
-}: AvatarStackProps) => {
+}) => {
 	return (
 		<span className={classNames('avatar-stack', `is-${size}`)}>
 			{items.length > 0 && (

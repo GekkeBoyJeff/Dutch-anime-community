@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import SupporterTier from './SupporterTier';
 
-const meta: Meta<typeof SupporterTier> = {
+const meta = {
 	title: 'Dashboard/Me/SupporterTier',
 	component: SupporterTier,
 	args: {
@@ -17,11 +15,9 @@ const meta: Meta<typeof SupporterTier> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SupporterTier>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const NoDonation: Story = {
+export const NoDonation = {
 	args: {
 		support: {
 			totalCents: 0,
@@ -30,7 +26,7 @@ export const NoDonation: Story = {
 	},
 };
 
-export const Row: Story = {
+export const Row = {
 	args: {
 		layout: 'row',
 	},

@@ -14,40 +14,23 @@ import DayPicker from '@/materials/forms/DayPicker/DayPicker';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import Select from '@/materials/forms/Select/Select';
-import type { ConDayTimes } from '@/modules/events/data/editionDraft';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
 import { addMinutes, countBlocksInDay, getNextDay, isLaterOnDay, isOpenIntoNight } from '@/modules/events/lib/calculateConDay';
 import { formatBlockCount } from '@/modules/events/lib/describeRoster';
 
-export type EditionDaysStepProps = {
-	// The days of the edition, in their order.
-	items: ConDayTimes[];
-	// How long a block of the roster is, in minutes: a day says how many it gets.
-	blockMinutes: number;
-	// The name of the newest edition, whose opening hours the days take over ("Zomer 2027"). Defaults to none: the days
-	// start with standard hours.
-	latestName?: string;
-	// Called with the first day after a click on the calendar, and with the first and the last after the next.
-	onPick: (days: string[]) => void;
-	// Called with a day after other hours are chosen.
-	onItemChange: (item: ConDayTimes) => void;
-	// Called with the day to take out.
-	onRemove: (item: ConDayTimes) => void;
-};
-
 // "Za 11 dec" for a day of the con, and "Zaterdag 11 december" above its sheet.
-const formatShortDayName = (day: string): string => formatDateTitle(day, 'shortWeekdayShortDay');
-const formatDayName = (day: string): string => formatDateTitle(day, 'weekdayDay');
+const formatShortDayName = (day) => formatDateTitle(day, 'shortWeekdayShortDay');
+const formatDayName = (day) => formatDateTitle(day, 'weekdayDay');
 
 // The weekday after a day, for a day that closes in the night after it ("zondag").
-const formatNextWeekday = (day: string): string => formatDate(`${getNextDay(day)}T12:00:00Z`, 'weekday');
+const formatNextWeekday = (day) => formatDate(`${getNextDay(day)}T12:00:00Z`, 'weekday');
 
 // The times a day can open at, every half hour, and those it can close at: after it opens, and on into the night.
-const buildOpeningTimes = (day: ConDayTimes) => buildTimeChoices(day.day, { value: day.opensAt, hasNight: false });
-const buildClosingTimes = (day: ConDayTimes) => buildTimeChoices(day.day, { after: day.opensAt, value: day.closesAt });
+const buildOpeningTimes = (day) => buildTimeChoices(day.day, { value: day.opensAt, hasNight: false });
+const buildClosingTimes = (day) => buildTimeChoices(day.day, { after: day.opensAt, value: day.closesAt });
 
 // The day with another opening time. One that would then close before it opens closes half an hour after it.
-const changeOpening = (day: ConDayTimes, chosen: string | null): ConDayTimes => {
+const changeOpening = (day, chosen) => {
 	const opensAt = chosen ?? day.opensAt;
 
 	return {
@@ -58,20 +41,15 @@ const changeOpening = (day: ConDayTimes, chosen: string | null): ConDayTimes => 
 };
 
 // The day with another closing time.
-const changeClosing = (day: ConDayTimes, chosen: string | null): ConDayTimes => ({ ...day, closesAt: chosen ?? day.closesAt });
-
-type DayHoursProps = {
-	// The day.
-	item: ConDayTimes;
-	// Called with the day after another time is chosen.
-	onChange: (item: ConDayTimes) => void;
-};
+const changeClosing = (day, chosen) => ({ ...day, closesAt: chosen ?? day.closesAt });
 
 // The two lists of times in the row of a day: from when until when it is open.
 const DayHours = ({
+	// The day.
 	item,
+	// Called with the day after another time is chosen.
 	onChange,
-}: DayHoursProps) => (
+}) => (
 	<>
 		<Select
 			size="compact"
@@ -91,23 +69,17 @@ const DayHours = ({
 	</>
 );
 
-type DaySheetProps = DayHoursProps & {
-	// How many blocks the day gets, in words.
-	blocks: string;
-	// Called by "Dag weghalen".
-	onRemove: () => void;
-	// Called by "Klaar", the cross and a swipe down; the times are changed as they are chosen.
-	onClose: () => void;
-};
-
 // One day on a phone: its hours as two fields, and taking it out.
 const DaySheet = ({
 	item,
+	// How many blocks the day gets, in words.
 	blocks,
 	onChange,
+	// Called by "Dag weghalen".
 	onRemove,
+	// Called by "Klaar", the cross and a swipe down; the times are changed as they are chosen.
 	onClose,
-}: DaySheetProps) => (
+}) => (
 	<Modal
 		open
 		title={formatDayName(item.day)}
@@ -148,25 +120,32 @@ const DaySheet = ({
  * opens the day in a sheet.
  */
 const EditionDaysStep = ({
+	// The days of the edition, in their order.
 	items,
+	// How long a block of the roster is, in minutes: a day says how many it gets.
 	blockMinutes,
+	// The name of the newest edition, whose opening hours the days take over ("Zomer 2027"). Defaults to none: the days
+	// start with standard hours.
 	latestName,
+	// Called with the first day after a click on the calendar, and with the first and the last after the next.
 	onPick,
+	// Called with a day after other hours are chosen.
 	onItemChange,
+	// Called with the day to take out.
 	onRemove,
-}: EditionDaysStepProps) => {
+}) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	// The day open in the sheet on a phone, by its date.
-	const [openDate, setOpenDate] = useState<string>();
+	const [openDate, setOpenDate] = useState();
 	const openDay = items.find((item) => item.day === openDate);
 	const firstDay = items[0]?.day;
 	const lastDay = items.at(-1)?.day;
 	// One day picked is the first and the last day at once, and the calendar waits for the last.
 	const pickedDays = [...new Set([firstDay, lastDay])].filter((day) => day !== undefined);
 
-	const formatBlocks = (day: ConDayTimes): string => formatBlockCount(countBlocksInDay(day, blockMinutes));
+	const formatBlocks = (day) => formatBlockCount(countBlocksInDay(day, blockMinutes));
 	// The line under a day: how many blocks it has, and the day it ends on when it runs into the night.
-	const describeDay = (day: ConDayTimes): string => (isOpenIntoNight(day) ? `${formatBlocks(day)}, tot ${formatNextWeekday(day.day)}` : formatBlocks(day));
+	const describeDay = (day) => (isOpenIntoNight(day) ? `${formatBlocks(day)}, tot ${formatNextWeekday(day.day)}` : formatBlocks(day));
 
 	return (
 		<>

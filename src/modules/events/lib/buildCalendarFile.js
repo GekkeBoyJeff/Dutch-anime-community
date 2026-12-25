@@ -8,7 +8,6 @@
 import { downloadFile } from '@/lib/downloadFile';
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { buildEventSiteUrl } from '@/lib/urls/buildEventUrls';
-import type { CalendarEvent, CalendarProgrammeItem } from '@/modules/events/data/siteEvents';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { formatProgrammeTime } from '@/modules/events/lib/orderProgramme';
 
@@ -16,16 +15,16 @@ import { formatProgrammeTime } from '@/modules/events/lib/orderProgramme';
 const TWO_HOURS = 2 * MILLISECONDS_PER_HOUR;
 
 // A calendar file lists times in UTC as 20261129T120000Z.
-const toCalendarTime = (date: Date): string => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const toCalendarTime = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
 // A comma, a semicolon, a backslash and a new line have a meaning of their own in a calendar file, so they are escaped.
-const escapeCalendarText = (text: string): string => text
+const escapeCalendarText = (text) => text
 	.replace(/\\/g, '\\\\')
 	.replace(/;/g, '\\;')
 	.replace(/,/g, '\\,')
 	.replace(/\n/g, '\\n');
 
-const buildCalendarFile = (loadedEvent: CalendarEvent, address: string | undefined, programme: CalendarProgrammeItem[]): string => {
+const buildCalendarFile = (loadedEvent, address, programme) => {
 	const { event } = loadedEvent;
 	const endsAt = loadedEvent.endsAt ?? new Date(loadedEvent.startsAt.getTime() + TWO_HOURS);
 	const programmeLine = programme.map((item) => `${formatProgrammeTime(item, true)} ${item.title}`).join(' · ');
@@ -64,7 +63,7 @@ const buildCalendarFile = (loadedEvent: CalendarEvent, address: string | undefin
 
 // Hands an event to the browser as a calendar file: on a phone it opens in the calendar app, on a computer it
 // downloads. "In je agenda" does this in the dashboard's sign-up and on the event's page on the site.
-export const downloadCalendarFile = (calendarEvent: CalendarEvent, address: string | undefined, programme: CalendarProgrammeItem[]) => {
+export const downloadCalendarFile = (calendarEvent, address, programme) => {
 	const file = new Blob([buildCalendarFile(calendarEvent, address, programme)], { type: 'text/calendar' });
 
 	downloadFile(file, `${calendarEvent.event.slug}.ics`);

@@ -12,7 +12,6 @@ import { addons, types, useChannel, useGlobals } from 'storybook/manager-api';
 import { breakpoints } from '../src/design-system/breakpoints.mjs';
 
 import { DENSITIES, IMAGE_SIZES_REQUEST, IMAGE_SIZES_RESULT, IMAGE_SIZES_SHOW } from './imageSizesChannel';
-import type { ImageSizesMeasurement, MeasuredPicture } from './imageSizesChannel';
 
 // How long to wait for the story's answer before going on without it.
 const ANSWER_TIMEOUT_MS = 5000;
@@ -26,16 +25,10 @@ const CHECK_HEIGHT = 900;
 // One rem in pixels, as browsers set it by default; breakpoints.mjs gives its widths in rem.
 const REM = 16;
 
-// One screen width to measure at: the name of its range ('default' is the phone, the others are the breakpoints'
-// names), and whether it is the widest of that range, where a picture's `size` must match exactly.
-type CheckWidth = {
-	range: string;
-	width: number;
-	isWidest: boolean;
-};
-
-// The narrowest and the widest width of every range between the breakpoints, from the phone up.
-const getCheckWidths = (): CheckWidth[] => {
+// The narrowest and the widest width of every range between the breakpoints, from the phone up: the screen widths to
+// measure at, each with the name of its range ('default' is the phone, the others are the breakpoints' names) and
+// whether it is the widest of that range, where a picture's `size` must match exactly.
+const getCheckWidths = () => {
 	const starts = Object.entries(breakpoints).map(([range, value]) => ({
 		range,
 		width: Number.parseFloat(value) * REM,
@@ -66,17 +59,11 @@ const getCheckWidths = (): CheckWidth[] => {
 	});
 };
 
-// The rows of one screen width, or of all of them, as one table. `isWidest` says whether the width is the widest of
-// its range; unknown when measured at the story's own width.
-type ImageSizesRow = MeasuredPicture & {
-	width: number;
-	range?: string;
-	isWidest?: boolean;
-};
-
 // The verdict on one picture: the files it loads against the files it needs, per density. A `size` is the widest a
 // picture is drawn in its range, so a larger file than needed is only wrong at the widest width of the range.
-const getVerdict = (row: ImageSizesRow): string => {
+// row: The rows of one screen width, or of all of them, as one table. `isWidest` says whether the width is the widest
+//   of its range; unknown when measured at the story's own width.
+const getVerdict = (row) => {
 	if (row.isWithoutSize) {
 		return 'Geen size: laadt het hele bestand';
 	}
@@ -101,7 +88,7 @@ const getVerdict = (row: ImageSizesRow): string => {
 };
 
 // One density's cell: the file the browser takes, and the one the drawn width needs when that differs.
-const getFileCell = (row: ImageSizesRow, index: number): string => {
+const getFileCell = (row, index) => {
 	const asked = row.files?.asked[index];
 	const needed = row.files?.needed[index];
 
@@ -113,7 +100,7 @@ const getFileCell = (row: ImageSizesRow, index: number): string => {
 };
 
 // The rows of one measurement, with the range it was taken in when the walk took it.
-const toRows = (measurement: ImageSizesMeasurement, check?: CheckWidth): ImageSizesRow[] => measurement.pictures.map((picture) => ({
+const toRows = (measurement, check) => measurement.pictures.map((picture) => ({
 	...picture,
 	width: measurement.width,
 	range: check?.range,
@@ -122,21 +109,16 @@ const toRows = (measurement: ImageSizesMeasurement, check?: CheckWidth): ImageSi
 
 const CELL_STYLE = {
 	padding: '6px 10px',
-	textAlign: 'start' as const,
+	textAlign: 'start',
 	borderBottom: '1px solid rgba(0, 0, 0, 0.08)',
-	whiteSpace: 'nowrap' as const,
-};
-
-type ImageSizesTableProps = {
-	rows: ImageSizesRow[];
-	// Called by "Toon" with the picture's place in the story.
-	onShow: (index: number) => void;
+	whiteSpace: 'nowrap',
 };
 
 const ImageSizesTable = ({
 	rows,
+	// Called by "Toon" with the picture's place in the story.
 	onShow,
-}: ImageSizesTableProps) => (
+}) => (
 	<table style={{ borderCollapse: 'collapse', fontSize: 12 }}>
 		<thead>
 			<tr>
@@ -183,21 +165,21 @@ const ImageSizesTable = ({
 );
 
 const ImageSizesPanel = () => {
-	const [rows, setRows] = React.useState<ImageSizesRow[]>([]);
+	const [rows, setRows] = React.useState([]);
 	const [isMeasuring, setIsMeasuring] = React.useState(false);
 	const [globals, updateGlobals] = useGlobals();
 	// The one question the panel waits on: called with each answer that arrives. A ref, so the channel's handler always
 	// reads the current one.
-	const pendingAnswer = React.useRef<((measurement: ImageSizesMeasurement) => void) | undefined>(undefined);
+	const pendingAnswer = React.useRef(undefined);
 
 	const emit = useChannel({
-		[IMAGE_SIZES_RESULT]: (measurement: ImageSizesMeasurement) => pendingAnswer.current?.(measurement),
+		[IMAGE_SIZES_RESULT]: (measurement) => pendingAnswer.current?.(measurement),
 		// A table of another story never stays.
 		[STORY_CHANGED]: () => setRows([]),
 	});
 
 	// Asks the story to measure, at a width or at the one it has, and waits for its answer at that width.
-	const requestMeasurement = (width?: number) => new Promise<ImageSizesMeasurement | undefined>((resolve) => {
+	const requestMeasurement = (width) => new Promise((resolve) => {
 		const timer = window.setTimeout(() => {
 			pendingAnswer.current = undefined;
 			resolve(undefined);
@@ -222,7 +204,7 @@ const ImageSizesPanel = () => {
 
 	const handleMeasureAll = async () => {
 		const previous = globals.viewport;
-		const allRows: ImageSizesRow[] = [];
+		const allRows = [];
 		setIsMeasuring(true);
 
 		for (const check of getCheckWidths()) {
@@ -244,7 +226,7 @@ const ImageSizesPanel = () => {
 		setIsMeasuring(false);
 	};
 
-	const handleShow = (index: number) => emit(IMAGE_SIZES_SHOW, index);
+	const handleShow = (index) => emit(IMAGE_SIZES_SHOW, index);
 
 	return (
 		<div style={{ padding: 12 }}>

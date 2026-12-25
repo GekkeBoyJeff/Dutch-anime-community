@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { ConEditionDay } from '@/modules/events/data/conEdition';
 import { EDITION_DAYS } from '@/modules/events/eventsStoryData';
 
 import AvailabilityForm from './AvailabilityForm';
 
-const DAYS: ConEditionDay[] = EDITION_DAYS.map((day, index) => ({
+const DAYS = EDITION_DAYS.map((day, index) => ({
 	...day,
 	id: index + 1,
 	date: new Date(`${day.day}T11:00:00Z`),
 	blocks: [],
 }));
 
-const meta: Meta<typeof AvailabilityForm> = {
+const meta = {
 	title: 'Dashboard/Events/AvailabilityForm',
 	component: AvailabilityForm,
 	args: {
@@ -46,6 +44,4 @@ const meta: Meta<typeof AvailabilityForm> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AvailabilityForm>;
-
-export const Default: Story = {};
+export const Default = {};

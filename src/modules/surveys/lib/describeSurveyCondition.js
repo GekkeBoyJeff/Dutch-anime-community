@@ -18,31 +18,23 @@
 import { capitalize, uncapitalize } from '@/lib/capitalize';
 import { formatCount } from '@/lib/formatCount';
 import { formatList } from '@/lib/formatList';
-import type { SelectOptionGroup } from '@/materials/forms/Select/Select';
-import type { SurveySkip } from '@/modules/surveys/data/surveyResults';
-import type { StoredSurveyPage, SurveyAnswer, SurveyAsked, SurveyCondition, SurveyFollowUp, SurveyShowWhen } from '@/modules/surveys/data/surveys';
 import { isSurveyConditionMet } from '@/modules/surveys/lib/findShownSurveyPages';
 import { getSurveyQuestionTitle, listSurveyAnswers, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
-import type { SurveyListedQuestion } from '@/modules/surveys/lib/surveyPages';
-
-// How a page's rule is said: 'arrow' on the arrow into the page ("Bij Ja"), 'only' above the page in the list on a
-// phone ("Alleen bij Ja op vraag 1"), 'skip' on the line past the page ("Bij Nee: pagina 2 overslaan").
-export type SurveyRuleWording = 'arrow' | 'only' | 'skip';
 
 // The answers a condition looks for, as a choice: "1 of 2", "Ja", "Misschien of Nee". A number the question no longer
 // has (a choice taken away) is left out.
-export const describeSurveyAnswers = (question: SurveyAsked, values: number[]): string => {
+export const describeSurveyAnswers = (question, values) => {
 	const answers = listSurveyAnswers(question);
 	const words = values
 		.map((value) => answers.find((answer) => answer.place === value)?.word)
-		.filter((word): word is string => word !== undefined);
+		.filter((word) => word !== undefined);
 
 	return formatList(words, 'or');
 };
 
 // A condition in words, above a follow-up question and on the arrow into a page: "Bij 1 of 2", "Niet bij Nee", "Als
 // ingevuld" or "Als leeg"; "Bij ?" once none of its answers is left.
-export const describeSurveyCondition = (question: SurveyAsked, condition: SurveyShowWhen): string => {
+export const describeSurveyCondition = (question, condition) => {
 	if (condition.operator === 'filled') {
 		return 'Als ingevuld';
 	}
@@ -60,7 +52,7 @@ export const describeSurveyCondition = (question: SurveyAsked, condition: Survey
 // under a question its follow-up questions as the list on a phone names them ("Bij 1 of 2: Wat kan beter?"). listed
 // are the ones to offer (listSurveyQuestions()): those before a page for a condition of its rule, every one with
 // answers to pick for a filter on the results.
-export const listSurveyQuestionChoices = (pages: StoredSurveyPage[], listed: SurveyListedQuestion[]): SelectOptionGroup[] => {
+export const listSurveyQuestionChoices = (pages, listed) => {
 	const numbers = numberSurveyQuestions(pages);
 	const offeredPages = pages.filter((page) => listed.some((each) => each.pageKey === page.key));
 
@@ -75,17 +67,11 @@ export const listSurveyQuestionChoices = (pages: StoredSurveyPage[], listed: Sur
 	}));
 };
 
-// One question a rule can look at, with how a sentence names it.
-type SurveyNamedQuestion = {
-	question: SurveyAsked;
-	name: string;
-};
-
 // Every question and follow-up question of the pages by key, with how a sentence names it: "vraag 1" for a question,
 // its title in quotes for a follow-up question, which has no number of its own.
-const nameQuestions = (pages: StoredSurveyPage[]): Map<string, SurveyNamedQuestion> => {
+const nameQuestions = (pages) => {
 	const numbers = numberSurveyQuestions(pages);
-	const named = new Map<string, SurveyNamedQuestion>();
+	const named = new Map();
 
 	for (const question of pages.flatMap((page) => page.questions)) {
 		named.set(question.key, {
@@ -106,7 +92,9 @@ const nameQuestions = (pages: StoredSurveyPage[]): Map<string, SurveyNamedQuesti
 
 // One condition of a rule as part of a sentence: "bij Ja" on the arrow, "bij Ja op vraag 1" above the page on a phone.
 // A condition about a question that was taken away says so, until the rule is changed.
-const describeRuleCondition = (condition: SurveyCondition, named: Map<string, SurveyNamedQuestion>, wording: SurveyRuleWording): string => {
+// wording: How a page's rule is said: 'arrow' on the arrow into the page ("Bij Ja"), 'only' above the page in the list
+//   on a phone ("Alleen bij Ja op vraag 1"), 'skip' on the line past the page ("Bij Nee: pagina 2 overslaan").
+const describeRuleCondition = (condition, named, wording) => {
 	const target = named.get(condition.questionKey);
 
 	if (!target) {
@@ -133,14 +121,14 @@ const describeRuleCondition = (condition: SurveyCondition, named: Map<string, Su
 
 // The answer of a yes-or-no question that skips a page whose rule is this one condition on it: the other answer for
 // "is", the same one for "is niet".
-const findSkippingPlace = (condition: SurveyCondition): number => {
+const findSkippingPlace = (condition) => {
 	const otherPlace = condition.values[0] === 0 ? 1 : 0;
 
 	return condition.operator === 'is' ? otherPlace : condition.values[0] ?? otherPlace;
 };
 
 // Who skips the page: on a yes-or-no question with one answer, the other one ("Bij Nee"); otherwise "Anders".
-const describeOtherwise = (conditions: SurveyCondition[], named: Map<string, SurveyNamedQuestion>): string => {
+const describeOtherwise = (conditions, named) => {
 	const [condition] = conditions;
 	const target = condition && named.get(condition.questionKey);
 	const isOneYesOrNo = conditions.length === 1 && target?.question.kind === 'yes_no' && condition?.values.length === 1;
@@ -154,11 +142,11 @@ const describeOtherwise = (conditions: SurveyCondition[], named: Map<string, Sur
 
 // The pages a member skips when a page's rule does not hold, from that page up to the page its rule leads to (a later
 // one), or that page alone.
-const listSkippedPageNumbers = (pages: StoredSurveyPage[], page: StoredSurveyPage): string[] => {
+const listSkippedPageNumbers = (pages, page) => {
 	const place = pages.findIndex((each) => each.key === page.key);
 	const targetPlace = pages.findIndex((each) => each.key === page.rule?.otherwisePageKey);
 	const lastSkipped = targetPlace > place ? targetPlace - 1 : place;
-	const numbers: string[] = [];
+	const numbers = [];
 
 	for (let skipped = place; skipped <= lastSkipped; skipped += 1) {
 		numbers.push(String(skipped + 1));
@@ -167,9 +155,9 @@ const listSkippedPageNumbers = (pages: StoredSurveyPage[], page: StoredSurveyPag
 	return numbers;
 };
 
-// A page's rule in words, as `wording` asks (see SurveyRuleWording). Several conditions must all hold, so they are
+// A page's rule in words, as `wording` asks. Several conditions must all hold, so they are
 // joined with "en".
-export const describeSurveyRule = (pages: StoredSurveyPage[], page: StoredSurveyPage, wording: SurveyRuleWording): string => {
+export const describeSurveyRule = (pages, page, wording) => {
 	const conditions = page.rule?.conditions ?? [];
 	const named = nameQuestions(pages);
 
@@ -188,7 +176,7 @@ export const describeSurveyRule = (pages: StoredSurveyPage[], page: StoredSurvey
 
 // A page's rule in words as describeSurveyRule() says it, but from `before`, the version of the pages where it last
 // held, when there is one: a rule that no longer holds is still said as it was ("Bij Ja" after Ja and Nee are gone).
-export const describeSurveyRuleFrom = (pages: StoredSurveyPage[], page: StoredSurveyPage, wording: SurveyRuleWording, before: StoredSurveyPage[] | undefined): string => {
+export const describeSurveyRuleFrom = (pages, page, wording, before) => {
 	const pageBefore = before?.find((each) => each.key === page.key);
 
 	if (!before || !pageBefore) {
@@ -198,18 +186,12 @@ export const describeSurveyRuleFrom = (pages: StoredSurveyPage[], page: StoredSu
 	return describeSurveyRule(before, pageBefore, wording);
 };
 
-// One answer above a follow-up question that opens it, as the page of the follow-up question's answers offers it.
-export type SurveyOpeningAnswer = {
-	// The answer as it is stored: the place of the choice, or the score.
-	place: number;
-	// "Bij een 2" under a score, "Bij Misschien" under any other question.
-	label: string;
-};
-
 // The answers above a follow-up question that open it, in order, for the choice on the page of its answers ("Alles ·
 // Bij een 1 · Bij een 2"): each answer for which its condition holds, as the database tests it. None when only one
-// answer opens it, or when it opens on an empty or an open answer, because there is nothing to choose then.
-export const listOpeningAnswers = (parent: SurveyAsked, followUp: SurveyFollowUp): SurveyOpeningAnswer[] => {
+// answer opens it, or when it opens on an empty or an open answer, because there is nothing to choose then. Each is the
+// answer as it is stored (place: the place of the choice, or the score) and its words (label: "Bij een 2" under a
+// score, "Bij Misschien" under any other question).
+export const listOpeningAnswers = (parent, followUp) => {
 	const openingAnswers = listSurveyAnswers(parent).filter((answer) => isSurveyConditionMet(answer.place, followUp.showWhen));
 
 	if (openingAnswers.length < 2) {
@@ -225,7 +207,7 @@ export const listOpeningAnswers = (parent: SurveyAsked, followUp: SurveyFollowUp
 // The answer above a follow-up question that opened it, before an open answer to it: "Gaf een 2" under a score, the
 // answer's words under any other question ("Misschien"). Only when several answers open the follow-up question
 // (listOpeningAnswers), because otherwise it would say nothing new.
-export const describeOpeningAnswer = (parent: SurveyAsked, followUp: SurveyFollowUp, openedBy: SurveyAnswer | null): string | undefined => {
+export const describeOpeningAnswer = (parent, followUp, openedBy) => {
 	if (listOpeningAnswers(parent, followUp).length === 0 || openedBy === null || typeof openedBy === 'string') {
 		return undefined;
 	}
@@ -239,8 +221,8 @@ export const describeOpeningAnswer = (parent: SurveyAsked, followUp: SurveyFollo
 // rule is that one condition), whoever gave the other answer skipped that page, and any after it up to the page the
 // rule leads to, as describeSurveyRule() says it with 'skip'. counts are how many gave each answer. Undefined when no
 // page's rule looks at the question alone.
-export const describeSurveySkip = (pages: StoredSurveyPage[], question: SurveyAsked, counts: number[]): SurveySkip | undefined => {
-	const isSkippingOn = (page: StoredSurveyPage) => {
+export const describeSurveySkip = (pages, question, counts) => {
+	const isSkippingOn = (page) => {
 		const conditions = page.rule?.conditions ?? [];
 		const [condition] = conditions;
 
@@ -279,7 +261,7 @@ export const describeSurveySkip = (pages: StoredSurveyPage[], question: SurveyAs
 // Who the results count while they are narrowed to answers, after "van 214": "alleen wie Nee zei op vraag 4", "alleen
 // wie een 2 gaf op vraag 2", "alleen wie Ja zei op “Mogen we je hierover mailen?”"; with more filters, how many ("2
 // filters").
-export const describeSurveyFilters = (pages: StoredSurveyPage[], filters: SurveyCondition[]): string => {
+export const describeSurveyFilters = (pages, filters) => {
 	const [filter] = filters;
 	const target = filter && nameQuestions(pages).get(filter.questionKey);
 

@@ -1,15 +1,12 @@
-// Tests for who keeps access to a module through another role (getHighestAccess.ts), counted as
+// Tests for who keeps access to a module through another role (getHighestAccess.js), counted as
 // private.member_access_level() counts it: the highest cell of the member's rank and of each of their internal roles.
 
 import { describe, expect, it } from 'vitest';
 
-import type { Access, InternalRole, Rank } from '@/data/viewer';
-import type { AccessCell } from '@/modules/access/data/access';
-
 import { getHighestAccess } from './getHighestAccess';
 
 // One cell of the table module_access: what a rank or an internal role gets in a module. Its id counts for nothing here.
-const buildCell = (module: AccessCell['module'], access: Access, holder: { rank?: Rank; role?: InternalRole }): AccessCell => ({
+const buildCell = (module, access, holder) => ({
 	id: 0,
 	module,
 	access,

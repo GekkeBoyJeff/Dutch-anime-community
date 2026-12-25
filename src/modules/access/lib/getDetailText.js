@@ -4,12 +4,12 @@
 // sentences, and loadLogPeople finds the other member of a link in them.
 // Use: const colour = getDetailText(step.details, 'colour');
 
-export const getDetailText = (details: unknown, key: string): string | undefined => {
+export const getDetailText = (details, key) => {
 	if (typeof details !== 'object' || details === null) {
 		return undefined;
 	}
 
-	const value = (details as Record<string, unknown>)[key];
+	const value = details[key];
 
 	return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
 };

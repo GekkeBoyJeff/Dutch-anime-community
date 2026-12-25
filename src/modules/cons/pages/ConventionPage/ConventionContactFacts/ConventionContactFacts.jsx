@@ -2,16 +2,9 @@ import { formatShortDay } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/getFirstName';
 import { notify } from '@/lib/notify';
 import FactList from '@/materials/components/FactList/FactList';
-import type { ConventionContact } from '@/modules/cons/data/conventions';
-import type { Fact } from '@/types/shapes';
-
-export type ConventionContactFactsProps = {
-	// The person at the con, as the convention's page loaded them.
-	contact: ConventionContact;
-};
 
 // The browser may refuse the clipboard (without permission, or outside a secure page), so a copy says whether it worked.
-const handleCopy = async (value: string) => {
+const handleCopy = async (value) => {
 	try {
 		await navigator.clipboard.writeText(value);
 		notify({ title: 'Gekopieerd.' });
@@ -24,7 +17,7 @@ const handleCopy = async (value: string) => {
 };
 
 // The button that copies a number or an address, or none when there is nothing to copy.
-const buildCopyAction = (label: string, value: string | undefined): Fact['action'] => (value === undefined
+const buildCopyAction = (label, value) => (value === undefined
 	? undefined
 	: {
 		variant: 'outline',
@@ -35,7 +28,7 @@ const buildCopyAction = (label: string, value: string | undefined): Fact['action
 
 // What is known about them, in the order the sheet lists it; what is empty is left out. "Toegevoegd" says who added
 // them and when: "Door Name op 3 okt", with the year only when it is not this year's.
-const buildContactFacts = (contact: ConventionContact): Fact[] => {
+const buildContactFacts = (contact) => {
 	const added = formatShortDay(contact.createdAt);
 	const facts = [
 		{
@@ -66,7 +59,7 @@ const buildContactFacts = (contact: ConventionContact): Fact[] => {
 		},
 	];
 
-	return facts.filter((fact): fact is Fact => fact.value !== undefined);
+	return facts.filter((fact) => fact.value !== undefined);
 };
 
 /**
@@ -74,7 +67,10 @@ const buildContactFacts = (contact: ConventionContact): Fact[] => {
  * button that copies their number and one that copies their address, and who added them when: in the dialog over the
  * convention's page (ConventionContactSheet), and on a phone in a card on the page itself.
  */
-const ConventionContactFacts = ({ contact }: ConventionContactFactsProps) => (
+const ConventionContactFacts = ({
+	// The person at the con, as the convention's page loaded them.
+	contact,
+}) => (
 	<FactList
 		variant="stacked"
 		items={buildContactFacts(contact)}

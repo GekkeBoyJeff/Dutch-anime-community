@@ -9,7 +9,7 @@ export const categorySchema = {
 			type: 'string',
 		},
 		color: {
-			description: 'The colour of its square (see CategoryColor).\n\nThe colour of a category\'s square. It only tells categories apart; it never means good or bad.',
+			description: 'The colour of a category\'s square. It only tells categories apart; it never means good or bad.',
 			enum: ['purple', 'blue', 'yellow', 'teal', 'pink', 'green', 'grey', 'light-grey'],
 		},
 		className: {

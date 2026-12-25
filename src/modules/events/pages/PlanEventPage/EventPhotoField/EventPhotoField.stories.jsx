@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { demoImage } from '@/materials/materialsStoryData';
 
 import EventPhotoField from './EventPhotoField';
 
-const meta: Meta<typeof EventPhotoField> = {
+const meta = {
 	title: 'Dashboard/Events/EventPhotoField',
 	component: EventPhotoField,
 	parameters: {
@@ -23,11 +22,9 @@ const meta: Meta<typeof EventPhotoField> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventPhotoField>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const NoPhoto: Story = {
+export const NoPhoto = {
 	args: {
 		photo: undefined,
 	},

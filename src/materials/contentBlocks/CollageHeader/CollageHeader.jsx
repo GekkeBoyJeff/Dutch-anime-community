@@ -8,54 +8,22 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import type { Action, Colorset, MediaProps, MediaRatio, MediaSize } from '@/types/shapes';
-
-// One photo of the collage.
-export type CollageHeaderPhoto = MediaProps & {
-	// The bold word under a square photo: the first name of the person on it, 'Yuki'. Defaults to none: the photo keeps
-	// the shape of its place and has nothing under it.
-	title?: string;
-	// The words beside the title, from the tablet up: their role, 'Oyabun'.
-	detail?: string;
-};
-
-export type CollageHeaderProps = {
-	// The section's colour, one of the colorsets. Defaults to White ('white').
-	colorset?: Colorset;
-	// The word from the menu: 'Over DAC'.
-	label?: string;
-	// One sentence with a full stop: 'Gemaakt door vrijwilligers, sinds 2019.'.
-	title: string;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
-	level?: 1 | 2;
-	// One or two sentences under the title.
-	intro?: string;
-	// The buttons under the intro: 'Word lid' (primary) and 'Wie wat doet' (outline).
-	actions?: Action[];
-	// Six photos of the community, or of the people of the team with their name under each: the first three float on
-	// the left, the last three on the right. A tablet shows the first two of each side, a phone three in a row above
-	// the words (the first, the second and the fourth).
-	items?: CollageHeaderPhoto[];
-	// An image that peeks up from the bottom edge under the buttons, from the tablet up: Amelia, the DAC mascot.
-	mascotUrl?: string;
-};
 
 // The shape of each floating photo, by its place, as a CSS aspect ratio: the bottom photo of each side is wider.
-const IMAGE_RATIOS: MediaRatio[] = ['4by3', '4by3', '16by10', '4by3', '4by3', '16by10'];
+const IMAGE_RATIOS = ['4by3', '4by3', '16by10', '4by3', '4by3', '16by10'];
 
 // The little stars between the photos, from the tablet up.
 const SPARKLE_COUNT = 4;
 
 // The largest a photo of the collage is drawn, measured on the site.
-const IMAGE_SIZE: MediaSize = {
+const IMAGE_SIZE = {
 	default: 286,
 	tablet: 241,
 	desktop: 221,
 };
 
 // The largest a square photo with a title is drawn.
-const SQUARE_IMAGE_SIZE: MediaSize = {
+const SQUARE_IMAGE_SIZE = {
 	default: 96,
 	tablet: 116,
 	desktop: 176,
@@ -68,15 +36,29 @@ const SQUARE_IMAGE_SIZE: MediaSize = {
  * asks for less motion.
  */
 const CollageHeader = ({
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset = 'white',
+	// The word from the menu: 'Over DAC'.
 	label,
+	// One sentence with a full stop: 'Gemaakt door vrijwilligers, sinds 2019.'.
 	title,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
 	level = 1,
+	// One or two sentences under the title.
 	intro,
+	// The buttons under the intro: 'Word lid' (primary) and 'Wie wat doet' (outline).
 	actions = [],
+	// Six photos of the community, or of the people of the team with their name under each: the first three float on
+	// the left, the last three on the right. A tablet shows the first two of each side, a phone three in a row above
+	// the words (the first, the second and the fourth). Each is a picture as Media takes it, with:
+	// title: The bold word under a square photo: the first name of the person on it, 'Yuki'. Defaults to none: the photo
+	//   keeps the shape of its place and has nothing under it.
+	// detail: The words beside the title, from the tablet up: their role, 'Oyabun'.
 	items = [],
+	// An image that peeks up from the bottom edge under the buttons, from the tablet up: Amelia, the DAC mascot.
 	mascotUrl,
-}: CollageHeaderProps) => {
+}) => {
 	return (
 		<Section
 			element="header"

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import SaveAccessDialog from './SaveAccessDialog';
 
-const meta: Meta<typeof SaveAccessDialog> = {
+const meta = {
 	title: 'Dashboard/Access/SaveAccessDialog',
 	component: SaveAccessDialog,
 	parameters: {
@@ -45,11 +44,9 @@ const meta: Meta<typeof SaveAccessDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SaveAccessDialog>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const TakingAway: Story = {
+export const TakingAway = {
 	args: {
 		items: [
 			{

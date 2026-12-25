@@ -1,18 +1,16 @@
-// Tests for the sums over a con's roster (calculateRoster.ts): the viewer's own request, whether a block falls within
+// Tests for the sums over a con's roster (calculateRoster.js): the viewer's own request, whether a block falls within
 // the part of a day someone can come, someone's day with its stretches and minutes, who is late for a block, the
 // viewer's next shift, and whether their day is done.
 
 import { describe, expect, it } from 'vitest';
 
-import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionWithdrawal, LoadedConEdition } from '@/modules/events/data/conEdition';
-
 import { buildStaffDay, canStandInBlock, findLateInBlock, findNextOwnShift, findOwnRequest, isOwnDayDone } from './calculateRoster';
 
 // A moment on the Saturday of the con, or on the Sunday, in Dutch winter time.
-const getSaturdayMoment = (time: string) => new Date(`2027-12-11T${time}:00+01:00`);
-const getSundayMoment = (time: string) => new Date(`2027-12-12T${time}:00+01:00`);
+const getSaturdayMoment = (time) => new Date(`2027-12-11T${time}:00+01:00`);
+const getSundayMoment = (time) => new Date(`2027-12-12T${time}:00+01:00`);
 
-const buildBlock = (id: number, startsAt: Date, endsAt: Date, staffIds: number[], dayId = 1): ConEditionBlock => ({
+const buildBlock = (id, startsAt, endsAt, staffIds, dayId = 1) => ({
 	id,
 	dayId,
 	startsAt,
@@ -29,7 +27,7 @@ const TWELVE = buildBlock(12, getSaturdayMoment('12:00'), getSaturdayMoment('14:
 const TWO = buildBlock(13, getSaturdayMoment('14:00'), getSaturdayMoment('16:00'), []);
 const FOUR = buildBlock(14, getSaturdayMoment('16:00'), getSaturdayMoment('18:00'), [1, 2]);
 
-const SATURDAY: ConEditionDay = {
+const SATURDAY = {
 	id: 1,
 	day: '2027-12-11',
 	date: getSaturdayMoment('12:00'),
@@ -38,7 +36,7 @@ const SATURDAY: ConEditionDay = {
 	blocks: [TEN, TWELVE, TWO, FOUR],
 };
 
-const SUNDAY: ConEditionDay = {
+const SUNDAY = {
 	id: 2,
 	day: '2027-12-12',
 	date: getSundayMoment('12:00'),
@@ -50,9 +48,9 @@ const SUNDAY: ConEditionDay = {
 const DAAN = { id: 2, memberId: 102, name: 'Daan', isMe: false };
 
 // The con as these functions read it; the event and the settings hold only what they read.
-const EDITION: LoadedConEdition = {
-	loaded: {} as LoadedConEdition['loaded'],
-	settings: { team_fills_roster: false } as ConEditionSettings,
+const EDITION = {
+	loaded: {},
+	settings: { team_fills_roster: false },
 	days: [SATURDAY, SUNDAY],
 	programme: [],
 	staff: [{ id: 1, memberId: 101, name: 'Noor', isMe: true }, DAAN],
@@ -70,7 +68,7 @@ const EDITION: LoadedConEdition = {
 	ownStaffId: 1,
 };
 
-const buildRequest = (id: number, staffId: number): ConEditionWithdrawal => ({
+const buildRequest = (id, staffId) => ({
 	id,
 	staff_id: staffId,
 	starts_at: getSaturdayMoment('10:00').toISOString(),
@@ -150,7 +148,7 @@ describe('buildStaffDay', () => {
 	});
 
 	it('says when someone without a block can come, or "Nog niets"', () => {
-		const getDayText = (more: Partial<LoadedConEdition>) => buildStaffDay({ ...EDITION, ...more }, 3, SATURDAY).text;
+		const getDayText = (more) => buildStaffDay({ ...EDITION, ...more }, 3, SATURDAY).text;
 		const canCome = new Map([['3:1', true]]);
 		const dayParts = new Map([['3:1', { from: '09:00', until: '13:00' }]]);
 		const fillsRoster = { ...EDITION.settings, team_fills_roster: true };
@@ -170,7 +168,7 @@ describe('buildStaffDay', () => {
 
 describe('findLateInBlock', () => {
 	// Daan says he comes at `arrivesAt` to his shift that starts at 10:00.
-	const buildLateEdition = (arrivesAt: Date): LoadedConEdition => ({
+	const buildLateEdition = (arrivesAt) => ({
 		...EDITION,
 		lateArrivals: [{ staffId: 2, shiftStartsAt: getSaturdayMoment('10:00'), arrivesAt, saidAt: getSaturdayMoment('08:00') }],
 	});

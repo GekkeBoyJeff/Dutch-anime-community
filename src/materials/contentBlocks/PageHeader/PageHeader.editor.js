@@ -3,9 +3,8 @@
 // together.
 
 import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const pageHeaderEditor: BlockEditor = {
+export const pageHeaderEditor = {
 	label: 'Paginakop',
 	group: 'heads',
 	startProps: {

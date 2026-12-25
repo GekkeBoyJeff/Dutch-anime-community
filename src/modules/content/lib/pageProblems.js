@@ -6,14 +6,11 @@
 // Use: const problems = findProblems(blocks, settings, takenPaths); const problem = findAddressProblem(address);
 
 import { capitalize } from '@/lib/capitalize';
-import type { PageBlock, PageSettings } from '@/modules/content/data/sitePages';
 import { getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import { COLORSET_NAMES } from '@/modules/content/lib/blockEditor';
-import type { BlockField, NumberField } from '@/modules/content/lib/blockEditor';
 import { filterVisibleSections, getItemsAt, getTextValue, getValueAt, isShown } from '@/modules/content/lib/blockValues';
 import { findPathProblem } from '@/modules/content/lib/findPathProblem';
 import { findSiteLinks } from '@/modules/content/lib/findSiteLinks';
-import type { Colorset } from '@/types/shapes';
 
 // The longest a page title and its description may be ("8 / 40", "90 / 160").
 export const PAGE_TITLE_MAX = 40;
@@ -25,7 +22,7 @@ export const SAFE_LINK = /^(https?:\/\/|\/|#|mailto:)/i;
 
 // What is wrong with an address, in words for the field and for "Ter goedkeuring", or nothing. Empty is fine: whether an
 // address is needed is checked where it is needed.
-export const findAddressProblem = (address: string): string | undefined => {
+export const findAddressProblem = (address) => {
 	if (!address) {
 		return undefined;
 	}
@@ -56,9 +53,9 @@ export const findAddressProblem = (address: string): string | undefined => {
 	return undefined;
 };
 
-// What is wrong with an anchor (see AnchorField), in words for the field and for "Ter goedkeuring", or nothing. It
+// What is wrong with an anchor, in words for the field and for "Ter goedkeuring", or nothing. It
 // becomes the end of a link and the id of an element, where a space or a capital would break the jump.
-export const findAnchorProblem = (anchor: string, isRequired = false): string | undefined => {
+export const findAnchorProblem = (anchor, isRequired = false) => {
 	if (!anchor) {
 		return isRequired ? 'Vul een anker in: een link naar dit deel heeft er een nodig.' : undefined;
 	}
@@ -71,7 +68,7 @@ export const findAnchorProblem = (anchor: string, isRequired = false): string | 
 };
 
 // What is wrong with the value of a number field, or nothing. Not set is fine.
-export const findNumberProblem = (field: NumberField, value: unknown): string | undefined => {
+export const findNumberProblem = (field, value) => {
 	if (value === undefined) {
 		return undefined;
 	}
@@ -89,8 +86,8 @@ export const findNumberProblem = (field: NumberField, value: unknown): string | 
 
 // The paths among these fields that must be filled in now: the description of a photo that is set and shown. "Ter
 // goedkeuring" stops on the same, and the field says so at once. A field hidden by onlyFor asks nothing, as there.
-export const findRequiredPaths = (fields: BlockField[], holder: unknown): string[] => {
-	const paths: string[] = [];
+export const findRequiredPaths = (fields, holder) => {
+	const paths = [];
 
 	for (const blockField of fields) {
 		if (!isShown(blockField.onlyFor, holder)) {
@@ -105,25 +102,10 @@ export const findRequiredPaths = (fields: BlockField[], holder: unknown): string
 	return paths;
 };
 
-// Something to fix or to know before sending. A red one stops sending; a grey one is a note.
-export type PageProblem = {
-	key: string;
-	isBlocking: boolean;
-	title: string;
-	detail: string;
-	// The block it is about, so "Ga erheen" opens it; none for the page itself.
-	blockId?: string;
-};
-
-// Where an item is, for the name of a problem: "bedrag 2", or "con 1 van soort 2" for an item in an item.
-type ItemPlace = {
-	noun: string;
-	number: number;
-};
-
 // The name of a field in a problem: "De titel van Vragen" for a field of the block, "Antwoord bij vraag 2 in Vragen"
 // for a field of an item, "Naam bij con 1 van soort 2 in Waar je ons vindt" for an item in an item.
-const formatProblemName = (label: string, places: ItemPlace[], blockLabel: string): string => {
+// places: Where an item is, for the name of a problem: "bedrag 2", or "con 1 van soort 2" for an item in an item.
+const formatProblemName = (label, places, blockLabel) => {
 	if (places.length === 0) {
 		return `De ${label.toLowerCase()} van ${blockLabel}`;
 	}
@@ -135,14 +117,16 @@ const formatProblemName = (label: string, places: ItemPlace[], blockLabel: strin
 	return `${label} bij ${where} in ${blockLabel}`;
 };
 
-// What is wrong in the fields of a block, its lists and the lists in their items: text longer than it may be or a
-// line left empty, a number that is not one or out of range, a button without words or without an address, an
-// address that is not a web page, a place on the site or an e-mail address, and a photo without a description.
-const findFieldProblems = (block: PageBlock): PageProblem[] => {
+// What is wrong in the fields of a block, its lists and the lists in their items: text longer than it may be or a line
+// left empty, a number that is not one or out of range, a button without words or without an address, an address that
+// is not a web page, a place on the site or an e-mail address, and a photo without a description. Each is something to
+// fix or to know before sending: a red one stops sending; a grey one is a note. Its blockId is the block it is about,
+// so "Ga erheen" opens it; none for the page itself.
+const findFieldProblems = (block) => {
 	const definition = getBlockDefinition(block);
-	const problems: PageProblem[] = [];
+	const problems = [];
 
-	const add = (key: string, title: string, detail: string) => {
+	const add = (key, title, detail) => {
 		problems.push({
 			key,
 			isBlocking: true,
@@ -152,13 +136,13 @@ const findFieldProblems = (block: PageBlock): PageProblem[] => {
 		});
 	};
 
-	const checkLength = (text: string, max: number | undefined, name: string, key: string) => {
+	const checkLength = (text, max, name, key) => {
 		if (max && text.length > max) {
 			add(key, `${name} is te lang`, `${text.length} tekens, hooguit ${max}`);
 		}
 	};
 
-	const checkAddress = (address: string, name: string, key: string) => {
+	const checkAddress = (address, name, key) => {
 		const problem = findAddressProblem(address);
 
 		if (problem) {
@@ -167,7 +151,7 @@ const findFieldProblems = (block: PageBlock): PageProblem[] => {
 	};
 
 	// The problems of these fields in one holder: the block's props or an item, at these places in its lists.
-	const check = (fields: BlockField[], holder: unknown, places: ItemPlace[], key: string) => {
+	const check = (fields, holder, places, key) => {
 		for (const blockField of fields) {
 			if (!isShown(blockField.onlyFor, holder) || blockField.kind === 'colorset') {
 				continue;
@@ -261,8 +245,8 @@ const findFieldProblems = (block: PageBlock): PageProblem[] => {
 
 // Everything to fix or to know before the page is sent: fields that are too long, two sections of the same colour set
 // next to each other, the page's own title, address and description, and blocks that are hidden.
-export const findProblems = (blocks: PageBlock[], settings: PageSettings, takenPaths: string[]): PageProblem[] => {
-	const problems: PageProblem[] = [];
+export const findProblems = (blocks, settings, takenPaths) => {
+	const problems = [];
 	const pathProblem = findPathProblem(settings.path, takenPaths);
 
 	if (pathProblem) {
@@ -305,7 +289,7 @@ export const findProblems = (blocks: PageBlock[], settings: PageSettings, takenP
 				key: `${block.id}-colorset`,
 				isBlocking: true,
 				title: `${getBlockDefinition(block).label} en ${getBlockDefinition(next).label} hebben hetzelfde vlak`,
-				detail: `Twee keer ${COLORSET_NAMES[colorset as Colorset] ?? colorset} naast elkaar kan niet`,
+				detail: `Twee keer ${COLORSET_NAMES[colorset] ?? colorset} naast elkaar kan niet`,
 				blockId: next.id,
 			});
 		}
@@ -329,8 +313,8 @@ export const findProblems = (blocks: PageBlock[], settings: PageSettings, takenP
 // Grey notes on a page's own menu bar and footer (Home's are the ones every page follows): a link to an address that
 // could be a page but is no page on the site (gone, off the site, never approved), so it would lead to the 404 page. An
 // address where the code has a page of its own (/login, /events/…) is not a page address and is not checked.
-export const findDeadSiteLinks = (blocks: PageBlock[], sitePaths: string[]): PageProblem[] => {
-	const problems: PageProblem[] = [];
+export const findDeadSiteLinks = (blocks, sitePaths) => {
+	const problems = [];
 
 	for (const block of blocks) {
 		for (const link of findSiteLinks([block.props])) {
@@ -353,7 +337,7 @@ export const findDeadSiteLinks = (blocks: PageBlock[], sitePaths: string[]): Pag
 
 // A grey note on a page that a menu bar or a footer links to, when the draft gives it another address or takes it off
 // the site: the link would then lead nowhere until it is changed there (on Home, or on a page with its own).
-export const findLinkToMovedPage = (live: PageSettings, draft: PageSettings, siteLinks: string[]): PageProblem[] => {
+export const findLinkToMovedPage = (live, draft, siteLinks) => {
 	if (!live.isVisible || !siteLinks.includes(live.path)) {
 		return [];
 	}

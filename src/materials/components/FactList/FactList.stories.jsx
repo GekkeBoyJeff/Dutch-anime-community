@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import FactList from './FactList';
 
-const meta: Meta<typeof FactList> = {
+const meta = {
 	title: 'Components/FactList',
 	component: FactList,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof FactList>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: [
 			{
@@ -31,14 +28,14 @@ export const Default: Story = {
 	},
 };
 
-export const StrongValue: Story = {
+export const StrongValue = {
 	args: {
 		...Default.args,
 		variant: 'strong-value',
 	},
 };
 
-export const EndValue: Story = {
+export const EndValue = {
 	args: {
 		variant: 'end-value',
 		items: [
@@ -64,7 +61,7 @@ export const EndValue: Story = {
 	},
 };
 
-export const Grid: Story = {
+export const Grid = {
 	args: {
 		variant: 'grid',
 		items: [
@@ -88,7 +85,7 @@ export const Grid: Story = {
 	},
 };
 
-export const LabelColumn: Story = {
+export const LabelColumn = {
 	args: {
 		variant: 'label-column',
 		items: [
@@ -108,7 +105,7 @@ export const LabelColumn: Story = {
 	},
 };
 
-export const Stacked: Story = {
+export const Stacked = {
 	args: {
 		variant: 'stacked',
 		items: [
@@ -134,7 +131,7 @@ export const Stacked: Story = {
 };
 
 // Informatie of a con: two by two, and a line without a label across both columns.
-export const TwoColumn: Story = {
+export const TwoColumn = {
 	args: {
 		variant: 'two-column',
 		items: [
@@ -154,7 +151,7 @@ export const TwoColumn: Story = {
 	},
 };
 
-export const WithAction: Story = {
+export const WithAction = {
 	args: {
 		variant: 'stacked',
 		items: [

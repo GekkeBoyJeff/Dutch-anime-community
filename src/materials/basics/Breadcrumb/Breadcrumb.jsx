@@ -1,21 +1,5 @@
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { IconName } from '@/types/shapes';
-
-// One step in the breadcrumb trail.
-export type Crumb = {
-	// The visible text.
-	value: string;
-	// Where the step links to. Leave it out on the last step when that is the page you are on.
-	url?: string;
-};
-
-export type BreadcrumbProps = {
-	// The steps, from the top down: "Evenementen", "Dutch Comic Con winter".
-	items: Crumb[];
-	// The icon between two steps, such as chevron-right.
-	icon: IconName;
-};
 
 /**
  * Breadcrumb is the way up from the page you are on ("Evenementen › Dutch Comic Con winter"), small and quiet
@@ -24,7 +8,7 @@ export type BreadcrumbProps = {
 const Breadcrumb = ({
 	items,
 	icon,
-}: BreadcrumbProps) => {
+}) => {
 	return (
 		<nav
 			aria-label="Breadcrumb"

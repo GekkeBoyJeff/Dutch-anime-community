@@ -13,14 +13,12 @@ import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Stamp from '@/materials/components/Stamp/Stamp';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { OwnBadge, OwnBadges, OwnNextCon } from '@/modules/me/data/ownBadges';
 import { ownBadgesQuery } from '@/modules/me/data/ownBadges';
 import { getNextConStamp } from '@/modules/me/lib/getNextConStamp';
 
 // The header: "Badges", and once they have loaded how many cons since when ("3 cons, sinds december 2025"), or where
 // the first badge is to be had.
-const getOwnBadgesHeader = (badges: OwnBadges | undefined): DashboardPageHeader => {
+const getOwnBadgesHeader = (badges) => {
 	if (!badges) {
 		return { title: 'Badges' };
 	}
@@ -44,7 +42,7 @@ const getOwnBadgesHeader = (badges: OwnBadges | undefined): DashboardPageHeader 
 
 // Every year with a badge or the next con, the newest first, with its badges (the oldest first, as the loader gives
 // them) and the next con when it falls in that year. The next con has not ended, so its year is the newest.
-const groupBadgesByYear = ({ items, next }: OwnBadges) => {
+const groupBadgesByYear = ({ items, next }) => {
 	const years = new Set(items.map((badge) => badge.year));
 
 	if (next) {
@@ -60,13 +58,11 @@ const groupBadgesByYear = ({ items, next }: OwnBadges) => {
 	}));
 };
 
-type OwnNextConCardProps = {
-	// The next con where the member can get a badge.
-	next: OwnNextCon;
-};
-
 // "Volgende kans", a cream block: the next con, its days and its place, and at its foot the way to its page.
-const OwnNextConCard = ({ next }: OwnNextConCardProps) => (
+const OwnNextConCard = ({
+	// The next con where the member can get a badge.
+	next,
+}) => (
 	<Card
 		variant="filled"
 		ariaLabel="Volgende kans"
@@ -90,18 +86,16 @@ const OwnNextConCard = ({ next }: OwnNextConCardProps) => (
 	</Card>
 );
 
-type OwnBadgeYearProps = {
-	// The year: "2026".
-	year: string;
-	// The badges of that year, the oldest first.
-	items: OwnBadge[];
-	// The next con, when it falls in that year.
-	next?: OwnNextCon;
-};
-
 // One year: its number, with how to get a badge beside it when the next con falls in that year, and under it a stamp
 // for every badge of it, four in a row, and the next con dashed after them.
-const OwnBadgeYear = ({ year, items, next }: OwnBadgeYearProps) => (
+const OwnBadgeYear = ({
+	// The year: "2026".
+	year,
+	// The badges of that year, the oldest first.
+	items,
+	// The next con, when it falls in that year.
+	next,
+}) => (
 	<div className="own-badges-year">
 		<div className="own-badges-year-head">
 			<Title
@@ -139,14 +133,12 @@ const OwnBadgeYear = ({ year, items, next }: OwnBadgeYearProps) => (
 	</div>
 );
 
-type OwnBadgesContentProps = {
-	// The member's badges and the next con.
-	badges: OwnBadges;
-};
-
 // The page once the badges have loaded: the years, or how you get your first badge, with the next chance beside them
 // on a laptop and below them on a tablet and a phone.
-const OwnBadgesContent = ({ badges }: OwnBadgesContentProps) => {
+const OwnBadgesContent = ({
+	// The member's badges and the next con.
+	badges,
+}) => {
 	const { items, next } = badges;
 
 	return (

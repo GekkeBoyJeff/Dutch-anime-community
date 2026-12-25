@@ -4,21 +4,7 @@ import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
-import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
 import { HINT_KINDS } from '@/modules/pictionary/lib/hintShape';
-
-export type HintRowProps = {
-	// The hint, or null while it is closed: the row then shows only its number, so the audience cannot read it.
-	hint: AnimeHint | null;
-	// Its place among the anime's hints, from 1.
-	number: number;
-	// The word beside an open hint that is drawn, which marks the row in yellow: "Je tekent" for the hint drawn,
-	// "Erbij" for one drawn as well. Defaults to none: an open hint that is not drawn, as in the preview beside an
-	// anime's hints.
-	tag?: string;
-	// Opens the hint, when the closed row is tapped.
-	onOpen: () => void;
-};
 
 /**
  * HintRow is one of an anime's hints in Anime Pictionary as a row: its number, then closed "Hint n · Tik om te openen"
@@ -26,11 +12,17 @@ export type HintRowProps = {
  * drawer once it is drawn. Closed and open it is as high, so nothing moves when a hint opens.
  */
 const HintRow = ({
+	// The hint, or null while it is closed: the row then shows only its number, so the audience cannot read it.
 	hint,
+	// Its place among the anime's hints, from 1.
 	number,
+	// The word beside an open hint that is drawn, which marks the row in yellow: "Je tekent" for the hint drawn,
+	// "Erbij" for one drawn as well. Defaults to none: an open hint that is not drawn, as in the preview beside an
+	// anime's hints.
 	tag,
+	// Opens the hint, when the closed row is tapped.
 	onOpen,
-}: HintRowProps) => {
+}) => {
 	if (!hint) {
 		return (
 			<Interactive

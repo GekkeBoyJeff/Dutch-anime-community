@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { HOST_SEARCH_ANSWERS } from '@/modules/events/eventsStoryData';
 
 import AddStaffDialog from './AddStaffDialog';
 
-const meta: Meta<typeof AddStaffDialog> = {
+const meta = {
 	title: 'Dashboard/Events/AddStaffDialog',
 	component: AddStaffDialog,
 	parameters: {
@@ -30,6 +29,4 @@ const meta: Meta<typeof AddStaffDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AddStaffDialog>;
-
-export const Default: Story = {};
+export const Default = {};

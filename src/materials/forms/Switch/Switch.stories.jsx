@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Switch from './Switch';
 
-const meta: Meta<typeof Switch> = {
+const meta = {
 	title: 'Forms/Switch',
 	component: Switch,
 	args: {
@@ -13,9 +12,7 @@ const meta: Meta<typeof Switch> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Switch>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		label: 'Enquêtes',
 		description: 'Als er een nieuwe voor je klaarstaat',

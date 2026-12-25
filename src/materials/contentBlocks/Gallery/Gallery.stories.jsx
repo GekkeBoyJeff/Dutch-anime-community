@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Gallery from './Gallery';
 import { galleryEditor } from './Gallery.editor';
 
-const meta: Meta<typeof Gallery> = {
+const meta = {
 	title: 'ContentBlocks/Beeld/Gallery',
 	component: Gallery,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof Gallery> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Gallery>;
-
-export const Default: Story = {
+export const Default = {
 	args: galleryEditor.startProps,
 };

@@ -7,16 +7,13 @@
 // const isComplete = hasAllHints(hintList, anime, animeById); canDrawAnime(hints.length)
 // after a save: const next = addSavedHints(hintList, malId, hints);
 
-import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
-import type { AnimeHint, AnimeHintList } from '@/modules/pictionary/data/animeHints';
 import { MAX_HINTS } from '@/modules/pictionary/lib/hintShape';
-import type { TagProps } from '@/types/shapes';
 
 // How far back a sequel's line of prequels is followed to find its entry; a long franchise has fewer entries than this.
 const MAX_PREQUEL_STEPS = 12;
 
 // The list with the hints of one anime saved.
-export const addSavedHints = (hintList: AnimeHintList, malId: number, hints: AnimeHint[]): AnimeHintList => ({
+export const addSavedHints = (hintList, malId, hints) => ({
 	...hintList,
 	hints: {
 		...hintList.hints,
@@ -26,12 +23,8 @@ export const addSavedHints = (hintList: AnimeHintList, malId: number, hints: Ani
 
 // The hand-written hints of an anime: its own, the ones of the entry it is an alias of, or the first ones along its
 // line of prequels, so a sequel gets the hints of its first season; null when it has none.
-export const findAnimeHints = (
-	hintList: AnimeHintList,
-	anime: CatalogAnime,
-	animeById: Map<number, CatalogAnime>,
-): AnimeHint[] | null => {
-	let current: CatalogAnime | undefined = anime;
+export const findAnimeHints = (hintList, anime, animeById) => {
+	let current = anime;
 
 	for (let step = 0; current && step < MAX_PREQUEL_STEPS; step += 1) {
 		const ownHints = hintList.hints[String(current.mal_id)];
@@ -51,19 +44,17 @@ export const findAnimeHints = (
 
 // Whether an anime with this many hand-written hints can be drawn: a round needs all three. The search's posters, its
 // line about the library, Enter in the search and the deck all go by it.
-export const canDrawAnime = (hintCount: number): boolean => hintCount >= MAX_HINTS;
+export const canDrawAnime = (hintCount) => hintCount >= MAX_HINTS;
 
 // Whether an anime has all three hand-written hints (its own, the ones it is an alias of, or its first season's): the
 // deck deals only such anime.
-export const hasAllHints = (
-	hintList: AnimeHintList,
-	anime: CatalogAnime,
-	animeById: Map<number, CatalogAnime>,
-): boolean => canDrawAnime(findAnimeHints(hintList, anime, animeById)?.length ?? 0);
+export const hasAllHints = (hintList, anime, animeById) => (
+	canDrawAnime(findAnimeHints(hintList, anime, animeById)?.length ?? 0)
+);
 
 // The label that says how far the hints of an anime are: "✓ 3 hints" in green once it can be drawn, otherwise how
 // many there are, in grey. What a search found shows it on the cover, and the library beside the title of a row.
-export const getHintTag = (hintCount: number): TagProps => {
+export const getHintTag = (hintCount) => {
 	if (canDrawAnime(hintCount)) {
 		return {
 			value: `${MAX_HINTS} hints`,

@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { buildShareMetadata } from '@/lib/buildShareMetadata';
@@ -19,11 +18,6 @@ import { buildPastEventPage } from '@/modules/events/lib/buildPastEventPage';
 // that took place a link to its report. Then the questions of someone who comes for the first time, and three other
 // events from the agenda. The site is a static export, so the build makes one page per published event
 // (src/modules/events/data/siteEvents.ts); publishing an event starts a new build.
-
-type EventPageProps = {
-	// The [slug] part of the address. Next.js hands a page its address parts as a promise.
-	params: Promise<{ slug: string }>;
-};
 
 // The link back above the event: "← Agenda".
 const AGENDA_LINK = {
@@ -55,7 +49,10 @@ export const generateStaticParams = async () => {
 };
 
 // The <title> and the description for Google: the event's own; its canonical address and link preview: its share card.
-export const generateMetadata = async ({ params }: EventPageProps): Promise<Metadata> => {
+export const generateMetadata = async ({
+	// The [slug] part of the address. Next.js hands a page its address parts as a promise.
+	params,
+}) => {
 	const { slug } = await params;
 	const event = (await loadPublishedEvents()).find((published) => published.slug === slug);
 
@@ -76,7 +73,7 @@ export const generateMetadata = async ({ params }: EventPageProps): Promise<Meta
 	};
 };
 
-const EventPage = async ({ params }: EventPageProps) => {
+const EventPage = async ({ params }) => {
 	const { slug } = await params;
 	const [events, posts, frame] = await Promise.all([
 		loadPublishedEvents(),

@@ -7,22 +7,19 @@
 // and of the menu, so a page further along that order comes from the right.
 // Use: const kind = getPageTransition(modules, new URL(window.location.href), new URL(url, window.location.href));
 
-import type { DashboardModule } from '@/data/viewer';
 import { DASHBOARD_URL, findPlace, isFullScreenPage } from '@/lib/dashboardModules';
 
-// The kinds of move. usePageTransition.scss gives each its look: the page fades out ('switch'), slides aside as well
-// ('forward', 'back', while DashboardPage.scss brings the new page in from the other side), or fades while the row and
-// the detail's header turn into each other ('deeper', 'shallower').
-export type PageTransition = 'switch' | 'forward' | 'back' | 'deeper' | 'shallower' | 'none';
-
 // How deep an address is: its folders, and one more for a detail (?id=).
-const getDepth = (url: URL): number => {
+const getDepth = (url) => {
 	const folders = url.pathname.split('/').filter(Boolean).length;
 
 	return url.searchParams.has('id') ? folders + 1 : folders;
 };
 
-export const getPageTransition = (modules: DashboardModule[], from: URL, to: URL): PageTransition => {
+// The kind of move from one address to another. usePageTransition.scss gives each its look: the page fades out
+// ('switch'), slides aside as well ('forward', 'back', while DashboardPage.scss brings the new page in from the other
+// side), or fades while the row and the detail's header turn into each other ('deeper', 'shallower').
+export const getPageTransition = (modules, from, to) => {
 	// Leaving the dashboard, or a tool that fills the screen, has no page in the frame that could move.
 	if (!to.pathname.startsWith(DASHBOARD_URL) || isFullScreenPage(from.pathname) || isFullScreenPage(to.pathname)) {
 		return 'none';

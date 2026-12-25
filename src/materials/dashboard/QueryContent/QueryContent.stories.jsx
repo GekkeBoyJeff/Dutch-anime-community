@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Content from '@/materials/basics/Content/Content';
 
 import QueryContent from './QueryContent';
 
-const meta: Meta<typeof QueryContent<string>> = {
+const meta = {
 	title: 'Dashboard/QueryContent',
 	component: QueryContent,
 	args: {
@@ -31,6 +30,4 @@ const meta: Meta<typeof QueryContent<string>> = {
 
 export default meta;
 
-type Story = StoryObj<typeof QueryContent<string>>;
-
-export const Default: Story = {};
+export const Default = {};

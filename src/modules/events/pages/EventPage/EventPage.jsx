@@ -9,19 +9,13 @@ import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { formatDate, formatDaysWithMonth, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { buildConventionUrl } from '@/lib/urls/buildConsUrls';
-import type { EventPart } from '@/lib/urls/buildEventUrls';
-import { buildEditEventUrl, buildEventPageUrl, buildScannerUrl, DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/urls/buildEventUrls';
+import { buildEditEventUrl, buildEventPageUrl, buildScannerUrl, DRAFT_EVENTS_URL, EVENT_PARTS, EVENTS_URL } from '@/lib/urls/buildEventUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
-import type { HeaderAction, HeaderTab } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import EventPublishChecklist from '@/modules/events/components/EventPublishChecklist/EventPublishChecklist';
 import PublishEventDialog from '@/modules/events/components/PublishEventDialog/PublishEventDialog';
-import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { toEventDraft } from '@/modules/events/data/eventDraft';
-import type { EventDetails, EventRow, LoadedEvent } from '@/modules/events/data/events';
 import { eventDetailsQuery, usePublishEvent } from '@/modules/events/data/events';
 import { findRosterGaps, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatEventDateLine } from '@/modules/events/lib/describeEvent';
@@ -29,7 +23,6 @@ import { findMissingEventFields } from '@/modules/events/lib/describeEventForm';
 import { formatEventPlace } from '@/modules/events/lib/eventKinds';
 import { useMarkEventNotificationsRead } from '@/modules/notifications/data/notifications';
 import ConSurvey from '@/modules/surveys/components/ConSurvey/ConSurvey';
-import type { TagProps } from '@/types/shapes';
 
 import AfterCon from './AfterCon/AfterCon';
 import ConOverview from './ConOverview/ConOverview';
@@ -40,18 +33,12 @@ import MemberEventOverview from './MemberEventOverview/MemberEventOverview';
 import ProgrammeCard from './ProgrammeCard/ProgrammeCard';
 import RosterTab from './RosterTab/RosterTab';
 import { getSignUpState } from './SignUpCard/SignUpCard';
-import type { SignUpSheet } from './SignUpCard/SignUpCard';
 import SignUpList from './SignUpList/SignUpList';
 import StaffTab from './StaffTab/StaffTab';
 
-// The parts &deel= can name; without one the page shows "Overzicht". A con has "Staff", "Rooster" and "Na afloop"
-// instead of "Aanmeldingen", and "Informatie" when it is an edition of a convention. "Enquête" is no tab: it is the con's
-// survey, opened from "Na afloop", with a header of its own.
-const PARTS: EventPart[] = ['programma', 'aanmeldingen', 'staff', 'rooster', 'informatie', 'kosten', 'na-afloop', 'enquete'];
-
 // The date under the title. A member reads the day of the week and until when ("Zo 29 nov · 13:00 – 18:00"); the event
 // team the date and the start ("6 december · 14:30"); a con its days ("12 – 13 juni"), once it has any.
-const formatDateLine = (loaded: LoadedEvent, edition: LoadedConEdition | null, isTeam: boolean): string => {
+const formatDateLine = (loaded, edition, isTeam) => {
 	const firstDay = edition?.days[0];
 	const lastDay = edition?.days.at(-1);
 
@@ -68,7 +55,7 @@ const formatDateLine = (loaded: LoadedEvent, edition: LoadedConEdition | null, i
 
 // Where it is. The exact address shows once the viewer may read it (a spot, or the event team); until then a meetup
 // says its place, and to who is not on its list yet that the address follows after signing up.
-const formatPlaceLine = (loaded: LoadedEvent, address: string | undefined): string => {
+const formatPlaceLine = (loaded, address) => {
 	const { event } = loaded;
 
 	if (event.kind === 'online') {
@@ -88,7 +75,7 @@ const formatPlaceLine = (loaded: LoadedEvent, address: string | undefined): stri
 
 // The days the viewer stands in a block of a con's roster, as weekdays: "zaterdag". None when they are not on its staff
 // or have no block yet.
-const findOwnDays = (edition: LoadedConEdition): string[] => {
+const findOwnDays = (edition) => {
 	const { ownStaffId } = edition;
 
 	if (ownStaffId === undefined) {
@@ -102,8 +89,8 @@ const findOwnDays = (edition: LoadedConEdition): string[] => {
 
 // The facts under the title: when and where; for someone on a con's staff the days they stand there ("Jij staat er
 // zaterdag"); and for who has Cons the convention the con is an edition of, which leads to its page.
-const buildFacts = ({ loaded, address, edition }: EventDetails, canEdit: boolean, canOpenCons: boolean): MetaItem[] => {
-	const facts: MetaItem[] = [
+const buildFacts = ({ loaded, address, edition }, canEdit, canOpenCons) => {
+	const facts = [
 		{
 			text: formatDateLine(loaded, edition, canEdit),
 			icon: 'calendar',
@@ -136,7 +123,7 @@ const buildFacts = ({ loaded, address, edition }: EventDetails, canEdit: boolean
 
 // The tag beside the title. "Live" is for the event team, who also have drafts; for a member an event that is on
 // needs no tag.
-const buildStatusTag = ({ loaded, edition }: EventDetails, canEdit: boolean): TagProps | undefined => {
+const buildStatusTag = ({ loaded, edition }, canEdit) => {
 	if (loaded.event.status === 'concept') {
 		return { value: 'Concept' };
 	}
@@ -167,7 +154,7 @@ const buildStatusTag = ({ loaded, edition }: EventDetails, canEdit: boolean): Ta
 // "Rooster"; anyone else no tabs. A con that is an edition of a convention also has "Informatie" after "Rooster", for
 // the event team and its staff. Everyone on the event team sees the "Kosten" tab, also without access to "Geld".
 // Changing a cost stays with "Geld".
-const buildTabs = ({ loaded, edition }: EventDetails, canEdit: boolean): HeaderTab[] => {
+const buildTabs = ({ loaded, edition }, canEdit) => {
 	const eventId = loaded.event.id;
 	const overview = {
 		label: 'Overzicht',
@@ -186,7 +173,7 @@ const buildTabs = ({ loaded, edition }: EventDetails, canEdit: boolean): HeaderT
 		url: buildEventPageUrl(eventId, 'rooster'),
 		count: edition && (canEdit || !isRosterHidden(edition.settings)) ? findRosterGaps(edition).length || undefined : undefined,
 	};
-	const practical: HeaderTab[] = edition?.settings.convention_id
+	const practical = edition?.settings.convention_id
 		? [{
 			label: 'Informatie',
 			url: buildEventPageUrl(eventId, 'informatie'),
@@ -232,24 +219,10 @@ const buildTabs = ({ loaded, edition }: EventDetails, canEdit: boolean): HeaderT
 	];
 };
 
-// What the header needs besides the event.
-type EventActionsContext = {
-	// The part of the page on screen.
-	part: EventPart;
-	// Whether the viewer plans events.
-	canEdit: boolean;
-	// Whether the viewer may open Cons, for the link to a con's convention.
-	canOpenCons: boolean;
-	// Opens a sheet of the sign-up card.
-	onSignUpSheetChange: (sheet: SignUpSheet) => void;
-	// Opens the question before publishing.
-	onPublishOpen: () => void;
-};
-
 // The button in the tab bar (below the desktop width) that opens a sheet of the sign-up card: "Plek nemen",
 // "Afmelden", "Van de wachtlijst af" or "Aanmelden". Undefined when the viewer has nothing to do: a draft or a past
 // event, or full without a waiting list, so nobody can sign up.
-const buildSignUpAction = (loaded: LoadedEvent, onSignUpSheetChange: (sheet: SignUpSheet) => void): HeaderAction | undefined => {
+const buildSignUpAction = (loaded, onSignUpSheetChange) => {
 	switch (getSignUpState(loaded)) {
 		case 'offered':
 			return {
@@ -289,7 +262,7 @@ const buildSignUpAction = (loaded: LoadedEvent, onSignUpSheetChange: (sheet: Sig
 // "Kaart scannen" on the day of a published meetup, for its event team, as a con's staff has it under the con's
 // roster. A meetup is on from the day it starts to the day it ends, in the Netherlands, as can_scan() in the database
 // says. Undefined on any other day, and for any other event.
-const buildScanAction = (event: EventRow): HeaderAction | undefined => {
+const buildScanAction = (event) => {
 	const today = getDutchDay(new Date());
 	const isMeetupToday = event.kind === 'meetup'
 		&& event.status === 'published'
@@ -312,14 +285,18 @@ const buildScanAction = (event: EventRow): HeaderAction | undefined => {
 // scannen" on the day of a published meetup, and "Publiceren" for a draft. The last button is the wide one on a phone and
 // the others go under ⋯, so signing up comes after the team's buttons: on a phone the team signs up as easily as any
 // member.
-const buildActions = ({ loaded, edition }: EventDetails, {
+const buildActions = ({ loaded, edition }, {
+	// The part of the page on screen, a part of EVENT_PARTS.
 	part,
+	// Whether the viewer plans events.
 	canEdit,
+	// Opens a sheet of the sign-up card.
 	onSignUpSheetChange,
+	// Opens the question before publishing.
 	onPublishOpen,
-}: EventActionsContext): HeaderAction[] => {
+}) => {
 	const { event } = loaded;
-	const actions: HeaderAction[] = [];
+	const actions = [];
 	const hasSignUpCard = part === 'overzicht' && !(edition && canEdit);
 	const signUpAction = hasSignUpCard ? buildSignUpAction(loaded, onSignUpSheetChange) : undefined;
 	const missing = findMissingEventFields(toEventDraft({ event }));
@@ -366,7 +343,9 @@ const buildActions = ({ loaded, edition }: EventDetails, {
 
 // The header: "Evenement" until the event has loaded, or when it does not exist; then its name (under "Concepten" for a
 // draft), its status, its facts, its buttons and its tabs.
-const getEventHeader = (details: EventDetails | undefined, context: EventActionsContext): DashboardPageHeader => {
+// context: What the header needs besides the event: the names buildActions takes, and canOpenCons, whether the viewer
+//   may open Cons, for the link to a con's convention.
+const getEventHeader = (details, context) => {
 	if (!details) {
 		return { title: 'Evenement' };
 	}
@@ -393,14 +372,12 @@ const getEventHeader = (details: EventDetails | undefined, context: EventActions
 	};
 };
 
-type ProgrammeTabProps = {
-	// The event, with its programme and the names of its hosts.
-	details: EventDetails;
-};
-
 // "Programma" for the event team: the programme to change, and for a draft beside it what it still needs before it can
 // be published.
-const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
+const ProgrammeTab = ({
+	// The event, with its programme and the names of its hosts.
+	details,
+}) => {
 	const { loaded, programme, names, edition } = details;
 	const { event } = loaded;
 
@@ -453,13 +430,16 @@ const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
 const EventPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
-	const part: EventPart = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
+	// The part &deel= names; without one the page shows "Overzicht". A con has "Staff", "Rooster" and "Na afloop"
+	// instead of "Aanmeldingen", and "Informatie" when it is an edition of a convention. "Enquête" is no tab: it is the
+	// con's survey, opened from "Na afloop", with a header of its own.
+	const part = EVENT_PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
 	const { access, own, hasNotificationList } = useDashboard();
 	const details = useQuery(eventDetailsQuery(eventId, own.id));
 	const publish = usePublishEvent();
 	const { mutate: markEventNotificationsRead } = useMarkEventNotificationsRead();
 	const [isPublishOpen, setIsPublishOpen] = useState(false);
-	const [signUpSheet, setSignUpSheet] = useState<SignUpSheet>();
+	const [signUpSheet, setSignUpSheet] = useState();
 	const canEdit = access.events === 'edit';
 	const canOpenContent = access.content !== 'none';
 	const canEditContent = access.content === 'edit';

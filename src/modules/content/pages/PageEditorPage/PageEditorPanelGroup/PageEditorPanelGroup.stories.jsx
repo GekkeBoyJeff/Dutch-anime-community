@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import BlockTypedField from '@/modules/content/pages/PageEditorPage/BlockTypedField/BlockTypedField';
 
 import PageEditorPanelGroup from './PageEditorPanelGroup';
 
-const meta: Meta<typeof PageEditorPanelGroup> = {
+const meta = {
 	title: 'Dashboard/Content/PageEditorPanelGroup',
 	component: PageEditorPanelGroup,
 	parameters: {
@@ -38,6 +37,4 @@ const meta: Meta<typeof PageEditorPanelGroup> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PageEditorPanelGroup>;
-
-export const Default: Story = {};
+export const Default = {};

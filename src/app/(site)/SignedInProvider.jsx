@@ -4,21 +4,19 @@
 // can show "Dashboard" in place of "Inloggen". A client file of its own beside the site's layout, because that layout
 // is a server component and the session lives in the browser.
 
-import { type ReactNode, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { SignedInContext } from '@/hooks/useIsSignedIn';
 
-type SignedInProviderProps = {
+const SignedInProvider = ({
 	// The page of the current address.
-	children: ReactNode;
-};
-
-const SignedInProvider = ({ children }: SignedInProviderProps) => {
+	children,
+}) => {
 	// Starts as not signed in, as the page was built, so the first render in the browser matches the built page.
 	const [isSignedIn, setIsSignedIn] = useState(false);
 
 	useEffect(() => {
-		let stopFollowing: (() => void) | undefined;
+		let stopFollowing;
 		let isClosed = false;
 
 		// The session code (with the Supabase client) is loaded after the page has drawn, instead of at the top of the

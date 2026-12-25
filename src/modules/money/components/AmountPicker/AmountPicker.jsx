@@ -10,16 +10,7 @@ import Form from '@/materials/forms/Form/Form';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { getGivenCents, getGivenTier, MINIMUM_CENTS, START_CHOICE } from '@/modules/money/lib/readAmountChoice';
-import type { AmountChoice } from '@/modules/money/lib/readAmountChoice';
 import { KOFI_URL, SUPPORTER_TIERS } from '@/modules/money/lib/supporterTiers';
-import type { SegmentedControlItem } from '@/types/shapes';
-
-export type AmountPickerProps = {
-	// The current choice. The page keeps it, so the card and the rewards beside the picker can follow it.
-	value: AmountChoice;
-	// Called with the new choice when an amount is chosen or typed.
-	onValueChange: (value: AmountChoice) => void;
-};
 
 // The most characters your own amount may have, such as 9999,99.
 const MAX_AMOUNT_LENGTH = 7;
@@ -27,7 +18,7 @@ const MAX_AMOUNT_LENGTH = 7;
 // What may be typed as your own amount: digits, then at most one comma or point with up to two digits ('7,50', '12.').
 const TYPED_AMOUNT_PATTERN = /^\d*(?:[.,]\d{0,2})?$/;
 
-const focusField = (input: HTMLInputElement | null) => input?.focus();
+const focusField = (input) => input?.focus();
 
 /**
  * AmountPicker is the choice of how much to give to DAC, once, on Ko-fi: a bar with the amount of each supporter tier
@@ -35,9 +26,11 @@ const focusField = (input: HTMLInputElement | null) => input?.focus();
  * Ko-fi with the amount in its words.
  */
 const AmountPicker = ({
+	// The current choice. The page keeps it, so the card and the rewards beside the picker can follow it.
 	value,
+	// Called with the new choice when an amount is chosen or typed.
 	onValueChange,
-}: AmountPickerProps) => {
+}) => {
 	const [isTyping, setIsTyping] = useState(false);
 	const cents = getGivenCents(value);
 	const tier = getGivenTier(value);
@@ -45,7 +38,7 @@ const AmountPicker = ({
 	const isOwn = value.option === 'own';
 	// A reward beside the picker can choose a tier while the field is open; the bar then shows that choice.
 	const isFieldOpen = isTyping && isOwn;
-	const items: SegmentedControlItem<AmountChoice['option']>[] = [
+	const items = [
 		...SUPPORTER_TIERS.map((item) => ({
 			value: item.id,
 			label: formatPrice(item.fromCents),
@@ -59,7 +52,7 @@ const AmountPicker = ({
 	];
 
 	// What the amount gives, beside the field: the tier, that it is too little for Ko-fi, or that it gives no edge.
-	const getAnswer = (): string => {
+	const getAnswer = () => {
 		if (!isEnough) {
 			return `Vanaf ${formatPrice(MINIMUM_CENTS)}`;
 		}
@@ -67,7 +60,7 @@ const AmountPicker = ({
 		return tier?.name ?? 'Zonder rand';
 	};
 
-	const handleChoose = (option: AmountChoice['option']) => {
+	const handleChoose = (option) => {
 		setIsTyping(option === 'own');
 		onValueChange({
 			...value,
@@ -77,7 +70,7 @@ const AmountPicker = ({
 
 	// Typing that cannot become an amount (letters, a second comma, a third decimal) is left out: the field keeps what it
 	// had.
-	const handleAmountChange = (typed: string) => {
+	const handleAmountChange = (typed) => {
 		if (TYPED_AMOUNT_PATTERN.test(typed)) {
 			onValueChange({
 				option: 'own',

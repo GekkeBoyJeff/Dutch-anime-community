@@ -1,14 +1,6 @@
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 
-export type InlineErrorProps = {
-	// What did not load and what that means
-	// ("Ruilen en voorstellen zijn niet geladen. De aantallen kunnen te laag zijn.").
-	text: string;
-	// Called by the retry. Without it there is no retry.
-	onRetry?: () => void;
-};
-
 /**
  * InlineError is a failed load, shown small and in place where the data should have been, with a way to try again. It
  * never covers the page, so the rest of the page keeps working.
@@ -16,7 +8,7 @@ export type InlineErrorProps = {
 const InlineError = ({
 	text,
 	onRetry,
-}: InlineErrorProps) => {
+}) => {
 	return (
 		<div
 			className="inline-error"

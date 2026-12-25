@@ -4,44 +4,27 @@ import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { TodayDrawing } from '@/modules/pictionary/data/todayRounds';
 import { formatRoundOutcome, formatRoundTime } from '@/modules/pictionary/lib/savedRound';
 
-// How the rounds are laid out: 'card', small on one card with its head, beside the stack; 'row', large, each on a card
-// of its own in one row, on the "Publieksscherm" between rounds.
-type TodayDrawingsLayout = 'card' | 'row';
-
-export type TodayDrawingsProps = {
-	// Today's rounds, the last one first.
-	items: TodayDrawing[];
-	// How they are laid out (see TodayDrawingsLayout). Defaults to 'card'.
-	layout?: TodayDrawingsLayout;
-};
-
 // The widest a drawing is shown in each layout.
-const DRAWING_SIZES: Record<TodayDrawingsLayout, number> = {
+const DRAWING_SIZES = {
 	card: 240,
 	row: 480,
 };
 
 // The type step of how a round ended in each layout.
-const OUTCOME_TEXT_SIZES: Record<TodayDrawingsLayout, string> = {
+const OUTCOME_TEXT_SIZES = {
 	card: 'is-caption',
 	row: 'is-small',
 };
 
-type TodayDrawingOutcomeProps = {
-	// The seconds it took to guess, or null when nobody guessed it.
-	guessedAfterSeconds: number | null;
-	// The layout it stands in.
-	layout: TodayDrawingsLayout;
-};
-
 // "✓ 0:48" in green when the round was guessed, read out as "Geraden in 0:48"; otherwise "Niet geraden".
 const TodayDrawingOutcome = ({
+	// The seconds it took to guess, or null when nobody guessed it.
 	guessedAfterSeconds,
+	// The layout it stands in, as TodayDrawings' layout.
 	layout,
-}: TodayDrawingOutcomeProps) => {
+}) => {
 	if (guessedAfterSeconds === null) {
 		return <span className={classNames('body', OUTCOME_TEXT_SIZES[layout], 'today-drawings-outcome')}>{formatRoundOutcome(null)}</span>;
 	}
@@ -55,19 +38,14 @@ const TodayDrawingOutcome = ({
 	);
 };
 
-type TodayDrawingItemProps = {
-	// The round.
-	item: TodayDrawing;
-	// The layout it stands in.
-	layout: TodayDrawingsLayout;
-};
-
 // One round: its drawing on white paper, with its anime and how it ended under it. In the row it is a white card of its
 // own.
 const TodayDrawingItem = ({
+	// The round.
 	item,
+	// The layout it stands in, as TodayDrawings' layout.
 	layout,
-}: TodayDrawingItemProps) => (
+}) => (
 	<li
 		className="today-drawings-item"
 		data-colorset={layout === 'row' ? 'white' : undefined}
@@ -99,9 +77,12 @@ const TodayDrawingItem = ({
  * many rounds there were, or large in a row of cards of their own.
  */
 const TodayDrawings = ({
+	// Today's rounds, the last one first.
 	items,
+	// How the rounds are laid out: 'card', small on one card with its head, beside the stack; 'row', large, each on a card
+	// of its own in one row, on the "Publieksscherm" between rounds.
 	layout = 'card',
-}: TodayDrawingsProps) => {
+}) => {
 	if (layout === 'row') {
 		return (
 			<ul

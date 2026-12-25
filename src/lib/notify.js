@@ -6,8 +6,6 @@
 
 import { Toast } from '@base-ui/react/toast';
 
-import type { NotificationItem } from '@/data/useSave';
-
 // The one list of toasts for the whole app, which Notification reads.
 export const toastManager = Toast.createToastManager();
 
@@ -15,7 +13,7 @@ export const toastManager = Toast.createToastManager();
 let toastCount = 0;
 
 // Pressing "Ongedaan maken" undoes the action and closes the toast.
-export const notify = (item: NotificationItem) => {
+export const notify = (item) => {
 	toastCount += 1;
 	const id = `toast-${toastCount}`;
 	const undo = item.onUndo;

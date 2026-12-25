@@ -1,23 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { IconName } from '@/types/shapes';
 
 import DashboardPage from './DashboardPage';
-import type { DashboardPageHeader, DashboardPageWithQuery } from './DashboardPage';
 
-// What the page in the frame shows: a few notifications.
-type StoryItem = {
-	id: number;
-	title: string;
-	when: string;
-	icon: IconName;
-	url: string;
-};
-
-const renderItems = (items: StoryItem[]) => (
+// items: What the page in the frame shows: a few notifications.
+const renderItems = (items) => (
 	<ul>
 		{items.map((item) => (
 			<ListItem
@@ -32,9 +21,7 @@ const renderItems = (items: StoryItem[]) => (
 	</ul>
 );
 
-// Typed with the props of a page with a query: Storybook cannot work out the args of a component whose props are a
-// union (with or without a query).
-const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<StoryItem[]>> = {
+const meta = {
 	title: 'Dashboard/DashboardPage',
 	component: DashboardPage,
 	parameters: {
@@ -80,11 +67,9 @@ const meta: Meta<DashboardPageHeader & DashboardPageWithQuery<StoryItem[]>> = {
 
 export default meta;
 
-type Story = StoryObj<typeof meta>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Hero: Story = {
+export const Hero = {
 	parameters: {
 		nextjs: {
 			navigation: {
@@ -110,7 +95,7 @@ export const Hero: Story = {
 	},
 };
 
-export const HeroWithContent: Story = {
+export const HeroWithContent = {
 	parameters: {
 		nextjs: {
 			navigation: {
@@ -130,7 +115,7 @@ export const HeroWithContent: Story = {
 	render: (args) => (
 		<DashboardPage
 			{...args}
-			heroContent={(items: StoryItem[]) => (
+			heroContent={(items) => (
 				<Card title="Nieuwste melding">
 					{renderItems(items.slice(0, 1))}
 				</Card>
@@ -141,7 +126,7 @@ export const HeroWithContent: Story = {
 	),
 };
 
-export const Breadcrumb: Story = {
+export const Breadcrumb = {
 	parameters: {
 		nextjs: {
 			navigation: {
@@ -155,7 +140,7 @@ export const Breadcrumb: Story = {
 	},
 };
 
-export const Failed: Story = {
+export const Failed = {
 	args: {
 		query: {
 			status: 'error',
@@ -165,7 +150,7 @@ export const Failed: Story = {
 	},
 };
 
-export const Missing: Story = {
+export const Missing = {
 	parameters: {
 		nextjs: {
 			navigation: {
@@ -192,7 +177,7 @@ export const Missing: Story = {
 	},
 };
 
-export const Waiting: Story = {
+export const Waiting = {
 	args: {
 		query: {
 			status: 'pending',
@@ -202,7 +187,7 @@ export const Waiting: Story = {
 	},
 };
 
-export const WaitingInbox: Story = {
+export const WaitingInbox = {
 	parameters: {
 		nextjs: {
 			navigation: {

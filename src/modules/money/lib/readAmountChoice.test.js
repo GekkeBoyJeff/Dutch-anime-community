@@ -1,9 +1,8 @@
 import { describe, expect, test } from 'vitest';
 
 import { getGivenCents, getGivenTier } from '@/modules/money/lib/readAmountChoice';
-import type { AmountChoice } from '@/modules/money/lib/readAmountChoice';
 
-const own = (ownAmount: string): AmountChoice => ({
+const own = (ownAmount) => ({
 	option: 'own',
 	ownAmount,
 });

@@ -6,14 +6,6 @@ import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import { useAddPost } from '@/modules/content/data/posts';
-import type { Enums } from '@/types/database.types';
-
-export type NewPostDialogProps = {
-	// Whether the dialog is open. Each time it opens, "Nieuws" is chosen.
-	open: boolean;
-	// Called when it closes.
-	onClose: () => void;
-};
 
 /**
  * NewPostDialog is "Nieuwe post": it asks for the kind first, "Nieuws" (from DAC or with a partner, chosen in the post)
@@ -21,12 +13,14 @@ export type NewPostDialogProps = {
  * editor.
  */
 const NewPostDialog = ({
+	// Whether the dialog is open. Each time it opens, "Nieuws" is chosen.
 	open,
+	// Called when it closes.
 	onClose,
-}: NewPostDialogProps) => {
+}) => {
 	const router = useRouter();
 	const addPost = useAddPost();
-	const [kind, setKind] = useState<Enums<'post_kind'>>('news');
+	const [kind, setKind] = useState('news');
 	const [wasOpen, setWasOpen] = useState(open);
 
 	// Each time the dialog opens, "Nieuws" is chosen. Setting state during the render, when `open` changed, is React's way
@@ -64,7 +58,7 @@ const NewPostDialog = ({
 				columns={2}
 				ariaLabel="Soort post"
 				value={kind}
-				onValueChange={(value) => setKind(value as Enums<'post_kind'>)}
+				onValueChange={(value) => setKind(value)}
 				items={[
 					{
 						value: 'news',

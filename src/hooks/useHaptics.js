@@ -4,15 +4,14 @@
 // feel.
 
 import { useCallback } from 'react';
-import type { HapticInput } from 'web-haptics';
 import { WebHaptics } from 'web-haptics';
 
 // One shared engine for the whole page. On an iPhone, which cannot vibrate from a web page, the engine adds a hidden
 // switch to the page and clicks it (the phone ticks on a switch). An engine per component would add a switch per
 // control.
-let engine: WebHaptics | null = null;
+let engine = null;
 
-const getEngine = (): WebHaptics | null => {
+const getEngine = () => {
 	// There is no window while the page is rendered on the server.
 	if (typeof window === 'undefined') {
 		return null;
@@ -27,7 +26,7 @@ const getEngine = (): WebHaptics | null => {
 
 // The pattern defaults to 'selection', the lightest one.
 export const useHaptics = () => {
-	const playHaptic = useCallback((pattern: HapticInput = 'selection') => {
+	const playHaptic = useCallback((pattern = 'selection') => {
 		void getEngine()?.trigger(pattern);
 	}, []);
 

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
 
 import ConventionPracticalEditor from './ConventionPracticalEditor';
 
-const meta: Meta<typeof ConventionPracticalEditor> = {
+const meta = {
 	title: 'Dashboard/Cons/ConventionPracticalEditor',
 	component: ConventionPracticalEditor,
 	args: {
@@ -51,12 +50,10 @@ const meta: Meta<typeof ConventionPracticalEditor> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ConventionPracticalEditor>;
-
-export const Default: Story = {};
+export const Default = {};
 
 // On a phone: the name of each part over its lines, and each line a label, what it says and a cross.
-export const Phone: Story = {
+export const Phone = {
 	globals: {
 		viewport: {
 			value: 'phone',
@@ -66,7 +63,7 @@ export const Phone: Story = {
 
 // "Opslaan" with a part without a title: the form goes to it and says what to do, and nothing is saved. On a computer,
 // where that button stands in the form.
-export const WithoutTitle: Story = {
+export const WithoutTitle = {
 	globals: {
 		viewport: {
 			value: 'desktop',
@@ -100,7 +97,7 @@ export const WithoutTitle: Story = {
 // The form of one edition: no row "Waar", "Annuleren" and "Opslaan" in the bar at every width, and per part of the
 // convention "Tonen": "Staff en polsbandjes" as the convention has it, "Afspraken" hidden, "Parkeren en ov" changed for
 // the edition; then "Cosplaywedstrijd", the edition's own.
-export const Edition: Story = {
+export const Edition = {
 	args: {
 		place: undefined,
 		editionName: 'Dutch Comic Con Zomer 2027',

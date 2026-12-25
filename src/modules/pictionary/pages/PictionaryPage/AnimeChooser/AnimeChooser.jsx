@@ -1,5 +1,4 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
 
 import { classNames } from '@/lib/classNames';
@@ -16,9 +15,6 @@ import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedContro
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import TodayDrawings from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
-import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
-import type { TodayDrawing } from '@/modules/pictionary/data/todayRounds';
-import type { AnimeFilters, AnimeTypeBucket } from '@/modules/pictionary/lib/animeFilters';
 import {
 	countActiveFilters,
 	DEFAULT_ANIME_FILTERS,
@@ -36,57 +32,15 @@ import { getCatalogFailedState } from '@/modules/pictionary/lib/readAnimeCatalog
 import { EMPTY_SEARCH_RESULT, searchAnime } from '@/modules/pictionary/lib/searchAnime';
 
 import AnimeFilterSheet from './AnimeFilterSheet/AnimeFilterSheet';
-import type { FoundAnime } from './AnimeResults/AnimeResults';
 import AnimeResults from './AnimeResults/AnimeResults';
 import AnimeStack from './AnimeStack/AnimeStack';
-
-export type AnimeChooserProps = {
-	// The anime to choose from and their hand-written hints, or null while they load.
-	loaded: AnimeCatalogAndHints | null;
-	// Every anime of the catalog by its MAL id, to find the hints a sequel shares with its first season.
-	animeById: Map<number, CatalogAnime>;
-	// The anime on top of the stack, then the ones behind it; empty while they load or when the filters leave none.
-	items: CatalogAnime[];
-	// Whether there is a card before the top one.
-	canGoBack: boolean;
-	// The place of the card on top in the stack, from 1: "Kaart 1 van 412".
-	cardNumber: number;
-	// How many cards the stack has with the filters.
-	cardCount: number;
-	// The kind, season and genres the stack and the search are filtered by.
-	filters: AnimeFilters;
-	// Every anime the stack can show, before the filters.
-	pool: CatalogAnime[];
-	// Today's rounds on this device, the last one first, for "Vandaag getekend". Defaults to none: no card, while they
-	// load or when the device cannot keep them.
-	todayDrawings?: TodayDrawing[];
-	// Whether the anime did not load: the place of the stack then says so, with a retry. Defaults to false.
-	isCatalogFailed?: boolean;
-	// Called with the filters after the player changes one.
-	onFiltersChange: (filters: AnimeFilters) => void;
-	// Moves the stack one card on.
-	onNext: () => void;
-	// Brings back the card before the top one.
-	onPrevious: () => void;
-	// Called with the anime the player draws, from the stack or the search.
-	onChoose: (anime: CatalogAnime) => void;
-	// Starts a round without a card, of an anime the player chooses themselves ("Zelf iets bedenken").
-	onOwnIdea: () => void;
-	// Loads the anime again after they failed.
-	onCatalogRetry: () => void;
-};
 
 // The value of "Alles" among the genres.
 const ALL_GENRES = 'all';
 
 // The line under "Wat ga je tekenen?": which card of how many is on top, in which kind; while the anime load, that the
 // stack is being shuffled.
-const getStackStatus = (
-	cardNumber: number,
-	cardCount: number,
-	typeBucket: AnimeTypeBucket,
-	isLoading: boolean,
-): string | null => {
+const getStackStatus = (cardNumber, cardCount, typeBucket, isLoading) => {
 	if (cardCount > 0) {
 		return `Kaart ${cardNumber} van ${formatCount(cardCount)} · ${TYPE_BUCKETS[typeBucket].label}`;
 	}
@@ -102,27 +56,44 @@ const getStackStatus = (
  * one, so nothing jumps when they arrive.
  */
 const AnimeChooser = ({
+	// The anime to choose from and their hand-written hints, or null while they load.
 	loaded,
+	// Every anime of the catalog by its MAL id, to find the hints a sequel shares with its first season.
 	animeById,
+	// The anime on top of the stack, then the ones behind it; empty while they load or when the filters leave none.
 	items,
+	// Whether there is a card before the top one.
 	canGoBack,
+	// The place of the card on top in the stack, from 1: "Kaart 1 van 412".
 	cardNumber,
+	// How many cards the stack has with the filters.
 	cardCount,
+	// The kind, season and genres the stack and the search are filtered by.
 	filters,
+	// Every anime the stack can show, before the filters.
 	pool,
+	// Today's rounds on this device, the last one first, for "Vandaag getekend". Defaults to none: no card, while they
+	// load or when the device cannot keep them.
 	todayDrawings,
+	// Whether the anime did not load: the place of the stack then says so, with a retry. Defaults to false.
 	isCatalogFailed = false,
+	// Called with the filters after the player changes one.
 	onFiltersChange,
+	// Moves the stack one card on.
 	onNext,
+	// Brings back the card before the top one.
 	onPrevious,
+	// Called with the anime the player draws, from the stack or the search.
 	onChoose,
+	// Starts a round without a card, of an anime the player chooses themselves ("Zelf iets bedenken").
 	onOwnIdea,
+	// Loads the anime again after they failed.
 	onCatalogRetry,
-}: AnimeChooserProps) => {
+}) => {
 	const [text, setText] = useState('');
 	const [isSearchOpen, setIsSearchOpen] = useState(false);
 	const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
-	const searchRef = useRef<HTMLInputElement>(null);
+	const searchRef = useRef(null);
 	// The search runs in the background on the text typed last, so the field keeps up with every key: until it has run,
 	// the results of the text before stay on screen, and before the first one has run the results hold empty covers.
 	const searchedText = useDeferredValue(text);
@@ -130,7 +101,7 @@ const AnimeChooser = ({
 	const seasons = useMemo(() => getAvailableSeasons(pool), [pool]);
 	const genres = useMemo(() => getAllGenres(pool), [pool]);
 	const found = useMemo(() => (catalog ? searchAnime(catalog, searchedText, filters) : EMPTY_SEARCH_RESULT), [catalog, searchedText, filters]);
-	const foundItems: FoundAnime[] = found.results.map((anime) => ({
+	const foundItems = found.results.map((anime) => ({
 		anime,
 		hintCount: loaded ? findAnimeHints(loaded.hintList, anime, animeById)?.length ?? 0 : 0,
 	}));
@@ -150,7 +121,7 @@ const AnimeChooser = ({
 	];
 
 	// Enter draws the first anime found that can be drawn.
-	const handleSearchKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
+	const handleSearchKeyDown = (event) => {
 		const first = foundItems.find((item) => canDrawAnime(item.hintCount));
 
 		if (event.key === 'Enter' && first) {
@@ -170,7 +141,7 @@ const AnimeChooser = ({
 		setIsSearchOpen(false);
 	};
 
-	const handleKindChange = (typeBucket: AnimeTypeBucket) => onFiltersChange({
+	const handleKindChange = (typeBucket) => onFiltersChange({
 		...filters,
 		typeBucket,
 	});
@@ -200,7 +171,7 @@ const AnimeChooser = ({
 						/>
 					)}
 				</div>
-				<SegmentedControl<AnimeTypeBucket>
+				<SegmentedControl
 					items={TYPE_BUCKET_ITEMS}
 					value={filters.typeBucket}
 					ariaLabel="Soort"

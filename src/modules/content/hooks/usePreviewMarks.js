@@ -9,31 +9,6 @@
 
 import { useEffect, useRef } from 'react';
 
-import type { PageBlock } from '@/modules/content/data/sitePages';
-import type { FrameDrag } from '@/modules/content/hooks/usePreviewDrag';
-import type { EditorMarks } from '@/modules/content/lib/previewMessages';
-
-// The block the editor asked to scroll to, and how.
-export type ScrollRequest = {
-	blockId: string;
-	block: ScrollLogicalPosition;
-};
-
-type PreviewMarksOptions = {
-	marks: EditorMarks;
-	// Every block of the page in its order, to count where a block dragged in the editor's list lands.
-	blocks: PageBlock[];
-	// The blocks that are on the page, each one section of <main>, in this order.
-	visibleBlocks: PageBlock[];
-	// A block being dragged in the page, if one is.
-	drag: FrameDrag | undefined;
-	// One block on its own ("Blok toevoegen"), without the menu bar and the footer.
-	isBlockOnly: boolean;
-	canMove: boolean;
-	// The block the editor asked to scroll to with its last message, and how; each message brings a new one.
-	scrollRequest: ScrollRequest | undefined;
-};
-
 // The menu bar and the footer around the blocks, by the id the editor knows them by and where they are in the frame.
 const FRAME_PARTS = [
 	{
@@ -52,7 +27,7 @@ const MARK_ATTRIBUTES = ['data-editor-block', 'data-editor-label', 'data-editor-
 // Marks where a dragged block lands: a line above the section at the gap, or below the last one, with "Vragen komt
 // hier". The page does not scroll to it: in the list the rows themselves show the place, and in the page the pointer is
 // at the line.
-const markDrop = (sections: Element[], gap: number, label?: string) => {
+const markDrop = (sections, gap, label) => {
 	const isAbove = gap < sections.length;
 	const target = isAbove ? sections[gap] : sections.at(-1);
 
@@ -71,16 +46,21 @@ const markDrop = (sections: Element[], gap: number, label?: string) => {
 // anew.
 export const usePreviewMarks = ({
 	marks,
+	// Every block of the page in its order, to count where a block dragged in the editor's list lands.
 	blocks,
+	// The blocks that are on the page, each one section of <main>, in this order.
 	visibleBlocks,
+	// A block being dragged in the page, if one is.
 	drag,
+	// One block on its own ("Blok toevoegen"), without the menu bar and the footer.
 	isBlockOnly,
 	canMove,
+	// The block the editor asked to scroll to with its last message, and how; each message brings a new one.
 	scrollRequest,
-}: PreviewMarksOptions) => {
+}) => {
 	// The request last scrolled to, so it is followed once; before the first, the page jumps (the frame just opened),
 	// after that it glides to the chosen block.
-	const scrolledRequest = useRef<ScrollRequest>(undefined);
+	const scrolledRequest = useRef(undefined);
 
 	useEffect(() => {
 		const root = document.documentElement;
@@ -119,7 +99,7 @@ export const usePreviewMarks = ({
 		}
 
 		// The element of a block, or of the menu bar or the footer, by the id the editor knows it by.
-		const findMarked = (blockId?: string): Element | undefined => sections[visibleBlocks.findIndex((block) => block.id === blockId)]
+		const findMarked = (blockId) => sections[visibleBlocks.findIndex((block) => block.id === blockId)]
 			?? frameParts.find((part) => part.id === blockId)?.element
 			?? undefined;
 

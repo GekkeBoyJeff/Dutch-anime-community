@@ -4,14 +4,9 @@
 // only the browser knows.
 
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
-
-type SiteFrameScrollProps = {
-	// The menu bar, the page's white panel and the footer under it.
-	children: ReactNode;
-};
 
 /**
  * SiteFrameScroll is the part of the site's frame that scrolls: the menu bar, the page's white panel and the footer.
@@ -21,10 +16,11 @@ type SiteFrameScrollProps = {
  * part; it goes back to the top here.
  */
 const SiteFrameScroll = ({
+	// The menu bar, the page's white panel and the footer under it.
 	children,
-}: SiteFrameScrollProps) => {
+}) => {
 	const pathname = usePathname();
-	const scrollRef = useRef<HTMLDivElement>(null);
+	const scrollRef = useRef(null);
 	const [isNavigationHidden, setIsNavigationHidden] = useState(false);
 
 	// A layout effect runs before the browser paints, so the scroll lands before the new page shows.
@@ -38,7 +34,7 @@ const SiteFrameScroll = ({
 
 	useEffect(() => {
 		const scroller = scrollRef.current;
-		const navigation = scroller?.querySelector<HTMLElement>(':scope > .navigation');
+		const navigation = scroller?.querySelector(':scope > .navigation');
 
 		if (!scroller || !navigation) {
 			return;

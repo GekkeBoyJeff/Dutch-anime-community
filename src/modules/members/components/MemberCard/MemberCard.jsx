@@ -4,13 +4,10 @@
 // and effects that only exist there.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { AnimationEvent, KeyboardEvent, PointerEvent } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { MemberCardProps, MemberCardRank, MemberCardSide, MemberCardTier } from '@/modules/members/data/team';
-import type { CardMotion, CardScene } from '@/modules/members/lib/createCardScene';
 import { VIEW_DISTANCE, canUseWebGL, createCardScene, startCardLoop } from '@/modules/members/lib/createCardScene';
 import { SUPPORTER_TIERS } from '@/modules/money/lib/supporterTiers';
 
@@ -20,20 +17,20 @@ import MemberCardFront from './MemberCardFront';
 
 // Whether a member gave a name of their own, or their name is only their Discord username. Who shows the username under
 // the name (the team card, CardViewer) leaves it out when it would only repeat the name.
-export const hasOwnName = (card: MemberCardProps): boolean => {
+export const hasOwnName = (card) => {
 	const username = card.handle.replace(/^@/, '');
 
 	return card.name.toLocaleLowerCase() !== username.toLocaleLowerCase();
 };
 
 // The two sides, as the switch under an interactive card names them.
-const SIDE_LABELS: Record<MemberCardSide, string> = {
+const SIDE_LABELS = {
 	front: 'Voorkant',
 	back: 'Achterkant',
 };
 
 // The ranks with a metal frame; their edge is lit as metal.
-const METAL_RANKS: MemberCardRank[] = ['yakuza', 'head-yakuza', 'oyabun'];
+const METAL_RANKS = ['yakuza', 'head-yakuza', 'oyabun'];
 
 // A name of more than this many letters steps down to a smaller size, so it fits on two lines.
 const LONG_NAME_LENGTH = 18;
@@ -53,25 +50,7 @@ const THROW_TIME = 0.2;
 
 // Which face shows at a turn around the vertical axis: 0 is the front, 180 the back, 360 the front again, and
 // so on in both directions.
-const getSideAtTurn = (turn: number): MemberCardSide => (Math.abs(Math.round(turn / 180)) % 2 === 1 ? 'back' : 'front');
-
-// One press of the pointer on the card, from pointerdown to pointerup.
-type CardDrag = {
-	// The pointer that pressed, so a second finger on the card does not take over the drag.
-	pointerId: number;
-	// Where the pointer went down, to tell a tap from a drag and to measure a drag on the flat card.
-	downX: number;
-	downY: number;
-	// Whether it moved further than DRAG_THRESHOLD: then it is a drag, and the click that follows does not turn.
-	hasMoved: boolean;
-	// From where the turn is measured: the pointer's x and the card's turn when the drag began.
-	fromX: number;
-	fromTurn: number;
-	// The card's width: dragging across the whole card turns it half way round (180 degrees).
-	width: number;
-	// How far the pointer is from where it went down, horizontally.
-	distanceX: number;
-};
+const getSideAtTurn = (turn) => (Math.abs(Math.round(turn / 180)) % 2 === 1 ? 'back' : 'front');
 
 /**
  * MemberCard is the card every DAC member gets when they log in: on the front their photo, name, Discord handle,
@@ -79,6 +58,8 @@ type CardDrag = {
  * is at the stand to work, the group they are in); on the back the QR code that is scanned there. Its colour and
  * pattern come from the member's rank, and a supporter (someone who gave on Ko-fi) gets a rim in the metal of their
  * tier.
+ *
+ * What each prop means stands in `MemberCardProps`, in `src/modules/members/data/team.ts`.
  */
 const MemberCard = ({
 	rank,
@@ -102,20 +83,20 @@ const MemberCard = ({
 	dragHint,
 	backHint,
 	className,
-}: MemberCardProps) => {
+}) => {
 	// The card is a stop in the Tab order only when there is no switch under it to turn it with.
 	const bodyTabIndex = hasSideSwitch ? -1 : 0;
-	const [visibleSide, setVisibleSide] = useState<MemberCardSide>(side);
-	const [lastSide, setLastSide] = useState<MemberCardSide>(side);
+	const [visibleSide, setVisibleSide] = useState(side);
+	const [lastSide, setLastSide] = useState(side);
 	const qrCode = useMemo(() => (cardToken ? drawQrCode(cardToken) : undefined), [cardToken]);
 	const [is3d, setIs3d] = useState(false);
-	const bodyRef = useRef<HTMLDivElement>(null);
-	const turnRef = useRef<HTMLDivElement>(null);
-	const canvasRef = useRef<HTMLCanvasElement>(null);
-	// Where the card is turning to and where it is now (see CardMotion), and a way to start the animation. Both are
+	const bodyRef = useRef(null);
+	const turnRef = useRef(null);
+	const canvasRef = useRef(null);
+	// Where the card is turning to and where it is now, and a way to start the animation. Both are
 	// refs: they keep their value between renders, and changing them does not render again, which the animation loop
 	// needs as it reads them on every frame.
-	const motionRef = useRef<CardMotion>({
+	const motionRef = useRef({
 		tiltX: 0,
 		tiltY: 0,
 		light: {
@@ -127,12 +108,18 @@ const MemberCard = ({
 		turn: 0,
 		turnSpeed: 0,
 	});
-	const wakeRef = useRef<(() => void) | null>(null);
+	const wakeRef = useRef(null);
 	// Gives the three.js edge the colour of the current tier and draws it; set while the 3D scene runs.
-	const recolorRef = useRef<(() => void) | null>(null);
-	// The press of the pointer that is going on now, if any, and whether the last press was a drag (then the click
-	// that the browser sends after it must not turn the card a second time).
-	const dragRef = useRef<CardDrag | null>(null);
+	const recolorRef = useRef(null);
+	// The press of the pointer on the card that is going on now (from pointerdown to pointerup), if any, and whether
+	// the last press was a drag (then the click that the browser sends after it must not turn the card a second time).
+	// pointerId: The pointer that pressed, so a second finger on the card does not take over the drag.
+	// downX: Where the pointer went down, to tell a tap from a drag and to measure a drag on the flat card.
+	// hasMoved: Whether it moved further than DRAG_THRESHOLD: then it is a drag, and the click that follows does not turn.
+	// fromX: From where the turn is measured: the pointer's x and the card's turn when the drag began.
+	// width: The card's width: dragging across the whole card turns it half way round (180 degrees).
+	// distanceX: How far the pointer is from where it went down, horizontally.
+	const dragRef = useRef(null);
 	const draggedRef = useRef(false);
 
 	const isMetal = METAL_RANKS.includes(rank) || Boolean(tier);
@@ -152,7 +139,7 @@ const MemberCard = ({
 	// plays again. Before the first change nothing animates, so a page does not open with it. Setting state during the
 	// render, when the prop changed, is React's way to follow a new prop without an extra effect.
 	const [lastTier, setLastTier] = useState(tier);
-	const [previousTier, setPreviousTier] = useState<MemberCardTier | undefined>(undefined);
+	const [previousTier, setPreviousTier] = useState(undefined);
 	const [tierReveals, setTierReveals] = useState(0);
 
 	if (tier !== lastTier) {
@@ -166,7 +153,7 @@ const MemberCard = ({
 
 	// The old rim can go once the new one is round (or the old one has faded). The Kyoudai rim's slow play of colour
 	// never ends, so only the end of the reveal or the fade counts.
-	const handleRimAnimationEnd = (event: AnimationEvent<HTMLSpanElement>) => {
+	const handleRimAnimationEnd = (event) => {
 		if (event.animationName === 'member-card-reveal' || event.animationName === 'member-card-leave') {
 			setPreviousTier(undefined);
 		}
@@ -241,7 +228,7 @@ const MemberCard = ({
 					return;
 				}
 
-				let cardScene: CardScene;
+				let cardScene;
 
 				try {
 					cardScene = createCardScene(THREE, canvas, body, isMetal);
@@ -280,7 +267,7 @@ const MemberCard = ({
 	}, [isInteractive, isMetal, turnIn]);
 
 	// A press on the card: it may become a tap (which turns the card through the click) or a drag.
-	const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+	const handlePointerDown = (event) => {
 		// Only the main button of a mouse; a finger and the tip of a pen are button 0 as well.
 		if (event.button !== 0) {
 			return;
@@ -301,7 +288,7 @@ const MemberCard = ({
 
 	// The pointer moves over the card: while it is pressed this drags the card round, otherwise the card tilts
 	// towards a mouse or pen, and the light moves with it.
-	const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+	const handlePointerMove = (event) => {
 		const box = event.currentTarget.getBoundingClientRect();
 		// Where the pointer is on the card, from 0 to 1, kept on the card when a drag goes past its edge.
 		const x = Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1);
@@ -361,7 +348,7 @@ const MemberCard = ({
 
 	// The pointer is let go (pointerup), or the browser took it over, e.g. to scroll the page (pointercancel). The
 	// pointer capture ends by itself.
-	const handlePointerEnd = (event: PointerEvent<HTMLDivElement>) => {
+	const handlePointerEnd = (event) => {
 		const drag = dragRef.current;
 
 		if (!drag || drag.pointerId !== event.pointerId) {
@@ -418,7 +405,7 @@ const MemberCard = ({
 	};
 
 	// Arrow left and right turn the card half a turn that way, while the card or its switch has focus.
-	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+	const handleKeyDown = (event) => {
 		if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
 			return;
 		}
@@ -534,7 +521,7 @@ const MemberCard = ({
 					role="group"
 					aria-label="Kant van de kaart"
 				>
-					{(['front', 'back'] as const).map((option) => (
+					{(['front', 'back']).map((option) => (
 						<Interactive
 							key={option}
 							value={SIDE_LABELS[option]}

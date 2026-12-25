@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { TODAY_DRAWINGS } from '@/modules/pictionary/pictionaryStoryData';
 
 import TodayDrawings from './TodayDrawings';
 
-const meta: Meta<typeof TodayDrawings> = {
+const meta = {
 	title: 'Dashboard/Pictionary/TodayDrawings',
 	component: TodayDrawings,
 	parameters: {
@@ -17,11 +15,9 @@ const meta: Meta<typeof TodayDrawings> = {
 
 export default meta;
 
-type Story = StoryObj<typeof TodayDrawings>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Row: Story = {
+export const Row = {
 	args: {
 		layout: 'row',
 	},

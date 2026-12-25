@@ -3,8 +3,6 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { ProgrammePartDraft } from '@/modules/events/data/editionDraft';
-
 import { moveProgramme, pickConDays } from './planConDays';
 
 const SATURDAY = {
@@ -31,7 +29,7 @@ const LATEST_DAYS = [
 	},
 ];
 
-const buildPart = (title: string, dayIndex: number): ProgrammePartDraft => ({
+const buildPart = (title, dayIndex) => ({
 	key: title,
 	dayIndex,
 	startsAt: '13:00',
@@ -41,7 +39,7 @@ const buildPart = (title: string, dayIndex: number): ProgrammePartDraft => ({
 	isStaffOnly: false,
 });
 const PARTS = [buildPart('Quiz', 0), buildPart('Nalopen', 1)];
-const listParts = (parts: ProgrammePartDraft[]) => parts.map((part) => `${part.title} ${part.dayIndex}`);
+const listParts = (parts) => parts.map((part) => `${part.title} ${part.dayIndex}`);
 
 describe('pickConDays', () => {
 	it('gives every day the hours of last time', () => {

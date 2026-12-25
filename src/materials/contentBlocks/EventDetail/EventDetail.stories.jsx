@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { FACES, THREE_FACES } from '@/materials/materialsStoryData';
 
 import EventDetail from './EventDetail';
 import { eventDetailEditor } from './EventDetail.editor';
 
-const meta: Meta<typeof EventDetail> = {
+const meta = {
 	title: 'ContentBlocks/Agenda en nieuws/EventDetail',
 	component: EventDetail,
 	parameters: {
@@ -15,15 +13,13 @@ const meta: Meta<typeof EventDetail> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventDetail>;
-
 // The link back above the event, as on its own page.
 const AGENDA_LINK = {
 	value: 'Agenda',
 	url: '/agenda/',
 };
 
-export const Default: Story = {
+export const Default = {
 	args: {
 		...eventDetailEditor.startProps,
 		back: AGENDA_LINK,
@@ -102,7 +98,7 @@ export const Default: Story = {
 	},
 };
 
-export const Going: Story = {
+export const Going = {
 	args: {
 		...Default.args,
 		placeNote: 'Prinsegracht 12, Den Haag',
@@ -125,7 +121,7 @@ export const Going: Story = {
 	},
 };
 
-export const Full: Story = {
+export const Full = {
 	args: {
 		...Default.args,
 		ticket: {
@@ -140,7 +136,7 @@ export const Full: Story = {
 	},
 };
 
-export const Con: Story = {
+export const Con = {
 	args: {
 		back: AGENDA_LINK,
 		media: {
@@ -184,7 +180,7 @@ export const Con: Story = {
 	},
 };
 
-export const Online: Story = {
+export const Online = {
 	args: {
 		back: AGENDA_LINK,
 		placeholder: 'online',
@@ -211,7 +207,7 @@ export const Online: Story = {
 	},
 };
 
-export const Past: Story = {
+export const Past = {
 	args: {
 		back: AGENDA_LINK,
 		media: {
@@ -246,7 +242,7 @@ export const Past: Story = {
 	},
 };
 
-export const PastWithoutReport: Story = {
+export const PastWithoutReport = {
 	args: {
 		...Past.args,
 		media: undefined,

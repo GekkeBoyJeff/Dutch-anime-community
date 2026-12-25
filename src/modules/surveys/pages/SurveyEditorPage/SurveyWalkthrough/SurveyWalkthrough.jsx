@@ -7,29 +7,12 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Steps from '@/materials/components/Steps/Steps';
 import PreviewBar from '@/materials/dashboard/PreviewBar/PreviewBar';
 import SurveyForm from '@/modules/surveys/components/SurveyForm/SurveyForm';
-import type { SurveyFormProgress } from '@/modules/surveys/components/SurveyForm/SurveyForm';
-import type { SurveyFillData } from '@/modules/surveys/data/surveyFill';
-import type { StoredSurveyPage, SurveyAnswers } from '@/modules/surveys/data/surveys';
 import { findShownSurveyPageKeys } from '@/modules/surveys/lib/findShownSurveyPages';
-import type { Tables } from '@/types/database.types';
-
-export type SurveyWalkthroughProps = {
-	// The draft: its title and the ways it can be filled in.
-	survey: Tables<'surveys'>;
-	// Its pages as they stand in the editor.
-	pages: StoredSurveyPage[];
-	// Called by "Stoppen" and by Escape.
-	onClose: () => void;
-};
-
-// Where the member is: in the survey (SurveyForm), or past "Versturen", which keeps nothing.
-type SurveyWalkthroughProgress =
-	| SurveyFormProgress
-	| { name: 'sent' };
 
 // The step the member is on: the place of their page among all the pages, or "Bedankt" after the last page once sent;
 // none while they choose how to fill it in.
-const getCurrentStep = (pages: StoredSurveyPage[], shownPageKeys: string[], progress: SurveyWalkthroughProgress): number | undefined => {
+// progress: Where the member is: in the survey (SurveyForm), or past "Versturen", which keeps nothing.
+const getCurrentStep = (pages, shownPageKeys, progress) => {
 	if (progress.name === 'sent') {
 		return pages.length;
 	}
@@ -50,22 +33,25 @@ const getCurrentStep = (pages: StoredSurveyPage[], shownPageKeys: string[], prog
  * still and Escape closes it (useOverlay). "Versturen" keeps nothing: it only moves on to the end, which says so.
  */
 const SurveyWalkthrough = ({
+	// The draft: its title and the ways it can be filled in.
 	survey,
+	// Its pages as they stand in the editor.
 	pages,
+	// Called by "Stoppen" and by Escape.
 	onClose,
-}: SurveyWalkthroughProps) => {
+}) => {
 	const { own } = useDashboard();
-	const [progress, setProgress] = useState<SurveyWalkthroughProgress>({ name: 'choose' });
-	const [answers, setAnswers] = useState<SurveyAnswers>({});
+	const [progress, setProgress] = useState({ name: 'choose' });
+	const [answers, setAnswers] = useState({});
 	// How often "Opnieuw" was pressed: the fill-in starts over with each, the way to fill it in and the shuffled order
 	// included.
 	const [round, setRound] = useState(0);
-	const phone = useRef<HTMLDivElement>(null);
+	const phone = useRef(null);
 
 	useOverlay(true, onClose);
 
 	// The draft as the survey page would load it, for the editor as the signed-in member, who has not answered it.
-	const fill: SurveyFillData = {
+	const fill = {
 		survey,
 		pages,
 		member: {
@@ -84,7 +70,7 @@ const SurveyWalkthrough = ({
 	}));
 
 	// A new step starts at the top of the phone, also after scrolling down through a long page.
-	const handleProgressChange = (nextProgress: SurveyWalkthroughProgress) => {
+	const handleProgressChange = (nextProgress) => {
 		phone.current?.scrollTo({ top: 0 });
 		setProgress(nextProgress);
 	};

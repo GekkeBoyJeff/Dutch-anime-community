@@ -3,10 +3,10 @@
 // DashboardLayout holds every page of the dashboard, at /dashboard/…: it loads who you are and what you may open, sends
 // you to sign in without a session, and puts the page in the dashboard's frame (DashboardShell), with the search (⌘K),
 // the bell's notifications (for a member their own card instead), the transition from one page to the next
-// (usePageTransition.ts) and the question before a page with unsaved changes is left (useLeaveGuard). As a Next.js layout
-// it stays on screen while you move between dashboard pages, so your access is loaded only once. It opens with the data
-// it showed last time on this device (src/data/dashboardCache.ts) and loads it again behind it. The installed app opens it
-// under a splash screen (OpeningSplash).
+// (usePageTransition.js) and the question before a page with unsaved changes is left (useLeaveGuard). As a Next.js
+// layout it stays on screen while you move between dashboard pages, so your access is loaded only once. It opens with
+// the data it showed last time on this device (src/data/dashboardCache.ts) and loads it again behind it. The installed
+// app opens it under a splash screen (OpeningSplash).
 
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/design-system/dashboardStyles';
@@ -14,20 +14,16 @@ import '@/design-system/dashboardStyles';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import type { ReactNode } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { createQueryClient } from '@/data/createQueryClient';
 import { DASHBOARD_CACHE_OPTIONS, forgetDashboardCopy, KEPT_FOR, loadViewerAfterRestore } from '@/data/dashboardCache';
 import { followSignOut, signOutEverywhere } from '@/data/session';
 import { viewerQuery } from '@/data/viewer';
-import type { DashboardModule, LoadedViewer, OwnMember, ViewerMap } from '@/data/viewer';
 import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
-import type { DashboardValue } from '@/hooks/useDashboard';
 import { useCreateLeaveGuard } from '@/hooks/useLeaveGuard';
 import { PageMoveContext } from '@/hooks/usePageMove';
-import type { PageMove } from '@/hooks/usePageMove';
 import { useCreatePageTransition } from '@/hooks/usePageTransition';
 import { usePrefetchModules } from '@/hooks/usePrefetchModules';
 import {
@@ -39,20 +35,13 @@ import Notification from '@/materials/components/Notification/Notification';
 import DashboardShell, { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import SearchDialog from '@/modules/dashboard/components/DashboardSearch/SearchDialog';
 import OpeningSplash from '@/modules/dashboard/components/SplashScreen/OpeningSplash';
-import type { MenuCounts } from '@/modules/dashboard/data/menuCounts';
 import { getMenuCounts, menuCountQueries } from '@/modules/dashboard/data/menuCounts';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import CardViewer from '@/modules/members/components/CardViewer/CardViewer';
-import type { MemberCardProps } from '@/modules/members/data/team';
 import NotificationsPanel from '@/modules/notifications/components/NotificationsPanel/NotificationsPanel';
 
-type DashboardLayoutProps = {
-	// The page that is open; Next.js passes it in.
-	children: ReactNode;
-};
-
 // The modules with the counts beside their pages, and a dot on a module that holds a page counted as a dot.
-const addMenuCounts = (modules: DashboardModule[], counts: MenuCounts): DashboardModule[] => modules.map((module) => ({
+const addMenuCounts = (modules, counts) => modules.map((module) => ({
 	...module,
 	hasNews: module.pages.some((page) => counts.dots.includes(page.url)),
 	pages: module.pages.map((page) => ({
@@ -63,7 +52,7 @@ const addMenuCounts = (modules: DashboardModule[], counts: MenuCounts): Dashboar
 
 // Whether the browser has a network. useSyncExternalStore reads navigator.onLine and reads it again on every online and
 // offline event; while the static export is built there is no browser, so it counts as online then.
-const subscribeToNetwork = (onChange: () => void) => {
+const subscribeToNetwork = (onChange) => {
 	window.addEventListener('online', onChange);
 	window.addEventListener('offline', onChange);
 
@@ -78,10 +67,10 @@ const isBrowserOnline = () => navigator.onLine;
 const isOnlineWhileBuilding = () => true;
 
 // The address the menu marks: the open page's own, or one the page asked for (setMenuPath) while it is open.
-const useMenuPath = (pathname: string) => {
+const useMenuPath = (pathname) => {
 	// An address a page asked the menu to mark (setMenuPath), kept with the page that asked, so it ends with that page.
-	const [menuPlace, setMenuPlace] = useState<{ pathname: string; path: string }>();
-	const setMenuPath = useCallback((path: string) => setMenuPlace({
+	const [menuPlace, setMenuPlace] = useState();
+	const setMenuPath = useCallback((path) => setMenuPlace({
 		pathname,
 		path,
 	}), [pathname]);
@@ -93,31 +82,22 @@ const useMenuPath = (pathname: string) => {
 	};
 };
 
-type DashboardValueSource = {
-	// The viewer's map of modules, once it has loaded.
-	readyMap?: ViewerMap;
-	// Whether the open page is a tool that fills the screen, without the menu.
-	isFullScreen: boolean;
-	// The signed-in member, once they have loaded.
-	readyOwn?: OwnMember;
-	// Opens the search (⌘K).
-	openSearch: () => void;
-	// Opens the member's own card on the full screen.
-	openCard: () => void;
-	// Tells the menu which page to mark.
-	setMenuPath: (path: string) => void;
-};
-
 // What every page gets from useDashboard(), with the counts beside the pages in the menu; none before the viewer has
 // loaded.
 const useDashboardValue = ({
+	// The viewer's map of modules, once it has loaded.
 	readyMap,
+	// Whether the open page is a tool that fills the screen, without the menu.
 	isFullScreen,
+	// The signed-in member, once they have loaded.
 	readyOwn,
+	// Opens the search (⌘K).
 	openSearch,
+	// Opens the member's own card on the full screen.
 	openCard,
+	// Tells the menu which page to mark.
 	setMenuPath,
-}: DashboardValueSource) => {
+}) => {
 	// The counts beside the pages in the menu. A save refreshes the count of its own page at once, and every count loads
 	// again each minute (menuCounts.ts), so what changed elsewhere, such as a new mail, shows within a minute. A tool
 	// that fills the screen shows no menu, so it loads none: at a con every request goes over the venue's wifi.
@@ -129,7 +109,7 @@ const useDashboardValue = ({
 	// What every page gets from useDashboard(): the viewer's map with the counts beside the pages, so the tabs of a
 	// module on a tablet and a phone show the same counts as the menu, the search and the card. useMemo keeps the same
 	// object until the map or the counts change, so the pages that read it do not render again for nothing.
-	return useMemo<DashboardValue | undefined>(() => {
+	return useMemo(() => {
 		if (!readyMap || !readyOwn) {
 			return undefined;
 		}
@@ -151,10 +131,10 @@ const useDashboardValue = ({
 // and the links that read it do not render again when the counts change. The map of every page's query
 // (src/modules/dashboard/data/pageQueries.ts) loads on the first ask, so the dashboard's first page does not wait for
 // the data files of all the others.
-const useCreatePagePrefetch = (readyMap?: ViewerMap, readyOwn?: OwnMember) => {
+const useCreatePagePrefetch = (readyMap, readyOwn) => {
 	const queryClient = useQueryClient();
 
-	return useCallback((url: string) => {
+	return useCallback((url) => {
 		if (!readyMap || !readyOwn) {
 			return;
 		}
@@ -165,7 +145,7 @@ const useCreatePagePrefetch = (readyMap?: ViewerMap, readyOwn?: OwnMember) => {
 
 // Sends you to /login/ with ?terug= (Dutch for "back") without a session, and when you sign out here or in another tab,
 // so you return here after signing in. The member's data leaves the device with them.
-const useSessionCheck = (viewer: LoadedViewer | null | undefined) => {
+const useSessionCheck = (viewer) => {
 	const router = useRouter();
 
 	const leaveDashboard = useCallback(() => {
@@ -194,9 +174,9 @@ const useSessionCheck = (viewer: LoadedViewer | null | undefined) => {
 // "Kaart tonen" on "Jij" (useDashboard's openCard): the card Jij and Start show (ownCardQuery), on the full screen. What
 // the cache holds shows at once, and loads again behind it when it is old; without it the card loads first, and a toast
 // says when that fails. The view keeps the card it opened with.
-const useOwnCardViewer = (own?: OwnMember) => {
+const useOwnCardViewer = (own) => {
 	const queryClient = useQueryClient();
-	const [card, setCard] = useState<MemberCardProps>();
+	const [card, setCard] = useState();
 	const [isOpen, setIsOpen] = useState(false);
 
 	// useCallback keeps the function the same between renders, so the value pages read (useDashboard) stays the same too.
@@ -229,23 +209,17 @@ const useOwnCardViewer = (own?: OwnMember) => {
 	};
 };
 
-type DashboardProvidersProps = {
-	// What every page gets from useDashboard().
-	dashboard: DashboardValue;
-	// What every link does around its move: fetch ahead, the page transition and the leave guard (usePageMove).
-	pageMove: PageMove;
-	// The page, with the frame and the toasts around it.
-	children: ReactNode;
-};
-
 // Hands every page the dashboard (useDashboard), and every link the way to fetch a page's data ahead, the page
 // transition and the leave guard (usePageMove), around a page in the frame and around a tool that fills the
 // screen alike.
 const DashboardProviders = ({
+	// What every page gets from useDashboard().
 	dashboard,
+	// What every link does around its move: fetch ahead, the page transition and the leave guard (usePageMove).
 	pageMove,
+	// The page, with the frame and the toasts around it.
 	children,
-}: DashboardProvidersProps) => {
+}) => {
 	return (
 		<DashboardContext.Provider value={dashboard}>
 			<PageMoveContext.Provider value={pageMove}>
@@ -255,16 +229,14 @@ const DashboardProviders = ({
 	);
 };
 
-type PageCommitProps = {
-	// Called each time a new address is on screen.
-	onCommit: () => void;
-};
-
 // Tells the page transition that a new address is on screen, its query (?id=) included. It stands after the frame:
 // React runs the layout effects of a later sibling after those of the frame's page, where Next.js scrolls the new page
 // to its top, so the browser sees the new page where it will stay. It is drawn only once the dashboard knows who you
 // are, in the browser, so the static build never reads the query and needs no <Suspense> around it.
-const PageCommit = ({ onCommit }: PageCommitProps) => {
+const PageCommit = ({
+	// Called each time a new address is on screen.
+	onCommit,
+}) => {
 	const pathname = usePathname();
 	const search = useSearchParams().toString();
 
@@ -277,7 +249,10 @@ const PageCommit = ({ onCommit }: PageCommitProps) => {
 
 // The dashboard around the open page: the frame in the state of the load of who you are (DashboardShell), or a
 // full-screen tool on its own, with the search, the bell's panel (for a member their card) and the toasts beside it.
-const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
+const SignedInDashboard = ({
+	// The page that is open; Next.js passes it in.
+	children,
+}) => {
 	const pathname = usePathname();
 	const loaded = useQuery(viewerQuery());
 	const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -306,7 +281,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 	const leaveGuard = useCreateLeaveGuard();
 	// useMemo keeps the same object until one of the three changes, so the links that read it do not render again for
 	// nothing.
-	const pageMove = useMemo<PageMove>(() => ({
+	const pageMove = useMemo(() => ({
 		prefetchPage,
 		startPageTransition,
 		leaveGuard,
@@ -330,9 +305,8 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 		);
 	}
 
-	// Still loading, or on the way to sign in. (Once the data is there, dashboard is set in the same render; the check
-	// also tells TypeScript.)
-	if (!loaded.data || !dashboard) {
+	// Still loading, or on the way to sign in. Once the data is there, dashboard is set in the same render.
+	if (!loaded.data) {
 		return <DashboardShell status="pending" />;
 	}
 
@@ -417,7 +391,7 @@ const SignedInDashboard = ({ children }: DashboardLayoutProps) => {
 // That is why it is a cache of its own inside the root layout's (QueryCacheProvider), which lasts the whole visit.
 // PersistQueryClientProvider first restores its copy on the device; until then every query waits, so the frame shows
 // its loading shape as on a first load, and then the last-known data at once.
-const DashboardLayout = ({ children }: DashboardLayoutProps) => {
+const DashboardLayout = ({ children }) => {
 	// useState keeps the same cache when the layout renders again.
 	const [queryClient] = useState(() => createQueryClient(KEPT_FOR));
 

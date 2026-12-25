@@ -10,15 +10,9 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import { useChangeConventionMailAddresses } from '@/modules/cons/data/conventionMail';
-import type { LoadedConvention } from '@/modules/cons/data/conventions';
-
-export type ConventionMailProps = {
-	// The convention with its addresses and its mail, as its page loaded it.
-	convention: LoadedConvention;
-};
 
 // Typed text as a list of its lines, without empty lines and without spaces around them.
-const splitLines = (typed: string): string[] => typed
+const splitLines = (typed) => typed
 	.split('\n')
 	.map((line) => line.trim())
 	.filter((line) => line !== '');
@@ -32,14 +26,17 @@ const splitLines = (typed: string): string[] => typed
  * "Adres" opens a dialog with the addresses and whole domains, one per line; they are saved in lower case, as the
  * database keeps them, and each once.
  */
-const ConventionMail = ({ convention }: ConventionMailProps) => {
+const ConventionMail = ({
+	// The convention with its addresses and its mail, as its page loaded it.
+	convention,
+}) => {
 	const changeAddresses = useChangeConventionMailAddresses();
 	// What is typed in "Adres"; the dialog is open while it is here.
-	const [typedAddresses, setTypedAddresses] = useState<string>();
+	const [typedAddresses, setTypedAddresses] = useState();
 	const { id, name } = convention.convention;
 	const addresses = convention.mailAddresses;
 
-	const handleSave = (typed: string) => {
+	const handleSave = (typed) => {
 		const lines = splitLines(typed).map((line) => line.toLowerCase());
 
 		changeAddresses.mutate({

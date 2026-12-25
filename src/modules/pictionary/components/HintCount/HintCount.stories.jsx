@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import HintCount from './HintCount';
 
-const meta: Meta<typeof HintCount> = {
+const meta = {
 	title: 'Dashboard/Pictionary/HintCount',
 	component: HintCount,
 	argTypes: {
@@ -21,6 +19,4 @@ const meta: Meta<typeof HintCount> = {
 
 export default meta;
 
-type Story = StoryObj<typeof HintCount>;
-
-export const Default: Story = {};
+export const Default = {};

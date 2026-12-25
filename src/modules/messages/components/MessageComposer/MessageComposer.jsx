@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
@@ -19,43 +18,12 @@ import FileTiles from '@/materials/dashboard/FileTiles/FileTiles';
 import RichTextField from '@/materials/forms/RichTextField/RichTextField';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { openChosenFile } from '@/modules/messages/data/attachments';
-import type { AddressChoice, AddressFieldSection, ComposerMailbox } from '@/modules/messages/data/mail';
 import { useSendNewMail } from '@/modules/messages/data/mail';
-import type { MessageDraft, MessageTarget } from '@/modules/messages/data/messages';
 import { useSendReply } from '@/modules/messages/data/messages';
 import { formatMailboxName, FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/describeMailbox';
 
-import type { AddressFieldTaken } from './AddressField/AddressField';
 import AddressField from './AddressField/AddressField';
 import ComposerClosing, { useComposerClosing } from './ComposerClosing';
-
-// 'answer' stands at the bottom of a conversation, a rounded line until it gets the focus; 'new' is "Nieuwe mail":
-// always open, with its heading, the mailbox it goes from and its subject, and on a phone a page of its own over the
-// dashboard's bars.
-export type MessageComposerVariant = 'answer' | 'new';
-
-export type MessageComposerProps = {
-	// Which of the two (see MessageComposerVariant). Defaults to answer.
-	variant?: MessageComposerVariant;
-	// Who it goes to at first: of an answer who the conversation is with, of a new mail who "Mail sturen" was for, or
-	// none.
-	to: AddressChoice[];
-	// The form or conversation an answer goes to. Defaults to none: a new mail, which starts a conversation of its own.
-	target?: MessageTarget;
-	// The address of the mailbox an answer goes from, which it names ("vanaf …"): a mail's, or contact@ for a form.
-	// Defaults to none: a new mail, which has its own choice.
-	mailboxAddress?: string;
-	// The mailboxes a new mail can go from: those the member holds. Defaults to none: an answer.
-	mailboxes?: ComposerMailbox[];
-	// What the fields Aan, Cc and Bcc suggest while typing.
-	addressSections: AddressFieldSection[];
-	// Called with the conversation a new mail started, once it is stored. Only with variant new.
-	onSent?: (conversationId: number) => void;
-	// Called when a new mail is closed without sending, after asking when something is written. Only with variant new.
-	onClose?: () => void;
-	// Whether a new mail is on screen; one closed with the back button stays as written, out of sight. Defaults to true.
-	open?: boolean;
-};
 
 // The files a mail may take, the same as reply_to_message(), send_new_mail() and the bucket mail-answer-files allow: at
 // most 10, each at most 10 MB, at most 20 MB together.
@@ -64,7 +32,7 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
 
 // Why these files cannot go with one mail, in the words of the toast; undefined when they can.
-const findFilesProblem = (files: File[]): string | undefined => {
+const findFilesProblem = (files) => {
 	const tooLarge = files.find((file) => file.size > MAX_FILE_BYTES);
 	let totalBytes = 0;
 
@@ -88,22 +56,20 @@ const findFilesProblem = (files: File[]): string | undefined => {
 };
 
 // The fields of who a mail goes to, and the word each one's row shows.
-type AddressRow = 'to' | 'cc' | 'bcc';
-
-const ADDRESS_ROW_LABELS: Record<AddressRow, string> = {
+const ADDRESS_ROW_LABELS = {
 	to: 'Aan',
 	cc: 'Cc',
 	bcc: 'Bcc',
 };
 
-const ADDRESS_ROWS: AddressRow[] = ['to', 'cc', 'bcc'];
+const ADDRESS_ROWS = ['to', 'cc', 'bcc'];
 
 // How many addresses Cc and Bcc each hold at most, as private.clean_mail_addresses() allows; Aan holds one.
 const MAX_COPIES = 20;
 
 // The grey text in the field while nothing is typed: whom an answer goes to ("Antwoord aan events@jaarbeurs.nl"); a new
 // mail asks for its text.
-const buildPlaceholder = (variant: MessageComposerVariant, to: AddressChoice[]): string => {
+const buildPlaceholder = (variant, to) => {
 	if (variant === 'new') {
 		return 'Schrijf je mail';
 	}
@@ -112,7 +78,7 @@ const buildPlaceholder = (variant: MessageComposerVariant, to: AddressChoice[]):
 };
 
 // What "Mail weggooien?" says: who the mail was for, when anyone, and that throwing it away cannot be undone.
-const buildDiscardText = (to: AddressChoice | undefined): string => {
+const buildDiscardText = (to) => {
 	const recipient = to ? ` aan ${to.name ?? to.address}` : '';
 
 	return `Je mail${recipient} is nog niet verstuurd. Weggooien kan niet terug.`;
@@ -120,37 +86,30 @@ const buildDiscardText = (to: AddressChoice | undefined): string => {
 
 // Who holds a mailbox, under it in "Versturen vanaf": "Jij", or "Jij en Bram"; the mailbox of the forms says that the
 // answers to forms go from it too.
-const formatHolders = (mailbox: ComposerMailbox): string => {
+const formatHolders = (mailbox) => {
 	const holders = formatList(['Jij', ...mailbox.otherHolders]);
 
 	return mailbox.address === FORMS_MAILBOX_ADDRESS ? `${holders} · ook de antwoorden op formulieren` : holders;
 };
 
 // The addresses the other two fields hold, which one field shows grey with where they stand.
-const findTaken = (addresses: Record<AddressRow, AddressChoice[]>, own: AddressRow): AddressFieldTaken[] => ADDRESS_ROWS
+const findTaken = (addresses, own) => ADDRESS_ROWS
 	.filter((row) => row !== own)
 	.flatMap((row) => addresses[row].map((choice) => ({
 		address: choice.address,
 		text: `staat al bij ${ADDRESS_ROW_LABELS[row]}`,
 	})));
 
-type ComposerSendProps = {
-	// Whether it is the round button with only the arrow, at the end of an answer on a phone.
-	isRound: boolean;
-	// Whether it is off: nothing typed, nobody in Aan, no subject, or the closings still load.
-	disabled: boolean;
-	// Whether the files go up and the mail is stored.
-	isPending: boolean;
-	onClick: () => void;
-};
-
 // "Versturen", with the arrow before the word, or as a round button with the arrow alone.
 const ComposerSend = ({
+	// Whether it is the round button with only the arrow, at the end of an answer on a phone.
 	isRound,
+	// Whether it is off: nothing typed, nobody in Aan, no subject, or the closings still load.
 	disabled,
+	// Whether the files go up and the mail is stored.
 	isPending,
 	onClick,
-}: ComposerSendProps) => (
+}) => (
 	<Button
 		value={isRound ? undefined : 'Versturen'}
 		ariaLabel="Versturen"
@@ -163,22 +122,16 @@ const ComposerSend = ({
 	/>
 );
 
-type ComposerHeadProps = {
-	// Whether the screen is a phone: the cross then stands on the left, "Nieuwe mail" in the middle and "Versturen" on
-	// the right; from the tablet up the cross stands on the right.
-	isPhone: boolean;
-	// "Versturen", on a phone.
-	send: ComposerSendProps;
-	// Called when the cross is pressed.
-	onClose: () => void;
-};
-
 // The heading of a new mail with the cross that closes it, and on a phone "Versturen".
 const ComposerHead = ({
+	// Whether the screen is a phone: the cross then stands on the left, "Nieuwe mail" in the middle and "Versturen" on
+	// the right; from the tablet up the cross stands on the right.
 	isPhone,
+	// "Versturen", on a phone.
 	send,
+	// Called when the cross is pressed.
 	onClose,
-}: ComposerHeadProps) => (
+}) => (
 	<div className="message-composer-head">
 		<Button
 			ariaLabel="Nieuwe mail sluiten"
@@ -200,22 +153,16 @@ const ComposerHead = ({
 	</div>
 );
 
-type ComposerFromProps = {
-	// The mailboxes it can go from.
-	mailboxes: ComposerMailbox[];
-	// The one chosen.
-	mailbox: ComposerMailbox;
-	// Called with the mailbox chosen.
-	onChoose: (mailbox: ComposerMailbox) => void;
-};
-
 // The row "Van" of a new mail: the mailbox it goes from, and with more than one a menu "Versturen vanaf" with each and
 // who holds it.
 const ComposerFrom = ({
+	// The mailboxes it can go from.
 	mailboxes,
+	// The one chosen.
 	mailbox,
+	// Called with the mailbox chosen.
 	onChoose,
-}: ComposerFromProps) => (
+}) => (
 	<div className="message-composer-row">
 		<span className="body is-small message-composer-label">Van</span>
 		{mailboxes.length === 1 && <span className="body is-small message-composer-from">{mailbox.address}</span>}
@@ -249,31 +196,22 @@ const ComposerFrom = ({
 	</div>
 );
 
-type ComposerAddressRowsProps = {
-	// Whether the screen is a phone: Cc and Bcc are then always rows, an empty one with the grey "Toevoegen".
-	isPhone: boolean;
-	// The addresses of each field.
-	addresses: Record<AddressRow, AddressChoice[]>;
-	// The rows Cc and Bcc that were added; Aan is always there.
-	shownRows: AddressRow[];
-	// What the fields suggest while typing.
-	sections: AddressFieldSection[];
-	// Called with a field and its addresses after a change.
-	onChange: (row: AddressRow, addresses: AddressChoice[]) => void;
-	// Called with Cc or Bcc when its button adds its row.
-	onShowRow: (row: AddressRow) => void;
-};
-
 // The rows Aan, Cc and Bcc. From the tablet up Cc and Bcc are buttons on the right of Aan until they add their row. An
 // address that stands in another field is grey in the suggestions.
 const ComposerAddressRows = ({
+	// Whether the screen is a phone: Cc and Bcc are then always rows, an empty one with the grey "Toevoegen".
 	isPhone,
+	// The addresses of each field.
 	addresses,
+	// The rows Cc and Bcc that were added; Aan is always there.
 	shownRows,
+	// What the fields suggest while typing.
 	sections,
+	// Called with a field and its addresses after a change.
 	onChange,
+	// Called with Cc or Bcc when its button adds its row.
 	onShowRow,
-}: ComposerAddressRowsProps) => {
+}) => {
 	const visibleRows = ADDRESS_ROWS.filter((row) => row === 'to' || isPhone || shownRows.includes(row));
 	const hiddenRows = ADDRESS_ROWS.filter((row) => !visibleRows.includes(row));
 
@@ -305,34 +243,24 @@ const ComposerAddressRows = ({
 	));
 };
 
-type ComposerToolsProps = {
-	// Whether the box is open: before that the row holds only the paperclip.
-	isExpanded: boolean;
-	// Whether it is a new mail, with the bin that throws it away.
-	isNew: boolean;
-	// Called with the place for the text's bar, once it is there; undefined where the bar stands on a phone's keyboard.
-	onTextToolsSlot?: (slot: HTMLSpanElement | null) => void;
-	// The mailbox it goes from, as the row names it; undefined where the row leaves it out.
-	fromLine?: string;
-	// "Versturen"; undefined where it stands in the heading.
-	send?: ComposerSendProps;
-	// Opens the choice of files.
-	onAttach: () => void;
-	// Called by the bin.
-	onDiscard: () => void;
-};
-
 // The bottom row of the box: the text's bar, the paperclip, the mailbox it goes from, the bin of a new mail and
 // "Versturen". Below the tablet width the paperclip stands first.
 const ComposerTools = ({
+	// Whether the box is open: before that the row holds only the paperclip.
 	isExpanded,
+	// Whether it is a new mail, with the bin that throws it away.
 	isNew,
+	// Called with the place for the text's bar, once it is there; undefined where the bar stands on a phone's keyboard.
 	onTextToolsSlot,
+	// The mailbox it goes from, as the row names it; undefined where the row leaves it out.
 	fromLine,
+	// "Versturen"; undefined where it stands in the heading.
 	send,
+	// Opens the choice of files.
 	onAttach,
+	// Called by the bin.
 	onDiscard,
-}: ComposerToolsProps) => (
+}) => (
 	<div className="message-composer-tools">
 		{isExpanded && onTextToolsSlot && (
 			<span
@@ -362,28 +290,37 @@ const ComposerTools = ({
 // The mail while it is written: who it goes to, its subject, text, files and closing, and the mailbox a new mail goes
 // from; whether it is open and ready to send; and sending it. Aan is who the page gives until the member changes it. An
 // answer is open once the focus was in it, or once anything in it is written or chosen, until it is sent; a new mail is
-// always open. There are no drafts: once a mail is stored it is empty again, to who the page gives.
+// always open. There are no drafts: once a mail is stored it is empty again, to who the page gives. It takes the props
+// of MessageComposer.
 const useComposerDraft = ({
+	// Which of the two. Defaults to answer. 'answer' stands at the bottom of a conversation, a rounded line until it
+	// gets the focus; 'new' is "Nieuwe mail": always open, with its heading, the mailbox it goes from and its subject,
+	// and on a phone a page of its own over the dashboard's bars.
 	variant,
+	// Who it goes to at first: of an answer who the conversation is with, of a new mail who "Mail sturen" was for, or
+	// none.
 	to: firstTo,
+	// The form or conversation an answer goes to. Defaults to none: a new mail, which starts a conversation of its own.
 	target,
+	// The mailboxes a new mail can go from: those the member holds. Defaults to none: an answer.
 	mailboxes,
+	// Called with the conversation a new mail started, once it is stored. Only with variant new.
 	onSent,
-}: MessageComposerProps) => {
+}) => {
 	const { own } = useDashboard();
 	const closing = useComposerClosing(own);
 	const sendReply = useSendReply();
 	const sendNewMail = useSendNewMail();
 	const [html, setHtml] = useState('');
-	const [files, setFiles] = useState<File[]>([]);
-	const [chosenAddresses, setChosenAddresses] = useState<Partial<Record<AddressRow, AddressChoice[]>>>({});
-	const [shownRows, setShownRows] = useState<AddressRow[]>([]);
+	const [files, setFiles] = useState([]);
+	const [chosenAddresses, setChosenAddresses] = useState({});
+	const [shownRows, setShownRows] = useState([]);
 	const [subject, setSubject] = useState('');
-	const [chosenMailbox, setChosenMailbox] = useState<ComposerMailbox>();
+	const [chosenMailbox, setChosenMailbox] = useState();
 	const [hasFocused, setHasFocused] = useState(false);
 	const isNew = variant === 'new';
 	const mailbox = chosenMailbox ?? mailboxes?.[0];
-	const addresses: Record<AddressRow, AddressChoice[]> = {
+	const addresses = {
 		to: chosenAddresses.to ?? firstTo,
 		cc: chosenAddresses.cc ?? [],
 		bcc: chosenAddresses.bcc ?? [],
@@ -393,7 +330,7 @@ const useComposerDraft = ({
 	const hasWhereItGoes = isNew ? mailbox !== undefined && subject.trim() !== '' : target !== undefined;
 
 	// The files picked go after the ones already chosen, unless together they are more than one mail may take.
-	const addFiles = (picked: File[]) => {
+	const addFiles = (picked) => {
 		const nextFiles = [...files, ...picked];
 		const problem = findFilesProblem(nextFiles);
 
@@ -421,7 +358,7 @@ const useComposerDraft = ({
 	// Stores the mail: a new mail from the mailbox chosen, an answer in its form or conversation. When it fails the save
 	// says so in a toast and the mail stays as written.
 	const send = () => {
-		const draft: MessageDraft = {
+		const draft = {
 			to: addresses.to[0]?.address ?? '',
 			cc: addresses.cc.map((choice) => choice.address),
 			bcc: addresses.bcc.map((choice) => choice.address),
@@ -460,14 +397,14 @@ const useComposerDraft = ({
 		setHtml,
 		files,
 		addFiles,
-		removeFile: (removed: File) => setFiles(files.filter((file) => file !== removed)),
+		removeFile: (removed) => setFiles(files.filter((file) => file !== removed)),
 		addresses,
-		changeAddresses: (row: AddressRow, value: AddressChoice[]) => setChosenAddresses({
+		changeAddresses: (row, value) => setChosenAddresses({
 			...chosenAddresses,
 			[row]: value,
 		}),
 		shownRows,
-		showRow: (row: AddressRow) => setShownRows([...shownRows, row]),
+		showRow: (row) => setShownRows([...shownRows, row]),
 		subject,
 		setSubject,
 		mailbox,
@@ -491,22 +428,30 @@ const useComposerDraft = ({
  * The text grows with what is typed, up to eight lines on a phone and a fifth of the screen's height on a wider screen
  * (an answer); past that it scrolls inside the box.
  */
-const MessageComposer = (props: MessageComposerProps) => {
+const MessageComposer = (props) => {
+	// useComposerDraft takes the same props and explains variant, to, target, mailboxes and onSent.
 	const {
 		variant = 'answer',
+		// The address of the mailbox an answer goes from, which it names ("vanaf …"): a mail's, or contact@ for a form.
+		// Defaults to none: a new mail, which has its own choice.
 		mailboxAddress,
 		mailboxes = [],
+		// What the fields Aan, Cc and Bcc suggest while typing.
 		addressSections,
+		// Called when a new mail is closed without sending, after asking when something is written. Only with variant
+		// new.
 		onClose,
+		// Whether a new mail is on screen; one closed with the back button stays as written, out of sight. Defaults to
+		// true.
 		open = true,
 	} = props;
 	const draft = useComposerDraft(props);
 	const isPhone = useMediaQuery(PHONE_QUERY);
-	const fileInput = useRef<HTMLInputElement>(null);
+	const fileInput = useRef(null);
 	const [isDiscardOpen, setIsDiscardOpen] = useState(false);
 	// The place in the bottom row where the text's bar stands: from the tablet up, and in a new mail on a phone too; an
 	// answer on a phone has it on the keyboard.
-	const [textToolsSlot, setTextToolsSlot] = useState<HTMLSpanElement | null>(null);
+	const [textToolsSlot, setTextToolsSlot] = useState(null);
 	const isNew = variant === 'new';
 	const hasTextToolsSlot = !isPhone || isNew;
 	// On a phone a new mail has "Versturen" in its heading, and its bottom row leaves out the mailbox it goes from.
@@ -516,7 +461,7 @@ const MessageComposer = (props: MessageComposerProps) => {
 	const fromLine = fromAddress && (isPhone || !draft.isExpanded) ? formatMailboxName(fromAddress) : fromAddress;
 
 	// The input is emptied after each pick, so the same file can be picked again.
-	const handleFilesPicked = (change: ChangeEvent<HTMLInputElement>) => {
+	const handleFilesPicked = (change) => {
 		draft.addFiles([...(change.currentTarget.files ?? [])]);
 		change.currentTarget.value = '';
 	};
@@ -535,7 +480,7 @@ const MessageComposer = (props: MessageComposerProps) => {
 	// what the cross does.
 	useOverlay(isNew && isPhone && open, handleDiscard);
 
-	const send: ComposerSendProps = {
+	const send = {
 		isRound: isPhone,
 		disabled: !draft.canSend,
 		isPending: draft.isSending,

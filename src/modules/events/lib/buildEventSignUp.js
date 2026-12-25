@@ -6,21 +6,7 @@
 // Use: buildEventSignUp(facts) at the build; buildEventSignUp(facts, live, address) in the browser.
 
 import { formatPeople } from '@/lib/formatPeople';
-import type { EventSignUpFacts, EventTicket } from '@/modules/events/data/siteEvents';
-import type { WhoGoes } from '@/modules/events/data/whoGoes';
 import { formatFull, formatGoingSentence } from '@/modules/events/lib/describeEvent';
-import type { Enums } from '@/types/database.types';
-import type { AvatarStackProps } from '@/types/shapes';
-
-// The sign-up as the page shows it.
-export type EventSignUp = {
-	// The card, and the button with its line on a phone.
-	ticket: EventTicket;
-	// Who goes.
-	going?: AvatarStackProps;
-	// The line under the place: where the address will be, or the address itself.
-	placeNote?: string;
-};
 
 const DISCORD_URL = 'https://discord.gg/dutchanimecommunity';
 
@@ -37,7 +23,7 @@ const WAITING_NOTE = 'Komt er een plek vrij, dan krijg je een bericht op Discord
 const FEW_PLACES = 10;
 
 // "16 gaan er al", or "Wees de eerste" when nobody goes yet.
-const formatGoingLine = (going: number): string => {
+const formatGoingLine = (going) => {
 	if (going === 0) {
 		return 'Wees de eerste';
 	}
@@ -46,7 +32,7 @@ const formatGoingLine = (going: number): string => {
 };
 
 // Where the member stands themselves: going, on the waiting list, or offered a freed place.
-const buildOwnTicket = (status: Enums<'signup_status'>, facts: EventSignUpFacts, address?: string): EventTicket => {
+const buildOwnTicket = (status, facts, address) => {
 	if (status === 'offered') {
 		return {
 			title: 'Er is een plek voor je',
@@ -93,7 +79,7 @@ const buildOwnTicket = (status: Enums<'signup_status'>, facts: EventSignUpFacts,
 };
 
 // A meetup: the places, or full with the waiting list.
-const buildMeetupTicket = (facts: EventSignUpFacts, live?: WhoGoes): EventTicket => {
+const buildMeetupTicket = (facts, live) => {
 	if (live?.placesLeft === 0) {
 		if (!live.hasWaitlist) {
 			return {
@@ -139,7 +125,7 @@ const buildMeetupTicket = (facts: EventSignUpFacts, live?: WhoGoes): EventTicket
 
 // A con: your own con ticket with a link to the con's ticket shop, or free, and "Ik ben er ook" so the crew knows you
 // come.
-const buildConTicket = (facts: EventSignUpFacts, live?: WhoGoes): EventTicket => {
+const buildConTicket = (facts, live) => {
 	const title = facts.needsConTicket ? 'Eigen conticket nodig' : 'Gratis';
 	const note = facts.needsConTicket
 		? `Kaartjes koop je bij ${facts.name}. Zeg hier dat je komt, dan zie je wie er nog meer is.`
@@ -163,7 +149,7 @@ const buildConTicket = (facts: EventSignUpFacts, live?: WhoGoes): EventTicket =>
 };
 
 // An online evening: free and without signing up.
-const buildOnlineTicket = (facts: EventSignUpFacts): EventTicket => {
+const buildOnlineTicket = (facts) => {
 	const where = `Om ${facts.startTime} in ${facts.place ?? 'Discord'}.`;
 
 	return {
@@ -178,7 +164,11 @@ const buildOnlineTicket = (facts: EventSignUpFacts): EventTicket => {
 	};
 };
 
-export const buildEventSignUp = (facts: EventSignUpFacts, live?: WhoGoes, address?: string): EventSignUp => {
+// The sign-up as the page shows it.
+// returns.ticket: The card, and the button with its line on a phone.
+// returns.going: Who goes.
+// returns.placeNote: The line under the place: where the address will be, or the address itself.
+export const buildEventSignUp = (facts, live, address) => {
 	if (facts.kind === 'online') {
 		return { ticket: buildOnlineTicket(facts) };
 	}

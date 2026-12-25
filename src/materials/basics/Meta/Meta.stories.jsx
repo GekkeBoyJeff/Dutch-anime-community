@@ -1,17 +1,13 @@
-import type { Meta as StoryMeta, StoryObj } from '@storybook/nextjs-vite';
-
 import Meta from './Meta';
 
-const meta: StoryMeta<typeof Meta> = {
+const meta = {
 	title: 'Basics/Meta',
 	component: Meta,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Meta>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: [
 			{
@@ -30,7 +26,7 @@ export const Default: Story = {
 	},
 };
 
-export const WithLink: Story = {
+export const WithLink = {
 	args: {
 		items: [
 			{
@@ -51,7 +47,7 @@ export const WithLink: Story = {
 };
 
 // Facts that are tags, before the others: what DAC does at a con, then where it is and how often it comes back.
-export const WithTags: Story = {
+export const WithTags = {
 	args: {
 		items: [
 			{

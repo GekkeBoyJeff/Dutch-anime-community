@@ -4,37 +4,16 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import EventPublishChecklist from '@/modules/events/components/EventPublishChecklist/EventPublishChecklist';
-import type { ConDraft } from '@/modules/events/data/editionDraft';
-import type { EventDraft } from '@/modules/events/data/eventDraft';
 import { getStoredContribution } from '@/modules/events/data/eventDraft';
 import { formatConDays } from '@/modules/events/lib/describeConDay';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { getStoredAgeNote } from '@/modules/events/lib/describeEventForm';
-import type { MissingEventFields } from '@/modules/events/lib/describeEventForm';
 import { getEventPlaceholder } from '@/modules/events/lib/eventKinds';
-import type { IconName } from '@/types/shapes';
 
-export type EventPreviewProps = {
-	// The form as it is filled in now.
-	draft: EventDraft;
-	// For a con: its days, its stand, and whether visitors need their own con ticket. Defaults to none: another event.
-	conDraft?: ConDraft;
-	// What is still missing before it can be published, under "Nog nodig om te publiceren". Defaults to none: the list is
-	// left out, for an event that is published and for the steps of a new edition, which say it themselves.
-	missing?: MissingEventFields;
-};
-
-// One line under "Goed om te weten", with its icon.
-type GoodToKnowLine = {
-	// The icon before the line.
-	icon: IconName;
-	// The words.
-	text: string;
-};
-
-// The lines under "Goed om te weten" that are filled in: what to bring, the age, what it costs.
-const buildGoodToKnow = (bringAlong: string, ageNote: string, contribution: string): GoodToKnowLine[] => {
-	const lines: GoodToKnowLine[] = [
+// The lines under "Goed om te weten" that are filled in: what to bring, the age, what it costs. Each line is its words
+// with the icon before them.
+const buildGoodToKnow = (bringAlong, ageNote, contribution) => {
+	const lines = [
 		{
 			icon: 'ticket',
 			text: bringAlong.trim(),
@@ -58,10 +37,14 @@ const buildGoodToKnow = (bringAlong: string, ageNote: string, contribution: stri
  * con-ticket note), then what is still needed before it can be published.
  */
 const EventPreview = ({
+	// The form as it is filled in now.
 	draft,
+	// For a con: its days, its stand, and whether visitors need their own con ticket. Defaults to none: another event.
 	conDraft,
+	// What is still missing before it can be published, under "Nog nodig om te publiceren". Defaults to none: the list is
+	// left out, for an event that is published and for the steps of a new edition, which say it themselves.
 	missing,
-}: EventPreviewProps) => {
+}) => {
 	const { kind } = draft;
 	const startsAt = draft.date ? parseDutchDateTime(`${draft.date}T${draft.startTime || '00:00'}`) : undefined;
 	// The start time as the site writes it ("9:30"), once the day is filled in too.

@@ -4,17 +4,9 @@
 // build draws them (src/app/startup-images) and the root layout links them; Android draws its own from the manifest.
 // Use: metadata.appleWebApp.startupImage = STARTUP_IMAGES; IPHONE_SCREENS.map(buildStartupImageName)
 
-export type IphoneScreen = {
-	// The size in CSS pixels, held upright.
-	width: number;
-	height: number;
-	// How many real pixels one of those is.
-	density: number;
-};
-
 // Every size of iPhone that runs iOS 17 or later. A new size of iPhone is a new line here; without one it opens on an
 // empty screen, and the splash screen comes over that. No two may share both width and density: those choose the image.
-export const IPHONE_SCREENS: IphoneScreen[] = [
+export const IPHONE_SCREENS = [
 	{
 		width: 375,
 		height: 667,
@@ -73,7 +65,13 @@ export const IPHONE_SCREENS: IphoneScreen[] = [
 ];
 
 // The file of one screen: "390x844-3x.png".
-export const buildStartupImageName = ({ width, height, density }: IphoneScreen): string => `${width}x${height}-${density}x.png`;
+export const buildStartupImageName = ({
+	// The size in CSS pixels, held upright.
+	width,
+	height,
+	// How many real pixels one of those is.
+	density,
+}) => `${width}x${height}-${density}x.png`;
 
 // The links, as Next.js writes them into the head of every page. They leave the height out: iOS 27 reads it wrong there and
 // would use no image at all (https://bugs.webkit.org/show_bug.cgi?id=326500).

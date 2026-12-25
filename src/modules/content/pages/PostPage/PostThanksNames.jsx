@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-import type { Person } from '@/data/loadPeople';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/getFirstName';
 import Button from '@/materials/basics/Button/Button';
@@ -9,27 +8,15 @@ import Chip from '@/materials/components/Chip/Chip';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import { thanksMemberSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
-import type { Tables, TablesUpdate } from '@/types/database.types';
 
 // The line beside "Met dank aan": who of the staff is switched off and so not on the site ("<naam> staat uit", "<naam>
 // en <naam> staan uit").
-const formatThanksNote = (offNames: string[]): string => {
+const formatThanksNote = (offNames) => {
 	if (offNames.length === 0) {
 		return 'de staff van het evenement; wie uit staat, komt niet op de site';
 	}
 
 	return `de staff van het evenement; ${formatList(offNames)} ${offNames.length === 1 ? 'staat' : 'staan'} uit`;
-};
-
-export type PostThanksNamesProps = {
-	// The thank-you post as it is in the editor.
-	post: Tables<'posts'>;
-	// The staff of its event, for their faces.
-	staff: Person[];
-	// Whether names can be switched on and off and added.
-	canEdit: boolean;
-	// Called with the changed fields of the post.
-	onChange: (change: TablesUpdate<'posts'>) => void;
 };
 
 // The value of the choice that adds the typed name of someone who is not in the Discord.
@@ -41,11 +28,15 @@ const NAME_CHOICE = 'name';
  * Discord username, or takes the typed name of someone who is not.
  */
 const PostThanksNames = ({
+	// The thank-you post as it is in the editor.
 	post,
+	// The staff of its event, for their faces.
 	staff,
+	// Whether names can be switched on and off and added.
 	canEdit,
+	// Called with the changed fields of the post.
 	onChange,
-}: PostThanksNamesProps) => {
+}) => {
 	const [isAddingName, setIsAddingName] = useState(false);
 	const search = useMemberSearch(thanksMemberSearchQuery, (member) => ({
 		value: String(member.memberId),

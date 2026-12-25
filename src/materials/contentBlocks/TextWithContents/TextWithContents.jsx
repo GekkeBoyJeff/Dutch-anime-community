@@ -10,48 +10,30 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import type { Colorset } from '@/types/shapes';
-
-// One part of the statement, with its own heading in the list "Op deze pagina".
-export type TextWithContentsPart = {
-	// The anchor of the part, so a link can jump to it: 'cookies' for /privacy#cookies (the footer's Cookies link).
-	id: string;
-	// The heading: 'Wat we bewaren'.
-	title: string;
-	// The text. May contain simple HTML: paragraphs, a list, a link.
-	text: string;
-};
-
-export type TextWithContentsProps = {
-	// The section's colour, one of the colorsets. Defaults to White ('white').
-	colorset?: Colorset;
-	// The head of the page (see SectionHeadProps): the word from the menu, one sentence with a full stop ('Wat we van
-	// je bewaren.') and one sentence beside it.
-	heading: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
-	level?: 1 | 2;
-	// The caption above the list of parts: 'Op deze pagina'.
-	contentsLabel: string;
-	// When the text last changed: 'Bijgewerkt op 1 november 2026'.
-	updated: string;
-	// The parts, top to bottom.
-	items: TextWithContentsPart[];
-};
 
 /**
  * TextWithContents is the "Tekst met inhoudsopgave" block: a long text in parts, with a list of its parts beside it
  * that marks the part being read, so the reader keeps their place. The whole Privacy page is one.
  */
 const TextWithContents = ({
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset = 'white',
+	// The head of the page (see SectionHead): the word from the menu, one sentence with a full stop ('Wat we van
+	// je bewaren.') and one sentence beside it.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
 	level = 1,
+	// The caption above the list of parts: 'Op deze pagina'.
 	contentsLabel,
+	// When the text last changed: 'Bijgewerkt op 1 november 2026'.
 	updated,
+	// The parts of the statement, top to bottom, each with its own heading in the list "Op deze pagina".
+	// id: The anchor of the part, so a link can jump to it: 'cookies' for /privacy#cookies (the footer's Cookies link).
+	// title: The heading: 'Wat we bewaren'.
+	// text: The text. May contain simple HTML: paragraphs, a list, a link.
 	items,
-}: TextWithContentsProps) => {
+}) => {
 	const [currentId, setCurrentId] = useState(items[0]?.id);
 
 	// Marks the part whose heading last passed the top third of the screen. An IntersectionObserver lets the browser

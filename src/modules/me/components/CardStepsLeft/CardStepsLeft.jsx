@@ -4,14 +4,6 @@ import StepBar from '@/materials/basics/StepBar/StepBar';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { CardStep } from '@/modules/me/lib/cardSteps';
-
-export type CardStepsLeftProps = {
-	// The steps still to do, in order.
-	items: CardStep[];
-	// How many steps the card has in all.
-	count: number;
-};
 
 const TITLE = 'Maak je kaart af';
 
@@ -20,9 +12,11 @@ const TITLE = 'Maak je kaart af';
  * do, each one a way back into it, and the button that goes on where they were.
  */
 const CardStepsLeft = ({
+	// The steps still to do, in order.
 	items,
+	// How many steps the card has in all.
 	count,
-}: CardStepsLeftProps) => (
+}) => (
 	<Card ariaLabel={TITLE}>
 		<div
 			className="card-steps-left"

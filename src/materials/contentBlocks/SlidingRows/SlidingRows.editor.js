@@ -3,9 +3,8 @@
 // change together.
 
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const slidingRowsEditor: BlockEditor = {
+export const slidingRowsEditor = {
 	label: 'Schuivende rijen',
 	group: 'pictures',
 	startProps: {

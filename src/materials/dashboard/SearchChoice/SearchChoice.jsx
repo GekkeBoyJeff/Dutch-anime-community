@@ -2,42 +2,7 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
-import type { RadioGroupProps } from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { ListItemProps, RadioGroupOption } from '@/types/shapes';
-
-// How the last search went.
-export type SearchChoiceStatus = 'none' | 'failed';
-
-export type SearchChoiceProps = {
-	// The field's label, also the name of the choices for a screen reader ("Met wie").
-	label: string;
-	// The grey text in the empty field.
-	placeholder: string;
-	// What was typed.
-	query: string;
-	// What was found, each a choice with its name and a line under it.
-	items: RadioGroupOption[];
-	// The value of the chosen one.
-	value?: string;
-	// Where the dot of a choice stands (see RadioGroup). Defaults to RadioGroup's own.
-	controlPosition?: RadioGroupProps['controlPosition'];
-	// A row above the choices that makes what is not there yet ("Nieuwe conventie").
-	action?: ListItemProps;
-	// 'none' says nothing was found; 'failed' shows an error with a retry. Defaults to nothing to say.
-	status?: SearchChoiceStatus;
-	// What it says when nothing was found ("Niemand gevonden.").
-	noneText: string;
-	// What it says when the search failed ("De leden zijn niet geladen."). Defaults to none: a list that was loaded
-	// before cannot fail here.
-	failedText?: string;
-	// Called with what was typed.
-	onQueryChange: (query: string) => void;
-	// Called with the value of the chosen one.
-	onValueChange: (value: string) => void;
-	// Called by the retry after a failed search.
-	onRetry?: () => void;
-};
 
 /**
  * SearchChoice is a search with what it found as choices under it, to choose one of: a member in a dialog, or the
@@ -59,7 +24,7 @@ const SearchChoice = ({
 	onQueryChange,
 	onValueChange,
 	onRetry,
-}: SearchChoiceProps) => (
+}) => (
 	<>
 		<Field label={label}>
 			<TextInput

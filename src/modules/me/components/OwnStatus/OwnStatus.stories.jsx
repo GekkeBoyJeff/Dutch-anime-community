@@ -1,10 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
-import type { OwnCard } from '@/modules/me/data/ownCard';
-
 import OwnStatus from './OwnStatus';
 
-const OWN_CARD: OwnCard = {
+const OWN_CARD = {
 	name: 'Name Surname',
 	discordHandle: 'namesurname',
 	memberSince: 'Januari 2024',
@@ -24,7 +20,7 @@ const OWN_CARD: OwnCard = {
 	answeredSteps: [],
 };
 
-const meta: Meta<typeof OwnStatus> = {
+const meta = {
 	title: 'Dashboard/Me/OwnStatus',
 	component: OwnStatus,
 	args: {
@@ -34,11 +30,9 @@ const meta: Meta<typeof OwnStatus> = {
 
 export default meta;
 
-type Story = StoryObj<typeof OwnStatus>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Warned: Story = {
+export const Warned = {
 	args: {
 		ownCard: {
 			...OWN_CARD,
@@ -56,7 +50,7 @@ export const Warned: Story = {
 	},
 };
 
-export const Banned: Story = {
+export const Banned = {
 	args: {
 		ownCard: {
 			...OWN_CARD,

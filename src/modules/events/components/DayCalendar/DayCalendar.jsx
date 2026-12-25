@@ -1,109 +1,20 @@
-import type { CSSProperties } from 'react';
-
 import { classNames } from '@/lib/classNames';
 import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-import type { AvatarProps } from '@/types/shapes';
-
-// How an item looks: plain, yours (dark), over (faded), new (green), people were asked for it (yellow), someone who
-// asked to leave (purple), an open place (a dashed red edge), a place that may stay empty (a dashed grey edge) or full (faded, nothing to tick).
-export type DayCalendarLook = 'default' | 'mine' | 'past' | 'new' | 'asked' | 'leaving' | 'open' | 'free' | 'full';
-
-// One thing on the day.
-export type DayCalendarItem = {
-	// Unique within its column.
-	id: string;
-	// When it starts.
-	startsAt: Date;
-	// When it ends. Defaults to none: a moment, drawn as a line with the title under it ("10:00 Deuren open").
-	endsAt?: Date;
-	// From when it holds: the time before it is hatched, such as for someone who comes later than their shift starts.
-	// Defaults to none: from its start.
-	presentFrom?: Date;
-	// The first line ("Daan", "10:00 – 12:00", "13:00 Meet").
-	title: string;
-	// The line under it ("10:00 – 14:00", "Jij en 3 anderen").
-	text?: string;
-	// One face before the title, for an item that is one person.
-	face?: AvatarProps;
-	// A row of faces under the text, for an item that holds several people.
-	faces?: AvatarProps[];
-	// How many open places follow the faces, each a dashed circle with a plus. Defaults to 0.
-	openPlaces?: number;
-	// How it looks. Defaults to 'default'.
-	look?: DayCalendarLook;
-	// It is the one worked on beside the calendar: a dark ring. Defaults to false.
-	isSelected?: boolean;
-	// Whether it is ticked, for a day you choose items in. Without onCheckedChange there is no box.
-	isChecked?: boolean;
-	// Called when it is ticked or unticked. Defaults to none: no box.
-	onCheckedChange?: (checked: boolean) => void;
-	// Called when it is pressed, such as an open place that opens the panel to fill it.
-	onClick?: () => void;
-};
-
-// A column of the day, with its heading.
-export type DayCalendarColumn = {
-	// The heading above the column ("Op de stand").
-	heading: string;
-	// A grey line beside the heading ("6 plekken · min. 3").
-	sub?: string;
-	// What happens in it. Items that overlap stand side by side, each in the first lane that is free.
-	items: DayCalendarItem[];
-	// How many lanes the column is split into, so the width of an item stays the same however many people there are.
-	// Defaults to 1: every item across the column.
-	lanes?: number;
-};
-
-// One number in the column at the end, for a stretch of the day: how many stand in a block.
-export type DayCalendarCount = {
-	// Unique within the counts.
-	id: string;
-	startsAt: Date;
-	endsAt: Date;
-	// The number ("4").
-	value: string;
-	// The words under it ("van 6", "1 tekort").
-	text: string;
-	// It is too few: red. Defaults to false.
-	isShort?: boolean;
-	// The stretch is over: grey. Defaults to false.
-	isPast?: boolean;
-};
-
-export type DayCalendarProps = {
-	// Where the day begins and ends on the calendar: whole hours.
-	startsAt: Date;
-	endsAt: Date;
-	// The wide column.
-	main: DayCalendarColumn;
-	// The narrow column before it, such as the programme.
-	side?: DayCalendarColumn;
-	// The numbers at the end, with their heading ("Staan er"). Each stretch also gets a firmer line on its top. Defaults
-	// to none.
-	counts?: {
-		heading: string;
-		items: DayCalendarCount[];
-	};
-	// The moment shown as a red line with its time. Defaults to none: no line, also when it falls outside the day.
-	now?: Date;
-	// Extra classes on the root element.
-	className?: string;
-};
 
 // Where something stands on the day: its start and its length in minutes from the top, and its lane.
-const buildPlace = (startsAt: Date, top: Date, endsAt?: Date, lane = 0): CSSProperties => ({
+const buildPlace = (startsAt, top, endsAt, lane = 0) => ({
 	'--day-calendar-start': (startsAt.getTime() - top.getTime()) / MILLISECONDS_PER_MINUTE,
 	'--day-calendar-length': endsAt ? (endsAt.getTime() - startsAt.getTime()) / MILLISECONDS_PER_MINUTE : 0,
 	'--day-calendar-lane': lane,
-} as CSSProperties);
+});
 
 // Every whole hour after the top of the day up to its end, for the labels down the side.
-const listHours = (startsAt: Date, endsAt: Date): Date[] => {
-	const hours: Date[] = [];
+const listHours = (startsAt, endsAt) => {
+	const hours = [];
 
 	for (let time = Math.floor(startsAt.getTime() / MILLISECONDS_PER_HOUR) * MILLISECONDS_PER_HOUR + MILLISECONDS_PER_HOUR; time <= endsAt.getTime(); time += MILLISECONDS_PER_HOUR) {
 		hours.push(new Date(time));
@@ -113,8 +24,8 @@ const listHours = (startsAt: Date, endsAt: Date): Date[] => {
 };
 
 // The lane of each item: the first one that is free when it starts, in the order the items come.
-const placeInLanes = (items: DayCalendarItem[]): number[] => {
-	const laneEnds: number[] = [];
+const placeInLanes = (items) => {
+	const laneEnds = [];
 
 	return items.map((item) => {
 		const start = item.startsAt.getTime();
@@ -130,20 +41,14 @@ const placeInLanes = (items: DayCalendarItem[]): number[] => {
 	});
 };
 
-type DayCalendarEntryProps = {
-	item: DayCalendarItem;
-	// The top of the day.
-	top: Date;
-	lane: number;
-};
-
 // One item: a moment as a line with its title, or a stretch as a box with its title, text and faces, a box to tick, and
 // pressable when it does something.
 const DayCalendarEntry = ({
 	item,
+	// The top of the day.
 	top,
 	lane,
-}: DayCalendarEntryProps) => {
+}) => {
 	const entryClass = classNames(
 		'day-calendar-entry',
 		`is-${item.look ?? 'default'}`,
@@ -198,7 +103,7 @@ const DayCalendarEntry = ({
 			style={{
 				...buildPlace(item.startsAt, top, item.endsAt, lane),
 				'--day-calendar-wait': item.presentFrom ? (item.presentFrom.getTime() - item.startsAt.getTime()) / MILLISECONDS_PER_MINUTE : undefined,
-			} as CSSProperties}
+			}}
 		>
 			{item.onClick && (
 				<Interactive
@@ -220,19 +125,14 @@ const DayCalendarEntry = ({
 	);
 };
 
-type DayCalendarLaneColumnProps = {
-	column: DayCalendarColumn;
-	top: Date;
-	// Which column it is: the narrow one at the side, or the wide one.
-	kind: 'side' | 'main';
-};
-
 // A column of the day with its items in their lanes.
 const DayCalendarLaneColumn = ({
 	column,
 	top,
+	// Which column it is: the narrow one at the side, or the wide one.
+	// One of 'side', 'main'.
 	kind,
-}: DayCalendarLaneColumnProps) => {
+}) => {
 	const items = column.items.toSorted((first, second) => first.startsAt.getTime() - second.startsAt.getTime());
 	const lanes = placeInLanes(items);
 	const laneCount = Math.max(column.lanes ?? 1, ...lanes.map((lane) => lane + 1));
@@ -240,7 +140,7 @@ const DayCalendarLaneColumn = ({
 	return (
 		<div
 			className={classNames('day-calendar-column', `is-${kind}`, laneCount > 1 && 'has-lanes')}
-			style={{ '--day-calendar-lanes': laneCount } as CSSProperties}
+			style={{ '--day-calendar-lanes': laneCount }}
 		>
 			{items.map((item, index) => (
 				<DayCalendarEntry
@@ -254,16 +154,12 @@ const DayCalendarLaneColumn = ({
 	);
 };
 
-type DayCalendarHeadingProps = {
-	column: DayCalendarColumn;
-	kind: 'side' | 'main';
-};
-
 // The heading above a column, with its grey line.
 const DayCalendarHeading = ({
 	column,
+	// Which column it is, as for DayCalendarLaneColumn.
 	kind,
-}: DayCalendarHeadingProps) => (
+}) => (
 	<span className={classNames('day-calendar-heading', `is-${kind}`)}>
 		{column.heading}
 		{column.sub && <span className="day-calendar-heading-sub">{column.sub}</span>}
@@ -280,14 +176,52 @@ const DayCalendarHeading = ({
  * columns, which stands before them so the items cover it.
  */
 const DayCalendar = ({
+	// Where the day begins and ends on the calendar: whole hours.
 	startsAt,
 	endsAt,
+	// The wide column of the day, with its heading.
+	// heading: The heading above the column ("Op de stand").
+	// sub: A grey line beside the heading ("6 plekken · min. 3").
+	// items: What happens in it. Items that overlap stand side by side, each in the first lane that is free.
+	//   id: Unique within its column.
+	//   startsAt: When it starts.
+	//   endsAt: When it ends. Defaults to none: a moment, drawn as a line with the title under it ("10:00 Deuren open").
+	//   presentFrom: From when it holds: the time before it is hatched, such as for someone who comes later than their
+	//     shift starts. Defaults to none: from its start.
+	//   title: The first line ("Daan", "10:00 – 12:00", "13:00 Meet").
+	//   text: The line under it ("10:00 – 14:00", "Jij en 3 anderen").
+	//   face: One face before the title, for an item that is one person.
+	//   faces: A row of faces under the text, for an item that holds several people.
+	//   openPlaces: How many open places follow the faces, each a dashed circle with a plus. Defaults to 0.
+	//   look: How it looks: plain ('default', the default), yours ('mine', dark), over ('past', faded), new ('new',
+	//     green), people were asked for it ('asked', yellow), someone who asked to leave ('leaving', purple), an open
+	//     place ('open', a dashed red edge), a place that may stay empty ('free', a dashed grey edge) or full ('full',
+	//     faded, nothing to tick).
+	//   isSelected: It is the one worked on beside the calendar: a dark ring. Defaults to false.
+	//   isChecked: Whether it is ticked, for a day you choose items in. Without onCheckedChange there is no box.
+	//   onCheckedChange: Called when it is ticked or unticked. Defaults to none: no box.
+	//   onClick: Called when it is pressed, such as an open place that opens the panel to fill it.
+	// lanes: How many lanes the column is split into, so the width of an item stays the same however many people there
+	//   are. Defaults to 1: every item across the column.
 	main,
+	// The narrow column before it, such as the programme.
 	side,
+	// The numbers at the end, with their heading ("Staan er"). Each stretch also gets a firmer line on its top. Defaults
+	// to none.
+	// items: The numbers in the column at the end, one for each stretch of the day: how many stand in a block.
+	//   id: Unique within the counts.
+	//   startsAt: When the stretch starts.
+	//   endsAt: When it ends.
+	//   value: The number ("4").
+	//   text: The words under it ("van 6", "1 tekort").
+	//   isShort: It is too few: red. Defaults to false.
+	//   isPast: The stretch is over: grey. Defaults to false.
 	counts,
+	// The moment shown as a red line with its time. Defaults to none: no line, also when it falls outside the day.
 	now,
+	// Extra classes on the root element.
 	className,
-}: DayCalendarProps) => {
+}) => {
 	const isNowShown = now !== undefined && now >= startsAt && now <= endsAt;
 
 	return (
@@ -308,7 +242,7 @@ const DayCalendar = ({
 			</div>
 			<div
 				className="day-calendar-body"
-				style={{ '--day-calendar-minutes': (endsAt.getTime() - startsAt.getTime()) / MILLISECONDS_PER_MINUTE } as CSSProperties}
+				style={{ '--day-calendar-minutes': (endsAt.getTime() - startsAt.getTime()) / MILLISECONDS_PER_MINUTE }}
 			>
 				<div
 					className="day-calendar-gutter"

@@ -3,39 +3,10 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
-import type { PageChange } from '@/modules/content/lib/pageChanges';
-import type { PageProblem } from '@/modules/content/lib/pageProblems';
 import PageDiff from '@/modules/content/pages/PageEditorPage/PageDiff/PageDiff';
 
-export type SendPageDialogProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// What is wrong or worth knowing; a blocking one keeps the version from being sent.
-	problems: PageProblem[];
-	// What the version changes, compared with the page on the site.
-	changes: PageChange[];
-	// The first name of the web developer, who approves the page.
-	developerName: string;
-	// Whether the viewer is the web developer, who publishes their own change instead of sending it.
-	isPublish: boolean;
-	// The title of the page, in the question "… publiceren?".
-	pageTitle: string;
-	// The address the page goes live on, in the line under that question.
-	pageAddress: string;
-	// The word for the web developer.
-	message: string;
-	// Called with the word as it is typed.
-	onMessageChange: (message: string) => void;
-	// Called by "Ga erheen" with the problem to go to.
-	onGoTo: (problem: PageProblem) => void;
-	// Called by "Versturen" or "Publiceren".
-	onSend: () => void;
-	// Called when it closes.
-	onClose: () => void;
-};
-
 // The line under "Nog niet klaar om te versturen": how many red things to fix first, and that a grey one is only a note.
-const formatNotReadyText = (blockingCount: number, noteCount: number, isPublish: boolean, developerName: string): string => {
+const formatNotReadyText = (blockingCount, noteCount, isPublish, developerName) => {
 	const fixText = blockingCount === 1 ? 'Los het rode op' : `Los de ${blockingCount} rode op`;
 	const stepText = isPublish ? 'publiceren' : `naar ${developerName} sturen`;
 	const noteText = noteCount > 0 ? ' Het grijze is een melding.' : '';
@@ -43,18 +14,13 @@ const formatNotReadyText = (blockingCount: number, noteCount: number, isPublish:
 	return `${fixText}, dan kun je hem ${stepText}.${noteText}`;
 };
 
-type PageProblemListProps = {
-	// What is wrong (red) or worth knowing (grey).
-	items: PageProblem[];
-	// Called by "Ga erheen" with the problem to go to.
-	onGoTo: (problem: PageProblem) => void;
-};
-
 // One row per problem: a warning or a crossed-out eye, what it is and where, and "Ga erheen".
 const PageProblemList = ({
+	// What is wrong (red) or worth knowing (grey).
 	items,
+	// Called by "Ga erheen" with the problem to go to.
 	onGoTo,
-}: PageProblemListProps) => {
+}) => {
 	return (
 		<ul>
 			{items.map((problem) => (
@@ -83,19 +49,31 @@ const PageProblemList = ({
  * fix, each with "Ga erheen", and sends nothing; a grey line (a hidden block) is only a note.
  */
 const SendPageDialog = ({
+	// Whether the dialog is open.
 	open,
+	// What is wrong or worth knowing; a blocking one keeps the version from being sent.
 	problems,
+	// What the version changes, compared with the page on the site.
 	changes,
+	// The first name of the web developer, who approves the page.
 	developerName,
+	// Whether the viewer is the web developer, who publishes their own change instead of sending it.
 	isPublish,
+	// The title of the page, in the question "… publiceren?".
 	pageTitle,
+	// The address the page goes live on, in the line under that question.
 	pageAddress,
+	// The word for the web developer.
 	message,
+	// Called with the word as it is typed.
 	onMessageChange,
+	// Called by "Ga erheen" with the problem to go to.
 	onGoTo,
+	// Called by "Versturen" or "Publiceren".
 	onSend,
+	// Called when it closes.
 	onClose,
-}: SendPageDialogProps) => {
+}) => {
 	const blocking = problems.filter((problem) => problem.isBlocking);
 
 	if (blocking.length > 0) {

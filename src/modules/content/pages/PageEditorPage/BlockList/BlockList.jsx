@@ -8,77 +8,21 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Menu from '@/materials/components/Menu/Menu';
-import type { PageBlock } from '@/modules/content/data/sitePages';
 import { getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 import { formatBlockSummary } from '@/modules/content/lib/blockLines';
 import BlockIcon from '@/modules/content/pages/PageEditorPage/BlockIcon/BlockIcon';
-import type { MenuItem } from '@/types/shapes';
-
-// Where a dragged block would land: the gap (0 above the first block) and the dragged block's name.
-export type BlockDrop = {
-	gap: number;
-	label: string;
-};
-
-// The menu bar or the footer around the blocks: the page's own, or Home's when the page follows Home.
-export type BlockListPart = {
-	// The menu bar or the footer as a block; its id is 'navigation' or 'footer'.
-	block: PageBlock;
-	// Whether the page has none of its own and shows Home's.
-	isFollowingHome: boolean;
-};
-
-export type BlockListProps = {
-	// The blocks of the page, in their order.
-	items: PageBlock[];
-	// The block whose fields are open.
-	selectedId?: string;
-	// The block under the pointer, here or in the page in the middle: its row lights up as if the pointer were on it.
-	hoveredId?: string;
-	// Whether blocks can be dragged, added, duplicated, hidden and removed, by the grip, the ⋯ menu, a right-click and
-	// "Blok toevoegen": with edit access to "Inhoud".
-	canArrange: boolean;
-	// The menu bar, as the row above the blocks.
-	navigation: BlockListPart;
-	// The footer, as the row under the blocks.
-	footer: BlockListPart;
-	// Called when a block is chosen.
-	onSelect: (id: string) => void;
-	// Called when the pointer goes onto a row (with its block) and off it (without), so the page marks that block too.
-	onHover: (id?: string) => void;
-	// Called with the old and new place of a dragged block.
-	onMove: (from: number, to: number) => void;
-	// The ⋯ menu of the block at a place: "Dupliceren", "Omhoog", "Omlaag", "Verbergen", "Verwijderen".
-	getMenuItems: (index: number) => MenuItem[];
-	// Called on a right-click on a row, with its place and the point in the window, to open the block's menu there.
-	onMenu: (index: number, x: number, y: number) => void;
-	// Called by "Blok toevoegen".
-	onAdd: () => void;
-	// Called by the + between two rows, with the place of the new block among the blocks (0 above the first) and the
-	// words for "Blok toevoegen" ("onder Vragen"); none on a page without blocks.
-	onInsert: (at: number, placeLabel?: string) => void;
-	// Called while dragging with where the block would land, so the page shows the line too; undefined when it is let go.
-	onDropChange: (drop: BlockDrop | undefined) => void;
-};
-
-type BlockListInsertProps = {
-	// The place of the new block among the blocks: 0 above the first.
-	at: number;
-	// Where that is in words: "onder Vragen". Defaults to none, on a page without blocks.
-	placeLabel?: string;
-	// Called when it is pressed, with the place and its words.
-	onInsert: (at: number, placeLabel?: string) => void;
-};
 
 // "+ Blok hier" between two rows: a thin line with the words in the gap, which shows when the pointer is on it or the
 // keyboard reaches it, and opens "Blok toevoegen" for that place. It takes no room of its own, so the rows keep their
 // rhythm.
 const BlockListInsert = ({
+	// The place of the new block among the blocks: 0 above the first.
 	at,
+	// Where that is in words: "onder Vragen". Defaults to none, on a page without blocks.
 	placeLabel,
+	// Called when it is pressed, with the place and its words.
 	onInsert,
-}: BlockListInsertProps) => {
+}) => {
 	return (
 		<li className="block-list-insert">
 			<Interactive onClick={() => onInsert(at, placeLabel)}>
@@ -92,29 +36,21 @@ const BlockListInsert = ({
 	);
 };
 
-type BlockListChooseProps = {
-	// The kind of block the row stands for, for its icon and name.
-	definition: BlockEditor;
-	// The line under the name: what is in the block, or that it follows Home.
-	summary: string;
-	// Whether its fields are open, which a screen reader hears as a pressed button.
-	isSelected: boolean;
-	// Whether the block is hidden on the site: its name says so to a screen reader, and a crossed-out eye shows.
-	// Defaults to false.
-	isHidden?: boolean;
-	// Called when it is pressed.
-	onClick: () => void;
-};
-
 // The part of a row that chooses its block: the block's icon, its name and the line about it, and below the width of a
 // computer the arrow that says its fields open over the list.
 const BlockListChoose = ({
+	// The kind of block the row stands for, for its icon and name.
 	definition,
+	// The line under the name: what is in the block, or that it follows Home.
 	summary,
+	// Whether its fields are open, which a screen reader hears as a pressed button.
 	isSelected,
+	// Whether the block is hidden on the site: its name says so to a screen reader, and a crossed-out eye shows.
+	// Defaults to false.
 	isHidden = false,
+	// Called when it is pressed.
 	onClick,
-}: BlockListChooseProps) => {
+}) => {
 	return (
 		<Interactive
 			className="block-list-choose"
@@ -138,31 +74,22 @@ const BlockListChoose = ({
 	);
 };
 
-type BlockListPartRowProps = {
-	// The menu bar or the footer.
-	part: BlockListPart;
-	// Whether the rows of the blocks have a grip, so this row keeps the same room on its left and lines up with them.
-	hasGripSpace: boolean;
-	// Whether its fields are open.
-	isSelected: boolean;
-	// Whether the pointer is on it, here or in the page.
-	isHovered: boolean;
-	// Called when it is chosen.
-	onSelect: (id: string) => void;
-	// Called when the pointer goes onto the row and off it.
-	onHover: (id?: string) => void;
-};
-
 // The row of the menu bar or the footer: chosen like a block, but never dragged, hidden or removed, so it has no grip
 // and no ⋯ menu. Its line says when the page follows Home's.
 const BlockListPartRow = ({
+	// The menu bar or the footer.
 	part,
+	// Whether the rows of the blocks have a grip, so this row keeps the same room on its left and lines up with them.
 	hasGripSpace,
+	// Whether its fields are open.
 	isSelected,
+	// Whether the pointer is on it, here or in the page.
 	isHovered,
+	// Called when it is chosen.
 	onSelect,
+	// Called when the pointer goes onto the row and off it.
 	onHover,
-}: BlockListPartRowProps) => {
+}) => {
 	const definition = getBlockDefinition(part.block);
 
 	return (
@@ -201,22 +128,41 @@ const BlockListPartRow = ({
  * dimmed, with a crossed-out eye. The chosen row is dark, so it stands out from the row under the pointer.
  */
 const BlockList = ({
+	// The blocks of the page, in their order.
 	items,
+	// The block whose fields are open.
 	selectedId,
+	// The block under the pointer, here or in the page in the middle: its row lights up as if the pointer were on it.
 	hoveredId,
+	// Whether blocks can be dragged, added, duplicated, hidden and removed, by the grip, the ⋯ menu, a right-click and
+	// "Blok toevoegen": with edit access to "Inhoud".
 	canArrange,
+	// The menu bar, as the row above the blocks: the page's own, or Home's when the page follows Home.
+	// block: The menu bar or the footer as a block; its id is 'navigation' or 'footer'.
+	// isFollowingHome: Whether the page has none of its own and shows Home's.
 	navigation,
+	// The footer, as the row under the blocks, in the same shape as navigation.
 	footer,
+	// Called when a block is chosen.
 	onSelect,
+	// Called when the pointer goes onto a row (with its block) and off it (without), so the page marks that block too.
 	onHover,
+	// Called with the old and new place of a dragged block.
 	onMove,
+	// The ⋯ menu of the block at a place: "Dupliceren", "Omhoog", "Omlaag", "Verbergen", "Verwijderen".
 	getMenuItems,
+	// Called on a right-click on a row, with its place and the point in the window, to open the block's menu there.
 	onMenu,
+	// Called by "Blok toevoegen".
 	onAdd,
+	// Called by the + between two rows, with the place of the new block among the blocks (0 above the first) and the
+	// words for "Blok toevoegen" ("onder Vragen"); none on a page without blocks.
 	onInsert,
+	// Called while dragging with where the block would land, the gap (0 above the first block) and the dragged block's
+	// name, so the page shows the line too; undefined when it is let go.
 	onDropChange,
-}: BlockListProps) => {
-	const rowsRef = useRef<HTMLOListElement>(null);
+}) => {
+	const rowsRef = useRef(null);
 	const drag = useDragOrder({ onMove });
 	const dragged = drag.draggedIndex === undefined ? undefined : items[drag.draggedIndex];
 	const draggedLabel = dragged ? getBlockDefinition(dragged).label : '';

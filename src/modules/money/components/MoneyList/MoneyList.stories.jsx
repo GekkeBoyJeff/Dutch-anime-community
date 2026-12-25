@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import MoneyList from './MoneyList';
 
-const meta: Meta<typeof MoneyList> = {
+const meta = {
 	title: 'Dashboard/MoneyList',
 	component: MoneyList,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof MoneyList>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: [
 			{
@@ -57,7 +53,7 @@ export const Default: Story = {
 	},
 };
 
-export const Income: Story = {
+export const Income = {
 	args: {
 		isIncome: true,
 		total: 'Samen · 3 inkomsten',

@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import MediaText from './MediaText';
 import { mediaTextEditor } from './MediaText.editor';
 
-const meta: Meta<typeof MediaText> = {
+const meta = {
 	title: 'ContentBlocks/Tekst/MediaText',
 	component: MediaText,
 	parameters: {
@@ -13,13 +11,11 @@ const meta: Meta<typeof MediaText> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MediaText>;
-
-export const Default: Story = {
+export const Default = {
 	args: mediaTextEditor.startProps,
 };
 
-export const Reversed: Story = {
+export const Reversed = {
 	args: {
 		heading: {
 			label: 'Haar verhaal',
@@ -50,7 +46,7 @@ export const Reversed: Story = {
 	},
 };
 
-export const SmallMedia: Story = {
+export const SmallMedia = {
 	args: {
 		heading: {
 			title: 'Kom erbij.',

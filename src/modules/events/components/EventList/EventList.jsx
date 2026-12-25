@@ -11,23 +11,7 @@ import Media from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
 import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
-import type { EventListItem, EventListStatus } from '@/modules/events/data/events';
 import { EVENT_KIND_ICONS, EVENT_KIND_LABELS, formatEventPlace } from '@/modules/events/lib/eventKinds';
-
-export type EventListProps = {
-	// The events, in the order they are shown.
-	items: EventListItem[];
-	// Which events these are: 'coming', cream rows per month; or 'past', rows with a line around them and no months, as
-	// under "Geweest". On a phone both stand per day. Defaults to 'coming'.
-	variant?: 'coming' | 'past';
-};
-
-// The events under one heading: a month, on a phone a day, or all of what has been, which has no heading.
-type EventGroup = {
-	key: string;
-	label?: string;
-	items: EventListItem[];
-};
 
 // The widths the photo is drawn at.
 const PHOTO_SIZE = {
@@ -36,12 +20,12 @@ const PHOTO_SIZE = {
 };
 
 // Whether an event has its days instead of a time: a con of more than one day.
-const hasMoreDays = (item: EventListItem): boolean => item.startsAt !== undefined
+const hasMoreDays = (item) => item.startsAt !== undefined
 	&& item.endsAt !== undefined
 	&& getDutchDay(item.startsAt) !== getDutchDay(getLastDay(item.startsAt, item.endsAt));
 
 // The weekday of an event ("zaterdag"), or the days of a con ("za en zo", "vr t/m zo").
-const formatWeekdays = ({ startsAt, endsAt, ...item }: EventListItem): string => {
+const formatWeekdays = ({ startsAt, endsAt, ...item }) => {
 	if (!startsAt) {
 		return '';
 	}
@@ -58,7 +42,7 @@ const formatWeekdays = ({ startsAt, endsAt, ...item }: EventListItem): string =>
 };
 
 // The time of an event ("20:00"), or from when to when ("13:00 – 18:00").
-const formatEventTime = ({ startsAt, endsAt }: EventListItem): string => {
+const formatEventTime = ({ startsAt, endsAt }) => {
 	if (!startsAt) {
 		return '';
 	}
@@ -67,17 +51,18 @@ const formatEventTime = ({ startsAt, endsAt }: EventListItem): string => {
 };
 
 // The line "Elke donderdag" of a weekly event.
-const formatWeekly = ({ startsAt, isWeekly }: EventListItem): string | undefined => (
+const formatWeekly = ({ startsAt, isWeekly }) => (
 	startsAt && isWeekly ? `Elke ${formatDate(startsAt, 'weekday')}` : undefined
 );
 
 // What has been can be of another year, which no heading then says: its date names the year itself.
-const isOfAnotherYear = (startsAt: string): boolean => getDutchDay(startsAt).slice(0, 4) !== getDutchDay(new Date()).slice(0, 4);
+const isOfAnotherYear = (startsAt) => getDutchDay(startsAt).slice(0, 4) !== getDutchDay(new Date()).slice(0, 4);
 
 // Puts the events that share a heading together, keeping their order; the key and the heading come from when an event
-// starts, and the drafts without a date have a heading of their own.
-const groupEvents = (items: EventListItem[], getKey: (startsAt: string) => string, getLabel: (startsAt: string) => string): EventGroup[] => {
-	const groups: EventGroup[] = [];
+// starts, and the drafts without a date have a heading of their own. Each group is the events under one heading: a
+// month, on a phone a day, or all of what has been, which has no heading.
+const groupEvents = (items, getKey, getLabel) => {
+	const groups = [];
 
 	for (const item of items) {
 		const key = item.startsAt ? getKey(item.startsAt) : 'undated';
@@ -98,31 +83,26 @@ const groupEvents = (items: EventListItem[], getKey: (startsAt: string) => strin
 	return groups;
 };
 
-const groupByDay = (items: EventListItem[], isPast: boolean): EventGroup[] => groupEvents(
+const groupByDay = (items, isPast) => groupEvents(
 	items,
 	getDutchDay,
 	(startsAt) => formatDateTitle(startsAt, isPast && isOfAnotherYear(startsAt) ? 'weekdayDayWithYear' : 'weekdayDay'),
 );
 
-const groupByMonth = (items: EventListItem[]): EventGroup[] => groupEvents(
+const groupByMonth = (items) => groupEvents(
 	items,
 	(startsAt) => getDutchDay(startsAt).slice(0, 7),
 	(startsAt) => formatDateTitle(startsAt, 'monthWithYear'),
 );
 
-type EventStatusProps = {
-	// How the event stands.
-	status: EventListStatus;
-	// "Elke donderdag" for a weekly event, which takes the second line when the status has none.
-	weekly?: string;
-};
-
 // How an event stands from a tablet up: its two lines, with the bar beside the first and the icon before the second.
 // Without a second line of its own the icon stands before the first.
 const EventStatus = ({
+	// How the event stands.
 	status,
+	// "Elke donderdag" for a weekly event, which takes the second line when the status has none.
 	weekly,
-}: EventStatusProps) => (
+}) => (
 	<div className={classNames('event-list-status', status.tone && `is-${status.tone}`)}>
 		<div className="event-list-status-value">
 			{status.icon && !status.detail && <Icon name={status.icon} />}
@@ -144,13 +124,8 @@ const EventStatus = ({
 	</div>
 );
 
-type EventItemProps = {
-	// The event.
-	item: EventListItem;
-};
-
 // The photo of an event, or a tile with the icon of its kind.
-const EventPicture = ({ item }: EventItemProps) => {
+const EventPicture = ({ item }) => {
 	if (item.photoUrl) {
 		return (
 			<Media
@@ -171,7 +146,7 @@ const EventPicture = ({ item }: EventItemProps) => {
 
 // One event on a phone: its name, one line that starts with what the date above it does not say (its kind, the days of
 // a con, every which day), how it stands in one line, and its picture at the right. Its text runs on over more lines.
-const PhoneEventRow = ({ item }: EventItemProps) => {
+const PhoneEventRow = ({ item }) => {
 	const { status } = item;
 	// An event online says so as its place, so only the other kinds are named in front.
 	const line = [
@@ -202,18 +177,15 @@ const PhoneEventRow = ({ item }: EventItemProps) => {
 	);
 };
 
-type WideEventRowProps = EventItemProps & {
-	// Whether it has been: then its date names its year when that is not this year.
-	isPast: boolean;
-};
-
 // One event from a tablet up, in fixed columns: the date with its weekday, the name with its time, kind and place, how
 // it stands, its picture, and the ⋯ menu or an arrow. A weekly event says so as the second line of its status, or in
 // front of its time when that line says something else.
 const WideEventRow = ({
+	// The event.
 	item,
+	// Whether it has been: then its date names its year when that is not this year.
 	isPast,
-}: WideEventRowProps) => {
+}) => {
 	const { status, startsAt } = item;
 	let dayLabel = '–';
 
@@ -281,12 +253,15 @@ const WideEventRow = ({
  * (toEventListItem knows the viewer and the sign-ups); this list only lays it out.
  */
 const EventList = ({
+	// The events, in the order they are shown.
 	items,
+	// Which events these are: 'coming', cream rows per month; or 'past', rows with a line around them and no months, as
+	// under "Geweest". On a phone both stand per day. Defaults to 'coming'.
 	variant = 'coming',
-}: EventListProps) => {
+}) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const isPast = variant === 'past';
-	let groups: EventGroup[];
+	let groups;
 
 	if (isPhone) {
 		groups = groupByDay(items, isPast);

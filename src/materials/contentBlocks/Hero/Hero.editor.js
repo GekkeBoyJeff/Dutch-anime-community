@@ -3,9 +3,8 @@
 // change together.
 
 import { createActionsField } from '@/materials/basics/Actions/Actions.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const heroEditor: BlockEditor = {
+export const heroEditor = {
 	label: 'Kop op een foto',
 	group: 'heads',
 	colorsetText: 'De kleur van de tegel als er geen foto is; met een foto vult de foto de kop. Twee keer dezelfde kleur naast elkaar kan niet.',

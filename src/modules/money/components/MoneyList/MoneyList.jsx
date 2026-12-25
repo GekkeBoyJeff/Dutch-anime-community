@@ -10,30 +10,11 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
 import Category from '@/materials/dashboard/Category/Category';
-import type { MoneyListRow } from '@/modules/money/data/claims';
 
-export type MoneyListProps = {
-	// The rows, newest first.
-	items: MoneyListRow[];
-	// Writes the amounts as money coming in: green, with a plus. Defaults to false (costs).
-	isIncome?: boolean;
-	// How many rows show before "Meer laden", which shows this many more. Defaults to all.
-	pageSize?: number;
-	// A last line with the total, such as "Samen · 7 kosten".
-	total?: string;
-};
-
-// A month and its rows.
-type MonthGroup = {
-	label: string;
-	totalCents: number;
-	rows: MoneyListRow[];
-};
-
-// Puts the rows under their month, in the order they come. The month head carries the month's total, without the
-// claims that are not paid yet.
-const groupPerMonth = (rows: MoneyListRow[]): MonthGroup[] => {
-	const groups: MonthGroup[] = [];
+// Puts the rows under their month, in the order they come. The month head carries the month's total, without the claims
+// that are not paid yet. Each group is a month and its rows.
+const groupPerMonth = (rows) => {
+	const groups = [];
 
 	for (const row of rows) {
 		const label = formatDate(row.date, 'monthWithYear');
@@ -58,16 +39,11 @@ const groupPerMonth = (rows: MoneyListRow[]): MonthGroup[] => {
 	return groups;
 };
 
-type MoneyListRowTextProps = {
-	row: MoneyListRow;
-	isIncome: boolean;
-};
-
 // What a row says, from its date to its amount; the same whether the row opens or is only read.
 const MoneyListRowText = ({
 	row,
 	isIncome,
-}: MoneyListRowTextProps) => (
+}) => (
 	<>
 		<span className="money-list-date body is-small">{formatDate(row.date, 'shortDay')}</span>
 		<span className="money-list-text">
@@ -101,11 +77,15 @@ const MoneyListRowText = ({
  * dashboard tier.
  */
 const MoneyList = ({
+	// The rows, newest first.
 	items,
+	// Writes the amounts as money coming in: green, with a plus. Defaults to false (costs).
 	isIncome = false,
+	// How many rows show before "Meer laden", which shows this many more. Defaults to all.
 	pageSize,
+	// A last line with the total, such as "Samen · 7 kosten".
 	total,
-}: MoneyListProps) => {
+}) => {
 	const [visibleCount, setVisibleCount] = useState(pageSize ?? items.length);
 	const visibleItems = pageSize ? items.slice(0, visibleCount) : items;
 	let totalCents = 0;

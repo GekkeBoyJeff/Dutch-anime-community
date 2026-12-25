@@ -2,7 +2,6 @@ import Link from '@/materials/basics/Link/Link';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
-import type { MenuFeaturedProps } from '@/types/shapes';
 
 /**
  * MenuFeatured is the highlighted block beside the pages of a menu, such as the weekly watchparty or the team: a small
@@ -15,7 +14,7 @@ const MenuFeatured = ({
 	title,
 	text,
 	action,
-}: MenuFeaturedProps) => {
+}) => {
 	return (
 		<div className="menu-featured">
 			{imageUrl && (

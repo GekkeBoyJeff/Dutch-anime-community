@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import PhotoField from './PhotoField';
 
-const meta: Meta<typeof PhotoField> = {
+const meta = {
 	title: 'Dashboard/PhotoField',
 	component: PhotoField,
 	parameters: {
@@ -20,11 +19,9 @@ const meta: Meta<typeof PhotoField> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PhotoField>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Empty: Story = {
+export const Empty = {
 	args: {
 		media: undefined,
 		name: 'Nog geen foto',
@@ -32,7 +29,7 @@ export const Empty: Story = {
 	},
 };
 
-export const Locked: Story = {
+export const Locked = {
 	args: {
 		disabled: true,
 	},

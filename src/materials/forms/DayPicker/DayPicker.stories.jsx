@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import DayPicker from './DayPicker';
 
-const meta: Meta<typeof DayPicker> = {
+const meta = {
 	title: 'Forms/DayPicker',
 	component: DayPicker,
 	args: {
@@ -16,11 +15,9 @@ const meta: Meta<typeof DayPicker> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DayPicker>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Day: Story = {
+export const Day = {
 	args: {
 		value: ['2027-12-07'],
 		mode: 'day',

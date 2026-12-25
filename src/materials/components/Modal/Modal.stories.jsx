@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Field from '@/materials/forms/Field/Field';
@@ -6,7 +5,7 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 
 import Modal from './Modal';
 
-const meta: Meta<typeof Modal> = {
+const meta = {
 	title: 'Components/Modal',
 	component: Modal,
 	args: {
@@ -36,9 +35,7 @@ const meta: Meta<typeof Modal> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Modal>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		open: true,
 		title: 'Samen naar de bios publiceren?',
@@ -47,7 +44,7 @@ export const Default: Story = {
 	},
 };
 
-export const Danger: Story = {
+export const Danger = {
 	args: {
 		open: true,
 		variant: 'danger',
@@ -58,7 +55,7 @@ export const Danger: Story = {
 	render: (args) => <Modal {...args} />,
 };
 
-export const WithAction: Story = {
+export const WithAction = {
 	args: {
 		open: true,
 		title: 'Je afsluiting is niet opgeslagen',
@@ -74,7 +71,7 @@ export const WithAction: Story = {
 	render: (args) => <Modal {...args} />,
 };
 
-export const Wide: Story = {
+export const Wide = {
 	args: {
 		open: true,
 		size: 'wide',
@@ -85,7 +82,7 @@ export const Wide: Story = {
 	},
 };
 
-export const Drawer: Story = {
+export const Drawer = {
 	args: {
 		open: true,
 		isDrawer: true,
@@ -95,7 +92,7 @@ export const Drawer: Story = {
 	},
 };
 
-export const Person: Story = {
+export const Person = {
 	args: {
 		open: true,
 		avatar: { name: 'Name Surname' },

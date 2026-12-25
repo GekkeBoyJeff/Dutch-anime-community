@@ -19,53 +19,12 @@ import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlace
 import Field from '@/materials/forms/Field/Field';
 import HintRow from '@/modules/pictionary/components/HintRow/HintRow';
 import RoundClock from '@/modules/pictionary/components/RoundClock/RoundClock';
-import type { AnimeCatalog, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
-import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-import type { PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { getGenreLabels } from '@/modules/pictionary/lib/animeFilters';
 import { getAnimeFacts, getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
-import type { PictionaryRound, RoundDrawnTime } from '@/modules/pictionary/lib/savedRound';
 import { ADD_SECONDS, ADD_TIME_BUTTON, addSeconds, formatRoundTime, getDrawnTime, getRoundClock, OWN_IDEA_TITLE } from '@/modules/pictionary/lib/savedRound';
 import AnimePicker from '@/modules/pictionary/pages/PictionaryPage/AnimePicker/AnimePicker';
-import type { DrawingPlace } from '@/modules/pictionary/pages/PictionaryPage/pictionarySettings';
 
 import DrawingCanvas from './DrawingCanvas/DrawingCanvas';
-
-export type RoundDrawingProps = {
-	// The anime the player draws: the card's, or in a round without a card the one they named; null while they named
-	// none.
-	anime: CatalogAnime | null;
-	// Every anime, to name the one drawn in a round without a card; null while they load.
-	catalog: AnimeCatalog | null;
-	// Its hints, each a kind and its words: one to three; none in a round without a card.
-	hints: AnimeHint[];
-	// The round: the hints opened, whether it is one without a card, and whether its time runs.
-	round: PictionaryRound;
-	// The seconds per round from the settings.
-	roundSeconds: number;
-	// The time the clock is read at, in milliseconds as Date.now() gives it; the page reads it again four times a
-	// second while the time runs, for the clock in the bar and the one on paper alike.
-	now: number;
-	// Where the player draws: on paper (the sheet shows the clock) or on this screen (the canvas).
-	drawingPlace: DrawingPlace;
-	// The drawing on this screen.
-	drawing: PictionaryDrawing;
-	// Called with the drawing after every change on the canvas.
-	onDrawingChange: (drawing: PictionaryDrawing) => void;
-	// Called with the changed round: a hint opened, the anime of a round without a card named, time added, or the limit
-	// taken off.
-	onRoundChange: (round: PictionaryRound) => void;
-	// Leaves the card for an idea of the player's own, without hints ("Liever iets van jezelf tekenen"), before the time
-	// starts.
-	onOwnIdea: () => void;
-	// Starts the time ("Start de tijd"), with the hint the player opened or their own idea.
-	onStart: () => void;
-	// Puts the anime back in the stack and takes the next card ("Andere anime"), before the time starts.
-	onSkip: () => void;
-	// Ends the round: whether it was guessed, and how long it was drawn (getDrawnTime), which for a guess is how long it
-	// took.
-	onEnd: (isGuessed: boolean, drawnTime: RoundDrawnTime) => void;
-};
 
 // The keys that press "Geraden!": Enter on a keyboard, and the "next" button of a presentation clicker, which sends
 // PageDown or the right arrow.
@@ -78,11 +37,11 @@ const COVER_SIZE = 88;
 const OWN_IDEA_HEADING = 'Je eigen idee';
 
 // The word beside an open hint: the first one opened is the one the player draws, the others are drawn as well.
-const getHintTag = (round: PictionaryRound, hintIndex: number): string => (round.drawnHints[0] === hintIndex ? 'Je tekent' : 'Erbij');
+const getHintTag = (round, hintIndex) => (round.drawnHints[0] === hintIndex ? 'Je tekent' : 'Erbij');
 
 // What the sheet says before the time starts: where the hints are, which stand right of the sheet on a desktop and
 // under it below that, or, once the player knows what they draw, that the time runs at once.
-const getStartText = (canStart: boolean, isBelowDesktop: boolean): string => {
+const getStartText = (canStart, isBelowDesktop) => {
 	if (!canStart) {
 		return `Kies ${isBelowDesktop ? 'hieronder' : 'rechts'} wat je tekent. Het publiek ziet de hints nooit.`;
 	}
@@ -90,25 +49,18 @@ const getStartText = (canStart: boolean, isBelowDesktop: boolean): string => {
 	return 'Klaar bij het tekenvel? De tijd loopt meteen, ook op het publieksscherm.';
 };
 
-type RoundStartProps = {
-	// What the player draws: the words of the hint they opened, or their own idea; null while every hint is closed.
-	idea: string | null;
-	// What it says under it (getStartText).
-	text: string;
-	// Whether the time can start: once a hint is open, and at once without a card.
-	canStart: boolean;
-	// Starts the time.
-	onStart: () => void;
-};
-
 // The sheet before the time starts: "Open een hint", or what the player draws, large, with "Start de tijd", which waits
 // for it. On a phone that button is in the panel instead.
 const RoundStart = ({
+	// What the player draws: the words of the hint they opened, or their own idea; null while every hint is closed.
 	idea,
+	// What it says under it (getStartText).
 	text,
+	// Whether the time can start: once a hint is open, and at once without a card.
 	canStart,
+	// Starts the time.
 	onStart,
-}: RoundStartProps) => (
+}) => (
 	<div className="round-drawing-start">
 		<IconMark
 			icon={idea ? 'edit' : 'eye'}
@@ -131,25 +83,18 @@ const RoundStart = ({
 	</div>
 );
 
-type PaperClockProps = {
-	// The round under way.
-	round: PictionaryRound;
-	// The seconds per round from the settings.
-	roundSeconds: number;
-	// The time the clock is read at, in milliseconds as Date.now() gives it.
-	now: number;
-	// Adds ADD_SECONDS to the time left.
-	onAdd: () => void;
-};
-
 // The sheet while the player draws on paper: the time left, large, with "+ 30 sec"; without a limit the time drawn so
 // far.
 const PaperClock = ({
+	// The round under way.
 	round,
+	// The seconds per round from the settings.
 	roundSeconds,
+	// The time the clock is read at, in milliseconds as Date.now() gives it.
 	now,
+	// Adds ADD_SECONDS to the time left.
 	onAdd,
-}: PaperClockProps) => (
+}) => (
 	<div className="round-drawing-clock">
 		<Title
 			value={round.hasNoLimit ? 'Geen limiet' : 'Nog over'}
@@ -167,22 +112,16 @@ const PaperClock = ({
 	</div>
 );
 
-type RoundAnimeProps = {
-	// The anime the player draws.
-	anime: CatalogAnime;
-	// Whether the time runs: another anime can no longer be taken, and on a phone the head makes room for the canvas.
-	isStarted: boolean;
-	// Takes another anime ("Andere anime").
-	onSkip: () => void;
-};
-
 // The head of the panel: the anime's cover, "Jij tekent", its title, its facts and its genres, and before the time
 // starts "Andere anime".
 const RoundAnime = ({
+	// The anime the player draws.
 	anime,
+	// Whether the time runs: another anime can no longer be taken, and on a phone the head makes room for the canvas.
 	isStarted,
+	// Takes another anime ("Andere anime").
 	onSkip,
-}: RoundAnimeProps) => (
+}) => (
 	<div className={classNames('round-drawing-head', isStarted && 'is-hidden')}>
 		<PhotoPlaceholder
 			media={anime.picture ? { src: anime.picture } : undefined}
@@ -217,25 +156,18 @@ const RoundAnime = ({
 	</div>
 );
 
-type RoundOwnIdeaProps = {
-	// Every anime, to name the one drawn; null while they load.
-	catalog: AnimeCatalog | null;
-	// The anime the player named, or null while they named none.
-	anime: CatalogAnime | null;
-	// Whether the time runs: on a phone the head then makes room for the canvas.
-	isStarted: boolean;
-	// Names the anime, or lets it go when the player types again.
-	onAnimeChange: (anime: CatalogAnime | null) => void;
-};
-
 // The panel in a round without a card: the head that says the player draws an idea of their own, without hints, and
 // the field where they name its anime, during the round or after it.
 const RoundOwnIdea = ({
+	// Every anime, to name the one drawn; null while they load.
 	catalog,
+	// The anime the player named, or null while they named none.
 	anime,
+	// Whether the time runs: on a phone the head then makes room for the canvas.
 	isStarted,
+	// Names the anime, or lets it go when the player types again.
 	onAnimeChange,
-}: RoundOwnIdeaProps) => (
+}) => (
 	<>
 		<div className={classNames('round-drawing-head', isStarted && 'is-hidden')}>
 			<IconMark
@@ -265,28 +197,22 @@ const RoundOwnIdea = ({
 	</>
 );
 
-type RoundHintsProps = {
-	// The hints, each a kind and its words.
-	hints: AnimeHint[];
-	// The round: the hints opened, and whether its time runs.
-	round: PictionaryRound;
-	// Opens a hint.
-	onOpen: (hintIndex: number) => void;
-};
-
 // The hints as rows that open with a tap, under "Hints · Alleen jij ziet ze". On a phone, while the time runs, the hints
 // still closed wait behind "Openen", so the canvas keeps its room.
 const RoundHints = ({
+	// The hints, each a kind and its words.
 	hints,
+	// The round: the hints opened, and whether its time runs.
 	round,
+	// Opens a hint.
 	onOpen,
-}: RoundHintsProps) => {
+}) => {
 	const [isShowingClosed, setIsShowingClosed] = useState(false);
 	// Only on a phone (the stylesheet): the closed hints wait behind "Openen" while the time runs.
 	const isHidingClosed = round.startedAt !== null && !isShowingClosed;
 	const closedCount = hints.length - round.drawnHints.length;
 
-	const handleOpen = (hintIndex: number) => {
+	const handleOpen = (hintIndex) => {
 		setIsShowingClosed(false);
 		onOpen(hintIndex);
 	};
@@ -333,28 +259,20 @@ const RoundHints = ({
 	);
 };
 
-type TimeUpDialogProps = {
-	// Whether the dialog is open: while the time is up.
-	open: boolean;
-	// Ends the round as guessed.
-	onGuessed: () => void;
-	// Ends the round as not guessed.
-	onNotGuessed: () => void;
-	// Draws on with this many seconds more.
-	onTimeAdd: (seconds: number) => void;
-	// Draws on without a limit.
-	onNoLimit: () => void;
-};
-
 // When the time is up: did someone just call the answer, or does the player draw on a little longer. Closing it draws on
 // with 30 seconds more.
 const TimeUpDialog = ({
+	// Whether the dialog is open: while the time is up.
 	open,
+	// Ends the round as guessed.
 	onGuessed,
+	// Ends the round as not guessed.
 	onNotGuessed,
+	// Draws on with this many seconds more.
 	onTimeAdd,
+	// Draws on without a limit.
 	onNoLimit,
-}: TimeUpDialogProps) => (
+}) => (
 	<Modal
 		open={open}
 		title="De tijd is om"
@@ -414,21 +332,41 @@ const TimeUpDialog = ({
  * would grow with a clock or start text taller than that, where the sheet cuts it evenly at the top and the bottom.
  */
 const RoundDrawing = ({
+	// The anime the player draws: the card's, or in a round without a card the one they named; null while they named
+	// none.
 	anime,
+	// Every anime, to name the one drawn in a round without a card; null while they load.
 	catalog,
+	// Its hints, each a kind and its words: one to three; none in a round without a card.
 	hints,
+	// The round: the hints opened, whether it is one without a card, and whether its time runs.
 	round,
+	// The seconds per round from the settings.
 	roundSeconds,
+	// The time the clock is read at, in milliseconds as Date.now() gives it; the page reads it again four times a
+	// second while the time runs, for the clock in the bar and the one on paper alike.
 	now,
+	// Where the player draws, the drawingPlace of the settings: on paper (the sheet shows the clock) or on this screen
+	// (the canvas).
 	drawingPlace,
+	// The drawing on this screen.
 	drawing,
+	// Called with the drawing after every change on the canvas.
 	onDrawingChange,
+	// Called with the changed round: a hint opened, the anime of a round without a card named, time added, or the limit
+	// taken off.
 	onRoundChange,
+	// Leaves the card for an idea of the player's own, without hints ("Liever iets van jezelf tekenen"), before the time
+	// starts.
 	onOwnIdea,
+	// Starts the time ("Start de tijd"), with the hint the player opened or their own idea.
 	onStart,
+	// Puts the anime back in the stack and takes the next card ("Andere anime"), before the time starts.
 	onSkip,
+	// Ends the round: whether it was guessed, and how long it was drawn (getDrawnTime), which for a guess is how long it
+	// took.
 	onEnd,
-}: RoundDrawingProps) => {
+}) => {
 	// Only for the words under the hint. The page renders in the browser only (the dashboard waits for the session), so
 	// the width is known at once.
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
@@ -441,25 +379,25 @@ const RoundDrawing = ({
 	const canStart = round.isOwnIdea || round.drawnHints.length > 0;
 	const isTimeUp = getDrawnTime(round, roundSeconds, now).isTimeUp;
 
-	const handleTimeAdd = (seconds: number) => onRoundChange(addSeconds(round, roundSeconds, seconds, Date.now()));
-	const endRound = (isGuessed: boolean) => onEnd(isGuessed, getDrawnTime(round, roundSeconds, Date.now()));
+	const handleTimeAdd = (seconds) => onRoundChange(addSeconds(round, roundSeconds, seconds, Date.now()));
+	const endRound = (isGuessed) => onEnd(isGuessed, getDrawnTime(round, roundSeconds, Date.now()));
 	const handleGuessed = () => endRound(true);
 	const handleNotGuessed = () => endRound(false);
 
 	// Before the time starts a hint opened replaces the one opened before, so the player can still choose; once it runs,
 	// it is drawn as well.
-	const handleOpen = (hintIndex: number) => onRoundChange({
+	const handleOpen = (hintIndex) => onRoundChange({
 		...round,
 		drawnHints: isStarted ? [...round.drawnHints, hintIndex] : [hintIndex],
 	});
 
-	const handleAnimeChange = (namedAnime: CatalogAnime | null) => onRoundChange({
+	const handleAnimeChange = (namedAnime) => onRoundChange({
 		...round,
 		malId: namedAnime?.mal_id ?? null,
 	});
 
 	// The host ends the round without reaching for the screen. Not before the time runs, not while the time-up dialog
-	// asks how it ended, and not when the key belongs to something else (isKeyTaken.ts): a field, a dialog such as the
+	// asks how it ended, and not when the key belongs to something else (isKeyTaken.js): a field, a dialog such as the
 	// settings, a focused button.
 	useHotkey(GUESSED_KEYS, (event) => {
 		if (!isStarted || isTimeUp || isKeyTaken(event)) {

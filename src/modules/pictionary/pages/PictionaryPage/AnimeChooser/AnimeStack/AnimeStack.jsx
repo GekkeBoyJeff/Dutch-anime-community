@@ -1,41 +1,22 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import type { CSSProperties } from 'react';
 
 import { useHotkey } from '@/hooks/useHotkey';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
-import type { SwipeDirection } from '@/hooks/useSwipeGesture';
 import { classNames } from '@/lib/classNames';
 import { isKeyTaken } from '@/lib/isKeyTaken';
 import Button from '@/materials/basics/Button/Button';
 import Spinner from '@/materials/basics/Spinner/Spinner';
-import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 
 import AnimeCard from './AnimeCard/AnimeCard';
 
-export type AnimeStackProps = {
-	// The card on top first, then the two behind it, then one that waits out of sight while its cover loads; empty while
-	// the anime load.
-	items: CatalogAnime[];
-	// Whether there is a card before the top one, for ↶; there is none on the first card of a visit.
-	canGoBack: boolean;
-	// Moves the stack one card on, once the top card is thrown left: a swipe, →, the right arrow key or a clicker.
-	onNext: () => void;
-	// Brings back the card before the top one: ↶, the left arrow key or a clicker.
-	onPrevious: () => void;
-	// Called with the anime the player draws: the top card thrown right, "Deze teken ik", or Enter.
-	onChoose: (anime: CatalogAnime) => void;
-};
-
 // Where a card lies: on top, tilted behind it to the right or the left, waiting out of sight, or thrown off.
-type AnimeStackPlace = 'top' | 'right' | 'left' | 'waiting' | 'thrown-left' | 'thrown-right';
-
-const PLACES: AnimeStackPlace[] = ['top', 'right', 'left', 'waiting'];
+const PLACES = ['top', 'right', 'left', 'waiting'];
 
 // How long a thrown card takes to fly off, in milliseconds; the stack moves on after it.
 const THROW_MS = 300;
 // The stylesheet times the flight with the same number, so the card has flown off when the stack moves on.
-const THROW_STYLE = { '--anime-stack-throw-duration': `${THROW_MS}ms` } as CSSProperties;
+const THROW_STYLE = { '--anime-stack-throw-duration': `${THROW_MS}ms` };
 // How far a dragged card turns per pixel it moves, in degrees.
 const DRAG_TURN = 1 / 18;
 
@@ -43,7 +24,7 @@ const DRAG_TURN = 1 / 18;
 const STACK_KEYS = ['arrowright', 'pagedown', 'arrowleft', 'pageup', 'enter'];
 
 // Where the card at this place in the stack lies. While the top card flies off, every card behind it already moves up.
-const getCardPlace = (index: number, thrownDirection: SwipeDirection | null): AnimeStackPlace => {
+const getCardPlace = (index, thrownDirection) => {
 	if (!thrownDirection) {
 		return PLACES[index] ?? 'waiting';
 	}
@@ -63,17 +44,23 @@ const getCardPlace = (index: number, thrownDirection: SwipeDirection | null): An
  * spinner, and its buttons wait.
  */
 const AnimeStack = ({
+	// The card on top first, then the two behind it, then one that waits out of sight while its cover loads; empty while
+	// the anime load.
 	items,
+	// Whether there is a card before the top one, for ↶; there is none on the first card of a visit.
 	canGoBack,
+	// Moves the stack one card on, once the top card is thrown left: a swipe, →, the right arrow key or a clicker.
 	onNext,
+	// Brings back the card before the top one: ↶, the left arrow key or a clicker.
 	onPrevious,
+	// Called with the anime the player draws: the top card thrown right, "Deze teken ik", or Enter.
 	onChoose,
-}: AnimeStackProps) => {
-	const [thrownDirection, setThrownDirection] = useState<SwipeDirection | null>(null);
+}) => {
+	const [thrownDirection, setThrownDirection] = useState(null);
 	const [isReturning, setIsReturning] = useState(false);
 	const [top] = items;
 
-	const handleThrow = (direction: SwipeDirection) => {
+	const handleThrow = (direction) => {
 		if (thrownDirection) {
 			return;
 		}
@@ -98,7 +85,7 @@ const AnimeStack = ({
 
 	// Once the thrown card has flown off: thrown right, the player draws it; thrown left, the stack moves on. An effect
 	// event reads the latest top card and callbacks without restarting the timer.
-	const handleThrowEnd = useEffectEvent((direction: SwipeDirection) => {
+	const handleThrowEnd = useEffectEvent((direction) => {
 		if (direction === 'right' && top) {
 			onChoose(top);
 		} else {
@@ -120,7 +107,7 @@ const AnimeStack = ({
 	}, [thrownDirection]);
 
 	// → and PageDown throw the top card away, ← and PageUp bring the last one back, and Enter picks the top card. Not when
-	// the key belongs to something else (isKeyTaken.ts), and not while there is no card yet.
+	// the key belongs to something else (isKeyTaken.js), and not while there is no card yet.
 	useHotkey(STACK_KEYS, (event) => {
 		if (isKeyTaken(event) || !top) {
 			return false;
@@ -144,7 +131,7 @@ const AnimeStack = ({
 	});
 
 	// The top card follows the finger while it is dragged.
-	const dragStyle: CSSProperties = { transform: `translateX(${dx}px) rotate(${dx * DRAG_TURN}deg)` };
+	const dragStyle = { transform: `translateX(${dx}px) rotate(${dx * DRAG_TURN}deg)` };
 
 	return (
 		<div className="anime-stack">

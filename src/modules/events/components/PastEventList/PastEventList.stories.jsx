@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import PastEventList from './PastEventList';
 
-const meta: Meta<typeof PastEventList> = {
+const meta = {
 	title: 'Dashboard/Events/PastEventList',
 	component: PastEventList,
 	parameters: {
@@ -12,9 +10,7 @@ const meta: Meta<typeof PastEventList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PastEventList>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: [
 			{

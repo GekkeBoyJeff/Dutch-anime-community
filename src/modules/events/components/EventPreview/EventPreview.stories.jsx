@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { getDutchDay, getDutchTime } from '@/lib/formatDates';
 import { demoImage } from '@/materials/materialsStoryData';
 import { EMPTY_CON_DRAFT } from '@/modules/events/data/editionDraft';
@@ -8,7 +6,7 @@ import { CON_EVENT, CON_TODAY, MEETUP } from '@/modules/events/eventsStoryData';
 
 import EventPreview from './EventPreview';
 
-const meta: Meta<typeof EventPreview> = {
+const meta = {
 	title: 'Dashboard/Events/EventPreview',
 	component: EventPreview,
 	parameters: {
@@ -41,11 +39,9 @@ const meta: Meta<typeof EventPreview> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventPreview>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Con: Story = {
+export const Con = {
 	args: {
 		// The con of today as the steps hold it, with a photo just picked.
 		draft: {

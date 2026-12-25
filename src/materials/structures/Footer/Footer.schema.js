@@ -24,7 +24,7 @@ export const footerSchema = {
 	required: ['brand'],
 	properties: {
 		brand: {
-			description: 'The logo and name at the top.\n\nThe logo and name at the top of the footer.',
+			description: 'The logo and name at the top of the footer.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['title', 'src'],

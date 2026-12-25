@@ -1,14 +1,6 @@
 import { animateListRows } from '@/lib/animateListRows';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { NotificationListItem } from '@/modules/notifications/data/notifications';
-
-export type NotificationListProps = {
-	// The notifications, newest first.
-	items: NotificationListItem[];
-	// Called with the id of the notification that was pressed, to mark it as read (and close a panel around the list).
-	onItemOpen?: (id: number) => void;
-};
 
 // The groups of the list, in order.
 const GROUPS = [
@@ -30,9 +22,11 @@ const GROUPS = [
  * groups as well: rows are what comes and goes, when loading again brings new ones and when one that was read leaves.
  */
 const NotificationList = ({
+	// The notifications, newest first.
 	items,
+	// Called with the id of the notification that was pressed, to mark it as read (and close a panel around the list).
 	onItemOpen,
-}: NotificationListProps) => (
+}) => (
 	<div className="notification-list">
 		{items.length === 0 && (
 			<EmptyState

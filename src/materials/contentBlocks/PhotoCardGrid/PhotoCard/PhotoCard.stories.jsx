@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import PhotoCard from './PhotoCard';
 
-const meta: Meta<typeof PhotoCard> = {
+const meta = {
 	title: 'Components/PhotoCard',
 	component: PhotoCard,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof PhotoCard>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		title: 'Spelletjesmiddag',
 		line: 'Za 25 oktober · Den Haag',
@@ -23,7 +19,7 @@ export const Default: Story = {
 	},
 };
 
-export const TextOnTop: Story = {
+export const TextOnTop = {
 	args: {
 		title: 'Meetups',
 		line: 'Spelletjes, bios, tekenen.',
@@ -36,7 +32,7 @@ export const TextOnTop: Story = {
 	},
 };
 
-export const WithoutPhoto: Story = {
+export const WithoutPhoto = {
 	args: {
 		title: 'R.E.P.O-gamenight',
 		line: 'Vrijdag 4 december · Discord',

@@ -5,16 +5,14 @@
 // loads bytes nobody sees. The browser itself resolves `sizes` here. The files are picked from the site's own widths
 // (imageWidths.mjs, as next.config.mjs gives them to next/image), not from the srcset Storybook writes: Storybook's
 // Next.js plugin leaves out the site's image options and lists Next's default widths.
-// Use: decorators: [withImageSizes] in preview.tsx; the panel asks for a measurement at a width and shows the answer.
+// Use: decorators: [withImageSizes] in preview.jsx; the panel asks for a measurement at a width and shows the answer.
 
-import type { Decorator } from '@storybook/nextjs-vite';
 import { useChannel } from 'storybook/preview-api';
 
 import { IMAGE_WIDTHS } from '../src/lib/imageWidths.mjs';
 import { hasImageWidths, IMAGE_SHAPE } from '../src/materials/basics/Media/Media';
 
 import { DENSITIES, IMAGE_SIZES_REQUEST, IMAGE_SIZES_RESULT, IMAGE_SIZES_SHOW } from './imageSizesChannel';
-import type { ImageSizesMeasurement, MeasuredPicture } from './imageSizesChannel';
 
 // How long to wait once the story has the width asked, so its layout settles before it is measured.
 const SETTLE_MS = 300;
@@ -27,10 +25,10 @@ const SHOW_MS = 2000;
 const LAYOUT_CLASS = /^(column|columns|container|section|site-frame|media)(-|$)/;
 
 // The pictures of the story, in the order the panel numbers them.
-const getImages = (): HTMLImageElement[] => [...document.querySelectorAll<HTMLImageElement>('#storybook-root figure.media img')];
+const getImages = () => [...document.querySelectorAll('#storybook-root figure.media img')];
 
 // The width a CSS length comes to on this screen, such as 'min(312px, calc(100vw - 2rem))', worked out by the browser.
-const resolveLength = (length: string): number => {
+const resolveLength = (length) => {
 	const probe = document.createElement('div');
 	probe.style.position = 'absolute';
 	probe.style.visibility = 'hidden';
@@ -44,8 +42,8 @@ const resolveLength = (length: string): number => {
 
 // The width a `sizes` attribute asks for on this screen: the first entry whose media condition holds, or the last one,
 // which has none. The entries are split on the commas outside brackets.
-const getAskedWidth = (sizes: string): number => {
-	const entries: string[] = [];
+const getAskedWidth = (sizes) => {
+	const entries = [];
 	let depth = 0;
 	let current = '';
 
@@ -84,13 +82,13 @@ const getAskedWidth = (sizes: string): number => {
 };
 
 // The file the browser takes for a width: the narrowest of the site's widths that is at least that wide, or the widest.
-const pickFile = (width: number): number => IMAGE_WIDTHS.find((candidate) => candidate >= width) ?? IMAGE_WIDTHS.at(-1) ?? 0;
+const pickFile = (width) => IMAGE_WIDTHS.find((candidate) => candidate >= width) ?? IMAGE_WIDTHS.at(-1) ?? 0;
 
 // The width a picture is drawn, from its layout (offsetWidth, without the tilt or scale of a print): its frame, or the
 // picture itself without a frame. When it fills its box and crops, it is drawn as wide as its own shape needs to
 // cover that box; before it has loaded, that shape is Media's guess.
-const getDrawnWidth = (image: HTMLImageElement, figure: HTMLElement): number => {
-	const box = figure.classList.contains('is-plain') ? image : figure.querySelector<HTMLElement>('.media-frame') ?? image;
+const getDrawnWidth = (image, figure) => {
+	const box = figure.classList.contains('is-plain') ? image : figure.querySelector('.media-frame') ?? image;
 
 	if (!figure.classList.contains('is-fill')) {
 		return box.offsetWidth;
@@ -102,8 +100,8 @@ const getDrawnWidth = (image: HTMLImageElement, figure: HTMLElement): number => 
 };
 
 // The part a picture sits in, by the first two classes around it that are not layout: 'post-card-print › post-card'.
-const getPart = (figure: HTMLElement): string => {
-	const classes: string[] = [];
+const getPart = (figure) => {
+	const classes = [];
 	let element = figure.parentElement;
 
 	while (element && classes.length < 2 && element.id !== 'storybook-root') {
@@ -120,14 +118,14 @@ const getPart = (figure: HTMLElement): string => {
 };
 
 // The picture's file, without the width the loader adds: 'dac-meetup.webp'.
-const getFileName = (image: HTMLImageElement): string => {
+const getFileName = (image) => {
 	const path = new URL(image.getAttribute('src') ?? '', window.location.href).pathname;
 
 	return decodeURIComponent(path.split('/').at(-1) ?? '').replace(/-\d+(\.[a-z0-9]+)$/i, '$1');
 };
 
-const measurePicture = (image: HTMLImageElement, index: number): MeasuredPicture | undefined => {
-	const figure = image.closest<HTMLElement>('figure.media');
+const measurePicture = (image, index) => {
+	const figure = image.closest('figure.media');
 
 	if (!figure || figure.offsetWidth === 0) {
 		return undefined;
@@ -161,7 +159,7 @@ const measurePicture = (image: HTMLImageElement, index: number): MeasuredPicture
 	};
 };
 
-const measurePictures = (): ImageSizesMeasurement => ({
+const measurePictures = () => ({
 	width: window.innerWidth,
 	pictures: getImages()
 		.map(measurePicture)
@@ -169,8 +167,8 @@ const measurePictures = (): ImageSizesMeasurement => ({
 });
 
 // "Toon": scrolls the picture into view and draws an outline around it for a moment.
-const showPicture = (index: number) => {
-	const figure = getImages()[index]?.closest<HTMLElement>('figure.media');
+const showPicture = (index) => {
+	const figure = getImages()[index]?.closest('figure.media');
 
 	if (!figure) {
 		return;
@@ -187,7 +185,7 @@ const showPicture = (index: number) => {
 
 // Measures once the story has the width asked (at once, or after the resize that brings it), and sends the answer.
 // Without a width it measures at the width the story has.
-const answerAt = (width: number | undefined, answer: (measurement: ImageSizesMeasurement) => void) => {
+const answerAt = (width, answer) => {
 	const measureSoon = () => window.setTimeout(() => answer(measurePictures()), SETTLE_MS);
 
 	if (width === undefined || window.innerWidth === width) {
@@ -205,10 +203,10 @@ const answerAt = (width: number | undefined, answer: (measurement: ImageSizesMea
 	window.addEventListener('resize', handleResize);
 };
 
-export const withImageSizes: Decorator = (Story) => {
+export const withImageSizes = (Story) => {
 	// eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook's own useChannel, allowed in a decorator
 	const emit = useChannel({
-		[IMAGE_SIZES_REQUEST]: (width?: number) => answerAt(width, (measurement) => emit(IMAGE_SIZES_RESULT, measurement)),
+		[IMAGE_SIZES_REQUEST]: (width) => answerAt(width, (measurement) => emit(IMAGE_SIZES_RESULT, measurement)),
 		[IMAGE_SIZES_SHOW]: showPicture,
 	});
 

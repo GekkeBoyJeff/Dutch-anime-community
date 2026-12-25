@@ -4,8 +4,6 @@
 // component reads the selection there.
 
 import { Toolbar } from '@base-ui/react/toolbar';
-import type { BaseUIEvent } from '@base-ui/react/types';
-import type { FocusEvent, KeyboardEvent, MouseEvent } from 'react';
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -14,74 +12,20 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Popover from '@/materials/components/Popover/Popover';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { IconName } from '@/types/shapes';
-
-// One tool the field adds to the bar, such as "Tussenkop".
-export type TextToolbarItem = {
-	// The name of the tool, shown as its text.
-	value: string;
-	// An icon before the text ('plus' for a tool that puts something in).
-	icon?: IconName;
-	// Whether the tool is switched on now, for a tool that switches ("Lijst" while the cursor is in a list). Leave it
-	// out for a tool that does something once.
-	isPressed?: boolean;
-	// Where the tool stands: before bold, italic and the link ('start') or after them, behind a thin line ('end').
-	// Defaults to 'end'.
-	position?: 'start' | 'end';
-	// Called when the tool is pressed. The selection stays in the text.
-	onClick: () => void;
-};
-
-export type TextToolbarProps = {
-	// The tools the field adds, in order.
-	items?: TextToolbarItem[];
-	// Whether the fields of a link are open. The field keeps track of it, so it can open them from somewhere else too
-	// (a "/" menu).
-	isLinkOpen: boolean;
-	// Called with whether the fields of a link open or close.
-	onLinkOpenChange: (isOpen: boolean) => void;
-	// Called after bold, italic or a link changed the text, so the field reads its HTML back.
-	onChange: () => void;
-	// The addresses a link may have, the same rule the field cleans its HTML with, so "Toevoegen" never puts in a link
-	// the field would drop. Defaults to LINK_ADDRESS_PATTERN.
-	linkPattern?: RegExp;
-	// The grey example in "Adres", which shows what kind of address a link may have. Defaults to "https://… of /agenda":
-	// a web page or a page of this site.
-	linkPlaceholder?: string;
-	// 'dark': a dark bar of its own, which stands apart over or above the text. 'plain': only the tools, grey, in a row
-	// of tools its field or the field's consumer draws (the bottom row of a mail in "Berichten", the bar on a phone's
-	// keyboard). Defaults to 'dark'.
-	variant?: 'dark' | 'plain';
-};
 
 // The addresses a link in an editable text may have: a web page, an e-mail address or a page of this site. A field
 // cleans its HTML with the same rule, or with a narrower one it gives the bar as linkPattern, so a javascript: link,
 // which would run code when clicked, never gets in.
 export const LINK_ADDRESS_PATTERN = /^(?:https?:|mailto:|\/)/i;
 
-// Where a link goes: the editable element and the selection in it when the link's fields opened.
-type TextToolbarLinkTarget = {
-	host: HTMLElement;
-	range: Range;
-};
-
-// The link being written: where it goes, and what its two fields hold.
-type TextToolbarLinkDraft = {
-	target?: TextToolbarLinkTarget;
-	text: string;
-	address: string;
-};
-
 // A press on a tool keeps the focus and the selection in the text, which pressing a button would otherwise take away.
-const keepSelection = (event: MouseEvent<HTMLElement>) => event.preventDefault();
-
-type TextToolbarToolProps = {
-	// The tool the field adds.
-	item: TextToolbarItem;
-};
+const keepSelection = (event) => event.preventDefault();
 
 // A tool the field adds: its icon and its name, pressed while it is switched on.
-const TextToolbarTool = ({ item }: TextToolbarToolProps) => (
+const TextToolbarTool = ({
+	// The tool the field adds.
+	item,
+}) => (
 	<Toolbar.Button
 		render={(
 			<Interactive
@@ -100,15 +44,15 @@ const TextToolbarTool = ({ item }: TextToolbarToolProps) => (
 // through the bar, where Base UI's Toolbar would take an arrow key to move to another tool, and select the whole text
 // of a field that gets the focus. For an event from outside the bar's own element, preventBaseUIHandler skips the
 // Toolbar's handler without stopping the event: Base UI's escape hatch, since Toolbar has no prop for this.
-const handleOutsideEvent = (event: BaseUIEvent<FocusEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>>) => {
-	if (!event.currentTarget.contains(event.target as Node)) {
+const handleOutsideEvent = (event) => {
+	if (!event.currentTarget.contains(event.target)) {
 		event.preventBaseUIHandler();
 	}
 };
 
 // The selection in an editable text, kept apart so the fields of the link can take the focus. Nothing when the
 // selection is not in an editable text.
-const findLinkTarget = (): TextToolbarLinkTarget | undefined => {
+const findLinkTarget = () => {
 	const selection = window.getSelection();
 
 	if (!selection || selection.rangeCount === 0) {
@@ -118,7 +62,7 @@ const findLinkTarget = (): TextToolbarLinkTarget | undefined => {
 	const range = selection.getRangeAt(0);
 	const node = range.commonAncestorContainer;
 	const element = node instanceof HTMLElement ? node : node.parentElement;
-	const host = element?.closest<HTMLElement>('[contenteditable="true"]');
+	const host = element?.closest('[contenteditable="true"]');
 
 	return host
 		? {
@@ -128,8 +72,9 @@ const findLinkTarget = (): TextToolbarLinkTarget | undefined => {
 		: undefined;
 };
 
-// A new link at the selection: the selected words fill "Tekst".
-const createLinkDraft = (): TextToolbarLinkDraft => {
+// A new link at the selection: the selected words fill "Tekst". It gives the link being written: where it goes, and
+// what its two fields hold.
+const createLinkDraft = () => {
 	const target = findLinkTarget();
 
 	return {
@@ -142,7 +87,7 @@ const createLinkDraft = (): TextToolbarLinkDraft => {
 // The address as a link takes it: a web address typed without https:// ("discord.com/users/…") gets it in front.
 // Undefined when nothing is typed, or when the address is not one the field allows (linkPattern): "/agenda" in a field
 // for web pages and e-mail addresses only.
-const toLinkAddress = (typed: string, linkPattern: RegExp): string | undefined => {
+const toLinkAddress = (typed, linkPattern) => {
 	const trimmed = typed.trim();
 
 	if (trimmed === '') {
@@ -157,7 +102,7 @@ const toLinkAddress = (typed: string, linkPattern: RegExp): string | undefined =
 // Puts the link where the selection was: on the selected words while the text is still theirs, so bold inside them
 // stays, or as new words in their place. document.execCommand is old, but still the one browser call that changes
 // the selected words (a link, bold, italic) and keeps the browser's own undo working.
-const insertLink = (target: TextToolbarLinkTarget, text: string, url: string) => {
+const insertLink = (target, text, url) => {
 	const selection = window.getSelection();
 
 	target.host.focus();
@@ -192,9 +137,9 @@ const TextToolbar = ({
 	linkPattern = LINK_ADDRESS_PATTERN,
 	linkPlaceholder = 'https://… of /agenda',
 	variant = 'dark',
-}: TextToolbarProps) => {
+}) => {
 	const [wasLinkOpen, setWasLinkOpen] = useState(false);
-	const [link, setLink] = useState<TextToolbarLinkDraft>({
+	const [link, setLink] = useState({
 		text: '',
 		address: '',
 	});
@@ -213,7 +158,7 @@ const TextToolbar = ({
 		}
 	}
 
-	const handleFormat = (command: 'bold' | 'italic') => {
+	const handleFormat = (command) => {
 		document.execCommand(command);
 		onChange();
 	};

@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { DEFAULT_ANIME_FILTERS } from '@/modules/pictionary/lib/animeFilters';
@@ -6,7 +5,7 @@ import { PICTIONARY_ANIME } from '@/modules/pictionary/pictionaryStoryData';
 
 import AnimeFilterSheet from './AnimeFilterSheet';
 
-const meta: Meta<typeof AnimeFilterSheet> = {
+const meta = {
 	title: 'Dashboard/Pictionary/AnimeFilterSheet',
 	component: AnimeFilterSheet,
 	parameters: {
@@ -57,6 +56,4 @@ const meta: Meta<typeof AnimeFilterSheet> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AnimeFilterSheet>;
-
-export const Default: Story = {};
+export const Default = {};

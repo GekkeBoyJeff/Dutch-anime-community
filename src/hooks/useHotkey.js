@@ -12,29 +12,15 @@
 
 import { useEffect, useEffectEvent } from 'react';
 
-// False when the key is not this handler's, so an older handler of the same key gets it; anything else takes it.
-type HotkeyHandler = (event: KeyboardEvent) => boolean | void;
-
-type HotkeyOptions = {
-	// Sets every older handler of the same shortcuts aside while this one is mounted, also for a key this one leaves.
-	// Defaults to false.
-	override?: boolean;
-};
-
-// One handler of one or more shortcuts.
-type Registration = {
-	handler: HotkeyHandler;
-	isOverride: boolean;
-};
-
-// Every registered shortcut, by its chord ('mod+k'), with its handlers, newest first.
-const registrations = new Map<string, Registration[]>();
+// Every registered shortcut, by its chord ('mod+k'), with its handlers, newest first; one handler can stand under
+// several chords.
+const registrations = new Map();
 let isListening = false;
 
 // Writes a key press the way shortcuts are written, e.g. 'mod+shift+k'. 'mod' is Cmd on a Mac and
 // Ctrl elsewhere.
-export const formatShortcut = (event: KeyboardEvent): string => {
-	const parts: string[] = [];
+export const formatShortcut = (event) => {
+	const parts = [];
 
 	if (event.metaKey || event.ctrlKey) {
 		parts.push('mod');
@@ -55,7 +41,7 @@ export const formatShortcut = (event: KeyboardEvent): string => {
 
 // Offers the key to the handlers of its chord, newest first, until one takes it or an override stops the walk. It walks
 // a copy, so a handler that mounts or unmounts another one does not change the walk it is part of.
-const handleKeydown = (event: KeyboardEvent) => {
+const handleKeydown = (event) => {
 	const stack = [...registrations.get(formatShortcut(event)) ?? []];
 
 	for (const registration of stack) {
@@ -72,14 +58,18 @@ const handleKeydown = (event: KeyboardEvent) => {
 	}
 };
 
-export const useHotkey = (shortcut: string | string[], handler: HotkeyHandler, { override = false }: HotkeyOptions = {}) => {
+export const useHotkey = (shortcut, handler, {
+	// Sets every older handler of the same shortcuts aside while this one is mounted, also for a key this one leaves.
+	// Defaults to false.
+	override = false,
+} = {}) => {
 	// An effect event always calls the handler of the latest render, so the registration keeps its place on the stack
 	// instead of being added again, as the newest, on every render.
-	const handleKey = useEffectEvent((event: KeyboardEvent) => handler(event));
+	const handleKey = useEffectEvent((event) => handler(event));
 	const chords = (Array.isArray(shortcut) ? shortcut : [shortcut]).map((chord) => chord.toLowerCase()).join(' ');
 
 	useEffect(() => {
-		const registration: Registration = {
+		const registration = {
 			handler: (event) => handleKey(event),
 			isOverride: override,
 		};

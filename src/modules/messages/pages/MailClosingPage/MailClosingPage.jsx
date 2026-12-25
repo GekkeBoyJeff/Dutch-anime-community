@@ -23,44 +23,30 @@ import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import RichTextField from '@/materials/forms/RichTextField/RichTextField';
-import type { RichTextToken } from '@/materials/forms/RichTextField/RichTextField';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import MailBanner, { MAIL_BANNER } from '@/modules/messages/components/MailBanner/MailBanner';
-import type { LoadedMailClosings, OwnClosingMember } from '@/modules/messages/data/closings';
 import { closingsQuery, useSaveMailClosings } from '@/modules/messages/data/closings';
-import type { PossibleMailboxHolder } from '@/modules/messages/data/mailboxes';
 import { FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/describeMailbox';
 import { CLOSING_NAME, fillClosing, summarizeClosing } from '@/modules/messages/lib/fillClosing';
-import type { MediaProps } from '@/types/shapes';
-
-// Which closing the page shows: DAC's, for everyone, or the member's own.
-type MailClosingScope = 'everyone' | 'own';
-
-// What the member changed on the page, over the loaded closings.
-type MailClosingDraft = {
-	// DAC's closing, with {name}.
-	everyone: string;
-	// Their own closing, with {name}; DAC's text to start from while they never wrote one.
-	ownBody: string;
-	// Whether their answers get their own closing ("Mijn eigen") or DAC's ("Die van DAC").
-	isOwnUsed: boolean;
-};
 
 // The small heading over a section: as on a form from the tablet up, in grey capitals on the flat page of a phone.
-const getSectionTitleSize = (isPhone: boolean) => (isPhone ? 'caption-caps' : 'caption');
+const getSectionTitleSize = (isPhone) => (isPhone ? 'caption-caps' : 'caption');
 
 // The chip "Naam" in a closing, which puts in the name of who answers.
-const CLOSING_TOKENS: RichTextToken[] = [
+const CLOSING_TOKENS = [
 	{
 		value: 'Naam',
 		text: CLOSING_NAME,
 	},
 ];
 
-// The closings as the page shows them before anything changed: the member's own starts from DAC's text while they
-// never wrote one.
-const toMailClosingDraft = (loaded: LoadedMailClosings): MailClosingDraft => ({
+// The closings as the page shows them before anything changed: the member's own starts from DAC's text while they never
+// wrote one. The draft holds what the member changes on the page, over the loaded closings.
+// returns.everyone: DAC's closing, with {name}.
+// returns.ownBody: Their own closing, with {name}; DAC's text to start from while they never wrote one.
+// returns.isOwnUsed: Whether their answers get their own closing ("Mijn eigen") or DAC's ("Die van DAC").
+const toMailClosingDraft = (loaded) => ({
 	everyone: loaded.everyone,
 	ownBody: loaded.own?.body ?? loaded.everyone,
 	isOwnUsed: loaded.own?.is_used ?? false,
@@ -68,7 +54,7 @@ const toMailClosingDraft = (loaded: LoadedMailClosings): MailClosingDraft => ({
 
 // The line at the bottom of "Voor iedereen" for a web developer: how many members' answers get their own closing, the
 // number in bold.
-const describeOwnClosingCount = (count: number) => {
+const describeOwnClosingCount = (count) => {
 	if (count === 0) {
 		return {
 			count: 'Niemand',
@@ -83,19 +69,17 @@ const describeOwnClosingCount = (count: number) => {
 };
 
 // The banner under a closing in its field, which nobody can change or take out, and a line that says so.
-const MAIL_CLOSING_BANNER: MediaProps = {
+const MAIL_CLOSING_BANNER = {
 	...MAIL_BANNER,
 	caption: 'Staat altijd onder elke afsluiting en kan niet weg',
 };
 
-type OwnClosingCountProps = {
-	// The members whose answers get their own closing.
-	members: OwnClosingMember[];
-};
-
 // For a web developer, at the bottom of "Voor iedereen": the faces of the members who use their own closing, and how
 // many they are.
-const OwnClosingCount = ({ members }: OwnClosingCountProps) => {
+const OwnClosingCount = ({
+	// The members whose answers get their own closing.
+	members,
+}) => {
 	const { count, rest } = describeOwnClosingCount(members.length);
 
 	return (
@@ -112,14 +96,12 @@ const OwnClosingCount = ({ members }: OwnClosingCountProps) => {
 	);
 };
 
-type EveryoneClosingNoteProps = {
-	// The signed-in member's name, which fills in DAC's closing for them.
-	name: string;
-};
-
 // Beside DAC's closing for whoever may not change it: who may, and the name it gets for them. It stands above the
 // closing on a phone and under it from the tablet up.
-const EveryoneClosingNote = ({ name }: EveryoneClosingNoteProps) => (
+const EveryoneClosingNote = ({
+	// The signed-in member's name, which fills in DAC's closing for them.
+	name,
+}) => (
 	<p className="body is-small mail-closing-note is-last">
 		<Icon name="lock" />
 		<span>
@@ -131,28 +113,20 @@ const EveryoneClosingNote = ({ name }: EveryoneClosingNoteProps) => (
 	</p>
 );
 
-type EveryoneClosingProps = {
-	// DAC's closing as it stands on the page, with {name}.
-	closing: string;
-	// The signed-in member's name, which fills in the closing for whoever may not change it.
-	name: string;
-	// Whether the member may change it: only a web developer.
-	canChange: boolean;
-	// Whether the page is the flat page of a phone, where a read-only closing shows the member's name instead of the
-	// chip.
-	isPhone: boolean;
-	// Called with the closing as it is typed.
-	onChange: (closing: string) => void;
-};
-
 // "Voor iedereen": DAC's closing, written by a web developer and read by everyone else, and where the name comes from.
 const EveryoneClosing = ({
+	// DAC's closing as it stands on the page, with {name}.
 	closing,
+	// The signed-in member's name, which fills in the closing for whoever may not change it.
 	name,
+	// Whether the member may change it: only a web developer.
 	canChange,
+	// Whether the page is the flat page of a phone, where a read-only closing shows the member's name instead of the
+	// chip.
 	isPhone,
+	// Called with the closing as it is typed.
 	onChange,
-}: EveryoneClosingProps) => (
+}) => (
 	<>
 		<section className="mail-closing-section">
 			<Title
@@ -190,33 +164,23 @@ const EveryoneClosing = ({
 	</>
 );
 
-type OwnClosingProps = {
-	// DAC's closing with the member's name, in short, beside "Die van DAC".
-	everyoneSummary: string;
-	// Their own closing as it stands on the page, with {name}.
-	ownBody: string;
-	// Whether their answers get their own closing.
-	isOwnUsed: boolean;
-	// Whether they saved a closing of their own before, which stays when they choose DAC's.
-	hasStoredOwn: boolean;
-	// Whether the page is the flat page of a phone, with its shorter texts.
-	isPhone: boolean;
-	// Called with whether their answers get their own closing.
-	onUsedChange: (isOwnUsed: boolean) => void;
-	// Called with their own closing as it is typed.
-	onOwnChange: (ownBody: string) => void;
-};
-
 // "Alleen jij": the choice between DAC's closing and the member's own, and their own while they chose it.
 const OwnClosing = ({
+	// DAC's closing with the member's name, in short, beside "Die van DAC".
 	everyoneSummary,
+	// Their own closing as it stands on the page, with {name}.
 	ownBody,
+	// Whether their answers get their own closing.
 	isOwnUsed,
+	// Whether they saved a closing of their own before, which stays when they choose DAC's.
 	hasStoredOwn,
+	// Whether the page is the flat page of a phone, with its shorter texts.
 	isPhone,
+	// Called with whether their answers get their own closing.
 	onUsedChange,
+	// Called with their own closing as it is typed.
 	onOwnChange,
-}: OwnClosingProps) => (
+}) => (
 	<>
 		<section className="mail-closing-section">
 			<Title
@@ -274,28 +238,21 @@ const OwnClosing = ({
 	</>
 );
 
-type MailClosingPreviewProps = {
-	// The closing under the mail, with the name filled in.
-	closing: string;
-	// For a web developer and the Oyabun looking at DAC's closing, the members whose name can fill it in ("Bekijk
-	// als"); null for anyone else, who gets no choice.
-	members: PossibleMailboxHolder[] | null;
-	// Which of them fills it in now.
-	member?: PossibleMailboxHolder;
-	// Called with the id of the member chosen.
-	onMemberChange: (memberId: number) => void;
-};
-
 // The mail as Lisa gets it, on a cream panel: who it is from, a short answer, and under it the closing with the picture
 // of DAC's leaves and name.
 const MailClosingPreview = ({
+	// The closing under the mail, with the name filled in.
 	closing,
+	// For a web developer and the Oyabun looking at DAC's closing, the members whose name can fill it in ("Bekijk
+	// als"); null for anyone else, who gets no choice.
 	members,
+	// Which of them fills it in now.
 	member,
+	// Called with the id of the member chosen.
 	onMemberChange,
-}: MailClosingPreviewProps) => {
+}) => {
 	// The choice always holds a member, so it never hands back nothing.
-	const handleMemberChange = (value: string | null) => {
+	const handleMemberChange = (value) => {
 		if (value) {
 			onMemberChange(Number(value));
 		}
@@ -374,20 +331,15 @@ const MailClosingPreview = ({
 	);
 };
 
-type MailClosingTailProps = {
-	// The closing under the mail, with the name filled in.
-	closing: string;
-	// The grey line above the mail: to whom and about what, or, while a web developer looks at DAC's closing, whose
-	// answer it is ("Als Name antwoordt · aan Lisa Jansen").
-	meta: string;
-};
-
 // On the flat page of a phone, the end of the mail as Lisa gets it: to whom, its last line, and the closing with the
 // picture of DAC's leaves and name.
 const MailClosingTail = ({
+	// The closing under the mail, with the name filled in.
 	closing,
+	// The grey line above the mail: to whom and about what, or, while a web developer looks at DAC's closing, whose
+	// answer it is ("Als Name antwoordt · aan Lisa Jansen").
 	meta,
-}: MailClosingTailProps) => (
+}) => (
 	<section className="mail-closing-section mail-closing-tail">
 		<Title
 			text="Zo krijgt Lisa het"
@@ -406,37 +358,26 @@ const MailClosingTail = ({
 	</section>
 );
 
-type MailClosingSettingsProps = {
-	// Which closing the page shows.
-	scope: MailClosingScope;
-	// The closings as they stand on the page.
-	shown: MailClosingDraft;
-	// The closings as they were loaded.
-	loaded: LoadedMailClosings;
-	// The closing under the mail, with the name filled in, for the end of the mail on a phone.
-	previewClosing: string;
-	// Whose name fills in that closing.
-	previewName: string;
-	// Whether the page is the flat page of a phone, which ends in the end of the mail.
-	isPhone: boolean;
-	// Called with the closing the page shows.
-	onScopeChange: (scope: MailClosingScope) => void;
-	// Called with every change to the closings.
-	onChange: (change: Partial<MailClosingDraft>) => void;
-};
-
 // The column of settings: the choice between DAC's closing and the member's own, the one chosen, for a web developer
 // who uses their own, and on a phone the end of the mail as Lisa gets it.
 const MailClosingSettings = ({
+	// Which closing the page shows: DAC's, for everyone ('everyone'), or the member's own ('own').
 	scope,
+	// The closings as they stand on the page.
 	shown,
+	// The closings as they were loaded.
 	loaded,
+	// The closing under the mail, with the name filled in, for the end of the mail on a phone.
 	previewClosing,
+	// Whose name fills in that closing.
 	previewName,
+	// Whether the page is the flat page of a phone, which ends in the end of the mail.
 	isPhone,
+	// Called with the closing the page shows.
 	onScopeChange,
+	// Called with every change to the closings.
 	onChange,
-}: MailClosingSettingsProps) => {
+}) => {
 	const { own } = useDashboard();
 
 	return (
@@ -506,9 +447,9 @@ const MailClosingPage = () => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const closings = useQuery(closingsQuery(own));
 	const save = useSaveMailClosings();
-	const [scope, setScope] = useState<MailClosingScope>(own.isWebDeveloper ? 'everyone' : 'own');
+	const [scope, setScope] = useState(own.isWebDeveloper ? 'everyone' : 'own');
 	// What the member typed or chose, over the loaded closings: undefined until they change something.
-	const [draft, setDraft] = useState<MailClosingDraft>();
+	const [draft, setDraft] = useState();
 	// Whose name fills in DAC's closing in the preview ("Bekijk als"): the member's own until they choose someone else.
 	const [previewMemberId, setPreviewMemberId] = useState(own.id);
 	const leaveGuard = useLeaveGuard(draft !== undefined);
@@ -520,7 +461,7 @@ const MailClosingPage = () => {
 
 	// Saves what changed against the loaded closings; the member's own is made only once they chose it. Then the page it
 	// was leaving for opens, when saving was asked on the way out.
-	const handleSave = (loadedClosings: LoadedMailClosings, onSaved?: () => void) => {
+	const handleSave = (loadedClosings, onSaved) => {
 		if (!draft) {
 			return;
 		}

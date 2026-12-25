@@ -12,34 +12,7 @@ import Link from '@/materials/basics/Link/Link';
 import Pill from '@/materials/basics/Pill/Pill';
 import Section from '@/materials/basics/Section/Section';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import PostCard from '@/modules/content/components/PostCard/PostCard';
-import type { PostKind, PostOverviewItem } from '@/modules/content/data/sitePosts';
-import type { Colorset } from '@/types/shapes';
-
-// One filter above the posts: its name and the kind of post it keeps. Alles keeps every kind.
-export type PostOverviewFilter = {
-	// The name on the pill: 'Nieuws'.
-	value: string;
-	// The kind of post it keeps. Defaults to none: every kind (Alles).
-	kind?: PostKind;
-};
-
-export type PostOverviewProps = {
-	// The section's colour, one of the colorsets. Defaults to White ('white').
-	colorset?: Colorset;
-	// The head of the page: the word from the menu, the title, the intro and a link.
-	heading: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
-	level?: 1 | 2;
-	// The filters, in order. The first one is chosen when the page opens.
-	filters: PostOverviewFilter[];
-	// Every post, newest first; loadAllPosts fills them. Only the newest shows who wrote it.
-	items?: PostOverviewItem[];
-	// The text on the button that shows the next posts: 'Meer laden'.
-	moreLabel: string;
-};
 
 // How many posts show at first, and how many more each press of "Meer laden" adds: three rows of three on a desktop,
 // four rows of two on a tablet, five under each other on a phone.
@@ -54,14 +27,25 @@ const PAGE_SIZES = {
  * posts each has ("Nieuws · 8"), and every post as a card, a page at a time behind "Meer laden".
  */
 const PostOverview = ({
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset = 'white',
+	// The head of the page: the word from the menu, the title, the intro and a link.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
 	level = 1,
+	// The filters above the posts, in order, each with its name and the kind of post it keeps. The first one is chosen
+	// when the page opens.
+	// value: The name on the pill: 'Nieuws'.
+	// kind: The kind of post it keeps. Defaults to none: every kind (Alles).
+	//   A PostKind of sitePosts.ts.
 	filters,
+	// Every post, newest first; loadAllPosts fills them. Only the newest shows who wrote it.
 	items = [],
+	// The text on the button that shows the next posts: 'Meer laden'.
 	moreLabel,
-}: PostOverviewProps) => {
-	const [activeKind, setActiveKind] = useState<PostKind | undefined>(filters[0]?.kind);
+}) => {
+	const [activeKind, setActiveKind] = useState(filters[0]?.kind);
 	const [pageCount, setPageCount] = useState(1);
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
@@ -77,10 +61,10 @@ const PostOverview = ({
 	const filteredPosts = items.filter((post) => !activeKind || post.kind === activeKind);
 	const visiblePosts = filteredPosts.slice(0, pageCount * pageSize);
 
-	const countPosts = (kind: PostKind | undefined) => items.filter((post) => !kind || post.kind === kind).length;
+	const countPosts = (kind) => items.filter((post) => !kind || post.kind === kind).length;
 
 	// A new filter starts again at the first page of its posts.
-	const handleFilter = (kind: PostKind | undefined) => () => {
+	const handleFilter = (kind) => () => {
 		setActiveKind(kind);
 		setPageCount(1);
 	};

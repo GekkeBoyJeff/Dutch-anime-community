@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import Alert, { ALERT_TONES } from './Alert';
+import Alert from './Alert';
+import { ALERT_TONES } from './alertTones';
 
-const meta: Meta<typeof Alert> = {
+const meta = {
 	title: 'Basics/Alert',
 	component: Alert,
 	argTypes: {
@@ -16,16 +16,14 @@ const meta: Meta<typeof Alert> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Alert>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		tone: 'warning',
 		text: 'Nog niet vol: zondag 14:00 – 16:00 (1 van min. 2). Versturen kan; een gat blijft open voor de staff.',
 	},
 };
 
-export const Open: Story = {
+export const Open = {
 	args: {
 		tone: 'open',
 		icon: 'clock',
@@ -34,7 +32,7 @@ export const Open: Story = {
 	},
 };
 
-export const Good: Story = {
+export const Good = {
 	args: {
 		tone: 'good',
 		icon: 'check',
@@ -43,7 +41,7 @@ export const Good: Story = {
 	},
 };
 
-export const Neutral: Story = {
+export const Neutral = {
 	args: {
 		tone: 'neutral',
 		icon: 'lock',
@@ -52,7 +50,7 @@ export const Neutral: Story = {
 	},
 };
 
-export const Error: Story = {
+export const Error = {
 	args: {
 		tone: 'error',
 		icon: 'warning',
@@ -61,7 +59,7 @@ export const Error: Story = {
 	},
 };
 
-export const WithAction: Story = {
+export const WithAction = {
 	args: {
 		tone: 'neutral',
 		icon: 'copy',

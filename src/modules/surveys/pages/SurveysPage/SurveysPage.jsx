@@ -9,16 +9,14 @@ import { buildSurveyEditorUrl, buildSurveyPageUrl } from '@/lib/urls/buildSurvey
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import NewSurveyDialog from '@/modules/surveys/components/NewSurveyDialog/NewSurveyDialog';
 import { surveysQuery } from '@/modules/surveys/data/surveys';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 import { getSurveyStatusTag } from '@/modules/surveys/lib/surveyStatus';
-import type { Tables } from '@/types/database.types';
 
 // The closing day as the list writes it: the weekday when it is within the coming week ("Zondag"), else the date
 // ("30 nov").
-const formatClosingDay = (closesOn: string): string => {
+const formatClosingDay = (closesOn) => {
 	// Noon in the Netherlands, so the closing day counts as "within the coming week" until halfway through it.
 	const day = parseDutchDateTime(`${closesOn}T12:00`);
 	const daysAway = (day.getTime() - Date.now()) / MILLISECONDS_PER_DAY;
@@ -32,7 +30,7 @@ const formatClosingDay = (closesOn: string): string => {
 
 // One survey as a row of the list: its title (leading to its editor while it is a draft, else to its results), its
 // status, how many answered and when it closes; on a phone the last two under the title.
-const toSurveyRow = (survey: Tables<'surveys'>): DataTableItem => {
+const toSurveyRow = (survey) => {
 	const status = getSurveyStatusTag(survey);
 	const closingDay = formatClosingDay(survey.closes_on);
 

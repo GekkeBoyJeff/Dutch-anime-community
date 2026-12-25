@@ -6,7 +6,6 @@ import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
-import type { PageSettings } from '@/modules/content/data/sitePages';
 import { findPathProblem } from '@/modules/content/lib/findPathProblem';
 import { PAGE_DESCRIPTION_MAX, PAGE_TITLE_MAX } from '@/modules/content/lib/pageProblems';
 import BlockIcon from '@/modules/content/pages/PageEditorPage/BlockIcon/BlockIcon';
@@ -14,24 +13,6 @@ import BlockImageField from '@/modules/content/pages/PageEditorPage/BlockImageFi
 import BlockTypedField from '@/modules/content/pages/PageEditorPage/BlockTypedField/BlockTypedField';
 import PageEditorPanel from '@/modules/content/pages/PageEditorPage/PageEditorPanel/PageEditorPanel';
 import PageEditorPanelGroup from '@/modules/content/pages/PageEditorPage/PageEditorPanelGroup/PageEditorPanelGroup';
-import type { NavLink } from '@/types/shapes';
-
-export type PageSettingsPanelProps = {
-	// The settings of the page as they are in the editor now.
-	settings: PageSettings;
-	// Whether the settings can be changed (edit access to "Inhoud").
-	canEdit: boolean;
-	// The addresses of the other pages, which this page cannot take.
-	takenPaths: string[];
-	// The items of the menu bar this page shows (its own, or Home's), to choose its current item from.
-	navItems: NavLink[];
-	// "Live sinds 12 november", under "Versies". Defaults to none, for a page that was never live.
-	liveSince?: string;
-	// Called with the new settings, and the field it came from (one step per field for "Ongedaan maken").
-	onChange: (settings: PageSettings, field: string) => void;
-	// Called by "Versies".
-	onOpenVersions: () => void;
-};
 
 // The value of "Actief in het menu" when no item is chosen; the setting itself is then empty.
 const NO_ACTIVE_ITEM = 'none';
@@ -44,18 +25,25 @@ const NO_ACTIVE_ITEM = 'none';
  * site.
  */
 const PageSettingsPanel = ({
+	// The settings of the page as they are in the editor now.
 	settings,
+	// Whether the settings can be changed (edit access to "Inhoud").
 	canEdit,
+	// The addresses of the other pages, which this page cannot take.
 	takenPaths,
+	// The items of the menu bar this page shows (its own, or Home's), to choose its current item from.
 	navItems,
+	// "Live sinds 12 november", under "Versies". Defaults to none, for a page that was never live.
 	liveSince,
+	// Called with the new settings, and the field it came from (one step per field for "Ongedaan maken").
 	onChange,
+	// Called by "Versies".
 	onOpenVersions,
-}: PageSettingsPanelProps) => {
+}) => {
 	const isHome = settings.path === '/';
 	const pathProblem = findPathProblem(settings.path, takenPaths);
 
-	const changeSetting = <Key extends keyof PageSettings>(key: Key, value: PageSettings[Key]) => {
+	const changeSetting = (key, value) => {
 		onChange({
 			...settings,
 			[key]: value,

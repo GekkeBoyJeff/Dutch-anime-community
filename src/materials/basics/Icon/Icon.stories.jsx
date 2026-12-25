@@ -1,8 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import Icon from './Icon';
+import { ICON_NAMES } from './icons';
 
-import Icon, { ICON_NAMES } from './Icon';
-
-const meta: Meta<typeof Icon> = {
+const meta = {
 	title: 'Basics/Icon',
 	component: Icon,
 	argTypes: {
@@ -15,9 +14,7 @@ const meta: Meta<typeof Icon> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Icon>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		name: 'arrow-right',
 	},

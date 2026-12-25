@@ -3,7 +3,6 @@
 import { Command } from 'cmdk';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
-import type { KeyboardEvent } from 'react';
 
 import { useHotkey } from '@/hooks/useHotkey';
 import { useOverlay } from '@/hooks/useOverlay';
@@ -18,52 +17,9 @@ import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Spinner from '@/materials/basics/Spinner/Spinner';
 import Tag from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import type { SearchKind, SearchResult } from '@/modules/dashboard/data/search';
 
-export type DashboardSearchProps = {
-	// Whether the search is open.
-	open: boolean;
-	// What is typed in the field, the query.
-	value: string;
-	// The kinds the member can find: a scope that holds none of them is left out.
-	kinds: SearchKind[];
-	// What was found for the query, only what the member's rank may open.
-	items?: SearchResult[];
-	// Whether what was typed is still being looked up: "Zoeken…" with a spinner stands above the results, and "Niets
-	// gevonden" waits until it is done. Defaults to false.
-	isSearching?: boolean;
-	// Called with the query on every keystroke, to find new results.
-	onValueChange: (value: string) => void;
-	// Called when it wants to open or close: ⌘K, Escape, the esc key in the field, or a click beside it.
-	onOpenChange: (open: boolean) => void;
-};
-
-type SearchResultMarkProps = {
-	// The result the mark stands for.
-	result: SearchResult;
-	// How wide the mark is drawn, in pixels: 32 in the list, 48 in the preview.
-	size: 32 | 48;
-};
-
-type SearchPreviewPanelProps = {
-	// The chosen result. Without a preview it has no panel.
-	result: SearchResult;
-};
-
-// The group of one kind in the results, with its heading.
-type SearchGroup = {
-	kind: SearchKind;
-	heading: string;
-};
-
-// One scope above the results: its name, and the kinds it shows.
-type SearchScope = {
-	label: string;
-	kinds: SearchKind[];
-};
-
-// The groups of the results, in the order they stand.
-const GROUPS: SearchGroup[] = [
+// The groups of the results, in the order they stand, each the results of one kind under its heading.
+const GROUPS = [
 	{
 		kind: 'member',
 		heading: 'Leden',
@@ -94,14 +50,14 @@ const GROUPS: SearchGroup[] = [
 	},
 ];
 
-// Everything: the scope the search opens with.
-const ALL_SCOPE: SearchScope = {
+// Everything: the scope the search opens with, its name above the results and the kinds it shows.
+const ALL_SCOPE = {
 	label: 'Alles',
 	kinds: GROUPS.map((group) => group.kind),
 };
 
 // The scopes above the results, in order: everything, or the kinds of one part of the dashboard.
-const SCOPES: SearchScope[] = [
+const SCOPES = [
 	ALL_SCOPE,
 	{
 		label: 'Leden',
@@ -128,9 +84,11 @@ const SCOPES: SearchScope[] = [
 // The mark before a result: a member's photo, the letters of someone at a con, a convention's logo or short name, or for
 // anything else its icon in a small square in the colour of its kind.
 const SearchResultMark = ({
+	// The result the mark stands for.
 	result,
+	// How wide the mark is drawn, in pixels: 32 in the list, 48 in the preview.
 	size,
-}: SearchResultMarkProps) => {
+}) => {
 	if (result.kind === 'member') {
 		return (
 			<Avatar
@@ -170,7 +128,10 @@ const SearchResultMark = ({
 
 // The preview of the chosen result beside the list, on a tablet and a desktop: its mark, name and line, its status,
 // its facts and its buttons.
-const SearchPreviewPanel = ({ result }: SearchPreviewPanelProps) => {
+const SearchPreviewPanel = ({
+	// The chosen result. Without a preview it has no panel.
+	result,
+}) => {
 	const { preview } = result;
 
 	if (!preview) {
@@ -236,14 +197,22 @@ const SearchPreviewPanel = ({ result }: SearchPreviewPanelProps) => {
  * library.
  */
 const DashboardSearch = ({
+	// Whether the search is open.
 	open,
+	// What is typed in the field, the query.
 	value,
+	// The kinds the member can find: a scope that holds none of them is left out.
 	kinds,
+	// What was found for the query, only what the member's rank may open.
 	items = [],
+	// Whether what was typed is still being looked up: "Zoeken…" with a spinner stands above the results, and "Niets
+	// gevonden" waits until it is done. Defaults to false.
 	isSearching = false,
+	// Called with the query on every keystroke, to find new results.
 	onValueChange,
+	// Called when it wants to open or close: ⌘K, Escape, the esc key in the field, or a click beside it.
 	onOpenChange,
-}: DashboardSearchProps) => {
+}) => {
 	const router = useRouter();
 	const [scope, setScope] = useState(ALL_SCOPE);
 	const [chosenId, setChosenId] = useState('');
@@ -268,7 +237,7 @@ const DashboardSearch = ({
 	const chosen = visibleResults.find((result) => result.id === chosenId) ?? visibleResults[0];
 
 	// Enter clicks nothing, because cmdk keeps the focus in the field: so Enter opens the chosen result here.
-	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+	const handleKeyDown = (event) => {
 		if (event.key !== 'Enter' || event.nativeEvent.isComposing || !chosen) {
 			return;
 		}

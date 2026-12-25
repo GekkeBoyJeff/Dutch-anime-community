@@ -6,20 +6,6 @@ import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { UnlinkedConEdition } from '@/modules/cons/data/editions';
-
-export type LinkConEditionsDialogProps = {
-	// The convention they become editions of, in the line under the title.
-	conventionName: string;
-	// The cons to choose from, newest first.
-	items: UnlinkedConEdition[];
-	// Shows a spinner on the main button while they are linked.
-	isPending: boolean;
-	// Closes the dialog without linking.
-	onClose: () => void;
-	// Links the event ids of the ticked cons.
-	onConfirm: (eventIds: number[]) => void;
-};
 
 /**
  * LinkConEditionsDialog is "Bestaande con koppelen" of a convention: the cons under Evenementen without a convention,
@@ -27,16 +13,21 @@ export type LinkConEditionsDialogProps = {
  * opens it links them.
  */
 const LinkConEditionsDialog = ({
+	// The convention they become editions of, in the line under the title.
 	conventionName,
+	// The cons to choose from, newest first.
 	items,
+	// Shows a spinner on the main button while they are linked.
 	isPending,
+	// Closes the dialog without linking.
 	onClose,
+	// Links the event ids of the ticked cons.
 	onConfirm,
-}: LinkConEditionsDialogProps) => {
+}) => {
 	const headingId = useId();
 	const [search, setSearch] = useState('');
 	// The ticked cons stay ticked while the search hides them.
-	const [chosen, setChosen] = useState<string[]>([]);
+	const [chosen, setChosen] = useState([]);
 	const matching = items.filter((edition) => matchesSearch([edition.name, edition.place], search));
 	const count = search.trim() ? `${matching.length} van ${items.length}` : String(items.length);
 

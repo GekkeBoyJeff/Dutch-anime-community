@@ -12,7 +12,7 @@ export const PICTURE_FONTS = [
 	{
 		name: 'Geist',
 		data: await readFile(PICTURE_FONT_FILE),
-		weight: 700 as const,
-		style: 'normal' as const,
+		weight: 700,
+		style: 'normal',
 	},
 ];

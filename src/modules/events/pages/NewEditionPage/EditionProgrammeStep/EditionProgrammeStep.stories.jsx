@@ -1,12 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { ProgrammePartDraft } from '@/modules/events/data/editionDraft';
 import { EDITION_DAYS } from '@/modules/events/eventsStoryData';
 
 import EditionProgrammeStep from './EditionProgrammeStep';
 
-const EDITION_PROGRAMME: ProgrammePartDraft[] = [
+const EDITION_PROGRAMME = [
 	{
 		key: 'setting-up',
 		dayIndex: 0,
@@ -45,7 +43,7 @@ const EDITION_PROGRAMME: ProgrammePartDraft[] = [
 	},
 ];
 
-const meta: Meta<typeof EditionProgrammeStep> = {
+const meta = {
 	title: 'Dashboard/Events/EditionProgrammeStep',
 	component: EditionProgrammeStep,
 	args: {
@@ -57,11 +55,9 @@ const meta: Meta<typeof EditionProgrammeStep> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EditionProgrammeStep>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Empty: Story = {
+export const Empty = {
 	args: {
 		items: [],
 		latest: {
@@ -71,7 +67,7 @@ export const Empty: Story = {
 	},
 };
 
-export const WithoutDays: Story = {
+export const WithoutDays = {
 	args: {
 		days: [],
 		items: [],

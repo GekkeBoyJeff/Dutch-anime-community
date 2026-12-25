@@ -3,9 +3,8 @@
 // together.
 
 import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const faqListEditor: BlockEditor = {
+export const faqListEditor = {
 	label: 'Vragen',
 	group: 'lists',
 	startProps: {

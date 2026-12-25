@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import PostOverview from './PostOverview';
 import { postOverviewEditor } from './PostOverview.editor';
 
-const meta: Meta<typeof PostOverview> = {
+const meta = {
 	title: 'ContentBlocks/Agenda en nieuws/PostOverview',
 	component: PostOverview,
 	parameters: {
@@ -15,9 +13,7 @@ const meta: Meta<typeof PostOverview> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PostOverview>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		...postOverviewEditor.startProps,
 		items: [

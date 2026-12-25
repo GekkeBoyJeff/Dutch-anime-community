@@ -3,15 +3,7 @@ import { useState } from 'react';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
-import type { DossierWarn } from '@/modules/members/data/dossier';
 import { useRevokeWarn } from '@/modules/members/data/dossier';
-
-export type RevokeWarnDialogProps = {
-	// The warn to revoke; its colour and reason show in the dialog.
-	warn: DossierWarn;
-	// Closes the dialog: keeping the warn, or once it is revoked.
-	onClose: () => void;
-};
 
 /**
  * RevokeWarnDialog is the dialog that revokes a warn that was wrong, from the history of a dossier ("Intrekken").
@@ -19,9 +11,11 @@ export type RevokeWarnDialogProps = {
  * A reason is required. The dialog revokes the warn itself (useRevokeWarn) and closes once that is done.
  */
 const RevokeWarnDialog = ({
+	// The warn to revoke; its colour and reason show in the dialog.
 	warn,
+	// Closes the dialog: keeping the warn, or once it is revoked.
 	onClose,
-}: RevokeWarnDialogProps) => {
+}) => {
 	const revokeWarn = useRevokeWarn();
 	// While the warn is being revoked the dialog stays open: closed and opened again, a second press would send
 	// "Intrekken" a second time.

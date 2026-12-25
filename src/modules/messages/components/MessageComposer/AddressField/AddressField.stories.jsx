@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import AddressField from './AddressField';
@@ -47,13 +46,11 @@ const meta = {
 			},
 		],
 	},
-} satisfies Meta<typeof AddressField>;
+};
 
 export default meta;
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = {
 	play: async ({ canvas, userEvent }) => {
 		await userEvent.type(canvas.getByRole('combobox'), 'voorbeeld');
 	},

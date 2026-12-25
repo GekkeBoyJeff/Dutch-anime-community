@@ -17,37 +17,27 @@ import CardAnimeField from '@/modules/me/components/CardAnimeField/CardAnimeFiel
 import CardNameField from '@/modules/me/components/CardNameField/CardNameField';
 import CardPhotoField from '@/modules/me/components/CardPhotoField/CardPhotoField';
 import DownloadOwnData from '@/modules/me/components/DownloadOwnData/DownloadOwnData';
-import type { OwnDetails, OwnProfile } from '@/modules/me/data/ownDetails';
 import { ownDetailsQuery, useSaveOwnDetails } from '@/modules/me/data/ownDetails';
 import { getMeHeader } from '@/modules/me/lib/getMeHeader';
 
 import DeleteAccount from './DeleteAccount/DeleteAccount';
 
-type OwnDetailsFormProps = {
-	// What the form shows: what the member typed, over the details as they loaded.
-	profile: OwnProfile;
-	// The member's name on Discord, in the empty "Weergavenaam".
-	discordName: string;
-	// The member's Discord photo, which they may pick for their card.
-	discordPhotoUrl?: string;
-	// Shows "Over jou", for someone in the team.
-	isInTeam: boolean;
-	// Takes a change to the form.
-	onChange: (change: Partial<OwnProfile>) => void;
-	// Saves the form (Enter in a field).
-	onSubmit: () => void;
-};
-
 // The form of "Jij › Gegevens": the name on your card, your favourite anime, a few words for someone in the team, the
 // photo on your card, and whether the site shows that you go to an event.
 const OwnDetailsForm = ({
+	// What the form shows: what the member typed, over the details as they loaded.
 	profile,
+	// The member's name on Discord, in the empty "Weergavenaam".
 	discordName,
+	// The member's Discord photo, which they may pick for their card.
 	discordPhotoUrl,
+	// Shows "Over jou", for someone in the team.
 	isInTeam,
+	// Takes a change to the form.
 	onChange,
+	// Saves the form (Enter in a field).
 	onSubmit,
-}: OwnDetailsFormProps) => {
+}) => {
 	return (
 		<Form onSubmit={onSubmit}>
 			<CardNameField
@@ -101,13 +91,13 @@ const OwnDetailsPage = () => {
 	const details = useQuery(ownDetailsQuery(own.id));
 	const save = useSaveOwnDetails();
 	// What the member typed, over the loaded details: undefined until they change something.
-	const [draft, setDraft] = useState<OwnProfile>();
+	const [draft, setDraft] = useState();
 	const loaded = details.data;
 	// Only someone in the team has a card on Het team, with a few words of theirs on the back.
 	const isInTeam = own.teamGroup !== undefined;
 
 	// Saves the form; once the saved details have loaded, the form shows them. While it saves, Enter saves nothing more.
-	const handleSave = (loadedDetails: OwnDetails) => {
+	const handleSave = (loadedDetails) => {
 		if (save.isPending) {
 			return;
 		}
@@ -139,7 +129,7 @@ const OwnDetailsPage = () => {
 				const profile = draft ?? loadedDetails.profile;
 
 				// Every change goes into the draft, over what the form shows now.
-				const updateProfile = (change: Partial<OwnProfile>) => setDraft({
+				const updateProfile = (change) => setDraft({
 					...profile,
 					...change,
 				});

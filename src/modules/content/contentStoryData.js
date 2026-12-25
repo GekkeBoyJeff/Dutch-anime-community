@@ -2,31 +2,27 @@ import { fn } from 'storybook/test';
 
 import { mediaTextEditor } from '@/materials/contentBlocks/MediaText/MediaText.editor';
 import { pageHeaderEditor } from '@/materials/contentBlocks/PageHeader/PageHeader.editor';
-import type { PageBlock, PageSettings } from '@/modules/content/data/sitePages';
-import type { PageChange } from '@/modules/content/lib/pageChanges';
 import { CON_EVENT } from '@/modules/events/eventsStoryData';
-import type { Tables } from '@/types/database.types';
-import type { MenuItem } from '@/types/shapes';
 
 // The head of the page, as a new "Paginakop" starts.
-export const HEADER_BLOCK: PageBlock = {
+export const HEADER_BLOCK = {
 	id: 'kop',
 	block: 'PageHeader',
-	props: pageHeaderEditor.startProps as PageBlock['props'],
+	props: pageHeaderEditor.startProps,
 };
 
 // "Tekst met beeld" as it is live, as a new one starts.
-export const MEDIA_TEXT_BLOCK: PageBlock = {
+export const MEDIA_TEXT_BLOCK = {
 	id: 'community',
 	block: 'MediaText',
-	props: mediaTextEditor.startProps as PageBlock['props'],
+	props: mediaTextEditor.startProps,
 };
 
 // The blocks as they are live.
-export const LIVE_BLOCKS: PageBlock[] = [HEADER_BLOCK, MEDIA_TEXT_BLOCK];
+export const LIVE_BLOCKS = [HEADER_BLOCK, MEDIA_TEXT_BLOCK];
 
 // The ⋯ menu of a block, as the editor builds it for a block in the middle of the page (keys as on a Mac).
-export const BLOCK_MENU_ITEMS: MenuItem[] = [
+export const BLOCK_MENU_ITEMS = [
 	{
 		label: 'Dupliceren',
 		icon: 'copy',
@@ -61,7 +57,7 @@ export const BLOCK_MENU_ITEMS: MenuItem[] = [
 
 // Home's menu bar as it is stored, which every page without its own follows. Its picture is a file of the site that
 // Storybook serves.
-export const HOME_NAVIGATION: PageBlock['props'] = {
+export const HOME_NAVIGATION = {
 	brand: {
 		title: 'Dutch Anime Community',
 		src: '/media/dac-logo-cutout.svg',
@@ -87,7 +83,7 @@ export const HOME_NAVIGATION: PageBlock['props'] = {
 };
 
 // The changes as findVersionChanges gives them for the draft of BlockList's stories against the live page.
-export const PAGE_CHANGES: PageChange[] = [
+export const PAGE_CHANGES = [
 	{
 		key: 'community:heading.title',
 		blockId: 'community',
@@ -109,7 +105,7 @@ export const PAGE_CHANGES: PageChange[] = [
 ];
 
 // The settings of "Over DAC" as the editor keeps them, the same in its draft and in the versions that were live.
-export const PAGE_SETTINGS: PageSettings = {
+export const PAGE_SETTINGS = {
 	title: 'Over DAC',
 	path: '/over-dac',
 	description: 'Wie DAC is en wat we doen, online en in het echt.',
@@ -121,7 +117,7 @@ export const PAGE_SETTINGS: PageSettings = {
 // The photos of the library, newest first, as the media table gives them. An uploaded photo is a file in the media
 // bucket, whose address Storybook cannot answer; a path that starts with "/" is a file of the site itself, which
 // Storybook serves, so every photo here is one of those.
-export const MEDIA: Tables<'media'>[] = [
+export const MEDIA = [
 	{
 		id: 3,
 		path: '/media/dac-stand.webp',
@@ -153,7 +149,7 @@ export const MEDIA: Tables<'media'>[] = [
 
 // A news post of DAC about the coming meetup in Utrecht, not published yet, as the posts table gives it. Its photo is a
 // file Storybook serves.
-export const NEWS_POST: Tables<'posts'> = {
+export const NEWS_POST = {
 	id: 7,
 	kind: 'news',
 	status: 'draft',
@@ -179,7 +175,7 @@ export const NEWS_POST: Tables<'posts'> = {
 };
 
 // A news post with a partner who pays for it, published, with their name and site.
-export const PARTNER_POST: Tables<'posts'> = {
+export const PARTNER_POST = {
 	...NEWS_POST,
 	id: 6,
 	status: 'published',
@@ -203,7 +199,7 @@ export const PARTNERSHIP_ROW = {
 
 // A thank-you post after the con of today, with what choosing the con copied into it: three figures, two photos and two
 // of the three first names of its staff.
-export const THANK_YOU_POST: Tables<'posts'> = {
+export const THANK_YOU_POST = {
 	...NEWS_POST,
 	id: 5,
 	kind: 'thank_you',

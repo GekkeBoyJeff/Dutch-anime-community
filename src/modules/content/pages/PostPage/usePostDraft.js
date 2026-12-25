@@ -2,17 +2,14 @@
 
 import { useState } from 'react';
 
-import type { LoadedPost, PartnershipDraft, PostDraft, PostDraftToSave } from '@/modules/content/data/posts';
-import type { Tables, TablesUpdate } from '@/types/database.types';
-
-export const usePostDraft = (start: LoadedPost | undefined) => {
+export const usePostDraft = (start) => {
 	// What the member typed, with the partnership their screen showed when they began: undefined until they change
 	// something.
-	const [draft, setDraft] = useState<PostDraftToSave>();
+	const [draft, setDraft] = useState();
 
 	// The post as it is on screen: the draft, over the loaded post. The time it was saved last always comes from the
 	// loaded post, because every save puts it there.
-	const getEditedPost = (loaded: LoadedPost): PostDraft => (draft
+	const getEditedPost = (loaded) => (draft
 		? {
 			...draft,
 			post: {
@@ -29,7 +26,7 @@ export const usePostDraft = (start: LoadedPost | undefined) => {
 
 	// Each change goes over what the change before it left, also within one click: "Van DAC" switches the partner and the
 	// paid partnership off with two changes, and both stay.
-	const changeDraft = (change: (current: PostDraftToSave) => PostDraftToSave) => {
+	const changeDraft = (change) => {
 		if (!start) {
 			return;
 		}
@@ -41,15 +38,15 @@ export const usePostDraft = (start: LoadedPost | undefined) => {
 		}));
 	};
 
-	const handleChangePost = (change: TablesUpdate<'posts'>) => changeDraft((current) => ({
+	const handleChangePost = (change) => changeDraft((current) => ({
 		...current,
 		post: {
 			...current.post,
 			...change,
-		} as Tables<'posts'>,
+		},
 	}));
 
-	const handleChangePartnership = (partnership: PartnershipDraft | null) => changeDraft((current) => ({
+	const handleChangePartnership = (partnership) => changeDraft((current) => ({
 		...current,
 		partnership,
 	}));

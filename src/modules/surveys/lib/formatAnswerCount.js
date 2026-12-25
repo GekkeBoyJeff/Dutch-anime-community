@@ -4,4 +4,4 @@
 
 import { formatCount } from '@/lib/formatCount';
 
-export const formatAnswerCount = (count: number): string => (count === 1 ? '1 antwoord' : `${formatCount(count)} antwoorden`);
+export const formatAnswerCount = (count) => (count === 1 ? '1 antwoord' : `${formatCount(count)} antwoorden`);

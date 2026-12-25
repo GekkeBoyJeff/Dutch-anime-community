@@ -10,7 +10,6 @@ import { classNames } from '@/lib/classNames';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
 import { buildConventionUrl } from '@/lib/urls/buildConsUrls';
-import type { NewEditionStep } from '@/lib/urls/buildEventUrls';
 import { buildEventPageUrl, buildNewEditionUrl, DRAFT_EVENTS_URL, NEW_EDITION_URL } from '@/lib/urls/buildEventUrls';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
@@ -19,18 +18,12 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import ConventionPicker from '@/modules/cons/components/ConventionPicker/ConventionPicker';
-import type { ConDayTimes, ConDraft, EditionDraft, NewEditionStart, SavedEdition } from '@/modules/events/data/editionDraft';
 import { EMPTY_CON_DRAFT, newEditionQuery, useSaveEdition } from '@/modules/events/data/editionDraft';
 import { EMPTY_EVENT_DRAFT } from '@/modules/events/data/eventDraft';
 import { formatChangeNotice, getChangeEventHeader } from '@/modules/events/lib/describeEventForm';
-import type { Enums } from '@/types/database.types';
-import type { ButtonProps } from '@/types/shapes';
 
-import type { MissingPart } from './describeEdition';
 import { buildStepSub, findMissingParts, findPackingToCopy, getPublishedEvent } from './describeEdition';
 import EditionCheckStep from './EditionCheckStep/EditionCheckStep';
 import EditionDaysStep from './EditionDaysStep/EditionDaysStep';
@@ -41,12 +34,8 @@ import EditionStaffStep from './EditionStaffStep/EditionStaffStep';
 import { moveProgramme, pickConDays } from './planConDays';
 
 // The steps, in their order, each with its value of ?stap= in the address.
-const STEPS: {
-	key: NewEditionStep;
-	label: string;
-	// What stands under it while it is still to come.
-	note?: string;
-}[] = [
+// note: What stands under it while it is still to come.
+const STEPS = [
 	{
 		key: 'conventie',
 		label: 'Conventie',
@@ -78,16 +67,12 @@ const STEPS: {
 	},
 ];
 
-// What the steps fill in: the con, and the con it was when they opened, so saving sends only what was changed here.
-type EditionForm = EditionDraft & {
-	// Defaults to none: a new edition.
-	startedFrom?: SavedEdition;
-};
-
 // The form the steps start from: the saved con, or a new edition with the texts, the place, the photo and the roster
 // settings of the newest edition, whose days, staff and deadline are left for this one; saving gives the photo a file
-// of its own. Its name is the convention's; without an earlier photo the convention's picture stands for it.
-const buildStartForm = ({ saved, convention, latest }: NewEditionStart): EditionForm => {
+// of its own. Its name is the convention's; without an earlier photo the convention's picture stands for it. It gives
+// what the steps fill in, and the con it was when they opened (startedFrom; none for a new edition), so saving sends
+// only what was changed here.
+const buildStartForm = ({ saved, convention, latest }) => {
 	if (saved) {
 		return {
 			draft: saved.draft,
@@ -119,21 +104,15 @@ const buildStartForm = ({ saved, convention, latest }: NewEditionStart): Edition
 	};
 };
 
-type StepLabelProps = {
-	// What stands in the circle: a check for a step that is done, else its number.
-	mark: 'done' | number;
-	// The step's name.
-	label: string;
-	// The line under it.
-	sub?: string;
-};
-
 // A step in the list: its mark, its name and the line under it; the same whether it is a link or not.
 const StepLabel = ({
+	// What stands in the circle: a check for a step that is done, else its number.
 	mark,
+	// The step's name.
 	label,
+	// The line under it.
 	sub,
-}: StepLabelProps) => (
+}) => (
 	<>
 		<span className="new-edition-step-mark">
 			{mark === 'done' ? <Icon name="check" /> : mark}
@@ -145,30 +124,22 @@ const StepLabel = ({
 	</>
 );
 
-type StepListProps = {
-	// The con as it is filled in so far.
-	form: EditionDraft;
-	// What the steps started from.
-	start: NewEditionStart;
-	// The step on screen.
-	step: NewEditionStep;
-	// The steps that still miss something; one already passed is marked red.
-	missing: MissingPart[];
-	// The address of a step.
-	buildStepUrl: (step: NewEditionStep) => string;
-};
-
 // The seven steps down the side on a computer: a done step with a check and what was chosen, a link that opens it
 // again, or in red when it still misses something; the step on screen marked; the steps to come with their number. A
 // saved con can open every step, and of a published one every step is done. Below that width the header says which step
 // it is.
 const StepList = ({
+	// The step on screen, a step of NEW_EDITION_STEPS.
 	step,
+	// The con as it is filled in so far.
 	form,
+	// What the steps started from.
 	start,
+	// The steps that still miss something; one already passed is marked red.
 	missing,
+	// The address of a step.
 	buildStepUrl,
-}: StepListProps) => {
+}) => {
 	const current = STEPS.findIndex((item) => item.key === step);
 	const isPublished = getPublishedEvent(start) !== undefined;
 
@@ -186,7 +157,7 @@ const StepList = ({
 					sub = missingPart.isEmpty ? 'Nog leeg' : 'Nog niet klaar';
 				}
 
-				const stepLabel: StepLabelProps = {
+				const stepLabel = {
 					mark: isPassed && !isMissing ? 'done' : index + 1,
 					label: item.label,
 					sub,
@@ -217,21 +188,15 @@ const StepList = ({
 	);
 };
 
-type StepHeadProps = {
-	// The step's title.
-	title: string;
-	// What the step asks.
-	text: string;
-	// Hides it below the desktop width, where the header names the step of a new edition. Defaults to false.
-	isDesktopOnly?: boolean;
-};
-
 // The title of a step with what it asks under it.
 const StepHead = ({
+	// The step's title.
 	title,
+	// What the step asks.
 	text,
+	// Hides it below the desktop width, where the header names the step of a new edition. Defaults to false.
 	isDesktopOnly = false,
-}: StepHeadProps) => (
+}) => (
 	<div className={classNames('new-edition-head', isDesktopOnly && 'is-hidden')}>
 		<Title
 			value={title}
@@ -242,22 +207,16 @@ const StepHead = ({
 	</div>
 );
 
-type StepButtonsProps = {
-	// The address of the step before, for "Terug". Defaults to none: the first step has no way back.
-	backUrl?: string;
-	// A line before the buttons, such as what is still missing.
-	note?: string;
-	// The button that goes on: a link to the next step, "Klaar" back to the check of a published con, or "Publiceren".
-	// Defaults to none: the header's buttons are enough.
-	action?: ButtonProps;
-};
-
 // "Terug" and the button that goes on, at the foot of a step.
 const StepButtons = ({
+	// The address of the step before, for "Terug". Defaults to none: the first step has no way back.
 	backUrl,
+	// A line before the buttons, such as what is still missing.
 	note,
+	// The button that goes on: a link to the next step, "Klaar" back to the check of a published con, or "Publiceren".
+	// Defaults to none: the header's buttons are enough.
 	action,
-}: StepButtonsProps) => (
+}) => (
 	<div className="new-edition-foot">
 		{note && <p className="body is-small new-edition-note">{note}</p>}
 		{action && (
@@ -276,7 +235,7 @@ const StepButtons = ({
 );
 
 // The title of each step and what it asks. `latestName` is the newest edition the step takes over from.
-const getStepHead = (step: NewEditionStep, latestName: string | undefined, isTeamFillingRoster: boolean, isPublished: boolean): StepHeadProps => {
+const getStepHead = (step, latestName, isTeamFillingRoster, isPublished) => {
 	const whenTold = isPublished ? 'Wie je toevoegt, krijgt' : 'Wie je kiest, krijgt na het publiceren';
 
 	switch (step) {
@@ -329,17 +288,15 @@ const getStepHead = (step: NewEditionStep, latestName: string | undefined, isTea
 	}
 };
 
-type EditionHeaderOptions = {
-	// The step on screen.
-	step: NewEditionStep;
-	// The address of the convention's page, for who may open it.
-	conventionUrl?: string;
-	// Whether it takes over a con that was chosen for it ("Dupliceren"), instead of the newest.
-	isCopy: boolean;
-};
-
 // The header: a published con as a step under its page; else "Nieuwe editie" under its convention, with the step.
-const getEditionHeader = (start: NewEditionStart, { step, conventionUrl, isCopy }: EditionHeaderOptions): DashboardPageHeader => {
+const getEditionHeader = (start, {
+	// The step on screen. A step of NEW_EDITION_STEPS.
+	step,
+	// The address of the convention's page, for who may open it.
+	conventionUrl,
+	// Whether it takes over a con that was chosen for it ("Dupliceren"), instead of the newest.
+	isCopy,
+}) => {
 	const { convention, latest } = start;
 	const publishedEvent = getPublishedEvent(start);
 
@@ -394,23 +351,23 @@ const NewEditionPage = () => {
 	const save = useSaveEdition();
 	const conventionFromAddress = Number(searchParams.get('conventie')) || undefined;
 	// The con the steps go on with: the one in the address, or the one just saved, until the address has it too.
-	const [savedId, setSavedId] = useState<number>();
+	const [savedId, setSavedId] = useState();
 	const eventId = savedId ?? (Number(searchParams.get('id')) || undefined);
 	// The con a new edition takes over; once it is saved, it goes on with itself.
 	const copyId = eventId === undefined ? Number(searchParams.get('kopie')) || undefined : undefined;
 	const isFromCon = eventId !== undefined || copyId !== undefined;
 	// The convention picked in the first step; null for a one-off con, undefined until one is picked.
-	const [pickedId, setPickedId] = useState<number | null>();
+	const [pickedId, setPickedId] = useState();
 	// A new edition without a convention in the address starts as a one-off con; a saved or copied con keeps its own.
 	const chosenId = pickedId === undefined ? conventionFromAddress ?? (isFromCon ? undefined : null) : pickedId;
-	const firstStep: NewEditionStep = conventionFromAddress === undefined && !isFromCon ? 'conventie' : 'naam';
+	const firstStep = conventionFromAddress === undefined && !isFromCon ? 'conventie' : 'naam';
 	const step = STEPS.find((item) => item.key === searchParams.get('stap'))?.key ?? firstStep;
 	const stepIndex = STEPS.findIndex((item) => item.key === step);
-	const [form, setForm] = useState<EditionForm>();
+	const [form, setForm] = useState();
 	// The edition from before the first of the two clicks that pick its days, so the days that stay keep what they have.
-	const [beforePick, setBeforePick] = useState<EditionForm>();
+	const [beforePick, setBeforePick] = useState();
 	// What is being saved. "Publiceren" stays until the browser has moved on to the event.
-	const [savingStatus, setSavingStatus] = useState<Enums<'event_status'>>();
+	const [savingStatus, setSavingStatus] = useState();
 	const start = useQuery({
 		...newEditionQuery({
 			eventId,
@@ -431,7 +388,7 @@ const NewEditionPage = () => {
 	const isWaiting = step !== 'conventie' || (isFromCon && pickedId === undefined);
 	const isGone = isWaiting && start.data === null;
 	const startForm = form ?? buildStartForm(startData);
-	const current: EditionForm = {
+	const current = {
 		...startForm,
 		// What was typed while it saved goes on from the con as it is saved now.
 		startedFrom: startForm.startedFrom ?? saved,
@@ -460,7 +417,7 @@ const NewEditionPage = () => {
 	}, [menuPath, setMenuPath]);
 
 	// The address of a step, with the con or the convention chosen in it, so a reload starts from the same.
-	const buildStepUrl = (target: NewEditionStep): string => buildNewEditionUrl({
+	const buildStepUrl = (target) => buildNewEditionUrl({
 		eventId,
 		copyId,
 		conventionId: eventId === undefined ? conventionId ?? undefined : undefined,
@@ -468,7 +425,7 @@ const NewEditionPage = () => {
 	});
 
 	// Every change but a pick of days ends that pick.
-	const changeForm = (next: EditionDraft) => {
+	const changeForm = (next) => {
 		setBeforePick(undefined);
 		setForm({
 			...next,
@@ -476,7 +433,7 @@ const NewEditionPage = () => {
 		});
 	};
 
-	const changeCon = (change: Partial<ConDraft>) => changeForm({
+	const changeCon = (change) => changeForm({
 		...current,
 		conDraft: {
 			...current.conDraft,
@@ -484,7 +441,7 @@ const NewEditionPage = () => {
 		},
 	});
 
-	const handleSave = (status: Enums<'event_status'>) => {
+	const handleSave = (status) => {
 		setSavingStatus(status);
 		save.mutate({
 			status,
@@ -528,7 +485,7 @@ const NewEditionPage = () => {
 	};
 
 	// The days after a click on the calendar, the first or the last of the two, with the programme moved along.
-	const handlePickDays = ([first, last]: string[]) => {
+	const handlePickDays = ([first, last]) => {
 		const before = beforePick ?? current;
 		const days = first ? pickConDays(first, last ?? first, before.conDraft.days, latest?.conDraft.days ?? []) : [];
 
@@ -544,7 +501,7 @@ const NewEditionPage = () => {
 	};
 
 	// Taking a day out takes its programme with it.
-	const handleRemoveDay = (removed: ConDayTimes) => {
+	const handleRemoveDay = (removed) => {
 		const days = current.conDraft.days.filter((day) => day.day !== removed.day);
 
 		changeForm({
@@ -570,7 +527,7 @@ const NewEditionPage = () => {
 	}
 
 	// The button that saves a published con, or publishes a draft.
-	const publishAction: ButtonProps = {
+	const publishAction = {
 		value: isPublished ? 'Opslaan' : nextValue,
 		disabled: missing.length > 0 || !isLoaded || savingStatus === 'concept',
 		isPending: savingStatus === 'published',
@@ -578,14 +535,14 @@ const NewEditionPage = () => {
 	};
 	// The button that goes on in a new edition: the next step, once this one has what it cannot do without, or
 	// "Publiceren".
-	const nextAction: ButtonProps = nextStep
+	const nextAction = nextStep
 		? {
 			value: nextValue,
 			url: buildStepUrl(nextStep.key),
 			disabled: missing.some((part) => part.step === step),
 		}
 		: publishAction;
-	const actions: HeaderAction[] = publishedEvent
+	const actions = publishedEvent
 		? [
 			{
 				value: 'Annuleren',
@@ -611,7 +568,7 @@ const NewEditionPage = () => {
 			},
 		];
 	// Below the desktop width the button that goes on stands in the card of the tab bar instead; "Klaar" is only here.
-	let footAction: ButtonProps | undefined = {
+	let footAction = {
 		...nextAction,
 		className: 'new-edition-next',
 	};
@@ -626,7 +583,7 @@ const NewEditionPage = () => {
 			};
 	}
 
-	let footNote: string | undefined;
+	let footNote;
 
 	if (missing.length > 0 && isPublished) {
 		footNote = `Nog nodig om op te slaan: ${missingNames}.`;

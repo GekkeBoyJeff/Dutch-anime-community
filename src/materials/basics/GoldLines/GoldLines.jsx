@@ -1,33 +1,11 @@
 import { classNames } from '@/lib/classNames';
 
-// What the lines stand behind: a member card among other things, a member card on its own stage, Amelia on the splash
-// screen, or a photo drawn as a print.
-export type GoldLinesVariant = 'card' | 'stage' | 'splash' | 'print';
-
-export type GoldLinesProps = {
-	// What the lines stand behind (see GoldLinesVariant). A card's lines have one size at every width; the print's are
-	// as wide as what holds them, unless whoever places them sets an inline-size on the root class. Defaults to 'card'.
-	variant?: GoldLinesVariant;
-};
-
-// A drawing, measured from its middle.
-type LineDrawing = {
-	width: number;
-	height: number;
-	// The rays as one line.
-	raysPath: string;
-	// How far each ring stands from the middle.
-	rings: number[];
-	// Where each star stands, how large it is beside STAR_PATH, and its colour. Defaults to the gold of the lines.
-	stars: { x: number; y: number; scale: number; tone?: 'yellow' | 'pink' | 'purple' }[];
-};
-
 // A star with four points, 16 wide. It is drawn in a group that puts it in its place: the stylesheet moves the star with
 // `transform`, which would otherwise take the place of its position.
 const STAR_PATH = 'M0 -8C0.96 -0.96 0.96 -0.96 8 0C0.96 0.96 0.96 0.96 0 8C-0.96 0.96 -0.96 0.96 -8 0C-0.96 -0.96 -0.96 -0.96 0 -8Z';
 
 // Every ray as one line, `step` degrees apart, each from `from` to `to` from the middle.
-const buildRaysPath = (step: number, from: number, to: number): string => {
+const buildRaysPath = (step, from, to) => {
 	let path = '';
 
 	for (let degrees = 0; degrees < 360; degrees += step) {
@@ -49,8 +27,12 @@ const CARD_LINES = {
 	rings: [300, 352, 430, 540],
 };
 
-// Every drawing. The build draws the splash's into the startup images of an iPhone as well (StartupImage).
-export const GOLD_LINE_DRAWINGS: Record<GoldLinesVariant, LineDrawing> = {
+// Every drawing, each measured from its middle. The build draws the splash's into the startup images of an iPhone as
+// well (StartupImage).
+// raysPath: The rays as one line.
+// rings: How far each ring stands from the middle.
+// stars: Where each star stands, how large it is beside STAR_PATH, and its colour. Defaults to the gold of the lines.
+export const GOLD_LINE_DRAWINGS = {
 	card: {
 		...CARD_LINES,
 		stars: [
@@ -206,7 +188,7 @@ export const GOLD_LINE_DRAWINGS: Record<GoldLinesVariant, LineDrawing> = {
  * `isolation: isolate`. A screen reader skips it. Whoever places it can let the stars come in with
  * --gold-lines-stars-animation (an animation; not set, they are there at once).
  */
-const GoldLines = ({ variant = 'card' }: GoldLinesProps) => {
+const GoldLines = ({ variant = 'card' }) => {
 	const { width, height, raysPath, rings, stars } = GOLD_LINE_DRAWINGS[variant];
 
 	return (

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import CardNameField from './CardNameField';
 
-const meta: Meta<typeof CardNameField> = {
+const meta = {
 	title: 'Dashboard/Me/CardNameField',
 	component: CardNameField,
 	parameters: {
@@ -20,11 +19,9 @@ const meta: Meta<typeof CardNameField> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CardNameField>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Missing: Story = {
+export const Missing = {
 	args: {
 		value: '',
 		error: 'Je kaart heeft een naam nodig.',

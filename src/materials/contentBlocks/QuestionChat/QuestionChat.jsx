@@ -4,57 +4,12 @@ import Container from '@/materials/basics/Container/Container';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import type { ChatMessageProps } from '@/materials/components/ChatMessage/ChatMessage';
-import type { NoteProps } from '@/materials/components/Note/Note';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import type { AvatarProps, Colorset, MediaProps } from '@/types/shapes';
 
 import Chat from './Chat/Chat';
 
-// One question in the chat, with the bot's answer under it.
-export type QuestionChatItem = {
-	// Who asks: 'Noor'. Their face shows the letters of the name.
-	name: string;
-	// When it was asked; the bot answers in the same minute: '19:42'.
-	time?: string;
-	// The question: 'Kost het iets om lid te worden?'.
-	title: string;
-	// The bot's answer. May contain <strong> for a word in bold.
-	text: string;
-};
-
-// Who answers every question: the DAC bot.
-export type QuestionChatBot = {
-	// The bot's name: 'Amelia'.
-	name: string;
-	// The bot's face: Amelia's drawing. Defaults to none: the letters of the name.
-	avatar?: AvatarProps;
-};
-
-export type QuestionChatProps = {
-	// The section head: the label, the title and the intro.
-	heading?: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// The channel on top of the chat, without the hash: 'welkom'. Defaults to none: no bar on top.
-	channel?: string;
-	// The questions, each with the bot's answer, top to bottom.
-	items?: QuestionChatItem[];
-	// Who answers. Defaults to none: the answers stand without a name.
-	bot?: QuestionChatBot;
-	// The picture resting on the chat's top edge: Amelia peeking over it. Leave it out where the page's head already
-	// shows her.
-	media?: MediaProps;
-	// Where to ask what is not answered: a title, a sentence and a link. Leave it out for no note.
-	note?: NoteProps;
-	// The section's colour. Defaults to white.
-	colorset?: Colorset;
-};
-
 // Whether an address leads off the site, so its link gets the arrow that points out.
-const isExternalUrl = (url: string): boolean => /^https?:\/\//.test(url);
+const isExternalUrl = (url) => /^https?:\/\//.test(url);
 
 /**
  * QuestionChat is the "Vragen als chat" block: the questions new members ask, each answered by a bot, as a chat on
@@ -62,17 +17,33 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//.test(url);
  * stands under the head, and the note under the chat.
  */
 const QuestionChat = ({
+	// The section head: the label, the title and the intro.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// The channel on top of the chat, without the hash: 'welkom'. Defaults to none: no bar on top.
 	channel,
+	// The questions, each with the bot's answer under it, top to bottom.
+	// name: Who asks: 'Noor'. Their face shows the letters of the name.
+	// time: When it was asked; the bot answers in the same minute: '19:42'.
+	// title: The question: 'Kost het iets om lid te worden?'.
+	// text: The bot's answer. May contain <strong> for a word in bold.
 	items = [],
+	// Who answers every question: the DAC bot. Defaults to none: the answers stand without a name.
+	// name: The bot's name: 'Amelia'.
+	// avatar: The bot's face: Amelia's drawing. Defaults to none: the letters of the name.
 	bot,
+	// The picture resting on the chat's top edge: Amelia peeking over it. Leave it out where the page's head already
+	// shows her.
 	media,
+	// Where to ask what is not answered: a title, a sentence and a link. Leave it out for no note.
 	note,
+	// The section's colour. Defaults to white.
 	colorset = 'white',
-}: QuestionChatProps) => {
+}) => {
 	// Each question as a message of whoever asks it, then the bot's answer.
-	const messages: ChatMessageProps[] = [];
+	const messages = [];
 	for (const item of items) {
 		messages.push({
 			name: item.name,

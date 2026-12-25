@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { buildAnimeHintsUrl } from '@/lib/urls/buildPictionaryUrls';
 import { ATTACK_ON_TITAN } from '@/modules/pictionary/pictionaryStoryData';
 
 import AnimeRow from './AnimeRow';
 
-const meta: Meta<typeof AnimeRow> = {
+const meta = {
 	title: 'Dashboard/Pictionary/AnimeRow',
 	component: AnimeRow,
 	parameters: {
@@ -35,6 +33,4 @@ const meta: Meta<typeof AnimeRow> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AnimeRow>;
-
-export const Default: Story = {};
+export const Default = {};

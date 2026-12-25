@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import EventPublishChecklist from './EventPublishChecklist';
 
-const meta: Meta<typeof EventPublishChecklist> = {
+const meta = {
 	title: 'Dashboard/Events/EventPublishChecklist',
 	component: EventPublishChecklist,
 	parameters: {
@@ -21,11 +19,9 @@ const meta: Meta<typeof EventPublishChecklist> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventPublishChecklist>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const List: Story = {
+export const List = {
 	args: {
 		spots: undefined,
 		layout: 'list',

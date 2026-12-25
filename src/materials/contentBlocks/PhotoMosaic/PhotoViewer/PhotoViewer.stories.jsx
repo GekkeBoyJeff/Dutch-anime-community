@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import PhotoViewer from './PhotoViewer';
 
-const meta: Meta<typeof PhotoViewer> = {
+const meta = {
 	title: 'Components/PhotoViewer',
 	component: PhotoViewer,
 	parameters: {
@@ -56,17 +55,15 @@ const meta: Meta<typeof PhotoViewer> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PhotoViewer>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const OnePhoto: Story = {
+export const OnePhoto = {
 	args: {
 		value: 2,
 	},
 };
 
-export const OnePhotoPhone: Story = {
+export const OnePhotoPhone = {
 	globals: {
 		viewport: {
 			value: 'phone',

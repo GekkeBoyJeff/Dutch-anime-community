@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { formatEuros } from '@/lib/formatEuros';
 
 import NumberTile from './NumberTile';
 
-const meta: Meta<typeof NumberTile> = {
+const meta = {
 	title: 'Dashboard/NumberTile',
 	component: NumberTile,
 	parameters: {
@@ -14,9 +12,7 @@ const meta: Meta<typeof NumberTile> = {
 
 export default meta;
 
-type Story = StoryObj<typeof NumberTile>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		label: 'Leden',
 		value: 4512,
@@ -27,7 +23,7 @@ export const Default: Story = {
 	},
 };
 
-export const WithContext: Story = {
+export const WithContext = {
 	args: {
 		label: 'Kosten',
 		value: 132000,
@@ -36,7 +32,7 @@ export const WithContext: Story = {
 	},
 };
 
-export const WithoutLabel: Story = {
+export const WithoutLabel = {
 	args: {
 		value: 'nog 6:55',
 		context: 'open tot 18:00',

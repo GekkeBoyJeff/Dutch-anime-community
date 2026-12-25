@@ -7,45 +7,13 @@
 // Use: <JsonLd data={buildGraph([buildOrganization(socials), buildWebSite()])} />
 
 import { buildSiteUrl, SITE_NAME, SITE_SHORT_NAME } from '@/lib/buildSiteUrl';
-import type { Crumb } from '@/materials/basics/Breadcrumb/Breadcrumb';
-import type { StructuredDataNode } from '@/types/shapes';
-
-// What an event is, as its page shows it.
-export type StructuredEvent = {
-	path: string;
-	name: string;
-	description?: string;
-	startsAt: Date;
-	endsAt?: Date;
-	// Online events have no place of their own: Discord.
-	isOnline: boolean;
-	place?: string;
-	// A photo in Supabase's storage, or one of the site's own in /media; written out as a full address either way.
-	imageUrl?: string;
-	// What it costs to come, in cents, as its page says it: 0 when it is free. Undefined for a contribution without a
-	// fixed amount, and for a con, which sells its tickets on its own site: neither gets an offer.
-	priceCents?: number;
-	// DAC organises meetups and online evenings; at a con it only has a stand.
-	isOrganisedByDac: boolean;
-};
-
-// What a news post is, as its page shows it.
-export type StructuredPost = {
-	path: string;
-	headline: string;
-	publishedAt: string;
-	updatedAt: string;
-	imageUrl?: string;
-	// The partner of a paid partnership, shown on the page as "Samenwerking".
-	sponsorName?: string;
-};
 
 // The one id of DAC as an organisation, which every other node points at.
-const getOrganizationId = (): string => `${buildSiteUrl('/')}#organization`;
+const getOrganizationId = () => `${buildSiteUrl('/')}#organization`;
 
 // DAC where another node names it (a post's author and publisher, an event's organiser): its id with its name and
 // address, because only Home holds the whole organisation and a page is read on its own.
-const buildOrganizationReference = (): StructuredDataNode => ({
+const buildOrganizationReference = () => ({
 	'@type': 'Organization',
 	'@id': getOrganizationId(),
 	name: SITE_NAME,
@@ -54,7 +22,7 @@ const buildOrganizationReference = (): StructuredDataNode => ({
 
 // DAC as an organisation: its names, its address, its logo, what it is, and its profiles elsewhere (the footer's
 // social links).
-export const buildOrganization = (profileUrls: string[]): StructuredDataNode => ({
+export const buildOrganization = (profileUrls) => ({
 	'@type': 'Organization',
 	'@id': getOrganizationId(),
 	name: SITE_NAME,
@@ -66,7 +34,7 @@ export const buildOrganization = (profileUrls: string[]): StructuredDataNode => 
 });
 
 // The site itself, for the site's name in search results.
-export const buildWebSite = (): StructuredDataNode => ({
+export const buildWebSite = () => ({
 	'@type': 'WebSite',
 	'@id': `${buildSiteUrl('/')}#website`,
 	name: SITE_NAME,
@@ -78,7 +46,9 @@ export const buildWebSite = (): StructuredDataNode => ({
 
 // A news post: its headline, date and image, written and published by DAC, which has no pages per writer; a paid
 // partnership names its partner.
-export const buildNewsArticle = (post: StructuredPost): StructuredDataNode => ({
+// post: What a news post is, as its page shows it.
+// post.sponsorName: The partner of a paid partnership, shown on the page as "Samenwerking".
+export const buildNewsArticle = (post) => ({
 	'@type': 'NewsArticle',
 	headline: post.headline,
 	url: buildSiteUrl(post.path),
@@ -98,7 +68,14 @@ export const buildNewsArticle = (post: StructuredPost): StructuredDataNode => ({
 });
 
 // Where an event happens: Discord for an online evening, otherwise the place its page names.
-const buildEventLocation = (event: StructuredEvent): StructuredDataNode => {
+// event: What an event is, as its page shows it.
+// event.isOnline: Online events have no place of their own: Discord.
+// event.imageUrl: A photo in Supabase's storage, or one of the site's own in /media; written out as a full address
+//   either way.
+// event.priceCents: What it costs to come, in cents, as its page says it: 0 when it is free. Undefined for a
+//   contribution without a fixed amount, and for a con, which sells its tickets on its own site: neither gets an offer.
+// event.isOrganisedByDac: DAC organises meetups and online evenings; at a con it only has a stand.
+const buildEventLocation = (event) => {
 	if (event.isOnline) {
 		return {
 			'@type': 'VirtualLocation',
@@ -115,7 +92,7 @@ const buildEventLocation = (event: StructuredEvent): StructuredDataNode => {
 
 // What it costs to come to an event, as an offer on its own page, with the price in euros as a number (schema.org's
 // way: 3.5, not "€ 3,50"); none when the event has no price.
-const buildEventOffer = (event: StructuredEvent): StructuredDataNode | undefined => {
+const buildEventOffer = (event) => {
 	if (event.priceCents === undefined) {
 		return undefined;
 	}
@@ -129,7 +106,7 @@ const buildEventOffer = (event: StructuredEvent): StructuredDataNode | undefined
 };
 
 // An event: its name, times, place, image and what it costs, organised by DAC unless it is a con.
-export const buildEvent = (event: StructuredEvent): StructuredDataNode => ({
+export const buildEvent = (event) => ({
 	'@type': 'Event',
 	name: event.name,
 	description: event.description,
@@ -148,7 +125,7 @@ export const buildEvent = (event: StructuredEvent): StructuredDataNode => ({
 
 // The trail a page shows above its title (Breadcrumb), from the top down. The last step, the page itself, has no
 // address: search engines then take the address of the page that holds it.
-export const buildBreadcrumbs = (items: Crumb[]): StructuredDataNode => ({
+export const buildBreadcrumbs = (items) => ({
 	'@type': 'BreadcrumbList',
 	itemListElement: items.map((item, index) => ({
 		'@type': 'ListItem',
@@ -159,7 +136,7 @@ export const buildBreadcrumbs = (items: Crumb[]): StructuredDataNode => ({
 });
 
 // The nodes of one page together, as the one object its JSON-LD holds.
-export const buildGraph = (nodes: StructuredDataNode[]): StructuredDataNode => ({
+export const buildGraph = (nodes) => ({
 	'@context': 'https://schema.org',
 	'@graph': nodes,
 });

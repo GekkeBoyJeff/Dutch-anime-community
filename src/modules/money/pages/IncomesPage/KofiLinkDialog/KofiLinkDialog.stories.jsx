@@ -1,14 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import type { IncomeRow } from '@/modules/money/data/incomes';
 import { THIS_YEAR } from '@/modules/money/moneyStoryData';
 
 import KofiLinkDialog from './KofiLinkDialog';
 
 // A Ko-fi donation whose name is not linked to a member yet.
-const KOFI_DONATION: IncomeRow = {
+const KOFI_DONATION = {
 	id: 12,
 	kind: 'kofi',
 	source: 'animefan99',
@@ -39,7 +37,7 @@ const FOUND_MEMBERS = [
 	},
 ];
 
-const meta: Meta<typeof KofiLinkDialog> = {
+const meta = {
 	title: 'Dashboard/Money/KofiLinkDialog',
 	component: KofiLinkDialog,
 	parameters: {
@@ -64,6 +62,4 @@ const meta: Meta<typeof KofiLinkDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof KofiLinkDialog>;
-
-export const Default: Story = {};
+export const Default = {};

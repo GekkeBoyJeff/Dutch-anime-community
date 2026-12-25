@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import EmptyState from './EmptyState';
 
-const meta: Meta<typeof EmptyState> = {
+const meta = {
 	title: 'Components/EmptyState',
 	component: EmptyState,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof EmptyState>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		amelia: 'peeking',
 		title: 'Niets dat op je wacht',
@@ -19,7 +15,7 @@ export const Default: Story = {
 	},
 };
 
-export const WithIcon: Story = {
+export const WithIcon = {
 	args: {
 		icon: 'file',
 		text: 'Nog geen notities',
@@ -31,7 +27,7 @@ export const WithIcon: Story = {
 	},
 };
 
-export const NoAccess: Story = {
+export const NoAccess = {
 	args: {
 		size: 'page',
 		amelia: 'peeking',

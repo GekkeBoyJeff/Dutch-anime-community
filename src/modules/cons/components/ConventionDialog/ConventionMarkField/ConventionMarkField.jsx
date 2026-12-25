@@ -1,7 +1,5 @@
 import { useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
 
-import type { PickedImage } from '@/data/uploadImage';
 import { notify } from '@/lib/notify';
 import Button from '@/materials/basics/Button/Button';
 import Divider from '@/materials/basics/Divider/Divider';
@@ -12,7 +10,6 @@ import Popover from '@/materials/components/Popover/Popover';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { Constants } from '@/types/database.types';
-import type { LetterMarkTone } from '@/types/shapes';
 
 // The pictures to pick from, and the largest the bucket convention-logos accepts: 5 MB. A PNG, a JPG or a WebP goes up
 // as the WebP the browser makes of it, which the bucket accepts too.
@@ -20,7 +17,7 @@ const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
 const MAX_LOGO_BYTES = 5 * 1024 * 1024;
 
 // The name a screen reader reads for each colour.
-const COLOUR_NAMES: Record<LetterMarkTone, string> = {
+const COLOUR_NAMES = {
 	plum: 'Plum',
 	purple: 'Paars',
 	blue: 'Blauw',
@@ -31,23 +28,6 @@ const COLOUR_NAMES: Record<LetterMarkTone, string> = {
 	red: 'Rood',
 };
 
-export type ConventionMarkFieldProps = {
-	// The letters as they were typed; empty while nobody typed any.
-	shortName: string;
-	// The letters a convention gets when nobody types any, from its name: "DCC" for "Dutch Comic Con".
-	suggestedShortName: string;
-	// The colour behind the letters.
-	colour: LetterMarkTone;
-	// The logo, stored or just picked. Defaults to none: the square shows the letters.
-	logo?: PickedImage;
-	// Called with the letters as they are typed.
-	onShortNameChange: (shortName: string) => void;
-	// Called with the colour chosen.
-	onColourChange: (colour: LetterMarkTone) => void;
-	// Called with the logo just picked, or with undefined by "Logo weghalen".
-	onLogoChange: (logo?: PickedImage) => void;
-};
-
 /**
  * ConventionMarkField is the square beside a convention's name in its dialog: its logo, or its letters on its colour,
  * with a small pencil. Pressing it opens a panel (a sheet on a phone) to upload a logo, change it or take it away, and
@@ -55,20 +35,27 @@ export type ConventionMarkFieldProps = {
  * saves; this part only picks.
  */
 const ConventionMarkField = ({
+	// The letters as they were typed; empty while nobody typed any.
 	shortName,
+	// The letters a convention gets when nobody types any, from its name: "DCC" for "Dutch Comic Con".
 	suggestedShortName,
+	// The colour behind the letters.
 	colour,
+	// The logo, stored or just picked. Defaults to none: the square shows the letters.
 	logo,
+	// Called with the letters as they are typed.
 	onShortNameChange,
+	// Called with the colour chosen.
 	onColourChange,
+	// Called with the logo just picked, or with undefined by "Logo weghalen".
 	onLogoChange,
-}: ConventionMarkFieldProps) => {
-	const inputRef = useRef<HTMLInputElement>(null);
+}) => {
+	const inputRef = useRef(null);
 	const [isOpen, setIsOpen] = useState(false);
 	const letters = shortName.trim() || suggestedShortName;
 
 	// The input is emptied after each pick, so the same file can be picked again after "Logo weghalen".
-	const handlePick = (change: ChangeEvent<HTMLInputElement>) => {
+	const handlePick = (change) => {
 		const input = change.currentTarget;
 		const file = input.files?.[0];
 

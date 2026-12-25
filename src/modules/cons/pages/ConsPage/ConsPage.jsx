@@ -13,36 +13,31 @@ import { buildConventionUrl } from '@/lib/urls/buildConsUrls';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import ConventionDialog from '@/modules/cons/components/ConventionDialog/ConventionDialog';
-import type { ConventionActivity, ConventionDraft, ListedConvention } from '@/modules/cons/data/conventions';
 import { conventionsQuery, useCreateConvention } from '@/modules/cons/data/conventions';
 import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS, formatConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionCount } from '@/modules/cons/lib/describeConventionEditions';
-
-// "Alle", or one thing DAC does at a con; a convention with a stand and events counts under both.
-type ConventionFilter = 'all' | ConventionActivity;
 
 // What the list says of a convention with no edition still to come, and of one without any edition.
 const NOT_PLANNED = 'Nog niet gepland';
 const NO_EDITION = 'Nog geen editie';
 
 // The next edition as the list writes it: "Zomer 2027 · 12 – 13 juni".
-const formatNextEdition = (convention: ListedConvention): string | undefined => {
+const formatNextEdition = (convention) => {
 	const { nextEdition } = convention;
 
 	return nextEdition && `${nextEdition.name} · ${nextEdition.days}`;
 };
 
 // Since when, under the count: "sinds 2023", or for one edition "in 2026".
-const formatFirstYear = (convention: ListedConvention): string => (
+const formatFirstYear = (convention) => (
 	convention.editionCount === 1 ? `in ${convention.firstYear}` : `sinds ${convention.firstYear}`
 );
 
 // One convention as a row: its mark and its name over its place, what DAC does there, its next edition, its editions
 // and who keeps the contact. On a phone the lines under the name say what DAC does and where, then the next edition.
-const toConventionRow = (convention: ListedConvention): DataTableItem => {
+const toConventionRow = (convention) => {
 	const nextEdition = formatNextEdition(convention);
 	const editionCount = convention.editionCount === 0 ? undefined : formatEditionCount(convention.editionCount);
 
@@ -114,12 +109,13 @@ const ConsPage = () => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const conventions = useQuery(conventionsQuery());
 	const create = useCreateConvention();
-	const [filter, setFilter] = useState<ConventionFilter>('all');
+	// "Alle", or one thing DAC does at a con; a convention with a stand and events counts under both.
+	const [filter, setFilter] = useState('all');
 	const [search, setSearch] = useState('');
 	const [isNewOpen, setIsNewOpen] = useState(false);
 	const canEdit = access.cons === 'edit';
 
-	const handleCreate = (draft: ConventionDraft) => create.mutate(draft, {
+	const handleCreate = (draft) => create.mutate(draft, {
 		onSuccess: (conventionId) => router.push(buildConventionUrl(conventionId)),
 	});
 

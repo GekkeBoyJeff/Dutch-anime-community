@@ -1,20 +1,6 @@
-import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers } from '@/modules/surveys/data/surveys';
 import { isSurveyConditionMet } from '@/modules/surveys/lib/findShownSurveyPages';
 
 import SurveyQuestionStep from './SurveyQuestionStep/SurveyQuestionStep';
-
-export type SurveyPageStepProps = {
-	// The page on screen, with its questions and their follow-up questions.
-	page: StoredSurveyPage;
-	// The answers so far, by question key.
-	answers: SurveyAnswers;
-	// For each question that shuffles its choices, by its key: the places of its items in the order they show, made
-	// once per fill-in so the order holds when the member comes back to the page. A question without one shows its items
-	// in their own order.
-	choiceOrders: Record<string, number[]>;
-	// Called with the key of the question that changed and its new answer, or undefined when its answer was cleared.
-	onAnswerChange: (questionKey: string, answer: SurveyAnswer | undefined) => void;
-};
 
 /**
  * SurveyPageStep is one page of a survey being filled in: its questions under each other on one screen, each with the
@@ -26,11 +12,17 @@ export type SurveyPageStepProps = {
  * does not keep its answer.
  */
 const SurveyPageStep = ({
+	// The page on screen, with its questions and their follow-up questions.
 	page,
+	// The answers so far, by question key.
 	answers,
+	// For each question that shuffles its choices, by its key: the places of its items in the order they show, made
+	// once per fill-in so the order holds when the member comes back to the page. A question without one shows its items
+	// in their own order.
 	choiceOrders,
+	// Called with the key of the question that changed and its new answer, or undefined when its answer was cleared.
 	onAnswerChange,
-}: SurveyPageStepProps) => (
+}) => (
 	<div className="survey-page-step">
 		{page.questions.map((question) => (
 			<div

@@ -5,7 +5,6 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { SurveyAnswer, SurveyShowWhen } from '@/modules/surveys/data/surveys';
 import { TEST_SURVEY_PAGES } from '@/modules/surveys/lib/surveyTestPages';
 
 import {
@@ -17,7 +16,7 @@ import {
 
 describe('isSurveyConditionMet', () => {
 	// The table of the pgTAP test, in its order: the answer (null for none), the condition, and whether it holds.
-	it.each<[number, SurveyAnswer | null, SurveyShowWhen, boolean]>([
+	it.each([
 		[1, 2, { operator: 'is', values: [1, 2] }, true],
 		[2, 3, { operator: 'is', values: [1, 2] }, false],
 		[3, null, { operator: 'is', values: [1] }, false],
@@ -48,12 +47,12 @@ describe('areSurveyConditionsMet', () => {
 		const conditions = [
 			{
 				questionKey: 'q-yes',
-				operator: 'is' as const,
+				operator: 'is',
 				values: [0],
 			},
 			{
 				questionKey: 'q-open',
-				operator: 'filled' as const,
+				operator: 'filled',
 				values: [],
 			},
 		];

@@ -1,5 +1,3 @@
-import type { CSSProperties } from 'react';
-
 import Button from '@/materials/basics/Button/Button';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Title from '@/materials/basics/Title/Title';
@@ -8,67 +6,20 @@ import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlace
 import Field from '@/materials/forms/Field/Field';
 import DrawingView from '@/modules/pictionary/components/DrawingView/DrawingView';
 import RoundStamp from '@/modules/pictionary/components/RoundStamp/RoundStamp';
-import type { AnimeCatalog, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
-import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-import type { EndedRound, PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { HINT_KINDS } from '@/modules/pictionary/lib/hintShape';
 import { formatRoundTime, getRoundDay } from '@/modules/pictionary/lib/savedRound';
 import AnimePicker from '@/modules/pictionary/pages/PictionaryPage/AnimePicker/AnimePicker';
-import type { IconMarkTone, IconName, MediaSize } from '@/types/shapes';
-
-// How many of today's rounds on this device were guessed and how many were played, this one included.
-export type TodayRoundCount = {
-	guessed: number;
-	played: number;
-};
-
-export type RoundResultProps = {
-	// How the round ended: its number ("Ronde 12"), the anime and its cover for a round drawn on paper, the hints drawn
-	// (none leaves the hint out of the facts), how fast it was guessed and how long it was drawn ("Tijd op" when the time
-	// ran out first).
-	round: EndedRound;
-	// The event in DAC's stamp, or null for none.
-	eventName: string | null;
-	// The hints of the anime, each a kind and its words.
-	hints: AnimeHint[];
-	// How many of today's rounds on this device were guessed and played, this one included: "26 van 34".
-	todayCount: TodayRoundCount;
-	// Whether the "Publieksscherm" shows the answer now; the text under the outcome then says so.
-	isOnPublicScreen: boolean;
-	// The drawing made on this screen; null when it was drawn on paper, and the cover shows instead.
-	drawing: PictionaryDrawing | null;
-	// Saves the drawing as a picture ("Tekening bewaren"), which only a round with a drawing offers.
-	onSave: () => void;
-	// Back to the stack ("Terug naar het overzicht").
-	onOverview: () => void;
-	// Opens the next card at once ("Volgende ronde").
-	onNext: () => void;
-	// Every anime, to name the one drawn in a round without a card; null while they load.
-	catalog: AnimeCatalog | null;
-	// Called with the anime the player names for a round without a card ("Welke anime was het?"). Defaults to none: no
-	// field.
-	onAnimeName?: (anime: CatalogAnime) => void;
-};
 
 // The widest the cover is drawn: as high as up to half the screen, and on a desktop at most as wide as a drawing.
-const COVER_SIZE: MediaSize = {
+const COVER_SIZE = {
 	default: 320,
 	tablet: 480,
 	desktop: 460,
 };
 
-// One fact under the outcome: an icon in a coloured circle (green for a guess, orange for a round nobody guessed,
-// yellow for the rest), its value and what it is.
-type RoundFact = {
-	icon: IconName;
-	tone: IconMarkTone;
-	value: string;
-	label: string;
-};
-
 // What the drawer reads under "Geraden!" or "Niet geraden", and, while it does, that the "Publieksscherm" shows the
 // answer.
-const getOutcomeText = (guessedAfterSeconds: number | null, isOnPublicScreen: boolean): string => {
+const getOutcomeText = (guessedAfterSeconds, isOnPublicScreen) => {
 	const outcome = guessedAfterSeconds === null
 		? 'Niemand had hem op tijd.'
 		: `Het publiek had hem in ${formatRoundTime(guessedAfterSeconds)}.`;
@@ -80,8 +31,10 @@ const getOutcomeText = (guessedAfterSeconds: number | null, isOnPublicScreen: bo
 	return `${outcome} Het publieksscherm laat nu het antwoord zien.`;
 };
 
-// The hint the player chose to draw, by its number and its kind; none when no hint was drawn.
-const getHintFact = (hints: AnimeHint[], drawnHints: number[]): RoundFact | null => {
+// The hint the player chose to draw, by its number and its kind; none when no hint was drawn. It is one fact under the
+// outcome: an icon in a coloured circle (green for a guess, orange for a round nobody guessed, yellow for the rest),
+// its value and what it is.
+const getHintFact = (hints, drawnHints) => {
 	const firstIndex = drawnHints[0];
 	const firstHint = firstIndex === undefined ? undefined : hints[firstIndex];
 
@@ -97,26 +50,20 @@ const getHintFact = (hints: AnimeHint[], drawnHints: number[]): RoundFact | null
 	};
 };
 
-type RoundResultPaperProps = {
-	// How the round ended: its cover, or none for an empty frame, and its day in DAC's stamp.
-	round: EndedRound;
-	// The event in that stamp, or null for none.
-	eventName: string | null;
-	// The drawing made on this screen, or null for the cover.
-	drawing: PictionaryDrawing | null;
-};
-
 // The drawing on its white sheet, or the cover, as large as its shape fits in the room there is, with DAC's stamp in its
 // corner. The sheet is drawn here, not as a Card: the drawing fills the sheet's height, and in a Card's flex boxes it
 // would make the card as tall as the drawing's own height, past the sheet and behind the stamp.
 const RoundResultPaper = ({
+	// How the round ended: its cover, or none for an empty frame, and its day in DAC's stamp.
 	round,
+	// The event in that stamp, or null for none.
 	eventName,
+	// The drawing made on this screen, or null for the cover.
 	drawing,
-}: RoundResultPaperProps) => {
+}) => {
 	// The room takes the shape of the drawing (the cover's is the stylesheet's own), and the stylesheet makes the paper as
 	// large as that shape fits in it.
-	const roomStyle = drawing ? { '--round-result-ratio': 1 / drawing.aspect } as CSSProperties : undefined;
+	const roomStyle = drawing ? { '--round-result-ratio': 1 / drawing.aspect } : undefined;
 
 	return (
 		<div
@@ -146,13 +93,11 @@ const RoundResultPaper = ({
 	);
 };
 
-type RoundResultFactsProps = {
-	// The facts, in the order they are read.
-	items: RoundFact[];
-};
-
 // The facts in a row, or on a phone as a list on a card.
-const RoundResultFacts = ({ items }: RoundResultFactsProps) => (
+const RoundResultFacts = ({
+	// The facts, in the order they are read.
+	items,
+}) => (
 	<Card>
 		<ul className="round-result-facts">
 			{items.map((fact) => (
@@ -186,21 +131,35 @@ const RoundResultFacts = ({ items }: RoundResultFactsProps) => (
  * rounds), with the way to the next round.
  */
 const RoundResult = ({
+	// How the round ended: its number ("Ronde 12"), the anime and its cover for a round drawn on paper, the hints drawn
+	// (none leaves the hint out of the facts), how fast it was guessed and how long it was drawn ("Tijd op" when the time
+	// ran out first).
 	round,
+	// The event in DAC's stamp, or null for none.
 	eventName,
+	// The hints of the anime, each a kind and its words.
 	hints,
+	// How many of today's rounds on this device were guessed and how many were played, this one included: "26 van 34".
 	todayCount,
+	// Whether the "Publieksscherm" shows the answer now; the text under the outcome then says so.
 	isOnPublicScreen,
+	// The drawing made on this screen; null when it was drawn on paper, and the cover shows instead.
 	drawing,
+	// Saves the drawing as a picture ("Tekening bewaren"), which only a round with a drawing offers.
 	onSave,
+	// Back to the stack ("Terug naar het overzicht").
 	onOverview,
+	// Opens the next card at once ("Volgende ronde").
 	onNext,
+	// Every anime, to name the one drawn in a round without a card; null while they load.
 	catalog,
+	// Called with the anime the player names for a round without a card ("Welke anime was het?"). Defaults to none: no
+	// field.
 	onAnimeName,
-}: RoundResultProps) => {
+}) => {
 	const isGuessed = round.guessedAfterSeconds !== null;
 	const hintFact = getHintFact(hints, round.drawnHints);
-	const facts: RoundFact[] = [
+	const facts = [
 		{
 			icon: isGuessed ? 'check' : 'timer',
 			tone: isGuessed ? 'green' : 'orange',

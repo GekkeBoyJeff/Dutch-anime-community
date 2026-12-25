@@ -1,10 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import EventTimeline from './EventTimeline';
 import { eventTimelineEditor } from './EventTimeline.editor';
 
-const meta: Meta<typeof EventTimeline> = {
+const meta = {
 	title: 'ContentBlocks/Agenda en nieuws/EventTimeline',
 	component: EventTimeline,
 	parameters: {
@@ -86,8 +85,6 @@ const meta: Meta<typeof EventTimeline> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventTimeline>;
-
-export const Default: Story = {
+export const Default = {
 	args: eventTimelineEditor.startProps,
 };

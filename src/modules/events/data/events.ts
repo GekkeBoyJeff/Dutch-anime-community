@@ -25,7 +25,10 @@ import { isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatEventDateLine, formatFull } from '@/modules/events/lib/describeEvent';
 import { formatEventPlace, getEventPlaceholder } from '@/modules/events/lib/eventKinds';
 import type { Enums, Tables } from '@/types/database.types';
-import type { IconName, MediaProps, MenuItem, PhotoPlaceholderName, ProgressProps, TagProps } from '@/types/shapes';
+import type { IconName, PhotoPlaceholderName } from '@/types/shapeNames';
+import type { MediaProps, MenuProps, ProgressProps, TagProps } from '@/types/shapes';
+
+type MenuItem = NonNullable<MenuProps['items']>[number];
 
 // What EventCard shows of one event; toEventCard makes it for the dashboard, and buildListShapes in siteEvents.ts
 // for the site's lists.
@@ -120,7 +123,7 @@ export type EventListStatus = {
 type EventListTone = 'default' | 'good' | 'warning' | 'muted';
 
 // A shift of the viewer at a con: a stretch of the roster's blocks in a row that they stand in, with its day.
-// findNextOwnShift (calculateRoster.ts) finds it for "Je volgende shift" and "Jouw shift" on Start.
+// findNextOwnShift (calculateRoster.js) finds it for "Je volgende shift" and "Jouw shift" on Start.
 export type OwnShift = {
 	day: ConEditionDay;
 	startsAt: Date;

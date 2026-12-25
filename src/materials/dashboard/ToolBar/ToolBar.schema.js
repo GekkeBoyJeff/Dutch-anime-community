@@ -17,7 +17,7 @@ export const toolBarSchema = {
 			type: 'string',
 		},
 		clock: {
-			description: 'The clock of what runs on the screen, after the round button at the start.\n\nThe clock of a screen that runs against the time, such as a round of Anime Pictionary.',
+			description: 'The clock of a screen that runs against the time, such as a round of Anime Pictionary, after the round button at the start.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['value'],

@@ -1,16 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { NEWS_POST, PARTNER_POST, PARTNERSHIP_ROW, THANK_YOU_POST } from '@/modules/content/contentStoryData';
-import type { EventOption } from '@/modules/content/data/posts';
 import { CON_EVENT, EVENTS } from '@/modules/events/eventsStoryData';
 
 import PostSettings from './PostSettings';
 
 // The events a post can be about, as the post's loader names them with their days: the meetup far ahead and the con of
 // today.
-const EVENT_OPTIONS: EventOption[] = [EVENTS[1], CON_EVENT.event].map((event) => {
+const EVENT_OPTIONS = [EVENTS[1], CON_EVENT.event].map((event) => {
 	const days = formatDaysWithMonth(event.starts_at, event.ends_at ?? event.starts_at);
 
 	return {
@@ -21,7 +19,7 @@ const EVENT_OPTIONS: EventOption[] = [EVENTS[1], CON_EVENT.event].map((event) =>
 	};
 });
 
-const meta: Meta<typeof PostSettings> = {
+const meta = {
 	title: 'Dashboard/Content/PostSettings',
 	component: PostSettings,
 	parameters: {
@@ -47,11 +45,9 @@ const meta: Meta<typeof PostSettings> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PostSettings>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Partnership: Story = {
+export const Partnership = {
 	args: {
 		post: PARTNER_POST,
 		partnership: {
@@ -61,7 +57,7 @@ export const Partnership: Story = {
 	},
 };
 
-export const ThankYou: Story = {
+export const ThankYou = {
 	args: {
 		post: THANK_YOU_POST,
 	},

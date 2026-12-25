@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import StepBar from './StepBar';
 
-const meta: Meta<typeof StepBar> = {
+const meta = {
 	title: 'Basics/StepBar',
 	component: StepBar,
 	args: {
@@ -13,6 +11,4 @@ const meta: Meta<typeof StepBar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof StepBar>;
-
-export const Default: Story = {};
+export const Default = {};

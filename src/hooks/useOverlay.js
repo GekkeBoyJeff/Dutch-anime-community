@@ -7,7 +7,7 @@
 
 import { useEffect, useEffectEvent } from 'react';
 
-export const useOverlay = (isOpen: boolean, onClose: () => void) => {
+export const useOverlay = (isOpen, onClose) => {
 	// Escape calls the latest onClose without being a reason to run the effect again: a caller passes a new function on
 	// every render, which would otherwise unlock and lock the page again each time.
 	const handleEscape = useEffectEvent(onClose);
@@ -20,7 +20,7 @@ export const useOverlay = (isOpen: boolean, onClose: () => void) => {
 		// On the site the page scrolls inside .site-frame-scroll, not the body. Elsewhere (the dashboard on a desktop, a
 		// story without the frame) the body scrolls, so both are locked. On a phone and a tablet the dashboard scrolls its
 		// panel, which the menu and the search cover.
-		const frame = document.querySelector<HTMLElement>('.site-frame-scroll');
+		const frame = document.querySelector('.site-frame-scroll');
 		const previous = {
 			overflow: document.body.style.overflow,
 			paddingRight: document.body.style.paddingRight,
@@ -44,7 +44,7 @@ export const useOverlay = (isOpen: boolean, onClose: () => void) => {
 			(frame ?? document.body).style.paddingRight = `${scrollbarWidth}px`;
 		}
 
-		const closeOnEscape = (event: KeyboardEvent) => {
+		const closeOnEscape = (event) => {
 			if (event.key === 'Escape') {
 				handleEscape();
 			}

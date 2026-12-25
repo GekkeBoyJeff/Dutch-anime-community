@@ -4,30 +4,10 @@ import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { BlockField } from '@/modules/content/lib/blockEditor';
 import { copyWithValueAt, getTextValue, getValueAt } from '@/modules/content/lib/blockValues';
 import BlockTypedField from '@/modules/content/pages/PageEditorPage/BlockTypedField/BlockTypedField';
 
 import BlockAddressField from './BlockAddressField';
-import type { BlockFieldFocusRequest } from './BlockFields';
-
-type BlockLinkFieldProps = {
-	// The link field as the block's editor file describes it: its label, hint, most characters and words key.
-	field: BlockField & { kind: 'link' };
-	// The field's path in the block's props, so a click on its words in the page opens it ("action").
-	fullPath: string;
-	// The link as stored: { value, url }, maybe with its look and icon.
-	value: unknown;
-	// Whether the fields are locked, for someone who may only read.
-	disabled: boolean;
-	// The field being asked for: when it is in this link, the link opens (see BlockFieldFocusRequest).
-	focusRequest?: BlockFieldFocusRequest;
-	// The head of the field's group already says its name ("Knop" under "Knop"), so it is only read out. Defaults to
-	// false.
-	isLabelHidden?: boolean;
-	// Called with the new link, or undefined when both its words and its address are emptied.
-	onValueChange: (value: unknown) => void;
-};
 
 /**
  * A button or a text link: its name, then one row with its words and where it leads ("Bekijk de agenda", "Naar
@@ -36,29 +16,37 @@ type BlockLinkFieldProps = {
  * are asked for. One without the other is asked for at once, as "Ter goedkeuring" does, so such a link opens by itself.
  */
 const BlockLinkField = ({
+	// The link field as the block's editor file describes it: its label, hint and most characters.
 	field,
+	// The field's path in the block's props, so a click on its words in the page opens it ("action").
 	fullPath,
+	// The link as stored: { value, url }, maybe with its look and icon.
 	value,
+	// Whether the fields are locked, for someone who may only read.
 	disabled,
+	// The field being asked for: when it is in this link, the link opens.
 	focusRequest,
+	// The head of the field's group already says its name ("Knop" under "Knop"), so it is only read out. Defaults to
+	// false.
 	isLabelHidden = false,
+	// Called with the new link, or undefined when both its words and its address are emptied.
 	onValueChange,
-}: BlockLinkFieldProps) => {
+}) => {
 	const words = getTextValue(getValueAt(value, 'value'));
 	const address = getTextValue(getValueAt(value, 'url'));
 	// The link is there (as an object), maybe without its words or its address.
 	const hasLink = value !== undefined;
 	const [isOpen, setIsOpen] = useState(hasLink && (!words || !address));
 	// The request that last opened it, so each request opens it once and it can then be closed (see BlockListField).
-	const [openedFor, setOpenedFor] = useState<number>();
+	const [openedFor, setOpenedFor] = useState();
 
 	if (focusRequest && focusRequest.count !== openedFor && (focusRequest.path === fullPath || focusRequest.path.startsWith(`${fullPath}.`))) {
 		setOpenedFor(focusRequest.count);
 		setIsOpen(true);
 	}
 
-	const handleChange = (key: string, text: string) => {
-		const link = copyWithValueAt(value ?? {}, key, text === '' ? undefined : text) as Record<string, unknown>;
+	const handleChange = (key, text) => {
+		const link = copyWithValueAt(value ?? {}, key, text === '' ? undefined : text);
 
 		onValueChange(Object.keys(link).length === 0 ? undefined : link);
 	};

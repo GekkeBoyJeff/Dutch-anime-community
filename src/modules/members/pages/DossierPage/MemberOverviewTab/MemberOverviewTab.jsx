@@ -6,30 +6,24 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
-import type { Dossier, DossierWarn } from '@/modules/members/data/dossier';
 import { getStandingTag, RED_WARNS_FOR_A_BAN } from '@/modules/members/lib/getStanding';
 import MemberHistory, { buildHistory } from '@/modules/members/pages/DossierPage/MemberHistory/MemberHistory';
 
 import WarnStatus from './WarnStatus/WarnStatus';
 
-export type MemberOverviewTabProps = {
-	// The member's whole dossier, as the dossier page loaded it.
-	dossier: Dossier;
-	// Opens "Intrekken" for a warn that counts; only with edit access, and never on your own dossier.
-	onRevoke?: (warn: DossierWarn) => void;
-};
-
 // A Discord ID in groups of four digits, so it is easier to read and compare: "4127 0981 3346".
-const groupDigits = (discordId: string): string => discordId.replace(/(\d{4})(?=\d)/g, '$1 ');
+const groupDigits = (discordId) => discordId.replace(/(\d{4})(?=\d)/g, '$1 ');
 
 /**
  * MemberOverviewTab is the tab "Overzicht" of a dossier: the ban first when there is one, where the member stands
  * (their yellow and red warns, a ban), their details from Discord, and their whole history.
  */
 const MemberOverviewTab = ({
+	// The member's whole dossier, as the dossier page loaded it.
 	dossier,
+	// Opens "Intrekken" for a warn that counts; only with edit access, and never on your own dossier.
 	onRevoke,
-}: MemberOverviewTabProps) => {
+}) => {
 	const { member, standing, standingBan } = dossier;
 	const status = getStandingTag(standing);
 	const linkedNames = dossier.links.map((link) => link.other.handle).join(', ');

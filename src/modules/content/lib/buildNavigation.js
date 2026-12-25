@@ -8,13 +8,10 @@
 // they are filled in here.
 // Use: const navigation = buildNavigation(stored, { teamFaces, nextEvent }, '/events/dcc/2025', '/agenda');
 
-import type { NavigationFills, SiteNavFeatured, SiteNavMenuLink, SiteNavigation } from '@/modules/content/data/pageFrame';
-import type { MenuFeaturedProps, MenuPanelItem, MenuPanelPage, NavigationProps } from '@/types/shapes';
-
 // Whether a link leads to the page at `path` or to a page above it: /events and /events/dcc on /events/dcc/2025. Home
 // is above every page, so a link to / counts only on / itself. The #part or ?part of a link does not count, and a link
 // to another site never matches.
-const isOnOrAbove = (url: string, path: string): boolean => {
+const isOnOrAbove = (url, path) => {
 	const [address = ''] = url.split(/[?#]/);
 	const linkPath = address.replace(/\/+$/, '');
 	const pagePath = path.replace(/\/+$/, '');
@@ -28,7 +25,7 @@ const isOnOrAbove = (url: string, path: string): boolean => {
 
 // The card as Navigation shows it: without the stored choices, the next event's words when it asks for them (none
 // when nothing is planned), and the team's faces when it asks for them.
-const buildFeatured = ({ hasTeamFaces, hasNextEvent, ...featured }: SiteNavFeatured, fills: NavigationFills): MenuFeaturedProps | undefined => {
+const buildFeatured = ({ hasTeamFaces, hasNextEvent, ...featured }, fills) => {
 	if (hasNextEvent && !fills.nextEvent) {
 		return undefined;
 	}
@@ -52,8 +49,8 @@ const buildFeatured = ({ hasTeamFaces, hasNextEvent, ...featured }: SiteNavFeatu
 
 // The links of an item's menu that have a name and an address, each marked current when the page is at its address or
 // under it.
-const buildMenuLinks = (links: SiteNavMenuLink[], path: string): MenuPanelPage[] => {
-	const built: MenuPanelPage[] = [];
+const buildMenuLinks = (links, path) => {
+	const built = [];
 
 	for (const link of links) {
 		if (!link.value || !link.url) {
@@ -71,8 +68,8 @@ const buildMenuLinks = (links: SiteNavMenuLink[], path: string): MenuPanelPage[]
 	return built;
 };
 
-export const buildNavigation = (navigation: SiteNavigation, fills: NavigationFills, path: string, activeMenuUrl?: string): NavigationProps => {
-	const items: MenuPanelItem[] = [];
+export const buildNavigation = (navigation, fills, path, activeMenuUrl) => {
+	const items = [];
 
 	for (const item of navigation.items ?? []) {
 		if (!item.value || !item.url) {

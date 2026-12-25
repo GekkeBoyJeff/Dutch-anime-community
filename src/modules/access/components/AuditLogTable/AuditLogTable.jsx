@@ -4,21 +4,7 @@ import { formatWhen } from '@/lib/formatDates';
 import { matchesSearch } from '@/lib/matchesSearch';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { AuditLogItem } from '@/modules/access/data/auditLog';
-import type { SegmentedControlItem } from '@/types/shapes';
-
-export type AuditLogTableProps = {
-	// The steps, newest first.
-	items: AuditLogItem[];
-	// The filters above the steps besides "Alles", each with the value of AuditLogItem.filter it shows, and the name a
-	// screen reader reads for them ("Welke stappen").
-	filters: {
-		items: SegmentedControlItem<string>[];
-		ariaLabel: string;
-	};
-};
 
 /**
  * AuditLogTable is the steps of the audit log as a table under its filters and search: when, who did it and what, and
@@ -26,9 +12,12 @@ export type AuditLogTableProps = {
  * search found nothing.
  */
 const AuditLogTable = ({
+	// The steps, newest first.
 	items,
+	// The filters above the steps besides "Alles", each with the value of AuditLogItem.filter it shows, and the name a
+	// screen reader reads for them ("Welke stappen").
 	filters,
-}: AuditLogTableProps) => {
+}) => {
 	const [filter, setFilter] = useState('all');
 	const [search, setSearch] = useState('');
 	const visibleItems = items.filter((item) => (filter === 'all' || item.filter === filter)
@@ -75,7 +64,7 @@ const AuditLogTable = ({
 						},
 						...(hasModules ? [{ heading: 'Module' }] : []),
 					]}
-					items={visibleItems.map((item): DataTableItem => ({
+					items={visibleItems.map((item) => ({
 						id: item.id,
 						cells: [
 							{

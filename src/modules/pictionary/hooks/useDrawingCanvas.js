@@ -3,29 +3,20 @@
 // Why: the player's canvas, the audience's screen and the last screen all show a live drawing. The finished steps are
 // drawn once into a copy and only the line being drawn goes on top on every movement, so a long drawing is not drawn
 // again each time.
-// Use: const canvasRef = useRef<HTMLCanvasElement>(null); const size = useDrawingCanvas(canvasRef, drawing, 'fit');
+// Use: const canvasRef = useRef(null); const size = useDrawingCanvas(canvasRef, drawing, 'fit');
 // then <canvas ref={canvasRef} style={{ inlineSize: size.width, blockSize: size.height }} /> in a box with a size.
 
 import { useEffect, useRef, useState } from 'react';
-import type { RefObject } from 'react';
 
-import type { PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { drawStroke, getDrawingSize, renderDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import type { DrawingSize } from '@/modules/pictionary/lib/renderDrawing';
 
-// 'fill' takes the whole box, for the canvas the player draws on; 'fit' keeps the drawing's shape, to show it.
-type DrawingCanvasFit = 'fill' | 'fit';
-
-export const useDrawingCanvas = (
-	canvasRef: RefObject<HTMLCanvasElement | null>,
-	drawing: PictionaryDrawing,
-	fit: DrawingCanvasFit,
-): DrawingSize => {
-	const [box, setBox] = useState<DrawingSize>({
+// fit: 'fill' takes the whole box, for the canvas the player draws on; 'fit' keeps the drawing's shape, to show it.
+export const useDrawingCanvas = (canvasRef, drawing, fit) => {
+	const [box, setBox] = useState({
 		width: 0,
 		height: 0,
 	});
-	const copyRef = useRef<HTMLCanvasElement | null>(null);
+	const copyRef = useRef(null);
 	const size = fit === 'fill' ? box : getDrawingSize(box.width, box.height, drawing.aspect);
 	const { steps, live } = drawing;
 

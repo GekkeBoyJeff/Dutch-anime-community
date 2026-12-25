@@ -2,23 +2,9 @@ import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses, getBreakpointValues } from '@/lib/responsive';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps, MediaRatio, MediaSize, PhotoPlaceholderName, Responsive } from '@/types/shapes';
-
-export type PhotoPlaceholderProps = {
-	// The photo (see MediaProps), shown at the size and ratio below instead of the placeholder when it has an address.
-	// Defaults to none: the placeholder shows.
-	media?: MediaProps;
-	// Which picture shows (see PhotoPlaceholderName). Without one only the grey frame shows.
-	name?: PhotoPlaceholderName;
-	// The frame's largest width per screen width, as on the Media it stands in for; the drawing of Amelia is loaded at
-	// the width that fits it. Defaults to none: the drawing as it is.
-	size?: MediaSize;
-	// The frame's shape, as on Media: one for every screen width, or one per screen. Defaults to '16by10'.
-	ratio?: Responsive<MediaRatio>;
-};
 
 // The drawing of Amelia for each name that has one; 'online' shows the TV icon instead.
-const AMELIA_PICTURES: Record<PhotoPlaceholderName, string | undefined> = {
+const AMELIA_PICTURES = {
 	online: undefined,
 	creative: '/media/amelia-zwaait.webp',
 	dusk: '/media/amelia-knuffel.webp',
@@ -32,13 +18,13 @@ const AMELIA_SHARE = 0.9;
 
 // The width of the drawing of Amelia per screen width: 90% of the frame's height, which follows from its width and
 // shape ('16by10' is 10/16 as high as it is wide).
-const getAmeliaSize = (size: MediaSize, ratio: Responsive<MediaRatio>): MediaSize => {
+const getAmeliaSize = (size, ratio) => {
 	const sizes = getBreakpointValues(size, typeof size === 'number' ? size : size.default);
 	const ratios = getBreakpointValues(ratio, '16by10');
 
-	const getAmeliaWidth = (width: number, frameRatio: MediaRatio): number => {
+	const getAmeliaWidth = (width, frameRatio) => {
 		// Every ratio is two numbers around 'by', so both are there.
-		const [ratioWidth, ratioHeight] = frameRatio.split('by').map(Number) as [number, number];
+		const [ratioWidth, ratioHeight] = frameRatio.split('by').map(Number);
 
 		return Math.round(((width * ratioHeight) / ratioWidth) * AMELIA_SHARE);
 	};
@@ -62,7 +48,7 @@ const PhotoPlaceholder = ({
 	name,
 	size,
 	ratio = '16by10',
-}: PhotoPlaceholderProps) => {
+}) => {
 	// A photo an editor took out is stored without an address (Media draws nothing then): the placeholder shows.
 	if (media?.src) {
 		return (

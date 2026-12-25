@@ -1,14 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Title from '@/materials/basics/Title/Title';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import type { DashboardHeaderProps } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 import { DASHBOARD_MENU } from '@/materials/materialsStoryData';
 
 import DashboardShell from './DashboardShell';
 
-const meta: Meta<typeof DashboardShell> = {
+const meta = {
 	title: 'Dashboard/DashboardShell',
 	component: DashboardShell,
 	parameters: {
@@ -45,11 +42,9 @@ const meta: Meta<typeof DashboardShell> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DashboardShell>;
-
 // The header of "Geld › Kosten" with two buttons: below the desktop width "Kosten toevoegen" is the wide one in the tab
 // bar, with "Exporteren" in the ⋯ menu beside it.
-const COSTS_HEADER: DashboardHeaderProps = {
+const COSTS_HEADER = {
 	modules: DASHBOARD_MENU.modules,
 	ownModule: DASHBOARD_MENU.ownModule,
 	currentPath: '/dashboard/geld/kosten/',
@@ -68,7 +63,7 @@ const COSTS_HEADER: DashboardHeaderProps = {
 
 // The header of "Geld › Inkomsten" with one button that is not wide: below the desktop width "Inkomst toevoegen" floats
 // at the right above the tab bar.
-const INCOMES_HEADER: DashboardHeaderProps = {
+const INCOMES_HEADER = {
 	modules: DASHBOARD_MENU.modules,
 	ownModule: DASHBOARD_MENU.ownModule,
 	currentPath: '/dashboard/geld/inkomsten/',
@@ -82,7 +77,7 @@ const INCOMES_HEADER: DashboardHeaderProps = {
 };
 
 // The header of someone at a con on a phone: "Bellen" and "Mailen" share the row in the tab bar.
-const CONTACT_HEADER: DashboardHeaderProps = {
+const CONTACT_HEADER = {
 	modules: DASHBOARD_MENU.modules,
 	ownModule: DASHBOARD_MENU.ownModule,
 	currentPath: '/dashboard/geld/kosten/',
@@ -109,11 +104,11 @@ const CONTACT_HEADER: DashboardHeaderProps = {
 	],
 };
 
-export const Default: Story = {};
+export const Default = {};
 
 // The frame holds a page, so the render puts its header on the page colour above an empty white panel, as
 // DashboardPage places them; the menu marks the same page.
-export const WithActions: Story = {
+export const WithActions = {
 	args: {
 		menu: {
 			...DASHBOARD_MENU,
@@ -135,7 +130,7 @@ export const WithActions: Story = {
 
 // The frame holds a page, so the render puts its header on the page colour above an empty white panel, as
 // DashboardPage places them; the menu marks the same page.
-export const WithActionBeside: Story = {
+export const WithActionBeside = {
 	args: {
 		menu: {
 			...DASHBOARD_MENU,
@@ -157,7 +152,7 @@ export const WithActionBeside: Story = {
 
 // The frame holds a page, so the render puts its header on the page colour above an empty white panel, as
 // DashboardPage places them; the menu marks the same page.
-export const WithFloatingAction: Story = {
+export const WithFloatingAction = {
 	args: {
 		menu: {
 			...DASHBOARD_MENU,

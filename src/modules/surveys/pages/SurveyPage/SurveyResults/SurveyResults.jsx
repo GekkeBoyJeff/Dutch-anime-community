@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { formatPeople } from '@/lib/formatPeople';
-import type { SurveyResultsPart } from '@/lib/urls/buildSurveyUrls';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -12,7 +11,6 @@ import Chip from '@/materials/components/Chip/Chip';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Popover from '@/materials/components/Popover/Popover';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import Field from '@/materials/forms/Field/Field';
@@ -21,56 +19,31 @@ import Select from '@/materials/forms/Select/Select';
 import AnswerBars from '@/modules/surveys/components/AnswerBars/AnswerBars';
 import SurveyPageList from '@/modules/surveys/components/SurveyPageList/SurveyPageList';
 import SurveyResultCard, { isWideSurveyResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { SurveyNumbers, SurveyResultPageItem } from '@/modules/surveys/data/surveyResults';
 import { NO_FILTERS, surveyResultsQuery } from '@/modules/surveys/data/surveyResults';
-import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/data/surveys';
 import { describeSurveyAnswers, describeSurveyFilters, listSurveyQuestionChoices } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode, FILL_MODES } from '@/modules/surveys/lib/fillModes';
 import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
 import { getSurveyQuestionTitle, listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import { describeSurveyCounts } from '@/modules/surveys/pages/SurveyPage/describeSurveyCounts';
 import SurveyResultPageHead from '@/modules/surveys/pages/SurveyPage/SurveyResultPageHead/SurveyResultPageHead';
-import type { Tables } from '@/types/database.types';
-
-export type SurveyResultsProps = {
-	// The sent survey.
-	survey: Tables<'surveys'>;
-	// Its pages with their questions, in order.
-	pages: StoredSurveyPage[];
-	// The tab that is open.
-	part: SurveyResultsPart;
-	// Edit access to "Inhoud": also the "Wie" tab (who answered with a name). With read access the numbers and the
-	// answers without names show.
-	canEdit: boolean;
-	// "Resultaten" counts only the people who gave these answers; empty: everyone.
-	filters: SurveyCondition[];
-	// Called with the filters after one was added or taken away.
-	onFiltersChange: (filters: SurveyCondition[]) => void;
-};
 
 // The choice in the page picker that shows every page.
 const ALL_PAGES = 'all';
 
 // The filters with one more; a filter on a question that has one already takes its place.
-const addFilter = (filters: SurveyCondition[], added: SurveyCondition): SurveyCondition[] => [
+const addFilter = (filters, added) => [
 	...filters.filter((each) => each.questionKey !== added.questionKey),
 	added,
 ];
-
-type SurveyResultTilesProps = {
-	survey: Tables<'surveys'>;
-	numbers: SurveyNumbers;
-	// Who the numbers are about while they are narrowed. Defaults to none: everyone who answered.
-	filteredText?: string;
-};
 
 // The numbers on top: how many answered of how many got it, how many answered every question they were shown, and how
 // they filled it in (not on a phone).
 const SurveyResultTiles = ({
 	survey,
 	numbers,
+	// Who the numbers are about while they are narrowed. Defaults to none: everyone who answered.
 	filteredText,
-}: SurveyResultTilesProps) => (
+}) => (
 	<Columns>
 		{describeSurveyCounts(survey, numbers, filteredText).map((count) => (
 			<Column
@@ -109,28 +82,22 @@ const SurveyResultTiles = ({
 	</Columns>
 );
 
-type SurveyFilterPopoverProps = {
-	pages: StoredSurveyPage[];
-	// Whether a filter is on already: the button then says "Nog een filter".
-	hasFilters: boolean;
-	// Called with the filter that was chosen.
-	onAdd: (filter: SurveyCondition) => void;
-};
-
 // "Filter op een antwoord": a question that has answers to pick (every kind but open) and one of its answers. The
 // results then count only who gave it.
 const SurveyFilterPopover = ({
 	pages,
+	// Whether a filter is on already: the button then says "Nog een filter".
 	hasFilters,
+	// Called with the filter that was chosen.
 	onAdd,
-}: SurveyFilterPopoverProps) => {
+}) => {
 	const [isOpen, setIsOpen] = useState(false);
-	const [questionKey, setQuestionKey] = useState<string | null>(null);
-	const [answerPlace, setAnswerPlace] = useState<string | null>(null);
+	const [questionKey, setQuestionKey] = useState(null);
+	const [answerPlace, setAnswerPlace] = useState(null);
 	const choosable = listSurveyQuestions(pages).filter(({ asked }) => asked.kind !== 'open');
 	const chosen = choosable.find(({ asked }) => asked.key === questionKey)?.asked;
 
-	const handleOpenChange = (open: boolean) => {
+	const handleOpenChange = (open) => {
 		setIsOpen(open);
 		setQuestionKey(null);
 		setAnswerPlace(null);
@@ -195,26 +162,17 @@ const SurveyFilterPopover = ({
 	);
 };
 
-type SurveyResultsBarProps = {
-	pages: StoredSurveyPage[];
-	// The page that shows, or every page (ALL_PAGES).
-	pageKey: string;
-	filters: SurveyCondition[];
-	onPageChange: (pageKey: string) => void;
-	onAddFilter: (filter: SurveyCondition) => void;
-	onRemoveFilter: (filter: SurveyCondition) => void;
-};
-
 // Above the questions: which page shows, when there is more than one, and the filters, each a chip with a cross, then
 // the button that adds one.
 const SurveyResultsBar = ({
 	pages,
+	// The page that shows, or every page (ALL_PAGES).
 	pageKey,
 	filters,
 	onPageChange,
 	onAddFilter,
 	onRemoveFilter,
-}: SurveyResultsBarProps) => {
+}) => {
 	const listedQuestions = listSurveyQuestions(pages);
 	const questionNumbers = numberSurveyQuestions(pages);
 
@@ -270,22 +228,16 @@ const SurveyResultsBar = ({
 	);
 };
 
-type SurveyResultPageProps = {
-	// The page with its questions' numbers.
-	item: SurveyResultPageItem;
-	// Every page of the survey, for its rule.
-	pages: StoredSurveyPage[];
-	// Narrows the results to who gave an answer ("Alleen Nee").
-	onFilter: (filter: SurveyCondition) => void;
-};
-
 // One page of the survey: its number and name, the rule that can skip it, how many it showed to, and a card per
 // question.
 const SurveyResultPage = ({
+	// The page with its questions' numbers.
 	item,
+	// Every page of the survey, for its rule.
 	pages,
+	// Narrows the results to who gave an answer ("Alleen Nee").
 	onFilter,
-}: SurveyResultPageProps) => (
+}) => (
 	<section className="survey-results-page">
 		<SurveyResultPageHead
 			item={item}
@@ -311,13 +263,11 @@ const SurveyResultPage = ({
 	</section>
 );
 
-type SurveyPeopleTableProps = {
-	// Who answered with a name, and how many answered anonymously.
-	numbers: SurveyNumbers;
-};
-
 // "Wie": how many answered anonymously, and who answered with a Discord name or logged in.
-const SurveyPeopleTable = ({ numbers }: SurveyPeopleTableProps) => (
+const SurveyPeopleTable = ({
+	// Who answered with a name, and how many answered anonymously.
+	numbers,
+}) => (
 	<>
 		<p className="body">
 			{`${formatPeople(numbers.modes.anonymous)} ${numbers.modes.anonymous === 1 ? 'vulde' : 'vulden'} hem anoniem in.`}
@@ -332,7 +282,7 @@ const SurveyPeopleTable = ({ numbers }: SurveyPeopleTableProps) => (
 						heading: 'Ingevuld',
 					},
 				]}
-				items={numbers.people.map((person): DataTableItem => ({
+				items={numbers.people.map((person) => ({
 					id: person.response,
 					cells: [
 						{
@@ -361,17 +311,24 @@ const SurveyPeopleTable = ({ numbers }: SurveyPeopleTableProps) => (
  * new ones are there.
  */
 const SurveyResults = ({
+	// The sent survey.
 	survey,
+	// Its pages with their questions, in order.
 	pages,
+	// The tab that is open, a tab of SURVEY_RESULTS_PARTS.
 	part,
+	// Edit access to "Inhoud": also the "Wie" tab (who answered with a name). With read access the numbers and the
+	// answers without names show.
 	canEdit,
+	// "Resultaten" counts only the people who gave these answers; empty: everyone.
 	filters,
+	// Called with the filters after one was added or taken away.
 	onFiltersChange,
-}: SurveyResultsProps) => {
+}) => {
 	const [pageKey, setPageKey] = useState(ALL_PAGES);
 	const surveyResults = useQuery(surveyResultsQuery(survey.id, part === 'resultaten' ? filters : NO_FILTERS));
 
-	const handleAddFilter = (added: SurveyCondition) => onFiltersChange(addFilter(filters, added));
+	const handleAddFilter = (added) => onFiltersChange(addFilter(filters, added));
 
 	return (
 		<>

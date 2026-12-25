@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { ATTACK_ON_TITAN } from '@/modules/pictionary/pictionaryStoryData';
 
 import AnimeCard from './AnimeCard';
 
-const meta: Meta<typeof AnimeCard> = {
+const meta = {
 	title: 'Dashboard/Pictionary/AnimeCard',
 	component: AnimeCard,
 	parameters: {
@@ -17,6 +15,4 @@ const meta: Meta<typeof AnimeCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AnimeCard>;
-
-export const Default: Story = {};
+export const Default = {};

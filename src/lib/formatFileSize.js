@@ -18,7 +18,7 @@ const MEGABYTES = new Intl.NumberFormat('nl-NL', {
 const BYTES_PER_KILOBYTE = 1000;
 const BYTES_PER_MEGABYTE = 1000 * 1000;
 
-export const formatFileSize = (bytes: number): string => {
+export const formatFileSize = (bytes) => {
 	if (bytes < BYTES_PER_MEGABYTE) {
 		return KILOBYTES.format(bytes / BYTES_PER_KILOBYTE);
 	}

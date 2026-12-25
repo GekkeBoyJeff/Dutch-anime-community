@@ -8,45 +8,6 @@ import { classNames } from '@/lib/classNames';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-import type { CheckboxSize, CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
-import type { AvatarProps, SelectOption } from '@/types/shapes';
-
-// One checkbox in the group. Its value is added to the ticked list when the box is ticked.
-export type CheckboxOption = SelectOption & {
-	// A line under the label; on a disabled row, why it cannot be selected.
-	description?: string;
-	// A short text at the end, such as an amount or how many rows a filter matches.
-	detail?: string;
-	// A member's face between the box and the label, when the options are people.
-	avatar?: AvatarProps;
-};
-
-export type CheckboxGroupProps = {
-	// The checkboxes to show; defaults to [].
-	items?: CheckboxOption[];
-	// The values of the ticked checkboxes; an empty list when none is ticked.
-	value: string[];
-	// Called with the new list of ticked values.
-	onValueChange: (value: string[]) => void;
-	// Disables every checkbox in the group; defaults to false.
-	disabled?: boolean;
-	// The look of every checkbox: boxes with a label, or selectable rows (see CheckboxVariant). Defaults to default.
-	variant?: CheckboxVariant;
-	// How large every checkbox is (see CheckboxSize). Defaults to default.
-	size?: CheckboxSize;
-	// On which side of its label the box of every card stands: start (before it) or end (at the end of the card).
-	// Defaults to start.
-	controlPosition?: 'start' | 'end';
-	// Puts cards side by side, this many in a row at every width, such as what DAC does at a con. Defaults to one under
-	// the other.
-	columns?: 2;
-	// Draws a line above, between and below the checkboxes, so they read as one list of rows. Defaults to false.
-	isDivided?: boolean;
-	// Accessible name for the group; use this or aria-labelledby.
-	ariaLabel?: string;
-	// The id of a visible heading that names the group; use this or ariaLabel.
-	'aria-labelledby'?: string;
-};
 
 /**
  * CheckboxGroup is a set of related checkboxes that share one list of ticked values, such as "Which topics interest
@@ -65,13 +26,13 @@ const CheckboxGroup = ({
 	isDivided = false,
 	ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
-}: CheckboxGroupProps) => {
+}) => {
 	// A group of checkboxes has no name of its own; without one a screen reader announces just "group".
 	if (process.env.NODE_ENV !== 'production' && !ariaLabel && !ariaLabelledBy) {
 		console.warn('CheckboxGroup: provide an accessible name via ariaLabel or aria-labelledby.');
 	}
 
-	const renderOption = (option: CheckboxOption) => (
+	const renderOption = (option) => (
 		<Checkbox
 			key={option.value}
 			name={option.value}

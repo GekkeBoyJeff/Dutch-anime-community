@@ -1,16 +1,5 @@
 import Progress from '@/materials/basics/Progress/Progress';
 
-export type CountBarProps = {
-	// What is counted, beside the count: "Plekken bezet".
-	label: string;
-	// How many there are: the 9 of "9 / 12".
-	value: number;
-	// How many there can be: the 12 of "9 / 12".
-	max: number;
-	// The count in words, for screen readers: "9 van 12 plekken bezet".
-	ariaLabel: string;
-};
-
 /**
  * CountBar is a count out of a total with a bar under it: a label beside "9 / 12", and the bar filled that far, as
  * for the spots taken of an event or the blocks of a con with enough people.
@@ -22,7 +11,7 @@ const CountBar = ({
 	value,
 	max,
 	ariaLabel,
-}: CountBarProps) => {
+}) => {
 	return (
 		<div className="count-bar">
 			<p className="count-bar-count">

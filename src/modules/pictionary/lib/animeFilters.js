@@ -5,21 +5,10 @@
 // Use: const seasons = getAvailableSeasons(pool); const genres = getAllGenres(pool);
 // getGenreLabel('Action') gives 'Actie'; pool.filter((anime) => matchesAnimeFilters(anime, filters)).
 
-import type { AnimeSeasonName, AnimeType, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
-import type { SegmentedControlItem, SelectOption } from '@/types/shapes';
-
-// The choice in the kind picker.
-export type AnimeTypeBucket = 'series' | 'film' | 'all';
-
-// A season the search can filter on, such as autumn 2026.
-export type AnimeSeason = {
-	year: number;
-	season: AnimeSeasonName;
-};
-
-// Films, and series spin-off films such as "Demon Slayer: Mugen Train", crowd the results of someone looking for the
-// series, so the search and the deck start on "Series" and the rest stays one choice away.
-export const TYPE_BUCKETS: Record<AnimeTypeBucket, { label: string; types: AnimeType[] }> = {
+// The choices of the kind picker, each with the types of anime it keeps. Films, and series spin-off films such as
+// "Demon Slayer: Mugen Train", crowd the results of someone looking for the series, so the search and the deck start
+// on "Series" and the rest stays one choice away.
+export const TYPE_BUCKETS = {
 	series: {
 		label: 'Series',
 		types: ['TV', 'ONA'],
@@ -34,29 +23,25 @@ export const TYPE_BUCKETS: Record<AnimeTypeBucket, { label: string; types: Anime
 	},
 };
 
-const DEFAULT_TYPE_BUCKET: AnimeTypeBucket = 'series';
+const DEFAULT_TYPE_BUCKET = 'series';
 
 // The kinds as the choices of a picker, in the order of TYPE_BUCKETS: "Series", "Films", "Alles".
-export const TYPE_BUCKET_ITEMS: SegmentedControlItem<AnimeTypeBucket>[] = (Object.keys(TYPE_BUCKETS) as AnimeTypeBucket[])
+export const TYPE_BUCKET_ITEMS = Object.keys(TYPE_BUCKETS)
 	.map((value) => ({
 		value,
 		label: TYPE_BUCKETS[value].label,
 	}));
 
 // What a player filters the stack and the search on: the kind, one season or none, and genres an anime must all have.
-export type AnimeFilters = {
-	typeBucket: AnimeTypeBucket;
-	season: AnimeSeason | null;
-	genres: string[];
-};
-
-export const DEFAULT_ANIME_FILTERS: AnimeFilters = {
+export const DEFAULT_ANIME_FILTERS = {
 	typeBucket: DEFAULT_TYPE_BUCKET,
 	season: null,
 	genres: [],
 };
 
-export const matchesAnimeFilters = (anime: CatalogAnime, filters: AnimeFilters): boolean => {
+// filters.typeBucket: A key of TYPE_BUCKETS.
+// filters.season: A season the search can filter on, such as autumn 2026.
+export const matchesAnimeFilters = (anime, filters) => {
 	if (!TYPE_BUCKETS[filters.typeBucket].types.includes(anime.type)) {
 		return false;
 	}
@@ -71,7 +56,7 @@ export const matchesAnimeFilters = (anime: CatalogAnime, filters: AnimeFilters):
 };
 
 // How many filters differ from the start: a kind other than "Series", a season, and each genre.
-export const countActiveFilters = (filters: AnimeFilters): number => {
+export const countActiveFilters = (filters) => {
 	const kindCount = filters.typeBucket === DEFAULT_TYPE_BUCKET ? 0 : 1;
 	const seasonCount = filters.season ? 1 : 0;
 
@@ -83,9 +68,9 @@ const SEASON_COUNT = 8;
 const GENRE_COUNT = 3;
 
 // The seasons of a year in order; UNDEFINED is not one of them.
-const SEASONS: AnimeSeasonName[] = ['WINTER', 'SPRING', 'SUMMER', 'FALL'];
+const SEASONS = ['WINTER', 'SPRING', 'SUMMER', 'FALL'];
 
-const SEASON_LABELS: Record<string, string> = {
+const SEASON_LABELS = {
 	WINTER: 'Winter',
 	SPRING: 'Lente',
 	SUMMER: 'Zomer',
@@ -94,7 +79,7 @@ const SEASON_LABELS: Record<string, string> = {
 
 // AniList's genres in English, as the catalog holds them, in Dutch. A genre AniList adds later shows in English rather
 // than blank.
-const GENRE_LABELS: Record<string, string> = {
+const GENRE_LABELS = {
 	'Action': 'Actie',
 	'Adventure': 'Avontuur',
 	'Comedy': 'Comedy',
@@ -115,7 +100,7 @@ const GENRE_LABELS: Record<string, string> = {
 	'Thriller': 'Thriller',
 };
 
-const getSeasonForDate = (date: Date): AnimeSeasonName => {
+const getSeasonForDate = (date) => {
 	const month = date.getMonth();
 
 	if (month <= 2) {
@@ -133,7 +118,8 @@ const getSeasonForDate = (date: Date): AnimeSeasonName => {
 	return 'FALL';
 };
 
-const isFutureSeason = (season: AnimeSeason, now: AnimeSeason): boolean => {
+// season, now: A season as { year, season }, its season one of SEASONS.
+const isFutureSeason = (season, now) => {
 	if (season.year !== now.year) {
 		return season.year > now.year;
 	}
@@ -141,25 +127,25 @@ const isFutureSeason = (season: AnimeSeason, now: AnimeSeason): boolean => {
 	return SEASONS.indexOf(season.season) > SEASONS.indexOf(now.season);
 };
 
-const getSeasonKey = ({ season, year }: AnimeSeason): string => `${year}-${season}`;
+const getSeasonKey = ({ season, year }) => `${year}-${season}`;
 
 // The seasons of these anime, newest first, up to SEASON_COUNT: of the anime the stack can show, so a season that would
 // leave the stack empty is never offered. Left out: anime without a year or season, the UNDEFINED season, and every
 // season still to come, because nobody draws an anime that has not aired.
-export const getAvailableSeasons = (animeList: CatalogAnime[]): AnimeSeason[] => {
+export const getAvailableSeasons = (animeList) => {
 	const today = new Date();
-	const now: AnimeSeason = {
+	const now = {
 		year: today.getFullYear(),
 		season: getSeasonForDate(today),
 	};
-	const seasonsByKey = new Map<string, AnimeSeason>();
+	const seasonsByKey = new Map();
 
 	for (const anime of animeList) {
 		if (!anime.year || !anime.season || !SEASONS.includes(anime.season)) {
 			continue;
 		}
 
-		const season: AnimeSeason = {
+		const season = {
 			year: anime.year,
 			season: anime.season,
 		};
@@ -185,8 +171,8 @@ export const getAvailableSeasons = (animeList: CatalogAnime[]): AnimeSeason[] =>
 // Every genre of these anime, most common first: of the anime the stack can show, so a genre that would leave the stack
 // empty (Ecchi, which never enters it) is never offered. Genres rather than tags: someone who picks "Romance" wants the
 // genre, not a choice between "romance", "romantic comedy" and "romantic subtext".
-export const getAllGenres = (animeList: CatalogAnime[]): string[] => {
-	const counts = new Map<string, number>();
+export const getAllGenres = (animeList) => {
+	const counts = new Map();
 
 	for (const anime of animeList) {
 		for (const genre of anime.genres) {
@@ -200,13 +186,13 @@ export const getAllGenres = (animeList: CatalogAnime[]): string[] => {
 };
 
 // A season in Dutch, such as "Herfst 2026".
-const formatSeason = ({ season, year }: AnimeSeason): string => `${SEASON_LABELS[season] ?? season} ${year}`;
+const formatSeason = ({ season, year }) => `${SEASON_LABELS[season] ?? season} ${year}`;
 
 // The value of "Elk seizoen" in the season picker.
 const ALL_SEASONS = 'all';
 
 // The choices of the season picker: "Elk seizoen", then the seasons.
-export const getSeasonItems = (seasons: AnimeSeason[]): SelectOption[] => [
+export const getSeasonItems = (seasons) => [
 	{
 		value: ALL_SEASONS,
 		label: 'Elk seizoen',
@@ -218,15 +204,15 @@ export const getSeasonItems = (seasons: AnimeSeason[]): SelectOption[] => [
 ];
 
 // The picker's value for a season, and the season for a value; null for "Elk seizoen".
-export const getSeasonValue = (season: AnimeSeason | null): string => (season ? getSeasonKey(season) : ALL_SEASONS);
+export const getSeasonValue = (season) => (season ? getSeasonKey(season) : ALL_SEASONS);
 
-export const findSeason = (seasons: AnimeSeason[], value: string | null): AnimeSeason | null => {
+export const findSeason = (seasons, value) => {
 	const season = seasons.find((item) => getSeasonKey(item) === value);
 
 	return season ?? null;
 };
 
-export const getGenreLabel = (genre: string): string => GENRE_LABELS[genre] ?? genre;
+export const getGenreLabel = (genre) => GENRE_LABELS[genre] ?? genre;
 
 // The first GENRE_COUNT genres of an anime, in Dutch.
-export const getGenreLabels = (anime: CatalogAnime): string[] => anime.genres.slice(0, GENRE_COUNT).map(getGenreLabel);
+export const getGenreLabels = (anime) => anime.genres.slice(0, GENRE_COUNT).map(getGenreLabel);

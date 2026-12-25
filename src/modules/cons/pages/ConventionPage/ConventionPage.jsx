@@ -8,22 +8,16 @@ import { loadForDialog } from '@/data/loadForDialog';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import type { ConventionPart } from '@/lib/urls/buildConsUrls';
 import { buildConventionUrl, CONS_URL } from '@/lib/urls/buildConsUrls';
 import { buildNewEditionUrl } from '@/lib/urls/buildEventUrls';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import type { HeaderAction, HeaderTab } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import ConventionDialog from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import ConventionPractical from '@/modules/cons/components/ConventionPractical/ConventionPractical';
 import ConventionPracticalEditor from '@/modules/cons/components/ConventionPracticalEditor/ConventionPracticalEditor';
-import type { ConsEditor, ConventionContact, ConventionDraft, LoadedConvention } from '@/modules/cons/data/conventions';
 import { conventionQuery, loadConsEditors, useChangeConvention, useRemoveConvention } from '@/modules/cons/data/conventions';
 import { useSaveConventionPractical } from '@/modules/cons/data/practicalParts';
-import type { PracticalDraft } from '@/modules/cons/data/practicalParts';
 import { CONVENTION_ACTIVITIES, formatConventionActivities, getConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionsPerYear } from '@/modules/cons/lib/describeConventionEditions';
 import { formatPracticalChange } from '@/modules/cons/lib/formatPracticalChange';
@@ -34,35 +28,23 @@ import ConventionContactSheet, { buildContactActions, formatContactLine } from '
 import ConventionDocuments from './ConventionDocuments/ConventionDocuments';
 import ConventionEditions from './ConventionEditions/ConventionEditions';
 import ConventionMail from './ConventionMail/ConventionMail';
-import type { ConventionMoreItem } from './ConventionMore/ConventionMore';
 import ConventionMore from './ConventionMore/ConventionMore';
 import ConventionOverview from './ConventionOverview/ConventionOverview';
 import DeleteConventionDialog from './DeleteConventionDialog/DeleteConventionDialog';
 
 // The tabs that &deel= can name; without one the page shows "Overzicht". "Mail" comes after them for who may change
 // Cons only, because it shows who wrote to DAC, and "Meer" on a phone only.
-const PARTS: ConventionPart[] = ['contacten', 'informatie', 'documenten', 'edities'];
-
-// What the convention's header needs besides the convention.
-type ConventionHeaderContext = {
-	part: ConventionPart;
-	// Shows the tab "Mail": who wrote to DAC is contact data, which only whoever may change Cons sees.
-	canEdit: boolean;
-	// Whether the screen is a phone's, which has room for four tabs.
-	isPhone: boolean;
-	// Shows "Nieuwe editie": the edition is a con under Evenementen, so it also takes edit access to Evenementen.
-	canCreateEdition: boolean;
-	onEdit: () => void;
-};
+const PARTS = ['contacten', 'informatie', 'documenten', 'edities'];
 
 // The header's buttons: "Aanpassen", and for whoever may also change Evenementen
 // "Nieuwe editie" as the main button, with "Aanpassen" stepping back beside it. The header shows them only to whoever
 // may change Cons.
-const buildConventionActions = (loaded: LoadedConvention, {
+const buildConventionActions = (loaded, {
+	// Shows "Nieuwe editie": the edition is a con under Evenementen, so it also takes edit access to Evenementen.
 	canCreateEdition,
 	onEdit,
-}: ConventionHeaderContext): HeaderAction[] => {
-	const editAction: HeaderAction = {
+}) => {
+	const editAction = {
 		value: 'Aanpassen',
 		icon: 'edit',
 		onClick: onEdit,
@@ -87,9 +69,9 @@ const buildConventionActions = (loaded: LoadedConvention, {
 
 // The parts after the first three tabs: the documents, the editions and, for whoever may change Cons, the mail, each with
 // how many there are. From the tablet up they are tabs too; a phone lists them under "Meer".
-const buildMoreItems = (loaded: LoadedConvention, canEdit: boolean): ConventionMoreItem[] => {
+const buildMoreItems = (loaded, canEdit) => {
 	const { id } = loaded.convention;
-	const items: ConventionMoreItem[] = [
+	const items = [
 		{
 			label: 'Documenten',
 			url: buildConventionUrl(id, 'documenten'),
@@ -121,12 +103,14 @@ const buildMoreItems = (loaded: LoadedConvention, canEdit: boolean): ConventionM
 
 // The tabs: "Overzicht", "Contacten" with the number of people at the con, "Informatie", and the other parts, which on a
 // phone are behind one tab, "Meer".
-const buildConventionTabs = (loaded: LoadedConvention, {
+const buildConventionTabs = (loaded, {
+	// Shows the tab "Mail": who wrote to DAC is contact data, which only whoever may change Cons sees.
 	canEdit,
+	// Whether the screen is a phone's, which has room for four tabs.
 	isPhone,
-}: ConventionHeaderContext): HeaderTab[] => {
+}) => {
 	const { id } = loaded.convention;
-	const tabs: HeaderTab[] = [
+	const tabs = [
 		{
 			label: 'Overzicht',
 			url: buildConventionUrl(id),
@@ -158,7 +142,7 @@ const buildConventionTabs = (loaded: LoadedConvention, {
 // The header: "Conventie" until the convention has loaded, or when it does not exist; then its short name and name,
 // what DAC does there as tags, where it is, how often it comes back and its site, its buttons and its tabs. On a phone
 // "Meer" is the tab marked on every part under it.
-const getConventionHeader = (loaded: LoadedConvention | undefined, context: ConventionHeaderContext): DashboardPageHeader => {
+const getConventionHeader = (loaded, context) => {
 	if (!loaded) {
 		return { title: 'Conventie' };
 	}
@@ -167,12 +151,12 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, context: Conv
 	const tabs = buildConventionTabs(loaded, context);
 	const partUrl = buildConventionUrl(convention.id, context.part);
 	const hasTab = tabs.some((tab) => tab.url === partUrl);
-	const phoneFacts: MetaItem[] = [{ text: `${formatConventionActivities(getConventionActivities(convention))} · ${convention.place}` }];
-	const activityFacts: MetaItem[] = getConventionActivities(convention).map((activity) => ({
+	const phoneFacts = [{ text: `${formatConventionActivities(getConventionActivities(convention))} · ${convention.place}` }];
+	const activityFacts = getConventionActivities(convention).map((activity) => ({
 		text: CONVENTION_ACTIVITIES[activity].label,
 		tone: CONVENTION_ACTIVITIES[activity].tone,
 	}));
-	const facts: MetaItem[] = [
+	const facts = [
 		...activityFacts,
 		{
 			icon: 'map-pin',
@@ -207,7 +191,7 @@ const getConventionHeader = (loaded: LoadedConvention | undefined, context: Conv
 
 // The header on a phone of someone at the con, whose details are the page there: their letters and name, what they do
 // and for whom, the way back to "Contacten", and "Bellen" with "Mailen" beside it.
-const getContactHeader = (contact: ConventionContact, { convention }: LoadedConvention): DashboardPageHeader => ({
+const getContactHeader = (contact, { convention }) => ({
 	currentPath: buildConventionUrl(convention.id, 'contacten'),
 	title: contact.name,
 	crumb: 'Contacten',
@@ -224,7 +208,7 @@ const getContactHeader = (contact: ConventionContact, { convention }: LoadedConv
 });
 
 // The convention as "Aanpassen" starts: as it is saved.
-const toConventionDraft = ({ convention, logoUrl }: LoadedConvention): ConventionDraft => ({
+const toConventionDraft = ({ convention, logoUrl }) => ({
 	name: convention.name,
 	shortName: convention.short_name,
 	colour: convention.colour,
@@ -242,16 +226,10 @@ const toConventionDraft = ({ convention, logoUrl }: LoadedConvention): Conventio
 });
 
 // Informatie as "Informatie aanpassen" starts it: as it is saved.
-const toPracticalDraft = ({ convention, practicalParts }: LoadedConvention): PracticalDraft => ({
+const toPracticalDraft = ({ convention, practicalParts }) => ({
 	address: convention.address ?? '',
 	parts: practicalParts,
 });
-
-// The convention and who may keep its contact, as "Aanpassen" opened with them.
-type ConventionEditing = {
-	loaded: LoadedConvention;
-	editors: ConsEditor[];
-};
 
 /**
  * ConventionPage is one convention, at /dashboard/cons/conventie/?id=…: its short name, what DAC does there, its place,
@@ -274,7 +252,7 @@ const ConventionPage = () => {
 	const canEdit = access.cons === 'edit';
 	const conventionId = Number(searchParams.get('id'));
 	const isPhone = useMediaQuery(PHONE_QUERY);
-	const parts: ConventionPart[] = [...PARTS];
+	const parts = [...PARTS];
 
 	if (canEdit) {
 		parts.push('mail');
@@ -285,7 +263,7 @@ const ConventionPage = () => {
 		parts.push('meer');
 	}
 
-	const part: ConventionPart = parts.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
+	const part = parts.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
 	const openContactId = Number(searchParams.get('contact'));
 	const convention = useQuery(conventionQuery(conventionId));
 	// The person at the con opened over the tab; none when the address names nobody, or someone who was removed.
@@ -295,12 +273,12 @@ const ConventionPage = () => {
 	const savePractical = useSaveConventionPractical();
 	// What "Aanpassen" opened with: the convention as it was then, so a save compares with what the dialog shows, and the
 	// members "Bij DAC" offers. The dialog is open while it is here.
-	const [editing, setEditing] = useState<ConventionEditing>();
+	const [editing, setEditing] = useState();
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const [isPracticalEditing, setIsPracticalEditing] = useState(false);
 	// What was typed in the form of Informatie; none until something is, so the form shows Informatie as it is saved.
-	const [practicalDraft, setPracticalDraft] = useState<PracticalDraft>();
-	const practicalForm = useRef<HTMLFormElement>(null);
+	const [practicalDraft, setPracticalDraft] = useState();
+	const practicalForm = useRef(null);
 
 	const handleEdit = async () => {
 		const loaded = convention.data;
@@ -312,7 +290,7 @@ const ConventionPage = () => {
 		await loadForDialog(loadConsEditors, (editors) => setEditing({ loaded, editors }), 'Niet geladen wie het contact kan houden. Probeer het opnieuw.');
 	};
 
-	const handleChange = ({ loaded }: ConventionEditing, draft: ConventionDraft) => change.mutate({
+	const handleChange = ({ loaded }, draft) => change.mutate({
 		convention: loaded.convention,
 		draft,
 	}, {
@@ -324,7 +302,7 @@ const ConventionPage = () => {
 		setIsDeleteOpen(true);
 	};
 
-	const handleRemove = (loaded: LoadedConvention) => remove.mutate(loaded.convention, {
+	const handleRemove = (loaded) => remove.mutate(loaded.convention, {
 		onSuccess: () => router.push(CONS_URL),
 	});
 
@@ -333,7 +311,7 @@ const ConventionPage = () => {
 		setIsPracticalEditing(false);
 	};
 
-	const handleSavePractical = (loaded: LoadedConvention) => {
+	const handleSavePractical = (loaded) => {
 		savePractical.mutate({
 			conventionId,
 			draft: practicalDraft ?? toPracticalDraft(loaded),
@@ -344,7 +322,7 @@ const ConventionPage = () => {
 
 	// The header's buttons while Informatie is changed, below the desktop width only: on a computer the form has its own.
 	// "Opslaan" submits the form, which first checks that every part has a title.
-	const practicalActions: HeaderAction[] = [
+	const practicalActions = [
 		{
 			value: 'Annuleren',
 			variant: 'outline',

@@ -6,19 +6,6 @@ import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
-import type { EventToDelete } from '@/modules/events/data/events';
-
-export type DeleteEventDialogProps = {
-	// The event to delete; the dialog is open while there is one. Defaults to none: closed.
-	event?: EventToDelete;
-	// Whether the event is being deleted: the button in the dialog shows a spinner then.
-	isPending: boolean;
-	// Called when the dialog closes without deleting.
-	onClose: () => void;
-	// Called with the message for the list (none when it was left empty) once it is confirmed; the page deletes the
-	// event.
-	onConfirm: (message?: string) => void;
-};
 
 /**
  * DeleteEventDialog is the dialog that deletes an event, from its ⋯ menu on "Overzicht" and "Concepten" and from the
@@ -26,11 +13,16 @@ export type DeleteEventDialogProps = {
  * an optional message. This dialog only asks; the page deletes the event (useDeleteEvent).
  */
 const DeleteEventDialog = ({
+	// The event to delete; the dialog is open while there is one. Defaults to none: closed.
 	event,
+	// Whether the event is being deleted: the button in the dialog shows a spinner then.
 	isPending,
+	// Called when the dialog closes without deleting.
 	onClose,
+	// Called with the message for the list (none when it was left empty) once it is confirmed; the page deletes the
+	// event.
 	onConfirm,
-}: DeleteEventDialogProps) => {
+}) => {
 	const [message, setMessage] = useState('');
 	const eventId = event?.id;
 	const [messageEventId, setMessageEventId] = useState(eventId);

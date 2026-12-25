@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 // How often the clock is read while the time runs; more often than once a second, so a second never shows late.
 const TICK_MS = 250;
 
-export const useRoundNow = (startedAt: number | null): number => {
+export const useRoundNow = (startedAt) => {
 	const [now, setNow] = useState(Date.now);
 
 	useEffect(() => {

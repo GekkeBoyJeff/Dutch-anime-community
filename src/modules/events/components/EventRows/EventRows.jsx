@@ -4,34 +4,17 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { EventRowsItem } from '@/modules/events/data/siteEvents';
 import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
-import type { MediaSize } from '@/types/shapes';
-
-export type EventRowsProps = {
-	// The events, in date order.
-	items?: EventRowsItem[];
-	// The heading level of the month above the rows; the name of each event is one level deeper. Defaults to 3.
-	level?: 2 | 3;
-};
-
-type EventRowsRowProps = {
-	event: EventRowsItem;
-	// Whether the event falls in a later month than the one before it, so its month is written above its day.
-	isNewMonth: boolean;
-	// The heading element of the event's name.
-	titleElement: 'h3' | 'h4';
-};
 
 // The largest the photo of an event is drawn, measured on the site.
-const IMAGE_SIZE: MediaSize = {
+const IMAGE_SIZE = {
 	default: 208,
 	desktop: 288,
 };
 
 // What the cost line says: the cost, then the places left.
-const getCostParts = (event: EventRowsItem): string[] => {
-	const costParts: string[] = [];
+const getCostParts = (event) => {
+	const costParts = [];
 
 	if (event.cost) {
 		costParts.push(event.cost);
@@ -53,9 +36,12 @@ const getCostParts = (event: EventRowsItem): string[] => {
 // the whole card.
 const EventRowsRow = ({
 	event,
+	// Whether the event falls in a later month than the one before it, so its month is written above its day.
 	isNewMonth,
+	// The heading element of the event's name.
+	// One of 'h3', 'h4'.
 	titleElement: TitleElement,
-}: EventRowsRowProps) => {
+}) => {
 	const costParts = getCostParts(event);
 
 	return (
@@ -129,20 +115,23 @@ const EventRowsRow = ({
  * (--event-rows-card-min-size).
  */
 const EventRows = ({
+	// The events, in date order.
 	items = [],
+	// The heading level of the month above the rows; the name of each event is one level deeper. Defaults to 3.
+	// One of 2, 3.
 	level = 3,
-}: EventRowsProps) => {
+}) => {
 	const [firstEvent] = items;
 
 	if (!firstEvent) {
 		return null;
 	}
 
-	const MonthTitle = `h${level}` as const;
+	const MonthTitle = `h${level}`;
 	const titleElement = level === 2 ? 'h3' : 'h4';
 
 	// An event starts a new month when its month or its year differs from the event before it.
-	const isNewMonth = (event: EventRowsItem, index: number): boolean => {
+	const isNewMonth = (event, index) => {
 		const previousEvent = items[index - 1];
 
 		if (!previousEvent) {

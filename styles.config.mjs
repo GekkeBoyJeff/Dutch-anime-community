@@ -12,8 +12,9 @@ import { breakpoints } from './src/design-system/breakpoints.mjs';
 const root = dirname(fileURLToPath(import.meta.url));
 export const SCSS_LOAD_PATHS = [join(root, 'src/design-system'), join(root, 'src')];
 
-// The screen widths live once, in breakpoints.mjs, because TypeScript needs them too. Sass cannot import a JavaScript
-// file, so the prelude hands them to the tokens as their Sass map $breakpoints (`@use "tokens" with`).
+// The screen widths live once, in breakpoints.mjs, because the components read them too (PHONE_QUERY). Sass cannot
+// import a JavaScript file, so the prelude hands them to the tokens as their Sass map $breakpoints
+// (`@use "tokens" with`).
 const scssBreakpoints = Object.entries(breakpoints)
 	.map(([name, value]) => `${name}: ${value}`)
 	.join(', ');

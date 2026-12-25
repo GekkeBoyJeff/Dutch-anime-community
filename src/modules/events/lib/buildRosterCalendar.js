@@ -7,54 +7,14 @@ import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_HOUR } from '@/lib/durations'
 import { formatDate, formatTimeSpan, getDutchDay } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/getFirstName';
-import type { DayCalendarCount, DayCalendarItem, DayCalendarProps } from '@/modules/events/components/DayCalendar/DayCalendar';
-import type { ConEditionBlock, ConEditionDay, ConEditionStaff, ConEditionWithdrawal, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { getConDayHours, getConDayMoment } from '@/modules/events/lib/calculateConDay';
 import { buildStaffDay, countShortBy, findLateArrival, findLateInBlock, findOpenAsk, getStaffFace, isRosterHidden } from '@/modules/events/lib/calculateRoster';
-import type { Tables } from '@/types/database.types';
 
 // How long a part of the programme without a length of its own stands on the day.
 const PROGRAMME_MINUTES = 30;
 
-// Choosing blocks ("Mijn blokken"): what the viewer ticked so far, and what they may change.
-export type RosterChoice = {
-	// The blocks the viewer ticked.
-	blockIds: Set<number>;
-	// Whether a block can be ticked or unticked now.
-	canToggle: (block: ConEditionBlock) => boolean;
-	// Called when a block is ticked or unticked.
-	onToggle: (block: ConEditionBlock, checked: boolean) => void;
-};
-
-// 'people': each person's stretch of blocks in lanes, as many lanes as a block may hold, and how many stand per block at
-// the end; 'blocks': one item per block with its faces, for a phone and for choosing blocks.
-export type RosterCalendarLayout = 'people' | 'blocks';
-
-export type RosterCalendarOptions = {
-	// The moment shown: what is over fades, and the day gets a line for now.
-	now: Date;
-	// Whether the programme stands beside the roster.
-	hasProgramme: boolean;
-	// The gap or the request worked on beside the calendar: its item gets a ring.
-	selected?: { blockId?: number; requestId?: number };
-	// The places planned in during this visit, as `${blockId}:${staffId}`: their person is green.
-	newEntries?: Set<string>;
-	// Called by a block that has not started, to see who can stand in it: an open place in it, on a phone the block
-	// itself, and while the roster is dealt out also someone who stands in it. Defaults to none: nothing can be pressed.
-	onOpenBlock?: (block: ConEditionBlock) => void;
-	// Called by a person who asked to get out, to decide it. Defaults to none: the request cannot be pressed.
-	onOpenRequest?: (request: ConEditionWithdrawal) => void;
-	// Called by a part of the programme that is not over, to change it. Defaults to none: it cannot be pressed.
-	onOpenPart?: (part: Tables<'programme_items'>) => void;
-	// Who decides a request to get out ("Name"), in the viewer's own block that they asked out of. Defaults to none: the
-	// block does not say so.
-	contactName?: string;
-	// Choosing blocks: the blocks get a box to tick and say how many places are left.
-	choice?: RosterChoice;
-};
-
 // When the day opens and closes: its first and last block, or its opening hours while it has no blocks.
-const findDayHours = (day: ConEditionDay) => {
+const findDayHours = (day) => {
 	const hours = getConDayHours(day);
 
 	return {
@@ -64,16 +24,21 @@ const findDayHours = (day: ConEditionDay) => {
 };
 
 // The people who stand in a block, in the order they joined.
-const findBlockStaff = (edition: LoadedConEdition, block: ConEditionBlock): ConEditionStaff[] => block.staffIds
+const findBlockStaff = (edition, block) => block.staffIds
 	.map((staffId) => edition.staff.find((person) => person.id === staffId))
 	.filter((person) => person !== undefined);
 
 // The setting up, the doors opening, the parts of the programme that day and closing, each faded once it is over. The
 // setting up names who stands in the first block.
-const buildProgrammeItems = (edition: LoadedConEdition, day: ConEditionDay, { now, onOpenPart }: RosterCalendarOptions): DayCalendarItem[] => {
+const buildProgrammeItems = (edition, day, {
+	// The moment shown: what is over fades, and the day gets a line for now.
+	now,
+	// Called by a part of the programme that is not over, to change it. Defaults to none: it cannot be pressed.
+	onOpenPart,
+}) => {
 	const { opensAt, closesAt } = findDayHours(day);
 	const setupAt = edition.settings.setup_at ? new Date(edition.settings.setup_at) : undefined;
-	const items: DayCalendarItem[] = [];
+	const items = [];
 
 	if (setupAt && getDutchDay(setupAt) === day.day && setupAt < opensAt) {
 		const firstBlock = day.blocks[0];
@@ -123,12 +88,12 @@ const buildProgrammeItems = (edition: LoadedConEdition, day: ConEditionDay, { no
 };
 
 // The open request of someone to get out of a stretch, when there is one.
-const findStretchRequest = (edition: LoadedConEdition, staffId: number, startsAt: Date, endsAt: Date) => edition.withdrawals.find((request) => (
+const findStretchRequest = (edition, staffId, startsAt, endsAt) => edition.withdrawals.find((request) => (
 	request.staff_id === staffId && new Date(request.starts_at) < endsAt && new Date(request.ends_at) > startsAt
 ));
 
 // Whether someone is new in a block: planned in during this visit, or the one who said yes when the staff was asked.
-const isNewInBlock = (edition: LoadedConEdition, block: ConEditionBlock, staffId: number, options: RosterCalendarOptions): boolean => (
+const isNewInBlock = (edition, block, staffId, options) => (
 	options.newEntries?.has(`${block.id}:${staffId}`) === true
 	|| edition.shiftAsks.some((ask) => ask.blockId === block.id && ask.filledBy === staffId)
 );
@@ -136,19 +101,13 @@ const isNewInBlock = (edition: LoadedConEdition, block: ConEditionBlock, staffId
 // One person's stretch of blocks: their first name ("Jij" for the viewer) and its times, dark for the viewer, green when
 // a block of it is new (isNewInBlock; "langer" when it made the stretch longer), purple when they asked to
 // get out, faded once it is over. Someone who comes later stands in it from then, with the time before hatched.
-const buildPersonItem = (
-	edition: LoadedConEdition,
-	person: ConEditionStaff,
-	stretch: { startsAt: Date; endsAt: Date },
-	blocks: ConEditionBlock[],
-	options: RosterCalendarOptions,
-): DayCalendarItem => {
+const buildPersonItem = (edition, person, stretch, blocks, options) => {
 	const request = findStretchRequest(edition, person.id, stretch.startsAt, stretch.endsAt);
 	const stretchBlocks = blocks.filter((block) => block.startsAt >= stretch.startsAt && block.endsAt <= stretch.endsAt);
 	const newCount = stretchBlocks.filter((block) => isNewInBlock(edition, block, person.id, options)).length;
 	const late = findLateArrival(edition, person.id, stretch.startsAt);
 	const span = late ? `rond ${formatTimeSpan(late.arrivesAt, stretch.endsAt)}` : formatTimeSpan(stretch.startsAt, stretch.endsAt);
-	const item: DayCalendarItem = {
+	const item = {
 		id: `person-${person.id}-${stretch.startsAt.getTime()}`,
 		startsAt: stretch.startsAt,
 		endsAt: stretch.endsAt,
@@ -181,7 +140,7 @@ const buildPersonItem = (
 };
 
 // What an open place is called while the roster is still being filled; after that it is an open place to fill.
-const OPEN_PLACE_TITLES: Partial<Record<LoadedConEdition['phase'], string>> = {
+const OPEN_PLACE_TITLES = {
 	open: 'Nog open',
 	passing: 'Nog leeg',
 	dealing: 'Nog leeg',
@@ -192,8 +151,8 @@ const ASKED_TEXT = 'Gevraagd · wacht op ja';
 
 // Everyone's stretches that day, longest first where they start together and the viewer first among equals, then an
 // open place in every block that is short, so the people keep the first lanes.
-const buildPeopleItems = (edition: LoadedConEdition, day: ConEditionDay, options: RosterCalendarOptions): DayCalendarItem[] => {
-	const people: { item: DayCalendarItem; isMe: boolean; order: number }[] = [];
+const buildPeopleItems = (edition, day, options) => {
+	const people = [];
 
 	edition.staff.forEach((person, order) => {
 		const { stretches, blocks } = buildStaffDay(edition, person.id, day);
@@ -214,7 +173,7 @@ const buildPeopleItems = (edition: LoadedConEdition, day: ConEditionDay, options
 		|| first.order - second.order
 	));
 	const isDealtOut = isRosterHidden(edition.settings);
-	const openPlaces = day.blocks.flatMap((block): DayCalendarItem[] => {
+	const openPlaces = day.blocks.flatMap((block) => {
 		const shortBy = countShortBy(block, edition.settings);
 		// While the event team deals out the roster, a block with enough people still shows that more fit in it.
 		const hasRoom = isDealtOut && !block.hasStarted && block.staffIds.length < edition.settings.max_per_block;
@@ -244,7 +203,7 @@ const buildPeopleItems = (edition: LoadedConEdition, day: ConEditionDay, options
 
 // What a block says while the viewer chooses in an open roster: "Jij en 3 anderen" when they ticked it, else how many
 // stand in it and how many places are left, or that it is full.
-const formatChoiceText = (othersCount: number, isChosen: boolean, max: number): string => {
+const formatChoiceText = (othersCount, isChosen, max) => {
 	if (isChosen) {
 		if (othersCount === 0) {
 			return 'Alleen jij';
@@ -263,7 +222,7 @@ const formatChoiceText = (othersCount: number, isChosen: boolean, max: number): 
 };
 
 // How many stand in a block, and who of them comes later: "5 op de stand · Name rond 12:30".
-const formatStanding = (edition: LoadedConEdition, block: ConEditionBlock, count: number): string => {
+const formatStanding = (edition, block, count) => {
 	const late = findLateInBlock(edition, block).map(({ person, arrivesAt }) => (
 		`${person.isMe ? 'jij' : getFirstName(person.name)} rond ${formatDate(arrivesAt, 'time')}`
 	));
@@ -274,7 +233,7 @@ const formatStanding = (edition: LoadedConEdition, block: ConEditionBlock, count
 // One block as one item: its times, how many stand in it and their faces. Dark when the viewer stands in it (or ticked
 // it), an open place with a dashed edge when it is short, faded when it is full or over. While choosing it gets a box
 // to tick where the viewer may change it, and shows the others' faces.
-const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, options: RosterCalendarOptions): DayCalendarItem => {
+const buildBlockItem = (edition, block, options) => {
 	const { settings } = edition;
 	const { choice } = options;
 	const blockStaff = findBlockStaff(edition, block);
@@ -282,7 +241,7 @@ const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, optio
 	const isMine = choice ? choice.blockIds.has(block.id) : blockStaff.some((person) => person.isMe);
 	const count = others.length + Number(isMine);
 	const shortBy = block.hasStarted ? 0 : Math.max(settings.min_per_block - count, 0);
-	const item: DayCalendarItem = {
+	const item = {
 		id: `block-${block.id}`,
 		startsAt: block.startsAt,
 		endsAt: block.endsAt,
@@ -303,7 +262,7 @@ const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, optio
 		const isFull = others.length >= settings.max_per_block;
 
 		item.isChecked = isMine;
-		item.onCheckedChange = canToggle ? (checked: boolean) => choice.onToggle(block, checked) : undefined;
+		item.onCheckedChange = canToggle ? (checked) => choice.onToggle(block, checked) : undefined;
 
 		// While the roster is open the blocks say how many places are left; once it is fixed, how many stand there.
 		if (edition.phase === 'open') {
@@ -336,7 +295,7 @@ const buildBlockItem = (edition: LoadedConEdition, block: ConEditionBlock, optio
 };
 
 // How many stand in each block, at the end of the day: "4 van 6", or red "1 tekort".
-const buildCounts = (edition: LoadedConEdition, day: ConEditionDay): DayCalendarCount[] => day.blocks.map((block) => {
+const buildCounts = (edition, day) => day.blocks.map((block) => {
 	const shortBy = countShortBy(block, edition.settings);
 
 	return {
@@ -352,7 +311,7 @@ const buildCounts = (edition: LoadedConEdition, day: ConEditionDay): DayCalendar
 
 // The day from the whole hour before it opens (or the setting up, or the first part of the programme, when earlier)
 // to half an hour after it closes.
-const findCalendarRange = (edition: LoadedConEdition, day: ConEditionDay, programme: DayCalendarItem[]) => {
+const findCalendarRange = (edition, day, programme) => {
 	const { opensAt, closesAt } = findDayHours(day);
 	let earliest = opensAt.getTime() - MILLISECONDS_PER_HOUR;
 	let latest = closesAt.getTime() + MILLISECONDS_PER_HOUR / 2;
@@ -368,12 +327,23 @@ const findCalendarRange = (edition: LoadedConEdition, day: ConEditionDay, progra
 	};
 };
 
-export const buildRosterCalendar = (
-	edition: LoadedConEdition,
-	day: ConEditionDay,
-	layout: RosterCalendarLayout,
-	options: RosterCalendarOptions,
-): DayCalendarProps => {
+// layout: 'people': each person's stretch of blocks in lanes, as many lanes as a block may hold, and how many stand
+//   per block at the end; 'blocks': one item per block with its faces, for a phone and for choosing blocks.
+// options.hasProgramme: Whether the programme stands beside the roster. Its now and onOpenPart are explained at
+//   buildProgrammeItems.
+// options.selected: The gap or the request worked on beside the calendar: its item gets a ring.
+// options.newEntries: The places planned in during this visit, as `${blockId}:${staffId}`: their person is green.
+// options.onOpenBlock: Called by a block that has not started, to see who can stand in it: an open place in it, on a
+//   phone the block itself, and while the roster is dealt out also someone who stands in it. Defaults to none: nothing
+//   can be pressed.
+// options.onOpenRequest: Called by a person who asked to get out, to decide it. Defaults to none: the request cannot be
+//   pressed.
+// options.contactName: Who decides a request to get out ("Name"), in the viewer's own block that they asked out of.
+//   Defaults to none: the block does not say so.
+// options.choice: Choosing blocks ("Mijn blokken"): the blocks get a box to tick and say how many places are left; it
+//   holds what the viewer ticked so far (blockIds), whether a block can be ticked or unticked now (canToggle), and what
+//   is called when one is (onToggle).
+export const buildRosterCalendar = (edition, day, layout, options) => {
 	const { settings } = edition;
 	const programme = options.hasProgramme ? buildProgrammeItems(edition, day, options) : [];
 	const isPeople = layout === 'people';

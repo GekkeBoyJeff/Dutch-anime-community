@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import DataTable from './DataTable';
 
-const meta: Meta<typeof DataTable> = {
+const meta = {
 	title: 'Dashboard/DataTable',
 	component: DataTable,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof DataTable>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		columns: [
 			{
@@ -100,7 +97,7 @@ export const Default: Story = {
 	},
 };
 
-export const Pages: Story = {
+export const Pages = {
 	args: {
 		columns: [
 			{
@@ -180,7 +177,7 @@ export const Pages: Story = {
 	},
 };
 
-export const Editions: Story = {
+export const Editions = {
 	args: {
 		columns: [
 			{
@@ -314,7 +311,7 @@ export const Editions: Story = {
 	},
 };
 
-export const Conventions: Story = {
+export const Conventions = {
 	args: {
 		trailingIcon: 'chevron-right',
 		phoneLook: 'cards',

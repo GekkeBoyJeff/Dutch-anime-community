@@ -15,10 +15,9 @@ import Switch from '@/materials/forms/Switch/Switch';
 import { pushChoicesQuery, pushDeviceQuery, tellPushResult, UNSUPPORTED_PUSH_TEXT, useSavePushChoice, useSubscribeToPush } from '@/modules/me/data/push';
 import { getMeHeader } from '@/modules/me/lib/getMeHeader';
 import { NOTIFICATION_KINDS } from '@/modules/notifications/lib/notificationKinds';
-import type { Enums } from '@/types/database.types';
 
 // The kinds of notification with a switch, in the order of the list.
-const KINDS = (Object.keys(NOTIFICATION_KINDS) as Enums<'notification_kind'>[]).flatMap((kind) => {
+const KINDS = Object.keys(NOTIFICATION_KINDS).flatMap((kind) => {
 	const { setting } = NOTIFICATION_KINDS[kind];
 
 	return setting ? [{ kind, ...setting }] : [];
@@ -41,7 +40,7 @@ const NotificationSettingsPage = () => {
 
 	// Turning a kind on also turns push on for this device when it gets none yet, in the same click: only a click may ask
 	// the browser for permission. The choice is saved however that ends.
-	const handleCheckedChange = (kind: Enums<'notification_kind'>, checked: boolean) => {
+	const handleCheckedChange = (kind, checked) => {
 		if (checked && device.data === 'unregistered' && !subscribe.isPending) {
 			subscribe.mutate();
 		}

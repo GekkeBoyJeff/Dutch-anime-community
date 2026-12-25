@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { PAGE_CHANGES } from '@/modules/content/contentStoryData';
 
 import SendPageDialog from './SendPageDialog';
 
-const meta: Meta<typeof SendPageDialog> = {
+const meta = {
 	title: 'Dashboard/Content/SendPageDialog',
 	component: SendPageDialog,
 	parameters: {
@@ -34,11 +33,9 @@ const meta: Meta<typeof SendPageDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SendPageDialog>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const NotReady: Story = {
+export const NotReady = {
 	args: {
 		problems: [
 			{
@@ -59,7 +56,7 @@ export const NotReady: Story = {
 	},
 };
 
-export const Publish: Story = {
+export const Publish = {
 	args: {
 		isPublish: true,
 	},

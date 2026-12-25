@@ -1,8 +1,6 @@
 // The sitemap search engines read: the address of every page, event and post of the site, with when it last changed
 // where the site keeps that, written as sitemap.xml during the build.
 
-import type { MetadataRoute } from 'next';
-
 import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { loadSiteAddresses } from '@/modules/content/data/livePage';
 
@@ -11,7 +9,7 @@ import { loadSiteAddresses } from '@/modules/content/data/livePage';
 export const dynamic = 'force-static';
 export const fetchCache = 'force-cache';
 
-const sitemap = async (): Promise<MetadataRoute.Sitemap> => (await loadSiteAddresses()).map((address) => ({
+const sitemap = async () => (await loadSiteAddresses()).map((address) => ({
 	url: buildSiteUrl(address.path),
 	lastModified: address.lastModified,
 }));

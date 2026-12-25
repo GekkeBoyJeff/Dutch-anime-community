@@ -4,13 +4,11 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { SurveyQuestion } from '@/modules/surveys/data/surveys';
-
 import { listSurveyAnswers } from './surveyPages';
 
 describe('listSurveyAnswers', () => {
 	// The table of the pgTAP test, in its order: the question, and the places of the answers it can have.
-	it.each<[string, SurveyQuestion, number[]]>([
+	it.each([
 		[
 			'one choice, with "Iets anders" last',
 			{

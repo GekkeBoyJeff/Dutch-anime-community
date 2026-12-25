@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import PageEditorBar from './PageEditorBar';
 
-const meta: Meta<typeof PageEditorBar> = {
+const meta = {
 	title: 'Dashboard/Content/PageEditorBar',
 	component: PageEditorBar,
 	args: {
@@ -31,11 +30,9 @@ const meta: Meta<typeof PageEditorBar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PageEditorBar>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Waiting: Story = {
+export const Waiting = {
 	args: {
 		status: {
 			value: 'Wacht op jou',

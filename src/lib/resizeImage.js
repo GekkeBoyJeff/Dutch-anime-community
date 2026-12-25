@@ -11,14 +11,14 @@ const QUALITY = 0.8;
 // Only these are redrawn. An SVG is sharp at any size already, a GIF may move, and a PDF or HEIC goes up as it is.
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 // The ending of a file's name for each type.
-const EXTENSIONS: Record<string, string> = {
+const EXTENSIONS = {
 	'image/webp': 'webp',
 	'image/jpeg': 'jpg',
 	'image/png': 'png',
 };
 
 // canvas.toBlob reports through a callback; this waits for it.
-const writeCanvas = (canvas: HTMLCanvasElement, type: string) => new Promise<Blob | null>((resolve) => {
+const writeCanvas = (canvas, type) => new Promise((resolve) => {
 	canvas.toBlob(resolve, type, QUALITY);
 });
 
@@ -26,13 +26,13 @@ const writeCanvas = (canvas: HTMLCanvasElement, type: string) => new Promise<Blo
 // ends in its type (holiday.png → holiday.webp). `type` asks for one format, so the widths of an image share the format
 // of its original; without it, the best one the browser writes. A file that is no image, or that the browser cannot
 // read (a damaged one, or another format under a .jpg name), comes back as it is.
-export const resizeImage = async (file: File, maxWidth: number, maxHeight: number, type?: string): Promise<File> => {
+export const resizeImage = async (file, maxWidth, maxHeight, type) => {
 	if (!IMAGE_TYPES.includes(file.type)) {
 		return file;
 	}
 
 	// The canvas drops the file's rotation note (EXIF), so a phone photo is turned upright while it is read.
-	let bitmap: ImageBitmap;
+	let bitmap;
 	try {
 		bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
 	} catch {

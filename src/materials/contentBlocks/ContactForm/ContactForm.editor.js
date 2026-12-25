@@ -3,9 +3,8 @@
 // change together.
 
 import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const contactFormEditor: BlockEditor = {
+export const contactFormEditor = {
 	label: 'Contactformulier',
 	group: 'forms',
 	startProps: {

@@ -8,30 +8,17 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Title from '@/materials/basics/Title/Title';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import SurveyResultCard, { isWideSurveyResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { LoadedConSurvey } from '@/modules/surveys/data/surveyResults';
 import { conSurveyQuery } from '@/modules/surveys/data/surveyResults';
 import { getSurveyStatusTag, isSurveyOpen } from '@/modules/surveys/lib/surveyStatus';
-
-export type ConSurveyProps = {
-	// The con the survey is about; its page is where the breadcrumb leads.
-	eventId: number;
-	// The con's name, the step back in the breadcrumb.
-	eventName: string;
-};
 
 // How many single-choice questions get a NumberTile, with the share of their first choice.
 const CHOICE_TILES = 2;
 
 // The header: "Enquête" under the con until the survey has loaded, then its title, whether it runs, and when it closes.
-const getConSurveyHeader = (
-	loaded: LoadedConSurvey | undefined,
-	eventId: number,
-	eventName: string,
-): DashboardPageHeader => {
-	const header: DashboardPageHeader = {
+const getConSurveyHeader = (loaded, eventId, eventName) => {
+	const header = {
 		title: 'Enquête',
 		parent: {
 			value: eventName,
@@ -64,9 +51,11 @@ const getConSurveyHeader = (
  * own header, which the event page shows instead of itself.
  */
 const ConSurvey = ({
+	// The con the survey is about; its page is where the breadcrumb leads.
 	eventId,
+	// The con's name, the step back in the breadcrumb.
 	eventName,
-}: ConSurveyProps) => {
+}) => {
 	const conSurvey = useQuery(conSurveyQuery(eventId));
 
 	return (

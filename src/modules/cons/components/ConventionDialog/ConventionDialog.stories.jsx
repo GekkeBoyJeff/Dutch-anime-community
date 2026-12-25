@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import ConventionDialog from './ConventionDialog';
 
-const meta: Meta<typeof ConventionDialog> = {
+const meta = {
 	title: 'Dashboard/Cons/ConventionDialog',
 	component: ConventionDialog,
 	parameters: {
@@ -23,11 +22,9 @@ const meta: Meta<typeof ConventionDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ConventionDialog>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Edit: Story = {
+export const Edit = {
 	args: {
 		convention: {
 			name: 'Dutch Comic Con',

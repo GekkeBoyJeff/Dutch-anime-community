@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Viewfinder from './Viewfinder';
 
-const meta: Meta<typeof Viewfinder> = {
+const meta = {
 	title: 'Dashboard/Viewfinder',
 	component: Viewfinder,
 	parameters: {
@@ -23,11 +21,9 @@ const meta: Meta<typeof Viewfinder> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Viewfinder>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const CameraOff: Story = {
+export const CameraOff = {
 	args: {
 		icon: 'camera',
 	},

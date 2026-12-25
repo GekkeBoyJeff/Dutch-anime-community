@@ -1,4 +1,4 @@
-// Tests for the schema of the props a block stores (storedBlockSchema.ts): the props every block starts with fit the
+// Tests for the schema of the props a block stores (storedBlockSchema.js): the props every block starts with fit the
 // schema made from its own editor file, the schemas use only the words this test allows, and the build's check stops on
 // a stored block that does not fit when its workflow sets STORED_BLOCKS to stop, only reports it otherwise, and in both
 // cases writes it on the summary page of a run in GitHub.
@@ -7,12 +7,9 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import type { Schema } from 'jsonschema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
-import type { StoredPage } from '@/modules/content/data/livePage';
-import type { PageBlock } from '@/modules/content/data/sitePages';
 import { BLOCKS } from '@/modules/content/lib/blockDefinitions';
 
 import { buildStoredBlockSchema, checkStoredBlocks, findPropsWithoutField, findStoredBlockProblems, START_PROPS_WITHOUT_FIELD } from './storedBlockSchema';
@@ -24,8 +21,8 @@ const ALLOWED_TYPES = ['object', 'array', 'string', 'number', 'boolean'];
 
 // Every word and kind in a schema and the schemas inside it that this test does not allow, and every schema that would
 // let any value through: one without a type or an enum, or an object without additionalProperties false.
-const findUnknownWords = (schema: Schema, place: string): string[] => {
-	const found: string[] = [];
+const findUnknownWords = (schema, place) => {
+	const found = [];
 
 	for (const word of Object.keys(schema)) {
 		if (!ALLOWED_WORDS.includes(word)) {
@@ -51,19 +48,19 @@ const findUnknownWords = (schema: Schema, place: string): string[] => {
 	}
 
 	if (schema.items) {
-		found.push(...findUnknownWords(schema.items as Schema, `${place}[]`));
+		found.push(...findUnknownWords(schema.items, `${place}[]`));
 	}
 
 	return found;
 };
 
 // Every block as "Blok toevoegen" makes it, on one page. startProps are JSON, as a stored block's props.
-const START_PAGE: StoredPage = {
+const START_PAGE = {
 	path: 'startProps',
 	blocks: Object.entries(CONTENT_BLOCKS).map(([name, block]) => ({
 		id: name,
 		block: name,
-		props: (block.editor.startProps ?? {}) as PageBlock['props'],
+		props: (block.editor.startProps ?? {}),
 	})),
 };
 
@@ -73,8 +70,8 @@ describe('buildStoredBlockSchema', () => {
 	});
 
 	it('lists exactly the props without a field that startProps hold', () => {
-		const found: string[] = [];
-		const listed: string[] = [];
+		const found = [];
+		const listed = [];
 
 		for (const [name, definition] of Object.entries(BLOCKS)) {
 			if (CONTENT_BLOCKS[name]) {
@@ -96,7 +93,7 @@ describe('buildStoredBlockSchema', () => {
 describe('checkStoredBlocks', () => {
 	// A page saved before a prop of FaqList was renamed, with a question whose words are a number, a colour set that is
 	// gone, and a block the site no longer has.
-	const OLD_PAGE: StoredPage = {
+	const OLD_PAGE = {
 		path: '/vragen',
 		blocks: [
 			{
@@ -129,7 +126,7 @@ describe('checkStoredBlocks', () => {
 
 	// Both variables the check reads, set every time, so that this test, run in GitHub's own checks, never takes those
 	// of that run: STORED_BLOCKS, which a workflow sets on its build step, and GITHUB_STEP_SUMMARY, which GitHub sets.
-	const stubBuild = (storedBlocks: string | undefined, summaryFile?: string): void => {
+	const stubBuild = (storedBlocks, summaryFile) => {
 		vi.stubEnv('STORED_BLOCKS', storedBlocks);
 		vi.stubEnv('GITHUB_STEP_SUMMARY', summaryFile);
 	};
@@ -144,7 +141,7 @@ describe('checkStoredBlocks', () => {
 		expect(() => checkStoredBlocks([OLD_PAGE])).toThrow(PROBLEMS.join('\n'));
 	});
 
-	it.each<[string, string | undefined]>([
+	it.each([
 		['without STORED_BLOCKS', undefined],
 		['with STORED_BLOCKS set to another value', 'report'],
 	])('only reports it %s', (_build, storedBlocks) => {

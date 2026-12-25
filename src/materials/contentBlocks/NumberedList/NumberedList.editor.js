@@ -3,9 +3,8 @@
 // fields change together.
 
 import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const numberedListEditor: BlockEditor = {
+export const numberedListEditor = {
 	label: 'Genummerde lijst',
 	group: 'lists',
 	startProps: {

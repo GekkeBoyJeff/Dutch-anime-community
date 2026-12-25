@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import GroupedCards from './GroupedCards';
 import { groupedCardsEditor } from './GroupedCards.editor';
 
-const meta: Meta<typeof GroupedCards> = {
+const meta = {
 	title: 'ContentBlocks/Kaarten/GroupedCards',
 	component: GroupedCards,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof GroupedCards> = {
 
 export default meta;
 
-type Story = StoryObj<typeof GroupedCards>;
-
-export const Default: Story = {
+export const Default = {
 	args: groupedCardsEditor.startProps,
 };

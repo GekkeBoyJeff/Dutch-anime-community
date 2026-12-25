@@ -1,65 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { PageBlock } from '@/modules/content/data/sitePages';
 import { getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
-import type { FieldSection } from '@/modules/content/lib/blockEditor';
 import { formatBlockSummary } from '@/modules/content/lib/blockLines';
 import { copyWithValueAt, filterVisibleSections, isShown } from '@/modules/content/lib/blockValues';
 import { findRequiredPaths } from '@/modules/content/lib/pageProblems';
 import PageEditorPanel from '@/modules/content/pages/PageEditorPage/PageEditorPanel/PageEditorPanel';
 import PageEditorPanelGroup from '@/modules/content/pages/PageEditorPage/PageEditorPanelGroup/PageEditorPanelGroup';
-import type { MenuItem } from '@/types/shapes';
 
 import BlockFieldInput, { BlockFieldSlot } from './BlockFieldInput';
-
-// A field asked for by its full path in the block's props: "heading.title", "moments.2.text" for a field of the third
-// item of a list (which opens), "picker.tiers.1.benefits.0" for one line. count goes up with every request, so the
-// same field can be asked for twice in a row. The page editor makes one after a click on a text or a photo in the page.
-export type BlockFieldFocusRequest = {
-	path: string;
-	count: number;
-};
-
-export type BlockFieldsProps = {
-	// The chosen block.
-	block: PageBlock;
-	// Whether the fields can be changed (edit access to "Inhoud").
-	canEdit: boolean;
-	// The ⋯ menu of the block, the same as in the list of blocks (empty for a block that cannot be arranged).
-	menuItems: MenuItem[];
-	// Called with the block's new props after every change, and the field it came from, so typing in one field is one
-	// step for "Ongedaan maken".
-	onChange: (props: PageBlock['props'], fieldPath: string) => void;
-	// A field to bring into view, focus and mark for a moment, after a click on its text or photo in the preview (see
-	// BlockFieldFocusRequest).
-	focusRequest?: BlockFieldFocusRequest;
-};
 
 // How long a field asked for stays marked, in milliseconds.
 const FOCUS_MARK_TIME = 1200;
 
-type BlockFieldsSectionProps = {
-	// The group as the block's editor file describes it: its title, a line and its fields.
-	section: FieldSection;
-	// The chosen block, whose props the fields read and change.
-	block: PageBlock;
-	// Whether the fields are locked, for someone who may only read.
-	disabled: boolean;
-	// The field being asked for now (see BlockFieldFocusRequest).
-	focusRequest?: BlockFieldFocusRequest;
-	// Called with the block's new props and the path of the field they came from.
-	onChange: (props: PageBlock['props'], fieldPath: string) => void;
-};
-
 // One group of the block's fields under its title: each field that does something for this block, in its slot. A
 // photo, a link or a few lines whose name the group's title already says leave their own name out.
 const BlockFieldsSection = ({
+	// The group as the block's editor file describes it: its title, a line and its fields.
 	section,
+	// The chosen block, whose props the fields read and change.
 	block,
+	// Whether the fields are locked, for someone who may only read.
 	disabled,
+	// The field being asked for now.
 	focusRequest,
+	// Called with the block's new props and the path of the field they came from.
 	onChange,
-}: BlockFieldsSectionProps) => {
+}) => {
 	return (
 		<PageEditorPanelGroup
 			title={section.title}
@@ -97,15 +63,24 @@ const BlockFieldsSection = ({
  * without fields says where its content comes from.
  */
 const BlockFields = ({
+	// The chosen block.
 	block,
+	// Whether the fields can be changed (edit access to "Inhoud").
 	canEdit,
+	// The ⋯ menu of the block, the same as in the list of blocks (empty for a block that cannot be arranged).
 	menuItems,
+	// Called with the block's new props after every change, and the field it came from, so typing in one field is one
+	// step for "Ongedaan maken".
 	onChange,
+	// A field to bring into view, focus and mark for a moment, after a click on its text or photo in the preview, asked
+	// for by its full path in the block's props: "heading.title", "moments.2.text" for a field of the third item of a
+	// list (which opens), "picker.tiers.1.benefits.0" for one line. count goes up with every request, so the same field
+	// can be asked for twice in a row.
 	focusRequest,
-}: BlockFieldsProps) => {
+}) => {
 	const definition = getBlockDefinition(block);
 	const sections = filterVisibleSections(definition, block.props);
-	const panel = useRef<HTMLElement>(null);
+	const panel = useRef(null);
 	// The last request that was handled. A request that was there when the block was chosen is an old one.
 	const [handledCount, setHandledCount] = useState(focusRequest?.count);
 	const activeRequest = focusRequest && focusRequest.count !== handledCount ? focusRequest : undefined;
@@ -119,7 +94,7 @@ const BlockFields = ({
 
 		const slot = panel.current?.querySelector(`[data-field-path="${CSS.escape(activeRequest.path)}"]`);
 		// The place to type comes first: a line starts with its drag handle, a button. A photo field has only a button.
-		const control = slot?.querySelector<HTMLElement>('input, textarea') ?? slot?.querySelector<HTMLElement>('button');
+		const control = slot?.querySelector('input, textarea') ?? slot?.querySelector('button');
 
 		slot?.scrollIntoView({
 			block: 'nearest',

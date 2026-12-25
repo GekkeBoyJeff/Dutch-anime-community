@@ -1,18 +1,6 @@
-import { ICON_NAMES } from '@/materials/basics/Icon/Icon';
+import { ICON_NAMES } from '@/materials/basics/Icon/icons';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
-import type { BlockField } from '@/modules/content/lib/blockEditor';
-
-type BlockIconFieldProps = {
-	// The icon field as the block's editor file describes it: its label and hint.
-	field: BlockField & { kind: 'icon' };
-	// The name of the chosen icon, or empty for none.
-	value: string;
-	// Whether the list is locked, for someone who may only read.
-	disabled: boolean;
-	// Called with the chosen icon, or undefined for "Geen".
-	onValueChange: (value: string | undefined) => void;
-};
 
 // The value of "Geen" among the icons: every option of a Select needs a value, and this one takes the icon away.
 const NO_ICON = 'none';
@@ -21,11 +9,15 @@ const NO_ICON = 'none';
  * An icon out of the design system's whole set: a list that shows every icon beside its name, with "Geen" first.
  */
 const BlockIconField = ({
+	// The icon field as the block's editor file describes it: its label and hint.
 	field,
+	// The name of the chosen icon, or empty for none.
 	value,
+	// Whether the list is locked, for someone who may only read.
 	disabled,
+	// Called with the chosen icon, or undefined for "Geen".
 	onValueChange,
-}: BlockIconFieldProps) => {
+}) => {
 	return (
 		<Field
 			label={field.label}

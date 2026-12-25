@@ -2,10 +2,9 @@
 // them) scroll that place, and lets it glide on after a flick.
 // Why: the dashboard's page scrolls between bars that stand still, and a browser scrolls only what is under the finger,
 // so a swipe that started on the tab bar moved nothing.
-// Use: const main = useRef<HTMLElement>(null); <div {...useFrameScroll(main)}><main ref={main} /></div>, with
+// Use: const main = useRef(null); <div {...useFrameScroll(main)}><main ref={main} /></div>, with
 // touch-action: none on the bars in their stylesheet, so the browser leaves the finger to this hook.
 
-import type { RefObject, TouchEvent } from 'react';
 import { useRef } from 'react';
 
 // How far a finger moves before it scrolls, in pixels: a browser takes a shorter move for a tap on the link under it.
@@ -18,28 +17,21 @@ const SLOWEST_SPEED = 0.03;
 // A finger that rested this long before it let go, in milliseconds, throws nothing.
 const REST_MS = 60;
 
-type FrameDrag = {
-	// Where the finger was last, and when.
-	y: number;
-	time: number;
-	// How fast the place moves, in pixels per millisecond; downwards is positive.
-	speed: number;
-	// Whether the finger has moved far enough to scroll.
-	isScrolling: boolean;
-};
-
 // Whether the place is on top where it stands: a menu, a search or a dialog over it keeps it still.
-const isUncovered = (place: HTMLElement): boolean => {
+const isUncovered = (place) => {
 	const { left, top, width, height } = place.getBoundingClientRect();
 
 	return place.contains(document.elementFromPoint(left + width / 2, top + height / 2));
 };
 
-export const useFrameScroll = (placeRef: RefObject<HTMLElement | null>) => {
-	const drag = useRef<FrameDrag>(undefined);
+export const useFrameScroll = (placeRef) => {
+	// y: Where the finger was last, and when.
+	// speed: How fast the place moves, in pixels per millisecond; downwards is positive.
+	// isScrolling: Whether the finger has moved far enough to scroll.
+	const drag = useRef(undefined);
 	const glideFrame = useRef(0);
 
-	const glide = (startSpeed: number) => {
+	const glide = (startSpeed) => {
 		const place = placeRef.current;
 
 		if (!place) {
@@ -52,7 +44,7 @@ export const useFrameScroll = (placeRef: RefObject<HTMLElement | null>) => {
 		let previousTime = performance.now();
 		let writtenTop = place.scrollTop;
 
-		const step = (time: number) => {
+		const step = (time) => {
 			// Something else moved the place, such as a new page that starts at its top: the glide makes way.
 			if (Math.abs(place.scrollTop - writtenTop) > 1) {
 				return;
@@ -77,9 +69,9 @@ export const useFrameScroll = (placeRef: RefObject<HTMLElement | null>) => {
 	};
 
 	// Any touch stops the glide, also one on the place itself, which then scrolls by itself.
-	const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
+	const handleTouchStart = (event) => {
 		const place = placeRef.current;
-		const target = event.target as Node;
+		const target = event.target;
 		const touch = event.touches.item(0);
 		// React also hands on a touch in a dialog the page opened, which stands elsewhere in the document.
 		const isOnFrame = event.currentTarget.contains(target) && !place?.contains(target);
@@ -96,7 +88,7 @@ export const useFrameScroll = (placeRef: RefObject<HTMLElement | null>) => {
 			: undefined;
 	};
 
-	const handleTouchMove = (event: TouchEvent<HTMLElement>) => {
+	const handleTouchMove = (event) => {
 		const place = placeRef.current;
 		const last = drag.current;
 		const touch = event.touches.item(0);
@@ -124,7 +116,7 @@ export const useFrameScroll = (placeRef: RefObject<HTMLElement | null>) => {
 		};
 	};
 
-	const handleTouchEnd = (event: TouchEvent<HTMLElement>) => {
+	const handleTouchEnd = (event) => {
 		const last = drag.current;
 
 		drag.current = undefined;

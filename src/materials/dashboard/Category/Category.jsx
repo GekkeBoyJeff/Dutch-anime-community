@@ -1,14 +1,4 @@
 import { classNames } from '@/lib/classNames';
-import type { CategoryColor } from '@/types/shapes';
-
-export type CategoryProps = {
-	// The name of the category ("Materiaal").
-	value: string;
-	// The colour of its square (see CategoryColor).
-	color: CategoryColor;
-	// Extra classes on the root element.
-	className?: string;
-};
 
 /**
  * Category is the kind of a cost, an income or a message, as a small coloured square and a word ("Standhuur", "Reizen",
@@ -18,7 +8,7 @@ const Category = ({
 	value,
 	color,
 	className,
-}: CategoryProps) => {
+}) => {
 	return (
 		<span className={classNames('category', `is-${color}`, className)}>
 			<span

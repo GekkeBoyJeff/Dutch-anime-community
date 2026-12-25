@@ -4,9 +4,8 @@
 
 import { createPhotoFields } from '@/materials/basics/Media/Media.editor';
 import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const downloadRowsEditor: BlockEditor = {
+export const downloadRowsEditor = {
 	label: 'Downloads',
 	group: 'lists',
 	startProps: {

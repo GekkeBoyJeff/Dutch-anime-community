@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import MessageList from './MessageList';
 
-const meta: Meta<typeof MessageList> = {
+const meta = {
 	title: 'Dashboard/MessageList',
 	component: MessageList,
 	parameters: {
@@ -12,9 +10,7 @@ const meta: Meta<typeof MessageList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MessageList>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		pageUrl: '/dashboard/berichten/',
 		selectedId: 2,

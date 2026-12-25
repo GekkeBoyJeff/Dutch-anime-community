@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Progress from './Progress';
 
-const meta: Meta<typeof Progress> = {
+const meta = {
 	title: 'Basics/Progress',
 	component: Progress,
 	argTypes: {
@@ -17,9 +15,7 @@ const meta: Meta<typeof Progress> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Progress>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		value: 60,
 		ariaLabel: 'Upload progress',
@@ -27,7 +23,7 @@ export const Default: Story = {
 };
 
 // Nobody can say how far it is.
-export const Running: Story = {
+export const Running = {
 	args: {
 		ariaLabel: 'Inloggen',
 	},

@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { delay } from 'msw';
 import { http, HttpResponse } from 'msw/http';
 import { expect, fn, screen, waitFor } from 'storybook/test';
@@ -24,7 +23,7 @@ const FOUND_EVENTS = [
 	},
 ];
 
-const meta: Meta<typeof SearchDialog> = {
+const meta = {
 	title: 'Dashboard/SearchDialog',
 	component: SearchDialog,
 	parameters: {
@@ -59,11 +58,9 @@ const meta: Meta<typeof SearchDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SearchDialog>;
-
 // Typing "con": the pages of the menu that match show at once, under "Zoeken…" until the database answers; then the
 // convention and the events it found come above them, and what you can do below.
-export const Default: Story = {
+export const Default = {
 	play: async ({ userEvent }) => {
 		await userEvent.type(screen.getByPlaceholderText('Zoeken'), 'con');
 		await expect(await screen.findByText('Zoeken…')).toBeVisible();

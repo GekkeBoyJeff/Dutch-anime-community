@@ -8,15 +8,15 @@ const STORY_SUPABASE_URL = 'https://supabase.invalid';
 const STORY_SITE_URL = 'https://dutchanimecommunity.nl';
 
 // Storybook shows the pages in src/stories that explain the framework (MDX), then every shape in src/materials and
-// every part in src/modules that gets its data as props, with the stories next to it (<Name>.stories.tsx). It builds with Vite instead of Next.js, so
-// the Sass prelude is repeated here to make components compile exactly as they do in the app; the `@/` imports resolve
-// through vite.config.mjs.
+// every part in src/modules that gets its data as props, with the stories next to it (<Name>.stories.jsx). It builds
+// with Vite instead of Next.js, so the Sass prelude is repeated here to make components compile exactly as they do in
+// the app; the `@/` imports resolve through vite.config.mjs.
 /** @type {import('@storybook/nextjs-vite').StorybookConfig} */
 const config = {
 	stories: [
 		'../src/stories/**/*.mdx',
-		'../src/materials/**/*.stories.tsx',
-		'../src/modules/**/*.stories.tsx',
+		'../src/materials/**/*.stories.jsx',
+		'../src/modules/**/*.stories.jsx',
 	],
 	// Files served in Storybook: the site's images and downloads from public/, plus the demo image and video the
 	// stories show, which live in .storybook/public so they never ship with the site. Not all of public/: it
@@ -48,7 +48,7 @@ const config = {
 		plugins: [
 			...(viteConfig.plugins ?? []),
 			// Storybook never reaches a real Supabase: the client gets an address that does not exist, and Mock Service
-			// Worker (.storybook/preview.tsx) answers what a story asks for, or refuses it. So a story shows the data it
+			// Worker (.storybook/preview.jsx) answers what a story asks for, or refuses it. So a story shows the data it
 			// lists, and a form or a save never reaches the test project. The Next.js plugin reads .env.local and writes
 			// the real addresses in itself, so this one runs after it ('post'). It also gives the site's address, which
 			// a build without .env.local (the deploy of Storybook) does not have.

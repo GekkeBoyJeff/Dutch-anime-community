@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import TextToolbar from './TextToolbar';
 
-const meta: Meta<typeof TextToolbar> = {
+const meta = {
 	title: 'Forms/TextToolbar',
 	component: TextToolbar,
 	args: {
@@ -15,11 +14,9 @@ const meta: Meta<typeof TextToolbar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof TextToolbar>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const WithItems: Story = {
+export const WithItems = {
 	args: {
 		items: [
 			{
@@ -36,7 +33,7 @@ export const WithItems: Story = {
 	},
 };
 
-export const Plain: Story = {
+export const Plain = {
 	args: {
 		variant: 'plain',
 	},

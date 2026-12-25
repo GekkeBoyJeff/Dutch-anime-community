@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Title from '@/materials/basics/Title/Title';
 
 import DashboardPanel from './DashboardPanel';
 
-const meta: Meta<typeof DashboardPanel> = {
+const meta = {
 	title: 'Dashboard/DashboardPanel',
 	component: DashboardPanel,
 	parameters: {
@@ -25,6 +23,4 @@ const meta: Meta<typeof DashboardPanel> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DashboardPanel>;
-
-export const Default: Story = {};
+export const Default = {};

@@ -1,5 +1,4 @@
 import DOMPurify from 'isomorphic-dompurify';
-import type { KeyboardEvent } from 'react';
 import { useRef, useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -7,35 +6,9 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import TextToolbar, { LINK_ADDRESS_PATTERN } from '@/materials/forms/TextToolbar/TextToolbar';
 
-export type PostBodyEditorProps = {
-	// The text as simple HTML (<h2>, <p>, <ul>, <blockquote>, <strong>, <em>, <a>), as it is stored and shown on the site.
-	value: string;
-	// Called with the new HTML after every change.
-	onChange: (html: string) => void;
-	// Whether it can be changed. Defaults to true.
-	isEditable?: boolean;
-};
-
-// A part of the text: a heading, a paragraph, a list or a quote.
-type PostParagraphType = 'heading' | 'paragraph' | 'list' | 'quote';
-
-type PostParagraph = {
-	id: string;
-	type: PostParagraphType;
-	// The HTML inside it when it was made. While someone types, the browser holds the text; it is read back from there.
-	initialHtml: string;
-};
-
-// One kind of paragraph, or a link, that "/" offers: its name, a line about it and the mark it shows.
-type PostInsertOption = {
-	type: PostParagraphType | 'link';
-	label: string;
-	sub: string;
-	mark: string;
-};
-
-// What "/" offers, filtered by what follows the slash ("/tus" finds Tussenkop).
-const INSERT_OPTIONS: PostInsertOption[] = [
+// What "/" offers, filtered by what follows the slash ("/tus" finds Tussenkop): the kinds of paragraph, and a link,
+// each with its name, a line about it and the mark it shows.
+const INSERT_OPTIONS = [
 	{
 		type: 'heading',
 		label: 'Tussenkop',
@@ -63,7 +36,7 @@ const INSERT_OPTIONS: PostInsertOption[] = [
 ];
 
 // The mark in the margin before each kind of paragraph.
-const MARKS: Record<PostParagraphType, string> = {
+const MARKS = {
 	heading: 'H2',
 	paragraph: '¶',
 	list: '•',
@@ -71,7 +44,7 @@ const MARKS: Record<PostParagraphType, string> = {
 };
 
 // The element each kind of paragraph is.
-const PARAGRAPH_ELEMENTS: Record<PostParagraphType, 'h2' | 'p' | 'ul' | 'blockquote'> = {
+const PARAGRAPH_ELEMENTS = {
 	heading: 'h2',
 	paragraph: 'p',
 	list: 'ul',
@@ -79,7 +52,10 @@ const PARAGRAPH_ELEMENTS: Record<PostParagraphType, 'h2' | 'p' | 'ul' | 'blockqu
 };
 
 // A new paragraph, with its own id as React's key.
-const createParagraph = (type: PostParagraphType, initialHtml = ''): PostParagraph => ({
+// type: What part of the text it is, a key of PARAGRAPH_ELEMENTS: a heading, a paragraph, a list or a quote.
+// initialHtml: The HTML inside it when it was made. While someone types, the browser holds the text; it is read back
+//   from there.
+const createParagraph = (type, initialHtml = '') => ({
 	id: crypto.randomUUID(),
 	type,
 	initialHtml,
@@ -90,14 +66,14 @@ const ALLOWED_TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'a', 'ul', 'li', 'h2'
 
 // Reads stored HTML into paragraphs. A list keeps its <li> items; a quote its text. The HTML is cleaned first: it comes
 // from the database, and anyone with edit access to Inhoud could have written something else than this editor does.
-const parseParagraphs = (html: string): PostParagraph[] => {
+const parseParagraphs = (html) => {
 	const clean = DOMPurify.sanitize(html, {
 		ALLOWED_TAGS,
 		ALLOWED_ATTR: ['href'],
 		ALLOWED_URI_REGEXP: LINK_ADDRESS_PATTERN,
 	});
 	const body = new DOMParser().parseFromString(clean, 'text/html').body;
-	const paragraphs: PostParagraph[] = [];
+	const paragraphs = [];
 
 	for (const element of Array.from(body.children)) {
 		const tag = element.tagName.toLowerCase();
@@ -117,7 +93,7 @@ const parseParagraphs = (html: string): PostParagraph[] => {
 };
 
 // The HTML a paragraph is stored as.
-const buildParagraphHtml = (type: PostParagraphType, inner: string): string => {
+const buildParagraphHtml = (type, inner) => {
 	if (type === 'heading') {
 		return `<h2>${inner}</h2>`;
 	}
@@ -134,7 +110,7 @@ const buildParagraphHtml = (type: PostParagraphType, inner: string): string => {
 };
 
 // The text of a paragraph turned into another kind: a list gets one item, a list back to text loses its items.
-const convertParagraphHtml = (element: HTMLElement | undefined, from: PostParagraphType, to: PostParagraphType): string => {
+const convertParagraphHtml = (element, from, to) => {
 	if (!element) {
 		return to === 'list' ? '<li></li>' : '';
 	}
@@ -148,18 +124,13 @@ const convertParagraphHtml = (element: HTMLElement | undefined, from: PostParagr
 	return to === 'list' ? `<li>${element.innerHTML}</li>` : element.innerHTML;
 };
 
-type PostBodyInsertMenuProps = {
-	// What "/" offers, filtered by what follows the slash.
-	items: PostInsertOption[];
-	// Called with the kind that is chosen.
-	onInsert: (type: PostParagraphType | 'link') => void;
-};
-
 // The menu "/" opens under an empty line: each kind with its mark, its name and a line about it.
 const PostBodyInsertMenu = ({
+	// What "/" offers, filtered by what follows the slash.
 	items,
+	// Called with the kind that is chosen.
 	onInsert,
-}: PostBodyInsertMenuProps) => {
+}) => {
 	return (
 		<div
 			className="post-body-editor-insert"
@@ -196,18 +167,21 @@ const PostBodyInsertMenu = ({
  * no styles from another site sneak in. The site cleans the HTML again when it shows it.
  */
 const PostBodyEditor = ({
+	// The text as simple HTML (<h2>, <p>, <ul>, <blockquote>, <strong>, <em>, <a>), as it is stored and shown on the site.
 	value,
+	// Called with the new HTML after every change.
 	onChange,
+	// Whether it can be changed. Defaults to true.
 	isEditable = true,
-}: PostBodyEditorProps) => {
-	const [paragraphs, setParagraphs] = useState<PostParagraph[]>(() => parseParagraphs(value));
-	const [currentId, setCurrentId] = useState<string>();
-	const [slash, setSlash] = useState<{ id: string; query: string }>();
+}) => {
+	const [paragraphs, setParagraphs] = useState(() => parseParagraphs(value));
+	const [currentId, setCurrentId] = useState();
+	const [slash, setSlash] = useState();
 	const [isLinkOpen, setIsLinkOpen] = useState(false);
-	const elements = useRef(new Map<string, HTMLElement>());
+	const elements = useRef(new Map());
 
 	// Reads every paragraph back from the browser and hands the HTML up. Empty paragraphs are left out.
-	const sendHtml = (list: PostParagraph[] = paragraphs) => {
+	const sendHtml = (list = paragraphs) => {
 		const html = list
 			.map((paragraph) => {
 				const inner = elements.current.get(paragraph.id)?.innerHTML ?? paragraph.initialHtml;
@@ -221,12 +195,12 @@ const PostBodyEditor = ({
 	};
 
 	// Waits one frame: a paragraph that was just added is only in the page after React's next render.
-	const focusParagraph = (id: string) => {
+	const focusParagraph = (id) => {
 		requestAnimationFrame(() => elements.current.get(id)?.focus());
 	};
 
 	// Turns a paragraph into another kind, keeping its text.
-	const changeType = (id: string, type: PostParagraphType) => {
+	const changeType = (id, type) => {
 		const next = paragraphs.map((paragraph) => {
 			if (paragraph.id !== id) {
 				return paragraph;
@@ -250,7 +224,7 @@ const PostBodyEditor = ({
 		}
 	};
 
-	const handleInput = (paragraph: PostParagraph) => {
+	const handleInput = (paragraph) => {
 		const text = elements.current.get(paragraph.id)?.textContent ?? '';
 
 		setSlash(text.startsWith('/') && !text.includes(' ')
@@ -262,7 +236,7 @@ const PostBodyEditor = ({
 		sendHtml();
 	};
 
-	const handleInsert = (type: PostParagraphType | 'link') => {
+	const handleInsert = (type) => {
 		if (!slash) {
 			return;
 		}
@@ -285,7 +259,7 @@ const PostBodyEditor = ({
 		changeType(slash.id, type);
 	};
 
-	const handleKeyDown = (event: KeyboardEvent<HTMLElement>, paragraph: PostParagraph) => {
+	const handleKeyDown = (event, paragraph) => {
 		const element = elements.current.get(paragraph.id);
 		const isEmpty = (element?.textContent ?? '') === '';
 		const index = paragraphs.indexOf(paragraph);
@@ -329,7 +303,7 @@ const PostBodyEditor = ({
 	const insertOptions = INSERT_OPTIONS.filter((option) => option.label.toLowerCase().startsWith(slash?.query ?? ''));
 
 	// "Tussenkop" and "Lijst" turn the paragraph with the cursor into that kind, or back into a paragraph when it is one.
-	const handleToggleType = (type: 'heading' | 'list') => {
+	const handleToggleType = (type) => {
 		if (current) {
 			changeType(current.id, current.type === type ? 'paragraph' : type);
 		}
@@ -360,8 +334,7 @@ const PostBodyEditor = ({
 
 			<div className="post-body-editor-text">
 				{paragraphs.map((paragraph) => {
-					// One tag type for TypeScript: the four tags take the same ref and props.
-					const Element = PARAGRAPH_ELEMENTS[paragraph.type] as 'h2';
+					const Element = PARAGRAPH_ELEMENTS[paragraph.type];
 
 					return (
 						<div
@@ -375,7 +348,7 @@ const PostBodyEditor = ({
 								{MARKS[paragraph.type]}
 							</span>
 							<Element
-								ref={(element: HTMLElement | null) => {
+								ref={(element) => {
 									if (element) {
 										elements.current.set(paragraph.id, element);
 									} else {
@@ -390,7 +363,7 @@ const PostBodyEditor = ({
 								aria-label={paragraph.type === 'heading' ? 'Tussenkop' : 'Tekst'}
 								onFocus={() => setCurrentId(paragraph.id)}
 								onInput={() => handleInput(paragraph)}
-								onKeyDown={(event: KeyboardEvent<HTMLElement>) => handleKeyDown(event, paragraph)}
+								onKeyDown={(event) => handleKeyDown(event, paragraph)}
 								onPaste={(event) => {
 									event.preventDefault();
 									document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));

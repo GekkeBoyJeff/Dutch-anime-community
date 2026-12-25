@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import DonationPicker from './DonationPicker';
 import { donationPickerEditor } from './DonationPicker.editor';
 
-const meta: Meta<typeof DonationPicker> = {
+const meta = {
 	title: 'ContentBlocks/Formulieren/DonationPicker',
 	component: DonationPicker,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof DonationPicker> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DonationPicker>;
-
-export const Default: Story = {
+export const Default = {
 	args: donationPickerEditor.startProps,
 };

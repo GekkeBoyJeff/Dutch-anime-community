@@ -8,17 +8,7 @@ import Columns from '@/materials/basics/Columns/Columns';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import { eventCostsTabQuery } from '@/modules/events/data/eventCosts';
-import type { LoadedEvent } from '@/modules/events/data/events';
 import EventCostList from '@/modules/money/components/EventCostList/EventCostList';
-import type { CostRow } from '@/modules/money/data/costs';
-
-export type EventCostsProps = {
-	// The event whose costs these are.
-	loadedEvent: LoadedEvent;
-	// Edit access to "Geld": a row then opens, to change a cost or to handle a claim, and a new cost may also go under
-	// "Algemeen". Without it the rows are only read and a new cost is always for an event.
-	canEditMoney: boolean;
-};
 
 /**
  * EventCosts is the "Kosten" tab of an event: what it cost, the claims still open and what the event before it cost,
@@ -26,12 +16,15 @@ export type EventCostsProps = {
  * to "Geld"; changing a cost and handling a claim stay with "Geld". It loads itself, and shows nothing while it loads.
  */
 const EventCosts = ({
+	// The event whose costs these are.
 	loadedEvent,
+	// Edit access to "Geld": a row then opens, to change a cost or to handle a claim, and a new cost may also go under
+	// "Algemeen". Without it the rows are only read and a new cost is always for an event.
 	canEditMoney,
-}: EventCostsProps) => {
+}) => {
 	const costsTab = useQuery(eventCostsTabQuery(loadedEvent.event));
 	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
-	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
+	const [costInPanel, setCostInPanel] = useState();
 
 	return (
 		<QueryContent

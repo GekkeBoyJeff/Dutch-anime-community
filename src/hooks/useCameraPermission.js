@@ -6,15 +6,16 @@
 
 import { useEffect, useState } from 'react';
 
-export const useCameraPermission = (): PermissionState | undefined => {
-	const [permission, setPermission] = useState<PermissionState>();
+export const useCameraPermission = () => {
+	const [permission, setPermission] = useState();
 
 	useEffect(() => {
-		let status: PermissionStatus | undefined;
+		let status;
 		const follow = () => setPermission(status?.state);
-		// The name 'camera' is not in TypeScript's list of permission names yet; Chrome, Edge and Safari know it.
+		// Chrome, Edge and Safari know the permission name 'camera'; a browser that does not refuses the query (the
+		// catch below).
 		const asked = navigator.permissions
-			? navigator.permissions.query({ name: 'camera' as PermissionName })
+			? navigator.permissions.query({ name: 'camera' })
 			: Promise.reject(new Error('This browser has no permissions API.'));
 
 		asked

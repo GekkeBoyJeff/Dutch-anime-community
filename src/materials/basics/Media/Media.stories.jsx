@@ -1,19 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { demoImage, demoVideo } from '@/materials/materialsStoryData';
 
 import Media from './Media';
 
-const meta: Meta<typeof Media> = {
+const meta = {
 	title: 'Basics/Media',
 	component: Media,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Media>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		...demoImage,
 		alt: 'Leden van DAC op de stand',
@@ -26,7 +22,7 @@ export const Default: Story = {
 	},
 };
 
-export const Video: Story = {
+export const Video = {
 	args: {
 		...demoVideo,
 		poster: demoImage.src,
@@ -34,7 +30,7 @@ export const Video: Story = {
 	},
 };
 
-export const Plain: Story = {
+export const Plain = {
 	args: {
 		type: 'image',
 		src: '/media/dac-logo.svg',

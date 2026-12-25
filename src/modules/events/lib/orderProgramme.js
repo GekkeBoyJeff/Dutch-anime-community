@@ -8,23 +8,18 @@
 import { formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
 import { getDayOrder } from '@/modules/events/lib/calculateConDay';
 
+// The day, then the time, for a con with the night after the day itself: compared as text.
 // What tells when a part is: its day, or null for an event that is no con and for a part that is on every day, and its
 // time of day as a time column holds it ("13:00:00").
-type ProgrammeTime = {
-	day: string | null;
-	starts_at: string;
-};
-
-// The day, then the time, for a con with the night after the day itself: compared as text.
-const getSortKey = ({ day, starts_at: startsAt }: ProgrammeTime): string => (day === null ? startsAt : `${day} ${getDayOrder(startsAt)}`);
+const getSortKey = ({ day, starts_at: startsAt }) => (day === null ? startsAt : `${day} ${getDayOrder(startsAt)}`);
 
 // A part without a day comes before the parts with one.
-export const orderProgramme = <Item extends ProgrammeTime>(items: Item[]): Item[] => (
+export const orderProgramme = (items) => (
 	items.toSorted((first, second) => getSortKey(first).localeCompare(getSortKey(second)))
 );
 
 // With `hasMoreDays` the day stands before the time, for a list that shows every day of the con together.
-export const formatProgrammeTime = ({ day, starts_at: startsAt }: ProgrammeTime, hasMoreDays: boolean): string => {
+export const formatProgrammeTime = ({ day, starts_at: startsAt }, hasMoreDays) => {
 	const time = formatTimeOfDay(startsAt);
 
 	if (!day || !hasMoreDays) {

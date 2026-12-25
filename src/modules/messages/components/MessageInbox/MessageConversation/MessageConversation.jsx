@@ -17,57 +17,16 @@ import Title from '@/materials/basics/Title/Title';
 import FactList from '@/materials/components/FactList/FactList';
 import Menu from '@/materials/components/Menu/Menu';
 import Popover from '@/materials/components/Popover/Popover';
-import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
 import FileTiles from '@/materials/dashboard/FileTiles/FileTiles';
 import MessageComposer from '@/modules/messages/components/MessageComposer/MessageComposer';
 import { useOpenAttachment } from '@/modules/messages/data/attachments';
-import type { AddressFieldSection } from '@/modules/messages/data/mail';
 import { useResendAnswer } from '@/modules/messages/data/messages';
-import type { ConversationAnswerState, ConversationForm, ConversationItem, ConversationMember, MessageChange, MessageTarget } from '@/modules/messages/data/messages';
 import { formatMailboxName } from '@/modules/messages/lib/describeMailbox';
-import type { Fact, IconName, MenuItem, TagProps } from '@/types/shapes';
 
 import MailHtml from './MailHtml/MailHtml';
 
-export type MessageConversationProps = {
-	// The way back to the list below the desktop width: its words ("Formulieren") and the list's address.
-	back: SectionHeadLink;
-	// The subject: the title, and the conversation's name for a screen reader.
-	title: string;
-	// The name of who it is with, which the click on their address shows. Defaults to none: only the address.
-	contactName?: string;
-	// The address of who it is with, where an answer goes.
-	contactAddress: string;
-	// The address of the mailbox the conversation is answered from, which the answer field names: a mail's, or contact@
-	// for a form. Defaults to none: the answer field names no mailbox.
-	mailboxAddress?: string;
-	// The member whose site account has the address of who it is with, whom a click on the address shows. Defaults to
-	// none: no member has the address, which is then only text.
-	member?: ConversationMember;
-	// Whether a form was answered, as a tag beside the button ("Nog niet beantwoord", "Beantwoord"); below the desktop
-	// width under the address. Defaults to none: a mail conversation.
-	tag?: TagProps;
-	// Whether the conversation is in the archive: the button beside the head then says "Terug naar de inbox" instead of
-	// "Archiveren".
-	isArchived: boolean;
-	// Whether a change is being saved, which the button beside the head shows with its spinner.
-	isPending: boolean;
-	// Called with the change to save: "Archiveren" or "Terug naar de inbox", or "Markeren als ongelezen" in the ⋯ menu.
-	onChange: (change: MessageChange) => void;
-	// Called by "Verwijderen" in the ⋯ menu; the page asks before it deletes.
-	onDelete: () => void;
-	// What the ⋯ menu is called for a screen reader.
-	menuLabel: string;
-	// The mails, oldest first.
-	items: ConversationItem[];
-	// What an answer goes to; the answer field sends it.
-	target: MessageTarget;
-	// What the fields Aan, Cc and Bcc of the answer suggest while typing. Defaults to none: they take a typed address.
-	addressSections?: AddressFieldSection[];
-};
-
 // What the line under an answer says about how far sending got.
-const STATE_LABELS: Record<ConversationAnswerState, string> = {
+const STATE_LABELS = {
 	waiting: 'Wordt verstuurd',
 	sent: 'Verstuurd',
 	failed: 'Niet verstuurd',
@@ -77,7 +36,7 @@ const STATE_LABELS: Record<ConversationAnswerState, string> = {
 
 // The icon before it: a clock while it waits, two ticks once it went out, a warning when it was refused or while its
 // delivery is delayed, an error when it could not be delivered.
-const STATE_ICONS: Record<ConversationAnswerState, IconName> = {
+const STATE_ICONS = {
 	waiting: 'clock',
 	sent: 'check-check',
 	failed: 'warning',
@@ -88,7 +47,7 @@ const STATE_ICONS: Record<ConversationAnswerState, IconName> = {
 // The line under the writer of an open mail, where it went: of an answer "vanaf info@ · aan …", of a mail that came in
 // "aan info@dutchanimecommunity.nl · cc …", with the mailbox short ("aan info@") where `isMailboxShort` asks it, below
 // the desktop width. Empty when it says neither.
-const formatRoute = (item: ConversationItem, isMailboxShort: boolean): string => {
+const formatRoute = (item, isMailboxShort) => {
 	const to = item.to && item.state === 'received' && isMailboxShort ? formatMailboxName(item.to) : item.to;
 	const parts = [
 		item.from && `vanaf ${item.from}`,
@@ -101,7 +60,7 @@ const formatRoute = (item: ConversationItem, isMailboxShort: boolean): string =>
 
 // What the click on the address it is with shows about the member who has it: their Discord name, since when they are
 // a member and how often they came by the stand.
-const buildMemberFacts = (member: ConversationMember): Fact[] => [
+const buildMemberFacts = (member) => [
 	{
 		label: 'Discord',
 		value: `@${member.handle}`,
@@ -116,22 +75,16 @@ const buildMemberFacts = (member: ConversationMember): Fact[] => [
 	},
 ];
 
-type ConversationContactProps = {
-	// The name they gave, or their address when they gave none, for a screen reader.
-	name: string;
-	// Their address, under the subject.
-	address: string;
-	// The member who has their address. Defaults to none: the address is only text.
-	member?: ConversationMember;
-};
-
 // The address it is with, under the subject. When a member has it, it is a button that shows who that is under it, on a
 // phone in a sheet from the bottom, with the way to their dossier.
 const ConversationContact = ({
+	// The name they gave, or their address when they gave none, for a screen reader.
 	name,
+	// Their address, under the subject.
 	address,
+	// The member who has their address. Defaults to none: the address is only text.
 	member,
-}: ConversationContactProps) => {
+}) => {
 	const [isContactOpen, setIsContactOpen] = useState(false);
 
 	if (!member) {
@@ -178,54 +131,45 @@ const ConversationContact = ({
 	);
 };
 
-type ConversationButtonsProps = {
-	// Whether the conversation is in the archive.
-	isArchived: boolean;
-	// Whether a change is being saved.
-	isPending: boolean;
-	// Shows the button as its icon alone, with its words for a screen reader, and opens the ⋯ menu as a sheet with the
-	// button among its items: on a phone, where the words do not fit.
-	isPhone: boolean;
-	// What the ⋯ menu is called for a screen reader.
-	menuLabel: string;
-	// Called with the change to save.
-	onChange: (change: MessageChange) => void;
-	// Called by "Verwijderen".
-	onDelete: () => void;
-};
-
 // The button and the ⋯ menu: beside the head on a computer, beside the way back below the desktop width. The button puts
 // the conversation in the archive, or back in the inbox; the menu marks it unread or deletes it, each with what it does.
 // On a phone the menu is a sheet of plain rows with the button among them, before what removes something.
 const ConversationButtons = ({
+	// Whether the conversation is in the archive.
 	isArchived,
+	// Whether a change is being saved.
 	isPending,
+	// Shows the button as its icon alone, with its words for a screen reader, and opens the ⋯ menu as a sheet with the
+	// button among its items: on a phone, where the words do not fit.
 	isPhone,
+	// What the ⋯ menu is called for a screen reader.
 	menuLabel,
+	// Called with the change to save.
 	onChange,
+	// Called by "Verwijderen".
 	onDelete,
-}: ConversationButtonsProps) => {
-	const archiveChange: MessageChange = isArchived ? 'unarchive' : 'archive';
+}) => {
+	const archiveChange = isArchived ? 'unarchive' : 'archive';
 	const archiveLabel = isArchived ? 'Terug naar de inbox' : 'Archiveren';
-	const archiveIcon: IconName = isArchived ? 'inbox' : 'archive';
-	const unreadItem: MenuItem = {
+	const archiveIcon = isArchived ? 'inbox' : 'archive';
+	const unreadItem = {
 		label: 'Markeren als ongelezen',
 		icon: 'mail-unread',
 		onClick: () => onChange('unread'),
 	};
-	const deleteItem: MenuItem = {
+	const deleteItem = {
 		label: 'Verwijderen',
 		icon: 'trash',
 		isDanger: true,
 		onClick: onDelete,
 	};
-	const archiveItem: MenuItem = {
+	const archiveItem = {
 		label: archiveLabel,
 		icon: archiveIcon,
 		onClick: () => onChange(archiveChange),
 	};
 	const sheetItems = [unreadItem, archiveItem, deleteItem];
-	const menuItems: MenuItem[] = [
+	const menuItems = [
 		{
 			...unreadItem,
 			description: 'Komt weer vet in de lijst',
@@ -255,15 +199,13 @@ const ConversationButtons = ({
 	);
 };
 
-type ConversationResendProps = {
-	// The row of the refused answer.
-	answerId: number;
-};
-
 // "Opnieuw versturen" beside why an answer was refused. Once that is saved the conversation loads again and its state
 // says "Wordt verstuurd", until mail-sync has sent it: within seconds, or at the next minute when a run is still busy
 // with its mailbox.
-const ConversationResend = ({ answerId }: ConversationResendProps) => {
+const ConversationResend = ({
+	// The row of the refused answer.
+	answerId,
+}) => {
 	const resendAnswer = useResendAnswer();
 
 	return (
@@ -278,14 +220,12 @@ const ConversationResend = ({ answerId }: ConversationResendProps) => {
 	);
 };
 
-type ConversationProblemProps = {
-	// The answer that did not go out, or did not arrive yet or at all.
-	item: ConversationItem;
-};
-
 // Under an answer that did not get through: why, and for one the mail server refused, the way to send it again. The
 // server's own words for a delivery that is late or failed; a refusal names the mailbox whose server refused it.
-const ConversationProblem = ({ item }: ConversationProblemProps) => {
+const ConversationProblem = ({
+	// The answer that did not go out, or did not arrive yet or at all.
+	item,
+}) => {
 	const reason = item.state === 'failed' ? `De mailserver van ${item.from ?? 'DAC'} weigerde de mail.` : item.stateReason;
 
 	if (!reason) {
@@ -300,19 +240,14 @@ const ConversationProblem = ({ item }: ConversationProblemProps) => {
 	);
 };
 
-type ConversationFormCardProps = {
-	// The form: its name, page, what changed on the site since, and its questions.
-	form: ConversationForm;
-	// When it was filled in, as ISO text.
-	at: string;
-};
-
 // A form of the site as it was filled in: its name, on which page and when, what changed on the site since, then each
 // question with its answer, the message last.
 const ConversationFormCard = ({
+	// The form: its name, page, what changed on the site since, and its questions.
 	form,
+	// When it was filled in, as ISO text.
 	at,
-}: ConversationFormCardProps) => (
+}) => (
 	<div className="message-conversation-form">
 		<div className="message-conversation-form-head">
 			<IconMark
@@ -347,19 +282,14 @@ const ConversationFormCard = ({
 	</div>
 );
 
-type ConversationMailProps = {
-	// The mail.
-	item: ConversationItem;
-	// Shows the mailbox a mail came in at short on the line under its writer ("aan info@"), below the desktop width.
-	isMailboxShort: boolean;
-};
-
 // One mail, as a card: its writer and where it went, how far sending got and when, what it says, its closing and files,
 // and what went wrong.
 const ConversationMail = ({
+	// The mail.
 	item,
+	// Shows the mailbox a mail came in at short on the line under its writer ("aan info@"), below the desktop width.
 	isMailboxShort,
-}: ConversationMailProps) => {
+}) => {
 	const files = useOpenAttachment();
 
 	if (item.form) {
@@ -446,22 +376,41 @@ const ConversationMail = ({
  * width the way back, the button and the ⋯ menu stand in a row above the head, and the tag of a form under its address.
  */
 const MessageConversation = ({
+	// The way back to the list below the desktop width: its words ("Formulieren") and the list's address.
 	back,
+	// The subject: the title, and the conversation's name for a screen reader.
 	title,
+	// The name of who it is with, which the click on their address shows. Defaults to none: only the address.
 	contactName,
+	// The address of who it is with, where an answer goes.
 	contactAddress,
+	// The address of the mailbox the conversation is answered from, which the answer field names: a mail's, or contact@
+	// for a form. Defaults to none: the answer field names no mailbox.
 	mailboxAddress,
+	// The member whose site account has the address of who it is with, whom a click on the address shows. Defaults to
+	// none: no member has the address, which is then only text.
 	member,
+	// Whether the conversation is in the archive: the button beside the head then says "Terug naar de inbox" instead of
+	// "Archiveren".
 	isArchived,
+	// Whether a change is being saved, which the button beside the head shows with its spinner.
 	isPending,
+	// Called with the change to save: "Archiveren" or "Terug naar de inbox", or "Markeren als ongelezen" in the ⋯ menu.
 	onChange,
+	// Called by "Verwijderen" in the ⋯ menu; the page asks before it deletes.
 	onDelete,
+	// What the ⋯ menu is called for a screen reader.
 	menuLabel,
+	// The mails, oldest first.
 	items,
+	// What an answer goes to; the answer field sends it.
 	target,
+	// What the fields Aan, Cc and Bcc of the answer suggest while typing. Defaults to none: they take a typed address.
 	addressSections = [],
+	// Whether a form was answered, as a tag beside the button ("Nog niet beantwoord", "Beantwoord"); below the desktop
+	// width under the address. Defaults to none: a mail conversation.
 	tag,
-}: MessageConversationProps) => {
+}) => {
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
 	const isPhone = useMediaQuery(PHONE_QUERY);
 

@@ -10,18 +10,15 @@
 
 import { useMemo, useState } from 'react';
 
-import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { advanceDeck, buildDeckPool, createDeckState, getCardNumber, getStackIds, rewindDeck } from '@/modules/pictionary/lib/animeDeck';
-import type { DeckState } from '@/modules/pictionary/lib/animeDeck';
 import { DEFAULT_ANIME_FILTERS, matchesAnimeFilters } from '@/modules/pictionary/lib/animeFilters';
-import type { AnimeFilters } from '@/modules/pictionary/lib/animeFilters';
 
 // The anime the stack shows with these filters.
-const getFilteredPool = (pool: CatalogAnime[], filters: AnimeFilters): CatalogAnime[] => pool.filter((anime) => matchesAnimeFilters(anime, filters));
+const getFilteredPool = (pool, filters) => pool.filter((anime) => matchesAnimeFilters(anime, filters));
 
-export const useAnimeStack = (loaded: AnimeCatalogAndHints | undefined, animeById: Map<number, CatalogAnime>) => {
+export const useAnimeStack = (loaded, animeById) => {
 	const [filters, setFilters] = useState(DEFAULT_ANIME_FILTERS);
-	const [deck, setDeck] = useState<DeckState | null>(null);
+	const [deck, setDeck] = useState(null);
 	// The stack follows the hints: an anime that gets its third hint in the library joins it the next time the stack
 	// fills up.
 	const pool = useMemo(() => (loaded ? buildDeckPool(loaded.catalog, loaded.hintList) : []), [loaded]);
@@ -35,7 +32,7 @@ export const useAnimeStack = (loaded: AnimeCatalogAndHints | undefined, animeByI
 
 	const stackIds = deck ? getStackIds(deck) : [];
 
-	const changeFilters = (nextFilters: AnimeFilters) => {
+	const changeFilters = (nextFilters) => {
 		setFilters(nextFilters);
 		setDeck(createDeckState(getFilteredPool(pool, nextFilters)));
 	};

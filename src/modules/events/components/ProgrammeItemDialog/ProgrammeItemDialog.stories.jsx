@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { CON_TODAY, HOST_SEARCH_ANSWERS } from '@/modules/events/eventsStoryData';
 
 import ProgrammeItemDialog from './ProgrammeItemDialog';
 
-const meta: Meta<typeof ProgrammeItemDialog> = {
+const meta = {
 	title: 'Dashboard/Events/ProgrammeItemDialog',
 	component: ProgrammeItemDialog,
 	parameters: {
@@ -29,11 +28,9 @@ const meta: Meta<typeof ProgrammeItemDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ProgrammeItemDialog>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const NewPart: Story = {
+export const NewPart = {
 	args: {
 		item: undefined,
 	},

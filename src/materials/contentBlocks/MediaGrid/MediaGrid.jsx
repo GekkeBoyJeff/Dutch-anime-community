@@ -7,50 +7,9 @@ import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import type { Colorset, IconName, MediaProps, MediaSize, PhotoPlaceholderName } from '@/types/shapes';
-
-// One photo with its title and text.
-export type MediaGridItem = {
-	// The photo. It is cropped to the same shape as the others.
-	media?: MediaProps;
-	// What shows when there is no photo (see PhotoPlaceholder): a TV for something online. Defaults to the grey frame.
-	placeholder?: PhotoPlaceholderName;
-	// What it is: 'Een DAC-stand'.
-	title: string;
-	// One or two sentences on it.
-	text?: string;
-};
-
-// A note under the photos, such as how much the team gets.
-export type MediaGridNote = {
-	// A short figure in front of the note: '€0'. Leave it out to show the icon instead.
-	figure?: string;
-	// An icon in front of the note, when it has no figure.
-	icon?: IconName;
-	// The note in a few words: 'Voor het team'.
-	title: string;
-	// One or two sentences.
-	text?: string;
-};
-
-export type MediaGridProps = {
-	// The section's colour, one of the colorsets. Defaults to White ('white').
-	colorset?: Colorset;
-	// The head above the photos (see SectionHeadProps): a word above the title, one sentence with a full stop and an
-	// intro.
-	heading?: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// The photos, four in a row on a desktop.
-	items?: MediaGridItem[];
-	// The notes under the photos, two in a row from the tablet up.
-	notes?: MediaGridNote[];
-};
 
 // The largest a photo is drawn: a column of the grid, measured on the site.
-const IMAGE_SIZE: MediaSize = {
+const IMAGE_SIZE = {
 	default: 544,
 	tablet: 576,
 	desktop: 296,
@@ -62,12 +21,28 @@ const IMAGE_SIZE: MediaSize = {
  * or what a donation pays for (Steun DAC). A phone swipes through the photos, a tablet shows two to a row.
  */
 const MediaGrid = ({
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset = 'white',
+	// The head above the photos (see SectionHead): a word above the title, one sentence with a full stop and an
+	// intro.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// The photos, four in a row on a desktop, each with its title and text.
+	// media: The photo. It is cropped to the same shape as the others.
+	// placeholder: The name of the PhotoPlaceholder that shows when there is no photo: a TV for something online.
+	//   Defaults to the grey frame.
+	// title: What it is: 'Een DAC-stand'.
+	// text: One or two sentences on it.
 	items = [],
+	// The notes under the photos, such as how much the team gets, two in a row from the tablet up.
+	// figure: A short figure in front of the note: '€0'. Leave it out to show the icon instead.
+	// icon: An icon in front of the note, when it has no figure.
+	// title: The note in a few words: 'Voor het team'.
+	// text: One or two sentences.
 	notes = [],
-}: MediaGridProps) => {
+}) => {
 	return (
 		<Section
 			colorset={colorset}

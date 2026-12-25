@@ -3,14 +3,12 @@
 
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import type { ClaimRow } from '@/modules/money/data/claims';
-import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
 import { buildClaimSteps } from '@/modules/money/lib/buildClaimSteps';
 
 const TREASURER_ID = 1;
 const CLAIMANT_ID = 2;
 
-const PEOPLE = new Map<number, MoneyPerson>([
+const PEOPLE = new Map([
 	[TREASURER_ID, {
 		name: 'Treasurer Surname',
 		handle: 'treasurer',
@@ -22,7 +20,7 @@ const PEOPLE = new Map<number, MoneyPerson>([
 ]);
 
 // An open claim of the claimant, with an account number.
-const OPEN: ClaimRow = {
+const OPEN = {
 	id: 7,
 	member_id: CLAIMANT_ID,
 	event_id: null,
@@ -43,14 +41,14 @@ const OPEN: ClaimRow = {
 	paid_in_cash: null,
 };
 
-const APPROVED: ClaimRow = {
+const APPROVED = {
 	...OPEN,
 	status: 'approved',
 	decided_by: TREASURER_ID,
 	decided_at: '2026-12-02T09:30:00Z',
 };
 
-const REJECTED: ClaimRow = {
+const REJECTED = {
 	...OPEN,
 	status: 'rejected',
 	decided_by: TREASURER_ID,
@@ -60,7 +58,7 @@ const REJECTED: ClaimRow = {
 };
 
 // Paid to its account number, which the claim still holds.
-const PAID: ClaimRow = {
+const PAID = {
 	...APPROVED,
 	status: 'paid',
 	paid_by: TREASURER_ID,
@@ -71,12 +69,12 @@ const PAID: ClaimRow = {
 const AS_TREASURER = {
 	kind: 'money',
 	memberId: TREASURER_ID,
-} as const;
+};
 
 const AS_CLAIMANT = {
 	kind: 'own',
 	treasurerName: 'Treasurer',
-} as const;
+};
 
 const SUBMITTED_FOR_MONEY = {
 	key: 'submitted',

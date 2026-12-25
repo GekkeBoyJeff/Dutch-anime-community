@@ -15,9 +15,7 @@
 // 3. Only when the strict pass finds little, a typo pass lets every word be one or two letters off.
 // 4. The rank is the score plus the popularity on a log scale, and a strict match always ranks above a typo match.
 
-import type { AnimeCatalog, AnimeTitle, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { matchesAnimeFilters, TYPE_BUCKETS } from '@/modules/pictionary/lib/animeFilters';
-import type { AnimeFilters } from '@/modules/pictionary/lib/animeFilters';
 
 // Below this many strict matches, the typo pass runs as well.
 const FUZZY_TRIGGER = 6;
@@ -53,73 +51,23 @@ const ACCENTS = /[\u0300-\u036f]/g;
 // The tip when a search finds nothing: the kinds of names the search understands.
 export const SEARCH_TIP = 'Probeer de Engelse of de Japanse titel, of een afkorting zoals aot of jjk.';
 
-export type AnimeSearchResult = {
-	results: CatalogAnime[];
-	// The best match of another kind, only when a search in a narrow kind finds little ("totoro" under "Series").
-	otherKindAnime: CatalogAnime | null;
-};
-
 // What a search finds without text, or before the catalog is there.
-export const EMPTY_SEARCH_RESULT: AnimeSearchResult = {
+// otherKindAnime: The best match of another kind, only when a search in a narrow kind finds little ("totoro" under
+//   "Series").
+export const EMPTY_SEARCH_RESULT = {
 	results: [],
 	otherKindAnime: null,
 };
 
-// One title or synonym of an anime, prepared for matching.
-type IndexedName = {
-	norm: string;
-	words: string[];
-	// Where each word starts in `compact`, so a match without spaces stays on a word boundary: "gunartonline" must not
-	// match "narto".
-	wordStarts: number[];
-	compact: string;
-	acronym: string | null;
-	weight: number;
-};
-
-type IndexedAnime<TAnime> = {
-	anime: TAnime;
-	names: IndexedName[];
-};
-
-type AnimeSearchIndex<TAnime> = {
-	items: IndexedAnime<TAnime>[];
-	// Every distinct word of every name: the typo pass looks through these instead of every anime.
-	vocabulary: string[];
-};
-
-type AnimeSearchQuery = {
-	norm: string;
-	words: string[];
-	compact: string;
-};
-
-// A query word with the vocabulary words close enough to it, each with its number of edits.
-type FuzzyQueryWord = {
-	word: string;
-	closeWords: Map<string, number>;
-};
-
-type FuzzyAnimeSearchQuery = {
-	words: FuzzyQueryWord[];
-	maxTotalEdits: number;
-};
-
-type RankedAnime<TAnime> = {
-	anime: TAnime;
-	// 0 for a strict match, 1 for a typo match.
-	tier: number;
-	rank: number;
-};
-
 // Lower case, without accents and punctuation, with single spaces.
-const normalizeText = (value: string | null): string => {
+const normalizeText = (value) => {
 	const withoutAccents = (value ?? '').normalize('NFKD').replace(ACCENTS, '');
 
 	return withoutAccents.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 };
 
-const buildIndexedName = (raw: string | null, weight: number): IndexedName | null => {
+// One title or synonym of an anime, prepared for matching.
+const buildIndexedName = (raw, weight) => {
 	const norm = normalizeText(raw);
 
 	if (!norm) {
@@ -127,7 +75,9 @@ const buildIndexedName = (raw: string | null, weight: number): IndexedName | nul
 	}
 
 	const words = norm.split(' ');
-	const wordStarts: number[] = [];
+	// Where each word starts in `compact`, so a match without spaces stays on a word boundary: "gunartonline" must not
+	// match "narto".
+	const wordStarts = [];
 	let offset = 0;
 
 	for (const word of words) {
@@ -147,21 +97,22 @@ const buildIndexedName = (raw: string | null, weight: number): IndexedName | nul
 	};
 };
 
-const indexCache = new WeakMap<AnimeTitle[], AnimeSearchIndex<AnimeTitle>>();
+const indexCache = new WeakMap();
 
-const getSearchIndex = <TAnime extends AnimeTitle>(animeList: TAnime[]): AnimeSearchIndex<TAnime> => {
-	// The index of a list holds that list's own anime, which the cache's type cannot say.
-	const cachedIndex = indexCache.get(animeList) as AnimeSearchIndex<TAnime> | undefined;
+// The index of a list, made once per list: each anime with its names prepared for matching, and every distinct word of
+// every name (vocabulary), which the typo pass looks through instead of every anime.
+const getSearchIndex = (animeList) => {
+	const cachedIndex = indexCache.get(animeList);
 
 	if (cachedIndex) {
 		return cachedIndex;
 	}
 
-	const items: IndexedAnime<TAnime>[] = [];
-	const vocabulary = new Set<string>();
+	const items = [];
+	const vocabulary = new Set();
 
 	for (const anime of animeList) {
-		const names: IndexedName[] = [];
+		const names = [];
 		const candidates = [
 			buildIndexedName(anime.title_english, 1),
 			buildIndexedName(anime.title, 1),
@@ -183,7 +134,7 @@ const getSearchIndex = <TAnime extends AnimeTitle>(animeList: TAnime[]): AnimeSe
 		});
 	}
 
-	const index: AnimeSearchIndex<TAnime> = {
+	const index = {
 		items,
 		vocabulary: Array.from(vocabulary),
 	};
@@ -194,7 +145,7 @@ const getSearchIndex = <TAnime extends AnimeTitle>(animeList: TAnime[]): AnimeSe
 };
 
 // How many letters a query word may be off: none up to three letters, one at four, two from five.
-const getMaxEdits = (word: string): number => {
+const getMaxEdits = (word) => {
 	if (word.length <= 3) {
 		return 0;
 	}
@@ -208,7 +159,7 @@ const getMaxEdits = (word: string): number => {
 
 // The Levenshtein distance (the fewest letters to add, remove or change to turn a into b), row by row. It stops as
 // soon as a whole row is past `limit`, because only "close enough" matters.
-const getEditDistance = (a: string, b: string, limit: number): number => {
+const getEditDistance = (a, b, limit) => {
 	if (Math.abs(a.length - b.length) > limit) {
 		return limit + 1;
 	}
@@ -244,7 +195,7 @@ const getEditDistance = (a: string, b: string, limit: number): number => {
 	return distance;
 };
 
-const getStrictScore = (name: IndexedName, query: AnimeSearchQuery): number => {
+const getStrictScore = (name, query) => {
 	if (name.norm === query.norm) {
 		return STRICT_SCORES.exact;
 	}
@@ -281,9 +232,9 @@ const getStrictScore = (name: IndexedName, query: AnimeSearchQuery): number => {
 // The vocabulary words within reach of a query word. Looking through the ~50,000 distinct title words once per query
 // word is far cheaper than comparing against every word of every anime. A whole word may be the full limit off, a
 // start of a word ("narut" → "naruto") only one letter, because a looser start let "ghibli" find "chillin".
-const findCloseWords = (vocabulary: string[], queryWord: string): Map<string, number> => {
+const findCloseWords = (vocabulary, queryWord) => {
 	const limit = getMaxEdits(queryWord);
-	const closeWords = new Map<string, number>();
+	const closeWords = new Map();
 
 	if (limit === 0) {
 		return closeWords;
@@ -312,7 +263,8 @@ const findCloseWords = (vocabulary: string[], queryWord: string): Map<string, nu
 	return closeWords;
 };
 
-const getFuzzyScore = (name: IndexedName, query: FuzzyAnimeSearchQuery): number => {
+// query.words: The words of the query, each with the vocabulary words close enough to it and their number of edits.
+const getFuzzyScore = (name, query) => {
 	let totalEdits = 0;
 
 	for (const { word: queryWord, closeWords } of query.words) {
@@ -345,11 +297,7 @@ const getFuzzyScore = (name: IndexedName, query: FuzzyAnimeSearchQuery): number 
 	return Math.max(FUZZY_SCORE_MIN, FUZZY_SCORE_MAX - totalEdits * FUZZY_SCORE_PER_EDIT);
 };
 
-const getBestNameScore = <Query>(
-	names: IndexedName[],
-	query: Query,
-	getScore: (name: IndexedName, query: Query) => number,
-): number => {
+const getBestNameScore = (names, query, getScore) => {
 	let bestScore = 0;
 
 	for (const name of names) {
@@ -363,17 +311,13 @@ const getBestNameScore = <Query>(
 	return bestScore;
 };
 
-const getPopularityBoost = (anime: AnimeTitle): number => Math.log10((anime.popularity ?? 0) + 1) * POPULARITY_WEIGHT;
+const getPopularityBoost = (anime) => Math.log10((anime.popularity ?? 0) + 1) * POPULARITY_WEIGHT;
 
-// Whether an anime may be found at all, such as one within the filters.
-type AnimeTest<TAnime> = (anime: TAnime) => boolean;
-
-const rankStrictMatches = <TAnime extends AnimeTitle>(
-	index: AnimeSearchIndex<TAnime>,
-	query: AnimeSearchQuery,
-	mayBeFound: AnimeTest<TAnime>,
-): RankedAnime<TAnime>[] => {
-	const ranked: RankedAnime<TAnime>[] = [];
+// Every anime whose name matches the query without a typo, with its rank: the score of its best name and its
+// popularity. Its tier, 0, puts it before every typo match (1).
+// mayBeFound: Whether an anime may be found at all, such as one within the filters.
+const rankStrictMatches = (index, query, mayBeFound) => {
+	const ranked = [];
 
 	for (const item of index.items) {
 		if (!mayBeFound(item.anime)) {
@@ -398,14 +342,9 @@ const rankStrictMatches = <TAnime extends AnimeTitle>(
 // match must be one letter off and more popular than every strict match: that is what a misspelled famous title looks
 // like ("narto" → Naruto), while "totoro" does not drag in obscure "…Tokoro…" OVAs and "ghibli" does not find
 // "Chibi Vampire".
-const rankFuzzyMatches = <TAnime extends AnimeTitle>(
-	index: AnimeSearchIndex<TAnime>,
-	query: AnimeSearchQuery,
-	mayBeFound: AnimeTest<TAnime>,
-	strictMatches: RankedAnime<TAnime>[],
-): RankedAnime<TAnime>[] => {
+const rankFuzzyMatches = (index, query, mayBeFound, strictMatches) => {
 	const hasStrictMatches = strictMatches.length > 0;
-	const strictIds = new Set<number>();
+	const strictIds = new Set();
 	let strictPopularity = 0;
 
 	for (const match of strictMatches) {
@@ -413,14 +352,14 @@ const rankFuzzyMatches = <TAnime extends AnimeTitle>(
 		strictPopularity = Math.max(strictPopularity, match.anime.popularity ?? 0);
 	}
 
-	const fuzzyQuery: FuzzyAnimeSearchQuery = {
+	const fuzzyQuery = {
 		words: query.words.map((word) => ({
 			word,
 			closeWords: findCloseWords(index.vocabulary, word),
 		})),
 		maxTotalEdits: hasStrictMatches ? 1 : Infinity,
 	};
-	const ranked: RankedAnime<TAnime>[] = [];
+	const ranked = [];
 
 	for (const item of index.items) {
 		if (strictIds.has(item.anime.mal_id) || !mayBeFound(item.anime)) {
@@ -447,7 +386,7 @@ const rankFuzzyMatches = <TAnime extends AnimeTitle>(
 
 // Strict matches always rank above typo matches; popularity only orders within each, so a famous anime one typo away
 // never pushes out the exact title someone typed.
-const rankByText = <TAnime extends AnimeTitle>(animeList: TAnime[], text: string, mayBeFound: AnimeTest<TAnime>): RankedAnime<TAnime>[] => {
+const rankByText = (animeList, text, mayBeFound) => {
 	const norm = normalizeText(text);
 
 	if (!norm) {
@@ -455,7 +394,7 @@ const rankByText = <TAnime extends AnimeTitle>(animeList: TAnime[], text: string
 	}
 
 	const index = getSearchIndex(animeList);
-	const query: AnimeSearchQuery = {
+	const query = {
 		norm,
 		words: norm.split(' '),
 		compact: norm.replace(/ /g, ''),
@@ -469,14 +408,14 @@ const rankByText = <TAnime extends AnimeTitle>(animeList: TAnime[], text: string
 
 // Searches a list of titles for what was typed, abbreviations and typos included, the best match first; without text it
 // finds nothing.
-export const searchAnimeTitles = <TAnime extends AnimeTitle>(titles: TAnime[], text: string): TAnime[] => (
+export const searchAnimeTitles = (titles, text) => (
 	rankByText(titles, text, () => true).slice(0, RESULT_LIMIT).map((match) => match.anime)
 );
 
 // The same in the catalog, within the filters.
-export const searchAnime = (catalog: AnimeCatalog, text: string, filters: AnimeFilters): AnimeSearchResult => {
+export const searchAnime = (catalog, text, filters) => {
 	const allowedTypes = new Set(TYPE_BUCKETS[filters.typeBucket].types);
-	const anyKindFilters: AnimeFilters = {
+	const anyKindFilters = {
 		...filters,
 		typeBucket: 'all',
 	};

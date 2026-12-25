@@ -12,26 +12,18 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
 import Meta from '@/materials/basics/Meta/Meta';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Stack from '@/materials/basics/Stack/Stack';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import FileList from '@/materials/dashboard/FileList/FileList';
-import type { ConventionContact, ConventionEdition, LoadedConvention } from '@/modules/cons/data/conventions';
 import { formatConventionActivities, getConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionsPerYear } from '@/modules/cons/lib/describeConventionEditions';
 import ConventionAgreements from '@/modules/cons/pages/ConventionPage/ConventionAgreements/ConventionAgreements';
 import { buildContactKeeperItem } from '@/modules/cons/pages/ConventionPage/ConventionContacts/ConventionContacts';
 import { formatContactLine } from '@/modules/cons/pages/ConventionPage/ConventionContactSheet/ConventionContactSheet';
 import { buildConventionDocumentItem } from '@/modules/cons/pages/ConventionPage/ConventionDocuments/ConventionDocuments';
-import type { ButtonProps, Fact, KeyedListItem } from '@/types/shapes';
-
-export type ConventionOverviewProps = {
-	// The convention with its editions, the people around it and what was agreed, as its page loaded it.
-	convention: LoadedConvention;
-};
 
 // How many lines of what was agreed show, newest first.
 const AGREEMENTS_SHOWN = 3;
@@ -40,8 +32,8 @@ const AGREEMENTS_SHOWN = 3;
 const DOCUMENTS_SHOWN = 3;
 
 // The facts of the next edition: its days, its stand when it is known, and how many are on its staff.
-const buildEditionFacts = (edition: ConventionEdition): MetaItem[] => {
-	const facts: MetaItem[] = [
+const buildEditionFacts = (edition) => {
+	const facts = [
 		{
 			icon: 'calendar',
 			text: edition.days,
@@ -67,8 +59,8 @@ const buildEditionFacts = (edition: ConventionEdition): MetaItem[] => {
 
 // What the system counted of an edition that is over, each number with what it counts ("601", "gescande leden"): the
 // members scanned and the staff, its costs when any are booked, and its stand when it is known.
-const buildEditionNumbers = (edition: ConventionEdition): Fact[] => {
-	const editionNumbers: Fact[] = [];
+const buildEditionNumbers = (edition) => {
+	const editionNumbers = [];
 	const { numbers } = edition;
 
 	if (numbers) {
@@ -103,8 +95,8 @@ const buildEditionNumbers = (edition: ConventionEdition): Fact[] => {
 
 // The row of someone at the con: it opens their contact over the "Overzicht", with a round button to mail and one to
 // call them for the ways they can be reached.
-const buildPersonItem = (person: ConventionContact, conventionId: number): KeyedListItem => {
-	const actions: ButtonProps[] = [];
+const buildPersonItem = (person, conventionId) => {
+	const actions = [];
 
 	if (person.email) {
 		actions.push({
@@ -137,12 +129,12 @@ const buildPersonItem = (person: ConventionContact, conventionId: number): Keyed
 };
 
 // The address of a con's site as it was typed ("dutchcomiccon.com"), for a link.
-const buildWebsiteUrl = (website: string): string => (/^https?:\/\//.test(website) ? website : `https://${website}`);
+const buildWebsiteUrl = (website) => (/^https?:\/\//.test(website) ? website : `https://${website}`);
 
 // What the header says on a wider screen: what DAC does there, where it is, how often it comes back, its site, and who
 // at DAC keeps the contact.
-const buildConventionFacts = ({ convention, contact }: LoadedConvention): Fact[] => {
-	const facts: Fact[] = [
+const buildConventionFacts = ({ convention, contact }) => {
+	const facts = [
 		{
 			label: 'Wat DAC er doet',
 			value: formatConventionActivities(getConventionActivities(convention)),
@@ -175,16 +167,13 @@ const buildConventionFacts = ({ convention, contact }: LoadedConvention): Fact[]
 	return facts;
 };
 
-type OverviewCardProps = ConventionOverviewProps & {
-	// How the card looks: 'plain' beside the others from a tablet up, 'inset' on a phone, its rows in a cream card.
-	variant: 'plain' | 'inset';
-};
-
 // The people at the con, each opening their contact, with the way to all of them.
 const PeopleCard = ({
+	// The convention with its editions, the people around it and what was agreed, as its page loaded it.
 	convention,
+	// How the card looks: 'plain' beside the others from a tablet up, 'inset' on a phone, its rows in a cream card.
 	variant,
-}: OverviewCardProps) => {
+}) => {
 	const { people } = convention;
 	const conventionId = convention.convention.id;
 
@@ -218,7 +207,7 @@ const PeopleCard = ({
 const EditionFilesCard = ({
 	convention,
 	variant,
-}: OverviewCardProps) => {
+}) => {
 	const { nextEdition, documents } = convention;
 	const editionDocuments = documents.filter((document) => document.eventId === nextEdition?.eventId);
 
@@ -241,16 +230,12 @@ const EditionFilesCard = ({
 	);
 };
 
-type PhoneOverviewProps = ConventionOverviewProps & {
-	// Whether the viewer may change Cons, and so sees the people at the con.
-	canEdit: boolean;
-};
-
 // The "Overzicht" on a phone: the next edition as a card that opens it, then each part under its heading.
 const PhoneOverview = ({
 	convention,
+	// Whether the viewer may change Cons, and so sees the people at the con.
 	canEdit,
-}: PhoneOverviewProps) => {
+}) => {
 	const { nextEdition } = convention;
 
 	return (
@@ -313,7 +298,7 @@ const PhoneOverview = ({
  *
  * From a tablet up the sections stand without cards, the side column beyond a line.
  */
-const ConventionOverview = ({ convention }: ConventionOverviewProps) => {
+const ConventionOverview = ({ convention }) => {
 	const { access } = useDashboard();
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	// The people at the con and the newest mail are contact data, which only whoever may change Cons sees.

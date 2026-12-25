@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { EventSignUpFacts } from '@/modules/events/data/siteEvents';
-import type { WhoGoes } from '@/modules/events/data/whoGoes';
-
 import { buildEventSignUp } from './buildEventSignUp';
 
-const MEETUP: EventSignUpFacts = {
+const MEETUP = {
 	kind: 'meetup',
 	name: 'Spelletjesmiddag',
 	place: 'Spellenhuis, Den Haag',
@@ -16,7 +13,7 @@ const MEETUP: EventSignUpFacts = {
 	manageUrl: '/dashboard/evenementen/evenement/?id=4',
 };
 
-const LIVE: WhoGoes = {
+const LIVE = {
 	going: 16,
 	placesLeft: 14,
 	waiting: 0,

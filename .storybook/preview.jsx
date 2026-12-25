@@ -2,28 +2,25 @@ import './storyClock';
 import '@/design-system/globalStyles';
 import '@/design-system/dashboardStyles';
 
-import type { Decorator, Preview } from '@storybook/nextjs-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { setupWorker } from 'msw/browser';
 import { http, HttpResponse } from 'msw/http';
 import { mswLoader } from 'msw-storybook-addon/csf3';
-import type { ArgTypesEnhancer, InputType, Parameters, SBEnumType, SBType } from 'storybook/internal/types';
 import { useEffect, useMemo } from 'storybook/preview-api';
 import { expect, waitFor } from 'storybook/test';
 
 import { defaultFont } from '@/design-system/fonts';
 import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
-import type { DashboardValue } from '@/hooks/useDashboard';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
-import Section, { COLORSETS } from '@/materials/basics/Section/Section';
+import { COLORSETS } from '@/materials/basics/Section/colorsets';
+import Section from '@/materials/basics/Section/Section';
 import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 import { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import { OYABUN_VIEWER_MAP } from '@/materials/materialsStoryData';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
-import type { Colorset } from '@/types/shapes';
 
 import { describeSchema, NAMED_VALUES } from '../scripts/schemaWords.mjs';
 
@@ -31,7 +28,7 @@ import './docs.css';
 import { withImageSizes } from './withImageSizes';
 
 // What the design calls each colorset; the code keeps its own names.
-const COLORSET_NAMES: Record<Colorset, string> = {
+const COLORSET_NAMES = {
 	white: 'White',
 	light: 'Paper',
 	secondary: 'Cream',
@@ -41,7 +38,7 @@ const COLORSET_NAMES: Record<Colorset, string> = {
 };
 
 // The dashboard a part reads from the layout, as the Oyabun sees it.
-const STORY_DASHBOARD: DashboardValue = {
+const STORY_DASHBOARD = {
 	...OYABUN_VIEWER_MAP,
 	own: {
 		id: 1,
@@ -65,7 +62,7 @@ const STORY_DASHBOARD: DashboardValue = {
 document.documentElement.classList.add(defaultFont.variable);
 
 // Puts the colour theme picked in the toolbar on the story's page, the same way the root layout of the app does.
-const withSiteStyles: Decorator = (Story, context) => {
+const withSiteStyles = (Story, context) => {
 	const colorset = String(context.globals.colorset);
 
 	// eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook's own useEffect, allowed in a decorator
@@ -100,7 +97,7 @@ const startStoryWorker = async () => {
 // Fails the test of a story (`npm run test:stories`) when something in it could not load, unless its name starts with
 // "Failed": the loaders really run on the rows a story answers, so this is how a story says that a loader asks for
 // something its rows do not have, instead of quietly showing "niet geladen".
-const expectLoaded = async (storyName: string) => {
+const expectLoaded = async (storyName) => {
 	await waitFor(() => expect(storyQueryClient?.isFetching() ?? 0).toBe(0), { timeout: 5000 });
 
 	const queries = storyQueryClient?.getQueryCache().getAll() ?? [];
@@ -117,9 +114,9 @@ const expectLoaded = async (storyName: string) => {
 // own): a new one per story (Storybook starts its hooks again for every story), so one story's data never shows in the
 // next. What a story loaded stays as it is, and a failed load is not tried again. Its own defaults rather than the app's
 // (createQueryClient): a story's data never goes stale, so nothing loads again behind it while someone looks.
-let storyQueryClient: QueryClient | undefined;
+let storyQueryClient;
 
-const withQueryCache: Decorator = (Story) => {
+const withQueryCache = (Story) => {
 	// eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook's own useMemo, allowed in a decorator
 	const queryClient = useMemo(() => new QueryClient({
 		defaultOptions: {
@@ -141,7 +138,7 @@ const withQueryCache: Decorator = (Story) => {
 
 // `dashboard: true` gives a part what the dashboard's layout hands to every page besides its cache: the dashboard
 // (useDashboard).
-const withDashboard: Decorator = (Story, context) => {
+const withDashboard = (Story, context) => {
 	if (!context.parameters.dashboard) {
 		return <Story />;
 	}
@@ -155,7 +152,7 @@ const withDashboard: Decorator = (Story, context) => {
 
 // Where a story stands (withSiteFrame) when its meta names no `frame`: by the first word of its title, which the story
 // tests see too (they have no `parameters.fileName`). Forms and any other title stand on their own.
-const TITLE_FRAMES: Record<string, string> = {
+const TITLE_FRAMES = {
 	Basics: 'section',
 	Components: 'section',
 	ContentBlocks: 'page',
@@ -164,7 +161,7 @@ const TITLE_FRAMES: Record<string, string> = {
 	Dashboard: 'dashboard',
 };
 
-const getFrame = ({ title, parameters }: { title: string; parameters: Parameters }): string => {
+const getFrame = ({ title, parameters }) => {
 	const [firstWord = ''] = title.split('/');
 
 	return parameters.frame ?? TITLE_FRAMES[firstWord] ?? 'none';
@@ -174,9 +171,9 @@ const getFrame = ({ title, parameters }: { title: string; parameters: Parameters
 // small, with the icon before the words where a button names neither; a story that names an address (DashboardPage),
 // those of its module (getPageButtons), as the layout gives the open page. A part of a full-screen tool
 // (`fullScreenTool: true`) keeps the site's, as the layout draws those tools outside its frame.
-const withDashboardButtons: Decorator = (Story, context) => {
+const withDashboardButtons = (Story, context) => {
 	const isFramedDashboard = getFrame(context) === 'dashboard' && !context.parameters.fullScreenTool;
-	const pathname: string | undefined = context.parameters.nextjs?.navigation?.pathname;
+	const pathname = context.parameters.nextjs?.navigation?.pathname;
 
 	if (!isFramedDashboard) {
 		return <Story />;
@@ -205,7 +202,7 @@ const withDashboardButtons: Decorator = (Story, context) => {
 // its own.
 // `installedApp: true` shows what only the installed app shows (SplashScreen), over an empty screen.
 // `stage: true` gives a drawing that stands behind something else (GoldLines) an empty place to stand in.
-const withSetting: Decorator = (Story, context) => {
+const withSetting = (Story, context) => {
 	if (context.parameters.fullScreenTool) {
 		return (
 			<div className="story-full-screen-tool">
@@ -289,7 +286,7 @@ const withSetting: Decorator = (Story, context) => {
 // parts of the survey page). A part of a tool that fills the screen stands without a frame too, as the tool does in the
 // dashboard, and so does the dashboard's frame, which draws its own but keeps the dashboard's buttons
 // (`siteFrame: false`).
-const withSiteFrame: Decorator = (Story, context) => {
+const withSiteFrame = (Story, context) => {
 	// A dashboard page brings its own white panel (DashboardPanel), with its header on the page colour above it or in it,
 	// so its story stands where the dashboard's frame puts a page (`dashboardFrame: true`): on the page colour, with the
 	// page margin around it, instead of in a section of the site's frame, whose padding would come on top of the panel's.
@@ -324,7 +321,7 @@ const withSiteFrame: Decorator = (Story, context) => {
 
 	return (
 		<SiteFrame>
-			<Section colorset={context.globals.colorset as Colorset}>
+			<Section colorset={context.globals.colorset}>
 				<Container>
 					<Story />
 				</Container>
@@ -333,33 +330,19 @@ const withSiteFrame: Decorator = (Story, context) => {
 	);
 };
 
-// A shape's schema as the table reads it; scripts/schemaWords.mjs lists the words it may hold.
-type PropSchema = {
-	description?: string;
-	type?: string;
-	enum?: (string | number | boolean | null)[];
-	kind?: string;
-	anyOf?: PropSchema[];
-};
-type ShapeSchema = {
-	properties?: Record<string, PropSchema>;
-	required?: string[];
-	anyOf?: ShapeSchema[];
-};
-
 // The schema beside every shape (<Name>.schema.js), by its path from this folder.
-const SHAPE_SCHEMAS = import.meta.glob<Record<string, ShapeSchema>>('../src/materials/**/*.schema.js', { eager: true });
+const SHAPE_SCHEMAS = import.meta.glob('../src/materials/**/*.schema.js', { eager: true });
 
 // What a prop takes as Storybook's own type, so Storybook picks the control itself, as it does for a type it reads in the
 // code: a text field, a switch, radio buttons or a select for a list, none for a function, and an object field for the
 // rest.
-const toStorybookType = (schema: PropSchema, takes: string): SBType => {
+const toStorybookType = (schema, takes) => {
 	if (schema.kind === 'function') {
 		return { name: 'function' };
 	}
 
 	if (schema.enum) {
-		return { name: 'enum', value: schema.enum as SBEnumType['value'] };
+		return { name: 'enum', value: schema.enum };
 	}
 
 	if (schema.type === 'string' || schema.type === 'boolean') {
@@ -370,13 +353,13 @@ const toStorybookType = (schema: PropSchema, takes: string): SBType => {
 };
 
 // The table of props on the Docs page of a shape comes from its schema, found by the path of the story file
-// (./src/materials/basics/Button/Button.stories.tsx → ../src/materials/basics/Button/Button.schema.js): per prop its
+// (./src/materials/basics/Button/Button.stories.jsx → ../src/materials/basics/Button/Button.schema.js): per prop its
 // description, whether it is required and in words what it takes, with every value of a long list under it; its default
 // is the one Storybook reads in the component. What a story file writes in its own argTypes (a control, options) still
 // wins. A prop the schema does not name is left out of what this returns, but Storybook adds a row for an arg a story
 // gives. Props that are one shape or another (DashboardPage) show every prop once, required when every shape requires it.
-const withSchemaArgTypes: ArgTypesEnhancer = (context) => {
-	const schemaPath = String(context.parameters.fileName ?? '').replace(/^\.\//, '../').replace(/\.stories\.[jt]sx$/, '.schema.js');
+const withSchemaArgTypes = (context) => {
+	const schemaPath = String(context.parameters.fileName ?? '').replace(/^\.\//, '../').replace(/\.stories\.jsx$/, '.schema.js');
 	const schema = Object.values(SHAPE_SCHEMAS[schemaPath] ?? {})[0];
 
 	if (!schema) {
@@ -385,14 +368,14 @@ const withSchemaArgTypes: ArgTypesEnhancer = (context) => {
 
 	const shapes = schema.anyOf ?? [schema];
 	const names = [...new Set(shapes.flatMap((shape) => Object.keys(shape.properties ?? {})))];
-	const argTypes: Record<string, InputType> = {};
+	const argTypes = {};
 
 	for (const name of names) {
 		// Every name comes from at least one shape.
-		const found = shapes.flatMap((shape) => shape.properties?.[name] ?? []) as [PropSchema, ...PropSchema[]];
+		const found = shapes.flatMap((shape) => shape.properties?.[name] ?? []);
 		const takes = [...new Set(found.map(describeSchema))].join(', or ');
 		const [first] = found;
-		const given: InputType = context.argTypes[name] ?? {};
+		const given = context.argTypes[name] ?? {};
 		const written = Object.fromEntries(Object.entries(given).filter(([key]) => !['name', 'description', 'type', 'table'].includes(key)));
 
 		argTypes[name] = {
@@ -413,10 +396,10 @@ const withSchemaArgTypes: ArgTypesEnhancer = (context) => {
 		};
 	}
 
-	return argTypes as typeof context.argTypes;
+	return argTypes;
 };
 
-const preview: Preview = {
+const preview = {
 	argTypesEnhancers: [withSchemaArgTypes],
 	tags: ['autodocs'],
 	parameters: {

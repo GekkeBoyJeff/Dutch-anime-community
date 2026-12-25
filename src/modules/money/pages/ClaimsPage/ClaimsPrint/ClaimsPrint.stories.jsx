@@ -1,13 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { demoImage } from '@/materials/materialsStoryData';
-import type { MoneyClaim } from '@/modules/money/data/claims';
 import { MONEY_CLAIM } from '@/modules/money/moneyStoryData';
 
 import ClaimsPrint from './ClaimsPrint';
 
 // Two approved claims as Geld shows them: one with an account and a photo of its receipt, one to pay in cash with a pdf.
-const APPROVED_CLAIMS: MoneyClaim[] = [
+const APPROVED_CLAIMS = [
 	{
 		...MONEY_CLAIM,
 		status: 'approved',
@@ -29,7 +26,7 @@ const APPROVED_CLAIMS: MoneyClaim[] = [
 	},
 ];
 
-const meta: Meta<typeof ClaimsPrint> = {
+const meta = {
 	title: 'Dashboard/Money/ClaimsPrint',
 	component: ClaimsPrint,
 	args: {
@@ -41,6 +38,4 @@ const meta: Meta<typeof ClaimsPrint> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ClaimsPrint>;
-
-export const Default: Story = {};
+export const Default = {};

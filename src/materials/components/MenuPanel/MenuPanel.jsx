@@ -5,7 +5,7 @@
 // starts where the element around it ends, which is the bar it opens from, and keeps Tab inside that element.
 import { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
-import { type AnimationEvent as ReactAnimationEvent, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
@@ -14,90 +14,36 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import MenuFeatured from '@/materials/components/MenuFeatured/MenuFeatured';
-import type { ButtonProps, MenuPanelItem, MenuPanelPage } from '@/types/shapes';
-
-export type MenuPanelProps = {
-	// The id of the menu, for the aria-controls of the button that opens it.
-	id: string;
-	// Whether the menu is open. The parent keeps track of it; when it turns false, the menu folds away and then goes.
-	open: boolean;
-	// Called when the menu should close: on Escape, on a link to the page you are on, and when another page comes in.
-	onClose: () => void;
-	// The rows, in order.
-	items: MenuPanelItem[];
-	// The buttons at the foot, e.g. "Inloggen".
-	actions?: ButtonProps[];
-	// Where a group's pages show on a tablet: in a second column beside the rows ('columns'), or unfolding under their
-	// row, as on a phone ('list'). Defaults to 'columns'.
-	layout?: 'columns' | 'list';
-};
-
-type MenuPanelLabelProps = {
-	// The page name, e.g. "Regels en veiligheid".
-	value: string;
-};
-
-type MenuPanelPagesProps = {
-	// The pages of a group, in order.
-	items: MenuPanelPage[];
-	// Runs when a page is picked, with its address.
-	onLinkClick: (url: string) => void;
-};
-
-type MenuPanelRowProps = {
-	// The page the row is for; a page with a menu is a group with its pages under it.
-	item: MenuPanelItem;
-	// Its place in the list, which lets the rows rise in one after the other.
-	index: number;
-	// The id of its pages under it, which its first chevron unfolds.
-	pagesId: string;
-	// The id of the second column on a tablet, which its other chevron fills.
-	groupId: string;
-	// Whether its pages are unfolded under it (one column).
-	isOpen: boolean;
-	// Whether its pages fill the second column (the layout 'columns' on a tablet).
-	isSelected: boolean;
-	// Unfolds or folds its pages.
-	onToggle: () => void;
-	// Puts its pages in the second column.
-	onSelect: () => void;
-	// Runs when a link in the row is picked, with its address.
-	onLinkClick: (url: string) => void;
-	// A mouse that rests on a group's row selects it for the second column; leaving the row stops that.
-	onPointerEnter: (event: ReactPointerEvent<HTMLElement>) => void;
-	onPointerLeave: () => void;
-};
-
-type MenuPanelContentProps = {
-	// The rows, in order: a row with a group has its pages under it.
-	items: MenuPanelItem[];
-	// The buttons at the foot.
-	actions: ButtonProps[];
-	// Runs when a link in the menu is picked, with its address.
-	onLinkClick: (url: string) => void;
-};
 
 // A mouse that rests on a group's row selects it for the second column after a moment, so moving past it on the way
 // elsewhere changes nothing.
 const HOVER_SELECT_DELAY_MS = 80;
 
 // Whether a link leads to the page at `pathname`; the addresses end in a slash or not, depending on who wrote them.
-export const isCurrentPage = (url: string, pathname: string) => url.replace(/\/+$/, '') === pathname.replace(/\/+$/, '');
+export const isCurrentPage = (url, pathname) => url.replace(/\/+$/, '') === pathname.replace(/\/+$/, '');
 
 // The place of a row in its list, which the stylesheet reads to let the rows rise in one after the other.
-const getStaggerStyle = (index: number) => ({ '--menu-panel-index': index }) as CSSProperties;
+const getStaggerStyle = (index) => ({ '--menu-panel-index': index });
 
 // The name of a page in the menu, with the dot in front of it. While its link waits for the page to come in, the dot
 // pulses (is-pending); a page that was loaded beforehand opens at once and never shows it. useLinkStatus only works
 // inside the link, which is why this is a component of its own.
-const MenuPanelLabel = ({ value }: MenuPanelLabelProps) => {
+const MenuPanelLabel = ({
+	// The page name, e.g. "Regels en veiligheid".
+	value,
+}) => {
 	const { pending } = useLinkStatus();
 
 	return <span className={classNames('menu-panel-label', pending && 'is-pending')}>{value}</span>;
 };
 
 // The pages of a group: under its row, or in the second column (the layout 'columns' on a tablet).
-const MenuPanelPages = ({ items, onLinkClick }: MenuPanelPagesProps) => {
+const MenuPanelPages = ({
+	// The pages of a group, in order.
+	items,
+	// Runs when a page is picked, with its address.
+	onLinkClick,
+}) => {
 	return (
 		<ul className="menu-panel-pages">
 			{items.map((page) => (
@@ -129,18 +75,28 @@ const MenuPanelPages = ({ items, onLinkClick }: MenuPanelPagesProps) => {
 // One row of the panel: the page's name, and for a group a chevron that unfolds its pages under the row (one column)
 // and one that puts them in the second column (the layout 'columns' on a tablet), with the pages themselves.
 const MenuPanelRow = ({
+	// The page the row is for; a page with a menu is a group with its pages under it.
 	item,
+	// Its place in the list, which lets the rows rise in one after the other.
 	index,
+	// The id of its pages under it, which its first chevron unfolds.
 	pagesId,
+	// The id of the second column on a tablet, which its other chevron fills.
 	groupId,
+	// Whether its pages are unfolded under it (one column).
 	isOpen,
+	// Whether its pages fill the second column (the layout 'columns' on a tablet).
 	isSelected,
+	// Unfolds or folds its pages.
 	onToggle,
+	// Puts its pages in the second column.
 	onSelect,
+	// Runs when a link in the row is picked, with its address.
 	onLinkClick,
+	// A mouse that rests on a group's row selects it for the second column; leaving the row stops that.
 	onPointerEnter,
 	onPointerLeave,
-}: MenuPanelRowProps) => {
+}) => {
 	const pathname = usePathname();
 	const { menu } = item;
 	// A plain row is marked while it is current. A group's row is marked only while the group is current and you are on
@@ -213,7 +169,14 @@ const MenuPanelRow = ({
 
 // The white panel: the rows, a group's pages under its row or in a second column (the layout 'columns' on a tablet),
 // and the foot with the buttons.
-const MenuPanelContent = ({ items, actions, onLinkClick }: MenuPanelContentProps) => {
+const MenuPanelContent = ({
+	// The rows, in order: a row with a group has its pages under it.
+	items,
+	// The buttons at the foot.
+	actions,
+	// Runs when a link in the menu is picked, with its address.
+	onLinkClick,
+}) => {
 	const baseId = useId();
 	// The panel is drawn anew each time the menu opens, so these are where it starts: with the group of the page you are
 	// on already open, so you see where you are. The second column (the layout 'columns' on a tablet) always shows a
@@ -225,17 +188,17 @@ const MenuPanelContent = ({ items, actions, onLinkClick }: MenuPanelContentProps
 	const [openRow, setOpenRow] = useState(currentGroup?.value ?? null);
 	const [selectedGroup, setSelectedGroup] = useState((currentGroup ?? firstGroup)?.value ?? null);
 	const [isListCut, setIsListCut] = useState(false);
-	const listRef = useRef<HTMLElement | null>(null);
-	const hoverTimerRef = useRef<number | undefined>(undefined);
+	const listRef = useRef(null);
+	const hoverTimerRef = useRef(undefined);
 	const groupId = `${baseId}-group`;
 
 	const selectedItem = items.find((item) => item.value === selectedGroup && item.menu);
 
-	const handleToggleRow = (label: string) => setOpenRow(openRow === label ? null : label);
+	const handleToggleRow = (label) => setOpenRow(openRow === label ? null : label);
 
 	// With a mouse, resting on a group's row selects it for the second column. Without a second column this shows
 	// nothing.
-	const handleGroupPointerEnter = (event: ReactPointerEvent<HTMLElement>, label: string) => {
+	const handleGroupPointerEnter = (event, label) => {
 		if (event.pointerType !== 'mouse') {
 			return;
 		}
@@ -248,7 +211,7 @@ const MenuPanelContent = ({ items, actions, onLinkClick }: MenuPanelContentProps
 
 	// A button at the foot does its own job (a link leads to its page, a sign-out button signs out); a link to the page
 	// you are on also closes the menu, like every link in it.
-	const handleActionClick = (event: ReactMouseEvent<HTMLElement>, action: ButtonProps) => {
+	const handleActionClick = (event, action) => {
 		action.onClick?.(event);
 
 		if (action.url) {
@@ -258,7 +221,7 @@ const MenuPanelContent = ({ items, actions, onLinkClick }: MenuPanelContentProps
 
 	// In one column the foot of the menu stays put and the list scrolls above it; while the list runs on under the foot,
 	// the foot gets a soft edge. It is measured when the list scrolls and whenever its height changes.
-	const measureList = (list: HTMLElement) => {
+	const measureList = (list) => {
 		setIsListCut(list.scrollTop + list.clientHeight < list.scrollHeight - 1);
 	};
 
@@ -346,7 +309,7 @@ const MenuPanelContent = ({ items, actions, onLinkClick }: MenuPanelContentProps
 
 // While the menu is open, Tab stays in the element around it (the bar it opens from, and the menu), starting at the
 // first link of the menu. Closing it returns focus to where it was.
-const useMenuFocusTrap = (panelRef: RefObject<HTMLElement | null>, isOpen: boolean) => {
+const useMenuFocusTrap = (panelRef, isOpen) => {
 	useEffect(() => {
 		const panel = panelRef.current;
 		const container = panel?.parentElement;
@@ -355,14 +318,14 @@ const useMenuFocusTrap = (panelRef: RefObject<HTMLElement | null>, isOpen: boole
 			return;
 		}
 
-		const previouslyFocused = document.activeElement as HTMLElement | null;
+		const previouslyFocused = document.activeElement;
 		// The links of a closed group are still in the page (so the group can slide open), but inert: they are skipped.
-		const findVisibleFocusables = () => Array.from(container.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
+		const findVisibleFocusables = () => Array.from(container.querySelectorAll('a[href], button:not([disabled])'))
 			.filter((element) => element.getClientRects().length > 0 && !element.closest('[inert]'));
 
-		panel.querySelector<HTMLElement>('.menu-panel-list a, .menu-panel-list button')?.focus();
+		panel.querySelector('.menu-panel-list a, .menu-panel-list button')?.focus();
 
-		const keepFocusInMenu = (event: KeyboardEvent) => {
+		const keepFocusInMenu = (event) => {
 			if (event.key !== 'Tab') {
 				return;
 			}
@@ -409,10 +372,10 @@ const MenuPanel = ({
 	items,
 	actions = [],
 	layout = 'columns',
-}: MenuPanelProps) => {
+}) => {
 	const pathname = usePathname();
 	const [isShown, setIsShown] = useState(open);
-	const panelRef = useRef<HTMLDivElement | null>(null);
+	const panelRef = useRef(null);
 	const previousPathnameRef = useRef(pathname);
 	const isClosing = isShown && !open;
 
@@ -456,7 +419,7 @@ const MenuPanel = ({
 
 	// A link to the page you are already on loads nothing, so it closes the menu at once. Every other link leaves it
 	// open until its page has come in (above).
-	const handleLinkClick = (url: string) => {
+	const handleLinkClick = (url) => {
 		if (isCurrentPage(url, pathname)) {
 			onClose();
 		}
@@ -465,7 +428,7 @@ const MenuPanel = ({
 	// Closing plays the opening backwards: the whole menu folds up, with its content in it, and goes when that fold ends.
 	// The rows' own animations end here too, as they bubble up; only the menu's own fold may take it away. Under
 	// "reduce motion" the fold lasts a moment, so the menu goes at once.
-	const handleAnimationEnd = (event: ReactAnimationEvent<HTMLDivElement>) => {
+	const handleAnimationEnd = (event) => {
 		if (event.target === event.currentTarget && isClosing) {
 			setIsShown(false);
 		}

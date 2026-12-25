@@ -8,32 +8,6 @@ import Icon from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import MarkedText from '@/materials/basics/MarkedText/MarkedText';
 import Chip from '@/materials/components/Chip/Chip';
-import type { AddressChoice, AddressFieldSection } from '@/modules/messages/data/mail';
-import type { IconName } from '@/types/shapes';
-
-// An address another field of the same mail holds already, which the suggestions show grey with where it stands.
-export type AddressFieldTaken = {
-	address: string;
-	// Where it stands ("staat al bij Aan").
-	text: string;
-};
-
-export type AddressFieldProps = {
-	// The addresses chosen.
-	value: AddressChoice[];
-	// Called with the addresses chosen after a choice or a chip taken off.
-	onValueChange: (value: AddressChoice[]) => void;
-	// What the field is for, for a screen reader ("Aan").
-	ariaLabel: string;
-	// The addresses it suggests while typing: what matches the heading, an address or a name shows.
-	sections: AddressFieldSection[];
-	// The addresses other fields of the mail hold, grey in the suggestions.
-	taken?: AddressFieldTaken[];
-	// How many addresses it holds at most; once full, it has no place to type. Defaults to no limit.
-	max?: number;
-	// The grey text in the empty field ("Toevoegen").
-	placeholder?: string;
-};
 
 // The group of the typed address, the last, without a heading.
 const TYPED_GROUP = 'typed';
@@ -41,21 +15,15 @@ const TYPED_GROUP = 'typed';
 // Whether what was typed is a whole mail address: something, an @, and a domain with a dot.
 const MAIL_ADDRESS = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
 
-// A grouped list for Base UI: the value of a group is its heading.
-type SuggestionGroup = {
-	value: string;
-	icon?: IconName;
-	items: AddressChoice[];
-};
-
 // The suggestions that match what was typed: a section whose heading matches shows all its addresses, another only
 // those whose address or name match; a chosen address is left out. An address another field holds comes after the
 // others, and a section with only such addresses after the other sections, so the first suggestion, which Enter
-// chooses, can be chosen. A whole address typed that is not among them comes last, to choose as it is.
-const buildSuggestionGroups = (sections: AddressFieldSection[], typed: string, value: AddressChoice[], taken: Set<string>): SuggestionGroup[] => {
+// chooses, can be chosen. A whole address typed that is not among them comes last, to choose as it is. It gives a
+// grouped list for Base UI: the value of a group is its heading.
+const buildSuggestionGroups = (sections, typed, value, taken) => {
 	const chosen = new Set(value.map((choice) => choice.address));
-	const freeGroups: SuggestionGroup[] = [];
-	const takenGroups: SuggestionGroup[] = [];
+	const freeGroups = [];
+	const takenGroups = [];
 	const address = typed.trim().toLowerCase();
 
 	for (const section of sections) {
@@ -99,14 +67,22 @@ const buildSuggestionGroups = (sections: AddressFieldSection[], typed: string, v
  * letter as the face. An address that stands in another field of the mail is shown but cannot be chosen.
  */
 const AddressField = ({
+	// The addresses chosen.
 	value,
+	// Called with the addresses chosen after a choice or a chip taken off.
 	onValueChange,
+	// What the field is for, for a screen reader ("Aan").
 	ariaLabel,
+	// The addresses it suggests while typing: what matches the heading, an address or a name shows.
 	sections,
+	// The addresses other fields of the same mail hold already, which the suggestions show grey with where each stands.
+	// text: Where it stands ("staat al bij Aan").
 	taken = [],
+	// How many addresses it holds at most; once full, it has no place to type. Defaults to no limit.
 	max,
+	// The grey text in the empty field ("Toevoegen").
 	placeholder,
-}: AddressFieldProps) => {
+}) => {
 	const [typed, setTyped] = useState('');
 	const groups = typed.trim() ? buildSuggestionGroups(sections, typed, value, new Set(taken.map((other) => other.address))) : [];
 	const isFull = max !== undefined && value.length >= max;
@@ -118,18 +94,18 @@ const AddressField = ({
 			filter={null}
 			autoHighlight
 			value={value}
-			onValueChange={(chosen: AddressChoice[]) => {
+			onValueChange={(chosen) => {
 				onValueChange(chosen);
 				setTyped('');
 			}}
 			inputValue={typed}
 			onInputValueChange={setTyped}
-			itemToStringValue={(choice: AddressChoice) => choice.address}
-			isItemEqualToValue={(choice: AddressChoice, other: AddressChoice) => choice.address === other.address}
+			itemToStringValue={(choice) => choice.address}
+			isItemEqualToValue={(choice, other) => choice.address === other.address}
 		>
 			<Combobox.Chips className="address-field">
 				<Combobox.Value>
-					{(chosen: AddressChoice[]) => chosen.map((choice) => (
+					{(chosen) => chosen.map((choice) => (
 						<Combobox.Chip
 							key={choice.address}
 							render={(
@@ -163,7 +139,7 @@ const AddressField = ({
 						data-colorset="white"
 					>
 						<Combobox.List>
-							{(group: SuggestionGroup) => (
+							{(group) => (
 								<Combobox.Group
 									key={group.value}
 									items={group.items}
@@ -179,7 +155,7 @@ const AddressField = ({
 										</Combobox.GroupLabel>
 									)}
 									<Combobox.Collection>
-										{(item: AddressChoice) => {
+										{(item) => {
 											const takenAt = taken.find((other) => other.address === item.address);
 
 											return (

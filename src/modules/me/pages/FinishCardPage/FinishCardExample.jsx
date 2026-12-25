@@ -1,25 +1,10 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { IconName } from '@/types/shapes';
 
-// What it shows: two notifications a member gets, or two someone in the team gets; the menu of Safari with "Zet op
-// beginscherm"; or the settings of a phone with the switch of notifications.
-type FinishCardExampleKind = 'member-notifications' | 'team-notifications' | 'share-menu' | 'phone-settings';
-
-export type FinishCardExampleProps = {
-	example: FinishCardExampleKind;
-};
-
-// A notification as a phone shows it.
-type NotificationExample = {
-	title: string;
-	text: string;
-	// How long ago it came: "nu".
-	time: string;
-};
-
-const NOTIFICATIONS: Record<'member-notifications' | 'team-notifications', NotificationExample[]> = {
+// The notifications as a phone shows them, two for each example that shows notifications.
+// time: How long ago it came: "nu".
+const NOTIFICATIONS = {
 	'member-notifications': [
 		{
 			title: 'Spelletjesmiddag',
@@ -47,7 +32,7 @@ const NOTIFICATIONS: Record<'member-notifications' | 'team-notifications', Notif
 };
 
 // The lines of Safari's menu around the one to press.
-const SHARE_MENU: { label: string; icon: IconName; isChosen?: boolean }[] = [
+const SHARE_MENU = [
 	{
 		label: 'Kopieer',
 		icon: 'copy',
@@ -81,7 +66,12 @@ const AppIcon = () => (
  * two notifications as a phone shows them, or the menu of a phone with the line to press. It is a picture of something,
  * so a screen reader skips it: the words of the step say the same.
  */
-const FinishCardExample = ({ example }: FinishCardExampleProps) => {
+const FinishCardExample = ({
+	// What it shows: 'member-notifications', two notifications a member gets; 'team-notifications', two someone in the
+	// team gets; 'share-menu', the menu of Safari with "Zet op beginscherm"; or 'phone-settings', the settings of a phone
+	// with the switch of notifications.
+	example,
+}) => {
 	if (example === 'share-menu') {
 		return (
 			<div

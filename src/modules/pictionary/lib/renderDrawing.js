@@ -6,24 +6,16 @@
 // Use: renderDrawing(context, drawing.steps, widthInPixels); a step's points and width are fractions of the canvas width,
 // so a canvas keeps the drawing's shape when its height is its width times drawing.aspect (getDrawingSize).
 
-import type { DrawingStroke, PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
-
-// A drawing's size in pixels, as getDrawingSize gives it.
-export type DrawingSize = {
-	width: number;
-	height: number;
-};
-
 // The paper: the background, and what the eraser draws with.
 export const PAPER_COLOR = '#ffffff';
 
-export const EMPTY_DRAWING: PictionaryDrawing = {
+export const EMPTY_DRAWING = {
 	aspect: 3 / 4,
 	steps: [],
 	live: null,
 };
 
-export const drawStroke = (context: CanvasRenderingContext2D, stroke: DrawingStroke, scale: number): void => {
+export const drawStroke = (context, stroke, scale) => {
 	const [firstX = 0, firstY = 0] = stroke.points;
 
 	context.strokeStyle = stroke.color;
@@ -51,7 +43,7 @@ export const drawStroke = (context: CanvasRenderingContext2D, stroke: DrawingStr
 };
 
 // Draws the paper and the finished lines; the live line is drawn on top by whoever shows it (drawStroke).
-export const renderDrawing = (context: CanvasRenderingContext2D, steps: DrawingStroke[], scale: number): void => {
+export const renderDrawing = (context, steps, scale) => {
 	context.fillStyle = PAPER_COLOR;
 	context.fillRect(0, 0, context.canvas.width, context.canvas.height);
 
@@ -60,8 +52,8 @@ export const renderDrawing = (context: CanvasRenderingContext2D, steps: DrawingS
 	}
 };
 
-// The largest size with the drawing's shape that fits in a box.
-export const getDrawingSize = (boxWidth: number, boxHeight: number, aspect: number): DrawingSize => {
+// The largest size with the drawing's shape that fits in a box. It gives the width and the height in pixels.
+export const getDrawingSize = (boxWidth, boxHeight, aspect) => {
 	const width = Math.min(boxWidth, boxHeight / aspect);
 
 	return {

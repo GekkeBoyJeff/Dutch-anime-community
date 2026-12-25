@@ -12,18 +12,6 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useBackCamera } from '@/hooks/useBackCamera';
 
-// The Shape Detection API: reads QR codes from a video frame in the browser itself. Chrome and Edge on Android, and
-// Chrome on a Mac, have it; Safari and Firefox do not. TypeScript does not know it yet, so this is its shape.
-type BarcodeDetector = {
-	// Finds the codes in one frame of the video.
-	detect: (source: HTMLVideoElement) => Promise<{ rawValue: string }[]>;
-};
-
-type BarcodeDetectorClass = new (options: { formats: string[] }) => BarcodeDetector;
-
-// Reads the QR code in one frame of the video, or undefined when there is none.
-type QrReader = (video: HTMLVideoElement) => Promise<string | undefined>;
-
 // How often a frame is read, in milliseconds: fast enough to feel instant, slow enough for an old phone.
 const SCAN_INTERVAL = 300;
 
@@ -32,7 +20,7 @@ const SCAN_INTERVAL = 300;
 const SAME_CODE_PAUSE = 4000;
 
 // The browser's own QR reader, or undefined in a browser without one (Safari on an iPhone, Firefox).
-const getBarcodeDetector = () => (window as unknown as { BarcodeDetector?: BarcodeDetectorClass }).BarcodeDetector;
+const getBarcodeDetector = () => window.BarcodeDetector;
 
 // jsQR, a small QR decoder in JavaScript, for a browser without BarcodeDetector. A dynamic import, so browsers that do
 // not need it never download it; the bundler loads it once, however often this is called.
@@ -40,7 +28,7 @@ const loadJsQr = () => import('jsqr');
 
 // The picture the scanner asks the camera for. Without a size a phone's browser films at 640 by 480, which looks blurry
 // on a phone's screen; 1920 by 1080 is sharp there.
-const QR_CAMERA_SIZE: MediaTrackConstraints = {
+const QR_CAMERA_SIZE = {
 	width: { ideal: 1920 },
 	height: { ideal: 1080 },
 };
@@ -49,8 +37,9 @@ const QR_CAMERA_SIZE: MediaTrackConstraints = {
 const READ_WIDTH = 960;
 
 // Makes the reader for this browser. With BarcodeDetector the browser reads the frame itself. Without it the frame is
-// drawn on a canvas, at most READ_WIDTH wide, and read by jsQR.
-const makeQrReader = async (): Promise<QrReader> => {
+// drawn on a canvas, at most READ_WIDTH wide, and read by jsQR. The reader reads the QR code in one frame of the video,
+// and gives undefined when there is none.
+const makeQrReader = async () => {
 	const Detector = getBarcodeDetector();
 
 	if (Detector) {
@@ -85,12 +74,12 @@ const makeQrReader = async (): Promise<QrReader> => {
 // SAME_CODE_PAUSE ago. The reading stops when `isReading` turns false, the camera when `isOn` does, the page is hidden
 // or it closes. When the browser refuses the camera, or the reader does not load, `onNoCamera` is called. Returns the
 // ref for the video.
-export const useQrCamera = (isOn: boolean, isReading: boolean, onCode: (code: string) => void, onNoCamera: () => void) => {
+export const useQrCamera = (isOn, isReading, onCode, onNoCamera) => {
 	const videoRef = useBackCamera(isOn, QR_CAMERA_SIZE, onNoCamera);
 	// A ref, not state: the timer reads it between frames without a new render, so a slow read never starts twice.
 	const isBusy = useRef(false);
 	// The last code read and when, so a card held in view counts as one read.
-	const lastCode = useRef<{ code: string; at: number }>(undefined);
+	const lastCode = useRef(undefined);
 	// useEffectEvent lets the reader call the page's newest handlers without restarting when they change.
 	const handleCode = useEffectEvent(onCode);
 	const handleNoCamera = useEffectEvent(onNoCamera);
@@ -114,7 +103,7 @@ export const useQrCamera = (isOn: boolean, isReading: boolean, onCode: (code: st
 			void videoRef.current.play();
 		}
 
-		let timer: number | undefined;
+		let timer;
 		let isStopped = false;
 
 		makeQrReader()

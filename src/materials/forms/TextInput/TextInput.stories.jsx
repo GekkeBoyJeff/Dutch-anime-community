@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import TextInput from './TextInput';
 
-const meta: Meta<typeof TextInput> = {
+const meta = {
 	title: 'Forms/TextInput',
 	component: TextInput,
 	args: {
@@ -13,11 +11,9 @@ const meta: Meta<typeof TextInput> = {
 
 export default meta;
 
-type Story = StoryObj<typeof TextInput>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Small: Story = {
+export const Small = {
 	args: {
 		'aria-label': 'Naam',
 		size: 'small',
@@ -25,7 +21,7 @@ export const Small: Story = {
 	},
 };
 
-export const DateValue: Story = {
+export const DateValue = {
 	name: 'Date',
 	args: {
 		'aria-label': 'Datum',
@@ -35,7 +31,7 @@ export const DateValue: Story = {
 	},
 };
 
-export const Plain: Story = {
+export const Plain = {
 	args: {
 		'aria-label': 'Naam van pagina 1',
 		variant: 'plain',

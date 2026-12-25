@@ -6,26 +6,21 @@ import { useState } from 'react';
 
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { COSTS_URL } from '@/lib/urls/buildMoneyUrls';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
 import EventCostList from '@/modules/money/components/EventCostList/EventCostList';
-import type { CostRow } from '@/modules/money/data/costs';
-import type { LoadedMoneyEventCosts } from '@/modules/money/data/costsOfYear';
 import { moneyEventCostsQuery } from '@/modules/money/data/costsOfYear';
-import type { CostPayerFilter } from '@/modules/money/lib/describeCost';
 import { COST_PAYER_FILTERS, isPaidBy } from '@/modules/money/lib/describeCost';
 
 // The header: "Kosten" until the event has loaded (undefined), then its name, photo, days and kind. "Kosten toevoegen"
 // shows unless the event does not exist (null).
-const getEventCostsHeader = (loaded: LoadedMoneyEventCosts | null | undefined, onAddCost: () => void): DashboardPageHeader => {
+const getEventCostsHeader = (loaded, onAddCost) => {
 	if (loaded === null) {
 		return { title: 'Kosten' };
 	}
 
-	const addCost: HeaderAction = {
+	const addCost = {
 		value: 'Kosten toevoegen',
 		icon: 'plus',
 		onClick: onAddCost,
@@ -71,8 +66,8 @@ const EventMoneyPage = () => {
 	const eventId = Number(searchParams.get('id'));
 	const eventCosts = useQuery(moneyEventCostsQuery(eventId));
 	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
-	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
-	const [payer, setPayer] = useState<CostPayerFilter>('all');
+	const [costInPanel, setCostInPanel] = useState();
+	const [payer, setPayer] = useState('all');
 
 	return (
 		<DashboardPage
@@ -91,7 +86,7 @@ const EventMoneyPage = () => {
 		>
 			{(costsData) => {
 				// How many rows each choice of who paid shows: the claims still on their way count as claims.
-				const countRows = (choice: CostPayerFilter) => {
+				const countRows = (choice) => {
 					const costCount = costsData.costs.filter((cost) => isPaidBy(cost.expense_claim_id !== null, choice)).length;
 
 					return isPaidBy(true, choice) ? costCount + costsData.pendingClaims.length : costCount;

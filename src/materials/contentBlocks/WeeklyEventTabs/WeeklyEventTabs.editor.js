@@ -3,9 +3,8 @@
 // its fields change together.
 
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const weeklyEventTabsEditor: BlockEditor = {
+export const weeklyEventTabsEditor = {
 	label: 'Wekelijkse evenementen',
 	group: 'eventsAndPosts',
 	dataFrom: 'Evenementen',

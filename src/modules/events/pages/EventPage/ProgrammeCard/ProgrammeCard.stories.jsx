@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { CON_TODAY, HOST_NAMES, HOST_SEARCH_ANSWERS, PROGRAMME } from '@/modules/events/eventsStoryData';
 
 import ProgrammeCard from './ProgrammeCard';
 
-const meta: Meta<typeof ProgrammeCard> = {
+const meta = {
 	title: 'Dashboard/Events/ProgrammeCard',
 	component: ProgrammeCard,
 	parameters: {
@@ -28,23 +26,21 @@ const meta: Meta<typeof ProgrammeCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ProgrammeCard>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Editable: Story = {
+export const Editable = {
 	args: {
 		isEditable: true,
 	},
 };
 
-export const Con: Story = {
+export const Con = {
 	args: {
 		eventId: CON_TODAY.loaded.event.id,
 		days: CON_TODAY.days,
 		items: [
 			{
-				...CON_TODAY.programme[0]!,
+				...CON_TODAY.programme[0],
 				id: 62,
 				starts_at: '09:00:00',
 				title: 'Opbouw',

@@ -1,20 +1,18 @@
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 
 import { moveItem, useDragOrder } from '@/hooks/useDragOrder';
 import { capitalize } from '@/lib/capitalize';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import Icon, { ICON_NAMES } from '@/materials/basics/Icon/Icon';
+import Icon from '@/materials/basics/Icon/Icon';
+import { ICON_NAMES } from '@/materials/basics/Icon/icons';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
-import type { BlockField, BlockList } from '@/modules/content/lib/blockEditor';
 import { getItemLine, getItemSubline } from '@/modules/content/lib/blockLines';
 import { copyWithValueAt, getItemsAt, getTextValue, getValueAt, isShown } from '@/modules/content/lib/blockValues';
 import { findRequiredPaths } from '@/modules/content/lib/pageProblems';
 
 import BlockFieldInput, { BlockFieldSlot } from './BlockFieldInput';
-import type { BlockFieldFocusRequest } from './BlockFields';
 
 // A new item for a list: a copy of the last one with its words, numbers, photos and links emptied, so it has the same
 // shape (the rank of a team card, the icon of a point, the look of a button). A choice or a switch keeps the last
@@ -22,8 +20,8 @@ import type { BlockFieldFocusRequest } from './BlockFields';
 // new button). A list inside it keeps one emptied item, so there is a first
 // one to fill in. An item with an id (a question) gets a new one, because the site uses it as a key; so does an anchor
 // (a part of the privacy statement), which must differ from the others for its link to jump to it.
-const createListItem = (fields: BlockField[], last: unknown): unknown => {
-	let item: unknown = structuredClone(last ?? {});
+const createListItem = (fields, last) => {
+	let item = structuredClone(last ?? {});
 
 	for (const itemField of fields) {
 		if (itemField.kind === 'choice' || itemField.kind === 'toggle') {
@@ -54,18 +52,13 @@ const createListItem = (fields: BlockField[], last: unknown): unknown => {
 	return item;
 };
 
-type FieldLegendProps = {
-	// The field's name, shown over it. Defaults to none: the field stands on its own.
-	legend?: string;
-	// The field.
-	children: ReactNode;
-};
-
 // A field with its name over it in a FieldSet, when it has a name to show there; otherwise the field on its own.
 export const FieldLegend = ({
+	// The field's name, shown over it. Defaults to none: the field stands on its own.
 	legend,
+	// The field.
 	children,
-}: FieldLegendProps) => {
+}) => {
 	if (!legend) {
 		return children;
 	}
@@ -82,7 +75,7 @@ export const FieldLegend = ({
 
 // The place of the item a field that is asked for stands in ("moments.2.text" asks for item 2 of "moments"), or none
 // when the path names no item of this list.
-const findRequestedItem = (path: string, fullPath: string, count: number): number | undefined => {
+const findRequestedItem = (path, fullPath, count) => {
 	const [place = ''] = path.slice(fullPath.length + 1).split('.');
 
 	if (!/^\d+$/.test(place) || Number(place) >= count) {
@@ -95,7 +88,7 @@ const findRequestedItem = (path: string, fullPath: string, count: number): numbe
 // What the row of a list item shows: a short first field ("4.500+", "2019") in a tag, the line and second line that
 // name the item from its other fields, and in a list of buttons (its items have a "Soort" at variant) the look and the
 // icon of the button as the block gives it on the site.
-const describeListItem = (list: BlockList, item: unknown) => {
+const describeListItem = (list, item) => {
 	const [firstField] = list.fields;
 	const isShortFirst = firstField?.kind === 'text' && (firstField.max ?? 99) <= 12;
 	const variantField = list.fields.find((itemField) => itemField.kind === 'choice' && itemField.path === 'variant');
@@ -119,39 +112,27 @@ const describeListItem = (list: BlockList, item: unknown) => {
 	};
 };
 
-type ListItemBodyProps = {
-	// The list field as the block's editor file describes it: its item fields.
-	list: BlockList;
-	// The open item.
-	item: unknown;
-	// The path of the item in the block's props: "moments.2".
-	itemPath: string;
-	// Whether the fields are locked, for someone who may only read.
-	disabled: boolean;
-	// Whether "Weghalen" shows: the list can be arranged.
-	canRemove: boolean;
-	// The field being asked for, passed on to the item's fields.
-	focusRequest?: BlockFieldFocusRequest;
-	// Called with the item after one of its fields changed.
-	onChange: (item: unknown) => void;
-	// Called by "Weghalen".
-	onRemove: () => void;
-	// Called by "Inklappen".
-	onClose: () => void;
-};
-
 // The fields of an open list item, each with its name, then "Weghalen" and "Inklappen".
 const ListItemBody = ({
+	// The list field as the block's editor file describes it: its item fields.
 	list,
+	// The open item.
 	item,
+	// The path of the item in the block's props: "moments.2".
 	itemPath,
+	// Whether the fields are locked, for someone who may only read.
 	disabled,
+	// Whether "Weghalen" shows: the list can be arranged.
 	canRemove,
+	// The field being asked for, passed on to the item's fields.
 	focusRequest,
+	// Called with the item after one of its fields changed.
 	onChange,
+	// Called by "Weghalen".
 	onRemove,
+	// Called by "Inklappen".
 	onClose,
-}: ListItemBodyProps) => {
+}) => {
 	return (
 		<div className="block-fields-disclosure-body">
 			{list.fields.filter((itemField) => isShown(itemField.onlyFor, item)).map((itemField) => (
@@ -191,21 +172,6 @@ const ListItemBody = ({
 	);
 };
 
-type BlockListFieldProps = {
-	// The list field as the block's editor file describes it: its item fields, noun, most items and whether it is fixed.
-	list: BlockList;
-	// The path of the list in the block's props: "moments", or "groups.0.cons" for a list inside an item.
-	fullPath: string;
-	// The stored items of the list.
-	items: unknown[];
-	// Whether the list is locked, for someone who may only read.
-	disabled: boolean;
-	// The field being asked for: the item it is in opens (see BlockFieldFocusRequest).
-	focusRequest?: BlockFieldFocusRequest;
-	// Called with all items after an item is changed, added, removed or moved.
-	onChange: (items: unknown[]) => void;
-};
-
 /**
  * A list in a block: one row per item that opens to all its fields, one item open at a time, closed again with the same
  * row or "Inklappen"; dragged anywhere on that row (on a touch screen by its handle, so the panel still scrolls), taken
@@ -215,16 +181,22 @@ type BlockListFieldProps = {
  * where it leads beside it.
  */
 const BlockListField = ({
+	// The list field as the block's editor file describes it: its item fields, noun, most items and whether it is fixed.
 	list,
+	// The path of the list in the block's props: "moments", or "groups.0.cons" for a list inside an item.
 	fullPath,
+	// The stored items of the list.
 	items,
+	// Whether the list is locked, for someone who may only read.
 	disabled,
+	// The field being asked for: the item it is in opens.
 	focusRequest,
+	// Called with all items after an item is changed, added, removed or moved.
 	onChange,
-}: BlockListFieldProps) => {
-	const [openIndex, setOpenIndex] = useState<number>();
+}) => {
+	const [openIndex, setOpenIndex] = useState();
 	// The request that last opened an item, so each request opens its item once and the item can then be closed.
-	const [openedFor, setOpenedFor] = useState<number>();
+	const [openedFor, setOpenedFor] = useState();
 
 	// A field asked for in an item of this list opens that item. Done while rendering, so a list inside that item opens
 	// in the same pass and the field is there when BlockFields looks for it. React allows setting state while rendering

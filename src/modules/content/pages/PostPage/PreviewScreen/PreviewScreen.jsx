@@ -1,20 +1,7 @@
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
 import PreviewBar from '@/materials/dashboard/PreviewBar/PreviewBar';
-import type { PreviewDevice } from '@/modules/content/components/SitePreview/SitePreview';
 import SitePreview, { PREVIEW_DEVICES } from '@/modules/content/components/SitePreview/SitePreview';
-import type { ButtonProps } from '@/types/shapes';
-
-export type PreviewScreenProps = {
-	// The preview page of the site: /voorbeeld/?post=<id>.
-	src: string;
-	// The name of the post, for the frames' titles.
-	title: string;
-	// The next step beside "Terug naar bewerken" ("Ter goedkeuring", "Publiceren").
-	action?: ButtonProps;
-	// Called by "Terug naar bewerken" and by Escape.
-	onClose: () => void;
-};
 
 /**
  * PreviewScreen is "Voorbeeld": a post as it will be on the site, over the whole screen, before anything is
@@ -25,11 +12,15 @@ export type PreviewScreenProps = {
  * and Escape closes it (useOverlay).
  */
 const PreviewScreen = ({
+	// The preview page of the site: /voorbeeld/?post=<id>.
 	src,
+	// The name of the post, for the frames' titles.
 	title,
+	// The next step beside "Terug naar bewerken" ("Ter goedkeuring", "Publiceren").
 	action,
+	// Called by "Terug naar bewerken" and by Escape.
 	onClose,
-}: PreviewScreenProps) => {
+}) => {
 	useOverlay(true, onClose);
 
 	return (
@@ -53,7 +44,7 @@ const PreviewScreen = ({
 				]}
 			/>
 			<div className="preview-screen-screens">
-				{(Object.keys(PREVIEW_DEVICES) as PreviewDevice[]).map((screen) => (
+				{Object.keys(PREVIEW_DEVICES).map((screen) => (
 					<div
 						key={screen}
 						className={classNames('preview-screen-screen', `is-${screen}`)}

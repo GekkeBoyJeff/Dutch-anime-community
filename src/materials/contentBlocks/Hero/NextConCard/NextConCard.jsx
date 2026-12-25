@@ -2,22 +2,6 @@ import Actions from '@/materials/basics/Actions/Actions';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
-import type { Action } from '@/types/shapes';
-
-export type NextConCardProps = {
-	// The day of the month: '21'.
-	day: string;
-	// The month, short: 'nov'.
-	month: string;
-	// The name, with the word in front: 'Volgende: Dutch Comic Con winter'.
-	title: string;
-	// When and where: 'Za 21 en zo 22 november · Jaarbeurs Utrecht'.
-	sub: string;
-	// Short facts as tags, from the desktop up: 'Fan Village, hal 7', 'DAC Meet za 15:00'.
-	tags?: string[];
-	// The button: 'Ik ga ook', to the con in the agenda.
-	action?: Action;
-};
 
 /**
  * NextConCard is the next con DAC goes to in one card: the date, the name, when and where, a few facts as tags from the
@@ -30,7 +14,7 @@ const NextConCard = ({
 	sub,
 	tags = [],
 	action,
-}: NextConCardProps) => {
+}) => {
 	return (
 		<div className="next-con-card">
 			<DateTile

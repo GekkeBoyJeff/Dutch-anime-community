@@ -1,10 +1,8 @@
 // What: the survey of the pgTAP tests of the surveys (pg_temp.pages() in supabase/tests/surveys.test.sql), written once
-// in TypeScript for the Vitest tests of the SQL functions' TypeScript twins.
+// here for the Vitest tests of the SQL functions' JavaScript twins.
 // Why: the browser and the database must decide the same, so the Vitest tests take the cases of the pgTAP tests, on the
 // same survey; one copy here keeps every test file on that survey.
 // Use: const pages = structuredClone(TEST_SURVEY_PAGES); findSurveyProblems(pages);
-
-import type { StoredSurveyPage } from '@/modules/surveys/data/surveys';
 
 // The survey of the pgTAP tests, on four pages:
 //   1  one choice with "Iets anders" (whose follow-up asks "Wat dan?"), and yes or no;
@@ -12,7 +10,7 @@ import type { StoredSurveyPage } from '@/modules/surveys/data/surveys';
 //      better after a 1 or a 2), and several choices, at most two;
 //   3  a list, not required;
 //   4  an open question of at most 20 characters, not required.
-export const TEST_SURVEY_PAGES: StoredSurveyPage[] = [
+export const TEST_SURVEY_PAGES = [
 	{
 		key: 'p1',
 		title: 'Jij',

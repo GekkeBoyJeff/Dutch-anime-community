@@ -13,19 +13,15 @@ import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Switch from '@/materials/forms/Switch/Switch';
-import type { OwnCard, OwnSupport } from '@/modules/me/data/ownCard';
 import { ownCardQuery, useSaveThankYouWall } from '@/modules/me/data/ownCard';
-import type { SupporterPerk } from '@/modules/money/lib/supporterTiers';
 import { KOFI_URL, SUPPORTER_PERKS, SUPPORTER_TIERS } from '@/modules/money/lib/supporterTiers';
-import type { Enums } from '@/types/database.types';
 
 // The header: only the breadcrumb, since the dark block names the page. Its title, which is read out as the page's
 // heading, is "Supporter" for who has a tier, and "Supporter worden" under the crumb "Steun DAC" for who has none.
 // While the card loads it says "Supporter".
-const getOwnSupportHeader = (ownCard: OwnCard | undefined): DashboardPageHeader => {
+const getOwnSupportHeader = (ownCard) => {
 	if (!ownCard || ownCard.support.tier) {
 		return {
 			variant: 'breadcrumb',
@@ -40,15 +36,13 @@ const getOwnSupportHeader = (ownCard: OwnCard | undefined): DashboardPageHeader 
 	};
 };
 
-type OwnSupportSummaryProps = {
-	// What the member gave on Ko-fi.
-	support: OwnSupport;
-};
-
 // The dark block on top: "Supporter" small over your tier in large letters, the three tiers as bars, gold up to yours,
 // and since when you give and how much in all; without a tier "Supporter worden" small over "Steun DAC", why, and
 // Amelia waving beside it.
-const OwnSupportSummary = ({ support }: OwnSupportSummaryProps) => {
+const OwnSupportSummary = ({
+	// What the member gave on Ko-fi.
+	support,
+}) => {
 	const ownTier = SUPPORTER_TIERS.find((tier) => tier.id === support.tier);
 
 	if (!ownTier || !support.since) {
@@ -118,24 +112,17 @@ const OwnSupportSummary = ({ support }: OwnSupportSummaryProps) => {
 	);
 };
 
-type SupporterPerkTextProps = {
-	// The line.
-	perk: SupporterPerk;
-	// Whether the member's name is on the Thank you wall.
-	isOnThankYouWall: boolean;
-	// Shows a switch on the line of the Thank you wall instead of only its text.
-	canChangeThankYouWall: boolean;
-	// Saves the switch of the Thank you wall.
-	onThankYouWallChange: (isOn: boolean) => void;
-};
-
 // The words of a perk, or on the line of the Thank you wall the switch that puts your name on it, for who may.
 const SupporterPerkText = ({
+	// The line.
 	perk,
+	// Whether the member's name is on the Thank you wall.
 	isOnThankYouWall,
+	// Shows a switch on the line of the Thank you wall instead of only its text.
 	canChangeThankYouWall,
+	// Saves the switch of the Thank you wall.
 	onThankYouWallChange,
-}: SupporterPerkTextProps) => {
+}) => {
 	if (perk.isThankYouWall && canChangeThankYouWall) {
 		return (
 			<Switch
@@ -150,27 +137,20 @@ const SupporterPerkText = ({
 	return <span className="body is-small own-support-perk-text">{perk.text}</span>;
 };
 
-type SupporterPerksProps = {
-	// The member's tier, whose column says "Jouw niveau". Defaults to none: no column is theirs.
-	ownTier?: Enums<'supporter_tier'>;
-	// Whether the member's name is on the Thank you wall.
-	isOnThankYouWall: boolean;
-	// Shows a switch on the line of the Thank you wall instead of only its text.
-	canChangeThankYouWall: boolean;
-	// Saves the switch of the Thank you wall.
-	onThankYouWallChange: (isOn: boolean) => void;
-};
-
 // What one tier gets, for a phone: the choice of a tier above it, and per group a line for each perk, with a check, or
 // with a cross and from which tier it comes.
 const SupporterPerkList = ({
+	// The member's tier, whose column says "Jouw niveau". Defaults to none: no column is theirs.
 	ownTier,
+	// Whether the member's name is on the Thank you wall.
 	isOnThankYouWall,
+	// Shows a switch on the line of the Thank you wall instead of only its text.
 	canChangeThankYouWall,
+	// Saves the switch of the Thank you wall.
 	onThankYouWallChange,
-}: SupporterPerksProps) => {
+}) => {
 	// The tier the list shows: the member's own, else the first.
-	const [pickedTier, setPickedTier] = useState<Enums<'supporter_tier'>>(ownTier ?? 'shatei');
+	const [pickedTier, setPickedTier] = useState(ownTier ?? 'shatei');
 	const pickedFromCents = SUPPORTER_TIERS.find((tier) => tier.id === pickedTier)?.fromCents ?? 0;
 
 	return (
@@ -226,7 +206,7 @@ const SupporterPerkTable = ({
 	isOnThankYouWall,
 	canChangeThankYouWall,
 	onThankYouWallChange,
-}: SupporterPerksProps) => (
+}) => (
 	<table className="own-support-table">
 		<thead>
 			<tr>
@@ -308,7 +288,7 @@ const SupporterPerkTable = ({
 // "Wat je krijgt": what the tiers get in Discord and as recognition, one tier at a time on a phone and side by side from
 // the tablet up, then the button to Ko-fi: the dark button for who does not give yet, and an outline for a supporter,
 // who can give again to raise their total.
-const SupporterPerks = (props: SupporterPerksProps) => (
+const SupporterPerks = (props) => (
 	<div className="own-support-perks">
 		<Title
 			text="Wat je krijgt"

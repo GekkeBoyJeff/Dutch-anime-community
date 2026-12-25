@@ -3,13 +3,10 @@
 // with (data/search.ts), so no scope stays empty for a member.
 // Use: <DashboardSearch kinds={getSearchKinds(map)} … />
 
-import type { ViewerMap } from '@/data/viewer';
-import type { SearchKind } from '@/modules/dashboard/data/search';
-
-export const getSearchKinds = (map: ViewerMap): SearchKind[] => {
+export const getSearchKinds = (map) => {
 	const membersAccess = map.access.members;
 	const eventsAccess = map.access.events;
-	const kinds: SearchKind[] = ['page'];
+	const kinds = ['page'];
 
 	if (membersAccess !== 'none') {
 		kinds.push('member');

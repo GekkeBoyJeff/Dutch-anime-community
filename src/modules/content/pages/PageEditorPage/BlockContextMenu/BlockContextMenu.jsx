@@ -1,17 +1,5 @@
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/types/shapes';
-
-export type BlockContextMenuProps = {
-	// Where the right-click was, in pixels from the left of the window: the menu opens there.
-	x: number;
-	// Where the right-click was, in pixels from the top of the window.
-	y: number;
-	// The actions on the block that was right-clicked.
-	items: MenuItem[];
-	// Called when the menu closes: an action was chosen, Escape was pressed or someone clicked elsewhere.
-	onClose: () => void;
-};
 
 /**
  * BlockContextMenu is the menu of a block that opens at the pointer after a right-click, on the block in the page or on
@@ -22,11 +10,15 @@ export type BlockContextMenuProps = {
  * The menu needs that button to open from and to give the focus back to when it closes; it is out of the tab order.
  */
 const BlockContextMenu = ({
+	// Where the right-click was, in pixels from the left of the window: the menu opens there.
 	x,
+	// Where the right-click was, in pixels from the top of the window.
 	y,
+	// The actions on the block that was right-clicked.
 	items,
+	// Called when the menu closes: an action was chosen, Escape was pressed or someone clicked elsewhere.
 	onClose,
-}: BlockContextMenuProps) => {
+}) => {
 	return (
 		<Menu
 			open

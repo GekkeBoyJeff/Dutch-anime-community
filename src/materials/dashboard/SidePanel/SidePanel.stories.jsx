@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import SidePanel from './SidePanel';
 
-const meta: Meta<typeof SidePanel> = {
+const meta = {
 	title: 'Dashboard/SidePanel',
 	component: SidePanel,
 	parameters: {
@@ -35,17 +34,15 @@ const meta: Meta<typeof SidePanel> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SidePanel>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Sheet: Story = {
+export const Sheet = {
 	args: {
 		isSheet: true,
 	},
 };
 
-export const NothingToDecide: Story = {
+export const NothingToDecide = {
 	args: {
 		title: '€ 18,99',
 		text: 'Printwerk flyers · Name Surname',

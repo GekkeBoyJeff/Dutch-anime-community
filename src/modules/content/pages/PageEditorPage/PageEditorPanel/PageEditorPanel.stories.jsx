@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { mediaTextEditor } from '@/materials/contentBlocks/MediaText/MediaText.editor';
@@ -9,7 +8,7 @@ import PageEditorPanelGroup from '@/modules/content/pages/PageEditorPage/PageEdi
 
 import PageEditorPanel from './PageEditorPanel';
 
-const meta: Meta<typeof PageEditorPanel> = {
+const meta = {
 	title: 'Dashboard/Content/PageEditorPanel',
 	component: PageEditorPanel,
 	parameters: {
@@ -49,11 +48,9 @@ const meta: Meta<typeof PageEditorPanel> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PageEditorPanel>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Block: Story = {
+export const Block = {
 	args: {
 		tile: { definition: mediaTextEditor },
 		title: mediaTextEditor.label,

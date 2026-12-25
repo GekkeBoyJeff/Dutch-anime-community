@@ -1,11 +1,9 @@
 // The fields of a photo (Media) in the page editor: the photo, its description for whoever cannot see it, and the point
 // that stays in view when it is cropped.
 
-import type { BlockField } from '@/modules/content/lib/blockEditor';
-
 // prefix goes before each path: 'media.' for a photo stored as the prop media, '' for an item of a list that is a
 // photo itself ({ src, alt, crop }).
-export const createPhotoFields = (prefix: string): BlockField[] => [
+export const createPhotoFields = (prefix) => [
 	{
 		kind: 'image',
 		path: `${prefix}src`,

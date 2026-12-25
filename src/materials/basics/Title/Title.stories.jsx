@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Title from './Title';
 
-const meta: Meta<typeof Title> = {
+const meta = {
 	title: 'Basics/Title',
 	component: Title,
 	argTypes: {
@@ -20,15 +18,13 @@ const meta: Meta<typeof Title> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Title>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		value: 'Tot op Discord.',
 	},
 };
 
-export const Display: Story = {
+export const Display = {
 	args: {
 		value: 'Dit gaat er gebeuren.',
 		size: 'display',

@@ -1,32 +1,4 @@
 import { classNames } from '@/lib/classNames';
-import type { LetterMarkTone } from '@/types/shapes';
-
-// The stamp's size: 's' in a row of small stamps (46 px), 'm' in a card (78 px), 'l' on a page of its own (72 px on a
-// phone, 112 px from the tablet up).
-type StampSize = 's' | 'm' | 'l';
-
-export type StampProps = {
-	// The short name in the circle: 'DCC'. Leave it out for an empty circle, a place where a stamp can come. Defaults to
-	// none.
-	value?: string;
-	// A short line in the circle under the name: 'Winter ’25', '2026', '21 nov', or '’25' on a small stamp. Defaults to
-	// none.
-	text?: string;
-	// A word in the circle above the name: 'Volgende'.
-	label?: string;
-	// What the stamp stands for, under the circle: 'DCC winter'.
-	title?: string;
-	// One line under the title, usually when: '14 dec 2025'.
-	sub?: string;
-	// The colour of a stamp that was collected, one of the colours of a letter mark, so a con's mark and its badges
-	// match: its rings and name in the tint's dark shade, its inside in the light one. A stamp still to come and the
-	// empty circle have none.
-	tone?: LetterMarkTone;
-	// Draws the circle dashed and empty, for a stamp that is still to come. Defaults to false.
-	isUpcoming?: boolean;
-	// How large the stamp is (see StampSize). Defaults to 'l'.
-	size?: StampSize;
-};
 
 /**
  * Stamp is a round stamp, such as the badge of a con where a member's card was scanned: a short name in a circle with
@@ -42,7 +14,7 @@ const Stamp = ({
 	tone,
 	isUpcoming = false,
 	size = 'l',
-}: StampProps) => (
+}) => (
 	<div
 		className={classNames(
 			'stamp',

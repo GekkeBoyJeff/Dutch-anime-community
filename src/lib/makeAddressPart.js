@@ -4,7 +4,7 @@
 // answers and of a Pictionary drawing are named the same way.
 // Use: const slug = makeAddressPart(post.title);
 
-export const makeAddressPart = (title: string): string => title
+export const makeAddressPart = (title) => title
 	.normalize('NFD')
 	.replace(/[̀-ͯ]/g, '')
 	.toLowerCase()

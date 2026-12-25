@@ -1,4 +1,3 @@
-import type { KeyboardEvent } from 'react';
 import { useEffect, useRef } from 'react';
 
 import { classNames } from '@/lib/classNames';
@@ -9,9 +8,7 @@ import Menu from '@/materials/components/Menu/Menu';
 import SurveyPageHead from '@/modules/surveys/components/SurveyPageHead/SurveyPageHead';
 import SurveyQuestionFields from '@/modules/surveys/components/SurveyQuestionFields/SurveyQuestionFields';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
-import type { StoredSurveyPage, SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind } from '@/modules/surveys/data/surveys';
 import { buildQuestionMenuItems, changeSurveyQuestion } from '@/modules/surveys/lib/changeSurveyPages';
-import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCondition';
 import { buildKindMenuItems, getQuestionKind } from '@/modules/surveys/lib/questionKinds';
 import { getSurveyQuestionTitle, listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
@@ -20,7 +17,7 @@ import { getSurveyQuestionTitle, listSurveyAnswers } from '@/modules/surveys/lib
 const MAX_CHIPS = 4;
 
 // "Ja of nee · verplicht"; a follow-up question is required only when it shows.
-const describeKind = (asked: SurveyAsked): string => {
+const describeKind = (asked) => {
 	const { label } = getQuestionKind(asked.kind);
 
 	if (!asked.isRequired) {
@@ -31,7 +28,7 @@ const describeKind = (asked: SurveyAsked): string => {
 };
 
 // The answers a closed card shows: every score, or up to four choices, or three and "nog 9".
-const listCardAnswers = (question: SurveyQuestion): string[] => {
+const listCardAnswers = (question) => {
 	if (question.kind === 'open') {
 		return [];
 	}
@@ -45,18 +42,13 @@ const listCardAnswers = (question: SurveyQuestion): string[] => {
 	return [...words.slice(0, MAX_CHIPS - 1), `nog ${words.length - MAX_CHIPS + 1}`];
 };
 
-type SurveyCanvasCardContentProps = {
-	// The question.
-	question: SurveyQuestion;
-	// Its number in the survey.
-	number: number;
-};
-
 // What a closed question's card shows: its number, title and kind, and its answers.
 const SurveyCanvasCardContent = ({
+	// The question.
 	question,
+	// Its number in the survey.
 	number,
-}: SurveyCanvasCardContentProps) => {
+}) => {
 	const answers = listCardAnswers(question);
 
 	return (
@@ -87,18 +79,13 @@ const SurveyCanvasCardContent = ({
 	);
 };
 
-type SurveyCanvasFollowUpContentProps = {
-	// The question it hangs under.
-	question: SurveyQuestion;
-	// The follow-up question.
-	followUp: SurveyFollowUp;
-};
-
 // What a follow-up question's card shows: when it shows ("Bij 1 of 2"), its title and its kind.
 const SurveyCanvasFollowUpContent = ({
+	// The question it hangs under.
 	question,
+	// The follow-up question.
 	followUp,
-}: SurveyCanvasFollowUpContentProps) => (
+}) => (
 	<>
 		<span className="survey-canvas-follow-up-when">
 			<Icon name="branch" />
@@ -109,28 +96,20 @@ const SurveyCanvasFollowUpContent = ({
 	</>
 );
 
-type SurveyCanvasQuestionProps = {
-	// The question, with its follow-up questions.
-	question: SurveyQuestion;
-	// Its number in the survey.
-	number: number;
-	// The keys of the questions and follow-up questions to show in red.
-	problemKeys: Set<string | undefined>;
-	// Whether a click opens it.
-	canEdit: boolean;
-	// Called by a click on the card or on one of its follow-up questions.
-	onOpen: () => void;
-};
-
 // A closed question with its follow-up questions hanging under it. With edit access each is a button that opens the
 // question on its card (data-question lets the canvas give it the focus back); otherwise they are only shown.
 const SurveyCanvasQuestion = ({
+	// The question, with its follow-up questions.
 	question,
+	// Its number in the survey.
 	number,
+	// The keys of the questions and follow-up questions to show in red.
 	problemKeys,
+	// Whether a click opens it.
 	canEdit,
+	// Called by a click on the card or on one of its follow-up questions.
 	onOpen,
-}: SurveyCanvasQuestionProps) => (
+}) => (
 	<div className="survey-canvas-question">
 		{canEdit && (
 			<Interactive
@@ -189,37 +168,29 @@ const SurveyCanvasQuestion = ({
 	</div>
 );
 
-type SurveyCanvasOpenProps = {
-	// The question, with its follow-up questions.
-	question: SurveyQuestion;
-	// Its number in the survey.
-	number: number;
-	// Every page, for the menu of the question.
-	pages: StoredSurveyPage[];
-	// Called with every change to the pages.
-	onItemsChange: SurveyPagesChange;
-	// Called by Escape: closes the question.
-	onClose: () => void;
-};
-
 // The open question on its card: its title field gets the focus when it opens, and Escape closes it. Escape in one of
 // its menus or lists closes only that, because those open outside the card.
 const SurveyCanvasOpen = ({
+	// The question, with its follow-up questions.
 	question,
+	// Its number in the survey.
 	number,
+	// Every page, for the menu of the question.
 	pages,
+	// Called with every change to the pages.
 	onItemsChange,
+	// Called by Escape: closes the question.
 	onClose,
-}: SurveyCanvasOpenProps) => {
-	const cardRef = useRef<HTMLDivElement>(null);
+}) => {
+	const cardRef = useRef(null);
 
 	// The plane is not scrolled to the field: it stands where it was clicked.
 	useEffect(() => {
 		cardRef.current?.querySelector('input')?.focus({ preventScroll: true });
 	}, []);
 
-	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-		if (event.key === 'Escape' && event.currentTarget.contains(event.target as Node)) {
+	const handleKeyDown = (event) => {
+		if (event.key === 'Escape' && event.currentTarget.contains(event.target)) {
 			onClose();
 		}
 	};
@@ -241,59 +212,41 @@ const SurveyCanvasOpen = ({
 	);
 };
 
-type SurveyCanvasPageProps = {
-	page: StoredSurveyPage;
-	// The pages around it, for its menu and for the menus of its questions.
-	pages: StoredSurveyPage[];
-	// Its place among the pages, from 0.
-	place: number;
-	// The number of every question in the survey, by its key.
-	numbers: Map<string, number>;
-	// What stops the survey from being sent on this page, if anything: a warning after its name.
-	problem?: string;
-	// The keys of the questions and follow-up questions to show in red.
-	problemKeys: Set<string | undefined>;
-	// Whether "Toevoegen" adds to it: a dark line around it.
-	isChosen: boolean;
-	// The question open on its card, if it is on this page.
-	openKey?: string;
-	// Whether its name, its questions and "+ Vraag" can be changed.
-	canEdit: boolean;
-	// Makes it the page "Toevoegen" adds to.
-	onChoose: (pageKey: string) => void;
-	// Opens one of its questions on its card.
-	onOpen: (questionKey: string, pageKey: string) => void;
-	// Closes its open question and gives the focus back to its card.
-	onClose: (questionKey: string) => void;
-	// Adds a question of a kind at its end ("+ Vraag").
-	onAddQuestion: (pageKey: string, kind: SurveyQuestionKind) => void;
-	// Opens its rule, once its ⋯ menu gave it one.
-	onOpenRule: (pageKey: string) => void;
-	// Called with every change to the pages.
-	onItemsChange: SurveyPagesChange;
-};
-
 /**
  * One page as a column: "Pagina 2" with its name and ⋯, its questions (the open one as fields), and "+ Vraag". A click
  * or a focus in it makes it the page "Toevoegen" adds to; with a question open it is wider, so the fields have room.
  */
 const SurveyCanvasPage = ({
 	page,
+	// The pages around it, for its menu and for the menus of its questions.
 	pages,
+	// Its place among the pages, from 0.
 	place,
+	// The number of every question in the survey, by its key.
 	numbers,
+	// What stops the survey from being sent on this page, if anything: a warning after its name.
 	problem,
+	// The keys of the questions and follow-up questions to show in red.
 	problemKeys,
+	// Whether "Toevoegen" adds to it: a dark line around it.
 	isChosen,
+	// The question open on its card, if it is on this page.
 	openKey,
+	// Whether its name, its questions and "+ Vraag" can be changed.
 	canEdit,
+	// Makes it the page "Toevoegen" adds to.
 	onChoose,
+	// Opens one of its questions on its card.
 	onOpen,
+	// Closes its open question and gives the focus back to its card.
 	onClose,
+	// Adds a question of a kind at its end ("+ Vraag").
 	onAddQuestion,
+	// Opens its rule, once its ⋯ menu gave it one.
 	onOpenRule,
+	// Called with every change to the pages.
 	onItemsChange,
-}: SurveyCanvasPageProps) => (
+}) => (
 	<section
 		className={classNames('survey-canvas-page', isChosen && 'is-chosen', openKey && 'has-open-question')}
 		data-key={page.key}

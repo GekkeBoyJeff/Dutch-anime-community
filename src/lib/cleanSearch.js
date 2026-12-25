@@ -5,7 +5,7 @@
 // Use: const search = cleanSearch(query); for the key of a search and its minimum length (buildMemberNameFilter
 // cleans its own search).
 
-export const cleanSearch = (query: string): string => query.replace(/[,()*%\\:"]/g, ' ').trim();
+export const cleanSearch = (query) => query.replace(/[,()*%\\:"]/g, ' ').trim();
 
 // A search starts at two letters, the dashboard's search and the member searches of its dialogs alike: one letter matches
 // nearly everyone, and the database functions behind the searches of Geld and Evenementen refuse less.

@@ -6,11 +6,8 @@ import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatDate } from '@/lib/formatDates';
-import { buildDossierUrl, MEMBERS_URL } from '@/lib/urls/buildMemberUrls';
-import type { MemberTab } from '@/lib/urls/buildMemberUrls';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
+import { buildDossierUrl, MEMBER_TABS, MEMBERS_URL } from '@/lib/urls/buildMemberUrls';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { Dossier, DossierWarn } from '@/modules/members/data/dossier';
 import { dossierQuery } from '@/modules/members/data/dossier';
 
 import BanDialog from './BanDialog/BanDialog';
@@ -21,33 +18,17 @@ import MemberOverviewTab from './MemberOverviewTab/MemberOverviewTab';
 import RevokeWarnDialog from './RevokeWarnDialog/RevokeWarnDialog';
 import WarnDialog from './WarnDialog/WarnDialog';
 
-// The tabs that &deel= can name; without one the dossier shows "Overzicht".
-const PARTS: MemberTab[] = ['notities', 'koppelingen'];
-
-// The ban dialog, when it is open: from the button "Ban" (empty), or by itself after a third red (filled in).
-type BanRequest = {
-	reason: string;
-};
-
-// What the dossier's header needs besides the dossier.
-type DossierHeaderContext = {
-	part: MemberTab;
-	isOwnDossier: boolean;
-	onBan: () => void;
-	onWarn: () => void;
-	onAddLink: () => void;
-};
-
 // The header: "Lid" until the dossier has loaded, or when it does not exist; then the member's name, face, handle and
 // since when, "Ban" and "Warn geven" (below the desktop width also "Koppeling toevoegen" on "Koppelingen"), and the tabs
 // with counts.
-const getDossierHeader = (dossier: Dossier | undefined, {
+const getDossierHeader = (dossier, {
+	// The tab on screen, a tab of MEMBER_TABS.
 	part,
 	isOwnDossier,
 	onBan,
 	onWarn,
 	onAddLink,
-}: DossierHeaderContext): DashboardPageHeader => {
+}) => {
 	if (!dossier) {
 		return { title: 'Lid' };
 	}
@@ -85,8 +66,8 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 			...(isLinksPart
 				? [{
 					value: 'Koppeling toevoegen',
-					variant: 'outline' as const,
-					icon: 'plus' as const,
+					variant: 'outline',
+					icon: 'plus',
 					onClick: onAddLink,
 					isMobileOnly: true,
 				}]
@@ -122,14 +103,15 @@ const getDossierHeader = (dossier: Dossier | undefined, {
 const DossierPage = () => {
 	const searchParams = useSearchParams();
 	const memberId = Number(searchParams.get('id'));
-	const part: MemberTab = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
+	const part = MEMBER_TABS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
 	const { access, own } = useDashboard();
 	const dossier = useQuery(dossierQuery(memberId));
 	// ⌘K's "Warn geven aan …" opens the member with ?warn=1, so the dialog is open at once.
 	const [isWarnOpen, setIsWarnOpen] = useState(searchParams.get('warn') === '1');
-	const [banRequest, setBanRequest] = useState<BanRequest>();
+	// The ban dialog, when it is open: from the button "Ban" (empty), or by itself after a third red (filled in).
+	const [banRequest, setBanRequest] = useState();
 	const [isLinkOpen, setIsLinkOpen] = useState(false);
-	const [warnToRevoke, setWarnToRevoke] = useState<DossierWarn>();
+	const [warnToRevoke, setWarnToRevoke] = useState();
 	const canEdit = access.members === 'edit';
 	const loadedDossier = dossier.data ?? undefined;
 	// Nobody warns, bans or revokes a warn of themselves (the database refuses it), so their own dossier offers none of

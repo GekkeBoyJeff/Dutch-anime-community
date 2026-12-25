@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
@@ -10,47 +8,8 @@ import StepBar from '@/materials/basics/StepBar/StepBar';
 import Title from '@/materials/basics/Title/Title';
 import Form from '@/materials/forms/Form/Form';
 import CardStage, { STAGE_COLORSETS } from '@/modules/members/components/CardStage/CardStage';
-import type { MemberCardProps } from '@/modules/members/data/team';
-import type { ButtonProps } from '@/types/shapes';
 
 import FinishCardExample from './FinishCardExample';
-import type { FinishCardExampleProps } from './FinishCardExample';
-
-// Where someone is in the steps: "Stap 2 van 4".
-export type FinishCardPosition = {
-	number: number;
-	count: number;
-	// More about this step, after a dot ("welkom terug").
-	note?: string;
-};
-
-export type FinishCardFrameProps = {
-	// The card as it is now, with what was just filled in.
-	card: MemberCardProps;
-	// What stands under the card on a wide screen ("Je kaart verandert mee").
-	caption: string;
-	// An example in place of the card, for the questions about notifications. Defaults to none: the card.
-	example?: FinishCardExampleProps['example'];
-	// Where they are in the steps. Defaults to none: the welcome and the end are no steps.
-	position?: FinishCardPosition;
-	// The question ("Hoe heet je op je kaart?").
-	title: string;
-	// One or two sentences under it.
-	text?: string;
-	// The step before this one. Defaults to none: no way back.
-	backUrl?: string;
-	// Whether "Later" shows, which leaves the steps for Start.
-	canLeave: boolean;
-	// The buttons, the main one first. One of type 'submit' is pressed by Enter in the field.
-	actions: ButtonProps[];
-	// A line under the buttons.
-	note?: string;
-	// Called by the button of type 'submit' and by Enter in the field. Defaults to none: the buttons are links or have an
-	// onClick of their own.
-	onSubmit?: () => void;
-	// The field of this step, or what it asks about.
-	children?: ReactNode;
-};
 
 const ignoreSubmit = () => {};
 
@@ -62,19 +21,33 @@ const ignoreSubmit = () => {};
  * its side) it makes way for the question.
  */
 const FinishCardFrame = ({
+	// The card as it is now, with what was just filled in.
 	card,
+	// What stands under the card on a wide screen ("Je kaart verandert mee").
 	caption,
+	// An example in place of the card, for the questions about notifications. Defaults to none: the card.
 	example,
+	// Where they are in the steps: "Stap 2 van 4". Defaults to none: the welcome and the end are no steps.
+	// note: More about this step, after a dot ("welkom terug").
 	position,
+	// The question ("Hoe heet je op je kaart?").
 	title,
+	// One or two sentences under it.
 	text,
+	// The step before this one. Defaults to none: no way back.
 	backUrl,
+	// Whether "Later" shows, which leaves the steps for Start.
 	canLeave,
+	// The buttons, the main one first. One of type 'submit' is pressed by Enter in the field.
 	actions,
+	// A line under the buttons.
 	note,
+	// Called by the button of type 'submit' and by Enter in the field. Defaults to none: the buttons are links or have an
+	// onClick of their own.
 	onSubmit = ignoreSubmit,
+	// The field of this step, or what it asks about.
 	children,
-}: FinishCardFrameProps) => {
+}) => {
 	// The dashboard draws a page only in the browser, once it knows who is signed in, so the width is known at the first
 	// render.
 	const isWide = !useMediaQuery(BELOW_DESKTOP_QUERY);

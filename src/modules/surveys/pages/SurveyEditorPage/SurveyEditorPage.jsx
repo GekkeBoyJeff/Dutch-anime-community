@@ -18,25 +18,18 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import EditorBar from '@/materials/dashboard/EditorBar/EditorBar';
 import SurveyPageList from '@/modules/surveys/components/SurveyPageList/SurveyPageList';
-import type { SendSurveyAudience, StoredSurveyPage } from '@/modules/surveys/data/surveys';
 import { loadSurveyAudiences, surveyEditorQuery, useSurveyPagesAutosave } from '@/modules/surveys/data/surveys';
 import { describeFillModes } from '@/modules/surveys/lib/fillModes';
-import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { findSurveyProblems, isSurveyRuleProblem } from '@/modules/surveys/lib/findSurveyProblems';
-import type { Enums, Tables } from '@/types/database.types';
-import type { ButtonProps } from '@/types/shapes';
 
 import SendSurveyDialog from './SendSurveyDialog/SendSurveyDialog';
 import SurveyCanvas from './SurveyCanvas/SurveyCanvas';
 import SurveySettingsDialog from './SurveySettingsDialog/SurveySettingsDialog';
 import SurveyWalkthrough from './SurveyWalkthrough/SurveyWalkthrough';
 
-// Whether the pages on screen are saved: 'saving' while a save waits or runs, 'failed' when the last one did not go
-// through (the next change tries again).
-type SurveySaveState = 'saved' | 'saving' | 'failed';
-
-// What the bar says of each.
-const SAVE_STATES: Record<SurveySaveState, string> = {
+// What the bar says of whether the pages on screen are saved: 'saving' while a save waits or runs, 'failed' when the
+// last one did not go through (the next change tries again).
+const SAVE_STATES = {
 	saved: 'Concept · opgeslagen',
 	saving: 'Concept · opslaan…',
 	failed: 'Concept · niet opgeslagen',
@@ -44,7 +37,7 @@ const SAVE_STATES: Record<SurveySaveState, string> = {
 
 // What stops the draft from being sent, for the bar: how many rules no longer hold when only rules do ("1 regel klopt
 // niet meer"), otherwise the first other problem ("Pagina 3 heeft nog geen vraag"). None without problems.
-const describeSurveyProblems = (problems: SurveyProblem[]): string | undefined => {
+const describeSurveyProblems = (problems) => {
 	const otherProblem = problems.find((problem) => !isSurveyRuleProblem(problem));
 	const rulePages = new Set(problems.filter(isSurveyRuleProblem).map((problem) => problem.pageKey));
 
@@ -61,7 +54,7 @@ const describeSurveyProblems = (problems: SurveyProblem[]): string | undefined =
 
 // Whether what is on screen is saved, for the bar: a failed save until a change saves again, else saving until the
 // pages on screen are the saved ones.
-const getSaveState = (isSaved: boolean, hasSaveFailed: boolean): SurveySaveState => {
+const getSaveState = (isSaved, hasSaveFailed) => {
 	if (isSaved) {
 		return 'saved';
 	}
@@ -69,43 +62,31 @@ const getSaveState = (isSaved: boolean, hasSaveFailed: boolean): SurveySaveState
 	return hasSaveFailed ? 'failed' : 'saving';
 };
 
-type SurveyEditorBarProps = {
-	// The survey's title.
-	title: string;
-	// Whether the pages are saved.
-	saveState: SurveySaveState;
-	// What stops the draft from being sent ("1 regel klopt niet meer"), in red before the steps; "Versturen" waits until
-	// it is gone.
-	problem?: string;
-	// Edit access to "Inhoud": whether it is saved, the ⋯ menu and "Versturen" show.
-	canEdit: boolean;
-	// Whether there is a change to take back.
-	canUndo: boolean;
-	// Whether there is a change to do again.
-	canRedo: boolean;
-	onUndo: () => void;
-	onRedo: () => void;
-	// Called by "Doorlopen".
-	onWalkThrough: () => void;
-	// Called by "Versturen".
-	onSend: () => void;
-};
-
 // The bar on top: back to the surveys, the title and whether it is saved, or what stops the draft from being sent, and
 // the steps. Below the desktop width a ⋯ menu holds undo and redo, which the canvas has in its own bar.
 const SurveyEditorBar = ({
+	// The survey's title.
 	title,
+	// Whether the pages are saved.
+	// One of 'saved', 'saving', 'failed'.
 	saveState,
+	// What stops the draft from being sent ("1 regel klopt niet meer"), in red before the steps; "Versturen" waits until
+	// it is gone.
 	problem,
+	// Edit access to "Inhoud": whether it is saved, the ⋯ menu and "Versturen" show.
 	canEdit,
+	// Whether there is a change to take back.
 	canUndo,
+	// Whether there is a change to do again.
 	canRedo,
 	onUndo,
 	onRedo,
+	// Called by "Doorlopen".
 	onWalkThrough,
+	// Called by "Versturen".
 	onSend,
-}: SurveyEditorBarProps) => {
-	const actions: ButtonProps[] = [{
+}) => {
+	const actions = [{
 		variant: 'outline',
 		icon: 'play',
 		value: 'Doorlopen',
@@ -159,20 +140,14 @@ const SurveyEditorBar = ({
 	);
 };
 
-type SurveyEditorBeginProps = {
-	// The ways the survey can be filled in.
-	fillModes: Enums<'survey_fill_mode'>[];
-	// Whether a click opens the settings.
-	canEdit: boolean;
-	onOpenSettings: () => void;
-};
-
 // "Begin" above the list below the desktop width: how the survey is filled in; with edit access it opens the settings.
 const SurveyEditorBegin = ({
+	// The ways the survey can be filled in.
 	fillModes,
+	// Whether a click opens the settings.
 	canEdit,
 	onOpenSettings,
-}: SurveyEditorBeginProps) => (
+}) => (
 	<Interactive
 		className="survey-editor-begin"
 		disabled={!canEdit}
@@ -194,30 +169,25 @@ const SurveyEditorBegin = ({
 	</Interactive>
 );
 
-type SurveyEditorProps = {
-	// The draft, kept up to date by its query: its title, ways to fill in and closing day change in its settings.
-	survey: Tables<'surveys'>;
-	// Its pages as they were when the editor opened; from there the editor holds them, with their undo history.
-	openedPages: StoredSurveyPage[];
-};
-
 // The editor of one draft: its pages with their undo history and autosave, the canvas or the list, the settings,
 // "Doorlopen" (the pages on screen filled in as a member gets them, without keeping the answers) and "Versturen", after
 // which the survey opens at its results.
 const SurveyEditor = ({
+	// The draft, kept up to date by its query: its title, ways to fill in and closing day change in its settings.
 	survey,
+	// Its pages as they were when the editor opened; from there the editor holds them, with their undo history.
 	openedPages,
-}: SurveyEditorProps) => {
+}) => {
 	const { access } = useDashboard();
 	const canEdit = access.content === 'edit';
-	const history = useEditHistory<StoredSurveyPage[]>(openedPages);
+	const history = useEditHistory(openedPages);
 	const pages = history.value;
 	const autosave = useSurveyPagesAutosave(survey.id, pages);
 	const saveState = getSaveState(autosave.isSaved, autosave.hasSaveFailed);
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
 	const [isWalkingThrough, setIsWalkingThrough] = useState(false);
 	// Who can get the push, loaded by "Versturen": while it is set, "Enquête versturen" is open.
-	const [audiences, setAudiences] = useState<SendSurveyAudience[]>();
+	const [audiences, setAudiences] = useState();
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 	const problems = findSurveyProblems(pages);
 	const problem = describeSurveyProblems(problems);

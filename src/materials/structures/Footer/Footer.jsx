@@ -5,7 +5,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
 import Media from '@/materials/basics/Media/Media';
-import type { FooterProps } from '@/types/shapes';
 
 /**
  * Footer is the footer under every public page: a white card below the page, as wide as the white panel that holds
@@ -20,7 +19,7 @@ const Footer = ({
 	socials = [],
 	navColumns = [],
 	legalLinks = [],
-}: FooterProps) => {
+}) => {
 	// The site is a static export, so this is the year in which the page was built; a build in a new year updates it.
 	const year = new Date().getFullYear();
 

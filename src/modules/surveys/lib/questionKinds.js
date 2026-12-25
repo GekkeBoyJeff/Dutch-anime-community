@@ -7,39 +7,22 @@
 // Use: getQuestionKind(question.kind).label; startQuestion('rating', crypto.randomUUID());
 // changeQuestionKind(question, 'rating', 10); buildKindMenuItems((kind) => handleAdd(kind))
 
-import type { SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind, SurveyShowWhen } from '@/modules/surveys/data/surveys';
 import { DEFAULT_SCALE_MAX, listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
-import type { IconMarkTone, IconName, MenuItem } from '@/types/shapes';
 
-// A setting a kind of question can have: the field of the stored question it fills (surveys.ts).
-type SurveyQuestionSetting = 'hasOther' | 'isShuffled' | 'maxChoices' | 'scaleMax' | 'lowLabel' | 'highLabel' | 'hasSearch' | 'isLong' | 'maxLength';
-
-// One kind of question.
-export type SurveyQuestionKindDetails = {
-	kind: SurveyQuestionKind;
-	// Its name: "Eén keuze".
-	label: string;
-	// What a member gets, under the name in "Toevoegen": "Rondjes, één antwoord".
-	line: string;
-	icon: IconName;
-	// Its colour: yellow for a score, green for an open question and purple for the other kinds. The number before a
-	// question and the filter on its answers show the same kind in the same colour.
-	tone: IconMarkTone;
-	// How its choices are written: a list to add to and take from (one choice, more choices, a list), two words (yes or
-	// no), or none (a score, open text).
-	choices: 'list' | 'pair' | 'none';
-	// How many choices it takes, as the database counts them: 2 to 30 for one or more choices, two for yes or no, 2 to 200
-	// for a list, none for a score or open text.
-	choiceCount: { min: number; max: number };
-	// The settings it has beside its title, its choices and whether it is required.
-	settings: SurveyQuestionSetting[];
-	// The word for one of its answers, in "Vervolgvraag bij een ander cijfer".
-	answerWord: string;
-};
-
-// Every kind by its name, so the type check fails for a kind of question without its details here. They stand in the
-// order "Toevoegen" lists them.
-const KIND_DETAILS: Record<SurveyQuestionKind, SurveyQuestionKindDetails> = {
+// Every kind of question by its name, in the order "Toevoegen" lists them.
+// kind: Its own name, the key it stands under.
+// label: Its name: "Eén keuze".
+// line: What a member gets, under the name in "Toevoegen": "Rondjes, één antwoord".
+// tone: Its colour: yellow for a score, green for an open question and purple for the other kinds. The number before
+//   a question and the filter on its answers show the same kind in the same colour.
+// choices: How its choices are written: a list to add to and take from ('list': one choice, more choices, a list), two
+//   words ('pair': yes or no), or none ('none': a score, open text).
+// choiceCount: How many choices it takes, as the database counts them: 2 to 30 for one or more choices, two for yes or
+//   no, 2 to 200 for a list, none for a score or open text.
+// settings: The settings it has beside its title, its choices and whether it is required: each the field of the stored
+//   question it fills (surveys.ts).
+// answerWord: The word for one of its answers, in "Vervolgvraag bij een ander cijfer".
+const KIND_DETAILS = {
 	single: {
 		kind: 'single',
 		label: 'Eén keuze',
@@ -112,17 +95,11 @@ const KIND_DETAILS: Record<SurveyQuestionKind, SurveyQuestionKindDetails> = {
 export const QUESTION_KINDS = Object.values(KIND_DETAILS);
 
 // The details of one kind.
-export const getQuestionKind = (kind: SurveyQuestionKind): SurveyQuestionKindDetails => KIND_DETAILS[kind];
+export const getQuestionKind = (kind) => KIND_DETAILS[kind];
 
-// The choices and settings a new question of a kind starts with.
-type SurveyStartFields = {
-	items: string[];
-	scaleMax?: 5 | 10;
-	isLong?: boolean;
-};
-
-// Two choices to type, "Ja" and "Nee", a score from 1 to 5, or a box of several lines.
-const getStartFields = (kind: SurveyQuestionKind): SurveyStartFields => {
+// The choices and settings a new question of a kind starts with: two choices to type, "Ja" and "Nee", a score from 1 to
+// 5, or a box of several lines.
+const getStartFields = (kind) => {
 	if (kind === 'yes_no') {
 		return { items: ['Ja', 'Nee'] };
 	}
@@ -145,7 +122,7 @@ const getStartFields = (kind: SurveyQuestionKind): SurveyStartFields => {
 };
 
 // A new question of a kind, required and without a title yet.
-export const startQuestion = (kind: SurveyQuestionKind, key: string): SurveyQuestion => ({
+export const startQuestion = (kind, key) => ({
 	key,
 	kind,
 	title: '',
@@ -156,7 +133,7 @@ export const startQuestion = (kind: SurveyQuestionKind, key: string): SurveyQues
 
 // When a new follow-up question shows: under an open question when it is filled in (or, once one does that, when it is
 // left empty); otherwise at the first answer no other follow-up question opens yet.
-const getStartShowWhen = (parent: SurveyQuestion): SurveyShowWhen => {
+const getStartShowWhen = (parent) => {
 	if (parent.kind === 'open') {
 		const isFilledTaken = parent.followUps.some((followUp) => followUp.showWhen.operator === 'filled');
 
@@ -177,7 +154,7 @@ const getStartShowWhen = (parent: SurveyQuestion): SurveyShowWhen => {
 };
 
 // A new follow-up question under a question: an open question without a title yet, required when it shows.
-export const startFollowUp = (parent: SurveyQuestion, key: string): SurveyFollowUp => ({
+export const startFollowUp = (parent, key) => ({
 	key,
 	kind: 'open',
 	title: '',
@@ -187,8 +164,8 @@ export const startFollowUp = (parent: SurveyQuestion, key: string): SurveyFollow
 });
 
 // The settings of a question that a kind has; every other one is left out (undefined is not stored).
-const keepSettings = (question: SurveyAsked, kind: SurveyQuestionKindDetails) => {
-	const has = (setting: SurveyQuestionSetting) => kind.settings.includes(setting);
+const keepSettings = (question, kind) => {
+	const has = (setting) => kind.settings.includes(setting);
 
 	return {
 		hasOther: has('hasOther') ? question.hasOther : undefined,
@@ -205,7 +182,7 @@ const keepSettings = (question: SurveyAsked, kind: SurveyQuestionKindDetails) =>
 // Changes the kind of a question or follow-up question. Its choices stay when both kinds have a list of them; otherwise
 // it gets the choices a new question of the kind starts with. It keeps only the settings the new kind has, and a score
 // gets the scale chosen (1 to 5 or 1 to 10).
-export const changeQuestionKind = <Asked extends SurveyAsked>(question: Asked, kind: SurveyQuestionKind, scaleMax: 5 | 10 = DEFAULT_SCALE_MAX): Asked => {
+export const changeQuestionKind = (question, kind, scaleMax = DEFAULT_SCALE_MAX) => {
 	const from = getQuestionKind(question.kind);
 	const to = getQuestionKind(kind);
 	const isKeepingChoices = from.choices === 'list' && to.choices === 'list';
@@ -220,7 +197,7 @@ export const changeQuestionKind = <Asked extends SurveyAsked>(question: Asked, k
 };
 
 // The six kinds as the items of a menu that adds a question: each with its icon and the line under its name.
-export const buildKindMenuItems = (onPick: (kind: SurveyQuestionKind) => void): MenuItem[] => QUESTION_KINDS.map((each) => ({
+export const buildKindMenuItems = (onPick) => QUESTION_KINDS.map((each) => ({
 	label: each.label,
 	icon: each.icon,
 	description: each.line,

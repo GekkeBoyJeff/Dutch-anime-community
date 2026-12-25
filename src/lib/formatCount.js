@@ -4,4 +4,4 @@
 
 const COUNT = new Intl.NumberFormat('nl-NL');
 
-export const formatCount = (count: number): string => COUNT.format(count);
+export const formatCount = (count) => COUNT.format(count);

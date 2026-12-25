@@ -1,9 +1,6 @@
-import type { ReactNode } from 'react';
-
 import { classNames } from '@/lib/classNames';
 import Switch from '@/materials/forms/Switch/Switch';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
-import type { BlockField } from '@/modules/content/lib/blockEditor';
 import { getItemsAt, getTextValue, getValueAt } from '@/modules/content/lib/blockValues';
 import { SAFE_LINK } from '@/modules/content/lib/pageProblems';
 import BlockImageField from '@/modules/content/pages/PageEditorPage/BlockImageField/BlockImageField';
@@ -14,7 +11,6 @@ import BlockAnchorField from './BlockAnchorField';
 import BlockChoiceField from './BlockChoiceField';
 import BlockColorsetField from './BlockColorsetField';
 import BlockEventField from './BlockEventField';
-import type { BlockFieldFocusRequest } from './BlockFields';
 import BlockFocusField from './BlockFocusField';
 import BlockIconField from './BlockIconField';
 import BlockLinesField from './BlockLinesField';
@@ -22,44 +18,32 @@ import BlockLinkField from './BlockLinkField';
 import BlockListField, { FieldLegend } from './BlockListField';
 import BlockNumberField from './BlockNumberField';
 
-type BlockFieldInputProps = {
-	// The field as the block's editor file describes it; its kind decides what is drawn.
-	field: BlockField;
-	// The field's path in the block's props, with the place of the items it is in: "moments.2.text".
-	fullPath: string;
-	// What the field's path is read from: the block's props, or an item of a list.
-	holder: unknown;
-	// Whether the field is locked, for someone who may only read.
-	disabled: boolean;
-	// It must be filled in now: the description of a photo that is set (findRequiredPaths). Defaults to false.
-	isRequired?: boolean;
-	// The field being asked for, passed on to lists and lines (see BlockFieldFocusRequest).
-	focusRequest?: BlockFieldFocusRequest;
-	// A choice of buttons or a list draws its name over it, as in an open list item, which can hold more than one
-	// (where a story stands on the phone, the tablet and the computer). Defaults to false: a group's title names it.
-	hasLegend?: boolean;
-	// The head of the field's group already says its name ("Foto" under "Foto"), so a photo, a link or a few lines leave
-	// their own name out. Defaults to false.
-	isLabelHidden?: boolean;
-	// Called with the new value at the field's path; undefined takes it out.
-	onChange: (value: unknown) => void;
-};
-
 /**
  * One field of a block or of a list item, by its kind. An emptied text is taken out, so the block does what it does
  * without it (a button without a shorter phone text shows its normal text).
  */
 const BlockFieldInput = ({
+	// The field as the block's editor file describes it; its kind decides what is drawn.
 	field,
+	// The field's path in the block's props, with the place of the items it is in: "moments.2.text".
 	fullPath,
+	// What the field's path is read from: the block's props, or an item of a list.
 	holder,
+	// Whether the field is locked, for someone who may only read.
 	disabled,
+	// It must be filled in now: the description of a photo that is set (findRequiredPaths). Defaults to false.
 	isRequired = false,
+	// The field being asked for, passed on to lists and lines.
 	focusRequest,
+	// A choice of buttons or a list draws its name over it, as in an open list item, which can hold more than one
+	// (where a story stands on the phone, the tablet and the computer). Defaults to false: a group's title names it.
 	hasLegend = false,
+	// The head of the field's group already says its name ("Foto" under "Foto"), so a photo, a link or a few lines leave
+	// their own name out. Defaults to false.
 	isLabelHidden = false,
+	// Called with the new value at the field's path; undefined takes it out.
 	onChange,
-}: BlockFieldInputProps) => {
+}) => {
 	const value = getValueAt(holder, field.path);
 
 	if (field.kind === 'text' || field.kind === 'textarea') {
@@ -140,7 +124,7 @@ const BlockFieldInput = ({
 
 	if (field.kind === 'image') {
 		// The block stores the photo's address, and only one a link may point to.
-		const handleImageChange = (path: string | undefined) => {
+		const handleImageChange = (path) => {
 			if (path === undefined) {
 				onChange(undefined);
 				return;
@@ -268,22 +252,16 @@ const BlockFieldInput = ({
 	);
 };
 
-type BlockFieldSlotProps = {
-	// The field's full path in the block's props, which names the slot.
-	fullPath: string;
-	// The field being asked for: when it is this one, the slot gets a ring.
-	focusRequest?: BlockFieldFocusRequest;
-	// The field itself.
-	children: ReactNode;
-};
-
 // The place of one field in the panel, named by its full path, so BlockFields can find the field that is asked for;
 // that field is marked with a ring for a moment.
 export const BlockFieldSlot = ({
+	// The field's full path in the block's props, which names the slot.
 	fullPath,
+	// The field being asked for: when it is this one, the slot gets a ring.
 	focusRequest,
+	// The field itself.
 	children,
-}: BlockFieldSlotProps) => {
+}) => {
 	return (
 		<div
 			data-field-path={fullPath}

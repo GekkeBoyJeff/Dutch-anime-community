@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { HOST_NAMES, MEETUP, MEETUP_PEOPLE, PROGRAMME } from '@/modules/events/eventsStoryData';
 
 import MemberEventOverview from './MemberEventOverview';
 
-const meta: Meta<typeof MemberEventOverview> = {
+const meta = {
 	title: 'Dashboard/Events/MemberEventOverview',
 	component: MemberEventOverview,
 	parameters: {
@@ -49,6 +48,4 @@ const meta: Meta<typeof MemberEventOverview> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MemberEventOverview>;
-
-export const Default: Story = {};
+export const Default = {};

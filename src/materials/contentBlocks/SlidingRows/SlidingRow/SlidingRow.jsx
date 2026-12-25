@@ -1,37 +1,6 @@
-import type { CSSProperties } from 'react';
-
 import { classNames } from '@/lib/classNames';
 import Content from '@/materials/basics/Content/Content';
 import Logo from '@/materials/basics/Logo/Logo';
-import type { MediaProps } from '@/types/shapes';
-
-// One item in the row.
-export type SlidingItem = {
-	// The text, or for a logo the name of whose logo it is. The text shows while there is no logo.
-	value: string;
-	// A logo shown instead of the text, as heavy as the logos beside it. Defaults to none: the text.
-	media?: MediaProps;
-};
-
-export type SlidingRowProps = {
-	// The items that scroll past, in order. They move at the same pace however many there are.
-	items: SlidingItem[];
-	// Which way the items move. Defaults to 'left'.
-	direction?: 'left' | 'right';
-	// Whether the row stands still. Something that moves by itself for longer than five seconds needs a way to stop it,
-	// also without a mouse (WCAG 2.2.2), so the consumer shows a pause button and passes its state here. Defaults to
-	// false.
-	isPaused?: boolean;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
-};
-
-type SlidingRowItemProps = {
-	// The item to show.
-	item: SlidingItem;
-	// Whether a screen reader skips it: every copy after the first.
-	isHidden: boolean;
-};
 
 // Each pass of the row holds at least this many items, so a few short items still fill a wide screen without wide
 // gaps between them.
@@ -39,9 +8,11 @@ const MIN_ITEMS_PER_TRACK = 6;
 
 // One item: its logo, or its text.
 const SlidingRowItem = ({
+	// The item to show.
 	item,
+	// Whether a screen reader skips it: every copy after the first.
 	isHidden,
-}: SlidingRowItemProps) => {
+}) => {
 	return (
 		<div
 			className="sliding-row-item"
@@ -74,7 +45,7 @@ const SlidingRow = ({
 	direction = 'left',
 	isPaused = false,
 	className,
-}: SlidingRowProps) => {
+}) => {
 	if (items.length === 0) {
 		return null;
 	}
@@ -87,7 +58,7 @@ const SlidingRow = ({
 	// pass.
 	const style = {
 		'--sliding-row-items': track.length,
-	} as CSSProperties;
+	};
 
 	// The track is drawn twice, one copy right after the other, so the loop never shows a gap or a jump. Each copy is
 	// at least as wide as the row on its own, so the pair covers the row. A screen reader hears every item once: the

@@ -20,7 +20,7 @@ export const useCopied = () => {
 		return () => window.clearTimeout(timer);
 	}, [isCopied]);
 
-	const copy = async (text: string) => {
+	const copy = async (text) => {
 		await navigator.clipboard.writeText(text);
 		setIsCopied(true);
 	};

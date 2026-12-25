@@ -1,10 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
-import type { MenuItem } from '@/types/shapes';
-
 import EventList from './EventList';
 
-const meta: Meta<typeof EventList> = {
+const meta = {
 	title: 'Dashboard/EventList',
 	component: EventList,
 	parameters: {
@@ -14,10 +10,8 @@ const meta: Meta<typeof EventList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventList>;
-
 // The ⋯ menu the event team has on every row.
-const ACTIONS: MenuItem[] = [
+const ACTIONS = [
 	{
 		label: 'Aanpassen',
 		icon: 'edit',
@@ -35,7 +29,7 @@ const ACTIONS: MenuItem[] = [
 	},
 ];
 
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: [
 			{
@@ -149,7 +143,7 @@ export const Default: Story = {
 	},
 };
 
-export const Member: Story = {
+export const Member = {
 	args: {
 		items: [
 			{
@@ -212,7 +206,7 @@ export const Member: Story = {
 };
 
 // A new edition saved before its days were chosen stands under a heading of its own.
-export const Undated: Story = {
+export const Undated = {
 	args: {
 		items: [
 			{
@@ -233,7 +227,7 @@ export const Undated: Story = {
 	},
 };
 
-export const Past: Story = {
+export const Past = {
 	args: {
 		variant: 'past',
 		items: [

@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import RoundClock from './RoundClock';
 
-const meta: Meta<typeof RoundClock> = {
+const meta = {
 	title: 'Dashboard/Pictionary/RoundClock',
 	component: RoundClock,
 	parameters: {
@@ -20,11 +18,9 @@ const meta: Meta<typeof RoundClock> = {
 
 export default meta;
 
-type Story = StoryObj<typeof RoundClock>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const NoLimit: Story = {
+export const NoLimit = {
 	args: {
 		clock: {
 			seconds: 125,

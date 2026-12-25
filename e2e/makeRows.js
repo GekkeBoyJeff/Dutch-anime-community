@@ -8,9 +8,6 @@ import { readFileSync } from 'node:fs';
 
 import { createClient } from '@supabase/supabase-js';
 import { expect } from 'playwright/test';
-import type { Page } from 'playwright/test';
-
-import type { Enums } from '../src/types/database.types';
 
 import { queryDatabase, quote, readLocalSupabase } from './localSupabase';
 
@@ -18,11 +15,11 @@ import { queryDatabase, quote, readLocalSupabase } from './localSupabase';
 const PASSWORD = 'local-route-test';
 
 // A number no earlier run used, for what must be unique: an address, a handle, a path. Eighteen digits, as a Discord id.
-const buildUniqueNumber = (): string => `${Date.now()}${Math.floor(Math.random() * 100_000).toString().padStart(5, '0')}`;
+const buildUniqueNumber = () => `${Date.now()}${Math.floor(Math.random() * 100_000).toString().padStart(5, '0')}`;
 
 // Adds one row and gives its id.
-const insertRow = (sql: string): { id: number } => {
-	const [row] = queryDatabase<{ id: number }>(`${sql} returning id`);
+const insertRow = (sql) => {
+	const [row] = queryDatabase(`${sql} returning id`);
 
 	if (!row) {
 		throw new Error(`This added no row: ${sql}`);
@@ -31,20 +28,13 @@ const insertRow = (sql: string): { id: number } => {
 	return row;
 };
 
-export type RouteMember = {
-	id: number;
-	email: string;
-};
-
-type MemberOptions = {
-	// Their rank in the Discord server. Defaults to an ordinary member.
-	rank?: Enums<'member_rank'>;
-	// Their internal roles, such as editor. Defaults to none.
-	roles?: Enums<'internal_role'>[];
-};
-
 // A member with an account that can sign in with an address and a password, as the test accounts do.
-export const makeMember = async (name: string, { rank = 'member', roles = [] }: MemberOptions = {}): Promise<RouteMember> => {
+export const makeMember = async (name, {
+	// Their rank in the Discord server. Defaults to an ordinary member.
+	rank = 'member',
+	// Their internal roles, such as editor. Defaults to none.
+	roles = [],
+} = {}) => {
 	const { url, secretKey } = readLocalSupabase();
 	const unique = buildUniqueNumber();
 	const email = `${name}-${unique}@test.invalid`;
@@ -74,7 +64,7 @@ export const makeMember = async (name: string, { rank = 'member', roles = [] }: 
 };
 
 // A page of the site that is live, with one block whose title a test can change.
-export const makePage = (title: string): { id: number } => {
+export const makePage = (title) => {
 	const path = `/route-${buildUniqueNumber()}`;
 	const blocks = JSON.stringify([
 		{
@@ -93,14 +83,14 @@ export const makePage = (title: string): { id: number } => {
 };
 
 // A published meetup in two weeks that everyone can sign up for.
-export const makeMeetup = (name: string): { id: number } => insertRow(`
+export const makeMeetup = (name) => insertRow(`
 	insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 	values (${quote(`route-${buildUniqueNumber()}`)}, 'meetup', 'published', ${quote(name)}, now() + interval '14 days', now() + interval '14 days 4 hours', 'Utrecht')
 `);
 
 // A convention in Utrecht where DAC has a stand, with a number after its name (a name is unique), and one part of its
 // Informatie.
-export const makeConvention = (name: string): { id: number } => {
+export const makeConvention = (name) => {
 	const convention = insertRow(`
 		insert into public.conventions (name, short_name, place, has_stand)
 		values (${quote(`${name} ${buildUniqueNumber()}`)}, 'Test', 'Utrecht', true)
@@ -117,7 +107,7 @@ export const makeConvention = (name: string): { id: number } => {
 // A published con in two weeks: an event of the kind con, with its edition at the convention and one day from 10:00 to
 // 18:00 in blocks of two hours, the length an edition starts with. The event runs from that opening to that closing, as
 // the steps save it.
-export const makeCon = (name: string, conventionId: number): { id: number } => {
+export const makeCon = (name, conventionId) => {
 	const con = insertRow(`
 		insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
 		values (
@@ -145,12 +135,12 @@ export const makeCon = (name: string, conventionId: number): { id: number } => {
 };
 
 // This member on the staff of this con.
-export const makeStaff = (eventId: number, memberId: number): { id: number } => insertRow(`
+export const makeStaff = (eventId, memberId) => insertRow(`
 	insert into public.staff (event_id, member_id) values (${eventId}, ${memberId})
 `);
 
 // An open claim of this member for this event, with e2e/receipt.pdf as its receipt in their folder of the bucket receipts.
-export const makeClaim = async (memberId: number, eventId: number): Promise<{ id: number }> => {
+export const makeClaim = async (memberId, eventId) => {
 	const { url, secretKey } = readLocalSupabase();
 	const receiptPath = `${memberId}/route-${buildUniqueNumber()}.pdf`;
 	const receipt = readFileSync('e2e/receipt.pdf');
@@ -167,14 +157,14 @@ export const makeClaim = async (memberId: number, eventId: number): Promise<{ id
 };
 
 // A news post that is still a draft; with a partner's name, a post with that partner. Defaults to none: "Van DAC".
-export const makePost = (title: string, partnerName?: string): { id: number } => insertRow(`
+export const makePost = (title, partnerName) => insertRow(`
 	insert into public.posts (kind, title, is_with_partner, partner_name)
 	values ('news', ${quote(title)}, ${partnerName !== undefined}, ${partnerName === undefined ? 'null' : quote(partnerName)})
 `);
 
 // A survey with one page holding one open question under this key: a draft, or sent with this status. Defaults to a
 // survey about no con; with a con's id it is the survey after that con.
-export const makeSurvey = (title: string, questionKey: string, status: Enums<'survey_status'>, conId?: number): { id: number } => {
+export const makeSurvey = (title, questionKey, status, conId) => {
 	const pages = JSON.stringify([
 		{
 			key: 'page',
@@ -200,7 +190,7 @@ export const makeSurvey = (title: string, questionKey: string, status: Enums<'su
 
 // Signs in through the form the login page has in `next dev`, and waits for the dashboard, which opens on finishing their
 // card: none of these members did that yet.
-export const signIn = async (page: Page, member: RouteMember) => {
+export const signIn = async (page, member) => {
 	await page.goto('/login/');
 	await page.getByLabel('E-mail').fill(member.email);
 	await page.getByLabel('Wachtwoord').fill(PASSWORD);

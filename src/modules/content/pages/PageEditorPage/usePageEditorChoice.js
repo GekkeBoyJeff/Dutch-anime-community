@@ -4,45 +4,32 @@
 
 import { useState } from 'react';
 
-import type { PageBlock, PageContent } from '@/modules/content/data/sitePages';
 import { isPartId } from '@/modules/content/lib/pageVersion';
-import type { ClickedContent } from '@/modules/content/lib/previewMessages';
 
-import type { BlockFieldFocusRequest } from './BlockFields/BlockFields';
 import { findClickedField } from './findClickedField';
 
-// The panel on the right: the fields of the chosen block, the page itself (the gear), its versions, or what the open
-// version changes.
-export type PageEditorPanelKey = 'block' | 'page' | 'versions' | 'changes';
-
-type PageEditorChoiceOptions = {
-	// The blocks of the draft, in their order; the first is chosen when the editor opens.
-	blocks: PageBlock[];
-	// The page's own menu bar and footer as blocks (not Home's), whose fields a click in the page can ask for too.
-	ownParts: PageBlock[];
-	// The panel the right side opens on.
-	startPanel: PageEditorPanelKey;
-	// Whether the page can be changed (edit access to "Inhoud"): letting go of a block then shows the page's settings.
-	canEdit: boolean;
-};
-
 export const usePageEditorChoice = ({
+	// The blocks of the draft, in their order; the first is chosen when the editor opens.
 	blocks,
+	// The page's own menu bar and footer as blocks (not Home's), whose fields a click in the page can ask for too.
 	ownParts,
+	// The panel the right side opens on: the fields of the chosen block ('block'), the page itself, the gear ('page'),
+	// its versions ('versions'), or what the open version changes ('changes').
 	startPanel,
+	// Whether the page can be changed (edit access to "Inhoud"): letting go of a block then shows the page's settings.
 	canEdit,
-}: PageEditorChoiceOptions) => {
+}) => {
 	const [selectedId, setSelectedId] = useState(blocks[0]?.id);
-	const [panel, setPanel] = useState<PageEditorPanelKey>(startPanel);
+	const [panel, setPanel] = useState(startPanel);
 	// On a phone the fields of a block open in a sheet over the list.
 	const [isSheetOpen, setIsSheetOpen] = useState(false);
 	// The field the fields on the right bring into view and focus, after a click on its text or photo in the page.
-	const [focusRequest, setFocusRequest] = useState<BlockFieldFocusRequest>();
+	const [focusRequest, setFocusRequest] = useState();
 	const selectedIndex = blocks.findIndex((block) => block.id === selectedId);
 	const selected = blocks[selectedIndex];
 
 	// Shows the fields of a block.
-	const selectBlock = (id: string) => {
+	const selectBlock = (id) => {
 		setSelectedId(id);
 		setPanel('block');
 	};
@@ -58,14 +45,14 @@ export const usePageEditorChoice = ({
 	};
 
 	// Shows the fields of a block, on a phone in the sheet over the list.
-	const handleChooseBlock = (id: string) => {
+	const handleChooseBlock = (id) => {
 		selectBlock(id);
 		setIsSheetOpen(true);
 	};
 
 	// Undo and redo. When the chosen block is not there afterwards (a copy taken back), the block above its place is
 	// chosen instead, so there is always something to go on with.
-	const keepChoiceIn = (result?: PageContent) => {
+	const keepChoiceIn = (result) => {
 		if (!result || selectedId === undefined || isPartId(selectedId) || result.blocks.some((block) => block.id === selectedId)) {
 			return;
 		}
@@ -74,7 +61,7 @@ export const usePageEditorChoice = ({
 	};
 
 	// Opens a panel of the page itself ("Pagina", "Versies", "Wijzigingen"), on a phone in the sheet over the list.
-	const openPanel = (opened: PageEditorPanelKey) => {
+	const openPanel = (opened) => {
 		setPanel(opened);
 		setIsSheetOpen(true);
 	};
@@ -84,7 +71,7 @@ export const usePageEditorChoice = ({
 
 	// A click on a block in the page chooses it; a click on a text or a photo of the chosen block brings its field into
 	// view on the right and focuses it. Words that are in no field (they come from somewhere else) do nothing.
-	const handleBlockClick = (blockId: string, clicked: ClickedContent) => {
+	const handleBlockClick = (blockId, clicked) => {
 		const block = [...blocks, ...ownParts].find((other) => other.id === blockId);
 
 		// A menu bar or footer that follows Home has no fields here: it is chosen, which shows how to make it its own.

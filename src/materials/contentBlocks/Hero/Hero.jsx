@@ -7,64 +7,29 @@ import Content from '@/materials/basics/Content/Content';
 import Media from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import type { Action, Colorset, MediaProps, MediaRatio, MediaSize, Responsive } from '@/types/shapes';
 
 import NextConCard from './NextConCard/NextConCard';
-import type { NextConCardProps } from './NextConCard/NextConCard';
-
-// A key figure under the buttons, e.g. "4.500+ leden".
-export type HeroFigure = {
-	// The number, e.g. "4.500+".
-	value: string;
-	// What it counts, e.g. "leden".
-	label: string;
-};
-
-export type HeroProps = {
-	// The section's colour, one of the colorsets, for a hero without a photo. Defaults to Plum ('dark').
-	colorset?: Colorset;
-	// The word above the title: the word from the menu ('Community'), or on Home the name ('Dutch Anime Community · de
-	// grootste van Nederland').
-	label?: string;
-	// The page's main title, the largest text on the page. May contain a <br> to choose where it breaks.
-	title: string;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
-	level?: 1 | 2;
-	// One or two sentences under or beside the title.
-	intro?: string;
-	// The buttons under the intro: a primary one, then 'outline-on-photo'. The rest default to 'secondary'. Defaults to
-	// none.
-	actions?: Action[];
-	// Up to four fixed key figures under the buttons, never a live counter. With them the words stand under each other on
-	// the left.
-	items?: HeroFigure[];
-	// The photo behind the whole section, loaded straight away because the hero opens the page.
-	media?: MediaProps;
-	// The next con DAC goes to, as a white bar under the words, in the photo; on a phone under the photo.
-	nextCon?: NextConCardProps;
-};
 
 // The widest the photo is drawn per screen width: as wide as the page.
-const IMAGE_SIZE: MediaSize = {
+const IMAGE_SIZE = {
 	default: 736,
 	tablet: 1232,
 	desktop: 1504,
 };
 // The shape of the section with key figures, whose height follows the words, measured on the site, and without them,
 // where it is at least 600, 560 and 640 high: the browser takes a file as wide as that shape needs.
-const FIGURES_RATIO: Responsive<MediaRatio> = {
+const FIGURES_RATIO = {
 	default: '4by3',
 	tablet: '16by9',
 	desktop: '16by7',
 };
-const WORDS_RATIO: Responsive<MediaRatio> = {
+const WORDS_RATIO = {
 	default: '2by3',
 	tablet: '4by3',
 	desktop: '9by4',
 };
 // The point of the photo that stays in view on Home: the people stand right of the centre, under the words on the left.
-const FIGURES_CROP: Responsive<string> = {
+const FIGURES_CROP = {
 	default: '45% 0%',
 	tablet: '55% 20%',
 	desktop: '60% 35%',
@@ -77,16 +42,31 @@ const FIGURES_CROP: Responsive<string> = {
  * under the words, in the photo; on a phone as a white tile under the photo.
  */
 const Hero = ({
+	// The section's colour, one of the colorsets, for a hero without a photo. Defaults to Plum ('dark').
 	colorset = 'dark',
+	// The word above the title: the word from the menu ('Community'), or on Home the name ('Dutch Anime Community · de
+	// grootste van Nederland').
 	label,
+	// The page's main title, the largest text on the page. May contain a <br> to choose where it breaks.
 	title,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
 	level = 1,
+	// One or two sentences under or beside the title.
 	intro,
+	// The buttons under the intro: a primary one, then 'outline-on-photo'. The rest default to 'secondary'. Defaults to
+	// none.
 	actions = [],
+	// Up to four fixed key figures under the buttons, such as "4.500+ leden", never a live counter. With them the words
+	// stand under each other on the left.
+	// value: The number, e.g. "4.500+".
+	// label: What it counts, e.g. "leden".
 	items = [],
+	// The photo behind the whole section, loaded straight away because the hero opens the page.
 	media,
+	// The next con DAC goes to, as a white bar under the words, in the photo; on a phone under the photo.
 	nextCon,
-}: HeroProps) => {
+}) => {
 	const hasFigures = items.length > 0;
 
 	return (

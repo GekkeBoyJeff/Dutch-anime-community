@@ -6,31 +6,10 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Field from '@/materials/forms/Field/Field';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { BlockField } from '@/modules/content/lib/blockEditor';
 import { getTextValue } from '@/modules/content/lib/blockValues';
 
-import type { BlockFieldFocusRequest } from './BlockFields';
-
-type BlockLinesFieldProps = {
-	// The lines field as the block's editor file describes it: its label, hint, noun and most characters.
-	field: BlockField & { kind: 'lines' };
-	// The path of the lines in the block's props; a line is this path and its number from 0.
-	fullPath: string;
-	// The stored lines; anything but a list shows as no lines.
-	value: unknown;
-	// Whether the lines are locked, for someone who may only read.
-	disabled: boolean;
-	// The field being asked for, to mark its line (see BlockFieldFocusRequest).
-	focusRequest?: BlockFieldFocusRequest;
-	// The name above the lines is only read out, not shown, because the head of their group already says it ("Feiten"
-	// under "Feiten"). Defaults to false.
-	isLabelHidden?: boolean;
-	// Called with all lines after a line is typed in, added, removed or moved.
-	onValueChange: (value: string[]) => void;
-};
-
 // What is wrong with one line, or nothing: empty, or longer than the most characters it may hold.
-const findLineProblem = (line: string, max: number | undefined): string | undefined => {
+const findLineProblem = (line, max) => {
 	if (!line.trim()) {
 		return 'Leeg: vul hem in of haal hem weg.';
 	}
@@ -48,14 +27,22 @@ const findLineProblem = (line: string, max: number | undefined): string | undefi
  * long or left empty.
  */
 const BlockLinesField = ({
+	// The lines field as the block's editor file describes it: its label, hint, noun and most characters.
 	field,
+	// The path of the lines in the block's props; a line is this path and its number from 0.
 	fullPath,
+	// The stored lines; anything but a list shows as no lines.
 	value,
+	// Whether the lines are locked, for someone who may only read.
 	disabled,
+	// The field being asked for, to mark its line.
 	focusRequest,
+	// The name above the lines is only read out, not shown, because the head of their group already says it ("Feiten"
+	// under "Feiten"). Defaults to false.
 	isLabelHidden = false,
+	// Called with all lines after a line is typed in, added, removed or moved.
 	onValueChange,
-}: BlockLinesFieldProps) => {
+}) => {
 	const lines = Array.isArray(value) ? value.map(getTextValue) : [];
 	const drag = useDragOrder({
 		onMove: (from, to) => onValueChange(moveItem(lines, from, to)),

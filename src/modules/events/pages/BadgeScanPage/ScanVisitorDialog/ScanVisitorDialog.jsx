@@ -6,22 +6,8 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { EventScan } from '@/modules/events/data/scan';
 import { visitorSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
-
-export type ScanVisitorDialogProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// The con or meetup the visitor is counted at.
-	eventId: number;
-	// The event's scans: a visitor among them shows "Geteld 11:42" instead of "Tellen".
-	scans: EventScan[];
-	// Called with the member to count.
-	onConfirm: (memberId: number) => void;
-	// Closes the dialog without counting.
-	onClose: () => void;
-};
 
 /**
  * ScanVisitorDialog is "Zoek een bezoeker" in "Kaart scannen": a visitor whose card will not scan is found by the
@@ -30,13 +16,18 @@ export type ScanVisitorDialogProps = {
  * would.
  */
 const ScanVisitorDialog = ({
+	// Whether the dialog is open.
 	open,
+	// The con or meetup the visitor is counted at.
 	eventId,
+	// The event's scans: a visitor among them shows "Geteld 11:42" instead of "Tellen".
 	scans,
+	// Called with the member to count.
 	onConfirm,
+	// Closes the dialog without counting.
 	onClose,
-}: ScanVisitorDialogProps) => {
-	const search = useMemberSearch((query: string) => visitorSearchQuery(eventId, query), (visitor) => ({
+}) => {
+	const search = useMemberSearch((query) => visitorSearchQuery(eventId, query), (visitor) => ({
 		value: String(visitor.memberId),
 		label: visitor.name,
 	}));
@@ -63,7 +54,7 @@ const ScanVisitorDialog = ({
 			tag: counted
 				? {
 					value: `Geteld ${formatDate(counted.scanned_at, 'time')}`,
-					tone: 'good' as const,
+					tone: 'good',
 					isPill: true,
 				}
 				: undefined,

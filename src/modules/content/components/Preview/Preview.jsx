@@ -15,14 +15,12 @@ import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import PageBlocks from '@/materials/contentBlocks/PageBlocks/PageBlocks';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 import Article from '@/modules/content/components/Article/Article';
-import { buildPageFrame, type PageFrame } from '@/modules/content/data/pageFrame';
+import { buildPageFrame } from '@/modules/content/data/pageFrame';
 import { fillPreviewBlocks, pageFillsQuery, previewFrameQuery, previewQuery } from '@/modules/content/data/preview';
-import type { PreviewContent } from '@/modules/content/data/preview';
-import type { PageBlock } from '@/modules/content/data/sitePages';
 import { usePreviewDrag } from '@/modules/content/hooks/usePreviewDrag';
 import { usePreviewEvents } from '@/modules/content/hooks/usePreviewEvents';
-import { usePreviewMarks, type ScrollRequest } from '@/modules/content/hooks/usePreviewMarks';
-import { tellEditor, type EditorMarks, type EditorMessage } from '@/modules/content/lib/previewMessages';
+import { usePreviewMarks } from '@/modules/content/hooks/usePreviewMarks';
+import { tellEditor } from '@/modules/content/lib/previewMessages';
 
 import PreviewDragLabel from './PreviewDragLabel/PreviewDragLabel';
 
@@ -55,29 +53,29 @@ const Preview = () => {
 	});
 	// The blocks the editor sent: they are newer than what the database had, so once they arrived they win over the load,
 	// also when it finishes later.
-	const [sentContent, setSentContent] = useState<PreviewContent>();
+	const [sentContent, setSentContent] = useState();
 	const content = sentContent ?? loaded.data;
 	const frameData = useQuery({
 		...previewFrameQuery(),
 		enabled: !isBlockOnly,
 	}).data;
 
-	const [marks, setMarks] = useState<EditorMarks>({});
+	const [marks, setMarks] = useState({});
 	// The block the editor asked to scroll to with its last message, and how.
-	const [scrollRequest, setScrollRequest] = useState<ScrollRequest>();
+	const [scrollRequest, setScrollRequest] = useState();
 	// Every block of a page in its order; none for a post.
 	const pageBlocks = content?.kind === 'page' ? content.blocks : [];
 	// The blocks that are on the page: not hidden, and known to the site. A hidden block is shown only while it is chosen
 	// to be edited, dimmed, so its fields can still be filled in while it is off the site. Each is one section of <main>,
 	// in this order.
-	const isChosenHidden = (block: PageBlock) => marks.isEditing === true && block.id === marks.selectedId;
+	const isChosenHidden = (block) => marks.isEditing === true && block.id === marks.selectedId;
 	const visibleBlocks = pageBlocks.filter((block) => (!block.hidden || isChosenHidden(block)) && CONTENT_BLOCKS[block.block]);
 
 	usePreviewEvents(marks);
 
 	// The name on the label that follows a dragged block. The editor names the block under the pointer, which is the one
 	// pressed, and the chosen one.
-	const getBlockLabel = (blockId: string): string => {
+	const getBlockLabel = (blockId) => {
 		if (blockId === marks.hoveredId && marks.hoveredLabel) {
 			return marks.hoveredLabel;
 		}
@@ -110,7 +108,7 @@ const Preview = () => {
 	const pageFills = useQuery(pageFillsQuery(fillNames)).data;
 
 	useEffect(() => {
-		const handleMessage = (event: MessageEvent<EditorMessage>) => {
+		const handleMessage = (event) => {
 			if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.kind !== 'dac-preview') {
 				return;
 			}
@@ -151,7 +149,7 @@ const Preview = () => {
 
 	// The menu bar and the footer around a page or a post, as the site will draw them. For a page the editor's draft takes
 	// the place of its live version, so a change to its own menu bar or footer, or to its current item, shows at once.
-	let frame: PageFrame | undefined;
+	let frame;
 
 	if (frameData && content?.kind === 'page' && content.frame) {
 		const draftFrame = content.frame;

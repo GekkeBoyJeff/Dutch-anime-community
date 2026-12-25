@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Hint from './Hint';
 
-const meta: Meta<typeof Hint> = {
+const meta = {
 	title: 'Dashboard/Hint',
 	component: Hint,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Hint>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		text: 'Naam, Discord-naam en rang komen uit Discord.',
 		icon: 'discord',

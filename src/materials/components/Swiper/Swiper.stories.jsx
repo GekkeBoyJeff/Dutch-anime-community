@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import QuoteCard from '@/materials/contentBlocks/QuoteSwiper/QuoteCard/QuoteCard';
 
 import Swiper from './Swiper';
 
-const meta: Meta<typeof Swiper> = {
+const meta = {
 	title: 'Components/Swiper',
 	component: Swiper,
 	args: {
@@ -40,11 +38,9 @@ const meta: Meta<typeof Swiper> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Swiper>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const WithHead: Story = {
+export const WithHead = {
 	args: {
 		ariaLabel: undefined,
 		title: 'Verhalen van leden',

@@ -7,30 +7,17 @@ import { matchesSearch } from '@/lib/matchesSearch';
 import { buildCopyEventUrl, buildEditEventUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/urls/buildEventUrls';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import DeleteEventDialog from '@/modules/events/components/DeleteEventDialog/DeleteEventDialog';
 import EventList from '@/modules/events/components/EventList/EventList';
 import PastEventList from '@/modules/events/components/PastEventList/PastEventList';
 import { getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
-import type { EventListItem, EventListView, EventToDelete, LoadedEvent } from '@/modules/events/data/events';
 import { eventsQuery, toEventListItem, toEventToDelete, useDeleteEvent } from '@/modules/events/data/events';
-import type { UndatedDraft } from '@/modules/events/data/undatedDrafts';
 import { undatedDraftsQuery } from '@/modules/events/data/undatedDrafts';
-import type { Enums } from '@/types/database.types';
-import type { MenuItem, SegmentedControlItem } from '@/types/shapes';
 
-export type EventsOverviewProps = {
-	// Shows only the drafts, without filters and without what has been: the page "Concepten". Defaults to false.
-	isDraftsOnly?: boolean;
-};
-
-// The kind of event the list is filtered on, or every kind.
-type EventKindFilter = 'all' | Enums<'event_kind'>;
-
-// The kinds of event to filter on, above the list.
-const FILTERS: SegmentedControlItem<EventKindFilter>[] = [
+// The kinds of event to filter on, above the list, and every kind ('all').
+const FILTERS = [
 	{
 		value: 'all',
 		label: 'Alles',
@@ -54,7 +41,7 @@ const PAST_PREVIEW_COUNT = 3;
 
 // The ⋯ menu of one event, for whoever may change events. "Dupliceren" opens the form as a new draft, filled in from
 // this event; "Verwijderen" asks first.
-const buildEventActions = (loaded: LoadedEvent, onDelete: (event: EventToDelete) => void): MenuItem[] => [
+const buildEventActions = (loaded, onDelete) => [
 	{
 		label: 'Aanpassen',
 		icon: 'edit',
@@ -74,7 +61,7 @@ const buildEventActions = (loaded: LoadedEvent, onDelete: (event: EventToDelete)
 ];
 
 // A new edition whose days are not chosen yet as a row of "Concepten": it opens in its steps, and can be deleted.
-const toUndatedItem = (draft: UndatedDraft, onDelete: (event: EventToDelete) => void): EventListItem => {
+const toUndatedItem = (draft, onDelete) => {
 	const url = buildNewEditionUrl({
 		eventId: draft.id,
 		step: 'controleren',
@@ -116,7 +103,7 @@ const toUndatedItem = (draft: UndatedDraft, onDelete: (event: EventToDelete) => 
 };
 
 // How many of the coming events a filter holds.
-const countByKind = (coming: LoadedEvent[], filter: EventKindFilter): number => {
+const countByKind = (coming, filter) => {
 	if (filter === 'all') {
 		return coming.length;
 	}
@@ -124,19 +111,16 @@ const countByKind = (coming: LoadedEvent[], filter: EventKindFilter): number => 
 	return coming.filter((loaded) => loaded.event.kind === filter).length;
 };
 
-// What the page says when no event is left to show.
-type EmptyListReason = {
+// What the page says when no event is left to show. Nothing found says what was searched and offers to empty the
+// search; without a search nothing is planned yet, or on "Concepten" nothing is being planned.
+const buildEmptyState = ({
 	// Whether it is the page "Concepten".
-	isDraftsOnly: boolean;
+	isDraftsOnly,
 	// What was typed in the search, without spaces around it.
-	search: string;
+	search,
 	// Empties the search.
-	onClearSearch: () => void;
-};
-
-// Nothing found says what was searched and offers to empty the search; without a search nothing is planned yet, or on
-// "Concepten" nothing is being planned.
-const buildEmptyState = ({ isDraftsOnly, search, onClearSearch }: EmptyListReason): EmptyStateProps => {
+	onClearSearch,
+}) => {
 	if (isDraftsOnly) {
 		return {
 			icon: 'edit',
@@ -172,7 +156,10 @@ const buildEmptyState = ({ isDraftsOnly, search, onClearSearch }: EmptyListReaso
  * and the header has "Nieuw evenement". The kind and the search narrow both lists. Drafts come back from the database
  * only for the event team, and say "Concept"; "Concepten" also lists the new editions whose days are not chosen yet.
  */
-const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
+const EventsOverview = ({
+	// Shows only the drafts, without filters and without what has been: the page "Concepten". Defaults to false.
+	isDraftsOnly = false,
+}) => {
 	const { access, own } = useDashboard();
 	const events = useQuery(eventsQuery(own.id));
 	const undatedDrafts = useQuery({
@@ -184,17 +171,17 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 		undated: undatedDrafts.data ?? [],
 	});
 	const deleteEvent = useDeleteEvent();
-	const [filter, setFilter] = useState<EventKindFilter>('all');
+	const [filter, setFilter] = useState('all');
 	const [query, setQuery] = useState('');
 	const [isAllPastShown, setIsAllPastShown] = useState(false);
-	const [eventToDelete, setEventToDelete] = useState<EventToDelete>();
+	const [eventToDelete, setEventToDelete] = useState();
 	const canEdit = access.events === 'edit';
-	const view: EventListView = canEdit ? 'team' : 'member';
+	const view = canEdit ? 'team' : 'member';
 	const search = query.trim();
 
-	const toItem = (loaded: LoadedEvent): EventListItem => toEventListItem(loaded, view, canEdit ? buildEventActions(loaded, setEventToDelete) : undefined);
+	const toItem = (loaded) => toEventListItem(loaded, view, canEdit ? buildEventActions(loaded, setEventToDelete) : undefined);
 
-	const handleDelete = (message?: string) => {
+	const handleDelete = (message) => {
 		if (!eventToDelete) {
 			return;
 		}
@@ -223,7 +210,7 @@ const EventsOverview = ({ isDraftsOnly = false }: EventsOverviewProps) => {
 			failedText="De evenementen zijn niet geladen."
 		>
 			{({ loadedEvents, undated }) => {
-				const isMatching = (loaded: LoadedEvent): boolean => (filter === 'all' || loaded.event.kind === filter)
+				const isMatching = (loaded) => (filter === 'all' || loaded.event.kind === filter)
 					&& matchesSearch([loaded.event.name, loaded.event.place], search);
 				const coming = loadedEvents.filter((loaded) => !loaded.isPast && (!isDraftsOnly || loaded.event.status === 'concept'));
 				const matching = coming.filter(isMatching);

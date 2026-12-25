@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import SegmentedControl from './SegmentedControl';
 
-const meta: Meta<typeof SegmentedControl> = {
+const meta = {
 	title: 'Forms/SegmentedControl',
 	component: SegmentedControl,
 	args: {
@@ -13,9 +12,7 @@ const meta: Meta<typeof SegmentedControl> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SegmentedControl>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		ariaLabel: 'Welke leden',
 		value: 'all',
@@ -39,7 +36,7 @@ export const Default: Story = {
 	},
 };
 
-export const Pills: Story = {
+export const Pills = {
 	args: {
 		ariaLabel: 'Welke leden',
 		value: 'all',
@@ -64,7 +61,7 @@ export const Pills: Story = {
 	},
 };
 
-export const Tabs: Story = {
+export const Tabs = {
 	args: {
 		ariaLabel: 'Welke afsluiting',
 		value: 'everyone',
@@ -82,7 +79,7 @@ export const Tabs: Story = {
 	},
 };
 
-export const Days: Story = {
+export const Days = {
 	args: {
 		ariaLabel: 'Dag',
 		value: 'Zondag',
@@ -99,7 +96,7 @@ export const Days: Story = {
 	},
 };
 
-export const Compact: Story = {
+export const Compact = {
 	args: {
 		ariaLabel: 'Soort',
 		value: 'quote',
@@ -125,7 +122,7 @@ export const Compact: Story = {
 	},
 };
 
-export const Tiers: Story = {
+export const Tiers = {
 	args: {
 		ariaLabel: 'Niveau',
 		value: 'kaikei',
@@ -150,7 +147,7 @@ export const Tiers: Story = {
 };
 
 // The one choice of a page of the site.
-export const Large: Story = {
+export const Large = {
 	args: {
 		size: 'large',
 		ariaLabel: 'Kies een bedrag',

@@ -1,21 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
-import type { LoadedEvent } from '@/modules/events/data/events';
-import { EVENTS, MEETUP } from '@/modules/events/eventsStoryData';
+import { MEETUP } from '@/modules/events/eventsStoryData';
 
 import SignUpCard from './SignUpCard';
 
 // The same meetup with every spot taken and two people waiting.
-const FULL_MEETUP: LoadedEvent = {
+const FULL_MEETUP = {
 	...MEETUP,
 	signedUp: 12,
 	waiting: 2,
 	isFull: true,
 };
 
-const meta: Meta<typeof SignUpCard> = {
+const meta = {
 	title: 'Dashboard/Events/SignUpCard',
 	component: SignUpCard,
 	parameters: {
@@ -38,11 +36,9 @@ const meta: Meta<typeof SignUpCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SignUpCard>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const SignedUp: Story = {
+export const SignedUp = {
 	args: {
 		loadedEvent: {
 			...MEETUP,
@@ -52,7 +48,7 @@ export const SignedUp: Story = {
 	},
 };
 
-export const Waitlist: Story = {
+export const Waitlist = {
 	args: {
 		loadedEvent: {
 			...FULL_MEETUP,
@@ -62,7 +58,7 @@ export const Waitlist: Story = {
 	},
 };
 
-export const Offered: Story = {
+export const Offered = {
 	args: {
 		loadedEvent: {
 			...FULL_MEETUP,
@@ -75,7 +71,7 @@ export const Offered: Story = {
 	},
 };
 
-export const Closed: Story = {
+export const Closed = {
 	args: {
 		loadedEvent: {
 			...FULL_MEETUP,

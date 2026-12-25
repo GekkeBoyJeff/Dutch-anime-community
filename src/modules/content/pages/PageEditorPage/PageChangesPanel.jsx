@@ -1,28 +1,19 @@
-import type { PageChange } from '@/modules/content/lib/pageChanges';
-
 import PageDiff from './PageDiff/PageDiff';
 import PageEditorPanel from './PageEditorPanel/PageEditorPanel';
-
-type PageChangesPanelProps = {
-	// "Wijzigingen", or "Wat <naam> veranderde" for the web developer who reviews it.
-	title: string;
-	// The word that came with the version, for the web developer who reviews it.
-	message?: string;
-	// What the open version changes against the live page.
-	changes: PageChange[];
-	// Called with a block's id by a click on its name.
-	onGoTo: (blockId: string) => void;
-};
 
 /**
  * "Wijzigingen": what the open version changes against the page that is live, each block's name a way to it.
  */
 const PageChangesPanel = ({
+	// "Wijzigingen", or "Wat <naam> veranderde" for the web developer who reviews it.
 	title,
+	// The word that came with the version, for the web developer who reviews it.
 	message,
+	// What the open version changes against the live page.
 	changes,
+	// Called with a block's id by a click on its name.
 	onGoTo,
-}: PageChangesPanelProps) => {
+}) => {
 	return (
 		<PageEditorPanel
 			tile={{ icon: 'edit' }}

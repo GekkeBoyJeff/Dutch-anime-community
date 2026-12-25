@@ -4,7 +4,6 @@
 
 import { useState } from 'react';
 
-import type { RoleKey, TeamGroup } from '@/data/viewer';
 import { formatPeople } from '@/lib/formatPeople';
 import { getRoleName, TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/ranksAndRoles';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
@@ -16,51 +15,16 @@ import Media from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import CardViewer from '@/modules/members/components/CardViewer/CardViewer';
-import type { CardViewerItem } from '@/modules/members/components/CardViewer/CardViewer';
-import type { TeamPerson } from '@/modules/members/data/team';
-import type { Colorset, MediaSize } from '@/types/shapes';
-
-// What the editor writes for one group.
-export type TeamListGroup = {
-	// The anchor of the group, so a button can jump to it: 'de-leiding' for '#de-leiding'.
-	id?: string;
-	// What the group does, in a sentence: 'Zij houden de server veilig en prettig: tickets, meldingen, warns en bans.'.
-	text?: string;
-};
-
-// What each role does, by its key: two or three short points ('Een warn geven'). A role without points is left out of
-// its group's head.
-export type TeamListResponsibilities = Partial<Record<RoleKey, string[]>>;
-
-export type TeamListProps = {
-	// The section's colour, one of the colorsets. Defaults to Paper ('light').
-	colorset?: Colorset;
-	// A head above the groups: label, title, intro and a link.
-	heading?: SectionHeadProps;
-	// The heading level of the block: 1 when the block opens the page, 2 lower on a page. The page sets it from the
-	// block's place (PageBlocks). With a head, the head takes it and the groups the level under it; without one, the
-	// groups take it. Defaults to 2.
-	level?: 1 | 2;
-	// The people of the team, highest rank first. loadTeam fills them from the roles.
-	items?: TeamPerson[];
-	// What the editor wrote for each group. A group without people is left out.
-	groups?: Partial<Record<TeamGroup, TeamListGroup>>;
-	// What each role does (see TeamListResponsibilities).
-	responsibilities?: TeamListResponsibilities;
-	// An id, so a button can jump to the team: 'team' for 'Wie wat doet' on Over DAC.
-	id?: string;
-};
 
 // The largest a face in a row is drawn.
-const PHOTO_SIZE: MediaSize = {
+const PHOTO_SIZE = {
 	default: 80,
 	tablet: 96,
 };
 
 // The element of a group's title: the block's own level, or the level under the block's head when it has one.
-const getGroupElement = (level: 1 | 2, hasHeading: boolean): 'h1' | 'h2' | 'h3' => {
+const getGroupElement = (level, hasHeading) => {
 	if (!hasHeading) {
 		return `h${level}`;
 	}
@@ -70,7 +34,7 @@ const getGroupElement = (level: 1 | 2, hasHeading: boolean): 'h1' | 'h2' | 'h3' 
 
 // A person as the large view shows them: their role and group beside their card, and what they do, for their role and
 // for each site role they hold besides.
-const toViewerItem = (person: TeamPerson, responsibilities: TeamListResponsibilities): CardViewerItem => {
+const toViewerItem = (person, responsibilities) => {
 	const ownPoints = responsibilities[person.roleKey] ?? [];
 	const extraPoints = person.extraRoles.flatMap((role) => responsibilities[role] ?? []);
 
@@ -82,27 +46,21 @@ const toViewerItem = (person: TeamPerson, responsibilities: TeamListResponsibili
 	};
 };
 
-type TeamListHeadProps = {
-	// The group.
-	group: TeamGroup;
-	// Its people, for the count and for which of its roles are held.
-	people: TeamPerson[];
-	// What the editor wrote for it. Defaults to nothing.
-	written?: TeamListGroup;
-	// What each role does.
-	responsibilities: TeamListResponsibilities;
-	// The element of the group's title.
-	element: 'h1' | 'h2' | 'h3';
-};
-
 // The head of one group: how many they are, its name, what it does, and what each role someone in it holds does.
 const TeamListHead = ({
+	// The group.
+	// A group of TEAM_GROUPS.
 	group,
+	// Its people, for the count and for which of its roles are held.
 	people,
+	// What the editor wrote for it. Defaults to nothing.
 	written,
+	// What each role does.
 	responsibilities,
+	// The element of the group's title.
+	// One of 'h1', 'h2', 'h3'.
 	element,
-}: TeamListHeadProps) => {
+}) => {
 	const describedRoles = TEAM_GROUP_ROLES[group].filter((role) => {
 		const isHeld = people.some((person) => person.roleKey === role);
 
@@ -159,22 +117,16 @@ const TeamListHead = ({
 	);
 };
 
-type TeamListPersonProps = {
-	// The person.
-	person: TeamPerson;
-	// What each role does, for the site roles they hold besides their own.
-	responsibilities: TeamListResponsibilities;
-	// Called by a click on the row: the block opens their member card large.
-	onOpen: () => void;
-};
-
 // One person as a row: their face, name, role and the first two lines of what they wrote about themselves. Hovering it
 // shows all of that in a balloon above it, with each site role they hold besides.
 const TeamListPerson = ({
+	// The person.
 	person,
+	// What each role does, for the site roles they hold besides their own.
 	responsibilities,
+	// Called by a click on the row: the block opens their member card large.
 	onOpen,
-}: TeamListPersonProps) => {
+}) => {
 	return (
 		<div className="team-list-person">
 			<Media
@@ -243,14 +195,27 @@ const TeamListPerson = ({
  * of the team. A group without people is left out.
  */
 const TeamList = ({
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset = 'light',
+	// A head above the groups: label, title, intro and a link.
 	heading,
+	// The heading level of the block: 1 when the block opens the page, 2 lower on a page. The page sets it from the
+	// block's place (PageBlocks). With a head, the head takes it and the groups the level under it; without one, the
+	// groups take it. Defaults to 2.
 	level = 2,
+	// The people of the team, highest rank first. loadTeam fills them from the roles.
 	items = [],
+	// What the editor wrote for each group. A group without people is left out.
+	// id: The anchor of the group, so a button can jump to it: 'de-leiding' for '#de-leiding'.
+	// text: What the group does, in a sentence: 'Zij houden de server veilig en prettig: tickets, meldingen, warns en
+	//   bans.'.
 	groups = {},
+	// What each role does, by its key: two or three short points ('Een warn geven'). A role without points is left out of
+	// its group's head.
 	responsibilities = {},
+	// An id, so a button can jump to the team: 'team' for 'Wie wat doet' on Over DAC.
 	id,
-}: TeamListProps) => {
+}) => {
 	// Whether the large view is open, and which person it shows.
 	const [isViewerOpen, setIsViewerOpen] = useState(false);
 	const [viewerIndex, setViewerIndex] = useState(0);
@@ -263,7 +228,7 @@ const TeamList = ({
 	// Everyone in the order they stand on the page, so the large view goes through them in that order.
 	const people = visibleGroups.flatMap((teamGroup) => teamGroup.people);
 
-	const handleOpen = (person: TeamPerson) => () => {
+	const handleOpen = (person) => () => {
 		setViewerIndex(people.indexOf(person));
 		setIsViewerOpen(true);
 	};

@@ -3,20 +3,13 @@
 // 'use client' makes this component also run in the browser: it handles clicks and vibrates the phone (useHaptics).
 
 import Link from 'next/link';
-import { useRef, type FocusEvent, type HTMLAttributes, type MouseEvent, type PointerEvent, type Ref } from 'react';
+import { useRef } from 'react';
 
 import { useHaptics } from '@/hooks/useHaptics';
 import { usePageMove } from '@/hooks/usePageMove';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
-import type { InteractiveProps } from '@/types/shapes';
-
-// Base UI (the library behind Menu and Modal) can render a trigger as this component through
-// its `render` prop and passes its own attributes along (id, role, keyboard handlers). That is why the
-// full set of HTML attributes stays allowed here. In React 19 `ref` is an ordinary prop (no forwardRef needed): Base UI
-// passes one to find the trigger on the page.
-type InteractiveElementProps = InteractiveProps & HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLButtonElement | HTMLAnchorElement> };
 
 // How long a mouse or pen rests on a link before its page's data is fetched ahead: long enough that moving across a list
 // asks nothing. A finger asks the moment it touches the link, because a phone has no pointer that rests.
@@ -25,7 +18,7 @@ const PREFETCH_DELAY_MS = 100;
 // Whether an address may become a link: a path on this site, http(s), mailto: or tel:. Anything else
 // (javascript:, data:) could run code when clicked, so it is refused. Browsers ignore spaces and control
 // characters inside a scheme ("java\nscript:" still runs), so those are stripped before checking.
-const isSafeHref = (address: string): boolean => {
+const isSafeHref = (address) => {
 	const scheme = address.replace(/[\u0000- ]/g, '').match(/^[a-z][a-z0-9+.-]*:/i)?.[0].toLowerCase();
 
 	return !scheme || ['http:', 'https:', 'mailto:', 'tel:'].includes(scheme);
@@ -35,9 +28,14 @@ const isSafeHref = (address: string): boolean => {
  * Interactive is the one definition of "something you can click": it picks the right element (`<button>`, `<Link>` or
  * `<a>`) from the url, refuses unsafe links and gives a small vibration on phones that support it. A link to a page of
  * this site asks for that page's data ahead when the pointer rests on it, a finger touches it or it gets the focus
- * (usePageMove), and in the dashboard opens that page with the page transition (usePageTransition.ts), unless a page
+ * (usePageMove), and in the dashboard opens that page with the page transition (usePageTransition.js), unless a page
  * with changes that are not saved asks first (useLeaveGuard). It has no layout of its own: Button, Link, Pill and the
  * rows, tiles and chips built on it give it theirs; only an icon on its own is centred.
+ *
+ * Base UI (the library behind Menu and Modal) can render a trigger as this component through
+ * its `render` prop and passes its own attributes along (id, role, keyboard handlers). That is why the
+ * full set of HTML attributes stays allowed here. In React 19 `ref` is an ordinary prop (no forwardRef needed): Base UI
+ * passes one to find the trigger on the page.
  */
 const Interactive = ({
 	url,
@@ -59,14 +57,14 @@ const Interactive = ({
 	children,
 	ref,
 	...rest
-}: InteractiveElementProps) => {
+}) => {
 	const { playHaptic } = useHaptics();
 	const { prefetchPage, startPageTransition, leaveGuard } = usePageMove();
-	const prefetchTimer = useRef<number>(undefined);
+	const prefetchTimer = useRef(undefined);
 	// The link that was clicked, for the page transition, which Next.js only gives a way to stop its own navigation.
-	const clickedLink = useRef<HTMLElement>(undefined);
+	const clickedLink = useRef(undefined);
 
-	const handleClick = (event: MouseEvent<HTMLElement>) => {
+	const handleClick = (event) => {
 		if (disabled || isPending) {
 			event.preventDefault();
 			return;
@@ -93,7 +91,7 @@ const Interactive = ({
 	if (!href) {
 		return (
 			<button
-				ref={ref as Ref<HTMLButtonElement>}
+				ref={ref}
 				type={type}
 				className={rootClassName}
 				disabled={disabled}
@@ -115,7 +113,7 @@ const Interactive = ({
 	if (isExternal) {
 		return (
 			<a
-				ref={ref as Ref<HTMLAnchorElement>}
+				ref={ref}
 				// Without an href a disabled link cannot be focused or followed; aria-disabled alone would not stop that.
 				href={disabled ? undefined : href}
 				target={target}
@@ -139,7 +137,7 @@ const Interactive = ({
 
 	// A link to a page of this site asks for that page's data ahead. Base UI may pass its own handlers for these events
 	// (rest), so they are called too.
-	const handlePointerEnter = (event: PointerEvent<HTMLElement>) => {
+	const handlePointerEnter = (event) => {
 		rest.onPointerEnter?.(event);
 
 		if (event.pointerType === 'touch') {
@@ -149,7 +147,7 @@ const Interactive = ({
 		prefetchTimer.current = window.setTimeout(() => prefetchPage(href), PREFETCH_DELAY_MS);
 	};
 
-	const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
+	const handlePointerDown = (event) => {
 		rest.onPointerDown?.(event);
 
 		if (event.pointerType === 'touch') {
@@ -157,26 +155,26 @@ const Interactive = ({
 		}
 	};
 
-	const handlePointerLeave = (event: PointerEvent<HTMLElement>) => {
+	const handlePointerLeave = (event) => {
 		rest.onPointerLeave?.(event);
 		window.clearTimeout(prefetchTimer.current);
 	};
 
-	const handleFocus = (event: FocusEvent<HTMLElement>) => {
+	const handleFocus = (event) => {
 		rest.onFocus?.(event);
 		prefetchPage(href);
 	};
 
 	// Next.js calls the link's onClick before onNavigate, so the link is known by then.
-	const handleLinkClick = (event: MouseEvent<HTMLElement>) => {
+	const handleLinkClick = (event) => {
 		clickedLink.current = event.currentTarget;
 		handleClick(event);
 	};
 
 	// In the dashboard a page with changes that are not saved holds the move back and asks first (useLeaveGuard);
-	// otherwise the page transition navigates instead of the link (usePageTransition.ts). Next.js calls this only for a
+	// otherwise the page transition navigates instead of the link (usePageTransition.js). Next.js calls this only for a
 	// navigation it makes itself, so a click with ⌘ or Ctrl still opens a new tab.
-	const handleNavigate = (event: { preventDefault: () => void }) => {
+	const handleNavigate = (event) => {
 		if (leaveGuard.holdMove(href, isScrollKept)) {
 			event.preventDefault();
 			return;
@@ -190,7 +188,7 @@ const Interactive = ({
 	// A path on this site: Next.js <Link> loads the next page in the browser, without reloading the whole site.
 	return (
 		<Link
-			ref={ref as Ref<HTMLAnchorElement>}
+			ref={ref}
 			href={href}
 			target={target}
 			download={download}

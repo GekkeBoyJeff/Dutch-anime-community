@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import ConventionMore from './ConventionMore';
 
-const meta: Meta<typeof ConventionMore> = {
+const meta = {
 	title: 'Dashboard/Cons/ConventionMore',
 	component: ConventionMore,
 	parameters: {
@@ -17,9 +15,7 @@ const meta: Meta<typeof ConventionMore> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ConventionMore>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: [
 			{

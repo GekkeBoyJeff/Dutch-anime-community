@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { STORY_DRAWING } from '@/modules/pictionary/pictionaryStoryData';
 
 import DrawingView from './DrawingView';
 
-const meta: Meta<typeof DrawingView> = {
+const meta = {
 	title: 'Dashboard/Pictionary/DrawingView',
 	component: DrawingView,
 	parameters: {
@@ -23,6 +21,4 @@ const meta: Meta<typeof DrawingView> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DrawingView>;
-
-export const Default: Story = {};
+export const Default = {};

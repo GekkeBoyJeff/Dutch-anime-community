@@ -3,9 +3,8 @@
 // together.
 
 import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const galleryEditor: BlockEditor = {
+export const galleryEditor = {
 	label: 'Galerij',
 	group: 'pictures',
 	startProps: {

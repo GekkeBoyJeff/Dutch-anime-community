@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { buildShareMetadata } from '@/lib/buildShareMetadata';
@@ -14,11 +13,6 @@ import { loadPublishedPosts } from '@/modules/content/data/sitePosts';
 // same article. The site is a static export, so the build makes one page per published post
 // (src/modules/content/data/sitePosts.ts); a newly published post starts a new build. A post ends with who wrote it;
 // the footer follows, without a closing block.
-
-type PostPageProps = {
-	// The [slug] part of the address. Next.js hands a page its address parts as a promise.
-	params: Promise<{ slug: string }>;
-};
 
 // How many other posts "Meer nieuws" shows beside the text.
 const MORE_NEWS_COUNT = 4;
@@ -45,7 +39,10 @@ export const generateStaticParams = async () => {
 
 // The <title> and the description for Google: the post's title and intro; its canonical address and link preview: its
 // share card.
-export const generateMetadata = async ({ params }: PostPageProps): Promise<Metadata> => {
+export const generateMetadata = async ({
+	// The [slug] part of the address. Next.js hands a page its address parts as a promise.
+	params,
+}) => {
 	const { slug } = await params;
 	const post = (await loadPublishedPosts()).find((published) => published.slug === slug);
 
@@ -67,7 +64,7 @@ export const generateMetadata = async ({ params }: PostPageProps): Promise<Metad
 	};
 };
 
-const PostPage = async ({ params }: PostPageProps) => {
+const PostPage = async ({ params }) => {
 	const { slug } = await params;
 	const [posts, frame] = await Promise.all([
 		loadPublishedPosts(),

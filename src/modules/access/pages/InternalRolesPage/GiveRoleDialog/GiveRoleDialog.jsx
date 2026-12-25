@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-import type { InternalRole } from '@/data/viewer';
 import { INTERNAL_ROLES, RANK_LABELS } from '@/lib/ranksAndRoles';
 import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
@@ -10,15 +9,6 @@ import { useGiveRole } from '@/modules/access/data/internalRoleHolders';
 import { memberWithAccountSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
 
-export type GiveRoleDialogProps = {
-	// The role already chosen when the dialog opens, from a role's own panel.
-	initialRole?: InternalRole;
-	// Whether the viewer is the Oyabun: only the Oyabun gives "Web-developer".
-	isOyabun: boolean;
-	// Closes the dialog: without giving a role, or once the role is given.
-	onClose: () => void;
-};
-
 /**
  * GiveRoleDialog is "Beheer › Interne rollen › Rol geven": find a member by name and give them "Redacteur",
  * "Penningmeester" or (for the Oyabun) "Web-developer". The database checks the same rules (RLS on
@@ -26,10 +16,13 @@ export type GiveRoleDialogProps = {
  * (useGiveRole) and closes once that is done.
  */
 const GiveRoleDialog = ({
+	// The role already chosen when the dialog opens, from a role's own panel.
 	initialRole,
+	// Whether the viewer is the Oyabun: only the Oyabun gives "Web-developer".
 	isOyabun,
+	// Closes the dialog: without giving a role, or once the role is given.
 	onClose,
-}: GiveRoleDialogProps) => {
+}) => {
 	const giveRole = useGiveRole();
 	// While the role is being given the dialog stays open: closed and opened again, a second press would send "Rol
 	// geven" a second time.
@@ -43,7 +36,7 @@ const GiveRoleDialog = ({
 		label: person.name,
 		description: RANK_LABELS[person.rank],
 	}));
-	const [role, setRole] = useState<InternalRole | undefined>(initialRole);
+	const [role, setRole] = useState(initialRole);
 
 	const handleConfirm = () => {
 		if (!search.chosen || !role) {
@@ -90,7 +83,7 @@ const GiveRoleDialog = ({
 					};
 				})}
 				value={role ?? ''}
-				onValueChange={(value) => setRole(value as InternalRole)}
+				onValueChange={(value) => setRole(value)}
 			/>
 			{role === 'web_developer' && (
 				<Alert

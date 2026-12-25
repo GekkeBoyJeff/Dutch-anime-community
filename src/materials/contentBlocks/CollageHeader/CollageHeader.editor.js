@@ -6,10 +6,9 @@
 import { createActionsField } from '@/materials/basics/Actions/Actions.editor';
 import { createPhotoFields } from '@/materials/basics/Media/Media.editor';
 import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor, FieldSection } from '@/modules/content/lib/blockEditor';
 
 // The head's words and its buttons.
-export const COLLAGE_HEADER_WORD_SECTIONS: FieldSection[] = [
+export const COLLAGE_HEADER_WORD_SECTIONS = [
 	{
 		title: 'Kop',
 		fields: createHeadingWordFields(''),
@@ -21,7 +20,7 @@ export const COLLAGE_HEADER_WORD_SECTIONS: FieldSection[] = [
 ];
 
 // The picture that peeks up from the bottom edge.
-export const COLLAGE_HEADER_MASCOT_SECTION: FieldSection = {
+export const COLLAGE_HEADER_MASCOT_SECTION = {
 	title: 'Plaatje',
 	fields: [
 		{
@@ -32,7 +31,7 @@ export const COLLAGE_HEADER_MASCOT_SECTION: FieldSection = {
 	],
 };
 
-export const collageHeaderEditor: BlockEditor = {
+export const collageHeaderEditor = {
 	label: 'Kop met fotocollage',
 	group: 'heads',
 	startProps: {

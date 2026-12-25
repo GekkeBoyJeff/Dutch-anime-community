@@ -7,27 +7,6 @@ import { classNames } from '@/lib/classNames';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 
-// One question and its answer.
-export type AccordionItem = {
-	// A unique id for this row; `open` lists the ids of the open rows.
-	id: string;
-	// The question on the row you click to open it. May contain HTML.
-	title: string;
-	// The answer that shows when the row is open. May contain HTML.
-	text: string;
-};
-
-export type AccordionProps = {
-	// The rows, top to bottom.
-	items: AccordionItem[];
-	// The ids of the open rows; an empty list when every row is closed.
-	open: string[];
-	// Called with the ids of the open rows every time a row opens or closes.
-	onOpenChange: (open: string[]) => void;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
-};
-
 /**
  * Accordion is a list of questions between thin lines, where each question opens to show its answer: the "Vragen" at
  * the bottom of most pages. A plus shows a row can open, a minus that it is open. Base UI handles the keyboard, the
@@ -38,7 +17,7 @@ const Accordion = ({
 	open,
 	onOpenChange,
 	className,
-}: AccordionProps) => {
+}) => {
 	return (
 		<BaseAccordion.Root
 			className={classNames('accordion', className)}

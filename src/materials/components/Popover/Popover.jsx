@@ -4,7 +4,6 @@
 // component reads the screen's width there.
 
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import type { ReactElement, ReactNode } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -13,56 +12,6 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
-import type { AvatarProps, ButtonProps } from '@/types/shapes';
-
-// How the panel looks:
-// panel: the title as a heading over fields, with room around them.
-// list: a list to choose from, as wide as its button: the title small and grey over the rows, which run almost to the
-// panel's edge, and the buttons under a line.
-export type PopoverVariant = 'panel' | 'list';
-
-export type PopoverProps = {
-	// Whether the panel is open. The parent keeps track of it, so the page can also open or close it itself.
-	open: boolean;
-	// Called with whether the panel opens or closes: its button, "Annuleren", Escape, a click beside it or, on a phone, a
-	// swipe down.
-	onOpenChange: (isOpen: boolean) => void;
-	// The one element that opens the panel, such as a tool in a bar: Base UI gives it the panel's behaviour, and the
-	// panel opens under it.
-	trigger: ReactElement;
-	// The heading of the panel ("Link"), or the name of the person it is about.
-	title: string;
-	// A line under the title, such as the mail address of that person.
-	text?: string;
-	// The face of the one person the panel is about, before the title; on a phone large above it, as in Modal. Defaults
-	// to none.
-	avatar?: AvatarProps;
-	// The fields, or what it shows, between the title and the buttons. They stack with the panel's own space between
-	// them: put them in directly, not in a wrapper of your own.
-	children: ReactNode;
-	// The text of the main button ("Toevoegen"). Defaults to none: the panel only shows what it holds, without buttons,
-	// and closes with Escape, a click beside it or, on a phone, the sheet's cross.
-	confirmLabel?: string;
-	// Keeps the main button from being pressed until the fields are complete. Defaults to false.
-	isConfirmDisabled?: boolean;
-	// Shows a spinner on the main button while its save runs, so it cannot be pressed twice. Defaults to false.
-	isConfirmPending?: boolean;
-	// Called when the main button is pressed. The panel stays open until the parent closes it.
-	onConfirm?: () => void;
-	// The text of the button beside the main one that closes the panel and does nothing more. Defaults to 'Annuleren'.
-	// Empty for a panel whose fields change things as they are used, so its main button only closes it ("Klaar").
-	cancelLabel?: string;
-	// One more button, at the start of the row of buttons ("Regel weghalen"); on a phone under the fields, where a
-	// dialog keeps such a button.
-	action?: ButtonProps;
-	// A short text at the start of the row of buttons, such as how many rows are ticked ("2 gekozen"); not on a phone,
-	// whose sheet has the buttons alone.
-	note?: string;
-	// The look of the panel (see PopoverVariant). Defaults to panel.
-	variant?: PopoverVariant;
-	// Extra class names on the panel and on the sheet, for the consumer's own styling of what it puts in.
-	className?: string;
-};
 
 // The gap between the button and the panel, in pixels (Base UI places the panel in pixels): spacing(s).
 const SIDE_OFFSET = 8;
@@ -98,7 +47,7 @@ const Popover = ({
 	note,
 	variant = 'panel',
 	className,
-}: PopoverProps) => {
+}) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 
 	return (

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import EditorBar from './EditorBar';
 
-const meta: Meta<typeof EditorBar> = {
+const meta = {
 	title: 'Dashboard/EditorBar',
 	component: EditorBar,
 	args: {
@@ -51,11 +50,9 @@ const meta: Meta<typeof EditorBar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EditorBar>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const WithProblem: Story = {
+export const WithProblem = {
 	args: {
 		tag: {
 			value: '1 regel klopt niet meer',
@@ -65,7 +62,7 @@ export const WithProblem: Story = {
 	},
 };
 
-export const WithMiddle: Story = {
+export const WithMiddle = {
 	args: {
 		children: 'Computer',
 	},

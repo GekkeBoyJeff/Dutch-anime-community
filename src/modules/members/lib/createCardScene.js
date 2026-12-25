@@ -7,8 +7,6 @@
 // const loop = startCardLoop(cardScene, turn, body, motionRef.current);
 // then loop.wake() after changing the motion, and when the card goes loop.stop(); cardScene.dispose();
 
-import type * as Three from 'three';
-
 // A bank card (ISO/IEC 7810 ID-1) is 0.76 mm thick on a short side of 53.98 mm. The card keeps that ratio, so it
 // has real thickness while it turns: about 5 px for an L card, 4 px for an M card.
 const THICKNESS_RATIO = 0.76 / 53.98;
@@ -34,35 +32,22 @@ const SPRING_DAMPING = 2 * SPRING_DAMPING_RATIO * SPRING_FREQUENCY;
 // The spring is worked out in small steps (in seconds), so it stays steady even when a frame takes long.
 const SPRING_STEP = 1 / 240;
 
-const toRadians = (degrees: number): number => degrees * Math.PI / 180;
-
-// Everything the animation loop needs, shared by the loop and the pointer, keyboard and button handlers. It lives
-// in a ref, outside React's renders, because it changes on every frame. Angles are in degrees, as CSS writes them.
-export type CardMotion = {
-	// The tilt towards the pointer the card eases to, around the horizontal axis (up and down).
-	tiltX: number;
-	// The same around the vertical axis (sideways).
-	tiltY: number;
-	// Where the light comes from, from 0 to 1 across the card.
-	light: {
-		// From the left edge (0) to the right edge (1).
-		x: number;
-		// From the top edge (0) to the bottom edge (1).
-		y: number;
-	};
-	// The face the card comes to rest on, as a turn: a multiple of 180 (0 is the front, 180 the back).
-	restTurn: number;
-	// While the card is dragged, the turn under the pointer; null when nobody holds it.
-	dragTurn: number | null;
-	// The turn the loop drew last.
-	turn: number;
-	// How fast the card was turning, in degrees per second.
-	turnSpeed: number;
-};
+const toRadians = (degrees) => degrees * Math.PI / 180;
 
 // Moves the turn one frame along the spring towards the face the card rests on. The spring pulls harder the
 // further the card is from that face, and the damping brakes it, so it slows down as it arrives.
-const stepSpring = (motion: CardMotion, seconds: number) => {
+// motion: Everything the animation loop needs, shared by the loop and the pointer, keyboard and button handlers. It
+//   lives in a ref, outside React's renders, because it changes on every frame. Angles are in degrees, as CSS writes
+//   them.
+// motion.tiltX: The tilt towards the pointer the card eases to, around the horizontal axis (up and down).
+// motion.tiltY: The same around the vertical axis (sideways).
+// motion.light: Where the light comes from, from 0 to 1 across the card: x from the left edge (0) to the right edge
+//   (1), y from the top edge (0) to the bottom edge (1).
+// motion.restTurn: The face the card comes to rest on, as a turn: a multiple of 180 (0 is the front, 180 the back).
+// motion.dragTurn: While the card is dragged, the turn under the pointer; null when nobody holds it.
+// motion.turn: The turn the loop drew last.
+// motion.turnSpeed: How fast the card was turning, in degrees per second.
+const stepSpring = (motion, seconds) => {
 	for (let left = seconds; left > 0; left -= SPRING_STEP) {
 		const step = Math.min(left, SPRING_STEP);
 		const pull = SPRING_STIFFNESS * (motion.restTurn - motion.turn) - SPRING_DAMPING * motion.turnSpeed;
@@ -72,7 +57,7 @@ const stepSpring = (motion: CardMotion, seconds: number) => {
 };
 
 // Whether this browser can draw WebGL, which three.js needs.
-export const canUseWebGL = (): boolean => {
+export const canUseWebGL = () => {
 	try {
 		const canvas = document.createElement('canvas');
 
@@ -83,7 +68,7 @@ export const canUseWebGL = (): boolean => {
 };
 
 // A rectangle with rounded corners, centred on 0, as a three.js shape to extrude into the card's slab.
-const createRoundedRectangle = (THREE: typeof Three, width: number, height: number, radius: number): Three.Shape => {
+const createRoundedRectangle = (THREE, width, height, radius) => {
 	const x = -width / 2;
 	const y = -height / 2;
 	const shape = new THREE.Shape();
@@ -100,21 +85,10 @@ const createRoundedRectangle = (THREE: typeof Three, width: number, height: numb
 	return shape;
 };
 
-export type CardScene = {
-	// Turns the edge to the same angles as the faces, in degrees as CSS writes them, and draws it.
-	draw: (tiltX: number, turnY: number, light: { x: number; y: number }) => void;
-	// Takes the canvas's CSS colour again, after the tier (and so the colour of the edge) changed.
-	recolor: () => void;
-	// Builds the slab again at the card's current size (it changes at a breakpoint).
-	resize: () => void;
-	// Frees what three.js holds on the graphics card (the slab, its materials, the renderer) when the card goes.
-	dispose: () => void;
-};
-
 // Sets up three.js on the canvas behind the faces: a camera with the same view as the CSS perspective, the card's
 // slab (its outline extruded by its thickness, of which only the edge is drawn) and two lights. The colour of the edge
 // is the canvas's CSS colour.
-export const createCardScene = (THREE: typeof Three, canvas: HTMLCanvasElement, body: HTMLElement, isMetal: boolean): CardScene => {
+export const createCardScene = (THREE, canvas, body, isMetal) => {
 	const renderer = new THREE.WebGLRenderer({
 		canvas,
 		alpha: true,
@@ -146,7 +120,7 @@ export const createCardScene = (THREE: typeof Three, canvas: HTMLCanvasElement, 
 	const resize = () => {
 		const width = body.offsetWidth;
 		const height = body.offsetHeight;
-		const face = body.querySelector<HTMLElement>('.member-card-face');
+		const face = body.querySelector('.member-card-face');
 		const radius = face ? parseFloat(getComputedStyle(face).borderTopLeftRadius) : 0;
 		const depth = width * THICKNESS_RATIO;
 
@@ -168,7 +142,7 @@ export const createCardScene = (THREE: typeof Three, canvas: HTMLCanvasElement, 
 		camera.updateProjectionMatrix();
 	};
 
-	const draw: CardScene['draw'] = (tiltX, turnY, pointer) => {
+	const draw = (tiltX, turnY, pointer) => {
 		// CSS measures y downwards and three.js upwards, so a CSS rotateX is the opposite angle in three.js.
 		slab.rotation.set(toRadians(-tiltX), toRadians(turnY), 0);
 		light.position.set((pointer.x - 0.5) * 2 * VIEW_DISTANCE, (0.5 - pointer.y) * 2 * VIEW_DISTANCE, VIEW_DISTANCE);
@@ -194,21 +168,21 @@ export const createCardScene = (THREE: typeof Three, canvas: HTMLCanvasElement, 
 	};
 };
 
-// The running animation loop of one card.
-export type CardLoop = {
-	// Starts the loop again when it rests, after something changed the motion or the size.
-	wake: () => void;
-	// Gives the edge the colour of the current tier and draws it.
-	recolor: () => void;
-	// Stops the loop and the watching of the card's size, when the card goes.
-	stop: () => void;
-};
-
 // Runs the animation of the card: every frame it eases the tilt towards `motion`, moves the turn (under the pointer
 // while dragged, else along the spring), and gives the faces (`turn`, through CSS) and the edge (three.js) the same
 // angles. Once the card is still, the loop rests until wake() is called. It also builds the edge again when the
 // card's size changes (at a breakpoint).
-export const startCardLoop = (cardScene: CardScene, turn: HTMLElement, body: HTMLElement, motion: CardMotion): CardLoop => {
+// cardScene: What createCardScene made.
+// cardScene.draw: Turns the edge to the same angles as the faces, in degrees as CSS writes them, and draws it.
+// cardScene.recolor: Takes the canvas's CSS colour again, after the tier (and so the colour of the edge) changed.
+// cardScene.resize: Builds the slab again at the card's current size (it changes at a breakpoint).
+// cardScene.dispose: Frees what three.js holds on the graphics card (the slab, its materials, the renderer) when the
+//   card goes.
+// It gives the running animation loop of one card.
+// returns.wake: Starts the loop again when it rests, after something changed the motion or the size.
+// returns.recolor: Gives the edge the colour of the current tier and draws it.
+// returns.stop: Stops the loop and the watching of the card's size, when the card goes.
+export const startCardLoop = (cardScene, turn, body, motion) => {
 	// The card starts on its face, without turning there.
 	motion.turn = motion.restTurn;
 	motion.turnSpeed = 0;
@@ -221,7 +195,7 @@ export const startCardLoop = (cardScene: CardScene, turn: HTMLElement, body: HTM
 	let frame = 0;
 	let lastTime = 0;
 
-	const tick = (time: number) => {
+	const tick = (time) => {
 		// The first frame after a pause counts as one frame at 60 Hz.
 		const seconds = lastTime ? Math.min((time - lastTime) / 1000, 0.1) : 1 / 60;
 		const step = 1 - Math.exp(-seconds / EASE_TIME);

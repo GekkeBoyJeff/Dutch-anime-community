@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Category from './Category';
 
-const meta: Meta<typeof Category> = {
+const meta = {
 	title: 'Dashboard/Category',
 	component: Category,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Category>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		value: 'Materiaal',
 		color: 'yellow',

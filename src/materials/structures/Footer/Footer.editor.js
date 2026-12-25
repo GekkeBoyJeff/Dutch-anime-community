@@ -3,9 +3,8 @@
 // own.
 
 import { createActionsField } from '@/materials/basics/Actions/Actions.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const footerEditor: BlockEditor = {
+export const footerEditor = {
 	label: 'Footer',
 	icon: 'link',
 	sections: [

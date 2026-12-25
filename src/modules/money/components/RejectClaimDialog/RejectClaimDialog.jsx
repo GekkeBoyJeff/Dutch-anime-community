@@ -6,15 +6,7 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
-import type { MoneyClaim } from '@/modules/money/data/claims';
 import { useRejectClaim } from '@/modules/money/data/claims';
-
-export type RejectClaimDialogProps = {
-	// The claim to reject.
-	claim: MoneyClaim;
-	// Closes the dialog: without rejecting, or once the claim is rejected.
-	onClose: () => void;
-};
 
 // The usual reasons, so the member sees at a glance what is wrong.
 const REASONS = [
@@ -30,9 +22,11 @@ const REASONS = [
  * the claim itself (useRejectClaim) and closes once that is done; the database refuses a claim of your own.
  */
 const RejectClaimDialog = ({
+	// The claim to reject.
 	claim,
+	// Closes the dialog: without rejecting, or once the claim is rejected.
 	onClose,
-}: RejectClaimDialogProps) => {
+}) => {
 	const rejectClaim = useRejectClaim();
 	// While its own save runs the dialog stays open: closed and opened again it would hold the values from before that
 	// save, and saving those would undo it.

@@ -3,36 +3,6 @@ import { formatCount } from '@/lib/formatCount';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Pill from '@/materials/basics/Pill/Pill';
-import type { SegmentedControlItem } from '@/types/shapes';
-
-export type SegmentedControlProps<Value extends string> = {
-	// The choices, left to right.
-	items: SegmentedControlItem<Value>[];
-	// The value of the chosen item.
-	value: Value;
-	// The name a screen reader reads for the group ("Welke leden", "Dag").
-	ariaLabel: string;
-	// Called with the value of the item that was pressed.
-	onValueChange: (value: Value) => void;
-	// How big the control is (see SegmentedControlSize). Defaults to default.
-	size?: SegmentedControlSize;
-	// How the choices look (see SegmentedControlVariant). Defaults to track.
-	variant?: SegmentedControlVariant;
-	// Locks every choice, for someone who may only look. Defaults to false.
-	disabled?: boolean;
-};
-
-// How big the control is: default (a round track that scrolls sideways when it has no room) or compact (small type and
-// square corners, the full width, and choices that go on to a second line instead of scrolling: for a narrow panel full
-// of fields, such as the page editor's) or large (the full width, in equal parts, with the word as large as a small title:
-// the one choice of a page of the site, such as how much to give).
-export type SegmentedControlSize = 'default' | 'compact' | 'large';
-
-// How the choices look: track (one round track, the chosen choice white on it: a switch between days or between two
-// views of a page), pills (a row of Pills, the filter pills above a list, with the chosen one in ink) or tabs (words in
-// a row over a line, the chosen one dark with a line under it, drawn as Tabs draws its links, with the mixin tab-row:
-// two views of a flat page on a phone). On a phone the pills scroll sideways when they have no room.
-export type SegmentedControlVariant = 'track' | 'pills' | 'tabs';
 
 /**
  * SegmentedControl is a few choices of which one is chosen ("Alles 15 · Staff 10 · Met warn 3"): one track with the
@@ -43,7 +13,7 @@ export type SegmentedControlVariant = 'track' | 'pills' | 'tabs';
  * Each choice is a toggle button (ariaPressed), so a screen reader hears which one is on. On a phone that has no room
  * for all choices the track scrolls sideways.
  */
-const SegmentedControl = <Value extends string>({
+const SegmentedControl = ({
 	items,
 	value,
 	ariaLabel,
@@ -51,7 +21,7 @@ const SegmentedControl = <Value extends string>({
 	size = 'default',
 	variant = 'track',
 	disabled = false,
-}: SegmentedControlProps<Value>) => {
+}) => {
 	// The fill of the chosen choice is one marker that slides to the choice that is pressed, in a browser that can place
 	// it on that choice (CSS anchor positioning); elsewhere the chosen choice paints its own fill. The compact size keeps
 	// its own fill, because its choices wrap onto a second line, and so does a locked control, whose choice cannot

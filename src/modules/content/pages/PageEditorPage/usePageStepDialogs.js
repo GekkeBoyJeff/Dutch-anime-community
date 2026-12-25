@@ -10,7 +10,7 @@ export const usePageStepDialogs = () => {
 
 	// Once the database has answered a step, its dialog closes; after a step that went through, the word is emptied for
 	// the next one.
-	const handleStepAnswer = (hasWorked: boolean) => {
+	const handleStepAnswer = (hasWorked) => {
 		setIsSendOpen(false);
 		setIsReturnOpen(false);
 

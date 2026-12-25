@@ -9,7 +9,7 @@ export const ratingSchema = {
 			type: 'number',
 		},
 		max: {
-			description: 'How many stars there are. Defaults to 5.',
+			description: 'How many stars there are.',
 			type: 'number',
 		},
 		ariaLabel: {

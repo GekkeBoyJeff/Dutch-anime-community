@@ -6,21 +6,16 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import { downloadOwnData } from '@/modules/me/data/account';
 
-export type DownloadOwnDataProps = {
-	// The row's title: 'Download wat we van je hebben'.
-	title: string;
-	// One line under the title, about what the file holds.
-	sub?: string;
-};
-
 /**
  * DownloadOwnData is the row that downloads what DAC keeps about you, under "Jij › Gegevens" and "Jij › Overzicht",
  * with the dialog it opens, which asks before it makes the file and puts it in your downloads (downloadOwnData).
  */
 const DownloadOwnData = ({
+	// The row's title: 'Download wat we van je hebben'.
 	title,
+	// One line under the title, about what the file holds.
 	sub,
-}: DownloadOwnDataProps) => {
+}) => {
 	const { own } = useDashboard();
 	const [isOpen, setIsOpen] = useState(false);
 

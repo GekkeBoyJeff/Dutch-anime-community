@@ -4,27 +4,8 @@ import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Menu from '@/materials/components/Menu/Menu';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { StoredSurveyPage } from '@/modules/surveys/data/surveys';
-import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { buildPageMenuItems, renameSurveyPage } from '@/modules/surveys/lib/changeSurveyPages';
 import { MAX_SURVEY_PAGE_TITLE } from '@/modules/surveys/lib/surveyPages';
-
-export type SurveyPageHeadProps = {
-	// The page.
-	page: StoredSurveyPage;
-	// Every page of the survey, for the ⋯ menu ("Eerder", "Later").
-	pages: StoredSurveyPage[];
-	// Its place among the pages, from 0.
-	place: number;
-	// What stops the survey from being sent on this page ("Pagina 3 heeft nog geen vraag"), read out and shown on hover
-	// beside the warning.
-	problem?: string;
-	// Called with every change, in a draft's editor. Defaults to none: the name is only read.
-	onItemsChange?: SurveyPagesChange;
-	// Opens the page's rule once "Alleen bij een antwoord" in the ⋯ menu gave the page one, in a draft's editor. Defaults
-	// to none.
-	onOpenRule?: (pageKey: string) => void;
-};
 
 /**
  * SurveyPageHead is the head of one page of a survey: "Pagina 2" and the page's name, typed in place in a draft's
@@ -36,13 +17,21 @@ export type SurveyPageHeadProps = {
  * key given with the change.
  */
 const SurveyPageHead = ({
+	// The page.
 	page,
+	// Every page of the survey, for the ⋯ menu ("Eerder", "Later").
 	pages,
+	// Its place among the pages, from 0.
 	place,
+	// What stops the survey from being sent on this page ("Pagina 3 heeft nog geen vraag"), read out and shown on hover
+	// beside the warning.
 	problem,
+	// Called with every change, in a draft's editor. Defaults to none: the name is only read.
 	onItemsChange,
+	// Opens the page's rule once "Alleen bij een antwoord" in the ⋯ menu gave the page one, in a draft's editor. Defaults
+	// to none.
 	onOpenRule,
-}: SurveyPageHeadProps) => (
+}) => (
 	<header className="survey-page-head">
 		<Title
 			value={`Pagina ${place + 1}`}

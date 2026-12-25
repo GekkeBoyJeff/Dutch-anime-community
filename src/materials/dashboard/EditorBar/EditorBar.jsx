@@ -1,52 +1,16 @@
-import type { ReactNode } from 'react';
-
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
-import type { ButtonProps, MenuItem, TagProps } from '@/types/shapes';
-
-// A round button before the next steps, such as undo.
-export type EditorBarTool = ButtonProps & {
-	// Leaves it out below the width of a computer, where there is no room or the screen has it elsewhere. Defaults to
-	// false.
-	isDesktopOnly?: boolean;
-};
-
-export type EditorBarProps = {
-	// Where the arrow back leads.
-	backUrl: string;
-	// What that is called for a screen reader: 'Terug naar de pagina’s'.
-	backLabel: string;
-	// The name of what is edited: 'Over DAC'.
-	title: string;
-	// Where it stands: 'Concept · opgeslagen 14:02'.
-	status: string;
-	// Stands in place of the status when something asks for attention ("Wacht op jou", "1 regel klopt niet meer").
-	tag?: TagProps;
-	// Round buttons before the next steps.
-	tools?: EditorBarTool[];
-	// A ⋯ menu below the width of a computer, for what the editor has elsewhere on a wider screen.
-	menuItems?: MenuItem[];
-	// The next steps, last the main one.
-	actions: ButtonProps[];
-	// What stands in the middle, such as the screen a page is looked at on.
-	children?: ReactNode;
-};
-
-type EditorBarStatusProps = {
-	// Where it stands.
-	status: string;
-	// Stands in its place.
-	tag?: TagProps;
-};
 
 // Where it stands: under the name below the width of a computer, beside the steps from there.
 const EditorBarStatus = ({
+	// Where it stands.
 	status,
+	// Stands in its place.
 	tag,
-}: EditorBarStatusProps) => (
+}) => (
 	// The key lets a new status fade in.
 	<span
 		key={tag?.value ?? status}
@@ -78,7 +42,7 @@ const EditorBar = ({
 	menuItems,
 	actions,
 	children,
-}: EditorBarProps) => (
+}) => (
 	<header className="editor-bar">
 		<div className="editor-bar-start">
 			<Button

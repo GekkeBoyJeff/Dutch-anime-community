@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { BLOCK_MENU_ITEMS } from '@/modules/content/contentStoryData';
 
 import BlockContextMenu from './BlockContextMenu';
 
-const meta: Meta<typeof BlockContextMenu> = {
+const meta = {
 	title: 'Dashboard/Content/BlockContextMenu',
 	component: BlockContextMenu,
 	parameters: {
@@ -38,6 +37,4 @@ const meta: Meta<typeof BlockContextMenu> = {
 
 export default meta;
 
-type Story = StoryObj<typeof BlockContextMenu>;
-
-export const Default: Story = {};
+export const Default = {};

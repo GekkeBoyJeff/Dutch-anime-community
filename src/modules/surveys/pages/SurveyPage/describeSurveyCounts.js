@@ -6,8 +6,6 @@
 
 import { calculatePercent, formatPercent, formatShare } from '@/lib/calculatePercent';
 import { formatCount } from '@/lib/formatCount';
-import type { SurveyNumbers } from '@/modules/surveys/data/surveyResults';
-import type { Tables } from '@/types/database.types';
 
 // The names of the two numbers, in the order they show.
 export const SURVEY_COUNT_LABELS = {
@@ -15,17 +13,10 @@ export const SURVEY_COUNT_LABELS = {
 	complete: 'Helemaal ingevuld',
 };
 
-// One of the two numbers: its name, the number with how it is written, and the line under it.
-type SurveyCount = {
-	label: string;
-	value: number;
-	format: (value: number) => string;
-	context?: string;
-};
-
 // "214", "van 1.240 die hem kregen · 17%" (nothing when nobody counted who got it), or while the numbers are narrowed
-// "van 214 · alleen wie Nee zei op vraag 4"; then "92%", "197 van 214".
-export const describeSurveyCounts = (survey: Tables<'surveys'>, numbers: SurveyNumbers, filteredText?: string): SurveyCount[] => {
+// "van 214 · alleen wie Nee zei op vraag 4"; then "92%", "197 van 214". Each of the two numbers has its name, the
+// number with how it is written, and the line under it.
+export const describeSurveyCounts = (survey, numbers, filteredText) => {
 	const { responses, complete, audience_count: audienceCount } = numbers;
 	const gotItText = audienceCount === null ? undefined : `van ${formatCount(audienceCount)} die hem kregen · ${formatShare(responses, audienceCount)}`;
 

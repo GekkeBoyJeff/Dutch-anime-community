@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import type { DashboardModule } from '@/data/viewer';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -18,32 +17,23 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
-import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { toEventCard } from '@/modules/events/data/events';
-import type { LoadedEvent } from '@/modules/events/data/events';
 import { findNextConDay, getBlockHours, isTomorrow } from '@/modules/events/lib/calculateConDay';
 import { findNextOwnShift, isOwnDayDone } from '@/modules/events/lib/calculateRoster';
 import BadgeStamps from '@/modules/me/components/BadgeStamps/BadgeStamps';
 import CardStepsLeft from '@/modules/me/components/CardStepsLeft/CardStepsLeft';
 import OwnStatus from '@/modules/me/components/OwnStatus/OwnStatus';
 import SupporterTier from '@/modules/me/components/SupporterTier/SupporterTier';
-import type { OwnCard } from '@/modules/me/data/ownCard';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import { getCardSteps, getStepsLeft } from '@/modules/me/lib/cardSteps';
-import type { LeadersAccess, StartFrame } from '@/modules/start/data/start';
 import { useStartFrame } from '@/modules/start/data/start';
-import type { MembersWish } from '@/modules/surveys/data/surveyResults';
-import type { QueryContentQuery } from '@/types/shapes';
 
 import ConDay from './ConDay/ConDay';
 import ConDayNumbers from './ConDayNumbers/ConDayNumbers';
 import LeadersStart from './LeadersStart/LeadersStart';
 import NextShiftCard from './NextShiftCard/NextShiftCard';
-import type { UpcomingShift } from './NextShiftCard/NextShiftCard';
 import PlannedEvents from './PlannedEvents/PlannedEvents';
 import TodoCard from './TodoCard';
 
@@ -54,8 +44,8 @@ const QUIET_WEEK_DAYS = 7;
 const MAX_PLANNED_EVENTS = 10;
 
 // The member's first shift still to come over all their cons, or undefined without one.
-const findFirstShift = (editions: LoadedConEdition[], now: Date): UpcomingShift | undefined => {
-	let first: UpcomingShift | undefined;
+const findFirstShift = (editions, now) => {
+	let first;
 
 	for (const edition of editions) {
 		const shift = findNextOwnShift(edition, now);
@@ -72,7 +62,7 @@ const findFirstShift = (editions: LoadedConEdition[], now: Date): UpcomingShift 
 };
 
 // Whether the yakuza have a quiet week: no shift of their own to come and no con in the coming seven days.
-const hasNothingThisWeek = (events: LoadedEvent[], upcoming: UpcomingShift | undefined, now: Date): boolean => {
+const hasNothingThisWeek = (events, upcoming, now) => {
 	const weekEnd = now.getTime() + QUIET_WEEK_DAYS * MILLISECONDS_PER_DAY;
 	const hasConThisWeek = events.some((loaded) => loaded.event.kind === 'con' && loaded.startsAt.getTime() < weekEnd);
 
@@ -80,7 +70,7 @@ const hasNothingThisWeek = (events: LoadedEvent[], upcoming: UpcomingShift | und
 };
 
 // The greeting for the time of day ("Goedemiddag").
-const getGreeting = (now: Date): string => {
+const getGreeting = (now) => {
 	const hour = now.getHours();
 
 	if (hour < 12) {
@@ -95,11 +85,11 @@ const getGreeting = (now: Date): string => {
 };
 
 // Whether the member has a place on an event's list: a spot, an offered spot or the waiting list.
-const isOwnEvent = (loaded: LoadedEvent): boolean => loaded.ownStatus !== undefined;
+const isOwnEvent = (loaded) => loaded.ownStatus !== undefined;
 
 // Where "Ideeën uit de enquête" leads: the answers to the newest survey's open question, or else the survey's results.
 // Undefined without a survey.
-const findIdeasUrl = (wish: MembersWish | undefined): string | undefined => {
+const findIdeasUrl = (wish) => {
 	if (wish?.openQuestionKey) {
 		return buildSurveyAnswersUrl(wish.surveyId, wish.openQuestionKey);
 	}
@@ -111,22 +101,9 @@ const findIdeasUrl = (wish: MembersWish | undefined): string | undefined => {
 	return undefined;
 };
 
-// Who Start is for, which decides how it greets.
-type StartViewer = {
-	// Whether they may change "Evenementen": the event team's numbers on the cards, and their own greeting on a con day.
-	canEditEvents: boolean;
-	// Whether it is a member's Start (not the event team's, not a leader's): "Hoi" at every width, and how many events
-	// they go to.
-	isMember: boolean;
-	// Whether the screen is a phone, where every Start greets with "Hoi".
-	isPhone: boolean;
-	// Whether it is the yakuza's quiet week (hasNothingThisWeek): then the greeting asks them to organise something.
-	isQuietWeek: boolean;
-};
-
 // When the viewer is back at the stand on a later day of the con: "morgen weer om 10:00", "zondag weer om 12:00".
 // Undefined when they have no shift left on a later day.
-const formatBackAgain = (edition: LoadedConEdition, today: ConEditionDay, now: Date): string | undefined => {
+const formatBackAgain = (edition, today, now) => {
 	const shift = findNextOwnShift(edition, now);
 
 	if (!shift || shift.day.id === today.id) {
@@ -140,7 +117,7 @@ const formatBackAgain = (edition: LoadedConEdition, today: ConEditionDay, now: D
 
 // When the con opens on its next day, from the start of its first block to the end of its last: "morgen open van 10:00
 // tot 17:00". Undefined on its last day, or when that day has no blocks yet.
-const formatNextOpening = (edition: LoadedConEdition, today: ConEditionDay): string | undefined => {
+const formatNextOpening = (edition, today) => {
 	const nextDay = findNextConDay(edition.days, today);
 
 	if (!nextDay) {
@@ -159,7 +136,7 @@ const formatNextOpening = (edition: LoadedConEdition, today: ConEditionDay): str
 };
 
 // The header on the page colour above the white panel: the title large, its facts as one line, and its buttons.
-const buildHeroHeader = (title: string, facts: string[], actions?: HeaderAction[]): DashboardPageHeader => ({
+const buildHeroHeader = (title, facts, actions) => ({
 	title,
 	facts: facts.map((text) => ({ text })),
 	actions,
@@ -172,7 +149,15 @@ const buildHeroHeader = (title: string, facts: string[], actions?: HeaderAction[
 // day of the con it is and when the doors open, or until when they are open; on a computer the event team, whose
 // numbers say how long it is still open, reads where the stand is instead. The day runs from the start of its first
 // block to the end of its last, as the con's numbers count it.
-const getConDayHeader = (firstName: string, today: string, edition: LoadedConEdition, day: ConEditionDay, viewer: StartViewer, now: Date): DashboardPageHeader => {
+// viewer: Who Start is for, which decides how it greets.
+// viewer.canEditEvents: Whether they may change "Evenementen": the event team's numbers on the cards, and their own
+//   greeting on a con day.
+// viewer.isMember: Whether it is a member's Start (not the event team's, not a leader's): "Hoi" at every width, and how
+//   many events they go to.
+// viewer.isPhone: Whether the screen is a phone, where every Start greets with "Hoi".
+// viewer.isQuietWeek: Whether it is the yakuza's quiet week (hasNothingThisWeek): then the greeting asks them to
+//   organise something.
+const getConDayHeader = (firstName, today, edition, day, viewer, now) => {
 	const dayNumber = edition.days.findIndex((item) => item.id === day.id) + 1;
 	const isMultiDay = edition.days.length > 1;
 	const { opensAt, closesAt } = getBlockHours(day);
@@ -223,8 +208,8 @@ const getConDayHeader = (firstName: string, today: string, edition: LoadedConEdi
 
 // The buttons of the yakuza's quiet week: "Nieuw evenement" for whoever may plan events, and "Ideeën uit de enquête"
 // once there is a survey.
-const buildQuietWeekActions = (wish: MembersWish | undefined, canEditEvents: boolean): HeaderAction[] => {
-	const actions: HeaderAction[] = [];
+const buildQuietWeekActions = (wish, canEditEvents) => {
+	const actions = [];
 	const ideasUrl = findIdeasUrl(wish);
 
 	if (canEditEvents) {
@@ -252,7 +237,7 @@ const buildQuietWeekActions = (wish: MembersWish | undefined, canEditEvents: boo
 // in the yakuza's quiet week asked to organise something, with the buttons for it. On a con day the con's own greeting
 // (getConDayHeader). The name comes from the member's card once it has loaded, which follows a new name at once; the
 // layout's only after reloading.
-const getStartHeader = (name: string, frame: StartFrame | undefined, viewer: StartViewer, now: Date): DashboardPageHeader => {
+const getStartHeader = (name, frame, viewer, now) => {
 	const today = formatDateTitle(now, 'weekdayDay');
 	const firstName = getFirstName(name);
 
@@ -289,21 +274,19 @@ const getStartHeader = (name: string, frame: StartFrame | undefined, viewer: Sta
 
 // What a module opens, from its pages in the menu: "Pagina’s, posts, media en enquêtes". With read access only, the
 // line says so first.
-const formatModulePages = (module: DashboardModule): string => {
+const formatModulePages = (module) => {
 	const pages = module.pages.map((page, index) => (index === 0 ? page.label : page.label.toLowerCase()));
 	const list = formatList(pages);
 
 	return module.access === 'read' ? `Alleen lezen · ${list}` : list;
 };
 
-type NewForYouCardProps = {
-	// The modules a new internal role opened, in menu order.
-	items: DashboardModule[];
-};
-
 // "Nieuw voor jou": for two weeks after "Beheer" gives the member an internal role, the modules it opened, each with
 // what is in it and a link there.
-const NewForYouCard = ({ items }: NewForYouCardProps) => (
+const NewForYouCard = ({
+	// The modules a new internal role opened, in menu order.
+	items,
+}) => (
 	<Columns>
 		<Column>
 			<Card title="Nieuw voor jou">
@@ -324,15 +307,13 @@ const NewForYouCard = ({ items }: NewForYouCardProps) => (
 	</Columns>
 );
 
-type MemberStatusRowProps = {
-	// The member's card, for "Je status" and "Supporter". While it loads "Supporter" shows nothing, and when it failed
-	// "Je status" says so.
-	ownCard: QueryContentQuery<OwnCard>;
-};
-
 // The member's status, supporter tier and badges, side by side on a computer and under each other on a tablet; on a
 // phone only their status.
-const MemberStatusRow = ({ ownCard }: MemberStatusRowProps) => (
+const MemberStatusRow = ({
+	// The member's card, for "Je status" and "Supporter". While it loads "Supporter" shows nothing, and when it failed
+	// "Je status" says so.
+	ownCard,
+}) => (
 	<Columns className="start-own">
 		<Column span={{ desktop: 4 }}>
 			<QueryContent
@@ -362,22 +343,16 @@ const MemberStatusRow = ({ ownCard }: MemberStatusRowProps) => (
 	</Columns>
 );
 
-type OwnStartProps = {
-	// The member's next shift.
-	upcoming?: UpcomingShift;
-	// The moment the page shows.
-	now: Date;
-	// The member's card, for "Je status" and "Supporter" (MemberStatusRow).
-	ownCard: QueryContentQuery<OwnCard>;
-};
-
 // The panel of a member and of the event team: with a shift coming, that shift beside what to do before it ("Te
 // doen"); otherwise their status, supporter tier and badges, with "Te doen" under them when something waits.
 const OwnStart = ({
+	// The member's next shift.
 	upcoming,
+	// The moment the page shows.
 	now,
+	// The member's card, for "Je status" and "Supporter" (MemberStatusRow).
 	ownCard,
-}: OwnStartProps) => {
+}) => {
 	if (upcoming) {
 		return (
 			<Columns className="start-own">
@@ -428,7 +403,7 @@ const StartPage = () => {
 	// the module: whoever may hold a mailbox, and every web developer, opens "Berichten" without "Formulieren". The
 	// database still decides what each part may read.
 	const canOpenMembers = access.members !== 'none';
-	const leadersAccess: LeadersAccess | undefined = canOpenMembers
+	const leadersAccess = canOpenMembers
 		? {
 			canOpenMembers,
 			canOpenMoney: access.money !== 'none',
@@ -447,7 +422,7 @@ const StartPage = () => {
 	const canEditEvents = access.events === 'edit';
 	const upcoming = frame.data && findFirstShift(frame.data.editions, now);
 	const isYakuza = leadersAccess !== undefined && !leadersAccess.canOpenMessages;
-	const viewer: StartViewer = {
+	const viewer = {
 		canEditEvents,
 		isMember: !leadersAccess && !canEditEvents,
 		isPhone,
@@ -458,7 +433,7 @@ const StartPage = () => {
 	// What stands on the page colour under the greeting: on a con day the con's numbers for the event team; on any other
 	// day first the steps of their card still to do, then what is planned, the event team's in date order with their
 	// numbers, a member's with their own events first and their shift on a con of theirs.
-	const renderBand = ({ events, editions, conToday }: StartFrame) => {
+	const renderBand = ({ events, editions, conToday }) => {
 		if (conToday && canEditEvents) {
 			return (
 				<ConDayNumbers

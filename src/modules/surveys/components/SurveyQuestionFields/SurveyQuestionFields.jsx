@@ -9,8 +9,6 @@ import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
-import type { SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind, SurveyShowWhen } from '@/modules/surveys/data/surveys';
-import type { SurveyAnswersMove } from '@/modules/surveys/lib/changeSurveyPages';
 import { toggleSurveyAnswer } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeSurveyAnswers } from '@/modules/surveys/lib/describeSurveyCondition';
 import { changeQuestionKind, getQuestionKind, QUESTION_KINDS, startFollowUp } from '@/modules/surveys/lib/questionKinds';
@@ -23,45 +21,11 @@ import {
 	MAX_SURVEY_TITLE,
 	OTHER_ANSWER,
 } from '@/modules/surveys/lib/surveyPages';
-import type { MenuItem, SelectOption } from '@/types/shapes';
 
-// What the fields hand back on every change.
-export type SurveyQuestionChange = {
-	// The question after the change, with its follow-up questions.
-	question: SurveyQuestion;
-	// The field it was made in ("title", "follow-up <key>:items.2"): typing in one field is one step for "Ongedaan
-	// maken".
-	field: string;
-	// When choices or scores were added or taken away: whose answers moved, and where each went.
-	moved?: SurveyAnswersMove;
-};
-
-export type SurveyQuestionFieldsProps = {
-	// The question, with its follow-up questions.
-	question: SurveyQuestion;
-	// Its number in the survey.
-	number: number;
-	// The items of its ⋯ menu: moving it and taking it away.
-	menuItems: MenuItem[];
-	// Called on every change.
-	onChange: (change: SurveyQuestionChange) => void;
-};
-
-// Where each old place of an answer goes after a change: a new place, or undefined when the answer is gone.
-type SurveyToPlace = SurveyAnswersMove['toPlace'];
-
-// What the parts below hand up: the fields that change, the field it was made in, and where the answers went.
-type SurveyAskedChange = (patch: Partial<SurveyQuestion>, field: string, toPlace?: SurveyToPlace) => void;
+const SCALES = [5, 10];
 
 // One kind in the select under a question; a score once per scale ("Cijfer · 1 tot 5"), so the scale is chosen there.
-type SurveyKindChoice = SelectOption & {
-	kind: SurveyQuestionKind;
-	scaleMax?: 5 | 10;
-};
-
-const SCALES: (5 | 10)[] = [5, 10];
-
-const KIND_CHOICES: SurveyKindChoice[] = QUESTION_KINDS.flatMap((details): SurveyKindChoice[] => {
+const KIND_CHOICES = QUESTION_KINDS.flatMap((details) => {
 	if (details.kind !== 'rating') {
 		return [
 			{
@@ -82,8 +46,9 @@ const KIND_CHOICES: SurveyKindChoice[] = QUESTION_KINDS.flatMap((details): Surve
 	}));
 });
 
-// The answers after the one taken away move one place up.
-const moveAfterRemoved = (removed: number): SurveyToPlace => (place) => {
+// The answers after the one taken away move one place up. It gives, for each old place of an answer, its new place, or
+// undefined for the answer taken away.
+const moveAfterRemoved = (removed) => (place) => {
 	if (place === removed) {
 		return undefined;
 	}
@@ -92,16 +57,16 @@ const moveAfterRemoved = (removed: number): SurveyToPlace => (place) => {
 };
 
 // "Iets anders" moves one place on when a choice is added before it.
-const moveOtherOn = (otherPlace: number): SurveyToPlace => (place) => (place === otherPlace ? place + 1 : place);
+const moveOtherOn = (otherPlace) => (place) => (place === otherPlace ? place + 1 : place);
 
 // The answer at one place is gone, such as "Iets anders" when it is switched off.
-const dropPlace = (gone: number): SurveyToPlace => (place) => (place === gone ? undefined : place);
+const dropPlace = (gone) => (place) => (place === gone ? undefined : place);
 
 // A score that gets a shorter scale keeps the scores it still has.
-const keepUpTo = (max: number): SurveyToPlace => (place) => (place <= max ? place : undefined);
+const keepUpTo = (max) => (place) => (place <= max ? place : undefined);
 
 // Where the scores go when a score gets another scale; nothing moves for any other change of kind.
-const getScaleMove = (asked: SurveyAsked, kind: SurveyQuestionKind, scaleMax: 5 | 10 = DEFAULT_SCALE_MAX): SurveyToPlace | undefined => {
+const getScaleMove = (asked, kind, scaleMax = DEFAULT_SCALE_MAX) => {
 	if (asked.kind !== 'rating' || kind !== 'rating') {
 		return undefined;
 	}
@@ -109,20 +74,16 @@ const getScaleMove = (asked: SurveyAsked, kind: SurveyQuestionKind, scaleMax: 5 
 	return keepUpTo(scaleMax);
 };
 
-type SurveyAnswerPartProps = {
-	// The question or follow-up question whose answers these are.
-	question: SurveyAsked;
-	// Called with what changed.
-	onChange: SurveyAskedChange;
-};
-
 // The choices of one choice, more choices or a list: a field for each, with a cross to take it away (never below two),
 // "Iets anders" after them when it is on, and "Keuze" to add one. A choice is known by its place, because an answer is
 // stored as the place of its choice, so the place is its key.
 const SurveyChoiceFields = ({
+	// The question or follow-up question whose answers these are.
 	question,
+	// Called with what changed, as the parts below hand it up: the fields that change, the field it was made in, and
+	// where the answers went.
 	onChange,
-}: SurveyAnswerPartProps) => {
+}) => {
 	const { items } = question;
 
 	const handleAdd = () => onChange({ items: [...items, ''] }, 'items', question.hasOther ? moveOtherOn(items.length) : undefined);
@@ -168,7 +129,7 @@ const SurveyChoiceFields = ({
 const SurveyPairFields = ({
 	question,
 	onChange,
-}: SurveyAnswerPartProps) => (
+}) => (
 	<div className="survey-question-fields-pair">
 		<TextInput
 			size="compact"
@@ -189,18 +150,14 @@ const SurveyPairFields = ({
 	</div>
 );
 
-type SurveyScaleFieldsProps = SurveyAnswerPartProps & {
-	// The scores that open a follow-up question, marked on the scale.
-	markedValues: number[];
-};
-
 // A score: its scale, with the scores that open a follow-up question marked, and the words at its two ends ("Niks
 // aan", "Geweldig").
 const SurveyScaleFields = ({
 	question,
+	// The scores that open a follow-up question, marked on the scale.
 	markedValues,
 	onChange,
-}: SurveyScaleFieldsProps) => {
+}) => {
 	const scaleMax = question.scaleMax ?? DEFAULT_SCALE_MAX;
 
 	return (
@@ -244,7 +201,7 @@ const SurveyScaleFields = ({
 const SurveyLengthFields = ({
 	question,
 	onChange,
-}: SurveyAnswerPartProps) => (
+}) => (
 	<div className="survey-question-fields-length">
 		<SegmentedControl
 			ariaLabel="Lengte van het antwoord"
@@ -279,7 +236,7 @@ const SurveyLengthFields = ({
 const SurveySettingFields = ({
 	question,
 	onChange,
-}: SurveyAnswerPartProps) => {
+}) => {
 	const { settings } = getQuestionKind(question.kind);
 	const answerCount = listSurveyAnswers(question).length;
 
@@ -328,17 +285,13 @@ const SurveySettingFields = ({
 	);
 };
 
-type SurveyAnswerFieldsProps = SurveyAnswerPartProps & {
-	// The scores that open a follow-up question, marked on a scale.
-	markedValues?: number[];
-};
-
 // The answers of a question as its kind writes them, then the settings of its kind.
 const SurveyAnswerFields = ({
 	question,
+	// The scores that open a follow-up question, marked on a scale.
 	markedValues = [],
 	onChange,
-}: SurveyAnswerFieldsProps) => {
+}) => {
 	const { choices } = getQuestionKind(question.kind);
 
 	return (
@@ -376,18 +329,13 @@ const SurveyAnswerFields = ({
 	);
 };
 
-type SurveyKindSelectProps = {
-	// The question or follow-up question whose kind it is.
-	question: SurveyAsked;
-	// Called with the kind picked, and for a score its scale.
-	onKindChange: (kind: SurveyQuestionKind, scaleMax?: 5 | 10) => void;
-};
-
 // The kind of a question, with its icon; a score with its scale.
 const SurveyKindSelect = ({
+	// The question or follow-up question whose kind it is.
 	question,
+	// Called with the kind picked, and for a score its scale.
 	onKindChange,
-}: SurveyKindSelectProps) => (
+}) => (
 	<Select
 		size="compact"
 		ariaLabel="Soort vraag"
@@ -403,22 +351,16 @@ const SurveyKindSelect = ({
 	/>
 );
 
-type SurveyShowWhenMenuProps = {
-	// The question the follow-up question hangs under.
-	parent: SurveyQuestion;
-	// When the follow-up question shows.
-	showWhen: SurveyShowWhen;
-	// Called with when it shows after a change.
-	onChange: (showWhen: SurveyShowWhen) => void;
-};
-
 // When a follow-up question shows: under an open question when it is filled in or left empty; under any other question
 // at one or more of its answers ("1 of 2"), ticked in a menu that stays open. The last answer stays ticked.
 const SurveyShowWhenMenu = ({
+	// The question the follow-up question hangs under.
 	parent,
+	// When the follow-up question shows.
 	showWhen,
+	// Called with when it shows after a change.
 	onChange,
-}: SurveyShowWhenMenuProps) => {
+}) => {
 	if (parent.kind === 'open') {
 		const value = showWhen.operator === 'empty' ? 'leeg' : 'ingevuld';
 
@@ -445,7 +387,7 @@ const SurveyShowWhenMenu = ({
 		);
 	}
 
-	const handleToggle = (place: number) => onChange({
+	const handleToggle = (place) => onChange({
 		operator: 'is',
 		values: toggleSurveyAnswer(showWhen.values, place),
 	});
@@ -469,26 +411,19 @@ const SurveyShowWhenMenu = ({
 	);
 };
 
-type SurveyFollowUpFieldsProps = {
-	// The question it hangs under.
-	parent: SurveyQuestion;
-	// The follow-up question.
-	followUp: SurveyFollowUp;
-	// Called with the follow-up question after a change, the field it was in, and where its answers went.
-	onChange: (followUp: SurveyFollowUp, field: string, toPlace?: SurveyToPlace) => void;
-	// Called by the cross: takes the follow-up question away.
-	onRemove: () => void;
-};
-
 // One follow-up question: at which answer it shows, its title, its answers and settings, its kind and whether it is
 // required when it shows.
 const SurveyFollowUpFields = ({
+	// The question it hangs under.
 	parent,
+	// The follow-up question.
 	followUp,
+	// Called with the follow-up question after a change, the field it was in, and where its answers went.
 	onChange,
+	// Called by the cross: takes the follow-up question away.
 	onRemove,
-}: SurveyFollowUpFieldsProps) => {
-	const handleChange: SurveyAskedChange = (patch, field, toPlace) => onChange({
+}) => {
+	const handleChange = (patch, field, toPlace) => onChange({
 		...followUp,
 		...patch,
 	}, field, toPlace);
@@ -552,15 +487,23 @@ const SurveyFollowUpFields = ({
  * Every change is handed up at once, as the whole question, so the editor saves it and can take it back.
  */
 const SurveyQuestionFields = ({
+	// The question, with its follow-up questions.
 	question,
+	// Its number in the survey.
 	number,
+	// The items of its ⋯ menu: moving it and taking it away.
 	menuItems,
+	// Called on every change, with what the fields hand back:
+	// question: The question after the change, with its follow-up questions.
+	// field: The field it was made in ("title", "follow-up <key>:items.2"): typing in one field is one step for "Ongedaan
+	//   maken".
+	// moved: When choices or scores were added or taken away: whose answers moved, and where each went.
 	onChange,
-}: SurveyQuestionFieldsProps) => {
+}) => {
 	const { answerWord } = getQuestionKind(question.kind);
 	const followUpValues = question.followUps.flatMap((followUp) => followUp.showWhen.values);
 
-	const handleChange: SurveyAskedChange = (patch, field, toPlace) => onChange({
+	const handleChange = (patch, field, toPlace) => onChange({
 		question: {
 			...question,
 			...patch,
@@ -572,7 +515,7 @@ const SurveyQuestionFields = ({
 		},
 	});
 
-	const handleFollowUpChange = (place: number, followUp: SurveyFollowUp, field: string, toPlace?: SurveyToPlace) => onChange({
+	const handleFollowUpChange = (place, followUp, field, toPlace) => onChange({
 		question: {
 			...question,
 			followUps: question.followUps.with(place, followUp),
@@ -584,7 +527,7 @@ const SurveyQuestionFields = ({
 		},
 	});
 
-	const handleKindChange = (kind: SurveyQuestionKind, scaleMax?: 5 | 10) => {
+	const handleKindChange = (kind, scaleMax) => {
 		const toPlace = getScaleMove(question, kind, scaleMax);
 
 		onChange({

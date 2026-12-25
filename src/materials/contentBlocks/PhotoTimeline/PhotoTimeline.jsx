@@ -5,33 +5,6 @@ import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import type { Colorset, MediaProps, PhotoPlaceholderName } from '@/types/shapes';
-
-// One moment in the history of DAC.
-export type PhotoTimelineMoment = {
-	// A photo of the moment.
-	media?: MediaProps;
-	// What shows for the years before there were photos (see PhotoPlaceholder): a TV for the online years, or Amelia
-	// (the DAC mascot). Defaults to the grey frame.
-	placeholder?: PhotoPlaceholderName;
-	// The year: '2019'.
-	year: string;
-	// What happened, in one sentence.
-	text: string;
-};
-
-export type PhotoTimelineProps = {
-	// The section head: label, title and intro ('Zo zijn we gegroeid.').
-	heading?: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// The moments, oldest first. Every moment is a row, so more moments make the line longer.
-	items?: PhotoTimelineMoment[];
-	// The section's colour, one of the colorsets. Defaults to White ('white').
-	colorset?: Colorset;
-};
 
 // The width a photo is drawn in its print, measured on the site.
 const IMAGE_SIZE = 240;
@@ -42,11 +15,21 @@ const IMAGE_SIZE = 240;
  * written.
  */
 const PhotoTimeline = ({
+	// The section head: label, title and intro ('Zo zijn we gegroeid.').
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// The moments in the history of DAC, oldest first. Every moment is a row, so more moments make the line longer.
+	// media: A photo of the moment.
+	// placeholder: The name of the PhotoPlaceholder that shows for the years before there were photos: a TV for the
+	//   online years, or Amelia (the DAC mascot). Defaults to the grey frame.
+	// year: The year: '2019'.
+	// text: What happened, in one sentence.
 	items = [],
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset = 'white',
-}: PhotoTimelineProps) => {
+}) => {
 	const nextYear = Number(items.at(-1)?.year) + 1;
 
 	return (

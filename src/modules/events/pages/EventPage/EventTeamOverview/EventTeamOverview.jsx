@@ -10,36 +10,15 @@ import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import EventPublishChecklist from '@/modules/events/components/EventPublishChecklist/EventPublishChecklist';
 import { toEventDraft } from '@/modules/events/data/eventDraft';
-import type { LoadedEvent } from '@/modules/events/data/events';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { findMissingEventFields } from '@/modules/events/lib/describeEventForm';
 import ProgrammeCard from '@/modules/events/pages/EventPage/ProgrammeCard/ProgrammeCard';
-import type { SignUpSheet } from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
 import SignUpCard from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
-import type { Tables } from '@/types/database.types';
-import type { Fact } from '@/types/shapes';
-
-export type EventTeamOverviewProps = {
-	// The meetup or online evening, with its numbers.
-	loadedEvent: LoadedEvent;
-	// Its programme, in order of time.
-	programme: Tables<'programme_items'>[];
-	// The names of the hosts, by member id.
-	hostNames: Map<number, string>;
-	// The exact address, which the event team always reads. Defaults to none: the place shows instead.
-	address?: string;
-	// Who made the event, the contact on the day. Defaults to none: no "Contact" line.
-	contactName?: string;
-	// The sign-up sheet that is open, for the team's own signing up (see SignUpCard). Defaults to none: no sheet open.
-	signUpSheet?: SignUpSheet;
-	// Called with the sign-up sheet to open, or undefined to close it.
-	onSignUpSheetChange: (sheet?: SignUpSheet) => void;
-};
 
 // "Op de dag": where and when the group meets, what it costs, and who to call.
-const buildOnTheDayFacts = (loadedEvent: LoadedEvent, address: string | undefined, contactName: string | undefined): Fact[] => {
+const buildOnTheDayFacts = (loadedEvent, address, contactName) => {
 	const { event } = loadedEvent;
-	const facts: Fact[] = [
+	const facts = [
 		{
 			label: 'Verzamelen',
 			value: [formatDate(loadedEvent.startsAt, 'time'), address ?? event.place].filter(Boolean).join(', '),
@@ -63,9 +42,9 @@ const buildOnTheDayFacts = (loadedEvent: LoadedEvent, address: string | undefine
 // The line under the bar of "Aanmeldingen". With a limit the bar already says how many came, so the line only says
 // what it cannot: nobody yet or how many without a limit, the spots offered, the waiting list, and who hears when it is
 // full.
-const buildSignUpsLine = (loadedEvent: LoadedEvent, contactName: string | undefined): string => {
+const buildSignUpsLine = (loadedEvent, contactName) => {
 	const { event } = loadedEvent;
-	const lines: string[] = [];
+	const lines = [];
 
 	if (loadedEvent.signedUp === 0) {
 		lines.push('Nog niemand.');
@@ -93,13 +72,11 @@ const buildSignUpsLine = (loadedEvent: LoadedEvent, contactName: string | undefi
 	return lines.join(' ');
 };
 
-type SharedCardProps = {
-	// The event's own page on the site.
-	siteUrl: string;
-};
-
 // "Gedeeld": the event's address on the site, with "Open" and a button to copy it.
-const SharedCard = ({ siteUrl }: SharedCardProps) => (
+const SharedCard = ({
+	// The event's own page on the site.
+	siteUrl,
+}) => (
 	<Card
 		variant="outline"
 		title="Gedeeld"
@@ -130,14 +107,22 @@ const SharedCard = ({ siteUrl }: SharedCardProps) => (
  * published. The team comes to meetups too, so their own place on the list (SignUpCard) is at the bottom.
  */
 const EventTeamOverview = ({
+	// The meetup or online evening, with its numbers.
 	loadedEvent,
+	// Its programme, in order of time.
 	programme,
+	// The names of the hosts, by member id.
 	hostNames,
+	// The exact address, which the event team always reads. Defaults to none: the place shows instead.
 	address,
+	// Who made the event, the contact on the day. Defaults to none: no "Contact" line.
 	contactName,
+	// The sign-up sheet that is open, for the team's own signing up, a sheet of SignUpCard. Defaults to none: no sheet
+	// open.
 	signUpSheet,
+	// Called with the sign-up sheet to open, or undefined to close it.
 	onSignUpSheetChange,
-}: EventTeamOverviewProps) => {
+}) => {
 	const { event } = loadedEvent;
 	const signUpsLine = buildSignUpsLine(loadedEvent, contactName);
 

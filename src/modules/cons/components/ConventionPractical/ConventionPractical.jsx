@@ -1,44 +1,13 @@
-import type { Person } from '@/data/loadPeople';
 import Button from '@/materials/basics/Button/Button';
 import Link from '@/materials/basics/Link/Link';
 import FactList from '@/materials/components/FactList/FactList';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import FileList from '@/materials/dashboard/FileList/FileList';
-import type { FileListItem } from '@/materials/dashboard/FileList/FileList';
-import type { PracticalPlace } from '@/modules/cons/data/practicalParts';
-import type { ButtonProps, Fact, IconName } from '@/types/shapes';
 
 import ConventionPracticalRow from './ConventionPracticalRow';
 
-// One part of Informatie as it is shown.
-export type PracticalPart = {
-	// What tells it apart in the list: "12", or "convention-12" and "edition-3" in an edition.
-	key: string;
-	// "Parkeren en ov".
-	title: string;
-	// The icon before the name: a car for "Parkeren en ov".
-	icon: IconName;
-	// Its lines: "Auto" with "P1 Jaarbeurs; parkeerkaart nodig"; a line without a label stands across both columns.
-	facts: Fact[];
-};
-
-export type ConventionPracticalProps = {
-	// The line on top: "De staff van elke editie leest dit · bijgewerkt door Fleur op 4 dec".
-	text: string;
-	// The buttons at the end of the line on top, such as "Informatie aanpassen", drawn outlined.
-	actions?: ButtonProps[];
-	// Where the con is, the first row "Waar".
-	place: PracticalPlace;
-	// The parts, in their order, a row each.
-	items: PracticalPart[];
-	// The files of an edition for its staff, in the row "Bestanden". Defaults to none: no row.
-	files?: FileListItem[];
-	// Who at DAC keeps the contact with the con, in the row "Vragen over de con". Defaults to none: no row.
-	contact?: Person;
-};
-
 // "Route" under where a con is: the way there in Google Maps, from wherever the reader is.
-const buildRouteUrl = (address: string): string => (
+const buildRouteUrl = (address) => (
 	`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`
 );
 
@@ -49,13 +18,23 @@ const buildRouteUrl = (address: string): string => (
  * ask. On a phone the buttons stand under the line and each name over what it holds.
  */
 const ConventionPractical = ({
+	// The line on top: "De staff van elke editie leest dit · bijgewerkt door Fleur op 4 dec".
 	text,
+	// The buttons at the end of the line on top, such as "Informatie aanpassen", drawn outlined.
 	actions = [],
+	// Where the con is, the first row "Waar".
 	place,
+	// The parts of Informatie as they are shown, in their order, a row each.
+	// key: What tells it apart in the list: "12", or "convention-12" and "edition-3" in an edition.
+	// title: "Parkeren en ov".
+	// icon: The icon before the name: a car for "Parkeren en ov".
+	// facts: Its lines: "Auto" with "P1 Jaarbeurs; parkeerkaart nodig"; a line without a label stands across both columns.
 	items,
+	// The files of an edition for its staff, in the row "Bestanden". Defaults to none: no row.
 	files = [],
+	// Who at DAC keeps the contact with the con, in the row "Vragen over de con". Defaults to none: no row.
 	contact,
-}: ConventionPracticalProps) => (
+}) => (
 	<div className="convention-practical">
 		<div className="convention-practical-top">
 			<p className="body is-small convention-practical-source">{text}</p>

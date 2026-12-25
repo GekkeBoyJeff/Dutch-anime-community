@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import PublishEventDialog from './PublishEventDialog';
 
-const meta: Meta<typeof PublishEventDialog> = {
+const meta = {
 	title: 'Dashboard/Events/PublishEventDialog',
 	component: PublishEventDialog,
 	parameters: {
@@ -25,6 +24,4 @@ const meta: Meta<typeof PublishEventDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PublishEventDialog>;
-
-export const Default: Story = {};
+export const Default = {};

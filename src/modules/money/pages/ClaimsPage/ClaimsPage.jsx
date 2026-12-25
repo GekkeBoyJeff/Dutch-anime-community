@@ -26,18 +26,14 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import RejectClaimDialog from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
-import type { ClaimStatus, MoneyClaim } from '@/modules/money/data/claims';
 import { claimsQuery, loadReceiptUrl, useApproveClaim, usePayClaims } from '@/modules/money/data/claims';
-import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
 import { formatClaimAccount } from '@/modules/money/lib/describeClaim';
 
 import ClaimPanel from './ClaimPanel';
 import ClaimsPrint from './ClaimsPrint/ClaimsPrint';
 
 // The three lists: waiting for a decision, approved and waiting to be paid, and paid.
-type ClaimTab = Extract<ClaimStatus, 'open' | 'approved' | 'paid'>;
-
-const TABS: { value: ClaimTab; label: string }[] = [
+const TABS = [
 	{
 		value: 'open',
 		label: 'Open',
@@ -52,21 +48,15 @@ const TABS: { value: ClaimTab; label: string }[] = [
 	},
 ];
 
-type OpenClaimListProps = {
-	// The open claims, newest first.
-	items: MoneyClaim[];
-	// The claim open in the side panel.
-	selectedId?: number;
-	// Opens a claim in the side panel.
-	onSelect: (claim: MoneyClaim) => void;
-};
-
 // The list of "Open": who, what, how much and when, each row opening its claim in the side panel.
 const OpenClaimList = ({
+	// The open claims, newest first.
 	items,
+	// The claim open in the side panel.
 	selectedId,
+	// Opens a claim in the side panel.
 	onSelect,
-}: OpenClaimListProps) => (
+}) => (
 	<div className="claims-list">
 		<div className="claims-head body is-caption">
 			<span className="claims-who">Wie</span>
@@ -95,30 +85,22 @@ const OpenClaimList = ({
 	</div>
 );
 
-type PayableClaimListProps = {
-	// The claims of "Te betalen" or "Uitbetaald", newest first.
-	items: MoneyClaim[];
-	// Whether the claims wait to be paid ("Te betalen"): then each has a box to tick, and the account instead of the
-	// day it was paid. A paid claim shows no account at all: the nightly clean-up removes its account number.
-	isPayable: boolean;
-	// The ticked claims.
-	tickedIds: number[];
-	// Ticks or unticks one claim.
-	onTick: (claim: MoneyClaim, isTicked: boolean) => void;
-	// Ticks or unticks every claim ("Alles aanvinken").
-	onTickAll: (isTicked: boolean) => void;
-};
-
 // The list of "Te betalen" or "Uitbetaald": who, what, for which event, the account or the day it was paid, and the
 // amount. The link of a row's chevron covers the whole row, so tapping anywhere opens the claim; the box to tick lies
 // above it.
 const PayableClaimList = ({
+	// The claims of "Te betalen" or "Uitbetaald", newest first.
 	items,
+	// Whether the claims wait to be paid ("Te betalen"): then each has a box to tick, and the account instead of the
+	// day it was paid. A paid claim shows no account at all: the nightly clean-up removes its account number.
 	isPayable,
+	// The ticked claims.
 	tickedIds,
+	// Ticks or unticks one claim.
 	onTick,
+	// Ticks or unticks every claim ("Alles aanvinken").
 	onTickAll,
-}: PayableClaimListProps) => {
+}) => {
 	const tickedCount = items.filter((claim) => tickedIds.includes(claim.id)).length;
 
 	return (
@@ -181,24 +163,17 @@ const PayableClaimList = ({
 	);
 };
 
-type ClaimSelectionBarProps = {
-	// How many claims are ticked.
-	count: number;
-	// What the ticked claims add up to, in cents.
-	totalCents: number;
-	// Exports the ticked claims with their receipts as a pdf.
-	onExport: () => void;
-	// Opens the question before marking them paid.
-	onPay: () => void;
-};
-
 // The bar under the list while claims are ticked: how many and how much, "Exporteren als pdf" and "Op betaald zetten".
 const ClaimSelectionBar = ({
+	// How many claims are ticked.
 	count,
+	// What the ticked claims add up to, in cents.
 	totalCents,
+	// Exports the ticked claims with their receipts as a pdf.
 	onExport,
+	// Opens the question before marking them paid.
 	onPay,
-}: ClaimSelectionBarProps) => (
+}) => (
 	<div className="claims-selection">
 		<span className="body is-small is-hidden">
 			{`${count} geselecteerd · ${formatEuros(totalCents)}`}
@@ -219,27 +194,19 @@ const ClaimSelectionBar = ({
 	</div>
 );
 
-type PayClaimsDialogProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// The ticked claims to mark paid.
-	items: MoneyClaim[];
-	// Shows a spinner on the confirm button while the claims are marked paid.
-	isPending: boolean;
-	// Closes the dialog without marking anything paid.
-	onClose: () => void;
-	// Marks the claims paid.
-	onConfirm: () => void;
-};
-
 // "<n> declaraties op betaald zetten?": who gets a notification, which events the amounts go to, and each claim.
 const PayClaimsDialog = ({
+	// Whether the dialog is open.
 	open,
+	// The ticked claims to mark paid.
 	items,
+	// Shows a spinner on the confirm button while the claims are marked paid.
 	isPending,
+	// Closes the dialog without marking anything paid.
 	onClose,
+	// Marks the claims paid.
 	onConfirm,
-}: PayClaimsDialogProps) => {
+}) => {
 	const names = [...new Set(items.map((claim) => getFirstName(claim.claimantName)))];
 	const events = formatList([...new Set(items.map((claim) => claim.eventName))]);
 	const claimWord = items.length === 1 ? 'declaratie' : 'declaraties';
@@ -284,17 +251,17 @@ const ClaimsPage = () => {
 	const loadedClaims = useQuery(claimsQuery());
 	const approveClaim = useApproveClaim();
 	const payClaims = usePayClaims();
-	const [tab, setTab] = useState<ClaimTab>('open');
-	const [selectedId, setSelectedId] = useState<number>();
-	const [tickedIds, setTickedIds] = useState<number[]>([]);
-	const [claimToReject, setClaimToReject] = useState<MoneyClaim>();
+	const [tab, setTab] = useState('open');
+	const [selectedId, setSelectedId] = useState();
+	const [tickedIds, setTickedIds] = useState([]);
+	const [claimToReject, setClaimToReject] = useState();
 	const [isPayDialogOpen, setIsPayDialogOpen] = useState(false);
-	const [receiptUrls, setReceiptUrls] = useState<Map<string, string>>();
+	const [receiptUrls, setReceiptUrls] = useState();
 
 	const handlePrinted = () => setReceiptUrls(undefined);
 
 	const claims = loadedClaims.data?.claims ?? [];
-	const people = loadedClaims.data?.people ?? new Map<number, MoneyPerson>();
+	const people = loadedClaims.data?.people ?? new Map();
 	const inTab = claims.filter((claim) => claim.status === tab);
 	const chosen = inTab.find((claim) => claim.id === selectedId);
 	// Beside the list the first claim is open from the start; as a sheet over it only the one that was pressed.
@@ -306,14 +273,14 @@ const ClaimsPage = () => {
 		tickedCents += claim.amount_cents;
 	}
 
-	const handleApprove = (claim: MoneyClaim) => approveClaim.mutate({
+	const handleApprove = (claim) => approveClaim.mutate({
 		claimId: claim.id,
 		successTitle: `Goedgekeurd. ${claim.description} staat nu onder Te betalen.`,
 	}, {
 		onSuccess: () => setTab('approved'),
 	});
 
-	const handleTick = (claim: MoneyClaim, isTicked: boolean) => {
+	const handleTick = (claim, isTicked) => {
 		setTickedIds(isTicked ? [...tickedIds, claim.id] : tickedIds.filter((id) => id !== claim.id));
 	};
 
@@ -321,7 +288,7 @@ const ClaimsPage = () => {
 	const handleExport = async () => {
 		try {
 			const paths = ticked.flatMap((claim) => (claim.receipt_path === null ? [] : [claim.receipt_path]));
-			const links = await Promise.all(paths.map(async (path): Promise<[string, string]> => [
+			const links = await Promise.all(paths.map(async (path) => [
 				path,
 				await loadReceiptUrl(path),
 			]));

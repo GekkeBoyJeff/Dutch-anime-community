@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { LIVE_BLOCKS } from '@/modules/content/contentStoryData';
 
 import PageBlocks from './PageBlocks';
 
-const meta: Meta<typeof PageBlocks> = {
+const meta = {
 	title: 'Site/PageBlocks',
 	component: PageBlocks,
 	parameters: {
@@ -17,6 +15,4 @@ const meta: Meta<typeof PageBlocks> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PageBlocks>;
-
-export const Default: Story = {};
+export const Default = {};

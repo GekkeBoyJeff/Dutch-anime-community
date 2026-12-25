@@ -4,21 +4,15 @@
 
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/getFirstName';
-import type { KeyedTimelineItem } from '@/materials/components/TimelineItem/TimelineItem';
-import type { ClaimRow } from '@/modules/money/data/claims';
-import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
-
-// Who looks at a claim's steps: Geld (the treasurer and the others who decide), or the member whose claim it is.
-type ClaimViewer =
-	| { kind: 'money'; memberId: number }
-	| { kind: 'own'; treasurerName?: string };
 
 // The steps of a claim, from "Ingediend" to "Betaald", as Geld or the claimant sees them. A claim waits for Geld after
 // it is submitted, is approved or rejected, and is paid in the bank app or in cash.
-export const buildClaimSteps = (claim: ClaimRow, people: Map<number, MoneyPerson>, viewer: ClaimViewer): KeyedTimelineItem[] => {
+// viewer: Who looks at a claim's steps: Geld (the treasurer and the others who decide), or the member whose claim it
+//   is.
+export const buildClaimSteps = (claim, people, viewer) => {
 	const claimant = claim.member_id === null ? 'Verwijderd lid' : getFirstName(people.get(claim.member_id)?.name ?? 'Lid');
 	const decider = claim.decided_by === null ? 'Geld' : getFirstName(people.get(claim.decided_by)?.name ?? 'Geld');
-	const steps: KeyedTimelineItem[] = [
+	const steps = [
 		{
 			key: 'submitted',
 			title: 'Ingediend',

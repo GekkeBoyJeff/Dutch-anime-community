@@ -3,16 +3,14 @@
 import { SCANNER_URL } from '@/lib/urls/buildEventUrls';
 import { PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import Column from '@/materials/basics/Column/Column';
-import type { ResponsiveSpan } from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Title from '@/materials/basics/Title/Title';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 
 import AppCard from './AppCard/AppCard';
-import type { AppCardProps } from './AppCard/AppCard';
 
-const APPS: AppCardProps[] = [
+const APPS = [
 	{
 		media: {
 			src: '/media/app-pictionary.webp',
@@ -64,7 +62,7 @@ const APPS: AppCardProps[] = [
 ];
 
 // Four tiles in a row on a computer, two on a tablet, one under the other on a phone.
-const TILE_SPAN: ResponsiveSpan = {
+const TILE_SPAN = {
 	tablet: 6,
 	desktop: 3,
 };

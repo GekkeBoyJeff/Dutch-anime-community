@@ -13,39 +13,6 @@ import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import type { WeeklyEvening } from '@/modules/events/data/siteEvents';
-import type { Colorset } from '@/types/shapes';
-
-export type WeeklyEventTabsProps = {
-	// The section's colour, one of the colorsets. Defaults to Paper ('light').
-	colorset?: Colorset;
-	// The head: the label, the title and the intro.
-	heading?: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// The evenings, in the order of the week. loadWeeklyEventTabs fills them from Evenementen.
-	items?: WeeklyEvening[];
-	// One sentence for someone who comes for the first time, at most 120 characters, under the open evening. Leave it
-	// out for none.
-	newcomerNote?: string;
-	// The invite to the Discord server, behind the button. Without it there is no button.
-	discordUrl?: string;
-};
-
-type WeeklyEventTabListProps = {
-	// The evenings, in the order of the week.
-	items: WeeklyEvening[];
-	// The minute the page opened in the browser, or null before the browser has read its clock.
-	now: Date | null;
-	// The sentence for a newcomer, under the open evening.
-	newcomerNote?: string;
-	// The invite to the Discord server, behind the button.
-	discordUrl?: string;
-	// The evening that is open before the visitor picks one.
-	startIndex: number;
-};
 
 // getDay() counts the days from Sunday (0); the evenings count from Monday (1), so Monday is WEEKDAYS[0].
 const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
@@ -59,7 +26,7 @@ const readMinute = () => Math.floor(Date.now() / MILLISECONDS_PER_MINUTE);
 const readNoMinute = () => null;
 
 // How many minutes from now until the evening starts next; one that already started today counts from next week.
-const countMinutesUntil = (evening: WeeklyEvening, now: Date) => {
+const countMinutesUntil = (evening, now) => {
 	const [hours = 0, minutes = 0] = evening.time.split(':').map(Number);
 	const today = now.getDay() === 0 ? 7 : now.getDay();
 	const nowInMinutes = now.getHours() * 60 + now.getMinutes();
@@ -70,7 +37,7 @@ const countMinutesUntil = (evening: WeeklyEvening, now: Date) => {
 
 // "Vanavond" (or "Vandaag" before six) for an evening that is still to come today, with how long until it starts.
 // Null for an evening on another day.
-const describeToday = (evening: WeeklyEvening, now: Date | null) => {
+const describeToday = (evening, now) => {
 	if (!now) {
 		return null;
 	}
@@ -89,15 +56,20 @@ const describeToday = (evening: WeeklyEvening, now: Date | null) => {
 // One evening at a time: the days as buttons (a tab list, so the arrow keys move between them), and under them the
 // open evening as a card with a slightly tilted picture of Amelia.
 const WeeklyEventTabList = ({
+	// The evenings, in the order of the week.
 	items,
+	// The minute the page opened in the browser, or null before the browser has read its clock.
 	now,
+	// The sentence for a newcomer, under the open evening.
 	newcomerNote,
+	// The invite to the Discord server, behind the button.
 	discordUrl,
+	// The evening that is open before the visitor picks one.
 	startIndex,
-}: WeeklyEventTabListProps) => {
-	const [chosenIndex, setChosenIndex] = useState<number | null>(null);
+}) => {
+	const [chosenIndex, setChosenIndex] = useState(null);
 
-	const handleChoose = (index: number) => {
+	const handleChoose = (index) => {
 		setChosenIndex(index);
 	};
 
@@ -183,13 +155,21 @@ const WeeklyEventTabList = ({
  * before six).
  */
 const WeeklyEventTabs = ({
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset = 'light',
+	// The head: the label, the title and the intro.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// The evenings, in the order of the week. loadWeeklyEventTabs fills them from Evenementen.
 	items = [],
+	// One sentence for someone who comes for the first time, at most 120 characters, under the open evening. Leave it
+	// out for none.
 	newcomerNote,
+	// The invite to the Discord server, behind the button. Without it there is no button.
 	discordUrl,
-}: WeeklyEventTabsProps) => {
+}) => {
 	const minute = useSyncExternalStore(subscribeToClock, readMinute, readNoMinute);
 	const now = minute === null ? null : new Date(minute * MILLISECONDS_PER_MINUTE);
 

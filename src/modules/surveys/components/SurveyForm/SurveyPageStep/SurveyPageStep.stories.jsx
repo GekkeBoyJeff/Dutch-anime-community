@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { LAST_PAGE, STAND_PAGE } from '@/modules/surveys/surveysStoryData';
@@ -8,7 +7,7 @@ import SurveyPageStep from './SurveyPageStep';
 import './SurveyQuestionStep/SurveyQuestionStep.scss';
 import './SurveyPageStep.scss';
 
-const meta: Meta<typeof SurveyPageStep> = {
+const meta = {
 	title: 'Site/SurveyPageStep',
 	component: SurveyPageStep,
 	parameters: {
@@ -29,11 +28,9 @@ const meta: Meta<typeof SurveyPageStep> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SurveyPageStep>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const LastPage: Story = {
+export const LastPage = {
 	args: {
 		page: LAST_PAGE,
 		answers: {

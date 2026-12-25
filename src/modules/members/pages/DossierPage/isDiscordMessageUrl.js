@@ -6,4 +6,4 @@
 
 const DISCORD_MESSAGE_URL = /^https:\/\/(ptb\.|canary\.)?discord(app)?\.com\/channels\//;
 
-export const isDiscordMessageUrl = (url: string): boolean => DISCORD_MESSAGE_URL.test(url);
+export const isDiscordMessageUrl = (url) => DISCORD_MESSAGE_URL.test(url);

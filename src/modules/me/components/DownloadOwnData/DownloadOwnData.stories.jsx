@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import DownloadOwnData from './DownloadOwnData';
@@ -16,7 +15,7 @@ const OWN_MEMBER = {
 	answered_card_steps: ['name', 'photo', 'anime', 'about', 'notifications'],
 };
 
-const meta: Meta<typeof DownloadOwnData> = {
+const meta = {
 	title: 'Dashboard/Me/DownloadOwnData',
 	component: DownloadOwnData,
 	parameters: {
@@ -44,6 +43,4 @@ const meta: Meta<typeof DownloadOwnData> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DownloadOwnData>;
-
-export const Default: Story = {};
+export const Default = {};

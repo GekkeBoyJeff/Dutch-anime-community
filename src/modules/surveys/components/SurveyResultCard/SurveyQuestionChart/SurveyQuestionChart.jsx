@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { CSSProperties } from 'react';
 
 import { formatShare } from '@/lib/calculatePercent';
 import { classNames } from '@/lib/classNames';
@@ -8,32 +7,8 @@ import { formatPeople } from '@/lib/formatPeople';
 import Button from '@/materials/basics/Button/Button';
 import Rating from '@/materials/basics/Rating/Rating';
 import AnswerBars from '@/modules/surveys/components/AnswerBars/AnswerBars';
-import type { AnswerBar, AnswerBarNote } from '@/modules/surveys/components/AnswerBars/AnswerBars';
-import type { SurveyFollowUpCount } from '@/modules/surveys/data/surveyResults';
-import type { SurveyAsked } from '@/modules/surveys/data/surveys';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
-import type { SurveyAnswerOption } from '@/modules/surveys/lib/surveyPages';
 import { calculateSurveyAverage, DEFAULT_SCALE_MAX, formatSurveyAverage, getSurveyQuestionTitle, listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
-
-export type SurveyQuestionChartProps = {
-	// A question or follow-up question of any kind but open.
-	question: SurveyAsked;
-	// How many gave each answer it can have, in the order listSurveyAnswers() lists them.
-	counts: number[];
-	// How many answered it: the 100% of every share.
-	answered: number;
-	// Its follow-up questions with how many answered each.
-	followUps?: SurveyFollowUpCount[];
-	// 'small' under the question a follow-up question hangs under: smaller numbers and lower bars. Defaults to
-	// 'default'.
-	size?: 'default' | 'small';
-	// Narrows the results to who gave one answer of a question with one choice, from "Alleen Nee" on its bar, with that
-	// answer's place. Defaults to none: no such button.
-	onFilter?: (place: number) => void;
-	// A long list shows every answer, the most picked first, without "Alle 12 keuzes", as on paper. Defaults to false:
-	// its five most picked and the rest together, with "Alle 12 keuzes" to show them all.
-	isEveryChoiceShown?: boolean;
-};
 
 // How many answers of a list show before the rest are taken together.
 const LIST_SHOWN = 5;
@@ -45,8 +20,8 @@ const STARS = 5;
 // answer alone opens it ("Waarom niet? · 14"), only the branch when more answers do, because the count is theirs
 // together and the follow-up question's own part under the chart names it. A follow-up question shown when its answer
 // is filled in or not, or at every answer but some, gets none.
-const buildNotes = (followUps: SurveyFollowUpCount[]): Map<number, AnswerBarNote> => {
-	const notes = new Map<number, AnswerBarNote>();
+const buildNotes = (followUps) => {
+	const notes = new Map();
 
 	for (const { question, answered } of followUps) {
 		const { operator, values } = question.showWhen;
@@ -67,19 +42,13 @@ const buildNotes = (followUps: SurveyFollowUpCount[]): Map<number, AnswerBarNote
 	return notes;
 };
 
-type SurveyYesNoChartProps = {
-	// Its two answers with how many gave each.
-	answers: SurveyAnswerOption[];
-	counts: number[];
-	answered: number;
-};
-
 // Yes or no: each answer with its share and how many gave it, over one bar split between them.
 const SurveyYesNoChart = ({
+	// Its two answers with how many gave each.
 	answers,
 	counts,
 	answered,
-}: SurveyYesNoChartProps) => (
+}) => (
 	<>
 		<div className="survey-question-chart-shares">
 			{answers.map((answer, index) => (
@@ -95,19 +64,10 @@ const SurveyYesNoChart = ({
 		</div>
 		<span
 			className="survey-question-chart-split"
-			style={{ '--survey-question-chart-first-share': formatShare(counts[0] ?? 0, answered) } as CSSProperties}
+			style={{ '--survey-question-chart-first-share': formatShare(counts[0] ?? 0, answered) }}
 		/>
 	</>
 );
-
-type SurveyRatingChartProps = {
-	question: SurveyAsked;
-	answers: SurveyAnswerOption[];
-	counts: number[];
-	answered: number;
-	notes: Map<number, AnswerBarNote>;
-	size: 'default' | 'small';
-};
 
 // A score: its average, as a number and in stars, beside a bar per score from the highest down, with the words at the
 // ends of the scale beside the highest and the lowest.
@@ -117,14 +77,15 @@ const SurveyRatingChart = ({
 	counts,
 	answered,
 	notes,
+	// The size of SurveyQuestionChart.
 	size,
-}: SurveyRatingChartProps) => {
+}) => {
 	const scaleMax = question.scaleMax ?? DEFAULT_SCALE_MAX;
 	const average = calculateSurveyAverage(question, counts, answered);
 	const averageText = formatSurveyAverage(average);
 
 	// The words at the ends of the scale, beside the highest and the lowest score.
-	const findScaleWord = (place: number): string | undefined => {
+	const findScaleWord = (place) => {
 		if (place === scaleMax) {
 			return question.highLabel;
 		}
@@ -132,7 +93,7 @@ const SurveyRatingChart = ({
 		return place === 1 ? question.lowLabel : undefined;
 	};
 
-	const bars: AnswerBar[] = answers.map((answer, index) => ({
+	const bars = answers.map((answer, index) => ({
 		label: answer.word,
 		detail: findScaleWord(answer.place),
 		count: counts[index] ?? 0,
@@ -164,7 +125,7 @@ const SurveyRatingChart = ({
 
 // The bars of a long list, the most picked first: the first few and the rest taken together ("7 andere keuzes"), or,
 // once every answer shows, all of them.
-const buildListBars = (bars: AnswerBar[], isAllShown: boolean): AnswerBar[] => {
+const buildListBars = (bars, isAllShown) => {
 	const sortedBars = bars.toSorted((first, second) => second.count - first.count);
 	const restBars = sortedBars.slice(LIST_SHOWN);
 	let restCount = 0;
@@ -186,17 +147,6 @@ const buildListBars = (bars: AnswerBar[], isAllShown: boolean): AnswerBar[] => {
 	];
 };
 
-type SurveyChoiceChartProps = {
-	question: SurveyAsked;
-	answers: SurveyAnswerOption[];
-	counts: number[];
-	answered: number;
-	notes: Map<number, AnswerBarNote>;
-	size: 'default' | 'small';
-	onFilter?: (place: number) => void;
-	isEveryChoiceShown: boolean;
-};
-
 // One or more choices, or a list: a bar per answer in its own order, "Iets anders" last. A long list shows its most
 // picked answers first and the rest together, until "Alle 12 keuzes" shows every answer. With more choices allowed, a
 // line says why the shares add up to more than 100%.
@@ -206,12 +156,13 @@ const SurveyChoiceChart = ({
 	counts,
 	answered,
 	notes,
+	// The size of SurveyQuestionChart.
 	size,
 	onFilter,
 	isEveryChoiceShown,
-}: SurveyChoiceChartProps) => {
+}) => {
 	const [isAllShown, setIsAllShown] = useState(false);
-	const bars: AnswerBar[] = answers.map((answer, index) => ({
+	const bars = answers.map((answer, index) => ({
 		label: answer.word,
 		count: counts[index] ?? 0,
 		note: notes.get(answer.place),
@@ -268,14 +219,24 @@ const SurveyChoiceChart = ({
  * counted them.
  */
 const SurveyQuestionChart = ({
+	// A question or follow-up question of any kind but open.
 	question,
+	// How many gave each answer it can have, in the order listSurveyAnswers() lists them.
 	counts,
+	// How many answered it: the 100% of every share.
 	answered,
+	// Its follow-up questions with how many answered each.
 	followUps = [],
+	// 'small' under the question a follow-up question hangs under: smaller numbers and lower bars. Defaults to
+	// 'default'.
 	size = 'default',
+	// Narrows the results to who gave one answer of a question with one choice, from "Alleen Nee" on its bar, with that
+	// answer's place. Defaults to none: no such button.
 	onFilter,
+	// A long list shows every answer, the most picked first, without "Alle 12 keuzes", as on paper. Defaults to false:
+	// its five most picked and the rest together, with "Alle 12 keuzes" to show them all.
 	isEveryChoiceShown = false,
-}: SurveyQuestionChartProps) => {
+}) => {
 	const answers = listSurveyAnswers(question);
 	const notes = buildNotes(followUps);
 

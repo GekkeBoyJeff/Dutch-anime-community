@@ -6,17 +6,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import { formatCount } from '@/lib/formatCount';
 
-export type CountUpProps = {
-	// The number to count up to, whole: an amount in cents, a share in percents.
-	value: number;
-	// Writes the number, such as formatEuros for cents or formatPercent. Defaults to formatCount: "4.512".
-	format?: (value: number) => string;
-};
-
 const DURATION_MS = 1200;
 
 // Starts fast and slows down towards the end: t runs from 0 to 1, and so does the result.
-const easeOutExpo = (t: number): number => {
+const easeOutExpo = (t) => {
 	if (t >= 1) {
 		return 1;
 	}
@@ -32,8 +25,8 @@ const easeOutExpo = (t: number): number => {
 const CountUp = ({
 	value,
 	format = formatCount,
-}: CountUpProps) => {
-	const ref = useRef<HTMLSpanElement | null>(null);
+}) => {
+	const ref = useRef(null);
 	// It starts at the final number on purpose: that is what the build writes into the page, so search engines and
 	// visitors without JavaScript see the real number. Only the browser resets it to count.
 	const [shown, setShown] = useState(value);
@@ -58,7 +51,7 @@ const CountUp = ({
 		const animate = () => {
 			const startedAt = performance.now();
 
-			const tick = (now: number) => {
+			const tick = (now) => {
 				const progress = Math.min((now - startedAt) / DURATION_MS, 1);
 
 				setShown(Math.round(start + (value - start) * easeOutExpo(progress)));

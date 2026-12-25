@@ -3,12 +3,10 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { SurveyAnswer, SurveyAsked } from '@/modules/surveys/data/surveys';
-
 import { formatSurveyAnswer } from './buildSurveyCsv';
 
 // Several choices with "Iets anders" after the last.
-const CHOICES: SurveyAsked = {
+const CHOICES = {
 	key: 'stand-done',
 	kind: 'multiple',
 	title: 'Wat heb je gedaan?',
@@ -19,7 +17,7 @@ const CHOICES: SurveyAsked = {
 };
 
 // A score up to 5.
-const SCORE: SurveyAsked = {
+const SCORE = {
 	key: 'stand-score',
 	kind: 'rating',
 	title: 'Hoe vond je de stand?',
@@ -30,7 +28,7 @@ const SCORE: SurveyAsked = {
 };
 
 describe('formatSurveyAnswer', () => {
-	it.each<[string, SurveyAsked, SurveyAnswer | undefined, string]>([
+	it.each([
 		['one choice', { ...CHOICES, kind: 'single' }, 1, 'Pictionary'],
 		['"Iets anders", one place after the last choice', { ...CHOICES, kind: 'single' }, 3, 'Iets anders'],
 		['the ticked choices, "Iets anders" included', CHOICES, [0, 3], 'De fotobooth, Iets anders'],

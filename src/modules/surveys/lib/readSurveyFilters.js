@@ -4,10 +4,9 @@
 // ever gets conditions in the shape it checks.
 // Use: const filters = readSurveyFilters(searchParams);
 
-import type { SurveyCondition } from '@/modules/surveys/data/surveys';
 import { SURVEY_CONDITION_OPERATORS } from '@/modules/surveys/lib/surveyPages';
 
-export const readSurveyFilters = (searchParams: URLSearchParams): SurveyCondition[] => searchParams.getAll('filter').flatMap((written) => {
+export const readSurveyFilters = (searchParams) => searchParams.getAll('filter').flatMap((written) => {
 	const [questionKey, operator, answers = ''] = written.split(':');
 	const knownOperator = SURVEY_CONDITION_OPERATORS.find((each) => each === operator);
 	const values = answers === '' ? [] : answers.split(',').map(Number);

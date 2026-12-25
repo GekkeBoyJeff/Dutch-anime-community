@@ -13,44 +13,15 @@ import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { CostCategory, CostRow } from '@/modules/money/data/costs';
 import { useRemoveCost, useSaveCost } from '@/modules/money/data/costs';
-import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import { COST_CATEGORIES, GENERAL_LABEL } from '@/modules/money/lib/describeCost';
 
-export type CostDrawerProps = {
-	// Whether the panel is open.
-	open: boolean;
-	// The cost to change. Leave it out to add a new one.
-	cost?: CostRow;
-	// The events a cost can be for, newest first.
-	events: Map<number, MoneyEvent>;
-	// The event a new cost is for at the start, as on one event's costs. Defaults to none: "Algemeen".
-	defaultEventId?: number;
-	// Books only on an event, without the choice "Algemeen": for the event team without "Geld", who may add costs to an
-	// event but not to "Algemeen" (the database refuses those). Defaults to false.
-	isForEventsOnly?: boolean;
-	// Called when it closes: without saving, or once the cost is saved or removed.
-	onClose: () => void;
-};
-
-// The form as it is typed, before it becomes the fields of a cost.
-type CostDraft = {
-	euros: number | null;
-	description: string;
-	isForEvent: boolean;
-	eventId: string;
-	category?: CostCategory;
-	date: string;
-	paidWith: 'dac_account' | 'cash';
-	file?: File;
-};
-
 // Today in the Netherlands as "2026-11-25", the format of a date field.
-const getToday = (): string => getDutchDay(new Date());
+const getToday = () => getDutchDay(new Date());
 
-// The form filled with the cost to change, or empty for a new one.
-const buildCostDraft = (cost: CostRow | undefined, defaultEventId: number | undefined): CostDraft => ({
+// The form filled with the cost to change, or empty for a new one. It is the form as it is typed, before it becomes the
+// fields of a cost.
+const buildCostDraft = (cost, defaultEventId) => ({
 	euros: cost ? cost.amount_cents / 100 : null,
 	description: cost?.description ?? '',
 	isForEvent: cost ? cost.event_id !== null : defaultEventId !== undefined,
@@ -71,13 +42,20 @@ const buildCostDraft = (cost: CostRow | undefined, defaultEventId: number | unde
  * (useSaveCost) or removes it (useRemoveCost), and closes once that is done.
  */
 const CostDrawer = ({
+	// Whether the panel is open.
 	open,
+	// The cost to change. Leave it out to add a new one.
 	cost,
+	// The events a cost can be for, newest first.
 	events,
+	// The event a new cost is for at the start, as on one event's costs. Defaults to none: "Algemeen".
 	defaultEventId,
+	// Books only on an event, without the choice "Algemeen": for the event team without "Geld", who may add costs to an
+	// event but not to "Algemeen" (the database refuses those). Defaults to false.
 	isForEventsOnly = false,
+	// Called when it closes: without saving, or once the cost is saved or removed.
 	onClose,
-}: CostDrawerProps) => {
+}) => {
 	const saveCost = useSaveCost();
 	const removeCost = useRemoveCost();
 	// While its own save runs the panel stays open: closed and opened again it would hold the values from before that
@@ -87,10 +65,10 @@ const CostDrawer = ({
 			onClose();
 		}
 	};
-	const [draft, setDraft] = useState<CostDraft>(() => buildCostDraft(cost, defaultEventId));
+	const [draft, setDraft] = useState(() => buildCostDraft(cost, defaultEventId));
 	const isClaim = cost?.expense_claim_id !== null && cost?.expense_claim_id !== undefined;
 
-	const updateDraft = (change: Partial<CostDraft>) => setDraft({
+	const updateDraft = (change) => setDraft({
 		...draft,
 		...change,
 	});
@@ -199,7 +177,7 @@ const CostDrawer = ({
 							key={category}
 							value={label}
 							isActive={draft.category === category}
-							onClick={() => updateDraft({ category: category as CostCategory })}
+							onClick={() => updateDraft({ category: category })}
 							className={`is-${color}`}
 						/>
 					))}

@@ -1,11 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
-import type { DashboardModule } from '@/data/viewer';
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
-import type { ButtonDefaults } from '@/hooks/useButtonDefaults';
 import { useFrameScroll } from '@/hooks/useFrameScroll';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { TabBarSlotContext } from '@/hooks/useTabBarSlot';
@@ -16,44 +13,12 @@ import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DashboardMenu from '@/materials/dashboard/DashboardMenu/DashboardMenu';
-import type { DashboardMenuProps } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
 import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
-
-// While who you are loads, and on the way to sign in.
-type DashboardShellPending = {
-	// Which state the frame is in: empty, in the page's colour.
-	status: 'pending';
-};
-
-// When who you are and what you may open did not load.
-type DashboardShellError = {
-	// Which state the frame is in: the error in the white panel, with a retry.
-	status: 'error';
-	// Called by "Opnieuw proberen".
-	onRetry: () => void;
-};
-
-// Once who you are has loaded.
-type DashboardShellSuccess = {
-	// Which state the frame is in: the menu, and the open page beside it.
-	status: 'success';
-	// The menu: the modules with their counts, "Jij", who is signed in, the page it marks and what its buttons do.
-	menu: DashboardMenuProps;
-	// Whether the browser has a network; without one a banner above the page says so.
-	isOnline: boolean;
-	// Whether the open page is closed to the viewer: then the panel says it does not exist instead of showing it.
-	isClosed: boolean;
-	// The page that is open, in its own white panel (DashboardPage).
-	children: ReactNode;
-};
-
-// Which state the frame is in, with what that state shows.
-export type DashboardShellProps = DashboardShellPending | DashboardShellError | DashboardShellSuccess;
 
 // The buttons of the dashboard: small, with the icon before the words, where a button names no size or side of its own.
 // The dashboard's layout hands them to the frame and to what opens over it (useButtonDefaults), and Storybook to
 // the dashboard's stories; a tool that fills the screen keeps the site's.
-export const DASHBOARD_BUTTONS: ButtonDefaults = {
+export const DASHBOARD_BUTTONS = {
 	size: 'small',
 	iconPosition: 'start',
 };
@@ -61,7 +26,7 @@ export const DASHBOARD_BUTTONS: ButtonDefaults = {
 // The buttons of a page of the dashboard: the dashboard's, with the icon on the side the page's module puts it
 // (buttonIconPosition in the map of modules). The dashboard's layout hands them to the open page, and Storybook to a
 // page's story.
-export const getPageButtons = (modules: DashboardModule[], path: string): ButtonDefaults => {
+export const getPageButtons = (modules, path) => {
 	const { module } = findPlace(modules, path);
 
 	return {
@@ -80,11 +45,11 @@ export const getPageButtons = (modules: DashboardModule[], path: string): Button
  * Safari ignores a viewport that forbids it, so its stylesheet does it with touch-action, and ToolBar's does the same
  * for a full-screen tool, which has no frame.
  */
-const DashboardShell = (props: DashboardShellProps) => {
+const DashboardShell = (props) => {
 	// The element at the top of the tab bar for the open page's buttons. The tab bar gives it once it is on screen, so on
 	// the first render there is none yet, and the header puts its buttons there on the next.
-	const [tabBarSlot, setTabBarSlot] = useState<HTMLElement | null>(null);
-	const mainRef = useRef<HTMLElement>(null);
+	const [tabBarSlot, setTabBarSlot] = useState(null);
+	const mainRef = useRef(null);
 	const frameScroll = useFrameScroll(mainRef);
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
 

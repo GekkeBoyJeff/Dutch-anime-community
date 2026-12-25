@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Accordion from './Accordion';
 
-const meta: Meta<typeof Accordion> = {
+const meta = {
 	title: 'Components/Accordion',
 	component: Accordion,
 	args: {
@@ -13,9 +12,7 @@ const meta: Meta<typeof Accordion> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Accordion>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: [
 			{

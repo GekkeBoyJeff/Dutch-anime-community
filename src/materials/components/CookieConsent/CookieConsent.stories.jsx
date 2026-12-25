@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import CookieConsent, { CONSENT_STORAGE_KEY } from './CookieConsent';
 
-const meta: Meta<typeof CookieConsent> = {
+const meta = {
 	title: 'Components/CookieConsent',
 	component: CookieConsent,
 	parameters: {
@@ -16,9 +14,7 @@ const meta: Meta<typeof CookieConsent> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CookieConsent>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: [
 			{
@@ -35,7 +31,7 @@ export const Default: Story = {
 	},
 };
 
-export const NoPreferences: Story = {
+export const NoPreferences = {
 	...Default,
 	args: { ...Default.args, items: [] },
 	parameters: {

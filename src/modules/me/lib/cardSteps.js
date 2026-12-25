@@ -4,21 +4,11 @@
 // Use: getCardSteps(isInTeam) for all of them; getStepsLeft(isInTeam, ownCard.answeredSteps) for what is still to do;
 // findCardPlace(searchParams.get('stap'), isInTeam, ownCard.answeredSteps) for the step to show.
 
-import type { FinishCardPlace } from '@/lib/urls/buildOwnUrls';
-import type { Enums } from '@/types/database.types';
-import type { IconName } from '@/types/shapes';
-
-export type CardStep = {
-	// The step as the database keeps it.
-	key: Enums<'card_step'>;
-	// Its name: "Favoriete anime".
-	label: string;
-	icon: IconName;
-	// Where it is, as ?stap= in the address says it.
-	place: FinishCardPlace;
-};
-
-const CARD_STEPS: CardStep[] = [
+// key: The step as the database keeps it.
+// label: Its name: "Favoriete anime".
+// place: Where it is, as ?stap= in the address says it.
+//   A place of FINISH_CARD_PLACES.
+const CARD_STEPS = [
 	{
 		key: 'name',
 		label: 'Naam',
@@ -53,16 +43,16 @@ const CARD_STEPS: CardStep[] = [
 
 // The steps of this member, in order. Only the team writes something about themselves: it stands on the back of their
 // card on Het team.
-export const getCardSteps = (isInTeam: boolean): CardStep[] => CARD_STEPS.filter((step) => isInTeam || step.key !== 'about');
+export const getCardSteps = (isInTeam) => CARD_STEPS.filter((step) => isInTeam || step.key !== 'about');
 
 // The steps still to do, in order.
-export const getStepsLeft = (isInTeam: boolean, answeredSteps: Enums<'card_step'>[]): CardStep[] => (
+export const getStepsLeft = (isInTeam, answeredSteps) => (
 	getCardSteps(isInTeam).filter((step) => !answeredSteps.includes(step.key))
 );
 
 // Where "Kaart afmaken" is: the step the address names, or without one where they were: the welcome before the first answer,
 // else the first step still to do. Once every step is answered, the card is done.
-export const findCardPlace = (placeInAddress: string | null, isInTeam: boolean, answeredSteps: Enums<'card_step'>[]): FinishCardPlace => {
+export const findCardPlace = (placeInAddress, isInTeam, answeredSteps) => {
 	const steps = getCardSteps(isInTeam);
 	const stepsLeft = getStepsLeft(isInTeam, answeredSteps);
 	const step = steps.find((item) => item.place === placeInAddress);

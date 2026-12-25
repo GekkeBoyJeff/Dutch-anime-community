@@ -9,22 +9,11 @@ import CardAboutField from '@/modules/me/components/CardAboutField/CardAboutFiel
 import CardAnimeField from '@/modules/me/components/CardAnimeField/CardAnimeField';
 import CardNameField from '@/modules/me/components/CardNameField/CardNameField';
 import CardPhotoField from '@/modules/me/components/CardPhotoField/CardPhotoField';
-import type { OwnCard } from '@/modules/me/data/ownCard';
-import type { OwnDetails } from '@/modules/me/data/ownDetails';
 import { useAnswerCardStep } from '@/modules/me/data/ownDetails';
-import type { PushDevice } from '@/modules/me/data/push';
-import type { ButtonProps } from '@/types/shapes';
 
 import FinishCardFrame from './FinishCardFrame';
 import NotificationsStep from './NotificationsStep';
 import { useFinishCard } from './useFinishCard';
-
-type FinishCardStepsProps = {
-	ownCard: OwnCard;
-	details: OwnDetails;
-	// Whether this phone or browser gets notifications.
-	device: PushDevice;
-};
 
 /**
  * FinishCardSteps is the step of "Kaart afmaken" on screen, once the card has loaded: its question with its field
@@ -34,8 +23,9 @@ type FinishCardStepsProps = {
 const FinishCardSteps = ({
 	ownCard,
 	details,
+	// Whether this phone or browser gets notifications, a PushDevice of push.ts.
 	device,
-}: FinishCardStepsProps) => {
+}) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const answer = useAnswerCardStep();
 	const { isInTeam, steps, stepIndex, place, isOpenedHere, profile, name, card, changeProfile, saveStep } = useFinishCard({
@@ -134,7 +124,7 @@ const FinishCardSteps = ({
 	// Each other step is one field: what it shows, whether it is filled in, and what it saves. "Geen favoriet" saves the
 	// anime empty, so what is being saved tells which of the two buttons waits.
 	const isSavingNothing = answer.isPending && answer.variables.profile.favouriteAnime === '';
-	const buildNextButton = (isFilledIn: boolean): ButtonProps => ({
+	const buildNextButton = (isFilledIn) => ({
 		value: 'Verder',
 		type: 'submit',
 		disabled: !isFilledIn,

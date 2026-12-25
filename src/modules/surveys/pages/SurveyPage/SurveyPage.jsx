@@ -7,42 +7,24 @@ import { useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatCount } from '@/lib/formatCount';
 import { formatDate } from '@/lib/formatDates';
-import { buildSurveyEditorUrl, buildSurveyPageUrl } from '@/lib/urls/buildSurveyUrls';
-import type { SurveyResultsPart } from '@/lib/urls/buildSurveyUrls';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
+import { buildSurveyEditorUrl, buildSurveyPageUrl, SURVEY_RESULTS_PARTS } from '@/lib/urls/buildSurveyUrls';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { surveyQuery, useCloseSurvey } from '@/modules/surveys/data/surveys';
-import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/data/surveys';
 import { readSurveyFilters } from '@/modules/surveys/lib/readSurveyFilters';
 import { SURVEY_AUDIENCE_LABELS } from '@/modules/surveys/lib/surveyAudiences';
 import { getSurveyStatusTag, isSurveyOpen } from '@/modules/surveys/lib/surveyStatus';
-import type { Tables } from '@/types/database.types';
 
 import SurveyExportDialog from './SurveyExportDialog/SurveyExportDialog';
 import SurveyResults from './SurveyResults/SurveyResults';
-
-// The tabs of a sent survey, as ?deel= names them.
-const RESULTS_PARTS: SurveyResultsPart[] = ['resultaten', 'vragen', 'wie'];
-
-// The dialogs the buttons in the header open.
-type SurveyDialog = 'export' | 'close';
 
 // The header: "Enquête" until the survey has loaded, or when it does not exist. A draft with its title and "Concept";
 // a sent survey with its status, its closing day while it is open, who got it and how many ("Wie op de con was ·
 // 1.240"), for edit access "Exporteren" and, while it is open, "Sluiten", and its three tabs, which keep the filters on
 // its results.
-const getSurveyHeader = (
-	surveyId: number,
-	survey: Tables<'surveys'> | undefined,
-	part: SurveyResultsPart,
-	filters: SurveyCondition[],
-	canEdit: boolean,
-	onOpenDialog: (dialog: SurveyDialog) => void,
-): DashboardPageHeader => {
+// onOpenDialog: The dialogs the buttons in the header open.
+const getSurveyHeader = (surveyId, survey, part, filters, canEdit, onOpenDialog) => {
 	if (!survey) {
 		return { title: 'Enquête' };
 	}
@@ -55,22 +37,22 @@ const getSurveyHeader = (
 	}
 
 	const isOpen = isSurveyOpen(survey);
-	const closingFact: MetaItem = {
+	const closingFact = {
 		text: `Sluit ${formatDate(survey.closes_on, 'day')}`,
 		icon: 'clock',
 	};
-	const audienceFact: MetaItem | undefined = survey.audience && survey.audience_count !== null
+	const audienceFact = survey.audience && survey.audience_count !== null
 		? {
 			text: `${SURVEY_AUDIENCE_LABELS[survey.audience]} · ${formatCount(survey.audience_count)}`,
 			icon: 'users',
 		}
 		: undefined;
-	const closeAction: HeaderAction = {
+	const closeAction = {
 		value: 'Sluiten',
 		variant: 'outline',
 		onClick: () => onOpenDialog('close'),
 	};
-	const exportAction: HeaderAction = {
+	const exportAction = {
 		value: 'Exporteren',
 		variant: 'outline',
 		icon: 'download',
@@ -106,37 +88,27 @@ const getSurveyHeader = (
 	};
 };
 
-type SentSurveyScreenProps = {
-	// The sent survey.
-	survey: Tables<'surveys'>;
-	// Its pages, in order.
-	pages: StoredSurveyPage[];
-	// The tab that is open.
-	part: SurveyResultsPart;
-	// Edit access to "Inhoud": the "Wie" tab shows who answered with a name, and "Exporteren" and "Sluiten" are there.
-	canEdit: boolean;
-	// The filters on the results, from the address.
-	filters: SurveyCondition[];
-	// Called with the filters after one was added or taken away.
-	onFiltersChange: (filters: SurveyCondition[]) => void;
-	// The dialog that is open.
-	dialog?: SurveyDialog;
-	// Opens or closes a dialog.
-	onDialogChange: (dialog?: SurveyDialog) => void;
-};
-
 // A sent survey: its results in three tabs, "Exporteren" as a pdf or a csv, and "Sluiten", which stops the answers
 // while they keep standing.
 const SentSurveyScreen = ({
+	// The sent survey.
 	survey,
+	// Its pages, in order.
 	pages,
+	// The tab that is open, a tab of SURVEY_RESULTS_PARTS.
 	part,
+	// Edit access to "Inhoud": the "Wie" tab shows who answered with a name, and "Exporteren" and "Sluiten" are there.
 	canEdit,
+	// The filters on the results, from the address.
 	filters,
+	// Called with the filters after one was added or taken away.
 	onFiltersChange,
+	// The dialog that is open.
+	// One of 'export', 'close'.
 	dialog,
+	// Opens or closes a dialog.
 	onDialogChange,
-}: SentSurveyScreenProps) => {
+}) => {
 	const close = useCloseSurvey();
 
 	return (
@@ -186,14 +158,14 @@ const SurveyPage = () => {
 	const router = useRouter();
 	const { access } = useDashboard();
 	const surveyId = Number(searchParams.get('id'));
-	const part = RESULTS_PARTS.find((name) => name === searchParams.get('deel')) ?? 'resultaten';
+	const part = SURVEY_RESULTS_PARTS.find((name) => name === searchParams.get('deel')) ?? 'resultaten';
 	const filters = readSurveyFilters(searchParams);
 	const canEdit = access.content === 'edit';
 	const loaded = useQuery(surveyQuery(surveyId));
 	const survey = loaded.data?.survey;
-	const [dialog, setDialog] = useState<SurveyDialog>();
+	const [dialog, setDialog] = useState();
 
-	const handleFiltersChange = (changed: SurveyCondition[]) => router.replace(buildSurveyPageUrl(surveyId, part, changed), { scroll: false });
+	const handleFiltersChange = (changed) => router.replace(buildSurveyPageUrl(surveyId, part, changed), { scroll: false });
 
 	return (
 		<DashboardPage

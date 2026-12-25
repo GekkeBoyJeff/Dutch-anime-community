@@ -1,21 +1,8 @@
-import type { ReactNode } from 'react';
-
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
 import Footer from '@/materials/structures/Footer/Footer';
 import Navigation from '@/materials/structures/Navigation/Navigation';
-import type { FooterProps, NavigationProps } from '@/types/shapes';
 
 import SiteFrameScroll from './SiteFrameScroll';
-
-export type SiteFrameProps = {
-	// The menu bar, as loadPageFrame() gives it. Defaults to none: the page stands without it (one block on its own in
-	// "Blok toevoegen").
-	navigation?: NavigationProps;
-	// What the footer says. Defaults to none, like the menu bar.
-	footer?: FooterProps;
-	// The page in the white panel: its blocks, each a section.
-	children: ReactNode;
-};
 
 /**
  * SiteFrame is the frame around every public page: the menu bar on top, the page in a white panel, and the footer below
@@ -28,7 +15,7 @@ const SiteFrame = ({
 	navigation,
 	footer,
 	children,
-}: SiteFrameProps) => {
+}) => {
 	return (
 		<div className="site-frame">
 			<StatusBarFill />

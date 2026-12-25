@@ -9,13 +9,6 @@ import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import NotificationList from '@/modules/notifications/components/NotificationList/NotificationList';
 import { notificationsQuery, useMarkNotificationsRead, useMarkShownNotificationsRead } from '@/modules/notifications/data/notifications';
 
-export type NotificationsPanelProps = {
-	// Whether the panel is open.
-	open: boolean;
-	// Called with the new state when the panel opens or closes.
-	onOpenChange: (open: boolean) => void;
-};
-
 /**
  * NotificationsPanel is the bell's panel beside the menu: the member's unread notifications, "Alles gelezen" while
  * there are some, and the way to what they get in "Jij › Meldingen". It loads them once it opens; what was loaded
@@ -23,9 +16,11 @@ export type NotificationsPanelProps = {
  * and a tablet open "Meldingen" as a page.
  */
 const NotificationsPanel = ({
+	// Whether the panel is open.
 	open,
+	// Called with the new state when the panel opens or closes.
 	onOpenChange,
-}: NotificationsPanelProps) => {
+}) => {
 	const notifications = useQuery({
 		...notificationsQuery(),
 		enabled: open,
@@ -35,7 +30,7 @@ const NotificationsPanel = ({
 	const hasItems = (notifications.data?.length ?? 0) > 0;
 
 	// Opening a notification leads away, so the panel closes; it also counts as read.
-	const handleItemOpen = (id: number) => {
+	const handleItemOpen = (id) => {
 		onOpenChange(false);
 		markRead.mutate(id);
 	};

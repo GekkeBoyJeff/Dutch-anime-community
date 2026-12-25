@@ -1,13 +1,4 @@
-import type { ReactNode } from 'react';
-
 import { classNames } from '@/lib/classNames';
-
-export type StackProps = {
-	// The components to stack, in order from top to bottom.
-	children?: ReactNode;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
-};
 
 /**
  * Stack is a column of components, one under the other, with the gap of the grid between them: the same space
@@ -17,7 +8,7 @@ export type StackProps = {
 const Stack = ({
 	children,
 	className,
-}: StackProps) => (
+}) => (
 	<div className={classNames('stack', className)}>
 		{children}
 	</div>

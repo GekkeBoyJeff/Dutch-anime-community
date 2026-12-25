@@ -1,34 +1,10 @@
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { MenuItem, TagProps } from '@/types/shapes';
-
-// One file in the list.
-export type FileListItem = {
-	// A key that stays the same for this row.
-	key: string;
-	// The file's name ("Plattegrond hal 7.pdf").
-	name: string;
-	// A line under the name ("880 kB · Name · 4 dec").
-	sub?: string;
-	// A tag at the end of the row ("Staff ziet dit").
-	tag?: TagProps;
-	// Opens the file.
-	onOpen: () => void;
-	// Saves the file, from a round button with an arrow down at the end of the row. Defaults to none: no button.
-	onDownload?: () => void;
-	// The ⋯ menu at the end of the row.
-	actions?: MenuItem[];
-};
-
-export type FileListProps = {
-	// The files, in the order they show.
-	items: FileListItem[];
-};
 
 /**
  * FileList is files as rows: each with a file icon, its name, a line under it (its size, who added it and when), a tag,
  * a button that saves it and a ⋯ menu, such as the documents of a convention. The whole row opens the file.
  */
-const FileList = ({ items }: FileListProps) => (
+const FileList = ({ items }) => (
 	<ul>
 		{items.map((file) => (
 			<ListItem

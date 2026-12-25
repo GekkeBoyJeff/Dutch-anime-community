@@ -1,5 +1,4 @@
 import Media from '@/materials/basics/Media/Media';
-import type { AvatarProps } from '@/types/shapes';
 
 // The face of a member without a photo of their own: Amelia. The member card shows her too.
 export const AMELIA_PHOTO = '/media/amelia-portret.webp';
@@ -7,7 +6,7 @@ export const AMELIA_PHOTO = '/media/amelia-portret.webp';
 // The first letter of each word that starts with a capital, at most two: 'Lotte van Dijk' gives "LD". A name without
 // capitals, such as a Discord name 'yuki_chan', gives its first letter: "Y". Exported for a text that names the letters
 // an avatar shows, such as the hint under a partner's logo.
-export const getInitials = (name: string): string => {
+export const getInitials = (name) => {
 	const words = name.trim().split(/\s+/);
 	let initials = '';
 
@@ -39,7 +38,7 @@ const Avatar = ({
 	name,
 	alt = '',
 	size = 40,
-}: AvatarProps) => {
+}) => {
 	// Without a photo, a name gives its letters and no name gives Amelia. The letters are hidden from screen readers: the
 	// name they come from stands beside the avatar.
 	return (

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import TimelineItem from './TimelineItem';
 
-const meta: Meta<typeof TimelineItem> = {
+const meta = {
 	title: 'Components/TimelineItem',
 	component: TimelineItem,
 	parameters: {
@@ -14,9 +13,7 @@ const meta: Meta<typeof TimelineItem> = {
 
 export default meta;
 
-type Story = StoryObj<typeof TimelineItem>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		title: 'Ingediend',
 		sub: 'Vandaag 17:42',
@@ -25,7 +22,7 @@ export const Default: Story = {
 	},
 };
 
-export const Waiting: Story = {
+export const Waiting = {
 	args: {
 		title: 'Name kijkt ernaar',
 		sub: 'Meestal binnen 3 dagen',
@@ -34,14 +31,14 @@ export const Waiting: Story = {
 	},
 };
 
-export const Next: Story = {
+export const Next = {
 	args: {
 		title: 'Betalen',
 		icon: 'euro',
 	},
 };
 
-export const WithActions: Story = {
+export const WithActions = {
 	args: {
 		title: 'Gele warn · spoilers zonder spoilertag',
 		sub: 'Name Surname · 10 november 2026',
@@ -61,7 +58,7 @@ export const WithActions: Story = {
 	},
 };
 
-export const Note: Story = {
+export const Note = {
 	args: {
 		title: 'Notitie',
 		sub: 'Second · 12 november 2026',
@@ -77,7 +74,7 @@ export const Note: Story = {
 	},
 };
 
-export const Quiet: Story = {
+export const Quiet = {
 	args: {
 		title: 'Rode warn · schelden in #algemeen',
 		sub: 'Second · 3 april 2026',

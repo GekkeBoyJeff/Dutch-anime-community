@@ -7,23 +7,9 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { DossierMember, Standing } from '@/modules/members/data/dossier';
 import { useGiveWarn } from '@/modules/members/data/dossier';
 import { RED_WARNS_FOR_A_BAN } from '@/modules/members/lib/getStanding';
 import { isDiscordMessageUrl } from '@/modules/members/pages/DossierPage/isDiscordMessageUrl';
-import type { Enums } from '@/types/database.types';
-
-export type WarnDialogProps = {
-	// The member who gets the warn, by name in the title and the texts.
-	member: DossierMember;
-	// Where they stand now, for the line about what this warn adds up to.
-	standing: Standing;
-	// Closes the dialog: without a warn, or once the warn is given.
-	onClose: () => void;
-	// Called after a warn when the member then has three or more red warns that count and is not banned yet: a reason
-	// to ban.
-	onBanSuggested: () => void;
-};
 
 // The mute for a red in #regels, by how many reds count already: first a day, then a week. The third red is a ban.
 const RED_MUTES = ['een dag', 'een week'];
@@ -36,11 +22,16 @@ const RED_MUTES = ['een dag', 'een week'];
  * the warn itself (useGiveWarn) and closes once that is done.
  */
 const WarnDialog = ({
+	// The member who gets the warn, by name in the title and the texts.
 	member,
+	// Where they stand now, for the line about what this warn adds up to.
 	standing,
+	// Closes the dialog: without a warn, or once the warn is given.
 	onClose,
+	// Called after a warn when the member then has three or more red warns that count and is not banned yet: a reason
+	// to ban.
 	onBanSuggested,
-}: WarnDialogProps) => {
+}) => {
 	const giveWarn = useGiveWarn();
 	// While the warn is being given the dialog stays open: closed and opened again, a second press would give a second
 	// warn, with its push and DM.
@@ -49,7 +40,7 @@ const WarnDialog = ({
 			onClose();
 		}
 	};
-	const [colour, setColour] = useState<Enums<'warn_colour'>>('yellow');
+	const [colour, setColour] = useState('yellow');
 	const [reason, setReason] = useState('');
 	const [messageUrl, setMessageUrl] = useState('');
 	const isMessageUrlWrong = messageUrl.trim() !== '' && !isDiscordMessageUrl(messageUrl.trim());

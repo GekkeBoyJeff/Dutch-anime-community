@@ -3,4 +3,4 @@
 // "+"; every "Bellen" button builds its link the same way.
 // Use: <Button url={buildPhoneUrl(contact.phone)} value="Bellen" />
 
-export const buildPhoneUrl = (phone: string): string => `tel:${phone.replace(/[^\d+]/g, '')}`;
+export const buildPhoneUrl = (phone) => `tel:${phone.replace(/[^\d+]/g, '')}`;

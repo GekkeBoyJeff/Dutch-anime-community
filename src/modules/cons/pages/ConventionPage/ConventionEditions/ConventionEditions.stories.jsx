@@ -1,13 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { LOADED_CONVENTION } from '@/modules/cons/consStoryData';
-import type { ConventionEdition } from '@/modules/cons/data/conventions';
 
 import ConventionEditions from './ConventionEditions';
 
 // The editions oldest first, as the page loads them: ten that are over and one still to come.
-const EDITIONS: ConventionEdition[] = [
+const EDITIONS = [
 	{
 		eventId: 1,
 		name: 'Zomer 2021',
@@ -193,7 +191,7 @@ const UNLINKED_CON_EDITIONS = [
 	},
 ];
 
-const meta: Meta<typeof ConventionEditions> = {
+const meta = {
 	title: 'Dashboard/Cons/ConventionEditions',
 	component: ConventionEditions,
 	parameters: {
@@ -219,6 +217,4 @@ const meta: Meta<typeof ConventionEditions> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ConventionEditions>;
-
-export const Default: Story = {};
+export const Default = {};

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import ToolBar from './ToolBar';
 
-const meta: Meta<typeof ToolBar> = {
+const meta = {
 	title: 'Dashboard/ToolBar',
 	component: ToolBar,
 	parameters: {
@@ -13,9 +12,7 @@ const meta: Meta<typeof ToolBar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ToolBar>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		action: {
 			icon: 'arrow-left',
@@ -49,7 +46,7 @@ export const Default: Story = {
 	},
 };
 
-export const Clock: Story = {
+export const Clock = {
 	args: {
 		action: {
 			icon: 'close',

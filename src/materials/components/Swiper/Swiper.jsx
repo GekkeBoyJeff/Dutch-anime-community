@@ -5,46 +5,21 @@
 
 import useEmblaCarousel from 'embla-carousel-react';
 import { Children, useEffect, useState } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
-import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
-
-export type SwiperProps = {
-	// The slides: each child is one slide.
-	children: ReactNode;
-	// The title in the head, an h2 in the look of the heading of a part of a page, as an inset card's head has it: "Op
-	// de planning". Defaults to none: no head, and the buttons stand under the row.
-	title?: string;
-	// A text link with an arrow in the head, beside the title, to the rest of what the row shows ("Alles"). Defaults to
-	// none.
-	link?: SectionHeadLink;
-	// What a screen reader calls the whole row. Defaults to the title; without a title give one, such as the title of the
-	// section around it.
-	ariaLabel?: string;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
-};
-
-type SwiperButtonsProps = {
-	// Whether there is a slide before the current one, and one after it.
-	canPrev: boolean;
-	canNext: boolean;
-	// What the buttons do: one slide back or on.
-	onPrev: () => void;
-	onNext: () => void;
-};
 
 // The two round buttons, "Vorige" and "Volgende", under the row or in the head.
 const SwiperButtons = ({
+	// Whether there is a slide before the current one, and one after it.
 	canPrev,
 	canNext,
+	// What the buttons do: one slide back or on.
 	onPrev,
 	onNext,
-}: SwiperButtonsProps) => (
+}) => (
 	<div className="swiper-buttons">
 		<Button
 			variant="secondary"
@@ -82,7 +57,7 @@ const Swiper = ({
 	link,
 	ariaLabel,
 	className,
-}: SwiperProps) => {
+}) => {
 	const slides = Children.toArray(children);
 	// emblaRef goes on the element Embla moves; embla is its API (scroll, events), there once that element is on the page.
 	// containScroll off: every slide, also the last, stops at the left edge, so the dashes match the slides one to one.
@@ -98,7 +73,7 @@ const Swiper = ({
 	const handleScrollPrev = () => embla?.scrollPrev();
 	const handleScrollNext = () => embla?.scrollNext();
 
-	const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+	const handleKeyDown = (event) => {
 		if (event.key === 'ArrowLeft') {
 			handleScrollPrev();
 		}

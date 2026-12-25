@@ -1,12 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { Dossier } from '@/modules/members/data/dossier';
 import { DOSSIER_MEMBER } from '@/modules/members/membersStoryData';
 
 import MemberOverviewTab from './MemberOverviewTab';
 
-const DOSSIER: Dossier = {
+const DOSSIER = {
 	member: DOSSIER_MEMBER,
 	standing: {
 		yellow: 1,
@@ -88,7 +86,7 @@ const STANDING_BAN = {
 	bannedBy: 'Name Surname',
 };
 
-const meta: Meta<typeof MemberOverviewTab> = {
+const meta = {
 	title: 'Dashboard/Members/MemberOverviewTab',
 	component: MemberOverviewTab,
 	args: {
@@ -99,11 +97,9 @@ const meta: Meta<typeof MemberOverviewTab> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MemberOverviewTab>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Banned: Story = {
+export const Banned = {
 	args: {
 		dossier: {
 			...DOSSIER,

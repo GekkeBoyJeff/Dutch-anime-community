@@ -3,12 +3,9 @@
 // Why: the menu, Beheer, the member card and Het team all write them, so they say the same thing everywhere.
 // Use: RANK_LABELS[member.rank]; getRoleName('head_yakuza') → "Hoofd yakuza"; ACCESS_LABELS[access] → "Bewerken"
 
-import type { Access, InternalRole, Rank, RoleKey, TeamGroup } from '@/data/viewer';
-import type { IconMarkTone, IconName } from '@/types/shapes';
-
 // The ranks as the dashboard writes them: under the member's name in the menu, on the member card, in the header of
 // Jij.
-export const RANK_LABELS: Record<Rank, string> = {
+export const RANK_LABELS = {
 	member: 'Lid',
 	stand_staff: 'Stand-staff',
 	event_manager: 'Event manager',
@@ -18,22 +15,12 @@ export const RANK_LABELS: Record<Rank, string> = {
 	oyabun: 'Oyabun',
 };
 
-// One internal role as Beheer shows it.
-type InternalRoleEntry = {
-	key: InternalRole;
-	// Its name, as a title ("Penningmeester").
-	label: string;
-	icon: IconName;
-	// The colour of its tile under "Wat een interne rol geeft".
-	tone: IconMarkTone;
-	// What it gives, in a sentence, under "Wat een interne rol geeft".
-	description: string;
-	// What it gives, in a word or two, on its choice in "Interne rol geven".
-	short: string;
-};
-
-// The three internal roles, in the order Beheer lists them.
-export const INTERNAL_ROLES: InternalRoleEntry[] = [
+// The three internal roles, in the order Beheer lists them, each as Beheer shows it.
+// label: Its name, as a title ("Penningmeester").
+// tone: The colour of its tile under "Wat een interne rol geeft".
+// description: What it gives, in a sentence, under "Wat een interne rol geeft".
+// short: What it gives, in a word or two, on its choice in "Interne rol geven".
+export const INTERNAL_ROLES = [
 	{
 		key: 'editor',
 		label: 'Redacteur',
@@ -61,30 +48,30 @@ export const INTERNAL_ROLES: InternalRoleEntry[] = [
 ];
 
 // The name of one internal role ("Redacteur").
-export const getRoleLabel = (role: InternalRole): string => INTERNAL_ROLES.find((entry) => entry.key === role)?.label ?? role;
+export const getRoleLabel = (role) => INTERNAL_ROLES.find((entry) => entry.key === role)?.label ?? role;
 
 // Whether a role, or any text such as the ?id= of a role's page, is a rank rather than an internal role.
-export const isRank = (key: string): key is Rank => Object.hasOwn(RANK_LABELS, key);
+export const isRank = (key) => Object.hasOwn(RANK_LABELS, key);
 
 // The name of any role, a rank ("Hoofd yakuza") or an internal role ("Redacteur").
-export const getRoleName = (role: RoleKey): string => (isRank(role) ? RANK_LABELS[role] : getRoleLabel(role));
+export const getRoleName = (role) => (isRank(role) ? RANK_LABELS[role] : getRoleLabel(role));
 
 // The access levels from least to most, as the database orders them, to compare two: a lower index is less access.
-export const ACCESS_ORDER: Access[] = ['none', 'read', 'edit'];
+export const ACCESS_ORDER = ['none', 'read', 'edit'];
 
 // The access levels as Beheer writes them.
-export const ACCESS_LABELS: Record<Access, string> = {
+export const ACCESS_LABELS = {
 	edit: 'Bewerken',
 	read: 'Lezen',
 	none: 'Geen toegang',
 };
 
 // The groups in the order they stand on Het team.
-export const TEAM_GROUPS: TeamGroup[] = ['leadership', 'moderation', 'events', 'site'];
+export const TEAM_GROUPS = ['leadership', 'moderation', 'events', 'site'];
 
 // The name of each group, on Het team and at the foot of a member card. The groups follow the roles, so their names
 // are written here, not in the page editor.
-export const TEAM_GROUP_TITLES: Record<TeamGroup, string> = {
+export const TEAM_GROUP_TITLES = {
 	leadership: 'De leiding',
 	moderation: 'De moderatie',
 	events: 'Events en de stand',
@@ -93,7 +80,7 @@ export const TEAM_GROUP_TITLES: Record<TeamGroup, string> = {
 
 // The roles of each group, in the order Het team lists them: its ranks from the highest, and in "De site" the internal
 // roles of whoever writes or builds the site. The treasurer is not in a group.
-export const TEAM_GROUP_ROLES: Record<TeamGroup, RoleKey[]> = {
+export const TEAM_GROUP_ROLES = {
 	leadership: ['oyabun', 'head_yakuza'],
 	moderation: ['yakuza', 'trial_yakuza'],
 	events: ['event_manager', 'stand_staff'],
@@ -105,7 +92,7 @@ export const TEAM_GROUP_ROLES: Record<TeamGroup, RoleKey[]> = {
 // none. Het team, the member card of someone in the team, and their own card on Jij and Start all decide it here.
 // Someone has a group exactly when the database counts them in the team (private.is_in_team(), which team_members()
 // uses), so the two must change together.
-export const getTeamGroup = (rank: Rank, roles: InternalRole[]): TeamGroup | undefined => {
+export const getTeamGroup = (rank, roles) => {
 	const rankGroup = TEAM_GROUPS.find((group) => TEAM_GROUP_ROLES[group].includes(rank));
 
 	if (rankGroup) {

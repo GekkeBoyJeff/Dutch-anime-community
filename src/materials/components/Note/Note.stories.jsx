@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Note from './Note';
 
-const meta: Meta<typeof Note> = {
+const meta = {
 	title: 'Components/Note',
 	component: Note,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Note>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		title: 'Rollen worden gevraagd, niet verdiend',
 		text: 'Iedereen begint als lid. Soms zoeken we vrijwilligers voor de stand, events of de site; de leiding vraagt mensen als er plek is.',
@@ -23,7 +19,7 @@ export const Default: Story = {
 	},
 };
 
-export const WithLink: Story = {
+export const WithLink = {
 	args: {
 		title: 'Liever tijd dan geld?',
 		text: 'Help op de stand of bij een meetup, als er plek is.',

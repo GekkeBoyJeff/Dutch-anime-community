@@ -3,20 +3,11 @@ import { useState } from 'react';
 import { formatDate } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import { useReportLate } from '@/modules/events/data/conDay';
-import type { LoadedConEdition } from '@/modules/events/data/conEdition';
-import type { OwnShift } from '@/modules/events/data/events';
 import { useRequestWithdrawal } from '@/modules/events/data/roster';
 import { findLateArrival } from '@/modules/events/lib/calculateRoster';
 import { findContactName } from '@/modules/events/lib/describeRoster';
 
 import ShiftLateDialog from './ShiftLateDialog/ShiftLateDialog';
-
-export type ShiftStatusProps = {
-	// The con, for what the viewer said about their shift and who hears it.
-	edition: LoadedConEdition;
-	// The viewer's shift, which starts later today.
-	shift: OwnShift;
-};
 
 /**
  * ShiftStatus says whether the viewer is on time for a shift that starts later today: the button "Ik ben later", or
@@ -24,9 +15,11 @@ export type ShiftStatusProps = {
  * on Start on a con day, and saves what its dialog asks.
  */
 const ShiftStatus = ({
+	// The con, for what the viewer said about their shift and who hears it.
 	edition,
+	// The viewer's shift, which starts later today.
 	shift,
-}: ShiftStatusProps) => {
+}) => {
 	const reportLate = useReportLate();
 	const requestWithdrawal = useRequestWithdrawal();
 	const [isLateOpen, setIsLateOpen] = useState(false);
@@ -36,7 +29,7 @@ const ShiftStatus = ({
 	const contactName = isMaker ? undefined : findContactName(edition);
 	const late = findLateArrival(edition, ownId, shift.startsAt);
 	const ownRequests = edition.withdrawals.filter((item) => item.staff_id === ownId);
-	const hasAskedOut = (from: Date, to: Date): boolean => ownRequests.some((item) => new Date(item.starts_at) < to && new Date(item.ends_at) > from);
+	const hasAskedOut = (from, to) => ownRequests.some((item) => new Date(item.starts_at) < to && new Date(item.ends_at) > from);
 	// This shift, and a later one on the same day that they have not asked out of already: the database refuses a block
 	// that is in an open request.
 	const blocksToAskOut = shift.day.blocks.filter((block) => (

@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { EMPTY_EVENT_DRAFT } from '@/modules/events/data/eventDraft';
 
 import EventAddressFields from './EventAddressFields';
 
-const meta: Meta<typeof EventAddressFields> = {
+const meta = {
 	title: 'Dashboard/Events/EventAddressFields',
 	component: EventAddressFields,
 	parameters: {
@@ -23,11 +22,9 @@ const meta: Meta<typeof EventAddressFields> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventAddressFields>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const WithoutAddress: Story = {
+export const WithoutAddress = {
 	args: {
 		value: EMPTY_EVENT_DRAFT,
 	},

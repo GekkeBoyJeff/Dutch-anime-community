@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import StartupImage from './StartupImage';
 
-const meta: Meta<typeof StartupImage> = {
+const meta = {
 	title: 'Dashboard/StartupImage',
 	component: StartupImage,
 	parameters: {
@@ -18,6 +16,4 @@ const meta: Meta<typeof StartupImage> = {
 
 export default meta;
 
-type Story = StoryObj<typeof StartupImage>;
-
-export const Default: Story = {};
+export const Default = {};

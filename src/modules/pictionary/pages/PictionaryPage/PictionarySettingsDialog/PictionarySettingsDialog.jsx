@@ -3,30 +3,10 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
-import type { PictionaryEvent } from '@/modules/pictionary/data/pictionaryEvents';
 import { formatRoundTime } from '@/modules/pictionary/lib/savedRound';
-import type { DrawingPlace, PictionarySettings } from '@/modules/pictionary/pages/PictionaryPage/pictionarySettings';
 import { MAX_ROUND_SECONDS, MIN_ROUND_SECONDS, ROUND_SECONDS_STEP } from '@/modules/pictionary/pages/PictionaryPage/pictionarySettings';
-import type { SegmentedControlItem } from '@/types/shapes';
 
-export type PictionarySettingsDialogProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// The settings that hold now.
-	settings: PictionarySettings;
-	// The events to choose from.
-	events: PictionaryEvent[];
-	// The event the stamp shows now, or null.
-	eventId: number | null;
-	// Called with the settings after every change; a change holds at once.
-	onSettingsChange: (settings: PictionarySettings) => void;
-	// Opens the "Publieksscherm", the second window for the audience, or brings it to the front.
-	onScreenOpen: () => void;
-	// Called when it closes.
-	onClose: () => void;
-};
-
-const DRAWING_PLACE_ITEMS: SegmentedControlItem<DrawingPlace>[] = [
+const DRAWING_PLACE_ITEMS = [
 	{
 		value: 'screen',
 		label: 'Op dit scherm',
@@ -38,13 +18,13 @@ const DRAWING_PLACE_ITEMS: SegmentedControlItem<DrawingPlace>[] = [
 ];
 
 // What each place to draw means for the audience, in one sentence beside the choice.
-const DRAWING_PLACE_TEXTS: Record<DrawingPlace, string> = {
+const DRAWING_PLACE_TEXTS = {
 	screen: 'Het publieksscherm laat de tekening live zien.',
 	paper: 'Het publiek kijkt mee op het papier; dit scherm toont de tijd en de hints.',
 };
 
 // The time per round one step further, never past the shortest or longest time.
-const stepRoundSeconds = (roundSeconds: number, direction: 1 | -1): number => {
+const stepRoundSeconds = (roundSeconds, direction) => {
 	const nextSeconds = roundSeconds + direction * ROUND_SECONDS_STEP;
 
 	return Math.min(MAX_ROUND_SECONDS, Math.max(MIN_ROUND_SECONDS, nextSeconds));
@@ -56,15 +36,22 @@ const stepRoundSeconds = (roundSeconds: number, direction: 1 | -1): number => {
  * at the end of a round. A change holds at once.
  */
 const PictionarySettingsDialog = ({
+	// Whether the dialog is open.
 	open,
+	// The settings that hold now.
 	settings,
+	// The events to choose from.
 	events,
+	// The event the stamp shows now, or null.
 	eventId,
+	// Called with the settings after every change; a change holds at once.
 	onSettingsChange,
+	// Opens the "Publieksscherm", the second window for the audience, or brings it to the front.
 	onScreenOpen,
+	// Called when it closes.
 	onClose,
-}: PictionarySettingsDialogProps) => {
-	const handleRoundSecondsStep = (direction: 1 | -1) => onSettingsChange({
+}) => {
+	const handleRoundSecondsStep = (direction) => onSettingsChange({
 		...settings,
 		roundSeconds: stepRoundSeconds(settings.roundSeconds, direction),
 	});
@@ -110,7 +97,7 @@ const PictionarySettingsDialog = ({
 					description={DRAWING_PLACE_TEXTS[settings.drawingPlace]}
 					layout="row"
 				>
-					<SegmentedControl<DrawingPlace>
+					<SegmentedControl
 						items={DRAWING_PLACE_ITEMS}
 						value={settings.drawingPlace}
 						ariaLabel="Plek"

@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { MEMBER_CARD } from '@/modules/members/membersStoryData';
 
 import MemberCard from './MemberCard';
 
-const meta: Meta<typeof MemberCard> = {
+const meta = {
 	title: 'Components/MemberCard',
 	component: MemberCard,
 	parameters: {
@@ -15,17 +13,15 @@ const meta: Meta<typeof MemberCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MemberCard>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const SizeM: Story = {
+export const SizeM = {
 	args: {
 		size: 'm',
 	},
 };
 
-export const Moderator: Story = {
+export const Moderator = {
 	args: {
 		rank: 'yakuza',
 		rankLabel: 'Yakuza',
@@ -34,13 +30,13 @@ export const Moderator: Story = {
 	},
 };
 
-export const Supporter: Story = {
+export const Supporter = {
 	args: {
 		tier: 'kaikei',
 	},
 };
 
-export const Interactive: Story = {
+export const Interactive = {
 	args: {
 		isInteractive: true,
 		dragHint: 'Sleep om je kaart te draaien',

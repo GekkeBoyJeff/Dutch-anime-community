@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { OWN_SHIFT } from '@/modules/events/eventsStoryData';
 
 import ShiftLateDialog from './ShiftLateDialog';
 
-const meta: Meta<typeof ShiftLateDialog> = {
+const meta = {
 	title: 'Dashboard/Start/ShiftLateDialog',
 	component: ShiftLateDialog,
 	parameters: {
@@ -28,11 +27,9 @@ const meta: Meta<typeof ShiftLateDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ShiftLateDialog>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const SaidBefore: Story = {
+export const SaidBefore = {
 	args: {
 		isLate: true,
 	},

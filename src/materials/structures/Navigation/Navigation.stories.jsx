@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { TEAM_FEATURED, WATCH_PARTY_FEATURED } from '@/materials/materialsStoryData';
 
 import Navigation from './Navigation';
 
-const meta: Meta<typeof Navigation> = {
+const meta = {
 	title: 'Structures/Navigation',
 	component: Navigation,
 	parameters: {
@@ -116,6 +114,4 @@ const meta: Meta<typeof Navigation> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Navigation>;
-
-export const Default: Story = {};
+export const Default = {};

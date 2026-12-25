@@ -8,7 +8,7 @@ import { useEffect, useEffectEvent, useRef, useSyncExternalStore } from 'react';
 
 // Whether the page is on screen. A page behind another app or tab, or on a locked phone, is hidden: the camera then
 // stops, so its light goes out and no battery goes to a picture nobody sees, and it starts again when the page is back.
-const subscribeToVisibility = (onChange: () => void) => {
+const subscribeToVisibility = (onChange) => {
 	document.addEventListener('visibilitychange', onChange);
 
 	return () => document.removeEventListener('visibilitychange', onChange);
@@ -17,8 +17,8 @@ const isPageVisible = () => document.visibilityState === 'visible';
 // Without a browser (the static export) there is no page to film.
 const isVisibleOnServer = () => false;
 
-export const useBackCamera = (isOn: boolean, constraints: MediaTrackConstraints, onUnavailable: () => void) => {
-	const videoRef = useRef<HTMLVideoElement>(null);
+export const useBackCamera = (isOn, constraints, onUnavailable) => {
+	const videoRef = useRef(null);
 	// useSyncExternalStore is React's way to read a value that lives outside React: it renders again when the page is
 	// hidden or shown.
 	const isVisible = useSyncExternalStore(subscribeToVisibility, isPageVisible, isVisibleOnServer);
@@ -45,7 +45,7 @@ export const useBackCamera = (isOn: boolean, constraints: MediaTrackConstraints,
 			return;
 		}
 
-		let stream: MediaStream | undefined;
+		let stream;
 		// Set when the camera should stop. A camera that answers after that is stopped at once, so it does not stay on.
 		let isStopped = false;
 

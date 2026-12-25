@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 
-export const useDebouncedValue = <Value>(value: Value, delay: number): Value => {
+export const useDebouncedValue = (value, delay) => {
 	const [debouncedValue, setDebouncedValue] = useState(value);
 
 	useEffect(() => {

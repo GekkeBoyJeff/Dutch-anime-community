@@ -1,27 +1,14 @@
 import { classNames } from '@/lib/classNames';
 import Media from '@/materials/basics/Media/Media';
 
-// The stamp's size: 's' on a chip in the corner of the drawing, on the last screen of the game and on the
-// "Publieksscherm"; 'l' under the answer of a round drawn on paper on the "Publieksscherm".
-type RoundStampSize = 's' | 'l';
-
-export type RoundStampProps = {
-	// The event, or null for none: the stamp then shows only DAC and the day.
-	eventName: string | null;
-	// The day, as the stamp shows it: "Zaterdag 21 november 2026".
-	day: string;
-	// How large the stamp is: 's' or 'l'.
-	size: RoundStampSize;
-};
-
 // The width of DAC's logo in each size; an SVG.
-const LOGO_SIZES: Record<RoundStampSize, number> = {
+const LOGO_SIZES = {
 	s: 32,
 	l: 80,
 };
 
 // The type step of the event and the day in each size.
-const TEXT_SIZES: Record<RoundStampSize, string> = {
+const TEXT_SIZES = {
 	s: 'is-small',
 	l: 'is-large',
 };
@@ -31,10 +18,14 @@ const TEXT_SIZES: Record<RoundStampSize, string> = {
  * chip in the corner of the drawing, or large under the answer of a round drawn on paper.
  */
 const RoundStamp = ({
+	// The event, or null for none: the stamp then shows only DAC and the day.
 	eventName,
+	// The day, as the stamp shows it: "Zaterdag 21 november 2026".
 	day,
+	// How large the stamp is: 's' on a chip in the corner of the drawing, on the last screen of the game and on the
+	// "Publieksscherm"; 'l' under the answer of a round drawn on paper on the "Publieksscherm".
 	size,
-}: RoundStampProps) => (
+}) => (
 	<div className={classNames('round-stamp', `is-${size}`)}>
 		<Media
 			variant="plain"

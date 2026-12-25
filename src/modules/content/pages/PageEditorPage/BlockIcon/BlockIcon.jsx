@@ -1,17 +1,8 @@
 import { classNames } from '@/lib/classNames';
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import type { BlockEditor, BlockGroup } from '@/modules/content/lib/blockEditor';
-import type { CategoryColor, IconName } from '@/types/shapes';
-
-export type BlockIconProps = {
-	// The kind of block whose icon and group colour it shows. Defaults to none: then icon, on light grey.
-	definition?: BlockEditor;
-	// The icon on a light grey square, for what is no block. Defaults to none: then the block's own icon.
-	icon?: IconName;
-};
 
 // The colour and the icon of each group of "Blok toevoegen".
-const GROUP_LOOKS: Record<BlockGroup, { color: CategoryColor; icon: IconName }> = {
+const GROUP_LOOKS = {
 	heads: {
 		color: 'blue',
 		icon: 'file',
@@ -50,9 +41,11 @@ const GROUP_LOOKS: Record<BlockGroup, { color: CategoryColor; icon: IconName }> 
  * A block the editor does not know, or no group, gets the light grey square too.
  */
 const BlockIcon = ({
+	// The kind of block whose icon and group colour it shows. Defaults to none: then icon, on light grey.
 	definition,
+	// The icon on a light grey square, for what is no block. Defaults to none: then the block's own icon.
 	icon,
-}: BlockIconProps) => {
+}) => {
 	const look = definition?.group ? GROUP_LOOKS[definition.group] : undefined;
 
 	return (

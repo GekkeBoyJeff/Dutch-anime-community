@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { HEADER_BLOCK, LIVE_BLOCKS, PAGE_CHANGES, PAGE_SETTINGS } from '@/modules/content/contentStoryData';
 
 import PageVersionList from './PageVersionList';
 
-const meta: Meta<typeof PageVersionList> = {
+const meta = {
 	title: 'Dashboard/Content/PageVersionList',
 	component: PageVersionList,
 	parameters: {
@@ -38,6 +37,4 @@ const meta: Meta<typeof PageVersionList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PageVersionList>;
-
-export const Default: Story = {};
+export const Default = {};

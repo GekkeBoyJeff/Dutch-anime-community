@@ -5,25 +5,16 @@
 // database keeps them as two columns, has_stand and has_events, of which at least one is on.
 // Use: CONVENTION_ACTIVITIES.stand.label → "Stand"; formatConventionActivities(['stand', 'events']) → "Stand en events".
 
-import type { ConventionActivity } from '@/modules/cons/data/conventions';
-import type { Tables } from '@/types/database.types';
-import type { TagTone } from '@/types/shapes';
-
 // What DAC can do at a convention, in the order the dialog, the tags and the filter show them: a stand of its own on
 // the show floor, and events in the con's rooms.
-export const CONVENTION_ACTIVITY_KEYS = ['stand', 'events'] as const satisfies readonly ConventionActivity[];
+export const CONVENTION_ACTIVITY_KEYS = ['stand', 'events'];
 
-// One thing DAC can do at a convention, as the dashboard shows it.
-type ConventionActivityText = {
-	// Its name: "Stand".
-	label: string;
-	// What it means, under its name in the dialog: "Een eigen plek op de beursvloer".
-	description: string;
-	// The colour of its tag in the list and the header.
-	tone: TagTone;
-};
-
-export const CONVENTION_ACTIVITIES: Record<ConventionActivity, ConventionActivityText> = {
+// The things DAC can do at a convention, by key, as the dashboard shows them.
+// label: Its name: "Stand".
+// description: What it means, under its name in the dialog: "Een eigen plek op de beursvloer".
+// tone: The colour of its tag in the list and the header.
+//   A tone of Tag.
+export const CONVENTION_ACTIVITIES = {
 	stand: {
 		label: 'Stand',
 		description: 'Een eigen plek op de beursvloer',
@@ -37,8 +28,8 @@ export const CONVENTION_ACTIVITIES: Record<ConventionActivity, ConventionActivit
 };
 
 // What a convention does, from its two columns: ['stand', 'events'] when both are on.
-export const getConventionActivities = (convention: Tables<'conventions'>): ConventionActivity[] => {
-	const activities: ConventionActivity[] = [];
+export const getConventionActivities = (convention) => {
+	const activities = [];
 
 	if (convention.has_stand) {
 		activities.push('stand');
@@ -52,7 +43,7 @@ export const getConventionActivities = (convention: Tables<'conventions'>): Conv
 };
 
 // What a convention does, in words: the one thing it does ("Stand", "Events"), or "Stand en events" for both.
-export const formatConventionActivities = (activities: ConventionActivity[]): string => {
+export const formatConventionActivities = (activities) => {
 	const [first] = activities;
 
 	if (first && activities.length === 1) {

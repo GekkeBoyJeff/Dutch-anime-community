@@ -1,25 +1,18 @@
 // What: the rules of a survey's pages, under the names of the SQL helpers they follow (migration
 // put_survey_questions_on_pages): whether a condition holds (isSurveyConditionMet) and a list of them
 // (areSurveyConditionsMet), and what a member with these answers is shown (findShownSurveyPages), with the pages that
-// gives (findShownSurveyPageKeys). The answers a question can have are listSurveyAnswers() in surveyPages.ts.
+// gives (findShownSurveyPageKeys). The answers a question can have are listSurveyAnswers() in surveyPages.js.
 // Why: the fill-in page decides in the browser which pages and follow-up questions show and what is required, and the
 // database decides it again when the answers arrive (submit_survey_response()). The two must agree, so each function
 // here does what its SQL twin does, step by step, and the tests beside it hold the cases of the pgTAP tests.
 // Use: const shown = findShownSurveyPages(pages, answers); const isRequired = shown.some(…);
 //      const pageKeys = findShownSurveyPageKeys(pages, answers); const page = pageKeys[place];
 
-import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers, SurveyAsked, SurveyCondition, SurveyShowWhen } from '@/modules/surveys/data/surveys';
 import { trimSpaces } from '@/modules/surveys/lib/surveyPages';
-
-// One row of findShownSurveyPages(): a question or follow-up question that showed, with the key of its page.
-export type ShownSurveyQuestion = {
-	pageKey: string;
-	question: SurveyAsked;
-};
 
 // Whether an answer counts: null, an empty list and text of only spaces do not. submit_survey_response() leaves those
 // out before it reads the answers, so every function here reads them as no answer at all.
-export const isSurveyAnswerGiven = (answer: SurveyAnswer | null | undefined): answer is SurveyAnswer => {
+export const isSurveyAnswerGiven = (answer) => {
 	if (answer === undefined || answer === null) {
 		return false;
 	}
@@ -40,7 +33,7 @@ export const isSurveyAnswerGiven = (answer: SurveyAnswer | null | undefined): an
 //   empty    it was not (also when it did not show);
 //   is       it was answered, with one of the values (several choices: one of them is ticked);
 //   is_not   it was answered, with none of the values.
-export const isSurveyConditionMet = (answer: SurveyAnswer | null | undefined, condition: SurveyShowWhen): boolean => {
+export const isSurveyConditionMet = (answer, condition) => {
 	const isGiven = isSurveyAnswerGiven(answer);
 
 	if (condition.operator === 'filled') {
@@ -71,7 +64,7 @@ export const isSurveyConditionMet = (answer: SurveyAnswer | null | undefined, co
 
 // are_survey_conditions_met(): whether every condition holds, each for the answer to its questionKey. No conditions all
 // hold.
-export const areSurveyConditionsMet = (answers: SurveyAnswers, conditions: SurveyCondition[] | undefined): boolean => {
+export const areSurveyConditionsMet = (answers, conditions) => {
 	return (conditions ?? []).every((condition) => isSurveyConditionMet(answers[condition.questionKey], condition));
 };
 
@@ -79,14 +72,14 @@ export const areSurveyConditionsMet = (answers: SurveyAnswers, conditions: Surve
 // after it each of its follow-up questions whose showWhen holds. The pages go from the first to the last; a page whose
 // rule does not hold sends the member on to the page otherwisePageKey names when that is a later one, or else to the
 // next page. A rule reads only the answers to questions shown before it, so an answer to something that did not show
-// never counts.
-export const findShownSurveyPages = (pages: StoredSurveyPage[], answers: SurveyAnswers): ShownSurveyQuestion[] => {
-	const shown: ShownSurveyQuestion[] = [];
+// never counts. Each row holds the key of its page.
+export const findShownSurveyPages = (pages, answers) => {
+	const shown = [];
 	// The answers to the questions shown so far.
-	const shownAnswers: SurveyAnswers = {};
+	const shownAnswers = {};
 	let pagePlace = 0;
 
-	const keepAnswer = (key: string) => {
+	const keepAnswer = (key) => {
 		const answer = answers[key];
 
 		if (isSurveyAnswerGiven(answer)) {
@@ -97,7 +90,7 @@ export const findShownSurveyPages = (pages: StoredSurveyPage[], answers: SurveyA
 	while (pagePlace < pages.length) {
 		const page = pages[pagePlace];
 
-		// Always a page here; TypeScript cannot tell that from the index.
+		// Always a page inside the list, unless the stored list holds an empty entry.
 		if (!page) {
 			break;
 		}
@@ -135,7 +128,7 @@ export const findShownSurveyPages = (pages: StoredSurveyPage[], answers: SurveyA
 
 // The keys of the pages a member with these answers is shown, in order: the pages of findShownSurveyPages(), each once.
 // A page without a question that shows is not among them.
-export const findShownSurveyPageKeys = (pages: StoredSurveyPage[], answers: SurveyAnswers): string[] => {
+export const findShownSurveyPageKeys = (pages, answers) => {
 	const shownPageKeys = findShownSurveyPages(pages, answers).map((row) => row.pageKey);
 
 	return [...new Set(shownPageKeys)];

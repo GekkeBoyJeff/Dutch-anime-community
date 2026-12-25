@@ -1,9 +1,8 @@
-// Tests for finding the field that holds what was clicked in the page preview (findClickedField.ts): a photo by its
+// Tests for finding the field that holds what was clicked in the page preview (findClickedField.js): a photo by its
 // address, a text by its words, written as the site shows them.
 
 import { describe, expect, it } from 'vitest';
 
-import type { PageBlock } from '@/modules/content/data/sitePages';
 import { BLOCKS } from '@/modules/content/lib/blockDefinitions';
 
 import { findClickedField } from './findClickedField';
@@ -40,7 +39,7 @@ BLOCKS.TestMoments = {
 	],
 };
 
-const buildBlock = (props: PageBlock['props']): PageBlock => ({ id: 'b1', block: 'TestMoments', props });
+const buildBlock = (props) => ({ id: 'b1', block: 'TestMoments', props });
 
 describe('findClickedField', () => {
 	it('finds a photo by the end of its address, also when the browser wrote it out', () => {

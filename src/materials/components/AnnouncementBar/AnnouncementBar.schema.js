@@ -13,7 +13,7 @@ export const announcementBarSchema = {
 			type: 'string',
 		},
 		action: {
-			description: 'An optional link after the text.\n\nThe link at the end of the bar.',
+			description: 'An optional link after the text, at the end of the bar.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['value', 'url'],

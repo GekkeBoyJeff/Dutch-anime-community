@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import ShareCard from './ShareCard';
 
-const meta: Meta<typeof ShareCard> = {
+const meta = {
 	title: 'Components/ShareCard',
 	component: ShareCard,
 	parameters: {
@@ -16,9 +14,7 @@ const meta: Meta<typeof ShareCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ShareCard>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		titleLines: ['Samen naar', 'Dutch Comic', 'Con winter'],
 		titleSize: 87,
@@ -26,7 +22,7 @@ export const Default: Story = {
 	},
 };
 
-export const Page: Story = {
+export const Page = {
 	args: {
 		titleLines: ['Over DAC'],
 		titleSize: 150,

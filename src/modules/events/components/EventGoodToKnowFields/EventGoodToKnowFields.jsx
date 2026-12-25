@@ -2,7 +2,6 @@ import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { EventDraft } from '@/modules/events/data/eventDraft';
 import { EVENT_AGES } from '@/modules/events/data/eventDraft';
 
 // "Leeftijd": the ages to pick, then "Ouder" to type one in.
@@ -20,23 +19,18 @@ const AGE_CHOICES = [
 // The age typed in under "Ouder" starts one year above the oldest age to pick.
 const OTHER_AGE_MIN = Math.max(...EVENT_AGES) + 1;
 
-export type EventGoodToKnowFieldsProps = {
-	// The event as it is filled in now.
-	value: EventDraft;
-	// Called with what changed.
-	onChange: (change: Partial<EventDraft>) => void;
-};
-
 /**
  * EventGoodToKnowFields are what visitors read under "Goed om te weten": what they bring, and from which age they may
  * come. An event is for everyone (16+) unless an older age is picked, or typed in under "Ouder". The plan form and the
  * steps of a con both ask for them.
  */
 const EventGoodToKnowFields = ({
+	// The event as it is filled in now.
 	value,
+	// Called with what changed.
 	onChange,
-}: EventGoodToKnowFieldsProps) => {
-	const handleAgeChange = (age: string) => {
+}) => {
+	const handleAgeChange = (age) => {
 		if (age !== 'other') {
 			onChange({
 				isOtherAge: false,

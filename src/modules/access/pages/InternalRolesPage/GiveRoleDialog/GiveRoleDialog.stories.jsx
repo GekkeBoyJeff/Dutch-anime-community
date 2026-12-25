@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
@@ -20,7 +19,7 @@ const FOUND_MEMBERS = [
 	},
 ];
 
-const meta: Meta<typeof GiveRoleDialog> = {
+const meta = {
 	title: 'Dashboard/Access/GiveRoleDialog',
 	component: GiveRoleDialog,
 	parameters: {
@@ -44,6 +43,4 @@ const meta: Meta<typeof GiveRoleDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof GiveRoleDialog>;
-
-export const Default: Story = {};
+export const Default = {};

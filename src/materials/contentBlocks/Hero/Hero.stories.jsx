@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { NEXT_CON } from '@/materials/materialsStoryData';
 
 import Hero from './Hero';
 import { heroEditor } from './Hero.editor';
 
-const meta: Meta<typeof Hero> = {
+const meta = {
 	title: 'ContentBlocks/Koppen/Hero',
 	component: Hero,
 	parameters: {
@@ -15,13 +13,11 @@ const meta: Meta<typeof Hero> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Hero>;
-
-export const Default: Story = {
+export const Default = {
 	args: heroEditor.startProps,
 };
 
-export const WithoutFigures: Story = {
+export const WithoutFigures = {
 	args: {
 		label: 'Community',
 		title: 'Zo ziet een week bij DAC eruit.',
@@ -33,7 +29,7 @@ export const WithoutFigures: Story = {
 	},
 };
 
-export const WithAction: Story = {
+export const WithAction = {
 	args: {
 		label: 'Word lid',
 		title: 'Word lid. Het is gratis.',
@@ -53,7 +49,7 @@ export const WithAction: Story = {
 	},
 };
 
-export const WithNextCon: Story = {
+export const WithNextCon = {
 	args: {
 		label: 'Agenda',
 		title: 'Kom langs op de con.',
@@ -66,7 +62,7 @@ export const WithNextCon: Story = {
 	},
 };
 
-export const WithoutPhoto: Story = {
+export const WithoutPhoto = {
 	args: {
 		label: 'Help mee',
 		title: 'Help mee, als er plek is.',

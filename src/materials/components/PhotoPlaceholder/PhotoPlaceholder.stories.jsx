@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { demoImage } from '@/materials/materialsStoryData';
 
 import PhotoPlaceholder from './PhotoPlaceholder';
 
-const meta: Meta<typeof PhotoPlaceholder> = {
+const meta = {
 	title: 'Components/PhotoPlaceholder',
 	component: PhotoPlaceholder,
 	argTypes: {
@@ -17,23 +15,21 @@ const meta: Meta<typeof PhotoPlaceholder> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PhotoPlaceholder>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		name: 'dusk',
 		ratio: '16by10',
 	},
 };
 
-export const Online: Story = {
+export const Online = {
 	args: {
 		name: 'online',
 		ratio: '1by1',
 	},
 };
 
-export const WithPhoto: Story = {
+export const WithPhoto = {
 	args: {
 		media: demoImage,
 		name: 'dusk',

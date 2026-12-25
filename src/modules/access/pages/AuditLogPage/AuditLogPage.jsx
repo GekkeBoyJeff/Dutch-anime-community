@@ -2,14 +2,13 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import type { ModuleKey } from '@/data/viewer';
 import { getModuleLabel } from '@/lib/dashboardModules';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import AuditLogTable from '@/modules/access/components/AuditLogTable/AuditLogTable';
 import { auditLogQuery } from '@/modules/access/data/auditLog';
 
 // The modules whose steps the log describes, in the order of the filters.
-const FILTER_MODULES: ModuleKey[] = ['manage', 'members', 'money', 'events', 'content'];
+const FILTER_MODULES = ['manage', 'members', 'money', 'events', 'content'];
 
 /**
  * AuditLogPage is "Beheer › Logboek", at /dashboard/beheer/logboek/: every step the audit log holds, from every module,

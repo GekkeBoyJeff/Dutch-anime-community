@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import {
 	CON_EVENT,
@@ -17,7 +15,7 @@ import {
 
 import ConDay from './ConDay';
 
-const meta: Meta<typeof ConDay> = {
+const meta = {
 	title: 'Dashboard/Start/ConDay',
 	component: ConDay,
 	parameters: {
@@ -41,11 +39,9 @@ const meta: Meta<typeof ConDay> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ConDay>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const AtConvention: Story = {
+export const AtConvention = {
 	args: {
 		edition: {
 			...CON_TODAY,
@@ -60,27 +56,27 @@ export const AtConvention: Story = {
 // Half an hour before the viewer's shift starts.
 const BEFORE_SHIFT = new Date(OWN_SHIFT.startsAt.getTime() - MILLISECONDS_PER_HOUR / 2);
 
-export const BeforeShift: Story = {
+export const BeforeShift = {
 	args: {
 		now: BEFORE_SHIFT,
 	},
 };
 
-export const Later: Story = {
+export const Later = {
 	args: {
 		edition: LATE_CON,
 		now: BEFORE_SHIFT,
 	},
 };
 
-export const EventTeamLater: Story = {
+export const EventTeamLater = {
 	args: {
 		edition: LATE_CON,
 		canEditEvents: true,
 	},
 };
 
-export const Asked: Story = {
+export const Asked = {
 	args: {
 		edition: {
 			...CON_TODAY,
@@ -89,13 +85,13 @@ export const Asked: Story = {
 	},
 };
 
-export const EventTeam: Story = {
+export const EventTeam = {
 	args: {
 		canEditEvents: true,
 	},
 };
 
-export const EventTeamBeforeShift: Story = {
+export const EventTeamBeforeShift = {
 	args: {
 		edition: {
 			...CON_TODAY,
@@ -112,7 +108,7 @@ export const EventTeamBeforeShift: Story = {
 	},
 };
 
-export const DayDone: Story = {
+export const DayDone = {
 	args: {
 		edition: {
 			...CON_TODAY,
@@ -122,7 +118,7 @@ export const DayDone: Story = {
 	},
 };
 
-export const RosterNotSent: Story = {
+export const RosterNotSent = {
 	args: {
 		edition: {
 			...CON_TODAY,
@@ -141,14 +137,14 @@ export const RosterNotSent: Story = {
 	},
 };
 
-export const DayDoneNight: Story = {
+export const DayDoneNight = {
 	args: {
 		edition: NIGHT_CON,
 		today: DONE_DAY,
 	},
 };
 
-export const EventTeamClosed: Story = {
+export const EventTeamClosed = {
 	args: {
 		edition: TWO_DAY_CON,
 		canEditEvents: true,

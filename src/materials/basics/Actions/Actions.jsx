@@ -1,12 +1,4 @@
 import Button from '@/materials/basics/Button/Button';
-import type { Action } from '@/types/shapes';
-
-export type ActionsProps = {
-	// The buttons, in order.
-	actions?: Action[];
-	// The look of every button that does not set its own variant. Defaults to primary.
-	defaultVariant?: 'primary' | 'secondary' | 'outline';
-};
 
 /**
  * Actions is a row of buttons, such as "Word lid" and "Lees meer" under a heading. It renders nothing when there
@@ -17,7 +9,7 @@ export type ActionsProps = {
 const Actions = ({
 	actions = [],
 	defaultVariant = 'primary',
-}: ActionsProps) => {
+}) => {
 	if (actions.length === 0) {
 		return null;
 	}

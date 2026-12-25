@@ -8,19 +8,10 @@ import Button from '@/materials/basics/Button/Button';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
-import type { MemberFilter } from '@/modules/members/data/members';
 import { membersQuery } from '@/modules/members/data/members';
 
-export type MemberListProps = {
-	// Which members: everyone, the staff, or those with a warn that counts.
-	filter: MemberFilter;
-	// What was typed in the search box, once typing pauses.
-	search: string;
-};
-
 // "Vandaag", "Gisteren", "3 dagen", "1 week", or the day ("8 nov") when it is longer ago.
-const formatLastSeenAgo = (value: string | null): string => {
+const formatLastSeenAgo = (value) => {
 	if (!value) {
 		return '';
 	}
@@ -55,9 +46,12 @@ const formatLastSeenAgo = (value: string | null): string => {
  * load again. While a new search loads, the list keeps the members it showed.
  */
 const MemberList = ({
+	// Which members: everyone, the staff, or those with a warn that counts.
+	// A value of FILTERS in MembersPage.
 	filter,
+	// What was typed in the search box, once typing pauses.
 	search,
-}: MemberListProps) => {
+}) => {
 	const members = useInfiniteQuery(membersQuery(filter, search));
 	const rows = members.data;
 
@@ -113,7 +107,7 @@ const MemberList = ({
 							isDetail: true,
 						},
 					]}
-					items={rows.map((member): DataTableItem => ({
+					items={rows.map((member) => ({
 						id: member.id,
 						cells: [
 							{

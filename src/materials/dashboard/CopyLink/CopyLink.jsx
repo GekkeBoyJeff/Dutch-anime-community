@@ -5,13 +5,6 @@ import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 
-export type CopyLinkProps = {
-	// The full address to copy ("https://dutchanimecommunity.nl/events/dcc-winter").
-	url: string;
-	// Extra classes on the root element.
-	className?: string;
-};
-
 /**
  * CopyLink is a link to share with a button that copies it, such as the page of a new event or a survey. The dashboard
  * never posts in Discord itself, so you share the link yourself.
@@ -19,7 +12,7 @@ export type CopyLinkProps = {
 const CopyLink = ({
 	url,
 	className,
-}: CopyLinkProps) => {
+}) => {
 	const { isCopied, copy } = useCopied();
 
 	return (

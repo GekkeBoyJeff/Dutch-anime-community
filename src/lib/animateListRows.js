@@ -11,7 +11,7 @@
 import autoAnimate from '@formkit/auto-animate';
 
 // `$speed-fast` (0.2 s) and `$ease` of src/design-system/_tokens.scss, the speed and easing of the dashboard's other
-// movement; a TypeScript file cannot read Sass, so they are written here as well. auto-animate takes this time for a
+// movement; a script cannot read Sass, so they are written here as well. auto-animate takes this time for a
 // row that moves or leaves (one and a half times it for a row that fades in), and this easing for a row that moves.
 const LIST_MOTION = {
 	duration: 200,
@@ -19,7 +19,7 @@ const LIST_MOTION = {
 };
 
 // React calls the returned function when the list leaves the page (a ref's cleanup, since React 19).
-export const animateListRows = (list: HTMLElement | null) => {
+export const animateListRows = (list) => {
 	if (!list) {
 		return;
 	}

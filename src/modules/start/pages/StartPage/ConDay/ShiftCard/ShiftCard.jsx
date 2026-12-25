@@ -1,29 +1,8 @@
-import type { ReactNode } from 'react';
-
 import { classNames } from '@/lib/classNames';
 import { formatTimeSpan } from '@/lib/formatDates';
 import Title from '@/materials/basics/Title/Title';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
-import type { LoadedConEdition } from '@/modules/events/data/conEdition';
-import type { OwnShift } from '@/modules/events/data/events';
 import { findShiftCompany, formatShiftCompany } from '@/modules/events/lib/formatShiftCompany';
-
-export type ShiftCardProps = {
-	// The con, for who stands in the shift.
-	edition: LoadedConEdition;
-	// The viewer's shift.
-	shift: OwnShift;
-	// What it says above the times: "Jouw shift · over 29 minuten".
-	label: string;
-	// The times. Defaults to those of the shift; a day with a break in it passes both parts.
-	value?: string;
-	// Where, or which day, under the times.
-	text: string;
-	// Whether the shift is over: then the card is light instead of yellow. Defaults to false.
-	isDone?: boolean;
-	// What belongs to this shift: whether the viewer is later, or what goes home.
-	children?: ReactNode;
-};
 
 /**
  * ShiftCard shows one shift of the viewer on a con day: a label, its times, where it is and who stands with them, and
@@ -32,14 +11,21 @@ export type ShiftCardProps = {
  * (DoneShiftCard).
  */
 const ShiftCard = ({
+	// The con, for who stands in the shift.
 	edition,
+	// The viewer's shift.
 	shift,
+	// What it says above the times: "Jouw shift · over 29 minuten".
 	label,
+	// The times. Defaults to those of the shift; a day with a break in it passes both parts.
 	value = formatTimeSpan(shift.startsAt, shift.endsAt),
+	// Where, or which day, under the times.
 	text,
+	// Whether the shift is over: then the card is light instead of yellow. Defaults to false.
 	isDone = false,
+	// What belongs to this shift: whether the viewer is later, or what goes home.
 	children,
-}: ShiftCardProps) => {
+}) => {
 	const company = findShiftCompany(edition, shift);
 	const companyText = formatShiftCompany(company, shift, isDone);
 

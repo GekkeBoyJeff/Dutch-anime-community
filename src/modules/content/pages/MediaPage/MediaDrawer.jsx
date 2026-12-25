@@ -9,22 +9,15 @@ import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { useRemoveMedia, useSaveMedia } from '@/modules/content/data/media';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
-import type { Tables } from '@/types/database.types';
-import type { KeyedListItem, SelectOption } from '@/types/shapes';
-
-type MediaUsesDialogProps = {
-	// The pages and posts that still show the photo, each a link to its editor. Defaults to none: the dialog is closed.
-	items?: KeyedListItem[];
-	// Called when it closes.
-	onClose: () => void;
-};
 
 // The pages and posts that still show a photo, after "Verwijderen" was refused: the photo can go once it is taken out
 // there, so each one links to its editor. It has no buttons of its own: a row leads on, the cross closes it.
 const MediaUsesDialog = ({
+	// The pages and posts that still show the photo, each a link to its editor. Defaults to none: the dialog is closed.
 	items,
+	// Called when it closes.
 	onClose,
-}: MediaUsesDialogProps) => {
+}) => {
 	const count = items?.length ?? 0;
 	const countInWords = count === 1 ? '1 plek' : `${count} plekken`;
 
@@ -48,17 +41,6 @@ const MediaUsesDialog = ({
 	);
 };
 
-export type MediaDrawerProps = {
-	// The photo that is open. Defaults to none: the drawer is closed.
-	media?: Tables<'media'>;
-	// The choices of the event field.
-	eventItems: SelectOption[];
-	// Whether the photo can be changed and removed.
-	canEdit: boolean;
-	// Called when it closes, also once the photo is saved or removed.
-	onClose: () => void;
-};
-
 /**
  * MediaDrawer is one photo in a drawer: the picture whole, what is on it and its event, and "Verwijderen". Without edit
  * access it only shows them, and closes with "Sluiten". It saves and removes the photo itself, and closes once that is
@@ -66,17 +48,21 @@ export type MediaDrawerProps = {
  * with a dialog over it that lists where it is.
  */
 const MediaDrawer = ({
+	// The photo that is open. Defaults to none: the drawer is closed.
 	media,
+	// The choices of the event field.
 	eventItems,
+	// Whether the photo can be changed and removed.
 	canEdit,
+	// Called when it closes, also once the photo is saved or removed.
 	onClose,
-}: MediaDrawerProps) => {
+}) => {
 	const saveMedia = useSaveMedia();
 	const removeMedia = useRemoveMedia();
 	// What is typed into the photo, over the photo as it loaded: undefined until something changes.
-	const [draft, setDraft] = useState<Tables<'media'>>();
+	const [draft, setDraft] = useState();
 	// The pages and posts that still show it, once "Verwijderen" was refused.
-	const [uses, setUses] = useState<KeyedListItem[]>();
+	const [uses, setUses] = useState();
 	const shown = draft ?? media;
 
 	// Once the photo is saved or removed: lets go of what was typed, and closes.

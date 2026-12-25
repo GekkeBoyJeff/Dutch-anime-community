@@ -4,42 +4,9 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import type { MemberCardTier } from '@/modules/members/data/team';
-import type { SupporterPerson } from '@/modules/money/data/supporters';
-import type { Colorset } from '@/types/shapes';
-
-// One line of the legend under the names: a tier and its name on screen.
-export type SupporterLegendItem = {
-	// Which tier this line explains; its dot looks like the dots of that tier.
-	kind: MemberCardTier;
-	// The name: 'Kyoudai'.
-	name: string;
-};
-
-export type SupporterListProps = {
-	// The section's colour, one of the colorsets. Defaults to White ('white').
-	colorset?: Colorset;
-	// A word above the big word, the word from the menu: 'Supporters'.
-	label?: string;
-	// The big word above the names: 'Thank you'.
-	title: string;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// Everyone who gave and chose to show their name, in the order they are shown: the highest tier first, then who
-	// gave less than the first tier. loadSupporters fills it.
-	items?: SupporterPerson[];
-	// The legend under the names, what each dot means, from the highest tier down.
-	legend?: SupporterLegendItem[];
-	// The line under the legend: who is on it, and where you turn your own name on or off.
-	note?: string;
-	// How many gave but did not turn their name on (loadSupporters counts them). They are counted in one sentence after
-	// the note. Defaults to 0.
-	anonymousCount?: number;
-};
 
 // The sentence after the note that counts who stays anonymous, or nothing when nobody does.
-const describeAnonymous = (count: number): string => {
+const describeAnonymous = (count) => {
 	if (count === 0) {
 		return '';
 	}
@@ -58,15 +25,29 @@ const describeAnonymous = (count: number): string => {
  * name on or off under Jij, so the list is whoever chose to be on it.
  */
 const SupporterList = ({
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset = 'white',
+	// A word above the big word, the word from the menu: 'Supporters'.
 	label,
+	// The big word above the names: 'Thank you'.
 	title,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// Everyone who gave and chose to show their name, in the order they are shown: the highest tier first, then who
+	// gave less than the first tier. loadSupporters fills it.
 	items = [],
+	// The legend under the names, what each dot means, from the highest tier down: a line for each tier, with its name
+	// on screen.
+	// kind: Which tier this line explains; its dot looks like the dots of that tier.
+	// name: The name: 'Kyoudai'.
 	legend = [],
+	// The line under the legend: who is on it, and where you turn your own name on or off.
 	note,
+	// How many gave but did not turn their name on (loadSupporters counts them). They are counted in one sentence after
+	// the note. Defaults to 0.
 	anonymousCount = 0,
-}: SupporterListProps) => {
+}) => {
 	// The note with the count after it, as one line under the legend.
 	const visibleNote = [note, describeAnonymous(anonymousCount)].filter(Boolean).join(' ');
 

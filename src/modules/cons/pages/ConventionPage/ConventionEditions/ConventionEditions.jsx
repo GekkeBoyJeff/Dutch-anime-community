@@ -9,20 +9,12 @@ import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import Stack from '@/materials/basics/Stack/Stack';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableColumn, DataTableItem, DataTableSort } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { ConventionEdition, LoadedConvention } from '@/modules/cons/data/conventions';
-import type { EditionNumbers, UnlinkedConEdition } from '@/modules/cons/data/editions';
 import { loadUnlinkedConEditions, useLinkConEditions } from '@/modules/cons/data/editions';
 import { formatEditionCount } from '@/modules/cons/lib/describeConventionEditions';
 import { buildValueCell } from '@/modules/cons/pages/ConventionPage/buildValueCell';
 
 import LinkConEditionsDialog from './LinkConEditionsDialog/LinkConEditionsDialog';
-
-export type ConventionEditionsProps = {
-	// The convention with its editions and what the system counts of each, as its page loaded it.
-	convention: LoadedConvention;
-};
 
 // How many editions one page of the table holds.
 const PAGE_SIZE = 10;
@@ -31,29 +23,24 @@ const PAGE_SIZE = 10;
 const ALL_EDITIONS = 'all';
 
 // The rows as the tab opens: the newest edition first.
-const NEWEST_FIRST: DataTableSort = {
+const NEWEST_FIRST = {
 	column: 0,
 	direction: 'descending',
 };
 
 // The members scanned at an edition once it is over; none before that, because its scans are not final yet (its row
 // says "Komt eraan").
-const getScannedMembers = (edition: ConventionEdition): number | undefined => (
+const getScannedMembers = (edition) => (
 	edition.isPast ? edition.numbers?.scannedMembers : undefined
 );
 
-// A column of the table with what it sorts by.
 // A count as the table writes it ("1.204"), or none.
-const formatKnownCount = (count: number | undefined): string | undefined => (count === undefined ? undefined : formatCount(count));
-
-type EditionColumn = DataTableColumn & {
-	// The value of an edition the column sorts by; none ("—", "Komt eraan") sorts last either way.
-	getSortValue: (edition: ConventionEdition) => number | string | undefined;
-};
+const formatKnownCount = (count) => (count === undefined ? undefined : formatCount(count));
 
 // The columns: the edition (sorted by its start), its stand, its staff, the members scanned there and its costs. Below
 // the tablet width the numbers stand under the edition's name instead.
-const EDITION_COLUMNS: EditionColumn[] = [
+// getSortValue: The value of an edition the column sorts by; none ("—", "Komt eraan") sorts last either way.
+const EDITION_COLUMNS = [
 	{
 		heading: 'Editie',
 		getSortValue: (edition) => edition.startsAt,
@@ -83,10 +70,10 @@ const EDITION_COLUMNS: EditionColumn[] = [
 
 // The group of an edition: its name without the year, "Zomer" for "Zomer 2027"; empty for an edition named only by its
 // year.
-const getEditionGroup = (edition: ConventionEdition): string => edition.name.replace(/\s*\d{4}$/, '');
+const getEditionGroup = (edition) => edition.name.replace(/\s*\d{4}$/, '');
 
 // The editions in the order of the sort.
-const sortEditions = (editions: ConventionEdition[], sort: DataTableSort): ConventionEdition[] => {
+const sortEditions = (editions, sort) => {
 	const column = EDITION_COLUMNS[sort.column];
 	const direction = sort.direction === 'ascending' ? 1 : -1;
 
@@ -115,12 +102,12 @@ const UPCOMING = 'Komt eraan';
 
 // The cell of the members scanned at an edition: their number once it is over, a tag "Komt eraan" while it is still to
 // come.
-const buildScannedCell = (edition: ConventionEdition, scanned: string | undefined) => {
+const buildScannedCell = (edition, scanned) => {
 	if (!edition.isPast) {
 		return {
-			kind: 'tag' as const,
+			kind: 'tag',
 			value: UPCOMING,
-			tone: 'purple' as const,
+			tone: 'purple',
 		};
 	}
 
@@ -129,7 +116,7 @@ const buildScannedCell = (edition: ConventionEdition, scanned: string | undefine
 
 // The row of an edition: its name and days as the link to it under Evenementen, then its stand, staff, scanned members
 // ("Komt eraan" while it is still to come) and costs; on a phone the numbers stand under the name instead.
-const buildEditionRow = (edition: ConventionEdition): DataTableItem => {
+const buildEditionRow = (edition) => {
 	const days = formatDaysWithMonth(edition.startsAt, edition.endsAt, 'shortWithYear');
 	const staff = formatKnownCount(edition.numbers?.staffCount);
 	const scanned = formatKnownCount(getScannedMembers(edition));
@@ -157,8 +144,8 @@ const buildEditionRow = (edition: ConventionEdition): DataTableItem => {
 
 // The row "Gemiddeld" above the editions: the average of each number over the editions that are over, in whole numbers,
 // the costs over those with costs booked. None while no edition is over.
-const buildAverageRow = (editions: ConventionEdition[]): DataTableItem | undefined => {
-	const countedNumbers = editions.flatMap((edition): EditionNumbers[] => (edition.isPast && edition.numbers ? [edition.numbers] : []));
+const buildAverageRow = (editions) => {
+	const countedNumbers = editions.flatMap((edition) => (edition.isPast && edition.numbers ? [edition.numbers] : []));
 
 	if (countedNumbers.length === 0) {
 		return undefined;
@@ -208,14 +195,17 @@ const buildAverageRow = (editions: ConventionEdition[]): DataTableItem | undefin
  * sorting by every column, ten per page and a filter per group of editions ("Zomer", "Winter"), the group of the newest
  * edition first. Whoever may change Cons and Evenementen links cons that are already under Evenementen to it here.
  */
-const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
+const ConventionEditions = ({
+	// The convention with its editions and what the system counts of each, as its page loaded it.
+	convention,
+}) => {
 	const { access } = useDashboard();
 	const link = useLinkConEditions();
 	const [group, setGroup] = useState(ALL_EDITIONS);
 	const [sort, setSort] = useState(NEWEST_FIRST);
 	const [page, setPage] = useState(1);
 	// The cons "Bestaande con koppelen" offers; the dialog is open while they are here.
-	const [unlinked, setUnlinked] = useState<UnlinkedConEdition[]>();
+	const [unlinked, setUnlinked] = useState();
 	const { editions } = convention;
 	// Linking changes the con under Evenementen, so it needs both.
 	const canLink = access.cons === 'edit' && access.events === 'edit';
@@ -227,19 +217,19 @@ const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
 
 	const handleLinkOpen = () => loadForDialog(loadUnlinkedConEditions, setUnlinked, 'Niet geladen welke cons je kunt koppelen. Probeer het opnieuw.');
 
-	const handleLink = (eventIds: number[]) => link.mutate({
+	const handleLink = (eventIds) => link.mutate({
 		conventionId: convention.convention.id,
 		eventIds,
 	}, {
 		onSuccess: () => setUnlinked(undefined),
 	});
 
-	const handleGroupChange = (value: string) => {
+	const handleGroupChange = (value) => {
 		setGroup(value);
 		setPage(1);
 	};
 
-	const handleSortChange = (value: DataTableSort) => {
+	const handleSortChange = (value) => {
 		setSort(value);
 		setPage(1);
 	};
@@ -247,8 +237,8 @@ const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
 	const linkAction = canLink
 		? {
 			value: 'Bestaande con koppelen',
-			variant: 'outline' as const,
-			icon: 'link' as const,
+			variant: 'outline',
+			icon: 'link',
 			onClick: handleLinkOpen,
 		}
 		: undefined;

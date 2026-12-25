@@ -1,4 +1,4 @@
-// Tests for what is wrong with the address of a page (findPathProblem.ts), which must refuse what the database refuses
+// Tests for what is wrong with the address of a page (findPathProblem.js), which must refuse what the database refuses
 // (private.is_page_address) before anything is saved.
 
 import { describe, expect, it } from 'vitest';

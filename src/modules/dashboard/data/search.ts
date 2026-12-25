@@ -25,7 +25,8 @@ import { MEMBER_ROW_COLUMNS } from '@/modules/members/data/members';
 import { buildMemberNameFilter } from '@/modules/members/data/memberSearches';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/modules/members/lib/getStanding';
 import type { Enums } from '@/types/database.types';
-import type { ButtonProps, IconName, LetterMarkProps, TagProps } from '@/types/shapes';
+import type { IconName } from '@/types/shapeNames';
+import type { ButtonProps, LetterMarkProps, TagProps } from '@/types/shapes';
 
 // A fact in the preview of a result ("Laatst gezien · Vandaag").
 type SearchFact = {
@@ -144,7 +145,7 @@ const searchMembers = async (query: string, canWarn: boolean, signal: AbortSigna
 				: `@${member.discord_handle} · lid sinds ${formatDate(member.joined_at ?? member.created_at, 'monthWithYear')}`,
 			url,
 			avatarUrl: member.discord_avatar_url ?? undefined,
-			tag: isFine ? linkedTag : getStandingTag(standing),
+			tag: isFine ? linkedTag : getStandingTag(standing) as TagProps,
 			preview: {
 				subtitle: `@${member.discord_handle} · ${RANK_LABELS[member.rank]}`,
 				facts,

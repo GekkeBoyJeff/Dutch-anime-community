@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import {
@@ -24,7 +23,7 @@ const STARTED_ROUND = {
 	startedAt: STARTED_AT,
 };
 
-const meta: Meta<typeof PictionaryPublicScreen> = {
+const meta = {
 	title: 'Dashboard/Pictionary/PictionaryPublicScreen',
 	component: PictionaryPublicScreen,
 	parameters: {
@@ -54,23 +53,21 @@ const meta: Meta<typeof PictionaryPublicScreen> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PictionaryPublicScreen>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const NotConnected: Story = {
+export const NotConnected = {
 	args: {
 		isConnected: false,
 	},
 };
 
-export const Waiting: Story = {
+export const Waiting = {
 	args: {
 		isFullScreen: true,
 	},
 };
 
-export const Drawing: Story = {
+export const Drawing = {
 	args: {
 		state: {
 			phase: 'drawing',
@@ -82,7 +79,7 @@ export const Drawing: Story = {
 	},
 };
 
-export const OnPaper: Story = {
+export const OnPaper = {
 	args: {
 		state: {
 			phase: 'drawing',
@@ -94,7 +91,7 @@ export const OnPaper: Story = {
 	},
 };
 
-export const Answer: Story = {
+export const Answer = {
 	args: {
 		state: {
 			phase: 'answer',
@@ -107,7 +104,7 @@ export const Answer: Story = {
 	},
 };
 
-export const AnswerOnPaper: Story = {
+export const AnswerOnPaper = {
 	args: {
 		state: {
 			phase: 'answer',

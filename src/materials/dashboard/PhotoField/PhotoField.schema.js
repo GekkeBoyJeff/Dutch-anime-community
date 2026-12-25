@@ -19,7 +19,7 @@ export const photoFieldSchema = {
 			type: 'string',
 		},
 		disabled: {
-			description: 'Hides the buttons, for someone who may only read. Defaults to false.',
+			description: 'Hides the buttons, for someone who may only read.',
 			type: 'boolean',
 		},
 		onReplace: {

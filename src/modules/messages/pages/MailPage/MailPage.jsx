@@ -6,33 +6,24 @@ import { useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { filterByChoices } from '@/lib/filterByChoices';
-import type { FilterChoiceSection } from '@/lib/filterByChoices';
 import { formatWhen } from '@/lib/formatDates';
 import { MAIL_URL, NEW_MAIL_PARAM, NEW_MAIL_URL } from '@/lib/urls/buildMessageUrls';
-import type { AlertProps } from '@/materials/basics/Alert/Alert';
-import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildFilterMenuHeaderAction } from '@/materials/dashboard/FilterMenu/FilterMenu';
-import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import MessageInbox from '@/modules/messages/components/MessageInbox/MessageInbox';
-import type { InboxArchive } from '@/modules/messages/components/MessageInbox/MessageInbox';
-import type { AddressChoice, MailConversation, MailFrame } from '@/modules/messages/data/mail';
 import { useDeleteConversation, useMailFrame, useMarkMailRead } from '@/modules/messages/data/mail';
-import type { MessageChange } from '@/modules/messages/data/messages';
 import { useChangeMessage } from '@/modules/messages/data/messages';
 import { formatMailboxName, isMailboxPaused } from '@/modules/messages/lib/describeMailbox';
 import { NO_SUBJECT, removeGreeting } from '@/modules/messages/lib/formatMessageText';
 import { buildTopicChoices } from '@/modules/messages/lib/messageTopics';
 
 import { buildMailSearchResults, formatMailCount, MAIL_SEARCH_REACH, matchesMailConversation } from './buildMailSearchResults';
-import type { MailScope, MailSearchHandlers } from './buildMailSearchResults';
 
 // The choices of the Filter: the mailboxes, for whoever may use more than one; the topics; and only the unread ones or
 // the ones with a file.
-const buildMailChoices = (mailboxes: MailFrame['mailboxes']): FilterChoiceSection<MailConversation>[] => {
-	const mailboxSection: FilterChoiceSection<MailConversation> = {
+const buildMailChoices = (mailboxes) => {
+	const mailboxSection = {
 		heading: 'Mailbox',
 		items: mailboxes.map((mailbox) => ({
 			value: `mailbox-${mailbox.id}`,
@@ -41,7 +32,7 @@ const buildMailChoices = (mailboxes: MailFrame['mailboxes']): FilterChoiceSectio
 			matches: (conversation) => conversation.mailbox_id === mailbox.id,
 		})),
 	};
-	const onlySection: FilterChoiceSection<MailConversation> = {
+	const onlySection = {
 		heading: 'Laat alleen zien',
 		items: [
 			{
@@ -57,18 +48,18 @@ const buildMailChoices = (mailboxes: MailFrame['mailboxes']): FilterChoiceSectio
 		],
 	};
 
-	return [...(mailboxes.length > 1 ? [mailboxSection] : []), buildTopicChoices<MailConversation>(), onlySection];
+	return [...(mailboxes.length > 1 ? [mailboxSection] : []), buildTopicChoices(), onlySection];
 };
 
 // Who a conversation is with, as its row in the list and the question before deleting it name them: the organisation of
 // the cons its address belongs to, else the name they gave, else their address.
-const findConversationName = (conversation: MailConversation): string => (
+const findConversationName = (conversation) => (
 	conversation.organisation ?? conversation.contact_name ?? conversation.contact_address
 );
 
 // The line above the list: how many mails a chosen organisation or address has, also in the archive, or how many the
 // archive holds. None for the inbox.
-const buildCaption = (count: number, isScoped: boolean, isArchive: boolean): string | undefined => {
+const buildCaption = (count, isScoped, isArchive) => {
 	if (isScoped) {
 		return `${formatMailCount(count)}, ook uit Archief`;
 	}
@@ -78,16 +69,14 @@ const buildCaption = (count: number, isScoped: boolean, isArchive: boolean): str
 
 // What the inbox shows where no mail is in the list (EmptyState): what the search found nothing for, with where it
 // looked and a way to empty the field; that the filter leaves nothing; or that the archive or the inbox is empty.
-type MailEmptyChoice = {
+const buildEmptyState = ({
 	// The word the search found nothing for; empty while nothing was searched.
-	searched: string;
-	isFiltered: boolean;
-	isArchiveOpen: boolean;
-	onClearSearch: () => void;
-	onOpenArchive: () => void;
-};
-
-const buildEmptyState = ({ searched, isFiltered, isArchiveOpen, onClearSearch, onOpenArchive }: MailEmptyChoice): EmptyStateProps => {
+	searched,
+	isFiltered,
+	isArchiveOpen,
+	onClearSearch,
+	onOpenArchive,
+}) => {
 	if (searched) {
 		return {
 			icon: 'search',
@@ -130,7 +119,7 @@ const buildEmptyState = ({ searched, isFiltered, isArchiveOpen, onClearSearch, o
 };
 
 // What Mail shows a member who may hold a mailbox but holds none yet.
-const NO_MAILBOX_STATE: EmptyStateProps = {
+const NO_MAILBOX_STATE = {
 	icon: 'mail',
 	title: 'Je hebt nog geen mailbox',
 	text: 'Een web-developer kan je er een geven, in Berichten › Mailboxen. Tot die tijd zie je hier geen mail en kun je geen mail sturen.',
@@ -138,7 +127,7 @@ const NO_MAILBOX_STATE: EmptyStateProps = {
 
 // A warning above the list for every mailbox whose mail mail-sync cannot fetch, because signing in to it fails: since
 // when it last fetched it, and that the web developers hear of it.
-const buildPausedAlerts = (mailboxes: MailFrame['mailboxes']): AlertProps[] => {
+const buildPausedAlerts = (mailboxes) => {
 	const pausedMailboxes = mailboxes.filter(isMailboxPaused);
 
 	return pausedMailboxes.map((mailbox) => ({
@@ -170,25 +159,25 @@ const MailPage = () => {
 	const canWriteMail = (frame.data?.ownMailboxes.length ?? 0) > 0;
 	const { mutate: markMailRead } = useMarkMailRead();
 	const deleteConversation = useDeleteConversation();
-	const [conversationToDelete, setConversationToDelete] = useState<MailConversation>();
-	const [filterValue, setFilterValue] = useState<string[]>([]);
+	const [conversationToDelete, setConversationToDelete] = useState();
+	const [filterValue, setFilterValue] = useState([]);
 	const [isFilterOpen, setIsFilterOpen] = useState(false);
 	const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 	const [query, setQuery] = useState('');
 	// What "Alle … mails" put in the list; empty while the list is the inbox or the archive.
 	const [listQuery, setListQuery] = useState('');
-	const [scope, setScope] = useState<MailScope>();
+	const [scope, setScope] = useState();
 	// "Mail sturen" on the card of a chosen organisation or address writes to its first address.
 	const scopeAddress = scope?.addresses[0];
 	// Who a new mail goes to at first, once "Nieuwe mail" or "Mail sturen" opened one; undefined until then, and again
 	// once it is sent or thrown away. While it is set, the mail stays as written also when ?nieuw leaves the address (the
 	// back button, a conversation chosen in the list): opening it again shows it as it was. There are no drafts beyond
 	// that.
-	const [newMailTo, setNewMailTo] = useState<AddressChoice[]>();
+	const [newMailTo, setNewMailTo] = useState();
 	const isNewMailOpen = searchParams.has(NEW_MAIL_PARAM) && canWriteMail;
 
 	// Opens the new mail in the address, so the back button closes it; a mail already started keeps what was written.
-	const handleOpenNewMail = (to: AddressChoice[]) => {
+	const handleOpenNewMail = (to) => {
 		setNewMailTo(to);
 		router.push(NEW_MAIL_URL);
 	};
@@ -200,7 +189,7 @@ const MailPage = () => {
 	};
 
 	// Below the desktop width "Nieuwe mail" is a button of its own width that floats at the right above the tab bar.
-	const newMailAction: HeaderAction = {
+	const newMailAction = {
 		value: 'Nieuwe mail',
 		icon: 'edit',
 		isWide: false,
@@ -228,7 +217,7 @@ const MailPage = () => {
 	const visibleConversations = filtered.chosen.filter((conversation) => (
 		(!scope || scope.addresses.includes(conversation.contact_address)) && matchesMailConversation(conversation, listQuery)
 	));
-	const filter: FilterMenuProps | undefined = hasListControls
+	const filter = hasListControls
 		? {
 			open: isFilterOpen,
 			onOpenChange: setIsFilterOpen,
@@ -239,7 +228,7 @@ const MailPage = () => {
 			resultCount: filtered.chosen.length,
 		}
 		: undefined;
-	const archive: InboxArchive | undefined = hasListControls
+	const archive = hasListControls
 		? {
 			count: archived.length,
 			open: isArchiveOpen,
@@ -248,7 +237,7 @@ const MailPage = () => {
 		: undefined;
 	const filterActions = filter ? [buildFilterMenuHeaderAction(() => setIsFilterOpen(true))] : [];
 	const writeActions = canWriteMail ? [newMailAction] : [];
-	const searchHandlers: MailSearchHandlers = {
+	const searchHandlers = {
 		onScopeChoose: (chosen) => {
 			setScope(chosen);
 			setQuery('');
@@ -262,7 +251,7 @@ const MailPage = () => {
 	const searchResults = buildMailSearchResults(query, frame.data, searchHandlers);
 
 	// An empty field also takes what "Alle … mails" put in the list off again.
-	const handleQueryChange = (typed: string) => {
+	const handleQueryChange = (typed) => {
 		setQuery(typed);
 
 		if (!typed.trim()) {
@@ -282,7 +271,7 @@ const MailPage = () => {
 
 	// A conversation put in the archive leaves the address, out of the inbox: on a computer the first conversation of the
 	// list then opens beside it, on a phone and a tablet the list shows again.
-	const handleChange = (conversation: MailConversation, change: MessageChange) => changeMessage.mutate({
+	const handleChange = (conversation, change) => changeMessage.mutate({
 		change,
 		target: {
 			kind: 'conversation',
@@ -298,7 +287,7 @@ const MailPage = () => {
 	});
 
 	// Once the new mail is stored, the conversation it started opens in its place.
-	const handleNewMailSent = (conversationId: number) => {
+	const handleNewMailSent = (conversationId) => {
 		setNewMailTo(undefined);
 		router.replace(`${MAIL_URL}?id=${conversationId}`);
 	};

@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import GoldLines from './GoldLines';
 
-const meta: Meta<typeof GoldLines> = {
+const meta = {
 	title: 'Basics/GoldLines',
 	component: GoldLines,
 	parameters: {
@@ -13,23 +11,21 @@ const meta: Meta<typeof GoldLines> = {
 
 export default meta;
 
-type Story = StoryObj<typeof GoldLines>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Stage: Story = {
+export const Stage = {
 	args: {
 		variant: 'stage',
 	},
 };
 
-export const Splash: Story = {
+export const Splash = {
 	args: {
 		variant: 'splash',
 	},
 };
 
-export const Print: Story = {
+export const Print = {
 	args: {
 		variant: 'print',
 	},

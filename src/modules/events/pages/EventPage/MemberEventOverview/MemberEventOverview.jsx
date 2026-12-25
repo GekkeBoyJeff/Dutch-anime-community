@@ -5,20 +5,17 @@ import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
-import type { EventDetails, LoadedEvent, SignUpPerson } from '@/modules/events/data/events';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { getEventPlaceholder } from '@/modules/events/lib/eventKinds';
 import ProgrammeCard from '@/modules/events/pages/EventPage/ProgrammeCard/ProgrammeCard';
-import type { SignUpSheet } from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
 import SignUpCard from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
-import type { Fact } from '@/types/shapes';
 
 // How many faces show beside "en 9 anderen".
 const FACE_COUNT = 5;
 
 // "Goed om te weten" for a member: the contribution, what to bring and for which ages, as far as they are filled in.
-const buildGoodToKnow = (event: LoadedEvent['event']): Fact[] => {
-	const facts: Fact[] = [];
+const buildGoodToKnow = (event) => {
+	const facts = [];
 
 	if (event.contribution) {
 		facts.push({
@@ -44,18 +41,13 @@ const buildGoodToKnow = (event: LoadedEvent['event']): Fact[] => {
 	return facts;
 };
 
-type WhoComesCardProps = {
-	// The event, with its limit and how many signed up.
-	loaded: LoadedEvent;
-	// Everyone on its list.
-	people: SignUpPerson[];
-};
-
 // "Wie komt" (no limit) or "Plekken": how full it is, and the first faces of who signed up.
 const WhoComesCard = ({
+	// The event, with its limit and how many signed up.
 	loaded,
+	// Everyone on its list.
 	people,
-}: WhoComesCardProps) => {
+}) => {
 	const { event } = loaded;
 	const signedUp = people.filter((person) => person.status === 'signed_up');
 	const faces = signedUp.slice(0, FACE_COUNT).map((person) => ({
@@ -91,25 +83,19 @@ const WhoComesCard = ({
 	);
 };
 
-export type MemberEventOverviewProps = {
-	// The event with its programme, its list, the names and the address.
-	details: EventDetails;
-	// The sign-up sheet that is open.
-	signUpSheet?: SignUpSheet;
-	// Called with the sign-up sheet to open, or undefined to close it.
-	onSignUpSheetChange: (sheet?: SignUpSheet) => void;
-};
-
 /**
  * MemberEventOverview is a member's "Overzicht" of an event: the photo and what it is on the left, the sign-up card,
  * who comes and "Goed om te weten" on the right, and the programme under it. With edit access the event's page shows
  * the team's own overview instead (EventTeamOverview, or ConOverview for a con).
  */
 const MemberEventOverview = ({
+	// The event with its programme, its list, the names and the address.
 	details,
+	// The sign-up sheet that is open, a sheet of SignUpCard.
 	signUpSheet,
+	// Called with the sign-up sheet to open, or undefined to close it.
 	onSignUpSheetChange,
-}: MemberEventOverviewProps) => {
+}) => {
 	const { loaded, programme, people, names, address, edition } = details;
 	const { event } = loaded;
 	const goodToKnow = buildGoodToKnow(event);

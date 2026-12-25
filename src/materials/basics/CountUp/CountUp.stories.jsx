@@ -1,33 +1,29 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { formatPercent } from '@/lib/calculatePercent';
 import { formatEuros } from '@/lib/formatEuros';
 
 import CountUp from './CountUp';
 
-const meta: Meta<typeof CountUp> = {
+const meta = {
 	title: 'Basics/CountUp',
 	component: CountUp,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof CountUp>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		value: 4512,
 	},
 };
 
-export const Euros: Story = {
+export const Euros = {
 	args: {
 		value: 132000,
 		format: formatEuros,
 	},
 };
 
-export const Percent: Story = {
+export const Percent = {
 	args: {
 		value: 92,
 		format: formatPercent,

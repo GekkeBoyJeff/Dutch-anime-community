@@ -15,20 +15,17 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
 import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import ClaimReceipt from '@/modules/money/components/ClaimReceipt/ClaimReceipt';
 import RejectClaimDialog from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
-import type { MoneyClaim } from '@/modules/money/data/claims';
 import { claimQuery, receiptUrlQuery, useApproveClaim, usePayClaims } from '@/modules/money/data/claims';
 import { buildClaimSteps } from '@/modules/money/lib/buildClaimSteps';
 import { CLAIM_STATUSES, formatClaimAccount, OWN_CLAIM_HINT } from '@/modules/money/lib/describeClaim';
 
 // The header: "Declaratie" until the claim has loaded, or when it does not exist; then its amount, what it was for and
 // who claimed it, and its step.
-const getClaimHeader = (claim: MoneyClaim | undefined): DashboardPageHeader => {
+const getClaimHeader = (claim) => {
 	if (!claim) {
 		return { title: 'Declaratie' };
 	}
@@ -44,26 +41,17 @@ const getClaimHeader = (claim: MoneyClaim | undefined): DashboardPageHeader => {
 	};
 };
 
-// Whoever looks, and what the header's buttons do.
-type ClaimActionContext = {
-	// Whether the claim is the viewer's own: nobody decides on their own claim.
-	isOwn: boolean;
-	// Shows a spinner on "Goedkeuren" while the claim is approved.
-	isApproving: boolean;
-	// Shows a spinner on "Op betaald zetten" while the claim is paid.
-	isPaying: boolean;
-	// Opens "Declaratie afkeuren".
-	onReject: () => void;
-	// Approves the claim ("Goedkeuren").
-	onApprove: () => void;
-	// Marks the claim as paid ("Op betaald zetten").
-	onPay: () => void;
-};
-
 // The header's buttons for where the claim stands: an open claim is approved or rejected, an approved one is paid or
 // still rejected. Paying an approved claim of your own is fine, because someone else approved it.
-const getClaimActions = (claim: MoneyClaim | undefined, context: ClaimActionContext): HeaderAction[] => {
-	const actions: HeaderAction[] = [];
+// context: Whoever looks, and what the header's buttons do.
+// context.isOwn: Whether the claim is the viewer's own: nobody decides on their own claim.
+// context.isApproving: Shows a spinner on "Goedkeuren" while the claim is approved.
+// context.isPaying: Shows a spinner on "Op betaald zetten" while the claim is paid.
+// context.onReject: Opens "Declaratie afkeuren".
+// context.onApprove: Approves the claim ("Goedkeuren").
+// context.onPay: Marks the claim as paid ("Op betaald zetten").
+const getClaimActions = (claim, context) => {
+	const actions = [];
 
 	if (claim && !context.isOwn && (claim.status === 'open' || claim.status === 'approved')) {
 		actions.push({
@@ -95,19 +83,14 @@ const getClaimActions = (claim: MoneyClaim | undefined, context: ClaimActionCont
 	return actions;
 };
 
-type ClaimDetailsCardProps = {
-	// The claim, with who claimed it and the event it is for.
-	claim: MoneyClaim;
-	// Whether it is the viewer's own claim: then an open one says that someone else decides on it.
-	isOwn: boolean;
-};
-
 // The card "Gegevens": who claimed it, what for and the date on the receipt; while it is still to be paid also the
 // account, with a line when there is no account number; and a line when it is the viewer's own claim.
 const ClaimDetailsCard = ({
+	// The claim, with who claimed it and the event it is for.
 	claim,
+	// Whether it is the viewer's own claim: then an open one says that someone else decides on it.
 	isOwn,
-}: ClaimDetailsCardProps) => {
+}) => {
 	// A paid or rejected claim loses its account number in the nightly clean-up, so it shows no account at all:
 	// "Niet opgegeven" would be untrue for a claim that had one.
 	const isStillToPay = claim.status === 'open' || claim.status === 'approved';
@@ -151,14 +134,12 @@ const ClaimDetailsCard = ({
 	);
 };
 
-type ClaimReceiptCardProps = {
-	// The receipt's path in the private bucket receipts; null once it was removed, two years after its money year.
-	path: string | null;
-};
-
 // The card "Bon": the receipt, with "Openen" to see it full size in a new tab once its link has loaded. The receipt
 // loads the same link (one query) and says so itself when it fails.
-const ClaimReceiptCard = ({ path }: ClaimReceiptCardProps) => {
+const ClaimReceiptCard = ({
+	// The receipt's path in the private bucket receipts; null once it was removed, two years after its money year.
+	path,
+}) => {
 	const receipt = useQuery(receiptUrlQuery(path));
 
 	return (

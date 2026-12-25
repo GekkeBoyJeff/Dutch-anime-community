@@ -11,15 +11,9 @@ import { downloadCsv } from '@/lib/downloadCsv';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
 import { buildSurveyPageUrl } from '@/lib/urls/buildSurveyUrls';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { QuestionAnswers, SurveyAnswerSelection, SurveyOpenAnswer } from '@/modules/surveys/data/surveyResults';
 import { ALL_ANSWERS, loadAllOpenAnswers, questionAnswersQuery } from '@/modules/surveys/data/surveyResults';
-import type { SurveyCondition } from '@/modules/surveys/data/surveys';
-import type { SurveyCsvResponse } from '@/modules/surveys/lib/buildSurveyCsv';
 import { buildSurveyCsv } from '@/modules/surveys/lib/buildSurveyCsv';
 import { describeSurveyCondition, describeSurveyFilters } from '@/modules/surveys/lib/describeSurveyCondition';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
@@ -34,7 +28,7 @@ const SEARCH_DELAY = 300;
 
 // What the question is, under its title: the question it hangs under and when it shows ("Vervolgvraag bij Hoe vond je
 // de stand?, bij 1 of 2"), or its number and its kind ("Vraag 6 · Open vraag").
-const describeQuestion = ({ asked, parent, pages }: QuestionAnswers): MetaItem => {
+const describeQuestion = ({ asked, parent, pages }) => {
 	if (parent && 'showWhen' in asked) {
 		const condition = describeSurveyCondition(parent, asked.showWhen);
 
@@ -55,15 +49,8 @@ const describeQuestion = ({ asked, parent, pages }: QuestionAnswers): MetaItem =
 // The header: "Antwoorden" until the question has loaded, then the question under its survey, what it is, how many
 // answered it ("11 antwoorden · verplicht") and who they are while the results' filters are on ("Alleen wie Nee zei op
 // vraag 4"); for whoever may export, "Exporteren", which works once the question has loaded.
-const getSurveyAnswersHeader = (
-	surveyId: number,
-	filters: SurveyCondition[],
-	loaded: QuestionAnswers | null | undefined,
-	canExport: boolean,
-	isExporting: boolean,
-	onExport: () => void,
-): DashboardPageHeader => {
-	const exportAction: HeaderAction = {
+const getSurveyAnswersHeader = (surveyId, filters, loaded, canExport, isExporting, onExport) => {
+	const exportAction = {
 		value: 'Exporteren',
 		variant: 'outline',
 		icon: 'download',
@@ -82,7 +69,7 @@ const getSurveyAnswersHeader = (
 
 	const countText = formatAnswerCount(loaded.answered);
 	const filtersText = describeSurveyFilters(loaded.pages, filters);
-	const filterFacts: MetaItem[] = filters.length > 0
+	const filterFacts = filters.length > 0
 		? [{
 			icon: 'filter',
 			text: capitalize(filtersText),
@@ -106,7 +93,7 @@ const getSurveyAnswersHeader = (
 
 // What "Exporteren" makes of the answers, on the card after the last one: a csv, with the answer that opened each when
 // the page offers a choice between them.
-const describeExport = ({ parent, openings }: QuestionAnswers): string => {
+const describeExport = ({ parent, openings }) => {
 	if (!parent || openings.length === 0) {
 		return 'Exporteren zet ze in een csv.';
 	}
@@ -116,7 +103,7 @@ const describeExport = ({ parent, openings }: QuestionAnswers): string => {
 
 // The answers that show as responses for the csv: how each was given, the name (read access gets none), the answer to
 // the question it hangs under that opened it, and the answer itself.
-const toCsvResponses = ({ asked, parent }: QuestionAnswers, answers: SurveyOpenAnswer[]): SurveyCsvResponse[] => answers.map((answer) => ({
+const toCsvResponses = ({ asked, parent }, answers) => answers.map((answer) => ({
 	mode: answer.mode,
 	name: answer.name,
 	answers: {
@@ -149,7 +136,7 @@ const SurveyAnswersPage = () => {
 	const [search, setSearch] = useState('');
 	const searchedText = useDebouncedValue(search, SEARCH_DELAY);
 	const [isExporting, setIsExporting] = useState(false);
-	const selection: SurveyAnswerSelection = {
+	const selection = {
 		filters,
 		openedBy: opening === ALL_ANSWERS ? null : Number(opening),
 		search: searchedText,

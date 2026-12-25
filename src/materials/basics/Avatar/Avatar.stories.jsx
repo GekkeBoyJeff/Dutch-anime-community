@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
-import type { AvatarSize } from '@/types/shapes';
-
 import Avatar from './Avatar';
 
 // The five sizes, smallest first, for the size control.
-const SIZES: AvatarSize[] = [24, 32, 40, 48, 64];
+const SIZES = [24, 32, 40, 48, 64];
 
-const meta: Meta<typeof Avatar> = {
+const meta = {
 	title: 'Basics/Avatar',
 	component: Avatar,
 	argTypes: {
@@ -20,9 +16,7 @@ const meta: Meta<typeof Avatar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Avatar>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		src: '/media/demo-avatar.jpg',
 		name: 'Name Surname',

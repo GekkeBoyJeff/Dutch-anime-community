@@ -1,76 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { FramePage } from '@/modules/content/data/pageFrame';
-import type { PageBlock } from '@/modules/content/data/sitePages';
-import type { ClickedContent, EditorMessage, FrameMessage, PressedKey } from '@/modules/content/lib/previewMessages';
-import type { IconName } from '@/types/shapes';
-
-// The screen the preview lays the page out for.
-export type PreviewDevice = 'computer' | 'tablet' | 'phone';
-
-export type SitePreviewProps = {
-	// The preview page of the site: /voorbeeld/?pagina=<id> or ?post=<id>.
-	src: string;
-	// The blocks as they are in the editor right now, sent to the frame while someone types. Leave it out to show what
-	// the preview page loads itself (a post, or a page that is not being edited).
-	blocks?: PageBlock[];
-	// What the page holds for the frame around its blocks (its address, its own menu bar and footer, its current menu
-	// item), sent with the blocks; the preview page draws the frame from it the way the site does. Defaults to none: no
-	// menu bar and footer (one block on its own in "Blok toevoegen").
-	frame?: FramePage;
-	// The chosen block in the editor: the frame scrolls to it and marks it with a dark line.
-	selectedId?: string;
-	// The chosen block's name, shown on its dark line.
-	selectedLabel?: string;
-	// The block under the pointer, here or on its row in the list: marked with a light line.
-	hoveredId?: string;
-	// The name of the block under the pointer, shown on its light line.
-	hoveredLabel?: string;
-	// While a block is dragged: the gap it would land in (0 above the first block), shown as a yellow line. Defaults to
-	// none.
-	dropIndex?: number;
-	// The dragged block's name on the yellow line ("Vragen komt hier").
-	dropLabel?: string;
-	// The width the page is laid out at: a computer (1440), a tablet (834) or a phone (390); or 'screen', the width of the
-	// space the frame has, for the editor on a tablet or a phone: the page at its real size, in the layout of that width,
-	// filling the height and scrolling like a page. A frame shrunk to fit is hard to read there, and Safari on an iPhone
-	// does not scroll it well. Defaults to computer.
-	device?: PreviewDevice | 'screen';
-	// What a screen reader calls the frame ("Voorbeeld van Over DAC").
-	title: string;
-	// Makes the site in the frame do nothing at all when clicked, tapped, typed or tabbed into: no link leads away, no
-	// button, menu or form responds. For the preview in the middle of the editor, where a click is meant for choosing a
-	// block. Leave it out where the page should work as on the site ("Voorbeeld", the editor's eye): menus and buttons
-	// respond, but a link or a form never leaves the page. Defaults to false.
-	isInert?: boolean;
-	// Called when the pointer goes over a block in the frame, or off all of them. With the four onBlock props (and
-	// isInert) blocks can be chosen in the frame; leave them out for a preview that only shows.
-	onBlockHover?: (blockId?: string) => void;
-	// Called when a block in the frame is clicked, with the words or the photo that was clicked in it.
-	onBlockClick?: (blockId: string, clicked: ClickedContent) => void;
-	// Called by a click beside the blocks: in the page between them, or in the space around the page.
-	onDeselect?: () => void;
-	// Called on a right-click on a block in the frame, with the point in the window's pixels, to open a menu there. Leave
-	// it out and a right-click shows the browser's own menu.
-	onBlockMenu?: (blockId: string, x: number, y: number) => void;
-	// Called when a block is dragged in the frame and let go above another (beforeId) or below the last. Leave it out and
-	// the blocks cannot be dragged there.
-	onBlockMove?: (blockId: string, beforeId?: string) => void;
-	// Called with one of the editor's keys (⌘D, Delete, ⌥↑…) pressed while the frame had the focus.
-	onKey?: (key: PressedKey) => void;
-};
-
-// The width of a screen, and its height where the frame shows the whole screen.
-type PreviewDeviceSize = {
-	width: number;
-	height?: number;
-};
-
 // A computer, a tablet and a phone screen, in this order wherever a page can be looked at on them, each with its name, its
 // icon and its size. The frame is laid out at this width, so the site's own breakpoints apply (a phone preview gets the
 // phone layout), and then shrunk with CSS zoom to fit the space it has. A tablet and a phone also have their height, so
 // they show as much of the page as the real screen and fit whole in the space; a computer fills the height there is.
-export const PREVIEW_DEVICES: Record<PreviewDevice, PreviewDeviceSize & { label: string; icon: IconName }> = {
+export const PREVIEW_DEVICES = {
 	computer: {
 		label: 'Computer',
 		icon: 'monitor',
@@ -92,7 +26,7 @@ export const PREVIEW_DEVICES: Record<PreviewDevice, PreviewDeviceSize & { label:
 
 // How far the page is shrunk to fit the space the frame has: never larger than it is, and for a screen with a height of
 // its own (a tablet, a phone) small enough to fit whole.
-const getPreviewZoom = (size: PreviewDeviceSize, space: { width: number; height: number }): number => {
+const getPreviewZoom = (size, space) => {
 	let zoom = space.width > 0 ? Math.min(1, space.width / size.width) : 1;
 
 	if (size.height !== undefined && space.height > 0) {
@@ -114,35 +48,66 @@ const getPreviewZoom = (size: PreviewDeviceSize, space: { width: number; height:
  * page can send the editor a fake click.
  */
 const SitePreview = ({
+	// The preview page of the site: /voorbeeld/?pagina=<id> or ?post=<id>.
 	src,
+	// The blocks as they are in the editor right now, sent to the frame while someone types. Leave it out to show what
+	// the preview page loads itself (a post, or a page that is not being edited).
 	blocks,
+	// What the page holds for the frame around its blocks (its address, its own menu bar and footer, its current menu
+	// item), sent with the blocks; the preview page draws the frame from it the way the site does. Defaults to none: no
+	// menu bar and footer (one block on its own in "Blok toevoegen").
 	frame,
+	// The chosen block in the editor: the frame scrolls to it and marks it with a dark line.
 	selectedId,
+	// The chosen block's name, shown on its dark line.
 	selectedLabel,
+	// The block under the pointer, here or on its row in the list: marked with a light line.
 	hoveredId,
+	// The name of the block under the pointer, shown on its light line.
 	hoveredLabel,
+	// While a block is dragged: the gap it would land in (0 above the first block), shown as a yellow line. Defaults to
+	// none.
 	dropIndex,
+	// The dragged block's name on the yellow line ("Vragen komt hier").
 	dropLabel,
+	// The width the page is laid out at: a computer (1440), a tablet (834) or a phone (390); or 'screen', the width of the
+	// space the frame has, for the editor on a tablet or a phone: the page at its real size, in the layout of that width,
+	// filling the height and scrolling like a page. A frame shrunk to fit is hard to read there, and Safari on an iPhone
+	// does not scroll it well. Defaults to computer.
 	device = 'computer',
+	// What a screen reader calls the frame ("Voorbeeld van Over DAC").
 	title,
+	// Makes the site in the frame do nothing at all when clicked, tapped, typed or tabbed into: no link leads away, no
+	// button, menu or form responds. For the preview in the middle of the editor, where a click is meant for choosing a
+	// block. Leave it out where the page should work as on the site ("Voorbeeld", the editor's eye): menus and buttons
+	// respond, but a link or a form never leaves the page. Defaults to false.
 	isInert = false,
+	// Called when the pointer goes over a block in the frame, or off all of them. With the four onBlock props (and
+	// isInert) blocks can be chosen in the frame; leave them out for a preview that only shows.
 	onBlockHover,
+	// Called when a block in the frame is clicked, with the words or the photo that was clicked in it.
 	onBlockClick,
+	// Called by a click beside the blocks: in the page between them, or in the space around the page.
 	onDeselect,
+	// Called on a right-click on a block in the frame, with the point in the window's pixels, to open a menu there. Leave
+	// it out and a right-click shows the browser's own menu.
 	onBlockMenu,
+	// Called when a block is dragged in the frame and let go above another (beforeId) or below the last. Leave it out and
+	// the blocks cannot be dragged there.
 	onBlockMove,
+	// Called with one of the editor's keys (⌘D, Delete, ⌥↑…) pressed while the frame had the focus.
 	onKey,
-}: SitePreviewProps) => {
+}) => {
 	// Blocks can be chosen only in a frame where nothing of the site responds, so a click there means one thing.
 	const canChoose = isInert && onBlockClick !== undefined;
-	const holderRef = useRef<HTMLDivElement>(null);
-	const frameRef = useRef<HTMLIFrameElement>(null);
+	const holderRef = useRef(null);
+	const frameRef = useRef(null);
 	const [space, setSpace] = useState({
 		width: 0,
 		height: 0,
 	});
 	// 'screen' takes the width of the space itself, so it is never shrunk.
-	const size: PreviewDeviceSize = device === 'screen' ? { width: space.width } : PREVIEW_DEVICES[device];
+	const size = device === 'screen' ? { width: space.width } : PREVIEW_DEVICES[device];
 	const { width, height } = size;
 	const zoom = getPreviewZoom(size, space);
 	// The page loads once the frame has its size: laid out without a width, it takes the smallest file of every picture,
@@ -178,9 +143,9 @@ const SitePreview = ({
 	// The chosen block and its place the frame last scrolled to, so it scrolls only when another block is chosen or the
 	// chosen one moved, not on every key. Another block comes to the top of the frame; a block that moved comes into view
 	// only when it is out of it, and not at all after a drag in the frame itself, where the pointer put it.
-	const scrolledRef = useRef<string>(undefined);
+	const scrolledRef = useRef(undefined);
 	const isMovedInFrameRef = useRef(false);
-	const makePlaceKey = (blockId?: string) => `${blockId}@${blocks?.findIndex((block) => block.id === blockId)}`;
+	const makePlaceKey = (blockId) => `${blockId}@${blocks?.findIndex((block) => block.id === blockId)}`;
 
 	const sendBlocks = () => {
 		if (!blocks) {
@@ -194,7 +159,7 @@ const SitePreview = ({
 
 		scrolledRef.current = place;
 		isMovedInFrameRef.current = false;
-		const message: EditorMessage = {
+		const message = {
 			kind: 'dac-preview',
 			blocks,
 			frame,
@@ -224,7 +189,7 @@ const SitePreview = ({
 
 	// Listens to the frame. Subscribed again after every render, so it always calls the editor's current functions.
 	useEffect(() => {
-		const handleMessage = (event: MessageEvent<FrameMessage>) => {
+		const handleMessage = (event) => {
 			if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) {
 				return;
 			}

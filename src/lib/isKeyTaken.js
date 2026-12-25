@@ -12,7 +12,7 @@ const OWN_KEYS_SELECTOR = 'input, textarea, select, [role="dialog"], [role="list
 // Where Enter presses the control in focus.
 const OWN_ENTER_SELECTOR = 'button, a';
 
-export const isKeyTaken = (event: KeyboardEvent): boolean => {
+export const isKeyTaken = (event) => {
 	if (event.altKey || event.ctrlKey || event.metaKey) {
 		return true;
 	}

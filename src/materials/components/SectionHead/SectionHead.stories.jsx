@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import SectionHead from './SectionHead';
 
-const meta: Meta<typeof SectionHead> = {
+const meta = {
 	title: 'Components/SectionHead',
 	component: SectionHead,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof SectionHead>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		label: 'Nieuws',
 		title: 'Wat er speelt.',

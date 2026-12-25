@@ -1,18 +1,12 @@
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { IconFact } from '@/types/shapes';
-
-export type IconFactListProps = {
-	// The facts, in order.
-	items: IconFact[];
-};
 
 /**
  * IconFactList is a short list of facts, each a line with an icon before it and a grey line under it: when and where an
  * event is, or when a post was placed, the event it is about and the partner it is with. A fact may link, then with
  * words before the link ("Samen met …").
  */
-const IconFactList = ({ items }: IconFactListProps) => (
+const IconFactList = ({ items }) => (
 	<ul className="icon-fact-list">
 		{items.map((fact) => (
 			<li

@@ -1,46 +1,42 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { SurveyQuestion } from '@/modules/surveys/data/surveys';
-import { NUMBERS, OPEN_ANSWERS, PAGES, SURVEY, toResult } from '@/modules/surveys/surveysStoryData';
+import { PAGES, toResult } from '@/modules/surveys/surveysStoryData';
 
 import SurveyResultCard from './SurveyResultCard';
 
 // The questions of the survey by key.
 const QUESTIONS_BY_KEY = new Map(PAGES.flatMap((page) => page.questions.map((question) => [question.key, question])));
 
-const meta: Meta<typeof SurveyResultCard> = {
+const meta = {
 	title: 'Dashboard/Surveys/SurveyResultCard',
 	component: SurveyResultCard,
 	parameters: {
 		column: 6,
 	},
 	args: {
-		result: toResult(QUESTIONS_BY_KEY.get('stand-score') as SurveyQuestion),
+		result: toResult(QUESTIONS_BY_KEY.get('stand-score')),
 		onFilter: fn(),
 	},
 };
 
 export default meta;
 
-type Story = StoryObj<typeof SurveyResultCard>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const YesNo: Story = {
+export const YesNo = {
 	parameters: {
 		column: 12,
 	},
 	args: {
-		result: toResult(QUESTIONS_BY_KEY.get('at-stand') as SurveyQuestion),
+		result: toResult(QUESTIONS_BY_KEY.get('at-stand')),
 	},
 };
 
-export const OpenQuestion: Story = {
+export const OpenQuestion = {
 	parameters: {
 		column: 12,
 	},
 	args: {
-		result: toResult(QUESTIONS_BY_KEY.get('anything-else') as SurveyQuestion),
+		result: toResult(QUESTIONS_BY_KEY.get('anything-else')),
 	},
 };

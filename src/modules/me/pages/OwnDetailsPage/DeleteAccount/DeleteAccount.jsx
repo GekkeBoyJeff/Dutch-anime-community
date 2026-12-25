@@ -7,7 +7,6 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { useDeleteAccount } from '@/modules/me/data/account';
-import type { IconName } from '@/types/shapes';
 
 // The word to type before the account goes. Typing it makes sure nobody deletes their account by a slip of the thumb.
 const CONFIRM_WORD = 'VERWIJDEREN';
@@ -22,21 +21,15 @@ const WHAT_GOES = [
 ];
 const WHAT_STAYS = ['Warns, bans en notities van de yakuza'];
 
-type DeleteAccountListProps = {
-	// The line above the list: "Dit gaat weg".
-	heading: string;
-	// The icon before each line.
-	icon: IconName;
-	// The lines of the list.
-	items: string[];
-};
-
 // One list in the dialog, with its heading: what goes, or what stays.
 const DeleteAccountList = ({
+	// The line above the list: "Dit gaat weg".
 	heading,
+	// The icon before each line.
 	icon,
+	// The lines of the list.
 	items,
-}: DeleteAccountListProps) => (
+}) => (
 	<>
 		<p className="delete-account-heading">{heading}</p>
 		<ul className="delete-account-list">

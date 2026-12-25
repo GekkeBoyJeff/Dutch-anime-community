@@ -8,26 +8,7 @@ import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import EventRows from '@/modules/events/components/EventRows/EventRows';
-import type { EventRowsItem } from '@/modules/events/data/siteEvents';
-import type { Colorset } from '@/types/shapes';
-
-export type EventListBlockProps = {
-	// The section head: the label, the title, the intro and the link to the whole agenda ("Hele agenda"). The link stands
-	// under the intro on a desktop and under the events on a tablet and a phone.
-	heading?: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// The next events, in date order. loadEventList fills in the next three from Evenementen.
-	items?: EventRowsItem[];
-	// The channel on Discord where members propose an event, opened by "Zelf iets voorstellen" when nothing is planned.
-	// Without it that button is left out.
-	ideasUrl?: string;
-	// The section's colour: White ('white') where the section above is Paper. Defaults to Paper ('light').
-	colorset?: Colorset;
-};
 
 // The drawing of Amelia in the card for an empty agenda, at its largest.
 const IMAGE_SIZE = 176;
@@ -38,12 +19,20 @@ const IMAGE_SIZE = 176;
  * the rows. When nothing is planned, one card asks members to propose something themselves.
  */
 const EventListBlock = ({
+	// The section head: the label, the title, the intro and the link to the whole agenda ("Hele agenda"). The link stands
+	// under the intro on a desktop and under the events on a tablet and a phone.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// The next events, in date order. loadEventList fills in the next three from Evenementen.
 	items = [],
+	// The channel on Discord where members propose an event, opened by "Zelf iets voorstellen" when nothing is planned.
+	// Without it that button is left out.
 	ideasUrl,
+	// The section's colour: White ('white') where the section above is Paper. Defaults to Paper ('light').
 	colorset = 'light',
-}: EventListBlockProps) => {
+}) => {
 	// The empty card's title is one level under the block's title, like the months above the events.
 	const EmptyTitle = level === 1 ? 'h2' : 'h3';
 

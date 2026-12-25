@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
@@ -6,7 +5,7 @@ import { PICTIONARY_LIBRARY_URL } from '@/lib/urls/buildPictionaryUrls';
 
 import PictionaryBar from './PictionaryBar';
 
-const meta: Meta<typeof PictionaryBar> = {
+const meta = {
 	title: 'Dashboard/Pictionary/PictionaryBar',
 	component: PictionaryBar,
 	parameters: {
@@ -27,11 +26,9 @@ const meta: Meta<typeof PictionaryBar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PictionaryBar>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Round: Story = {
+export const Round = {
 	args: {
 		action: {
 			icon: 'close',
@@ -49,7 +46,7 @@ export const Round: Story = {
 	},
 };
 
-export const Library: Story = {
+export const Library = {
 	args: {
 		action: undefined,
 		libraryUrl: undefined,

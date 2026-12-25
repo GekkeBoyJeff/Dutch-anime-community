@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import WeeklyEventTabs from './WeeklyEventTabs';
 import { weeklyEventTabsEditor } from './WeeklyEventTabs.editor';
 
-const meta: Meta<typeof WeeklyEventTabs> = {
+const meta = {
 	title: 'ContentBlocks/Agenda en nieuws/WeeklyEventTabs',
 	component: WeeklyEventTabs,
 	parameters: {
@@ -38,8 +36,6 @@ const meta: Meta<typeof WeeklyEventTabs> = {
 
 export default meta;
 
-type Story = StoryObj<typeof WeeklyEventTabs>;
-
-export const Default: Story = {
+export const Default = {
 	args: weeklyEventTabsEditor.startProps,
 };

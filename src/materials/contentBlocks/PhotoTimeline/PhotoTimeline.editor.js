@@ -4,9 +4,8 @@
 
 import { createPhotoFields } from '@/materials/basics/Media/Media.editor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const photoTimelineEditor: BlockEditor = {
+export const photoTimelineEditor = {
 	label: 'Tijdlijn met foto’s',
 	group: 'lists',
 	startProps: {

@@ -4,9 +4,8 @@
 
 import { createPhotoFields } from '@/materials/basics/Media/Media.editor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const mediaGridEditor: BlockEditor = {
+export const mediaGridEditor = {
 	label: 'Beelden met tekst',
 	group: 'cards',
 	startProps: {

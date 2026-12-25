@@ -1,17 +1,5 @@
 import { GOLD_LINE_DRAWINGS } from '@/materials/basics/GoldLines/GoldLines';
 
-export type StartupImageProps = {
-	// The size of the screen in CSS pixels; a screen with more pixels draws everything that many times larger.
-	width: number;
-	height: number;
-	// How many real pixels one CSS pixel is. Defaults to 1.
-	density?: number;
-	// Amelia, as SplashStage shows her: a data: address of a PNG in the build (next/og reads no WebP), her photo in Storybook.
-	mascotUrl: string;
-	// DAC's logo, the one of the dashboard's top bar: a data: address in the build, its path in Storybook.
-	logoUrl: string;
-};
-
 // theme.scss: --splash-background, --tint-yellow, --control, --metal-gold-text-on-light, --color-on-light and the large
 // shadow of --shadow-xlarge; SplashStage.scss: the white glow behind Amelia.
 const BACKGROUND = 'radial-gradient(75% 52% at 50% 44%, #fff9ea 0%, #faf0d2 52%, #f4e4bd 100%)';
@@ -41,10 +29,10 @@ const BRAND = 236;
 
 // How high above the bottom of the screen the middle of the scene stands, as in SplashStage.scss. An iPhone starts the page
 // below its status bar but this picture at the very top, so on a tall screen the place may not depend on the height.
-const getMiddleAboveBottom = (width: number, height: number) => (width / height <= 0.52 ? width * 1.21 : height * 0.56);
+const getMiddleAboveBottom = (width, height) => (width / height <= 0.52 ? width * 1.21 : height * 0.56);
 
 // The outline Amelia is seen through: everything above the middle of the circle, and the circle itself below it.
-const buildWindowPath = (density: number) => {
+const buildWindowPath = (density) => {
 	const radius = (CIRCLE / 2) * density;
 	const left = WINDOW_SIDE * density;
 	const middle = WINDOW_TOP * density + radius;
@@ -59,12 +47,16 @@ const buildWindowPath = (density: number) => {
  * picture is drawn as a background, from an address next/og can read.
  */
 const StartupImage = ({
+	// The size of the screen in CSS pixels; a screen with more pixels draws everything that many times larger.
 	width,
 	height,
+	// How many real pixels one CSS pixel is. Defaults to 1.
 	density = 1,
+	// Amelia, as SplashStage shows her: a data: address of a PNG in the build (next/og reads no WebP), her photo in Storybook.
 	mascotUrl,
+	// DAC's logo, the one of the dashboard's top bar: a data: address in the build, its path in Storybook.
 	logoUrl,
-}: StartupImageProps) => {
+}) => {
 	const { width: linesWidth, height: linesHeight, raysPath, rings } = GOLD_LINE_DRAWINGS.splash;
 	const centerX = (width * density) / 2;
 	const centerY = (height - getMiddleAboveBottom(width, height)) * density;

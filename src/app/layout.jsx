@@ -6,8 +6,6 @@
 import '@/design-system/globalStyles';
 
 import { SerwistProvider } from '@serwist/next/react';
-import type { Metadata, Viewport } from 'next';
-import type { ReactNode } from 'react';
 
 import { defaultFont } from '@/design-system/fonts';
 import { buildSiteUrl, SITE_NAME } from '@/lib/buildSiteUrl';
@@ -16,7 +14,7 @@ import { STARTUP_IMAGES } from '@/lib/startupImages';
 import QueryCacheProvider from './QueryCacheProvider';
 
 // The <title> and description of every page. A page can set its own title, which then fills in the %s.
-export const metadata: Metadata = {
+export const metadata = {
 	// Relative addresses in the metadata (a page's canonical address, its share image) become full ones on this site.
 	metadataBase: new URL(buildSiteUrl('/')),
 	title: {
@@ -44,16 +42,14 @@ export const metadata: Metadata = {
 // its camera cut-out. The phone then gives the room those take as env(safe-area-inset-…), and each frame (the site's,
 // the dashboard's, a survey's) and every overlay keep their content out of it. Without this the phone reports no room
 // at all, and the buttons at the foot of a menu sit under the rounded corners.
-export const viewport: Viewport = {
+export const viewport = {
 	viewportFit: 'cover',
 };
 
-type RootLayoutProps = {
+const RootLayout = ({
 	// The page of the current address, inside its own layouts.
-	children: ReactNode;
-};
-
-const RootLayout = ({ children }: RootLayoutProps) => {
+	children,
+}) => {
 	return (
 		<html
 			lang="nl"
@@ -65,7 +61,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
 					disable={process.env.NODE_ENV !== 'production'}
 					// The default reloads the page when the connection returns, which would throw away a half-filled form.
 					reloadOnOnline={false}
-					// Pages are cached by the worker itself as they load (src/sw.ts), not on every client-side navigation.
+					// Pages are cached by the worker itself as they load (src/sw.js), not on every client-side navigation.
 					cacheOnNavigation={false}
 				>
 					<QueryCacheProvider>

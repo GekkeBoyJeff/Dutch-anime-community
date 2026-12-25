@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { EDITION, EDITION_START } from '@/modules/events/eventsStoryData';
 
 import EditionRosterStep from './EditionRosterStep';
 
-const meta: Meta<typeof EditionRosterStep> = {
+const meta = {
 	title: 'Dashboard/Events/EditionRosterStep',
 	component: EditionRosterStep,
 	args: {
@@ -17,11 +16,9 @@ const meta: Meta<typeof EditionRosterStep> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EditionRosterStep>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const TeamFills: Story = {
+export const TeamFills = {
 	args: {
 		form: {
 			...EDITION,

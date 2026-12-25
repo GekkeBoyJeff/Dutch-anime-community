@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import NotificationList from './NotificationList';
 
-const meta: Meta<typeof NotificationList> = {
+const meta = {
 	title: 'Dashboard/NotificationList',
 	component: NotificationList,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof NotificationList>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: [
 			{

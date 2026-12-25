@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import PictionarySettingsDialog from './PictionarySettingsDialog';
 
-const meta: Meta<typeof PictionarySettingsDialog> = {
+const meta = {
 	title: 'Dashboard/Pictionary/PictionarySettingsDialog',
 	component: PictionarySettingsDialog,
 	parameters: {
@@ -45,6 +44,4 @@ const meta: Meta<typeof PictionarySettingsDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PictionarySettingsDialog>;
-
-export const Default: Story = {};
+export const Default = {};

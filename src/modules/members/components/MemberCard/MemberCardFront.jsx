@@ -1,11 +1,9 @@
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MemberCardSize } from '@/modules/members/data/team';
-import type { MediaSize } from '@/types/shapes';
 
 // How wide the photo is drawn on each size of card, measured on the site.
-const PHOTO_SIZES: Record<MemberCardSize, MediaSize> = {
+const PHOTO_SIZES = {
 	l: 118,
 	m: {
 		default: 94,
@@ -13,42 +11,30 @@ const PHOTO_SIZES: Record<MemberCardSize, MediaSize> = {
 	},
 };
 
-type MemberCardFrontProps = {
-	// The member's name as it shows on the card.
-	name: string;
-	// The Discord handle, with the @.
-	handle: string;
-	// The favourite anime. Empty: no line for it.
-	favoriteAnime: string;
-	// The photo the member picked. Without it the card shows Amelia.
-	photoUrl?: string;
-	// The empty card of the login page: no photo.
-	isEmpty: boolean;
-	// The group of the team, shown at the foot in place of the visits.
-	teamGroup?: string;
-	// How many times the card was scanned at the DAC stand.
-	visits: number;
-	// The supporter tier's name, written at the foot: 'Kaikei'.
-	tierLabel?: string;
-	// The card's size, which decides how wide the photo is drawn.
-	size: MemberCardSize;
-};
-
 /**
  * The front: the member's photo in its ring, name, handle and favourite anime, and at the foot the visits (or the group
  * of the team) and the supporter tier.
  */
 const MemberCardFront = ({
+	// The member's name as it shows on the card.
 	name,
+	// The Discord handle, with the @.
 	handle,
+	// The favourite anime. Empty: no line for it.
 	favoriteAnime,
+	// The photo the member picked. Without it the card shows Amelia.
 	photoUrl,
+	// The empty card of the login page: no photo.
 	isEmpty,
+	// The group of the team, shown at the foot in place of the visits.
 	teamGroup,
+	// How many times the card was scanned at the DAC stand.
 	visits,
+	// The supporter tier's name, written at the foot: 'Kaikei'.
 	tierLabel,
+	// The card's size, a MemberCardSize of team.ts, which decides how wide the photo is drawn.
 	size,
-}: MemberCardFrontProps) => (
+}) => (
 	<>
 		<div className="member-card-photo">
 			{isEmpty ? (

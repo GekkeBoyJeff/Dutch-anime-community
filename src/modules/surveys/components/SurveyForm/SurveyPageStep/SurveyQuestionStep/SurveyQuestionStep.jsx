@@ -8,40 +8,19 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { SurveyAnswer, SurveyAsked } from '@/modules/surveys/data/surveys';
 import { listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
-import type { RadioGroupOption } from '@/types/shapes';
-
-export type SurveyQuestionStepProps = {
-	// The question or follow-up question on screen.
-	question: SurveyAsked;
-	// The answer so far, in the shape submit_survey_response() takes; undefined before anything is picked or typed.
-	answer?: SurveyAnswer;
-	// For a question that shuffles its choices: the places of its items in the order they show, which the page keeps for
-	// the whole fill-in. Defaults to the order of items. "Iets anders" always comes last.
-	choiceOrder?: number[];
-	// Called with the new answer on every change, and with undefined when a list's field is cleared.
-	onAnswerChange: (answer: SurveyAnswer | undefined) => void;
-};
 
 // The longest open answer the database takes when the question sets no length of its own.
 const DEFAULT_MAX_LENGTH = 2000;
-
-// The field's props: the question's, the id of the title that names the field (so a screen reader reads the question
-// with the field), and the answers it can have in the order they show (listSurveyChoices).
-type SurveyAnswerFieldProps = SurveyQuestionStepProps & {
-	titleId: string;
-	choices: RadioGroupOption[];
-};
 
 // Every answer the question can have (listSurveyAnswers) as the fields take it: its place as text, because the groups
 // work with text, and its words. The choices stand in their own order, or for a question that shuffles them in the
 // order the page made for this fill-in; "Iets anders" is not in that order, so it always comes last. A score's answers
 // are its scores.
-const listSurveyChoices = (question: SurveyAsked, choiceOrder: number[] | undefined): RadioGroupOption[] => {
+const listSurveyChoices = (question, choiceOrder) => {
 	const answers = listSurveyAnswers(question);
 
-	const getTurn = (place: number): number => {
+	const getTurn = (place) => {
 		const turn = choiceOrder ? choiceOrder.indexOf(place) : place;
 
 		return turn === -1 ? answers.length : turn;
@@ -56,16 +35,21 @@ const listSurveyChoices = (question: SurveyAsked, choiceOrder: number[] | undefi
 };
 
 // The place of the chosen choice or score, as text; null before anything is chosen.
-const toChosenValue = (answer: SurveyAnswer | undefined): string | null => (typeof answer === 'number' ? String(answer) : null);
+const toChosenValue = (answer) => (typeof answer === 'number' ? String(answer) : null);
 
 // One choice as cards with a round button, or yes or no as two boxes side by side.
+// The field's props: the question's, the id of the title that names the field (so a screen reader reads the question
+// with the field), and the answers it can have in the order they show (listSurveyChoices).
 const SurveyChoiceField = ({
+	// The question or follow-up question on screen.
 	question,
+	// The answer so far, in the shape submit_survey_response() takes; undefined before anything is picked or typed.
 	answer,
+	// Called with the new answer on every change, and with undefined when a list's field is cleared.
 	onAnswerChange,
 	titleId,
 	choices,
-}: SurveyAnswerFieldProps) => (
+}) => (
 	<RadioGroup
 		aria-labelledby={titleId}
 		variant={question.kind === 'yes_no' ? 'box' : 'card'}
@@ -83,7 +67,7 @@ const SurveyChecksField = ({
 	onAnswerChange,
 	titleId,
 	choices,
-}: SurveyAnswerFieldProps) => {
+}) => {
 	const picked = Array.isArray(answer) ? answer : [];
 	const isFull = question.maxChoices !== undefined && picked.length >= question.maxChoices;
 
@@ -110,7 +94,7 @@ const SurveyScoreField = ({
 	onAnswerChange,
 	titleId,
 	choices,
-}: SurveyAnswerFieldProps) => (
+}) => (
 	<div className="survey-question-step-scale">
 		<RadioGroup
 			aria-labelledby={titleId}
@@ -136,8 +120,8 @@ const SurveyListField = ({
 	onAnswerChange,
 	titleId,
 	choices,
-}: SurveyAnswerFieldProps) => {
-	const handleValueChange = (value: string | null) => {
+}) => {
+	const handleValueChange = (value) => {
 		onAnswerChange(value === null ? undefined : Number(value));
 	};
 
@@ -170,7 +154,7 @@ const SurveyTextField = ({
 	answer,
 	onAnswerChange,
 	titleId,
-}: SurveyAnswerFieldProps) => {
+}) => {
 	const text = typeof answer === 'string' ? answer : '';
 	const maxLength = question.maxLength ?? DEFAULT_MAX_LENGTH;
 
@@ -197,7 +181,7 @@ const SurveyTextField = ({
 };
 
 // The field the question's kind answers with.
-const SurveyAnswerField = (props: SurveyAnswerFieldProps) => {
+const SurveyAnswerField = (props) => {
 	const { kind } = props.question;
 
 	if (kind === 'single' || kind === 'yes_no') {
@@ -229,9 +213,11 @@ const SurveyAnswerField = (props: SurveyAnswerFieldProps) => {
 const SurveyQuestionStep = ({
 	question,
 	answer,
+	// For a question that shuffles its choices: the places of its items in the order they show, which the page keeps for
+	// the whole fill-in. Defaults to the order of items. "Iets anders" always comes last.
 	choiceOrder,
 	onAnswerChange,
-}: SurveyQuestionStepProps) => {
+}) => {
 	const titleId = useId();
 	// Only a follow-up question has a showWhen: the answer above it that opens it.
 	const isFollowUp = 'showWhen' in question;

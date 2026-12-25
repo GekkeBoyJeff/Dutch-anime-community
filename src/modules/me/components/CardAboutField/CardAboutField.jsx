@@ -1,15 +1,6 @@
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-export type CardAboutFieldProps = {
-	// The words as they are typed.
-	value: string;
-	// A line under the field that says where the words show. Defaults to none: what stands around the field says it.
-	description?: string;
-	// Called with the words as they are typed.
-	onValueChange: (value: string) => void;
-};
-
 // The most characters the database keeps (members_about_check), which also fit on the back of the card.
 const MAX_LENGTH = 280;
 
@@ -18,10 +9,13 @@ const MAX_LENGTH = 280;
  * on Het team, under "Jij › Gegevens" and in "Kaart afmaken".
  */
 const CardAboutField = ({
+	// The words as they are typed.
 	value,
+	// A line under the field that says where the words show. Defaults to none: what stands around the field says it.
 	description,
+	// Called with the words as they are typed.
 	onValueChange,
-}: CardAboutFieldProps) => (
+}) => (
 	<Field
 		label="Over jou"
 		description={description}

@@ -4,15 +4,13 @@
 // questions with the ones a message was sent with, to tell a form that changed since; both must read the same list.
 // Use: isOwnFormField(field.name); listAddedQuestions(form.fields)
 
-import type { ContactFormField } from '@/modules/messages/data/siteForms';
-
 // The fields submit_form_message() takes on their own.
 const OWN_FORM_FIELDS = ['name', 'email', 'discord_handle', 'topic', 'subject', 'message'];
 
 // Whether a field of the form is sent on its own rather than in the list of extra fields.
-export const isOwnFormField = (name: string): boolean => OWN_FORM_FIELDS.includes(name);
+export const isOwnFormField = (name) => OWN_FORM_FIELDS.includes(name);
 
 // The labels of the questions an editor added to a form, in its order.
-export const listAddedQuestions = (fields: ContactFormField[]): string[] => fields
+export const listAddedQuestions = (fields) => fields
 	.filter((field) => !isOwnFormField(field.name))
 	.map((field) => field.label);

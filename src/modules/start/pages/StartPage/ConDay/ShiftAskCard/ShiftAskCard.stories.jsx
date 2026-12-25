@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { CON_TODAY, STAY_ASK, TODAY_DAY } from '@/modules/events/eventsStoryData';
 
 import ShiftAskCard from './ShiftAskCard';
 
-const meta: Meta<typeof ShiftAskCard> = {
+const meta = {
 	title: 'Dashboard/Start/ShiftAskCard',
 	component: ShiftAskCard,
 	parameters: {
@@ -22,11 +20,9 @@ const meta: Meta<typeof ShiftAskCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ShiftAskCard>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Apart: Story = {
+export const Apart = {
 	args: {
 		day: {
 			...TODAY_DAY,
@@ -38,7 +34,7 @@ export const Apart: Story = {
 	},
 };
 
-export const Arranged: Story = {
+export const Arranged = {
 	args: {
 		ask: {
 			...STAY_ASK,

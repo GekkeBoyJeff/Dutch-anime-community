@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import PhotoCardGrid from './PhotoCardGrid';
 import { photoCardGridEditor } from './PhotoCardGrid.editor';
 
-const meta: Meta<typeof PhotoCardGrid> = {
+const meta = {
 	title: 'ContentBlocks/Kaarten/PhotoCardGrid',
 	component: PhotoCardGrid,
 	parameters: {
@@ -13,13 +11,11 @@ const meta: Meta<typeof PhotoCardGrid> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PhotoCardGrid>;
-
-export const Default: Story = {
+export const Default = {
 	args: photoCardGridEditor.startProps,
 };
 
-export const TextOnTop: Story = {
+export const TextOnTop = {
 	args: {
 		heading: {
 			label: 'Wat we doen',

@@ -4,10 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import AuditLogTable from '@/modules/access/components/AuditLogTable/AuditLogTable';
-import type { MemberLogFilter } from '@/modules/members/data/log';
 import { logQuery } from '@/modules/members/data/log';
 
-const FILTERS: { value: MemberLogFilter; label: string }[] = [
+const FILTERS = [
 	{
 		value: 'warns',
 		label: 'Warns',

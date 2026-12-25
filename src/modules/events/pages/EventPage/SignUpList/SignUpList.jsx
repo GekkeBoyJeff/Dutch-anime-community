@@ -6,29 +6,16 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
-import type { SignUpPerson } from '@/modules/events/data/events';
-import type { Enums } from '@/types/database.types';
-import type { KeyedListItem } from '@/types/shapes';
-
-export type SignUpListProps = {
-	// The name of the event, for the export's file name.
-	eventName: string;
-	// The number of spots, or null when there is no limit.
-	limit: number | null;
-	// Everyone on the list, in the order they signed up.
-	items: SignUpPerson[];
-};
 
 // Where someone stands, as the csv says it.
-const STATUS_LABELS: Record<Enums<'signup_status'>, string> = {
+const STATUS_LABELS = {
 	signed_up: 'Aangemeld',
 	offered: 'Plek aangeboden',
 	waitlist: 'Wachtlijst',
 };
 
 // Downloads the list as a csv file, made in the browser: name, rank, since and whether they have a spot or wait.
-const downloadSignUpList = (eventName: string, people: SignUpPerson[]) => {
+const downloadSignUpList = (eventName, people) => {
 	const rows = [['Naam', 'Rang', 'Sinds', 'Status']];
 
 	for (const person of people) {
@@ -43,21 +30,16 @@ const downloadSignUpList = (eventName: string, people: SignUpPerson[]) => {
 	downloadCsv(rows, `aanmeldingen ${eventName}.csv`);
 };
 
-type WaitingListCardProps = {
-	// Who was offered a free spot, in the order it was offered.
-	offered: SignUpPerson[];
-	// Who waits, in order.
-	waiting: SignUpPerson[];
-};
-
 // "Wachtlijst": first who was offered a free spot, then who waits, each with their place, and who gets the next spot.
 // A free spot is offered to the first who waits, who gets 24 hours to take it; while it is offered they stand at the
 // top of the waiting list.
 const WaitingListCard = ({
+	// Who was offered a free spot, in the order it was offered.
 	offered,
+	// Who waits, in order.
 	waiting,
-}: WaitingListCardProps) => {
-	const offeredPeople: KeyedListItem[] = offered.map((person) => ({
+}) => {
+	const offeredPeople = offered.map((person) => ({
 		key: String(person.id),
 		avatar: { src: person.avatarUrl },
 		title: person.name,
@@ -67,7 +49,7 @@ const WaitingListCard = ({
 			isPill: true,
 		},
 	}));
-	const waitingPeople: KeyedListItem[] = waiting.map((person, index) => ({
+	const waitingPeople = waiting.map((person, index) => ({
 		key: String(person.id),
 		avatar: { src: person.avatarUrl },
 		title: person.name,
@@ -109,10 +91,13 @@ const WaitingListCard = ({
  * list in order, and an export as a csv file.
  */
 const SignUpList = ({
+	// The name of the event, for the export's file name.
 	eventName,
+	// The number of spots, or null when there is no limit.
 	limit,
+	// Everyone on the list, in the order they signed up.
 	items,
-}: SignUpListProps) => {
+}) => {
 	const signedUp = items.filter((person) => person.status === 'signed_up');
 	const offered = items.filter((person) => person.status === 'offered');
 	const waiting = items.filter((person) => person.status === 'waitlist');
@@ -147,7 +132,7 @@ const SignUpList = ({
 									heading: 'Sinds',
 								},
 							]}
-							items={signedUp.map((person): DataTableItem => ({
+							items={signedUp.map((person) => ({
 								id: person.id,
 								cells: [
 									{

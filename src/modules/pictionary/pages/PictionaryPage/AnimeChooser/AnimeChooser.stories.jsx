@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { DEFAULT_ANIME_FILTERS } from '@/modules/pictionary/lib/animeFilters';
@@ -6,7 +5,7 @@ import { PICTIONARY_ANIME, PICTIONARY_HINTS, TODAY_DRAWINGS } from '@/modules/pi
 
 import AnimeChooser from './AnimeChooser';
 
-const meta: Meta<typeof AnimeChooser> = {
+const meta = {
 	title: 'Dashboard/Pictionary/AnimeChooser',
 	component: AnimeChooser,
 	parameters: {
@@ -48,11 +47,9 @@ const meta: Meta<typeof AnimeChooser> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AnimeChooser>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Empty: Story = {
+export const Empty = {
 	args: {
 		items: [],
 		cardCount: 0,
@@ -60,7 +57,7 @@ export const Empty: Story = {
 	},
 };
 
-export const Failed: Story = {
+export const Failed = {
 	args: {
 		loaded: null,
 		items: [],

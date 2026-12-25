@@ -3,10 +3,8 @@
 // same way.
 // Use: LINK_KIND_LABELS[link.kind] → "Zelfde persoon"
 
-import type { LinkKind } from '@/modules/members/data/dossier';
-
 // The word for each kind, in the order the dialog that adds a link offers them.
-export const LINK_KIND_LABELS: Record<LinkKind, string> = {
+export const LINK_KIND_LABELS = {
 	fight: 'Ruzie',
 	drove_away: 'Joeg iemand weg',
 	same_person: 'Zelfde persoon',

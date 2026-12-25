@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Spinner from './Spinner';
 
-const meta: Meta<typeof Spinner> = {
+const meta = {
 	title: 'Basics/Spinner',
 	component: Spinner,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Spinner>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		ariaLabel: 'Bezig',
 	},

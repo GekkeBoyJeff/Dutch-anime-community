@@ -1,32 +1,29 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Chip from './Chip';
 
-const meta: Meta<typeof Chip> = {
+const meta = {
 	title: 'Components/Chip',
 	component: Chip,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Chip>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		avatar: { src: '/media/demo-avatar.jpg' },
 		value: 'Name',
 	},
 };
 
-export const Removable: Story = {
+export const Removable = {
 	args: {
 		...Default.args,
 		onRemove: fn(),
 	},
 };
 
-export const Address: Story = {
+export const Address = {
 	args: {
 		avatar: { name: 'Second Member' },
 		value: 'Second Member',
@@ -35,7 +32,7 @@ export const Address: Story = {
 	},
 };
 
-export const Filter: Story = {
+export const Filter = {
 	args: {
 		value: 'Alleen nieuw',
 		tone: 'dark',
@@ -43,7 +40,7 @@ export const Filter: Story = {
 	},
 };
 
-export const Question: Story = {
+export const Question = {
 	args: {
 		mark: {
 			value: 2,
@@ -57,7 +54,7 @@ export const Question: Story = {
 	},
 };
 
-export const Off: Story = {
+export const Off = {
 	args: {
 		value: 'Third Member',
 		isOff: true,

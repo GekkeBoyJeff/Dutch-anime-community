@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { SyntheticEvent } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -14,30 +13,10 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import ProgrammePartFields, { DEFAULT_PART_MINUTES } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
-import type { ConDayTimes, ProgrammePartDraft } from '@/modules/events/data/editionDraft';
-import type { ProgrammePartValue } from '@/modules/events/data/programme';
 import { addMinutes, isLaterOnDay } from '@/modules/events/lib/calculateConDay';
 
-// The newest edition, whose programme can be taken over.
-type LatestProgramme = {
-	// Its name ("Zomer 2027").
-	name: string;
-	items: ProgrammePartDraft[];
-};
-
-export type EditionProgrammeStepProps = {
-	// The days of the edition with their opening hours, in their order.
-	days: ConDayTimes[];
-	// The parts of every day.
-	items: ProgrammePartDraft[];
-	// The newest edition. Defaults to none: there is no programme to take over.
-	latest?: LatestProgramme;
-	// Called with the parts after one is added, changed or taken out, or after last time's are taken over.
-	onItemsChange: (items: ProgrammePartDraft[]) => void;
-};
-
 // A new part starts when the last one on its day ends, else when the doors open, and takes an hour.
-const buildNewPart = (day: ConDayTimes, dayIndex: number, dayParts: ProgrammePartDraft[]): ProgrammePartDraft => {
+const buildNewPart = (day, dayIndex, dayParts) => {
 	const startsAt = dayParts.at(-1)?.endsAt || day.opensAt;
 
 	return {
@@ -51,20 +30,10 @@ const buildNewPart = (day: ConDayTimes, dayIndex: number, dayParts: ProgrammePar
 	};
 };
 
-// A line of a day's list: a part, or the doors opening or closing.
-type ProgrammeLine = {
-	key: string;
-	startsAt: string;
-	endsAt?: string;
-	title: string;
-	sub: string;
-	// The part itself. Defaults to none: the doors, which the step "Dagen" sets.
-	part?: ProgrammePartDraft;
-};
-
-// The lines of a day in the order they happen: the doors first among things at the same time, closing last.
-const buildDayLines = (day: ConDayTimes, dayParts: ProgrammePartDraft[]): ProgrammeLine[] => {
-	const lines: ProgrammeLine[] = dayParts.map((part) => ({
+// The lines of a day in the order they happen: the doors first among things at the same time, closing last. Each line
+// holds a part (part), or none for the doors opening or closing, which the step "Dagen" sets.
+const buildDayLines = (day, dayParts) => {
+	const lines = dayParts.map((part) => ({
 		key: part.key,
 		startsAt: part.startsAt,
 		endsAt: part.endsAt || undefined,
@@ -72,13 +41,13 @@ const buildDayLines = (day: ConDayTimes, dayParts: ProgrammePartDraft[]): Progra
 		sub: [part.place, part.isStaffOnly && 'alleen de staff'].filter(Boolean).join(' · '),
 		part,
 	}));
-	const opening: ProgrammeLine = {
+	const opening = {
 		key: 'opens',
 		startsAt: day.opensAt,
 		title: 'Deuren open',
 		sub: 'Uit Dagen',
 	};
-	const closing: ProgrammeLine = {
+	const closing = {
 		key: 'closes',
 		startsAt: day.closesAt,
 		title: 'Dicht',
@@ -101,16 +70,21 @@ const buildDayLines = (day: ConDayTimes, dayParts: ProgrammePartDraft[]): Progra
  * sheet, where one day shows at a time. Nothing here is required.
  */
 const EditionProgrammeStep = ({
+	// The days of the edition with their opening hours, in their order.
 	days,
+	// The parts of every day.
 	items,
+	// The newest edition, whose programme can be taken over. Defaults to none: there is no programme to take over.
+	// name: Its name ("Zomer 2027").
 	latest,
+	// Called with the parts after one is added, changed or taken out, or after last time's are taken over.
 	onItemsChange,
-}: EditionProgrammeStepProps) => {
+}) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	// The day on screen on a phone, by its place.
 	const [shownIndex, setShownIndex] = useState(0);
 	// The part in the form: a new one, or one that is changed, which keeps its key.
-	const [editing, setEditing] = useState<ProgrammePartDraft>();
+	const [editing, setEditing] = useState();
 	const isNew = editing !== undefined && !items.some((part) => part.key === editing.key);
 	const editingDay = editing && days[editing.dayIndex];
 	const canConfirm = editing !== undefined && editing.title.trim() !== '';
@@ -120,7 +94,7 @@ const EditionProgrammeStep = ({
 	// Last time's parts on the days this edition has too.
 	const latestItems = (latest?.items ?? []).filter((part) => part.dayIndex < days.length);
 
-	const handleEditingChange = (value: ProgrammePartValue) => setEditing((current) => current && {
+	const handleEditingChange = (value) => setEditing((current) => current && {
 		...current,
 		...value,
 	});
@@ -226,7 +200,7 @@ const EditionProgrammeStep = ({
 								{isEditingHere && (
 									<form
 										className="edition-programme-step-form"
-										onSubmit={(submit: SyntheticEvent) => {
+										onSubmit={(submit) => {
 											submit.preventDefault();
 											handleConfirm();
 										}}

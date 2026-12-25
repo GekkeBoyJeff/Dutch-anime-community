@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
@@ -6,7 +5,7 @@ import { MONEY_CLAIM } from '@/modules/money/moneyStoryData';
 
 import RejectClaimDialog from './RejectClaimDialog';
 
-const meta: Meta<typeof RejectClaimDialog> = {
+const meta = {
 	title: 'Dashboard/Money/RejectClaimDialog',
 	component: RejectClaimDialog,
 	parameters: {
@@ -28,6 +27,4 @@ const meta: Meta<typeof RejectClaimDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof RejectClaimDialog>;
-
-export const Default: Story = {};
+export const Default = {};

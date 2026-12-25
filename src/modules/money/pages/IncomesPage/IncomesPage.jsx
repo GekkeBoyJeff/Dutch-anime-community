@@ -14,25 +14,17 @@ import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import MoneyList from '@/modules/money/components/MoneyList/MoneyList';
-import type { IncomeKind, IncomeRow } from '@/modules/money/data/incomes';
 import { formatIncomeSub, incomesQuery, toIncomeRow } from '@/modules/money/data/incomes';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
 
 import IncomeDialog from './IncomeDialog/IncomeDialog';
 import KofiLinkDialog from './KofiLinkDialog/KofiLinkDialog';
 
-// The open dialog: adding or changing an income, or linking a Ko-fi name.
-type OpenDialog =
-	| { kind: 'income'; income?: IncomeRow }
-	| { kind: 'kofi'; income: IncomeRow };
-
-type KindFilter = 'all' | IncomeKind;
-
 // The list shows this many incomes, and "Meer laden" this many more.
 const PAGE_SIZE = 20;
 
 // What came in during one year: through Ko-fi (the sum, and how many donations) and everything else.
-const sumIncomesOfYear = (incomes: IncomeRow[], year: number) => {
+const sumIncomesOfYear = (incomes, year) => {
 	let kofiCents = 0;
 	let kofiCount = 0;
 	let otherCents = 0;
@@ -57,24 +49,17 @@ const sumIncomesOfYear = (incomes: IncomeRow[], year: number) => {
 	};
 };
 
-type IncomeTilesProps = {
-	// The year the tiles count.
-	year: number;
-	// What came in through Ko-fi that year, in cents.
-	kofiCents: number;
-	// How many Ko-fi donations came in that year.
-	kofiCount: number;
-	// What else came in that year, in cents.
-	otherCents: number;
-};
-
 // The year in three tiles: Ko-fi, the rest, and both together (the last only from a tablet up).
 const IncomeTiles = ({
+	// The year the tiles count.
 	year,
+	// What came in through Ko-fi that year, in cents.
 	kofiCents,
+	// How many Ko-fi donations came in that year.
 	kofiCount,
+	// What else came in that year, in cents.
 	otherCents,
-}: IncomeTilesProps) => (
+}) => (
 	<>
 		<Column
 			span={{
@@ -124,13 +109,14 @@ const IncomeTiles = ({
  */
 const IncomesPage = () => {
 	const loadedIncomes = useQuery(incomesQuery());
-	const [filter, setFilter] = useState<KindFilter>('all');
+	const [filter, setFilter] = useState('all');
 	const [query, setQuery] = useState('');
-	const [dialog, setDialog] = useState<OpenDialog>();
+	// The open dialog: adding or changing an income, or linking a Ko-fi name.
+	const [dialog, setDialog] = useState();
 	const thisYear = new Date().getFullYear();
 
 	// A Ko-fi donation opens "Ko-fi-naam koppelen"; any other income opens to be changed.
-	const handleOpenIncome = (income: IncomeRow) => setDialog(income.kind === 'kofi'
+	const handleOpenIncome = (income) => setDialog(income.kind === 'kofi'
 		? {
 			kind: 'kofi',
 			income,
@@ -159,7 +145,7 @@ const IncomesPage = () => {
 				const sums = sumIncomesOfYear(incomes, thisYear);
 				const ofKind = incomes.filter((income) => filter === 'all' || income.kind === filter);
 				const matching = ofKind.filter((income) => matchesSearch([income.source, formatIncomeSub(income, incomesData)], query));
-				const kindsPresent = Object.keys(INCOME_KINDS).filter((kind) => incomes.some((income) => income.kind === kind)) as IncomeKind[];
+				const kindsPresent = Object.keys(INCOME_KINDS).filter((kind) => incomes.some((income) => income.kind === kind));
 
 				return (
 					<>

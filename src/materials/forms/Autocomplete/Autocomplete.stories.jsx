@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Autocomplete from './Autocomplete';
 
-const meta: Meta<typeof Autocomplete> = {
+const meta = {
 	title: 'Forms/Autocomplete',
 	component: Autocomplete,
 	args: {
@@ -25,6 +24,4 @@ const meta: Meta<typeof Autocomplete> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Autocomplete>;
-
-export const Default: Story = {};
+export const Default = {};

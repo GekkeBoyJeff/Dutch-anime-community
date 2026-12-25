@@ -18,32 +18,22 @@ import MediaTile from '@/modules/content/components/MediaTile/MediaTile';
 import { MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaWithEventsQuery, useUploadMedia } from '@/modules/content/data/media';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import { buildEventItems } from '@/modules/events/lib/buildEventItems';
-import type { Tables } from '@/types/database.types';
-import type { SelectOption } from '@/types/shapes';
 
 import MediaDrawer from './MediaDrawer';
 
-type MediaUploadCardProps = {
-	// The choices of the event field.
-	eventItems: SelectOption[];
-	// The id of the event new photos belong to, or empty for none.
-	eventId: string;
-	// Whether photos are being uploaded.
-	isPending: boolean;
-	// Called with the event that is chosen, or empty for none.
-	onEventChange: (eventId: string) => void;
-	// Called with the photos that are dropped or chosen: they upload at once.
-	onFiles: (files: File[]) => void;
-};
-
 // The upload on top: the event the photos belong to, and the field to drop or choose them.
 const MediaUploadCard = ({
+	// The choices of the event field.
 	eventItems,
+	// The id of the event new photos belong to, or empty for none.
 	eventId,
+	// Whether photos are being uploaded.
 	isPending,
+	// Called with the event that is chosen, or empty for none.
 	onEventChange,
+	// Called with the photos that are dropped or chosen: they upload at once.
 	onFiles,
-}: MediaUploadCardProps) => {
+}) => {
 	return (
 		<Card
 			variant="outline"
@@ -69,21 +59,15 @@ const MediaUploadCard = ({
 	);
 };
 
-type MediaTilesProps = {
-	// The photos of the library, newest first.
-	items: Tables<'media'>[];
-	// The name of every event, by its id.
-	events: Map<number, string>;
-	// Called with the photo that is clicked, to open it in the drawer.
-	onOpen: (media: Tables<'media'>) => void;
-};
-
 // Every photo as a tile: the picture, its file name, and its event and when it was uploaded.
 const MediaTiles = ({
+	// The photos of the library, newest first.
 	items,
+	// The name of every event, by its id.
 	events,
+	// Called with the photo that is clicked, to open it in the drawer.
 	onOpen,
-}: MediaTilesProps) => {
+}) => {
 	return (
 		<Columns>
 			{items.map((media) => (
@@ -124,9 +108,9 @@ const MediaPage = () => {
 	const upload = useUploadMedia();
 	const [uploadEventId, setUploadEventId] = useState('');
 	// The photo open in the drawer.
-	const [opened, setOpened] = useState<Tables<'media'>>();
+	const [opened, setOpened] = useState();
 
-	const handleFiles = (files: File[]) => upload.mutate({
+	const handleFiles = (files) => upload.mutate({
 		files,
 		eventId: uploadEventId ? Number(uploadEventId) : undefined,
 	}, {

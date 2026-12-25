@@ -1,38 +1,34 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Rating from './Rating';
 
-const meta: Meta<typeof Rating> = {
+const meta = {
 	title: 'Basics/Rating',
 	component: Rating,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Rating>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		value: 4,
 		ariaLabel: '4 van 5 sterren',
 	},
 };
 
-export const Full: Story = {
+export const Full = {
 	args: {
 		value: 5,
 		ariaLabel: '5 van 5 sterren',
 	},
 };
 
-export const Half: Story = {
+export const Half = {
 	args: {
 		value: 4.5,
 		ariaLabel: '4,5 van 5 sterren',
 	},
 };
 
-export const CustomMax: Story = {
+export const CustomMax = {
 	args: {
 		value: 7,
 		max: 10,

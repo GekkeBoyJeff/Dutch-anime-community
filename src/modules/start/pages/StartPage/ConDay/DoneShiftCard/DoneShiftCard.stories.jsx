@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { CON_TODAY, DONE_DAY, NIGHT_CON, TWO_DAY_CON } from '@/modules/events/eventsStoryData';
 
 import DoneShiftCard from './DoneShiftCard';
 
-const meta: Meta<typeof DoneShiftCard> = {
+const meta = {
 	title: 'Dashboard/Start/DoneShiftCard',
 	component: DoneShiftCard,
 	parameters: {
@@ -20,18 +18,16 @@ const meta: Meta<typeof DoneShiftCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DoneShiftCard>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Night: Story = {
+export const Night = {
 	args: {
 		edition: NIGHT_CON,
 		hasNextDay: true,
 	},
 };
 
-export const Nothing: Story = {
+export const Nothing = {
 	args: {
 		edition: TWO_DAY_CON,
 		hasNextDay: true,

@@ -1,12 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import DayCalendar from './DayCalendar';
 
 // A moment on the con day, in Dutch winter time.
-const at = (time: string) => new Date(`2026-11-21T${time}:00+01:00`);
+const at = (time) => new Date(`2026-11-21T${time}:00+01:00`);
 
-const meta: Meta<typeof DayCalendar> = {
+const meta = {
 	title: 'Dashboard/Events/DayCalendar',
 	component: DayCalendar,
 	args: {
@@ -151,11 +150,9 @@ const meta: Meta<typeof DayCalendar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DayCalendar>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Blocks: Story = {
+export const Blocks = {
 	args: {
 		counts: undefined,
 		main: {

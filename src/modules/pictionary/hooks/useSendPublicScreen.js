@@ -7,12 +7,10 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import type { DrawingStroke } from '@/modules/pictionary/data/todayRounds';
 import { getScreenStatus, HEARTBEAT_MS, openPublicScreen, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from '@/modules/pictionary/lib/publicScreen';
-import type { PublicScreenMessage, PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
 
-export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStroke | null): boolean => {
-	const channelRef = useRef<BroadcastChannel | null>(null);
+export const useSendPublicScreen = (state, live) => {
+	const channelRef = useRef(null);
 	// When the screen last answered. A ref, and the connection a boolean, so the page renders only when it flips.
 	const lastAnswerAtRef = useRef(0);
 	const [isConnected, setIsConnected] = useState(false);
@@ -21,14 +19,14 @@ export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStrok
 
 	useEffect(() => {
 		const channel = new BroadcastChannel(PUBLIC_SCREEN_CHANNEL);
-		const send = (message: PublicScreenMessage) => channel.postMessage(message);
+		const send = (message) => channel.postMessage(message);
 		const handleClose = () => send({ type: 'closed' });
 		const timer = window.setInterval(() => {
 			send({ type: 'ping' });
 			setIsConnected(Date.now() - lastAnswerAtRef.current < SILENCE_MS);
 		}, HEARTBEAT_MS);
 
-		channel.onmessage = (event: MessageEvent<PublicScreenMessage>) => {
+		channel.onmessage = (event) => {
 			if (event.data.type === 'hello') {
 				send({
 					type: 'state',
@@ -59,21 +57,21 @@ export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStrok
 		channelRef.current?.postMessage({
 			type: 'state',
 			state,
-		} satisfies PublicScreenMessage);
+		});
 	}, [state]);
 
 	useEffect(() => {
 		channelRef.current?.postMessage({
 			type: 'live',
 			live,
-		} satisfies PublicScreenMessage);
+		});
 	}, [live]);
 
 	return isConnected;
 };
 
 // What the "Publieksscherm" shows while such a page is open: the wait between rounds.
-const WAITING_SCREEN: PublicScreenState = { phase: 'waiting' };
+const WAITING_SCREEN = { phase: 'waiting' };
 
 // Keeps the "Publieksscherm" on the wait between rounds while a page of Anime Pictionary without a round is open
 // (the library, one anime's hints), and gives that page's bar its pill and what tapping the pill does. The audience's

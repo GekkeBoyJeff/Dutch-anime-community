@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { SurveyAsked } from '@/modules/surveys/data/surveys';
 import { listSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import { NUMBERS, PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyQuestionChart from './SurveyQuestionChart';
-import type { SurveyQuestionChartProps } from './SurveyQuestionChart';
 
 // One question or follow-up question of the survey with its numbers, as the chart takes them: its follow-up questions
 // with how many answered each.
-const toChart = (key: string): SurveyQuestionChartProps => {
-	const asked = listSurveyQuestions(PAGES).find((listed) => listed.asked.key === key)?.asked as SurveyAsked;
-	const countAnswers = (questionKey: string) => NUMBERS.questions.find((entry) => entry.key === questionKey);
+const toChart = (key) => {
+	const asked = listSurveyQuestions(PAGES).find((listed) => listed.asked.key === key)?.asked;
+	const countAnswers = (questionKey) => NUMBERS.questions.find((entry) => entry.key === questionKey);
 
 	return {
 		question: asked,
@@ -27,7 +24,7 @@ const toChart = (key: string): SurveyQuestionChartProps => {
 	};
 };
 
-const meta: Meta<typeof SurveyQuestionChart> = {
+const meta = {
 	title: 'Dashboard/Surveys/SurveyQuestionChart',
 	component: SurveyQuestionChart,
 	parameters: {
@@ -38,30 +35,28 @@ const meta: Meta<typeof SurveyQuestionChart> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SurveyQuestionChart>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const YesNo: Story = {
+export const YesNo = {
 	args: toChart('at-stand'),
 };
 
-export const MoreChoices: Story = {
+export const MoreChoices = {
 	args: toChart('stand-done'),
 };
 
-export const OneChoice: Story = {
+export const OneChoice = {
 	args: {
 		...toChart('come-again'),
 		onFilter: fn(),
 	},
 };
 
-export const List: Story = {
+export const List = {
 	args: toChart('province'),
 };
 
-export const Small: Story = {
+export const Small = {
 	parameters: {
 		column: 4,
 	},

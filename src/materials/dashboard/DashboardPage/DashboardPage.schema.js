@@ -2,8 +2,6 @@ import { emptyStateSchema } from '@/materials/components/EmptyState/EmptyState.s
 import { dashboardHeaderSchema } from '@/materials/dashboard/DashboardHeader/DashboardHeader.schema';
 import { queryContentSchema } from '@/materials/dashboard/QueryContent/QueryContent.schema';
 
-// What every page takes: for its header what a DashboardHeader takes, but the modules and the place in them, which the
-// page reads itself, and its own currentPath; and its root class.
 const { modules, ownModule, ...header } = dashboardHeaderSchema.properties;
 const pageProperties = {
 	...header,
@@ -19,8 +17,10 @@ const pageProperties = {
 
 export const dashboardPageSchema = {
 	title: 'DashboardPage',
+	description: 'What every page takes: for its header what a DashboardHeader takes, but the modules and the "Jij" module, which the page reads itself, and its own currentPath; and its root class.',
 	anyOf: [
 		{
+			description: 'A page without data (Apps, a page whose screen is not built yet): no query, so nothing to wait for or to retry.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['children'],
@@ -33,6 +33,7 @@ export const dashboardPageSchema = {
 			},
 		},
 		{
+			description: 'A page with data: its query, and the page drawn from that data once it has loaded.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['query', 'failedText', 'children'],
@@ -51,7 +52,7 @@ export const dashboardPageSchema = {
 					description: 'What a detail that does not exist shows under the header, with Amelia peeking.',
 				},
 				loadingShape: {
-					description: 'The shape of the page while its first load runs, so every block waits in its place. Defaults to \'cards\'.\n\nHow a page looks while its first load runs: \'cards\', a few cards under each other, as most pages; or \'inbox\', the rows of a list beside an open conversation, as "Berichten › Mail" and "Formulieren".',
+					description: 'The shape of the page while its first load runs, so every block waits in its place: \'cards\', a few cards under each other, as most pages; or \'inbox\', the rows of a list beside an open conversation, as "Berichten › Mail" and "Formulieren".',
 					enum: ['cards', 'inbox'],
 				},
 				children: {

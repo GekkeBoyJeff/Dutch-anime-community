@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import EventCard from './EventCard';
 
-const meta: Meta<typeof EventCard> = {
+const meta = {
 	title: 'Components/EventCard',
 	component: EventCard,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof EventCard>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		title: 'Dutch Comic Con',
 		dateLabel: '21 november',
@@ -31,7 +27,7 @@ export const Default: Story = {
 	},
 };
 
-export const FullBleed: Story = {
+export const FullBleed = {
 	args: {
 		variant: 'full-bleed',
 		title: 'Spelletjesmiddag',

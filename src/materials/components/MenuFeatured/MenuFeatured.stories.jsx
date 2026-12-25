@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { TEAM_FEATURED, WATCH_PARTY_FEATURED } from '@/materials/materialsStoryData';
 
 import MenuFeatured from './MenuFeatured';
 
-const meta: Meta<typeof MenuFeatured> = {
+const meta = {
 	title: 'Components/MenuFeatured',
 	component: MenuFeatured,
 	parameters: {
@@ -14,12 +12,10 @@ const meta: Meta<typeof MenuFeatured> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MenuFeatured>;
-
-export const Default: Story = {
+export const Default = {
 	args: WATCH_PARTY_FEATURED,
 };
 
-export const Faces: Story = {
+export const Faces = {
 	args: TEAM_FEATURED,
 };

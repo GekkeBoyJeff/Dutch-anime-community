@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import FieldWithButton from './FieldWithButton';
 
-const meta: Meta<typeof FieldWithButton> = {
+const meta = {
 	title: 'Forms/FieldWithButton',
 	component: FieldWithButton,
 	args: {
@@ -26,6 +24,4 @@ const meta: Meta<typeof FieldWithButton> = {
 
 export default meta;
 
-type Story = StoryObj<typeof FieldWithButton>;
-
-export const Default: Story = {};
+export const Default = {};

@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
-import type { ConEditionStaff } from '@/modules/events/data/conEdition';
 import { CON_TODAY, HOST_SEARCH_ANSWERS } from '@/modules/events/eventsStoryData';
 
 import StaffTab from './StaffTab';
 
 // Someone on the staff without an account, as just a name: no member id, handle, photo or rank, and no blocks yet.
-const STAND_FRIEND: ConEditionStaff = {
+const STAND_FRIEND = {
 	id: 14,
 	name: 'Stand Friend',
 	isMe: false,
 };
 
-const meta: Meta<typeof StaffTab> = {
+const meta = {
 	title: 'Dashboard/Events/StaffTab',
 	component: StaffTab,
 	parameters: {
@@ -36,6 +33,4 @@ const meta: Meta<typeof StaffTab> = {
 
 export default meta;
 
-type Story = StoryObj<typeof StaffTab>;
-
-export const Default: Story = {};
+export const Default = {};

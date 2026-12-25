@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import QuestionChat from './QuestionChat';
 import { questionChatEditor } from './QuestionChat.editor';
 
-const meta: Meta<typeof QuestionChat> = {
+const meta = {
 	title: 'ContentBlocks/Lijsten/QuestionChat',
 	component: QuestionChat,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof QuestionChat> = {
 
 export default meta;
 
-type Story = StoryObj<typeof QuestionChat>;
-
-export const Default: Story = {
+export const Default = {
 	args: questionChatEditor.startProps,
 };

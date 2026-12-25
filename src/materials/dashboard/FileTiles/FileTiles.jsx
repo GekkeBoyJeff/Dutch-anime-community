@@ -3,28 +3,6 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Spinner from '@/materials/basics/Spinner/Spinner';
 
-// One file.
-export type FileTile = {
-	// A key that stays the same for this file.
-	key: string;
-	// The file's name ("Plattegrond hal 7.pdf").
-	name: string;
-	// A line under the name ("880 kB · Openen").
-	sub?: string;
-	// Whether the file is on its way after a click on it: a spinner takes the place of its icon and "Wordt opgehaald…"
-	// the place of its line, and a second click waits. Defaults to false.
-	isPending?: boolean;
-	// Opens the file.
-	onOpen: () => void;
-	// Takes the file out, from a cross at its end, such as a file chosen for a mail. Defaults to none: no cross.
-	onRemove?: () => void;
-};
-
-export type FileTilesProps = {
-	// The files, in the order they show.
-	items: FileTile[];
-};
-
 /**
  * FileTiles is files as small tiles side by side that wrap to the next line, each with a file icon, its name and a line
  * under it: the files that came with a mail, or that go with the one being written. The whole tile opens the file; a
@@ -32,7 +10,7 @@ export type FileTilesProps = {
  * A consumer that shows tiles on a surface of its own colour sets --file-tiles-outline (a box-shadow); not set, a tile
  * has a thin line.
  */
-const FileTiles = ({ items }: FileTilesProps) => (
+const FileTiles = ({ items }) => (
 	<ul className="file-tiles">
 		{items.map((file) => (
 			<li

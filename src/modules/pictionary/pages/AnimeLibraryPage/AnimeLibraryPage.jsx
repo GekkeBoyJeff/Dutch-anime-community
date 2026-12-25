@@ -11,62 +11,24 @@ import Progress from '@/materials/basics/Progress/Progress';
 import Spinner from '@/materials/basics/Spinner/Spinner';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import AnimePoster from '@/modules/pictionary/components/AnimePoster/AnimePoster';
 import AnimeRow from '@/modules/pictionary/components/AnimeRow/AnimeRow';
 import PictionaryFrame from '@/modules/pictionary/components/PictionaryFrame/PictionaryFrame';
-import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { useAnimeCatalogAndHints } from '@/modules/pictionary/data/animeCatalog';
 import { useWaitingPublicScreen } from '@/modules/pictionary/hooks/useSendPublicScreen';
 import { isDeckWorthy, isInDeck } from '@/modules/pictionary/lib/animeDeck';
-import type { AnimeFilters } from '@/modules/pictionary/lib/animeFilters';
 import { DEFAULT_ANIME_FILTERS } from '@/modules/pictionary/lib/animeFilters';
 import { getHintTag } from '@/modules/pictionary/lib/findAnimeHints';
 import { hasTooManyWords } from '@/modules/pictionary/lib/hintShape';
 import { getCatalogFailedState, getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import { SEARCH_TIP, searchAnime } from '@/modules/pictionary/lib/searchAnime';
-import type { IconName, SegmentedControlItem, TagProps } from '@/types/shapes';
 
-// The groups of the library: the anime without own hints, those with one or two, and those the stack deals.
-type AnimeLibraryGroup = 'none' | 'half' | 'done';
-
-// How the library orders its anime: the best known first, or by title.
-type AnimeLibrarySort = 'popular' | 'name';
-
-// How the library shows its anime: a grid of posters, or a list of rows.
-type AnimeLibraryView = 'grid' | 'list';
-
-// What the library shows, as its address holds it (?groep=…&volgorde=…&weergave=…&zoek=…).
-type AnimeLibraryChoices = {
-	group: AnimeLibraryGroup;
-	sort: AnimeLibrarySort;
-	view: AnimeLibraryView;
-	// What is searched; empty for every anime.
-	text: string;
-};
-
-// One anime in the library, with what it shows and is ordered by.
-type LibraryAnime = {
-	anime: CatalogAnime;
-	// Its place among the best known on AniList, from 1: the catalog holds the anime by popularity.
-	rank: number;
-	// How many of its own hand-written hints it has, from 0 to 3: the ones the page of its hints changes.
-	hintCount: number;
-	group: AnimeLibraryGroup;
-	// Whether one of its own hints has more than six words, written before that rule.
-	hasLongHint: boolean;
-};
-
-// A choice of the library: its words on the screen, and its value in the address.
-type AnimeLibraryOption = {
-	label: string;
-	address: string;
-};
-
-const GROUPS: Record<AnimeLibraryGroup, AnimeLibraryOption> = {
+// The groups of the library: the anime without own hints, those with one or two, and those the stack deals. Each
+// choice here, in SORTS and in VIEWS has its words on the screen and its value in the address.
+const GROUPS = {
 	none: {
 		label: 'Nog zonder hints',
 		address: 'zonder-hints',
@@ -81,7 +43,8 @@ const GROUPS: Record<AnimeLibraryGroup, AnimeLibraryOption> = {
 	},
 };
 
-const SORTS: Record<AnimeLibrarySort, AnimeLibraryOption> = {
+// How the library orders its anime: the best known first, or by title.
+const SORTS = {
 	popular: {
 		label: 'Bekendste eerst',
 		address: 'bekendste',
@@ -92,7 +55,8 @@ const SORTS: Record<AnimeLibrarySort, AnimeLibraryOption> = {
 	},
 };
 
-const VIEWS: Record<AnimeLibraryView, AnimeLibraryOption & { icon: IconName }> = {
+// How the library shows its anime: a grid of posters, or a list of rows.
+const VIEWS = {
 	grid: {
 		label: 'Raster',
 		address: 'raster',
@@ -105,7 +69,8 @@ const VIEWS: Record<AnimeLibraryView, AnimeLibraryOption & { icon: IconName }> =
 	},
 };
 
-const DEFAULT_CHOICES: AnimeLibraryChoices = {
+// What the library shows, as its address holds it (?groep=…&volgorde=…&weergave=…&zoek=…).
+const DEFAULT_CHOICES = {
 	group: 'none',
 	sort: 'popular',
 	view: 'grid',
@@ -113,7 +78,7 @@ const DEFAULT_CHOICES: AnimeLibraryChoices = {
 };
 
 // What the library says when a group holds no anime.
-const EMPTY_GROUPS: Record<AnimeLibraryGroup, EmptyStateProps> = {
+const EMPTY_GROUPS = {
 	none: {
 		title: 'Elke anime heeft hints',
 		text: 'Kijk bij Half af welke anime nog een hint missen.',
@@ -132,14 +97,14 @@ const EMPTY_GROUPS: Record<AnimeLibraryGroup, EmptyStateProps> = {
 };
 
 // The label of an anime with a hint written before the six-word rule, which needs shortening.
-const LONG_HINT_TAG: TagProps = {
+const LONG_HINT_TAG = {
 	value: 'Hint te lang',
 	tone: 'yellow',
 	icon: 'warning',
 };
 
 // The library searches every kind of anime, and keeps those the stack may deal.
-const SEARCH_FILTERS: AnimeFilters = {
+const SEARCH_FILTERS = {
 	...DEFAULT_ANIME_FILTERS,
 	typeBucket: 'all',
 };
@@ -150,13 +115,13 @@ const PAGE_SIZE = 60;
 const TITLE_ORDER = new Intl.Collator('nl');
 
 // The key of the choice whose value in the address is `value`, or the fallback for another value or none.
-const findChoice = <Choice extends string>(options: Record<Choice, AnimeLibraryOption>, value: string | null, fallback: Choice): Choice => {
-	const keys = Object.keys(options) as Choice[];
+const findChoice = (options, value, fallback) => {
+	const keys = Object.keys(options);
 
 	return keys.find((key) => options[key].address === value) ?? fallback;
 };
 
-const readLibraryChoices = (params: URLSearchParams): AnimeLibraryChoices => ({
+const readLibraryChoices = (params) => ({
 	group: findChoice(GROUPS, params.get('groep'), DEFAULT_CHOICES.group),
 	sort: findChoice(SORTS, params.get('volgorde'), DEFAULT_CHOICES.sort),
 	view: findChoice(VIEWS, params.get('weergave'), DEFAULT_CHOICES.view),
@@ -165,9 +130,13 @@ const readLibraryChoices = (params: URLSearchParams): AnimeLibraryChoices => ({
 
 // Puts the choices in the address without a new step in the history (replaceState, which Next.js follows), leaving
 // out the ones at their default, so a reload keeps them.
-const writeLibraryChoices = (choices: AnimeLibraryChoices): void => {
+// choices.group: A key of GROUPS.
+// choices.sort: A key of SORTS.
+// choices.view: A key of VIEWS.
+// choices.text: What is searched; empty for every anime.
+const writeLibraryChoices = (choices) => {
 	const params = new URLSearchParams(window.location.search);
-	const values: [string, string | null][] = [
+	const values = [
 		['groep', choices.group === DEFAULT_CHOICES.group ? null : GROUPS[choices.group].address],
 		['volgorde', choices.sort === DEFAULT_CHOICES.sort ? null : SORTS[choices.sort].address],
 		['weergave', choices.view === DEFAULT_CHOICES.view ? null : VIEWS[choices.view].address],
@@ -187,7 +156,7 @@ const writeLibraryChoices = (choices: AnimeLibraryChoices): void => {
 	window.history.replaceState(null, '', query === '' ? window.location.pathname : `?${query}`);
 };
 
-const getLibraryGroup = (isDealt: boolean, hintCount: number): AnimeLibraryGroup => {
+const getLibraryGroup = (isDealt, hintCount) => {
 	if (isDealt) {
 		return 'done';
 	}
@@ -197,10 +166,14 @@ const getLibraryGroup = (isDealt: boolean, hintCount: number): AnimeLibraryGroup
 
 // The anime the stack may deal, each with its place, how many own hints it has, whether the stack deals it and whether
 // one of its hints needs shortening.
-const buildLibraryAnime = ({ catalog, hintList }: AnimeCatalogAndHints): LibraryAnime[] => {
+// returns.rank: Its place among the best known on AniList, from 1: the catalog holds the anime by popularity.
+// returns.hintCount: How many of its own hand-written hints it has, from 0 to 3: the ones the page of its hints
+//   changes.
+// returns.hasLongHint: Whether one of its own hints has more than six words, written before that rule.
+const buildLibraryAnime = ({ catalog, hintList }) => {
 	const now = new Date();
 	const animeById = new Map(catalog.data.map((anime) => [anime.mal_id, anime]));
-	const items: LibraryAnime[] = [];
+	const items = [];
 
 	for (const [index, anime] of catalog.data.entries()) {
 		if (!isDeckWorthy(anime, now)) {
@@ -222,7 +195,7 @@ const buildLibraryAnime = ({ catalog, hintList }: AnimeCatalogAndHints): Library
 };
 
 // The anime in the chosen order, those with a hint to shorten first, as they need work first.
-const sortLibraryAnime = (items: LibraryAnime[], sort: AnimeLibrarySort): LibraryAnime[] => {
+const sortLibraryAnime = (items, sort) => {
 	const sorted = sort === 'name'
 		? items.toSorted((first, second) => TITLE_ORDER.compare(getDisplayTitle(first.anime), getDisplayTitle(second.anime)))
 		: items.toSorted((first, second) => first.rank - second.rank);
@@ -231,7 +204,7 @@ const sortLibraryAnime = (items: LibraryAnime[], sort: AnimeLibrarySort): Librar
 };
 
 // How many of these anime each group holds.
-const countGroups = (items: LibraryAnime[]): Record<AnimeLibraryGroup, number> => {
+const countGroups = (items) => {
 	const counts = {
 		none: 0,
 		half: 0,
@@ -247,7 +220,7 @@ const countGroups = (items: LibraryAnime[]): Record<AnimeLibraryGroup, number> =
 
 // What the library says when the chosen group shows no anime: that the group is empty, that what the search found is in
 // another group, or that the search found nothing.
-const getEmptyState = (group: AnimeLibraryGroup, searchedText: string, foundCount: number): EmptyStateProps => {
+const getEmptyState = (group, searchedText, foundCount) => {
 	if (searchedText.trim() === '') {
 		return EMPTY_GROUPS[group];
 	}
@@ -269,7 +242,7 @@ const getEmptyState = (group: AnimeLibraryGroup, searchedText: string, foundCoun
 
 // What the library says under its title: how many of its anime are in the stack and, when there are any, how many have
 // a hint to shorten.
-const getLibraryText = (doneCount: number, total: number, longHintCount: number): string => {
+const getLibraryText = (doneCount, total, longHintCount) => {
 	const stackText = `${formatCount(doneCount)} van de ${formatCount(total)} anime ${doneCount === 1 ? 'staat' : 'staan'} in de stapel. Een anime komt erin zodra hij drie hints heeft.`;
 
 	if (longHintCount === 0) {
@@ -283,14 +256,12 @@ const getLibraryText = (doneCount: number, total: number, longHintCount: number)
 	return `${stackText} ${longHintText}`;
 };
 
-type AnimeLibraryHeadProps = {
-	// Every anime of the library, or none while they load.
-	items: LibraryAnime[];
-};
-
 // The title, with under it how many anime are in the stack and how many have a hint to shorten, and beside it how far
 // the stack is, as a number and a bar.
-const AnimeLibraryHead = ({ items }: AnimeLibraryHeadProps) => {
+const AnimeLibraryHead = ({
+	// Every anime of the library, or none while they load.
+	items,
+}) => {
 	const doneCount = items.filter((item) => item.group === 'done').length;
 	const longHintCount = items.filter((item) => item.hasLongHint).length;
 
@@ -327,31 +298,25 @@ const AnimeLibraryHead = ({ items }: AnimeLibraryHeadProps) => {
 	);
 };
 
-type AnimeLibraryToolsProps = {
-	// What the library shows now.
-	choices: AnimeLibraryChoices;
-	// How many anime each group holds, or none while they load.
-	counts?: Record<AnimeLibraryGroup, number>;
-	// Called with the choices after one changed.
-	onChoicesChange: (choices: AnimeLibraryChoices) => void;
-};
-
 // The group with its count, the search, the order and grid or list; locked while the anime load.
 const AnimeLibraryTools = ({
+	// What the library shows now.
 	choices,
+	// How many anime each group holds, or none while they load.
 	counts,
+	// Called with the choices after one changed.
 	onChoicesChange,
-}: AnimeLibraryToolsProps) => {
-	const groupItems: SegmentedControlItem<AnimeLibraryGroup>[] = (Object.keys(GROUPS) as AnimeLibraryGroup[]).map((value) => ({
+}) => {
+	const groupItems = Object.keys(GROUPS).map((value) => ({
 		value,
 		label: GROUPS[value].label,
 		count: counts?.[value],
 	}));
-	const sortItems = (Object.keys(SORTS) as AnimeLibrarySort[]).map((value) => ({
+	const sortItems = Object.keys(SORTS).map((value) => ({
 		value,
 		label: SORTS[value].label,
 	}));
-	const viewItems: SegmentedControlItem<AnimeLibraryView>[] = (Object.keys(VIEWS) as AnimeLibraryView[]).map((value) => ({
+	const viewItems = Object.keys(VIEWS).map((value) => ({
 		value,
 		label: VIEWS[value].label,
 		icon: VIEWS[value].icon,
@@ -359,7 +324,7 @@ const AnimeLibraryTools = ({
 
 	return (
 		<div className="anime-library-tools">
-			<SegmentedControl<AnimeLibraryGroup>
+			<SegmentedControl
 				items={groupItems}
 				value={choices.group}
 				ariaLabel="Welke anime"
@@ -392,7 +357,7 @@ const AnimeLibraryTools = ({
 					sort: value === 'name' ? 'name' : 'popular',
 				})}
 			/>
-			<SegmentedControl<AnimeLibraryView>
+			<SegmentedControl
 				items={viewItems}
 				value={choices.view}
 				ariaLabel="Weergave"
@@ -406,26 +371,19 @@ const AnimeLibraryTools = ({
 	);
 };
 
-type AnimeLibraryItemsProps = {
-	// The anime to show, in their order.
-	items: LibraryAnime[];
-	// Whether they show as posters or as rows.
-	view: AnimeLibraryView;
-	// Whether the viewer may change the hints: only then does an anime open.
-	canEdit: boolean;
-	// The library's choices from its address, which each anime's link carries to the page of its hints for the way
-	// back.
-	libraryParams: URLSearchParams;
-};
-
 // The anime as a grid of posters, each at its place on AniList with its hints as dots, or as a list of rows with its
 // hints as a label.
 const AnimeLibraryItems = ({
+	// The anime to show, in their order.
 	items,
+	// Whether they show as posters or as rows, a key of VIEWS.
 	view,
+	// Whether the viewer may change the hints: only then does an anime open.
 	canEdit,
+	// The library's choices from its address, which each anime's link carries to the page of its hints for the way
+	// back.
 	libraryParams,
-}: AnimeLibraryItemsProps) => {
+}) => {
 	if (view === 'list') {
 		return (
 			<ul className="anime-library-list">
@@ -464,7 +422,7 @@ const AnimeLibraryItems = ({
 
 /**
  * AnimeLibraryPage is the library of Anime Pictionary, at /dashboard/apps/pictionary/bibliotheek/: a full screen of its
- * own (dashboardModules.ts) that the game's bar links to. It lists the anime the stack may deal, with how far their own
+ * own (dashboardModules.js) that the game's bar links to. It lists the anime the stack may deal, with how far their own
  * hints are, in three groups (without hints, half done, in the stack), to search, order and see as posters or as a
  * list; whoever may change "Apps" opens an anime in it on the page of its hints (AnimeHintsPage). The choices stand in
  * the address, so a reload keeps them and the way back from an anime's hints returns to them, and the "Publieksscherm"
@@ -502,7 +460,7 @@ const AnimeLibraryPage = () => {
 	const hasFailed = catalogAndHints.status === 'error' && !loaded;
 
 	// Another choice starts again at the first page.
-	const changeChoices = (nextChoices: AnimeLibraryChoices) => {
+	const changeChoices = (nextChoices) => {
 		setChoices(nextChoices);
 		writeLibraryChoices(nextChoices);
 		setVisibleCount(PAGE_SIZE);

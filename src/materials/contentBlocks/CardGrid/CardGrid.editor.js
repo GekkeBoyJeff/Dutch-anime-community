@@ -4,9 +4,8 @@
 
 import { ANCHOR_SECTION } from '@/materials/basics/Section/Section.editor';
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const cardGridEditor: BlockEditor = {
+export const cardGridEditor = {
 	label: 'Kaarten',
 	group: 'cards',
 	startProps: {

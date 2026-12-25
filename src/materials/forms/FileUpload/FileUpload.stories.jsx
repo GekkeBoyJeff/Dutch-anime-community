@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import FileUpload from './FileUpload';
 
-const meta: Meta<typeof FileUpload> = {
+const meta = {
 	title: 'Forms/FileUpload',
 	component: FileUpload,
 	args: {
@@ -13,9 +12,7 @@ const meta: Meta<typeof FileUpload> = {
 
 export default meta;
 
-type Story = StoryObj<typeof FileUpload>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		label: 'Sleep foto’s hierheen of klik om te kiezen',
 		description: 'JPG, PNG, WebP of SVG, tot 10 MB per foto',
@@ -25,7 +22,7 @@ export const Default: Story = {
 };
 
 // With a button-styled line under the hint, for a single file.
-export const WithButton: Story = {
+export const WithButton = {
 	args: {
 		label: 'Sleep een bestand hierheen',
 		description: 'Een foto of pdf, hooguit 10 MB',
@@ -35,7 +32,7 @@ export const WithButton: Story = {
 };
 
 // One slim line above a list of files, read as one sentence.
-export const Bar: Story = {
+export const Bar = {
 	args: {
 		variant: 'bar',
 		label: 'Sleep een bestand hierheen',

@@ -1,17 +1,16 @@
-// Tests for where a member stands (getStanding.ts): which warns count, as give_warn() in the database counts them
+// Tests for where a member stands (getStanding.js): which warns count, as give_warn() in the database counts them
 // (until their end date, unless revoked or merged into a red one), and the pill that says it.
 
 import { describe, expect, it } from 'vitest';
 
 import { getStanding, getStandingTag, isCounting } from './getStanding';
-import type { CountedWarn } from './getStanding';
 
 const NOW = new Date('2027-03-01T12:00:00+01:00');
 
 // A warn that counts until 2099, so it also counts on the real clock, which getStanding reads itself.
-const YELLOW: CountedWarn = { colour: 'yellow', counts_until: '2099-06-01T12:00:00+02:00', merged_into: null, revoked_at: null };
+const YELLOW = { colour: 'yellow', counts_until: '2099-06-01T12:00:00+02:00', merged_into: null, revoked_at: null };
 
-const RED: CountedWarn = { ...YELLOW, colour: 'red' };
+const RED = { ...YELLOW, colour: 'red' };
 
 describe('isCounting', () => {
 	it('counts a warn until its end date, and no longer at that moment', () => {
@@ -43,7 +42,7 @@ describe('getStanding', () => {
 });
 
 describe('getStandingTag', () => {
-	const buildStanding = (yellow: number, red: number, isBanned = false) => ({ yellow, red, isBanned });
+	const buildStanding = (yellow, red, isBanned = false) => ({ yellow, red, isBanned });
 
 	it('says banned before any warn', () => {
 		expect(getStandingTag(buildStanding(1, 2, true))).toEqual({ value: 'Gebannen', tone: 'red' });

@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Content from '@/materials/basics/Content/Content';
 
 import Card from './Card';
 
-const meta: Meta<typeof Card> = {
+const meta = {
 	title: 'Components/Card',
 	component: Card,
 	argTypes: {
@@ -33,11 +31,9 @@ const meta: Meta<typeof Card> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Card>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Outline: Story = {
+export const Outline = {
 	args: {
 		variant: 'outline',
 		title: 'Programma',
@@ -49,7 +45,7 @@ export const Outline: Story = {
 	},
 };
 
-export const Filled: Story = {
+export const Filled = {
 	args: {
 		variant: 'filled',
 		title: 'Dagen',
@@ -60,7 +56,7 @@ export const Filled: Story = {
 	},
 };
 
-export const Inset: Story = {
+export const Inset = {
 	args: {
 		variant: 'inset',
 		title: 'Badges',
@@ -71,7 +67,7 @@ export const Inset: Story = {
 	},
 };
 
-export const Plain: Story = {
+export const Plain = {
 	args: {
 		variant: 'plain',
 		title: 'Mensen bij de con',
@@ -84,7 +80,7 @@ export const Plain: Story = {
 };
 
 // In the dashboard's white panel, where the standard card draws no surface of its own.
-export const InDashboardPanel: Story = {
+export const InDashboardPanel = {
 	parameters: {
 		dashboardPanel: true,
 	},

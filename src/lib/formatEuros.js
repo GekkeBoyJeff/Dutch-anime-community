@@ -10,10 +10,10 @@ const EUROS = new Intl.NumberFormat('nl-NL', {
 	currency: 'EUR',
 });
 
-export const formatEuros = (cents: number): string => EUROS.format(cents / 100);
+export const formatEuros = (cents) => EUROS.format(cents / 100);
 
 // An amount with the way it went in front, for a result over a year.
-export const formatSignedEuros = (cents: number): string => `${cents >= 0 ? '+' : '−'} ${formatEuros(Math.abs(cents))}`;
+export const formatSignedEuros = (cents) => `${cents >= 0 ? '+' : '−'} ${formatEuros(Math.abs(cents))}`;
 
 const PRICE = new Intl.NumberFormat('nl-NL', {
 	minimumFractionDigits: 2,
@@ -21,4 +21,4 @@ const PRICE = new Intl.NumberFormat('nl-NL', {
 });
 
 // A price without cents when there are none, close to its sign, as a visitor reads it on a button or a tag.
-export const formatPrice = (cents: number): string => `€${PRICE.format(cents / 100)}`;
+export const formatPrice = (cents) => `€${PRICE.format(cents / 100)}`;

@@ -7,12 +7,10 @@
 import { buildCountTag } from '@/lib/buildCountTag';
 import { countDaysAgo, formatDate, formatDateTitle, formatTimeSpan } from '@/lib/formatDates';
 import { buildEventPageUrl, buildPackingUrl } from '@/lib/urls/buildEventUrls';
-import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildStaffDay, countShortBy, findOpenAsk, findRosterGaps } from '@/modules/events/lib/calculateRoster';
-import type { KeyedListItem } from '@/types/shapes';
 
 // When someone asked to get out of the roster: "vandaag", "gisteren" or "op 18 november".
-const formatAskedWhen = (createdAt: string): string => {
+const formatAskedWhen = (createdAt) => {
 	const days = countDaysAgo(createdAt);
 
 	if (days === 0) {
@@ -28,9 +26,9 @@ const formatAskedWhen = (createdAt: string): string => {
 
 // The requests, then who is later, then the gaps, then the packing. On a phone a request leaves out when it was asked, so the row stays
 // short.
-export const findConTasks = (edition: LoadedConEdition, isPhone: boolean): KeyedListItem[] => {
+export const findConTasks = (edition, isPhone) => {
 	const eventId = edition.loaded.event.id;
-	const tasks: KeyedListItem[] = [];
+	const tasks = [];
 
 	for (const request of edition.withdrawals) {
 		const person = edition.staff.find((item) => item.id === request.staff_id);

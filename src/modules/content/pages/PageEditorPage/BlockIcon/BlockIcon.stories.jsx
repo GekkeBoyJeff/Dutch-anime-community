@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { mediaTextEditor } from '@/materials/contentBlocks/MediaText/MediaText.editor';
 
 import BlockIcon from './BlockIcon';
 
-const meta: Meta<typeof BlockIcon> = {
+const meta = {
 	title: 'Dashboard/Content/BlockIcon',
 	component: BlockIcon,
 	args: {
@@ -14,11 +12,9 @@ const meta: Meta<typeof BlockIcon> = {
 
 export default meta;
 
-type Story = StoryObj<typeof BlockIcon>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const PageItself: Story = {
+export const PageItself = {
 	args: {
 		definition: undefined,
 		icon: 'settings',

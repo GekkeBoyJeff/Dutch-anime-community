@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import WarnStatus from './WarnStatus';
 
-const meta: Meta<typeof WarnStatus> = {
+const meta = {
 	title: 'Dashboard/WarnStatus',
 	component: WarnStatus,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof WarnStatus>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		status: '1 gele warn',
 		tone: 'yellow',
@@ -20,7 +16,7 @@ export const Default: Story = {
 	},
 };
 
-export const OneRed: Story = {
+export const OneRed = {
 	args: {
 		status: '1 rode warn',
 		tone: 'red',
@@ -29,7 +25,7 @@ export const OneRed: Story = {
 	},
 };
 
-export const Banned: Story = {
+export const Banned = {
 	args: {
 		status: 'Gebannen',
 		tone: 'red',

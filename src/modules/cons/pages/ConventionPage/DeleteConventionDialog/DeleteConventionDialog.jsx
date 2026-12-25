@@ -5,35 +5,11 @@ import IconMark from '@/materials/basics/IconMark/IconMark';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { LoadedConvention } from '@/modules/cons/data/conventions';
-import type { IconName } from '@/types/shapes';
-
-export type DeleteConventionDialogProps = {
-	// The convention to remove, with its editions and contacts, which the dialog counts.
-	convention: LoadedConvention;
-	// Shows a spinner on "Verwijderen" while the convention is removed.
-	isPending: boolean;
-	// Closes the dialog without removing anything.
-	onClose: () => void;
-	// Removes the convention, once its name is typed.
-	onConfirm: () => void;
-};
-
-// One thing that happens to what the convention holds: its icon, whether it goes or stays, and its sentence, which
-// starts with the words in bold.
-type DeleteConventionPoint = {
-	icon: IconName;
-	isGone: boolean;
-	// The bold start: "De 9 edities blijven".
-	lead: string;
-	// The rest of the sentence: "onder Evenementen, …".
-	text: string;
-};
 
 // "de 3 contacten, wat er is afgesproken, de informatie en de documenten.": what goes with the convention. The documents
 // are not counted: those of a draft edition go too, and a member without edit access to Evenementen does not see them,
 // so a count could say less goes than does.
-const describeWhatGoes = (contactCount: number): string => {
+const describeWhatGoes = (contactCount) => {
 	const parts = ['wat er is afgesproken', 'de informatie', 'de documenten'];
 
 	if (contactCount === 1) {
@@ -47,10 +23,12 @@ const describeWhatGoes = (contactCount: number): string => {
 	return `${formatList(parts)}.`;
 };
 
-// What stays and what goes, in the order the dialog lists them; the editions only when there are any.
-const getPoints = (convention: LoadedConvention): DeleteConventionPoint[] => {
+// What stays and what goes, in the order the dialog lists them; the editions only when there are any. Each point is one
+// thing that happens to what the convention holds: its icon, whether it goes or stays, and its sentence, which starts
+// with the words in bold (lead: "De 9 edities blijven") and goes on in text ("onder Evenementen, …").
+const getPoints = (convention) => {
 	const editionCount = convention.editions.length;
-	const points: DeleteConventionPoint[] = [];
+	const points = [];
 
 	if (editionCount > 0) {
 		points.push({
@@ -89,11 +67,15 @@ const getPoints = (convention: LoadedConvention): DeleteConventionPoint[] => {
  * one convention per name whatever its capitals.
  */
 const DeleteConventionDialog = ({
+	// The convention to remove, with its editions and contacts, which the dialog counts.
 	convention,
+	// Shows a spinner on "Verwijderen" while the convention is removed.
 	isPending,
+	// Closes the dialog without removing anything.
 	onClose,
+	// Removes the convention, once its name is typed.
 	onConfirm,
-}: DeleteConventionDialogProps) => {
+}) => {
 	const [typed, setTyped] = useState('');
 	const { name } = convention.convention;
 	const isNameTyped = typed.trim().toLowerCase() === name.toLowerCase();

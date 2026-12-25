@@ -4,9 +4,8 @@
 
 import { createActionsField } from '@/materials/basics/Actions/Actions.editor';
 import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const memberCardFanEditor: BlockEditor = {
+export const memberCardFanEditor = {
 	label: 'Waaier van ledenkaarten',
 	group: 'text',
 	startProps: {

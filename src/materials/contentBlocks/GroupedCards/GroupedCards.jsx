@@ -1,6 +1,5 @@
 import { classNames } from '@/lib/classNames';
 import Column from '@/materials/basics/Column/Column';
-import type { ColumnSpan } from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -9,71 +8,17 @@ import Section from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import type { Colorset, MediaProps, MediaSize } from '@/types/shapes';
-
-// The colour behind Amelia on a poster: Plum ('dark'), Butter ('primary') or one of the soft tints.
-export type GroupedCardsTint = 'dark' | 'primary' | 'green' | 'orange' | 'blue';
-
-// What a con without a photo shows instead: Amelia, the DAC mascot, on a colour, with a tag about what we do there.
-export type GroupedCardsPoster = {
-	// The colour behind Amelia (see GroupedCardsTint).
-	tint: GroupedCardsTint;
-	// The picture of Amelia: '/media/amelia-zwaait.webp'.
-	pictureUrl: string;
-	// A tag in the corner: 'AMQ · Trivia', 'Meetup'.
-	tag?: string;
-};
-
-// One con.
-export type GroupedCardsCard = {
-	// The name of the con: 'Dutch Comic Con'.
-	name: string;
-	// What DAC does there, in a line: 'Zomer en winter · stand en DAC Meet'.
-	line?: string;
-	// The next date, written out, when the con is in the agenda: 'Volgende: 21 en 22 november'. Leave it out when no
-	// date is known yet; the card then says the block's `noDateLabel`.
-	nextDate?: string;
-	// A photo of DAC at the con.
-	media?: MediaProps;
-	// What the card shows without a photo.
-	poster?: GroupedCardsPoster;
-};
-
-// The cons of one kind: with a stand, with events in the hall, or with a meetup.
-export type GroupedCardsGroup = {
-	// The kind of con: 'Met een stand'.
-	title: string;
-	// What DAC does at this kind of con, in a sentence or two.
-	intro?: string;
-	// The cons of this kind. Two or three side by side; a phone scrolls through them sideways.
-	cons?: GroupedCardsCard[];
-};
-
-export type GroupedCardsProps = {
-	// The section's colour, one of the colorsets. Defaults to Paper ('light').
-	colorset?: Colorset;
-	// The section head: label, title and intro.
-	heading?: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// The kinds of con, each with its cons.
-	items?: GroupedCardsGroup[];
-	// What a con without a date in the agenda says: 'Datum volgt in de agenda'.
-	noDateLabel: string;
-};
 
 // How many columns one con takes: two side by side, or three when there are more.
-const getConSpan = (count: number): ColumnSpan => (count > 2 ? 4 : 6);
+const getConSpan = (count) => (count > 2 ? 4 : 6);
 
 // The largest a con's photo and its poster picture are drawn, measured on the site.
-const IMAGE_SIZE: MediaSize = {
+const IMAGE_SIZE = {
 	default: 584,
 	tablet: 576,
 	desktop: 400,
 };
-const POSTER_SIZE: MediaSize = {
+const POSTER_SIZE = {
 	default: 376,
 	tablet: 371,
 	desktop: 258,
@@ -84,12 +29,32 @@ const POSTER_SIZE: MediaSize = {
  * by what DAC does there (a stand, events in the hall, a meetup), each with the next date when it is in the agenda.
  */
 const GroupedCards = ({
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset = 'light',
+	// The section head: label, title and intro.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// The kinds of con, each with its cons: with a stand, with events in the hall, or with a meetup.
+	// title: The kind of con: 'Met een stand'.
+	// intro: What DAC does at this kind of con, in a sentence or two.
+	// cons: The cons of this kind. Two or three side by side; a phone scrolls through them sideways.
+	//   name: The name of the con: 'Dutch Comic Con'.
+	//   line: What DAC does there, in a line: 'Zomer en winter · stand en DAC Meet'.
+	//   nextDate: The next date, written out, when the con is in the agenda: 'Volgende: 21 en 22 november'. Leave it out
+	//     when no date is known yet; the card then says the block's `noDateLabel`.
+	//   media: A photo of DAC at the con.
+	//   poster: What the card shows without a photo: Amelia, the DAC mascot, on a colour, with a tag about what we do
+	//     there.
+	//     tint: The colour behind Amelia on a poster: Plum ('dark'), Butter ('primary') or one of the soft tints, a
+	//       choice of "Kleur zonder foto" in GroupedCards.editor.js.
+	//     pictureUrl: The picture of Amelia: '/media/amelia-zwaait.webp'.
+	//     tag: A tag in the corner: 'AMQ · Trivia', 'Meetup'.
 	items = [],
+	// What a con without a date in the agenda says: 'Datum volgt in de agenda'.
 	noDateLabel,
-}: GroupedCardsProps) => {
+}) => {
 	return (
 		<Section
 			colorset={colorset}

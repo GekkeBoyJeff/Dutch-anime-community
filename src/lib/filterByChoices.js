@@ -4,31 +4,13 @@
 // section with a chosen choice must match ("info@" or "cons@", and unread).
 // Use: const { sections, chosen } = filterByChoices(conversations, [buildTopicChoices(), …], value);
 
-import type { FilterMenuSection } from '@/materials/dashboard/FilterMenu/FilterMenu';
-
-// One choice: its value in the filter, its text, and which rows it matches.
-export type FilterChoice<Entry> = {
-	value: string;
-	label: string;
-	// A line under the label ("/samenwerken"). Defaults to none.
-	description?: string;
-	// The text of its chip under the Filter, when shorter than the label ("info@"). Defaults to the label.
-	chip?: string;
-	matches: (entry: Entry) => boolean;
-};
-
-// A section of choices under its heading ("Mailbox").
-export type FilterChoiceSection<Entry> = {
-	heading: string;
-	items: FilterChoice<Entry>[];
-};
-
-export const filterByChoices = <Entry>(entries: Entry[], sections: FilterChoiceSection<Entry>[], value: string[]) => {
+// sections: The sections of choices, each under its heading ("Mailbox").
+export const filterByChoices = (entries, sections, value) => {
 	const chosenPerSection = sections.map((section) => section.items.filter((choice) => value.includes(choice.value)));
 	const activeSections = chosenPerSection.filter((choices) => choices.length > 0);
 	const chosen = entries.filter((entry) => activeSections.every((choices) => choices.some((choice) => choice.matches(entry))));
 	// A choice that matches nothing is left out, unless it is chosen, so it can still be taken off.
-	const menuSections: FilterMenuSection[] = sections.map((section) => {
+	const menuSections = sections.map((section) => {
 		const counted = section.items.map((choice) => ({
 			value: choice.value,
 			label: choice.label,

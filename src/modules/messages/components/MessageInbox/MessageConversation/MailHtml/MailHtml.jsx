@@ -1,11 +1,8 @@
-import type { UseQueryResult } from '@tanstack/react-query';
 import { useQueries } from '@tanstack/react-query';
 import DOMPurify from 'isomorphic-dompurify';
-import type { SyntheticEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { mailPictureQuery } from '@/modules/messages/data/attachments';
-import type { MailHtmlProps } from '@/modules/messages/data/messages';
 
 // The pictures the frame waits for: a part of the mail (cid:), or a picture on the web over https. Every other address
 // stays as it is, and the frame's policy loads none of them.
@@ -37,24 +34,19 @@ const FRAME_STYLE = [
 	'.MsoNormal { margin: 0; }',
 ].join(' ');
 
-// What the frame shows, and the addresses of the pictures it waits for.
-type MailFrame = {
-	document: string;
-	sources: string[];
-};
-
 // The document the frame shows. mail-sync cleaned the mail when it stored it; DOMPurify's own profile is a safety net
 // here (no script, no on… attribute, no javascript: address), without any data-* attribute of the mail, so the mail
 // cannot name a picture in data-mail-src itself. On what it leaves, every link opens in a new tab without telling the
-// site where it came from, and every picture to fetch loses its address, which waits in data-mail-src until the
-// picture is here, so the browser never asks the sender's server for it; a picture past the first MAX_PICTURES stays
-// empty. DOMPurify gives no element only when the browser cannot make a document; the frame then stays empty.
-const buildMailFrame = (html: string): MailFrame => {
+// site where it came from, and every picture to fetch loses its address, which waits in data-mail-src until the picture
+// is here, so the browser never asks the sender's server for it; a picture past the first MAX_PICTURES stays empty.
+// DOMPurify gives no element only when the browser cannot make a document; the frame then stays empty. It gives what
+// the frame shows, and the addresses of the pictures it waits for.
+const buildMailFrame = (html) => {
 	const body = DOMPurify.sanitize(html, {
 		ALLOW_DATA_ATTR: false,
 		RETURN_DOM: true,
 	});
-	const sources = new Set<string>();
+	const sources = new Set();
 
 	for (const link of body?.querySelectorAll('a[href]') ?? []) {
 		link.setAttribute('target', '_blank');
@@ -84,7 +76,7 @@ const buildMailFrame = (html: string): MailFrame => {
 
 // The pictures that have arrived, in the order of the frame's sources. With this function always the same, useQueries
 // gives the same list until a picture arrives, so the frame is only filled in again then.
-const selectPictures = (results: UseQueryResult<Blob | null>[]) => results.map((result) => result.data);
+const selectPictures = (results) => results.map((result) => result.data);
 
 /**
  * MailHtml is a mail that came in, shown as its sender made it: its HTML in a frame in which nothing can run and that
@@ -95,17 +87,19 @@ const selectPictures = (results: UseQueryResult<Blob | null>[]) => results.map((
  * This page reaches into the frame's document (allow-same-origin) to give it its type, its height and its pictures;
  * without allow-scripts nothing in that document runs, also if cleaning ever missed something. allow-popups with
  * allow-popups-to-escape-sandbox opens a link of the mail in a normal tab.
+ *
+ * What each prop means stands in `MailHtmlProps`, in `src/modules/messages/data/messages.ts`.
  */
 const MailHtml = ({
 	mailId,
 	html,
 	pictures,
-}: MailHtmlProps) => {
-	const [mailDocument, setMailDocument] = useState<Document>();
-	const [height, setHeight] = useState<number>();
+}) => {
+	const [mailDocument, setMailDocument] = useState();
+	const [height, setHeight] = useState();
 	// One blob: address per picture, made once and taken back when the card goes, so a picture that arrives does not
 	// make the ones already shown load again.
-	const pictureAddressesRef = useRef(new Map<Blob, string>());
+	const pictureAddressesRef = useRef(new Map());
 	const frame = useMemo(() => buildMailFrame(html), [html]);
 	const pictureData = useQueries({
 		queries: frame.sources.map((source) => mailPictureQuery(mailId, source, pictures)),
@@ -114,7 +108,7 @@ const MailHtml = ({
 
 	// Once the mail has loaded, it gets the size, line height and colour of the frame's type, which is the card's: the
 	// mail's own, where it has them, win.
-	const handleLoad = (event: SyntheticEvent<HTMLIFrameElement>) => {
+	const handleLoad = (event) => {
 		const loadedDocument = event.currentTarget.contentDocument;
 
 		if (!loadedDocument) {

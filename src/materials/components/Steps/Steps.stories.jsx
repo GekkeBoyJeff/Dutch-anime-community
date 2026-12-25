@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Steps from './Steps';
 
-const meta: Meta<typeof Steps> = {
+const meta = {
 	title: 'Components/Steps',
 	component: Steps,
 	args: {
@@ -17,21 +15,19 @@ const meta: Meta<typeof Steps> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Steps>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		current: 0,
 	},
 };
 
-export const SecondStep: Story = {
+export const SecondStep = {
 	args: {
 		current: 1,
 	},
 };
 
-export const SkippedStep: Story = {
+export const SkippedStep = {
 	args: {
 		ariaLabel: "Pagina's van de enquête",
 		items: [

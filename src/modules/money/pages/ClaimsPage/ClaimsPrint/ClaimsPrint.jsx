@@ -4,20 +4,10 @@ import { getFileName } from '@/lib/getFileName';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import PrintHead from '@/materials/dashboard/PrintHead/PrintHead';
-import type { ClaimRow, MoneyClaim } from '@/modules/money/data/claims';
 import { isPicture } from '@/modules/money/lib/describeClaim';
 
-export type ClaimsPrintProps = {
-	// The ticked claims, to pay.
-	items: MoneyClaim[];
-	// A signed link per receipt path, for the pictures on the pages after the list.
-	receiptUrls: Map<string, string>;
-	// Who made the pdf ("Name Surname").
-	makerName: string;
-};
-
 // The account to pay into, in full with the name on it, or cash when the member gave none.
-const formatAccount = (claim: ClaimRow): string => {
+const formatAccount = (claim) => {
 	if (!claim.iban) {
 		return 'Contant';
 	}
@@ -31,10 +21,13 @@ const formatAccount = (claim: ClaimRow): string => {
  * this list.
  */
 const ClaimsPrint = ({
+	// The ticked claims, to pay.
 	items,
+	// A signed link per receipt path, for the pictures on the pages after the list.
 	receiptUrls,
+	// Who made the pdf ("Name Surname").
 	makerName,
-}: ClaimsPrintProps) => {
+}) => {
 	let totalCents = 0;
 
 	for (const claim of items) {

@@ -1,49 +1,12 @@
-import type { CSSProperties } from 'react';
-
 import { formatShare } from '@/lib/calculatePercent';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
-import type { ButtonProps, IconName } from '@/types/shapes';
-
-// A note beside the words of a row, in a small pill: the follow-up question the answer opens ("Waarom niet? · 14"); or
-// only its icon, with its words read out, where the same note stands on several rows.
-export type AnswerBarNote = {
-	value: string;
-	// The icon before it.
-	icon?: IconName;
-	// Shows only the icon, in the grey of a caption, and reads the words out. Needs an icon. Defaults to false: the pill.
-	isIconOnly?: boolean;
-};
-
-// One bar: what was picked and how often.
-export type AnswerBar = {
-	// The option ("Spelletjesmiddag") or the score ("4").
-	label: string;
-	// A quieter word after the label, such as what the highest score means ("Geweldig").
-	detail?: string;
-	// How many picked it.
-	count: number;
-	// A note beside the words.
-	note?: AnswerBarNote;
-	// A button in the row from the tablet width up, shown while the pointer is on the row or the button has focus
-	// ("Alleen Nee"); a phone's row has no room for it.
-	action?: ButtonProps;
-};
-
-export type AnswerBarsProps = {
-	// The bars, top to bottom.
-	items: AnswerBar[];
-	// How many answered the question: the 100% of every bar.
-	total: number;
-	// 'small' for a lower row without the count, under a follow-up question or in a tile. Defaults to 'default'.
-	size?: 'default' | 'small';
-};
 
 // The most any bar was picked; 0 while nobody answered, so no bar is yellow then.
-const findMostPicked = (items: AnswerBar[]): number => {
+const findMostPicked = (items) => {
 	let most = 0;
 
 	for (const bar of items) {
@@ -65,10 +28,23 @@ const findMostPicked = (items: AnswerBar[]): number => {
  * row the note goes under the words instead of squeezing them.
  */
 const AnswerBars = ({
+	// The bars, top to bottom, each what was picked and how often.
+	// label: The option ("Spelletjesmiddag") or the score ("4").
+	// detail: A quieter word after the label, such as what the highest score means ("Geweldig").
+	// count: How many picked it.
+	// note: A note beside the words, in a small pill: the follow-up question the answer opens ("Waarom niet? · 14"); or
+	//   only its icon, with its words read out, where the same note stands on several rows.
+	//   icon: The icon before it.
+	//   isIconOnly: Shows only the icon, in the grey of a caption, and reads the words out. Needs an icon. Defaults to
+	//     false: the pill.
+	// action: A button in the row from the tablet width up, shown while the pointer is on the row or the button has focus
+	//   ("Alleen Nee"); a phone's row has no room for it.
 	items,
+	// How many answered the question: the 100% of every bar.
 	total,
+	// 'small' for a lower row without the count, under a follow-up question or in a tile. Defaults to 'default'.
 	size = 'default',
-}: AnswerBarsProps) => {
+}) => {
 	const mostPicked = findMostPicked(items);
 
 	return (
@@ -77,7 +53,7 @@ const AnswerBars = ({
 				<li
 					key={bar.label}
 					className={classNames('answer-bars-row', mostPicked > 0 && bar.count === mostPicked && 'is-top', bar.action && 'has-action')}
-					style={{ '--answer-bars-share': formatShare(bar.count, total) } as CSSProperties}
+					style={{ '--answer-bars-share': formatShare(bar.count, total) }}
 				>
 					<span className="answer-bars-label">
 						<span className="answer-bars-words">

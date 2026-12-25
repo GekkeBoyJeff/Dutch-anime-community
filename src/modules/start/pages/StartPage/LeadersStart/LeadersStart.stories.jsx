@@ -1,14 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { CON_EVENT, CON_TODAY, OWN_SHIFT } from '@/modules/events/eventsStoryData';
 import { APPROVED_CLAIM, OWN_OPEN_CLAIM } from '@/modules/money/moneyStoryData';
-import type { LeadersStartData, NewForm } from '@/modules/start/data/start';
 import { CHOICE_QUESTION, NUMBERS, OPEN_QUESTION, SURVEY } from '@/modules/surveys/surveysStoryData';
 
 import LeadersStart from './LeadersStart';
 
 // A form for "Help mee" nobody read yet, as Start shows it.
-const NEW_FORM: NewForm = {
+const NEW_FORM = {
 	id: 71,
 	name: 'Name Surname',
 	message: 'Ik wil graag helpen op de stand bij de volgende con.',
@@ -30,7 +27,7 @@ const MEMBER_NUMBERS = {
 
 // What the blocks show: the numbers of "Leden", the claim of Second Member waiting to be paid, the new form, the
 // member's own open claim, and the first choice question of the newest survey with its numbers.
-const LEADERS_DATA: LeadersStartData = {
+const LEADERS_DATA = {
 	...MEMBER_NUMBERS,
 	claimsToPay: [
 		{
@@ -60,7 +57,7 @@ const LEADERS_DATA: LeadersStartData = {
 	},
 };
 
-const meta: Meta<typeof LeadersStart> = {
+const meta = {
 	title: 'Dashboard/Start/LeadersStart',
 	component: LeadersStart,
 	parameters: {
@@ -94,11 +91,9 @@ const meta: Meta<typeof LeadersStart> = {
 
 export default meta;
 
-type Story = StoryObj<typeof LeadersStart>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const QuietWeek: Story = {
+export const QuietWeek = {
 	args: {
 		events: [],
 		upcoming: undefined,
@@ -106,7 +101,7 @@ export const QuietWeek: Story = {
 	},
 };
 
-export const Oyabun: Story = {
+export const Oyabun = {
 	args: {
 		access: {
 			canOpenMembers: true,

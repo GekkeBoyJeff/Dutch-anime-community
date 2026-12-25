@@ -9,30 +9,13 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 
 const WEEKDAYS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
 
-export type DayPickerProps = {
-	// The days picked, as the database writes a date ("2027-12-11"): one, or the first and the last of a stretch.
-	value: string[];
-	// 'day' picks one day; 'stretch' picks the first and then the last day, and a click after that starts again.
-	mode: 'day' | 'stretch';
-	// Days with a mark under their number, such as the days of the con.
-	marked?: string[];
-	// The first day that can be picked, as the database writes a date; the days before it are closed.
-	min?: string;
-	// The last day that can be picked; the days after it are closed.
-	max?: string;
-	// The name a screen reader reads for the month ("Welke dagen?").
-	ariaLabel: string;
-	// Called with the days picked after a click.
-	onValueChange: (value: string[]) => void;
-};
-
 // The weeks of a month, Monday first, each day with whether it lies in the month: the days of the month before and after
 // fill the first and the last week.
-const buildWeeks = (year: number, month: number) => {
+const buildWeeks = (year, month) => {
 	const firstWeekday = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
 	const dayCount = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 	const cellCount = Math.ceil((firstWeekday + dayCount) / 7) * 7;
-	const weeks: { day: string; number: number; isInMonth: boolean }[][] = [];
+	const weeks = [];
 
 	for (let cell = 0; cell < cellCount; cell += 1) {
 		const date = new Date(Date.UTC(year, month, cell - firstWeekday + 1));
@@ -53,7 +36,7 @@ const buildWeeks = (year: number, month: number) => {
 
 // The days picked after a click: in 'stretch' mode a first click starts a stretch, a second on or after it ends it, and
 // a second before it starts again there.
-const pickDay = (value: string[], day: string, mode: DayPickerProps['mode']): string[] => {
+const pickDay = (value, day, mode) => {
 	const first = value[0];
 
 	if (mode === 'day' || value.length !== 1 || !first || day < first) {
@@ -77,7 +60,7 @@ const DayPicker = ({
 	max,
 	ariaLabel,
 	onValueChange,
-}: DayPickerProps) => {
+}) => {
 	const shownDay = value[0] ?? marked[0];
 	const shownFirst = shownDay ? new Date(`${shownDay}T12:00:00Z`) : new Date();
 	const [shown, setShown] = useState({
@@ -87,7 +70,7 @@ const DayPicker = ({
 	const first = value[0];
 	const last = value.at(-1);
 
-	const moveMonth = (step: number) => {
+	const moveMonth = (step) => {
 		const date = new Date(Date.UTC(shown.year, shown.month + step, 1));
 
 		setShown({

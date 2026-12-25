@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import TextArea from './TextArea';
 
-const meta: Meta<typeof TextArea> = {
+const meta = {
 	title: 'Forms/TextArea',
 	component: TextArea,
 	args: {
@@ -13,11 +11,9 @@ const meta: Meta<typeof TextArea> = {
 
 export default meta;
 
-type Story = StoryObj<typeof TextArea>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Small: Story = {
+export const Small = {
 	args: {
 		size: 'small',
 		placeholder: undefined,

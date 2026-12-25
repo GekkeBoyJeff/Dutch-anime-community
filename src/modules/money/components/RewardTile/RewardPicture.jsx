@@ -1,14 +1,5 @@
-import type { CSSProperties } from 'react';
-
 import Icon from '@/materials/basics/Icon/Icon';
 import ChatMessage from '@/materials/components/ChatMessage/ChatMessage';
-import type { SupporterReward } from '@/modules/money/lib/supporterTiers';
-
-type RewardPictureProps = {
-	picture: SupporterReward['picture'];
-	// The name on the example card, which the picture writes in colour.
-	memberName: string;
-};
 
 // The colours a supporter can give their name on Discord: seven hues, from light to dark.
 const NAME_COLOURS = [
@@ -80,8 +71,9 @@ const VOICE_CHATS = ['Lounge', 'Anime-avond'];
  */
 const RewardPicture = ({
 	picture,
+	// The name on the example card, which the picture writes in colour.
 	memberName,
-}: RewardPictureProps) => {
+}) => {
 	if (picture === 'roles') {
 		return (
 			<div
@@ -95,7 +87,7 @@ const RewardPicture = ({
 						style={{
 							'--reward-from': role.from,
 							'--reward-to': role.to,
-						} as CSSProperties}
+						}}
 					>
 						{role.name}
 					</span>
@@ -115,7 +107,7 @@ const RewardPicture = ({
 					<div className="reward-picture-message">
 						<p
 							className="body is-small reward-picture-name"
-							style={{ '--reward-colour': CHOSEN_COLOUR } as CSSProperties}
+							style={{ '--reward-colour': CHOSEN_COLOUR }}
 						>
 							<strong>{memberName}</strong>
 							<Icon name="sparkle" />
@@ -127,7 +119,7 @@ const RewardPicture = ({
 							<span
 								key={colour}
 								className="reward-picture-colour"
-								style={{ '--reward-colour': colour } as CSSProperties}
+								style={{ '--reward-colour': colour }}
 							/>
 						))}
 					</div>

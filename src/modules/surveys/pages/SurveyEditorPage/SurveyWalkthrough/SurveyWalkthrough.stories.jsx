@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
 
 import { EDITOR_SURVEY, PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyWalkthrough from './SurveyWalkthrough';
 
-const meta: Meta<typeof SurveyWalkthrough> = {
+const meta = {
 	title: 'Dashboard/Surveys/SurveyWalkthrough',
 	component: SurveyWalkthrough,
 	parameters: {
@@ -27,11 +26,9 @@ const meta: Meta<typeof SurveyWalkthrough> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SurveyWalkthrough>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const SecondPage: Story = {
+export const SecondPage = {
 	play: async ({ canvas, userEvent }) => {
 		await userEvent.click(canvas.getByRole('button', { name: 'Beginnen' }));
 		await userEvent.click(canvas.getByRole('radio', { name: 'Ja' }));
@@ -44,7 +41,7 @@ export const SecondPage: Story = {
 	},
 };
 
-export const Sent: Story = {
+export const Sent = {
 	play: async ({ canvas, userEvent }) => {
 		await userEvent.click(canvas.getByRole('button', { name: 'Beginnen' }));
 		await userEvent.click(canvas.getByRole('radio', { name: 'Nee' }));

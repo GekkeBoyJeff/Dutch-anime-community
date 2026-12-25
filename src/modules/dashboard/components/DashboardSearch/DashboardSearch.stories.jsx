@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import DashboardSearch from './DashboardSearch';
 
-const meta: Meta<typeof DashboardSearch> = {
+const meta = {
 	title: 'Dashboard/DashboardSearch',
 	component: DashboardSearch,
 	parameters: {
@@ -13,9 +12,7 @@ const meta: Meta<typeof DashboardSearch> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DashboardSearch>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		open: true,
 		value: '',
@@ -98,7 +95,7 @@ export const Default: Story = {
 	},
 };
 
-export const Cons: Story = {
+export const Cons = {
 	args: {
 		open: true,
 		value: 'comic',
@@ -181,7 +178,7 @@ export const Cons: Story = {
 	},
 };
 
-export const Member: Story = {
+export const Member = {
 	args: {
 		open: true,
 		value: 'e',

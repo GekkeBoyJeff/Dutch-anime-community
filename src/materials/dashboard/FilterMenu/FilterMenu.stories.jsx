@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import FilterMenu from './FilterMenu';
 
-const meta: Meta<typeof FilterMenu> = {
+const meta = {
 	title: 'Dashboard/FilterMenu',
 	component: FilterMenu,
 	args: {
@@ -72,11 +71,9 @@ const meta: Meta<typeof FilterMenu> = {
 
 export default meta;
 
-type Story = StoryObj<typeof FilterMenu>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Chosen: Story = {
+export const Chosen = {
 	args: {
 		value: ['mailbox-1'],
 		resultCount: 6,

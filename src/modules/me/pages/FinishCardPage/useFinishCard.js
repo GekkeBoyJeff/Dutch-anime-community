@@ -9,39 +9,34 @@ import { useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { buildFinishCardUrl } from '@/lib/urls/buildOwnUrls';
-import type { OwnCard } from '@/modules/me/data/ownCard';
-import type { OwnDetails, OwnProfile, useAnswerCardStep } from '@/modules/me/data/ownDetails';
 import { getCardPhotoUrl } from '@/modules/me/lib/cardPhotos';
 import { findCardPlace, getCardSteps } from '@/modules/me/lib/cardSteps';
-import type { MemberCardProps } from '@/modules/members/data/team';
 
-type FinishCardSource = {
-	ownCard: OwnCard;
-	details: OwnDetails;
+export const useFinishCard = ({
+	ownCard,
+	details,
 	// The save of a step.
-	answer: ReturnType<typeof useAnswerCardStep>;
-};
-
-export const useFinishCard = ({ ownCard, details, answer }: FinishCardSource) => {
+	answer,
+}) => {
 	const { own } = useDashboard();
 	const router = useRouter();
 	const placeInAddress = useSearchParams().get('stap');
 	// What was filled in here, over the saved details: it stays while someone goes back and forth.
-	const [draft, setDraft] = useState<Partial<OwnProfile>>({});
+	const [draft, setDraft] = useState({});
 
 	const isInTeam = own.teamGroup !== undefined;
 	const steps = getCardSteps(isInTeam);
 	const place = findCardPlace(placeInAddress, isInTeam, ownCard.answeredSteps);
 	const stepIndex = steps.findIndex((item) => item.place === place);
 	const step = steps[stepIndex];
-	const profile: OwnProfile = {
+	const profile = {
 		...details.profile,
 		// The name on Discord stands in the field from the start, so someone changes only what they want.
 		displayName: details.profile.displayName || details.discordName,
 		...draft,
 	};
 	const name = profile.displayName.trim();
-	const card: MemberCardProps = {
+	const card = {
 		...ownCard.card,
 		name: name || ownCard.discordHandle,
 		favoriteAnime: profile.favouriteAnime,
@@ -54,13 +49,13 @@ export const useFinishCard = ({ ownCard, details, answer }: FinishCardSource) =>
 		canTurn: false,
 	};
 
-	const changeProfile = (change: Partial<OwnProfile>) => setDraft({
+	const changeProfile = (change) => setDraft({
 		...draft,
 		...change,
 	});
 
 	// Saves this step with what it changed, and goes on to the first one still to do, or to the end.
-	const saveStep = (change: Partial<OwnProfile> = {}) => {
+	const saveStep = (change = {}) => {
 		if (!step || answer.isPending) {
 			return;
 		}

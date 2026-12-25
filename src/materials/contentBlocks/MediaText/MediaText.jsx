@@ -8,56 +8,14 @@ import Media from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import FactList from '@/materials/components/FactList/FactList';
-import type { GalleryTint } from '@/materials/contentBlocks/Gallery/Gallery';
-import type { Action, Colorset, Fact, MediaProps, MediaRatio, MediaSize, Responsive } from '@/types/shapes';
-
-// The head of the text, at the top of the text column.
-export type MediaTextHeading = {
-	// A word above the title, usually the word from the menu: 'Amelia'.
-	label?: string;
-	// One short sentence with a full stop: 'Kom erbij.'.
-	title: string;
-	// One or two sentences under the title, in larger type.
-	intro?: string;
-};
-
-export type MediaTextProps = {
-	// The section's colour, one of the colorsets. Defaults to Paper ('light').
-	colorset?: Colorset;
-	// The head of the text (see MediaTextHeading).
-	heading: MediaTextHeading;
-	// The heading level of the title: 1 when the block opens the page (the Amelia page), so its title is the page's only
-	// <h1> and its picture loads at once; 2 for a section lower on a page. The page sets it from the block's place
-	// (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// Running text under the intro, as HTML: paragraphs, bold and links.
-	text?: string;
-	// Facts under the text, each a label with what it says, on a card.
-	items?: Fact[];
-	// The buttons at the bottom of the text, the main one first. Buttons without a variant are 'primary'. Defaults to
-	// none.
-	actions?: Action[];
-	// The picture beside the text.
-	media?: MediaProps;
-	// How large the picture is: 'large' takes half of the row and stacks under the text on a smaller screen; 'small'
-	// shows it at its own size in a quarter of the row, and only from the desktop width up, because a smaller screen has
-	// no room beside the text. Defaults to 'large'.
-	mediaSize?: 'large' | 'small';
-	// For a cut-out drawing (a picture with a see-through background) in a large frame: the soft colour behind it. The
-	// drawing is then shown whole, standing at the bottom of the frame. Leave it out for a photo, which fills the frame.
-	mediaTint?: GalleryTint;
-	// Puts the picture before the text: on the left from the desktop width up, and above the text on a smaller screen.
-	// Defaults to false.
-	isReversed?: boolean;
-};
 
 // A large picture spans the row on a phone and a tablet and takes half of it on a computer: square, wide, then 4 by 3.
-const PICTURE_SIZE: MediaSize = {
+const PICTURE_SIZE = {
 	default: 704,
 	tablet: 1168,
 	desktop: 616,
 };
-const PICTURE_RATIO: Responsive<MediaRatio> = {
+const PICTURE_RATIO = {
 	default: '1by1',
 	tablet: '16by10',
 	desktop: '4by3',
@@ -69,17 +27,38 @@ const PICTURE_RATIO: Responsive<MediaRatio> = {
  * portrait, or the closing call ("Kom erbij.") above the footer with a small Amelia beside it.
  */
 const MediaText = ({
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset = 'light',
+	// The head of the text, at the top of the text column.
+	// label: A word above the title, usually the word from the menu: 'Amelia'.
+	// title: One short sentence with a full stop: 'Kom erbij.'.
+	// intro: One or two sentences under the title, in larger type.
 	heading,
+	// The heading level of the title: 1 when the block opens the page (the Amelia page), so its title is the page's only
+	// <h1> and its picture loads at once; 2 for a section lower on a page. The page sets it from the block's place
+	// (PageBlocks). Defaults to 2.
 	level = 2,
+	// Running text under the intro, as HTML: paragraphs, bold and links.
 	text,
+	// Facts under the text, each a label with what it says, on a card.
 	items = [],
+	// The buttons at the bottom of the text, the main one first. Buttons without a variant are 'primary'. Defaults to
+	// none.
 	actions = [],
+	// The picture beside the text.
 	media,
+	// How large the picture is: 'large' takes half of the row and stacks under the text on a smaller screen; 'small'
+	// shows it at its own size in a quarter of the row, and only from the desktop width up, because a smaller screen has
+	// no room beside the text. Defaults to 'large'.
 	mediaSize = 'large',
+	// For a cut-out drawing (a picture with a see-through background) in a large frame: the soft colour behind it. The
+	// drawing is then shown whole, standing at the bottom of the frame. Leave it out for a photo, which fills the frame.
+	// A choice of "Kleur erachter" in MediaText.editor.js.
 	mediaTint,
+	// Puts the picture before the text: on the left from the desktop width up, and above the text on a smaller screen.
+	// Defaults to false.
 	isReversed = false,
-}: MediaTextProps) => {
+}) => {
 	const isSmall = mediaSize === 'small';
 	// The picture keeps to the right edge of the row; reversed, the text does.
 	const mediaOffset = isSmall ? 9 : 6;

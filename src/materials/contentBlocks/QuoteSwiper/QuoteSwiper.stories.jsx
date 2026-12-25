@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import QuoteSwiper from './QuoteSwiper';
 import { quoteSwiperEditor } from './QuoteSwiper.editor';
 
-const meta: Meta<typeof QuoteSwiper> = {
+const meta = {
 	title: 'ContentBlocks/Kaarten/QuoteSwiper',
 	component: QuoteSwiper,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof QuoteSwiper> = {
 
 export default meta;
 
-type Story = StoryObj<typeof QuoteSwiper>;
-
-export const Default: Story = {
+export const Default = {
 	args: quoteSwiperEditor.startProps,
 };

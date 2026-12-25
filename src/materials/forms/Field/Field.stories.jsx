@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import Field from './Field';
 
-const meta: Meta<typeof Field> = {
+const meta = {
 	title: 'Forms/Field',
 	component: Field,
 	args: {
@@ -21,12 +19,10 @@ const meta: Meta<typeof Field> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Field>;
-
-export const Default: Story = {};
+export const Default = {};
 
 // How many characters the field holds against the most it may.
-export const Count: Story = {
+export const Count = {
 	args: {
 		count: {
 			value: 12,
@@ -36,7 +32,7 @@ export const Count: Story = {
 };
 
 // A settings row: the label and the hint on the left, the control on the right, between two hairlines.
-export const Row: Story = {
+export const Row = {
 	args: {
 		label: 'Weergavenaam',
 		description: 'Zo zien anderen je in het dashboard',

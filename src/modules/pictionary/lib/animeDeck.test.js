@@ -1,17 +1,14 @@
-// Tests for the swipe deck of Anime Pictionary (animeDeck.ts): which anime it may show, the order popularity and age
+// Tests for the swipe deck of Anime Pictionary (animeDeck.js): which anime it may show, the order popularity and age
 // give them, a new round that does not open with a card seen a minute ago, and stepping forward and back.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
-import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
-import type { AnimeHint, AnimeHintList } from '@/modules/pictionary/data/animeHints';
 
 import { advanceDeck, buildDeckPool, createDeckState, getCardNumber, getStackIds, isDeckWorthy, isInDeck, rewindDeck } from './animeDeck';
 
 const NOW = new Date('2027-06-01T12:00:00+02:00');
 
 // A series of 2020 with a cover that 1000 people track, and what a test gives it on top.
-const buildAnime = (malId: number, more: Partial<CatalogAnime> = {}): CatalogAnime => ({
+const buildAnime = (malId, more = {}) => ({
 	mal_id: malId,
 	title: `Anime ${malId}`,
 	title_english: null,
@@ -28,16 +25,16 @@ const buildAnime = (malId: number, more: Partial<CatalogAnime> = {}): CatalogAni
 	...more,
 });
 
-const HINT: AnimeHint = { kind: 'character', text: 'De held met zijn zwaard' };
+const HINT = { kind: 'character', text: 'De held met zijn zwaard' };
 
 // The hint list with `count` hints for each of these MAL ids.
-const buildHintList = (malIds: number[], count = 3): AnimeHintList => ({
+const buildHintList = (malIds, count = 3) => ({
 	hints: Object.fromEntries(malIds.map((malId) => [String(malId), Array.from({ length: count }, () => HINT)])),
 	aliases: {},
 });
 
 // Math.random gives these numbers one by one, then 0.5. Every anime of a new order takes one, in the order of the pool.
-const setRandomNumbers = (numbers: number[]) => {
+const setRandomNumbers = (numbers) => {
 	vi.spyOn(Math, 'random').mockImplementation(() => numbers.shift() ?? 0.5);
 };
 
@@ -47,11 +44,11 @@ afterEach(() => {
 
 describe('isDeckWorthy', () => {
 	it('takes a series, a web series and a film with a cover that aired, and no extras', () => {
-		for (const type of ['TV', 'ONA', 'MOVIE'] as const) {
+		for (const type of ['TV', 'ONA', 'MOVIE']) {
 			expect(isDeckWorthy(buildAnime(1, { type }), NOW)).toBe(true);
 		}
 
-		for (const type of ['OVA', 'SPECIAL'] as const) {
+		for (const type of ['OVA', 'SPECIAL']) {
 			expect(isDeckWorthy(buildAnime(1, { type }), NOW)).toBe(false);
 		}
 	});

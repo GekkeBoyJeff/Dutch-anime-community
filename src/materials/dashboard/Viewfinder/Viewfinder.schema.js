@@ -19,7 +19,7 @@ export const viewfinderSchema = {
 			description: 'An icon in the frame instead of the picture, while the camera is off (\'camera\' before it is turned on, \'camera-off\' when the browser refused it). Defaults to none: the camera is on.',
 		},
 		tone: {
-			description: 'The colour of the corners, for what the camera just read: \'good\' when it worked, \'red\' when it did not. Defaults to \'yellow\': the camera is looking.\n\nThe colours the frame\'s corners take: \'yellow\' while looking, \'good\' when what it read worked, \'red\' when not.',
+			description: 'The colour of the corners, for what the camera just read: \'good\' when it worked, \'red\' when it did not. Defaults to \'yellow\': the camera is looking.',
 			enum: ['yellow', 'good', 'red'],
 		},
 		children: {

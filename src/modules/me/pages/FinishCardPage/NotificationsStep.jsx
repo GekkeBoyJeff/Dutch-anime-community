@@ -7,36 +7,12 @@ import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Card from '@/materials/components/Card/Card';
-import type { PushDevice } from '@/modules/me/data/push';
 import { tellPushResult, useSubscribeToPush } from '@/modules/me/data/push';
-import type { ButtonProps, IconName } from '@/types/shapes';
 
 import FinishCardFrame from './FinishCardFrame';
-import type { FinishCardFrameProps, FinishCardPosition } from './FinishCardFrame';
-
-// Where the question stands: 'ask', before an answer; 'home_screen', an iPhone or iPad in the browser; 'blocked', after a
-// yes that the phone or the browser refused; 'unsupported', a browser without notifications.
-type NotificationsView = 'ask' | 'home_screen' | 'blocked' | 'unsupported';
-
-// One thing to do, with the words to look for in bold (HTML) and the icon to look for.
-type HowToStep = {
-	text: string;
-	icon?: IconName;
-};
-
-type NotificationsWords = {
-	title: string;
-	text: string;
-	// The button that goes on without notifications.
-	decline: string;
-	// What to do on the device first. Defaults to nothing.
-	howTo?: HowToStep[];
-	// A line under the buttons.
-	note?: string;
-};
 
 // What DAC sends a notification for. Someone in the team is reminded of their blocks on the stand as well.
-const buildReasons = (isInTeam: boolean): { text: string; icon: IconName }[] => [
+const buildReasons = (isInTeam) => [
 	{
 		text: 'Een nieuwe meetup, avond online of con',
 		icon: 'calendar',
@@ -55,25 +31,29 @@ const buildReasons = (isInTeam: boolean): { text: string; icon: IconName }[] => 
 	},
 ];
 
-const ASK_PHONE: NotificationsWords = {
+// decline: The button that goes on without notifications.
+// howTo: What to do on the device first, each step with the words to look for in bold (HTML) and the icon to look for.
+//   Defaults to nothing.
+// note: A line under the buttons.
+const ASK_PHONE = {
 	title: 'Wil je meldingen van DAC?',
 	text: 'Als push op deze telefoon, alleen als je hier ja zegt. Je telefoon vraagt het daarna nog één keer.',
 	decline: 'Nee, liever niet',
 };
 
-const ASK_COMPUTER: NotificationsWords = {
+const ASK_COMPUTER = {
 	...ASK_PHONE,
 	text: 'Als melding van je browser op deze computer. Alleen als je hier ja zegt.',
 	note: 'Je browser vraagt het daarna nog één keer. Aanpassen kan altijd onder Jij › Meldingen.',
 };
 
 // For whoever put DAC on their home screen for this question, and signed in there.
-const ASK_BACK: NotificationsWords = {
+const ASK_BACK = {
 	...ASK_PHONE,
 	text: 'DAC staat nu op je beginscherm. Nog deze vraag, dan is je kaart af.',
 };
 
-const HOME_SCREEN: NotificationsWords = {
+const HOME_SCREEN = {
 	title: 'Zet DAC eerst op je beginscherm',
 	text: 'Op een iPhone kan DAC alleen meldingen sturen vanaf je beginscherm.',
 	decline: 'Nee, liever geen meldingen',
@@ -92,7 +72,7 @@ const HOME_SCREEN: NotificationsWords = {
 	],
 };
 
-const BLOCKED_PHONE: NotificationsWords = {
+const BLOCKED_PHONE = {
 	title: 'Je telefoon houdt meldingen tegen',
 	text: 'Je zei ja, maar je telefoon staat ze niet toe. Dat zet je in je instellingen.',
 	decline: 'Verder zonder meldingen',
@@ -107,19 +87,21 @@ const BLOCKED_PHONE: NotificationsWords = {
 	],
 };
 
-const BLOCKED_COMPUTER: NotificationsWords = {
+const BLOCKED_COMPUTER = {
 	title: 'Je browser houdt meldingen tegen',
 	text: 'Je zei ja, maar je browser staat ze niet toe. Klik op het slotje naast het webadres en zet Meldingen aan.',
 	decline: 'Verder zonder meldingen',
 };
 
-const UNSUPPORTED: NotificationsWords = {
+const UNSUPPORTED = {
 	title: 'Deze browser heeft geen meldingen',
 	text: 'Wil je ze wel? Open DAC in een andere browser en zet ze aan onder Jij › Meldingen.',
 	decline: 'Verder zonder meldingen',
 };
 
-const getView = (device: PushDevice, isBlocked: boolean): NotificationsView => {
+// Where the question stands: 'ask', before an answer; 'home_screen', an iPhone or iPad in the browser; 'blocked', after
+// a yes that the phone or the browser refused; 'unsupported', a browser without notifications.
+const getView = (device, isBlocked) => {
 	if (isBlocked) {
 		return 'blocked';
 	}
@@ -127,7 +109,7 @@ const getView = (device: PushDevice, isBlocked: boolean): NotificationsView => {
 	return device === 'home_screen' || device === 'unsupported' ? device : 'ask';
 };
 
-const getWords = (view: NotificationsView, isPhone: boolean, isBack: boolean): NotificationsWords => {
+const getWords = (view, isPhone, isBack) => {
 	if (view === 'home_screen') {
 		return HOME_SCREEN;
 	}
@@ -147,7 +129,7 @@ const getWords = (view: NotificationsView, isPhone: boolean, isBack: boolean): N
 	return isPhone ? ASK_PHONE : ASK_COMPUTER;
 };
 
-const getExample = (view: NotificationsView, isInTeam: boolean): FinishCardFrameProps['example'] => {
+const getExample = (view, isInTeam) => {
 	if (view === 'home_screen') {
 		return 'share-menu';
 	}
@@ -159,34 +141,25 @@ const getExample = (view: NotificationsView, isInTeam: boolean): FinishCardFrame
 	return isInTeam ? 'team-notifications' : 'member-notifications';
 };
 
-export type NotificationsStepProps = {
-	// What every step has alike: the card, where they are in the steps and the way back.
-	frame: Pick<FinishCardFrameProps, 'card' | 'caption' | 'backUrl' | 'canLeave'> & { position: FinishCardPosition };
-	// Whether this phone or browser gets notifications.
-	device: PushDevice;
-	// Whether this is someone in the team: they also hear from the stand.
-	isInTeam: boolean;
-	// Whether the page opened on this step by itself, as after signing in.
-	isOpenedHere: boolean;
-	// Whether the answer is being saved.
-	isSaving: boolean;
-	// Called with every answer, also a no.
-	onAnswer: () => void;
-};
-
 /**
  * NotificationsStep is the last step of "Kaart afmaken": whether someone wants notifications on this device, with what
  * DAC sends them for. Where a device cannot give them yet it says how, step by step: an iPhone or iPad in the browser
  * gives them only to the app on the home screen, and a phone may refuse after a yes. Every answer ends the steps.
  */
 const NotificationsStep = ({
+	// What every step has alike: the card, where they are in the steps and the way back.
 	frame,
+	// Whether this phone or browser gets notifications, a PushDevice of push.ts.
 	device,
+	// Whether this is someone in the team: they also hear from the stand.
 	isInTeam,
+	// Whether the page opened on this step by itself, as after signing in.
 	isOpenedHere,
+	// Whether the answer is being saved.
 	isSaving,
+	// Called with every answer, also a no.
 	onAnswer,
-}: NotificationsStepProps) => {
+}) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	// Whether the phone or the browser refused notifications after a yes.
 	const [isBlocked, setIsBlocked] = useState(false);
@@ -204,7 +177,7 @@ const NotificationsStep = ({
 	const isBack = view === 'ask' && isOpenedHere && isInstalledApp();
 	const words = getWords(view, isPhone, isBack);
 	const isYesSaving = isSaving && subscribe.data === 'subscribed';
-	const yesButtons: ButtonProps[] = view === 'ask' || view === 'blocked'
+	const yesButtons = view === 'ask' || view === 'blocked'
 		? [{
 			value: view === 'ask' ? 'Ja, meldingen toestaan' : 'Opnieuw proberen',
 			icon: view === 'ask' ? 'bell' : 'rotate',

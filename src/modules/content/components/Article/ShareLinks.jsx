@@ -6,18 +6,16 @@ import { useShare } from '@/hooks/useShare';
 import Button from '@/materials/basics/Button/Button';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 
-type ShareLinksProps = {
-	// The post's title, handed to the share sheet.
-	title: string;
-};
-
 /**
  * ShareLinks is "Delen" and "Kopieer de link" beside the tag of a post, under its photo. Delen opens the phone's or
  * browser's own share sheet (the Web Share API) with the post's address; a browser without one (most desktop
  * browsers) gets the address on its clipboard instead. A copy turns the link's icon into a check for a moment, and a
  * status line (role="status") tells a screen reader. On a phone both are only their icons.
  */
-const ShareLinks = ({ title }: ShareLinksProps) => {
+const ShareLinks = ({
+	// The post's title, handed to the share sheet.
+	title,
+}) => {
 	const { isCopied, copy, share } = useShare();
 
 	const handleCopy = () => copy(window.location.href);

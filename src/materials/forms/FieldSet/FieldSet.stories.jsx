@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import FieldSet from './FieldSet';
 
-const meta: Meta<typeof FieldSet> = {
+const meta = {
 	title: 'Forms/FieldSet',
 	component: FieldSet,
 	args: {
@@ -26,7 +24,5 @@ const meta: Meta<typeof FieldSet> = {
 
 export default meta;
 
-type Story = StoryObj<typeof FieldSet>;
-
-export const Default: Story = {};
+export const Default = {};
 

@@ -3,20 +3,17 @@
 // 'use client' makes this component also run in the browser: pressing the play button of a video is React state.
 
 // The picture itself is next/image. It writes the <img> with a srcset of the image's widths (src/lib/imageWidths.mjs)
-// and lets the browser take the smallest file that is sharp enough; the image loader (src/lib/getImageUrl.ts) gives
+// and lets the browser take the smallest file that is sharp enough; the image loader (src/lib/getImageUrl.js) gives
 // the file of each width. Every picture goes through Media, so this is the one place that decides how pictures load.
 import Image from 'next/image';
 import { useState } from 'react';
-import type { CSSProperties } from 'react';
 
 import { breakpoints } from '@/design-system/breakpoints.mjs';
 import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses, getBreakpointValues } from '@/lib/responsive';
-import type { Breakpoint } from '@/lib/responsive';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { MediaProps, MediaRatio, MediaSize, Responsive } from '@/types/shapes';
 
-const DEFAULT_RATIO: MediaRatio = '16by10';
+const DEFAULT_RATIO = '16by10';
 const DEFAULT_CROP = '50% 0%';
 // Most photos are landscape, 3 by 2. In a frame narrower than that (a square, a portrait card) the browser scales such
 // a photo up until it is as high as the frame, so it needs a file wider than the frame.
@@ -25,7 +22,7 @@ export const IMAGE_SHAPE = 3 / 2;
 // Whether the picture exists in the widths of imageWidths.mjs: an image of the site itself or in a public bucket of our
 // Supabase project. An SVG is sharp at any size, a GIF may move, and a picture from elsewhere (a Discord avatar) has
 // no widths: those are shown as they are.
-export const hasImageWidths = (src: string): boolean => {
+export const hasImageWidths = (src) => {
 	if (/\.(svg|gif)$/i.test(src)) {
 		return false;
 	}
@@ -38,26 +35,26 @@ export const hasImageWidths = (src: string): boolean => {
 };
 
 // A ratio as width divided by height: '16by9' → 1.78.
-const getRatioValue = (ratio: MediaRatio): number => {
+const getRatioValue = (ratio) => {
 	// Every ratio is two numbers around 'by', so both are there.
-	const [width, height] = ratio.split('by').map(Number) as [number, number];
+	const [width, height] = ratio.split('by').map(Number);
 
 	return width / height;
 };
 
 // The width a picture takes on a phone: the one number, or the phone's width of a size per screen width.
-const getPhoneSize = (size: MediaSize): number => (typeof size === 'number' ? size : size.default);
+const getPhoneSize = (size) => (typeof size === 'number' ? size : size.default);
 
 // The picture's `sizes`: per screen width, how wide a file the browser should take, never wider than the screen minus
 // the page's margins (2rem). The widest screen comes first, because the browser takes the first condition that holds:
 // '(min-width: 80rem) min(1248px, calc(100vw - 2rem)), (min-width: 48rem) min(1168px, …), min(704px, …)'.
 // The screen's width sits inside calc(): next/image reads a bare '100vw' in `sizes` as a picture across the whole
 // screen and then leaves every width under 384 out of the srcset, so a face of 72 pixels would load a file of 384.
-const buildSizes = (size: MediaSize, ratio: Responsive<MediaRatio>, isFramed: boolean): string => {
+const buildSizes = (size, ratio, isFramed) => {
 	const sizes = getBreakpointValues(size, getPhoneSize(size));
 	const ratios = getBreakpointValues(ratio, DEFAULT_RATIO);
 
-	const buildFileWidth = (breakpoint: Breakpoint): string => {
+	const buildFileWidth = (breakpoint) => {
 		const scale = isFramed ? Math.max(1, IMAGE_SHAPE / getRatioValue(ratios[breakpoint])) : 1;
 		const width = Math.round(sizes[breakpoint] * scale);
 
@@ -75,7 +72,7 @@ const buildSizes = (size: MediaSize, ratio: Responsive<MediaRatio>, isFramed: bo
 // browser's cache or loaded before the page woke up in the browser, gets no load event any more, so it shows at once;
 // before the page wakes up nothing is hidden, so a picture never waits for the JavaScript. The attribute is set on the
 // element itself, outside React, so a render never brings it back.
-const fadeInWhenLoaded = (image: HTMLImageElement | null) => {
+const fadeInWhenLoaded = (image) => {
 	if (!image || image.complete) {
 		return;
 	}
@@ -117,7 +114,7 @@ const Media = ({
 	isEager = false,
 	isInstant = false,
 	className,
-}: MediaProps) => {
+}) => {
 	const [isPlaying, setIsPlaying] = useState(false);
 
 	const handlePlay = () => {
@@ -143,7 +140,7 @@ const Media = ({
 		'--media-crop': crops.default,
 		'--media-crop-tablet': crops.tablet,
 		'--media-crop-desktop': crops.desktop,
-	} as CSSProperties;
+	};
 	// A picture with widths for the frame or the poster; without a size or without widths, the file as it is.
 	const framedSizes = size ? buildSizes(size, ratio, mode === 'fill') : undefined;
 	const hasPlayButton = type === 'video' && !autoplay && Boolean(poster) && !isPlaying;

@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import type { OwnMember } from '@/data/viewer';
 import { CLOSING_URL } from '@/lib/urls/buildMessageUrls';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -11,23 +10,16 @@ import RichTextField from '@/materials/forms/RichTextField/RichTextField';
 import MailBanner from '@/modules/messages/components/MailBanner/MailBanner';
 import { closingsQuery } from '@/modules/messages/data/closings';
 import { fillClosing, summarizeClosing } from '@/modules/messages/lib/fillClosing';
-import type { IconName, MenuItem } from '@/types/shapes';
 
-// The closings the member picks from the choice of a closing: DAC's, their own, or none.
-type PickableClosing = 'everyone' | 'own' | 'none';
-
-// Which closing goes under this mail: one picked, or one changed in this mail only.
-type ComposerClosingChoice = PickableClosing | 'changed';
-
-// What the choice of a closing calls each closing.
-const CLOSING_LABELS: Record<PickableClosing, string> = {
+// What the choice of a closing calls each closing the member picks from: DAC's, their own, or none.
+const CLOSING_LABELS = {
 	everyone: 'Die van DAC',
 	own: 'Mijn eigen',
 	none: 'Geen afsluiting',
 };
 
 // The icon of each closing in its choice: DAC's for everyone, the member's own, or none.
-const CLOSING_ICONS: Record<PickableClosing, IconName> = {
+const CLOSING_ICONS = {
 	everyone: 'users',
 	own: 'user',
 	none: 'close',
@@ -40,24 +32,18 @@ const CLOSING_HEADING = 'Afsluiting van deze mail';
 const NO_CLOSING_TEXT = 'Alleen je eigen tekst';
 
 // A filled closing on one line ("Groetjes, Yuki Tan · Dutch Anime Community").
-const toClosingLine = (closing: string): string => summarizeClosing(closing).replace('\n', ' ');
-
-type ChangedClosingProps = {
-	// The closing as changed in this mail, a little HTML.
-	value: string;
-	// Called with the closing as it is typed.
-	onValueChange: (html: string) => void;
-	// Puts the usual closing back.
-	onReset: () => void;
-};
+const toClosingLine = (closing) => summarizeClosing(closing).replace('\n', ' ');
 
 // A closing changed in this mail only, in a soft box under the text: its heading with "Terugzetten" at the end, the
 // closing to type in place, and under it the picture with DAC's leaves and name.
 const ChangedClosing = ({
+	// The closing as changed in this mail, a little HTML.
 	value,
+	// Called with the closing as it is typed.
 	onValueChange,
+	// Puts the usual closing back.
 	onReset,
-}: ChangedClosingProps) => (
+}) => (
 	<div className="message-composer-changed">
 		<p className="body is-caption message-composer-changed-head">
 			<Icon name="edit" />
@@ -78,35 +64,24 @@ const ChangedClosing = ({
 	</div>
 );
 
-// The closing of a mail while it is written.
-type ComposerClosingState = {
-	// The closings the member may pick, in order.
-	choices: PickableClosing[];
-	// What each closing says, a little HTML with the member's name; null for none and while the closings load.
-	texts: Record<PickableClosing, string | null>;
-	// The closing picked, or the one changed in this mail only.
-	choice: ComposerClosingChoice;
-	// The closing that goes out, a little HTML; null for none.
-	closing: string | null;
-	// The closing as changed in this mail only.
-	changedText: string;
-	// Whether the closings still load.
-	isLoading: boolean;
-	pick: (choice: PickableClosing) => void;
-	setChangedText: (html: string) => void;
-	// Makes the closing that goes out a text of this mail only, to change in place.
-	startChange: () => void;
-	// Back to the closing chosen on "Berichten › Afsluiting".
-	reset: () => void;
-};
-
 // The closing under a mail: until the member picks another for this mail, the one they chose on "Berichten ›
-// Afsluiting". When the closings did not load, the mail goes without one.
-export const useComposerClosing = (own: OwnMember): ComposerClosingState => {
+// Afsluiting". When the closings did not load, the mail goes without one. It gives the closing of a mail while it is
+// written.
+// returns.choices: The closings the member may pick, in order.
+// returns.texts: What each closing says, a little HTML with the member's name; null for none and while the closings
+//   load.
+// returns.choice: Which closing goes under this mail: one picked ('everyone', 'own' or 'none'), or the one changed in
+//   this mail only ('changed').
+// returns.closing: The closing that goes out, a little HTML; null for none.
+// returns.changedText: The closing as changed in this mail only.
+// returns.isLoading: Whether the closings still load.
+// returns.startChange: Makes the closing that goes out a text of this mail only, to change in place.
+// returns.reset: Back to the closing chosen on "Berichten › Afsluiting".
+export const useComposerClosing = (own) => {
 	const closings = useQuery(closingsQuery(own));
-	const [chosen, setChosen] = useState<ComposerClosingChoice>();
+	const [chosen, setChosen] = useState();
 	const [changedText, setChangedText] = useState('');
-	const texts: Record<PickableClosing, string | null> = {
+	const texts = {
 		everyone: closings.data ? fillClosing(closings.data.everyone, own.name) : null,
 		own: closings.data?.own ? fillClosing(closings.data.own.body, own.name) : null,
 		none: null,
@@ -135,13 +110,6 @@ export const useComposerClosing = (own: OwnMember): ComposerClosingState => {
 	};
 };
 
-type ComposerClosingProps = {
-	// Whether the screen is a phone: the choice of a closing is then a sheet from the bottom instead of a menu.
-	isPhone: boolean;
-	// The closing of the mail.
-	closing: ComposerClosingState;
-};
-
 /**
  * ComposerClosing is the closing under the text of a mail while it is written (MessageComposer), or a text of this mail
  * only. The closing that goes out is one grey line ("Groetjes, Yuki Tan · Dutch Anime Community", or "Geen afsluiting")
@@ -150,9 +118,11 @@ type ComposerClosingProps = {
  * choice as a sheet from the bottom.
  */
 const ComposerClosing = ({
+	// Whether the screen is a phone: the choice of a closing is then a sheet from the bottom instead of a menu.
 	isPhone,
+	// The closing of the mail.
 	closing,
-}: ComposerClosingProps) => {
+}) => {
 	if (closing.choice === 'changed') {
 		return (
 			<ChangedClosing
@@ -165,7 +135,7 @@ const ComposerClosing = ({
 
 	const choice = closing.choice;
 	const line = closing.closing ? toClosingLine(closing.closing) : CLOSING_LABELS[choice];
-	const actions: MenuItem[] = [
+	const actions = [
 		{
 			label: 'Aanpassen in deze mail',
 			icon: 'edit',
@@ -177,7 +147,7 @@ const ComposerClosing = ({
 			url: CLOSING_URL,
 		},
 	];
-	const choiceItems: MenuItem[] = closing.choices.map((other) => {
+	const choiceItems = closing.choices.map((other) => {
 		const text = closing.texts[other];
 
 		return {

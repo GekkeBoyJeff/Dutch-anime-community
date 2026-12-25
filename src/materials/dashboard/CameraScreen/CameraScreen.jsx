@@ -1,28 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
-
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import ToolBar from '@/materials/dashboard/ToolBar/ToolBar';
-import type { ButtonProps, TagProps } from '@/types/shapes';
-
-export type CameraScreenProps = {
-	// What the screen is for, in the bar and for a screen reader ("Foto van je bon").
-	title: string;
-	// Closes the screen.
-	onClose: () => void;
-	// A round button at the end of the bar ("Zoek op gebruikersnaam"), with its icon and its name for a screen reader.
-	action?: ButtonProps;
-	// A pill about what the camera counts for ("Dutch Comic Con winter · 63 vandaag"): under the bar on a phone and a
-	// tablet, in it on a computer.
-	tag?: TagProps;
-	// What the screen holds under its bar.
-	children: ReactNode;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
-};
 
 /**
  * CameraScreen is the screen of a camera over the whole dashboard: on a phone and a tablet a dark screen that the
@@ -40,7 +21,7 @@ const CameraScreen = ({
 	tag,
 	children,
 	className,
-}: CameraScreenProps) => {
+}) => {
 	const isFilledByCamera = useMediaQuery(BELOW_DESKTOP_QUERY);
 
 	return (

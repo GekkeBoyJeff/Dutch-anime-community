@@ -6,31 +6,24 @@ import { useState } from 'react';
 
 import { useMarkReadOnOpen } from '@/hooks/useMarkReadOnOpen';
 import { filterByChoices } from '@/lib/filterByChoices';
-import type { FilterChoice, FilterChoiceSection } from '@/lib/filterByChoices';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { CLOSING_URL, FORMS_URL } from '@/lib/urls/buildMessageUrls';
-import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { buildFilterMenuHeaderAction } from '@/materials/dashboard/FilterMenu/FilterMenu';
-import type { FilterMenuProps } from '@/materials/dashboard/FilterMenu/FilterMenu';
 import MessageInbox from '@/modules/messages/components/MessageInbox/MessageInbox';
-import type { FormMessage } from '@/modules/messages/data/forms';
 import { formsQuery, useDeleteForm, useMarkFormRead } from '@/modules/messages/data/forms';
-import type { MessageChange } from '@/modules/messages/data/messages';
 import { useChangeMessage } from '@/modules/messages/data/messages';
 import { FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/describeMailbox';
 import { removeGreeting } from '@/modules/messages/lib/formatMessageText';
-import type { TagProps } from '@/types/shapes';
 
 // The pages a form was filled in on, each once, in the order they first came.
-const listFilledPages = (forms: FormMessage[]): string[] => [...new Set(forms.map((form) => form.filledOn))];
+const listFilledPages = (forms) => [...new Set(forms.map((form) => form.filledOn))];
 
 // Where a form stands, under its name in the Filter: the page it is on and the pages it was filled in on before
 // ("/samenwerken, eerst /partners"), or that it left the site and where it stood.
-const describeFormPlace = (formsNamed: FormMessage[]): string => {
+const describeFormPlace = (formsNamed) => {
 	const formPath = formsNamed.find((form) => form.formPath)?.formPath;
 
 	if (!formPath) {
@@ -44,9 +37,9 @@ const describeFormPlace = (formsNamed: FormMessage[]): string => {
 
 // The choices of the Filter: each form, by name, with where it stands; and answered or not. The forms are one
 // section, so choosing two of them shows both.
-const buildFormChoices = (forms: FormMessage[]): FilterChoiceSection<FormMessage>[] => {
+const buildFormChoices = (forms) => {
 	const names = [...new Set(forms.map((form) => form.formName))].toSorted((first, second) => first.localeCompare(second));
-	const formChoices: FilterChoice<FormMessage>[] = names.map((name) => ({
+	const formChoices = names.map((name) => ({
 		value: `form:${name}`,
 		label: name,
 		description: describeFormPlace(forms.filter((form) => form.formName === name)),
@@ -78,7 +71,7 @@ const buildFormChoices = (forms: FormMessage[]): FilterChoiceSection<FormMessage
 
 // What the inbox shows where no form is in the list (EmptyState): what the search found nothing for, that the filter
 // leaves nothing, or that the archive or the inbox is empty, with the way to the archive.
-const buildEmptyState = (searched: string, isFiltered: boolean, isArchiveOpen: boolean, onOpenArchive: () => void): EmptyStateProps => {
+const buildEmptyState = (searched, isFiltered, isArchiveOpen, onOpenArchive) => {
 	if (searched) {
 		return {
 			amelia: 'peeking',
@@ -115,7 +108,7 @@ const buildEmptyState = (searched: string, isFiltered: boolean, isArchiveOpen: b
 
 // "Afsluiting" below the desktop width, in the tab bar: Formulieren is a tab of the module there, and "Afsluiting" is in
 // the menu only.
-const CLOSING_HEADER_ACTION: HeaderAction = {
+const CLOSING_HEADER_ACTION = {
 	value: 'Afsluiting',
 	icon: 'edit',
 	url: CLOSING_URL,
@@ -124,7 +117,7 @@ const CLOSING_HEADER_ACTION: HeaderAction = {
 };
 
 // The tag of a form that was answered, in the list and above the open form.
-const ANSWERED_TAG: TagProps = {
+const ANSWERED_TAG = {
 	value: 'Beantwoord',
 	icon: 'check',
 	tone: 'good',
@@ -148,11 +141,11 @@ const FormsPage = () => {
 	const { mutate: markFormRead } = useMarkFormRead();
 	const changeMessage = useChangeMessage();
 	const deleteForm = useDeleteForm();
-	const [filterValue, setFilterValue] = useState<string[]>([]);
+	const [filterValue, setFilterValue] = useState([]);
 	const [isFilterOpen, setIsFilterOpen] = useState(false);
 	const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 	const [query, setQuery] = useState('');
-	const [formToDelete, setFormToDelete] = useState<FormMessage>();
+	const [formToDelete, setFormToDelete] = useState();
 	const idInUrl = Number(searchParams.get('id'));
 
 	const all = forms.data ?? [];
@@ -169,7 +162,7 @@ const FormsPage = () => {
 	// An inbox without forms says so in its bar ("Inbox") instead of offering a Filter over nothing, and has no Filter
 	// button beside the title on a phone either.
 	const isInboxEmpty = !isArchiveOpen && inView.length === 0;
-	const filter: FilterMenuProps | undefined = isInboxEmpty
+	const filter = isInboxEmpty
 		? undefined
 		: {
 			open: isFilterOpen,
@@ -189,7 +182,7 @@ const FormsPage = () => {
 
 	// A form put in the archive leaves the address, out of the inbox: on a computer the first form of the list then opens
 	// beside it, on a phone and a tablet the list shows again.
-	const handleChange = (form: FormMessage, change: MessageChange) => changeMessage.mutate({
+	const handleChange = (form, change) => changeMessage.mutate({
 		change,
 		target: {
 			kind: 'form',

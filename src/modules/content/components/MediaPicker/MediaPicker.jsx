@@ -8,18 +8,6 @@ import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import MediaTile from '@/modules/content/components/MediaTile/MediaTile';
 import { MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaQuery, useUploadMedia } from '@/modules/content/data/media';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
-import type { Tables } from '@/types/database.types';
-
-export type MediaPickerProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// Called when it closes.
-	onClose: () => void;
-	// Called with the chosen photo by "Kiezen".
-	onPick: (media: Tables<'media'>) => void;
-	// The event a new upload belongs to, such as the con of a thank-you post.
-	eventId?: number;
-};
 
 /**
  * MediaPicker is "Kies een foto": the media library in a dialog, newest first, with an upload on top. The photo fields
@@ -28,19 +16,23 @@ export type MediaPickerProps = {
  * It loads the library itself, once it opens, and shows no grid while it loads.
  */
 const MediaPicker = ({
+	// Whether the dialog is open.
 	open,
+	// Called when it closes.
 	onClose,
+	// Called with the chosen photo by "Kiezen".
 	onPick,
+	// The event a new upload belongs to, such as the con of a thank-you post.
 	eventId,
-}: MediaPickerProps) => {
+}) => {
 	const media = useQuery({
 		...mediaQuery(),
 		enabled: open,
 	});
 	const upload = useUploadMedia();
-	const [chosen, setChosen] = useState<Tables<'media'>>();
+	const [chosen, setChosen] = useState();
 
-	const handleFiles = (files: File[]) => {
+	const handleFiles = (files) => {
 		const file = files[0];
 
 		if (!file) {

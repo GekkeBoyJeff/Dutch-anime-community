@@ -3,9 +3,8 @@
 // change together.
 
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const postGridEditor: BlockEditor = {
+export const postGridEditor = {
 	label: 'Posts naast elkaar',
 	group: 'eventsAndPosts',
 	dataFrom: 'Posts',

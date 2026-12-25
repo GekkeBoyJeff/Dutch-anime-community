@@ -1,42 +1,7 @@
 import { SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
 import Button from '@/materials/basics/Button/Button';
 import EditorBar from '@/materials/dashboard/EditorBar/EditorBar';
-import type { EditorBarTool } from '@/materials/dashboard/EditorBar/EditorBar';
 import { PREVIEW_DEVICES } from '@/modules/content/components/SitePreview/SitePreview';
-import type { PreviewDevice } from '@/modules/content/components/SitePreview/SitePreview';
-import type { ButtonProps, TagProps } from '@/types/shapes';
-
-export type PageEditorBarProps = {
-	// The name of the page ("Over DAC").
-	title: string;
-	// Where the version is: a tag ("Wacht op <naam>") when it has a tone, quiet text ("Concept · opgeslagen 14:02")
-	// without one.
-	status: TagProps;
-	// The screen the page in the middle is shown on.
-	device: PreviewDevice;
-	// Called with the screen chosen in the switch. Below the width of a computer the switch is hidden: the page then
-	// shows as it does on the screen it is edited on.
-	onDeviceChange: (device: PreviewDevice) => void;
-	// Whether there is a step to undo. Defaults to false.
-	canUndo?: boolean;
-	// Whether there is a step to redo. Defaults to false.
-	canRedo?: boolean;
-	// Called by the undo arrow. Defaults to none, which hides undo and redo, for a page that cannot be changed.
-	onUndo?: () => void;
-	// Called by the redo arrow.
-	onRedo?: () => void;
-	// Whether the settings of the page are open, which marks the gear. Defaults to false.
-	isSettingsOpen?: boolean;
-	// Called by the gear that opens or closes the settings. Defaults to none, which hides the gear.
-	onSettings?: () => void;
-	// Whether only the page shows, with the blocks and the fields slid aside.
-	isPageOnly: boolean;
-	// Called by the eye with whether only the page should show.
-	onPageOnlyChange: (isPageOnly: boolean) => void;
-	// The next steps, last the main one: "Ter goedkeuring", "Publiceren", or "Terugsturen" and "Goedkeuren en
-	// publiceren".
-	actions: ButtonProps[];
-};
 
 /**
  * PageEditorBar is the bar on top of the page editor: back to the pages and the name of the page, the screen to look at
@@ -46,21 +11,38 @@ export type PageEditorBarProps = {
  * On a phone the steps sit at the bottom of the screen.
  */
 const PageEditorBar = ({
+	// The name of the page ("Over DAC").
 	title,
+	// Where the version is: a tag ("Wacht op <naam>") when it has a tone, quiet text ("Concept · opgeslagen 14:02")
+	// without one.
 	status,
+	// The screen the page in the middle is shown on.
+	// A key of PREVIEW_DEVICES.
 	device,
+	// Called with the screen chosen in the switch. Below the width of a computer the switch is hidden: the page then
+	// shows as it does on the screen it is edited on.
 	onDeviceChange,
+	// Whether there is a step to undo. Defaults to false.
 	canUndo = false,
+	// Whether there is a step to redo. Defaults to false.
 	canRedo = false,
+	// Called by the undo arrow. Defaults to none, which hides undo and redo, for a page that cannot be changed.
 	onUndo,
+	// Called by the redo arrow.
 	onRedo,
+	// Whether the settings of the page are open, which marks the gear. Defaults to false.
 	isSettingsOpen = false,
+	// Called by the gear that opens or closes the settings. Defaults to none, which hides the gear.
 	onSettings,
+	// Whether only the page shows, with the blocks and the fields slid aside.
 	isPageOnly,
+	// Called by the eye with whether only the page should show.
 	onPageOnlyChange,
+	// The next steps, last the main one: "Ter goedkeuring", "Publiceren", or "Terugsturen" and "Goedkeuren en
+	// publiceren".
 	actions,
-}: PageEditorBarProps) => {
-	const tools: EditorBarTool[] = [{
+}) => {
+	const tools = [{
 		variant: 'outline',
 		icon: isPageOnly ? 'eye-off' : 'eye',
 		ariaLabel: 'Alleen de pagina tonen',
@@ -115,7 +97,7 @@ const PageEditorBar = ({
 				role="group"
 				aria-label="Bekijk op"
 			>
-				{(Object.keys(PREVIEW_DEVICES) as PreviewDevice[]).map((option) => (
+				{Object.keys(PREVIEW_DEVICES).map((option) => (
 					<Button
 						key={option}
 						variant="secondary"

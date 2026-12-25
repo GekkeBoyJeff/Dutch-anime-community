@@ -3,9 +3,8 @@
 // together.
 
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const quoteSwiperEditor: BlockEditor = {
+export const quoteSwiperEditor = {
 	label: 'Citaten',
 	group: 'cards',
 	startProps: {

@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { MONEY_CLAIM, MONEY_EVENT_MAP } from '@/modules/money/moneyStoryData';
 
 import EventCostList from './EventCostList';
 
-const meta: Meta<typeof EventCostList> = {
+const meta = {
 	title: 'Dashboard/Money/EventCostList',
 	component: EventCostList,
 	args: {
@@ -52,9 +51,7 @@ const meta: Meta<typeof EventCostList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventCostList>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		filters: {
 			items: [
@@ -82,7 +79,7 @@ export const Default: Story = {
 	},
 };
 
-export const ForEventsOnly: Story = {
+export const ForEventsOnly = {
 	args: {
 		isForEventsOnly: true,
 	},

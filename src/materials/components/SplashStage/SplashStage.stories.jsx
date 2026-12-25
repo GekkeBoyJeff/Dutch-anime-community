@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import SplashStage from './SplashStage';
 
-const meta: Meta<typeof SplashStage> = {
+const meta = {
 	title: 'Components/SplashStage',
 	component: SplashStage,
 	parameters: {
@@ -13,12 +11,10 @@ const meta: Meta<typeof SplashStage> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SplashStage>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		greeting: 'Hoi Name!',
 	},
 };
 
-export const Still: Story = {};
+export const Still = {};

@@ -4,22 +4,21 @@
 
 import { createButtonLookFields } from '@/materials/basics/Actions/Actions.editor';
 import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor, OnlyFor } from '@/modules/content/lib/blockEditor';
 
 // The fields that only a large picture uses: a small one is shown whole, at its own size, as decoration.
-const ONLY_LARGE: OnlyFor = {
+const ONLY_LARGE = {
 	path: 'mediaSize',
 	values: ['large'],
 	defaultValue: 'large',
 };
 
-const ONLY_SMALL: OnlyFor = {
+const ONLY_SMALL = {
 	path: 'mediaSize',
 	values: ['small'],
 	defaultValue: 'large',
 };
 
-export const mediaTextEditor: BlockEditor = {
+export const mediaTextEditor = {
 	label: 'Tekst met beeld',
 	group: 'text',
 	startProps: {

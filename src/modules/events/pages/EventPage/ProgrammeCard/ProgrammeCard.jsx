@@ -5,38 +5,18 @@ import { formatTimeOfDay } from '@/lib/formatDates';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import ProgrammeItemDialog, { EVERY_DAY } from '@/modules/events/components/ProgrammeItemDialog/ProgrammeItemDialog';
-import type { ConEditionDay } from '@/modules/events/data/conEdition';
 import { useMoveProgrammeItem, useRemoveProgrammeItem } from '@/modules/events/data/programme';
 import { formatDayTitle } from '@/modules/events/lib/describeConDay';
-import type { Tables } from '@/types/database.types';
-
-export type ProgrammeCardProps = {
-	// The event the programme belongs to.
-	eventId: number;
-	// The parts, in the order they happen.
-	items: Tables<'programme_items'>[];
-	// The days of a con, each with its own part of the programme. Defaults to none: an event that is no con.
-	days?: ConEditionDay[];
-	// The names of the hosts, by member id (from event_people).
-	hostNames: Map<number, string>;
-	// Shows "Onderdeel toevoegen" and the ⋯ menu on each part. Defaults to false: the programme as visitors read it.
-	isEditable?: boolean;
-};
-
-// The parts under one heading: a day of a con, or every part of another event, which has no heading.
-type ProgrammeGroup = {
-	label?: string;
-	items: Tables<'programme_items'>[];
-};
 
 // The programme of a con per day, with the parts that are on every day first; of another event as one group. A day
-// without parts is left out.
-const groupByDay = (items: Tables<'programme_items'>[], days: ConEditionDay[]): ProgrammeGroup[] => {
+// without parts is left out. Each group is the parts under one heading: a day of a con, or every part of another event,
+// which has no heading.
+const groupByDay = (items, days) => {
 	if (days.length === 0) {
 		return [{ items }];
 	}
 
-	const groups: ProgrammeGroup[] = [
+	const groups = [
 		{
 			label: EVERY_DAY,
 			items: items.filter((item) => item.day === null),
@@ -50,30 +30,21 @@ const groupByDay = (items: Tables<'programme_items'>[], days: ConEditionDay[]): 
 	return groups.filter((group) => group.items.length > 0);
 };
 
-type ProgrammeListProps = {
-	// The parts of one group, in the order they happen.
-	items: Tables<'programme_items'>[];
-	// The names of the hosts, by member id.
-	hostNames: Map<number, string>;
-	// Shows the ⋯ menu on each part.
-	isEditable: boolean;
-	// Called by "Aanpassen" with the part.
-	onEdit: (item: Tables<'programme_items'>) => void;
-	// Called by "Eerder" and "Later" with the part and the neighbour it swaps places with.
-	onMove: (item: Tables<'programme_items'>, other: Tables<'programme_items'>) => void;
-	// Called by "Verwijderen" with the part.
-	onRemove: (item: Tables<'programme_items'>) => void;
-};
-
 // The parts as rows: the time, what happens and the line under it, and for the event team the ⋯ menu.
 const ProgrammeList = ({
+	// The parts of one group, in the order they happen.
 	items,
+	// The names of the hosts, by member id.
 	hostNames,
+	// Shows the ⋯ menu on each part.
 	isEditable,
+	// Called by "Aanpassen" with the part.
 	onEdit,
+	// Called by "Eerder" and "Later" with the part and the neighbour it swaps places with.
 	onMove,
+	// Called by "Verwijderen" with the part.
 	onRemove,
-}: ProgrammeListProps) => (
+}) => (
 	<ul ref={animateListRows}>
 		{items.map((item, index) => {
 			const host = item.host_member_id ? hostNames.get(item.host_member_id) : undefined;
@@ -126,14 +97,19 @@ const ProgrammeList = ({
  * event team adds parts with a host from the community, changes (ProgrammeItemDialog), moves and removes them.
  */
 const ProgrammeCard = ({
+	// The event the programme belongs to.
 	eventId,
+	// The parts, in the order they happen.
 	items,
+	// The days of a con, each with its own part of the programme. Defaults to none: an event that is no con.
 	days = [],
+	// The names of the hosts, by member id (from event_people).
 	hostNames,
+	// Shows "Onderdeel toevoegen" and the ⋯ menu on each part. Defaults to false: the programme as visitors read it.
 	isEditable = false,
-}: ProgrammeCardProps) => {
+}) => {
 	// The part in the dialog: one to change, or 'new'. Undefined while it is closed.
-	const [editing, setEditing] = useState<Tables<'programme_items'> | 'new'>();
+	const [editing, setEditing] = useState();
 	const moveItem = useMoveProgrammeItem();
 	const removeItem = useRemoveProgrammeItem();
 

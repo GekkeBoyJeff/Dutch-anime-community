@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { BROKEN_RULE_PAGES, BROKEN_RULE_PROBLEMS, PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyRuleLabel from './SurveyRuleLabel';
 
-const meta: Meta<typeof SurveyRuleLabel> = {
+const meta = {
 	title: 'Dashboard/Surveys/SurveyRuleLabel',
 	component: SurveyRuleLabel,
 	parameters: {
@@ -34,11 +33,9 @@ const meta: Meta<typeof SurveyRuleLabel> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SurveyRuleLabel>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const NoLongerHolds: Story = {
+export const NoLongerHolds = {
 	args: {
 		page: BROKEN_RULE_PAGES[1],
 		pages: BROKEN_RULE_PAGES,
@@ -47,7 +44,7 @@ export const NoLongerHolds: Story = {
 	},
 };
 
-export const Sent: Story = {
+export const Sent = {
 	args: {
 		wording: 'only',
 		editor: undefined,

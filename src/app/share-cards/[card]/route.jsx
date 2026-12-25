@@ -13,14 +13,9 @@ import sharp from 'sharp';
 import { PICTURE_FONT_FILE, PICTURE_FONTS } from '@/lib/pictureFont';
 import { buildShareCardName, SHARE_CARD_SIZE } from '@/lib/urls/buildContentUrls';
 import ShareCard from '@/modules/content/components/ShareCard/ShareCard';
-import { loadSiteAddresses, type SiteAddress } from '@/modules/content/data/livePage';
+import { loadSiteAddresses } from '@/modules/content/data/livePage';
 import { loadShareCardPhoto } from '@/modules/content/data/shareCardPhotos';
 import { fitShareCardTitle } from '@/modules/content/lib/fitShareCardTitle';
-
-type ShareCardRouteContext = {
-	// The card's file name, such as home.jpg.
-	params: Promise<{ card: string }>;
-};
 
 // The site is a static export: every card is written once, during the build, and no other address exists. The Supabase
 // client asks for fresh data on every fetch, which a static route handler may not do (force-static is not enough here,
@@ -41,22 +36,22 @@ const POSTER_JPEG_OPTIONS = {
 	quality: 88,
 	mozjpeg: true,
 	chromaSubsampling: '4:4:4',
-} as const;
+};
 const PHOTO_JPEG_OPTIONS = {
 	quality: 80,
 	mozjpeg: true,
 	chromaSubsampling: '4:2:0',
-} as const;
+};
 // How far Amelia's white edge reaches, in pixels of her 640 photo, and how far she leans to the right, in degrees.
 const STICKER_EDGE = 22;
 const STICKER_LEAN = 6;
 
 // A line comes back in many of a title's splits, so each is measured once.
-const measuredWidths = new Map<string, number>();
+const measuredWidths = new Map();
 
 // The width of `text` in Geist Bold at a type size of 1 pixel. sharp draws the text with the font file, as wide as its
 // letters reach; it reads Pango markup, so &, < and > are written as entities.
-const measureWidth = async (text: string) => {
+const measureWidth = async (text) => {
 	const measured = measuredWidths.get(text);
 
 	if (measured !== undefined) {
@@ -142,7 +137,7 @@ const loadPictures = async () => {
 const PICTURES = await loadPictures();
 
 // The poster of an address without a photo: its title as large as fits, its kind above it, Amelia and the logo.
-const makePosterCard = async (address: SiteAddress) => {
+const makePosterCard = async (address) => {
 	const title = await fitShareCardTitle(address.title, Boolean(address.label), measureWidth);
 	const png = new ImageResponse(
 		<ShareCard
@@ -163,7 +158,7 @@ const makePosterCard = async (address: SiteAddress) => {
 
 // A photo as a share card: made as large as the card covers, the middle kept and the rest cut off, on white where it
 // is see-through, because a JPEG cannot be.
-const makePhotoCard = async (url: string) => sharp(await loadShareCardPhoto(url))
+const makePhotoCard = async (url) => sharp(await loadShareCardPhoto(url))
 	.resize({
 		...SHARE_CARD_SIZE,
 		fit: 'cover',
@@ -172,7 +167,10 @@ const makePhotoCard = async (url: string) => sharp(await loadShareCardPhoto(url)
 	.jpeg(PHOTO_JPEG_OPTIONS)
 	.toBuffer();
 
-export const GET = async (_request: Request, { params }: ShareCardRouteContext) => {
+export const GET = async (_request, {
+	// The card's file name, such as home.jpg.
+	params,
+}) => {
 	const { card } = await params;
 	const addresses = await loadSiteAddresses();
 	const address = addresses.find((each) => buildShareCardName(each.path) === card);

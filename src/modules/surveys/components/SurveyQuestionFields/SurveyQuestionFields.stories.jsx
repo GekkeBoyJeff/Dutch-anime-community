@@ -1,7 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { SurveyQuestion } from '@/modules/surveys/data/surveys';
 import { PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyQuestionFields from './SurveyQuestionFields';
@@ -10,9 +8,9 @@ import SurveyQuestionFields from './SurveyQuestionFields';
 const QUESTIONS = PAGES.flatMap((page) => page.questions);
 
 // The question of the draft with this key.
-const findQuestion = (key: string): SurveyQuestion => QUESTIONS.find((question) => question.key === key) as SurveyQuestion;
+const findQuestion = (key) => QUESTIONS.find((question) => question.key === key);
 
-const meta: Meta<typeof SurveyQuestionFields> = {
+const meta = {
 	title: 'Dashboard/Surveys/SurveyQuestionFields',
 	component: SurveyQuestionFields,
 	parameters: {
@@ -45,25 +43,23 @@ const meta: Meta<typeof SurveyQuestionFields> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SurveyQuestionFields>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Choices: Story = {
+export const Choices = {
 	args: {
 		question: findQuestion('stand-done'),
 		number: 3,
 	},
 };
 
-export const YesOrNo: Story = {
+export const YesOrNo = {
 	args: {
 		question: findQuestion('at-stand'),
 		number: 1,
 	},
 };
 
-export const Open: Story = {
+export const Open = {
 	args: {
 		question: findQuestion('anything-else'),
 		number: 6,

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import RichTextField from './RichTextField';
 
-const meta: Meta<typeof RichTextField> = {
+const meta = {
 	title: 'Forms/RichTextField',
 	component: RichTextField,
 	args: {
@@ -30,11 +29,9 @@ const meta: Meta<typeof RichTextField> = {
 
 export default meta;
 
-type Story = StoryObj<typeof RichTextField>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Plain: Story = {
+export const Plain = {
 	args: {
 		value: '',
 		ariaLabel: 'Antwoord aan naam@example.com',

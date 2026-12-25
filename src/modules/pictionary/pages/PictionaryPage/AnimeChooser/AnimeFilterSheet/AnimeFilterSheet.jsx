@@ -6,8 +6,6 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
-import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
-import type { AnimeFilters, AnimeSeason, AnimeTypeBucket } from '@/modules/pictionary/lib/animeFilters';
 import {
 	DEFAULT_ANIME_FILTERS,
 	findSeason,
@@ -18,23 +16,6 @@ import {
 	TYPE_BUCKET_ITEMS,
 } from '@/modules/pictionary/lib/animeFilters';
 
-export type AnimeFilterSheetProps = {
-	// Whether the sheet is open.
-	open: boolean;
-	// The filters that apply now; the sheet starts from them.
-	filters: AnimeFilters;
-	// Every anime the stack can show, to count what the filters leave.
-	pool: CatalogAnime[];
-	// The seasons to choose from.
-	seasons: AnimeSeason[];
-	// The genres to choose from, as AniList names them; the sheet shows each in Dutch.
-	genres: string[];
-	// Called with the chosen filters when "Toon" is pressed.
-	onFiltersChange: (filters: AnimeFilters) => void;
-	// Called when it closes.
-	onClose: () => void;
-};
-
 /**
  * AnimeFilterSheet is the sheet with the stack's filters on a phone: the kind, a season and any number of genres. The
  * button counts the anime that are left, and only applies the choice when pressed.
@@ -43,18 +24,25 @@ export type AnimeFilterSheetProps = {
  * filters that apply.
  */
 const AnimeFilterSheet = ({
+	// Whether the sheet is open.
 	open,
+	// The filters that apply now; the sheet starts from them.
 	filters,
+	// Every anime the stack can show, to count what the filters leave.
 	pool,
+	// The seasons to choose from.
 	seasons,
+	// The genres to choose from, as AniList names them; the sheet shows each in Dutch.
 	genres,
+	// Called with the chosen filters when "Toon" is pressed.
 	onFiltersChange,
+	// Called when it closes.
 	onClose,
-}: AnimeFilterSheetProps) => {
+}) => {
 	const [draft, setDraft] = useState(filters);
 	const matchCount = pool.filter((anime) => matchesAnimeFilters(anime, draft)).length;
 
-	const handleGenreToggle = (genre: string) => {
+	const handleGenreToggle = (genre) => {
 		const isChosen = draft.genres.includes(genre);
 		const nextGenres = isChosen ? draft.genres.filter((item) => item !== genre) : [...draft.genres, genre];
 
@@ -87,7 +75,7 @@ const AnimeFilterSheet = ({
 				onClick={() => setDraft(DEFAULT_ANIME_FILTERS)}
 			/>
 			<Field label="Soort">
-				<SegmentedControl<AnimeTypeBucket>
+				<SegmentedControl
 					items={TYPE_BUCKET_ITEMS}
 					value={draft.typeBucket}
 					ariaLabel="Soort"

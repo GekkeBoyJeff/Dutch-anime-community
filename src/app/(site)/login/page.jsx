@@ -1,5 +1,3 @@
-import type { Metadata } from 'next';
-
 import MediaText from '@/materials/contentBlocks/MediaText/MediaText';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 import { loadPageFrame } from '@/modules/content/data/livePage';
@@ -11,7 +9,7 @@ import '@/modules/me/components/SignIn/SignIn.scss';
 // is not a member yet. The dashboard sends you here when you are not signed in, with ?terug= to come back.
 
 // The <title> and the description for Google.
-export const metadata: Metadata = {
+export const metadata = {
 	title: 'Inloggen',
 	description: 'Je DAC-kaart, je gegevens en je status in de server, op één plek. Inloggen gaat met je Discord-account.',
 };

@@ -2,21 +2,12 @@ import { classNames } from '@/lib/classNames';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import { groupChanges } from '@/modules/content/lib/pageChanges';
-import type { PageChange, PageChangeGroup } from '@/modules/content/lib/pageChanges';
-import type { IconMarkTone, IconName } from '@/types/shapes';
-
-export type PageDiffProps = {
-	// The changes, as findVersionChanges gives them.
-	items: PageChange[];
-	// Called with a block's id by a click on its name, to go to that block. Defaults to none: the names are no links.
-	onGoTo?: (blockId: string) => void;
-};
 
 // What happened to a block, from the change that says most: a new or removed block says it all.
-const KIND_ORDER: PageChange['kind'][] = ['removed', 'added', 'changed', 'moved', 'hidden', 'shown'];
+const KIND_ORDER = ['removed', 'added', 'changed', 'moved', 'hidden', 'shown'];
 
 // The icon in front of a block for what happened to it.
-const KIND_ICONS: Record<PageChange['kind'], IconName> = {
+const KIND_ICONS = {
 	added: 'plus',
 	removed: 'trash',
 	changed: 'edit',
@@ -26,7 +17,7 @@ const KIND_ICONS: Record<PageChange['kind'], IconName> = {
 };
 
 // The colour of that icon: green for what came, red for what went, and grey for a block that only changed.
-const KIND_TONES: Record<PageChange['kind'], IconMarkTone> = {
+const KIND_TONES = {
 	added: 'green',
 	removed: 'red',
 	changed: 'muted',
@@ -36,7 +27,7 @@ const KIND_TONES: Record<PageChange['kind'], IconMarkTone> = {
 };
 
 // One line for a change that is not a field: "Erbij, na Lijst van evenementen", "Verplaatst van plek 6 naar 4".
-const formatKindLine = (change: PageChange): string | undefined => {
+const formatKindLine = (change) => {
 	if (change.kind === 'added') {
 		return change.after;
 	}
@@ -61,19 +52,14 @@ const formatKindLine = (change: PageChange): string | undefined => {
 	return change.field ? undefined : change.after;
 };
 
-type PageDiffBlockProps = {
-	// The changes of one block, or of the page's own settings, under its name.
-	group: PageChangeGroup;
-	// Called with the block's id by a click on its name.
-	onGoTo?: (blockId: string) => void;
-};
-
 // One block in the list: an icon for what happened to it, its name (a link to it when it can be gone to) and title, a
 // line per change that is not a field, and per field what it was and what it is now.
 const PageDiffBlock = ({
+	// The changes of one block, or of the page's own settings, under its name.
 	group,
+	// Called with the block's id by a click on its name.
 	onGoTo,
-}: PageDiffBlockProps) => {
+}) => {
 	const kind = KIND_ORDER.find((each) => group.changes.some((change) => change.kind === each)) ?? 'changed';
 	const lines = group.changes.map(formatKindLine).filter((line) => line !== undefined);
 	const fields = group.changes.filter((change) => change.kind === 'changed' && change.field);
@@ -136,9 +122,11 @@ const PageDiffBlock = ({
  * all show it.
  */
 const PageDiff = ({
+	// The changes, as findVersionChanges gives them.
 	items,
+	// Called with a block's id by a click on its name, to go to that block. Defaults to none: the names are no links.
 	onGoTo,
-}: PageDiffProps) => {
+}) => {
 	if (items.length === 0) {
 		return <p className="body is-small page-diff is-empty">Niets veranderd.</p>;
 	}

@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { PAGES, RESULT_PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyResultPageHead from './SurveyResultPageHead';
 
-const meta: Meta<typeof SurveyResultPageHead> = {
+const meta = {
 	title: 'Dashboard/Surveys/SurveyResultPageHead',
 	component: SurveyResultPageHead,
 	args: {
@@ -15,6 +13,4 @@ const meta: Meta<typeof SurveyResultPageHead> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SurveyResultPageHead>;
-
-export const Default: Story = {};
+export const Default = {};

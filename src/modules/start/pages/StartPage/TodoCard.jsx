@@ -8,22 +8,19 @@ import { buildOwnClaimUrl } from '@/lib/urls/buildOwnUrls';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
-import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { countOwnPacking } from '@/modules/events/lib/countOwnPacking';
 import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
 import { paidClaimsQuery } from '@/modules/start/data/start';
-
-export type TodoCardProps = {
-	// The con of the member's next shift, for "Meenemen voor zaterdag". Defaults to none: no coming shift.
-	edition?: LoadedConEdition;
-};
 
 /**
  * TodoCard is "Te doen" on "Start", as plain rows on a cream surface: before a con how many of the member's own things
  * to bring are packed, with how many are left, and each declaration the treasurer paid out lately. It loads the
  * declarations itself, from the member's claims, and stays away while they load and when there is nothing to do.
  */
-const TodoCard = ({ edition }: TodoCardProps) => {
+const TodoCard = ({
+	// The con of the member's next shift, for "Meenemen voor zaterdag". Defaults to none: no coming shift.
+	edition,
+}) => {
 	const { own } = useDashboard();
 	const paidClaims = useQuery(paidClaimsQuery(own.id));
 	const packing = edition ? countOwnPacking(edition) : undefined;

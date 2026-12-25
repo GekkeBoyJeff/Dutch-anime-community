@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { TransformComponent, TransformWrapper, useControls, useTransformComponent } from 'react-zoom-pan-pinch';
-import type { ReactZoomPanPinchContextState } from 'react-zoom-pan-pinch';
 
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatDate } from '@/lib/formatDates';
@@ -12,49 +10,14 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
-import type { StoredSurveyPage, SurveyQuestionKind } from '@/modules/surveys/data/surveys';
-import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { addSurveyFollowUp, addSurveyPage, addSurveyQuestion, findSurveyRulesBefore } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeFillModes } from '@/modules/surveys/lib/fillModes';
-import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { isSurveyRuleProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { buildKindMenuItems, startFollowUp, startQuestion } from '@/modules/surveys/lib/questionKinds';
 import { numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
-import type { Enums } from '@/types/database.types';
-import type { MenuItem } from '@/types/shapes';
 
-import type { SurveyCanvasLayout } from './SurveyCanvasArrows';
 import SurveyCanvasArrows, { measureLayout } from './SurveyCanvasArrows';
 import SurveyCanvasPage from './SurveyCanvasPage';
-
-export type SurveyCanvasProps = {
-	// The pages of the draft, left to right, as its editor holds them.
-	items: StoredSurveyPage[];
-	// The ways the survey can be filled in, on "Begin".
-	fillModes: Enums<'survey_fill_mode'>[];
-	// The last day answers come in (yyyy-mm-dd), on "Begin".
-	closesOn: string;
-	// Whether the draft can be changed (edit access to "Inhoud"): questions open on their card, and "+ Vraag",
-	// "Toevoegen" and the arrows back and forth show. Without it the canvas is only looked at.
-	canEdit: boolean;
-	// Whether there is a change to take back.
-	canUndo: boolean;
-	// Whether there is a change to do again.
-	canRedo: boolean;
-	// Called with every change to the pages.
-	onItemsChange: SurveyPagesChange;
-	// What stops the draft from being sent (findSurveyProblems()): it shows in red where it is.
-	problems: SurveyProblem[];
-	// The pages as they were before each change, oldest first, so a rule that no longer holds is said as it was and its
-	// panel can put back the question that broke it ("Vraag 1 terugzetten").
-	earlierItems: StoredSurveyPage[][];
-	// Called by the arrow back, "Ongedaan maken".
-	onUndo: () => void;
-	// Called by the arrow forth, "Opnieuw".
-	onRedo: () => void;
-	// Called by "Begin": opens the survey's settings.
-	onOpenSettings: () => void;
-};
 
 // How far the plane zooms out and in.
 const MIN_SCALE = 0.25;
@@ -66,13 +29,13 @@ const MAX_SCALE = 1.5;
 const PAN_EXCLUDED = ['button', 'survey-canvas-open'];
 
 // Which question is open and which page is chosen, and adding to them from "Toevoegen" and "+ Vraag".
-const useSurveyCanvasChoice = (items: StoredSurveyPage[], onItemsChange: SurveyPagesChange) => {
-	const [openKey, setOpenKey] = useState<string>();
-	const [chosenKey, setChosenKey] = useState<string>();
+const useSurveyCanvasChoice = (items, onItemsChange) => {
+	const [openKey, setOpenKey] = useState();
+	const [chosenKey, setChosenKey] = useState();
 	// The chosen page, or the last one until a page is chosen (or after the chosen one is taken away).
 	const chosenPage = items.find((page) => page.key === chosenKey) ?? items.at(-1);
 
-	const handleOpen = (questionKey: string | undefined, pageKey?: string) => {
+	const handleOpen = (questionKey, pageKey) => {
 		setOpenKey(questionKey);
 
 		if (pageKey) {
@@ -80,7 +43,7 @@ const useSurveyCanvasChoice = (items: StoredSurveyPage[], onItemsChange: SurveyP
 		}
 	};
 
-	const handleAddQuestion = (pageKey: string, kind: SurveyQuestionKind) => {
+	const handleAddQuestion = (pageKey, kind) => {
 		const question = startQuestion(kind, crypto.randomUUID());
 
 		onItemsChange((current) => addSurveyQuestion(current, pageKey, question));
@@ -120,45 +83,33 @@ const useSurveyCanvasChoice = (items: StoredSurveyPage[], onItemsChange: SurveyP
 
 // The keys of the questions and follow-up questions that show in red: the one a problem is in, and the one a rule that
 // no longer holds looks at.
-const listProblemKeys = (problems: SurveyProblem[]): Set<string | undefined> => new Set(problems.map((problem) => (isSurveyRuleProblem(problem) ? problem.targetKey : problem.questionKey)));
+const listProblemKeys = (problems) => new Set(problems.map((problem) => (isSurveyRuleProblem(problem) ? problem.targetKey : problem.questionKey)));
 
 // The scale of the plane, for the percentage in the bar. Outside the component, so the package's hook keeps one
 // function to compare.
-const getScale = ({ state }: ReactZoomPanPinchContextState): number => state.scale;
-
-type SurveyCanvasToolbarProps = {
-	// "Toevoegen aan pagina 3".
-	heading: string;
-	// The six kinds, which add a question to the chosen page.
-	kindItems: MenuItem[];
-	// "Pagina" and "Vervolgvraag".
-	moreItems: MenuItem[];
-	// Whether "Toevoegen" and the arrows back and forth show.
-	canEdit: boolean;
-	// Whether there is a change to take back.
-	canUndo: boolean;
-	// Whether there is a change to do again.
-	canRedo: boolean;
-	// How long zooming glides, in milliseconds: 0 under "reduce motion". Defaults to the package's own.
-	animationTime?: number;
-	onUndo: () => void;
-	onRedo: () => void;
-};
+const getScale = ({ state }) => state.scale;
 
 // The bar at the bottom: "Toevoegen", zooming out and in with the zoom in between, fitting every card in view, and the
 // arrows back and forth. The package's controls work only inside its wrapper, so this is a part of its own. Undo and
 // redo stay without a fill while there is nothing to take back or do again, as on the design (SurveyCanvas.scss).
 const SurveyCanvasToolbar = ({
+	// "Toevoegen aan pagina 3".
 	heading,
+	// The six kinds, which add a question to the chosen page.
 	kindItems,
+	// "Pagina" and "Vervolgvraag".
 	moreItems,
+	// Whether "Toevoegen" and the arrows back and forth show.
 	canEdit,
+	// Whether there is a change to take back.
 	canUndo,
+	// Whether there is a change to do again.
 	canRedo,
+	// How long zooming glides, in milliseconds: 0 under "reduce motion". Defaults to the package's own.
 	animationTime,
 	onUndo,
 	onRedo,
-}: SurveyCanvasToolbarProps) => {
+}) => {
 	const { zoomIn, zoomOut, fitToView } = useControls();
 	const scale = useTransformComponent(getScale);
 
@@ -222,26 +173,11 @@ const SurveyCanvasToolbar = ({
 	);
 };
 
-type SurveyCanvasBeginProps = {
-	// "Anoniem, Discord-naam of ingelogd".
-	fillModes: string;
-	// "30 november".
-	closingDay: string;
-	// Whether a click opens the settings.
-	canEdit: boolean;
-	onOpenSettings: () => void;
-};
-
-type SurveyCanvasBeginContentProps = {
-	fillModes: string;
-	closingDay: string;
-};
-
 // What "Begin" shows: how the survey is filled in and when it closes.
 const SurveyCanvasBeginContent = ({
 	fillModes,
 	closingDay,
-}: SurveyCanvasBeginContentProps) => (
+}) => (
 	<>
 		<IconMark
 			icon="users"
@@ -260,11 +196,14 @@ const SurveyCanvasBeginContent = ({
 
 // "Begin": with edit access a button that opens the settings, otherwise only shown.
 const SurveyCanvasBegin = ({
+	// "Anoniem, Discord-naam of ingelogd".
 	fillModes,
+	// "30 november".
 	closingDay,
+	// Whether a click opens the settings.
 	canEdit,
 	onOpenSettings,
-}: SurveyCanvasBeginProps) => (
+}) => (
 	<>
 		{canEdit && (
 			<Interactive
@@ -326,25 +265,39 @@ const SurveyCanvasEnd = () => (
  * button can be reached with Tab; for whoever may only read, the cards are only shown.
  */
 const SurveyCanvas = ({
+	// The pages of the draft, left to right, as its editor holds them.
 	items,
+	// The ways the survey can be filled in, on "Begin".
 	fillModes,
+	// The last day answers come in (yyyy-mm-dd), on "Begin".
 	closesOn,
+	// Whether the draft can be changed (edit access to "Inhoud"): questions open on their card, and "+ Vraag",
+	// "Toevoegen" and the arrows back and forth show. Without it the canvas is only looked at.
 	canEdit,
+	// Whether there is a change to take back.
 	canUndo,
+	// Whether there is a change to do again.
 	canRedo,
+	// Called with every change to the pages.
 	onItemsChange,
+	// What stops the draft from being sent (findSurveyProblems()): it shows in red where it is.
 	problems,
+	// The pages as they were before each change, oldest first, so a rule that no longer holds is said as it was and its
+	// panel can put back the question that broke it ("Vraag 1 terugzetten").
 	earlierItems,
+	// Called by the arrow back, "Ongedaan maken".
 	onUndo,
+	// Called by the arrow forth, "Opnieuw".
 	onRedo,
+	// Called by "Begin": opens the survey's settings.
 	onOpenSettings,
-}: SurveyCanvasProps) => {
+}) => {
 	const choice = useSurveyCanvasChoice(items, onItemsChange);
-	const [openRuleKey, setOpenRuleKey] = useState<string>();
+	const [openRuleKey, setOpenRuleKey] = useState();
 	const problemKeys = listProblemKeys(problems);
 	const befores = findSurveyRulesBefore(problems, earlierItems);
-	const rowRef = useRef<HTMLDivElement>(null);
-	const [layout, setLayout] = useState<SurveyCanvasLayout>();
+	const rowRef = useRef(null);
+	const [layout, setLayout] = useState();
 	const isMotionReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 	const animationTime = isMotionReduced ? 0 : undefined;
 	const numbers = numberSurveyQuestions(items);
@@ -354,8 +307,8 @@ const SurveyCanvas = ({
 
 	// A click on the plane beside the cards closes the open question. A click in a menu of a card reaches here too, as
 	// React passes events up through the popup's portal, so only a click inside the plane itself counts.
-	const handlePlaneClick = (event: MouseEvent<HTMLDivElement>) => {
-		const target = event.target as HTMLElement;
+	const handlePlaneClick = (event) => {
+		const target = event.target;
 
 		if (event.currentTarget.contains(target) && !target.closest('[data-key]')) {
 			choice.handleOpen(undefined);
@@ -363,9 +316,9 @@ const SurveyCanvas = ({
 	};
 
 	// Escape closes the open question and puts the focus back on its card, which is drawn again in its place first.
-	const handleClose = (questionKey: string) => {
+	const handleClose = (questionKey) => {
 		flushSync(() => choice.handleOpen(undefined));
-		rowRef.current?.querySelector<HTMLElement>(`[data-question="${CSS.escape(questionKey)}"]`)?.focus({ preventScroll: true });
+		rowRef.current?.querySelector(`[data-question="${CSS.escape(questionKey)}"]`)?.focus({ preventScroll: true });
 	};
 
 	// The arrows follow the cards: measured once the row is laid out, and again whenever a card changes size, such as a
@@ -406,7 +359,7 @@ const SurveyCanvas = ({
 					wrapperClass="survey-canvas-plane"
 					contentClass="survey-canvas-content"
 					// SurveyCanvas.scss holds what the package's own stylesheet would add, so every style of the dashboard
-					// comes from its one list (dashboardStyles.ts).
+					// comes from its one list (dashboardStyles.js).
 					disableStyleInjection
 					wrapperProps={{ onClick: handlePlaneClick }}
 				>

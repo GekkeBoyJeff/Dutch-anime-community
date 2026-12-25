@@ -7,13 +7,11 @@ import { makeAddressPart } from '@/lib/makeAddressPart';
 import { buildPostSitePath, POSTS_URL } from '@/lib/urls/buildContentUrls';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
-import type { PartnershipDraft } from '@/modules/content/data/posts';
 import { usePublishPost } from '@/modules/content/data/posts';
-import type { Tables } from '@/types/database.types';
 
 // What the publish dialog of a post says: where the post appears, and for a paid partnership until when and where the
 // money is, so nobody is surprised by where it stands.
-const formatPostPublishText = (post: Tables<'posts'>, partnership: PartnershipDraft | null): string => {
+const formatPostPublishText = (post, partnership) => {
 	if (partnership === null) {
 		return `Komt op Nieuws en in het blok Nieuws op Home. Boven de tekst komt “Geplaatst op” met de datum van vandaag.`;
 	}
@@ -23,30 +21,22 @@ const formatPostPublishText = (post: Tables<'posts'>, partnership: PartnershipDr
 	return `Komt op Nieuws en in het blok Nieuws op Home, met “In samenwerking met ${post.partner_name ?? ''}”, tot en met ${lastDay}. Boven de tekst komt “Geplaatst op” met de datum van vandaag. De ${formatEuros(partnership.amountCents)} staat bij Geld › Inkomsten.`;
 };
 
-export type PublishPostDialogProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// The post as it is in the editor.
-	post: Tables<'posts'>;
-	// The paid partnership, or null when it is off.
-	partnership: PartnershipDraft | null;
-	// Saves what still waits (usePostAutosave), because publishing reads the post as it is saved.
-	flush: () => Promise<boolean>;
-	// Called when it closes.
-	onClose: () => void;
-};
-
 /**
  * PublishPostDialog is "`<titel>` publiceren?": what publishing does, with the post's title and its address on the
  * site. "Publiceren" saves what still waits, publishes the post under that address, and goes back to the posts.
  */
 const PublishPostDialog = ({
+	// Whether the dialog is open.
 	open,
+	// The post as it is in the editor.
 	post,
+	// The paid partnership, or null when it is off.
 	partnership,
+	// Saves what still waits (usePostAutosave), because publishing reads the post as it is saved.
 	flush,
+	// Called when it closes.
 	onClose,
-}: PublishPostDialogProps) => {
+}) => {
 	const router = useRouter();
 	const publish = usePublishPost();
 	const slug = post.slug ?? makeAddressPart(post.title);

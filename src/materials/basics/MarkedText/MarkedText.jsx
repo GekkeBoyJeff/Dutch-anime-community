@@ -1,12 +1,3 @@
-import type { ReactNode } from 'react';
-
-export type MarkedTextProps = {
-	// The text.
-	text: string;
-	// What was typed; empty marks nothing.
-	query: string;
-};
-
 /**
  * MarkedText is a text with every place a typed word stands in marked, case ignored: how a list that finds as you type
  * shows why a row was found.
@@ -14,9 +5,9 @@ export type MarkedTextProps = {
 const MarkedText = ({
 	text,
 	query,
-}: MarkedTextProps) => {
+}) => {
 	const word = query.trim().toLowerCase();
-	const parts: ReactNode[] = [];
+	const parts = [];
 	let start = 0;
 	let found = word ? text.toLowerCase().indexOf(word) : -1;
 

@@ -1,10 +1,3 @@
-import type { ReactNode } from 'react';
-
-export type DashboardPanelProps = {
-	// What stands in the panel: the page (DashboardPage), or the frame's message.
-	children: ReactNode;
-};
-
 /**
  * DashboardPanel is the white panel in the dashboard's frame that a page stands in, or the frame's own message when the
  * page cannot be shown. In the frame (DashboardShell) it fills the rest of the height, so a short page still stands on
@@ -15,7 +8,7 @@ export type DashboardPanelProps = {
  * --dashboard-panel-padding-inline to the room at its sides at each width, for a part that runs to its edges (the chat
  * of an open conversation in "Berichten" on a phone).
  */
-const DashboardPanel = ({ children }: DashboardPanelProps) => (
+const DashboardPanel = ({ children }) => (
 	<div
 		className="dashboard-panel"
 		data-colorset="white"

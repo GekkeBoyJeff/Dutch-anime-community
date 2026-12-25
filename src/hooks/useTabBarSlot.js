@@ -10,6 +10,6 @@ import { createContext, useContext } from 'react';
 
 // The element in the tab bar for the page's buttons; none before the tab bar is on screen (the frame's first render)
 // and outside the dashboard's frame, such as a story of the header alone.
-export const TabBarSlotContext = createContext<HTMLElement | null>(null);
+export const TabBarSlotContext = createContext(null);
 
 export const useTabBarSlot = () => useContext(TabBarSlotContext);

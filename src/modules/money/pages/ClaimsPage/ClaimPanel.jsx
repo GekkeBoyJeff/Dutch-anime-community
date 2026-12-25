@@ -5,29 +5,8 @@ import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import SidePanel from '@/materials/dashboard/SidePanel/SidePanel';
 import ClaimReceipt from '@/modules/money/components/ClaimReceipt/ClaimReceipt';
-import type { MoneyClaim } from '@/modules/money/data/claims';
-import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
 import { buildClaimSteps } from '@/modules/money/lib/buildClaimSteps';
 import { CLAIM_STATUSES, formatClaimAccount, OWN_CLAIM_HINT } from '@/modules/money/lib/describeClaim';
-
-export type ClaimPanelProps = {
-	// The open claim chosen in the list.
-	claim: MoneyClaim;
-	// The people the claim points at, for its steps.
-	people: Map<number, MoneyPerson>;
-	// The members row of whoever looks, to stop them deciding on their own claim.
-	viewerMemberId: number;
-	// Shows a spinner on "Goedkeuren" while the claim is approved.
-	isPending: boolean;
-	// Approves the claim ("Goedkeuren").
-	onApprove: () => void;
-	// Opens "Declaratie afkeuren".
-	onReject: () => void;
-	// Shows it as a sheet over the list, where there is no room beside it. Defaults to false.
-	isSheet?: boolean;
-	// Called when the sheet closes.
-	onClose: () => void;
-};
 
 /**
  * ClaimPanel is the side panel of "Geld › Declaraties › Open": one claim with its receipt, what it was for, the
@@ -35,15 +14,23 @@ export type ClaimPanelProps = {
  * decides on their own claim: on it a line says someone else of "Geld" decides.
  */
 const ClaimPanel = ({
+	// The open claim chosen in the list.
 	claim,
+	// The people the claim points at, for its steps.
 	people,
+	// The members row of whoever looks, to stop them deciding on their own claim.
 	viewerMemberId,
+	// Shows a spinner on "Goedkeuren" while the claim is approved.
 	isPending,
+	// Approves the claim ("Goedkeuren").
 	onApprove,
+	// Opens "Declaratie afkeuren".
 	onReject,
+	// Shows it as a sheet over the list, where there is no room beside it. Defaults to false.
 	isSheet = false,
+	// Called when the sheet closes.
 	onClose,
-}: ClaimPanelProps) => {
+}) => {
 	// Nobody decides on their own claim; the database refuses it too.
 	const isOwn = claim.member_id === viewerMemberId;
 

@@ -2,16 +2,11 @@ import { create as createQrCode } from 'qrcode';
 
 import { classNames } from '@/lib/classNames';
 
-// A QR code as one SVG path: `size` squares wide and high, the dark squares in `path`.
-type QrCodeDrawing = {
-	size: number;
-	path: string;
-};
-
-// Draws the QR code of a text, one unit per square.
-export const drawQrCode = (text: string): QrCodeDrawing => {
+// Draws the QR code of a text, one unit per square, as one SVG path: `size` squares wide and high, the dark squares in
+// `path`.
+export const drawQrCode = (text) => {
 	const { modules } = createQrCode(text, { errorCorrectionLevel: 'M' });
-	const squares: string[] = [];
+	const squares = [];
 
 	for (let row = 0; row < modules.size; row += 1) {
 		for (let column = 0; column < modules.size; column += 1) {
@@ -27,27 +22,20 @@ export const drawQrCode = (text: string): QrCodeDrawing => {
 	};
 };
 
-type MemberCardBackProps = {
-	// The QR code of the member's own card. Defaults to none: someone else's card, which shows what they wrote.
-	qrCode?: QrCodeDrawing;
-	// The member's name, in the QR code's name for a screen reader.
-	name: string;
-	// The Discord handle, with the @.
-	handle: string;
-	// What the member wrote about themselves.
-	about?: string;
-};
-
 /**
  * The back: on the member's own card the QR code that the stand scans; on anyone else's card (on Het team) what that
  * person wrote about themselves.
  */
 const MemberCardBack = ({
+	// The QR code of the member's own card. Defaults to none: someone else's card, which shows what they wrote.
 	qrCode,
+	// The member's name, in the QR code's name for a screen reader.
 	name,
+	// The Discord handle, with the @.
 	handle,
+	// What the member wrote about themselves.
 	about,
-}: MemberCardBackProps) => {
+}) => {
 	if (!qrCode) {
 		return (
 			<>

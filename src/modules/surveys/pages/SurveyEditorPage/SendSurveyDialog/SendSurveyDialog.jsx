@@ -10,27 +10,9 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
-import type { SendSurveyAudience, StoredSurveyPage } from '@/modules/surveys/data/surveys';
 import { useSendSurvey } from '@/modules/surveys/data/surveys';
 import { describeFillModes } from '@/modules/surveys/lib/fillModes';
 import { describeSurveySize } from '@/modules/surveys/lib/surveyPages';
-import type { Enums, Tables } from '@/types/database.types';
-
-export type SendSurveyDialogProps = {
-	// The draft: its title, its id for the link to its fill-in page, the ways it can be filled in, and the day it closes
-	// ('2026-11-30'), at the end of that day.
-	survey: Tables<'surveys'>;
-	// Its pages as they are on screen, for the line under the title: '6 vragen · 3 pagina’s'.
-	pages: StoredSurveyPage[];
-	// Who can get the push, as cards, in the order they show. The first is chosen when the dialog opens.
-	items: SendSurveyAudience[];
-	// Whether the pages are being saved, which "Versturen" waits for: it shows a spinner then, as while it sends.
-	isSaving: boolean;
-	// Called when it closes without sending.
-	onClose: () => void;
-	// Saves what is on screen, and says whether it is saved.
-	onFlush: () => Promise<boolean>;
-};
 
 /**
  * SendSurveyDialog is "Enquête versturen" in a draft's editor: the survey, who gets a push, and the link to share
@@ -44,13 +26,20 @@ export type SendSurveyDialogProps = {
  * once sent the survey opens at its results.
  */
 const SendSurveyDialog = ({
+	// The draft: its title, its id for the link to its fill-in page, the ways it can be filled in, and the day it closes
+	// ('2026-11-30'), at the end of that day.
 	survey,
+	// Its pages as they are on screen, for the line under the title: '6 vragen · 3 pagina’s'.
 	pages,
+	// Who can get the push, as cards, in the order they show. The first is chosen when the dialog opens.
 	items,
+	// Whether the pages are being saved, which "Versturen" waits for: it shows a spinner then, as while it sends.
 	isSaving,
+	// Called when it closes without sending.
 	onClose,
+	// Saves what is on screen, and says whether it is saved.
 	onFlush,
-}: SendSurveyDialogProps) => {
+}) => {
 	const router = useRouter();
 	const send = useSendSurvey();
 	const [audience, setAudience] = useState(items[0]?.value);
@@ -130,7 +119,7 @@ const SendSurveyDialog = ({
 					variant="card"
 					columns={3}
 					value={audience ?? ''}
-					onValueChange={(value) => setAudience(value as Enums<'survey_audience'>)}
+					onValueChange={(value) => setAudience(value)}
 					items={items}
 				/>
 				<p className="body is-small">

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Select from './Select';
 
-const meta: Meta<typeof Select> = {
+const meta = {
 	title: 'Forms/Select',
 	component: Select,
 	args: {
@@ -35,11 +34,9 @@ const meta: Meta<typeof Select> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Select>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Small: Story = {
+export const Small = {
 	args: {
 		size: 'small',
 		ariaLabel: 'Als het vol is',
@@ -58,7 +55,7 @@ export const Small: Story = {
 	},
 };
 
-export const Chip: Story = {
+export const Chip = {
 	args: {
 		variant: 'chip',
 		ariaLabel: 'Welke mailbox',

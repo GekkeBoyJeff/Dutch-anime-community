@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { MEMBER_CARD } from '@/modules/members/membersStoryData';
 
 import CardViewer from './CardViewer';
 
-const meta: Meta<typeof CardViewer> = {
+const meta = {
 	title: 'Components/CardViewer',
 	component: CardViewer,
 	parameters: {
@@ -31,11 +29,9 @@ const meta: Meta<typeof CardViewer> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CardViewer>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Team: Story = {
+export const Team = {
 	args: {
 		items: [
 			{

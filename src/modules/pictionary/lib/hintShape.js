@@ -10,11 +10,8 @@
 // countHintWords('Anya met haar pinda’s') // 4
 // isHintSavable(hint), areHintsSavable(hints), hasTooManyWords(hint.text), isHintKind(value)
 
-import type { AnimeHint, HintKind } from '@/modules/pictionary/data/animeHints';
-import type { IconName } from '@/types/shapes';
-
 // What each kind is called on the screen and the icon beside it, in the order the editor offers them.
-export const HINT_KINDS: Record<HintKind, { label: string; icon: IconName }> = {
+export const HINT_KINDS = {
 	character: {
 		label: 'Personage',
 		icon: 'user',
@@ -49,17 +46,17 @@ export const MAX_HINT_WORDS = 6;
 export const MAX_HINT_LENGTH = 60;
 
 // Whether a stored value is one of the kinds.
-export const isHintKind = (value: unknown): value is HintKind => typeof value === 'string' && Object.hasOwn(HINT_KINDS, value);
+export const isHintKind = (value) => typeof value === 'string' && Object.hasOwn(HINT_KINDS, value);
 
 // How many words a text has: the pieces between spaces, tabs and line breaks.
-export const countHintWords = (text: string): number => text.split(/\s+/).filter((word) => word !== '').length;
+export const countHintWords = (text) => text.split(/\s+/).filter((word) => word !== '').length;
 
 // Whether a text has more words than a save allows: one written before the rule, which needs shortening.
-export const hasTooManyWords = (text: string): boolean => countHintWords(text) > MAX_HINT_WORDS;
+export const hasTooManyWords = (text) => countHintWords(text) > MAX_HINT_WORDS;
 
 // Whether a hint can be saved: a known kind, and a text with something in it of at most MAX_HINT_LENGTH characters and
 // MAX_HINT_WORDS words, after trimming.
-export const isHintSavable = (hint: AnimeHint): boolean => {
+export const isHintSavable = (hint) => {
 	const text = hint.text.trim();
 
 	return isHintKind(hint.kind) && text !== '' && text.length <= MAX_HINT_LENGTH && !hasTooManyWords(text);
@@ -67,4 +64,4 @@ export const isHintSavable = (hint: AnimeHint): boolean => {
 
 // Whether an anime's hints can be saved: one to MAX_HINTS of them, as private.are_pictionary_hints_valid takes, each
 // one savable.
-export const areHintsSavable = (hints: AnimeHint[]): boolean => hints.length >= 1 && hints.length <= MAX_HINTS && hints.every(isHintSavable);
+export const areHintsSavable = (hints) => hints.length >= 1 && hints.length <= MAX_HINTS && hints.every(isHintSavable);

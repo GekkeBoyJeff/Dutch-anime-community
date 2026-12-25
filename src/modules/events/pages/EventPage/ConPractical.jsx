@@ -10,18 +10,7 @@ import ConventionPractical from '@/modules/cons/components/ConventionPractical/C
 import ConventionPracticalEditor from '@/modules/cons/components/ConventionPracticalEditor/ConventionPracticalEditor';
 import { downloadConventionDocument, openConventionDocument } from '@/modules/cons/data/documents';
 import { editionPracticalQuery, useSaveEditionPractical } from '@/modules/cons/data/practicalParts';
-import type { PracticalDraft } from '@/modules/cons/data/practicalParts';
 import { formatPracticalChange } from '@/modules/cons/lib/formatPracticalChange';
-import type { ButtonProps } from '@/types/shapes';
-
-export type ConPracticalProps = {
-	// The con under Evenementen, whose files for the staff show and whose own Informatie is changed here.
-	eventId: number;
-	// Its name, in the form: "Je past de informatie aan voor Dutch Comic Con Zomer 2027".
-	eventName: string;
-	// The convention it is an edition of, whose Informatie shows.
-	conventionId: number;
-};
 
 /**
  * ConPractical is "Informatie" of a con under Evenementen: its convention's Informatie as this edition shows it
@@ -31,16 +20,19 @@ export type ConPracticalProps = {
  * convention's own. It loads itself, beside the con.
  */
 const ConPractical = ({
+	// The con under Evenementen, whose files for the staff show and whose own Informatie is changed here.
 	eventId,
+	// Its name, in the form: "Je past de informatie aan voor Dutch Comic Con Zomer 2027".
 	eventName,
+	// The convention it is an edition of, whose Informatie shows.
 	conventionId,
-}: ConPracticalProps) => {
+}) => {
 	const { access, own } = useDashboard();
 	const practical = useQuery(editionPracticalQuery(conventionId, eventId));
 	const save = useSaveEditionPractical();
 	const [isEditing, setIsEditing] = useState(false);
 	// What was typed in the edition's form; none until something is, so the form shows the edition as it is saved.
-	const [draft, setDraft] = useState<PracticalDraft>();
+	const [draft, setDraft] = useState();
 	const canEdit = access.events === 'edit' || access.cons === 'edit';
 
 	const stopEditing = () => {
@@ -77,7 +69,7 @@ const ConPractical = ({
 				}
 
 				const shownParts = loaded.parts.filter((part) => !part.isHidden);
-				const actions: ButtonProps[] = [];
+				const actions = [];
 
 				if (canEdit) {
 					actions.push({

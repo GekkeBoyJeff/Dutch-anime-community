@@ -10,51 +10,28 @@ import { useState } from 'react';
 
 import { moveItem } from '@/hooks/useDragOrder';
 import { notify } from '@/lib/notify';
-import type { PageBlock } from '@/modules/content/data/sitePages';
 import { BLOCKS, getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import { MAC_SHORTCUTS, OTHER_SHORTCUTS } from '@/modules/content/lib/previewMessages';
-import type { MenuItem } from '@/types/shapes';
-
-// Where "Blok toevoegen" puts the new block: its place among the blocks, and the words for the dialog ("onder Vragen").
-type BlockPlace = {
-	at: number;
-	label?: string;
-};
-
-// Where the menu of a right-click opens: the block's place and the point in the window.
-type BlockMenuPlace = {
-	index: number;
-	x: number;
-	y: number;
-};
-
-// Changes the blocks of the draft, as one step for "Ongedaan maken".
-type ChangeBlocks = (update: (current: PageBlock[]) => PageBlock[]) => void;
-
-type AddBlockOptions = {
-	// The blocks of the draft, in their order.
-	blocks: PageBlock[];
-	// The place of the chosen block among them, or -1 when no block is chosen.
-	selectedIndex: number;
-	changeBlocks: ChangeBlocks;
-	// Chooses the new block and opens its fields, on a phone in the sheet over the list.
-	onChoose: (id: string) => void;
-};
 
 // "Blok toevoegen": whether its dialog is open, the place the new block goes, and adding it there as a block that starts
 // as its editor file says.
 export const useAddBlock = ({
+	// The blocks of the draft, in their order.
 	blocks,
+	// The place of the chosen block among them, or -1 when no block is chosen.
 	selectedIndex,
+	// Changes the blocks of the draft, as one step for "Ongedaan maken".
 	changeBlocks,
+	// Chooses the new block and opens its fields, on a phone in the sheet over the list.
 	onChoose,
-}: AddBlockOptions) => {
+}) => {
 	const [isOpen, setIsOpen] = useState(false);
-	const [place, setPlace] = useState<BlockPlace>({ at: 0 });
+	// Where "Blok toevoegen" puts the new block: its place among the blocks, and the words for the dialog ("onder Vragen").
+	const [place, setPlace] = useState({ at: 0 });
 	const selected = blocks[selectedIndex];
 
 	// Opens "Blok toevoegen" for a place in the list, with the words for the dialog ("onder Vragen").
-	const open = (at: number, placeLabel?: string) => {
+	const open = (at, placeLabel) => {
 		setPlace({
 			at,
 			label: placeLabel,
@@ -72,11 +49,11 @@ export const useAddBlock = ({
 		open(at, placeLabel);
 	};
 
-	const add = (blockName: string) => {
-		const added: PageBlock = {
+	const add = (blockName) => {
+		const added = {
 			id: crypto.randomUUID(),
 			block: blockName,
-			props: structuredClone(BLOCKS[blockName]?.startProps ?? {}) as PageBlock['props'],
+			props: structuredClone(BLOCKS[blockName]?.startProps ?? {}),
 		};
 
 		changeBlocks((current) => current.toSpliced(Math.min(place.at, current.length), 0, added));
@@ -93,22 +70,18 @@ export const useAddBlock = ({
 	};
 };
 
-type BlockContextMenuOptions = {
-	// The blocks of the draft, in their order.
-	blocks: PageBlock[];
-	// Chooses a block and opens its fields where they are, as a right-click does.
-	onSelect: (id: string) => void;
-};
-
 // Where the menu of a right-click on a block is open, if it is. A right-click on a block, in the list or in the page,
 // makes it the chosen block, so it is clear what the menu acts on, and opens the menu at the pointer.
 export const useBlockContextMenu = ({
+	// The blocks of the draft, in their order.
 	blocks,
+	// Chooses a block and opens its fields where they are, as a right-click does.
 	onSelect,
-}: BlockContextMenuOptions) => {
-	const [place, setPlace] = useState<BlockMenuPlace>();
+}) => {
+	// Where the menu of a right-click opens: the block's place and the point in the window.
+	const [place, setPlace] = useState();
 
-	const open = (index: number, x: number, y: number) => {
+	const open = (index, x, y) => {
 		const block = blocks[index];
 
 		if (!block) {
@@ -126,47 +99,31 @@ export const useBlockContextMenu = ({
 	return {
 		place,
 		open,
-		openFor: (blockId: string, x: number, y: number) => open(blocks.findIndex((block) => block.id === blockId), x, y),
+		openFor: (blockId, x, y) => open(blocks.findIndex((block) => block.id === blockId), x, y),
 		close: () => setPlace(undefined),
 	};
 };
 
-type BlockCommandsOptions = {
-	// The blocks of the draft, in their order.
-	blocks: PageBlock[];
-	changeBlocks: ChangeBlocks;
-	// Chooses the copy of a block and opens its fields, on a phone in the sheet over the list.
-	onChoose: (id: string) => void;
-	// Sets the chosen block and nothing else, after a block is removed or put back.
-	onSelectedIdChange: (id: string | undefined) => void;
-};
-
-// What the editor does to one block, by its place among the blocks.
-export type BlockCommands = {
-	duplicate: (index: number) => void;
-	remove: (index: number) => void;
-	move: (from: number, to: number) => void;
-	// Moves a block dragged in the page above another one (beforeId), or below the last.
-	moveBefore: (blockId: string, beforeId?: string) => void;
-	toggleHidden: (index: number) => void;
-};
-
-// Duplicates, removes, moves and hides a block of the draft, each as one step for "Ongedaan maken". It reads the
-// blocks as they are in this render, so it is built again on every render.
+// Duplicates, removes, moves and hides a block of the draft, each as one step for "Ongedaan maken". It reads the blocks
+// as they are in this render, so it is built again on every render. Each command takes the block's place among the
+// blocks.
 export const buildBlockCommands = ({
+	// The blocks of the draft, in their order.
 	blocks,
 	changeBlocks,
+	// Chooses the copy of a block and opens its fields, on a phone in the sheet over the list.
 	onChoose,
+	// Sets the chosen block and nothing else, after a block is removed or put back.
 	onSelectedIdChange,
-}: BlockCommandsOptions): BlockCommands => {
-	const duplicate = (index: number) => {
+}) => {
+	const duplicate = (index) => {
 		const original = blocks[index];
 
 		if (!original) {
 			return;
 		}
 
-		const copy: PageBlock = {
+		const copy = {
 			...structuredClone(original),
 			id: crypto.randomUUID(),
 		};
@@ -176,7 +133,7 @@ export const buildBlockCommands = ({
 	};
 
 	// Removing asks nothing first: the toast's "Ongedaan maken" puts the block back in its place.
-	const remove = (index: number) => {
+	const remove = (index) => {
 		const removed = blocks[index];
 
 		if (!removed) {
@@ -196,11 +153,11 @@ export const buildBlockCommands = ({
 		});
 	};
 
-	const move = (from: number, to: number) => {
+	const move = (from, to) => {
 		changeBlocks((current) => moveItem(current, from, to));
 	};
 
-	const moveBefore = (blockId: string, beforeId?: string) => {
+	const moveBefore = (blockId, beforeId) => {
 		const from = blocks.findIndex((block) => block.id === blockId);
 		const before = beforeId ? blocks.findIndex((block) => block.id === beforeId) : blocks.length;
 		// Taking the block out first shifts every place below it up by one.
@@ -211,7 +168,7 @@ export const buildBlockCommands = ({
 		}
 	};
 
-	const toggleHidden = (index: number) => {
+	const toggleHidden = (index) => {
 		changeBlocks((current) => current.map((block, place) => (place === index
 			? {
 				...block,
@@ -230,7 +187,8 @@ export const buildBlockCommands = ({
 };
 
 // The ⋯ menu of a block, in the list and above its fields, with the keys that do the same for the chosen block.
-export const buildBlockMenuItems = (blocks: PageBlock[], index: number, commands: BlockCommands): MenuItem[] => {
+// commands.moveBefore: Moves a block dragged in the page above another one (beforeId), or below the last.
+export const buildBlockMenuItems = (blocks, index, commands) => {
 	const block = blocks[index];
 	const shortcuts = /Mac|iPhone|iPad/.test(navigator.userAgent) ? MAC_SHORTCUTS : OTHER_SHORTCUTS;
 
@@ -272,7 +230,7 @@ export const buildBlockMenuItems = (blocks: PageBlock[], index: number, commands
 
 // The menu of a right-click on a block: adding a block above or under it (onAdd opens "Blok toevoegen" there), then the
 // same as its ⋯ menu.
-export const buildContextMenuItems = (blocks: PageBlock[], index: number, commands: BlockCommands, onAdd: (at: number, placeLabel?: string) => void): MenuItem[] => {
+export const buildContextMenuItems = (blocks, index, commands, onAdd) => {
 	const block = blocks[index];
 	const label = block ? getBlockDefinition(block).label : '';
 

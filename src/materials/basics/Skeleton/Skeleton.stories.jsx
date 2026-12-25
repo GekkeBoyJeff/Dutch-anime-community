@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Skeleton from './Skeleton';
 
-const meta: Meta<typeof Skeleton> = {
+const meta = {
 	title: 'Basics/Skeleton',
 	component: Skeleton,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Skeleton>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		width: '60%',
 		height: '0.875rem',

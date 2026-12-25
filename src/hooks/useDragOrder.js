@@ -5,40 +5,7 @@
 // the keyboard. A press becomes a drag only after a few pixels, so a click on the row still chooses it.
 // Use: const drag = useDragOrder({ onMove }); <li ref={drag.getRowRef(index)} style={drag.getRowStyle(index)} />
 
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-
-type DragOrderOptions = {
-	// Called with the old and the new place of the row that was dragged.
-	onMove: (from: number, to: number) => void;
-};
-
-// Where a row was on the screen when the drag started.
-type RowBox = {
-	top: number;
-	height: number;
-};
-
-// A drag under way: the row and the pointer that drags it, where the pointer started, every row's box at the start,
-// how far the row has moved, the gap it would land in (0 above the first row, the number of rows below the last), and
-// whether it was let go and glides into its place.
-type Drag = {
-	from: number;
-	pointerId: number;
-	startY: number;
-	boxes: RowBox[];
-	offset: number;
-	gap: number;
-	isSettling: boolean;
-};
-
-// A press on a row that becomes a drag once the pointer has moved far enough.
-type Press = {
-	index: number;
-	count: number;
-	pointerId: number;
-	startY: number;
-};
 
 // How many pixels the pointer moves before a press is a drag.
 const DRAG_DISTANCE = 4;
@@ -47,7 +14,7 @@ const DRAG_DISTANCE = 4;
 const SETTLE_MS = 200;
 
 // The gap under a point: the number of rows whose middle is above it.
-const findGapAt = (boxes: RowBox[], y: number): number => {
+const findGapAt = (boxes, y) => {
 	let gap = 0;
 
 	for (const box of boxes) {
@@ -60,10 +27,10 @@ const findGapAt = (boxes: RowBox[], y: number): number => {
 };
 
 // The new place of a row let go in a gap. Taking the row out first shifts every gap below it up by one.
-const calculateNewPlace = (from: number, gap: number): number => (gap > from ? gap - 1 : gap);
+const calculateNewPlace = (from, gap) => (gap > from ? gap - 1 : gap);
 
 // How far the other rows slide to make room: the dragged row's height and the space between two rows.
-const calculateSlot = (boxes: RowBox[], from: number): number => {
+const calculateSlot = (boxes, from) => {
 	const [first, second] = boxes;
 	const space = first && second ? second.top - first.top - first.height : 0;
 
@@ -71,7 +38,7 @@ const calculateSlot = (boxes: RowBox[], from: number): number => {
 };
 
 // How far the dragged row moves from where it was to where it lands.
-const calculateLandingOffset = (boxes: RowBox[], from: number, to: number): number => {
+const calculateLandingOffset = (boxes, from, to) => {
 	const start = boxes[from];
 	const target = boxes[to];
 
@@ -87,15 +54,22 @@ const calculateLandingOffset = (boxes: RowBox[], from: number, to: number): numb
 };
 
 // The click that follows letting go of a dragged row is not a click on what is under it.
-const stopClick = (event: MouseEvent) => {
+const stopClick = (event) => {
 	event.stopPropagation();
 	event.preventDefault();
 };
 
-export const useDragOrder = ({ onMove }: DragOrderOptions) => {
-	const rows = useRef<(HTMLElement | null)[]>([]);
-	const press = useRef<Press>(undefined);
-	const [drag, setDrag] = useState<Drag>();
+export const useDragOrder = ({
+	// Called with the old and the new place of the row that was dragged.
+	onMove,
+}) => {
+	const rows = useRef([]);
+	// A press on a row that becomes a drag once the pointer has moved far enough.
+	const press = useRef(undefined);
+	// A drag under way: the row and the pointer that drags it, where the pointer started, every row's box at the start,
+	// how far the row has moved, the gap it would land in (0 above the first row, the number of rows below the last), and
+	// whether it was let go and glides into its place.
+	const [drag, setDrag] = useState();
 	// True for the moment the list changes after a drop, so the rows take their new places at once instead of sliding
 	// back from where they were pushed.
 	const [isDropped, setIsDropped] = useState(false);
@@ -121,7 +95,7 @@ export const useDragOrder = ({ onMove }: DragOrderOptions) => {
 			return undefined;
 		}
 
-		const handleKey = (event: globalThis.KeyboardEvent) => {
+		const handleKey = (event) => {
 			if (event.key === 'Escape') {
 				event.preventDefault();
 				press.current = undefined;
@@ -135,11 +109,11 @@ export const useDragOrder = ({ onMove }: DragOrderOptions) => {
 	}, [drag]);
 
 	// A ref callback for each row: React hands it the row's element, which is measured when a drag starts.
-	const getRowRef = (index: number) => (element: HTMLElement | null) => {
+	const getRowRef = (index) => (element) => {
 		rows.current[index] = element;
 	};
 
-	const drop = (current: Drag) => {
+	const drop = (current) => {
 		const to = calculateNewPlace(current.from, current.gap);
 
 		// The browser fires a click right after letting go; a timeout of 0 removes the listener just after that click.
@@ -162,8 +136,8 @@ export const useDragOrder = ({ onMove }: DragOrderOptions) => {
 
 	// The pointer props of what a row is dragged by: the whole row, or its handle. A press inside an element marked
 	// data-no-drag (a menu button in the row) is left to that element.
-	const getPointerProps = (index: number, count: number) => ({
-		onPointerDown: (event: PointerEvent<HTMLElement>) => {
+	const getPointerProps = (index, count) => ({
+		onPointerDown: (event) => {
 			const isInNoDrag = event.target instanceof Element && event.target.closest('[data-no-drag]') !== null;
 
 			if (event.button !== 0 || drag || isInNoDrag) {
@@ -177,7 +151,7 @@ export const useDragOrder = ({ onMove }: DragOrderOptions) => {
 				startY: event.clientY,
 			};
 		},
-		onPointerMove: (event: PointerEvent<HTMLElement>) => {
+		onPointerMove: (event) => {
 			const pressed = press.current;
 
 			if (!drag && pressed?.pointerId === event.pointerId) {
@@ -185,6 +159,7 @@ export const useDragOrder = ({ onMove }: DragOrderOptions) => {
 					return;
 				}
 
+				// Where each row is on the screen as the drag starts.
 				const boxes = rows.current.slice(0, pressed.count).map((row) => {
 					const box = row?.getBoundingClientRect();
 
@@ -219,7 +194,7 @@ export const useDragOrder = ({ onMove }: DragOrderOptions) => {
 				gap: findGapAt(drag.boxes, event.clientY),
 			});
 		},
-		onPointerUp: (event: PointerEvent<HTMLElement>) => {
+		onPointerUp: (event) => {
 			press.current = undefined;
 
 			if (drag?.pointerId === event.pointerId && !drag.isSettling) {
@@ -236,8 +211,8 @@ export const useDragOrder = ({ onMove }: DragOrderOptions) => {
 	});
 
 	// The key props of a row's handle: the arrows move the row one place.
-	const getKeyProps = (index: number, count: number) => ({
-		onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+	const getKeyProps = (index, count) => ({
+		onKeyDown: (event) => {
 			if (event.key === 'ArrowUp' && index > 0) {
 				event.preventDefault();
 				onMove(index, index - 1);
@@ -252,7 +227,7 @@ export const useDragOrder = ({ onMove }: DragOrderOptions) => {
 
 	// Where a row is drawn while a row is dragged: the dragged row under the pointer (or gliding into its place), the
 	// rows it passed one place further, the rest where they are.
-	const getRowStyle = (index: number): CSSProperties | undefined => {
+	const getRowStyle = (index) => {
 		if (isDropped) {
 			return { transition: 'none' };
 		}
@@ -294,7 +269,7 @@ export const useDragOrder = ({ onMove }: DragOrderOptions) => {
 		getPointerProps,
 		getKeyProps,
 		// Both, for a handle that is the only way to drag a row.
-		getHandleProps: (index: number, count: number) => ({
+		getHandleProps: (index, count) => ({
 			...getPointerProps(index, count),
 			...getKeyProps(index, count),
 		}),
@@ -303,7 +278,7 @@ export const useDragOrder = ({ onMove }: DragOrderOptions) => {
 };
 
 // A copy of a list with one item moved from one place to another.
-export const moveItem = <Item>(items: Item[], from: number, to: number): Item[] => {
+export const moveItem = (items, from, to) => {
 	const copy = [...items];
 	const [moved] = copy.splice(from, 1);
 

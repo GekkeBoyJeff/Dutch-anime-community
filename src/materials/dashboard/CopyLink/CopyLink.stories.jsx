@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import CopyLink from './CopyLink';
 
-const meta: Meta<typeof CopyLink> = {
+const meta = {
 	title: 'Dashboard/CopyLink',
 	component: CopyLink,
 	parameters: {
@@ -12,9 +10,7 @@ const meta: Meta<typeof CopyLink> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CopyLink>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		url: 'https://dutchanimecommunity.nl/events/dcc-winter',
 	},

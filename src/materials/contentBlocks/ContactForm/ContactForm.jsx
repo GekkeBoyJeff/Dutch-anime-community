@@ -14,63 +14,13 @@ import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import Field from '@/materials/forms/Field/Field';
 import Form from '@/materials/forms/Form/Form';
-import type { FormValues } from '@/materials/forms/Form/Form';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { submitFormMessage } from '@/modules/messages/data/contactForm';
-import type { ContactFormContent, ContactFormField } from '@/modules/messages/data/siteForms';
 import { isOwnFormField } from '@/modules/messages/lib/contactFormFields';
-import type { Database } from '@/types/database.types';
-import type { Colorset } from '@/types/shapes';
-
-// One other way to reach DAC, beside the form.
-export type ContactFormContact = {
-	// What it is for: 'Pers en media'.
-	label: string;
-	// How: 'Maak een ticket in #contact-staff', 'contact@dutchanimecommunity.nl'.
-	value: string;
-	// Where that leads: a Discord channel, or 'mailto:…'.
-	url?: string;
-	// One line under it: 'Het snelst. Een yakuza helpt je, meestal dezelfde dag.'.
-	note?: string;
-};
-
-export type ContactFormProps = {
-	// The section's colour, one of the colorsets. Defaults to White ('white').
-	colorset?: Colorset;
-	// The head (see SectionHeadProps): the word from the menu that leads to this page ('Contact'), one sentence with a
-	// full stop ('Stuur ons een bericht.') and an intro under it.
-	heading: SectionHeadProps;
-	// The form: its name for Berichten, its fields, the line about your data and the text on the button (see
-	// ContactFormContent).
-	form: ContactFormContent;
-	// The other ways to reach DAC, beside the form.
-	items?: ContactFormContact[];
-	// 1 when the form is the head of the page (an <h1> in a <header>, on Contact), 2 when it stands lower on a page as a
-	// section with an <h2> (at the bottom of Voor cons en partners). The page sets it from the block's place
-	// (PageBlocks). Defaults to 1.
-	level?: 1 | 2;
-};
-
-type ContactFormInputProps = {
-	// The field to draw, as the editor set it.
-	field: ContactFormField;
-};
-
-type ContactFormContactsProps = {
-	// The other ways to reach DAC.
-	items: ContactFormContact[];
-};
-
-// What a message is about, as Berichten sorts on it: Contact, Cons, Partners, Pers or Help mee.
-type MessageTopic = Database['public']['Enums']['message_topic'];
-
-// Where the form is: being filled in, on its way, sent, refused, or held back by the limit per hour.
-type FormState = 'idle' | 'sending' | 'sent' | 'failed' | 'limited';
 
 // The code submit_form_message() refuses with when someone sent too many forms within the hour (HTTP 429).
 const TOO_MANY_FORMS = 'PT429';
@@ -82,8 +32,8 @@ const DISCORD_NAME_PATTERN = '@?[A-Za-z0-9_.]{2,32}';
 
 // The extra fields that were filled in, as the label and value pairs submit_form_message() stores, in the order of the
 // form. An empty field is left out, so Berichten only shows what someone wrote.
-const listExtraFields = (fields: ContactFormField[], values: FormValues): { label: string; value: string }[] => {
-	const extra: { label: string; value: string }[] = [];
+const listExtraFields = (fields, values) => {
+	const extra = [];
 
 	for (const field of fields) {
 		const value = String(values[field.name] ?? '').trim();
@@ -102,8 +52,9 @@ const listExtraFields = (fields: ContactFormField[], values: FormValues): { labe
 // One field of the form, from its data. The form keys it by its start choice, so a new start choice from the editor
 // starts it again; on the site that never changes, so a visitor's own choice stays.
 const ContactFormInput = ({
+	// The field to draw, as the editor set it.
 	field,
-}: ContactFormInputProps) => {
+}) => {
 	// For a choice: the chosen option, starting from the one the editor set.
 	const [chosen, setChosen] = useState(field.defaultValue ?? null);
 	const isDiscordName = field.name === 'discord_handle';
@@ -149,8 +100,9 @@ const ContactFormInput = ({
 
 // The other ways to reach DAC, each on a hairline: what it is for, how, and one line under it.
 const ContactFormContacts = ({
+	// The other ways to reach DAC.
 	items,
-}: ContactFormContactsProps) => {
+}) => {
 	return (
 		<ul className="contact-form-contacts">
 			{items.map((contact) => (
@@ -187,22 +139,37 @@ const ContactFormContacts = ({
  * "Voor cons en partners".
  */
 const ContactForm = ({
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset = 'white',
+	// The head (see SectionHead): the word from the menu that leads to this page ('Contact'), one sentence with a
+	// full stop ('Stuur ons een bericht.') and an intro under it.
 	heading,
+	// The form: its name for Berichten, its fields, the line about your data and the text on the button (see
+	// ContactFormContent).
 	form,
+	// The other ways to reach DAC, beside the form.
+	// label: What it is for: 'Pers en media'.
+	// value: How: 'Maak een ticket in #contact-staff', 'contact@dutchanimecommunity.nl'.
+	// url: Where that leads: a Discord channel, or 'mailto:…'.
+	// note: One line under it: 'Het snelst. Een yakuza helpt je, meestal dezelfde dag.'.
 	items = [],
+	// 1 when the form is the head of the page (an <h1> in a <header>, on Contact), 2 when it stands lower on a page as a
+	// section with an <h2> (at the bottom of Voor cons en partners). The page sets it from the block's place
+	// (PageBlocks). Defaults to 1.
 	level = 1,
-}: ContactFormProps) => {
-	const [state, setState] = useState<FormState>('idle');
+}) => {
+	// Where the form is: being filled in, on its way, sent, refused, or held back by the limit per hour.
+	const [state, setState] = useState('idle');
 	// The honeypot: a field people never see or reach, which a bot that fills in every field fills too.
-	const trapRef = useRef<HTMLInputElement>(null);
+	const trapRef = useRef(null);
 
-	const handleSubmit = async (values: FormValues) => {
+	const handleSubmit = async (values) => {
 		setState('sending');
 
 		try {
+			// What a message is about, as Berichten sorts on it: Contact, Cons, Partners, Pers or Help mee.
 			const { error } = await submitFormMessage({
-				topic: String(values.topic ?? 'contact') as MessageTopic,
+				topic: String(values.topic ?? 'contact'),
 				name: String(values.name ?? ''),
 				email: String(values.email ?? ''),
 				discord_handle: String(values.discord_handle ?? ''),

@@ -1,6 +1,5 @@
 import Actions from '@/materials/basics/Actions/Actions';
 import Column from '@/materials/basics/Column/Column';
-import type { ResponsiveSpan } from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
@@ -8,49 +7,10 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import type { Action, Colorset, IconName } from '@/types/shapes';
-
-// One card.
-export type CardGridItem = {
-	// An icon above the title, in a small rounded square: 'heart-filled'.
-	icon?: IconName;
-	// A short code above the title, in a dark chip, such as a command you type to Amelia: '!regels'.
-	code?: string;
-	// What the card is about, in a few words: 'Gratis'.
-	title: string;
-	// One or two sentences under the title.
-	text?: string;
-	// A button at the bottom of the card: 'Naar #contact-staff'. Without a variant it is 'primary'.
-	action?: Action;
-};
-
-// How many cards stand side by side on a desktop.
-export type CardGridColumns = 2 | 3 | 4;
-
-export type CardGridProps = {
-	// The section's colour, one of the colorsets. Defaults to Paper ('light'), so the white cards stand out.
-	colorset?: Colorset;
-	// The head above the cards (see SectionHeadProps): a word above the title, one sentence with a full stop and an
-	// intro.
-	heading?: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// How many cards stand side by side on a desktop (see COLUMN_SPANS for the smaller screens). Defaults to 3.
-	columns?: CardGridColumns;
-	// Puts the card's place in the list above its title (01, 02, …), for steps that happen in this order. Defaults to
-	// false.
-	isNumbered?: boolean;
-	// The cards, in their order.
-	items?: CardGridItem[];
-	// An id, so a link can jump to the cards: 'commands' for 'Alle commands' on the Amelia page.
-	id?: string;
-};
 
 // The width of a card per number of columns. Two and four go two to a row on a tablet; three stack until the desktop,
 // where a third of the row is wide enough for a card with a button. On a phone the cards always stack.
-const COLUMN_SPANS: Record<CardGridColumns, ResponsiveSpan> = {
+const COLUMN_SPANS = {
 	2: { tablet: 6 },
 	3: { desktop: 4 },
 	4: {
@@ -60,7 +20,7 @@ const COLUMN_SPANS: Record<CardGridColumns, ResponsiveSpan> = {
 };
 
 // The two-digit number of a card: the first is '01'.
-const formatCardNumber = (index: number): string => {
+const formatCardNumber = (index) => {
 	return String(index + 1).padStart(2, '0');
 };
 
@@ -70,14 +30,30 @@ const formatCardNumber = (index: number): string => {
  * stands for (Over DAC), how to report something (Regels en veiligheid) or the commands of Amelia.
  */
 const CardGrid = ({
+	// The section's colour, one of the colorsets. Defaults to Paper ('light'), so the white cards stand out.
 	colorset = 'light',
+	// The head above the cards (see SectionHead): a word above the title, one sentence with a full stop and an
+	// intro.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// How many cards stand side by side on a desktop, a key of COLUMN_SPANS, which gives the smaller screens. Defaults
+	// to 3.
 	columns = 3,
+	// Puts the card's place in the list above its title (01, 02, …), for steps that happen in this order. Defaults to
+	// false.
 	isNumbered = false,
+	// The cards, in their order.
+	// icon: An icon above the title, in a small rounded square: 'heart-filled'.
+	// code: A short code above the title, in a dark chip, such as a command you type to Amelia: '!regels'.
+	// title: What the card is about, in a few words: 'Gratis'.
+	// text: One or two sentences under the title.
+	// action: A button at the bottom of the card: 'Naar #contact-staff'. Without a variant it is 'primary'.
 	items = [],
+	// An id, so a link can jump to the cards: 'commands' for 'Alle commands' on the Amelia page.
 	id,
-}: CardGridProps) => {
+}) => {
 	return (
 		<Section
 			colorset={colorset}

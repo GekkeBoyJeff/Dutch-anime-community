@@ -3,9 +3,8 @@
 // change together.
 
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const questionChatEditor: BlockEditor = {
+export const questionChatEditor = {
 	label: 'Vragen als chat',
 	group: 'lists',
 	startProps: {

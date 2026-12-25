@@ -110,9 +110,7 @@ const DATE_SHAPES = {
 		hour: 'numeric',
 		minute: '2-digit',
 	},
-} satisfies Record<string, Intl.DateTimeFormatOptions>;
-
-export type DateShape = keyof typeof DATE_SHAPES;
+};
 
 // Built once per shape: building an Intl format is slow, and a list formats a date per row.
 const FORMATS = Object.fromEntries(Object.entries(DATE_SHAPES).map(([shape, options]) => [
@@ -121,12 +119,12 @@ const FORMATS = Object.fromEntries(Object.entries(DATE_SHAPES).map(([shape, opti
 		...options,
 		timeZone: TIME_ZONE,
 	}),
-])) as Record<DateShape, Intl.DateTimeFormat>;
+]));
 
 // A date or time in one of the shapes above. Some browsers write a short month or weekday with a dot ("mrt."); the site
 // writes it without. Intl still writes the hour with two digits in some shapes ("do 09:07"), so its leading zero goes
 // here, in every shape.
-export const formatDate = (value: Date | string, shape: DateShape): string => (
+export const formatDate = (value, shape) => (
 	FORMATS[shape].formatToParts(new Date(value))
 		.map((part) => (part.type === 'hour' ? String(Number(part.value)) : part.value))
 		.join('')
@@ -134,15 +132,15 @@ export const formatDate = (value: Date | string, shape: DateShape): string => (
 );
 
 // The same at the start of a line or as a label: "Zaterdag 21 nov".
-export const formatDateTitle = (value: Date | string, shape: DateShape): string => capitalize(formatDate(value, shape));
+export const formatDateTitle = (value, shape) => capitalize(formatDate(value, shape));
 
 // The day in the Netherlands as the database writes a date ("2026-03-05"), to compare days: the Swedish locale writes
 // dates that way.
-export const getDutchDay = (value: Date | string): string => new Date(value).toLocaleDateString('sv-SE', { timeZone: TIME_ZONE });
+export const getDutchDay = (value) => new Date(value).toLocaleDateString('sv-SE', { timeZone: TIME_ZONE });
 
 // The time on a Dutch clock as a time field writes it ("09:07"), with the hour in two digits: the value of a time field,
 // and the time in a moment the code reads back. The Swedish locale writes the 24-hour clock that way.
-export const getDutchTime = (value: Date | string): string => new Date(value).toLocaleTimeString('sv-SE', {
+export const getDutchTime = (value) => new Date(value).toLocaleTimeString('sv-SE', {
 	hour: '2-digit',
 	minute: '2-digit',
 	timeZone: TIME_ZONE,
@@ -150,14 +148,14 @@ export const getDutchTime = (value: Date | string): string => new Date(value).to
 
 // The day and the time on a Dutch clock as a datetime-local field writes them ("2026-03-05T09:07"): the value of such a
 // field, and a moment the code reads back. parseDutchDateTime turns it into the moment again.
-export const getDutchMoment = (value: Date | string): string => `${getDutchDay(value)}T${getDutchTime(value)}`;
+export const getDutchMoment = (value) => `${getDutchDay(value)}T${getDutchTime(value)}`;
 
 // The moment a date and time on a Dutch clock stand for ("2026-03-05T09:07", or "2026-03-05" for its midnight),
 // wherever the browser is: what a date or time field in a form means, because every event is on Dutch time.
-export const parseDutchDateTime = (field: string): Date => {
+export const parseDutchDateTime = (field) => {
 	const clock = Date.parse(`${field.slice(0, 10)}T${field.slice(11, 16) || '00:00'}:00Z`);
 	// How far the Dutch clock is ahead of UTC at a moment: one hour in winter, two in summer.
-	const getDutchOffset = (moment: number): number => {
+	const getDutchOffset = (moment) => {
 		const dutchClock = Date.parse(`${getDutchMoment(new Date(moment))}:00Z`);
 
 		return dutchClock - moment;
@@ -169,17 +167,17 @@ export const parseDutchDateTime = (field: string): Date => {
 };
 
 // How many days in the Netherlands lie from one moment to another: 0 on the same day, 1 the next, -1 the day before.
-export const countDaysBetween = (from: Date | string, to: Date | string): number => {
+export const countDaysBetween = (from, to) => {
 	// Both days read as midnight UTC, so their difference is a whole number of days, also across a change to summer time.
 	return Math.round((Date.parse(getDutchDay(to)) - Date.parse(getDutchDay(from))) / MILLISECONDS_PER_DAY);
 };
 
 // How many days in the Netherlands a moment was before now: 0 today, 1 yesterday.
-export const countDaysAgo = (value: Date | string, now = new Date()): number => countDaysBetween(value, now);
+export const countDaysAgo = (value, now = new Date()) => countDaysBetween(value, now);
 
 // How far a day in the Netherlands is from today: "vandaag", "morgen" or "over 7 dagen". A day that has already begun
 // reads "vandaag": a con that started yesterday and is not over is on today.
-export const formatDaysUntil = (value: Date | string, now: Date): string => {
+export const formatDaysUntil = (value, now) => {
 	const days = countDaysBetween(now, value);
 
 	if (days <= 0) {
@@ -194,7 +192,7 @@ export const formatDaysUntil = (value: Date | string, now: Date): string => {
 };
 
 // A day, short and with its year only when that is not this year's: "5 mrt", or "5 mrt 2025" in another year.
-export const formatShortDay = (value: Date | string): string => {
+export const formatShortDay = (value) => {
 	if (formatDate(value, 'year') === formatDate(new Date(), 'year')) {
 		return formatDate(value, 'shortDay');
 	}
@@ -202,18 +200,16 @@ export const formatShortDay = (value: Date | string): string => {
 	return formatDate(value, 'shortDayWithYear');
 };
 
-// How formatWhen writes it: with the time, "Vandaag 9:07", "Gisteren 18:02" and "1 dec, 14:20" ('dayTime'); the day
-// alone, "Vandaag", "Gisteren" and "1 dec" ('day'); the day with the time only today, "Vandaag 9:07", "Gisteren" and
-// "1 dec" ('todayTime', for a list of what was changed last); the time alone today, "9:07", "Gisteren" and "1 dec"
-// ('time', for a list of messages); or how long ago today, "10 min" and "3 uur", "Gisteren" and "1 dec" ('ago', for the
-// bell).
-type WhenLook = 'dayTime' | 'day' | 'todayTime' | 'time' | 'ago';
-
 // When something happened, as the lists, a conversation and the bell write it: in every look but 'day', "Nu" for less
 // than a minute ago, also for a moment still ahead on the browser's clock, as the database's clock and the browser's
 // can differ; then today and yesterday in the look asked for; before that "5 mrt" or, in another year, "5 mrt 2025"
 // (formatShortDay), with the time in 'dayTime'.
-export const formatWhen = (value: Date | string, look: WhenLook): string => {
+// look: How formatWhen writes it: with the time, "Vandaag 9:07", "Gisteren 18:02" and "1 dec, 14:20" ('dayTime'); the
+//   day alone, "Vandaag", "Gisteren" and "1 dec" ('day'); the day with the time only today, "Vandaag 9:07", "Gisteren"
+//   and "1 dec" ('todayTime', for a list of what was changed last); the time alone today, "9:07", "Gisteren" and
+//   "1 dec" ('time', for a list of messages); or how long ago today, "10 min" and "3 uur", "Gisteren" and "1 dec"
+//   ('ago', for the bell).
+export const formatWhen = (value, look) => {
 	const millisecondsAgo = Date.now() - new Date(value).getTime();
 
 	if (millisecondsAgo < MILLISECONDS_PER_MINUTE && look !== 'day') {
@@ -248,7 +244,7 @@ export const formatWhen = (value: Date | string, look: WhenLook): string => {
 // A moment on the last day of something: an end in the night belongs to the day before it, so a con that closes on
 // Sunday at 1:00 has Saturday as its last day, but something that starts in that night ends on the day it starts.
 // Written out as a day, never as a time.
-export const getLastDay = (startsAt: Date | string, endsAt: Date | string): Date => {
+export const getLastDay = (startsAt, endsAt) => {
 	const nightHours = Number(NIGHT_ENDS_AT.slice(0, 2));
 	const endOfDay = new Date(endsAt).getTime() - nightHours * MILLISECONDS_PER_HOUR;
 
@@ -256,21 +252,19 @@ export const getLastDay = (startsAt: Date | string, endsAt: Date | string): Date
 };
 
 // "za en zo" for two days, "vr t/m zo" for more, as the lists write the days of a con.
-export const formatDaySpan = (startsAt: Date, endsAt: Date): string => {
+export const formatDaySpan = (startsAt, endsAt) => {
 	const lastDay = getLastDay(startsAt, endsAt);
 	const joiner = countDaysBetween(startsAt, lastDay) > 1 ? 't/m' : 'en';
 
 	return `${formatDate(startsAt, 'shortWeekday')} ${joiner} ${formatDate(lastDay, 'shortWeekday')}`;
 };
 
+// The shapes of the first and the last day per look, when they fall in another month (the first day) and on the last
+// day.
 // How formatDaysWithMonth writes the days: with the whole month ('long'), the whole month and the year ('longWithYear',
 // for a survey's period in its pdf), or a short month and the year ('shortWithYear', for a table of editions over the
 // years).
-type DaysLook = 'long' | 'longWithYear' | 'shortWithYear';
-
-// The shapes of the first and the last day per look, when they fall in another month (the first day) and on the last
-// day.
-const DAYS_SHAPES: Record<DaysLook, { first: DateShape; firstInOtherYear: DateShape; last: DateShape }> = {
+const DAYS_SHAPES = {
 	long: {
 		first: 'day',
 		firstInOtherYear: 'day',
@@ -294,7 +288,7 @@ const DAYS_SHAPES: Record<DaysLook, { first: DateShape; firstInOtherYear: DateSh
 // "30 december 2026 – 5 januari 2027". With 'shortWithYear': "12 – 13 jun 2027", "30 mei – 1 jun 2027", and across two
 // years "30 dec 2026 – 1 jan 2027". formatDaySpan names only the weekdays ("za en zo"), as the lists write them. An end in
 // the night belongs to the day before (getLastDay), so a last day without a time is passed as its noon.
-export const formatDaysWithMonth = (startsAt: Date | string, endsAt: Date | string, look: DaysLook = 'long'): string => {
+export const formatDaysWithMonth = (startsAt, endsAt, look = 'long') => {
 	const lastMoment = getLastDay(startsAt, endsAt);
 	const firstDay = getDutchDay(startsAt);
 	const lastDay = getDutchDay(lastMoment);
@@ -318,7 +312,7 @@ export const formatDaysWithMonth = (startsAt: Date | string, endsAt: Date | stri
 
 // The days of a con with their weekdays, "za 11 – zo 12 december", or "za 11 december" for one day, as the steps of a
 // new edition and its preview write them.
-export const formatWeekdaysWithMonth = (startsAt: Date | string, endsAt: Date | string): string => {
+export const formatWeekdaysWithMonth = (startsAt, endsAt) => {
 	const lastMoment = getLastDay(startsAt, endsAt);
 	const lastDay = `${formatDate(lastMoment, 'shortWeekday')} ${formatDate(lastMoment, 'day')}`;
 
@@ -332,8 +326,8 @@ export const formatWeekdaysWithMonth = (startsAt: Date | string, endsAt: Date | 
 };
 
 // "10:00 – 12:00".
-export const formatTimeSpan = (startsAt: Date, endsAt: Date): string => `${formatDate(startsAt, 'time')} – ${formatDate(endsAt, 'time')}`;
+export const formatTimeSpan = (startsAt, endsAt) => `${formatDate(startsAt, 'time')} – ${formatDate(endsAt, 'time')}`;
 
 // A time of day as a time column ("09:40:00") or a time field ("09:40") holds it, without the leading zero of its hour
 // as every time reads: "9:40". A time field's own value keeps its two digits.
-export const formatTimeOfDay = (time: string): string => `${Number(time.slice(0, 2))}${time.slice(2, 5)}`;
+export const formatTimeOfDay = (time) => `${Number(time.slice(0, 2))}${time.slice(2, 5)}`;

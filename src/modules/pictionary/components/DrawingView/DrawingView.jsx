@@ -1,19 +1,16 @@
 import { useRef } from 'react';
 
-import type { PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { useDrawingCanvas } from '@/modules/pictionary/hooks/useDrawingCanvas';
-
-export type DrawingViewProps = {
-	// The drawing to show, also while it is being made.
-	drawing: PictionaryDrawing;
-};
 
 /**
  * DrawingView is a drawing of Anime Pictionary, shown as large as fits in the box around it and in its own shape, as it
  * is being made: on the audience's screen and on the last screen.
  */
-const DrawingView = ({ drawing }: DrawingViewProps) => {
-	const canvasRef = useRef<HTMLCanvasElement>(null);
+const DrawingView = ({
+	// The drawing to show, also while it is being made.
+	drawing,
+}) => {
+	const canvasRef = useRef(null);
 	const size = useDrawingCanvas(canvasRef, drawing, 'fit');
 
 	return (

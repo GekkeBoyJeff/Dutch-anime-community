@@ -6,10 +6,8 @@
 // Use: const title = getTextValue(getValueAt(block.props, 'heading.title'));
 // const props = copyWithValueAt(block.props, 'heading.title', title);
 
-import type { BlockEditor, FieldSection, OnlyFor } from '@/modules/content/lib/blockEditor';
-
 // The value at a path in a block's props ("heading.title"), or undefined.
-export const getValueAt = (props: unknown, path: string): unknown => {
+export const getValueAt = (props, path) => {
 	let value = props;
 
 	for (const key of path.split('.')) {
@@ -17,7 +15,7 @@ export const getValueAt = (props: unknown, path: string): unknown => {
 			return undefined;
 		}
 
-		value = (value as Record<string, unknown>)[key];
+		value = value[key];
 	}
 
 	return value;
@@ -25,10 +23,10 @@ export const getValueAt = (props: unknown, path: string): unknown => {
 
 // A copy of the props with one value changed at a path. Missing objects on the way are made (a number makes a list).
 // Undefined takes the value out: an emptied field is not set, so the block does what it does without it.
-export const copyWithValueAt = <Value>(props: Value, path: string, newValue: unknown): Value => {
+export const copyWithValueAt = (props, path, newValue) => {
 	const copy = structuredClone(props);
 	const keys = path.split('.');
-	let target = copy as Record<string, unknown>;
+	let target = copy;
 
 	for (let index = 0; index < keys.length - 1; index += 1) {
 		const key = keys[index] ?? '';
@@ -38,7 +36,7 @@ export const copyWithValueAt = <Value>(props: Value, path: string, newValue: unk
 			target[key] = isNextNumber ? [] : {};
 		}
 
-		target = target[key] as Record<string, unknown>;
+		target = target[key];
 	}
 
 	const last = keys.at(-1) ?? '';
@@ -53,17 +51,17 @@ export const copyWithValueAt = <Value>(props: Value, path: string, newValue: unk
 };
 
 // A value as text, for a field and for the list of changes.
-export const getTextValue = (value: unknown): string => (typeof value === 'string' ? value : '');
+export const getTextValue = (value) => (typeof value === 'string' ? value : '');
 
 // The items of a list in a block or in an item, or none.
-export const getItemsAt = (holder: unknown, path: string): unknown[] => {
+export const getItemsAt = (holder, path) => {
 	const value = getValueAt(holder, path);
 
 	return Array.isArray(value) ? value : [];
 };
 
 // Whether a field or a group shows for this block or item: always, or only when a value of it is one of onlyFor's.
-export const isShown = (onlyFor: OnlyFor | undefined, holder: unknown): boolean => {
+export const isShown = (onlyFor, holder) => {
 	if (!onlyFor) {
 		return true;
 	}
@@ -75,7 +73,7 @@ export const isShown = (onlyFor: OnlyFor | undefined, holder: unknown): boolean 
 
 // The groups of a block that show for its props: a group whose fields are all hidden goes too. A group without fields
 // is a line on where the rest comes from, and stays.
-export const filterVisibleSections = (definition: BlockEditor, props: unknown): FieldSection[] => definition.sections.filter((section) => {
+export const filterVisibleSections = (definition, props) => definition.sections.filter((section) => {
 	if (!isShown(section.onlyFor, props)) {
 		return false;
 	}

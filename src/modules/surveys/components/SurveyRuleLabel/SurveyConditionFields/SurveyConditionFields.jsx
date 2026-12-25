@@ -2,27 +2,12 @@ import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Menu from '@/materials/components/Menu/Menu';
 import Select from '@/materials/forms/Select/Select';
-import type { SelectOptionGroup } from '@/materials/forms/Select/Select';
-import type { StoredSurveyPage, SurveyAsked, SurveyCondition, SurveyConditionOperator, SurveyPageRule } from '@/modules/surveys/data/surveys';
 import { changeSurveyPageRule, startSurveyCondition, toggleSurveyAnswer } from '@/modules/surveys/lib/changeSurveyPages';
-import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeSurveyAnswers, listSurveyQuestionChoices } from '@/modules/surveys/lib/describeSurveyCondition';
-import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { listSurveyAnswers, listSurveyQuestions, SURVEY_CONDITION_OPERATORS } from '@/modules/surveys/lib/surveyPages';
 
-export type SurveyConditionFieldsProps = {
-	// The page whose rule it is. A page without a rule gets one from "Alleen bij een antwoord" in its ⋯ menu first.
-	page: StoredSurveyPage;
-	// Every page of the survey: the questions before the page, and the pages after it.
-	pages: StoredSurveyPage[];
-	// What no longer holds in the rule (findSurveyProblems()): those conditions, or where everyone else goes, show in red.
-	problems: SurveyProblem[];
-	// Called with every change to the pages.
-	onItemsChange: SurveyPagesChange;
-};
-
 // The words for each way a condition looks at an answer. An open answer is only filled in or not.
-const OPERATOR_WORDS: Record<SurveyConditionOperator, string> = {
+const OPERATOR_WORDS = {
 	is: 'is',
 	is_not: 'is niet',
 	filled: 'is ingevuld',
@@ -33,11 +18,11 @@ const OPERATOR_WORDS: Record<SurveyConditionOperator, string> = {
 const END = 'end';
 
 // Whether a condition looks for answers ("is", "is niet") rather than at whether there is one.
-const isComparing = (operator: SurveyConditionOperator): boolean => operator === 'is' || operator === 'is_not';
+const isComparing = (operator) => operator === 'is' || operator === 'is_not';
 
 // A condition after its question changed: an open question can only be filled in or not; any other keeps "is" or "is
 // niet", now at its first answer.
-const changeConditionQuestion = (condition: SurveyCondition, target: SurveyAsked): SurveyCondition => {
+const changeConditionQuestion = (condition, target) => {
 	const firstAnswer = listSurveyAnswers(target)[0];
 
 	if (target.kind === 'open' && isComparing(condition.operator)) {
@@ -57,7 +42,7 @@ const changeConditionQuestion = (condition: SurveyCondition, target: SurveyAsked
 
 // A condition after its operator changed: "is ingevuld" and "is niet ingevuld" look for no answer; "is" and "is niet"
 // keep the answers they looked for, or start at the question's first answer.
-const changeConditionOperator = (condition: SurveyCondition, operator: SurveyConditionOperator, target: SurveyAsked | undefined): SurveyCondition => {
+const changeConditionOperator = (condition, operator, target) => {
 	const firstAnswer = target && listSurveyAnswers(target)[0];
 
 	if (!isComparing(operator)) {
@@ -82,36 +67,24 @@ const changeConditionOperator = (condition: SurveyCondition, operator: SurveyCon
 	};
 };
 
-type SurveyConditionRowProps = {
-	condition: SurveyCondition;
-	// Its place in the rule, from 0.
-	place: number;
-	// The question it looks at, when that is on an earlier page.
-	target?: SurveyAsked;
-	// The questions it can look at, as the list shows them and by key.
-	questionChoices: SelectOptionGroup[];
-	earlierQuestions: Map<string, SurveyAsked>;
-	// Whether it no longer fits its question: a red line around it.
-	hasProblem: boolean;
-	// Whether the rule has more conditions, so this one can go.
-	canRemove: boolean;
-	onChange: (condition: SurveyCondition) => void;
-	onRemove: () => void;
-};
-
 // One condition: the question, and under it how it looks at the answer and, for "is" and "is niet", which answers, ticked
 // in a menu that stays open.
 const SurveyConditionRow = ({
 	condition,
+	// Its place in the rule, from 0.
 	place,
+	// The question it looks at, when that is on an earlier page.
 	target,
+	// The questions it can look at, as the list shows them and by key.
 	questionChoices,
 	earlierQuestions,
+	// Whether it no longer fits its question: a red line around it.
 	hasProblem,
+	// Whether the rule has more conditions, so this one can go.
 	canRemove,
 	onChange,
 	onRemove,
-}: SurveyConditionRowProps) => (
+}) => (
 	<div className={classNames('survey-condition-fields-condition', hasProblem && 'has-problem')}>
 		<div className="survey-condition-fields-question">
 			<Select
@@ -147,7 +120,7 @@ const SurveyConditionRow = ({
 					disabled: target?.kind === 'open' && isComparing(operator),
 				}))}
 				value={condition.operator}
-				onValueChange={(operator) => onChange(changeConditionOperator(condition, operator as SurveyConditionOperator, target))}
+				onValueChange={(operator) => onChange(changeConditionOperator(condition, operator, target))}
 			/>
 			{isComparing(condition.operator) && (
 				<Menu
@@ -182,13 +155,17 @@ const SurveyConditionRow = ({
  * that no longer fits its question, and "Anders" leading to a page that no longer comes after, show in red.
  */
 const SurveyConditionFields = ({
+	// The page whose rule it is. A page without a rule gets one from "Alleen bij een antwoord" in its ⋯ menu first.
 	page,
+	// Every page of the survey: the questions before the page, and the pages after it.
 	pages,
+	// What no longer holds in the rule (findSurveyProblems()): those conditions, or where everyone else goes, show in red.
 	problems,
+	// Called with every change to the pages.
 	onItemsChange,
-}: SurveyConditionFieldsProps) => {
+}) => {
 	const place = pages.findIndex((each) => each.key === page.key);
-	const rule: SurveyPageRule = page.rule ?? { conditions: [] };
+	const rule = page.rule ?? { conditions: [] };
 	const earlier = listSurveyQuestions(pages).filter((listed) => listed.pagePlace < place);
 	const earlierQuestions = new Map(earlier.map((listed) => [listed.asked.key, listed.asked]));
 	const questionChoices = listSurveyQuestionChoices(pages, earlier);
@@ -197,11 +174,11 @@ const SurveyConditionFields = ({
 	const isOtherwiseBroken = problems.some((problem) => problem.kind === 'rule-leads-back');
 	const newCondition = startSurveyCondition(pages, page.key);
 
-	const handleRuleChange = (changed: SurveyPageRule) => onItemsChange((current) => changeSurveyPageRule(current, page.key, changed));
+	const handleRuleChange = (changed) => onItemsChange((current) => changeSurveyPageRule(current, page.key, changed));
 
 	// The page right after this one is where everyone goes anyway, so choosing it stores nothing: the rule then keeps
 	// leading to the next page when the pages move.
-	const handleOtherwiseChange = (pageKey: string | null) => {
+	const handleOtherwiseChange = (pageKey) => {
 		const isNextPage = pageKey === null || pageKey === END || pageKey === laterPages[0]?.key;
 
 		handleRuleChange({

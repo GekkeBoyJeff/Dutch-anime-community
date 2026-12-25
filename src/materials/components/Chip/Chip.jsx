@@ -1,35 +1,8 @@
-import type { ComponentPropsWithRef } from 'react';
-
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { AvatarProps, IconMarkProps, IconName } from '@/types/shapes';
-
-// How a chip looks: 'default', white with a line, for a person or an address; 'dark', for a choice that narrows what
-// shows (a filter), where a press anywhere on it takes it off.
-export type ChipTone = 'default' | 'dark';
-
-// Besides its own props it takes what Base UI hands to a chip in a field (a ref and the keys that walk along the chips).
-export type ChipProps = ComponentPropsWithRef<'span'> & {
-	// Who or what it is: 'Name', 'Alleen nieuw'.
-	value: string;
-	// More about it after the name, such as an address; a phone leaves it out.
-	sub?: string;
-	// A face at the start (see Avatar).
-	avatar?: AvatarProps;
-	// An icon at the start.
-	icon?: IconName;
-	// A number or an icon on a coloured square at the start (see IconMark).
-	mark?: IconMarkProps;
-	// How it looks (see ChipTone). Defaults to 'default'.
-	tone?: ChipTone;
-	// Whether it is switched off: crossed out, such as someone who is not thanked after all. Defaults to false.
-	isOff?: boolean;
-	// Called by the cross at the end, to take it out. Defaults to none: no cross.
-	onRemove?: () => void;
-};
 
 /**
  * Chip is one person or thing in a row of them, such as who stands on a block of the roster, the addresses a mail goes
@@ -46,7 +19,7 @@ const Chip = ({
 	isOff = false,
 	onRemove,
 	...props
-}: ChipProps) => (
+}) => (
 	<span
 		{...props}
 		className={classNames(

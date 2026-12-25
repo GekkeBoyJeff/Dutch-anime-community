@@ -10,18 +10,8 @@ import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
-import type { ConDayTimes, ConDraft, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
 import { formatMoment } from '@/modules/events/pages/NewEditionPage/describeEdition';
-
-export type EditionRosterStepProps = {
-	// The con as it is filled in so far.
-	form: EditionDraft;
-	// What the steps started from: the convention with its picture, and the newest edition.
-	start: NewEditionStart;
-	// Called with the con after a change.
-	onFormChange: (form: EditionDraft) => void;
-};
 
 // How long a block can be, in minutes.
 const BLOCK_LENGTHS = [
@@ -51,28 +41,21 @@ const BLOCK_LENGTHS = [
 const DEFAULT_CLOSING_TIME = '23:59';
 
 // The day before a day, as the database writes a date ("2027-12-10" for "2027-12-11").
-const getDayBefore = (day: string): string => new Date(new Date(`${day}T12:00:00Z`).getTime() - MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
-
-type DeadlineFieldProps = {
-	// The moment as the database stores it, or null for "until the con starts".
-	value: string | null;
-	// The days of the con, marked on the calendar; the deadline is before the first.
-	days: ConDayTimes[];
-	// Whether the event team fills the roster: then it is until when the staff passes on when they can.
-	isTeamFillingRoster: boolean;
-	// Called with the moment after another day or time is chosen, or null for "until the con starts".
-	onValueChange: (value: string | null) => void;
-};
+const getDayBefore = (day) => new Date(new Date(`${day}T12:00:00Z`).getTime() - MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
 
 // "Inschrijven kan tot", or "Doorgeven wanneer je kunt, tot": the moment as a button that opens a calendar with the days
 // of the con marked, and the time. Signing up closes from today to the day before the con: a moment that has passed would fix the roster before anyone
 // chose, and from the con's first day the roster runs as on the day anyway.
 const DeadlineField = ({
+	// The moment as the database stores it, or null for "until the con starts".
 	value,
+	// The days of the con, marked on the calendar; the deadline is before the first.
 	days,
+	// Whether the event team fills the roster: then it is until when the staff passes on when they can.
 	isTeamFillingRoster,
+	// Called with the moment after another day or time is chosen, or null for "until the con starts".
 	onValueChange,
-}: DeadlineFieldProps) => {
+}) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const label = isTeamFillingRoster ? 'Doorgeven wanneer je kunt, tot' : 'Inschrijven kan tot';
 	// The day and the time on the Dutch clock, as the calendar and the list of times show them.
@@ -80,7 +63,7 @@ const DeadlineField = ({
 	const day = moment.slice(0, 10);
 	const time = moment.slice(11, 16) || DEFAULT_CLOSING_TIME;
 	const firstDay = days[0]?.day;
-	const changeMoment = (field: string) => onValueChange(parseDutchDateTime(field).toISOString());
+	const changeMoment = (field) => onValueChange(parseDutchDateTime(field).toISOString());
 
 	return (
 		<Field
@@ -143,14 +126,17 @@ const DeadlineField = ({
  * many stand in one, taken over from last time.
  */
 const EditionRosterStep = ({
+	// The con as it is filled in so far.
 	form,
+	// Called with the con after a change.
 	onFormChange,
+	// What the steps started from: the convention with its picture, and the newest edition.
 	start,
-}: EditionRosterStepProps) => {
+}) => {
 	const { conDraft } = form;
 	const { latest } = start;
 	const isBlockLengthOfLatest = latest?.conDraft.block_minutes === conDraft.block_minutes;
-	const changeCon = (change: Partial<ConDraft>) => onFormChange({
+	const changeCon = (change) => onFormChange({
 		...form,
 		conDraft: {
 			...conDraft,

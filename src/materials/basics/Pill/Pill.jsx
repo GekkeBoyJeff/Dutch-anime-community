@@ -2,22 +2,6 @@ import { classNames } from '@/lib/classNames';
 import { formatCount } from '@/lib/formatCount';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { IconName, InteractiveProps } from '@/types/shapes';
-
-// A Pill takes everything a clickable thing takes (url, onClick, disabled, …) plus these.
-export type PillProps = InteractiveProps & {
-	// The visible text.
-	value: string;
-	// An icon before the text.
-	icon?: IconName;
-	// How many results this filter matches, written after the text ("Nieuws · 8").
-	count?: number;
-	// Writes the count apart, smaller and in grey ("Alle 6"), and a pill whose count is 0 all in grey, as the rows of
-	// filters above the dashboard's lists do. Defaults to false: the count follows a dot ("Nieuws · 8").
-	isCountApart?: boolean;
-	// Marks the pill as the chosen filter: it fills in with the surface's selected colour. Defaults to false.
-	isActive?: boolean;
-};
 
 /**
  * Pill is a filter pill above a list: one of a row of choices, such as the kinds of event above the agenda. A pill
@@ -33,7 +17,7 @@ const Pill = ({
 	ariaPressed,
 	className,
 	...rest
-}: PillProps) => {
+}) => {
 	// aria-pressed is only allowed on a button, so a pill with a url does not get it.
 	const isPressed = url ? ariaPressed : (ariaPressed ?? isActive);
 

@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
@@ -6,7 +5,7 @@ import { MONEY_EVENT_MAP } from '@/modules/money/moneyStoryData';
 
 import IncomeDialog from './IncomeDialog';
 
-const meta: Meta<typeof IncomeDialog> = {
+const meta = {
 	title: 'Dashboard/Money/IncomeDialog',
 	component: IncomeDialog,
 	parameters: {
@@ -28,6 +27,4 @@ const meta: Meta<typeof IncomeDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof IncomeDialog>;
-
-export const Default: Story = {};
+export const Default = {};

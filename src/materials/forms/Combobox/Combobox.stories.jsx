@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Combobox from './Combobox';
 
-const meta: Meta<typeof Combobox> = {
+const meta = {
 	title: 'Forms/Combobox',
 	component: Combobox,
 	args: {
@@ -33,6 +32,4 @@ const meta: Meta<typeof Combobox> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Combobox>;
-
-export const Default: Story = {};
+export const Default = {};

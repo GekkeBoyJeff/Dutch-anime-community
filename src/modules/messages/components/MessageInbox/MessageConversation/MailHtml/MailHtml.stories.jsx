@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { expect, waitFor } from 'storybook/test';
 
 import MailHtml from './MailHtml';
 
 // A picture drawn on the spot, as the bytes a function answers with: a colour with a word on it.
-const drawPicture = async (width: number, height: number, colour: string, word: string, type: string) => {
+const drawPicture = async (width, height, colour, word, type) => {
 	const canvas = new OffscreenCanvas(width, height);
 	const context = canvas.getContext('2d');
 
@@ -55,7 +54,7 @@ const WEB_PICTURE_MAIL = '<div style="font-family:Helvetica,Arial,sans-serif"><p
 // mail-sync's cleaning. The frame runs none of it.
 const SCRIPT_MAIL = '<p>Deze mail probeert script te draaien. Er gebeurt niets.</p><script>parent.document.body.dataset.mailScript = "script"</script><img src="data:image/png;base64,kapot" onerror="parent.document.body.dataset.mailScript = \'onerror\'" alt="Kapot plaatje"><svg onload="parent.document.body.dataset.mailScript = \'svg\'"></svg><a href="javascript:parent.document.body.dataset.mailScript = \'link\'">Een link met script</a><iframe src="javascript:parent.document.body.dataset.mailScript = \'frame\'"></iframe><style>@import url(https://tracker.example/open.css);</style>';
 
-const meta: Meta<typeof MailHtml> = {
+const meta = {
 	title: 'Dashboard/Messages/MailHtml',
 	component: MailHtml,
 	parameters: {
@@ -76,11 +75,9 @@ const meta: Meta<typeof MailHtml> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MailHtml>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const WebPicture: Story = {
+export const WebPicture = {
 	args: {
 		html: WEB_PICTURE_MAIL,
 		pictures: [],
@@ -89,13 +86,13 @@ export const WebPicture: Story = {
 
 // Waits for the mail in the frame, then checks that nothing in it ran: every way the mail tries would set a flag on
 // this page.
-export const Script: Story = {
+export const Script = {
 	args: {
 		html: SCRIPT_MAIL,
 		pictures: [],
 	},
 	play: async ({ canvas }) => {
-		const frame = await canvas.findByTitle<HTMLIFrameElement>('Inhoud van de mail');
+		const frame = await canvas.findByTitle('Inhoud van de mail');
 
 		await waitFor(() => expect(frame.contentDocument?.body.textContent).toContain('Er gebeurt niets.'));
 		await expect(document.body.dataset.mailScript).toBeUndefined();

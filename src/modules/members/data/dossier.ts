@@ -21,7 +21,7 @@ export type Standing = {
 };
 
 // The kind of a link between two members, as the database keeps it (the enum link_kind); LINK_KIND_LABELS
-// (linkKinds.ts) gives its word.
+// (linkKinds.js) gives its word.
 export type LinkKind = Enums<'link_kind'>;
 
 // A member as a name: the name they chose in the dashboard, or else their Discord name.

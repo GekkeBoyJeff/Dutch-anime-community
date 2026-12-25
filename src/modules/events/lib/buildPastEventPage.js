@@ -5,12 +5,9 @@
 // Use: <EventDetail {...buildPastEventPage(event.page, report, whoWent)} />
 
 import { formatPeople } from '@/lib/formatPeople';
-import type { EventReport } from '@/modules/content/data/sitePosts';
-import type { EventDetailProps } from '@/modules/events/data/siteEvents';
-import type { WhoGoes } from '@/modules/events/data/whoGoes';
 import { formatGoingSentence } from '@/modules/events/lib/describeEvent';
 
-export const buildPastEventPage = (page: EventDetailProps, report?: EventReport, whoWent?: WhoGoes): EventDetailProps => {
+export const buildPastEventPage = (page, report, whoWent) => {
 	const went = whoWent?.going ?? 0;
 	const day = page.dateLabel.charAt(0).toLowerCase() + page.dateLabel.slice(1);
 

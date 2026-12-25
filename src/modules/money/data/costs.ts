@@ -17,6 +17,7 @@ import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import type { PeopleNames } from '@/modules/money/data/moneyPeople';
 import { COST_CATEGORIES, getEventName } from '@/modules/money/lib/describeCost';
 import type { Database, Enums, Tables } from '@/types/database.types';
+import type { CategoryColor } from '@/types/shapeNames';
 
 // The columns of a cost that the cost panel fills in.
 type CostFields = {
@@ -41,7 +42,7 @@ type CostSave = {
 	groupName?: string;
 };
 
-// The category of a cost, as the database keeps it (the enum cost_category); COST_CATEGORIES (describeCost.ts)
+// The category of a cost, as the database keeps it (the enum cost_category); COST_CATEGORIES (describeCost.js)
 // gives its word and colour.
 export type CostCategory = Enums<'cost_category'>;
 
@@ -93,7 +94,7 @@ export const toCostRow = (
 		category: cost.category
 			? {
 				value: COST_CATEGORIES[cost.category].label,
-				color: COST_CATEGORIES[cost.category].color,
+				color: COST_CATEGORIES[cost.category].color as CategoryColor,
 			}
 			: {
 				value: 'Declaratie',

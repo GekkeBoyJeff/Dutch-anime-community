@@ -3,9 +3,8 @@
 // props and its fields change together.
 
 import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const textWithContentsEditor: BlockEditor = {
+export const textWithContentsEditor = {
 	label: 'Tekst met inhoudsopgave',
 	group: 'text',
 	startProps: {

@@ -1,11 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
-import type { EventRowsItem } from '@/modules/events/data/siteEvents';
-
 import EventListBlock from './EventListBlock';
 import { eventListBlockEditor } from './EventListBlock.editor';
 
-const meta: Meta<typeof EventListBlock> = {
+const meta = {
 	title: 'ContentBlocks/Agenda en nieuws/EventListBlock',
 	component: EventListBlock,
 	parameters: {
@@ -15,9 +11,7 @@ const meta: Meta<typeof EventListBlock> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EventListBlock>;
-
-const MOVIE: EventRowsItem = {
+const MOVIE = {
 	kind: 'meetup',
 	day: '6',
 	weekday: 'Zo',
@@ -34,7 +28,7 @@ const MOVIE: EventRowsItem = {
 	url: '/events/samen-naar-de-bios/',
 };
 
-const DRAWING: EventRowsItem = {
+const DRAWING = {
 	kind: 'meetup',
 	day: '13',
 	weekday: 'Zo',
@@ -48,7 +42,7 @@ const DRAWING: EventRowsItem = {
 	url: '/events/tekenmiddag/',
 };
 
-const WATCHPARTY: EventRowsItem = {
+const WATCHPARTY = {
 	kind: 'online',
 	day: '19',
 	weekday: 'Za',
@@ -62,7 +56,7 @@ const WATCHPARTY: EventRowsItem = {
 	url: '/events/kerst-watchparty/',
 };
 
-export const Default: Story = {
+export const Default = {
 	args: {
 		...eventListBlockEditor.startProps,
 		items: [

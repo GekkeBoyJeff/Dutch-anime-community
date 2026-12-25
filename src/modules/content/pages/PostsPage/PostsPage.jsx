@@ -7,14 +7,12 @@ import { buildPostUrl } from '@/lib/urls/buildContentUrls';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
-import type { PostListRow } from '@/modules/content/data/posts';
 import { postsQuery } from '@/modules/content/data/posts';
 
 import NewPostDialog from './NewPostDialog';
 
 // One post as a row of the list: its title as a link to the post, its kind, its status and its date.
-const buildPostRow = (post: PostListRow): DataTableItem => ({
+const buildPostRow = (post) => ({
 	id: post.id,
 	cells: [
 		{

@@ -6,40 +6,20 @@
 // draws nothing with it.
 
 import { useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
 
 // How many times larger two fingers can make the drawing.
 const MAX_ZOOM = 4;
 
 // The part of the drawing the paper shows: how many times larger than the whole, and how far its top-left corner is
 // moved, as fractions of the canvas's width and height (from 1 − scale to 0, so the drawing always covers the paper).
-type DrawingZoom = {
-	scale: number;
-	x: number;
-	y: number;
-};
-
-const WHOLE_DRAWING: DrawingZoom = {
+const WHOLE_DRAWING = {
 	scale: 1,
 	x: 0,
 	y: 0,
 };
 
-// The spot between two fingers, as fractions of the paper's width and height, and how far apart they are in pixels.
-type DrawingPinchPosition = {
-	x: number;
-	y: number;
-	distance: number;
-};
-
-// A pinch: where the two fingers started, and the zoom at that moment.
-type DrawingPinch = {
-	start: DrawingPinchPosition;
-	zoom: DrawingZoom;
-};
-
 // Where the first two fingers on the paper are; null with fewer than two.
-const getPinchPosition = (fingers: Map<number, [number, number]>, paper: HTMLElement | null): DrawingPinchPosition | null => {
+const getPinchPosition = (fingers, paper) => {
 	const [first, second] = [...fingers.values()];
 
 	if (!first || !second || !paper) {
@@ -57,7 +37,10 @@ const getPinchPosition = (fingers: Map<number, [number, number]>, paper: HTMLEle
 
 // The zoom after the fingers moved: larger by how much further apart they are, and moved so the spot of the drawing
 // that was between them when the pinch began stays between them.
-const getPinchZoom = (pinch: DrawingPinch, current: DrawingPinchPosition): DrawingZoom => {
+// pinch: A pinch: where the two fingers started, and the zoom at that moment.
+// pinch.start: The spot between two fingers, as fractions of the paper's width and height, and how far apart they are
+//   in pixels.
+const getPinchZoom = (pinch, current) => {
 	const scale = Math.min(Math.max(pinch.zoom.scale * (current.distance / pinch.start.distance), 1), MAX_ZOOM);
 	const spotX = (pinch.start.x - pinch.zoom.x) / pinch.zoom.scale;
 	const spotY = (pinch.start.y - pinch.zoom.y) / pinch.zoom.scale;
@@ -70,14 +53,14 @@ const getPinchZoom = (pinch: DrawingPinch, current: DrawingPinchPosition): Drawi
 };
 
 export const usePinchZoom = () => {
-	const [zoom, setZoom] = useState<DrawingZoom>(WHOLE_DRAWING);
+	const [zoom, setZoom] = useState(WHOLE_DRAWING);
 	// The fingers on the paper now, by pointer, with where they are on the screen. A ref, as every movement changes it.
-	const fingersRef = useRef(new Map<number, [number, number]>());
+	const fingersRef = useRef(new Map());
 	// The pinch under way. It lasts until every finger is off, so a finger left behind does not start a line.
-	const pinchRef = useRef<DrawingPinch | null>(null);
+	const pinchRef = useRef(null);
 
 	// A second finger starts a pinch.
-	const addFinger = (event: PointerEvent<HTMLCanvasElement>): boolean => {
+	const addFinger = (event) => {
 		if (event.pointerType === 'touch') {
 			fingersRef.current.set(event.pointerId, [event.clientX, event.clientY]);
 		}
@@ -98,7 +81,7 @@ export const usePinchZoom = () => {
 		return true;
 	};
 
-	const moveFinger = (event: PointerEvent<HTMLCanvasElement>): boolean => {
+	const moveFinger = (event) => {
 		if (fingersRef.current.has(event.pointerId)) {
 			fingersRef.current.set(event.pointerId, [event.clientX, event.clientY]);
 		}
@@ -116,7 +99,7 @@ export const usePinchZoom = () => {
 		return true;
 	};
 
-	const removeFinger = (event: PointerEvent<HTMLCanvasElement>): boolean => {
+	const removeFinger = (event) => {
 		fingersRef.current.delete(event.pointerId);
 
 		if (!pinchRef.current) {

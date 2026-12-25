@@ -10,7 +10,7 @@ import { useEffect } from 'react';
 
 import { formatShortcut } from '@/hooks/useHotkey';
 import { isAfterDrag } from '@/modules/content/hooks/usePreviewDrag';
-import { EDITOR_KEYS, tellEditor, type EditorMarks } from '@/modules/content/lib/previewMessages';
+import { EDITOR_KEYS, tellEditor } from '@/modules/content/lib/previewMessages';
 
 // The events the site in the frame never hears while it is in the editor: presses, clicks and touches; the pointer
 // moving over things (a menu that opens on hover, the member card that turns along); keys; a form being sent or a field
@@ -56,7 +56,7 @@ const CANCELLED_EVENTS = ['click', 'dblclick', 'auxclick', 'submit', 'dragstart'
 const LEAVING_EVENTS = ['click', 'auxclick', 'submit'];
 
 // The block an event happened in: the section of <main> it is in, by the id the marks put on each section.
-const findBlockId = (target: EventTarget | null): string | undefined => {
+const findBlockId = (target) => {
 	if (!(target instanceof Element)) {
 		return undefined;
 	}
@@ -66,13 +66,13 @@ const findBlockId = (target: EventTarget | null): string | undefined => {
 
 // Whether a key is one the editor acts on (EDITOR_KEYS). Pressed in the frame, these go to the editor instead of the
 // browser (⌘D would make a bookmark).
-const isEditorKey = (event: KeyboardEvent): boolean => Object.hasOwn(EDITOR_KEYS, formatShortcut(event));
+const isEditorKey = (event) => Object.hasOwn(EDITOR_KEYS, formatShortcut(event));
 
 // Keeps the site in the frame from doing anything, so nothing in the editor's preview is clicked by mistake. The event
 // is stopped at the window, before the page hears it (React and the site's own listeners sit further down); the
 // browser's own action is left out where it has one; and the focus is taken away again, so the keyboard cannot reach a
 // link or a button either.
-const stopSiteEvent = (event: Event) => {
+const stopSiteEvent = (event) => {
 	event.stopPropagation();
 
 	if (CANCELLED_EVENTS.includes(event.type)) {
@@ -87,7 +87,7 @@ const stopSiteEvent = (event: Event) => {
 // Keeps the frame on its page while the site responds: a click on a link leaves out the browser's action, so the link
 // goes nowhere (Next's Link checks for that too) while a menu still hears the click; a form is stopped before the page
 // hears it, because its own handler would send it.
-const keepOnPage = (event: Event) => {
+const keepOnPage = (event) => {
 	if (event.type === 'submit') {
 		event.stopPropagation();
 		event.preventDefault();
@@ -102,7 +102,7 @@ const keepOnPage = (event: Event) => {
 
 // A click while editing: the editor hears which block was clicked, with the words or the photo that was clicked in it,
 // or that the click was beside the blocks, which lets go of the chosen one.
-const passOnClick = (event: MouseEvent) => {
+const passOnClick = (event) => {
 	const target = event.target instanceof Element ? event.target : null;
 	const blockId = findBlockId(target);
 
@@ -128,7 +128,7 @@ const passOnClick = (event: MouseEvent) => {
 };
 
 // A right-click on a block opens the editor's menu there instead of the browser's.
-const passOnRightClick = (event: MouseEvent) => {
+const passOnRightClick = (event) => {
 	const blockId = findBlockId(event.target);
 
 	if (!blockId) {
@@ -146,7 +146,7 @@ const passOnRightClick = (event: MouseEvent) => {
 
 // One of the editor's keys goes to the editor. No field of the page can have the focus here, so every key is the
 // editor's.
-const passOnKey = (event: KeyboardEvent) => {
+const passOnKey = (event) => {
 	if (!isEditorKey(event)) {
 		return;
 	}
@@ -163,7 +163,7 @@ const passOnKey = (event: KeyboardEvent) => {
 
 // Every listener sits on the window in the capture phase, so it runs before the event reaches the page; stopping it
 // there does not keep the other listeners on the window from running.
-export const usePreviewEvents = (marks: EditorMarks) => {
+export const usePreviewEvents = (marks) => {
 	const isInert = marks.isInert === true;
 	const isEditing = marks.isEditing === true;
 	const hasMenu = marks.hasMenu === true;
@@ -182,9 +182,9 @@ export const usePreviewEvents = (marks: EditorMarks) => {
 		}
 
 		// The block under the pointer, so the editor hears only when it changes.
-		let hoveredId: string | undefined;
+		let hoveredId;
 
-		const handlePointerOver = (event: PointerEvent) => {
+		const handlePointerOver = (event) => {
 			const blockId = findBlockId(event.target);
 
 			if (blockId !== hoveredId) {
@@ -197,7 +197,7 @@ export const usePreviewEvents = (marks: EditorMarks) => {
 		};
 
 		// Without a next element the pointer left the frame altogether.
-		const handlePointerOut = (event: PointerEvent) => {
+		const handlePointerOut = (event) => {
 			if (event.relatedTarget === null && hoveredId !== undefined) {
 				hoveredId = undefined;
 				tellEditor({ kind: 'dac-preview-hover' });

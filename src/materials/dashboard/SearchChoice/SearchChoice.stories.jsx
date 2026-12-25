@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import SearchChoice from './SearchChoice';
 
-const meta: Meta<typeof SearchChoice> = {
+const meta = {
 	title: 'Dashboard/SearchChoice',
 	component: SearchChoice,
 	argTypes: {
@@ -23,9 +22,7 @@ const meta: Meta<typeof SearchChoice> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SearchChoice>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		label: 'Wie',
 		placeholder: 'Zoek op naam',
@@ -52,7 +49,7 @@ export const Default: Story = {
 	},
 };
 
-export const None: Story = {
+export const None = {
 	args: {
 		...Default.args,
 		query: 'xyz',
@@ -61,7 +58,7 @@ export const None: Story = {
 	},
 };
 
-export const WithAction: Story = {
+export const WithAction = {
 	args: {
 		...Default.args,
 		action: {

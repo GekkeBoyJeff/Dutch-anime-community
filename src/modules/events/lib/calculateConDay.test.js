@@ -83,7 +83,7 @@ describe('countMinutesUntil', () => {
 });
 
 describe('getBlockHours', () => {
-	const block = (startsAt: string, endsAt: string) => ({
+	const block = (startsAt, endsAt) => ({
 		id: 1,
 		dayId: 1,
 		startsAt: new Date(startsAt),

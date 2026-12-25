@@ -5,26 +5,12 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { ConventionContactDraft } from '@/modules/cons/data/contacts';
-
-export type ConventionContactDialogProps = {
-	// The convention they are at, in the line under the title.
-	conventionName: string;
-	// The contact to change, as it is saved. Defaults to none: "Contact toevoegen".
-	contact?: ConventionContactDraft;
-	// Shows a spinner on the main button while the contact is saved.
-	isPending: boolean;
-	// Closes the dialog without saving.
-	onClose: () => void;
-	// Saves what was typed.
-	onConfirm: (draft: ConventionContactDraft) => void;
-};
 
 // The roles someone at a con can have, under "Rol bij de con".
 const ROLES = ['Standhouders', 'Programma en panels', 'Pers', 'Facturen'];
 
 // What a new contact starts with.
-const NEW_CONTACT: ConventionContactDraft = {
+const NEW_CONTACT = {
 	name: '',
 	role: '',
 	organisation: '',
@@ -41,13 +27,18 @@ const NEW_CONTACT: ConventionContactDraft = {
  * A name and a role are needed; the rest may stay empty.
  */
 const ConventionContactDialog = ({
+	// The convention they are at, in the line under the title.
 	conventionName,
+	// The contact to change, as it is saved. Defaults to none: "Contact toevoegen".
 	contact,
+	// Shows a spinner on the main button while the contact is saved.
 	isPending,
+	// Closes the dialog without saving.
 	onClose,
+	// Saves what was typed.
 	onConfirm,
-}: ConventionContactDialogProps) => {
-	const [draft, setDraft] = useState<ConventionContactDraft>(contact ?? NEW_CONTACT);
+}) => {
+	const [draft, setDraft] = useState(contact ?? NEW_CONTACT);
 	const isNew = contact === undefined;
 	// A role that is not in the list stays as its own option, so opening and saving a contact never changes its role.
 	const roles = contact && !ROLES.includes(contact.role) ? [...ROLES, contact.role] : ROLES;

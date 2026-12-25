@@ -1,9 +1,7 @@
-// Tests for reading and changing a value at a path in a block's props (blockValues.ts), which every field, the list of
+// Tests for reading and changing a value at a path in a block's props (blockValues.js), which every field, the list of
 // changes and the problems of the page editor go through, and for which fields and groups show.
 
 import { describe, expect, it } from 'vitest';
-
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
 import { copyWithValueAt, filterVisibleSections, getItemsAt, getTextValue, getValueAt, isShown } from './blockValues';
 
@@ -77,7 +75,7 @@ describe('isShown', () => {
 
 describe('filterVisibleSections', () => {
 	const ONLY_FOR_QUOTE = { path: 'variant', values: ['quote'] };
-	const DEFINITION: BlockEditor = {
+	const DEFINITION = {
 		label: 'Test',
 		sections: [
 			{ title: 'Uit Evenementen', fields: [] },
@@ -93,7 +91,7 @@ describe('filterVisibleSections', () => {
 		],
 	};
 
-	const listSectionTitles = (props: unknown) => filterVisibleSections(DEFINITION, props).map((section) => section.title);
+	const listSectionTitles = (props) => filterVisibleSections(DEFINITION, props).map((section) => section.title);
 
 	it('keeps a group with only a line, and a group with one field that shows', () => {
 		expect(listSectionTitles({})).toEqual(['Uit Evenementen', 'Kop']);

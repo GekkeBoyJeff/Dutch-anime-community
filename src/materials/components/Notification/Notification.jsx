@@ -43,7 +43,7 @@ const NotificationList = () => {
  * "Ongedaan maken" when the action can be undone, or a warning when something went wrong. In the dashboard's frame it
  * stands above the card of the tab bar and a button that floats there, never over them (--tab-bar-room and
  * --tab-bar-floating-room, which DashboardMenu.scss sets on body). Place it once per page (the dashboard layout
- * does); any code then shows a toast with notify() from src/lib/notify.ts. Its view-transition name keeps the toasts
+ * does); any code then shows a toast with notify() from src/lib/notify.js. Its view-transition name keeps the toasts
  * above the page while a view transition runs, which the browser otherwise draws over everything.
  *
  * Built on Base UI's Toast, which reads each toast out to screen readers and pauses the timer while you hover it.

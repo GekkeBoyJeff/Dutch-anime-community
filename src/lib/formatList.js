@@ -10,4 +10,4 @@ const LIST_FORMATS = {
 };
 
 // "a, b en c" for 'and' (the default), "a, b of c" for 'or'. One word stays itself, an empty list is "".
-export const formatList = (items: string[], kind: 'and' | 'or' = 'and'): string => LIST_FORMATS[kind].format(items);
+export const formatList = (items, kind = 'and') => LIST_FORMATS[kind].format(items);

@@ -1,11 +1,7 @@
-import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
-import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-import type { EndedRound, PictionaryDrawing, TodayDrawing } from '@/modules/pictionary/data/todayRounds';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
-import type { PictionaryRound } from '@/modules/pictionary/lib/savedRound';
 
 // Anime as the catalog file holds them. Every cover is a picture Storybook serves, so no cover is asked from AniList.
-export const ATTACK_ON_TITAN: CatalogAnime = {
+export const ATTACK_ON_TITAN = {
 	mal_id: 16498,
 	title: 'Shingeki no Kyojin',
 	title_english: 'Attack on Titan',
@@ -29,7 +25,7 @@ export const ATTACK_ON_TITAN: CatalogAnime = {
 	prequel: null,
 };
 
-const SPY_FAMILY: CatalogAnime = {
+const SPY_FAMILY = {
 	mal_id: 50265,
 	title: 'Spy x Family',
 	title_english: 'SPY x FAMILY',
@@ -49,7 +45,7 @@ const SPY_FAMILY: CatalogAnime = {
 	prequel: null,
 };
 
-const HAIKYU: CatalogAnime = {
+const HAIKYU = {
 	mal_id: 20583,
 	title: 'Haikyuu!!',
 	title_english: 'Haikyu!!',
@@ -69,7 +65,7 @@ const HAIKYU: CatalogAnime = {
 	prequel: null,
 };
 
-const FRIEREN: CatalogAnime = {
+const FRIEREN = {
 	mal_id: 52991,
 	title: 'Sousou no Frieren',
 	title_english: 'Frieren: Beyond Journey’s End',
@@ -90,7 +86,7 @@ const FRIEREN: CatalogAnime = {
 };
 
 // A series without hand-picked hints yet: the stack leaves it out, the library lists it.
-export const ONE_PIECE: CatalogAnime = {
+export const ONE_PIECE = {
 	mal_id: 21,
 	title: 'One Piece',
 	title_english: 'ONE PIECE',
@@ -112,7 +108,7 @@ export const ONE_PIECE: CatalogAnime = {
 };
 
 // A film: the search finds it under "Films", not under "Series".
-export const YOUR_NAME: CatalogAnime = {
+export const YOUR_NAME = {
 	mal_id: 32281,
 	title: 'Kimi no Na wa.',
 	title_english: 'Your Name.',
@@ -134,7 +130,7 @@ export const YOUR_NAME: CatalogAnime = {
 
 // The anime of the stories, the best known first, as the catalog orders them. The first four are series with
 // hand-picked hints, so they are the stack of AnimeStack; the other stories of Anime Pictionary show the same anime.
-export const PICTIONARY_ANIME: CatalogAnime[] = [
+export const PICTIONARY_ANIME = [
 	ATTACK_ON_TITAN,
 	SPY_FAMILY,
 	HAIKYU,
@@ -145,7 +141,7 @@ export const PICTIONARY_ANIME: CatalogAnime[] = [
 
 // A face drawn on a canvas three wide by four high: its outline, two eyes as dots and a smile. A point is [x, y] as
 // fractions of the canvas width, so the drawing keeps its shape at any size.
-export const STORY_DRAWING: PictionaryDrawing = {
+export const STORY_DRAWING = {
 	aspect: 4 / 3,
 	steps: [
 		{
@@ -197,7 +193,7 @@ export const STORY_DRAWING: PictionaryDrawing = {
 };
 
 // The three hints of Attack on Titan: a place, an object and a character.
-export const ANIME_HINTS: AnimeHint[] = [
+export const ANIME_HINTS = [
 	{
 		kind: 'place',
 		text: 'De muren rond de stad',
@@ -213,7 +209,7 @@ export const ANIME_HINTS: AnimeHint[] = [
 ];
 
 // The hand-written hints of the four series of the stack, by MAL id, as the column pictionary_anime.hints holds them.
-export const PICTIONARY_HINTS: Record<string, AnimeHint[]> = {
+export const PICTIONARY_HINTS = {
 	16498: ANIME_HINTS,
 	50265: [
 		{
@@ -260,7 +256,7 @@ export const PICTIONARY_HINTS: Record<string, AnimeHint[]> = {
 };
 
 // The round of the stories: Attack on Titan, chosen from the stack, before a hint is opened and its time starts.
-export const STORY_ROUND: PictionaryRound = {
+export const STORY_ROUND = {
 	isOwnIdea: false,
 	malId: ATTACK_ON_TITAN.mal_id,
 	drawnHints: [],
@@ -272,7 +268,7 @@ export const STORY_ROUND: PictionaryRound = {
 
 // How that round ended, as round 12 of Saturday 7 March 2099: guessed in 0:42 with its second hint drawn. The last
 // screen, the "Publieksscherm" and the stamp show it.
-export const STORY_ENDED_ROUND: EndedRound = {
+export const STORY_ENDED_ROUND = {
 	number: 12,
 	isOwnIdea: false,
 	malId: ATTACK_ON_TITAN.mal_id,
@@ -290,7 +286,7 @@ export const STORY_EVENT_NAME = 'Story Con';
 
 // A drawing as the game keeps it, on its white paper in the shape 4 by 3, with lines in ink: as a data address, the way
 // a picture made in the browser is shown.
-const toDrawingUrl = (viewBox: string, lines: string): string => {
+const toDrawingUrl = (viewBox, lines) => {
 	const [left, top] = viewBox.split(' ');
 	const drawing = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><rect x="${left}" y="${top}" width="100%" height="100%" fill="#ffffff"/><g fill="none" stroke="#1f1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${lines}</g></svg>`;
 
@@ -298,7 +294,7 @@ const toDrawingUrl = (viewBox: string, lines: string): string => {
 };
 
 // Four rounds of today, the last one first; the stories of the chooser show them too.
-export const TODAY_DRAWINGS: TodayDrawing[] = [
+export const TODAY_DRAWINGS = [
 	{
 		number: 4,
 		title: 'Jujutsu Kaisen',

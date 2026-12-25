@@ -7,12 +7,11 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cleanSearch } from '@/lib/cleanSearch';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { MemberFilter } from '@/modules/members/data/members';
 import { memberCountsQuery, membersQuery } from '@/modules/members/data/members';
 
 import MemberList from './MemberList/MemberList';
 
-const FILTERS: { value: MemberFilter; label: string }[] = [
+const FILTERS = [
 	{
 		value: 'all',
 		label: 'Alles',
@@ -37,7 +36,7 @@ const FILTERS: { value: MemberFilter; label: string }[] = [
  */
 const MembersPage = () => {
 	const counts = useQuery(memberCountsQuery());
-	const [filter, setFilter] = useState<MemberFilter>('all');
+	const [filter, setFilter] = useState('all');
 	const [query, setQuery] = useState('');
 	// Waits a moment after typing, so the database is not asked for every letter; an emptied box shows everyone at once.
 	const search = useDebouncedValue(query, cleanSearch(query) ? 250 : 0);

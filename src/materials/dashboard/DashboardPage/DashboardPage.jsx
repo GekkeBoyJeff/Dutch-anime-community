@@ -1,7 +1,6 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { classNames } from '@/lib/classNames';
@@ -10,64 +9,9 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Skeleton from '@/materials/basics/Skeleton/Skeleton';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import type { DashboardHeaderProps } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
-import type { QueryContentQuery } from '@/types/shapes';
-
-// The header as a page gives it, and as a get…Header(data) returns it: the header's own props, without the modules and
-// the "Jij" module, which the frame takes from the layout.
-export type DashboardPageHeader = Omit<DashboardHeaderProps, 'modules' | 'ownModule' | 'currentPath'> & {
-	// The address with its query, so the header marks a tab that is in it (&deel=). Defaults to the path.
-	currentPath?: string;
-};
-
-// How a page looks while its first load runs: 'cards', a few cards under each other, as most pages; or 'inbox', the
-// rows of a list beside an open conversation, as "Berichten › Mail" and "Formulieren".
-type DashboardPageLoadingShape = 'cards' | 'inbox';
-
-// A page with data: its query, and the page drawn from that data once it has loaded.
-export type DashboardPageWithQuery<T> = {
-	// The page's data, from the query beside its loader (notificationsQuery() in notifications.ts); null for a detail
-	// that does not exist.
-	query: QueryContentQuery<T | null>;
-	// What did not load, said under the header with a retry ("Je meldingen zijn niet geladen.").
-	failedText: string;
-	// What a detail that does not exist shows under the header, with Amelia peeking.
-	missing?: EmptyStateProps;
-	// The shape of the page while its first load runs, so every block waits in its place. Defaults to 'cards'.
-	loadingShape?: DashboardPageLoadingShape;
-	// The page itself, given its data once it has loaded.
-	children: (data: T) => ReactNode;
-	// What stands on the page colour under a 'hero' header, given the same data once it has loaded, such as the coming
-	// events on a member's Start; a standard card in it is white, as the page colour's cards are. Only with the header's
-	// look 'hero'.
-	heroContent?: (data: T) => ReactNode;
-};
-
-// A page without data (Apps, a page whose screen is not built yet): no query, so nothing to wait for or to retry. It
-// names the props of a page with a query as left out, so TypeScript tells the two apart by `query`.
-type DashboardPageWithoutQuery = {
-	// Left out: the page has no data.
-	query?: undefined;
-	// Left out: nothing can fail to load.
-	failedText?: undefined;
-	// Left out: there is no detail that may not exist.
-	missing?: undefined;
-	// Left out: nothing loads.
-	loadingShape?: undefined;
-	// The page itself, shown at once.
-	children: ReactNode;
-	// Left out: nothing loads for the page colour to show.
-	heroContent?: undefined;
-};
-
-export type DashboardPageProps<T> = DashboardPageHeader & {
-	// The page's root class, which its stylesheet styles under. Defaults to none, for a page with nothing to style.
-	className?: string;
-} & (DashboardPageWithQuery<T> | DashboardPageWithoutQuery);
 
 // How many rows the list of an inbox shows while it loads: as many as fill a laptop's screen.
 const INBOX_ROW_COUNT = 8;
@@ -170,7 +114,7 @@ const InboxLoading = () => (
 );
 
 // The shape of a page while its first load runs, shown after a moment (DashboardPage.scss): a few cards, or an inbox.
-const PageLoading = ({ shape }: { shape: DashboardPageLoadingShape }) => (
+const PageLoading = ({ shape }) => (
 	<div
 		className={classNames('dashboard-page-loading', `is-${shape}`)}
 		role="status"
@@ -191,7 +135,7 @@ const PageLoading = ({ shape }: { shape: DashboardPageLoadingShape }) => (
  * DashboardPage is the frame of a dashboard page: its header on the page colour, and under it, in the page's white
  * panel (DashboardPanel), the page itself once its data has loaded, or the same "niet geladen" with a retry when
  * loading failed, or what a detail that does not exist shows. Under a header in the look 'hero'
- * (DashboardHeaderVariant) the page may put part of itself on the page colour too, once the data has loaded
+ * the page may put part of itself on the page colour too, once the data has loaded
  * (heroContent), such as the coming events on a member's Start. While the first load runs, the shape of a page shows
  * after a moment, the one the page names (loadingShape: a few cards, or the list and open conversation of an inbox), on
  * the page colour for a page that puts part of itself there, so the panel does not move down when that part arrives;
@@ -208,7 +152,7 @@ const PageLoading = ({ shape }: { shape: DashboardPageLoadingShape }) => (
  * Once a page has data it keeps showing it, also while it loads again or when loading again fails, so going back to
  * a page never shows an empty screen.
  */
-const DashboardPage = <T,>({
+const DashboardPage = ({
 	className,
 	currentPath,
 	query,
@@ -218,7 +162,7 @@ const DashboardPage = <T,>({
 	children,
 	heroContent,
 	...header
-}: DashboardPageProps<T>) => {
+}) => {
 	const pathname = usePathname();
 	const { modules, ownModule } = useDashboard();
 	const isHero = header.variant === 'hero';

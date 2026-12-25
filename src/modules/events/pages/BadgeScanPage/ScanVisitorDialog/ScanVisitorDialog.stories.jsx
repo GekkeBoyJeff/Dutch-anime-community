@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
@@ -22,7 +21,7 @@ const VISITOR_SEARCH_ANSWERS = [
 	])),
 ];
 
-const meta: Meta<typeof ScanVisitorDialog> = {
+const meta = {
 	title: 'Dashboard/Events/ScanVisitorDialog',
 	component: ScanVisitorDialog,
 	parameters: {
@@ -56,11 +55,9 @@ const meta: Meta<typeof ScanVisitorDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ScanVisitorDialog>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Failed: Story = {
+export const Failed = {
 	parameters: {
 		msw: [http.post('*/rest/v1/rpc/search_visitors', () => HttpResponse.json({ message: 'failed' }, { status: 500 }))],
 	},

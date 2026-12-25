@@ -12,17 +12,9 @@ import IconFactList from '@/materials/components/IconFactList/IconFactList';
 import Hero from '@/materials/contentBlocks/Hero/Hero';
 import PageHeader from '@/materials/contentBlocks/PageHeader/PageHeader';
 import PhotoMosaic from '@/materials/contentBlocks/PhotoMosaic/PhotoMosaic';
-import type { ArticlePost, PostCardProps } from '@/modules/content/data/sitePosts';
 
 import MoreNews from './MoreNews';
 import ShareLinks from './ShareLinks';
-
-export type ArticleProps = {
-	// The post.
-	post: ArticlePost;
-	// The other newest posts, for "Meer nieuws" beside the text.
-	morePosts: PostCardProps[];
-};
 
 /**
  * Article is one news post as a page: the photo filling the head with the title and the short description on it (on
@@ -31,9 +23,11 @@ export type ArticleProps = {
  * a phone). A thank-you post adds its figures, photos and who helped. It ends with who wrote it.
  */
 const Article = ({
+	// The post.
 	post,
+	// The other newest posts, for "Meer nieuws" beside the text.
 	morePosts,
-}: ArticleProps) => {
+}) => {
 	const { thanks } = post;
 	const figures = (thanks?.figures ?? []).filter((figure) => figure.value !== '0');
 	const photos = thanks?.photos ?? [];

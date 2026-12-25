@@ -23,7 +23,7 @@ export const chatMessageSchema = {
 			type: 'string',
 		},
 		isBot: {
-			description: 'Whether a bot wrote it, shown with the small tag "Bot" beside the name and the class is-bot on the root, for a consumer that sets bot messages apart. Defaults to false.',
+			description: 'Whether a bot wrote it, shown with the small tag "Bot" beside the name and the class is-bot on the root, for a consumer that sets bot messages apart.',
 			type: 'boolean',
 		},
 		className: {

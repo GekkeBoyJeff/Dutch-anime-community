@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import EventRows from './EventRows';
 
-const meta: Meta<typeof EventRows> = {
+const meta = {
 	title: 'Components/EventRows',
 	component: EventRows,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof EventRows>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: [
 			{

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import ConventionMarkField from './ConventionMarkField';
 
-const meta: Meta<typeof ConventionMarkField> = {
+const meta = {
 	title: 'Dashboard/Cons/ConventionMarkField',
 	component: ConventionMarkField,
 	args: {
@@ -18,11 +17,9 @@ const meta: Meta<typeof ConventionMarkField> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ConventionMarkField>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Logo: Story = {
+export const Logo = {
 	args: {
 		shortName: 'DAC',
 		logo: {

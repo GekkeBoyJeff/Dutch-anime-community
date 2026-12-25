@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import LinkConEditionsDialog from './LinkConEditionsDialog';
 
-const meta: Meta<typeof LinkConEditionsDialog> = {
+const meta = {
 	title: 'Dashboard/Cons/LinkConEditionsDialog',
 	component: LinkConEditionsDialog,
 	parameters: {
@@ -44,6 +43,4 @@ const meta: Meta<typeof LinkConEditionsDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof LinkConEditionsDialog>;
-
-export const Default: Story = {};
+export const Default = {};

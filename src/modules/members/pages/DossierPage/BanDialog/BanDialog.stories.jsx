@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
@@ -6,7 +5,7 @@ import { DOSSIER_MEMBER } from '@/modules/members/membersStoryData';
 
 import BanDialog from './BanDialog';
 
-const meta: Meta<typeof BanDialog> = {
+const meta = {
 	title: 'Dashboard/Members/BanDialog',
 	component: BanDialog,
 	parameters: {
@@ -28,11 +27,9 @@ const meta: Meta<typeof BanDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof BanDialog>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const AfterThirdRed: Story = {
+export const AfterThirdRed = {
 	args: {
 		reason: 'Derde rode warn',
 	},

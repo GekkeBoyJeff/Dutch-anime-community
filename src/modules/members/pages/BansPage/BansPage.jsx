@@ -9,12 +9,9 @@ import { buildDossierUrl } from '@/lib/urls/buildMemberUrls';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import { bansQuery } from '@/modules/members/data/bans';
-
-type BanFilter = 'standing' | 'lifted';
 
 /**
  * BansPage is "Leden › Bans", at /dashboard/leden/bans/: who is banned now, and the bans that were lifted. A ban is
@@ -23,7 +20,7 @@ type BanFilter = 'standing' | 'lifted';
  */
 const BansPage = () => {
 	const bans = useQuery(bansQuery());
-	const [filter, setFilter] = useState<BanFilter>('standing');
+	const [filter, setFilter] = useState('standing');
 	const [query, setQuery] = useState('');
 
 	return (
@@ -90,7 +87,7 @@ const BansPage = () => {
 										isDetail: true,
 									},
 								]}
-								items={visibleBans.map((ban): DataTableItem => ({
+								items={visibleBans.map((ban) => ({
 									id: ban.id,
 									cells: [
 										{

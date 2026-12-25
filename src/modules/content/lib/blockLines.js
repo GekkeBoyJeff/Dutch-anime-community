@@ -5,13 +5,11 @@
 // way, so a change here changes all of them.
 // Use: const summary = formatBlockSummary(block); const name = getItemLine(list, item);
 
-import type { PageBlock } from '@/modules/content/data/sitePages';
 import { getAllFields, getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
-import type { BlockEditor, BlockList } from '@/modules/content/lib/blockEditor';
 import { getItemsAt, getTextValue, getValueAt, isShown } from '@/modules/content/lib/blockValues';
 
 // "4 momenten", "1 vraag".
-export const formatItemCount = (items: unknown, noun: [string, string]): string => {
+export const formatItemCount = (items, noun) => {
 	const count = Array.isArray(items) ? items.length : 0;
 
 	return `${count} ${count === 1 ? noun[0] : noun[1]}`;
@@ -19,7 +17,7 @@ export const formatItemCount = (items: unknown, noun: [string, string]): string 
 
 // The text that names an item of a list ("Wees aardig"): its line path, or its first text field that has words and
 // shows for it.
-export const getItemLine = (list: BlockList, item: unknown): string => {
+export const getItemLine = (list, item) => {
 	if (list.linePath) {
 		return getTextValue(getValueAt(item, list.linePath));
 	}
@@ -39,7 +37,7 @@ export const getItemLine = (list: BlockList, item: unknown): string => {
 
 // The second line of an item of a list, under the text that names it: where it leads ("Naar /agenda"), or the next text
 // field that has words ("Woensdag 20:30"). Empty when the item has nothing more to say.
-export const getItemSubline = (list: BlockList, item: unknown): string => {
+export const getItemSubline = (list, item) => {
 	const line = getItemLine(list, item);
 
 	for (const itemField of list.fields) {
@@ -69,7 +67,7 @@ export const getItemSubline = (list: BlockList, item: unknown): string => {
 
 // The words of a block's title, for the line under its name: a title may hold <br> where it breaks on the site
 // ("Anime is leuker<br>met z'n allen."), which is a space here.
-export const getBlockTitle = (definition: BlockEditor, props: unknown): string => {
+export const getBlockTitle = (definition, props) => {
 	const textFields = getAllFields(definition).filter((blockField) => blockField.kind === 'text' || blockField.kind === 'textarea');
 	const titleFirst = textFields.toSorted((one, other) => Number(other.path.endsWith('title')) - Number(one.path.endsWith('title')));
 
@@ -86,7 +84,7 @@ export const getBlockTitle = (definition: BlockEditor, props: unknown): string =
 
 // The list that holds what a block is about, to count for the line under its name: a list of the block itself that
 // shows for its props, not its buttons.
-const findMainList = (definition: BlockEditor, props: unknown): BlockList | undefined => {
+const findMainList = (definition, props) => {
 	for (const blockField of getAllFields(definition)) {
 		if (blockField.kind === 'list' && !blockField.path.includes('.') && blockField.path !== 'actions' && isShown(blockField.onlyFor, props)) {
 			return blockField;
@@ -99,7 +97,7 @@ const findMainList = (definition: BlockEditor, props: unknown): BlockList | unde
 // The line under a block's name in the list. For a block the site fills: where that comes from ("Uit Evenementen").
 // Otherwise: how many items its own list has ("4 momenten"), or its title when that list is empty or it has none. A
 // list that a block may leave empty, such as the facts beside a text, would otherwise say "0 feiten".
-export const formatBlockSummary = (block: PageBlock): string => {
+export const formatBlockSummary = (block) => {
 	const definition = getBlockDefinition(block);
 
 	if (definition.dataFrom) {

@@ -9,13 +9,11 @@ import { capitalize } from '@/lib/capitalize';
 import { formatDate, formatTimeSpan } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
-import type { AlertProps } from '@/materials/basics/Alert/Alert';
-import type { ConEditionWithdrawal, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildStaffDay, findOwnRequest } from '@/modules/events/lib/calculateRoster';
 import { formatRequestTime, formatSignUpDeadline } from '@/modules/events/lib/describeRoster';
 
 // The viewer's own stretches still to come, over every day: "zaterdag 10:00 – 14:00". `blockIds` keeps only those blocks.
-const listOwnStretches = (edition: LoadedConEdition, blockIds?: Set<number>): string[] => edition.days.flatMap((day) => {
+const listOwnStretches = (edition, blockIds) => edition.days.flatMap((day) => {
 	const blocks = day.blocks.filter((block) => !block.hasStarted && (!blockIds || blockIds.has(block.id)));
 	const { stretches } = buildStaffDay(edition, edition.ownStaffId ?? -1, {
 		...day,
@@ -26,7 +24,7 @@ const listOwnStretches = (edition: LoadedConEdition, blockIds?: Set<number>): st
 });
 
 // What the event team answered: yes, and they are out of the block, or no, with its own line.
-const buildAnswerNotice = (answer: ConEditionWithdrawal, contactName: string): AlertProps => {
+const buildAnswerNotice = (answer, contactName) => {
 	if (answer.status === 'removed') {
 		return {
 			icon: 'check',
@@ -45,7 +43,7 @@ const buildAnswerNotice = (answer: ConEditionWithdrawal, contactName: string): A
 };
 
 // While the event team fills the roster: until when the member passes on when they can, and that they did.
-const buildPassingNotice = (edition: LoadedConEdition, contactName: string): AlertProps => {
+const buildPassingNotice = (edition, contactName) => {
 	const { settings, phase, passedNotes, ownStaffId } = edition;
 	const hasPassed = ownStaffId !== undefined && passedNotes.has(ownStaffId);
 
@@ -75,7 +73,7 @@ const buildPassingNotice = (edition: LoadedConEdition, contactName: string): Ale
 	};
 };
 
-export const buildRosterNotice = (edition: LoadedConEdition, contactName: string): AlertProps => {
+export const buildRosterNotice = (edition, contactName) => {
 	const { settings, phase, ownAnswers, ownPlannedBlockIds } = edition;
 	const ownRequest = findOwnRequest(edition);
 	const answer = ownAnswers[0];

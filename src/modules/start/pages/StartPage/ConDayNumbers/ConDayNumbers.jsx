@@ -1,34 +1,18 @@
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
-import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
-import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
-import type { TodayScans } from '@/modules/events/data/scan';
 import { findNextConDay, getBlockHours } from '@/modules/events/lib/calculateConDay';
 import { countShortBy } from '@/modules/events/lib/calculateRoster';
 
-export type ConDayNumbersProps = {
-	// The con of today.
-	edition: LoadedConEdition;
-	// Today among the con's days.
-	today: ConEditionDay;
-	// Today's scans.
-	scans: TodayScans;
-	// Whether the screen is a phone: then the time left stays out and the labels are short.
-	isPhone: boolean;
-	// The moment the page shows.
-	now: Date;
-};
-
 // A stretch of minutes as hours and minutes on a clock: "6:55", "0:29".
-const formatClock = (minutes: number): string => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
+const formatClock = (minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 
 // What the bar under the time says to a screen reader.
 const DAY_PROGRESS_LABEL = 'Hoe ver de dag is';
 
 // The tile with the time: before the doors open how long until they do, while open how long it still is, with a bar
 // for how far the day is. Nothing once the day is over.
-const buildTimeTile = (today: ConEditionDay, now: Date): NumberTileProps | undefined => {
+const buildTimeTile = (today, now) => {
 	const { opensAt, closesAt } = getBlockHours(today);
 
 	if (!opensAt || !closesAt || now >= closesAt) {
@@ -59,7 +43,7 @@ const buildTimeTile = (today: ConEditionDay, now: Date): NumberTileProps | undef
 
 // The last number: who stands there now by the roster ("4 van 6"), or once the day is over how many open places the
 // next day has. Undefined after the last day.
-const buildRosterTile = (edition: LoadedConEdition, today: ConEditionDay, now: Date): NumberTileProps | undefined => {
+const buildRosterTile = (edition, today, now) => {
 	const { closesAt } = getBlockHours(today);
 	const nextDay = findNextConDay(edition.days, today);
 
@@ -86,12 +70,17 @@ const buildRosterTile = (edition: LoadedConEdition, today: ConEditionDay, now: D
  * over, the open places of the next day take the place of who stands there.
  */
 const ConDayNumbers = ({
+	// The con of today.
 	edition,
+	// Today among the con's days.
 	today,
+	// Today's scans.
 	scans,
+	// Whether the screen is a phone: then the time left stays out and the labels are short.
 	isPhone,
+	// The moment the page shows.
 	now,
-}: ConDayNumbersProps) => {
+}) => {
 	const tiles = [
 		isPhone ? undefined : buildTimeTile(today, now),
 		{

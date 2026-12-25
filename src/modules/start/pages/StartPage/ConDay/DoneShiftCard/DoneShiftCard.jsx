@@ -2,26 +2,19 @@ import { formatDate, formatDateTitle, formatTimeOfDay } from '@/lib/formatDates'
 import { getFirstName } from '@/lib/getFirstName';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
-import type { OwnShift } from '@/modules/events/data/events';
 import { useTickTakeHomeItem } from '@/modules/events/data/packing';
 import { findNextConDay } from '@/modules/events/lib/calculateConDay';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
 import ShiftCard from '@/modules/start/pages/StartPage/ConDay/ShiftCard/ShiftCard';
 
-type TakeHomeListProps = {
-	// The con of today, whose loaded data the tick goes into.
-	edition: LoadedConEdition;
-	// The things the viewer brought, which go home with them.
-	items: LoadedConEdition['packing'];
-};
-
 // What goes home with the viewer at the end of their day, to tick once it is back in their bag. The tick shows at once
 // and is saved in the background (is_taken_home).
 const TakeHomeList = ({
+	// The con of today, whose loaded data the tick goes into.
 	edition,
+	// The things the viewer brought, which go home with them.
 	items,
-}: TakeHomeListProps) => {
+}) => {
 	const tickItem = useTickTakeHomeItem(edition.loaded.event.id, edition.loaded.ownMemberId);
 
 	return (
@@ -44,21 +37,15 @@ const TakeHomeList = ({
 	);
 };
 
-type TonightListProps = {
-	// The con, for who brought each thing.
-	edition: LoadedConEdition;
-	// What the viewer takes home tonight.
-	items: LoadedConEdition['packing'];
-	// The con's next day, when it has to be back.
-	nextDay: ConEditionDay;
-};
-
 // What the viewer takes home tonight because it cannot stay at the stand, with whose it is and when it has to be back.
 const TonightList = ({
+	// The con, for who brought each thing.
 	edition,
+	// What the viewer takes home tonight.
 	items,
+	// The con's next day, when it has to be back.
 	nextDay,
-}: TonightListProps) => (
+}) => (
 	<div className="done-shift-card-list">
 		<p className="body is-small done-shift-card-title">Neem vannacht mee</p>
 		<ul>
@@ -79,25 +66,19 @@ const TonightList = ({
 	</div>
 );
 
-export type DoneShiftCardProps = {
-	// The con of today, with its staff and what the viewer brought.
-	edition: LoadedConEdition;
-	// Today among the con's days.
-	today: ConEditionDay;
-	// Whether the viewer is back on a later day of the con: then the stand stays with their things in it.
-	hasNextDay: boolean;
-};
-
 /**
  * DoneShiftCard is the viewer's shift on a con day once it is over: its times, the day and the stand, who stood with
  * them, and what goes home with them: what they take for the night, on their last day their own things, or that nothing
  * does. Start shows it at the end of their day.
  */
 const DoneShiftCard = ({
+	// The con of today, with its staff and what the viewer brought.
 	edition,
+	// Today among the con's days.
 	today,
+	// Whether the viewer is back on a later day of the con: then the stand stays with their things in it.
 	hasNextDay,
-}: DoneShiftCardProps) => {
+}) => {
 	const ownDay = buildStaffDay(edition, edition.ownStaffId ?? -1, today);
 	const first = ownDay.stretches[0];
 	const last = ownDay.stretches.at(-1);
@@ -111,7 +92,7 @@ const DoneShiftCard = ({
 		return null;
 	}
 
-	const shift: OwnShift = {
+	const shift = {
 		day: today,
 		startsAt: first.startsAt,
 		endsAt: last.endsAt,

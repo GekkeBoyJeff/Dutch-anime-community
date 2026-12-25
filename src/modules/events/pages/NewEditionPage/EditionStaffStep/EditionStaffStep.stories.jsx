@@ -1,12 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { PickedStaff } from '@/modules/events/data/staff';
 import { HOST_SEARCH_ANSWERS } from '@/modules/events/eventsStoryData';
 
 import EditionStaffStep from './EditionStaffStep';
 
-const LATEST_STAFF: PickedStaff[] = [
+const LATEST_STAFF = [
 	{
 		memberId: 1,
 		name: 'Name Surname',
@@ -22,7 +20,7 @@ const LATEST_STAFF: PickedStaff[] = [
 	},
 ];
 
-const meta: Meta<typeof EditionStaffStep> = {
+const meta = {
 	title: 'Dashboard/Events/EditionStaffStep',
 	component: EditionStaffStep,
 	parameters: {
@@ -42,11 +40,9 @@ const meta: Meta<typeof EditionStaffStep> = {
 
 export default meta;
 
-type Story = StoryObj<typeof EditionStaffStep>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const WithoutLatest: Story = {
+export const WithoutLatest = {
 	args: {
 		value: [],
 		latest: undefined,

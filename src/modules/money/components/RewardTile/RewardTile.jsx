@@ -6,24 +6,8 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
-import type { SupporterReward, SupporterTier } from '@/modules/money/lib/supporterTiers';
 
 import RewardPicture from './RewardPicture';
-
-export type RewardTileProps = {
-	// What it is, with its picture.
-	reward: SupporterReward;
-	// The lowest tier that gets it.
-	tier: SupporterTier;
-	// The name on the example card beside it, for the picture.
-	memberName: string;
-	// Whether the amount someone chose gives it.
-	isReached: boolean;
-	// The heading level of its title: one under the title of the block it stands in. Defaults to 2.
-	level?: 2 | 3;
-	// Called when it is pressed, to choose its tier.
-	onChoose: () => void;
-};
 
 /**
  * RewardTile is one thing a supporter gets, on "Steun DAC": from which tier, its title and a sentence, and a picture of
@@ -31,13 +15,20 @@ export type RewardTileProps = {
  * from which amount. A press anywhere on it chooses its tier.
  */
 const RewardTile = ({
+	// What it is, with its picture.
 	reward,
+	// The lowest tier that gets it.
 	tier,
+	// The name on the example card beside it, for the picture.
 	memberName,
+	// Whether the amount someone chose gives it.
 	isReached,
+	// The heading level of its title: one under the title of the block it stands in. Defaults to 2.
+	// One of 2, 3.
 	level = 2,
+	// Called when it is pressed, to choose its tier.
 	onChoose,
-}: RewardTileProps) => {
+}) => {
 	const price = formatPrice(tier.fromCents);
 	// The premium roles light up on the dark surface, as they do on Discord.
 	const isDark = isReached && reward.picture === 'roles';

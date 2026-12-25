@@ -5,13 +5,11 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-
 import { areHintsSavable, countHintWords, isHintSavable } from './hintShape';
 
 describe('countHintWords', () => {
 	// The table of the pgTAP test, in its order: a text, and how many words it has.
-	it.each<[string, number]>([
+	it.each([
 		['Anya met haar pinda’s', 4],
 		['Een twee drie vier vijf zes', 6],
 		['Een twee drie vier vijf zes zeven', 7],
@@ -25,7 +23,7 @@ describe('countHintWords', () => {
 });
 
 describe('isHintSavable', () => {
-	it.each<[string, AnimeHint, boolean]>([
+	it.each([
 		[
 			'a known kind with a text',
 			{
@@ -69,7 +67,7 @@ describe('isHintSavable', () => {
 		[
 			'an unknown kind, as a copy on the device may hold',
 			{
-				kind: 'weapon' as AnimeHint['kind'],
+				kind: 'weapon',
 				text: 'Een zwaard',
 			},
 			false,
@@ -80,12 +78,12 @@ describe('isHintSavable', () => {
 });
 
 describe('areHintsSavable', () => {
-	const hint: AnimeHint = {
+	const hint = {
 		kind: 'object',
 		text: 'Een strohoed',
 	};
 
-	it.each<[string, AnimeHint[], boolean]>([
+	it.each([
 		['no hints', [], false],
 		['one hint', [hint], true],
 		['three hints', [hint, hint, hint], true],

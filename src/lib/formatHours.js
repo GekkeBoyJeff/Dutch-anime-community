@@ -4,4 +4,4 @@
 
 import { formatCount } from '@/lib/formatCount';
 
-export const formatHours = (minutes: number): string => `${formatCount(minutes / 60)} uur`;
+export const formatHours = (minutes) => `${formatCount(minutes / 60)} uur`;

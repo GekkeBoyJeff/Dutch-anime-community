@@ -14,42 +14,28 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { usePageMove } from '@/hooks/usePageMove';
 
-// A move that was held back while the page asks: where it goes, and whether it keeps the scroll position.
-type HeldMove = {
-	url: string;
-	isScrollKept: boolean;
-};
-
-// What the layout hands the pages and the links.
-export type LeaveGuard = {
-	// Whether a move waits while the page asks.
-	isAsking: boolean;
-	// Turns the guard on while the page has changes that are not saved, and off again.
-	setIsGuarded: (isGuarded: boolean) => void;
-	// Holds the move to `url` back while a page guards it, and says whether it did: the page then asks, and the link
-	// does not move.
-	holdMove: (url: string, isScrollKept: boolean) => boolean;
-	// Stays on the page: the held move is let go.
-	stay: () => void;
-	// Goes on with the held move.
-	leave: () => void;
-};
-
 // Whether an address is the page on screen: a move there leaves nothing behind.
-const isPageOnScreen = (url: string): boolean => {
+const isPageOnScreen = (url) => {
 	const to = new URL(url, window.location.href);
 
 	return to.pathname === window.location.pathname && to.search === window.location.search;
 };
 
-// Makes the guard, for the dashboard's layout.
+// Makes the guard, for the dashboard's layout, which hands it to the pages and the links.
+// returns.isAsking: Whether a move waits while the page asks.
+// returns.setIsGuarded: Turns the guard on while the page has changes that are not saved, and off again.
+// returns.holdMove: Holds the move to `url` back while a page guards it, and says whether it did: the page then asks,
+//   and the link does not move.
+// returns.stay: Stays on the page: the held move is let go.
+// returns.leave: Goes on with the held move.
 export const useCreateLeaveGuard = () => {
 	const router = useRouter();
 	// A ref, so turning the guard on and off draws nothing again.
 	const isGuarded = useRef(false);
-	const [heldMove, setHeldMove] = useState<HeldMove>();
+	// A move that was held back while the page asks: where it goes, and whether it keeps the scroll position.
+	const [heldMove, setHeldMove] = useState();
 
-	const holdMove = useCallback((url: string, isScrollKept: boolean) => {
+	const holdMove = useCallback((url, isScrollKept) => {
 		if (!isGuarded.current || isPageOnScreen(url)) {
 			return false;
 		}
@@ -62,11 +48,11 @@ export const useCreateLeaveGuard = () => {
 		return true;
 	}, []);
 
-	const setIsGuarded = useCallback((isOn: boolean) => {
+	const setIsGuarded = useCallback((isOn) => {
 		isGuarded.current = isOn;
 	}, []);
 
-	return useMemo<LeaveGuard>(() => ({
+	return useMemo(() => ({
 		isAsking: heldMove !== undefined,
 		setIsGuarded,
 		holdMove,
@@ -82,7 +68,7 @@ export const useCreateLeaveGuard = () => {
 	}), [heldMove, holdMove, router, setIsGuarded]);
 };
 
-export const useLeaveGuard = (isGuarded: boolean) => {
+export const useLeaveGuard = (isGuarded) => {
 	const { isAsking, setIsGuarded, stay, leave } = usePageMove().leaveGuard;
 
 	useEffect(() => {

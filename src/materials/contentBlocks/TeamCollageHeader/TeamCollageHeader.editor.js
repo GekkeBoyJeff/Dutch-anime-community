@@ -6,9 +6,8 @@ import {
 	COLLAGE_HEADER_MASCOT_SECTION,
 	COLLAGE_HEADER_WORD_SECTIONS,
 } from '@/materials/contentBlocks/CollageHeader/CollageHeader.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const teamCollageHeaderEditor: BlockEditor = {
+export const teamCollageHeaderEditor = {
 	label: 'Kop met het team',
 	group: 'heads',
 	dataFrom: 'de rollen',

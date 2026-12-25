@@ -9,8 +9,6 @@ import SurveyPageHead from '@/modules/surveys/components/SurveyPageHead/SurveyPa
 import SurveyQuestionFields from '@/modules/surveys/components/SurveyQuestionFields/SurveyQuestionFields';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
 import SurveyRuleLabel from '@/modules/surveys/components/SurveyRuleLabel/SurveyRuleLabel';
-import type { StoredSurveyPage, SurveyQuestion, SurveyQuestionKind } from '@/modules/surveys/data/surveys';
-import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import {
 	addSurveyPage,
 	addSurveyQuestion,
@@ -19,37 +17,18 @@ import {
 	findSurveyRulesBefore,
 } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCondition';
-import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { isSurveyRuleProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { buildKindMenuItems, startQuestion } from '@/modules/surveys/lib/questionKinds';
 import { getSurveyQuestionTitle, hasSurveyPageRule, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 
-export type SurveyPageListProps = {
-	// The pages, in order.
-	items: StoredSurveyPage[];
-	// Called with every change, in a draft's editor. Defaults to none: the list is only read, as on a sent survey.
-	onItemsChange?: SurveyPagesChange;
-	// What stops the draft from being sent (findSurveyProblems()), in its editor: it shows in red at its page. Defaults
-	// to none.
-	problems?: SurveyProblem[];
-	// The pages as they were before each change, oldest first, so a rule that no longer holds is said as it was and its
-	// sheet can put back the question that broke it, in a draft's editor.
-	earlierItems?: StoredSurveyPage[][];
-};
-
-type SurveyPageListRowProps = {
-	// The question, with its follow-up questions.
-	question: SurveyQuestion;
-	// Its number in the survey.
-	number: number;
-};
-
 // What a row shows: the question's number and title, and under it each follow-up question with when it shows ("Bij 1
 // of 2: Wat kan beter?").
 const SurveyPageListRow = ({
+	// The question, with its follow-up questions.
 	question,
+	// Its number in the survey.
 	number,
-}: SurveyPageListRowProps) => (
+}) => (
 	<>
 		<span className="survey-page-list-question">
 			<SurveyQuestionNumber
@@ -78,13 +57,19 @@ const SurveyPageListRow = ({
  * tab it is only read.
  */
 const SurveyPageList = ({
+	// The pages, in order.
 	items,
+	// Called with every change, in a draft's editor. Defaults to none: the list is only read, as on a sent survey.
 	onItemsChange,
+	// What stops the draft from being sent (findSurveyProblems()), in its editor: it shows in red at its page. Defaults
+	// to none.
 	problems = [],
+	// The pages as they were before each change, oldest first, so a rule that no longer holds is said as it was and its
+	// sheet can put back the question that broke it, in a draft's editor.
 	earlierItems = [],
-}: SurveyPageListProps) => {
-	const [openKey, setOpenKey] = useState<string>();
-	const [openRuleKey, setOpenRuleKey] = useState<string>();
+}) => {
+	const [openKey, setOpenKey] = useState();
+	const [openRuleKey, setOpenRuleKey] = useState();
 	const befores = findSurveyRulesBefore(problems, earlierItems);
 	const numbers = numberSurveyQuestions(items);
 	const openPlace = items.findIndex((page) => page.questions.some((question) => question.key === openKey));
@@ -94,7 +79,7 @@ const SurveyPageList = ({
 	const lastPage = items.at(-1);
 
 	// A new question opens in the sheet at once. Without pages it comes on a first page of its own.
-	const handleAdd = (pageKey: string, kind: SurveyQuestionKind) => {
+	const handleAdd = (pageKey, kind) => {
 		const question = startQuestion(kind, crypto.randomUUID());
 
 		onItemsChange?.((current) => addSurveyQuestion(current, pageKey, question));

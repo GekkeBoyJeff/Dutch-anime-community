@@ -14,7 +14,7 @@ const supabase = readLocalSupabase();
 
 export default defineConfig({
 	testDir: 'e2e',
-	globalSetup: './e2e/makeHome.ts',
+	globalSetup: './e2e/makeHome.js',
 	// Out of sight of the search and of git, with the other caches.
 	outputDir: 'node_modules/.cache/route-tests',
 	// One after the other: they share one database and one dev server, which compiles a page when it is first opened.

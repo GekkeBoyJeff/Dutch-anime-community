@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import BlockTypedField from './BlockTypedField';
 
-const meta: Meta<typeof BlockTypedField> = {
+const meta = {
 	title: 'Dashboard/Content/BlockTypedField',
 	component: BlockTypedField,
 	parameters: {
@@ -21,11 +20,9 @@ const meta: Meta<typeof BlockTypedField> = {
 
 export default meta;
 
-type Story = StoryObj<typeof BlockTypedField>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Multiline: Story = {
+export const Multiline = {
 	args: {
 		label: 'Intro',
 		max: 200,

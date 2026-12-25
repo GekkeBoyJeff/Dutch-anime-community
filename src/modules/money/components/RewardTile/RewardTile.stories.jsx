@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { SUPPORTER_REWARDS } from '@/modules/money/lib/supporterTiers';
@@ -7,7 +6,7 @@ import RewardTile from './RewardTile';
 
 const [colours, voice, command, roles] = SUPPORTER_REWARDS;
 
-const meta: Meta<typeof RewardTile> = {
+const meta = {
 	title: 'Components/RewardTile',
 	component: RewardTile,
 	parameters: {
@@ -23,23 +22,21 @@ const meta: Meta<typeof RewardTile> = {
 
 export default meta;
 
-type Story = StoryObj<typeof RewardTile>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Voice: Story = {
+export const Voice = {
 	args: { ...voice },
 };
 
-export const Command: Story = {
+export const Command = {
 	args: { ...command },
 };
 
-export const Roles: Story = {
+export const Roles = {
 	args: { ...roles },
 };
 
-export const OutOfReach: Story = {
+export const OutOfReach = {
 	args: {
 		...command,
 		isReached: false,

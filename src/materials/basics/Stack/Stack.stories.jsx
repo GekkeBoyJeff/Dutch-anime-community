@@ -1,20 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Card from '@/materials/components/Card/Card';
 
 import Stack from './Stack';
 
-const meta: Meta<typeof Stack> = {
+const meta = {
 	title: 'Basics/Stack',
 	component: Stack,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Stack>;
-
 // Stack only holds other components, which are JSX, so this one story puts three cards in with a render.
-export const Default: Story = {
+export const Default = {
 	render: (args) => (
 		<Stack {...args}>
 			<Card title="Je status">

@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Column from './Column';
 
-const meta: Meta<typeof Column> = {
+const meta = {
 	title: 'Basics/Column',
 	component: Column,
 	parameters: {
@@ -16,9 +14,7 @@ const meta: Meta<typeof Column> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Column>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		span: 6,
 		offset: 3,

@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { NEXT_CON } from '@/materials/materialsStoryData';
 
 import NextConCard from './NextConCard';
 
-const meta: Meta<typeof NextConCard> = {
+const meta = {
 	title: 'Components/NextConCard',
 	component: NextConCard,
 	args: NEXT_CON,
@@ -12,6 +10,4 @@ const meta: Meta<typeof NextConCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof NextConCard>;
-
-export const Default: Story = {};
+export const Default = {};

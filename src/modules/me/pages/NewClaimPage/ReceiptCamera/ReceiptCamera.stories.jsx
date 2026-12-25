@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import ReceiptCamera from './ReceiptCamera';
 
-const meta: Meta<typeof ReceiptCamera> = {
+const meta = {
 	title: 'Dashboard/Me/ReceiptCamera',
 	component: ReceiptCamera,
 	parameters: {
@@ -24,6 +23,4 @@ const meta: Meta<typeof ReceiptCamera> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ReceiptCamera>;
-
-export const Default: Story = {};
+export const Default = {};

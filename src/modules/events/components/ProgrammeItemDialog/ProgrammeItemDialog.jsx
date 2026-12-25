@@ -4,14 +4,11 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import ProgrammePartFields from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
-import type { ConEditionDay } from '@/modules/events/data/conEdition';
 import { toProgrammePartValue, useSaveProgrammeItem } from '@/modules/events/data/programme';
-import type { ProgrammePartValue } from '@/modules/events/data/programme';
 import { formatDayTitle } from '@/modules/events/lib/describeConDay';
-import type { Tables } from '@/types/database.types';
 
 // A part nobody filled in yet.
-const EMPTY_PART: ProgrammePartValue = {
+const EMPTY_PART = {
 	startsAt: '',
 	endsAt: '',
 	title: '',
@@ -22,21 +19,6 @@ const EMPTY_PART: ProgrammePartValue = {
 // What a part without a day says in the list and in the form: it is on every day of the con.
 export const EVERY_DAY = 'Elke dag';
 
-export type ProgrammeItemDialogProps = {
-	// The event the programme belongs to.
-	eventId: number;
-	// The part to change. Defaults to none: a new part.
-	item?: Tables<'programme_items'>;
-	// The days of a con to choose from. Empty for another event, whose parts have no day.
-	days: ConEditionDay[];
-	// The names of the hosts, by member id.
-	hostNames: Map<number, string>;
-	// The line under the title. Defaults to where the part shows.
-	text?: string;
-	// Called when the dialog closes, also once the part is saved.
-	onClose: () => void;
-};
-
 /**
  * ProgrammeItemDialog is "Onderdeel toevoegen" and "Onderdeel aanpassen": one part of an event's programme, for a con
  * with the day it is on. The "Programma" tab opens it for every part, and Start on a con day for a part of today that
@@ -45,13 +27,19 @@ export type ProgrammeItemDialogProps = {
  * Drawn only while it is open, so it starts from the part as it is now.
  */
 const ProgrammeItemDialog = ({
+	// The event the programme belongs to.
 	eventId,
+	// The part to change. Defaults to none: a new part.
 	item,
+	// The days of a con to choose from. Empty for another event, whose parts have no day.
 	days,
+	// The names of the hosts, by member id.
 	hostNames,
+	// The line under the title. Defaults to where the part shows.
 	text = 'Het staat op de pagina van het evenement, op volgorde van tijd.',
+	// Called when the dialog closes, also once the part is saved.
 	onClose,
-}: ProgrammeItemDialogProps) => {
+}) => {
 	const saveItem = useSaveProgrammeItem();
 	const [part, setPart] = useState(() => (item ? toProgrammePartValue(item, hostNames) : EMPTY_PART));
 	// The day of a con it is on; empty for a part that is on every day, and for another event.

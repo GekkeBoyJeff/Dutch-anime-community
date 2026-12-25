@@ -1,19 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
-
-import type { MenuItem, TagProps } from '@/types/shapes';
 
 import FileList from './FileList';
 
 // What marks a file that more people read.
-const STORY_TAG: TagProps = {
+const STORY_TAG = {
 	value: 'Staff ziet dit',
 	tone: 'good-text',
 	icon: 'eye',
 };
 
 // The ⋯ menu of a document.
-const ACTIONS: MenuItem[] = [
+const ACTIONS = [
 	{
 		label: 'Naam wijzigen',
 		icon: 'edit',
@@ -27,7 +24,7 @@ const ACTIONS: MenuItem[] = [
 	},
 ];
 
-const meta: Meta<typeof FileList> = {
+const meta = {
 	title: 'Dashboard/FileList',
 	component: FileList,
 	args: {
@@ -64,6 +61,4 @@ const meta: Meta<typeof FileList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof FileList>;
-
-export const Default: Story = {};
+export const Default = {};

@@ -3,7 +3,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import type { InternalRole } from '@/data/viewer';
 import { useDashboard } from '@/hooks/useDashboard';
 import { findModule, getModuleLabel } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
@@ -22,9 +21,7 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import type { AccessCell } from '@/modules/access/data/access';
 import { internalRolesQuery, useRemoveRole } from '@/modules/access/data/internalRoleHolders';
-import type { LoadedInternalRoles, RoleHolder } from '@/modules/access/data/internalRoleHolders';
 import { getHighestAccess } from '@/modules/access/lib/getHighestAccess';
 
 import GiveRoleDialog from './GiveRoleDialog/GiveRoleDialog';
@@ -32,13 +29,13 @@ import GiveRoleDialog from './GiveRoleDialog/GiveRoleDialog';
 // What taking a role away does, in words: "Name ziet Inhoud en Cons dan niet meer en kan Evenementen alleen nog lezen.
 // Wat Name maakte blijft staan." It compares, per module the role gives, the role's access with what the member keeps
 // through their rank and other roles.
-const describeRemoval = (holder: RoleHolder, loaded: LoadedInternalRoles): string => {
+const describeRemoval = (holder, loaded) => {
 	const firstName = getFirstName(holder.name);
 	const otherRoles = loaded.holders
 		.filter((held) => held.memberId === holder.memberId && held.role !== holder.role)
 		.map((held) => held.role);
-	const onlyRead: string[] = [];
-	const gone: string[] = [];
+	const onlyRead = [];
+	const gone = [];
 
 	for (const cell of loaded.cells.filter((item) => item.internal_role === holder.role && item.access !== 'none')) {
 		const kept = getHighestAccess(loaded.cells, cell.module, {
@@ -76,21 +73,15 @@ const describeRemoval = (holder: RoleHolder, loaded: LoadedInternalRoles): strin
 	return `${firstName} houdt dezelfde toegang via de rang. ${made}`;
 };
 
-type RoleHoldersCardProps = {
-	// Everyone with an internal role, one row per role they hold.
-	items: RoleHolder[];
-	// Whether the viewer may take this role away.
-	canChange: (role: InternalRole) => boolean;
-	// Asks before taking a role away from someone.
-	onRemove: (holder: RoleHolder) => void;
-};
-
 // The card "Mensen met een interne rol": each person with their rank and role, and "Afhalen".
 const RoleHoldersCard = ({
+	// Everyone with an internal role, one row per role they hold.
 	items,
+	// Whether the viewer may take this role away.
 	canChange,
+	// Asks before taking a role away from someone.
 	onRemove,
-}: RoleHoldersCardProps) => (
+}) => (
 	<Card
 		variant="outline"
 		title="Mensen met een interne rol"
@@ -128,13 +119,11 @@ const RoleHoldersCard = ({
 	</Card>
 );
 
-type RoleOverviewCardProps = {
-	// Opens the panel of one role.
-	onOpen: (role: InternalRole) => void;
-};
-
 // The card "Wat een interne rol geeft": the three roles, each opening its own panel.
-const RoleOverviewCard = ({ onOpen }: RoleOverviewCardProps) => (
+const RoleOverviewCard = ({
+	// Opens the panel of one role.
+	onOpen,
+}) => (
 	<Card
 		variant="outline"
 		title="Wat een interne rol geeft"
@@ -157,30 +146,21 @@ const RoleOverviewCard = ({ onOpen }: RoleOverviewCardProps) => (
 	</Card>
 );
 
-type RolePanelProps = {
-	// The role the panel is about.
-	role: InternalRole;
-	// Who has the role.
-	holders: RoleHolder[];
-	// The access cells of the role, to list what it gives.
-	cells: AccessCell[];
-	// Shows "Rol geven" at the bottom.
-	canGive: boolean;
-	// Goes back to the overview of the three roles.
-	onClose: () => void;
-	// Opens "Rol geven" with this role chosen.
-	onGive: () => void;
-};
-
 // The panel of one role: what it gives, per access level, and who has it.
 const RolePanel = ({
+	// The role the panel is about.
 	role,
+	// Who has the role.
 	holders,
+	// The access cells of the role, to list what it gives.
 	cells,
+	// Shows "Rol geven" at the bottom.
 	canGive,
+	// Goes back to the overview of the three roles.
 	onClose,
+	// Opens "Rol geven" with this role chosen.
 	onGive,
-}: RolePanelProps) => (
+}) => (
 	<Card
 		variant="outline"
 		ariaLabel={getRoleLabel(role)}
@@ -206,7 +186,7 @@ const RolePanel = ({
 			/>
 		</div>
 
-		{(['edit', 'read'] as const).map((level) => {
+		{(['edit', 'read']).map((level) => {
 			const levelCells = cells.filter((cell) => cell.access === level);
 
 			return levelCells.length > 0 && (
@@ -273,15 +253,15 @@ const InternalRolesPage = () => {
 	const internalRoles = useQuery(internalRolesQuery());
 	const removeRole = useRemoveRole();
 	// The role whose panel is open beside the list, or none for the overview of the three roles.
-	const [openRole, setOpenRole] = useState<InternalRole>();
+	const [openRole, setOpenRole] = useState();
 	// The give dialog: closed, or open with a role already chosen (or none).
-	const [giving, setGiving] = useState<{ role?: InternalRole }>();
-	const [removing, setRemoving] = useState<RoleHolder>();
+	const [giving, setGiving] = useState();
+	const [removing, setRemoving] = useState();
 
 	// Edit access to Beheer gives and takes roles; read access sees them. The database decides either way.
 	const canEdit = access.manage === 'edit';
 	// "Web-developer" is given and taken only by the Oyabun.
-	const canChange = (role: InternalRole) => canEdit && (role !== 'web_developer' || own.isOyabun);
+	const canChange = (role) => canEdit && (role !== 'web_developer' || own.isOyabun);
 
 	const handleRemove = () => {
 		if (!removing) {

@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { LOADED_CONVENTION } from '@/modules/cons/consStoryData';
 
 import DeleteConventionDialog from './DeleteConventionDialog';
 
-const meta: Meta<typeof DeleteConventionDialog> = {
+const meta = {
 	title: 'Dashboard/Cons/DeleteConventionDialog',
 	component: DeleteConventionDialog,
 	parameters: {
@@ -26,6 +25,4 @@ const meta: Meta<typeof DeleteConventionDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DeleteConventionDialog>;
-
-export const Default: Story = {};
+export const Default = {};

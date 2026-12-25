@@ -9,17 +9,11 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { OwnShift } from '@/modules/events/data/events';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
 import { getConDayMoment } from '@/modules/events/lib/calculateConDay';
 
-// What someone says about their shift: later, on time after all, or not today.
-type LateChoice = 'later' | 'on-time' | 'absent';
-
 // How much later, in minutes, or a time of their own.
-type Delay = '15' | '30' | '60' | 'other';
-
-const DELAYS: { value: Delay; label: string }[] = [
+const DELAYS = [
 	{
 		value: '15',
 		label: '15 min',
@@ -38,42 +32,33 @@ const DELAYS: { value: Delay; label: string }[] = [
 	},
 ];
 
-export type ShiftLateDialogProps = {
-	// The shift, which has not started.
-	shift: OwnShift;
-	// Whether they said before that they are later: then they can take it back. Defaults to false.
-	isLate?: boolean;
-	// Who hears it. Defaults to none: the viewer made the con, so only the roster says it.
-	contactName?: string;
-	// Whether it is being sent.
-	isPending: boolean;
-	// Called by "Versturen" with from when they are there, or without a moment when they are on time after all.
-	onReport: (arrivesAt: Date | undefined, note: string) => void;
-	// Called by "Versturen" when they cannot come today.
-	onAskOut: (reason: string) => void;
-	// Called when the dialog closes without sending.
-	onClose: () => void;
-};
-
 /**
  * ShiftLateDialog is "Lukt 10:00 niet?" on Start on a con day: someone on the staff says how much later they are for
  * their shift, that they are on time after all, or that they cannot come today, with a line for who hears it. It only
  * asks; the card of the shift saves.
  */
 const ShiftLateDialog = ({
+	// The shift, which has not started.
 	shift,
+	// Whether they said before that they are later: then they can take it back. Defaults to false.
 	isLate = false,
+	// Who hears it. Defaults to none: the viewer made the con, so only the roster says it.
 	contactName,
+	// Whether it is being sent.
 	isPending,
+	// Called by "Versturen" with from when they are there, or without a moment when they are on time after all.
 	onReport,
+	// Called by "Versturen" when they cannot come today.
 	onAskOut,
+	// Called when the dialog closes without sending.
 	onClose,
-}: ShiftLateDialogProps) => {
+}) => {
 	const { day, startsAt, endsAt } = shift;
-	const [choice, setChoice] = useState<LateChoice>('later');
+	// What someone says about their shift: later, on time after all, or not today.
+	const [choice, setChoice] = useState('later');
 	// The choices that fall within the shift: a short one has no room for an hour.
 	const delays = DELAYS.filter((item) => item.value === 'other' || startsAt.getTime() + Number(item.value) * MILLISECONDS_PER_MINUTE < endsAt.getTime());
-	const [delay, setDelay] = useState<Delay>(() => (delays.some((item) => item.value === '30') ? '30' : 'other'));
+	const [delay, setDelay] = useState(() => (delays.some((item) => item.value === '30') ? '30' : 'other'));
 	const [otherTime, setOtherTime] = useState('');
 	const [note, setNote] = useState('');
 	const delayedStart = new Date(startsAt.getTime() + Number(delay) * MILLISECONDS_PER_MINUTE);
@@ -104,7 +89,7 @@ const ShiftLateDialog = ({
 				variant="card"
 				ariaLabel="Wat is er?"
 				value={choice}
-				onValueChange={(value) => setChoice(value as LateChoice)}
+				onValueChange={(value) => setChoice(value)}
 				items={[
 					{
 						value: 'later',

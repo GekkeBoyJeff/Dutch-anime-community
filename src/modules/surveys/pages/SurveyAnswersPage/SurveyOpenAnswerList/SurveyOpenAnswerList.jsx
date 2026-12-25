@@ -3,42 +3,25 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { formatCount } from '@/lib/formatCount';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
-import type { ResponsiveSpan } from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
-import type { SurveyAnswerSelection } from '@/modules/surveys/data/surveyResults';
 import { openAnswersQuery } from '@/modules/surveys/data/surveyResults';
-import type { SurveyAsked, SurveyQuestion } from '@/modules/surveys/data/surveys';
-
-export type SurveyOpenAnswerListProps = {
-	// The survey the question is in.
-	surveyId: number;
-	// The open question or open follow-up question whose answers show.
-	asked: SurveyAsked;
-	// The question a follow-up question hangs under, for the answer that opened each ("Gaf een 2"). Defaults to none: a
-	// question of its own.
-	parent?: SurveyQuestion;
-	// Which answers show: those of who gave the filtered answers, opened by one answer above, holding a searched text.
-	selection: SurveyAnswerSelection;
-	// A line under "Dat waren ze, alle 11." on the last card, such as what "Exporteren" makes of them.
-	endText?: string;
-};
 
 // One answer per card, three in a row on a desktop, two on a tablet, one on a phone; the last card takes a cell too.
-const ANSWER_SPAN: ResponsiveSpan = {
+const ANSWER_SPAN = {
 	tablet: 6,
 	desktop: 4,
 };
 
 // What the last card says once every answer shows.
-const describeAllShown = (count: number): string => (count === 1 ? 'Dat was het enige antwoord.' : `Dat waren ze, alle ${formatCount(count)}.`);
+const describeAllShown = (count) => (count === 1 ? 'Dat was het enige antwoord.' : `Dat waren ze, alle ${formatCount(count)}.`);
 
 // Why no answer shows: none holds the searched words, none came from who gave the filtered answers, or none came yet.
-const describeNoAnswers = (selection: SurveyAnswerSelection): string => {
+const describeNoAnswers = (selection) => {
 	if (selection.search.trim() !== '') {
 		return 'Geen antwoord met deze woorden.';
 	}
@@ -60,12 +43,18 @@ const describeNoAnswers = (selection: SurveyAnswerSelection): string => {
  * shows nothing.
  */
 const SurveyOpenAnswerList = ({
+	// The survey the question is in.
 	surveyId,
+	// The open question or open follow-up question whose answers show.
 	asked,
+	// The question a follow-up question hangs under, for the answer that opened each ("Gaf een 2"). Defaults to none: a
+	// question of its own.
 	parent,
+	// Which answers show: those of who gave the filtered answers, opened by one answer above, holding a searched text.
 	selection,
+	// A line under "Dat waren ze, alle 11." on the last card, such as what "Exporteren" makes of them.
 	endText,
-}: SurveyOpenAnswerListProps) => {
+}) => {
 	const answers = useInfiniteQuery(openAnswersQuery(surveyId, asked, selection, parent));
 	const items = answers.data?.items;
 	const count = answers.data?.count ?? 0;

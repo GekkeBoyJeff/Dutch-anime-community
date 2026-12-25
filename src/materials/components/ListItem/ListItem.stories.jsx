@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import ListItem from './ListItem';
 
-const meta: Meta<typeof ListItem> = {
+const meta = {
 	title: 'Components/ListItem',
 	component: ListItem,
 	parameters: {
@@ -14,9 +13,7 @@ const meta: Meta<typeof ListItem> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ListItem>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		mark: { icon: 'gamepad' },
 		title: 'Gamenight',
@@ -26,7 +23,7 @@ export const Default: Story = {
 	},
 };
 
-export const WithCount: Story = {
+export const WithCount = {
 	args: {
 		mark: { icon: 'folder' },
 		title: 'Documenten',
@@ -37,7 +34,7 @@ export const WithCount: Story = {
 	},
 };
 
-export const Person: Story = {
+export const Person = {
 	args: {
 		avatar: { name: 'Second Member' },
 		title: 'Second Member',
@@ -50,7 +47,7 @@ export const Person: Story = {
 	},
 };
 
-export const Actions: Story = {
+export const Actions = {
 	args: {
 		avatar: { name: 'Name Surname' },
 		title: 'Name Surname',
@@ -73,7 +70,7 @@ export const Actions: Story = {
 	},
 };
 
-export const WithMenu: Story = {
+export const WithMenu = {
 	args: {
 		mark: {
 			icon: 'file',
@@ -92,7 +89,7 @@ export const WithMenu: Story = {
 	},
 };
 
-export const Time: Story = {
+export const Time = {
 	args: {
 		time: {
 			from: '13:00',
@@ -103,7 +100,7 @@ export const Time: Story = {
 	},
 };
 
-export const Muted: Story = {
+export const Muted = {
 	args: {
 		time: { from: '10:00' },
 		title: 'Deuren open',
@@ -113,7 +110,7 @@ export const Muted: Story = {
 	},
 };
 
-export const Setting: Story = {
+export const Setting = {
 	args: {
 		icon: 'bell',
 		title: 'Meldingen',
@@ -123,7 +120,7 @@ export const Setting: Story = {
 	},
 };
 
-export const Danger: Story = {
+export const Danger = {
 	args: {
 		icon: 'trash',
 		title: 'Account verwijderen',
@@ -133,7 +130,7 @@ export const Danger: Story = {
 	},
 };
 
-export const New: Story = {
+export const New = {
 	args: {
 		avatar: { name: 'Third Member' },
 		title: 'Third Member',

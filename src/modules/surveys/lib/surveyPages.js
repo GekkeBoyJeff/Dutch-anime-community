@@ -10,10 +10,8 @@
 // numberSurveyQuestions(pages); formatSurveyAverage(calculateSurveyAverage(question, counts, answered));
 // describeSurveySize(pages); listSurveyQuestions(pages); <TextInput maxLength={MAX_SURVEY_TITLE} />
 
-import type { StoredSurveyPage, SurveyAsked, SurveyConditionOperator, SurveyQuestion } from '@/modules/surveys/data/surveys';
-
 // The four ways, in the order the fields of a rule offer them.
-export const SURVEY_CONDITION_OPERATORS: SurveyConditionOperator[] = ['is', 'is_not', 'filled', 'empty'];
+export const SURVEY_CONDITION_OPERATORS = ['is', 'is_not', 'filled', 'empty'];
 
 // The answer one place after the last choice, when a question has it (hasOther).
 export const OTHER_ANSWER = 'Iets anders';
@@ -28,21 +26,15 @@ export const MAX_SURVEY_SCALE_WORD = 40;
 export const MAX_SURVEY_ANSWER_LENGTH = 2000;
 
 // Text without the spaces around it, as btrim() leaves it in the database: spaces only, not other white space.
-export const trimSpaces = (text: string): string => text.replace(/^ +| +$/g, '');
+export const trimSpaces = (text) => text.replace(/^ +| +$/g, '');
 
 // A score runs from 1 to this, unless it says 10.
 export const DEFAULT_SCALE_MAX = 5;
 
-// One answer a question can have: the number it is stored as, and its words.
-export type SurveyAnswerOption = {
-	place: number;
-	word: string;
-};
-
 // Every answer a question can have, in order, as list_survey_answer_places() counts them in the database: each choice
 // from 0 with "Iets anders" after the last, or every score from 1; none for an open question. A choice not typed yet is
-// called by its place ("Keuze 2").
-export const listSurveyAnswers = (asked: SurveyAsked): SurveyAnswerOption[] => {
+// called by its place ("Keuze 2"). Each answer is the number it is stored as, and its words.
+export const listSurveyAnswers = (asked) => {
 	if (asked.kind === 'rating') {
 		return Array.from({ length: asked.scaleMax ?? DEFAULT_SCALE_MAX }, (_, index) => ({
 			place: index + 1,
@@ -67,7 +59,7 @@ export const listSurveyAnswers = (asked: SurveyAsked): SurveyAnswerOption[] => {
 
 // The average of a score: every score times how many gave it, divided by how many answered. counts are in the order
 // listSurveyAnswers() gives the scores; null before anyone answered.
-export const calculateSurveyAverage = (asked: SurveyAsked, counts: number[], answered: number): number | null => {
+export const calculateSurveyAverage = (asked, counts, answered) => {
 	if (answered === 0) {
 		return null;
 	}
@@ -88,10 +80,10 @@ const AVERAGE_FORMAT = new Intl.NumberFormat('nl-NL', {
 });
 
 // A score's average as the results and the pdf write it: "4,2", or "–" before anyone answered.
-export const formatSurveyAverage = (average: number | null): string => (average === null ? '–' : AVERAGE_FORMAT.format(average));
+export const formatSurveyAverage = (average) => (average === null ? '–' : AVERAGE_FORMAT.format(average));
 
 // A question's title, or until it has one what the cards and the list call it.
-export const getSurveyQuestionTitle = (asked: SurveyAsked): string => {
+export const getSurveyQuestionTitle = (asked) => {
 	if (asked.title) {
 		return asked.title;
 	}
@@ -99,20 +91,11 @@ export const getSurveyQuestionTitle = (asked: SurveyAsked): string => {
 	return 'showWhen' in asked ? 'Nieuwe vervolgvraag' : 'Nieuwe vraag';
 };
 
-// One question or follow-up question of a survey, with where it is.
-export type SurveyListedQuestion = {
-	asked: SurveyAsked;
-	pageKey: string;
-	// The place of its page, from 0.
-	pagePlace: number;
-	// The question a follow-up question hangs under; none for a question.
-	parent?: SurveyQuestion;
-};
-
 // Every question and follow-up question of the pages in order, each question followed by its follow-up questions, as
 // list_survey_questions() lists them in the database. The ones a page's rule can look at are those with a pagePlace
-// before the page's.
-export const listSurveyQuestions = (pages: StoredSurveyPage[]): SurveyListedQuestion[] => pages.flatMap((page, pagePlace) => page.questions.flatMap((question) => [
+// before the page's. Each comes with where it is: the place of its page, from 0 (pagePlace), and for a follow-up
+// question the question it hangs under (parent).
+export const listSurveyQuestions = (pages) => pages.flatMap((page, pagePlace) => page.questions.flatMap((question) => [
 	{
 		asked: question,
 		pageKey: page.key,
@@ -128,8 +111,8 @@ export const listSurveyQuestions = (pages: StoredSurveyPage[]): SurveyListedQues
 
 // The number of every question in the survey by its key, counted from 1 over the pages in order. A follow-up question
 // has no number of its own.
-export const numberSurveyQuestions = (pages: StoredSurveyPage[]): Map<string, number> => {
-	const numbers = new Map<string, number>();
+export const numberSurveyQuestions = (pages) => {
+	const numbers = new Map();
 
 	for (const question of pages.flatMap((page) => page.questions)) {
 		numbers.set(question.key, numbers.size + 1);
@@ -140,7 +123,7 @@ export const numberSurveyQuestions = (pages: StoredSurveyPage[]): Map<string, nu
 
 // How many questions and pages a survey has, for the line under its title: "6 vragen · 3 pagina’s". A follow-up question
 // has no number, so it is not counted.
-export const describeSurveySize = (pages: StoredSurveyPage[]): string => {
+export const describeSurveySize = (pages) => {
 	const questionCount = pages.flatMap((page) => page.questions).length;
 	const questions = questionCount === 1 ? '1 vraag' : `${questionCount} vragen`;
 	const pageWords = pages.length === 1 ? '1 pagina' : `${pages.length} pagina’s`;
@@ -149,4 +132,4 @@ export const describeSurveySize = (pages: StoredSurveyPage[]): string => {
 };
 
 // Whether a page has a rule that can skip it: one with at least one condition.
-export const hasSurveyPageRule = (page: StoredSurveyPage): boolean => (page.rule?.conditions.length ?? 0) > 0;
+export const hasSurveyPageRule = (page) => (page.rule?.conditions.length ?? 0) > 0;

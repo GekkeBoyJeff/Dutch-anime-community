@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Viewfinder from '@/materials/dashboard/Viewfinder/Viewfinder';
 
 import CameraScreen from './CameraScreen';
 
-const meta: Meta<typeof CameraScreen> = {
+const meta = {
 	title: 'Dashboard/CameraScreen',
 	component: CameraScreen,
 	parameters: {
@@ -31,9 +30,7 @@ const meta: Meta<typeof CameraScreen> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CameraScreen>;
-
-export const Default: Story = {
+export const Default = {
 	render: (args) => (
 		<CameraScreen {...args}>
 			<Viewfinder

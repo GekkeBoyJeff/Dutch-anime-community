@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import {
@@ -14,7 +13,7 @@ import SurveyQuestionStep from './SurveyQuestionStep';
 
 import './SurveyQuestionStep.scss';
 
-const meta: Meta<typeof SurveyQuestionStep> = {
+const meta = {
 	title: 'Site/SurveyQuestionStep',
 	component: SurveyQuestionStep,
 	parameters: {
@@ -38,11 +37,9 @@ const meta: Meta<typeof SurveyQuestionStep> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SurveyQuestionStep>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Multiple: Story = {
+export const Multiple = {
 	args: {
 		question: {
 			...DONE_QUESTION,
@@ -53,35 +50,35 @@ export const Multiple: Story = {
 	},
 };
 
-export const YesNo: Story = {
+export const YesNo = {
 	args: {
 		question: STAND_QUESTION,
 		answer: 0,
 	},
 };
 
-export const Rating: Story = {
+export const Rating = {
 	args: {
 		question: SCORE_QUESTION,
 		answer: 4,
 	},
 };
 
-export const List: Story = {
+export const List = {
 	args: {
 		question: PROVINCE_QUESTION,
 		answer: undefined,
 	},
 };
 
-export const Open: Story = {
+export const Open = {
 	args: {
 		question: OPEN_QUESTION,
 		answer: 'De stand was super gezellig!',
 	},
 };
 
-export const FollowUp: Story = {
+export const FollowUp = {
 	args: {
 		question: DONE_MORE_QUESTION,
 		answer: 'Stickers geruild',

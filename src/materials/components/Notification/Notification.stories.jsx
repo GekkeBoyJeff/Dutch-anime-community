@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { notify } from '@/lib/notify';
 
 import Notification from './Notification';
 
-const meta: Meta<typeof Notification> = {
+const meta = {
 	title: 'Components/Notification',
 	component: Notification,
 	parameters: {
@@ -21,10 +19,8 @@ const meta: Meta<typeof Notification> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Notification>;
-
 // A toast shows only through notify(), so each story calls it once the component is on the page.
-export const Default: Story = {
+export const Default = {
 	play: () => {
 		notify({
 			title: 'Opgeslagen als concept. Alleen het event-team ziet het.',
@@ -34,7 +30,7 @@ export const Default: Story = {
 	},
 };
 
-export const Failed: Story = {
+export const Failed = {
 	play: () => {
 		notify({
 			title: 'Publiceren is mislukt. De site is niet veranderd.',

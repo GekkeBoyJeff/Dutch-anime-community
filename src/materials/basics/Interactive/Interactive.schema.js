@@ -19,11 +19,11 @@ export const interactiveSchema = {
 			type: 'boolean',
 		},
 		isSponsored: {
-			description: 'A link someone paid for, such as a partner\'s in a paid partnership: search engines are told so (rel="sponsored"). Links that leave the site only. Defaults to false.',
+			description: 'A link someone paid for, such as a partner\'s in a paid partnership: search engines are told so (rel="sponsored"). Links that leave the site only.',
 			type: 'boolean',
 		},
 		isScrollKept: {
-			description: 'Keeps the scroll position when a link opens a page on this site, instead of jumping to the top. Defaults to false.',
+			description: 'Keeps the scroll position when a link opens a page on this site, instead of jumping to the top.',
 			type: 'boolean',
 		},
 		type: {
@@ -31,11 +31,11 @@ export const interactiveSchema = {
 			enum: ['button', 'submit', 'reset'],
 		},
 		disabled: {
-			description: 'Blocks the click and the navigation. Defaults to false.',
+			description: 'Blocks the click and the navigation.',
 			type: 'boolean',
 		},
 		isPending: {
-			description: 'Blocks the click like `disabled` while what an earlier click started still runs (a save), but keeps the keyboard focus. Defaults to false.',
+			description: 'Blocks the click like `disabled` while what an earlier click started still runs (a save), but keeps the keyboard focus.',
 			type: 'boolean',
 		},
 		icon: {

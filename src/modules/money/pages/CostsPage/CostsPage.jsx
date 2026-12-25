@@ -5,7 +5,6 @@ import { useState } from 'react';
 
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import CostDrawer from '@/modules/money/components/CostDrawer/CostDrawer';
-import type { CostRow } from '@/modules/money/data/costs';
 import { costsOfYearQuery } from '@/modules/money/data/costsOfYear';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
 
@@ -26,7 +25,7 @@ const CostsPage = () => {
 	// them.
 	usePrefetchQuery(costsOfYearQuery(new Date().getFullYear()));
 	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
-	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
+	const [costInPanel, setCostInPanel] = useState();
 
 	const handleClosePanel = () => setCostInPanel(undefined);
 

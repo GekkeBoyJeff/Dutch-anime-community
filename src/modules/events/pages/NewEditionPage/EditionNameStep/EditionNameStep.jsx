@@ -8,32 +8,24 @@ import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import EventPreview from '@/modules/events/components/EventPreview/EventPreview';
-import type { EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
-import type { EventDraft } from '@/modules/events/data/eventDraft';
 import { EVENT_PHOTO_TYPES, MAX_EVENT_PHOTO_BYTES } from '@/modules/events/data/eventPhotos';
-
-export type EditionNameStepProps = {
-	// The con as it is filled in so far.
-	form: EditionDraft;
-	// What the steps started from: the convention with its picture, and the newest edition.
-	start: NewEditionStart;
-	// Called with the con after a change.
-	onFormChange: (form: EditionDraft) => void;
-};
 
 // "Afbeelding": the convention's picture, or a photo of one's own. Choosing the second opens the files; a file that is
 // no photo or is too large stays out, and says so.
 const PictureField = ({
+	// The con as it is filled in so far.
 	form,
+	// Called with the con after a change.
 	onFormChange,
+	// What the steps started from: the convention with its picture, and the newest edition.
 	start,
-}: EditionNameStepProps) => {
-	const inputRef = useRef<HTMLInputElement>(null);
-	const [problem, setProblem] = useState<string>();
+}) => {
+	const inputRef = useRef(null);
+	const [problem, setProblem] = useState();
 	const { draft } = form;
 	const { convention } = start;
 
-	const changePhoto = (photo: EventDraft['photo']) => onFormChange({
+	const changePhoto = (photo) => onFormChange({
 		...form,
 		draft: {
 			...draft,
@@ -41,7 +33,7 @@ const PictureField = ({
 		},
 	});
 
-	const handleFile = (file: File) => {
+	const handleFile = (file) => {
 		if (!EVENT_PHOTO_TYPES.includes(file.type)) {
 			setProblem(`${file.name} is geen foto. Kies een JPG of PNG.`);
 			return;
@@ -145,9 +137,9 @@ const EditionNameStep = ({
 	form,
 	onFormChange,
 	start,
-}: EditionNameStepProps) => {
+}) => {
 	const { draft } = form;
-	const changeDraft = (change: Partial<EventDraft>) => onFormChange({
+	const changeDraft = (change) => onFormChange({
 		...form,
 		draft: {
 			...draft,

@@ -1,16 +1,9 @@
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { PostCardProps } from '@/modules/content/data/sitePosts';
-import type { MediaSize } from '@/types/shapes';
-
-type MoreNewsProps = {
-	// The other newest posts, as the news cards have them; each shows as a row.
-	items: PostCardProps[];
-};
 
 // The photo fills a small 4 by 3 square beside the title (MoreNews.scss).
-const IMAGE_SIZE: MediaSize = {
+const IMAGE_SIZE = {
 	default: 128,
 	desktop: 104,
 };
@@ -20,7 +13,10 @@ const IMAGE_SIZE: MediaSize = {
  * kind, date and title, and a link to all news. The whole row is the link: hovering darkens its photo and underlines
  * the title.
  */
-const MoreNews = ({ items }: MoreNewsProps) => {
+const MoreNews = ({
+	// The other newest posts, as the news cards have them; each shows as a row.
+	items,
+}) => {
 	return (
 		<aside className="more-news">
 			<p className="more-news-label">Meer nieuws</p>

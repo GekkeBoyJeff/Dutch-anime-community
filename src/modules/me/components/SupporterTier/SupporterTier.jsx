@@ -4,22 +4,11 @@ import { formatEuros } from '@/lib/formatEuros';
 import { OWN_SUPPORT_URL } from '@/lib/urls/buildOwnUrls';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { OwnSupport } from '@/modules/me/data/ownCard';
 import { SUPPORTER_TIERS } from '@/modules/money/lib/supporterTiers';
-
-// How the card shows: 'path' the row with the three tiers under it as a path (Jij), 'row' only the row (Start).
-type SupporterTierLayout = 'path' | 'row';
-
-export type SupporterTierProps = {
-	// What the member gave on Ko-fi: their tier and the day of their first donation.
-	support: OwnSupport;
-	// How the card shows (see SupporterTierLayout). Defaults to 'path'.
-	layout?: SupporterTierLayout;
-};
 
 // The two lines of the row: "Kaikei-supporter" and "Sinds maart 2025", or without a tier "Steun DAC" and
 // "Vanaf € 5,00".
-const getSupporterLines = (tierName: string | undefined, since: string | undefined) => {
+const getSupporterLines = (tierName, since) => {
 	if (!tierName || !since) {
 		return {
 			title: 'Steun DAC',
@@ -39,9 +28,12 @@ const getSupporterLines = (tierName: string | undefined, since: string | undefin
  * with the three tiers under it as a path of dots that is gold up to yours.
  */
 const SupporterTier = ({
+	// What the member gave on Ko-fi: their tier and the day of their first donation.
 	support,
+	// How the card shows: 'path' the row with the three tiers under it as a path (Jij), 'row' only the row (Start).
+	// Defaults to 'path'.
 	layout = 'path',
-}: SupporterTierProps) => {
+}) => {
 	const ownTier = SUPPORTER_TIERS.find((tier) => tier.id === support.tier);
 	const lines = getSupporterLines(ownTier?.name, support.since);
 

@@ -1,36 +1,6 @@
 import { classNames } from '@/lib/classNames';
 import CountUp from '@/materials/basics/CountUp/CountUp';
-import type { CountUpProps } from '@/materials/basics/CountUp/CountUp';
 import Progress from '@/materials/basics/Progress/Progress';
-import type { ProgressProps } from '@/types/shapes';
-
-// Whether a change is good news, bad news or neither: green, red or quiet.
-export type NumberTileTone = 'good' | 'bad' | 'neutral';
-
-// How the number changed, in a pill beside it ("+86 deze maand").
-export type NumberTileChange = {
-	// The change as written ("+86 deze maand", "103%").
-	value: string;
-	// Whether it is good news, bad news or neither (see NumberTileTone). Defaults to 'neutral'.
-	tone?: NumberTileTone;
-};
-
-export type NumberTileProps = {
-	// What the number counts ("Leden"), above it. Defaults to none: the small white tile, which says it in `context`.
-	label?: string;
-	// The number, which counts up as CountUp does, written by `format`; or a text that is no single number ("4 van 6",
-	// "za 12 dec").
-	value: number | string;
-	// Writes the number, such as formatEuros for cents (see CountUp). Defaults to a plain count.
-	format?: CountUpProps['format'];
-	// How the number changed, in a pill beside it.
-	change?: NumberTileChange;
-	// One line under the number that says more ("Samen € 97,75"), or without a label what it counts ("kaarten
-	// gescand").
-	context?: string;
-	// A bar under the context for how far along it is, such as the day of a con.
-	progress?: ProgressProps;
-};
 
 /**
  * NumberTile is one number that answers part of a page's question: at the top of an overview page ("Start", "Geld ›
@@ -48,7 +18,7 @@ const NumberTile = ({
 	change,
 	context,
 	progress,
-}: NumberTileProps) => (
+}) => (
 	<section className={classNames('number-tile', label !== undefined && 'has-label')}>
 		{label && <p className="number-tile-label">{label}</p>}
 		<p className="number-tile-row">

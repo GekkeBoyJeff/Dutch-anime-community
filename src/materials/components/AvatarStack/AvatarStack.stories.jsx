@@ -1,19 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { FACES, THREE_FACES } from '@/materials/materialsStoryData';
 
 import AvatarStack from './AvatarStack';
 
-const meta: Meta<typeof AvatarStack> = {
+const meta = {
 	title: 'Components/AvatarStack',
 	component: AvatarStack,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof AvatarStack>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		items: FACES,
 		value: 'Name Surname, Name Surname en 22 anderen gaan',
@@ -21,7 +17,7 @@ export const Default: Story = {
 };
 
 // With more people than faces: how many more stand after the faces, as in the question before taking access away.
-export const WithMore: Story = {
+export const WithMore = {
 	args: {
 		items: THREE_FACES,
 		moreCount: 20,

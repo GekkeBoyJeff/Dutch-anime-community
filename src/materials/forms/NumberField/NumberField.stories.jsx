@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import NumberField from './NumberField';
 
-const meta: Meta<typeof NumberField> = {
+const meta = {
 	title: 'Forms/NumberField',
 	component: NumberField,
 	args: {
@@ -17,9 +16,7 @@ const meta: Meta<typeof NumberField> = {
 
 export default meta;
 
-type Story = StoryObj<typeof NumberField>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		value: 4,
 		min: 1,
@@ -28,7 +25,7 @@ export const Default: Story = {
 };
 
 // An amount in euros: typed, without the − and + buttons.
-export const Money: Story = {
+export const Money = {
 	args: {
 		value: 18.4,
 		min: 0,

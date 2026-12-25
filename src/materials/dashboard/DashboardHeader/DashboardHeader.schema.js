@@ -53,13 +53,14 @@ const modulePageSchema = {
 };
 
 const dashboardModuleSchema = {
+	description: 'One module of the dashboard (Start, Evenementen, Cons, Apps, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).',
 	type: 'object',
 	additionalProperties: false,
 	required: ['key', 'label', 'icon', 'url', 'access', 'pages'],
 	properties: {
 		key: {
 			...moduleKeySchema,
-			description: 'The module as the database names it (\'money\'), to find it by.\n\nA module as the database names it (\'money\' for Geld).',
+			description: 'The module as the database names it (\'money\' for Geld), to find it by.',
 		},
 		label: {
 			description: 'The name in the menu ("Geld").',
@@ -75,7 +76,7 @@ const dashboardModuleSchema = {
 		},
 		access: {
 			...accessSchema,
-			description: 'What the signed-in member may do in it (see Access). A module with \'none\' is left out of the menu.\n\nWhat the signed-in member may do in a module: change things (edit), only look (read), or nothing (none). It comes from their rank and internal roles; the database enforces it, the menu only follows it.',
+			description: 'What the signed-in member may do in it: change things (edit), only look (read), or nothing (none). It comes from their rank and internal roles; the database enforces it, the menu only follows it. A module with \'none\' is left out of the menu.',
 		},
 		pages: {
 			description: 'Its pages, in menu order. Start, Cons and Apps have none: an empty list.',
@@ -106,7 +107,7 @@ export const dashboardHeaderSchema = {
 		},
 		ownModule: {
 			...dashboardModuleSchema,
-			description: 'The same "Jij" module the menu gets.\n\nOne module of the dashboard (Start, Evenementen, Cons, Apps, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).',
+			description: 'The same "Jij" module the menu gets.',
 		},
 		currentPath: {
 			description: 'The path of the page on screen, with its query ("/dashboard/evenementen/evenement/?id=dcc-winter").',
@@ -146,7 +147,7 @@ export const dashboardHeaderSchema = {
 			description: 'For a con: its logo, or its short name (\'DCC\') in a square of its colour, before the title and on a phone above it; the header sets its size. Leave it out for any other page.',
 		},
 		step: {
-			description: 'For a page in steps: which step is on screen, under the title with a bar that fills per step. Only below the desktop width, where the page has no room for its list of steps; on a phone it takes the place of the facts. Defaults to none.\n\nWhere a page is in a row of steps, such as the seven of a new edition.',
+			description: 'For a page in steps, such as the seven of a new edition: which step is on screen, under the title with a bar that fills per step. Only below the desktop width, where the page has no room for its list of steps; on a phone it takes the place of the facts. Defaults to none.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['number', 'count', 'label'],
@@ -173,6 +174,7 @@ export const dashboardHeaderSchema = {
 			description: 'The buttons on the right, the main one last, or before one that stands beside it. They only show with edit access to the module (or on a page that is the viewer\'s own, see isOwn); with read access the header says "Alleen lezen" instead. Below the desktop width each goes where its mobilePlace says, by default in the row at the top of the tab bar.',
 			type: 'array',
 			items: {
+				description: 'One button of the header: everything a Button takes, plus where it goes below the desktop width. The main one in the tab bar, the last that does not stand beside it, is wide unless its isWide is false: then it floats at the right above the tab bar, at its own width, without the card behind it.',
 				type: 'object',
 				additionalProperties: false,
 				properties: {
@@ -197,7 +199,7 @@ export const dashboardHeaderSchema = {
 					iconPosition: buttonSchema.properties.iconPosition,
 					isWide: buttonSchema.properties.isWide,
 					mobilePlace: {
-						description: 'Where the button goes below the desktop width (see HeaderActionPlace); with \'title\' it shows on a phone only, with \'none\' only from the desktop width up. Defaults to \'bottom\'.\n\nWhere a button of the header goes below the desktop width, where the tab bar is (on a phone and a tablet): in the row at the top of the tab bar\'s card (\'bottom\'), where only the main one has its words; in that row with its words too, beside the main one (\'beside\'), for a second way on that is used as much, such as "Mailen" beside "Bellen"; in the header, under the title on a phone and beside it on a tablet (\'inline\'); on a phone only, beside the title at the right (\'title\'), for a control the page shows in its own place from the tablet up, such as the Filter of a list; or nowhere (\'none\'), for a button a phone does without, such as "Annuleren" beside "Opslaan", whose changes the page\'s way back leaves behind.',
+						description: 'Where the button goes below the desktop width, where the tab bar is (on a phone and a tablet): in the row at the top of the tab bar\'s card (\'bottom\'), where only the main one has its words; in that row with its words too, beside the main one (\'beside\'), for a second way on that is used as much, such as "Mailen" beside "Bellen"; in the header, under the title on a phone and beside it on a tablet (\'inline\'); on a phone only, beside the title at the right (\'title\'), for a control the page shows in its own place from the tablet up, such as the Filter of a list; or nowhere (\'none\'), for a button a phone does without, such as "Annuleren" beside "Opslaan", whose changes the page\'s way back leaves behind. With \'none\' it shows only from the desktop width up. Defaults to \'bottom\'.',
 						enum: ['bottom', 'beside', 'inline', 'title', 'none'],
 					},
 					isMobileOnly: {
@@ -235,15 +237,15 @@ export const dashboardHeaderSchema = {
 			description: 'A search over the page (SearchField), such as the forms of "Berichten › Formulieren": on a desktop at the right of the title, before the actions; below it under the title and the tabs, at full width. Only the default header has one.',
 		},
 		isOwn: {
-			description: 'A page that is the viewer\'s own inside a module they only read, such as their own blocks at a con or signing up for an event: it shows no "Alleen lezen" and does show the actions, because there they do change things. Defaults to false.',
+			description: 'A page that is the viewer\'s own inside a module they only read, such as their own blocks at a con or signing up for an event: it shows no "Alleen lezen" and does show the actions, because there they do change things.',
 			type: 'boolean',
 		},
 		variant: {
-			description: 'How the header looks and where it stands (see DashboardHeaderVariant). Defaults to \'default\'.\n\nHow the header looks. Each stands on the page colour above the white panel (DashboardPage places it there): default: the breadcrumb (on a detail with the way back before it), the title with its facts, the actions at its right and the tabs at its foot. hero: for a page that opens with the member\'s name or a greeting: the title, its facts as one line joined by a dot (without their icons), and the actions under them, in the header at every width. It has no breadcrumb, tag, photo, face or tabs. breadcrumb: only the way back and the breadcrumb, for a page whose content names it itself (a dark block with the page\'s word in it): the title is only read out, as the page\'s heading. It has no facts, tag, photo, face, actions or tabs.',
+			description: 'How the header looks. Each stands on the page colour above the white panel (DashboardPage places it there): default: the breadcrumb (on a detail with the way back before it), the title with its facts, the actions at its right and the tabs at its foot. hero: for a page that opens with the member\'s name or a greeting: the title, its facts as one line joined by a dot (without their icons), and the actions under them, in the header at every width. It has no breadcrumb, tag, photo, face or tabs. breadcrumb: only the way back and the breadcrumb, for a page whose content names it itself (a dark block with the page\'s word in it): the title is only read out, as the page\'s heading. It has no facts, tag, photo, face, actions or tabs.',
 			enum: ['default', 'hero', 'breadcrumb'],
 		},
 		isDesktopOnly: {
-			description: 'Shows the header only from the desktop width up, for a page that below it is one part on a screen of its own, with its own way back, such as an open conversation in "Berichten"; below it the actions then stay out of the tab bar too. Defaults to false.',
+			description: 'Shows the header only from the desktop width up, for a page that below it is one part on a screen of its own, with its own way back, such as an open conversation in "Berichten"; below it the actions then stay out of the tab bar too.',
 			type: 'boolean',
 		},
 	},

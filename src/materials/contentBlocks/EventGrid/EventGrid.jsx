@@ -3,33 +3,23 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import EventCard from '@/modules/events/components/EventCard/EventCard';
-import type { EventCardProps } from '@/modules/events/data/events';
-import type { Colorset } from '@/types/shapes';
-
-export type EventGridProps = {
-	// The section's colour, one of the colorsets. Defaults to White ('white').
-	colorset?: Colorset;
-	// The section head above the cards: label, title, intro and the link to the whole agenda.
-	heading?: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// The next events, three in a row on a desktop. loadEventGrid fills them from Evenementen.
-	items?: EventCardProps[];
-};
 
 /**
  * EventGrid is the "Evenementen naast elkaar" block: the next few events as cards in a row, under the page of one
  * event, so whoever does not go to this one sees what else is coming.
  */
 const EventGrid = ({
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset = 'white',
+	// The section head above the cards: label, title, intro and the link to the whole agenda.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// The next events, three in a row on a desktop. loadEventGrid fills them from Evenementen.
 	items = [],
-}: EventGridProps) => {
+}) => {
 	return (
 		<Section
 			colorset={colorset}

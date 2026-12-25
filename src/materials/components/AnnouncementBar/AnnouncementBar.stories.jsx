@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import AnnouncementBar from './AnnouncementBar';
 
-const meta: Meta<typeof AnnouncementBar> = {
+const meta = {
 	title: 'Components/AnnouncementBar',
 	component: AnnouncementBar,
 	parameters: {
@@ -20,17 +18,15 @@ const meta: Meta<typeof AnnouncementBar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AnnouncementBar>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const WithoutLink: Story = {
+export const WithoutLink = {
 	args: {
 		action: undefined,
 	},
 };
 
-export const OnlyText: Story = {
+export const OnlyText = {
 	args: {
 		lead: undefined,
 		text: 'De site is vanavond even traag door onderhoud.',

@@ -8,27 +8,7 @@
 import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
-import type { SearchFieldResult, SearchFieldResults } from '@/materials/dashboard/SearchField/SearchField';
-import type { MailOrganisation } from '@/modules/cons/data/contacts';
-import type { MailConversation, MailFrame } from '@/modules/messages/data/mail';
 import { NO_SUBJECT, removeGreeting } from '@/modules/messages/lib/formatMessageText';
-import type { IconName } from '@/types/shapes';
-
-// What the search narrowed the list to: an organisation of the cons with its addresses, or one address with its name.
-export type MailScope = {
-	icon: IconName;
-	title: string;
-	text: string;
-	addresses: string[];
-};
-
-// What choosing in the search does: narrowing the list to an organisation or an address, opening a mail, or putting
-// every mail it found in the list.
-export type MailSearchHandlers = {
-	onScopeChoose: (scope: MailScope) => void;
-	onConversationChoose: (conversationId: number) => void;
-	onShowAll: () => void;
-};
 
 // What the search in the header looks through, under "Niets gevonden".
 export const MAIL_SEARCH_REACH = 'Mail zoekt in namen, mailadressen, organisaties, onderwerpen en de tekst, in alle mailboxen die je hebt, ook in Archief.';
@@ -37,11 +17,11 @@ export const MAIL_SEARCH_REACH = 'Mail zoekt in namen, mailadressen, organisatie
 const SEARCH_SHOWN = 4;
 
 // "1 mail" or "6 mails".
-export const formatMailCount = (count: number): string => `${count} ${count === 1 ? 'mail' : 'mails'}`;
+export const formatMailCount = (count) => `${count} ${count === 1 ? 'mail' : 'mails'}`;
 
 // The addresses of an organisation in a sentence, the shared domain written once: "events@, planning@ en
 // facturen@jaarbeurs.nl"; addresses at different domains each in full.
-const formatAddresses = (addresses: string[]): string => {
+const formatAddresses = (addresses) => {
 	const domain = addresses[0]?.split('@')[1];
 	const isOneDomain = addresses.length > 1 && addresses.every((address) => address.split('@')[1] === domain);
 
@@ -55,18 +35,13 @@ const formatAddresses = (addresses: string[]): string => {
 };
 
 // Whether a conversation holds what was typed: who it is with, its subject or the text of a mail.
-export const matchesMailConversation = (conversation: MailConversation, query: string): boolean => matchesSearch(
+export const matchesMailConversation = (conversation, query) => matchesSearch(
 	[conversation.contact_name, conversation.contact_address, conversation.subject, ...conversation.items.map((item) => item.text)],
 	query,
 );
 
 // The organisations whose name or an address holds what was typed, each with how many addresses and mails it has.
-const findOrganisationResults = (
-	query: string,
-	organisations: MailOrganisation[],
-	conversations: MailConversation[],
-	onScope: (scope: MailScope) => void,
-): SearchFieldResult[] => {
+const findOrganisationResults = (query, organisations, conversations, onScope) => {
 	const found = organisations.filter((organisation) => matchesSearch([organisation.name, ...organisation.addresses.map((entry) => entry.address)], query));
 
 	return found.map((organisation) => {
@@ -90,7 +65,7 @@ const findOrganisationResults = (
 };
 
 // The addresses (of a con's contacts and of who wrote) whose address or name holds what was typed.
-const findAddressResults = (query: string, knownAddresses: Map<string, string>, onScope: (scope: MailScope) => void): SearchFieldResult[] => {
+const findAddressResults = (query, knownAddresses, onScope) => {
 	const found = [...knownAddresses].filter(([address, name]) => matchesSearch([address, name], query));
 
 	return found.slice(0, SEARCH_SHOWN).map(([address, name]) => ({
@@ -112,7 +87,7 @@ const SNIPPET_LEAD = 40;
 
 // The text of a mail around the typed word, so a result shows why it was found: from the start of its sentence, or from
 // the last few words before it. Undefined when the text does not hold it.
-const findSnippet = (text: string, query: string): string | undefined => {
+const findSnippet = (text, query) => {
 	const found = text.toLowerCase().indexOf(query.trim().toLowerCase());
 
 	if (found === -1) {
@@ -139,7 +114,7 @@ const findSnippet = (text: string, query: string): string | undefined => {
 // The line under a mail the search found: who it is with (their address when that is what was found), then the text
 // around the typed word, or the start of the newest text without its greeting, as the list shows it; and "in Archief" for
 // one in the archive.
-const describeFoundMail = (conversation: MailConversation, query: string): string => {
+const describeFoundMail = (conversation, query) => {
 	const name = conversation.contact_name ?? undefined;
 	const isFoundByAddress = matchesSearch([conversation.contact_address], query) && !matchesSearch([name], query);
 	const who = isFoundByAddress || !name ? conversation.contact_address : name;
@@ -152,7 +127,7 @@ const describeFoundMail = (conversation: MailConversation, query: string): strin
 };
 
 // The mails that hold what was typed, the newest first.
-const findMailResults = (found: MailConversation[], query: string, onOpen: (conversationId: number) => void): SearchFieldResult[] => found.slice(0, SEARCH_SHOWN).map((conversation) => ({
+const findMailResults = (found, query, onOpen) => found.slice(0, SEARCH_SHOWN).map((conversation) => ({
 	key: `mail-${conversation.id}`,
 	icon: 'mail',
 	title: conversation.subject || NO_SUBJECT,
@@ -163,7 +138,11 @@ const findMailResults = (found: MailConversation[], query: string, onOpen: (conv
 
 // What the search finds as you type, through the inbox and the archive, and the line that puts every mail it found in
 // the list. Nothing while nothing is typed, or while the mail has not loaded.
-export const buildMailSearchResults = (query: string, frame: MailFrame | undefined, handlers: MailSearchHandlers): SearchFieldResults => {
+// handlers: What choosing in the search does: narrowing the list to an organisation or an address, opening a mail, or
+//   putting every mail it found in the list.
+// handlers.onScopeChoose: Called with what the search narrowed the list to: an organisation of the cons with its
+//   addresses, or one address with its name.
+export const buildMailSearchResults = (query, frame, handlers) => {
 	if (!query.trim() || !frame) {
 		return {
 			sections: [],

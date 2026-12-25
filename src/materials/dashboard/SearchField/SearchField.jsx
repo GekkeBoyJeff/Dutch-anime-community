@@ -16,80 +16,12 @@ import MarkedText from '@/materials/basics/MarkedText/MarkedText';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Chip from '@/materials/components/Chip/Chip';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import type { IconName } from '@/types/shapes';
-
-// One thing it found.
-export type SearchFieldResult = {
-	// Unique within the results.
-	key: string;
-	// The icon before it, the kind of thing it is.
-	icon: IconName;
-	// What it is ("Jaarbeurs Utrecht", a subject).
-	title: string;
-	// The line under it ("3 adressen · 6 mails", who wrote and the text around the typed word).
-	text?: string;
-	// What kind of thing it is, as a small label at the end ("Organisatie"), for a result that narrows the list to all of
-	// its own; on a phone an arrow stands there instead.
-	kind?: string;
-	// A time at the end ("11:02").
-	detail?: string;
-	// Called when it is chosen, with a click or Enter.
-	onClick: () => void;
-};
-
-// The things it found of one kind, under their heading ("Mails").
-export type SearchFieldSection = {
-	heading: string;
-	items: SearchFieldResult[];
-};
-
-// What the field finds as you type.
-export type SearchFieldResults = {
-	// The sections; a section without results is left out.
-	sections: SearchFieldSection[];
-	// What it looked through, under "Niets gevonden voor …" on a phone when it found nothing; on a larger screen the page
-	// says so in its list.
-	emptyText: string;
-	// The line at the foot that puts every match in the page's list ("Alle 6 mails met ‘jaarbeurs’").
-	action?: {
-		value: string;
-		onClick: () => void;
-	};
-};
-
-// A chosen thing that narrows the search, as a chip in the field, and taking it off.
-export type SearchFieldChip = {
-	value: string;
-	icon: IconName;
-	onRemove: () => void;
-};
-
-export type SearchFieldProps = {
-	// What was typed.
-	value: string;
-	// The grey text in the empty field.
-	placeholder: string;
-	// What the field is for, for a screen reader.
-	ariaLabel: string;
-	// Called with what was typed.
-	onValueChange: (value: string) => void;
-	// What it finds as you type. Defaults to none: the field only filters the page as you type.
-	results?: SearchFieldResults;
-	// The chosen thing that narrows the search.
-	chip?: SearchFieldChip;
-};
-
-// The results of one section as the list holds them, by the section's heading.
-type SearchFieldGroup = {
-	value: string;
-	items: SearchFieldResult[];
-};
 
 // The group the line at the foot is in: the last, without a heading, so the arrow keys reach it as any result.
 const ACTION_GROUP = 'action';
 
 // Whether a key goes into a field that is being typed in, where "/" is just a character.
-const isTypingTarget = (target: EventTarget | null): boolean => (
+const isTypingTarget = (target) => (
 	target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 );
 
@@ -112,15 +44,16 @@ const SearchField = ({
 	onValueChange,
 	results,
 	chip,
-}: SearchFieldProps) => {
+}) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [isPageOpen, setIsPageOpen] = useState(false);
-	const inputRef = useRef<HTMLInputElement>(null);
+	const inputRef = useRef(null);
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const isPage = isPhone && isPageOpen && results !== undefined;
 	const isEmpty = value === '' && !chip;
 	const sections = (results?.sections ?? []).filter((section) => section.items.length > 0);
-	const actionGroups: SearchFieldGroup[] = results?.action && sections.length > 0
+	// The results of one section as the list holds them, by the section's heading.
+	const actionGroups = results?.action && sections.length > 0
 		? [{
 			value: ACTION_GROUP,
 			items: [{
@@ -131,7 +64,7 @@ const SearchField = ({
 			}],
 		}]
 		: [];
-	const groups: SearchFieldGroup[] = [
+	const groups = [
 		...sections.map((section) => ({
 			value: section.heading,
 			items: section.items,
@@ -161,7 +94,7 @@ const SearchField = ({
 
 	useOverlay(isPage, handleCancel);
 
-	const handleChoose = (item: SearchFieldResult) => {
+	const handleChoose = (item) => {
 		setIsPageOpen(false);
 		item.onClick();
 	};
@@ -181,7 +114,7 @@ const SearchField = ({
 					onValueChange(typed);
 				}
 			}}
-			itemToStringValue={(item: SearchFieldResult) => item.title}
+			itemToStringValue={(item) => item.title}
 		>
 			<div className={classNames('search-field', isPage && 'is-page')}>
 				<div className="search-field-bar">
@@ -274,21 +207,16 @@ const SearchField = ({
 	);
 };
 
-type SearchFieldListProps = {
-	// What was typed, marked in every result.
-	query: string;
-	// Called with the result that is chosen.
-	onChoose: (item: SearchFieldResult) => void;
-};
-
 // The sections of results, each under its heading, and the line at the foot: under the field on a larger screen, in the
 // page on a phone. Each result has its icon in a small tile.
 const SearchFieldList = ({
+	// What was typed, marked in every result.
 	query,
+	// Called with the result that is chosen.
 	onChoose,
-}: SearchFieldListProps) => (
+}) => (
 	<Autocomplete.List className="search-field-list">
-		{(group: SearchFieldGroup) => (
+		{(group) => (
 			<Autocomplete.Group
 				key={group.value}
 				items={group.items}
@@ -296,7 +224,7 @@ const SearchFieldList = ({
 			>
 				{group.value !== ACTION_GROUP && <Autocomplete.GroupLabel className="body is-caption search-field-heading">{group.value}</Autocomplete.GroupLabel>}
 				<Autocomplete.Collection>
-					{(item: SearchFieldResult) => (group.value === ACTION_GROUP
+					{(item) => (group.value === ACTION_GROUP
 						? (
 							<Autocomplete.Item
 								key={item.key}

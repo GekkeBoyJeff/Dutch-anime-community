@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import IconFactList from './IconFactList';
 
-const meta: Meta<typeof IconFactList> = {
+const meta = {
 	title: 'Components/IconFactList',
 	component: IconFactList,
 	args: {
@@ -31,12 +29,10 @@ const meta: Meta<typeof IconFactList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof IconFactList>;
-
-export const Default: Story = {};
+export const Default = {};
 
 // In a post's editor, before it is published: a grey box for the date the site fills in.
-export const WithPlaceholder: Story = {
+export const WithPlaceholder = {
 	args: {
 		items: [
 			{

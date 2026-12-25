@@ -4,14 +4,11 @@ import DateLine from '@/materials/basics/DateLine/DateLine';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
 import Meta from '@/materials/basics/Meta/Meta';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { EventCardProps } from '@/modules/events/data/events';
-import type { MediaSize } from '@/types/shapes';
 
 // The largest the photo is drawn: a card in a row of the agenda, measured on the site.
-const IMAGE_SIZE: MediaSize = {
+const IMAGE_SIZE = {
 	default: 688,
 	tablet: 560,
 	desktop: 384,
@@ -22,6 +19,8 @@ const IMAGE_SIZE: MediaSize = {
  * and place, who comes, who hosts it, and a link to add it to your calendar. It is a card in the card colour of the
  * section around it. With a url the whole card is the link and lifts on hover; the calendar link stays clickable on its
  * own.
+ *
+ * What each prop means stands in `EventCardProps`, in `src/modules/events/data/events.ts`.
  */
 const EventCard = ({
 	variant,
@@ -40,10 +39,10 @@ const EventCard = ({
 	hostAvatarUrl,
 	url,
 	calendarUrl,
-}: EventCardProps) => {
+}) => {
 	const isFullBleed = variant === 'full-bleed';
 	const ratio = isFullBleed ? '16by9' : '16by10';
-	const facts: MetaItem[] = [];
+	const facts = [];
 
 	if (timeLabel) {
 		facts.push({

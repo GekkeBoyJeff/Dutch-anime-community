@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { LOADED_CONVENTION } from '@/modules/cons/consStoryData';
 
 import ConventionMail from './ConventionMail';
 
-const meta: Meta<typeof ConventionMail> = {
+const meta = {
 	title: 'Dashboard/Cons/ConventionMail',
 	component: ConventionMail,
 	parameters: {
@@ -26,6 +25,4 @@ const meta: Meta<typeof ConventionMail> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ConventionMail>;
-
-export const Default: Story = {};
+export const Default = {};

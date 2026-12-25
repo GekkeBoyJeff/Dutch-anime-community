@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import FileTiles from './FileTiles';
 
-const meta: Meta<typeof FileTiles> = {
+const meta = {
 	title: 'Dashboard/FileTiles',
 	component: FileTiles,
 	args: {
@@ -27,11 +26,9 @@ const meta: Meta<typeof FileTiles> = {
 
 export default meta;
 
-type Story = StoryObj<typeof FileTiles>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Chosen: Story = {
+export const Chosen = {
 	args: {
 		items: [
 			{

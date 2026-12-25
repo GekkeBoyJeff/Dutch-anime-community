@@ -1,32 +1,7 @@
-import type { ReactNode, Ref } from 'react';
-
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Menu from '@/materials/components/Menu/Menu';
 import BlockIcon from '@/modules/content/pages/PageEditorPage/BlockIcon/BlockIcon';
-import type { BlockIconProps } from '@/modules/content/pages/PageEditorPage/BlockIcon/BlockIcon';
-import type { MenuItem } from '@/types/shapes';
-
-export type PageEditorPanelProps = {
-	// The square before the name: a block's icon in its group's colour, or an icon on light grey.
-	tile: BlockIconProps;
-	// The name of what the panel shows ("Tekst met beeld", "Pagina", "Versies").
-	title: string;
-	// The line under the name: what is in it, or what it is for.
-	text: string;
-	// What a screen reader calls the panel ("Velden van Tekst met beeld"). Defaults to its title.
-	ariaLabel?: string;
-	// The ⋯ menu in the head. Defaults to none: no menu.
-	menuItems?: MenuItem[];
-	// A line at the end of the panel, under what it holds ("Deze pagina was nog nooit live.").
-	note?: string;
-	// The consumer's own class on the panel.
-	className?: string;
-	// The panel's element, for a consumer that looks for a field in it.
-	ref?: Ref<HTMLElement>;
-	// What the panel holds: groups of fields, a list, a text.
-	children: ReactNode;
-};
 
 /**
  * PageEditorPanel is one panel on the right of the page editor: a head with the tile, the name and a line about what it
@@ -35,16 +10,25 @@ export type PageEditorPanelProps = {
  * the same way.
  */
 const PageEditorPanel = ({
+	// The square before the name: a block's icon in its group's colour, or an icon on light grey.
 	tile,
+	// The name of what the panel shows ("Tekst met beeld", "Pagina", "Versies").
 	title,
+	// The line under the name: what is in it, or what it is for.
 	text,
+	// What a screen reader calls the panel ("Velden van Tekst met beeld"). Defaults to its title.
 	ariaLabel,
+	// The ⋯ menu in the head. Defaults to none: no menu.
 	menuItems,
+	// A line at the end of the panel, under what it holds ("Deze pagina was nog nooit live.").
 	note,
+	// The consumer's own class on the panel.
 	className,
+	// The panel's element, for a consumer that looks for a field in it.
 	ref,
+	// What the panel holds: groups of fields, a list, a text.
 	children,
-}: PageEditorPanelProps) => {
+}) => {
 	return (
 		<section
 			ref={ref}

@@ -6,12 +6,10 @@
 
 import { useEffect } from 'react';
 
-import type { ViewerMap } from '@/data/viewer';
-
 // How long after the dashboard has opened the modules are fetched, so the page on screen loads first.
 const PREFETCH_DELAY = 1000;
 
-export const usePrefetchModules = (map: ViewerMap | undefined, prefetchPage: (url: string) => void) => {
+export const usePrefetchModules = (map, prefetchPage) => {
 	useEffect(() => {
 		if (!map) {
 			return undefined;

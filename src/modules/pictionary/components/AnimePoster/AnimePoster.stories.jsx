@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { buildAnimeHintsUrl } from '@/lib/urls/buildPictionaryUrls';
@@ -8,7 +7,7 @@ import { ATTACK_ON_TITAN, ONE_PIECE } from '@/modules/pictionary/pictionaryStory
 
 import AnimePoster from './AnimePoster';
 
-const meta: Meta<typeof AnimePoster> = {
+const meta = {
 	title: 'Dashboard/Pictionary/AnimePoster',
 	component: AnimePoster,
 	parameters: {
@@ -24,18 +23,16 @@ const meta: Meta<typeof AnimePoster> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AnimePoster>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Disabled: Story = {
+export const Disabled = {
 	args: {
 		tag: getHintTag(0),
 		disabled: true,
 	},
 };
 
-export const InLibrary: Story = {
+export const InLibrary = {
 	args: {
 		anime: ONE_PIECE,
 		tag: {

@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import MarkedText from './MarkedText';
 
 const meta = {
@@ -9,10 +7,8 @@ const meta = {
 		text: 'planning@jaarbeurs.nl · Jaarbeurs Utrecht',
 		query: 'jaar',
 	},
-} satisfies Meta<typeof MarkedText>;
+};
 
 export default meta;
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = {};

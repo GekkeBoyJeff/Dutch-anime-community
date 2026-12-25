@@ -2,7 +2,7 @@
 // Why: a post with a partner shows their site under "Samen met …", on the site and in its editor, the same way.
 // Use: formatPartnerSite(post.partner_url)
 
-export const formatPartnerSite = (url: string): string => {
+export const formatPartnerSite = (url) => {
 	try {
 		return new URL(url).hostname.replace(/^www\./, '');
 	} catch {

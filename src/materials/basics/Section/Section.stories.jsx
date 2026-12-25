@@ -1,8 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { COLORSETS } from './colorsets';
+import Section from './Section';
 
-import Section, { COLORSETS } from './Section';
-
-const meta: Meta<typeof Section> = {
+const meta = {
 	title: 'Basics/Section',
 	component: Section,
 	args: {
@@ -23,7 +22,5 @@ const meta: Meta<typeof Section> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Section>;
-
-export const Default: Story = {};
+export const Default = {};
 

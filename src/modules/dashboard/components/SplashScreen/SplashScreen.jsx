@@ -1,16 +1,8 @@
 import { useState } from 'react';
-import type { AnimationEvent } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Media from '@/materials/basics/Media/Media';
 import SplashStage from '@/materials/components/SplashStage/SplashStage';
-
-export type SplashScreenProps = {
-	// The first name of who is signed in, from their last visit, for "Hoi Name!". Defaults to none: she says just "Hoi!".
-	firstName?: string;
-	// Whether nobody is signed in on this device: then the stage stays. Defaults to false, also while it is not known yet.
-	isSignedOut?: boolean;
-};
 
 /**
  * SplashScreen is what the installed app shows while it opens: the stage with Amelia, who says hoi, and the logo with
@@ -20,9 +12,11 @@ export type SplashScreenProps = {
  * opening screen then fades away over it.
  */
 const SplashScreen = ({
+	// The first name of who is signed in, from their last visit, for "Hoi Name!". Defaults to none: she says just "Hoi!".
 	firstName,
+	// Whether nobody is signed in on this device: then the stage stays. Defaults to false, also while it is not known yet.
 	isSignedOut = false,
-}: SplashScreenProps) => {
+}) => {
 	const [isShown, setIsShown] = useState(true);
 	const [isSkipped, setIsSkipped] = useState(false);
 
@@ -31,7 +25,7 @@ const SplashScreen = ({
 	}
 
 	// The last movement is that of the screen itself; those of what it holds end earlier.
-	const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
+	const handleAnimationEnd = (event) => {
 		if (event.target === event.currentTarget) {
 			setIsShown(false);
 		}

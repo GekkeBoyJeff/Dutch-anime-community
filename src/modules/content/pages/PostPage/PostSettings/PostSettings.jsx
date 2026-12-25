@@ -8,27 +8,8 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { EventOption, PartnershipDraft } from '@/modules/content/data/posts';
 import { getPostStep } from '@/modules/content/pages/PostPage/describePostStep';
 import { buildEventItems } from '@/modules/events/lib/buildEventItems';
-import type { Tables, TablesUpdate } from '@/types/database.types';
-
-export type PostSettingsProps = {
-	// The post as it is in the editor.
-	post: Tables<'posts'>;
-	// The paid partnership, or null when it is off.
-	partnership: PartnershipDraft | null;
-	// The events a post can be about, newest first.
-	events: EventOption[];
-	// Whether the viewer may change the post; without it every field is read-only.
-	canEdit: boolean;
-	// Called with the changed fields of the post.
-	onChange: (change: TablesUpdate<'posts'>) => void;
-	// Called with the partnership as it is now, or null when it is switched off.
-	onPartnershipChange: (partnership: PartnershipDraft | null) => void;
-	// Called when another event is chosen, or none. A thank-you post then takes its figures, photos and staff.
-	onChooseEvent: (eventId: number | null) => void;
-};
 
 // The amount in the field as a Dutch number: "150" or "150,5".
 const EUROS = new Intl.NumberFormat('nl-NL', {
@@ -37,14 +18,14 @@ const EUROS = new Intl.NumberFormat('nl-NL', {
 });
 
 // An amount typed as "150" or "150,50", in cents; 0 when it is not an amount.
-const parseCents = (typed: string): number => {
+const parseCents = (typed) => {
 	const amount = Number(typed.replace(/\./g, '').replace(',', '.'));
 
 	return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) : 0;
 };
 
 // The sentence under the step: when it was saved and what publishing does, since when it is on the site, or why not.
-const describePostStep = (post: Tables<'posts'>): string => {
+const describePostStep = (post) => {
 	if (post.status === 'published') {
 		return post.published_at ? `Op de site sinds ${formatDate(post.published_at, 'day')}.` : 'Op de site.';
 	}
@@ -66,14 +47,21 @@ const describePostStep = (post: Tables<'posts'>): string => {
  * while the post keeps only what can be saved.
  */
 const PostSettings = ({
+	// The post as it is in the editor.
 	post,
+	// The paid partnership, or null when it is off.
 	partnership,
+	// The events a post can be about, newest first.
 	events,
+	// Whether the viewer may change the post; without it every field is read-only.
 	canEdit,
+	// Called with the changed fields of the post.
 	onChange,
+	// Called with the partnership as it is now, or null when it is switched off.
 	onPartnershipChange,
+	// Called when another event is chosen, or none. A thank-you post then takes its figures, photos and staff.
 	onChooseEvent,
-}: PostSettingsProps) => {
+}) => {
 	const [amount, setAmount] = useState(partnership && partnership.amountCents > 0 ? EUROS.format(partnership.amountCents / 100) : '');
 	const [link, setLink] = useState(post.partner_url ?? '');
 	const eventItems = buildEventItems(events);

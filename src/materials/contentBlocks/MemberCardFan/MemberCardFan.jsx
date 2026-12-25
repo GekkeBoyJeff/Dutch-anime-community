@@ -8,32 +8,6 @@ import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import MemberCard from '@/modules/members/components/MemberCard/MemberCard';
-import type { MemberCardProps } from '@/modules/members/data/team';
-import type { Action, Colorset } from '@/types/shapes';
-
-export type MemberCardFanProps = {
-	// The section's colour: Paper ('light') on Home and Word lid, White ('white') where the section above is Paper.
-	// Defaults to 'light'.
-	colorset?: Colorset;
-	// A word above the title: 'Jouw kaart'.
-	label?: string;
-	// One sentence with a full stop: 'Je kaart staat klaar.'.
-	title: string;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// One or two sentences under the title.
-	intro?: string;
-	// One short line under the intro, may contain simple HTML: '<strong>Gratis</strong> voor ieder lid. …'.
-	note?: string;
-	// The buttons under the text: the main one first ('Maak je kaart'), then an outline one ('Zo werkt het').
-	// Buttons without a variant are 'primary'.
-	actions?: Action[];
-	// Example member cards, shown as a fan: the first stands in the middle, in front; the second leans left behind
-	// it and the third right. Show members and supporters only, never a staff rank: a rank is asked for, not
-	// earned, so it must not look like something to collect.
-	items?: MemberCardProps[];
-};
 
 // The positions in the fan, in the order of the cards.
 const FAN_POSITIONS = ['is-middle', 'is-left', 'is-right'];
@@ -43,15 +17,28 @@ const FAN_POSITIONS = ['is-middle', 'is-left', 'is-right'];
  * on the other, to show that every member gets their own card.
  */
 const MemberCardFan = ({
+	// The section's colour: Paper ('light') on Home and Word lid, White ('white') where the section above is Paper.
+	// Defaults to 'light'.
 	colorset = 'light',
+	// A word above the title: 'Jouw kaart'.
 	label,
+	// One sentence with a full stop: 'Je kaart staat klaar.'.
 	title,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// One or two sentences under the title.
 	intro,
+	// One short line under the intro, may contain simple HTML: '<strong>Gratis</strong> voor ieder lid. …'.
 	note,
+	// The buttons under the text: the main one first ('Maak je kaart'), then an outline one ('Zo werkt het').
+	// Buttons without a variant are 'primary'.
 	actions = [],
+	// Example member cards, shown as a fan: the first stands in the middle, in front; the second leans left behind
+	// it and the third right. Show members and supporters only, never a staff rank: a rank is asked for, not
+	// earned, so it must not look like something to collect.
 	items = [],
-}: MemberCardFanProps) => {
+}) => {
 	return (
 		<Section
 			colorset={colorset}

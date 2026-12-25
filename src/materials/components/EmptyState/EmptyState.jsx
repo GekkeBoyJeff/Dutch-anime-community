@@ -2,34 +2,9 @@ import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
-import type { ButtonProps, IconName } from '@/types/shapes';
-
-// Which drawing of Amelia, the DAC mascot, stands above the text: peeking over the edge when nothing waits, waving
-// when something is done.
-export type EmptyStateAmelia = 'peeking' | 'waving';
-
-// How much room it takes: 'default' inside a card or under a list; 'page' fills the page, when the message is the
-// whole page (a page you have no access to, a survey that is closed).
-export type EmptyStateSize = 'default' | 'page';
-
-export type EmptyStateProps = {
-	// The text, under the title when there is one ("Nieuwe aanvragen komen hier te staan.").
-	text: string;
-	// A short title above the text ("Niets dat op je wacht").
-	title?: string;
-	// Amelia above the text (see EmptyStateAmelia), for a list that is empty or a task that is done.
-	amelia?: EmptyStateAmelia;
-	// An icon in a small square above the text, for a quiet empty part of a card ("Nog geen notities"). Ignored when
-	// Amelia is there.
-	icon?: IconName;
-	// One button under the text, such as "Notitie maken" or "Naar Start".
-	action?: ButtonProps;
-	// How much room it takes (see EmptyStateSize). Defaults to 'default'.
-	size?: EmptyStateSize;
-};
 
 // The picture of each drawing of Amelia.
-const AMELIA_IMAGES: Record<EmptyStateAmelia, string> = {
+const AMELIA_IMAGES = {
 	peeking: '/media/amelia-gluurt.webp',
 	waving: '/media/amelia-zwaait.webp',
 };
@@ -50,7 +25,7 @@ const EmptyState = ({
 	icon,
 	action,
 	size = 'default',
-}: EmptyStateProps) => {
+}) => {
 	return (
 		<div className={`empty-state is-${size}`}>
 			{amelia && (

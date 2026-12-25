@@ -1,22 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { OWN_IDEA_TITLE } from '@/modules/pictionary/lib/savedRound';
-import {
-	ANIME_HINTS,
-	ATTACK_ON_TITAN,
-	PICTIONARY_ANIME,
-	STORY_DRAWING,
-	STORY_ENDED_ROUND,
-	STORY_EVENT_NAME,
-} from '@/modules/pictionary/pictionaryStoryData';
+import { ANIME_HINTS, PICTIONARY_ANIME, STORY_DRAWING, STORY_ENDED_ROUND, STORY_EVENT_NAME } from '@/modules/pictionary/pictionaryStoryData';
 
 import RoundResult from './RoundResult';
 
 // The face of the stories on a sheet as wide as a laptop's, a quarter lower than wide: its lines a fifth of the width
 // higher, so it stands in the middle.
-const LANDSCAPE_DRAWING: PictionaryDrawing = {
+const LANDSCAPE_DRAWING = {
 	...STORY_DRAWING,
 	aspect: 3 / 4,
 	steps: STORY_DRAWING.steps.map((step) => ({
@@ -25,7 +16,7 @@ const LANDSCAPE_DRAWING: PictionaryDrawing = {
 	})),
 };
 
-const meta: Meta<typeof RoundResult> = {
+const meta = {
 	title: 'Dashboard/Pictionary/RoundResult',
 	component: RoundResult,
 	parameters: {
@@ -58,11 +49,9 @@ const meta: Meta<typeof RoundResult> = {
 
 export default meta;
 
-type Story = StoryObj<typeof RoundResult>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const NotGuessed: Story = {
+export const NotGuessed = {
 	args: {
 		round: {
 			...STORY_ENDED_ROUND,
@@ -77,13 +66,13 @@ export const NotGuessed: Story = {
 	},
 };
 
-export const OnPaper: Story = {
+export const OnPaper = {
 	args: {
 		drawing: null,
 	},
 };
 
-export const OwnIdea: Story = {
+export const OwnIdea = {
 	args: {
 		hints: [],
 		round: {

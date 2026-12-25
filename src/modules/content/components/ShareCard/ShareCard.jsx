@@ -1,21 +1,6 @@
 import { SHARE_CARD_SIZE } from '@/lib/urls/buildContentUrls';
 import { SHARE_CARD_BLOCK } from '@/modules/content/lib/fitShareCardTitle';
 
-export type ShareCardProps = {
-	// The title of the page, event or post, in its lines: each line gets a block of its own (fitShareCardTitle splits
-	// it).
-	titleLines: string[];
-	// The size of the title's type in pixels, as large as fits (fitShareCardTitle picks it).
-	titleSize: number;
-	// What it is, above the title ("Con", "Meetup", "Nieuws"). Defaults to none, for a page.
-	label?: string;
-	// The middle of DAC's logo, without its ring of text, in ink: a data: address in the build, its path in Storybook.
-	logoUrl: string;
-	// Amelia, DAC's mascot, waving, as a sticker with a white edge, leaning to the right: a data: address of a PNG in the
-	// build (next/og reads no WebP and turns no background), her photo in Storybook.
-	mascotUrl: string;
-};
-
 // theme.scss: --color-on-light, --background-dark-raised, --background-light, --primary, and colours of --metal-opal.
 const INK = '#1f1620';
 const RAISED = '#3a2c3c';
@@ -40,23 +25,16 @@ const LOGO_WIDTH = 96;
 const LOGO_HEIGHT = 74;
 const MASCOT_SIZE = 440;
 
-type SparkleProps = {
-	// Its colour, inside the white edge.
-	colour: string;
-	// Where it stands on the card, in pixels from the left and the top.
-	left: number;
-	top: number;
-	// How wide it is, in pixels.
-	size: number;
-};
-
 // A four-pointed sparkle in `colour` with a white edge.
 const Sparkle = ({
+	// Its colour, inside the white edge.
 	colour,
+	// Where it stands on the card, in pixels from the left and the top.
 	left,
 	top,
+	// How wide it is, in pixels.
 	size,
-}: SparkleProps) => (
+}) => (
 	<svg
 		width={size}
 		height={size}
@@ -77,17 +55,12 @@ const Sparkle = ({
 	</svg>
 );
 
-type EdgeRowProps = {
-	// Where the row starts, in pixels from the card's left and top: outside the card, so its edges cut it off.
-	left: number;
-	top: number;
-};
-
 // A row of the site's name in dim blocks, leaning.
 const EdgeRow = ({
+	// Where the row starts, in pixels from the card's left and top: outside the card, so its edges cut it off.
 	left,
 	top,
-}: EdgeRowProps) => (
+}) => (
 	<div
 		style={{
 			display: 'flex',
@@ -128,12 +101,19 @@ const EdgeRow = ({
  * pictures come in as addresses next/og can read.
  */
 const ShareCard = ({
+	// The title of the page, event or post, in its lines: each line gets a block of its own (fitShareCardTitle splits
+	// it).
 	titleLines,
+	// The size of the title's type in pixels, as large as fits (fitShareCardTitle picks it).
 	titleSize,
+	// What it is, above the title ("Con", "Meetup", "Nieuws"). Defaults to none, for a page.
 	label,
+	// The middle of DAC's logo, without its ring of text, in ink: a data: address in the build, its path in Storybook.
 	logoUrl,
+	// Amelia, DAC's mascot, waving, as a sticker with a white edge, leaning to the right: a data: address of a PNG in the
+	// build (next/og reads no WebP and turns no background), her photo in Storybook.
 	mascotUrl,
-}: ShareCardProps) => (
+}) => (
 	<div
 		style={{
 			display: 'flex',

@@ -3,51 +3,15 @@ import { useState } from 'react';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Popover from '@/materials/components/Popover/Popover';
-import type { StoredSurveyPage } from '@/modules/surveys/data/surveys';
-import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { changeSurveyPageRule, findSurveyQuestionHolding, restoreSurveyQuestion } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeSurveyRuleFrom } from '@/modules/surveys/lib/describeSurveyCondition';
-import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
-import type { ButtonProps, IconName, TagTone } from '@/types/shapes';
 
 import SurveyConditionFields from './SurveyConditionFields/SurveyConditionFields';
 
-export type SurveyRuleLabelProps = {
-	// The page whose rule it is; it has one.
-	page: StoredSurveyPage;
-	// Every page of the survey.
-	pages: StoredSurveyPage[];
-	// How the label says the rule: 'arrow' on the arrow into the page ("Bij Ja"), 'only' above the page, with the
-	// branch before it ("Alleen bij Ja op vraag 1").
-	wording: 'arrow' | 'only';
-	// What no longer holds in this rule (findSurveyProblems()); empty while it holds.
-	problems: SurveyProblem[];
-	// The pages as they were when the rule last held, while the editor still has them (findSurveyRulesBefore()): the
-	// label then says the rule as it was, and the panel offers to put back the question that broke it.
-	before?: StoredSurveyPage[];
-	// Its panel in a draft's editor. Defaults to none: the label is only read, as on a sent survey.
-	editor?: {
-		// Whether the panel is open. The parent keeps track, so "Alleen bij een antwoord" in the page's ⋯ menu can open it.
-		open: boolean;
-		// Called with whether the panel opens or closes.
-		onOpenChange: (isOpen: boolean) => void;
-		// Called with every change.
-		onItemsChange: SurveyPagesChange;
-	};
-};
-
-// The heading and the buttons of the panel: of the rule's fields, or of what is wrong with it.
-type SurveyRulePanel = {
-	title: string;
-	confirmLabel: string;
-	onConfirm: () => void;
-	action?: ButtonProps;
-};
-
 // What a rule that no longer holds does, in full sentences: "Vraag 1 is nu een open vraag, dus … Pagina 2 zou voor
 // niemand verschijnen."
-const explainProblem = (problem: SurveyProblem): string => (problem.result ? `${problem.text}. ${problem.result}.` : `${problem.text}.`);
+const explainProblem = (problem) => (problem.result ? `${problem.text}. ${problem.result}.` : `${problem.text}.`);
 
 /**
  * SurveyRuleLabel is the label of a survey page's rule, which opens the rule in a panel under it: "Bij Ja" on the arrow
@@ -61,19 +25,31 @@ const explainProblem = (problem: SurveyProblem): string => (problem.result ? `${
  * it was the last time the rule held, with every rule's conditions about its answers, and closes the panel.
  */
 const SurveyRuleLabel = ({
+	// The page whose rule it is; it has one.
 	page,
+	// Every page of the survey.
 	pages,
+	// How the label says the rule: 'arrow' on the arrow into the page ("Bij Ja"), 'only' above the page, with the
+	// branch before it ("Alleen bij Ja op vraag 1").
 	wording,
+	// What no longer holds in this rule (findSurveyProblems()); empty while it holds.
 	problems,
+	// The pages as they were when the rule last held, while the editor still has them (findSurveyRulesBefore()): the
+	// label then says the rule as it was, and the panel offers to put back the question that broke it.
 	before,
+	// Its panel in a draft's editor. Defaults to none: the label is only read, as on a sent survey.
+	//   open: Whether the panel is open. The parent keeps track, so "Alleen bij een antwoord" in the page's ⋯ menu can
+	//     open it.
+	//   onOpenChange: Called with whether the panel opens or closes.
+	//   onItemsChange: Called with every change.
 	editor,
-}: SurveyRuleLabelProps) => {
+}) => {
 	const [isEditing, setIsEditing] = useState(false);
 	const [problem] = problems;
 	const value = describeSurveyRuleFrom(pages, page, wording, before);
-	const wordingIcon: IconName | undefined = wording === 'only' ? 'branch' : undefined;
-	const tone: TagTone = problem ? 'red' : 'purple';
-	const icon: IconName | undefined = problem ? 'warning' : wordingIcon;
+	const wordingIcon = wording === 'only' ? 'branch' : undefined;
+	const tone = problem ? 'red' : 'purple';
+	const icon = problem ? 'warning' : wordingIcon;
 
 	if (!editor) {
 		return (
@@ -92,7 +68,7 @@ const SurveyRuleLabel = ({
 	const question = isFixable && before && problem.targetKey ? findSurveyQuestionHolding(before, problem.targetKey) : undefined;
 	const isExplaining = problem !== undefined && !isEditing;
 
-	const handleOpenChange = (isOpen: boolean) => {
+	const handleOpenChange = (isOpen) => {
 		setIsEditing(false);
 		onOpenChange(isOpen);
 	};
@@ -110,7 +86,8 @@ const SurveyRuleLabel = ({
 		onItemsChange((current) => changeSurveyPageRule(current, page.key, undefined));
 	};
 
-	const editPanel: SurveyRulePanel = {
+	// The heading and the buttons of the panel: of the rule's fields, or of what is wrong with it.
+	const editPanel = {
 		title: `Wanneer gaan ze naar pagina ${place + 1}?`,
 		confirmLabel: 'Klaar',
 		onConfirm: () => handleOpenChange(false),
@@ -120,7 +97,7 @@ const SurveyRuleLabel = ({
 			onClick: handleRemove,
 		},
 	};
-	const problemPanel: SurveyRulePanel = question
+	const problemPanel = question
 		? {
 			title: 'Deze regel klopt niet meer',
 			confirmLabel: `Vraag ${numberSurveyQuestions(pages).get(question.key)} terugzetten`,

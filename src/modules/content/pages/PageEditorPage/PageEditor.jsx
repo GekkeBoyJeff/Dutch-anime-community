@@ -9,31 +9,23 @@ import { formatDate } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
 import { buildPagePreviewUrl } from '@/lib/urls/buildContentUrls';
 import Button from '@/materials/basics/Button/Button';
-import type { ResponsiveSpan } from '@/materials/basics/Column/Column';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import SitePreview from '@/modules/content/components/SitePreview/SitePreview';
-import type { PreviewDevice } from '@/modules/content/components/SitePreview/SitePreview';
-import type { FramePage } from '@/modules/content/data/pageFrame';
-import type { LivePageVersion, LoadedPage, PageBlock, PageContent } from '@/modules/content/data/sitePages';
 import { getOpenedDraft, getPageSettings, usePageDraftAutosave, usePageSteps } from '@/modules/content/data/sitePages';
 import { getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import { findVersionChanges, groupChanges } from '@/modules/content/lib/pageChanges';
-import type { PageChange } from '@/modules/content/lib/pageChanges';
 import { findDeadSiteLinks, findLinkToMovedPage, findProblems } from '@/modules/content/lib/pageProblems';
-import type { PageProblem } from '@/modules/content/lib/pageProblems';
 import { getBlocksWithOwnParts, isPartId, toPartBlock } from '@/modules/content/lib/pageVersion';
-import type { NavLink } from '@/types/shapes';
 
 import AddBlockDialog from './AddBlockDialog/AddBlockDialog';
 import { buildBlockCommands, buildBlockMenuItems, buildContextMenuItems, useAddBlock, useBlockContextMenu } from './blockCommands';
 import BlockContextMenu from './BlockContextMenu/BlockContextMenu';
 import BlockFields from './BlockFields/BlockFields';
 import BlockList from './BlockList/BlockList';
-import type { BlockDrop, BlockListPart } from './BlockList/BlockList';
 import { buildEditorActions } from './buildEditorActions';
 import { getEditorStatus, isWaitingForViewer } from './getEditorStatus';
 import PageChangesPanel from './PageChangesPanel';
@@ -51,7 +43,7 @@ import { usePageStepDialogs } from './usePageStepDialogs';
 
 // The widths of the editor's three columns: the blocks, the page, the fields. The editor has them while the page loads
 // too, so nothing jumps when it arrives.
-export const EDITOR_COLUMNS: Record<'left' | 'middle' | 'right', ResponsiveSpan> = {
+export const EDITOR_COLUMNS = {
 	left: {
 		tablet: 4,
 		desktop: 3,
@@ -64,7 +56,7 @@ export const EDITOR_COLUMNS: Record<'left' | 'middle' | 'right', ResponsiveSpan>
 };
 
 // The line under "Wijzigingen": how many blocks (and the page's own settings) differ from the live page.
-const formatChangesLine = (changedCount: number): string => {
+const formatChangesLine = (changedCount) => {
 	if (changedCount === 1) {
 		return '1 ding anders dan live';
 	}
@@ -78,10 +70,10 @@ const formatChangesLine = (changedCount: number): string => {
 
 // The items of the menu bar the page shows, for "Actief in het menu": those with a name and an address (an item that
 // was just added has neither yet).
-const buildNavItems = (navigation: PageBlock): NavLink[] => {
-	const navItems: NavLink[] = [];
+const buildNavItems = (navigation) => {
+	const navItems = [];
 
-	for (const item of (navigation.props.items ?? []) as { value?: string; url?: string }[]) {
+	for (const item of (navigation.props.items ?? [])) {
 		if (item.value && item.url) {
 			navItems.push({
 				value: item.value,
@@ -94,7 +86,7 @@ const buildNavItems = (navigation: PageBlock): NavLink[] => {
 };
 
 // The menu bar and the footer as the list, the preview and the fields show them: the page's own, or Home's.
-const getPageParts = (page: LoadedPage, { navigation, footer }: PageContent): { navigationPart: BlockListPart; footerPart: BlockListPart } => ({
+const getPageParts = (page, { navigation, footer }) => ({
 	navigationPart: {
 		block: toPartBlock('navigation', navigation ?? page.homeNavigation),
 		isFollowingHome: navigation === undefined,
@@ -108,14 +100,14 @@ const getPageParts = (page: LoadedPage, { navigation, footer }: PageContent): { 
 // What to fix or to know before sending. The fields of the page's own menu bar and footer (ownParts) are checked like
 // those of the blocks, and so are their links; a page that menu bars or footers link to gets a note when it moves or
 // goes off the site.
-const findDraftProblems = (page: LoadedPage, draft: PageContent, ownParts: PageBlock[]): PageProblem[] => [
+const findDraftProblems = (page, draft, ownParts) => [
 	...findProblems(getBlocksWithOwnParts(draft), draft.settings, page.takenPaths),
 	...findDeadSiteLinks(ownParts, page.sitePaths),
 	...findLinkToMovedPage(getPageSettings(page.row), draft.settings, page.siteLinks),
 ];
 
 // What the draft changes against the page that is live.
-const findLiveChanges = (page: LoadedPage, draft: PageContent): PageChange[] => findVersionChanges({
+const findLiveChanges = (page, draft) => findVersionChanges({
 	blocks: page.liveBlocks,
 	settings: getPageSettings(page.row),
 	navigation: page.liveNavigation,
@@ -123,7 +115,7 @@ const findLiveChanges = (page: LoadedPage, draft: PageContent): PageChange[] => 
 }, draft);
 
 // "Live sinds <dag>" for the version that went live last; none for a page that was never live.
-const getLiveSince = (page: LoadedPage): string | undefined => {
+const getLiveSince = (page) => {
 	const [latestLive] = page.liveVersions;
 
 	return latestLive ? `Live sinds ${formatDate(latestLive.decidedAt, 'day')}` : undefined;
@@ -135,19 +127,12 @@ const getPreviewFrame = ({
 	settings,
 	navigation,
 	footer,
-}: PageContent): FramePage => ({
+}) => ({
 	path: settings.path,
 	navigation,
 	footer,
 	activeMenuUrl: settings.activeMenuUrl || undefined,
-} as FramePage);
-
-type PageEditorProps = {
-	// The page as it loaded when the editor opened, or as it loaded again after a step.
-	page: LoadedPage;
-	// Loads the page again, after a step (sending, publishing, approving, sending back).
-	onReload: () => Promise<{ data?: LoadedPage | null; isSuccess: boolean }>;
-};
+});
 
 /**
  * The editors drag, add, hide and remove blocks on the left; the middle shows the page on a computer, a tablet or a
@@ -160,9 +145,11 @@ type PageEditorProps = {
  * commands, the steps and the keys, each a hook of its own.
  */
 const PageEditor = ({
+	// The page as it loaded when the editor opened, or as it loaded again after a step.
 	page,
+	// Loads the page again, after a step (sending, publishing, approving, sending back).
 	onReload,
-}: PageEditorProps) => {
+}) => {
 	const { access, own } = useDashboard();
 	const { isWebDeveloper } = own;
 	const canEdit = access.content === 'edit';
@@ -186,13 +173,11 @@ const PageEditor = ({
 		startPanel: isReview ? 'changes' : 'block',
 		canEdit,
 	});
-	// The chosen block as a name of its own, so the fields' onChange below still knows it is there (TypeScript narrows a
-	// name inside a callback, not a property).
 	const { selected } = choice;
-	const [device, setDevice] = useState<PreviewDevice>('computer');
+	const [device, setDevice] = useState('computer');
 	// The block under the pointer, in the list or in the page in the middle; both mark it.
-	const [hoveredId, setHoveredId] = useState<string>();
-	const [drop, setDrop] = useState<BlockDrop>();
+	const [hoveredId, setHoveredId] = useState();
+	const [drop, setDrop] = useState();
 	// Whether only the page shows: the blocks and the fields fade and their columns shrink to nothing, so the page has
 	// the whole width. PageEditorPage.scss writes the grid as 3 + 6 + 3 columns in both states, because a browser animates
 	// columns only between lists of the same shape.
@@ -231,7 +216,7 @@ const PageEditor = ({
 
 	// After a step the page has loaded again: the editor starts over from it, as when it opened, and keeps the chosen
 	// block.
-	const applyLoadedPage = (loaded: LoadedPage) => {
+	const applyLoadedPage = (loaded) => {
 		const openedDraft = getOpenedDraft(loaded);
 
 		autosave.reset(loaded, openedDraft);
@@ -300,7 +285,7 @@ const PageEditor = ({
 
 	// "Terugzetten": the blocks and settings of that version become the draft. The database allows it because they are
 	// exactly those of a version that was approved before; the toast takes it back.
-	const handleRestore = (version: LivePageVersion) => {
+	const handleRestore = (version) => {
 		const before = history.value;
 
 		history.change(() => ({
@@ -317,7 +302,7 @@ const PageEditor = ({
 	};
 
 	// "Ga erheen" in "Nog niet klaar om te versturen": opens the block or the page that needs it.
-	const handleGoTo = (problem: PageProblem) => {
+	const handleGoTo = (problem) => {
 		stepDialogs.closeSend();
 
 		if (problem.blockId) {

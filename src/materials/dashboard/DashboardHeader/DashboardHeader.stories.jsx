@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import DashboardHeader from './DashboardHeader';
 
-const meta: Meta<typeof DashboardHeader> = {
+const meta = {
 	title: 'Dashboard/DashboardHeader',
 	component: DashboardHeader,
 	parameters: {
@@ -96,9 +95,7 @@ const meta: Meta<typeof DashboardHeader> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DashboardHeader>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		currentPath: '/dashboard/evenementen/evenement/?id=dcc-winter&deel=rooster',
 		title: 'Dutch Comic Con winter',
@@ -157,7 +154,7 @@ export const Default: Story = {
 	},
 };
 
-export const Page: Story = {
+export const Page = {
 	args: {
 		currentPath: '/dashboard/evenementen/',
 		title: 'Evenementen',
@@ -170,7 +167,7 @@ export const Page: Story = {
 	},
 };
 
-export const PageWithSearch: Story = {
+export const PageWithSearch = {
 	args: {
 		currentPath: '/dashboard/inhoud/posts/',
 		facts: [
@@ -188,7 +185,7 @@ export const PageWithSearch: Story = {
 	},
 };
 
-export const TitleAction: Story = {
+export const TitleAction = {
 	args: {
 		currentPath: '/dashboard/evenementen/',
 		search: {
@@ -213,7 +210,7 @@ export const TitleAction: Story = {
 	},
 };
 
-export const DetailInADetail: Story = {
+export const DetailInADetail = {
 	args: {
 		currentPath: '/dashboard/inhoud/enquetes/enquete/antwoorden/?id=2&vraag=8',
 		title: 'Nog een idee?',
@@ -232,7 +229,7 @@ export const DetailInADetail: Story = {
 	},
 };
 
-export const SeveralActions: Story = {
+export const SeveralActions = {
 	args: {
 		currentPath: '/dashboard/evenementen/evenement/?id=kerst-watchparty',
 		title: 'Kerst-watchparty',
@@ -268,7 +265,7 @@ export const SeveralActions: Story = {
 	},
 };
 
-export const Convention: Story = {
+export const Convention = {
 	args: {
 		currentPath: '/dashboard/cons/conventie/?id=1',
 		title: 'Dutch Comic Con',
@@ -338,7 +335,7 @@ export const Convention: Story = {
 };
 
 // A page in steps: below the desktop width the header says which step it is; a computer has the list of steps.
-export const Step: Story = {
+export const Step = {
 	args: {
 		currentPath: '/dashboard/evenementen/nieuwe-editie/',
 		title: 'Nieuwe editie',
@@ -360,7 +357,7 @@ export const Step: Story = {
 	},
 };
 
-export const Hero: Story = {
+export const Hero = {
 	args: {
 		currentPath: '/dashboard/jij/',
 		variant: 'hero',
@@ -380,7 +377,7 @@ export const Hero: Story = {
 	},
 };
 
-export const Breadcrumb: Story = {
+export const Breadcrumb = {
 	args: {
 		currentPath: '/dashboard/jij/supporter/',
 		variant: 'breadcrumb',

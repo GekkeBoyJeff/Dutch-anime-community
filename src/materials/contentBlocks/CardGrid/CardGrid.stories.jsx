@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import CardGrid from './CardGrid';
 import { cardGridEditor } from './CardGrid.editor';
 
-const meta: Meta<typeof CardGrid> = {
+const meta = {
 	title: 'ContentBlocks/Kaarten/CardGrid',
 	component: CardGrid,
 	parameters: {
@@ -13,13 +11,11 @@ const meta: Meta<typeof CardGrid> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CardGrid>;
-
-export const Default: Story = {
+export const Default = {
 	args: cardGridEditor.startProps,
 };
 
-export const Numbered: Story = {
+export const Numbered = {
 	args: {
 		heading: {
 			label: 'Melden',
@@ -51,7 +47,7 @@ export const Numbered: Story = {
 	},
 };
 
-export const TwoColumns: Story = {
+export const TwoColumns = {
 	args: {
 		heading: {
 			label: 'Commands',

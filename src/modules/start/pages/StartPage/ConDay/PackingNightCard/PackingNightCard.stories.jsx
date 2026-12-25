@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { TODAY_DAY, TWO_DAY_CON } from '@/modules/events/eventsStoryData';
 
 import PackingNightCard from './PackingNightCard';
 
-const meta: Meta<typeof PackingNightCard> = {
+const meta = {
 	title: 'Dashboard/Start/PackingNightCard',
 	component: PackingNightCard,
 	parameters: {
@@ -20,11 +18,9 @@ const meta: Meta<typeof PackingNightCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PackingNightCard>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Arranged: Story = {
+export const Arranged = {
 	args: {
 		edition: {
 			...TWO_DAY_CON,

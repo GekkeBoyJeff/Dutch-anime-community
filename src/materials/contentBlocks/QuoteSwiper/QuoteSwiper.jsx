@@ -1,36 +1,10 @@
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
 import Note from '@/materials/components/Note/Note';
-import type { NoteProps } from '@/materials/components/Note/Note';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import Swiper from '@/materials/components/Swiper/Swiper';
-import type { Colorset } from '@/types/shapes';
 
 import QuoteCard from './QuoteCard/QuoteCard';
-import type { QuoteCardMember } from './QuoteCard/QuoteCard';
-
-// One quote as the page editor stores it.
-type QuoteSwiperItem = {
-	// What the member said.
-	quote?: string;
-	// Who said it.
-	member?: QuoteCardMember;
-};
-
-export type QuoteSwiperProps = {
-	// The section head: the label, the title and the intro.
-	heading?: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// The quotes, one card each, in the order you swipe through them.
-	items?: QuoteSwiperItem[];
-	// The note under the quotes, such as "Ook een verhaal?" with a link to Discord. Without a title there is no note.
-	note?: NoteProps;
-	// The section's colour. Defaults to Paper ('light').
-	colorset?: Colorset;
-};
 
 /**
  * QuoteSwiper is the "Citaten" block: quotes in large cards that you swipe through one at a time, the next one peeking
@@ -38,12 +12,20 @@ export type QuoteSwiperProps = {
  * hears it from members rather than from DAC.
  */
 const QuoteSwiper = ({
+	// The section head: the label, the title and the intro.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// The quotes, one card each, in the order you swipe through them, each as the page editor stores it.
+	// quote: What the member said.
+	// member: Who said it.
 	items = [],
+	// The note under the quotes, such as "Ook een verhaal?" with a link to Discord. Without a title there is no note.
 	note,
+	// The section's colour. Defaults to Paper ('light').
 	colorset = 'light',
-}: QuoteSwiperProps) => {
+}) => {
 	// A quote still being filled in, in the page editor, waits until it has words and a name.
 	const quotes = items.filter((item) => item.quote && item.member?.name);
 

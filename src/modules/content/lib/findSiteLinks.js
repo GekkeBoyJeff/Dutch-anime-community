@@ -4,10 +4,10 @@
 // site or is removed; the page editor and "Verwijderen" in the list of pages warn about that.
 // Use: const links = findSiteLinks([version.navigation, version.footer]);
 
-export const findSiteLinks = (props: unknown[]): string[] => {
-	const links = new Set<string>();
+export const findSiteLinks = (props) => {
+	const links = new Set();
 
-	const collect = (value: unknown, key?: string) => {
+	const collect = (value, key) => {
 		if (Array.isArray(value)) {
 			for (const item of value) {
 				collect(item);

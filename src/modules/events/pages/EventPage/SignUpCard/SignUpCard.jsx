@@ -10,22 +10,14 @@ import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
-import type { LoadedEvent } from '@/modules/events/data/events';
 import { useCancelSignUp, useSignUp, useTakeOfferedSpot } from '@/modules/events/data/signups';
 import { downloadCalendarFile } from '@/modules/events/lib/buildCalendarFile';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
-import type { Tables } from '@/types/database.types';
-
-// Which sheet is open: the question before signing up, "it is full", taking a spot offered to you, "you are on it",
-// or the question before cancelling.
-export type SignUpSheet = 'sign-up' | 'full' | 'take' | 'signed-up' | 'cancel';
 
 // Where the viewer stands with an event's sign-up, which decides what the card and the page's button in the tab bar
 // show: a draft or a past event takes none, then the viewer's own place on its list, or for someone not on it whether
 // signing up is closed (full without a waiting list) or open (a spot left, or a waiting list to join).
-export type SignUpState = 'draft' | 'past' | 'signed_up' | 'waitlist' | 'offered' | 'closed' | 'open';
-
-export const getSignUpState = (loaded: LoadedEvent): SignUpState => {
+export const getSignUpState = (loaded) => {
 	if (loaded.event.status === 'concept') {
 		return 'draft';
 	}
@@ -45,22 +37,8 @@ export const getSignUpState = (loaded: LoadedEvent): SignUpState => {
 	return 'open';
 };
 
-export type SignUpCardProps = {
-	// The event, with the viewer's own place on its list.
-	loadedEvent: LoadedEvent;
-	// The exact address, when the viewer may read it (a spot, or edit access). Defaults to none: the place shows.
-	address?: string;
-	// The programme, for the notes in the calendar.
-	programme: Tables<'programme_items'>[];
-	// The sheet that is open. The page keeps it, because below the desktop width its button in the tab bar opens the
-	// same sheets. Defaults to none: no sheet open.
-	sheet?: SignUpSheet;
-	// Called with the sheet to open, or undefined to close it.
-	onSheetChange: (sheet?: SignUpSheet) => void;
-};
-
 // The question before cancelling: a spot, a place on the waiting list, or a spot offered to you.
-const buildCancelSheet = (loadedEvent: LoadedEvent) => {
+const buildCancelSheet = (loadedEvent) => {
 	if (loadedEvent.ownStatus === 'waitlist') {
 		return {
 			title: 'Van de wachtlijst af?',
@@ -84,13 +62,11 @@ const buildCancelSheet = (loadedEvent: LoadedEvent) => {
 	};
 };
 
-type ContributionNoteProps = {
-	// What it costs ("€ 3,00 · aan de deur").
-	contribution: string;
-};
-
 // The contribution as a reminder in a sheet, beside a euro sign.
-const ContributionNote = ({ contribution }: ContributionNoteProps) => (
+const ContributionNote = ({
+	// What it costs ("€ 3,00 · aan de deur").
+	contribution,
+}) => (
 	<p className="sign-up-card-sheet-note">
 		<Icon name="euro" />
 		<span className="body is-small">{`Bijdrage ${contribution}.`}</span>
@@ -109,31 +85,22 @@ const TermsLink = () => (
 	</p>
 );
 
-type SignUpSheetsProps = {
-	// The event, with the viewer's own place on its list.
-	loadedEvent: LoadedEvent;
-	// The exact address, for the calendar file. Defaults to none: the place goes in.
-	address?: string;
-	// The programme, for the notes in the calendar.
-	programme: Tables<'programme_items'>[];
-	// The sheet that is open.
-	sheet?: SignUpSheet;
-	// The hours left to take an offered spot.
-	offerHoursLeft: number;
-	// Called with the sheet to open, or undefined to close it.
-	onSheetChange: (sheet?: SignUpSheet) => void;
-};
-
 // The five sheets: signing up, the waiting list when it is full, taking an offered spot, "Je staat erop!" and the
 // question before cancelling. Each confirm saves here.
 const SignUpSheets = ({
+	// The event, with the viewer's own place on its list.
 	loadedEvent,
+	// The exact address, for the calendar file. Defaults to none: the place goes in.
 	address,
+	// The programme, for the notes in the calendar.
 	programme,
+	// The sheet that is open, as SignUpCard's sheet.
 	sheet,
+	// The hours left to take an offered spot.
 	offerHoursLeft,
+	// Called with the sheet to open, or undefined to close it.
 	onSheetChange,
-}: SignUpSheetsProps) => {
+}) => {
 	const { event } = loadedEvent;
 	const signUp = useSignUp();
 	const takeSpot = useTakeOfferedSpot();
@@ -257,12 +224,19 @@ const SignUpSheets = ({
  * there, and is not shown at all when that button is all it has.
  */
 const SignUpCard = ({
+	// The event, with the viewer's own place on its list.
 	loadedEvent,
+	// The exact address, when the viewer may read it (a spot, or edit access). Defaults to none: the place shows.
 	address,
+	// The programme, for the notes in the calendar.
 	programme,
+	// Which sheet is open: the question before signing up ('sign-up'), "it is full" ('full'), taking a spot offered to
+	// you ('take'), "you are on it" ('signed-up'), or the question before cancelling ('cancel'). The page keeps it,
+	// because below the desktop width its button in the tab bar opens the same sheets. Defaults to none: no sheet open.
 	sheet,
+	// Called with the sheet to open, or undefined to close it.
 	onSheetChange,
-}: SignUpCardProps) => {
+}) => {
 	const { event } = loadedEvent;
 	const state = getSignUpState(loadedEvent);
 	// When the offered spot runs out, as it was when the page loaded: "nog 23 uur", at least 1.

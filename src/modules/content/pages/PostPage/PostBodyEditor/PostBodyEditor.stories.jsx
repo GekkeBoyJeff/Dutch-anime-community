@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { NEWS_POST } from '@/modules/content/contentStoryData';
 
 import PostBodyEditor from './PostBodyEditor';
 
-const meta: Meta<typeof PostBodyEditor> = {
+const meta = {
 	title: 'Dashboard/Content/PostBodyEditor',
 	component: PostBodyEditor,
 	args: {
@@ -17,6 +16,4 @@ const meta: Meta<typeof PostBodyEditor> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PostBodyEditor>;
-
-export const Default: Story = {};
+export const Default = {};

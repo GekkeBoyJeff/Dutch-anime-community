@@ -14,7 +14,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Stack from '@/materials/basics/Stack/Stack';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Card from '@/materials/components/Card/Card';
@@ -22,23 +21,14 @@ import FactList from '@/materials/components/FactList/FactList';
 import Popover from '@/materials/components/Popover/Popover';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
-import type { ManagedMailbox, PossibleMailboxHolder } from '@/modules/messages/data/mailboxes';
 import { mailboxesQuery, useSetMailboxHolders } from '@/modules/messages/data/mailboxes';
 import { FORMS_MAILBOX_ADDRESS, isMailboxPaused } from '@/modules/messages/lib/describeMailbox';
-
-// The mailbox whose holders are being chosen, with the members ticked so far.
-type MailboxHolderChoice = {
-	mailbox: ManagedMailbox;
-	chosenIds: string[];
-};
-
-// How mail-sync last did with a mailbox: it fetched it, signing in fails, or it never got through.
-type MailboxStatus = 'good' | 'failed' | 'never';
 
 // What mail-sync does after a refused sign-in, under the server's answer.
 const FAILED_SIGN_IN_TEXT = 'Mail-sync slaat deze mailbox over tot het wachtwoord in de instellingen van de mailserver klopt, en probeert het elk half uur opnieuw.';
 
-const getMailboxStatus = (mailbox: ManagedMailbox): MailboxStatus => {
+// How mail-sync last did with a mailbox: it fetched it, signing in fails, or it never got through.
+const getMailboxStatus = (mailbox) => {
 	if (isMailboxPaused(mailbox)) {
 		return 'failed';
 	}
@@ -47,11 +37,11 @@ const getMailboxStatus = (mailbox: ManagedMailbox): MailboxStatus => {
 };
 
 // When mail-sync last did something: "Vandaag om 11:03", "Gisteren om 22:14" or "9 dec om 8:15".
-const formatSyncTime = (value: string): string => `${formatWhen(value, 'day')} om ${formatDate(value, 'time')}`;
+const formatSyncTime = (value) => `${formatWhen(value, 'day')} om ${formatDate(value, 'time')}`;
 
 // The line under the address: when mail-sync last fetched the mailbox, or since when signing in fails (since the last
 // time it worked).
-const formatStatus = (mailbox: ManagedMailbox): string => {
+const formatStatus = (mailbox) => {
 	const lastSynced = mailbox.last_synced_at ? formatSyncTime(mailbox.last_synced_at).toLowerCase() : undefined;
 
 	if (isMailboxPaused(mailbox)) {
@@ -63,7 +53,7 @@ const formatStatus = (mailbox: ManagedMailbox): string => {
 
 // The line under that: what is in the inbox. The answers to the site's forms go out from one mailbox, whose own
 // conversations "Formulieren" holds, so that mailbox says so instead.
-const formatInbox = (mailbox: ManagedMailbox): string => {
+const formatInbox = (mailbox) => {
 	if (mailbox.address === FORMS_MAILBOX_ADDRESS) {
 		return 'Antwoorden op formulieren gaan hiervandaan';
 	}
@@ -78,7 +68,7 @@ const formatInbox = (mailbox: ManagedMailbox): string => {
 };
 
 // The facts under the title: how many mailboxes there are, and how many of them cannot sign in.
-const buildMailboxFacts = (mailboxes: ManagedMailbox[]): MetaItem[] => {
+const buildMailboxFacts = (mailboxes) => {
 	const count = mailboxes.length === 1 ? '1 mailbox' : `${mailboxes.length} mailboxen`;
 	const failedCount = mailboxes.filter(isMailboxPaused).length;
 
@@ -89,7 +79,7 @@ const buildMailboxFacts = (mailboxes: ManagedMailbox[]): MetaItem[] => {
 };
 
 // When mail-sync last fetched any mailbox, how often it runs, and for how many mailboxes signing in works.
-const buildSyncFacts = (mailboxes: ManagedMailbox[]) => {
+const buildSyncFacts = (mailboxes) => {
 	const syncedTimes = mailboxes.flatMap((mailbox) => (mailbox.last_synced_at ? [mailbox.last_synced_at] : []));
 	const lastSynced = syncedTimes.toSorted().at(-1);
 	const workingCount = mailboxes.filter((mailbox) => !isMailboxPaused(mailbox)).length;
@@ -112,12 +102,12 @@ const buildSyncFacts = (mailboxes: ManagedMailbox[]) => {
 
 // The holders of a mailbox among the members who may hold one: a holder who lost that access holds it no more, and
 // leaves the choice when it is saved.
-const findMailboxHolders = (mailbox: ManagedMailbox, possibleHolders: PossibleMailboxHolder[]): PossibleMailboxHolder[] => possibleHolders
+const findMailboxHolders = (mailbox, possibleHolders) => possibleHolders
 	.filter((possibleHolder) => mailbox.holders.some((holder) => holder.member_id === possibleHolder.id));
 
 // Who holds a mailbox, in the box that opens the choice: one holder by their full name with their rank under it, more
 // by their first names with how many they are, and nobody with who hears about new mail instead.
-const describeHolders = (holders: PossibleMailboxHolder[]) => {
+const describeHolders = (holders) => {
 	const [firstHolder] = holders;
 
 	if (!firstHolder) {
@@ -140,37 +130,26 @@ const describeHolders = (holders: PossibleMailboxHolder[]) => {
 	};
 };
 
-type MailboxRowProps = {
-	// The mailbox, with who holds it, how mail-sync last did and what is in its inbox.
-	mailbox: ManagedMailbox;
-	// Who holds it now.
-	holders: PossibleMailboxHolder[];
-	// Every member who may hold a mailbox, to tick in the list.
-	possibleHolders: PossibleMailboxHolder[];
-	// The ids of the members ticked so far while the list is open; undefined while it is closed.
-	chosenIds: string[] | undefined;
-	// Whether the holders being ticked are saved.
-	isSaving: boolean;
-	// Called when the list opens or closes without saving.
-	onOpenChange: (isOpen: boolean) => void;
-	// Called with the ids of the members ticked.
-	onChosenIdsChange: (chosenIds: string[]) => void;
-	// Saves the ticked members as the holders ("Klaar").
-	onConfirm: () => void;
-};
-
 // One mailbox: its address with how mail-sync last did and what is in its inbox, who holds it in a box that opens the
 // list to tick them in, and under it what goes wrong when signing in to it fails.
 const MailboxRow = ({
+	// The mailbox, with who holds it, how mail-sync last did and what is in its inbox.
 	mailbox,
+	// Who holds it now.
 	holders,
+	// Every member who may hold a mailbox, to tick in the list.
 	possibleHolders,
+	// The ids of the members ticked so far while the list is open; undefined while it is closed.
 	chosenIds,
+	// Whether the holders being ticked are saved.
 	isSaving,
+	// Called when the list opens or closes without saving.
 	onOpenChange,
+	// Called with the ids of the members ticked.
 	onChosenIdsChange,
+	// Saves the ticked members as the holders ("Klaar").
 	onConfirm,
-}: MailboxRowProps) => {
+}) => {
 	const { names, sub } = describeHolders(holders);
 	const isOpen = chosenIds !== undefined;
 
@@ -259,11 +238,12 @@ const MailboxRow = ({
 const MailboxesPage = () => {
 	const mailboxes = useQuery(mailboxesQuery());
 	const setMailboxHolders = useSetMailboxHolders();
-	const [choice, setChoice] = useState<MailboxHolderChoice>();
+	// The mailbox whose holders are being chosen, with the members ticked so far.
+	const [choice, setChoice] = useState();
 	const possibleHolders = mailboxes.data?.possibleHolders ?? [];
 
 	// Opening the list ticks who holds the mailbox now; closing it without "Klaar" leaves the holders as they are.
-	const handleOpenChange = (mailbox: ManagedMailbox, isOpen: boolean) => {
+	const handleOpenChange = (mailbox, isOpen) => {
 		if (!isOpen) {
 			setChoice(undefined);
 			return;
@@ -275,7 +255,7 @@ const MailboxesPage = () => {
 		});
 	};
 
-	const handleChosenIdsChange = (chosenIds: string[]) => {
+	const handleChosenIdsChange = (chosenIds) => {
 		if (!choice) {
 			return;
 		}

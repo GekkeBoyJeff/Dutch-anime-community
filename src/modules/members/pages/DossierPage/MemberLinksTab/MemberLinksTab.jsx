@@ -8,23 +8,11 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import type { DossierLink, LinkKind } from '@/modules/members/data/dossier';
 import { useRemoveLink } from '@/modules/members/data/dossier';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
 
-export type MemberLinksTabProps = {
-	// The member's name, in the title of the card: "Gekoppeld aan Name Surname".
-	name: string;
-	// Their links, newest first.
-	items: DossierLink[];
-	// Shows "Koppeling toevoegen" and the ⋯ menu; only with edit access to Leden.
-	canEdit: boolean;
-	// Opens the dialog "Koppeling toevoegen".
-	onAdd: () => void;
-};
-
 // The colour of the kind of link: who drove someone away stands out the most.
-const KIND_TONES: Record<LinkKind, 'default' | 'yellow' | 'red'> = {
+const KIND_TONES = {
 	fight: 'yellow',
 	drove_away: 'red',
 	same_person: 'default',
@@ -39,11 +27,15 @@ const KIND_TONES: Record<LinkKind, 'default' | 'yellow' | 'red'> = {
  * tab bar (the dossier passes it to the header).
  */
 const MemberLinksTab = ({
+	// The member's name, in the title of the card: "Gekoppeld aan Name Surname".
 	name,
+	// Their links, newest first.
 	items,
+	// Shows "Koppeling toevoegen" and the ⋯ menu; only with edit access to Leden.
 	canEdit,
+	// Opens the dialog "Koppeling toevoegen".
 	onAdd,
-}: MemberLinksTabProps) => {
+}) => {
 	const removeLink = useRemoveLink();
 
 	return (

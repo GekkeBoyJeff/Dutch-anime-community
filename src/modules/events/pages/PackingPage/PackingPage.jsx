@@ -19,44 +19,32 @@ import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { ConEditionStaff } from '@/modules/events/data/conEdition';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import { useAddPackingItem, useRemovePackingItem, useTickPackingItem } from '@/modules/events/data/packing';
-import type { Tables } from '@/types/database.types';
-import type { KeyedListItem, TagProps } from '@/types/shapes';
 
 // The tag beside a thing on the list: "Ingepakt" in green, or "Nog niet" in yellow.
-const toPackingTag = (isPacked: boolean): TagProps => ({
+const toPackingTag = (isPacked) => ({
 	value: isPacked ? 'Ingepakt' : 'Nog niet',
 	tone: isPacked ? 'good' : 'yellow',
 	isPill: true,
 });
 
-type PackingTableProps = {
-	// Everything on the list.
-	items: Tables<'packing_list'>[];
-	// The con's staff, for who brings each thing.
-	staff: ConEditionStaff[];
-	// The viewer's own staff id: only their things can be ticked.
-	ownStaffId?: number;
-	// Whether the viewer is on the event team: then each row can be removed.
-	canEdit: boolean;
-	// Called when the viewer ticks or unticks one of their own things.
-	onTick: (itemId: number, isPacked: boolean) => void;
-	// Called by the trash button with the thing to remove.
-	onRemove: (itemId: number) => void;
-};
-
 // The list as a table from a tablet up: what, who brings it, whether it is packed, and for the event team the trash
 // button. Someone else's thing shows a lock instead of a box to tick.
 const PackingTable = ({
+	// Everything on the list.
 	items,
+	// The con's staff, for who brings each thing.
 	staff,
+	// The viewer's own staff id: only their things can be ticked.
 	ownStaffId,
+	// Whether the viewer is on the event team: then each row can be removed.
 	canEdit,
+	// Called when the viewer ticks or unticks one of their own things.
 	onTick,
+	// Called by the trash button with the thing to remove.
 	onRemove,
-}: PackingTableProps) => (
+}) => (
 	<table className="packing-table">
 		<thead>
 			<tr>
@@ -135,18 +123,13 @@ const PackingTable = ({
 	</table>
 );
 
-type OwnPackingCardProps = {
-	// The viewer's own things.
-	items: Tables<'packing_list'>[];
-	// Called when the viewer ticks or unticks one.
-	onTick: (itemId: number, isPacked: boolean) => void;
-};
-
 // "Bij jou" on a phone: the viewer's own things, each to tick once it is packed.
 const OwnPackingCard = ({
+	// The viewer's own things.
 	items,
+	// Called when the viewer ticks or unticks one.
 	onTick,
-}: OwnPackingCardProps) => (
+}) => (
 	<Card
 		variant="outline"
 		title={`Bij jou · ${items.filter((item) => item.is_packed).length} van ${items.length}`}
@@ -166,19 +149,14 @@ const OwnPackingCard = ({
 	</Card>
 );
 
-type OthersPackingCardProps = {
-	// The things the others bring.
-	items: Tables<'packing_list'>[];
-	// The con's staff, for who brings each thing.
-	staff: ConEditionStaff[];
-};
-
 // "Bij de anderen" on a phone: what the rest of the staff brings, with who and whether it is packed.
 const OthersPackingCard = ({
+	// The things the others bring.
 	items,
+	// The con's staff, for who brings each thing.
 	staff,
-}: OthersPackingCardProps) => {
-	const people: KeyedListItem[] = items.map((item) => {
+}) => {
+	const people = items.map((item) => {
 		const bringer = staff.find((person) => person.id === item.staff_id);
 
 		return {
@@ -208,22 +186,17 @@ const OthersPackingCard = ({
 	);
 };
 
-type AddPackingItemCardProps = {
-	// The con the list belongs to.
-	eventId: number;
-	// The con's staff, to pick who brings the new thing.
-	staff: ConEditionStaff[];
-};
-
 // "Iets toevoegen" for the event team: what, and who brings it. After adding, the name empties and the bringer stays
 // for the next thing.
 const AddPackingItemCard = ({
+	// The con the list belongs to.
 	eventId,
+	// The con's staff, to pick who brings the new thing.
 	staff,
-}: AddPackingItemCardProps) => {
+}) => {
 	const addItem = useAddPackingItem();
 	const [newName, setNewName] = useState('');
-	const [newBringer, setNewBringer] = useState<string | null>(null);
+	const [newBringer, setNewBringer] = useState(null);
 
 	const handleAdd = () => {
 		if (!newName.trim() || !newBringer) {
@@ -299,7 +272,7 @@ const PackingPage = () => {
 	const allItems = packing.data?.packing ?? [];
 	const packedCount = allItems.filter((item) => item.is_packed).length;
 
-	const handleTick = (itemId: number, isPacked: boolean) => tickItem.mutate({
+	const handleTick = (itemId, isPacked) => tickItem.mutate({
 		itemId,
 		isPacked,
 	});

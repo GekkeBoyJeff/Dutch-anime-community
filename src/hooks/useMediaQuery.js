@@ -8,13 +8,13 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
 // Without a browser (the static export) no query matches.
-const getServerSnapshot = (): boolean => false;
+const getServerSnapshot = () => false;
 
-export const useMediaQuery = (query: string): boolean => {
+export const useMediaQuery = (query) => {
 	// useSyncExternalStore is React's way to read a value that lives outside React: it reads getSnapshot on every render,
 	// and renders again when subscribe reports a change. It subscribes again whenever subscribe is a new function, so
 	// that function only changes with the query.
-	const subscribe = useCallback((onChange: () => void) => {
+	const subscribe = useCallback((onChange) => {
 		const mediaQuery = window.matchMedia(query);
 
 		mediaQuery.addEventListener('change', onChange);

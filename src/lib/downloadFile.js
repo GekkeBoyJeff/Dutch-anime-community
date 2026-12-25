@@ -3,7 +3,7 @@
 // file the same way.
 // Use: downloadFile(new Blob([ics], { type: 'text/calendar' }), 'evenement.ics');
 
-export const downloadFile = (file: Blob, fileName: string) => {
+export const downloadFile = (file, fileName) => {
 	const link = document.createElement('a');
 
 	link.href = URL.createObjectURL(file);

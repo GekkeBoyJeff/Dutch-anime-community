@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { EDITOR_SURVEY } from '@/modules/surveys/surveysStoryData';
 
 import SurveySettingsDialog from './SurveySettingsDialog';
 
-const meta: Meta<typeof SurveySettingsDialog> = {
+const meta = {
 	title: 'Dashboard/Surveys/SurveySettingsDialog',
 	component: SurveySettingsDialog,
 	parameters: {
@@ -30,6 +29,4 @@ const meta: Meta<typeof SurveySettingsDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SurveySettingsDialog>;
-
-export const Default: Story = {};
+export const Default = {};

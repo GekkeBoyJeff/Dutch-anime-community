@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import type { ChangeEvent } from 'react';
 
 import { useBackCamera } from '@/hooks/useBackCamera';
 import { getDutchDay } from '@/lib/formatDates';
@@ -8,39 +7,25 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import CameraScreen from '@/materials/dashboard/CameraScreen/CameraScreen';
 import Viewfinder from '@/materials/dashboard/Viewfinder/Viewfinder';
 
-export type ReceiptCameraProps = {
-	// Called with the photo just taken (a JPEG), or with the photo or pdf picked from the phone instead.
-	onFile: (file: File) => void;
-	// Called when the camera is closed without a photo; the page then shows the upload.
-	onClose: () => void;
-	// Called when the camera did not start (no camera, or no permission); the page then shows the upload.
-	onUnavailable: () => void;
-};
-
 // How sharp the JPEG of a photo is, from 0 to 1: sharp enough to read a receipt, small enough to upload quickly.
 const JPEG_QUALITY = 0.9;
 
 // The picture the viewfinder asks the back camera for: as large as a phone gives it, so a receipt stays readable.
-const RECEIPT_CAMERA_SIZE: MediaTrackConstraints = {
+const RECEIPT_CAMERA_SIZE = {
 	width: { ideal: 1920 },
 	height: { ideal: 1440 },
 };
 
-type CameraControlsProps = {
-	// Takes the photo the video shows now.
-	onTake: () => void;
-	// Called with the photo or pdf picked from the phone instead.
-	onFile: (file: File) => void;
-};
-
 // The buttons under the viewfinder: pick a photo or pdf that is on the phone, and the round button that takes the photo.
 const CameraControls = ({
+	// Takes the photo the video shows now.
 	onTake,
+	// Called with the photo or pdf picked from the phone instead.
 	onFile,
-}: CameraControlsProps) => {
-	const fileInputRef = useRef<HTMLInputElement>(null);
+}) => {
+	const fileInputRef = useRef(null);
 
-	const handlePicked = (change: ChangeEvent<HTMLInputElement>) => {
+	const handlePicked = (change) => {
 		const picked = change.target.files?.[0];
 
 		if (picked) {
@@ -81,10 +66,13 @@ const CameraControls = ({
  * submitted.
  */
 const ReceiptCamera = ({
+	// Called with the photo just taken (a JPEG), or with the photo or pdf picked from the phone instead.
 	onFile,
+	// Called when the camera is closed without a photo; the page then shows the upload.
 	onClose,
+	// Called when the camera did not start (no camera, or no permission); the page then shows the upload.
 	onUnavailable,
-}: ReceiptCameraProps) => {
+}) => {
 	const videoRef = useBackCamera(true, RECEIPT_CAMERA_SIZE, onUnavailable);
 
 	// Draws the frame the video shows now onto a canvas at full size and hands it on as a JPEG named after today.

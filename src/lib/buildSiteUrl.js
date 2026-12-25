@@ -15,7 +15,7 @@
 export const SITE_NAME = 'Dutch Anime Community';
 export const SITE_SHORT_NAME = 'DAC';
 
-export const buildSiteUrl = (path: string): string => {
+export const buildSiteUrl = (path) => {
 	const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
 	if (!siteUrl) {
@@ -26,4 +26,4 @@ export const buildSiteUrl = (path: string): string => {
 };
 
 // The site's address without http:// or https://, to write before a page's path.
-export const getSiteHost = (): string => new URL(buildSiteUrl('/')).host;
+export const getSiteHost = () => new URL(buildSiteUrl('/')).host;

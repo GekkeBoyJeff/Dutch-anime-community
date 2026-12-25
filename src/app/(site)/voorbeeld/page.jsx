@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import Preview from '@/modules/content/components/Preview/Preview';
@@ -11,7 +10,7 @@ import '@/modules/content/components/Preview/Preview.scss';
 // site's frame itself, with the page's own menu bar and footer or Home's, so it looks exactly like the site.
 
 // The <title>, and no place in search engines.
-export const metadata: Metadata = {
+export const metadata = {
 	title: 'Voorbeeld',
 	// A preview of a draft is never meant for search engines.
 	robots: {

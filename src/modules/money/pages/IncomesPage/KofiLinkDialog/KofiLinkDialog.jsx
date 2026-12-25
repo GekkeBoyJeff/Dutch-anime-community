@@ -7,17 +7,7 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import { moneyMemberSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
-import type { IncomeRow } from '@/modules/money/data/incomes';
 import { useLinkKofiName } from '@/modules/money/data/incomes';
-
-export type KofiLinkDialogProps = {
-	// The Ko-fi donation whose name is linked.
-	income: IncomeRow;
-	// Whether its Ko-fi name is linked to a member already: the link then moves to the member found.
-	hasLink: boolean;
-	// Closes the dialog: without linking, or once the name is linked.
-	onClose: () => void;
-};
 
 /**
  * KofiLinkDialog is "Geld › Inkomsten › Ko-fi-naam koppelen": says which member a Ko-fi name belongs to. Every donation
@@ -25,10 +15,13 @@ export type KofiLinkDialogProps = {
  * card. The dialog links the name itself (useLinkKofiName) and closes once that is done.
  */
 const KofiLinkDialog = ({
+	// The Ko-fi donation whose name is linked.
 	income,
+	// Whether its Ko-fi name is linked to a member already: the link then moves to the member found.
 	hasLink,
+	// Closes the dialog: without linking, or once the name is linked.
 	onClose,
-}: KofiLinkDialogProps) => {
+}) => {
 	const linkKofiName = useLinkKofiName();
 	// While its own save runs the dialog stays open: closed and opened again it would hold the values from before that
 	// save, and saving those would undo it.

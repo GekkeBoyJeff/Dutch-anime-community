@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import PhotoMosaic from './PhotoMosaic';
 import { photoMosaicEditor } from './PhotoMosaic.editor';
 
-const meta: Meta<typeof PhotoMosaic> = {
+const meta = {
 	title: 'ContentBlocks/Beeld/PhotoMosaic',
 	component: PhotoMosaic,
 	parameters: {
@@ -13,13 +11,11 @@ const meta: Meta<typeof PhotoMosaic> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PhotoMosaic>;
-
-export const Default: Story = {
+export const Default = {
 	args: photoMosaicEditor.startProps,
 };
 
-export const ThreePhotos: Story = {
+export const ThreePhotos = {
 	args: {
 		heading: {
 			label: 'Foto’s',

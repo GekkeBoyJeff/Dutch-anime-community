@@ -30,17 +30,18 @@ export const NOTIFICATION_SETTINGS_URL = '/dashboard/jij/meldingen/';
 // "Overzicht", so it is not in the menu.
 export const OWN_SUPPORT_URL = '/dashboard/jij/supporter/';
 
-// A place in finishing the card, as ?stap= in its address says it: the welcome, one of the steps, or the end.
-export type FinishCardPlace = 'welkom' | 'naam' | 'foto' | 'anime' | 'over-jou' | 'meldingen' | 'klaar';
+// The places in finishing the card, as ?stap= in its address says them: the welcome, the steps, and the end.
+export const FINISH_CARD_PLACES = ['welkom', 'naam', 'foto', 'anime', 'over-jou', 'meldingen', 'klaar'];
 
 // "Kaart afmaken": the steps of the member's card after their first sign-in. Without a step it opens where they were.
 export const FINISH_CARD_URL = '/dashboard/jij/kaart-afmaken/';
-export const buildFinishCardUrl = (place: FinishCardPlace): string => `${FINISH_CARD_URL}?stap=${place}`;
+// place: A place of FINISH_CARD_PLACES.
+export const buildFinishCardUrl = (place) => `${FINISH_CARD_URL}?stap=${place}`;
 
 // The address of one of the member's own claims. It is one static page that reads ?id=, because the site is a static
 // export and the claims are made after it is built.
 export const OWN_CLAIM_URL = '/dashboard/jij/declaraties/declaratie/';
-export const buildOwnClaimUrl = (claimId: number): string => `${OWN_CLAIM_URL}?id=${claimId}`;
+export const buildOwnClaimUrl = (claimId) => `${OWN_CLAIM_URL}?id=${claimId}`;
 
 // "Nieuwe foto en opnieuw indienen": the form for a new claim, filled in from a rejected one (?opnieuw=).
-export const buildClaimAgainUrl = (claimId: number): string => `${NEW_CLAIM_URL}?opnieuw=${claimId}`;
+export const buildClaimAgainUrl = (claimId) => `${NEW_CLAIM_URL}?opnieuw=${claimId}`;

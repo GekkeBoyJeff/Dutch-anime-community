@@ -3,9 +3,8 @@
 // props and its fields change together.
 
 import { HEADING_FIELDS } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const eventListBlockEditor: BlockEditor = {
+export const eventListBlockEditor = {
 	label: 'Lijst van evenementen',
 	group: 'eventsAndPosts',
 	dataFrom: 'Evenementen',

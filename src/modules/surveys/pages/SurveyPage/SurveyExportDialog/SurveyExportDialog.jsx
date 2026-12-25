@@ -17,37 +17,18 @@ import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Switch from '@/materials/forms/Switch/Switch';
 import { loadResponses, NO_FILTERS, surveyReportAnswersQuery, surveyResultsQuery } from '@/modules/surveys/data/surveyResults';
-import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/data/surveys';
 import { buildSurveyCsv } from '@/modules/surveys/lib/buildSurveyCsv';
 import { describeSurveyFilters } from '@/modules/surveys/lib/describeSurveyCondition';
 import { areSurveyConditionsMet } from '@/modules/surveys/lib/findShownSurveyPages';
 import { getSurveyQuestionTitle, listSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
-import type { Tables } from '@/types/database.types';
 
-import type { SurveyReportSheetCount } from './SurveyReport/SurveyReport';
 import SurveyReport, { listSurveyReportFigures } from './SurveyReport/SurveyReport';
 
-export type SurveyExportDialogProps = {
-	// The sent survey.
-	survey: Tables<'surveys'>;
-	// Its pages, in order.
-	pages: StoredSurveyPage[];
-	// The filters on its results, for "Alleen het filter"; empty while there are none.
-	filters: SurveyCondition[];
-	// Whether the dialog is open.
-	open: boolean;
-	// Called when it closes.
-	onClose: () => void;
-};
-
-// The two files it makes.
-type SurveyExportFormat = 'pdf' | 'csv';
-
-const describeSheets = (count: number): string => (count === 1 ? '1 pagina' : `${count} pagina’s`);
+const describeSheets = (count) => (count === 1 ? '1 pagina' : `${count} pagina’s`);
 
 // How many more sheets the open answers take, after the questions they belong to: " Dat zijn 4 pagina’s meer.", or
 // nothing until they have been measured or when there are none.
-const describeAnswerSheets = (sheetCount: SurveyReportSheetCount | undefined): string => {
+const describeAnswerSheets = (sheetCount) => {
 	if (!sheetCount || sheetCount.answerSheets === 0) {
 		return '';
 	}
@@ -56,7 +37,7 @@ const describeAnswerSheets = (sheetCount: SurveyReportSheetCount | undefined): s
 };
 
 // Who "Alleen het filter" keeps, with a capital: "Alleen wie Nee zei op vraag 4", or that there is no filter.
-const describeFilterChoice = (pages: StoredSurveyPage[], filters: SurveyCondition[]): string => {
+const describeFilterChoice = (pages, filters) => {
 	if (filters.length === 0) {
 		return 'Er staat nu geen filter aan';
 	}
@@ -65,7 +46,8 @@ const describeFilterChoice = (pages: StoredSurveyPage[], filters: SurveyConditio
 };
 
 // What the file holds, under the switches: "A4 · 3 pagina’s · alle 6 vragen", or "Csv · 214 rijen · alle 6 vragen".
-const describeExport = (format: SurveyExportFormat, pages: StoredSurveyPage[], sheets: number | undefined, rows: number | undefined): string => {
+// format: The two files it makes.
+const describeExport = (format, pages, sheets, rows) => {
 	const questionCount = pages.flatMap((page) => page.questions).length;
 	const questions = questionCount === 1 ? '1 vraag' : `alle ${questionCount} vragen`;
 
@@ -88,17 +70,22 @@ const describeExport = (format: SurveyExportFormat, pages: StoredSurveyPage[], s
  * the filters count when "Alleen het filter" is on.
  */
 const SurveyExportDialog = ({
+	// The sent survey.
 	survey,
+	// Its pages, in order.
 	pages,
+	// The filters on its results, for "Alleen het filter"; empty while there are none.
 	filters,
+	// Whether the dialog is open.
 	open,
+	// Called when it closes.
 	onClose,
-}: SurveyExportDialogProps) => {
-	const [format, setFormat] = useState<SurveyExportFormat>('pdf');
+}) => {
+	const [format, setFormat] = useState('pdf');
 	const [hasCover, setHasCover] = useState(true);
 	const [hasAnswerSheets, setHasAnswerSheets] = useState(false);
 	const [isFiltered, setIsFiltered] = useState(false);
-	const [sheetCount, setSheetCount] = useState<SurveyReportSheetCount>();
+	const [sheetCount, setSheetCount] = useState();
 	const [isPrinting, setIsPrinting] = useState(false);
 	const [isDownloading, setIsDownloading] = useState(false);
 	const hasFilters = filters.length > 0;

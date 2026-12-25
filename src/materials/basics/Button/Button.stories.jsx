@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Button from './Button';
 
-const meta: Meta<typeof Button> = {
+const meta = {
 	title: 'Basics/Button',
 	component: Button,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Button>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		value: 'Word lid',
 		variant: 'primary',
@@ -19,14 +15,14 @@ export const Default: Story = {
 	},
 };
 
-export const Secondary: Story = {
+export const Secondary = {
 	args: {
 		value: 'Agenda',
 		variant: 'secondary',
 	},
 };
 
-export const Tertiary: Story = {
+export const Tertiary = {
 	args: {
 		value: 'Kaart tonen',
 		variant: 'tertiary',
@@ -35,21 +31,21 @@ export const Tertiary: Story = {
 	},
 };
 
-export const Outline: Story = {
+export const Outline = {
 	args: {
 		value: 'Alle rollen',
 		variant: 'outline',
 	},
 };
 
-export const OutlineDanger: Story = {
+export const OutlineDanger = {
 	args: {
 		value: 'Niet opslaan',
 		variant: 'outline-danger',
 	},
 };
 
-export const OutlineOnPhoto: Story = {
+export const OutlineOnPhoto = {
 	args: {
 		value: 'Meer info',
 		variant: 'outline-on-photo',
@@ -59,7 +55,7 @@ export const OutlineOnPhoto: Story = {
 	},
 };
 
-export const Discord: Story = {
+export const Discord = {
 	args: {
 		value: 'Inloggen met Discord',
 		variant: 'discord',
@@ -68,14 +64,14 @@ export const Discord: Story = {
 	},
 };
 
-export const Danger: Story = {
+export const Danger = {
 	args: {
 		value: 'Verwijderen',
 		variant: 'danger',
 	},
 };
 
-export const Dashed: Story = {
+export const Dashed = {
 	args: {
 		value: 'Kaart toevoegen',
 		variant: 'dashed',
@@ -84,21 +80,21 @@ export const Dashed: Story = {
 	},
 };
 
-export const Text: Story = {
+export const Text = {
 	args: {
 		value: 'Inklappen',
 		variant: 'text',
 	},
 };
 
-export const TextDanger: Story = {
+export const TextDanger = {
 	args: {
 		value: 'Weghalen',
 		variant: 'text-danger',
 	},
 };
 
-export const TextStrong: Story = {
+export const TextStrong = {
 	args: {
 		value: 'Regel',
 		variant: 'text-strong',
@@ -107,14 +103,14 @@ export const TextStrong: Story = {
 	},
 };
 
-export const TextUnderline: Story = {
+export const TextUnderline = {
 	args: {
 		value: 'Wissen',
 		variant: 'text-underline',
 	},
 };
 
-export const Small: Story = {
+export const Small = {
 	args: {
 		value: 'Opslaan',
 		variant: 'primary',
@@ -122,7 +118,7 @@ export const Small: Story = {
 	},
 };
 
-export const IconOnly: Story = {
+export const IconOnly = {
 	args: {
 		variant: 'secondary',
 		icon: 'arrow-right',

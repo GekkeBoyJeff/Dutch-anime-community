@@ -1,12 +1,8 @@
-import type { AnimationEvent, ReactNode } from 'react';
-
 import { classNames } from '@/lib/classNames';
-import type { MemberCardRank, MemberCardSide, MemberCardTier } from '@/modules/members/data/team';
-import type { Colorset } from '@/types/shapes';
 
 // The colours and lines of each rank come from a colorset, so the text on a dark card is light and on a light card
 // dark. The colorsets are the ones in theme.scss.
-const RANK_COLORSETS: Record<MemberCardRank, Colorset> = {
+const RANK_COLORSETS = {
 	member: 'secondary',
 	'stand-staff': 'primary',
 	'event-manager': 'primary',
@@ -16,32 +12,24 @@ const RANK_COLORSETS: Record<MemberCardRank, Colorset> = {
 	oyabun: 'dark',
 };
 
-type MemberCardFaceDecorationProps = {
-	// The rank: the oyabun's card has a second, inner frame.
-	rank: MemberCardRank;
-	// The rank as it is written in the corner, e.g. "Lid".
-	rankLabel: string;
-	// The supporter tier whose rim shows now.
-	tier?: MemberCardTier;
-	// The rim the card had before a change of tier, which stays under the new rim (or fades out) until its animation
-	// ends.
-	previousTier?: MemberCardTier;
-	// How many new tiers the card has shown; each one remounts the new rim, so its animation plays again.
-	tierReveals: number;
-	// Called when a rim's reveal or fade ends, so the old rim can go.
-	onRimAnimationEnd: (event: AnimationEvent<HTMLSpanElement>) => void;
-};
-
 // What both faces of the card share: the pattern and the mark of the rank, the frame, the supporter rim, the shine and
 // the light, and the head with the DAC logo and the rank.
 const MemberCardFaceDecoration = ({
+	// The rank: the oyabun's card has a second, inner frame.
+	// A MemberCardRank of team.ts.
 	rank,
+	// The rank as it is written in the corner, e.g. "Lid".
 	rankLabel,
+	// The supporter tier whose rim shows now.
 	tier,
+	// The rim the card had before a change of tier, which stays under the new rim (or fades out) until its animation
+	// ends.
 	previousTier,
+	// How many new tiers the card has shown; each one remounts the new rim, so its animation plays again.
 	tierReveals,
+	// Called when a rim's reveal or fade ends, so the old rim can go.
 	onRimAnimationEnd,
-}: MemberCardFaceDecorationProps) => {
+}) => {
 	return (
 		<>
 			<span className="member-card-pattern" />
@@ -80,24 +68,18 @@ const MemberCardFaceDecoration = ({
 	);
 };
 
-type MemberCardFaceProps = MemberCardFaceDecorationProps & {
-	// Which side this is.
-	side: MemberCardSide;
-	// Whether this side faces the viewer now; the other side is hidden from screen readers and the keyboard.
-	isVisible: boolean;
-	// What is on this side.
-	children: ReactNode;
-};
-
 /**
  * One side of the card: the colours of the rank, what both sides share, and what is on this side.
  */
 const MemberCardFace = ({
+	// Which side this is, a MemberCardSide of team.ts.
 	side,
+	// Whether this side faces the viewer now; the other side is hidden from screen readers and the keyboard.
 	isVisible,
+	// What is on this side.
 	children,
 	...decoration
-}: MemberCardFaceProps) => (
+}) => (
 	<div
 		className={classNames('member-card-face', `is-${side}`)}
 		data-colorset={RANK_COLORSETS[decoration.rank]}

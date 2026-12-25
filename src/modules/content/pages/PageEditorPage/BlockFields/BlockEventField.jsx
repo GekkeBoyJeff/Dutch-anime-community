@@ -6,30 +6,10 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { eventChoicesQuery } from '@/modules/events/data/eventChoices';
-import type { SelectOption } from '@/types/shapes';
-
-export type BlockEventFieldProps = {
-	// The field's label, as the block's editor file names it.
-	label: string;
-	// The line under the label that helps to fill it in.
-	hint?: string;
-	// The slug of the chosen event; empty when none is chosen yet.
-	value: string;
-	// Whether the choice is locked, for someone who may only read.
-	disabled: boolean;
-	// Called with the slug of the event that is chosen.
-	onValueChange: (slug: string) => void;
-};
-
-// One published event, as the choice shows it.
-type EventChoice = {
-	slug: string;
-	name: string;
-	starts_at: string;
-};
 
 // "Spelletjesmiddag · 1 december 2026", stored as its slug.
-const buildEventOption = (event: EventChoice): SelectOption => ({
+// event: One published event, as the choice shows it.
+const buildEventOption = (event) => ({
 	value: event.slug,
 	label: `${event.name} · ${formatDate(event.starts_at, 'dayWithYear')}`,
 });
@@ -42,12 +22,17 @@ const buildEventOption = (event: EventChoice): SelectOption => ({
  * choices of "Inhoud" hold a draft too for the event team (RLS), which the field leaves out.
  */
 const BlockEventField = ({
+	// The field's label, as the block's editor file names it.
 	label,
+	// The line under the label that helps to fill it in.
 	hint,
+	// The slug of the chosen event; empty when none is chosen yet.
 	value,
+	// Whether the choice is locked, for someone who may only read.
 	disabled,
+	// Called with the slug of the event that is chosen.
 	onValueChange,
-}: BlockEventFieldProps) => {
+}) => {
 	const choices = useQuery({
 		...eventChoicesQuery(),
 		select: (all) => all.filter((event) => event.status === 'published'),
@@ -60,7 +45,7 @@ const BlockEventField = ({
 	const past = (events ?? []).filter((event) => event.starts_at < now);
 	const isUnknown = value !== '' && events !== undefined && !events.some((event) => event.slug === value);
 	// The block shows nothing without an event, and "Ter goedkeuring" stops on it: the field says so at once.
-	let error: string | undefined;
+	let error;
 
 	if (!value) {
 		error = 'Kies een evenement.';

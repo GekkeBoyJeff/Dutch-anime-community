@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { toEventToDelete } from '@/modules/events/data/events';
@@ -6,7 +5,7 @@ import { MEETUP } from '@/modules/events/eventsStoryData';
 
 import DeleteEventDialog from './DeleteEventDialog';
 
-const meta: Meta<typeof DeleteEventDialog> = {
+const meta = {
 	title: 'Dashboard/Events/DeleteEventDialog',
 	component: DeleteEventDialog,
 	parameters: {
@@ -27,6 +26,4 @@ const meta: Meta<typeof DeleteEventDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DeleteEventDialog>;
-
-export const Default: Story = {};
+export const Default = {};

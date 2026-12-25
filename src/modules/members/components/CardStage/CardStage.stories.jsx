@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import CardStage from './CardStage';
 
-const meta: Meta<typeof CardStage> = {
+const meta = {
 	title: 'Components/CardStage',
 	component: CardStage,
 	args: {
@@ -21,11 +19,9 @@ const meta: Meta<typeof CardStage> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CardStage>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Moderator: Story = {
+export const Moderator = {
 	args: {
 		card: {
 			rank: 'head-yakuza',

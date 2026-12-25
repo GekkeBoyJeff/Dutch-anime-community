@@ -5,27 +5,16 @@ import { OWN_BADGES_URL } from '@/lib/urls/buildOwnUrls';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Stamp from '@/materials/components/Stamp/Stamp';
-import type { StampProps } from '@/materials/components/Stamp/Stamp';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
-import type { OwnBadges } from '@/modules/me/data/ownBadges';
 import { ownBadgesQuery } from '@/modules/me/data/ownBadges';
 import { getNextConStamp } from '@/modules/me/lib/getNextConStamp';
 
-// How the badges show: 'stamps' large from the laptop width up and as the row of small stamps below it (Jij), 'row'
-// the row of small stamps at every width (Start).
-type BadgeStampsLayout = 'stamps' | 'row';
-
-export type BadgeStampsProps = {
-	// How the badges show (see BadgeStampsLayout). Defaults to 'stamps'.
-	layout?: BadgeStampsLayout;
-};
-
 // The empty circles in the row of small stamps before the first badge.
-const EMPTY_STAMPS: StampProps[] = [{}, {}, {}];
+const EMPTY_STAMPS = [{}, {}, {}];
 
 // The two lines beside the stamps: how many badges and the next chance ("3 badges", "Volgende kans: Dutch Comic Con,
 // 21 nov"), or without one where to get the first.
-const getBadgeLines = ({ items, next }: OwnBadges) => {
+const getBadgeLines = ({ items, next }) => {
 	if (items.length === 0) {
 		return {
 			title: 'Nog geen badges',
@@ -39,18 +28,13 @@ const getBadgeLines = ({ items, next }: OwnBadges) => {
 	};
 };
 
-type BadgeStampsContentProps = {
-	// The member's badges and the next con.
-	badges: OwnBadges;
-	// How the badges show.
-	layout: BadgeStampsLayout;
-};
-
 // What the card holds once the badges have loaded.
 const BadgeStampsContent = ({
+	// The member's badges and the next con.
 	badges,
+	// How the badges show: the layout of BadgeStamps.
 	layout,
-}: BadgeStampsContentProps) => {
+}) => {
 	const { items, next } = badges;
 	const lines = getBadgeLines(badges);
 	const smallStamps = items.map((badge) => ({
@@ -141,7 +125,11 @@ const BadgeStampsContent = ({
  * con dashed and "Alles" to the page with all your badges, or a row of small stamps with how many and the next chance
  * that leads to that page. It loads the badges itself and shows nothing in the card while they load.
  */
-const BadgeStamps = ({ layout = 'stamps' }: BadgeStampsProps) => {
+const BadgeStamps = ({
+	// How the badges show: 'stamps' large from the laptop width up and as the row of small stamps below it (Jij), 'row'
+	// the row of small stamps at every width (Start). Defaults to 'stamps'.
+	layout = 'stamps',
+}) => {
 	const badges = useQuery(ownBadgesQuery());
 	const hasBadges = (badges.data?.items.length ?? 0) > 0;
 

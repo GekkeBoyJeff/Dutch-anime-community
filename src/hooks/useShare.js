@@ -8,7 +8,7 @@ import { useCopied } from '@/hooks/useCopied';
 export const useShare = () => {
 	const { isCopied, copy } = useCopied();
 
-	const share = async (title: string) => {
+	const share = async (title) => {
 		if (!navigator.share) {
 			await copy(window.location.href);
 

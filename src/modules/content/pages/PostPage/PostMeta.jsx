@@ -2,23 +2,11 @@ import { formatDate } from '@/lib/formatDates';
 import Icon from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
 import IconFactList from '@/materials/components/IconFactList/IconFactList';
-import type { EventOption } from '@/modules/content/data/posts';
 import { formatPartnerSite } from '@/modules/content/lib/formatPartnerSite';
-import type { Tables } from '@/types/database.types';
-import type { IconFact } from '@/types/shapes';
-
-type PostMetaProps = {
-	// The post as it is in the editor.
-	post: Tables<'posts'>;
-	// The events a post can be about, to name its own.
-	events: EventOption[];
-	// The partner of a paid partnership, in the yellow tag; null when nobody pays.
-	paidBy: string | null;
-};
 
 // The facts under the photo: the date the site fills in (or the date it was placed), the event and the partner.
-const buildEditorFacts = (post: Tables<'posts'>, events: EventOption[], paidBy: string | null): IconFact[] => {
-	const facts: IconFact[] = [
+const buildEditorFacts = (post, events, paidBy) => {
+	const facts = [
 		post.published_at
 			? {
 				icon: 'calendar',
@@ -59,10 +47,13 @@ const buildEditorFacts = (post: Tables<'posts'>, events: EventOption[], paidBy: 
  * date the site fills in, the event, and the partner it is with. Nothing here links: a click would leave the post.
  */
 const PostMeta = ({
+	// The post as it is in the editor.
 	post,
+	// The events a post can be about, to name its own.
 	events,
+	// The partner of a paid partnership, in the yellow tag; null when nobody pays.
 	paidBy,
-}: PostMetaProps) => (
+}) => (
 	<div className="post-editor-meta">
 		<div className="post-editor-meta-top">
 			<div className="post-editor-meta-tags">

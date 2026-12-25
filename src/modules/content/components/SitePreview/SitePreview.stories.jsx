@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { SITE_PREVIEW_SRC } from '@/modules/content/contentStoryData';
 
 import SitePreview from './SitePreview';
 
-const meta: Meta<typeof SitePreview> = {
+const meta = {
 	title: 'Dashboard/Content/SitePreview',
 	component: SitePreview,
 	parameters: {
@@ -24,6 +22,4 @@ const meta: Meta<typeof SitePreview> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SitePreview>;
-
-export const Default: Story = {};
+export const Default = {};

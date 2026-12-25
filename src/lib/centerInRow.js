@@ -6,7 +6,7 @@
 // under "reduce motion".
 // Use: ref={isCurrent ? centerInRow : undefined}: React calls it when that element becomes the current one.
 
-export const centerInRow = (item: HTMLElement | null) => {
+export const centerInRow = (item) => {
 	const row = item?.parentElement;
 
 	if (!item || !row) {

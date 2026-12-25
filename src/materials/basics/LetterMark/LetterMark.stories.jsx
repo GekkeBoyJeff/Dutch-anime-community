@@ -1,13 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
-import type { LetterMarkSize } from '@/types/shapes';
-
-import LetterMark, { LETTER_MARK_TONES } from './LetterMark';
+import LetterMark from './LetterMark';
+import { LETTER_MARK_TONES } from './letterMarkTones';
 
 // Every size, smallest first, for the size control.
-const SIZES: LetterMarkSize[] = [32, 40, 48, 52, 56];
+const SIZES = [32, 40, 48, 52, 56];
 
-const meta: Meta<typeof LetterMark> = {
+const meta = {
 	title: 'Basics/LetterMark',
 	component: LetterMark,
 	argTypes: {
@@ -24,9 +21,7 @@ const meta: Meta<typeof LetterMark> = {
 
 export default meta;
 
-type Story = StoryObj<typeof LetterMark>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		value: 'DCC',
 		tone: 'plum',
@@ -34,7 +29,7 @@ export const Default: Story = {
 	},
 };
 
-export const Logo: Story = {
+export const Logo = {
 	args: {
 		value: 'DAC',
 		tone: 'plum',

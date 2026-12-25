@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { BROKEN_RULE_PAGES, BROKEN_RULE_PROBLEMS, PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyPageList from './SurveyPageList';
 
-const meta: Meta<typeof SurveyPageList> = {
+const meta = {
 	title: 'Dashboard/Surveys/SurveyPageList',
 	component: SurveyPageList,
 	parameters: {
@@ -19,11 +18,9 @@ const meta: Meta<typeof SurveyPageList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SurveyPageList>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const RuleNoLongerHolds: Story = {
+export const RuleNoLongerHolds = {
 	args: {
 		items: BROKEN_RULE_PAGES,
 		problems: BROKEN_RULE_PROBLEMS,
@@ -31,7 +28,7 @@ export const RuleNoLongerHolds: Story = {
 	},
 };
 
-export const Sent: Story = {
+export const Sent = {
 	args: {
 		onItemsChange: undefined,
 	},

@@ -4,10 +4,8 @@
 // edition the same way.
 // Use: const parts = mergeEditionParts(conventionParts, editionParts); parts.filter((part) => !part.isHidden)
 
-import type { EditionPart, LoadedPracticalPart, PracticalDraftPart } from '@/modules/cons/data/practicalParts';
-
-export const mergeEditionParts = (conventionParts: LoadedPracticalPart[], editionParts: EditionPart[]): PracticalDraftPart[] => {
-	const parts: PracticalDraftPart[] = [];
+export const mergeEditionParts = (conventionParts, editionParts) => {
+	const parts = [];
 
 	for (const conventionPart of conventionParts) {
 		const change = editionParts.find((part) => part.conventionPartId === conventionPart.id);

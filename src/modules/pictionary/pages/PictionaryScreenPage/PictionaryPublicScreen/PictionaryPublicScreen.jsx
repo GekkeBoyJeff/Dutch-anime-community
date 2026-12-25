@@ -9,31 +9,8 @@ import DrawingView from '@/modules/pictionary/components/DrawingView/DrawingView
 import RoundClock from '@/modules/pictionary/components/RoundClock/RoundClock';
 import RoundStamp from '@/modules/pictionary/components/RoundStamp/RoundStamp';
 import TodayDrawings from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
-import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-import type { DrawingStroke, EndedRound, PictionaryDrawing, TodayDrawing } from '@/modules/pictionary/data/todayRounds';
 import { HINT_KINDS } from '@/modules/pictionary/lib/hintShape';
-import type { PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
-import type { PictionaryRound } from '@/modules/pictionary/lib/savedRound';
 import { formatRoundOutcome, getRoundClock, getRoundDay, getRoundOutcomeTone } from '@/modules/pictionary/lib/savedRound';
-
-export type PictionaryPublicScreenProps = {
-	// What the game says the audience sees now; the wait until it has said anything.
-	state: PublicScreenState;
-	// The line being drawn now, drawn over the drawing; null between lines.
-	live: DrawingStroke | null;
-	// The time the round's clock is read at, in milliseconds as Date.now() gives it.
-	now: number;
-	// Today's rounds on this device, the last one first, shown between rounds.
-	todayDrawings: TodayDrawing[];
-	// Whether the game in the other window answers.
-	isConnected: boolean;
-	// Whether the game was there and is gone: its window closed, or it stopped answering.
-	hasGameLeft: boolean;
-	// Whether the window is in full screen: then it waits with "Raad mee!" instead of saying what to do with it.
-	isFullScreen: boolean;
-	// Asks the browser for full screen ("Volledig scherm").
-	onFullScreen: () => void;
-};
 
 // The widest DAC's logo in the bar and the anime's cover are drawn.
 const LOGO_SIZE = 80;
@@ -42,13 +19,11 @@ const COVER_SIZE = 120;
 // How many of today's rounds the wait shows: the last ones, in one row.
 const SHOWN_TODAY_DRAWINGS = 4;
 
-type PublicScreenBarProps = {
-	// The event in the corner.
-	eventName?: string;
-};
-
 // The bar on top: DAC's logo with "Dutch Anime Community" and "Anime Pictionary", and between rounds the event.
-const PublicScreenBar = ({ eventName }: PublicScreenBarProps) => (
+const PublicScreenBar = ({
+	// The event in the corner.
+	eventName,
+}) => (
 	<header className="pictionary-public-screen-bar">
 		<Media
 			variant="plain"
@@ -70,18 +45,13 @@ const PublicScreenBar = ({ eventName }: PublicScreenBarProps) => (
 	</header>
 );
 
-type PublicScreenSetupProps = {
-	// Whether the game in the other window answers.
-	isConnected: boolean;
-	// Asks the browser for full screen.
-	onFullScreen: () => void;
-};
-
 // The card the host sees when the window opens: what to do with it, full screen, and whether the game answers.
 const PublicScreenSetup = ({
+	// Whether the game in the other window answers.
 	isConnected,
+	// Asks the browser for full screen.
 	onFullScreen,
-}: PublicScreenSetupProps) => (
+}) => (
 	<div
 		className="pictionary-public-screen-setup"
 		data-colorset="white"
@@ -108,13 +78,11 @@ const PublicScreenSetup = ({
 	</div>
 );
 
-type PublicScreenWaitingProps = {
-	// Today's rounds, the last one first.
-	todayDrawings: TodayDrawing[];
-};
-
 // Between rounds: "Raad mee!", and today's last drawings with how their rounds ended.
-const PublicScreenWaiting = ({ todayDrawings }: PublicScreenWaitingProps) => (
+const PublicScreenWaiting = ({
+	// Today's rounds, the last one first.
+	todayDrawings,
+}) => (
 	<div className="pictionary-public-screen-waiting">
 		<Title
 			text="Raad mee!"
@@ -136,23 +104,17 @@ const PublicScreenWaiting = ({ todayDrawings }: PublicScreenWaitingProps) => (
 	</div>
 );
 
-type PublicScreenPaperProps = {
-	// The drawing, also while it is being made.
-	drawing: PictionaryDrawing;
-	// How the round ended, for the day in DAC's stamp. Defaults to none: no stamp, while the time runs.
-	round?: EndedRound;
-	// The event in that stamp. Defaults to none.
-	eventName?: string | null;
-};
-
 // The drawing on its white sheet, as large as fits, with DAC's stamp in its corner once the round ended. The sheet is
 // drawn here, not as a Card: it carries the white colorset itself on the yellow screen, so the drawing and the stamp
 // read the white surface's colours, and it stands out by a large shadow instead of a line.
 const PublicScreenPaper = ({
+	// The drawing, also while it is being made.
 	drawing,
+	// How the round ended, for the day in DAC's stamp. Defaults to none: no stamp, while the time runs.
 	round,
+	// The event in that stamp. Defaults to none.
 	eventName = null,
-}: PublicScreenPaperProps) => (
+}) => (
 	<div
 		className="pictionary-public-screen-paper"
 		data-colorset="white"
@@ -168,28 +130,20 @@ const PublicScreenPaper = ({
 	</div>
 );
 
-type PublicScreenDrawingProps = {
-	// The round under way, from which the clock is counted.
-	round: PictionaryRound;
-	// The seconds per round from the settings.
-	roundSeconds: number;
-	// The drawing as it is made, or null when the player draws on paper.
-	drawing: PictionaryDrawing | null;
-	// The line being drawn now.
-	live: DrawingStroke | null;
-	// The time the clock is read at.
-	now: number;
-};
-
 // While the time runs: the drawing as it is made beside the round's number and its clock; drawn on paper only the
 // clock, large, with where to look.
 const PublicScreenDrawing = ({
+	// The round under way, from which the clock is counted.
 	round,
+	// The seconds per round from the settings.
 	roundSeconds,
+	// The drawing as it is made, or null when the player draws on paper.
 	drawing,
+	// The line being drawn now.
 	live,
+	// The time the clock is read at.
 	now,
-}: PublicScreenDrawingProps) => (
+}) => (
 	<div className={classNames('pictionary-public-screen-round', !drawing && 'is-paper')}>
 		{drawing && (
 			<PublicScreenPaper
@@ -219,25 +173,18 @@ const PublicScreenDrawing = ({
 	</div>
 );
 
-type PublicScreenAnswerProps = {
-	// The finished drawing, or null for a round drawn on paper.
-	drawing: PictionaryDrawing | null;
-	// How the round ended: the anime it was and its cover, how fast it was guessed, and the day for the stamp.
-	round: EndedRound;
-	// The event in that stamp, or null for none.
-	eventName: string | null;
-	// The hints that were drawn; none for a round without a card.
-	drawnHints: AnimeHint[];
-};
-
 // After a round: the drawing with DAC's stamp in it, beside the anime's cover and title, how fast it was guessed, and
 // the hints that were drawn. Drawn on paper there is no drawing, and the stamp stands under the rest.
 const PublicScreenAnswer = ({
+	// The finished drawing, or null for a round drawn on paper.
 	drawing,
+	// How the round ended: the anime it was and its cover, how fast it was guessed, and the day for the stamp.
 	round,
+	// The event in that stamp, or null for none.
 	eventName,
+	// The hints that were drawn; none for a round without a card.
 	drawnHints,
-}: PublicScreenAnswerProps) => (
+}) => (
 	<div className={classNames('pictionary-public-screen-round', !drawing && 'is-paper')}>
 		{drawing && (
 			<PublicScreenPaper
@@ -315,15 +262,23 @@ const PublicScreenAnswer = ({
  * the game's window closes, a line on top says so.
  */
 const PictionaryPublicScreen = ({
+	// What the game says the audience sees now; the wait until it has said anything.
 	state,
+	// The line being drawn now, drawn over the drawing; null between lines.
 	live,
+	// The time the round's clock is read at, in milliseconds as Date.now() gives it.
 	now,
+	// Today's rounds on this device, the last one first, shown between rounds.
 	todayDrawings,
+	// Whether the game in the other window answers.
 	isConnected,
+	// Whether the game was there and is gone: its window closed, or it stopped answering.
 	hasGameLeft,
+	// Whether the window is in full screen: then it waits with "Raad mee!" instead of saying what to do with it.
 	isFullScreen,
+	// Asks the browser for full screen ("Volledig scherm").
 	onFullScreen,
-}: PictionaryPublicScreenProps) => {
+}) => {
 	const isWaiting = state.phase === 'waiting';
 
 	return (

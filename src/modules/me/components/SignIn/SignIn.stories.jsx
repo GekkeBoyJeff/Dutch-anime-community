@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import SignIn from './SignIn';
 
 import './SignIn.scss';
 
-const meta: Meta<typeof SignIn> = {
+const meta = {
 	title: 'Site/SignIn',
 	component: SignIn,
 	parameters: {
@@ -14,6 +12,4 @@ const meta: Meta<typeof SignIn> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SignIn>;
-
-export const Default: Story = {};
+export const Default = {};

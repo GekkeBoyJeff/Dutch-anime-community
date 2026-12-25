@@ -2,22 +2,8 @@ import { useState } from 'react';
 
 import Modal from '@/materials/components/Modal/Modal';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
-import type { PickedStaff } from '@/modules/events/data/staff';
 import { hostSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
-
-export type AddStaffDialogProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// The members already on the staff; they show as "Staat al in de staff" and cannot be picked again.
-	takenMemberIds: number[];
-	// Whether the person is being saved: "Toevoegen" shows a spinner then.
-	isPending: boolean;
-	// Called when it closes.
-	onClose: () => void;
-	// Called with the person picked under "Toevoegen"; whoever opened the dialog adds them and closes it.
-	onConfirm: (person: PickedStaff) => void;
-};
 
 // The value of the choice that adds the typed name as someone without an account.
 const NAME_CHOICE = 'name';
@@ -31,12 +17,17 @@ const NAME_CHOICE = 'name';
  * members. Only a member gets a notification and picks their own blocks.
  */
 const AddStaffDialog = ({
+	// Whether the dialog is open.
 	open,
+	// The members already on the staff; they show as "Staat al in de staff" and cannot be picked again.
 	takenMemberIds,
+	// Whether the person is being saved: "Toevoegen" shows a spinner then.
 	isPending,
+	// Called when it closes.
 	onClose,
+	// Called with the person picked under "Toevoegen"; whoever opened the dialog adds them and closes it.
 	onConfirm,
-}: AddStaffDialogProps) => {
+}) => {
 	const search = useMemberSearch(hostSearchQuery, (person) => ({
 		value: String(person.memberId),
 		label: person.name,
@@ -68,7 +59,7 @@ const AddStaffDialog = ({
 			},
 		]
 		: search.field.items;
-	let chosenName: string | undefined;
+	let chosenName;
 	let text = 'Zoek een lid, of typ de naam van iemand zonder account.';
 
 	if (isNameChosen && typedName) {

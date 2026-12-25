@@ -1,10 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
 import CostDrawer from './CostDrawer';
 
-const meta: Meta<typeof CostDrawer> = {
+const meta = {
 	title: 'Dashboard/Money/CostDrawer',
 	component: CostDrawer,
 	args: {
@@ -27,9 +26,7 @@ const meta: Meta<typeof CostDrawer> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CostDrawer>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		open: true,
 		defaultEventId: 1,

@@ -7,14 +7,12 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { StoredSurveyPage, SurveyQuestion } from '@/modules/surveys/data/surveys';
 import { TEST_SURVEY_PAGES } from '@/modules/surveys/lib/surveyTestPages';
 
 import { findSurveyProblems, isSurveyRuleProblem } from './findSurveyProblems';
-import type { SurveyProblem } from './findSurveyProblems';
 
 // The test survey with one change, as the pgTAP test makes it with jsonb_set().
-const changePages = (change: (pages: StoredSurveyPage[]) => void): StoredSurveyPage[] => {
+const changePages = (change) => {
 	const pages = structuredClone(TEST_SURVEY_PAGES);
 
 	change(pages);
@@ -23,8 +21,8 @@ const changePages = (change: (pages: StoredSurveyPage[]) => void): StoredSurveyP
 };
 
 // The page at a place, from 0, and the question at a place on it.
-const getPage = (pages: StoredSurveyPage[], place: number): StoredSurveyPage => pages[place] as StoredSurveyPage;
-const getQuestion = (pages: StoredSurveyPage[], pagePlace: number, place: number): SurveyQuestion => getPage(pages, pagePlace).questions[place] as SurveyQuestion;
+const getPage = (pages, place) => pages[place];
+const getQuestion = (pages, pagePlace, place) => getPage(pages, pagePlace).questions[place];
 
 describe('findSurveyProblems', () => {
 	it('finds nothing wrong with the test survey', () => {
@@ -32,7 +30,7 @@ describe('findSurveyProblems', () => {
 	});
 
 	// The cases of the pgTAP test, in its order: the database's words, the pages, and the first problem found.
-	it.each<[string, StoredSurveyPage[], Partial<SurveyProblem>]>([
+	it.each([
 		[
 			'a survey needs a question',
 			[],

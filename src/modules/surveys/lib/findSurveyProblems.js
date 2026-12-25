@@ -12,7 +12,6 @@
 // const brokenRules = problems.filter(isSurveyRuleProblem);
 
 import { capitalize } from '@/lib/capitalize';
-import type { StoredSurveyPage, SurveyShowWhen } from '@/modules/surveys/data/surveys';
 import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
 import {
 	getSurveyQuestionTitle,
@@ -26,80 +25,24 @@ import {
 	numberSurveyQuestions,
 	trimSpaces,
 } from '@/modules/surveys/lib/surveyPages';
-import type { SurveyListedQuestion } from '@/modules/surveys/lib/surveyPages';
-
-// What is wrong: one kind for each refusal of the database, with its words there.
-export type SurveyProblemKind =
-	// a survey needs a question
-	| 'no-page'
-	// page 2 has no key
-	| 'page-without-key'
-	// page 2 has no title of at most 120 characters
-	| 'page-title-too-long'
-	// page 2 has no question
-	| 'page-without-question'
-	// the rule of page 2 leads to a page that is not after it
-	| 'rule-leads-back'
-	// a question has no key of 1 to 100 characters
-	| 'question-without-key'
-	// question q has no title of 1 to 200 characters
-	| 'question-without-title'
-	// a choice of question q is not a line of 1 to 100 characters
-	| 'choice-not-a-line'
-	// question q has the wrong number of choices for its kind
-	| 'wrong-choice-count'
-	// question q cannot have "Iets anders"
-	| 'other-not-allowed'
-	// question q lets you tick a number of choices it does not have
-	| 'wrong-max-choices'
-	// question q is not a score up to 5 or 10
-	| 'wrong-scale'
-	// question q has a word at an end of its score that is not a text of at most 40 characters
-	| 'scale-word-too-long'
-	// question q allows no answer of 1 to 2000 characters
-	| 'wrong-max-length'
-	// the key k is used more than once
-	| 'key-used-twice'
-	// the rule of page 2 (or follow-up question f) looks at a question that is not on an earlier page
-	| 'condition-question-not-earlier'
-	// … compares an open answer: only filled or empty can
-	| 'condition-on-open-answer'
-	// … looks for an answer its question does not have
-	| 'condition-answer-missing';
-
-// One thing that stops the survey from being sent.
-export type SurveyProblem = {
-	kind: SurveyProblemKind;
-	// The page it is on: the page itself, the page of its question, or the page whose rule it is in. None for a survey
-	// without pages and for a key used twice.
-	pageKey?: string;
-	// The question or follow-up question it is in. None for a page and for a page's rule.
-	questionKey?: string;
-	// For a condition: the question it looks at.
-	targetKey?: string;
-	// What is wrong, as one line ("Pagina 3 heeft nog geen vraag").
-	text: string;
-	// For a page's rule that can no longer hold: what that does ("Pagina 2 zou voor niemand verschijnen").
-	result?: string;
-};
 
 // The kinds that can be about a page's rule: where it sends the others, and its conditions.
-const RULE_KINDS: SurveyProblemKind[] = ['rule-leads-back', 'condition-question-not-earlier', 'condition-on-open-answer', 'condition-answer-missing'];
+const RULE_KINDS = ['rule-leads-back', 'condition-question-not-earlier', 'condition-on-open-answer', 'condition-answer-missing'];
 
 // How long a key may be, in characters. The editor makes keys itself, so no field holds it to this.
 const MAX_KEY = 100;
 
 // The number of characters in a text as char_length() counts them: an emoji is one, where .length says two.
-const countCharacters = (text: string): number => [...text].length;
+const countCharacters = (text) => [...text].length;
 
 // Whether a key is one of 1 to 100 characters.
-const isKey = (key: string): boolean => countCharacters(key) >= 1 && countCharacters(key) <= MAX_KEY;
+const isKey = (key) => countCharacters(key) >= 1 && countCharacters(key) <= MAX_KEY;
 
 // Whether a number is a whole number from 1 up to max, as the database compares a number in JSON.
-const isWholeUpTo = (value: number, max: number): boolean => Number.isInteger(value) && value >= 1 && value <= max;
+const isWholeUpTo = (value, max) => Number.isInteger(value) && value >= 1 && value <= max;
 
 // How many choices a kind takes, in words: "2 tot 30 keuzes", "precies 2 keuzes" or "geen keuzes".
-const describeChoiceCount = ({ min, max }: { min: number; max: number }): string => {
+const describeChoiceCount = ({ min, max }) => {
 	if (max === 0) {
 		return 'geen keuzes';
 	}
@@ -109,7 +52,7 @@ const describeChoiceCount = ({ min, max }: { min: number; max: number }): string
 
 // How a sentence names a question: "vraag 3", or a follow-up question by its title under the question's number ("de
 // vervolgvraag “Wat kan beter?” bij vraag 2").
-const nameQuestion = (listed: SurveyListedQuestion, numbers: Map<string, number>): string => {
+const nameQuestion = (listed, numbers) => {
 	if (listed.parent) {
 		return `de vervolgvraag “${getSurveyQuestionTitle(listed.asked)}” bij vraag ${numbers.get(listed.parent.key)}`;
 	}
@@ -118,13 +61,13 @@ const nameQuestion = (listed: SurveyListedQuestion, numbers: Map<string, number>
 };
 
 // The same name at the start of a line: "Vraag 3".
-const startWithQuestion = (listed: SurveyListedQuestion, numbers: Map<string, number>): string => {
+const startWithQuestion = (listed, numbers) => {
 	return capitalize(nameQuestion(listed, numbers));
 };
 
 // find_survey_question_problem(): the first thing wrong with one question or follow-up question, in the order the
 // database checks it.
-const findQuestionProblem = (listed: SurveyListedQuestion, numbers: Map<string, number>): SurveyProblem | undefined => {
+const findQuestionProblem = (listed, numbers) => {
 	const { asked, pageKey } = listed;
 	const name = startWithQuestion(listed, numbers);
 	const nameInSentence = nameQuestion(listed, numbers);
@@ -212,7 +155,7 @@ const findQuestionProblem = (listed: SurveyListedQuestion, numbers: Map<string, 
 };
 
 // The first thing wrong with each page, in the order the database checks it.
-const findPageProblems = (pages: StoredSurveyPage[]): SurveyProblem[] => pages.flatMap((page, place): SurveyProblem[] => {
+const findPageProblems = (pages) => pages.flatMap((page, place) => {
 	const number = place + 1;
 	const otherwiseKey = page.rule?.otherwisePageKey;
 	const otherwisePlace = pages.findIndex((other) => other.key === otherwiseKey);
@@ -256,7 +199,7 @@ const findPageProblems = (pages: StoredSurveyPage[]): SurveyProblem[] => pages.f
 });
 
 // Every key that is used more than once, pages, questions and follow-up questions together, once each.
-const findRepeatedKeys = (pages: StoredSurveyPage[]): SurveyProblem[] => {
+const findRepeatedKeys = (pages) => {
 	const keys = [...pages.map((page) => page.key), ...listSurveyQuestions(pages).map((listed) => listed.asked.key)];
 	const repeated = new Set(keys.filter((key, place) => keys.indexOf(key) !== place));
 
@@ -266,23 +209,14 @@ const findRepeatedKeys = (pages: StoredSurveyPage[]): SurveyProblem[] => {
 	}));
 };
 
-// One condition with what it is in and what it looks at: a follow-up question's showWhen with the question it hangs
-// under, or a rule's condition with the question of its key on an earlier page (none when there is no such question).
-type SurveyTestedCondition = {
-	tested: SurveyShowWhen;
-	pageKey: string;
-	// The follow-up question the condition is in; none for a page's rule.
-	followUp?: SurveyListedQuestion;
-	// The page's place, from 0, for a page's rule.
-	pagePlace: number;
-	targetKey: string;
-	target?: SurveyListedQuestion;
-};
-
-// Every condition in the database's order: first every follow-up question's, then every rule's, page by page.
-const listConditions = (pages: StoredSurveyPage[]): SurveyTestedCondition[] => {
+// Every condition in the database's order: first every follow-up question's, then every rule's, page by page. Each is a
+// condition with what it is in and what it looks at: a follow-up question's showWhen with the question it hangs under,
+// or a rule's condition with the question of its key on an earlier page (none when there is no such question). It holds
+// the follow-up question the condition is in (followUp; none for a page's rule), or the place of the rule's page, from
+// 0 (pagePlace).
+const listConditions = (pages) => {
 	const listed = listSurveyQuestions(pages);
-	const followUps = listed.flatMap((each): SurveyTestedCondition[] => {
+	const followUps = listed.flatMap((each) => {
 		if (!each.parent || !('showWhen' in each.asked)) {
 			return [];
 		}
@@ -309,7 +243,7 @@ const listConditions = (pages: StoredSurveyPage[]): SurveyTestedCondition[] => {
 
 // Whether a rule's condition can never hold, so the page never shows: it asks for one of answers the question no longer
 // has, or for an answer to a question that is not asked before the page (all but "empty" then fail).
-const isNeverMet = ({ tested, target }: SurveyTestedCondition): boolean => {
+const isNeverMet = ({ tested, target }) => {
 	if (!target) {
 		return tested.operator !== 'empty';
 	}
@@ -320,7 +254,7 @@ const isNeverMet = ({ tested, target }: SurveyTestedCondition): boolean => {
 };
 
 // The first thing wrong with one condition, in the order the database checks it.
-const findConditionProblem = (condition: SurveyTestedCondition, pages: StoredSurveyPage[], numbers: Map<string, number>): SurveyProblem | undefined => {
+const findConditionProblem = (condition, pages, numbers) => {
 	const { tested, target, followUp, pageKey, pagePlace, targetKey } = condition;
 	const isComparing = tested.operator === 'is' || tested.operator === 'is_not';
 	const at = {
@@ -369,7 +303,33 @@ const findConditionProblem = (condition: SurveyTestedCondition, pages: StoredSur
 
 // find_survey_problem(): everything that stops these pages from being sent, in the order the database checks it: the
 // pages, then every question and follow-up question, then keys used twice, then the conditions.
-export const findSurveyProblems = (pages: StoredSurveyPage[]): SurveyProblem[] => {
+// returns.kind: What is wrong: one kind for each refusal of the database, with its words there.
+//   'no-page': a survey needs a question
+//   'page-without-key': page 2 has no key
+//   'page-title-too-long': page 2 has no title of at most 120 characters
+//   'page-without-question': page 2 has no question
+//   'rule-leads-back': the rule of page 2 leads to a page that is not after it
+//   'question-without-key': a question has no key of 1 to 100 characters
+//   'question-without-title': question q has no title of 1 to 200 characters
+//   'choice-not-a-line': a choice of question q is not a line of 1 to 100 characters
+//   'wrong-choice-count': question q has the wrong number of choices for its kind
+//   'other-not-allowed': question q cannot have "Iets anders"
+//   'wrong-max-choices': question q lets you tick a number of choices it does not have
+//   'wrong-scale': question q is not a score up to 5 or 10
+//   'scale-word-too-long': question q has a word at an end of its score that is not a text of at most 40 characters
+//   'wrong-max-length': question q allows no answer of 1 to 2000 characters
+//   'key-used-twice': the key k is used more than once
+//   'condition-question-not-earlier': the rule of page 2 (or follow-up question f) looks at a question that is not on
+//     an earlier page
+//   'condition-on-open-answer': … compares an open answer: only filled or empty can
+//   'condition-answer-missing': … looks for an answer its question does not have
+// returns.pageKey: The page it is on: the page itself, the page of its question, or the page whose rule it is in. None
+//   for a survey without pages and for a key used twice.
+// returns.questionKey: The question or follow-up question it is in. None for a page and for a page's rule.
+// returns.targetKey: For a condition: the question it looks at.
+// returns.text: What is wrong, as one line ("Pagina 3 heeft nog geen vraag").
+// returns.result: For a page's rule that can no longer hold: what that does ("Pagina 2 zou voor niemand verschijnen").
+export const findSurveyProblems = (pages) => {
 	if (pages.length === 0) {
 		return [{
 			kind: 'no-page',
@@ -380,10 +340,10 @@ export const findSurveyProblems = (pages: StoredSurveyPage[]): SurveyProblem[] =
 	const numbers = numberSurveyQuestions(pages);
 	const questionProblems = listSurveyQuestions(pages)
 		.map((listed) => findQuestionProblem(listed, numbers))
-		.filter((problem): problem is SurveyProblem => problem !== undefined);
+		.filter((problem) => problem !== undefined);
 	const conditionProblems = listConditions(pages)
 		.map((condition) => findConditionProblem(condition, pages, numbers))
-		.filter((problem): problem is SurveyProblem => problem !== undefined);
+		.filter((problem) => problem !== undefined);
 
 	return [
 		...findPageProblems(pages),
@@ -395,4 +355,4 @@ export const findSurveyProblems = (pages: StoredSurveyPage[]): SurveyProblem[] =
 
 // Whether a problem is in a page's rule: where it sends the others, or one of its conditions. A follow-up question's
 // condition is in its question, not in a rule.
-export const isSurveyRuleProblem = (problem: SurveyProblem): boolean => RULE_KINDS.includes(problem.kind) && problem.questionKey === undefined;
+export const isSurveyRuleProblem = (problem) => RULE_KINDS.includes(problem.kind) && problem.questionKey === undefined;

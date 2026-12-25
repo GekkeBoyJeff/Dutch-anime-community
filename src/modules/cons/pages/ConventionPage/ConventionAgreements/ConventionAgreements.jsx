@@ -6,24 +6,13 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import FieldWithButton from '@/materials/forms/FieldWithButton/FieldWithButton';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { useWriteConventionAgreement } from '@/modules/cons/data/agreements';
-import type { ConventionAgreement } from '@/modules/cons/data/conventions';
-
-export type ConventionAgreementsProps = {
-	// The lines to show, newest first.
-	items: ConventionAgreement[];
-	// The convention a new line is written down for; the field and "Opslaan" show above the lines only with it, so a
-	// page passes it only to whoever may change Cons. Defaults to none: only the lines.
-	conventionId?: number;
-};
-
-type ConventionAgreementFormProps = {
-	// The convention the new line is written down for.
-	conventionId: number;
-};
 
 // The field and "Opslaan": the line is saved under the name of whoever writes it, and the field empties once it shows
 // in the list.
-const ConventionAgreementForm = ({ conventionId }: ConventionAgreementFormProps) => {
+const ConventionAgreementForm = ({
+	// The convention the new line is written down for.
+	conventionId,
+}) => {
 	const writeAgreement = useWriteConventionAgreement();
 	const [text, setText] = useState('');
 
@@ -60,9 +49,12 @@ const ConventionAgreementForm = ({ conventionId }: ConventionAgreementFormProps)
  * it down and the day, under a one-line field that writes down a new line when the page passes the convention.
  */
 const ConventionAgreements = ({
+	// The lines to show, newest first.
 	items,
+	// The convention a new line is written down for; the field and "Opslaan" show above the lines only with it, so a
+	// page passes it only to whoever may change Cons. Defaults to none: only the lines.
 	conventionId,
-}: ConventionAgreementsProps) => {
+}) => {
 	return (
 		<div className="convention-agreements">
 			{conventionId !== undefined && <ConventionAgreementForm conventionId={conventionId} />}

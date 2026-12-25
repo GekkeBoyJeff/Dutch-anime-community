@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import PreviewDragLabel from './PreviewDragLabel';
 
 import './PreviewDragLabel.scss';
 
-const meta: Meta<typeof PreviewDragLabel> = {
+const meta = {
 	title: 'Site/PreviewDragLabel',
 	component: PreviewDragLabel,
 	parameters: {
@@ -26,6 +24,4 @@ const meta: Meta<typeof PreviewDragLabel> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PreviewDragLabel>;
-
-export const Default: Story = {};
+export const Default = {};

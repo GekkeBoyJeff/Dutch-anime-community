@@ -8,27 +8,10 @@ import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { ConsEditor, ConventionDraft } from '@/modules/cons/data/conventions';
 import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionsPerYear } from '@/modules/cons/lib/describeConventionEditions';
 
 import ConventionMarkField from './ConventionMarkField/ConventionMarkField';
-
-export type ConventionDialogProps = {
-	// The convention to change, as it is saved. Defaults to none: "Nieuwe conventie".
-	convention?: ConventionDraft;
-	// Who may be chosen under "Bij DAC" when the convention is changed.
-	editors?: ConsEditor[];
-	// Shows a spinner on the main button while the convention is saved.
-	isPending: boolean;
-	// Closes the dialog without saving.
-	onClose: () => void;
-	// Saves what was typed and chosen.
-	onConfirm: (draft: ConventionDraft) => void;
-	// Opens the dialog that removes the convention, from "Conventie verwijderen" at the foot. Defaults to none: a new
-	// convention.
-	onDelete?: () => void;
-};
 
 // What DAC can do there as checkboxes, and how often a convention can come back.
 const ACTIVITY_ITEMS = CONVENTION_ACTIVITY_KEYS.map((activity) => ({
@@ -41,7 +24,7 @@ const EDITIONS_PER_YEAR = [1, 2, 3, 4];
 // The short name a convention gets when nobody types one: the first letter of each word of its name ("DCC" for "Dutch
 // Comic Con", at most four), or for a single word its capitals ("AC" for "AnimeCon") or its first two letters ("CA" for
 // "Castlefest").
-const suggestShortName = (name: string): string => {
+const suggestShortName = (name) => {
 	const words = name.match(/[\p{L}\p{N}]+/gu) ?? [];
 	const firstWord = words[0] ?? '';
 	const capitals = firstWord.match(/\p{Lu}/gu) ?? [];
@@ -58,7 +41,7 @@ const suggestShortName = (name: string): string => {
 };
 
 // What a new convention starts with.
-const NEW_CONVENTION: ConventionDraft = {
+const NEW_CONVENTION = {
 	name: '',
 	shortName: '',
 	colour: 'plum',
@@ -76,21 +59,28 @@ const NEW_CONVENTION: ConventionDraft = {
  * makes it. This dialog only asks; the page saves.
  */
 const ConventionDialog = ({
+	// The convention to change, as it is saved. Defaults to none: "Nieuwe conventie".
 	convention,
+	// Who may be chosen under "Bij DAC" when the convention is changed.
 	editors = [],
+	// Shows a spinner on the main button while the convention is saved.
 	isPending,
+	// Closes the dialog without saving.
 	onClose,
+	// Saves what was typed and chosen.
 	onConfirm,
+	// Opens the dialog that removes the convention, from "Conventie verwijderen" at the foot. Defaults to none: a new
+	// convention.
 	onDelete,
-}: ConventionDialogProps) => {
-	const [draft, setDraft] = useState<ConventionDraft>(convention ?? NEW_CONVENTION);
+}) => {
+	const [draft, setDraft] = useState(convention ?? NEW_CONVENTION);
 	const isNew = convention === undefined;
 	const suggestedShortName = suggestShortName(draft.name);
 	// The contact shows only when they may still be chosen; someone who lost Cons stays saved until another is picked.
 	const isContactChoosable = editors.some((editor) => editor.memberId === draft.contactMemberId);
 
 	// The checkboxes hand back plain strings; only what DAC can do goes into the draft, in its own order.
-	const handleActivitiesChange = (values: string[]) => setDraft({
+	const handleActivitiesChange = (values) => setDraft({
 		...draft,
 		activities: CONVENTION_ACTIVITY_KEYS.filter((activity) => values.includes(activity)),
 	});

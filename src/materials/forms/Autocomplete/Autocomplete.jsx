@@ -7,29 +7,6 @@ import { useState } from 'react';
 
 import Icon from '@/materials/basics/Icon/Icon';
 
-// One suggestion.
-export type AutocompleteOption = {
-	// What choosing it fills in ("Frieren: Beyond Journey's End").
-	value: string;
-	// The line under it that tells it from the others ("Sousou no Frieren · serie · 2023").
-	description?: string;
-};
-
-export type AutocompleteProps = {
-	// The text in the field.
-	value: string;
-	// Called with the text as it is typed, and with a suggestion's text when one is chosen.
-	onValueChange: (value: string) => void;
-	// The suggestions for what is typed now, the best first.
-	items: AutocompleteOption[];
-	// The grey text in the empty field.
-	placeholder?: string;
-	// The most characters the field takes. Defaults to no limit.
-	maxLength?: number;
-	// Called when the field gets the cursor, to load what the search needs only once someone uses it.
-	onFocus?: () => void;
-};
-
 /**
  * Autocomplete is a text field that suggests while you type: what was found stands in a list under it, each suggestion
  * with a line that tells it from the others, and choosing one fills it in. What you type counts as well, so something
@@ -46,7 +23,7 @@ const Autocomplete = ({
 	placeholder,
 	maxLength,
 	onFocus,
-}: AutocompleteProps) => {
+}) => {
 	const [isOpen, setIsOpen] = useState(false);
 
 	return (
@@ -58,7 +35,7 @@ const Autocomplete = ({
 			onValueChange={onValueChange}
 			open={isOpen && items.length > 0}
 			onOpenChange={setIsOpen}
-			itemToStringValue={(option: AutocompleteOption) => option.value}
+			itemToStringValue={(option) => option.value}
 		>
 			<BaseAutocomplete.InputGroup className="autocomplete">
 				<Icon name="search" />
@@ -86,7 +63,7 @@ const Autocomplete = ({
 						data-colorset="white"
 					>
 						<BaseAutocomplete.List>
-							{(option: AutocompleteOption) => (
+							{(option) => (
 								<BaseAutocomplete.Item
 									key={`${option.value} ${option.description}`}
 									value={option}

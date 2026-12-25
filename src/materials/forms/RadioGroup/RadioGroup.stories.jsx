@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { demoImage } from '@/materials/materialsStoryData';
 
 import RadioGroup from './RadioGroup';
 
-const meta: Meta<typeof RadioGroup> = {
+const meta = {
 	title: 'Forms/RadioGroup',
 	component: RadioGroup,
 	args: {
@@ -31,12 +30,10 @@ const meta: Meta<typeof RadioGroup> = {
 
 export default meta;
 
-type Story = StoryObj<typeof RadioGroup>;
-
-export const Default: Story = {};
+export const Default = {};
 
 // One choice from a few, each with a line under it.
-export const Cards: Story = {
+export const Cards = {
 	args: {
 		ariaLabel: 'Blok',
 		variant: 'card',
@@ -57,7 +54,7 @@ export const Cards: Story = {
 };
 
 // Cards with a picture: the one an event gets, or one still to upload, which says what is wrong with the last file.
-export const CardsWithMedia: Story = {
+export const CardsWithMedia = {
 	args: {
 		ariaLabel: 'Afbeelding',
 		variant: 'card',
@@ -80,7 +77,7 @@ export const CardsWithMedia: Story = {
 };
 
 // Cards with the logo or the letters of a con before the text and the dot at the end.
-export const CardsWithLetterMark: Story = {
+export const CardsWithLetterMark = {
 	args: {
 		ariaLabel: 'Conventie',
 		variant: 'card',
@@ -110,7 +107,7 @@ export const CardsWithLetterMark: Story = {
 };
 
 // The rows of one list, each with a line under it: in a box from the tablet up, flat on a phone.
-export const List: Story = {
+export const List = {
 	args: {
 		ariaLabel: 'Welke afsluiting krijg jij',
 		variant: 'list',
@@ -131,7 +128,7 @@ export const List: Story = {
 };
 
 // Cards side by side, each with an icon: choosing what kind of event to make.
-export const CardsInColumns: Story = {
+export const CardsInColumns = {
 	args: {
 		ariaLabel: 'Soort',
 		variant: 'card',
@@ -161,7 +158,7 @@ export const CardsInColumns: Story = {
 };
 
 // Boxes of equal width with only their words: a score from 1 to 5.
-export const Boxes: Story = {
+export const Boxes = {
 	args: {
 		ariaLabel: 'Hoe vond je de stand?',
 		variant: 'box',
@@ -174,7 +171,7 @@ export const Boxes: Story = {
 };
 
 // Round pictures in two groups, such as your own photo or a drawing.
-export const Faces: Story = {
+export const Faces = {
 	args: {
 		ariaLabel: 'Foto op je kaart',
 		variant: 'face',
@@ -208,7 +205,7 @@ export const Faces: Story = {
 };
 
 // An icon over its word, four in a row.
-export const Tiles: Story = {
+export const Tiles = {
 	args: {
 		ariaLabel: 'Icoon',
 		variant: 'tile',

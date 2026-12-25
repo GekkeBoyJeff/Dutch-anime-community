@@ -1,10 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
 import RevokeWarnDialog from './RevokeWarnDialog';
 
-const meta: Meta<typeof RevokeWarnDialog> = {
+const meta = {
 	title: 'Dashboard/Members/RevokeWarnDialog',
 	component: RevokeWarnDialog,
 	parameters: {
@@ -38,6 +37,4 @@ const meta: Meta<typeof RevokeWarnDialog> = {
 
 export default meta;
 
-type Story = StoryObj<typeof RevokeWarnDialog>;
-
-export const Default: Story = {};
+export const Default = {};

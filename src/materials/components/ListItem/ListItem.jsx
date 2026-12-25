@@ -7,7 +7,6 @@ import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import Menu from '@/materials/components/Menu/Menu';
-import type { ListItemProps } from '@/types/shapes';
 
 /**
  * ListItem is one row of a list: at the start a face, an icon or a time, then a title with a line under it, and at the
@@ -34,7 +33,7 @@ const ListItem = ({
 	isDanger = false,
 	isMuted = false,
 	isNew = false,
-}: ListItemProps) => {
+}) => {
 	const isInteractive = Boolean(url || onClick);
 	const hasEnd = Boolean(tag || value || actions?.length || menuItems || trailingIcon);
 

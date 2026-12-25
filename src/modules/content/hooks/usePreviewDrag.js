@@ -6,16 +6,6 @@
 
 import { useEffect, useEffectEvent, useState } from 'react';
 
-// A block dragged in the page: which, its name, where the pointer is, and the gap among the sections it would land in
-// (0 above the first).
-export type FrameDrag = {
-	blockId: string;
-	label: string;
-	x: number;
-	y: number;
-	gap: number;
-};
-
 // How many pixels the pointer moves before a press on a block is a drag.
 const DRAG_DISTANCE = 6;
 
@@ -26,10 +16,10 @@ const SCROLL_EDGE = 96;
 let hasJustDropped = false;
 
 // Whether a dragged block was let go a moment ago, so the click that follows is part of the drag.
-export const isAfterDrag = (): boolean => hasJustDropped;
+export const isAfterDrag = () => hasJustDropped;
 
 // The gap under a point among the sections of <main>: the number of sections whose middle is above it.
-const findSectionGapAt = (y: number): number => {
+const findSectionGapAt = (y) => {
 	let gap = 0;
 
 	for (const section of document.querySelector('main')?.children ?? []) {
@@ -45,7 +35,7 @@ const findSectionGapAt = (y: number): number => {
 
 // The step the page scrolls by in one frame while a block is dragged near its top or bottom: faster the closer the
 // pointer is to the edge, nothing in between.
-const calculateScrollStep = (y: number): number => {
+const calculateScrollStep = (y) => {
 	const fromBottom = window.innerHeight - y;
 
 	if (y < SCROLL_EDGE) {
@@ -60,13 +50,10 @@ const calculateScrollStep = (y: number): number => {
 };
 
 // getBlockLabel and onDrop are read as they are when they are needed (useEffectEvent), so a new render (the editor
-// sends its marks while the pointer moves) does not break off the drag.
-export const usePreviewDrag = (
-	isActive: boolean,
-	getBlockLabel: (blockId: string) => string,
-	onDrop: (blockId: string, gap: number) => void,
-): FrameDrag | undefined => {
-	const [drag, setDrag] = useState<FrameDrag>();
+// sends its marks while the pointer moves) does not break off the drag. It gives the block dragged in the page: which,
+// its name, where the pointer is, and the gap among the sections it would land in (0 above the first).
+export const usePreviewDrag = (isActive, getBlockLabel, onDrop) => {
+	const [drag, setDrag] = useState();
 	const readBlockLabel = useEffectEvent(getBlockLabel);
 	const handleDrop = useEffectEvent(onDrop);
 
@@ -77,8 +64,8 @@ export const usePreviewDrag = (
 
 		const root = document.documentElement;
 		const scroller = document.querySelector('.site-frame-scroll');
-		let press: { blockId: string; x: number; y: number } | undefined;
-		let current: FrameDrag | undefined;
+		let press;
+		let current;
 		let frame = 0;
 
 		const scrollAlong = () => {
@@ -111,7 +98,7 @@ export const usePreviewDrag = (
 			setDrag(undefined);
 		};
 
-		const handlePointerDown = (event: PointerEvent) => {
+		const handlePointerDown = (event) => {
 			// Only the blocks in <main> can be dragged, not the menu bar or the footer around them.
 			const section = event.target instanceof Element ? event.target.closest('main > [data-editor-block]') : null;
 			const blockId = section?.getAttribute('data-editor-block') ?? undefined;
@@ -125,7 +112,7 @@ export const usePreviewDrag = (
 				: undefined;
 		};
 
-		const handlePointerMove = (event: PointerEvent) => {
+		const handlePointerMove = (event) => {
 			if (current) {
 				current = {
 					...current,
@@ -175,7 +162,7 @@ export const usePreviewDrag = (
 			handleDrop(dropped.blockId, dropped.gap);
 		};
 
-		const handleKey = (event: KeyboardEvent) => {
+		const handleKey = (event) => {
 			if (event.key === 'Escape' && current) {
 				stop();
 			}

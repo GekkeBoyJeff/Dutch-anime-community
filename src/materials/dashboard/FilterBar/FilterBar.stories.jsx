@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import FilterBar from './FilterBar';
 
-const meta: Meta<typeof FilterBar> = {
+const meta = {
 	title: 'Dashboard/FilterBar',
 	component: FilterBar,
 	args: {
@@ -40,11 +39,9 @@ const meta: Meta<typeof FilterBar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof FilterBar>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Track: Story = {
+export const Track = {
 	args: {
 		filters: {
 			ariaLabel: 'Bij welk antwoord',
@@ -78,7 +75,7 @@ export const Track: Story = {
 	},
 };
 
-export const SecondFilters: Story = {
+export const SecondFilters = {
 	args: {
 		filters: {
 			ariaLabel: 'Waarvoor',
@@ -131,7 +128,7 @@ export const SecondFilters: Story = {
 	},
 };
 
-export const FiltersOnly: Story = {
+export const FiltersOnly = {
 	args: {
 		search: undefined,
 		filters: {
@@ -159,7 +156,7 @@ export const FiltersOnly: Story = {
 	},
 };
 
-export const WithChoice: Story = {
+export const WithChoice = {
 	args: {
 		choice: {
 			ariaLabel: 'Welke mailbox',
@@ -185,7 +182,7 @@ export const WithChoice: Story = {
 	},
 };
 
-export const SearchFirst: Story = {
+export const SearchFirst = {
 	args: {
 		filters: undefined,
 		choice: {
@@ -215,7 +212,7 @@ export const SearchFirst: Story = {
 	},
 };
 
-export const WithAction: Story = {
+export const WithAction = {
 	args: {
 		action: {
 			value: 'Staff toevoegen',
@@ -232,7 +229,7 @@ export const WithAction: Story = {
 	},
 };
 
-export const WithHint: Story = {
+export const WithHint = {
 	args: {
 		search: undefined,
 		filters: {

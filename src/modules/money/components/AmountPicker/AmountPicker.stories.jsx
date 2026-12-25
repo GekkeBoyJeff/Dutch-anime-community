@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import AmountPicker from './AmountPicker';
 
-const meta: Meta<typeof AmountPicker> = {
+const meta = {
 	title: 'Components/AmountPicker',
 	component: AmountPicker,
 	args: {
@@ -17,11 +16,9 @@ const meta: Meta<typeof AmountPicker> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AmountPicker>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Own: Story = {
+export const Own = {
 	args: {
 		value: {
 			option: 'own',

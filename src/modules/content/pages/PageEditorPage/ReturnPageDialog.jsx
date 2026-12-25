@@ -2,32 +2,23 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 
-type ReturnPageDialogProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// The first name of who sent the version.
-	senderName: string;
-	// The word on why, as typed.
-	message: string;
-	// Called with the word as it is typed.
-	onMessageChange: (message: string) => void;
-	// Called when it closes.
-	onClose: () => void;
-	// Called by "Terugsturen".
-	onConfirm: () => void;
-};
-
 /**
  * "Terugsturen naar `<naam>`": the web developer sends a version back with a word on why; the page stays as it was.
  */
 const ReturnPageDialog = ({
+	// Whether the dialog is open.
 	open,
+	// The first name of who sent the version.
 	senderName,
+	// The word on why, as typed.
 	message,
+	// Called with the word as it is typed.
 	onMessageChange,
+	// Called when it closes.
 	onClose,
+	// Called by "Terugsturen".
 	onConfirm,
-}: ReturnPageDialogProps) => {
+}) => {
 	return (
 		<Modal
 			open={open}

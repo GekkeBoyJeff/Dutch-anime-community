@@ -6,50 +6,13 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { TextInputSize } from '@/materials/forms/TextInput/TextInput';
-import type { IconName, SelectOption } from '@/types/shapes';
 
-// A heading with its choices listed under it.
-export type SelectOptionGroup = {
-	// The heading text.
-	label: string;
-	// The choices under this heading.
-	items: SelectOption[];
-};
-
-export type SelectProps = {
-	// The choices, as a flat list or in groups with a heading; defaults to [].
-	items?: (SelectOption | SelectOptionGroup)[];
-	// default (52 high), small (46 high, the dashboard's forms) or compact (36 high, a narrow panel full of fields), the
-	// same as TextInput. Defaults to default.
-	size?: TextInputSize;
-	// How the select looks: field (the box of a text field) or chip (a cream chip without a line, the chosen option
-	// heavier with the arrow right after it, 36 high from the tablet width up and 44 below it, where a thumb needs that:
-	// a choice above a list, such as the mailbox on "Berichten › Mail"; it takes no size). Defaults to field.
-	variant?: 'field' | 'chip';
-	// Text shown while nothing is chosen.
-	placeholder?: string;
-	// The chosen value, or null while nothing is chosen.
-	value: string | null;
-	// Called with the new value when the choice changes.
-	onValueChange: (value: string | null) => void;
-	// The key the value is submitted under in a form.
-	name?: string;
-	// Blocks interaction and dims the control; defaults to false.
-	disabled?: boolean;
-	// A value must be chosen before the form can be submitted; defaults to false.
-	required?: boolean;
-	// Accessible name, needed when there is no visible label.
-	ariaLabel?: string;
-};
-
-// Whether an entry of `items` is a group with a heading rather than a single option. The `item is …` return type
-// tells TypeScript which of the two it is after the check.
-const isGroup = (item: SelectOption | SelectOptionGroup): item is SelectOptionGroup => {
+// Whether an entry of `items` is a group with a heading rather than a single option.
+const isGroup = (item) => {
 	return 'items' in item;
 };
 
-const getOptionLabel = (option: SelectOption) => {
+const getOptionLabel = (option) => {
 	return option.label ?? option.value;
 };
 
@@ -69,8 +32,8 @@ const Select = ({
 	disabled,
 	required,
 	ariaLabel,
-}: SelectProps) => {
-	const renderOption = (option: SelectOption) => (
+}) => {
+	const renderOption = (option) => (
 		<BaseSelect.Item
 			key={option.value}
 			value={option.value}
@@ -95,9 +58,9 @@ const Select = ({
 
 	// Without this value-to-label map the trigger would show the raw value (say, an id) instead of
 	// the option's label.
-	const labels: Record<string, string> = {};
+	const labels = {};
 	// The icons by value, for the field to show the chosen one's.
-	const icons: Record<string, IconName> = {};
+	const icons = {};
 	for (const item of items) {
 		const choices = isGroup(item) ? item.items : [item];
 		for (const option of choices) {
@@ -113,7 +76,7 @@ const Select = ({
 	// from `labels` (and the placeholder while nothing is chosen).
 	const renderValue = Object.keys(icons).length === 0
 		? undefined
-		: (chosen: string | null) => {
+		: (chosen) => {
 			if (chosen === null || !(chosen in labels)) {
 				return placeholder;
 			}

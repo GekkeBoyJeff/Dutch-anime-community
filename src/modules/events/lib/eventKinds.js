@@ -6,17 +6,14 @@
 // formatEventPlace(event.kind, event.place) → "Online · Discord #bioscoop";
 // <PhotoPlaceholder name={getEventPlaceholder(event.kind)} />
 
-import type { Enums } from '@/types/database.types';
-import type { IconName, PhotoPlaceholderName } from '@/types/shapes';
-
-export const EVENT_KIND_LABELS: Record<Enums<'event_kind'>, string> = {
+export const EVENT_KIND_LABELS = {
 	online: 'Online',
 	meetup: 'Meetup',
 	con: 'Con',
 };
 
 // The icon of each kind: on the choice of a kind in the plan form, and in an event list for one without a photo.
-export const EVENT_KIND_ICONS: Record<Enums<'event_kind'>, IconName> = {
+export const EVENT_KIND_ICONS = {
 	online: 'tv',
 	meetup: 'users',
 	con: 'ticket',
@@ -24,7 +21,7 @@ export const EVENT_KIND_ICONS: Record<Enums<'event_kind'>, IconName> = {
 
 // Where an event is: one online is always "Online", followed by its channel when it has one ("Online · Discord
 // #bioscoop"); any other its place ("Den Haag"), or '' without one.
-export const formatEventPlace = (kind: Enums<'event_kind'>, place: string | null | undefined): string => {
+export const formatEventPlace = (kind, place) => {
 	if (kind === 'online') {
 		return place ? `Online · ${place}` : 'Online';
 	}
@@ -33,6 +30,6 @@ export const formatEventPlace = (kind: Enums<'event_kind'>, place: string | null
 };
 
 // The picture of an event without a photo: a TV for one online, Amelia for any other.
-export const getEventPlaceholder = (kind: Enums<'event_kind'>): PhotoPlaceholderName => (
+export const getEventPlaceholder = (kind) => (
 	kind === 'online' ? 'online' : 'creative'
 );

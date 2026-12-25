@@ -7,22 +7,14 @@ import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { DossierMember, LinkKind } from '@/modules/members/data/dossier';
 import { useAddLink } from '@/modules/members/data/dossier';
 import { linkedMemberSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
 import { isDiscordMessageUrl } from '@/modules/members/pages/DossierPage/isDiscordMessageUrl';
 
-export type MemberLinkDialogProps = {
-	// The member whose dossier it opens from; the search leaves them out.
-	member: DossierMember;
-	// Closes the dialog: without a link, or once the link is added.
-	onClose: () => void;
-};
-
 // The kinds of link as pills, in the order LINK_KIND_LABELS lists them.
-const KINDS = Object.keys(LINK_KIND_LABELS) as LinkKind[];
+const KINDS = Object.keys(LINK_KIND_LABELS);
 
 /**
  * MemberLinkDialog is the dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by
@@ -30,9 +22,11 @@ const KINDS = Object.keys(LINK_KIND_LABELS) as LinkKind[];
  * members' dossiers. The dialog adds the link itself (useAddLink) and closes once that is done.
  */
 const MemberLinkDialog = ({
+	// The member whose dossier it opens from; the search leaves them out.
 	member,
+	// Closes the dialog: without a link, or once the link is added.
 	onClose,
-}: MemberLinkDialogProps) => {
+}) => {
 	const addLink = useAddLink();
 	// While the link is being added the dialog stays open: closed and opened again, "Toevoegen" would add a second one.
 	const handleClose = () => {
@@ -45,7 +39,7 @@ const MemberLinkDialog = ({
 		label: result.name,
 		description: result.isInServer ? result.handle : `${result.handle} · niet meer in de server`,
 	}));
-	const [kind, setKind] = useState<LinkKind>('fight');
+	const [kind, setKind] = useState('fight');
 	const [note, setNote] = useState('');
 	const [messageUrl, setMessageUrl] = useState('');
 	const isMessageUrlWrong = messageUrl.trim() !== '' && !isDiscordMessageUrl(messageUrl.trim());

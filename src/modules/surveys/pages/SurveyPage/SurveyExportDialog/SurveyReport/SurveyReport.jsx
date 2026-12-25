@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode, RefObject } from 'react';
 
 import { getSiteHost, SITE_NAME } from '@/lib/buildSiteUrl';
 import { formatShare } from '@/lib/calculatePercent';
@@ -20,8 +19,6 @@ import PrintHead from '@/materials/dashboard/PrintHead/PrintHead';
 import SurveyAnswer from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
 import SurveyResultCard from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { SurveyNumbers, SurveyOpenAnswerItem, SurveyQuestionResult, SurveyReportAnswers, SurveyResultPageItem } from '@/modules/surveys/data/surveyResults';
-import type { StoredSurveyPage, SurveyQuestion } from '@/modules/surveys/data/surveys';
 import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode, FILL_MODES } from '@/modules/surveys/lib/fillModes';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
@@ -37,60 +34,20 @@ import {
 } from '@/modules/surveys/lib/surveyPages';
 import { describeSurveyCounts, SURVEY_COUNT_LABELS } from '@/modules/surveys/pages/SurveyPage/describeSurveyCounts';
 import SurveyResultPageHead from '@/modules/surveys/pages/SurveyPage/SurveyResultPageHead/SurveyResultPageHead';
-import type { Tables } from '@/types/database.types';
-import type { Fact } from '@/types/shapes';
-
-// How many sheets the pdf takes, and how many of those the open answers take, or would take when they are left out.
-export type SurveyReportSheetCount = {
-	sheets: number;
-	answerSheets: number;
-};
-
-export type SurveyReportProps = {
-	// The sent survey.
-	survey: Tables<'surveys'>;
-	// Its pages, in order.
-	pages: StoredSurveyPage[];
-	// Its numbers, for the cover.
-	numbers: SurveyNumbers;
-	// Its pages with their questions' numbers, as the results load them.
-	items: SurveyResultPageItem[];
-	// Who the numbers count while they are narrowed by the results' filters ("alleen wie Nee zei op vraag 4"). Defaults
-	// to none: everyone who answered.
-	filteredText?: string;
-	// Whether a cover with the figures comes first.
-	hasCover: boolean;
-	// Every answer to each open question that has any.
-	answers?: SurveyReportAnswers[];
-	// Whether the answers follow the results, on sheets of their own; they are measured either way.
-	hasAnswerSheets: boolean;
-	// 'paper' at full size, to print through PrintSheet; 'preview' small, each sheet with its number and what is on it,
-	// the cover larger. Defaults to 'paper'.
-	variant?: 'paper' | 'preview';
-	// Called with how many sheets it takes, each time it has measured them.
-	onSheetCountChange?: (count: SurveyReportSheetCount) => void;
-};
 
 // No open answers: one list for every render, because the report measures again when the answers it holds change.
-const NO_ANSWERS: SurveyReportAnswers[] = [];
+const NO_ANSWERS = [];
 
 // The sheet's place in the head of the hidden sheet that measures: as long as the place of a real sheet, so the head
 // takes as many lines there as on the sheets that print.
 const MEASURED_PLACE = '00 van 00';
 
-// What a sheet can hold: a page's head, a question's card, the head of an open question's answers, or one answer.
-type SurveyReportBlock =
-	| { kind: 'page'; key: string; pageName: string; item: SurveyResultPageItem }
-	| { kind: 'question'; key: string; pageName: string; result: SurveyQuestionResult }
-	| { kind: 'answers'; key: string; group: SurveyReportAnswers }
-	| { kind: 'answer'; key: string; answer: SurveyOpenAnswerItem };
-
 // The name of a page in a sheet's caption: its own, or "Pagina 2".
-const getPageName = (page: StoredSurveyPage, place: number): string => page.title || `Pagina ${place + 1}`;
+const getPageName = (page, place) => page.title || `Pagina ${place + 1}`;
 
 // On paper there is nothing to click, so a card shows no "Alle 64", and a long list every choice instead of "Alle 12
 // keuzes".
-const toPaperResult = (result: SurveyQuestionResult): SurveyQuestionResult => ({
+const toPaperResult = (result) => ({
 	...result,
 	answersUrl: undefined,
 	isEveryChoiceShown: true,
@@ -100,19 +57,20 @@ const toPaperResult = (result: SurveyQuestionResult): SurveyQuestionResult => ({
 	})),
 });
 
-// The results as blocks: each page's head, then a card per question.
-const listResultBlocks = (items: SurveyResultPageItem[]): SurveyReportBlock[] => items.flatMap((item) => {
+// The results as blocks: each page's head, then a card per question. Each block is what a sheet can hold: a page's
+// head, a question's card, the head of an open question's answers, or one answer.
+const listResultBlocks = (items) => items.flatMap((item) => {
 	const pageName = getPageName(item.page, item.place);
 
 	return [
 		{
-			kind: 'page' as const,
+			kind: 'page',
 			key: `page-${item.page.key}`,
 			pageName,
 			item,
 		},
 		...item.results.map((result) => ({
-			kind: 'question' as const,
+			kind: 'question',
 			key: `question-${result.question.key}`,
 			pageName,
 			result: toPaperResult(result),
@@ -121,33 +79,33 @@ const listResultBlocks = (items: SurveyResultPageItem[]): SurveyReportBlock[] =>
 });
 
 // The open answers as blocks: each question's head, then every answer to it.
-const listAnswerBlocks = (answers: SurveyReportAnswers[]): SurveyReportBlock[] => answers.flatMap((group) => [
+const listAnswerBlocks = (answers) => answers.flatMap((group) => [
 	{
-		kind: 'answers' as const,
+		kind: 'answers',
 		key: `answers-${group.asked.key}`,
 		group,
 	},
 	...group.items.map((answer, place) => ({
-		kind: 'answer' as const,
+		kind: 'answer',
 		key: `answer-${group.asked.key}-${place}`,
 		answer,
 	})),
 ]);
 
 // The blocks a sheet may never end with: a head goes over to the next sheet with what comes under it.
-const isHeadBlock = (block: SurveyReportBlock): boolean => block.kind === 'page' || block.kind === 'answers';
+const isHeadBlock = (block) => block.kind === 'page' || block.kind === 'answers';
 
 // Splits blocks into sheets, as many in a row as fit in `height`: tops and bottoms are where each block starts and ends
 // in one long column, so the space between them counts too. A block taller than a sheet gets one of its own.
-const splitIntoSheets = (blocks: SurveyReportBlock[], tops: number[], bottoms: number[], height: number): SurveyReportBlock[][] => {
-	const sheets: SurveyReportBlock[][] = [];
+const splitIntoSheets = (blocks, tops, bottoms, height) => {
+	const sheets = [];
 	let first = 0;
 
 	for (let index = 1; index < blocks.length; index += 1) {
 		if ((bottoms[index] ?? 0) - (tops[first] ?? 0) > height) {
 			let next = index;
 
-			while (next - 1 > first && isHeadBlock(blocks[next - 1] as SurveyReportBlock)) {
+			while (next - 1 > first && isHeadBlock(blocks[next - 1])) {
 				next -= 1;
 			}
 
@@ -165,7 +123,7 @@ const splitIntoSheets = (blocks: SurveyReportBlock[], tops: number[], bottoms: n
 
 // The sheets the results and the answers take, from the column that holds them all once, hidden: each starts on a
 // sheet of its own.
-const measureSheets = (column: HTMLElement, resultBlocks: SurveyReportBlock[], answerBlocks: SurveyReportBlock[]) => {
+const measureSheets = (column, resultBlocks, answerBlocks) => {
 	const columnTop = column.getBoundingClientRect().top;
 	const rects = [...column.children].map((child) => child.getBoundingClientRect());
 	const tops = rects.map((rect) => rect.top - columnTop);
@@ -180,31 +138,25 @@ const measureSheets = (column: HTMLElement, resultBlocks: SurveyReportBlock[], a
 };
 
 // The first score and the first question with one choice, whose numbers stand on the cover after the two counts.
-const findSurveyReportQuestions = (pages: StoredSurveyPage[]): SurveyQuestion[] => {
+const findSurveyReportQuestions = (pages) => {
 	const questions = pages.flatMap((page) => page.questions);
 	const score = questions.find((question) => question.kind === 'rating');
 	const choice = questions.find((question) => question.kind === 'single');
 
-	return [score, choice].filter((question): question is SurveyQuestion => question !== undefined);
+	return [score, choice].filter((question) => question !== undefined);
 };
 
 // The names of the figures on the cover, in order: the two counts, then the titles of the questions whose numbers
 // follow them. "Exporteren" says them beside "Een voorkant met de cijfers".
-export const listSurveyReportFigures = (pages: StoredSurveyPage[]): string[] => [
+export const listSurveyReportFigures = (pages) => [
 	...Object.values(SURVEY_COUNT_LABELS),
 	...findSurveyReportQuestions(pages).map(getSurveyQuestionTitle),
 ];
 
-// A figure on the cover: its name, the number as written, and the line under it.
-type SurveyFigure = {
-	label: string;
-	value: string;
-	context?: string;
-};
-
 // One question's figure on the cover: a score's average, or the share of the answer most given to a question with one
-// choice, with the next one under it ("zei Ja · 26% Misschien").
-const describeQuestionFigure = (question: SurveyQuestion, numbers: SurveyNumbers): SurveyFigure => {
+// choice, with the next one under it ("zei Ja · 26% Misschien"). It gives the figure's name, the number as written, and
+// the line under it.
+const describeQuestionFigure = (question, numbers) => {
 	const counted = numbers.questions.find((entry) => entry.key === question.key);
 	const counts = counted?.counts ?? [];
 	const answered = counted?.answered ?? 0;
@@ -230,16 +182,11 @@ const describeQuestionFigure = (question: SurveyQuestion, numbers: SurveyNumbers
 	};
 };
 
-type SurveyReportBlockViewProps = {
-	block: SurveyReportBlock;
-	pages: StoredSurveyPage[];
-};
-
 // One block in a sheet's column.
 const SurveyReportBlockView = ({
 	block,
 	pages,
-}: SurveyReportBlockViewProps) => {
+}) => {
 	if (block.kind === 'page') {
 		return (
 			<div className="survey-report-block is-page">
@@ -298,30 +245,16 @@ const SurveyReportBlockView = ({
 	);
 };
 
-type SurveyReportFootProps = {
-	// The day the pdf is made.
-	madeOn: string;
-};
-
 // The foot of every sheet: the site and the day the pdf was made.
-const SurveyReportFoot = ({ madeOn }: SurveyReportFootProps) => (
+const SurveyReportFoot = ({
+	// The day the pdf is made.
+	madeOn,
+}) => (
 	<footer className="survey-report-foot">
 		<span>{getSiteHost()}</span>
 		<span>{`Gemaakt op ${madeOn}`}</span>
 	</footer>
 );
-
-type SurveyReportSheetProps = {
-	survey: Tables<'surveys'>;
-	pages: StoredSurveyPage[];
-	blocks: SurveyReportBlock[];
-	// "2 van 3", after the survey's title in the head.
-	place: string;
-	// The day the pdf is made, at its foot.
-	madeOn: string;
-	// The column of blocks, for the hidden sheet that measures.
-	columnRef?: RefObject<HTMLDivElement | null>;
-};
 
 // A sheet after the cover: the top of a printed DAC page with the survey and the sheet's number, the blocks, and the
 // foot.
@@ -329,10 +262,13 @@ const SurveyReportSheet = ({
 	survey,
 	pages,
 	blocks,
+	// "2 van 3", after the survey's title in the head.
 	place,
+	// The day the pdf is made, at its foot.
 	madeOn,
+	// The column of blocks, for the hidden sheet that measures.
 	columnRef,
-}: SurveyReportSheetProps) => (
+}) => (
 	<article
 		className="survey-report-sheet"
 		data-colorset="white"
@@ -356,8 +292,8 @@ const SurveyReportSheet = ({
 
 // What the survey was, under "Over deze enquête": who got it, when it was open, how many questions it has, how it was
 // filled in, and who the numbers count while they are narrowed.
-const buildAboutFacts = (survey: Tables<'surveys'>, pages: StoredSurveyPage[], numbers: SurveyNumbers, period: string, filteredText?: string): Fact[] => {
-	const facts: Fact[] = [];
+const buildAboutFacts = (survey, pages, numbers, period, filteredText) => {
+	const facts = [];
 	const surveyFillModes = FILL_MODES.filter((fillMode) => survey.fill_modes.includes(fillMode.value));
 	const fillModeShares = surveyFillModes.map((fillMode) => `${describeFillMode(fillMode.value)} ${formatShare(numbers.modes[fillMode.value], numbers.responses)}`);
 
@@ -395,14 +331,6 @@ const buildAboutFacts = (survey: Tables<'surveys'>, pages: StoredSurveyPage[], n
 	return facts;
 };
 
-type SurveyReportCoverProps = {
-	survey: Tables<'surveys'>;
-	pages: StoredSurveyPage[];
-	numbers: SurveyNumbers;
-	filteredText?: string;
-	madeOn: string;
-};
-
 // The cover: the name, "Enquête · resultaten", the title and how many answered in which days, on the secondary colour
 // with the mascot; under it the four figures, each its number above its name and a line, what the survey was, and the
 // foot.
@@ -412,7 +340,7 @@ const SurveyReportCover = ({
 	numbers,
 	filteredText,
 	madeOn,
-}: SurveyReportCoverProps) => {
+}) => {
 	const period = survey.sent_at ? formatDaysWithMonth(survey.sent_at, `${survey.closes_on}T12:00:00Z`, 'longWithYear') : '';
 	const figures = [
 		...describeSurveyCounts(survey, numbers, filteredText).map(({ format, ...count }) => ({
@@ -486,20 +414,14 @@ const SurveyReportCover = ({
 	);
 };
 
-type SurveyReportThumbnailProps = {
-	// "2 · Over jou en De stand".
-	caption: string;
-	// The cover, drawn larger than the other sheets.
-	isCover: boolean;
-	children: ReactNode;
-};
-
 // A sheet drawn small in the preview, with its number and what is on it under it.
 const SurveyReportThumbnail = ({
+	// "2 · Over jou en De stand".
 	caption,
+	// The cover, drawn larger than the other sheets.
 	isCover,
 	children,
-}: SurveyReportThumbnailProps) => (
+}) => (
 	<figure className={classNames('survey-report-thumbnail', isCover && 'is-cover')}>
 		<div className="survey-report-frame">{children}</div>
 		<figcaption className="survey-report-caption">{caption}</figcaption>
@@ -508,7 +430,7 @@ const SurveyReportThumbnail = ({
 
 // What a sheet holds, for its caption: the pages that start on it, or else the page it goes on with; "Open antwoorden"
 // for the answers.
-const describeSheet = (blocks: SurveyReportBlock[]): string => {
+const describeSheet = (blocks) => {
 	const startingPages = blocks.flatMap((block) => (block.kind === 'page' ? [block.pageName] : []));
 	const [first] = blocks;
 
@@ -529,24 +451,33 @@ const describeSheet = (blocks: SurveyReportBlock[]): string => {
  * shows anything. In the preview the cover stands large beside the next two sheets, and the rest follow below.
  */
 const SurveyReport = ({
+	// The sent survey.
 	survey,
+	// Its pages, in order.
 	pages,
+	// Its numbers, for the cover.
 	numbers,
+	// Its pages with their questions' numbers, as the results load them.
 	items,
+	// Who the numbers count while they are narrowed by the results' filters ("alleen wie Nee zei op vraag 4"). Defaults
+	// to none: everyone who answered.
 	filteredText,
+	// Whether a cover with the figures comes first.
 	hasCover,
+	// Every answer to each open question that has any.
 	answers = NO_ANSWERS,
+	// Whether the answers follow the results, on sheets of their own; they are measured either way.
 	hasAnswerSheets,
+	// 'paper' at full size, to print through PrintSheet; 'preview' small, each sheet with its number and what is on it,
+	// the cover larger. Defaults to 'paper'.
 	variant = 'paper',
+	// Called each time it has measured the sheets, with how many the pdf takes, and how many of those the open answers
+	// take, or would take when they are left out.
 	onSheetCountChange,
-}: SurveyReportProps) => {
-	const columnRef = useRef<HTMLDivElement>(null);
-	const [measured, setMeasured] = useState<{
-		items: SurveyResultPageItem[];
-		answers: SurveyReportAnswers[];
-		resultSheets: SurveyReportBlock[][];
-		answerSheets: SurveyReportBlock[][];
-	}>();
+}) => {
+	const columnRef = useRef(null);
+	const [measured, setMeasured] = useState
+();
 	const isMeasured = measured?.items === items && measured.answers === answers;
 	const madeOn = formatDate(new Date(), 'dayWithYear');
 	const sheets = isMeasured ? [...measured.resultSheets, ...(hasAnswerSheets ? measured.answerSheets : [])] : [];

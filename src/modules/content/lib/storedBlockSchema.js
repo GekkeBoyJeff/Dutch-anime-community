@@ -1,31 +1,23 @@
 // What: the JSON Schema of the props a content block stores, made from its editor file, and the check that lays every
 // stored block of the site's pages beside it while the site is built.
-// Why: a page saved before a prop was renamed still holds the old prop, and the type check cannot see stored pages. The
+// Why: a page saved before a prop was renamed still holds the old prop, and no check of the code sees stored pages. The
 // editor file already says which props a block stores and of what kind, so no schema is written by hand.
 // Use: const schema = buildStoredBlockSchema(BLOCKS.FaqList); checkStoredBlocks(pages);
 
 import { appendFileSync } from 'node:fs';
 
 import { validate } from 'jsonschema';
-import type { Schema, ValidationError } from 'jsonschema';
 
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
-import type { StoredPage } from '@/modules/content/data/livePage';
 import { BLOCKS, getAllFields } from '@/modules/content/lib/blockDefinitions';
 import { SECTION_COLORSETS } from '@/modules/content/lib/blockEditor';
-import type { BlockEditor, BlockField } from '@/modules/content/lib/blockEditor';
-
-// A schema of an object, with the schemas of its props by name.
-type ObjectSchema = Schema & {
-	properties: Record<string, Schema>;
-};
 
 // Props that the startProps of these blocks hold and the site uses, but that no field of their editor file holds, by
 // block, with every item of a list as []. Some may be technique that rule 2 of content-blocks.md leaves without a field
 // (a form field's name, a name for a database value); others are something a visitor sees, which that rule gives a
 // field. Until the owner decides each one, the check passes them. The test fails when startProps hold one more or one
 // fewer.
-export const START_PROPS_WITHOUT_FIELD: Record<string, string[]> = {
+export const START_PROPS_WITHOUT_FIELD = {
 	CardGrid: ['items[].icon'],
 	ContactForm: ['form.fields[].kind', 'form.fields[].name', 'form.fields[].required', 'form.fields[].maxLength', 'form.fields[].isWide', 'form.fields[].items[].value'],
 	Hero: ['actions[].target'],
@@ -39,7 +31,7 @@ export const START_PROPS_WITHOUT_FIELD: Record<string, string[]> = {
 
 // The same, for props that no startProps hold but that pages stored in the test project do, and that the site uses as
 // well. The check passes them too, until the owner decides each one.
-const STORED_PROPS_WITHOUT_FIELD: Record<string, string[]> = {
+const STORED_PROPS_WITHOUT_FIELD = {
 	CardGrid: ['items[].action.target'],
 	MediaGrid: ['items[].placeholder', 'notes[].icon'],
 	MediaText: ['actions[].target'],
@@ -47,7 +39,7 @@ const STORED_PROPS_WITHOUT_FIELD: Record<string, string[]> = {
 };
 
 // What a kind of value is called in a problem.
-const KIND_NAMES: Record<string, string> = {
+const KIND_NAMES = {
 	string: 'text',
 	number: 'a number',
 	boolean: 'on or off',
@@ -55,27 +47,27 @@ const KIND_NAMES: Record<string, string> = {
 	object: 'a group of values',
 };
 
-// An object that may hold only the props placed in it.
-const createObjectSchema = (): ObjectSchema => ({
+// The schema of an object that may hold only the props placed in it, with the schemas of its props by name.
+const createObjectSchema = () => ({
 	type: 'object',
 	additionalProperties: false,
 	properties: {},
 });
 
 // Puts a schema at a field's path: 'heading.title' is the prop title of the object heading.
-const placeAtPath = (objectSchema: ObjectSchema, path: string, schema: Schema): void => {
+const placeAtPath = (objectSchema, path, schema) => {
 	let holder = objectSchema;
 
 	for (const key of path.split('.').slice(0, -1)) {
 		holder.properties[key] ??= createObjectSchema();
-		holder = holder.properties[key] as ObjectSchema;
+		holder = holder.properties[key];
 	}
 
 	holder.properties[path.slice(path.lastIndexOf('.') + 1)] = schema;
 };
 
 // The object that these fields fill. A photo with a description (altPath) stores that description too.
-const buildObjectSchema = (fields: BlockField[]): ObjectSchema => {
+const buildObjectSchema = (fields) => {
 	const objectSchema = createObjectSchema();
 
 	for (const blockField of fields) {
@@ -89,8 +81,8 @@ const buildObjectSchema = (fields: BlockField[]): ObjectSchema => {
 	return objectSchema;
 };
 
-// What one field stores at its path (the kinds are in blockEditor.ts).
-const buildFieldSchema = (blockField: BlockField): Schema => {
+// What one field stores at its path (the kinds are in blockEditor.js).
+const buildFieldSchema = (blockField) => {
 	switch (blockField.kind) {
 		case 'text':
 		case 'textarea':
@@ -111,7 +103,8 @@ const buildFieldSchema = (blockField: BlockField): Schema => {
 		case 'colorset':
 			return { enum: SECTION_COLORSETS };
 		case 'link':
-			// Its words and address, and the look and icon that the field keeps as they are (LinkField in blockEditor.ts).
+			// Its words and address, and the look and icon that the field keeps as they are (the kind link in
+			// blockEditor.js).
 			return {
 				type: 'object',
 				additionalProperties: false,
@@ -130,7 +123,7 @@ const buildFieldSchema = (blockField: BlockField): Schema => {
 		case 'list': {
 			const itemSchema = buildObjectSchema(blockField.fields);
 
-			// An item may hold an id, which the site uses as its key and the editor renews on a copy (BlockListField.tsx).
+			// An item may hold an id, which the site uses as its key and the editor renews on a copy (BlockListField.jsx).
 			itemSchema.properties.id ??= { type: 'string' };
 
 			return {
@@ -141,13 +134,13 @@ const buildFieldSchema = (blockField: BlockField): Schema => {
 	}
 };
 
-// The schema of the props a block stores, from its definition in blockDefinitions.ts: the fields of its editor file
+// The schema of the props a block stores, from its definition in blockDefinitions.js: the fields of its editor file
 // and the group "Vlak" that every content block has. A prop no field stores is not allowed.
-export const buildStoredBlockSchema = (definition: BlockEditor): ObjectSchema => buildObjectSchema(getAllFields(definition));
+export const buildStoredBlockSchema = (definition) => buildObjectSchema(getAllFields(definition));
 
 // Where in a block's props a problem is: jsonschema's place without its 'instance' ('items[0].title'), and for a prop
 // that no field holds, that prop in its object ('items[0].icon').
-const getPropPath = (error: ValidationError): string => {
+const getPropPath = (error) => {
 	const path = error.property.replace(/^instance\.?/, '');
 
 	if (error.name !== 'additionalProperties') {
@@ -158,11 +151,11 @@ const getPropPath = (error: ValidationError): string => {
 };
 
 // The place of a prop that no field holds with every item of a list as [], as the lists above name it: 'items[].icon'.
-const getListedPropPath = (error: ValidationError): string => getPropPath(error).replace(/\[\d+\]/g, '[]');
+const getListedPropPath = (error) => getPropPath(error).replace(/\[\d+\]/g, '[]');
 
 // The props in a block's props that no field of its editor file holds, each once, as the lists above name them.
-export const findPropsWithoutField = (definition: BlockEditor, props: unknown): string[] => {
-	const paths = new Set<string>();
+export const findPropsWithoutField = (definition, props) => {
+	const paths = new Set();
 
 	for (const error of validate(props, buildStoredBlockSchema(definition)).errors) {
 		if (error.name === 'additionalProperties') {
@@ -174,7 +167,7 @@ export const findPropsWithoutField = (definition: BlockEditor, props: unknown): 
 };
 
 // Whether a problem is a prop that no field holds and that one of the lists above passes.
-const isPassedProp = (blockName: string, error: ValidationError): boolean => {
+const isPassedProp = (blockName, error) => {
 	if (error.name !== 'additionalProperties') {
 		return false;
 	}
@@ -185,7 +178,7 @@ const isPassedProp = (blockName: string, error: ValidationError): boolean => {
 };
 
 // A stored value as JSON, cut short, so a problem shows what is there.
-const formatStoredValue = (value: unknown): string => {
+const formatStoredValue = (value) => {
 	const text = JSON.stringify(value) ?? 'nothing';
 
 	return text.length > 40 ? `${text.slice(0, 40)}…` : text;
@@ -193,7 +186,7 @@ const formatStoredValue = (value: unknown): string => {
 
 // One problem of a stored block in words, with the value that is there. The schemas use only type, enum and
 // additionalProperties to refuse a value, so these are the three kinds of problem.
-const formatSchemaError = (error: ValidationError): string => {
+const formatSchemaError = (error) => {
 	const path = getPropPath(error) || 'its props';
 
 	if (error.name === 'additionalProperties') {
@@ -201,7 +194,7 @@ const formatSchemaError = (error: ValidationError): string => {
 	}
 
 	if (error.name === 'enum') {
-		return `${path} holds ${formatStoredValue(error.instance)}, which is not one of its field's choices (${(error.argument as unknown[]).join(', ')}).`;
+		return `${path} holds ${formatStoredValue(error.instance)}, which is not one of its field's choices (${error.argument.join(', ')}).`;
 	}
 
 	return `${path} holds ${formatStoredValue(error.instance)}, but its field keeps ${KIND_NAMES[String(error.argument)]}.`;
@@ -209,8 +202,8 @@ const formatSchemaError = (error: ValidationError): string => {
 
 // Every problem of the stored blocks of these pages, one line each, with the page's address, the block's place and name
 // in the page's list of blocks, the prop and its value: '/agenda, block 3 "Vragen" (FaqList): questions ([]) is stored, …'.
-export const findStoredBlockProblems = (pages: StoredPage[]): string[] => {
-	const problems: string[] = [];
+export const findStoredBlockProblems = (pages) => {
+	const problems = [];
 
 	for (const page of pages) {
 		page.blocks.forEach((block, index) => {
@@ -237,7 +230,7 @@ export const findStoredBlockProblems = (pages: StoredPage[]): string[] => {
 // does not fit: in the build's log and, in GitHub, on the summary page of its run (GITHUB_STEP_SUMMARY names that file).
 // Whether it stops is said by the workflow that runs the build, with STORED_BLOCKS on its build step (checks.yml,
 // deploy-directadmin.yml): only the workflow knows whether the pages it reads are the ones this code will meet.
-export const checkStoredBlocks = (pages: StoredPage[]): void => {
+export const checkStoredBlocks = (pages) => {
 	const problems = findStoredBlockProblems(pages);
 
 	if (problems.length === 0) {

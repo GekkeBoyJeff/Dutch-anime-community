@@ -5,13 +5,11 @@
 // layout is a server component and a cache lives in the browser. The dashboard keeps a cache of its own inside this one.
 
 import { QueryClientProvider } from '@tanstack/react-query';
-import type { QueryClient } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
 
 import { createQueryClient } from '@/data/createQueryClient';
 
 // The browser's one cache, made on first use and kept while the visit lasts, so moving between pages keeps what loaded.
-let browserQueryClient: QueryClient | undefined;
+let browserQueryClient;
 
 // A new cache for every page the build draws, so one page's data never ends up in another's; in the browser always the
 // same one.
@@ -25,12 +23,10 @@ const getQueryClient = () => {
 	return browserQueryClient;
 };
 
-type QueryCacheProviderProps = {
+const QueryCacheProvider = ({
 	// The page of the current address, inside its own layouts.
-	children: ReactNode;
-};
-
-const QueryCacheProvider = ({ children }: QueryCacheProviderProps) => (
+	children,
+}) => (
 	<QueryClientProvider client={getQueryClient()}>
 		{children}
 	</QueryClientProvider>

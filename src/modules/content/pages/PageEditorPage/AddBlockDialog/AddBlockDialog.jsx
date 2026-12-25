@@ -13,47 +13,26 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import SitePreview from '@/modules/content/components/SitePreview/SitePreview';
-import type { PageBlock } from '@/modules/content/data/sitePages';
 import { BLOCKS, SITE_PARTS } from '@/modules/content/lib/blockDefinitions';
 import { BLOCK_GROUPS } from '@/modules/content/lib/blockEditor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 import BlockIcon from '@/modules/content/pages/PageEditorPage/BlockIcon/BlockIcon';
-
-export type AddBlockDialogProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// Where the new block goes, said under the title: "onder Vragen" or "boven Vragen". Defaults to none, on an empty
-	// page.
-	placeLabel?: string;
-	// Called with the name of the chosen kind of block ("History").
-	onAdd: (blockName: string) => void;
-	// Called when it closes.
-	onClose: () => void;
-};
 
 // The groups of "Blok toevoegen" in their order, and last "Overig" for a block that has no group yet: every block the
 // editor knows is always in the list, whether it was given a group or not.
-const GROUPS: [string, string][] = [...Object.entries(BLOCK_GROUPS), ['other', 'Overig']];
-
-type AddBlockOptionsProps = {
-	// The kinds of block that match the search, by their name.
-	items: [string, BlockEditor][];
-	// The name of the chosen kind, or null for none.
-	value: string | null;
-	// Called with the kind that is chosen with a click, Space or the arrow keys.
-	onValueChange: (blockName: string | null) => void;
-	// Called with a kind that is double-clicked, to add it at once.
-	onAdd: (blockName: string) => void;
-};
+const GROUPS = [...Object.entries(BLOCK_GROUPS), ['other', 'Overig']];
 
 // Each kind is a radio with the icon of its group and its name, all in one radio group with the group names as
 // headings, so Tab goes in once and the arrow keys go through every block; a double click adds it at once.
 const AddBlockOptions = ({
+	// The kinds of block that match the search, by their name.
 	items,
+	// The name of the chosen kind, or null for none.
 	value,
+	// Called with the kind that is chosen with a click, Space or the arrow keys.
 	onValueChange,
+	// Called with a kind that is double-clicked, to add it at once.
 	onAdd,
-}: AddBlockOptionsProps) => {
+}) => {
 	return (
 		<BaseRadioGroup
 			className="add-block-dialog-groups"
@@ -100,23 +79,19 @@ const AddBlockOptions = ({
 	);
 };
 
-type AddBlockPreviewProps = {
-	// The name of the chosen kind of block, or null for none.
-	blockName: string | null;
-};
-
 // The chosen block with the content it starts with (its startProps), in one frame of the site that loads at the first
 // choice and is given the next block without loading again; without a choice, a line that says where it will show.
 const AddBlockPreview = ({
+	// The name of the chosen kind of block, or null for none.
 	blockName,
-}: AddBlockPreviewProps) => {
+}) => {
 	const definition = blockName ? BLOCKS[blockName] : undefined;
 	// The chosen block as it would be added, for the frame.
-	const previewBlocks: PageBlock[] = blockName
+	const previewBlocks = blockName
 		? [{
 			id: 'preview',
 			block: blockName,
-			props: structuredClone(definition?.startProps ?? {}) as PageBlock['props'],
+			props: structuredClone(definition?.startProps ?? {}),
 		}]
 		: [];
 
@@ -158,13 +133,18 @@ const AddBlockPreview = ({
  * chosen. The page puts the new block where it was asked for and opens it, so its fields can be filled in right away.
  */
 const AddBlockDialog = ({
+	// Whether the dialog is open.
 	open,
+	// Where the new block goes, said under the title: "onder Vragen" or "boven Vragen". Defaults to none, on an empty
+	// page.
 	placeLabel,
+	// Called with the name of the chosen kind of block ("History").
 	onAdd,
+	// Called when it closes.
 	onClose,
-}: AddBlockDialogProps) => {
+}) => {
 	const [search, setSearch] = useState('');
-	const [picked, setPicked] = useState<string | null>(null);
+	const [picked, setPicked] = useState(null);
 	// The menu bar and the footer are parts of every page, changed on their own record, never added to a page.
 	const addable = Object.entries(BLOCKS).filter(([name]) => !(name in SITE_PARTS));
 	const matching = addable.filter(([, definition]) => matchesSearch([definition.label], search));
@@ -175,7 +155,7 @@ const AddBlockDialog = ({
 		onClose();
 	};
 
-	const handleAdd = (blockName: string) => {
+	const handleAdd = (blockName) => {
 		onAdd(blockName);
 		handleClose();
 	};

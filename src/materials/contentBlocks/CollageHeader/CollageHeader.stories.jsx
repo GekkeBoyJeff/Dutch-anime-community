@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import CollageHeader from './CollageHeader';
 import { collageHeaderEditor } from './CollageHeader.editor';
 
-const meta: Meta<typeof CollageHeader> = {
+const meta = {
 	title: 'ContentBlocks/Koppen/CollageHeader',
 	component: CollageHeader,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof CollageHeader> = {
 
 export default meta;
 
-type Story = StoryObj<typeof CollageHeader>;
-
-export const Default: Story = {
+export const Default = {
 	args: collageHeaderEditor.startProps,
 };

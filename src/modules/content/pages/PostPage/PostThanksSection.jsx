@@ -1,4 +1,3 @@
-import type { Person } from '@/data/loadPeople';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -6,25 +5,8 @@ import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
-import type { ArticleFigure } from '@/modules/content/data/sitePosts';
-import type { Tables, TablesUpdate } from '@/types/database.types';
 
 import PostThanksNames from './PostThanksNames';
-
-export type PostThanksSectionProps = {
-	// The thank-you post as it is in the editor.
-	post: Tables<'posts'>;
-	// The name of its event, or "het evenement" while none is chosen.
-	eventName: string;
-	// The staff of its event, for their faces.
-	staff: Person[];
-	// Whether the photos and names can be changed.
-	canEdit: boolean;
-	// Called with the changed fields of the post.
-	onChange: (change: TablesUpdate<'posts'>) => void;
-	// Called by "Foto toevoegen".
-	onAddPhoto: () => void;
-};
 
 // The widest a photo of the event is drawn: a small tile, so many photos load quickly.
 const THUMBNAIL_SIZE = 96;
@@ -34,14 +16,20 @@ const THUMBNAIL_SIZE = 96;
  * photos and the staff, each part that is switched off as a line that says so.
  */
 const PostThanksSection = ({
+	// The thank-you post as it is in the editor.
 	post,
+	// The name of its event, or "het evenement" while none is chosen.
 	eventName,
+	// The staff of its event, for their faces.
 	staff,
+	// Whether the photos and names can be changed.
 	canEdit,
+	// Called with the changed fields of the post.
 	onChange,
+	// Called by "Foto toevoegen".
 	onAddPhoto,
-}: PostThanksSectionProps) => {
-	const figures = post.figures as ArticleFigure[];
+}) => {
+	const figures = post.figures;
 
 	return (
 		<section

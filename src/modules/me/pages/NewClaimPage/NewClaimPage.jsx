@@ -20,36 +20,26 @@ import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { ClaimDraft } from '@/modules/me/data/ownClaims';
 import { claimFormQuery, useSubmitClaim } from '@/modules/me/data/ownClaims';
-import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import { GENERAL, GENERAL_LABEL } from '@/modules/money/lib/describeCost';
 
 import ReceiptCamera from './ReceiptCamera/ReceiptCamera';
-
-// Where the camera for the receipt stands: open over the page, closed (the upload shows, with "Foto maken"), or
-// unavailable (it did not start: no camera, no permission, or a browser without camera access; only the upload).
-type CameraState = 'open' | 'closed' | 'unavailable';
 
 // An IBAN without spaces: two letters, two digits, then 11 to 30 letters or digits ("NL91ABNA0417164300"). The
 // database checks the same.
 const IBAN_PATTERN = /^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/;
 
-type ReceiptCardProps = {
-	// Where the camera stands: open over the page, closed, or unavailable.
-	camera: CameraState;
-	// Opens the camera again ("Foto maken").
-	onOpenCamera: () => void;
-	// Takes the photo or pdf picked in the upload.
-	onFiles: (files: File[]) => void;
-};
-
 // The card before there is a receipt: "Foto maken", or why the camera did not open, and the upload of a photo or pdf.
 const ReceiptCard = ({
+	// Where the camera for the receipt stands: open over the page ('open'), closed ('closed': the upload shows, with
+	// "Foto maken"), or unavailable ('unavailable': it did not start, for no camera, no permission, or a browser
+	// without camera access; only the upload).
 	camera,
+	// Opens the camera again ("Foto maken").
 	onOpenCamera,
+	// Takes the photo or pdf picked in the upload.
 	onFiles,
-}: ReceiptCardProps) => (
+}) => (
 	<Card
 		variant="outline"
 		className="new-claim-form"
@@ -76,36 +66,25 @@ const ReceiptCard = ({
 	</Card>
 );
 
-type ClaimFormProps = {
-	// The receipt, photographed or picked.
-	file: File;
-	// What the form shows: what the member typed, over the form as it loaded.
-	draft: ClaimDraft;
-	// The events a claim can be for, after "Algemeen".
-	events: MoneyEvent[];
-	// The treasurer's name, or "De penningmeester" when nobody is.
-	treasurer: string;
-	// Shows a spinner on "Indienen" while the claim is submitted.
-	isPending: boolean;
-	// Takes a change to the form.
-	onChange: (change: Partial<ClaimDraft>) => void;
-	// Drops the receipt, to take or pick another ("Opnieuw").
-	onRemoveFile: () => void;
-	// Submits the claim ("Indienen").
-	onSubmit: () => void;
-};
-
 // The card once there is a receipt: the amount, the receipt, what it was for and when, and the account to pay it to.
 const ClaimForm = ({
+	// The receipt, photographed or picked.
 	file,
+	// What the form shows: what the member typed, over the form as it loaded.
 	draft,
+	// The events a claim can be for, after "Algemeen".
 	events,
+	// The treasurer's name, or "De penningmeester" when nobody is.
 	treasurer,
+	// Shows a spinner on "Indienen" while the claim is submitted.
 	isPending,
+	// Takes a change to the form.
 	onChange,
+	// Drops the receipt, to take or pick another ("Opnieuw").
 	onRemoveFile,
+	// Submits the claim ("Indienen").
 	onSubmit,
-}: ClaimFormProps) => (
+}) => (
 	<Card
 		variant="outline"
 		className="new-claim-form"
@@ -215,17 +194,17 @@ const NewClaimPage = () => {
 	const form = useQuery(claimFormQuery(againParam ? Number(againParam) : undefined, own.id));
 	const submit = useSubmitClaim();
 	// What the member typed, over the form as it loaded: undefined until they change something.
-	const [draft, setDraft] = useState<ClaimDraft>();
-	const [file, setFile] = useState<File>();
+	const [draft, setDraft] = useState();
+	const [file, setFile] = useState();
 	// How the camera starts: open at once on a touch screen (a phone or tablet: "a photo first"), closed on a computer,
 	// where the receipt is more often a file. The dashboard shows a page only once the member has loaded in the browser,
 	// so the touch screen is known when this state starts. Changing the screen later does not move the camera.
 	const isTouchScreen = useMediaQuery('(pointer: coarse)');
-	const [camera, setCamera] = useState<CameraState>(isTouchScreen ? 'open' : 'closed');
+	const [camera, setCamera] = useState(isTouchScreen ? 'open' : 'closed');
 
 	// A photo from the camera or a file from the phone. The upload checks the size itself; a picked file is checked
 	// here, because the receipts bucket takes at most 10 MB.
-	const handleReceipt = (receipt: File) => {
+	const handleReceipt = (receipt) => {
 		if (receipt.size > MAX_RECEIPT_BYTES) {
 			notify({
 				type: 'error',
@@ -249,7 +228,7 @@ const NewClaimPage = () => {
 				const claimDraft = draft ?? loaded.draft;
 				const treasurer = loaded.treasurerName ?? 'De penningmeester';
 
-				const updateDraft = (change: Partial<ClaimDraft>) => setDraft({
+				const updateDraft = (change) => setDraft({
 					...claimDraft,
 					...change,
 				});

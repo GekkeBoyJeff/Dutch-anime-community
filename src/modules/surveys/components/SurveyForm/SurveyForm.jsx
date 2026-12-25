@@ -8,46 +8,13 @@ import Title from '@/materials/basics/Title/Title';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { SurveyFillData } from '@/modules/surveys/data/surveyFill';
-import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers } from '@/modules/surveys/data/surveys';
 import { FILL_MODES } from '@/modules/surveys/lib/fillModes';
 import { findShownSurveyPageKeys, findShownSurveyPages, isSurveyAnswerGiven } from '@/modules/surveys/lib/findShownSurveyPages';
-import type { Enums } from '@/types/database.types';
 
 import SurveyPageStep from './SurveyPageStep/SurveyPageStep';
 
-// Where the member is: choosing how, or at a page (its place among the pages that show, from 0). The pages before it
-// no longer change: a rule only looks at earlier pages, which the member left.
-export type SurveyFormProgress =
-	| { name: 'choose' }
-	| { name: 'page'; place: number };
-
-export type SurveyFormProps = {
-	// The survey with its pages, and the signed-in member with their own answers, when there is one.
-	fill: SurveyFillData;
-	// Where the member is.
-	progress: SurveyFormProgress;
-	// Called by "Beginnen", "Vorige" and "Volgende" with where the member goes next.
-	onProgressChange: (progress: SurveyFormProgress) => void;
-	// The answers so far, by question key.
-	answers: SurveyAnswers;
-	// Called with all the answers on every change; a cleared answer leaves its question out.
-	onAnswersChange: (answers: SurveyAnswers) => void;
-	// Called by "Versturen" on the last page that shows, with how it was filled in and, in discord_name mode, the typed
-	// name. The page around it draws what follows.
-	onSend: (mode: Enums<'survey_fill_mode'>, discordName: string | undefined) => void;
-	// Whether the answers are being sent: "Versturen" shows a spinner then. Defaults to false.
-	isPending?: boolean;
-	// Why sending went wrong, under the page.
-	sendError?: string;
-	// Called by "Weghalen", which a signed-in member with answers of their own gets.
-	onRemove?: () => void;
-	// Why "Weghalen" went wrong, under the note.
-	removeError?: string;
-};
-
 // "4 vragen · 2 minuten": half a minute per question, at least one, the same rule as the push.
-const formatSurveyLength = (questionCount: number): string => {
+const formatSurveyLength = (questionCount) => {
 	const minutes = Math.max(1, Math.ceil(questionCount / 2));
 	const questionWords = questionCount === 1 ? '1 vraag' : `${questionCount} vragen`;
 	const minuteWords = minutes === 1 ? '1 minuut' : `${minutes} minuten`;
@@ -57,8 +24,8 @@ const formatSurveyLength = (questionCount: number): string => {
 
 // For every question and follow-up question that shuffles its choices, the places of its items in a random order, each
 // order as likely as any other. "Iets anders" is not among them: it always comes last.
-const shuffleChoiceOrders = (pages: StoredSurveyPage[]): Record<string, number[]> => {
-	const orders: Record<string, number[]> = {};
+const shuffleChoiceOrders = (pages) => {
+	const orders = {};
 	const questions = pages.flatMap((page) => page.questions);
 	const asked = questions.flatMap((question) => [question, ...question.followUps]);
 
@@ -78,7 +45,7 @@ const shuffleChoiceOrders = (pages: StoredSurveyPage[]): Record<string, number[]
 };
 
 // Who the answers are from, in the line above a question: "anoniem", "als <typed name>" or "als <member's name>".
-const getWhoLine = (mode: Enums<'survey_fill_mode'> | undefined, discordName: string, memberName: string | undefined): string => {
+const getWhoLine = (mode, discordName, memberName) => {
 	if (mode === 'discord_name') {
 		return `als ${discordName.trim()}`;
 	}
@@ -90,22 +57,10 @@ const getWhoLine = (mode: Enums<'survey_fill_mode'> | undefined, discordName: st
 	return 'anoniem';
 };
 
-type SurveyFormStartProps = {
-	// The survey, its pages, and the signed-in member with their own answers.
-	fill: SurveyFillData;
-	mode: Enums<'survey_fill_mode'> | undefined;
-	onModeChange: (mode: Enums<'survey_fill_mode'>) => void;
-	discordName: string;
-	onDiscordNameChange: (discordName: string) => void;
-	onStart: () => void;
-	onRemove: (() => void) | undefined;
-	// What went wrong with "Weghalen", shown under the note; none while it has not failed.
-	removeError: string | undefined;
-};
-
 // The first screen of a survey: its title and length, and how to fill it in; or, for a signed-in member who already
 // did, the way to come back and change or remove their answers.
 const SurveyFormStart = ({
+	// The survey, its pages, and the signed-in member with their own answers.
 	fill,
 	mode,
 	onModeChange,
@@ -113,8 +68,9 @@ const SurveyFormStart = ({
 	onDiscordNameChange,
 	onStart,
 	onRemove,
+	// What went wrong with "Weghalen", shown under the note; none while it has not failed.
 	removeError,
-}: SurveyFormStartProps) => {
+}) => {
 	const { survey } = fill;
 	// The follow-up questions only show after some answers, so they do not count, as in the push.
 	const questionCount = fill.pages.flatMap((page) => page.questions).length;
@@ -163,7 +119,7 @@ const SurveyFormStart = ({
 							aria-labelledby="survey-form-how"
 							variant="card"
 							value={mode ?? ''}
-							onValueChange={(value) => onModeChange(value as Enums<'survey_fill_mode'>)}
+							onValueChange={(value) => onModeChange(value)}
 							items={FILL_MODES.filter((fillMode) => survey.fill_modes.includes(fillMode.value))}
 						/>
 						{mode === 'discord_name' && (
@@ -213,49 +169,32 @@ const SurveyFormStart = ({
 	);
 };
 
-type SurveyFormStepProps = {
-	// The survey's title, the page's heading for a screen reader.
-	title: string;
-	page: StoredSurveyPage;
-	// How far someone is, as the line above the page says it ("Pagina 2 van 3", or "Vraag 2 van 4"): the page's place
-	// among the pages that show, from 1, how many pages show, and what the line counts.
-	place: number;
-	count: number;
-	unit: 'Pagina' | 'Vraag';
-	whoLine: string;
-	answers: SurveyAnswers;
-	// The order of the shuffled choices, by question key (see SurveyPageStep).
-	choiceOrders: Record<string, number[]>;
-	onAnswerChange: (questionKey: string, answer: SurveyAnswer | undefined) => void;
-	sendError: string | undefined;
-	// Whether this is the last page that shows: it sends the answers instead of going on.
-	isLast: boolean;
-	isNextDisabled: boolean;
-	// Whether the answers are being sent: "Versturen" shows a spinner then.
-	isNextPending: boolean;
-	onBack: () => void;
-	onNext: () => void;
-};
-
 // One page of the survey on its own screen: how far someone is, the page's questions with their fields, and "Vorige"
 // and "Volgende" (or "Versturen" on the last one).
 const SurveyFormStep = ({
+	// The survey's title, the page's heading for a screen reader.
 	title,
 	page,
+	// How far someone is, as the line above the page says it ("Pagina 2 van 3", or "Vraag 2 van 4"): the page's place
+	// among the pages that show, from 1, how many pages show, and what the line counts.
 	place,
 	count,
+	// One of 'Pagina', 'Vraag'.
 	unit,
 	whoLine,
 	answers,
+	// The order of the shuffled choices, by question key (see SurveyPageStep).
 	choiceOrders,
 	onAnswerChange,
 	sendError,
+	// Whether this is the last page that shows: it sends the answers instead of going on.
 	isLast,
 	isNextDisabled,
+	// Whether the answers are being sent: "Versturen" shows a spinner then.
 	isNextPending,
 	onBack,
 	onNext,
-}: SurveyFormStepProps) => (
+}) => (
 	<>
 		<div className="survey-form-body">
 			<Title
@@ -304,22 +243,34 @@ const SurveyFormStep = ({
  * around it gets them with "Versturen".
  */
 const SurveyForm = ({
+	// The survey with its pages, and the signed-in member with their own answers, when there is one.
 	fill,
+	// Where the member is: choosing how, or at a page (its place among the pages that show, from 0). The pages before it
+	// no longer change: a rule only looks at earlier pages, which the member left.
 	progress,
+	// Called by "Beginnen", "Vorige" and "Volgende" with where the member goes next.
 	onProgressChange,
+	// The answers so far, by question key.
 	answers,
+	// Called with all the answers on every change; a cleared answer leaves its question out.
 	onAnswersChange,
+	// Called by "Versturen" on the last page that shows, with how it was filled in and, in discord_name mode, the typed
+	// name. The page around it draws what follows.
 	onSend,
+	// Whether the answers are being sent: "Versturen" shows a spinner then. Defaults to false.
 	isPending = false,
+	// Why sending went wrong, under the page.
 	sendError,
+	// Called by "Weghalen", which a signed-in member with answers of their own gets.
 	onRemove,
+	// Why "Weghalen" went wrong, under the note.
 	removeError,
-}: SurveyFormProps) => {
+}) => {
 	// What the member chose and typed: until they change it, the first way to fill it in and their Discord handle.
-	const [modeDraft, setModeDraft] = useState<Enums<'survey_fill_mode'>>();
-	const [discordNameDraft, setDiscordNameDraft] = useState<string>();
+	const [modeDraft, setModeDraft] = useState();
+	const [discordNameDraft, setDiscordNameDraft] = useState();
 	// The order of the shuffled choices, made once when the member starts, so it holds as they go back and forth.
-	const [choiceOrders, setChoiceOrders] = useState<Record<string, number[]>>();
+	const [choiceOrders, setChoiceOrders] = useState();
 	const { survey, pages } = fill;
 	const mode = modeDraft ?? survey.fill_modes[0];
 	const discordName = discordNameDraft ?? fill.member?.discordHandle ?? '';
@@ -351,7 +302,7 @@ const SurveyForm = ({
 	};
 
 	// A cleared answer leaves the question out, as a question nobody answered.
-	const handleAnswerChange = (questionKey: string, answer: SurveyAnswer | undefined) => {
+	const handleAnswerChange = (questionKey, answer) => {
 		const otherAnswers = Object.fromEntries(Object.entries(answers).filter(([key]) => key !== questionKey));
 
 		onAnswersChange(answer === undefined ? otherAnswers : {

@@ -7,20 +7,14 @@
 //      <SearchChoice label="Wie" placeholder="Zoek op naam" {...search.field} />
 
 import { useQuery } from '@tanstack/react-query';
-import type { QueryKey, UseQueryOptions } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
-import type { SearchChoiceStatus } from '@/materials/dashboard/SearchChoice/SearchChoice';
-import type { RadioGroupOption } from '@/types/shapes';
 
-export const useMemberSearch = <Row, Key extends QueryKey>(
-	getQuery: (search: string) => UseQueryOptions<Row[], Error, Row[], Key>,
-	toChoice: (row: Row) => RadioGroupOption,
-) => {
+export const useMemberSearch = (getQuery, toChoice) => {
 	const [query, setQuery] = useState('');
-	const [chosenId, setChosenId] = useState<string>();
+	const [chosenId, setChosenId] = useState();
 	// What was typed, once typing pauses: the search the members are loaded for.
 	const search = useDebouncedValue(query, 250);
 	const found = useQuery(getQuery(search));
@@ -31,14 +25,14 @@ export const useMemberSearch = <Row, Key extends QueryKey>(
 	// While the next search loads, the list keeps the members of the last one, so "nobody" waits for the real answer.
 	const isNoneFound = isTyped && found.isSuccess && !found.isPlaceholderData && rows.length === 0;
 
-	let status: SearchChoiceStatus | undefined;
+	let status;
 	if (found.isError) {
 		status = 'failed';
 	} else if (isNoneFound) {
 		status = 'none';
 	}
 
-	const changeQuery = (text: string) => {
+	const changeQuery = (text) => {
 		setQuery(text);
 		setChosenId(undefined);
 	};

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Menu from './Menu';
 
-const meta: Meta<typeof Menu> = {
+const meta = {
 	title: 'Components/Menu',
 	component: Menu,
 	parameters: {
@@ -19,9 +18,7 @@ const meta: Meta<typeof Menu> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Menu>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		open: true,
 		items: [
@@ -46,7 +43,7 @@ export const Default: Story = {
 	},
 };
 
-export const WithSetting: Story = {
+export const WithSetting = {
 	args: {
 		open: true,
 		items: [
@@ -72,7 +69,7 @@ export const WithSetting: Story = {
 	},
 };
 
-export const ActionsWithHeading: Story = {
+export const ActionsWithHeading = {
 	args: {
 		open: true,
 		heading: 'Toevoegen aan pagina 3',
@@ -107,7 +104,7 @@ export const ActionsWithHeading: Story = {
 	},
 };
 
-export const Choice: Story = {
+export const Choice = {
 	args: {
 		open: true,
 		value: 'Lezen',
@@ -120,7 +117,7 @@ export const Choice: Story = {
 	},
 };
 
-export const ChoiceWithActions: Story = {
+export const ChoiceWithActions = {
 	args: {
 		open: true,
 		heading: 'Afsluiting van deze mail',
@@ -145,7 +142,7 @@ export const ChoiceWithActions: Story = {
 	},
 };
 
-export const Colors: Story = {
+export const Colors = {
 	args: {
 		open: true,
 		value: 'Rood',
@@ -178,7 +175,7 @@ export const Colors: Story = {
 	},
 };
 
-export const Sheet: Story = {
+export const Sheet = {
 	args: {
 		open: true,
 		isSheet: true,

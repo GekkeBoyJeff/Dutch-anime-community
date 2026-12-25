@@ -4,6 +4,6 @@
 // Use: capitalize(noun), uncapitalize(reason). A date that starts a line is formatDateTitle, and where such a date has an
 // element of its own, its stylesheet makes the capital (::first-letter).
 
-export const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+export const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-export const uncapitalize = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
+export const uncapitalize = (text) => text.charAt(0).toLowerCase() + text.slice(1);

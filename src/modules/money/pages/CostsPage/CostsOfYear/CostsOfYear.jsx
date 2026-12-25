@@ -17,41 +17,20 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import MoneyList from '@/modules/money/components/MoneyList/MoneyList';
 import { toCostAndClaimRows } from '@/modules/money/data/costs';
-import type { CostRow } from '@/modules/money/data/costs';
 import { costsOfYearQuery } from '@/modules/money/data/costsOfYear';
-import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
-import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
-import type { CostGroupKey, CostPayerFilter } from '@/modules/money/lib/describeCost';
 import { COST_PAYER_FILTERS, getCostGroup, isPaidBy } from '@/modules/money/lib/describeCost';
-
-export type CostsOfYearProps = {
-	// The events a cost can be for, to group the costs and name their event.
-	events: Map<number, MoneyEvent>;
-	// Called with a cost DAC paid itself when its row is clicked; the page opens it to change it.
-	onSelectCost: (cost: CostRow) => void;
-};
-
-// What the list shows: one group (getCostGroup), or all of them.
-type CostGroupFilter = CostGroupKey | 'all';
-
-// One bar: a con, "Meetups" or "Algemeen", with what it cost and the con's id to open its own costs.
-type CostBar = {
-	// The group's key (getCostGroup), which the list below filters by.
-	key: CostGroupKey;
-	// The group's name: the con, "Meetups" or "Algemeen".
-	label: string;
-	// What the group cost this year.
-	cents: number;
-	// Where the bar leads: the con's own costs. Without it, the bar filters the list below.
-	url?: string;
-};
 
 // The list shows this many costs, and "Meer laden" this many more.
 const PAGE_SIZE = 20;
 
-// The bars of "Waar het heen ging": one per con, "Meetups" and "Algemeen", the most expensive first.
-const buildCostBars = (costs: CostRow[], events: Map<number, MoneyEvent>): CostBar[] => {
-	const bars = new Map<CostGroupKey, CostBar>();
+// The bars of "Waar het heen ging": one per con, "Meetups" and "Algemeen", the most expensive first. Each bar is a con,
+// "Meetups" or "Algemeen", with what it cost and where it leads.
+// returns.key: The group's key (getCostGroup), which the list below filters by.
+// returns.label: The group's name: the con, "Meetups" or "Algemeen".
+// returns.cents: What the group cost this year.
+// returns.url: Where the bar leads: the con's own costs. Without it, the bar filters the list below.
+const buildCostBars = (costs, events) => {
+	const bars = new Map();
 
 	for (const cost of costs) {
 		const group = getCostGroup(cost.event_id, events);
@@ -80,16 +59,19 @@ const buildCostBars = (costs: CostRow[], events: Map<number, MoneyEvent>): CostB
  * coming, but it counts in no total: a claim becomes a cost only when it is paid.
  */
 const CostsOfYear = ({
+	// The events a cost can be for, to group the costs and name their event.
 	events,
+	// Called with a cost DAC paid itself when its row is clicked; the page opens it to change it.
 	onSelectCost,
-}: CostsOfYearProps) => {
+}) => {
 	const thisYear = new Date().getFullYear();
 	// The year chosen in the switch. Everything under it shows the year that has loaded, which lags while the next one
 	// loads.
 	const [year, setYear] = useState(thisYear);
 	const costsOfYear = useQuery(costsOfYearQuery(year));
-	const [group, setGroup] = useState<CostGroupFilter>('all');
-	const [payer, setPayer] = useState<CostPayerFilter>('all');
+	// What the list shows: one group (getCostGroup), or all of them.
+	const [group, setGroup] = useState('all');
+	const [payer, setPayer] = useState('all');
 	const [query, setQuery] = useState('');
 	const loaded = costsOfYear.data;
 
@@ -99,7 +81,7 @@ const CostsOfYear = ({
 	}
 
 	const costs = loaded?.costs ?? [];
-	const people = loaded?.people ?? new Map<number, MoneyPerson>();
+	const people = loaded?.people ?? new Map();
 	const bars = buildCostBars(costs, events);
 	const largestBar = bars[0]?.cents ?? 0;
 	let paidCents = 0;
@@ -109,7 +91,7 @@ const CostsOfYear = ({
 	}
 
 	// A cost or claim is in the list when it is in the chosen group, was paid by the chosen payer and matches the search.
-	const isShown = (eventId: number | null, isClaim: boolean, description: string): boolean => {
+	const isShown = (eventId, isClaim, description) => {
 		const isInGroup = group === 'all' || getCostGroup(eventId, events).key === group;
 
 		return isInGroup && isPaidBy(isClaim, payer) && matchesSearch([description], query);

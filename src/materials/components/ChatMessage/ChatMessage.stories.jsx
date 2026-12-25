@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import ChatMessage from './ChatMessage';
 
-const meta: Meta<typeof ChatMessage> = {
+const meta = {
 	title: 'Components/ChatMessage',
 	component: ChatMessage,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof ChatMessage>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		name: 'Noor',
 		time: '19:42',

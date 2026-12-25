@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { DEALT_CON, OPEN_CON } from '@/modules/events/eventsStoryData';
@@ -7,10 +6,10 @@ import BlockPanel from './BlockPanel';
 
 const FIXED_CON = {
 	...OPEN_CON,
-	phase: 'fixed' as const,
+	phase: 'fixed',
 };
 
-const meta: Meta<typeof BlockPanel> = {
+const meta = {
 	title: 'Dashboard/Events/BlockPanel',
 	component: BlockPanel,
 	parameters: {
@@ -37,11 +36,9 @@ const meta: Meta<typeof BlockPanel> = {
 
 export default meta;
 
-type Story = StoryObj<typeof BlockPanel>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Dealing: Story = {
+export const Dealing = {
 	args: {
 		edition: DEALT_CON,
 		day: DEALT_CON.days[0],
@@ -51,7 +48,7 @@ export const Dealing: Story = {
 	},
 };
 
-export const Asking: Story = {
+export const Asking = {
 	args: {
 		way: 'ask',
 		chosenIds: ['11'],

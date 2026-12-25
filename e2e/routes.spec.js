@@ -102,7 +102,7 @@ test('an editor whose screen is older changes the title, and the paid partnershi
 	const post = makePost('Een post van twee redacteuren', 'Een partner');
 	const readPartnership = () => queryDatabase(`select amount_cents, live_until::text from public.post_partnerships where post_id = ${post.id}`);
 	const readPost = () => queryDatabase(`select title, intro from public.posts where id = ${post.id}`);
-	const openPost = async (name: string) => {
+	const openPost = async (name) => {
 		const context = await browser.newContext();
 		const page = await context.newPage();
 
@@ -243,7 +243,7 @@ test('an event manager plans an event with a private address, changes it and rem
 	const privateAddress = page.getByRole('switch', { name: 'Het adres pas na aanmelden' });
 	const address = page.getByRole('textbox', { name: 'Adres', exact: true });
 	// The events this manager made, each with its address.
-	const readEvents = () => queryDatabase<{ id: number; address: string | null }>(`
+	const readEvents = () => queryDatabase(`
 		select event.id, address.address from public.events as event left join public.event_addresses as address on address.event_id = event.id
 		where event.created_by = ${manager.id}
 	`);

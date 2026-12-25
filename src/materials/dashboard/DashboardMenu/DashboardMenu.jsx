@@ -1,13 +1,10 @@
 'use client';
 
-import type { Ref } from 'react';
 import { useState } from 'react';
 
-import type { DashboardLink, DashboardModule, ModulePage } from '@/data/viewer';
 import { SITE_NAME } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
 import { DASHBOARD_URL, findPlace, getPagePath } from '@/lib/dashboardModules';
-import type { DashboardPlace } from '@/lib/dashboardModules';
 import { NOTIFICATIONS_URL } from '@/lib/urls/buildNotificationUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -18,118 +15,8 @@ import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import MenuPanel from '@/materials/components/MenuPanel/MenuPanel';
-import type { AvatarProps, DashboardMember, MenuPanelItem } from '@/types/shapes';
 
 import UserChip from './UserChip/UserChip';
-
-export type DashboardMenuProps = {
-	// The modules, in menu order. The ones without access are left out; below the desktop width the first three get a
-	// tab, and every one is in the menu that the middle tab opens.
-	modules: DashboardModule[];
-	// "Jij", the member's own module: their card, declarations, notifications and details. It opens from their name.
-	ownModule: DashboardModule;
-	// Who is signed in.
-	member: DashboardMember;
-	// The path of the page on screen, with or without its query ("/dashboard/geld/declaraties/").
-	currentPath: string;
-	// The links under "Help" at the foot of the menu ("Handboek"). With none, there is no "Help".
-	help: DashboardLink[];
-	// Whether whoever is signed in has the list of their notifications, behind the bell. A member has none
-	// (ViewerMap.hasNotificationList), and gets the button to their own card in its place.
-	hasNotificationList: boolean;
-	// Signs the member out, from "Uitloggen" under the pages of "Jij" (below the desktop width at the foot of the menu).
-	onSignOut: () => void;
-	// Called by the search field (desktop) or the search button (tablet and phone), to open the search.
-	onOpenSearch: () => void;
-	// Called by the bell beside the logo on a desktop, to open the notifications panel. Below the desktop width the bell
-	// leads to "Meldingen".
-	onOpenNotifications: () => void;
-	// Called by the card button that a member has in place of the bell, to open their card over the page.
-	onOpenCard: () => void;
-	// Gets the element at the top of the tab bar's card where the open page's header puts its buttons below the desktop
-	// width (DashboardShell keeps it for the header). Leave it out where no page is shown, as in a story of the menu.
-	tabBarSlotRef?: Ref<HTMLDivElement>;
-};
-
-type PageLinksProps = {
-	// The pages of the open module.
-	pages: ModulePage[];
-	// The page you are on, which is marked.
-	currentPage?: ModulePage;
-	// Signs the member out; with it the list ends with "Uitloggen" (under the pages of "Jij").
-	onSignOut?: () => void;
-};
-
-type SidebarRowProps = {
-	// The module or the link under "Help" that the row leads to.
-	item: DashboardLink;
-	// Whether you are in it: the row is then a white block, with its pages under it.
-	isCurrent: boolean;
-	// Whether something new waits in the module: a red dot at the end of the row. Defaults to false.
-	hasNews?: boolean;
-	// The pages that open under the row while you are in it. Defaults to none: the row itself is then the page marked.
-	pages?: ModulePage[];
-	// The page you are on, marked among the pages.
-	currentPage?: ModulePage;
-};
-
-type SidebarProps = {
-	// The modules the member may open, in menu order.
-	modules: DashboardModule[];
-	// "Jij", which opens under the member's name.
-	ownModule: DashboardModule;
-	// Who is signed in.
-	member: DashboardMember;
-	// The path of the page on screen, to mark the "Help" link you are on.
-	currentPath: string;
-	// Where the page on screen is: its module and page.
-	place: DashboardPlace;
-	// The links under "Help". With none, there is no "Help".
-	help: DashboardLink[];
-	// Whether the bell stands beside the logo; otherwise the card button.
-	hasNotificationList: boolean;
-	// Signs the member out, from "Uitloggen" under the pages of "Jij".
-	onSignOut: () => void;
-	// Called by the search field.
-	onOpenSearch: () => void;
-	// Called by the bell beside the logo.
-	onOpenNotifications: () => void;
-	// Called by the card button beside the logo.
-	onOpenCard: () => void;
-};
-
-type TopBarProps = {
-	// Whether the bell stands beside the search; otherwise the card button.
-	hasNotificationList: boolean;
-	// Called by the search button.
-	onOpenSearch: () => void;
-	// Called by the card button.
-	onOpenCard: () => void;
-};
-
-type TabBarProps = {
-	// The modules the member may open, in menu order: the first three get a tab, and every one is in the menu.
-	modules: DashboardModule[];
-	// "Jij", the last tab, with the member's photo, and the last row of the menu.
-	ownModule: DashboardModule;
-	// Who is signed in.
-	member: DashboardMember;
-	// Where the page on screen is: its module's tab is marked, or the menu's tab when that module has no tab.
-	place: DashboardPlace;
-	// Signs the member out, from "Uitloggen" at the foot of the menu.
-	onSignOut: () => void;
-	// Gets the element for the open page's buttons, at the top of the card.
-	tabBarSlotRef?: Ref<HTMLDivElement>;
-};
-
-type TabBarItemProps = {
-	// The module the tab leads to.
-	module: DashboardModule;
-	// Whether you are in the tab's module: the tab is marked.
-	isCurrent: boolean;
-	// The member's face, shown instead of the module's icon on the tab of "Jij". Leave it out for a module.
-	avatar?: AvatarProps;
-};
 
 const BRAND_PLACE = 'Dashboard';
 const LOGO_URL = '/media/dac-logo-cutout.svg';
@@ -146,10 +33,13 @@ const CARD_LABEL = 'Je kaart';
 // The pages of the open module, as links under its name, and under "Jij" the way to sign out. The page you are on
 // is marked.
 const PageLinks = ({
+	// The pages of the open module.
 	pages,
+	// The page you are on, which is marked.
 	currentPage,
+	// Signs the member out; with it the list ends with "Uitloggen" (under the pages of "Jij").
 	onSignOut,
-}: PageLinksProps) => {
+}) => {
 	return (
 		<ul className="dashboard-menu-pages">
 			{pages.map((page) => {
@@ -199,12 +89,17 @@ const MenuLogo = () => (
 // One row of the column on a desktop: a module, or a link under "Help". The one you are in is a white block, with its
 // pages under it; its name is then only a heading over them, not a link, since its pages are the way in.
 const SidebarRow = ({
+	// The module or the link under "Help" that the row leads to.
 	item,
+	// Whether you are in it: the row is then a white block, with its pages under it.
 	isCurrent,
+	// Whether something new waits in the module: a red dot at the end of the row. Defaults to false.
 	hasNews = false,
+	// The pages that open under the row while you are in it. Defaults to none: the row itself is then the page marked.
 	pages = [],
+	// The page you are on, marked among the pages.
 	currentPage,
-}: SidebarRowProps) => {
+}) => {
 	const hasPages = pages.length > 0;
 
 	return (
@@ -251,18 +146,29 @@ const SidebarRow = ({
 // its pages open under the name. Only the modules and "Help" scroll, so the member's name stays in view however many
 // modules there are.
 const Sidebar = ({
+	// The modules the member may open, in menu order.
 	modules,
+	// "Jij", which opens under the member's name.
 	ownModule,
+	// Who is signed in.
 	member,
+	// The path of the page on screen, to mark the "Help" link you are on.
 	currentPath,
+	// Where the page on screen is: its module and page.
 	place,
+	// The links under "Help". With none, there is no "Help".
 	help,
+	// Whether the bell stands beside the logo; otherwise the card button.
 	hasNotificationList,
+	// Signs the member out, from "Uitloggen" under the pages of "Jij".
 	onSignOut,
+	// Called by the search field.
 	onOpenSearch,
+	// Called by the bell beside the logo.
 	onOpenNotifications,
+	// Called by the card button beside the logo.
 	onOpenCard,
-}: SidebarProps) => {
+}) => {
 	const isOwnModuleCurrent = place.module === ownModule;
 
 	return (
@@ -368,10 +274,13 @@ const Sidebar = ({
 // button). It has the measures of the site's bar (Navigation) at both widths, so the page starts at the same height: the
 // same room above, below and beside it, the name on two lines, and round buttons as tall as a button with words.
 const TopBar = ({
+	// Whether the bell stands beside the search; otherwise the card button.
 	hasNotificationList,
+	// Called by the search button.
 	onOpenSearch,
+	// Called by the card button.
 	onOpenCard,
-}: TopBarProps) => {
+}) => {
 	return (
 		<div className="dashboard-menu-bar">
 			<Interactive
@@ -409,10 +318,13 @@ const TopBar = ({
 // One tab of the row at the bottom on a phone and a tablet: a tap leads to its module, also on the tab you are on. The
 // pages of every module are in the menu. A module where something new waits has a red dot on its icon.
 const TabBarItem = ({
+	// The module the tab leads to.
 	module,
+	// Whether you are in the tab's module: the tab is marked.
 	isCurrent,
+	// The member's face, shown instead of the module's icon on the tab of "Jij". Leave it out for a module.
 	avatar,
-}: TabBarItemProps) => (
+}) => (
 	<Interactive
 		url={module.url}
 		ariaLabel={module.hasNews ? `${module.label}, ${NEWS_LABEL}` : module.label}
@@ -434,7 +346,7 @@ const TabBarItem = ({
 // A module as a row of the menu the tab bar opens, with its pages unfolding under it. A module without pages is marked
 // itself while you are in it; otherwise the page you are on is marked, and the module's own row is not, because the
 // module opens at the address of its first page.
-const buildMenuItem = (module: DashboardModule, place: DashboardPlace): MenuPanelItem => {
+const buildMenuItem = (module, place) => {
 	if (module.pages.length === 0) {
 		return {
 			value: module.label,
@@ -477,13 +389,19 @@ const buildMenuItem = (module: DashboardModule, place: DashboardPlace): MenuPane
 // width is the top bar's bottom; the card stays above it, and the page's buttons fold away while it is open, as the
 // page itself is out of sight.
 const TabBar = ({
+	// The modules the member may open, in menu order: the first three get a tab, and every one is in the menu.
 	modules,
+	// "Jij", the last tab, with the member's photo, and the last row of the menu.
 	ownModule,
+	// Who is signed in.
 	member,
+	// Where the page on screen is: its module's tab is marked, or the menu's tab when that module has no tab.
 	place,
+	// Signs the member out, from "Uitloggen" at the foot of the menu.
 	onSignOut,
+	// Gets the element for the open page's buttons, at the top of the card.
 	tabBarSlotRef,
-}: TabBarProps) => {
+}) => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	// The menu's tab takes the middle of the five places, between the first two modules and the third, before "Jij".
 	// The modules after the third have no tab: they are reached through the menu, which holds every module.
@@ -579,7 +497,7 @@ const DashboardMenu = ({
 	onOpenNotifications,
 	onOpenCard,
 	tabBarSlotRef,
-}: DashboardMenuProps) => {
+}) => {
 	// A module you have no access to is not in the menu: a link to it would only lead to "no access".
 	const visibleModules = modules.filter((module) => module.access !== 'none');
 	const place = findPlace([...visibleModules, ownModule], currentPath);

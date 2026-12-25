@@ -4,12 +4,8 @@
 // writes its own.
 // Use: const tag = getPageStepTag('waiting', isWebDeveloper, webDeveloperName);
 
-import type { TagProps } from '@/types/shapes';
-
-// The steps of a version (page_version_status) that every screen says the same way.
-type PageStep = 'waiting' | 'returned' | 'live';
-
-export const getPageStepTag = (step: PageStep, isWebDeveloper: boolean, developerName: string): TagProps => {
+// step: The steps of a version (page_version_status) that every screen says the same way.
+export const getPageStepTag = (step, isWebDeveloper, developerName) => {
 	if (step === 'waiting') {
 		return {
 			value: isWebDeveloper ? 'Wacht op jou' : `Wacht op ${developerName}`,

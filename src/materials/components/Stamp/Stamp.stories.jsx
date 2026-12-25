@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
-import { LETTER_MARK_TONES } from '@/materials/basics/LetterMark/LetterMark';
+import { LETTER_MARK_TONES } from '@/materials/basics/LetterMark/letterMarkTones';
 
 import Stamp from './Stamp';
 
-const meta: Meta<typeof Stamp> = {
+const meta = {
 	title: 'Components/Stamp',
 	component: Stamp,
 	argTypes: {
@@ -17,9 +15,7 @@ const meta: Meta<typeof Stamp> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Stamp>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		value: 'DCC',
 		text: 'Winter ’25',
@@ -29,7 +25,7 @@ export const Default: Story = {
 	},
 };
 
-export const Upcoming: Story = {
+export const Upcoming = {
 	args: {
 		label: 'Volgende',
 		value: 'DCC',
@@ -40,7 +36,7 @@ export const Upcoming: Story = {
 	},
 };
 
-export const Small: Story = {
+export const Small = {
 	args: {
 		value: 'DCC',
 		text: '’25',

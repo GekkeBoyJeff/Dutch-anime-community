@@ -1,12 +1,10 @@
-// Tests for what stops "Ter goedkeuring" and the grey notes beside it (pageProblems.ts): the checks of one address,
+// Tests for what stops "Ter goedkeuring" and the grey notes beside it (pageProblems.js): the checks of one address,
 // anchor or number that a field shows at once, the problems of a page's settings and of its blocks' fields, and the
 // links of a menu bar or footer that lead nowhere.
 
 import { describe, expect, it } from 'vitest';
 
-import type { PageBlock, PageSettings } from '@/modules/content/data/sitePages';
 import { BLOCKS } from '@/modules/content/lib/blockDefinitions';
-import type { BlockField, NumberField } from '@/modules/content/lib/blockEditor';
 
 import { findAddressProblem, findAnchorProblem, findDeadSiteLinks, findLinkToMovedPage, findNumberProblem, findProblems, findRequiredPaths } from './pageProblems';
 
@@ -62,7 +60,7 @@ BLOCKS.TestCards = {
 	],
 };
 
-const SETTINGS: PageSettings = {
+const SETTINGS = {
 	title: 'Over DAC',
 	path: '/over-dac',
 	description: 'Wie we zijn.',
@@ -71,13 +69,13 @@ const SETTINGS: PageSettings = {
 	activeMenuUrl: '',
 };
 
-const buildCards = (id: string, props: PageBlock['props']): PageBlock => ({ id, block: 'TestCards', props });
+const buildCards = (id, props) => ({ id, block: 'TestCards', props });
 
 // A block without fields: one the editor does not know, which the problems name by its kind.
-const buildNote = (id: string, props: PageBlock['props'], hidden?: boolean): PageBlock => ({ id, block: 'Noot', props, hidden });
+const buildNote = (id, props, hidden) => ({ id, block: 'Noot', props, hidden });
 
 // The problems of these blocks on a page whose settings are fine, as key, title and detail.
-const listProblems = (blocks: PageBlock[]) => findProblems(blocks, SETTINGS, []).map((problem) => [problem.key, problem.title, problem.detail]);
+const listProblems = (blocks) => findProblems(blocks, SETTINGS, []).map((problem) => [problem.key, problem.title, problem.detail]);
 
 describe('findAddressProblem', () => {
 	it.each(['', '/agenda', '#faq', 'https://discord.gg/dac', 'HTTP://dutchanimecommunity.nl', 'mailto:contact@dutchanimecommunity.nl'])('takes %j', (address) => {
@@ -115,7 +113,7 @@ describe('findAnchorProblem', () => {
 });
 
 describe('findNumberProblem', () => {
-	const COUNT: NumberField = { kind: 'number', path: 'count', label: 'Aantal', min: 1, max: 9 };
+	const COUNT = { kind: 'number', path: 'count', label: 'Aantal', min: 1, max: 9 };
 
 	it('takes nothing set, and the numbers from min to max', () => {
 		expect(findNumberProblem(COUNT, undefined)).toBeUndefined();
@@ -135,7 +133,7 @@ describe('findNumberProblem', () => {
 });
 
 describe('findRequiredPaths', () => {
-	const FIELDS: BlockField[] = [
+	const FIELDS = [
 		{ kind: 'image', path: 'photo', label: 'Foto', altPath: 'alt' },
 		{ kind: 'image', path: 'logo', label: 'Logo' },
 		{ kind: 'image', path: 'cover', label: 'Omslag', altPath: 'coverAlt', onlyFor: { path: 'variant', values: ['cover'] } },

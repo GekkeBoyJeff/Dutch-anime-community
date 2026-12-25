@@ -1,10 +1,7 @@
 import { classNames } from '@/lib/classNames';
 import Tag from '@/materials/basics/Tag/Tag';
 import SurveyRuleLabel from '@/modules/surveys/components/SurveyRuleLabel/SurveyRuleLabel';
-import type { StoredSurveyPage } from '@/modules/surveys/data/surveys';
-import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeSurveyRuleFrom } from '@/modules/surveys/lib/describeSurveyCondition';
-import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { hasSurveyPageRule } from '@/modules/surveys/lib/surveyPages';
 
 // How far the line past a skipped page rises above the pages, how round its corners are, the gap an arrow keeps to the
@@ -17,41 +14,14 @@ const ARROW_GAP = 4;
 
 const ARROW_HEAD = 5;
 
-// Where a card stands in the row, in pixels of the plane (unchanged by zooming).
-type SurveyCanvasBox = {
-	left: number;
-	top: number;
-	width: number;
-	height: number;
-};
-
-// The cards of the row as measured, by their key ("begin", a page's key, "end"), the size of the row, and the height of
-// the arrows between neighbours: the middle of a page's head.
-export type SurveyCanvasLayout = {
-	width: number;
-	height: number;
-	arrowY: number;
-	boxes: Map<string, SurveyCanvasBox>;
-};
-
-// One arrow or line on the row: its line and its head as paths, and its label with the point it stands on. An arrow into
-// a page with a rule carries that page, whose label opens the rule.
-type SurveyCanvasArrow = {
-	key: string;
-	d: string;
-	head: string;
-	label?: string;
-	rulePage?: StoredSurveyPage;
-	labelX: number;
-	labelY: number;
-};
-
 // Where every card of the row stands, read from the page as it is laid out. Zooming moves the row as a whole, so these
 // stay the same at any scale. The head's offsetTop counts from its page because .survey-canvas-page is
 // position: relative (SurveyCanvas.scss).
-export const measureLayout = (row: HTMLElement): SurveyCanvasLayout => {
-	const boxes = new Map<string, SurveyCanvasBox>();
-	const cards = row.querySelectorAll<HTMLElement>(':scope > [data-key]');
+// It gives the cards of the row as measured, by their key ("begin", a page's key, "end"), the size of the row, and the
+// height of the arrows between neighbours: the middle of a page's head.
+export const measureLayout = (row) => {
+	const boxes = new Map();
+	const cards = row.querySelectorAll(':scope > [data-key]');
 
 	for (const card of cards) {
 		boxes.set(card.dataset.key ?? '', {
@@ -62,7 +32,7 @@ export const measureLayout = (row: HTMLElement): SurveyCanvasLayout => {
 		});
 	}
 
-	const firstPage = row.querySelector<HTMLElement>(':scope > [data-key]:not([data-key="begin"], [data-key="end"])');
+	const firstPage = row.querySelector(':scope > [data-key]:not([data-key="begin"], [data-key="end"])');
 	const head = firstPage?.querySelector('header');
 	const begin = boxes.get('begin');
 	let arrowY = begin ? begin.top + begin.height / 2 : 0;
@@ -80,11 +50,16 @@ export const measureLayout = (row: HTMLElement): SurveyCanvasLayout => {
 };
 
 // The keys of the cards in the row, left to right: "begin", every page's, "end".
-const listCardKeys = (pages: StoredSurveyPage[]): string[] => ['begin', ...pages.map((page) => page.key), 'end'];
+const listCardKeys = (pages) => ['begin', ...pages.map((page) => page.key), 'end'];
 
-// The arrow from each card to the next, at the height of the pages' heads; the one into a page with a rule carries
-// that rule ("Bij Ja"), just above it.
-const buildNeighbourArrows = ({ boxes, arrowY }: SurveyCanvasLayout, pages: StoredSurveyPage[]): SurveyCanvasArrow[] => {
+// The arrow from each card to the next, at the height of the pages' heads; the one into a page with a rule carries that
+// rule ("Bij Ja"), just above it. Each is an arrow or a line on the row: its line and its head as paths, and its label
+// with the point it stands on. An arrow into a page with a rule carries that page, whose label opens the rule.
+const buildNeighbourArrows = ({
+	// Where a card stands in the row, in pixels of the plane (unchanged by zooming).
+	boxes,
+	arrowY,
+}, pages) => {
 	const keys = listCardKeys(pages);
 
 	return keys.slice(1).flatMap((key, index) => {
@@ -115,7 +90,7 @@ const buildNeighbourArrows = ({ boxes, arrowY }: SurveyCanvasLayout, pages: Stor
 // Over every page with a rule, the line for whoever skips it: up from the card before it, over the page, and down into
 // the card after it or the page its rule leads to (one or more pages on), with who goes that way in the middle. A rule
 // that no longer holds is said from `befores`, the version of the pages where it last held, by page key.
-const buildSkipLines = ({ boxes }: SurveyCanvasLayout, pages: StoredSurveyPage[], befores: Map<string, StoredSurveyPage[] | undefined>): SurveyCanvasArrow[] => {
+const buildSkipLines = ({ boxes }, pages, befores) => {
 	const keys = listCardKeys(pages);
 
 	return pages.flatMap((page, place) => {
@@ -154,41 +129,31 @@ const buildSkipLines = ({ boxes }: SurveyCanvasLayout, pages: StoredSurveyPage[]
 	});
 };
 
-type SurveyCanvasArrowsProps = {
-	// The row as measured.
-	layout: SurveyCanvasLayout;
-	// The pages, for their rules.
-	pages: StoredSurveyPage[];
-	// What no longer holds in the pages' rules: their arrows and labels show in red.
-	ruleProblems: SurveyProblem[];
-	// For every rule that no longer holds, the pages when it last held, by page key (findSurveyRulesBefore()).
-	befores: Map<string, StoredSurveyPage[] | undefined>;
-	// The key of the page whose rule's panel is open.
-	openRuleKey?: string;
-	// Opens the panel of a page's rule, or with none closes it.
-	onOpenRuleChange: (pageKey: string | undefined) => void;
-	// Called with every change to the pages. Without it the labels are only read.
-	onItemsChange?: SurveyPagesChange;
-};
-
 /**
  * The arrows between the cards, in one picture as large as the row, so they move and zoom with it, and their labels on
  * the row at the measured points: a rule's label above the arrow into its page, which opens the rule, and on the line
  * past the page who skips it.
  */
 const SurveyCanvasArrows = ({
+	// The row as measured.
 	layout,
+	// The pages, for their rules.
 	pages,
+	// What no longer holds in the pages' rules: their arrows and labels show in red.
 	ruleProblems,
+	// For every rule that no longer holds, the pages when it last held, by page key (findSurveyRulesBefore()).
 	befores,
+	// The key of the page whose rule's panel is open.
 	openRuleKey,
+	// Opens the panel of a page's rule, or with none closes it.
 	onOpenRuleChange,
+	// Called with every change to the pages. Without it the labels are only read.
 	onItemsChange,
-}: SurveyCanvasArrowsProps) => {
+}) => {
 	const neighbours = buildNeighbourArrows(layout, pages);
 	const skips = buildSkipLines(layout, pages, befores);
-	const listRuleProblems = (pageKey: string) => ruleProblems.filter((problem) => problem.pageKey === pageKey);
-	const isBroken = (pageKey: string | undefined) => ruleProblems.some((problem) => problem.pageKey === pageKey);
+	const listRuleProblems = (pageKey) => ruleProblems.filter((problem) => problem.pageKey === pageKey);
+	const isBroken = (pageKey) => ruleProblems.some((problem) => problem.pageKey === pageKey);
 
 	return (
 		<>

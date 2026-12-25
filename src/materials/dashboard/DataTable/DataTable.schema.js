@@ -24,8 +24,10 @@ const dataTableItemSchema = {
 			description: 'The cells, one per column in the same order; undefined leaves that cell empty.',
 			type: 'array',
 			items: {
+				description: 'One cell, as data: what kind it is decides how it looks, the same on every page.',
 				anyOf: [
 					{
+						description: 'The name of the item, as a link: the whole row opens it.',
 						type: 'object',
 						additionalProperties: false,
 						required: ['kind', 'value'],
@@ -68,6 +70,7 @@ const dataTableItemSchema = {
 						},
 					},
 					{
+						description: 'A line of text: a date, a count, a reason, or an address that opens, such as an e-mail address.',
 						type: 'object',
 						additionalProperties: false,
 						required: ['kind', 'value'],
@@ -94,6 +97,7 @@ const dataTableItemSchema = {
 						},
 					},
 					{
+						description: 'A status or a rank as a Tag pill.',
 						type: 'object',
 						additionalProperties: false,
 						required: ['kind', 'value'],
@@ -112,6 +116,7 @@ const dataTableItemSchema = {
 						},
 					},
 					{
+						description: 'A few tags side by side, such as what DAC does at a con: \'Stand\' and \'Events\'.',
 						type: 'object',
 						additionalProperties: false,
 						required: ['kind', 'items'],
@@ -127,6 +132,7 @@ const dataTableItemSchema = {
 						},
 					},
 					{
+						description: 'One person: their face and their name.',
 						type: 'object',
 						additionalProperties: false,
 						required: ['kind', 'name', 'avatar'],
@@ -191,10 +197,10 @@ export const dataTableSchema = {
 		},
 		summaryRow: {
 			...dataTableItemSchema,
-			description: 'A row above the rows that is never sorted with them, such as an average or a total; its title cell has no url.\n\nOne row of the table.',
+			description: 'A row above the rows that is never sorted with them, such as an average or a total; its title cell has no url.',
 		},
 		sort: {
-			description: 'The column the rows are sorted by, marked in its heading; the page sorts `items` itself.\n\nWhich column the rows are sorted by, and which way: ascending is A to Z, the lowest number or the earliest date first.',
+			description: 'The column the rows are sorted by, and which way, marked in its heading: ascending is A to Z, the lowest number or the earliest date first. The page sorts `items` itself.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['column', 'direction'],
@@ -213,7 +219,7 @@ export const dataTableSchema = {
 			kind: 'function',
 		},
 		pages: {
-			description: 'Shows the rows a page at a time, with the line "1 – 10 van 23 edities" and ‹ and › under the table; the summary row stays above every page. Defaults to none: every row shows.\n\nThe rows split over pages: which page shows, and the line under the table that says which rows these are.',
+			description: 'Shows the rows a page at a time, with the line "1 – 10 van 23 edities" and ‹ and › under the table; the summary row stays above every page. Defaults to none: every row shows.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['page', 'pageSize', 'itemName', 'onPageChange'],
@@ -241,7 +247,7 @@ export const dataTableSchema = {
 			description: 'An icon at the end of every row whose title links, such as \'chevron-right\', to say that the row opens. Defaults to none.',
 		},
 		phoneLook: {
-			description: 'How the rows look below the tablet width: \'lines\', with a line between them, or \'cards\', each a cream card of its own, for a short list of things to open, such as the conventions. Defaults to \'lines\'.',
+			description: 'How the rows look below the tablet width: \'lines\', with a line between them, or \'cards\', each a cream card of its own, for a short list of things to open, such as the conventions.',
 			enum: ['lines', 'cards'],
 		},
 	},

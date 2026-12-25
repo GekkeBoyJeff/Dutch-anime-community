@@ -1,16 +1,8 @@
 import { useRef } from 'react';
 
-import type { PickedImage } from '@/data/uploadImage';
 import PhotoField from '@/materials/dashboard/PhotoField/PhotoField';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import { EVENT_PHOTO_TYPES, MAX_EVENT_PHOTO_BYTES } from '@/modules/events/data/eventPhotos';
-
-export type EventPhotoFieldProps = {
-	// The photo in the form now. Defaults to none: then the drop area shows.
-	photo?: PickedImage;
-	// Called with the photo just picked, or with undefined by "Weghalen".
-	onChange: (photo?: PickedImage) => void;
-};
 
 /**
  * EventPhotoField is the photo part of the plan form ("Evenementen › Nieuw evenement" and "Aanpassen"): a drop area
@@ -18,12 +10,14 @@ export type EventPhotoFieldProps = {
  * this part only picks it.
  */
 const EventPhotoField = ({
+	// The photo in the form now. Defaults to none: then the drop area shows.
 	photo,
+	// Called with the photo just picked, or with undefined by "Weghalen".
 	onChange,
-}: EventPhotoFieldProps) => {
-	const inputRef = useRef<HTMLInputElement>(null);
+}) => {
+	const inputRef = useRef(null);
 
-	const handleFiles = (files: File[]) => {
+	const handleFiles = (files) => {
 		const file = files[0];
 
 		if (file) {

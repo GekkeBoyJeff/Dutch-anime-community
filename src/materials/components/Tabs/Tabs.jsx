@@ -3,27 +3,6 @@ import { classNames } from '@/lib/classNames';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 
-// One tab in the row.
-export type TabItem = {
-	// The name of the part of the page ("Rooster").
-	label: string;
-	// Where the part is: a detail's ?id=…&deel=rooster, or one of a module's pages.
-	url: string;
-	// How many things wait in that part, shown beside the name ("Rooster 2"). Defaults to none: nothing waits.
-	count?: number;
-};
-
-export type TabsProps = {
-	// The tabs, left to right.
-	items: TabItem[];
-	// The index of the tab of the page you are on.
-	value?: number;
-	// The name a screen reader reads for the row of tabs ("Onderdelen van Dutch Comic Con winter").
-	ariaLabel?: string;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
-};
-
 /**
  * Tabs is a row of tabs under a page title, one link per part of one thing, such as an event's "Overzicht",
  * "Programma", "Rooster" and "Kosten", each a page of its own. A count beside a tab says how much waits there, and a
@@ -46,7 +25,7 @@ const Tabs = ({
 	value,
 	ariaLabel,
 	className,
-}: TabsProps) => {
+}) => {
 	return (
 		<nav
 			className={classNames('tabs', className)}

@@ -9,33 +9,18 @@
 // onPagesChange((pages) => changeSurveyPageRule(pages, page.key, undefined));
 // <Menu items={buildPageMenuItems(pages, page.key, onPagesChange, onOpenRule)} />
 
-import type { StoredSurveyPage, SurveyCondition, SurveyFollowUp, SurveyPageRule, SurveyQuestion } from '@/modules/surveys/data/surveys';
 import { findSurveyProblems, isSurveyRuleProblem } from '@/modules/surveys/lib/findSurveyProblems';
-import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { hasSurveyPageRule, listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
-import type { MenuItem } from '@/types/shapes';
 
-// Where the answers of one question went after its choices or its scale changed: the key of the question (or
-// follow-up question), and the new place of each old place, undefined for an answer that is gone.
-export type SurveyAnswersMove = {
-	key: string;
-	toPlace: (place: number) => number | undefined;
-};
-
-// A change to the pages as the editor makes it: a function from the pages to new pages, and the field it was typed in,
-// so typing in one field is one step for "Ongedaan maken" (useEditHistory).
-export type SurveyPagesChange = (update: (pages: StoredSurveyPage[]) => StoredSurveyPage[], group?: string) => void;
-
-// Up or to the left (-1, "Eerder"), down or to the right (1, "Later").
-type SurveyStep = -1 | 1;
-
-const moveValues = (values: number[], toPlace: SurveyAnswersMove['toPlace']): number[] => values
+// toPlace: Where the answers of one question went after its choices or its scale changed: the key of the question (or
+//   follow-up question), and the new place of each old place, undefined for an answer that is gone.
+const moveValues = (values, toPlace) => values
 	.map(toPlace)
-	.filter((place): place is number => place !== undefined);
+	.filter((place) => place !== undefined);
 
 // Every condition about the question looks at the same answers again: the follow-up questions under it and the
 // conditions of every page's rule.
-const moveAnswers = (pages: StoredSurveyPage[], { key, toPlace }: SurveyAnswersMove): StoredSurveyPage[] => pages.map((page) => ({
+const moveAnswers = (pages, { key, toPlace }) => pages.map((page) => ({
 	...page,
 	rule: page.rule && {
 		...page.rule,
@@ -61,14 +46,14 @@ const moveAnswers = (pages: StoredSurveyPage[], { key, toPlace }: SurveyAnswersM
 }));
 
 // Changes one question of the pages, found by its key.
-const changeQuestionByKey = (pages: StoredSurveyPage[], key: string, change: (question: SurveyQuestion) => SurveyQuestion): StoredSurveyPage[] => pages.map((page) => ({
+const changeQuestionByKey = (pages, key, change) => pages.map((page) => ({
 	...page,
 	questions: page.questions.map((question) => (question.key === key ? change(question) : question)),
 }));
 
 // Puts the question in the place of the one with its key; with `moved`, every condition about the answers that moved
 // follows them.
-export const changeSurveyQuestion = (pages: StoredSurveyPage[], question: SurveyQuestion, moved?: SurveyAnswersMove): StoredSurveyPage[] => {
+export const changeSurveyQuestion = (pages, question, moved) => {
 	const changed = changeQuestionByKey(pages, question.key, () => question);
 
 	return moved ? moveAnswers(changed, moved) : changed;
@@ -76,7 +61,7 @@ export const changeSurveyQuestion = (pages: StoredSurveyPage[], question: Survey
 
 // Adds the question at the end of the page with this key, or, when there is no such page (a draft without pages yet),
 // on a new last page with that key.
-export const addSurveyQuestion = (pages: StoredSurveyPage[], pageKey: string, question: SurveyQuestion): StoredSurveyPage[] => {
+export const addSurveyQuestion = (pages, pageKey, question) => {
 	if (!pages.some((page) => page.key === pageKey)) {
 		return [
 			...pages,
@@ -97,14 +82,15 @@ export const addSurveyQuestion = (pages: StoredSurveyPage[], pageKey: string, qu
 };
 
 // Adds a follow-up question under the question with this key, after the ones it has.
-export const addSurveyFollowUp = (pages: StoredSurveyPage[], questionKey: string, followUp: SurveyFollowUp): StoredSurveyPage[] => changeQuestionByKey(pages, questionKey, (question) => ({
+export const addSurveyFollowUp = (pages, questionKey, followUp) => changeQuestionByKey(pages, questionKey, (question) => ({
 	...question,
 	followUps: [...question.followUps, followUp],
 }));
 
 // Moves a question one place up or down. Past the top of its page it goes to the end of the page before, past the
 // bottom to the start of the page after; the first and the last question of the survey stay where they are.
-const moveSurveyQuestion = (pages: StoredSurveyPage[], questionKey: string, step: SurveyStep): StoredSurveyPage[] => {
+// step: Up or to the left (-1, "Eerder"), down or to the right (1, "Later").
+const moveSurveyQuestion = (pages, questionKey, step) => {
 	const pagePlace = pages.findIndex((page) => page.questions.some((question) => question.key === questionKey));
 	const page = pages[pagePlace];
 
@@ -113,7 +99,7 @@ const moveSurveyQuestion = (pages: StoredSurveyPage[], questionKey: string, step
 	}
 
 	const place = page.questions.findIndex((question) => question.key === questionKey);
-	const question = page.questions[place] as SurveyQuestion;
+	const question = page.questions[place];
 	const neighbour = page.questions[place + step];
 
 	if (neighbour) {
@@ -143,15 +129,15 @@ const moveSurveyQuestion = (pages: StoredSurveyPage[], questionKey: string, step
 };
 
 // Takes a question away, with its follow-up questions. Its page stays, also when it is left without questions.
-const removeSurveyQuestion = (pages: StoredSurveyPage[], questionKey: string): StoredSurveyPage[] => pages.map((page) => ({
+const removeSurveyQuestion = (pages, questionKey) => pages.map((page) => ({
 	...page,
 	questions: page.questions.filter((question) => question.key !== questionKey),
 }));
 
 // Adds an empty page after the page with this key, or at the end when there is none.
-export const addSurveyPage = (pages: StoredSurveyPage[], afterPageKey: string | undefined, pageKey: string): StoredSurveyPage[] => {
+export const addSurveyPage = (pages, afterPageKey, pageKey) => {
 	const place = pages.findIndex((page) => page.key === afterPageKey);
-	const page: StoredSurveyPage = {
+	const page = {
 		key: pageKey,
 		title: '',
 		questions: [],
@@ -161,7 +147,7 @@ export const addSurveyPage = (pages: StoredSurveyPage[], afterPageKey: string | 
 };
 
 // Gives a page its name ("Over jou"), which may stay empty.
-export const renameSurveyPage = (pages: StoredSurveyPage[], pageKey: string, title: string): StoredSurveyPage[] => pages.map((page) => (page.key === pageKey
+export const renameSurveyPage = (pages, pageKey, title) => pages.map((page) => (page.key === pageKey
 	? {
 		...page,
 		title,
@@ -169,7 +155,7 @@ export const renameSurveyPage = (pages: StoredSurveyPage[], pageKey: string, tit
 	: page));
 
 // Swaps a page with the one before it or after it.
-const moveSurveyPage = (pages: StoredSurveyPage[], pageKey: string, step: SurveyStep): StoredSurveyPage[] => {
+const moveSurveyPage = (pages, pageKey, step) => {
 	const place = pages.findIndex((page) => page.key === pageKey);
 	const page = pages[place];
 	const neighbour = pages[place + step];
@@ -182,11 +168,13 @@ const moveSurveyPage = (pages: StoredSurveyPage[], pageKey: string, step: Survey
 };
 
 // Takes a page away, with its questions.
-const removeSurveyPage = (pages: StoredSurveyPage[], pageKey: string): StoredSurveyPage[] => pages.filter((page) => page.key !== pageKey);
+const removeSurveyPage = (pages, pageKey) => pages.filter((page) => page.key !== pageKey);
 
 // The ⋯ menu of a question: "Eerder" and "Later" (not past the first or the last question of the survey) and
 // "Verwijderen", which takes its follow-up questions with it.
-export const buildQuestionMenuItems = (pages: StoredSurveyPage[], questionKey: string, onPagesChange: SurveyPagesChange): MenuItem[] => {
+// onPagesChange: A change to the pages as the editor makes it: a function from the pages to new pages, and the field it
+//   was typed in, so typing in one field is one step for "Ongedaan maken" (useEditHistory).
+export const buildQuestionMenuItems = (pages, questionKey, onPagesChange) => {
 	const keys = pages.flatMap((page) => page.questions.map((question) => question.key));
 
 	return [
@@ -213,7 +201,7 @@ export const buildQuestionMenuItems = (pages: StoredSurveyPage[], questionKey: s
 
 // Ticks or unticks one answer a condition looks for, keeping the answers in order. The last one stays ticked, so the
 // condition always looks for an answer.
-export const toggleSurveyAnswer = (values: number[], place: number): number[] => {
+export const toggleSurveyAnswer = (values, place) => {
 	const isTicked = values.includes(place);
 
 	if (isTicked && values.length === 1) {
@@ -227,7 +215,7 @@ export const toggleSurveyAnswer = (values: number[], place: number): number[] =>
 
 // The condition a new rule of a page, or "+ Nog een voorwaarde", starts with: about the last question on the pages before
 // it, at its first answer, or for an open question when it is filled in. None when no page before it has a question.
-export const startSurveyCondition = (pages: StoredSurveyPage[], pageKey: string): SurveyCondition | undefined => {
+export const startSurveyCondition = (pages, pageKey) => {
 	const place = pages.findIndex((page) => page.key === pageKey);
 	const question = pages.slice(0, Math.max(place, 0)).flatMap((page) => page.questions).at(-1);
 	const firstAnswer = question && listSurveyAnswers(question)[0];
@@ -253,7 +241,7 @@ export const startSurveyCondition = (pages: StoredSurveyPage[], pageKey: string)
 
 // Gives the page with this key its rule, or with none takes its rule away ("Regel weghalen"): it then always shows. A
 // rule left undefined is not stored.
-export const changeSurveyPageRule = (pages: StoredSurveyPage[], pageKey: string, rule: SurveyPageRule | undefined): StoredSurveyPage[] => pages.map((page) => (page.key === pageKey
+export const changeSurveyPageRule = (pages, pageKey, rule) => pages.map((page) => (page.key === pageKey
 	? {
 		...page,
 		rule,
@@ -262,7 +250,7 @@ export const changeSurveyPageRule = (pages: StoredSurveyPage[], pageKey: string,
 
 // "Alleen bij een antwoord": gives a page without a rule one, with the condition a new rule starts with, so it shows
 // only after that answer.
-const addSurveyPageRule = (pages: StoredSurveyPage[], pageKey: string): StoredSurveyPage[] => {
+const addSurveyPageRule = (pages, pageKey) => {
 	const condition = startSurveyCondition(pages, pageKey);
 
 	return condition ? changeSurveyPageRule(pages, pageKey, { conditions: [condition] }) : pages;
@@ -270,7 +258,7 @@ const addSurveyPageRule = (pages: StoredSurveyPage[], pageKey: string): StoredSu
 
 // The last of the earlier versions of the pages (oldest first, as useEditHistory keeps them) in which the page with
 // this key had a rule that held. None when it never had one.
-const findSurveyPagesBefore = (earlierVersions: StoredSurveyPage[][], pageKey: string): StoredSurveyPage[] | undefined => earlierVersions.findLast((version) => {
+const findSurveyPagesBefore = (earlierVersions, pageKey) => earlierVersions.findLast((version) => {
 	const page = version.find((each) => each.key === pageKey);
 
 	return page?.rule !== undefined && !findSurveyProblems(version).some((problem) => isSurveyRuleProblem(problem) && problem.pageKey === pageKey);
@@ -279,23 +267,23 @@ const findSurveyPagesBefore = (earlierVersions: StoredSurveyPage[][], pageKey: s
 // For every page whose rule no longer holds (a rule's problem in `problems`), the version of the pages in which that
 // rule last held, by page key, so the rule is still said as it was ("Bij Ja") and what broke it can be put back
 // ("Vraag 1 terugzetten").
-export const findSurveyRulesBefore = (problems: SurveyProblem[], earlierVersions: StoredSurveyPage[][]): Map<string, StoredSurveyPage[] | undefined> => {
+export const findSurveyRulesBefore = (problems, earlierVersions) => {
 	const pageKeys = new Set(problems.filter(isSurveyRuleProblem).flatMap((problem) => problem.pageKey ?? []));
 
 	return new Map([...pageKeys].map((pageKey) => [pageKey, findSurveyPagesBefore(earlierVersions, pageKey)]));
 };
 
 // The question, as it was in a version, that holds the question or follow-up question with this key.
-export const findSurveyQuestionHolding = (pages: StoredSurveyPage[], key: string): SurveyQuestion | undefined => pages
+export const findSurveyQuestionHolding = (pages, key) => pages
 	.flatMap((page) => page.questions)
 	.find((question) => question.key === key || question.followUps.some((followUp) => followUp.key === key));
 
 // "Vraag 1 terugzetten": puts back the question as it was in an earlier version, with its follow-up questions, and every
 // rule's conditions about its answers as they were then, so they look at the same answers again. Every other change
 // made since stays.
-export const restoreSurveyQuestion = (pages: StoredSurveyPage[], before: StoredSurveyPage[], question: SurveyQuestion): StoredSurveyPage[] => {
+export const restoreSurveyQuestion = (pages, before, question) => {
 	const keys = [question.key, ...question.followUps.map((followUp) => followUp.key)];
-	const isAbout = (condition: SurveyCondition) => keys.includes(condition.questionKey);
+	const isAbout = (condition) => keys.includes(condition.questionKey);
 
 	return changeSurveyQuestion(pages, question).map((page) => {
 		const earlierRule = before.find((each) => each.key === page.key)?.rule;
@@ -320,9 +308,9 @@ export const restoreSurveyQuestion = (pages: StoredSurveyPage[], before: StoredS
 // The ⋯ menu of a page: "Alleen bij een antwoord" for a page without a rule, which gives it one and opens it (not on the
 // first page, which no answer comes before), "Eerder" and "Later" (not past the first or the last page) and
 // "Verwijderen", which takes its questions with it.
-export const buildPageMenuItems = (pages: StoredSurveyPage[], pageKey: string, onPagesChange: SurveyPagesChange, onOpenRule: (pageKey: string) => void): MenuItem[] => {
+export const buildPageMenuItems = (pages, pageKey, onPagesChange, onOpenRule) => {
 	const page = pages.find((each) => each.key === pageKey);
-	const ruleItems: MenuItem[] = page && hasSurveyPageRule(page) ? [] : [{
+	const ruleItems = page && hasSurveyPageRule(page) ? [] : [{
 		label: 'Alleen bij een antwoord',
 		icon: 'branch',
 		disabled: !startSurveyCondition(pages, pageKey),

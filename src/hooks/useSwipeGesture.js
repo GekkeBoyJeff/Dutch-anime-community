@@ -11,7 +11,6 @@
 // - After a real drag the click that follows the release is swallowed, or letting go above the button would press it.
 
 import { useRef, useState } from 'react';
-import type { MouseEvent, PointerEvent } from 'react';
 
 // How far a finger may move before it counts as a drag. Smaller, and every tap becomes a tiny drag that swallows the
 // tap on the card's button; larger, and the card feels sticky.
@@ -30,30 +29,8 @@ const VELOCITY_WINDOW_MS = 100;
 // inside VELOCITY_WINDOW_MS.
 const MAX_SAMPLES = 6;
 
-// 'pending' until the finger has moved past the slop, then the direction it mostly moves in.
-type SwipeIntent = 'pending' | 'horizontal' | 'vertical';
-
-export type SwipeDirection = 'left' | 'right';
-
-// One pointer position along the drag: x in pixels, time in milliseconds.
-type SwipeSample = {
-	x: number;
-	time: number;
-};
-
-type SwipeOffset = {
-	dx: number;
-	dy: number;
-};
-
-type SwipeRelease = {
-	dx: number;
-	// In pixels per millisecond.
-	velocityX: number;
-	width: number;
-};
-
-const classifyIntent = ({ dx, dy }: SwipeOffset): SwipeIntent => {
+// The intent of a press: 'pending' until the finger has moved past the slop, then the direction it mostly moves in.
+const classifyIntent = ({ dx, dy }) => {
 	if (Math.abs(dx) < SLOP_PX && Math.abs(dy) < SLOP_PX) {
 		return 'pending';
 	}
@@ -61,10 +38,11 @@ const classifyIntent = ({ dx, dy }: SwipeOffset): SwipeIntent => {
 	return Math.abs(dx) > Math.abs(dy) ? 'horizontal' : 'vertical';
 };
 
-const getSwipeThreshold = (width: number): number => Math.min(THRESHOLD_MAX, Math.max(THRESHOLD_MIN, width * THRESHOLD_RATIO));
+const getSwipeThreshold = (width) => Math.min(THRESHOLD_MAX, Math.max(THRESHOLD_MIN, width * THRESHOLD_RATIO));
 
 // The horizontal speed in pixels per millisecond over the last VELOCITY_WINDOW_MS of samples.
-const getReleaseVelocity = (samples: SwipeSample[]): number => {
+// samples: The pointer's positions along the drag, each x in pixels and time in milliseconds.
+const getReleaseVelocity = (samples) => {
 	const last = samples.at(-1);
 
 	if (!last || samples.length < 2) {
@@ -82,8 +60,13 @@ const getReleaseVelocity = (samples: SwipeSample[]): number => {
 };
 
 // The direction to throw the card when the release is far or fast enough, otherwise null: the card snaps back.
-const classifyRelease = ({ dx, velocityX, width }: SwipeRelease): SwipeDirection | null => {
-	const direction: SwipeDirection = dx > 0 ? 'right' : 'left';
+const classifyRelease = ({
+	dx,
+	// In pixels per millisecond.
+	velocityX,
+	width,
+}) => {
+	const direction = dx > 0 ? 'right' : 'left';
 
 	if (Math.abs(dx) >= getSwipeThreshold(width)) {
 		return direction;
@@ -96,31 +79,10 @@ const classifyRelease = ({ dx, velocityX, width }: SwipeRelease): SwipeDirection
 	return isFlick ? direction : null;
 };
 
-type SwipeGestureOptions = {
-	// Called with the direction when the card is thrown.
-	onSwipe: (direction: SwipeDirection) => void;
-	// Whether a press can start a drag, false while the deck is busy.
-	isEnabled: boolean;
-};
-
-// The press being followed, from pointerdown until it is released or turns out to be vertical.
-type SwipePress = {
-	pointerId: number;
-	element: HTMLElement;
-	startX: number;
-	startY: number;
-	width: number;
-	mode: 'pending' | 'drag';
-	samples: SwipeSample[];
-};
-
-type SwipeDrag = {
-	dx: number;
-	isDragging: boolean;
-};
-
 // Makes the press a drag and captures the pointer, so the card keeps following it when it leaves the card.
-const startDrag = (press: SwipePress, event: PointerEvent<HTMLElement>): void => {
+// press: The press being followed, from pointerdown until it is released or turns out to be vertical.
+// press.mode: 'pending' until it is a drag, then 'drag'.
+const startDrag = (press, event) => {
 	press.mode = 'drag';
 
 	try {
@@ -131,7 +93,7 @@ const startDrag = (press: SwipePress, event: PointerEvent<HTMLElement>): void =>
 };
 
 // Adds the pointer's position to the press, keeping the last MAX_SAMPLES.
-const addSample = (press: SwipePress, event: PointerEvent<HTMLElement>): void => {
+const addSample = (press, event) => {
 	press.samples.push({
 		x: event.clientX,
 		time: event.timeStamp,
@@ -142,15 +104,20 @@ const addSample = (press: SwipePress, event: PointerEvent<HTMLElement>): void =>
 	}
 };
 
-export const useSwipeGesture = ({ onSwipe, isEnabled }: SwipeGestureOptions) => {
-	const [drag, setDrag] = useState<SwipeDrag>({
+export const useSwipeGesture = ({
+	// Called with the direction when the card is thrown.
+	onSwipe,
+	// Whether a press can start a drag, false while the deck is busy.
+	isEnabled,
+}) => {
+	const [drag, setDrag] = useState({
 		dx: 0,
 		isDragging: false,
 	});
-	const pressRef = useRef<SwipePress | null>(null);
+	const pressRef = useRef(null);
 	const isClickSuppressedRef = useRef(false);
 
-	const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
+	const handlePointerDown = (event) => {
 		// Every new press starts clean, also while the deck is busy.
 		isClickSuppressedRef.current = false;
 
@@ -179,7 +146,7 @@ export const useSwipeGesture = ({ onSwipe, isEnabled }: SwipeGestureOptions) => 
 		};
 	};
 
-	const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+	const handlePointerMove = (event) => {
 		const press = pressRef.current;
 
 		if (!press || press.pointerId !== event.pointerId) {
@@ -201,7 +168,7 @@ export const useSwipeGesture = ({ onSwipe, isEnabled }: SwipeGestureOptions) => 
 			return;
 		}
 
-		const offset: SwipeOffset = {
+		const offset = {
 			dx: event.clientX - press.startX,
 			dy: event.clientY - press.startY,
 		};
@@ -227,7 +194,7 @@ export const useSwipeGesture = ({ onSwipe, isEnabled }: SwipeGestureOptions) => 
 		});
 	};
 
-	const finishPress = (event: PointerEvent<HTMLElement>, isCancelled: boolean) => {
+	const finishPress = (event, isCancelled) => {
 		const press = pressRef.current;
 
 		if (!press || press.pointerId !== event.pointerId) {
@@ -267,12 +234,12 @@ export const useSwipeGesture = ({ onSwipe, isEnabled }: SwipeGestureOptions) => 
 		}
 	};
 
-	const handlePointerUp = (event: PointerEvent<HTMLElement>) => finishPress(event, false);
-	const handlePointerCancel = (event: PointerEvent<HTMLElement>) => finishPress(event, true);
+	const handlePointerUp = (event) => finishPress(event, false);
+	const handlePointerCancel = (event) => finishPress(event, true);
 	// The capture can be lost without a pointerup (the card removed, another window in front); then the card snaps back
 	// instead of sticking. Only the card's own loss counts: on a touchscreen the browser first captures the finger to
 	// the element under it, and taking the capture for the card makes that element lose it, which bubbles up here too.
-	const handleLostPointerCapture = (event: PointerEvent<HTMLElement>) => {
+	const handleLostPointerCapture = (event) => {
 		if (event.target !== event.currentTarget) {
 			return;
 		}
@@ -280,7 +247,7 @@ export const useSwipeGesture = ({ onSwipe, isEnabled }: SwipeGestureOptions) => 
 		finishPress(event, true);
 	};
 
-	const handleClickCapture = (event: MouseEvent<HTMLElement>) => {
+	const handleClickCapture = (event) => {
 		if (!isClickSuppressedRef.current) {
 			return;
 		}

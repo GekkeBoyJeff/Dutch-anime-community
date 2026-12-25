@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import MediaGrid from './MediaGrid';
 import { mediaGridEditor } from './MediaGrid.editor';
 
-const meta: Meta<typeof MediaGrid> = {
+const meta = {
 	title: 'ContentBlocks/Kaarten/MediaGrid',
 	component: MediaGrid,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof MediaGrid> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MediaGrid>;
-
-export const Default: Story = {
+export const Default = {
 	args: mediaGridEditor.startProps,
 };

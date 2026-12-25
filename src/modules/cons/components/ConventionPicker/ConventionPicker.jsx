@@ -6,30 +6,14 @@ import { matchesSearch } from '@/lib/matchesSearch';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import ConventionDialog from '@/modules/cons/components/ConventionDialog/ConventionDialog';
-import type { ConventionDraft, ListedConvention } from '@/modules/cons/data/conventions';
 import { conventionsQuery, useCreateConvention } from '@/modules/cons/data/conventions';
 import { formatEditionCount } from '@/modules/cons/lib/describeConventionEditions';
-
-export type ConventionPickerProps = {
-	// The id of the chosen convention; null for a one-off con.
-	value: number | null;
-	// Called with the id of the convention chosen, also one just made under "Nieuwe conventie", or null for a one-off
-	// con.
-	onValueChange: (value: number | null) => void;
-};
-
-type ConventionChoicesProps = ConventionPickerProps & {
-	// The conventions to choose from, by name.
-	items: ListedConvention[];
-	// Opens "Nieuwe conventie". Defaults to none: whoever may not change Cons cannot make one.
-	onCreate?: () => void;
-};
 
 // The choices hand back strings; this one stands for a con without a convention.
 const NO_CONVENTION = 'none';
 
 // The line under a convention's name: "9 edities · Jaarbeurs Utrecht", "Nog geen editie · Ahoy, Rotterdam".
-const formatConventionLine = (convention: ListedConvention): string => {
+const formatConventionLine = (convention) => {
 	if (convention.editionCount === 0) {
 		return `Nog geen editie · ${convention.place}`;
 	}
@@ -41,11 +25,16 @@ const formatConventionLine = (convention: ListedConvention): string => {
 
 // The search, "Nieuwe conventie", the conventions that match it and the one-off con, once the conventions have loaded.
 const ConventionChoices = ({
+	// The conventions to choose from, by name.
 	items,
+	// The id of the chosen convention; null for a one-off con.
 	value,
+	// Called with the id of the convention chosen, also one just made under "Nieuwe conventie", or null for a one-off
+	// con.
 	onValueChange,
+	// Opens "Nieuwe conventie". Defaults to none: whoever may not change Cons cannot make one.
 	onCreate,
-}: ConventionChoicesProps) => {
+}) => {
 	const [search, setSearch] = useState('');
 	const matching = items.filter((convention) => matchesSearch([convention.name, convention.place], search));
 	const choices = [
@@ -97,14 +86,14 @@ const ConventionChoices = ({
 const ConventionPicker = ({
 	value,
 	onValueChange,
-}: ConventionPickerProps) => {
+}) => {
 	const { access } = useDashboard();
 	const conventions = useQuery(conventionsQuery());
 	const create = useCreateConvention();
 	const [isNewOpen, setIsNewOpen] = useState(false);
 	const canCreate = access.cons === 'edit';
 
-	const handleCreate = (convention: ConventionDraft) => create.mutate(convention, {
+	const handleCreate = (convention) => create.mutate(convention, {
 		onSuccess: (conventionId) => {
 			setIsNewOpen(false);
 			onValueChange(conventionId);

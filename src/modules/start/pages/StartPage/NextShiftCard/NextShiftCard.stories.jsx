@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { CON_TODAY, OWN_SHIFT } from '@/modules/events/eventsStoryData';
 
 import NextShiftCard from './NextShiftCard';
 
-const meta: Meta<typeof NextShiftCard> = {
+const meta = {
 	title: 'Dashboard/Start/NextShiftCard',
 	component: NextShiftCard,
 	args: {
@@ -18,11 +16,9 @@ const meta: Meta<typeof NextShiftCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof NextShiftCard>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const AtConvention: Story = {
+export const AtConvention = {
 	args: {
 		upcoming: {
 			edition: {

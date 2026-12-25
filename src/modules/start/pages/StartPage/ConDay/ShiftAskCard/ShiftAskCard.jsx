@@ -5,23 +5,10 @@ import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import { useAnswerAsk, useReadAsk } from '@/modules/events/data/conDay';
-import type { ConEditionBlock, ConEditionDay, LoadedConEdition, ShiftAsk } from '@/modules/events/data/conEdition';
-import type { ShiftChange } from '@/modules/events/lib/calculateRoster';
 import { buildStaffDay, countShortBy, getShiftChange, getStaffFace } from '@/modules/events/lib/calculateRoster';
 
-export type ShiftAskCardProps = {
-	// The con, for its roster and its staff.
-	edition: LoadedConEdition;
-	// The ask the viewer was asked in: still open, or filled by someone else.
-	ask: ShiftAsk;
-	// The block with the open place.
-	block: ConEditionBlock;
-	// The day it is on.
-	day: ConEditionDay;
-};
-
 // The question, the word for yes and what to say after it, by what the block does to the viewer's day.
-const buildQuestion = (change: ShiftChange, block: ConEditionBlock, when: string) => {
+const buildQuestion = (change, block, when) => {
 	const startsAt = formatDate(block.startsAt, 'time');
 	const endsAt = formatDate(block.endsAt, 'time');
 
@@ -54,11 +41,15 @@ const buildQuestion = (change: ShiftChange, block: ConEditionBlock, when: string
  * is arranged, until "Oké". It saves the answer itself.
  */
 const ShiftAskCard = ({
+	// The con, for its roster and its staff.
 	edition,
+	// The ask the viewer was asked in: still open, or filled by someone else.
 	ask,
+	// The block with the open place.
 	block,
+	// The day it is on.
 	day,
-}: ShiftAskCardProps) => {
+}) => {
 	const answerAsk = useAnswerAsk();
 	const readAsk = useReadAsk();
 	const ownId = edition.ownStaffId ?? -1;
@@ -101,7 +92,7 @@ const ShiftAskCard = ({
 	const needed = shortBy > 1 ? `er moeten er nog ${shortBy} bij` : 'er moet er nog één bij';
 	const isAnswering = answerAsk.isPending;
 
-	const handleAnswer = (canHelp: boolean) => answerAsk.mutate({
+	const handleAnswer = (canHelp) => answerAsk.mutate({
 		askId: ask.id,
 		canHelp,
 		successText: `${question.done} ${askerName} ziet het.`,

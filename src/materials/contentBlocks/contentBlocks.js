@@ -2,11 +2,7 @@
 // page editor's preview and the page editor all read this one list: a block that is not here is never drawn and never
 // offered in "Blok toevoegen".
 
-import type { ComponentType } from 'react';
-
 import { loadAllPosts, loadPastEventCards, loadPostGrid } from '@/modules/content/data/postBlocks';
-import type { BlockLoader } from '@/modules/content/data/sitePages';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 import { loadEvent, loadEventGrid, loadEventList, loadEventTimeline, loadWeeklyEventTabs } from '@/modules/events/data/eventBlocks';
 import { loadTeam } from '@/modules/members/data/team';
 import { loadSupporters } from '@/modules/money/data/supporters';
@@ -78,18 +74,11 @@ import { textWithContentsEditor } from './TextWithContents/TextWithContents.edit
 import WeeklyEventTabs from './WeeklyEventTabs/WeeklyEventTabs';
 import { weeklyEventTabsEditor } from './WeeklyEventTabs/WeeklyEventTabs.editor';
 
-// One kind of content block.
-export type ContentBlock = {
-	// The block itself, drawn with the stored props.
-	component: ComponentType<never>;
-	// What the page editor shows for it (see <Name>.editor.ts).
-	editor: BlockEditor;
-	// Only for a block that shows data from Supabase (events, posts, the team): reads it once per page.
-	load?: BlockLoader;
-};
-
-// The blocks by name, in the order of "Blok toevoegen" within each group.
-export const CONTENT_BLOCKS: Record<string, ContentBlock> = {
+// The kinds of content block by name, in the order of "Blok toevoegen" within each group.
+// component: The block itself, drawn with the stored props.
+// editor: What the page editor shows for it (see <Name>.editor.js).
+// load: Only for a block that shows data from Supabase (events, posts, the team): reads it once per page.
+export const CONTENT_BLOCKS = {
 	CardGrid: {
 		component: CardGrid,
 		editor: cardGridEditor,

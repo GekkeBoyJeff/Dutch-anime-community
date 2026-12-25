@@ -5,20 +5,6 @@
 // revoked or merged into a red one.
 // Use: .select(`id, ${STANDING_COLUMNS}`); then const standing = getStanding(member.warns, member.bans.length > 0);
 
-import type { Standing } from '@/modules/members/data/dossier';
-import type { Database } from '@/types/database.types';
-
-type WarnColour = Database['public']['Enums']['warn_colour'];
-
-// What the count needs to know about one warn. A member's own warns (my_warns) come without revoked_at, because the
-// revoked ones are left out there.
-export type CountedWarn = {
-	colour: WarnColour;
-	counts_until: string;
-	merged_into: number | null;
-	revoked_at?: string | null;
-};
-
 // The columns of a members select that getStanding needs: their warns, and their bans to see whether one stands (with
 // .is('bans.lifted_at', null)). A member row has three links to warns (the member, who gave it, who revoked it), so the
 // embed names the one it means.
@@ -27,19 +13,15 @@ export const STANDING_COLUMNS = 'warns!warns_member_id_fkey(colour, counts_until
 // The red warn that makes a ban: the third that counts. give_warn() proposes the ban at the same count.
 export const RED_WARNS_FOR_A_BAN = 3;
 
-// The status pill's words and colour, as getStandingTag gives them.
-export type StandingTag = {
-	value: string;
-	tone: 'good' | 'yellow' | 'red';
-};
-
 // Whether a warn counts right now.
-export const isCounting = (warn: CountedWarn, now = new Date()): boolean => !warn.revoked_at
+// warn: What the count needs to know about one warn. A member's own warns (my_warns) come without revoked_at, because
+//   the revoked ones are left out there.
+export const isCounting = (warn, now = new Date()) => !warn.revoked_at
 	&& warn.merged_into === null
 	&& new Date(warn.counts_until) > now;
 
 // How many yellow and red warns count, and whether there is a ban.
-export const getStanding = (warns: CountedWarn[], isBanned: boolean): Standing => {
+export const getStanding = (warns, isBanned) => {
 	let yellow = 0;
 	let red = 0;
 
@@ -62,9 +44,9 @@ export const getStanding = (warns: CountedWarn[], isBanned: boolean): Standing =
 	};
 };
 
-// The status pill: "Gebannen", "1 rode warn", "1 gele warn", or the words for "all is well", which differ per screen
-// ("In orde" in a list, "Alles in orde" under Jij).
-export const getStandingTag = (standing: Standing, fineLabel = 'In orde'): StandingTag => {
+// The status pill, its words and its colour: "Gebannen", "1 rode warn", "1 gele warn", or the words for "all is well",
+// which differ per screen ("In orde" in a list, "Alles in orde" under Jij).
+export const getStandingTag = (standing, fineLabel = 'In orde') => {
 	if (standing.isBanned) {
 		return {
 			value: 'Gebannen',

@@ -5,23 +5,6 @@
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 
 import Icon from '@/materials/basics/Icon/Icon';
-import type { SelectOption } from '@/types/shapes';
-
-export type ComboboxProps = {
-	// The options, in the order the list shows them. Base UI shows and searches each one's label, or its value when it
-	// has none; an option's icon is not shown.
-	items: SelectOption[];
-	// The value of the chosen option, or null while nothing is chosen.
-	value: string | null;
-	// Called with the new value when the choice changes, and with null when the field is cleared.
-	onValueChange: (value: string | null) => void;
-	// Text in the field while nothing is typed or chosen, such as "Zoek je provincie".
-	placeholder?: string;
-	// Accessible name for the field; use this or aria-labelledby. The field needs one of the two.
-	ariaLabel?: string;
-	// The id of a visible heading that names the field, such as the question it answers; use this or ariaLabel.
-	'aria-labelledby'?: string;
-};
 
 /**
  * Combobox is a field for choosing one option from a long list, such as a province: typing in it narrows the list
@@ -35,10 +18,10 @@ const Combobox = ({
 	placeholder,
 	ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
-}: ComboboxProps) => {
+}) => {
 	const chosen = items.find((option) => option.value === value) ?? null;
 
-	const handleValueChange = (option: SelectOption | null) => {
+	const handleValueChange = (option) => {
 		onValueChange(option?.value ?? null);
 	};
 
@@ -71,7 +54,7 @@ const Combobox = ({
 					>
 						<BaseCombobox.Empty className="combobox-empty">Niets gevonden</BaseCombobox.Empty>
 						<BaseCombobox.List>
-							{(option: SelectOption) => (
+							{(option) => (
 								<BaseCombobox.Item
 									key={option.value}
 									value={option}

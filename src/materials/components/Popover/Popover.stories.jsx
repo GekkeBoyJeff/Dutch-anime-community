@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import Button from '@/materials/basics/Button/Button';
@@ -9,7 +8,7 @@ import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import Popover from './Popover';
 
-const meta: Meta<typeof Popover> = {
+const meta = {
 	title: 'Components/Popover',
 	component: Popover,
 	args: {
@@ -59,9 +58,7 @@ const meta: Meta<typeof Popover> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Popover>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		open: true,
 		title: 'Link',
@@ -69,7 +66,7 @@ export const Default: Story = {
 	},
 };
 
-export const WithAction: Story = {
+export const WithAction = {
 	args: {
 		open: true,
 		title: 'Link',
@@ -83,7 +80,7 @@ export const WithAction: Story = {
 	},
 };
 
-export const Person: Story = {
+export const Person = {
 	args: {
 		open: true,
 		title: 'Name Surname',
@@ -125,7 +122,7 @@ export const Person: Story = {
 	),
 };
 
-export const List: Story = {
+export const List = {
 	args: {
 		open: true,
 		variant: 'list',

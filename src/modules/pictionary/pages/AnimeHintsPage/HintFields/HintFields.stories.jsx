@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import HintFields, { EMPTY_HINT_DRAFT } from './HintFields';
 
-const meta: Meta<typeof HintFields> = {
+const meta = {
 	title: 'Dashboard/Pictionary/HintFields',
 	component: HintFields,
 	parameters: {
@@ -25,6 +24,4 @@ const meta: Meta<typeof HintFields> = {
 
 export default meta;
 
-type Story = StoryObj<typeof HintFields>;
-
-export const Default: Story = {};
+export const Default = {};

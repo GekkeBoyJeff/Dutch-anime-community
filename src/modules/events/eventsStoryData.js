@@ -3,12 +3,8 @@ import { http, HttpResponse } from 'msw/http';
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { getDutchDay, getDutchTime, parseDutchDateTime } from '@/lib/formatDates';
 import { demoImage } from '@/materials/materialsStoryData';
-import type { ConEditionDay, ConEditionStaff, LoadedConEdition, ShiftAsk } from '@/modules/events/data/conEdition';
 import { EMPTY_CON_DRAFT } from '@/modules/events/data/editionDraft';
-import type { ConDayTimes, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
 import { EMPTY_EVENT_DRAFT } from '@/modules/events/data/eventDraft';
-import type { LoadedEvent, OwnShift, SignUpPerson } from '@/modules/events/data/events';
-import type { Tables } from '@/types/database.types';
 
 export const NOW = Date.now();
 // The whole hour the blocks are counted from.
@@ -18,7 +14,7 @@ export const HOUR_NOW = Math.floor(NOW / MILLISECONDS_PER_HOUR) * MILLISECONDS_P
 const TODAY = getDutchDay(new Date(NOW));
 
 // The con of today as the events list loads it: published, one day, with its staff counted.
-export const CON_EVENT: LoadedEvent = {
+export const CON_EVENT = {
 	event: {
 		id: 3,
 		name: 'Animecon',
@@ -58,7 +54,7 @@ export const CON_EVENT: LoadedEvent = {
 };
 
 // Today's three blocks: one that is over, one on now and one to come. The viewer (staff 11) stands in the one on now.
-export const TODAY_DAY: ConEditionDay = {
+export const TODAY_DAY = {
 	id: 31,
 	day: TODAY,
 	date: new Date(NOW),
@@ -96,14 +92,14 @@ export const TODAY_DAY: ConEditionDay = {
 };
 
 // The viewer's shift: the block on now.
-export const OWN_SHIFT: OwnShift = {
+export const OWN_SHIFT = {
 	day: TODAY_DAY,
 	startsAt: new Date(HOUR_NOW - MILLISECONDS_PER_HOUR),
 	endsAt: new Date(HOUR_NOW + MILLISECONDS_PER_HOUR),
 };
 
 // The event team asks three people whether they can stand in the last block of today, which is a person short.
-export const STAY_ASK: ShiftAsk = {
+export const STAY_ASK = {
 	id: 81,
 	blockId: 303,
 	askedBy: 1,
@@ -118,7 +114,7 @@ export const STAY_ASK: ShiftAsk = {
 };
 
 // The same day with the viewer only in the block that is over: their day is done.
-export const DONE_DAY: ConEditionDay = {
+export const DONE_DAY = {
 	...TODAY_DAY,
 	blocks: TODAY_DAY.blocks.map((block) => ({
 		...block,
@@ -127,7 +123,7 @@ export const DONE_DAY: ConEditionDay = {
 };
 
 // The con of today as loadConEdition() gives it: its settings, the day, its staff with the viewer, and what they bring.
-export const CON_TODAY: LoadedConEdition = {
+export const CON_TODAY = {
 	loaded: CON_EVENT,
 	settings: {
 		event_id: 3,
@@ -226,7 +222,7 @@ export const CON_TODAY: LoadedConEdition = {
 const DAY = 24 * MILLISECONDS_PER_HOUR;
 
 // The same con with a second day tomorrow, on which the viewer stands at the stand again.
-export const TWO_DAY_CON: LoadedConEdition = {
+export const TWO_DAY_CON = {
 	...CON_TODAY,
 	days: [
 		TODAY_DAY,
@@ -249,7 +245,7 @@ export const TWO_DAY_CON: LoadedConEdition = {
 };
 
 // The viewer and Third Member both said they come half an hour later.
-export const LATE_CON: LoadedConEdition = {
+export const LATE_CON = {
 	...CON_TODAY,
 	lateArrivals: [
 		{
@@ -268,7 +264,7 @@ export const LATE_CON: LoadedConEdition = {
 };
 
 // What goes home tonight: the viewer takes Second Member's thing.
-export const NIGHT_CON: LoadedConEdition = {
+export const NIGHT_CON = {
 	...TWO_DAY_CON,
 	packingNights: [
 		{
@@ -280,7 +276,7 @@ export const NIGHT_CON: LoadedConEdition = {
 };
 
 // A weekend of a con; its Saturday runs into the night. The steps of "Programma" and "Nieuwe editie" show the same days.
-export const EDITION_DAYS: ConDayTimes[] = [
+export const EDITION_DAYS = [
 	{
 		day: '2027-12-11',
 		opensAt: '10:00',
@@ -294,7 +290,7 @@ export const EDITION_DAYS: ConDayTimes[] = [
 ];
 
 // A con of a convention, filled in. The steps "Naam en foto" and "Rooster" show the same con.
-export const EDITION: EditionDraft = {
+export const EDITION = {
 	draft: {
 		...EMPTY_EVENT_DRAFT,
 		kind: 'con',
@@ -331,7 +327,7 @@ export const EDITION: EditionDraft = {
 };
 
 // The convention it is an edition of; there was no edition before.
-export const EDITION_START: NewEditionStart = {
+export const EDITION_START = {
 	convention: {
 		id: 1,
 		name: 'Animecon',
@@ -344,9 +340,8 @@ export const EDITION_START: NewEditionStart = {
 
 // The events list, as the events table gives it (every column): a weekly evening that shows at its next time, so it
 // stays to come, and a meetup far ahead for the same reason, which asks € 3 at the door. Neither is a con, so no staff
-// or roster is asked for, and neither has a photo, so no picture is asked from storage. `as const` keeps each kind and
-// status as the word it is, so a story can take the meetup as an event row. A post's settings and the sign-up card
-// answer with them too.
+// or roster is asked for, and neither has a photo, so no picture is asked from storage. A post's settings and the
+// sign-up card answer with them too.
 export const EVENTS = [
 	{
 		id: 1,
@@ -392,11 +387,11 @@ export const EVENTS = [
 		created_at: '2026-11-20T12:00:00Z',
 		created_by: 2,
 	},
-] as const;
+];
 
 // The programme of the meetup, in order of time, as the programme_items table gives it: one part hosted by Second
 // Member, two without a host.
-export const PROGRAMME: Tables<'programme_items'>[] = [
+export const PROGRAMME = [
 	{
 		id: 81,
 		event_id: 2,
@@ -436,14 +431,14 @@ export const PROGRAMME: Tables<'programme_items'>[] = [
 export const HOST_NAMES = new Map([[2, 'Second Member']]);
 
 // Someone on the staff without an account.
-const STAND_FRIEND: ConEditionStaff = {
+const STAND_FRIEND = {
 	id: 14,
 	name: 'Friend Surname',
 	isMe: false,
 };
 
 // One day of a con some days from now: blocks of two hours from 10:00, with who stands in each, as staff ids.
-const buildComingDay = (id: number, daysAhead: number, staffIds: number[][]): ConEditionDay => {
+const buildComingDay = (id, daysAhead, staffIds) => {
 	const day = getDutchDay(new Date(Date.now() + daysAhead * DAY));
 	const firstStart = parseDutchDateTime(`${day}T10:00`).getTime();
 
@@ -467,7 +462,7 @@ const buildComingDay = (id: number, daysAhead: number, staffIds: number[][]): Co
 
 // The con two weeks from now, over two days, while its staff still chooses: Third Member and the friend without an
 // account stand nowhere yet, and one block is a person short.
-export const OPEN_CON: LoadedConEdition = {
+export const OPEN_CON = {
 	...CON_TODAY,
 	settings: {
 		...CON_TODAY.settings,
@@ -486,7 +481,7 @@ export const OPEN_CON: LoadedConEdition = {
 
 // The same con, whose event team deals out the roster: Second Member said, once put in until 16:00, that the first day
 // ends at 14:00 for them; Third Member can from 12:00 on the first day only.
-export const DEALT_CON: LoadedConEdition = {
+export const DEALT_CON = {
 	...OPEN_CON,
 	settings: {
 		...OPEN_CON.settings,
@@ -526,7 +521,7 @@ const [, MEETUP_ROW] = EVENTS;
 
 // The meetup of the events list far ahead, with room for twelve and a contribution at the door, as the events list
 // loads it: 7 spots taken, and the viewer (member 1) not on its list yet.
-export const MEETUP: LoadedEvent = {
+export const MEETUP = {
 	event: {
 		...MEETUP_ROW,
 		signup_limit: 12,
@@ -544,7 +539,7 @@ export const MEETUP: LoadedEvent = {
 
 // Everyone on the meetup's list in the order they signed up, as the event's loader gives them: three with a spot, a
 // spot offered to the first who waited, and two still waiting, the viewer (member 1) second.
-export const MEETUP_PEOPLE: SignUpPerson[] = [
+export const MEETUP_PEOPLE = [
 	{
 		id: 2,
 		name: 'Second Member',

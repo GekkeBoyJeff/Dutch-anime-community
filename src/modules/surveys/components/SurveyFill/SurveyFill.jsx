@@ -3,7 +3,6 @@
 // 'use client': it reads the address and loads in the browser, under a route the build renders.
 
 import { useQuery } from '@tanstack/react-query';
-import type { UseQueryResult } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
@@ -14,25 +13,12 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Modal from '@/materials/components/Modal/Modal';
 import SurveyForm from '@/modules/surveys/components/SurveyForm/SurveyForm';
-import type { SurveyFormProgress } from '@/modules/surveys/components/SurveyForm/SurveyForm';
-import type { SurveyFillData } from '@/modules/surveys/data/surveyFill';
 import { surveyFillQuery, useRemoveOwnSurveyResponse, useSubmitSurveyResponse } from '@/modules/surveys/data/surveyFill';
-import type { SurveyAnswers } from '@/modules/surveys/data/surveys';
 import { isSurveyOpen } from '@/modules/surveys/lib/surveyStatus';
-import type { Enums } from '@/types/database.types';
-
-// What the page says instead of the survey: it did not load, does not exist, is closed, was already answered, or was
-// just sent.
-type SurveyMessageName = 'failed' | 'missing' | 'closed' | 'already-answered' | 'sent';
-
-// Where the member is: in the survey (SurveyForm), or past it once the answers were sent, in the way they chose.
-type SurveyFillProgress =
-	| SurveyFormProgress
-	| { name: 'sent'; mode: Enums<'survey_fill_mode'> };
 
 // The database's refusal of the answers in words: PT429 is the limit per internet address, 23505 a member who already
 // answered. A failed connection has no code.
-const getSendErrorText = (error: Error): string => {
+const getSendErrorText = (error) => {
 	if (hasErrorCode(error, 'PT429')) {
 		return 'Er kwamen net te veel antwoorden van deze verbinding. Probeer het over een uur opnieuw.';
 	}
@@ -45,8 +31,11 @@ const getSendErrorText = (error: Error): string => {
 };
 
 // What the page says instead of the survey once it has loaded, or none. Once the member has started, what the survey
-// said when it opened holds: the database checks again when they send.
-const getSurveyMessage = (fill: UseQueryResult<SurveyFillData | null>, progress: SurveyFillProgress): SurveyMessageName | undefined => {
+// said when it opened holds: the database checks again when they send. It says the survey did not load ('failed'), does
+// not exist ('missing'), is closed ('closed'), was already answered ('already-answered'), or was just sent ('sent').
+// progress: Where the member is: in the survey (SurveyForm), or past it once the answers were sent, in the way they
+//   chose.
+const getSurveyMessage = (fill, progress) => {
 	if (fill.isError) {
 		return 'failed';
 	}
@@ -74,20 +63,15 @@ const getSurveyMessage = (fill: UseQueryResult<SurveyFillData | null>, progress:
 	return undefined;
 };
 
-type SurveyFillMessageProps = {
-	message: SurveyMessageName;
-	// How the answers were sent, which "Bedankt!" words; none before they are.
-	mode: Enums<'survey_fill_mode'> | undefined;
-	onRetry: () => void;
-};
-
 // What the panel says when there is no survey to fill in: it did not load, does not exist, is closed, was already
 // answered, or was just sent.
 const SurveyFillMessage = ({
+	// What getSurveyMessage says.
 	message,
+	// How the answers were sent, which "Bedankt!" words; none before they are.
 	mode,
 	onRetry,
-}: SurveyFillMessageProps) => {
+}) => {
 	if (message === 'failed') {
 		return (
 			<InlineError
@@ -160,10 +144,10 @@ const SurveyFill = () => {
 	const surveyId = Number(searchParams.get('id'));
 	const fill = useQuery(surveyFillQuery(surveyId));
 	const loaded = fill.data;
-	const [progress, setProgress] = useState<SurveyFillProgress>({ name: 'choose' });
+	const [progress, setProgress] = useState({ name: 'choose' });
 	// The member's answers, over their own answers as loaded: until they change one, those.
-	const [answersDraft, setAnswersDraft] = useState<SurveyAnswers>();
-	const [sendError, setSendError] = useState<string>();
+	const [answersDraft, setAnswersDraft] = useState();
+	const [sendError, setSendError] = useState();
 	const [isRemoving, setIsRemoving] = useState(false);
 	const submit = useSubmitSurveyResponse();
 	const remove = useRemoveOwnSurveyResponse();
@@ -179,12 +163,12 @@ const SurveyFill = () => {
 	const formProgress = progress.name === 'sent' ? undefined : progress;
 
 	// A new step starts at its top, also after scrolling down through a long page.
-	const handleProgressChange = (nextProgress: SurveyFillProgress) => {
+	const handleProgressChange = (nextProgress) => {
 		window.scrollTo(0, 0);
 		setProgress(nextProgress);
 	};
 
-	const handleSend = (mode: Enums<'survey_fill_mode'>, discordName: string | undefined) => {
+	const handleSend = (mode, discordName) => {
 		setSendError(undefined);
 		submit.mutate({
 			surveyId,

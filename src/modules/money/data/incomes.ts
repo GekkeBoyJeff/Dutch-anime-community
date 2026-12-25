@@ -16,8 +16,9 @@ import { loadMoneyPeople } from '@/modules/money/data/moneyPeople';
 import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
 import type { Enums, Tables } from '@/types/database.types';
+import type { CategoryColor } from '@/types/shapeNames';
 
-// The kind of an income, as the database keeps it (the enum income_kind); INCOME_KINDS (incomeKinds.ts) gives its
+// The kind of an income, as the database keeps it (the enum income_kind); INCOME_KINDS (incomeKinds.js) gives its
 // words and colour.
 export type IncomeKind = Enums<'income_kind'>;
 
@@ -99,7 +100,7 @@ export const toIncomeRow = (income: IncomeRow, loaded: LoadedIncomes, onSelect: 
 		: undefined,
 	category: {
 		value: INCOME_KINDS[income.kind].label,
-		color: INCOME_KINDS[income.kind].color,
+		color: INCOME_KINDS[income.kind].color as CategoryColor,
 	},
 	amountCents: income.amount_cents,
 	onSelect,

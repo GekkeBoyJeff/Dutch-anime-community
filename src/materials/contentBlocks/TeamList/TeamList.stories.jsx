@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { TEAM_PEOPLE } from '@/modules/members/membersStoryData';
 
 import TeamList from './TeamList';
 import { teamListEditor } from './TeamList.editor';
 
-const meta: Meta<typeof TeamList> = {
+const meta = {
 	title: 'ContentBlocks/Lijsten/TeamList',
 	component: TeamList,
 	parameters: {
@@ -18,13 +16,11 @@ const meta: Meta<typeof TeamList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof TeamList>;
-
-export const Default: Story = {
+export const Default = {
 	args: teamListEditor.startProps,
 };
 
-export const WithHeading: Story = {
+export const WithHeading = {
 	args: {
 		...teamListEditor.startProps,
 		heading: {

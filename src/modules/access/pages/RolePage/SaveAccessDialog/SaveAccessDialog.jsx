@@ -1,31 +1,18 @@
-import type { Access } from '@/data/viewer';
 import { getModuleLabel } from '@/lib/dashboardModules';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
 import { ACCESS_LABELS, ACCESS_ORDER } from '@/lib/ranksAndRoles';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Modal from '@/materials/components/Modal/Modal';
-import type { AccessChange } from '@/modules/access/data/access';
 
-export type SaveAccessDialogProps = {
-	// The changes waiting to be saved. Defaults to none: the dialog is closed.
-	items?: AccessChange[];
-	// Shows a spinner on the main button while the changes are saved.
-	isPending: boolean;
-	// Closes the dialog without saving.
-	onClose: () => void;
-	// Saves every change in the dialog.
-	onConfirm: () => void;
-};
-
-const isLowered = (change: AccessChange): boolean => ACCESS_ORDER.indexOf(change.to) < ACCESS_ORDER.indexOf(change.cell.access);
+const isLowered = (change) => ACCESS_ORDER.indexOf(change.to) < ACCESS_ORDER.indexOf(change.cell.access);
 
 // An access level inside a sentence: "Bewerken", "Lezen", or "geen toegang".
-const getLevelWord = (access: Access): string => (access === 'none' ? 'geen toegang' : ACCESS_LABELS[access]);
+const getLevelWord = (access) => (access === 'none' ? 'geen toegang' : ACCESS_LABELS[access]);
 
 // How many people a change reaches, and what that does for them: "3 mensen kunnen Inhoud dan bewerken", "1 persoon
 // ziet Evenementen niet meer".
-const describeReach = (change: AccessChange, moduleLabel: string): string => {
+const describeReach = (change, moduleLabel) => {
 	const { count } = change.affected;
 
 	if (count === 0) {
@@ -54,7 +41,7 @@ const describeReach = (change: AccessChange, moduleLabel: string): string => {
 };
 
 // Who keeps what a change takes away: "Name Surname houdt het, via Redacteur." for each of them.
-const describeKept = (change: AccessChange): string => change.affected.kept
+const describeKept = (change) => change.affected.kept
 	.map((keeper) => {
 		const isAll = ACCESS_ORDER.indexOf(keeper.access) >= ACCESS_ORDER.indexOf(change.cell.access);
 		const kept = isAll ? 'het' : ACCESS_LABELS[keeper.access];
@@ -63,19 +50,14 @@ const describeKept = (change: AccessChange): string => change.affected.kept
 	})
 	.join(' ');
 
-type ChangeSentenceProps = {
-	// The change to say in words.
-	change: AccessChange;
-	// The module's name ("Inhoud").
-	moduleLabel: string;
-};
-
 // What the role gets or loses: "Yakuza krijgt Bewerken op Inhoud, in plaats van Lezen.", "Stand-staff verliest Lezen op
 // Evenementen.", or "Yakuza verliest Bewerken op Inhoud en houdt Lezen."
 const ChangeSentence = ({
+	// The change to say in words.
 	change,
+	// The module's name ("Inhoud").
 	moduleLabel,
-}: ChangeSentenceProps) => {
+}) => {
 	const from = change.cell.access;
 
 	if (!isLowered(change)) {
@@ -102,13 +84,13 @@ const TAKING_AWAY = {
 	title: 'Toegang afnemen?',
 	variant: 'danger',
 	confirmLabel: 'Afnemen',
-} as const;
+};
 
 const CHANGING = {
 	title: 'Toegang aanpassen?',
 	variant: 'default',
 	confirmLabel: 'Opslaan',
-} as const;
+};
 
 /**
  * SaveAccessDialog is the question before "Opslaan" on a role's page in "Beheer › Rollen": per changed module what the
@@ -117,11 +99,15 @@ const CHANGING = {
  * saves the changes (useSaveAccess).
  */
 const SaveAccessDialog = ({
+	// The changes waiting to be saved. Defaults to none: the dialog is closed.
 	items,
+	// Shows a spinner on the main button while the changes are saved.
 	isPending,
+	// Closes the dialog without saving.
 	onClose,
+	// Saves every change in the dialog.
 	onConfirm,
-}: SaveAccessDialogProps) => {
+}) => {
 	const changes = items ?? [];
 	const isTakingAway = changes.length > 0 && changes.every(isLowered);
 

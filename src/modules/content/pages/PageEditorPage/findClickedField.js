@@ -4,22 +4,14 @@
 // show words differently from the field (in capitals, with a line break), so words are compared without those.
 // Use: const path = findClickedField(block, clicked);
 
-import type { PageBlock } from '@/modules/content/data/sitePages';
 import { getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
-import type { BlockField } from '@/modules/content/lib/blockEditor';
 import { getTextValue, getValueAt } from '@/modules/content/lib/blockValues';
-import type { ClickedContent } from '@/modules/content/lib/previewMessages';
-
-// A text or photo field of a block with its full path ("moments.2.text", "includes.1" for a line) and its value.
-type FilledField = {
-	path: string;
-	isPhoto: boolean;
-	value: string;
-};
 
 // Adds every text and photo of these fields to the list, with the fields of each item of a list. prefix is the path of
 // the item the fields belong to ("moments.2."), empty for the block itself.
-const collectFields = (fields: BlockField[], values: unknown, prefix: string, filled: FilledField[]) => {
+// filled: A text or photo field of a block with its full path ("moments.2.text", "includes.1" for a line) and its
+//   value.
+const collectFields = (fields, values, prefix, filled) => {
 	for (const field of fields) {
 		const path = `${prefix}${field.path}`;
 		const value = getValueAt(values, field.path);
@@ -56,12 +48,12 @@ const collectFields = (fields: BlockField[], values: unknown, prefix: string, fi
 };
 
 // Words as they are compared: a line break (<br> in a title, a new line in a text) is a space, and capitals do not count.
-const normalizeWords = (text: string): string => text.replaceAll('<br>', ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+const normalizeWords = (text) => text.replaceAll('<br>', ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 
 // The path of the field that holds what was clicked, or undefined when no field does (a text that comes from somewhere
 // else, such as the cons of "Hier waren we").
-export const findClickedField = (block: PageBlock, clicked: ClickedContent): string | undefined => {
-	const filled: FilledField[] = [];
+export const findClickedField = (block, clicked) => {
+	const filled = [];
 
 	for (const section of getBlockDefinition(block).sections) {
 		collectFields(section.fields, block.props, '', filled);

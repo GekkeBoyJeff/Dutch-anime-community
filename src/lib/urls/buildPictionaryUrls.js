@@ -21,7 +21,7 @@ export const PICTIONARY_LIBRARY_URL = '/dashboard/apps/pictionary/bibliotheek/';
 export const PICTIONARY_ANIME_HINTS_URL = '/dashboard/apps/pictionary/bibliotheek/anime/';
 
 // The address of one anime's hints: its MAL id, then the library's choices from the library's address.
-export const buildAnimeHintsUrl = (malId: number, libraryParams: URLSearchParams): string => {
+export const buildAnimeHintsUrl = (malId, libraryParams) => {
 	const params = new URLSearchParams({ id: String(malId) });
 
 	for (const [name, value] of libraryParams) {
@@ -34,7 +34,7 @@ export const buildAnimeHintsUrl = (malId: number, libraryParams: URLSearchParams
 };
 
 // The library with the choices the address of one anime's hints carries after its id: the way back to it.
-export const buildLibraryUrl = (hintsParams: URLSearchParams): string => {
+export const buildLibraryUrl = (hintsParams) => {
 	const params = new URLSearchParams(hintsParams);
 
 	params.delete('id');

@@ -1,26 +1,17 @@
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { HeaderTab } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
-import type { IconName } from '@/types/shapes';
-
-// A part as its tab names it from the tablet up, with what its row says besides.
-export type ConventionMoreItem = HeaderTab & {
-	// The icon at the start of the row.
-	icon: IconName;
-	// The line under the name: "Per editie; de plattegrond en de handleiding".
-	sub: string;
-};
-
-export type ConventionMoreProps = {
-	// The parts, in the order of their tabs.
-	items: ConventionMoreItem[];
-};
 
 /**
  * ConventionMore is "Meer" on a convention's page on a phone, where its row of tabs has no room for every part: the
  * parts without a tab of their own there, each a row with how many it holds, that opens the part.
  */
-const ConventionMore = ({ items }: ConventionMoreProps) => (
+const ConventionMore = ({
+	// The parts, in the order of their tabs, each as its tab names it from the tablet up (its label, url and count, as
+	// in the tabs of DashboardHeader) with what its row says besides:
+	// icon: The icon at the start of the row.
+	// sub: The line under the name: "Per editie; de plattegrond en de handleiding".
+	items,
+}) => (
 	<Card variant="filled">
 		<ul>
 			{items.map((item) => (

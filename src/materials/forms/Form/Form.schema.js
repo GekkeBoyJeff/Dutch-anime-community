@@ -5,7 +5,7 @@ export const formSchema = {
 	required: ['onSubmit'],
 	properties: {
 		onSubmit: {
-			description: 'Called with the values once every Field is valid. The page does not reload.',
+			description: 'Called with the values once every Field is valid, keyed by the `name` of each Field. The page does not reload.',
 			kind: 'function',
 		},
 		className: {

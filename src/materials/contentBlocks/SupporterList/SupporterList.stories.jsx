@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import SupporterList from './SupporterList';
 import { supporterListEditor } from './SupporterList.editor';
 
-const meta: Meta<typeof SupporterList> = {
+const meta = {
 	title: 'ContentBlocks/Lijsten/SupporterList',
 	component: SupporterList,
 	parameters: {
@@ -150,8 +148,6 @@ const meta: Meta<typeof SupporterList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SupporterList>;
-
-export const Default: Story = {
+export const Default = {
 	args: supporterListEditor.startProps,
 };

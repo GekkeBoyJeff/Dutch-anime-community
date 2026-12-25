@@ -3,9 +3,8 @@
 // change together.
 
 import { createHeadingWordFields } from '@/materials/components/SectionHead/SectionHead.editor';
-import type { BlockEditor } from '@/modules/content/lib/blockEditor';
 
-export const statusTableEditor: BlockEditor = {
+export const statusTableEditor = {
 	label: 'Tabel met status',
 	group: 'lists',
 	startProps: {

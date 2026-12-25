@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import AppCard from './AppCard';
 
-const meta: Meta<typeof AppCard> = {
+const meta = {
 	title: 'Dashboard/Apps/AppCard',
 	component: AppCard,
 	parameters: {
@@ -28,11 +26,9 @@ const meta: Meta<typeof AppCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AppCard>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Phone: Story = {
+export const Phone = {
 	args: {
 		media: {
 			src: '/media/app-scanner.webp',
@@ -51,7 +47,7 @@ export const Phone: Story = {
 	},
 };
 
-export const ComingSoon: Story = {
+export const ComingSoon = {
 	args: {
 		media: {
 			src: '/media/app-photo-booth.webp',

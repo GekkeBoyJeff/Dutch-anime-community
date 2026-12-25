@@ -1,14 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
-import type { ConEditionWithdrawal } from '@/modules/events/data/conEdition';
 import { CON_TODAY, DEALT_CON, OPEN_CON, OWN_SHIFT, STAY_ASK } from '@/modules/events/eventsStoryData';
 
 import RosterTab from './RosterTab';
 
 // Third Member's request to get out of the last block of the day, which starts when the viewer's shift ends, as
 // roster_withdrawals gives it.
-const ROSTER_REQUEST: ConEditionWithdrawal = {
+const ROSTER_REQUEST = {
 	id: 71,
 	staff_id: 13,
 	starts_at: OWN_SHIFT.endsAt.toISOString(),
@@ -21,7 +18,7 @@ const ROSTER_REQUEST: ConEditionWithdrawal = {
 	decided_by: null,
 };
 
-const meta: Meta<typeof RosterTab> = {
+const meta = {
 	title: 'Dashboard/Events/RosterTab',
 	component: RosterTab,
 	parameters: {
@@ -46,18 +43,16 @@ const meta: Meta<typeof RosterTab> = {
 
 export default meta;
 
-type Story = StoryObj<typeof RosterTab>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Staff: Story = {
+export const Staff = {
 	args: {
 		edition: CON_TODAY,
 		canEdit: false,
 	},
 };
 
-export const Asked: Story = {
+export const Asked = {
 	args: {
 		edition: {
 			...CON_TODAY,
@@ -66,19 +61,19 @@ export const Asked: Story = {
 	},
 };
 
-export const Open: Story = {
+export const Open = {
 	args: {
 		edition: OPEN_CON,
 	},
 };
 
-export const Dealing: Story = {
+export const Dealing = {
 	args: {
 		edition: DEALT_CON,
 	},
 };
 
-export const Sent: Story = {
+export const Sent = {
 	args: {
 		edition: {
 			...DEALT_CON,
@@ -91,7 +86,7 @@ export const Sent: Story = {
 	},
 };
 
-export const StaffWaiting: Story = {
+export const StaffWaiting = {
 	args: {
 		edition: DEALT_CON,
 		canEdit: false,

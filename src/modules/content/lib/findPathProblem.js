@@ -25,7 +25,7 @@ const RESERVED_FIRST_PARTS = [
 // Addresses under which the code makes the pages itself: an event at /events/<slug>, a post at /nieuws/<slug>.
 const RESERVED_PARENTS = ['events', 'nieuws'];
 
-export const findPathProblem = (path: string, takenPaths: string[]): string | undefined => {
+export const findPathProblem = (path, takenPaths) => {
 	// Parts of lower-case words and numbers with a dash between them, split by a slash: /over-dac/geschiedenis.
 	if (!/^\/([a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)*)?$/.test(path)) {
 		return 'Alleen kleine letters en cijfers, met een streepje ertussen, en een / tussen twee delen.';

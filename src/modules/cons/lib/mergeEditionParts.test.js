@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LoadedPracticalPart } from '@/modules/cons/data/practicalParts';
-
 import { mergeEditionParts } from './mergeEditionParts';
 
-const CONVENTION_PARTS: LoadedPracticalPart[] = [
+const CONVENTION_PARTS = [
 	{
 		id: 1,
 		key: '1',

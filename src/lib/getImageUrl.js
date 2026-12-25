@@ -8,10 +8,8 @@
 // 'use client': next/image calls the loader in the browser too.
 'use client';
 
-import type { ImageLoaderProps } from 'next/image';
-
 import { getImageWidthPath } from '@/lib/imageWidths.mjs';
 
-const getImageUrl = ({ src, width }: ImageLoaderProps): string => getImageWidthPath(src, width);
+const getImageUrl = ({ src, width }) => getImageWidthPath(src, width);
 
 export default getImageUrl;

@@ -6,7 +6,7 @@
 // in with the data (isActive); whether a link is the very page you are on is read from the address.
 import { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
-import { type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useIsSignedIn } from '@/hooks/useIsSignedIn';
@@ -18,26 +18,6 @@ import Link from '@/materials/basics/Link/Link';
 import Media from '@/materials/basics/Media/Media';
 import MenuFeatured from '@/materials/components/MenuFeatured/MenuFeatured';
 import MenuPanel, { isCurrentPage } from '@/materials/components/MenuPanel/MenuPanel';
-import type { ButtonProps, MenuPanelGroup, MenuPanelItem, NavigationProps } from '@/types/shapes';
-
-type NavigationLabelProps = {
-	// The page name, e.g. "Regels en veiligheid".
-	value: string;
-};
-
-type NavigationDropdownProps = {
-	// The pages and the featured block to show.
-	menu: MenuPanelGroup;
-	// Whether the menu is shown (is-open).
-	isOpen: boolean;
-	// Lines the menu up with the right edge of its page instead of the left, so it stays on screen (is-end).
-	isEnd: boolean;
-};
-
-type NavigationPillProps = {
-	// The pages in the bar, in order.
-	items: MenuPanelItem[];
-};
 
 // A mouse opens a menu after resting on its page a moment, and closes it a moment after leaving, so crossing the
 // gap to the menu or brushing past a page does not flicker it.
@@ -45,12 +25,15 @@ const HOVER_OPEN_DELAY_MS = 80;
 const HOVER_CLOSE_DELAY_MS = 200;
 
 // The place of an item in its list, which the stylesheet reads to let the items rise in one after the other.
-const getStaggerStyle = (index: number) => ({ '--navigation-index': index }) as CSSProperties;
+const getStaggerStyle = (index) => ({ '--navigation-index': index });
 
 // The name of a page in a menu, with the dot in front of it. While its link waits for the page to come in, the dot
 // pulses (is-pending); a page that was loaded beforehand opens at once and never shows it. useLinkStatus only works
 // inside the link, which is why this is a component of its own.
-const NavigationLabel = ({ value }: NavigationLabelProps) => {
+const NavigationLabel = ({
+	// The page name, e.g. "Regels en veiligheid".
+	value,
+}) => {
 	const { pending } = useLinkStatus();
 
 	return <span className={classNames('navigation-label', pending && 'is-pending')}>{value}</span>;
@@ -58,7 +41,14 @@ const NavigationLabel = ({ value }: NavigationLabelProps) => {
 
 // The menu of a page in the desktop bar: its pages and its featured block. It is always in the page and shown with
 // is-open, so the stylesheet can fade it in and out.
-const NavigationDropdown = ({ menu, isOpen, isEnd }: NavigationDropdownProps) => {
+const NavigationDropdown = ({
+	// The pages and the featured block to show.
+	menu,
+	// Whether the menu is shown (is-open).
+	isOpen,
+	// Lines the menu up with the right edge of its page instead of the left, so it stays on screen (is-end).
+	isEnd,
+}) => {
 	return (
 		<div
 			className={classNames('navigation-dropdown', isEnd && 'is-end', isOpen && 'is-open')}
@@ -90,12 +80,15 @@ const NavigationDropdown = ({ menu, isOpen, isEnd }: NavigationDropdownProps) =>
 
 // The pages of the desktop bar, in a white pill. A page with a menu is a link plus a chevron: its menu opens on hover,
 // click, tap, Enter or Space, and closes on Escape and on a press anywhere outside the pill.
-const NavigationPill = ({ items }: NavigationPillProps) => {
-	const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+const NavigationPill = ({
+	// The pages in the bar, in order.
+	items,
+}) => {
+	const [openDropdown, setOpenDropdown] = useState(null);
 	const pathname = usePathname();
 	const [previousPathname, setPreviousPathname] = useState(pathname);
-	const pillRef = useRef<HTMLElement | null>(null);
-	const hoverTimerRef = useRef<number | undefined>(undefined);
+	const pillRef = useRef(null);
+	const hoverTimerRef = useRef(undefined);
 	const pointerTypeRef = useRef('');
 
 	// A new page has come in: an open menu fades out. Setting state during the render, when the address changed, is
@@ -105,11 +98,11 @@ const NavigationPill = ({ items }: NavigationPillProps) => {
 		setOpenDropdown(null);
 	}
 
-	const handleItemPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+	const handleItemPointerDown = (event) => {
 		pointerTypeRef.current = event.pointerType;
 	};
 
-	const handleItemPointerEnter = (event: ReactPointerEvent<HTMLElement>, label: string) => {
+	const handleItemPointerEnter = (event, label) => {
 		if (event.pointerType !== 'mouse') {
 			return;
 		}
@@ -118,7 +111,7 @@ const NavigationPill = ({ items }: NavigationPillProps) => {
 		hoverTimerRef.current = window.setTimeout(() => setOpenDropdown(label), HOVER_OPEN_DELAY_MS);
 	};
 
-	const handleItemPointerLeave = (event: ReactPointerEvent<HTMLElement>, label: string) => {
+	const handleItemPointerLeave = (event, label) => {
 		if (event.pointerType !== 'mouse') {
 			return;
 		}
@@ -132,7 +125,7 @@ const NavigationPill = ({ items }: NavigationPillProps) => {
 
 	// A mouse click keeps its menu open, because hovering already opened it. A tap opens or closes it, and so do Enter
 	// and Space: their click has detail 0, even when the mouse was used before.
-	const handleToggleDropdown = (event: ReactMouseEvent<HTMLElement>, label: string) => {
+	const handleToggleDropdown = (event, label) => {
 		window.clearTimeout(hoverTimerRef.current);
 
 		if (pointerTypeRef.current === 'mouse' && event.detail > 0) {
@@ -147,13 +140,13 @@ const NavigationPill = ({ items }: NavigationPillProps) => {
 			return;
 		}
 
-		const closeOnOutsidePress = (event: PointerEvent) => {
-			if (!pillRef.current?.contains(event.target as Node)) {
+		const closeOnOutsidePress = (event) => {
+			if (!pillRef.current?.contains(event.target)) {
 				setOpenDropdown(null);
 			}
 		};
 
-		const closeOnEscape = (event: KeyboardEvent) => {
+		const closeOnEscape = (event) => {
 			if (event.key !== 'Escape') {
 				return;
 			}
@@ -161,7 +154,7 @@ const NavigationPill = ({ items }: NavigationPillProps) => {
 			// A focused link in the menu disappears with it, which would drop the focus to the start of the page, so it goes
 			// back to the chevron of that menu.
 			const focusedDropdown = document.activeElement?.closest('.navigation-dropdown');
-			focusedDropdown?.closest('.navigation-item')?.querySelector<HTMLElement>('.navigation-link-toggle')?.focus();
+			focusedDropdown?.closest('.navigation-item')?.querySelector('.navigation-link-toggle')?.focus();
 			setOpenDropdown(null);
 		};
 
@@ -249,7 +242,7 @@ const Navigation = ({
 	dashboard,
 	support,
 	action,
-}: NavigationProps) => {
+}) => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	// Known a moment after the page has drawn, since the page was built for a visitor who is not signed in. The desktop
@@ -260,7 +253,7 @@ const Navigation = ({
 	const otherAccountLink = isSignedIn ? login : dashboard;
 	// The buttons at the foot of the phone and tablet menu: "Steun DAC" only on a phone, where the bar has no room for
 	// it, and the sign-in link.
-	const menuActions: ButtonProps[] = [];
+	const menuActions = [];
 
 	if (support && isPhone) {
 		menuActions.push({

@@ -16,13 +16,10 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import HintCount from '@/modules/pictionary/components/HintCount/HintCount';
 import HintRow from '@/modules/pictionary/components/HintRow/HintRow';
 import PictionaryFrame from '@/modules/pictionary/components/PictionaryFrame/PictionaryFrame';
-import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { useAnimeCatalogAndHints } from '@/modules/pictionary/data/animeCatalog';
-import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
 import { useSaveAnimeHints } from '@/modules/pictionary/data/animeHints';
 import { useWaitingPublicScreen } from '@/modules/pictionary/hooks/useSendPublicScreen';
 import { isDeckWorthy } from '@/modules/pictionary/lib/animeDeck';
@@ -30,30 +27,21 @@ import { getGenreLabels } from '@/modules/pictionary/lib/animeFilters';
 import { canDrawAnime } from '@/modules/pictionary/lib/findAnimeHints';
 import { areHintsSavable, MAX_HINTS } from '@/modules/pictionary/lib/hintShape';
 import { getAnimeFacts, getCatalogFailedState, getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
-import type { MediaSize } from '@/types/shapes';
 
-import type { HintDraft } from './HintFields/HintFields';
 import HintFields, { EMPTY_HINT_DRAFT, isHintDraftEmpty } from './HintFields/HintFields';
 
-// The anime whose hints the page writes.
-type EditedAnime = {
-	anime: CatalogAnime;
-	// Its place among the best known on AniList, from 1: the catalog holds the anime by popularity.
-	rank: number;
-	// Its own hand-written hints as they are saved, none while it has none.
-	hints: AnimeHint[];
-};
-
 // The widest the cover is drawn: beside the title on a phone and a tablet, over it on a computer.
-const COVER_SIZE: MediaSize = {
+const COVER_SIZE = {
 	default: 88,
 	tablet: 112,
 	desktop: 340,
 };
 
 // The anime the address names (?id=), with its place and its own hints; null when the catalog holds no such anime or
-// the library does not list it, because the stack would never deal it.
-const findEditedAnime = ({ catalog, hintList }: AnimeCatalogAndHints, malId: number): EditedAnime | null => {
+// the library does not list it, because the stack would never deal it. Its rank is its place among the best known on
+// AniList, from 1 (the catalog holds the anime by popularity); its hints are its own hand-written hints as they are
+// saved, none while it has none.
+const findEditedAnime = ({ catalog, hintList }, malId) => {
 	const index = catalog.data.findIndex((anime) => anime.mal_id === malId);
 	const anime = catalog.data[index];
 
@@ -69,7 +57,7 @@ const findEditedAnime = ({ catalog, hintList }: AnimeCatalogAndHints, malId: num
 };
 
 // The rows the page opens with: the anime's own hints, then empty rows up to three.
-const toHintDrafts = (hints: AnimeHint[]): HintDraft[] => {
+const toHintDrafts = (hints) => {
 	const emptyRows = Array.from({ length: Math.max(MAX_HINTS - hints.length, 0) }, () => EMPTY_HINT_DRAFT);
 
 	return [...hints, ...emptyRows];
@@ -77,7 +65,7 @@ const toHintDrafts = (hints: AnimeHint[]): HintDraft[] => {
 
 // The hint a row holds once it has a kind and something to draw, its words trimmed; null before that. The count and
 // the preview show only such rows.
-const toWrittenHint = (draft: HintDraft): AnimeHint | null => {
+const toWrittenHint = (draft) => {
 	const text = draft.text.trim();
 
 	if (!draft.kind || text === '') {
@@ -91,8 +79,8 @@ const toWrittenHint = (draft: HintDraft): AnimeHint | null => {
 };
 
 // The hints a save holds: every row that is not empty, in its order. Null while a row lacks its kind or its words, or
-// while the hints break a rule of hintShape.ts (more than six words, or none at all).
-const getSavableHints = (drafts: HintDraft[]): AnimeHint[] | null => {
+// while the hints break a rule of hintShape.js (more than six words, or none at all).
+const getSavableHints = (drafts) => {
 	const filledDrafts = drafts.filter((draft) => !isHintDraftEmpty(draft));
 	const hints = filledDrafts.flatMap((draft) => toWrittenHint(draft) ?? []);
 
@@ -105,7 +93,7 @@ const getSavableHints = (drafts: HintDraft[]): AnimeHint[] | null => {
 
 // What the page says under the count: how many hints the anime still needs before the stack deals it, that saving puts
 // it in the stack, or that it is in the stack.
-const getStackText = (writtenCount: number, savedCount: number): string => {
+const getStackText = (writtenCount, savedCount) => {
 	const missingCount = MAX_HINTS - writtenCount;
 
 	if (missingCount > 0) {
@@ -117,13 +105,7 @@ const getStackText = (writtenCount: number, savedCount: number): string => {
 
 // What the page says instead of the hints: without edit access to "Apps", when the anime did not load, or when the
 // address names no anime of the library; null while it shows them or they still load.
-const getEmptyState = (
-	canEdit: boolean,
-	hasFailed: boolean,
-	isMissing: boolean,
-	onRetry: () => void,
-	libraryUrl: string,
-): EmptyStateProps | null => {
+const getEmptyState = (canEdit, hasFailed, isMissing, onRetry, libraryUrl) => {
 	if (!canEdit) {
 		return {
 			title: 'Hints schrijven mag je hier niet',
@@ -151,19 +133,14 @@ const getEmptyState = (
 	return null;
 };
 
-type AnimeHintsAnimeProps = {
-	// The anime whose hints are written.
-	edited: EditedAnime;
-	// How many of the rows hold a whole hint.
-	writtenCount: number;
-};
-
 // The anime: its cover, its place on AniList, its title, facts and genres, and how many hints it has with what that
 // means for the stack.
 const AnimeHintsAnime = ({
+	// The anime whose hints are written.
 	edited,
+	// How many of the rows hold a whole hint.
 	writtenCount,
-}: AnimeHintsAnimeProps) => (
+}) => (
 	<div className="anime-hints-anime">
 		{edited.anime.picture && (
 			<Media
@@ -198,14 +175,12 @@ const AnimeHintsAnime = ({
 	</div>
 );
 
-type AnimeHintsPreviewProps = {
-	// The rows as they are filled in now.
-	items: HintDraft[];
-};
-
 // The hints as the drawer sees them in a round: the first open, the others closed until they are tapped. A row without
 // a kind or words stays closed.
-const AnimeHintsPreview = ({ items }: AnimeHintsPreviewProps) => {
+const AnimeHintsPreview = ({
+	// The rows as they are filled in now.
+	items,
+}) => {
 	// The places of the rows opened here: the first, and each row tapped since.
 	const [openPlaces, setOpenPlaces] = useState([0]);
 
@@ -229,7 +204,7 @@ const AnimeHintsPreview = ({ items }: AnimeHintsPreviewProps) => {
 
 /**
  * AnimeHintsPage is where someone at the stand writes the hints of one anime of Anime Pictionary, at
- * /dashboard/apps/pictionary/bibliotheek/anime/?id=`<MAL id>`: a full screen of its own (dashboardModules.ts) that the
+ * /dashboard/apps/pictionary/bibliotheek/anime/?id=`<MAL id>`: a full screen of its own (dashboardModules.js) that the
  * library opens. Beside the anime's cover, its place on AniList, its facts and how many hints it still needs before the
  * stack deals it, it holds the hints as rows to fill in and order (HintFields), and under them how the drawer sees them
  * in a round. "Opslaan" saves them and goes back to the library as it was, whose choices ride along in this page's
@@ -244,7 +219,7 @@ const AnimeHintsPage = () => {
 	const saveHints = useSaveAnimeHints();
 	const screen = useWaitingPublicScreen();
 	// The rows as they are typed, or none while they are as saved.
-	const [draft, setDraft] = useState<HintDraft[]>();
+	const [draft, setDraft] = useState();
 	// Showing the page protects nothing; the database refuses a save from anyone without edit access to "Apps".
 	const canEdit = access.apps === 'edit';
 	const malId = Number(searchParams.get('id'));

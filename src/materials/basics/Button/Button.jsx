@@ -2,19 +2,11 @@
 
 // 'use client' lets the button read the defaults of the frame around it (useButtonDefaults).
 
-import type { HTMLAttributes } from 'react';
-
 import { useButtonDefaults } from '@/hooks/useButtonDefaults';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Spinner from '@/materials/basics/Spinner/Spinner';
-import type { ButtonProps } from '@/types/shapes';
-
-// Base UI (the library behind Menu and Modal) can render a trigger as a Button and passes its own
-// attributes along (id, aria-haspopup, keyboard handlers), so all HTML attributes stay allowed here.
-// The text always comes from `value`, never from children.
-type ButtonElementProps = ButtonProps & HTMLAttributes<HTMLElement> & { children?: never };
 
 /**
  * Button is a button, or a link that looks like one: a word with an optional icon, or only an icon, in one of the looks
@@ -31,6 +23,10 @@ type ButtonElementProps = ButtonProps & HTMLAttributes<HTMLElement> & { children
  * selected colour, and so is a round white icon button while the popup it opens is open (Base UI marks it
  * data-popup-open), such as the ⋯ of Menu. While it is pending (a save that runs) its words and icon fade out and a
  * spinner turns in their place, so it keeps its colour and its size.
+ *
+ * Base UI (the library behind Menu and Modal) can render a trigger as a Button and passes its own
+ * attributes along (id, aria-haspopup, keyboard handlers), so all HTML attributes stay allowed here.
+ * The text always comes from `value`, never from children.
  */
 const Button = ({
 	variant = 'primary',
@@ -42,7 +38,7 @@ const Button = ({
 	value,
 	className,
 	...rest
-}: ButtonElementProps) => {
+}) => {
 	const defaults = useButtonDefaults();
 	const isIconOnly = Boolean(icon) && !value;
 	// The frame's size reaches only a button with words that takes a size: a text button has none, and an icon on its

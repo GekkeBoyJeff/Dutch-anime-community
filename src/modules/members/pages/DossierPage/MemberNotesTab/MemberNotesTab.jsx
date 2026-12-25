@@ -7,20 +7,8 @@ import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
-import type { DossierNote } from '@/modules/members/data/dossier';
 import { useAddNote, useRemoveNote } from '@/modules/members/data/dossier';
 import MemberHistory, { buildNoteEntry } from '@/modules/members/pages/DossierPage/MemberHistory/MemberHistory';
-
-export type MemberNotesTabProps = {
-	// The member whose dossier it is: a new note is about them.
-	memberId: number;
-	// Their notes, newest first.
-	items: DossierNote[];
-	// The notes removed by archiving them, newest first (see Dossier.archivedNotes).
-	archivedItems: DossierNote[];
-	// Shows the form for a new note and "Verwijderen"; only with edit access to Leden.
-	canEdit: boolean;
-};
 
 /**
  * MemberNotesTab is the tab "Notities" of a dossier: a new note on top, then every note, newest first, each with
@@ -28,23 +16,27 @@ export type MemberNotesTabProps = {
  * "Gearchiveerd".
  */
 const MemberNotesTab = ({
+	// The member whose dossier it is: a new note is about them.
 	memberId,
+	// Their notes, newest first.
 	items,
+	// The notes removed by archiving them, newest first (see Dossier.archivedNotes).
 	archivedItems,
+	// Shows the form for a new note and "Verwijderen"; only with edit access to Leden.
 	canEdit,
-}: MemberNotesTabProps) => {
+}) => {
 	const { own } = useDashboard();
 	const addNote = useAddNote();
 	const removeNote = useRemoveNote();
 	const [body, setBody] = useState('');
-	const [noteToRemove, setNoteToRemove] = useState<DossierNote>();
+	const [noteToRemove, setNoteToRemove] = useState();
 	// Whether whoever looks deletes notes for real, exactly as private.can_delete_notes() in the database decides.
 	const canDeleteNotes = own.rank === 'head_yakuza' || own.isOyabun || own.isWebDeveloper;
 	// The three who delete notes delete a note for good only on someone else's dossier: a note about themselves they
 	// archive, as anyone else removes their own notes, and only another of the three deletes it. So on their own dossier
 	// they get the archive wording, and no "Verwijderen" on the archived notes.
 	const canDeleteForGood = canDeleteNotes && memberId !== own.id;
-	const canRemove = (note: DossierNote): boolean => {
+	const canRemove = (note) => {
 		if (!canEdit) {
 			return false;
 		}
@@ -55,7 +47,7 @@ const MemberNotesTab = ({
 
 		return canDeleteNotes || note.writerId === own.id;
 	};
-	const buildEntry = (note: DossierNote) => buildNoteEntry(note, canRemove(note) ? () => setNoteToRemove(note) : undefined);
+	const buildEntry = (note) => buildNoteEntry(note, canRemove(note) ? () => setNoteToRemove(note) : undefined);
 
 	const handleSave = () => addNote.mutate({
 		memberId,

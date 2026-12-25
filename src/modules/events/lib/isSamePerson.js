@@ -3,8 +3,6 @@
 // Why: a new edition ticks last time's staff by it, and gives whoever is on the staff again what they brought then.
 // Use: staff.some((item) => isSamePerson(item, person))
 
-import type { PickedStaff } from '@/modules/events/data/staff';
-
-export const isSamePerson = (first: PickedStaff, second: PickedStaff): boolean => (
+export const isSamePerson = (first, second) => (
 	first.memberId === undefined ? second.memberId === undefined && first.name === second.name : first.memberId === second.memberId
 );

@@ -5,36 +5,26 @@ import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 // The longest short description: what fits on a card (the counter "119 / 160").
 const INTRO_LIMIT = 160;
 
-type PostCoverHeadProps = {
-	// The library path of the post's photo, or null while it has none.
-	photoPath: string | null;
-	// The title as typed.
-	title: string;
-	// The short description as typed.
-	intro: string;
-	// Whether the photo, the title and the description can be changed.
-	canEdit: boolean;
-	// Called by "Kies een foto" or "Andere foto".
-	onPick: () => void;
-	// Called with the title as it is typed.
-	onTitleChange: (title: string) => void;
-	// Called with the short description as it is typed.
-	onIntroChange: (intro: string) => void;
-};
-
 /**
  * PostCoverHead is the head of a post in its editor, as on the site: the photo filling it, with the title and the short
  * description typed on it at the bottom, "Andere foto" at the top right and how much of the description is used.
  */
 const PostCoverHead = ({
+	// The library path of the post's photo, or null while it has none.
 	photoPath,
+	// The title as typed.
 	title,
+	// The short description as typed.
 	intro,
+	// Whether the photo, the title and the description can be changed.
 	canEdit,
+	// Called by "Kies een foto" or "Andere foto".
 	onPick,
+	// Called with the title as it is typed.
 	onTitleChange,
+	// Called with the short description as it is typed.
 	onIntroChange,
-}: PostCoverHeadProps) => (
+}) => (
 	<div className="post-editor-head">
 		<PhotoPlaceholder
 			media={photoPath ? { src: getMediaUrl(photoPath) } : undefined}

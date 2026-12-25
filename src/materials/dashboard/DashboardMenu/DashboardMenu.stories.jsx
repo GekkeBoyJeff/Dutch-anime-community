@@ -1,10 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import { DASHBOARD_MENU } from '@/materials/materialsStoryData';
 
 import DashboardMenu from './DashboardMenu';
 
-const meta: Meta<typeof DashboardMenu> = {
+const meta = {
 	title: 'Dashboard/DashboardMenu',
 	component: DashboardMenu,
 	parameters: {
@@ -15,15 +13,13 @@ const meta: Meta<typeof DashboardMenu> = {
 
 export default meta;
 
-type Story = StoryObj<typeof DashboardMenu>;
-
-export const Default: Story = {
+export const Default = {
 	args: DASHBOARD_MENU,
 };
 
 // A member on Start: only Start, Evenementen and Jij, the button to their card where the bell stands, and a red dot on
 // "Evenementen" for a notification about one of their events that they have not opened yet.
-export const Member: Story = {
+export const Member = {
 	args: {
 		...DASHBOARD_MENU,
 		currentPath: '/dashboard/',

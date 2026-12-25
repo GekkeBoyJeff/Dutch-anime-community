@@ -13,39 +13,26 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
-import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
-import type { LoadedEvent } from '@/modules/events/data/events';
 import { TOPICS } from '@/modules/messages/lib/messageTopics';
 import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
-import type { ClaimToPay, LeadersAccess, LeadersStartData, NewForm, OwnThing } from '@/modules/start/data/start';
 import NextShiftCard from '@/modules/start/pages/StartPage/NextShiftCard/NextShiftCard';
-import type { UpcomingShift } from '@/modules/start/pages/StartPage/NextShiftCard/NextShiftCard';
-import type { AnswerBar } from '@/modules/surveys/components/AnswerBars/AnswerBars';
 import AnswerBars from '@/modules/surveys/components/AnswerBars/AnswerBars';
-import type { MembersWish } from '@/modules/surveys/data/surveyResults';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
-import type { TagProps } from '@/types/shapes';
 
 // How many rows the lists on "Start" show; the rest is one click away.
 const LIST_LENGTH = 3;
 
-type QuickLinksCardProps = {
-	// The number of members, for the row "Leden".
-	memberCount: number;
-	// Whether the second row is "Nieuw evenement" instead of "Leden": for whoever may plan events, except in a quiet
-	// week, when that button stands in the band.
-	canPlanEvent: boolean;
-	// Opens the search (⌘K), for "Een lid zoeken".
-	onSearchMember: () => void;
-};
-
 // "Snel naar": "Een lid zoeken", which opens the dashboard's search, then "Nieuw evenement" or "Leden" with how many
 // there are.
 const QuickLinksCard = ({
+	// The number of members, for the row "Leden".
 	memberCount,
+	// Whether the second row is "Nieuw evenement" instead of "Leden": for whoever may plan events, except in a quiet
+	// week, when that button stands in the band.
 	canPlanEvent,
+	// Opens the search (⌘K), for "Een lid zoeken".
 	onSearchMember,
-}: QuickLinksCardProps) => (
+}) => (
 	<Card
 		variant="inset"
 		title="Snel naar"
@@ -80,7 +67,7 @@ const QuickLinksCard = ({
 );
 
 // Where a hosted event stands: "Live" once it is published, otherwise "Concept".
-const buildHostTag = (event: LoadedEvent): TagProps => {
+const buildHostTag = (event) => {
 	if (event.event.status === 'published') {
 		return {
 			value: 'Live',
@@ -94,13 +81,11 @@ const buildHostTag = (event: LoadedEvent): TagProps => {
 	};
 };
 
-type OwnThingsCardProps = {
-	// The member's declarations on their way and the events they host a part of.
-	items: OwnThing[];
-};
-
 // "Van jou": the member's own things, each with where it stands.
-const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
+const OwnThingsCard = ({
+	// The member's declarations on their way and the events they host a part of.
+	items,
+}) => (
 	<Card
 		variant="inset"
 		title="Van jou"
@@ -146,7 +131,7 @@ const OwnThingsCard = ({ items }: OwnThingsCardProps) => (
 );
 
 // The most picked choices of a question, highest first, as many as Start shows.
-const findTopChoices = (wish: MembersWish): AnswerBar[] => {
+const findTopChoices = (wish) => {
 	const bars = wish.choices.map((label, place) => ({
 		label,
 		count: wish.counts[place] ?? 0,
@@ -155,14 +140,12 @@ const findTopChoices = (wish: MembersWish): AnswerBar[] => {
 	return bars.toSorted((first, second) => second.count - first.count).slice(0, LIST_LENGTH);
 };
 
-type MembersWishCardProps = {
-	// The first choice question of the newest survey, with its numbers.
-	wish: MembersWish;
-};
-
 // "Wat leden willen": the three most picked choices of the newest survey's first choice question, as bars, in a quiet
 // week, when the band asks the yakuza to organise something.
-const MembersWishCard = ({ wish }: MembersWishCardProps) => (
+const MembersWishCard = ({
+	// The first choice question of the newest survey, with its numbers.
+	wish,
+}) => (
 	<Card
 		variant="inset"
 		title="Wat leden willen"
@@ -183,7 +166,7 @@ const MembersWishCard = ({ wish }: MembersWishCardProps) => (
 
 // The tile of the next event: its day ("Za 21 nov", shorter on a phone), and its name with the gaps in its roster (not
 // on a phone).
-const buildNextEventTile = (nextEvent: LoadedEvent | undefined, isPhone: boolean): NumberTileProps => {
+const buildNextEventTile = (nextEvent, isPhone) => {
 	const label = isPhone ? 'Volgende' : 'Volgende evenement';
 
 	if (!nextEvent) {
@@ -210,7 +193,7 @@ const buildNextEventTile = (nextEvent: LoadedEvent | undefined, isPhone: boolean
 // The Oyabun's four numbers, in the order they stand: "Leden", "Volgende evenement", "Declaraties" and "Berichten" on a
 // computer, with "Volgende" last on a phone, where they stand two by two. On a phone the words are shorter: "+3" instead
 // of "+3 deze maand", "Te betalen" instead of "Te betalen · samen € 112,40", and no "Help mee".
-const buildOyabunNumbers = (data: LeadersStartData, events: LoadedEvent[], isPhone: boolean): NumberTileProps[] => {
+const buildOyabunNumbers = (data, events, isPhone) => {
 	const claims = data.claimsToPay ?? [];
 	const forms = data.newForms ?? [];
 	const helpOutCount = forms.filter((form) => form.topic === 'help_mee').length;
@@ -226,7 +209,7 @@ const buildOyabunNumbers = (data: LeadersStartData, events: LoadedEvent[], isPho
 		claimsContext = isPhone ? 'Te betalen' : `Te betalen · samen ${formatEuros(claimsTotal)}`;
 	}
 
-	const members: NumberTileProps = {
+	const members = {
 		label: 'Leden',
 		value: data.memberCount ?? 0,
 		change: data.newMembersThisMonth
@@ -237,12 +220,12 @@ const buildOyabunNumbers = (data: LeadersStartData, events: LoadedEvent[], isPho
 			: undefined,
 	};
 	const nextEvent = buildNextEventTile(events[0], isPhone);
-	const claimsTile: NumberTileProps = {
+	const claimsTile = {
 		label: 'Declaraties',
 		value: claims.length,
 		context: claimsContext,
 	};
-	const messages: NumberTileProps = {
+	const messages = {
 		label: 'Berichten',
 		value: forms.length,
 		context: helpOutCount > 0 && !isPhone ? `Nieuw · ${helpOutCount} voor Help mee` : 'Nieuw',
@@ -251,13 +234,11 @@ const buildOyabunNumbers = (data: LeadersStartData, events: LoadedEvent[], isPho
 	return isPhone ? [members, claimsTile, messages, nextEvent] : [members, nextEvent, claimsTile, messages];
 };
 
-type NewMessagesCardProps = {
-	// The forms not read yet, newest first.
-	items: NewForm[];
-};
-
 // "Berichten": the newest forms not read yet, each with what they ask, its topic and who sent it, and when.
-const NewMessagesCard = ({ items }: NewMessagesCardProps) => (
+const NewMessagesCard = ({
+	// The forms not read yet, newest first.
+	items,
+}) => (
 	<Card
 		variant="inset"
 		title="Berichten"
@@ -282,13 +263,11 @@ const NewMessagesCard = ({ items }: NewMessagesCardProps) => (
 	</Card>
 );
 
-type ClaimsToPayCardProps = {
-	// The declarations approved and waiting to be paid.
-	items: ClaimToPay[];
-};
-
 // "Declaraties": the first declarations waiting to be paid, each with who paid, what for and how much.
-const ClaimsToPayCard = ({ items }: ClaimsToPayCardProps) => (
+const ClaimsToPayCard = ({
+	// The declarations approved and waiting to be paid.
+	items,
+}) => (
 	<Card
 		variant="inset"
 		title="Declaraties"
@@ -318,22 +297,16 @@ const ClaimsToPayCard = ({ items }: ClaimsToPayCardProps) => (
 	</Card>
 );
 
-type OyabunStartProps = {
-	// What the parts show (useLeadersStart).
-	data: LeadersStartData;
-	// The coming events, in the order they happen, for the next one.
-	events: LoadedEvent[];
-	// Whether the screen is a phone: shorter words in the numbers, and no declarations, which wait for a computer.
-	isPhone: boolean;
-};
-
 // The Oyabun's sheet: four numbers on top, then the declarations to pay beside the new messages. It shows no shift: the
 // Oyabun's shift is on the con day itself and under "Evenementen".
 const OyabunStart = ({
+	// What the parts show (useLeadersStart).
 	data,
+	// The coming events, in the order they happen, for the next one.
 	events,
+	// Whether the screen is a phone: shorter words in the numbers, and no declarations, which wait for a computer.
 	isPhone,
-}: OyabunStartProps) => (
+}) => (
 	<Columns className="leaders-start">
 		{buildOyabunNumbers(data, events, isPhone).map((tile) => (
 			<Column
@@ -357,33 +330,24 @@ const OyabunStart = ({
 	</Columns>
 );
 
-type YakuzaStartProps = {
-	// What the parts show (useLeadersStart).
-	data: LeadersStartData;
-	// The member's next shift.
-	upcoming?: UpcomingShift;
-	// The moment the page shows.
-	now: Date;
-	// Whether the viewer has edit access to "Evenementen": then "Snel naar" offers "Nieuw evenement".
-	canEditEvents: boolean;
-	// Whether it is a quiet week, without a con or a shift (StartPage): then the band asks to organise something, and the
-	// sheet shows what members want.
-	isQuietWeek: boolean;
-	// Opens the search (⌘K), for "Een lid zoeken" in "Snel naar".
-	onSearchMember: () => void;
-};
-
 // The yakuza's sheet: their next shift, their own things ("Van jou") and quick ways in ("Snel naar"), side by side on a
 // computer and one under the other below it. In a quiet week what members want according to the newest survey comes
 // first, beside "Snel naar" with "Leden", and "Van jou" under it.
 const YakuzaStart = ({
+	// What the parts show (useLeadersStart).
 	data,
+	// The member's next shift.
 	upcoming,
+	// The moment the page shows.
 	now,
+	// Whether the viewer has edit access to "Evenementen": then "Snel naar" offers "Nieuw evenement".
 	canEditEvents,
+	// Whether it is a quiet week, without a con or a shift (StartPage): then the band asks to organise something, and the
+	// sheet shows what members want.
 	isQuietWeek,
+	// Opens the search (⌘K), for "Een lid zoeken" in "Snel naar".
 	onSearchMember,
-}: YakuzaStartProps) => {
+}) => {
 	if (isQuietWeek) {
 		return (
 			<Columns className="leaders-start">
@@ -430,27 +394,6 @@ const YakuzaStart = ({
 	);
 };
 
-export type LeadersStartProps = {
-	// Which modules the viewer may open: access to "Berichten › Formulieren" (canOpenMessages), which only the Oyabun has,
-	// makes the version with the four numbers.
-	access: LeadersAccess;
-	// What the parts show (useLeadersStart): a part without access to its module is undefined.
-	data: LeadersStartData;
-	// The coming events, in the order they happen, for the Oyabun's next event.
-	events: LoadedEvent[];
-	// The member's next shift, for the yakuza.
-	upcoming?: UpcomingShift;
-	// The moment the page shows.
-	now: Date;
-	// Whether the viewer has edit access to "Evenementen": then "Nieuw evenement" shows.
-	canEditEvents: boolean;
-	// Whether it is a quiet week for the yakuza, without a con or a shift (StartPage).
-	isQuietWeek: boolean;
-	// Whether the screen is a phone, where the Oyabun's numbers use shorter words ("Te betalen" instead of "Te betalen ·
-	// samen € 112,40") and the declarations stay away.
-	isPhone: boolean;
-};
-
 /**
  * LeadersStart is the white sheet of "Start" for the yakuza and the Oyabun, under the band with the greeting and "Op de
  * planning" (StartPage): what they can arrange, each part a heading over plain rows on a cream surface. Which version
@@ -458,15 +401,25 @@ export type LeadersStartProps = {
  * rest of its first screen (useLeadersStart) and passes it in as `data`.
  */
 const LeadersStart = ({
+	// Which modules the viewer may open: access to "Berichten › Formulieren" (canOpenMessages), which only the Oyabun has,
+	// makes the version with the four numbers.
 	access,
+	// What the parts show (useLeadersStart): a part without access to its module is undefined.
 	data,
+	// The coming events, in the order they happen, for the Oyabun's next event.
 	events,
+	// The member's next shift, for the yakuza.
 	upcoming,
+	// The moment the page shows.
 	now,
+	// Whether the viewer has edit access to "Evenementen": then "Nieuw evenement" shows.
 	canEditEvents,
+	// Whether it is a quiet week for the yakuza, without a con or a shift (StartPage).
 	isQuietWeek,
+	// Whether the screen is a phone, where the Oyabun's numbers use shorter words ("Te betalen" instead of "Te betalen ·
+	// samen € 112,40") and the declarations stay away.
 	isPhone,
-}: LeadersStartProps) => {
+}) => {
 	const { openSearch } = useDashboard();
 
 	if (access.canOpenMessages) {

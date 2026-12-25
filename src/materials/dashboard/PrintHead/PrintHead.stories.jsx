@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import PrintHead from './PrintHead';
 
-const meta: Meta<typeof PrintHead> = {
+const meta = {
 	title: 'Dashboard/PrintHead',
 	component: PrintHead,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof PrintHead>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		text: 'Jaaroverzicht 2026',
 	},

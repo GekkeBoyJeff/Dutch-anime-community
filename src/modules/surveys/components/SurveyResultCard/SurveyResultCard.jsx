@@ -9,8 +9,6 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import SurveyAnswer from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
-import type { SurveyFollowUpResult, SurveyOpenAnswerItem, SurveyQuestionResult } from '@/modules/surveys/data/surveyResults';
-import type { SurveyQuestion } from '@/modules/surveys/data/surveys';
 import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCondition';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
@@ -18,34 +16,20 @@ import { getSurveyQuestionTitle } from '@/modules/surveys/lib/surveyPages';
 
 import SurveyQuestionChart from './SurveyQuestionChart/SurveyQuestionChart';
 
-export type SurveyResultCardProps = {
-	// The question with its numbers, follow-up questions and first answers.
-	result: SurveyQuestionResult;
-	// Narrows the results to who gave one answer, from "Alleen Nee" on a bar of a question with one choice. Defaults to
-	// none: no such button.
-	onFilter?: (place: number) => void;
-};
-
 // Whether a card takes the whole width of the page: yes or no, beside who it sent past a page, and the cards of open
 // answers. The other cards take half of it from the desktop width up, two side by side.
-export const isWideSurveyResult = (result: SurveyQuestionResult): boolean => result.question.kind === 'yes_no' || result.question.kind === 'open';
-
-type SurveyFollowUpPartProps = {
-	// The question it hangs under, for when it shows ("Bij 1 of 2").
-	parent: SurveyQuestion;
-	followUp: SurveyFollowUpResult;
-	// Whether it stands in a card beside the cards of an open question's answers instead of under a chart: its title
-	// then takes a line of its own, without how many answered it. Defaults to false.
-	isBeside?: boolean;
-};
+export const isWideSurveyResult = (result) => result.question.kind === 'yes_no' || result.question.kind === 'open';
 
 // One follow-up question of a question's results: when it showed, its title and how many answered it; then its first
 // answers, one under the other, with "Alle 11", or a small chart.
 const SurveyFollowUpPart = ({
+	// The question it hangs under, for when it shows ("Bij 1 of 2").
 	parent,
 	followUp,
+	// Whether it stands in a card beside the cards of an open question's answers instead of under a chart: its title
+	// then takes a line of its own, without how many answered it. Defaults to false.
 	isBeside = false,
-}: SurveyFollowUpPartProps) => {
+}) => {
 	const { question, answered, counts, firstAnswers, answersUrl } = followUp;
 
 	return (
@@ -93,20 +77,14 @@ const SurveyFollowUpPart = ({
 	);
 };
 
-type SurveyOpenQuestionPartProps = {
-	// The open question, for when its follow-up questions show ("Als ingevuld").
-	question: SurveyQuestion;
-	firstAnswers: SurveyOpenAnswerItem[];
-	followUps: SurveyFollowUpResult[];
-};
-
 // An open question's first answers as cream cards, three in a row on a desktop, and its follow-up questions in cards
 // beside them.
 const SurveyOpenQuestionPart = ({
+	// The open question, for when its follow-up questions show ("Als ingevuld").
 	question,
 	firstAnswers,
 	followUps,
-}: SurveyOpenQuestionPartProps) => (
+}) => (
 	<Columns>
 		<Column span={{ desktop: followUps.length > 0 ? 9 : 12 }}>
 			{firstAnswers.length > 0 && (
@@ -163,9 +141,12 @@ const SurveyOpenQuestionPart = ({
  * "148 antwoorden van 152" says how many of those its page showed to answered; when all did, only the count.
  */
 const SurveyResultCard = ({
+	// The question with its numbers, follow-up questions and first answers.
 	result,
+	// Narrows the results to who gave one answer, from "Alleen Nee" on a bar of a question with one choice. Defaults to
+	// none: no such button.
 	onFilter,
-}: SurveyResultCardProps) => {
+}) => {
 	const { answersUrl, number, question, answered, shownTo, counts, firstAnswers, followUps, skip, isEveryChoiceShown } = result;
 	const isOpenQuestion = question.kind === 'open';
 	const answeredText = answered < shownTo ? `${formatAnswerCount(answered)} van ${formatCount(shownTo)}` : formatAnswerCount(answered);

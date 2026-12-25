@@ -1,34 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode, Ref } from 'react';
 
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Spinner from '@/materials/basics/Spinner/Spinner';
-import type { IconName } from '@/types/shapes';
-
-// The colours the frame's corners take: 'yellow' while looking, 'good' when what it read worked, 'red' when not.
-export type ViewfinderTone = 'yellow' | 'good' | 'red';
-
-export type ViewfinderProps = {
-	// The video element the camera's stream goes into (useBackCamera or useQrCamera gives it).
-	videoRef: Ref<HTMLVideoElement>;
-	// The line under the frame that says what to do once the picture plays ("Leg de bon plat en houd hem in het
-	// kader"); until then the line says "Camera starten…".
-	hint: string;
-	// An icon in the frame instead of the picture, while the camera is off ('camera' before it is turned on,
-	// 'camera-off' when the browser refused it). Defaults to none: the camera is on.
-	icon?: IconName;
-	// The colour of the corners, for what the camera just read: 'good' when it worked, 'red' when it did not.
-	// Defaults to 'yellow': the camera is looking.
-	tone?: ViewfinderTone;
-	// What stands under the dim frame instead of the hint while the camera is off: what the camera is for, or how to
-	// allow it.
-	children?: ReactNode;
-};
 
 // How long the picture must play without changing its size before it is shown. A phone's camera often starts with a
 // picture of another size or scale and switches in its first moments; shown at once, the picture would jump.
@@ -48,14 +26,14 @@ const Viewfinder = ({
 	icon,
 	tone = 'yellow',
 	children,
-}: ViewfinderProps) => {
+}) => {
 	// The picture fades in once the camera's stream has played steadily for a moment, instead of the video's empty black
 	// box or a first picture that still changes size; until then a spinner turns in the frame, and it fades out as the
 	// picture fades in. A new stream (the camera restarting) empties the video and waits again. Stopping the camera does
 	// not empty it, so the icon of a camera that is off hides the picture too.
 	const [isPlaying, setIsPlaying] = useState(false);
 	const hasStreamPlayedRef = useRef(false);
-	const steadyTimerRef = useRef<number | undefined>(undefined);
+	const steadyTimerRef = useRef(undefined);
 	// The icon stays in the frame while it fades out as the camera turns on, so the frame keeps the last icon it was
 	// given. Setting state during the render, when the icon changed, is React's way to follow a new value without an
 	// extra effect.

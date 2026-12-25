@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Checkbox from './Checkbox';
 
-const meta: Meta<typeof Checkbox> = {
+const meta = {
 	title: 'Forms/Checkbox',
 	component: Checkbox,
 	args: {
@@ -12,11 +10,9 @@ const meta: Meta<typeof Checkbox> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Checkbox>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Row: Story = {
+export const Row = {
 	args: {
 		variant: 'row',
 		label: 'Name Surname',
@@ -26,7 +22,7 @@ export const Row: Story = {
 	},
 };
 
-export const Card: Story = {
+export const Card = {
 	args: {
 		variant: 'card',
 		label: 'Pictionary',

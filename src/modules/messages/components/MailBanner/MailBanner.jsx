@@ -1,9 +1,8 @@
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps } from '@/types/shapes';
 
 // The banner as a picture's props, for a field that draws it itself (RichTextField's media). Media has no ratio of
 // this picture's shape, 349 by 80: its class gives it that shape, and fit shows all of it.
-export const MAIL_BANNER: MediaProps = {
+export const MAIL_BANNER = {
 	variant: 'plain',
 	src: '/media/mail-banner.png',
 	alt: 'Dutch Anime Community',

@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 
 import FieldRow from './FieldRow';
 
-const meta: Meta<typeof FieldRow> = {
+const meta = {
 	title: 'Forms/FieldRow',
 	component: FieldRow,
 	// The fields are JSX children, so the render puts two Fields inside.
@@ -33,6 +31,4 @@ const meta: Meta<typeof FieldRow> = {
 
 export default meta;
 
-type Story = StoryObj<typeof FieldRow>;
-
-export const Default: Story = {};
+export const Default = {};

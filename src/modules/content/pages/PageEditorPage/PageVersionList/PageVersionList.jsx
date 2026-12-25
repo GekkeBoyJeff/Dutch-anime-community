@@ -2,33 +2,15 @@ import { useState } from 'react';
 
 import { formatDate } from '@/lib/formatDates';
 import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
-import type { LivePageVersion } from '@/modules/content/data/sitePages';
 import { findVersionChanges } from '@/modules/content/lib/pageChanges';
-import type { PageChange } from '@/modules/content/lib/pageChanges';
 import PageDiff from '@/modules/content/pages/PageEditorPage/PageDiff/PageDiff';
 import PageEditorPanel from '@/modules/content/pages/PageEditorPage/PageEditorPanel/PageEditorPanel';
-import type { ButtonProps, IconName } from '@/types/shapes';
-
-export type PageVersionListProps = {
-	// The versions that were live, newest first; the first is on the site now.
-	items: LivePageVersion[];
-	// What the draft in the editor changes against the live page, as "Wijzigingen" shows it.
-	changes: PageChange[];
-	// The first name of whose draft it is. Defaults to none, when nothing was changed yet: then no "Nu" line shows.
-	draftAuthor?: string;
-	// The first name of the web developer, who approves what is put back.
-	developerName: string;
-	// Whether a version can be put back (edit access to "Inhoud").
-	canEdit: boolean;
-	// Called by "Terugzetten" with the version to put back.
-	onRestore: (version: LivePageVersion) => void;
-};
 
 // The most changes a line names before it says how many more.
 const SHOWN_CHANGES = 2;
 
 // One change in a few words, for the line under a version ("Hier waren we erbij", "Het team: <naam> erbij").
-const formatChangePhrase = (change: PageChange): string => {
+const formatChangePhrase = (change) => {
 	if (change.kind === 'added') {
 		return `${change.blockLabel} erbij`;
 	}
@@ -53,7 +35,7 @@ const formatChangePhrase = (change: PageChange): string => {
 };
 
 // What changed from one version to the next, as one line ("Hier waren we erbij; Vragen staat verborgen").
-const summarizeChanges = (changes: PageChange[]): string => {
+const summarizeChanges = (changes) => {
 	// One line per block is enough: "Zo zijn we gegroeid · titel" and "· intro" read as one change here.
 	const phrases = [...new Set(changes.map(formatChangePhrase))];
 
@@ -67,40 +49,28 @@ const summarizeChanges = (changes: PageChange[]): string => {
 	return more > 0 ? `${firstPhrases} en nog ${more}` : firstPhrases;
 };
 
-type PageVersionItemProps = {
-	// When it was: "Nu" for the draft, the day it went live for a version.
-	when: string;
-	// Whose it is: "Concept van <naam>", "Live · goedgekeurd door <naam>".
-	who: string;
-	// What it changed, in one line.
-	what: string;
-	// Every change, shown under "Alles wat veranderde".
-	changes: PageChange[];
-	// The icon in its circle: a pencil for the draft, a globe for what was live.
-	icon: IconName;
-	// Whether it is on the site now, or the draft on top: its circle is yellow.
-	isNow: boolean;
-	// Whether its changes are open.
-	isOpen: boolean;
-	// Called by "Alles wat veranderde" and "Minder".
-	onToggle: () => void;
-	// Called by "Terugzetten". Defaults to none: the version cannot be put back (the draft, or without edit access).
-	onRestore?: () => void;
-};
-
 // One version on the line: when, whose and what it changed, a button that opens every change, and "Terugzetten".
 const PageVersionItem = ({
+	// When it was: "Nu" for the draft, the day it went live for a version.
 	when,
+	// Whose it is: "Concept van <naam>", "Live · goedgekeurd door <naam>".
 	who,
+	// What it changed, in one line.
 	what,
+	// Every change, shown under "Alles wat veranderde".
 	changes,
+	// The icon in its circle: a pencil for the draft, a globe for what was live.
 	icon,
+	// Whether it is on the site now, or the draft on top: its circle is yellow.
 	isNow,
+	// Whether its changes are open.
 	isOpen,
+	// Called by "Alles wat veranderde" and "Minder".
 	onToggle,
+	// Called by "Terugzetten". Defaults to none: the version cannot be put back (the draft, or without edit access).
 	onRestore,
-}: PageVersionItemProps) => {
-	const actions: ButtonProps[] = [{
+}) => {
+	const actions = [{
 		variant: 'outline',
 		value: isOpen ? 'Minder' : 'Alles wat veranderde',
 		ariaExpanded: isOpen,
@@ -138,17 +108,23 @@ const PageVersionItem = ({
  * only when the web developer approves it.
  */
 const PageVersionList = ({
+	// The versions that were live, newest first; the first is on the site now.
 	items,
+	// What the draft in the editor changes against the live page, as "Wijzigingen" shows it.
 	changes,
+	// The first name of whose draft it is. Defaults to none, when nothing was changed yet: then no "Nu" line shows.
 	draftAuthor,
+	// The first name of the web developer, who approves what is put back.
 	developerName,
+	// Whether a version can be put back (edit access to "Inhoud").
 	canEdit,
+	// Called by "Terugzetten" with the version to put back.
 	onRestore,
-}: PageVersionListProps) => {
+}) => {
 	// The version whose changes are open ('now' for the draft), one at a time.
-	const [openKey, setOpenKey] = useState<string>();
+	const [openKey, setOpenKey] = useState();
 
-	const handleToggle = (key: string) => () => setOpenKey((current) => (current === key ? undefined : key));
+	const handleToggle = (key) => () => setOpenKey((current) => (current === key ? undefined : key));
 
 	return (
 		<PageEditorPanel

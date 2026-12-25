@@ -3,31 +3,10 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import HintCount from '@/modules/pictionary/components/HintCount/HintCount';
-import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
-import type { MediaSize, TagProps } from '@/types/shapes';
-
-export type AnimePosterProps = {
-	// The anime the poster shows.
-	anime: CatalogAnime;
-	// The label on the cover: its place on AniList, or how many hints it has.
-	tag: TagProps;
-	// The line under the title, such as its year and kind.
-	text?: string;
-	// How many of its own hand-written hints it has, from 0 to 3, as dots under the title. Defaults to none: no dots.
-	hintCount?: number;
-	// Labels under the dots.
-	tags?: TagProps[];
-	// Where the poster goes.
-	url?: string;
-	// What pressing the poster does, when it goes nowhere.
-	onClick?: () => void;
-	// Shows it in grey, for an anime that cannot be chosen yet. Defaults to false.
-	disabled?: boolean;
-};
 
 // The widest a cover is drawn: two in a row on a phone, three on a tablet, five on a computer.
-const COVER_SIZE: MediaSize = {
+const COVER_SIZE = {
 	default: 180,
 	tablet: 240,
 	desktop: 260,
@@ -35,12 +14,17 @@ const COVER_SIZE: MediaSize = {
 
 // The cover, the title and what stands under it; the same whether the poster can be pressed or not.
 const AnimePosterContent = ({
+	// The anime the poster shows.
 	anime,
+	// The label on the cover: its place on AniList, or how many hints it has.
 	tag,
+	// The line under the title, such as its year and kind.
 	text,
+	// How many of its own hand-written hints it has, from 0 to 3, as dots under the title. Defaults to none: no dots.
 	hintCount,
+	// Labels under the dots.
 	tags = [],
-}: AnimePosterProps) => (
+}) => (
 	<>
 		<span className="anime-poster-cover">
 			<PhotoPlaceholder
@@ -75,11 +59,14 @@ const AnimePosterContent = ({
  * poster can be pressed.
  */
 const AnimePoster = ({
+	// Where the poster goes.
 	url,
+	// What pressing the poster does, when it goes nowhere.
 	onClick,
+	// Shows it in grey, for an anime that cannot be chosen yet. Defaults to false.
 	disabled = false,
 	...content
-}: AnimePosterProps) => {
+}) => {
 	if (url || onClick) {
 		return (
 			<Interactive

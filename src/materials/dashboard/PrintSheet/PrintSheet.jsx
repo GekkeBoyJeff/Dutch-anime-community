@@ -1,19 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { classNames } from '@/lib/classNames';
-
-export type PrintSheetProps = {
-	// What goes on paper: the A4 page or pages.
-	children: ReactNode;
-	// Called once the print dialog closes, printed or not, to take the sheet away again.
-	onDone: () => void;
-	// The class of the module's own print styles ('year-overview-print').
-	className?: string;
-};
 
 /**
  * PrintSheet is one or more A4 pages printed without a pdf package: the pages are drawn as HTML straight under
@@ -29,8 +19,8 @@ const PrintSheet = ({
 	children,
 	onDone,
 	className,
-}: PrintSheetProps) => {
-	const sheetRef = useRef<HTMLDivElement>(null);
+}) => {
+	const sheetRef = useRef(null);
 	// The latest onDone, read when printing ends, so the effect below runs once, when the sheet appears: a new onDone
 	// from a render of the page must not open the print dialog again.
 	const handleAfterPrint = useEffectEvent(() => onDone());

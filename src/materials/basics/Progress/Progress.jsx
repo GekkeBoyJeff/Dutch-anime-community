@@ -1,7 +1,4 @@
-import type { CSSProperties } from 'react';
-
 import { classNames } from '@/lib/classNames';
-import type { ProgressProps } from '@/types/shapes';
 
 /**
  * Progress is a horizontal bar that fills up to show how far a task (an upload, a form) has come, or, without a value,
@@ -12,7 +9,7 @@ const Progress = ({
 	value,
 	max = 100,
 	ariaLabel,
-}: ProgressProps) => {
+}) => {
 	const percent = value === undefined ? undefined : `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
 
 	// role="progressbar" with its aria values lets a screen reader say how far along it is; the bar itself is only seen.
@@ -28,7 +25,7 @@ const Progress = ({
 			<span
 				className="progress-bar"
 				// As long as the track and slid in by a transform, so its rounded end keeps its shape.
-				style={{ '--progress-percent': percent } as CSSProperties}
+				style={{ '--progress-percent': percent }}
 			/>
 		</div>
 	);

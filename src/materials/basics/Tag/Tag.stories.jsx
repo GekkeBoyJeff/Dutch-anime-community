@@ -1,37 +1,33 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Tag from './Tag';
 
-const meta: Meta<typeof Tag> = {
+const meta = {
 	title: 'Basics/Tag',
 	component: Tag,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Tag>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		value: 'Gratis',
 	},
 };
 
-export const Purple: Story = {
+export const Purple = {
 	args: {
 		value: 'Con',
 		tone: 'purple',
 	},
 };
 
-export const Butter: Story = {
+export const Butter = {
 	args: {
 		value: 'Stand',
 		tone: 'butter',
 	},
 };
 
-export const Glass: Story = {
+export const Glass = {
 	args: {
 		value: 'Eerstvolgende meetup',
 		tone: 'glass',
@@ -41,21 +37,21 @@ export const Glass: Story = {
 	},
 };
 
-export const Good: Story = {
+export const Good = {
 	args: {
 		value: 'In orde',
 		tone: 'good',
 	},
 };
 
-export const Open: Story = {
+export const Open = {
 	args: {
 		value: 'Open',
 		tone: 'open',
 	},
 };
 
-export const GoodText: Story = {
+export const GoodText = {
 	args: {
 		value: 'Staff ziet dit',
 		tone: 'good-text',
@@ -63,7 +59,7 @@ export const GoodText: Story = {
 	},
 };
 
-export const Pill: Story = {
+export const Pill = {
 	args: {
 		value: 'Live',
 		tone: 'good',
@@ -71,14 +67,14 @@ export const Pill: Story = {
 	},
 };
 
-export const Count: Story = {
+export const Count = {
 	args: {
 		value: '3',
 		tone: 'count',
 	},
 };
 
-export const Small: Story = {
+export const Small = {
 	args: {
 		value: 'Bot',
 		tone: 'ink',
@@ -86,7 +82,7 @@ export const Small: Story = {
 	},
 };
 
-export const Control: Story = {
+export const Control = {
 	args: {
 		value: 'Publieksscherm verbonden',
 		tone: 'good',

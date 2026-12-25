@@ -1,29 +1,22 @@
 import { classNames } from '@/lib/classNames';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import { COLORSET_NAMES, SECTION_COLORSETS } from '@/modules/content/lib/blockEditor';
-import type { Colorset } from '@/types/shapes';
-
-type BlockColorsetFieldProps = {
-	// The chosen colorset, or empty for the colour the block has itself.
-	value: string;
-	// Whether the swatches are locked, for someone who may only read.
-	disabled: boolean;
-	// Called with the colorset, or undefined for "Standaard".
-	onValueChange: (value: string | undefined) => void;
-};
 
 // The choices of "Vlak": "Standaard" (empty), then the colorsets.
-const COLORSET_CHOICES: (Colorset | '')[] = ['', ...SECTION_COLORSETS];
+const COLORSET_CHOICES = ['', ...SECTION_COLORSETS];
 
 /**
  * "Vlak": the colour set of the block's section on the site, as a row of swatches that each show the colour they give
  * (the swatch takes its colorset's own background), with "Standaard" first: the colour the block has itself.
  */
 const BlockColorsetField = ({
+	// The chosen colorset, or empty for the colour the block has itself.
 	value,
+	// Whether the swatches are locked, for someone who may only read.
 	disabled,
+	// Called with the colorset, or undefined for "Standaard".
 	onValueChange,
-}: BlockColorsetFieldProps) => {
+}) => {
 	return (
 		<div
 			className="block-fields-swatches"

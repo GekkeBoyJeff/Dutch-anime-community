@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import PictionaryFrame from './PictionaryFrame';
 
-const meta: Meta<typeof PictionaryFrame> = {
+const meta = {
 	title: 'Dashboard/Pictionary/PictionaryFrame',
 	component: PictionaryFrame,
 	parameters: {
@@ -21,6 +20,4 @@ const meta: Meta<typeof PictionaryFrame> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PictionaryFrame>;
-
-export const Default: Story = {};
+export const Default = {};

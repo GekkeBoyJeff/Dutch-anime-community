@@ -12,20 +12,11 @@ import { useAddSitePage } from '@/modules/content/data/sitePages';
 import { findPathProblem } from '@/modules/content/lib/findPathProblem';
 
 // The address typed in "Nieuwe pagina", tidied part by part: no dash at the end of a part, no empty part.
-const tidyPagePath = (address: string): string => {
+const tidyPagePath = (address) => {
 	const parts = address.split('/').map(makeAddressPart);
 	const filledParts = parts.filter(Boolean);
 
 	return `/${filledParts.join('/')}`;
-};
-
-export type NewSitePageDialogProps = {
-	// Whether the dialog is open. Each time it opens, it starts empty.
-	open: boolean;
-	// The addresses of the pages there are, which the new page cannot take.
-	takenPaths: string[];
-	// Called when it closes.
-	onClose: () => void;
 };
 
 /**
@@ -33,17 +24,20 @@ export type NewSitePageDialogProps = {
  * adds the page and opens it in the editor; why a page was not made shows under the address.
  */
 const NewSitePageDialog = ({
+	// Whether the dialog is open. Each time it opens, it starts empty.
 	open,
+	// The addresses of the pages there are, which the new page cannot take.
 	takenPaths,
+	// Called when it closes.
 	onClose,
-}: NewSitePageDialogProps) => {
+}) => {
 	const router = useRouter();
 	const addPage = useAddSitePage();
 	const [title, setTitle] = useState('');
 	const [address, setAddress] = useState('');
 	const [isAddressTouched, setIsAddressTouched] = useState(false);
 	// Why the page was not made, after "Maken".
-	const [error, setError] = useState<string>();
+	const [error, setError] = useState();
 	const [wasOpen, setWasOpen] = useState(open);
 	const path = tidyPagePath(address);
 	const pathProblem = address ? findPathProblem(path, takenPaths) : undefined;
@@ -80,7 +74,7 @@ const NewSitePageDialog = ({
 	});
 
 	// The address follows the title until it is changed by hand.
-	const handleTitleChange = (typed: string) => {
+	const handleTitleChange = (typed) => {
 		setTitle(typed);
 		setError(undefined);
 
@@ -89,7 +83,7 @@ const NewSitePageDialog = ({
 		}
 	};
 
-	const handleAddressChange = (typed: string) => {
+	const handleAddressChange = (typed) => {
 		setIsAddressTouched(true);
 		setError(undefined);
 		setAddress(typed);

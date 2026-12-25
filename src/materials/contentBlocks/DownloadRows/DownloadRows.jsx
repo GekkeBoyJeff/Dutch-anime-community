@@ -1,6 +1,5 @@
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
-import type { ResponsiveSpan } from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
@@ -8,95 +7,32 @@ import Media from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import type { Colorset, MediaProps, MediaSize } from '@/types/shapes';
-
-// The download of one row: a ZIP file in public/.
-export type DownloadRowsFile = {
-	// The button text: 'Logo’s downloaden'.
-	value: string;
-	// The address of the file: '/downloads/dac-logo.zip'.
-	url: string;
-	// A short line under the button on what is in it: 'SVG en PNG, in een ZIP'.
-	note?: string;
-};
-
-// The row with the logo, shown on a light, a dark and a warm background so you see it works on each.
-export type DownloadRowsLogo = {
-	// The title of the row: 'Het logo'.
-	title: string;
-	// One or two sentences on how to use it.
-	text: string;
-	// The file with every version of the logo.
-	action: DownloadRowsFile;
-	// The logo for a light background.
-	src: string;
-	// The logo for a dark background.
-	srcOnDark: string;
-	// What the logo shows, for screen readers: 'Het logo van Dutch Anime Community'.
-	alt?: string;
-};
-
-// The row with photos for the press.
-export type DownloadRowsPhotos = {
-	// The title of the row: 'Foto’s'.
-	title: string;
-	// One or two sentences on what they show and how to credit them.
-	text: string;
-	// The file with all the photos.
-	action: DownloadRowsFile;
-	// A few of the photos as a preview: the first large, the next two beside it.
-	items?: MediaProps[];
-};
-
-export type DownloadRowsProps = {
-	// The section's colour, one of the colorsets. Defaults to Paper ('light').
-	colorset?: Colorset;
-	// The head of the section (see SectionHeadProps): a word above the title, one sentence with a full stop ('Logo en
-	// foto’s.') and an intro beside it, which may contain a link such as the e-mail address.
-	heading: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// The row with the logo. Leave it out for none.
-	logo?: DownloadRowsLogo;
-	// The row with the photos. Leave it out for none.
-	photos?: DownloadRowsPhotos;
-	// An id, so a link can jump to this section: 'logo-en-fotos' for 'Logo en foto’s' in the footer.
-	id?: string;
-};
-
-type DownloadRowsTextProps = {
-	// The title of the row: 'Het logo'.
-	title: string;
-	// One or two sentences on what the row offers.
-	text: string;
-	// The download button, with its line under it.
-	action: DownloadRowsFile;
-};
 
 // Where the preview of a row sits: beside the text on a desktop, under it on a tablet and a phone.
-const PREVIEW_SPAN: ResponsiveSpan = { desktop: 7 };
+const PREVIEW_SPAN = { desktop: 7 };
 
-const PREVIEW_OFFSET: ResponsiveSpan = {
+const PREVIEW_OFFSET = {
 	desktop: 5,
 };
 
 // The large first cell of a preview, full width on a phone and beside the other two from a tablet.
-const MAIN_SPAN: ResponsiveSpan = { tablet: 7 };
+const MAIN_SPAN = { tablet: 7 };
 
 // The two cells beside the large first one: next to each other under it on a phone, stacked beside it from a tablet.
-const SIDE_SPAN: ResponsiveSpan = {
+const SIDE_SPAN = {
 	default: 6,
 	tablet: 5,
 };
 
 // The left part of a row: its title, what it is and the download button.
 const DownloadRowsText = ({
+	// The title of the row: 'Het logo'.
 	title,
+	// One or two sentences on what the row offers.
 	text,
+	// The download button, with its line under it.
 	action,
-}: DownloadRowsTextProps) => {
+}) => {
 	return (
 		<Column
 			span={{ desktop: 4 }}
@@ -126,17 +62,17 @@ const DownloadRowsText = ({
 
 // The largest a logo, the main photo and a photo beside it are drawn, measured on the site. A logo keeps its own shape
 // inside a square of that size.
-const LOGO_SIZE: MediaSize = {
+const LOGO_SIZE = {
 	default: 281,
 	tablet: 270,
 	desktop: 164,
 };
-const MAIN_IMAGE_SIZE: MediaSize = {
+const MAIN_IMAGE_SIZE = {
 	default: 703,
 	tablet: 674,
 	desktop: 409,
 };
-const SIDE_IMAGE_SIZE: MediaSize = {
+const SIDE_IMAGE_SIZE = {
 	default: 346,
 	tablet: 477,
 	desktop: 285,
@@ -147,13 +83,35 @@ const SIDE_IMAGE_SIZE: MediaSize = {
  * the photos for the press on Contact. The files themselves are ZIPs in public/.
  */
 const DownloadRows = ({
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset = 'light',
+	// The head of the section (see SectionHead): a word above the title, one sentence with a full stop ('Logo en
+	// foto’s.') and an intro beside it, which may contain a link such as the e-mail address.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// The row with the logo, shown on a light, a dark and a warm background so you see it works on each. Leave it out
+	// for none.
+	// title: The title of the row: 'Het logo'.
+	// text: One or two sentences on how to use it.
+	// action: The file with every version of the logo, a ZIP file in public/.
+	//   value: The button text: 'Logo’s downloaden'.
+	//   url: The address of the file: '/downloads/dac-logo.zip'.
+	//   note: A short line under the button on what is in it: 'SVG en PNG, in een ZIP'.
+	// src: The logo for a light background.
+	// srcOnDark: The logo for a dark background.
+	// alt: What the logo shows, for screen readers: 'Het logo van Dutch Anime Community'.
 	logo,
+	// The row with photos for the press. Leave it out for none.
+	// title: The title of the row: 'Foto’s'.
+	// text: One or two sentences on what they show and how to credit them.
+	// action: The file with all the photos.
+	// items: A few of the photos as a preview, each a picture as Media takes it: the first large, the next two beside it.
 	photos,
+	// An id, so a link can jump to this section: 'logo-en-fotos' for 'Logo en foto’s' in the footer.
 	id,
-}: DownloadRowsProps) => {
+}) => {
 	return (
 		<Section
 			id={id}

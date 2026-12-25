@@ -12,17 +12,18 @@ export const BANS_URL = '/dashboard/leden/bans/';
 // "Leden › Logboek": every moderation step.
 export const MEMBER_LOG_URL = '/dashboard/leden/logboek/';
 
-// A tab of a member's dossier, as &deel= in its address says it; "overzicht" is the page without one.
-export type MemberTab = 'overzicht' | 'notities' | 'koppelingen';
+// The tabs of a member's dossier, as &deel= in its address says them; "overzicht" is the page without one.
+export const MEMBER_TABS = ['overzicht', 'notities', 'koppelingen'];
 
 // The address of a member's dossier, or of one of its tabs. It is one static page that reads ?id= and &deel=, because
 // the site is a static export and the members join after it is built.
 export const DOSSIER_URL = '/dashboard/leden/lid/';
-export const buildDossierUrl = (memberId: number, part: MemberTab = 'overzicht'): string => {
+// part: A tab of MEMBER_TABS.
+export const buildDossierUrl = (memberId, part = 'overzicht') => {
 	const url = `${DOSSIER_URL}?id=${memberId}`;
 
 	return part === 'overzicht' ? url : `${url}&deel=${part}`;
 };
 
 // The dossier with the dialog "Warn geven" open at once (&warn=1), for "Warn geven aan …" in the search.
-export const buildGiveWarnUrl = (memberId: number): string => `${buildDossierUrl(memberId)}&warn=1`;
+export const buildGiveWarnUrl = (memberId) => `${buildDossierUrl(memberId)}&warn=1`;

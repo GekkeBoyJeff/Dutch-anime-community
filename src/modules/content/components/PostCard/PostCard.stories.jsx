@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import PostCard from './PostCard';
 
-const meta: Meta<typeof PostCard> = {
+const meta = {
 	title: 'Components/PostCard',
 	component: PostCard,
 	args: {
@@ -20,11 +18,9 @@ const meta: Meta<typeof PostCard> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PostCard>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const WithAuthor: Story = {
+export const WithAuthor = {
 	args: {
 		author: {
 			name: 'Name Surname',

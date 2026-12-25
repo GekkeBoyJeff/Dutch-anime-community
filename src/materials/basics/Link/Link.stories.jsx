@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Link from './Link';
 
-const meta: Meta<typeof Link> = {
+const meta = {
 	title: 'Basics/Link',
 	component: Link,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Link>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		url: '/agenda',
 		value: 'Agenda',
@@ -19,7 +15,7 @@ export const Default: Story = {
 	},
 };
 
-export const WithIcon: Story = {
+export const WithIcon = {
 	args: {
 		url: '/agenda',
 		value: 'Kalender',

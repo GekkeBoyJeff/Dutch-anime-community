@@ -1,21 +1,9 @@
-import type { ReactNode } from 'react';
-
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import MemberCard from '@/modules/members/components/MemberCard/MemberCard';
-import type { MemberCardProps, MemberCardRank } from '@/modules/members/data/team';
-
-export type CardStageProps = {
-	// The member card to show. Its rank also decides the colour of the surface around it.
-	card: MemberCardProps;
-	// A short line under the card ("Je kaart verandert mee").
-	caption?: string;
-	// What stands on the surface in place of the card. Defaults to the card.
-	children?: ReactNode;
-};
 
 // The colorset of the surface for each rank, which sets the colour of any text on it (theme.scss). CardViewer uses it
 // for the surface a card stands on in the full screen view.
-export const STAGE_COLORSETS: Record<MemberCardRank, string> = {
+export const STAGE_COLORSETS = {
 	member: 'light',
 	'stand-staff': 'primary',
 	'event-manager': 'primary',
@@ -35,10 +23,13 @@ export const STAGE_COLORSETS: Record<MemberCardRank, string> = {
  * has the colour of the rank sets --card-stage-surface to none and --card-stage-light to transparent.
  */
 const CardStage = ({
+	// The member card to show. Its rank also decides the colour of the surface around it.
 	card,
+	// A short line under the card ("Je kaart verandert mee").
 	caption,
+	// What stands on the surface in place of the card. Defaults to the card.
 	children,
-}: CardStageProps) => {
+}) => {
 	return (
 		<div
 			className={`card-stage is-${card.rank}`}

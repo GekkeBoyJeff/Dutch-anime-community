@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import PostGrid from './PostGrid';
 import { postGridEditor } from './PostGrid.editor';
 
-const meta: Meta<typeof PostGrid> = {
+const meta = {
 	title: 'ContentBlocks/Agenda en nieuws/PostGrid',
 	component: PostGrid,
 	parameters: {
@@ -13,9 +11,7 @@ const meta: Meta<typeof PostGrid> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PostGrid>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		...postGridEditor.startProps,
 		items: [

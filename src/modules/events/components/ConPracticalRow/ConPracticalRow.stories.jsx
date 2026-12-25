@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import ConPracticalRow from './ConPracticalRow';
 
-const meta: Meta<typeof ConPracticalRow> = {
+const meta = {
 	title: 'Dashboard/Events/ConPracticalRow',
 	component: ConPracticalRow,
 	args: {
@@ -12,6 +10,4 @@ const meta: Meta<typeof ConPracticalRow> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ConPracticalRow>;
-
-export const Default: Story = {};
+export const Default = {};

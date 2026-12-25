@@ -1,7 +1,6 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { LinkProps } from '@/types/shapes';
 
 /**
  * Link is a text link in medium weight, with no line until you hover or focus it. Inside a sentence it takes the size
@@ -16,7 +15,7 @@ const Link = ({
 	iconPosition = 'end',
 	className,
 	...rest
-}: LinkProps) => {
+}) => {
 	if (!icon) {
 		return (
 			<Interactive

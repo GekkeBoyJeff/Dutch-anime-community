@@ -2,23 +2,6 @@ import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Content from '@/materials/basics/Content/Content';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { AvatarProps } from '@/types/shapes';
-
-export type ChatMessageProps = {
-	// Who wrote it: 'Noor', or 'Amelia'.
-	name: string;
-	// Their face: a photo, or Amelia's drawing for the DAC bot. Without a photo it shows the letters of the name.
-	avatar?: AvatarProps;
-	// When it was sent: '19:42'.
-	time?: string;
-	// What they wrote. May contain <strong> for a word in bold.
-	text: string;
-	// Whether a bot wrote it, shown with the small tag "Bot" beside the name and the class is-bot on the root, for a
-	// consumer that sets bot messages apart. Defaults to false.
-	isBot?: boolean;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
-};
 
 /**
  * ChatMessage is one message as on Discord: the round face of who wrote it, their name and the time, and what they
@@ -31,7 +14,7 @@ const ChatMessage = ({
 	text,
 	isBot = false,
 	className,
-}: ChatMessageProps) => {
+}) => {
 	return (
 		<div className={classNames('chat-message', isBot && 'is-bot', className)}>
 			<Avatar

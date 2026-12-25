@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import MemberCardFan from './MemberCardFan';
 import { memberCardFanEditor } from './MemberCardFan.editor';
 
-const meta: Meta<typeof MemberCardFan> = {
+const meta = {
 	title: 'ContentBlocks/Tekst/MemberCardFan',
 	component: MemberCardFan,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof MemberCardFan> = {
 
 export default meta;
 
-type Story = StoryObj<typeof MemberCardFan>;
-
-export const Default: Story = {
+export const Default = {
 	args: memberCardFanEditor.startProps,
 };

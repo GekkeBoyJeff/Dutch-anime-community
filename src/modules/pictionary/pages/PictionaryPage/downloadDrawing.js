@@ -9,41 +9,11 @@
 import { SITE_NAME } from '@/lib/buildSiteUrl';
 import { downloadFile } from '@/lib/downloadFile';
 import { makeAddressPart } from '@/lib/makeAddressPart';
-import type { EndedRound, PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { getDrawingSize, renderDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import type { DrawingSize } from '@/modules/pictionary/lib/renderDrawing';
 import { formatRoundOutcome, getRoundDay } from '@/modules/pictionary/lib/savedRound';
-import type { Colorset } from '@/types/shapes';
-
-// The colour roles of the ground (GROUND_COLORSET) and of the white card, and the font.
-type PictureStyle = {
-	font: string;
-	ground: string;
-	onGround: string;
-	background: string;
-	tag: string;
-	color: string;
-	colorSecondary: string;
-	border: string;
-};
-
-// The anime's title as the caption shows it: its font size, and its lines.
-type CardTitle = {
-	size: number;
-	lines: string[];
-};
-
-// The card in the middle under the head: its left edge, its size, the drawing on it and the caption's title.
-type CardPlace = {
-	left: number;
-	width: number;
-	height: number;
-	drawing: DrawingSize;
-	title: CardTitle;
-};
 
 // The colour set of the picture's ground (the cream of the page), the logo that reads on it, and Amelia peeking.
-const GROUND_COLORSET: Colorset = 'secondary';
+const GROUND_COLORSET = 'secondary';
 const LOGO_URL = '/media/dac-logo-cutout.svg';
 const AMELIA_URL = '/media/amelia-gluurt.webp';
 // The words in the head and the foot.
@@ -99,10 +69,10 @@ const CARD_MAX_HEIGHT = PICTURE_SIZE - MARGIN - FOOT_HEIGHT - FOOT_GAP - CARD_TO
 
 // The fonts of the title and the head, the same where they are measured and where they are drawn, so a measured width
 // is the drawn width.
-const getTitleFont = (size: number, font: string): string => `300 ${size}px ${font}`;
-const getHeadFont = (font: string): string => `500 ${HEAD_SIZE}px ${font}`;
+const getTitleFont = (size, font) => `300 ${size}px ${font}`;
+const getHeadFont = (font) => `500 ${HEAD_SIZE}px ${font}`;
 
-const loadImage = (url: string): Promise<HTMLImageElement> => new Promise((resolve, reject) => {
+const loadImage = (url) => new Promise((resolve, reject) => {
 	const image = new Image();
 
 	image.onload = () => resolve(image);
@@ -110,9 +80,10 @@ const loadImage = (url: string): Promise<HTMLImageElement> => new Promise((resol
 	image.src = url;
 });
 
-const readPictureStyle = (pageElement: HTMLElement): PictureStyle => {
+// The colour roles of the ground (GROUND_COLORSET) and of the white card, and the font, as the page has them.
+const readPictureStyle = (pageElement) => {
 	const computed = getComputedStyle(pageElement);
-	const read = (name: string) => computed.getPropertyValue(name).trim();
+	const read = (name) => computed.getPropertyValue(name).trim();
 	// The ground's roles come from its own colour set, which the page does not use on an element of its own: a short-lived
 	// element in that set gives them.
 	const groundElement = document.createElement('div');
@@ -139,8 +110,8 @@ const readPictureStyle = (pageElement: HTMLElement): PictureStyle => {
 };
 
 // The words of a text in lines no wider than `width`, at the context's font.
-const wrapWords = (context: CanvasRenderingContext2D, text: string, width: number): string[] => {
-	const lines: string[] = [];
+const wrapWords = (context, text, width) => {
+	const lines = [];
 	let line = '';
 
 	for (const word of text.split(' ')) {
@@ -158,7 +129,7 @@ const wrapWords = (context: CanvasRenderingContext2D, text: string, width: numbe
 };
 
 // The largest title on two lines in `width`, or null when even the smallest size needs more.
-const fitTitle = (context: CanvasRenderingContext2D, text: string, width: number, font: string): CardTitle | null => {
+const fitTitle = (context, text, width, font) => {
 	for (let size = TITLE_SIZE; size >= TITLE_MIN_SIZE; size -= TITLE_STEP) {
 		context.font = getTitleFont(size, font);
 
@@ -176,7 +147,7 @@ const fitTitle = (context: CanvasRenderingContext2D, text: string, width: number
 };
 
 // A title too long for two lines at the smallest size: the first two lines, the second ending in "…".
-const cutTitle = (context: CanvasRenderingContext2D, text: string, width: number, font: string): CardTitle => {
+const cutTitle = (context, text, width, font) => {
 	context.font = getTitleFont(TITLE_MIN_SIZE, font);
 
 	const [first = '', ...rest] = wrapWords(context, text, width);
@@ -192,19 +163,20 @@ const cutTitle = (context: CanvasRenderingContext2D, text: string, width: number
 	};
 };
 
-const getCaptionHeight = (lineCount: number, titleSize: number): number => CAPTION_PADDING * 2 + lineCount * titleSize * TITLE_LINE_HEIGHT + OUTCOME_GAP + OUTCOME_SIZE;
+const getCaptionHeight = (lineCount, titleSize) => CAPTION_PADDING * 2 + lineCount * titleSize * TITLE_LINE_HEIGHT + OUTCOME_GAP + OUTCOME_SIZE;
 
 // The drawing as large as it can be in its own shape, with a caption of `lineCount` lines of title under it.
-const getDrawingRoom = (aspect: number, lineCount: number): DrawingSize => getDrawingSize(CARD_MAX_WIDTH, CARD_MAX_HEIGHT - getCaptionHeight(lineCount, TITLE_SIZE), aspect);
+const getDrawingRoom = (aspect, lineCount) => getDrawingSize(CARD_MAX_WIDTH, CARD_MAX_HEIGHT - getCaptionHeight(lineCount, TITLE_SIZE), aspect);
 
 // As wide as the drawing; an upright one gets a wider card, with a mat beside it.
-const getCardWidth = (drawing: DrawingSize): number => {
+const getCardWidth = (drawing) => {
 	const isUpright = drawing.height > drawing.width * MAT_ASPECT;
 
 	return isUpright ? Math.max(drawing.width, CARD_MIN_WIDTH) : drawing.width;
 };
 
-const toCardPlace = (drawing: DrawingSize, title: CardTitle): CardPlace => {
+// The card in the middle under the head: its left edge, its size, the drawing on it and the caption's title.
+const toCardPlace = (drawing, title) => {
 	const width = getCardWidth(drawing);
 
 	return {
@@ -218,7 +190,7 @@ const toCardPlace = (drawing: DrawingSize, title: CardTitle): CardPlace => {
 
 // The card in the middle under the head. The title stays on one line at full size when it fits; otherwise it takes two
 // lines, which take room from the drawing, and only then gets smaller, or is cut.
-const getCardPlace = (context: CanvasRenderingContext2D, aspect: number, title: string, font: string): CardPlace => {
+const getCardPlace = (context, aspect, title, font) => {
 	const oneLine = getDrawingRoom(aspect, 1);
 
 	context.font = getTitleFont(TITLE_SIZE, font);
@@ -236,7 +208,8 @@ const getCardPlace = (context: CanvasRenderingContext2D, aspect: number, title: 
 	return toCardPlace(twoLines, fitTitle(context, title, textWidth, font) ?? cutTitle(context, title, textWidth, font));
 };
 
-const drawHead = (context: CanvasRenderingContext2D, logo: HTMLImageElement, style: PictureStyle, place: CardPlace): void => {
+// place.title: The anime's title as the caption shows it: its font size, and its lines.
+const drawHead = (context, logo, style, place) => {
 	const logoHeight = HEAD_LOGO_SIZE * (logo.naturalHeight / logo.naturalWidth);
 	const middle = (MARGIN + CARD_TOP) / 2;
 
@@ -250,7 +223,7 @@ const drawHead = (context: CanvasRenderingContext2D, logo: HTMLImageElement, sty
 
 // The foot under the card, on the card's left edge: the event (or DAC) and the day; with an event, DAC's name on the
 // card's right edge.
-const drawFoot = (context: CanvasRenderingContext2D, eventName: string | null, day: string, style: PictureStyle, place: CardPlace): void => {
+const drawFoot = (context, eventName, day, style, place) => {
 	const top = PICTURE_SIZE - MARGIN - FOOT_HEIGHT;
 
 	context.fillStyle = style.onGround;
@@ -269,7 +242,7 @@ const drawFoot = (context: CanvasRenderingContext2D, eventName: string | null, d
 };
 
 // The card and Amelia on it are turned a little around the card's middle.
-const tiltCard = (context: CanvasRenderingContext2D, place: CardPlace): void => {
+const tiltCard = (context, place) => {
 	const middleX = place.left + place.width / 2;
 	const middleY = CARD_TOP + place.height / 2;
 
@@ -281,7 +254,7 @@ const tiltCard = (context: CanvasRenderingContext2D, place: CardPlace): void => 
 // The white card with its shadow, and the drawing on top of it: edge to edge, so a line drawn up to the edge of the
 // screen reaches the edge of the card; an upright drawing narrower than the card sits in the middle of a light mat, so
 // its edges still show.
-const drawCard = (context: CanvasRenderingContext2D, drawing: PictionaryDrawing, style: PictureStyle, place: CardPlace): void => {
+const drawCard = (context, drawing, style, place) => {
 	const card = new Path2D();
 	// The drawing gets a canvas of its own: renderDrawing paints its whole canvas white.
 	const drawingCanvas = document.createElement('canvas');
@@ -311,7 +284,7 @@ const drawCard = (context: CanvasRenderingContext2D, drawing: PictionaryDrawing,
 };
 
 // The caption under a thin line: the title on its lines, and how it ended.
-const drawCaption = (context: CanvasRenderingContext2D, round: EndedRound, style: PictureStyle, place: CardPlace): void => {
+const drawCaption = (context, round, style, place) => {
 	const top = CARD_TOP + place.drawing.height;
 	const textLeft = place.left + CAPTION_PADDING;
 	const lineHeight = place.title.size * TITLE_LINE_HEIGHT;
@@ -331,7 +304,7 @@ const drawCaption = (context: CanvasRenderingContext2D, round: EndedRound, style
 
 // Amelia peeking over the card's right corner, her hands over its top edge; past the head's words, so a narrow card has
 // her over its corner instead of over the game's name.
-const drawAmelia = (context: CanvasRenderingContext2D, amelia: HTMLImageElement, style: PictureStyle, place: CardPlace): void => {
+const drawAmelia = (context, amelia, style, place) => {
 	context.font = getHeadFont(style.font);
 
 	const headEnd = place.left + HEAD_LOGO_SIZE + HEAD_GAP * 2 + context.measureText(HEAD_TEXT).width;
@@ -340,12 +313,7 @@ const drawAmelia = (context: CanvasRenderingContext2D, amelia: HTMLImageElement,
 	context.drawImage(amelia, left, MARGIN, AMELIA_SIZE, AMELIA_SIZE);
 };
 
-export const downloadDrawing = async (
-	drawing: PictionaryDrawing,
-	round: EndedRound,
-	eventName: string | null,
-	pageElement: HTMLElement,
-): Promise<void> => {
+export const downloadDrawing = async (drawing, round, eventName, pageElement) => {
 	const style = readPictureStyle(pageElement);
 	const canvas = document.createElement('canvas');
 	const context = canvas.getContext('2d');
@@ -370,7 +338,7 @@ export const downloadDrawing = async (
 	drawAmelia(context, amelia, style, place);
 	context.restore();
 
-	const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+	const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 
 	if (!blob) {
 		return;

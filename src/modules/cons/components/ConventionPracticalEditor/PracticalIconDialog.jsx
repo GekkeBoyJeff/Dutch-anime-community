@@ -1,27 +1,11 @@
 import Modal from '@/materials/components/Modal/Modal';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import { Constants } from '@/types/database.types';
-import type { Enums } from '@/types/database.types';
-
-type PracticalIcon = Enums<'practical_part_icon'>;
-
-export type PracticalIconDialogProps = {
-	// Whether it is open.
-	open: boolean;
-	// The title of the part: "Parkeren en ov"; empty for a part without one yet.
-	partTitle: string;
-	// The icon it has now.
-	value: PracticalIcon;
-	// Called with the icon chosen.
-	onValueChange: (icon: PracticalIcon) => void;
-	// "Klaar", or closed another way.
-	onClose: () => void;
-};
 
 const ICONS = Constants.public.Enums.practical_part_icon;
 
 // What each icon stands for.
-const ICON_LABELS: Record<PracticalIcon, string> = {
+const ICON_LABELS = {
 	info: 'Info',
 	door: 'Ingang',
 	car: 'Reizen',
@@ -36,13 +20,18 @@ const ICON_LABELS: Record<PracticalIcon, string> = {
  * tap shows it at once in the form behind it.
  */
 const PracticalIconDialog = ({
+	// Whether it is open.
 	open,
+	// The title of the part: "Parkeren en ov"; empty for a part without one yet.
 	partTitle,
+	// The icon it has now.
 	value,
+	// Called with the icon chosen.
 	onValueChange,
+	// "Klaar", or closed another way.
 	onClose,
-}: PracticalIconDialogProps) => {
-	const handleChoose = (chosen: string) => {
+}) => {
+	const handleChoose = (chosen) => {
 		const icon = ICONS.find((item) => item === chosen);
 
 		if (icon) {

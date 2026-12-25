@@ -6,57 +6,32 @@ import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import type { Colorset } from '@/types/shapes';
 
 import StepPicture from './StepPicture/StepPicture';
-import type { StepPictureProps } from './StepPicture/StepPicture';
-
-// A text link with an arrow under a step, to where you take it ('Inloggen met Discord').
-export type PictureStepLink = {
-	// The link text.
-	value: string;
-	// Where the link goes.
-	url: string;
-};
-
-// One step of joining.
-export type PictureStepsItem = {
-	// The picture above the step, with its words: what you will see when you take it.
-	picture: StepPictureProps;
-	// What you do, in a few words: 'Kom op Discord'.
-	title: string;
-	// One or two sentences about the step.
-	text?: string;
-	// A link under the text, to where you take the step.
-	action?: PictureStepLink;
-};
-
-export type PictureStepsProps = {
-	// The section's colour, one of the colorsets. Defaults to Paper ('light').
-	colorset?: Colorset;
-	// The section head: label, title and intro ('In vier stappen.').
-	heading?: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// The steps, in order. They are numbered from 1.
-	items?: PictureStepsItem[];
-	// An id, so a button can jump to the steps: 'stappen' for 'Zo werkt het' on Word lid.
-	id?: string;
-};
 
 /**
  * PictureSteps is the "Stappen met plaatjes" block: numbered steps, each with a small picture of what you will see,
  * such as how to join DAC (the Discord invite, the rules, a chat, the login on the site).
  */
 const PictureSteps = ({
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
 	colorset = 'light',
+	// The section head: label, title and intro ('In vier stappen.').
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// The steps of joining, in order. They are numbered from 1.
+	// picture: The picture above the step, with its words: what you will see when you take it.
+	// title: What you do, in a few words: 'Kom op Discord'.
+	// text: One or two sentences about the step.
+	// action: A text link with an arrow under the text, to where you take the step ('Inloggen met Discord').
+	//   value: The link text.
+	//   url: Where the link goes.
 	items = [],
+	// An id, so a button can jump to the steps: 'stappen' for 'Zo werkt het' on Word lid.
 	id,
-}: PictureStepsProps) => {
+}) => {
 	return (
 		<Section
 			id={id}

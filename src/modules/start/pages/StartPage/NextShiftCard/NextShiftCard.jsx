@@ -3,23 +3,6 @@ import { buildEventPageUrl, buildMyBlocksUrl } from '@/lib/urls/buildEventUrls';
 import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import ConPracticalRow from '@/modules/events/components/ConPracticalRow/ConPracticalRow';
-import type { LoadedConEdition } from '@/modules/events/data/conEdition';
-import type { OwnShift } from '@/modules/events/data/events';
-
-// The member's first shift still to come, over all their cons.
-export type UpcomingShift = {
-	// The con the shift is at.
-	edition: LoadedConEdition;
-	// The shift itself: its day and times.
-	shift: OwnShift;
-};
-
-export type NextShiftCardProps = {
-	// The member's next shift and its con.
-	upcoming: UpcomingShift;
-	// The moment the page shows, to say how many days until the shift.
-	now: Date;
-};
 
 /**
  * NextShiftCard is "Je volgende shift" before a con: how many days until it, when it is, at which con and stand, and
@@ -29,9 +12,13 @@ export type NextShiftCardProps = {
  * the yakuza's Start show it; the Oyabun's does not.
  */
 const NextShiftCard = ({
+	// The member's next shift and its con: their first shift still to come, over all their cons.
+	// edition: The con the shift is at.
+	// shift: The shift itself: its day and times.
 	upcoming,
+	// The moment the page shows, to say how many days until the shift.
 	now,
-}: NextShiftCardProps) => {
+}) => {
 	const { edition, shift } = upcoming;
 	const { loaded, settings } = edition;
 

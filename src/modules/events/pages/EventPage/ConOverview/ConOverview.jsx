@@ -11,33 +11,24 @@ import FactList from '@/materials/components/FactList/FactList';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import EventPublishChecklist from '@/modules/events/components/EventPublishChecklist/EventPublishChecklist';
-import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { toEventDraft } from '@/modules/events/data/eventDraft';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
 import { findMissingEventFields } from '@/modules/events/lib/describeEventForm';
 import { findConTasks } from '@/modules/events/lib/findConTasks';
-import type { Fact } from '@/types/shapes';
-
-export type ConOverviewProps = {
-	// The con with its roster, staff and packing list.
-	edition: LoadedConEdition;
-	// The name of the contact person (who made the con). Defaults to none: no "Contact" line.
-	contactName?: string;
-};
 
 // How many staff show on the card; the rest are under the "Staff" tab.
 const STAFF_PREVIEW = 3;
 
 // "Za 8:30": the weekday with a capital, without the dot Dutch puts after a short weekday.
-const formatSetupLabel = (date: Date): string => {
+const formatSetupLabel = (date) => {
 	return formatDateTitle(date, 'shortWeekdayTime');
 };
 
 // "Op de dag": when setting up starts, the opening hours per day, the staff entrance, the stand and the contact, as far
 // as they are filled in.
-const buildOnTheDayFacts = (edition: LoadedConEdition, contactName: string | undefined): Fact[] => {
+const buildOnTheDayFacts = (edition, contactName) => {
 	const { settings, days } = edition;
-	const facts: Fact[] = [];
+	const facts = [];
 
 	if (settings.setup_at) {
 		facts.push({
@@ -78,7 +69,7 @@ const buildOnTheDayFacts = (edition: LoadedConEdition, contactName: string | und
 };
 
 // What someone of the staff does each day of the con, under their name: "Za 10:00 – 14:00 · zo Hele dag".
-const formatStaffDays = (edition: LoadedConEdition, staffId: number): string => {
+const formatStaffDays = (edition, staffId) => {
 	const dayTexts = edition.days.map((day, index) => {
 		const text = buildStaffDay(edition, staffId, day).text;
 		const weekday = formatDate(day.date, 'shortWeekday');
@@ -95,9 +86,11 @@ const formatStaffDays = (edition: LoadedConEdition, staffId: number): string => 
  * staff; for a draft also what it still needs before it can be published. On a phone what to arrange comes first.
  */
 const ConOverview = ({
+	// The con with its roster, staff and packing list.
 	edition,
+	// The name of the contact person (who made the con). Defaults to none: no "Contact" line.
 	contactName,
-}: ConOverviewProps) => {
+}) => {
 	const { loaded, settings, days, staff, packing } = edition;
 	const { event } = loaded;
 	const isPhone = useMediaQuery(PHONE_QUERY);

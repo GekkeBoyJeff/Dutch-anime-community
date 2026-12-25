@@ -1,12 +1,10 @@
-import type { LoadedConvention } from '@/modules/cons/data/conventions';
-
 // Next year, so the edition then is still to come whenever the story is opened.
 const NEXT_YEAR = new Date().getFullYear() + 1;
 
 // A convention as its page loads it: two editions with their numbers, three people at the con and a member of DAC, what
 // was agreed, nothing in Informatie yet, three documents, and its mail: two in a mailbox the signed-in member holds, and
 // one in a mailbox they do not.
-export const LOADED_CONVENTION: LoadedConvention = {
+export const LOADED_CONVENTION = {
 	convention: {
 		id: 1,
 		name: 'Dutch Comic Con',

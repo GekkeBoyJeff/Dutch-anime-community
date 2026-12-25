@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import PlannedEvents from './PlannedEvents';
 
-const meta: Meta<typeof PlannedEvents> = {
+const meta = {
 	title: 'Dashboard/Start/PlannedEvents',
 	component: PlannedEvents,
 	args: {
@@ -72,11 +70,9 @@ const meta: Meta<typeof PlannedEvents> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PlannedEvents>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const NothingPlanned: Story = {
+export const NothingPlanned = {
 	args: {
 		items: [],
 	},

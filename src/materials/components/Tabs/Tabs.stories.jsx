@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Tabs from './Tabs';
 
-const meta: Meta<typeof Tabs> = {
+const meta = {
 	title: 'Components/Tabs',
 	component: Tabs,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof Tabs>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		ariaLabel: 'Onderdelen van Dutch Comic Con winter',
 		value: 0,

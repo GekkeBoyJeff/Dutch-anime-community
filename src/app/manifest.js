@@ -1,5 +1,3 @@
-import type { MetadataRoute } from 'next';
-
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
 import { OWN_CARD_URL } from '@/lib/urls/buildOwnUrls';
 
@@ -15,7 +13,7 @@ const SPLASH_COLOUR = '#faf0d2';
 
 // A shortcut with its own icon in public/shortcuts: a full square in DAC's yellow with the icon well inside it, so
 // a phone can cut a circle out of it.
-const buildShortcut = (name: string, url: string, icon: string) => ({
+const buildShortcut = (name, url, icon) => ({
 	name,
 	url,
 	icons: [
@@ -30,7 +28,7 @@ const buildShortcut = (name: string, url: string, icon: string) => ({
 // The static export writes the manifest to a file once, at build time.
 export const dynamic = 'force-static';
 
-const manifest = (): MetadataRoute.Manifest => {
+const manifest = () => {
 	return {
 		name: 'Dutch Anime Community',
 		short_name: 'DAC',

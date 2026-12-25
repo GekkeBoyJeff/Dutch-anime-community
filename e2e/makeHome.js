@@ -1,7 +1,7 @@
 // What: makes Home in the local database before the first route test, when it is not there yet.
 // Why: every page of the site follows the menu bar and footer of Home, also the one a member signs in on, so without it
 // nothing opens. A fresh database has no pages.
-// Use: playwright.config.ts runs it once, as its globalSetup.
+// Use: playwright.config.js runs it once, as its globalSetup.
 
 import { queryDatabase } from './localSupabase';
 

@@ -5,11 +5,9 @@
 // Use: a block is filled with `fillBlock(block, fills[block.block])`; `getBlocksWithOwnParts(draft)`,
 // `toPartBlock('footer', footer)`, `isPartId(selectedId)`.
 
-import type { FillBlock, PageBlock, PageContent } from '@/modules/content/data/sitePages';
-
 // One block with what its fill gives laid over its stored props. Without a fill for its kind it stays as stored;
 // undefined when the fill gives nothing to show.
-export const fillBlock = (block: PageBlock, fill: FillBlock | undefined): PageBlock | undefined => {
+export const fillBlock = (block, fill) => {
 	if (!fill) {
 		return block;
 	}
@@ -26,18 +24,15 @@ export const fillBlock = (block: PageBlock, fill: FillBlock | undefined): PageBl
 		props: {
 			...block.props,
 			...data,
-		} as PageBlock['props'],
+		},
 	};
 };
 
-// The menu bar or the footer of a page, by the id the editor knows it by.
-export type PartId = 'navigation' | 'footer';
-
 // Whether an id is that of the menu bar or the footer rather than of a block.
-export const isPartId = (id?: string): id is PartId => id === 'navigation' || id === 'footer';
+export const isPartId = (id) => id === 'navigation' || id === 'footer';
 
 // The menu bar or the footer as a block, for the list, the fields, the preview and the list of changes.
-export const toPartBlock = (id: PartId, props: PageBlock['props']): PageBlock => ({
+export const toPartBlock = (id, props) => ({
 	id,
 	block: id === 'navigation' ? 'Navigation' : 'Footer',
 	props,
@@ -45,7 +40,7 @@ export const toPartBlock = (id: PartId, props: PageBlock['props']): PageBlock =>
 
 // The blocks of a version with its own menu bar on top and its own footer below, so they are compared and checked like
 // blocks: making one is "erbij".
-export const getBlocksWithOwnParts = (content: PageContent): PageBlock[] => [
+export const getBlocksWithOwnParts = (content) => [
 	...(content.navigation ? [toPartBlock('navigation', content.navigation)] : []),
 	...content.blocks,
 	...(content.footer ? [toPartBlock('footer', content.footer)] : []),

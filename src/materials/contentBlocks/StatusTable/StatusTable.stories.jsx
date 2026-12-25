@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import StatusTable from './StatusTable';
 import { statusTableEditor } from './StatusTable.editor';
 
-const meta: Meta<typeof StatusTable> = {
+const meta = {
 	title: 'ContentBlocks/Lijsten/StatusTable',
 	component: StatusTable,
 	parameters: {
@@ -13,8 +11,6 @@ const meta: Meta<typeof StatusTable> = {
 
 export default meta;
 
-type Story = StoryObj<typeof StatusTable>;
-
-export const Default: Story = {
+export const Default = {
 	args: statusTableEditor.startProps,
 };

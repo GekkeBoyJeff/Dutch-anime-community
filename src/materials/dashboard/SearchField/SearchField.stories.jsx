@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import SearchField from './SearchField';
 
-const meta: Meta<typeof SearchField> = {
+const meta = {
 	title: 'Dashboard/SearchField',
 	component: SearchField,
 	parameters: {
@@ -70,9 +69,7 @@ const meta: Meta<typeof SearchField> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SearchField>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		value: 'jaarbeurs',
 	},
@@ -81,7 +78,7 @@ export const Default: Story = {
 	},
 };
 
-export const Chosen: Story = {
+export const Chosen = {
 	args: {
 		chip: {
 			value: 'Jaarbeurs Voorbeeld',
@@ -91,7 +88,7 @@ export const Chosen: Story = {
 	},
 };
 
-export const FilterOnly: Story = {
+export const FilterOnly = {
 	args: {
 		placeholder: 'Zoek in formulieren, namen en mailadressen',
 		ariaLabel: 'Zoek in de formulieren op naam, e-mail, formulier, onderwerp of tekst',

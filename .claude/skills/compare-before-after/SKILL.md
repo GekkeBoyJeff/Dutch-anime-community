@@ -12,7 +12,7 @@ same" is not proof: a rule nested one level deeper wins where it used to lose, w
 
 - **Capture "before" before you touch anything, and "after" on the same day.** The test data hangs on today: a con
   day and "Gisteren" change at midnight, so a baseline from another day shows changes the code did not make.
-- **Moving and rewriting are separate steps.** First move or rename (TypeScript then checks every import), then change
+- **Moving and rewriting are separate steps.** First move or rename (knip and the build then name an import it broke), then change
   the logic in a step of its own, so a bug can always be traced to one step.
 - **Every difference gets a reason** in the report: intended (say why) or a mistake (fix it).
 - **Your own Storybook**, never a second dev Storybook beside one that runs (it rewrites the cache the first one reads):
@@ -77,7 +77,7 @@ for the pgTAP tests. Never stop that database: start a stack of your own beside 
    form; the next capture signs in as the same member. Nothing else may run on 3200, and no other dev server on the
    same `.next`: where one runs, work in a copy of the working tree as it is at that capture, without what git ignores
    (`rsync -a --exclude .git --filter=':- .gitignore' ./ <copy>/`), then the link to `.env.local` and the packages as in
-   "The built site". When 3200 is taken, change the port where it stands twice in that copy's `playwright.config.ts`,
+   "The built site". When 3200 is taken, change the port where it stands twice in that copy's `playwright.config.js`,
    never in the working copy. When the dev server does not build a page, the reason is in `<out>/dev-server.log`.
    Capture every rank and role the screen differs for.
 4. `supabase stop --project-id compare --no-backup`, then `unset SUPABASE_WORKDIR`, and `docker ps` shows the other
@@ -126,8 +126,8 @@ the year in the footer.
    among the imports whose path stayed the same (`TO LOOK AT`) is exit 1.
 2. **The build:** ESLint's import/order puts a moved import in another group, and the build then joins the code of that
    page in another order, so `compareBuilds.mjs` says `DIFFERENT` although nothing changed. So, in this order:
-   1. Move, and change each old path on its own line, which sorts nothing; `npx tsc --noEmit` then names a relative
-      path the move broke. No `eslint --fix` and no save action yet.
+   1. Move, and change each old path on its own line, which sorts nothing; `npx knip` then lists a path the move
+      broke, from `./` or from `@/`, under "Unresolved imports". No `eslint --fix` and no save action yet.
 
       ```bash
       mv <old folder> <new folder>
@@ -171,7 +171,7 @@ Before blaming the code for one of these, capture the old version twice and comp
   goes between the earlier and the later capture, by a day at most, and the words around it stayed as they were; then
   also the width and the place across of that text, and of what holds it and grew just as much. `diff.mjs` lists it
   under "known noise" and still ends with exit 0: read it. A clock time or a date that changed ("Wo 30 dec · 20:00") is
-  a real difference. Stories have a fixed clock of their own (`.storybook/storyClock.ts`), so in a story nothing counts
+  a real difference. Stories have a fixed clock of their own (`.storybook/storyClock.js`), so in a story nothing counts
   on.
 - **MemberCard** (on "Over DAC", "Word lid", the card on "Jij") differs by up to ~0.3% in its text and rim between two
   runs of the same build.

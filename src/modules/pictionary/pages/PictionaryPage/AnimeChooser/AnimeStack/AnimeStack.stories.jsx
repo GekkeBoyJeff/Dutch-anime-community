@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { PICTIONARY_ANIME } from '@/modules/pictionary/pictionaryStoryData';
 
 import AnimeStack from './AnimeStack';
 
-const meta: Meta<typeof AnimeStack> = {
+const meta = {
 	title: 'Dashboard/Pictionary/AnimeStack',
 	component: AnimeStack,
 	parameters: {
@@ -28,6 +27,4 @@ const meta: Meta<typeof AnimeStack> = {
 
 export default meta;
 
-type Story = StoryObj<typeof AnimeStack>;
-
-export const Default: Story = {};
+export const Default = {};

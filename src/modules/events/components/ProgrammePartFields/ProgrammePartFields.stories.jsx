@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { HOST_SEARCH_ANSWERS } from '@/modules/events/eventsStoryData';
 
 import ProgrammePartFields from './ProgrammePartFields';
 
-const meta: Meta<typeof ProgrammePartFields> = {
+const meta = {
 	title: 'Dashboard/Events/ProgrammePartFields',
 	component: ProgrammePartFields,
 	parameters: {
@@ -33,11 +32,9 @@ const meta: Meta<typeof ProgrammePartFields> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ProgrammePartFields>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const New: Story = {
+export const New = {
 	args: {
 		value: {
 			startsAt: '',

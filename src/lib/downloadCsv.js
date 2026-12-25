@@ -9,7 +9,7 @@ import { downloadFile } from '@/lib/downloadFile';
 // Any quote inside a cell is doubled, so a semicolon or line break stays in its cell; a cell that starts with = + - @,
 // a tab or a carriage return gets an apostrophe in front, so it stays text. Names and open answers are typed by anyone, also
 // without an account, and Excel runs a cell that starts with = as a formula: =HYPERLINK(…) can leak data.
-const formatCsvCell = (value: string): string => {
+const formatCsvCell = (value) => {
 	const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
 
 	return `"${safe.replaceAll('"', '""')}"`;
@@ -18,7 +18,7 @@ const formatCsvCell = (value: string): string => {
 // The character U+FEFF, which tells Excel the file is UTF-8.
 const BYTE_ORDER_MARK = '\uFEFF';
 
-export const downloadCsv = (rows: string[][], fileName: string) => {
+export const downloadCsv = (rows, fileName) => {
 	const text = rows.map((row) => row.map(formatCsvCell).join(';')).join('\r\n');
 
 	downloadFile(new Blob([`${BYTE_ORDER_MARK}${text}`], { type: 'text/csv;charset=utf-8' }), fileName);

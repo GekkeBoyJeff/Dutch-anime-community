@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import AuditLogTable from './AuditLogTable';
 
-const meta: Meta<typeof AuditLogTable> = {
+const meta = {
 	title: 'Dashboard/Access/AuditLogTable',
 	component: AuditLogTable,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof AuditLogTable>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		filters: {
 			items: [
@@ -83,7 +79,7 @@ export const Default: Story = {
 	},
 };
 
-export const WithoutModule: Story = {
+export const WithoutModule = {
 	args: {
 		filters: {
 			items: [

@@ -5,8 +5,8 @@
 // Use: formatShare(bar.count, answered); or for a tile, value={calculatePercent(complete, responses)}
 // format={formatPercent}
 
-export const calculatePercent = (count: number, total: number): number => (total === 0 ? 0 : Math.round((count / total) * 100));
+export const calculatePercent = (count, total) => (total === 0 ? 0 : Math.round((count / total) * 100));
 
-export const formatPercent = (percent: number): string => `${percent}%`;
+export const formatPercent = (percent) => `${percent}%`;
 
-export const formatShare = (count: number, total: number): string => formatPercent(calculatePercent(count, total));
+export const formatShare = (count, total) => formatPercent(calculatePercent(count, total));

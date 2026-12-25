@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import Actions from './Actions';
 
-const meta: Meta<typeof Actions> = {
+const meta = {
 	title: 'Basics/Actions',
 	component: Actions,
 	decorators: [
@@ -21,9 +19,7 @@ const meta: Meta<typeof Actions> = {
 
 export default meta;
 
-type Story = StoryObj<typeof Actions>;
-
-export const Default: Story = {
+export const Default = {
 	args: {
 		actions: [
 			{
@@ -39,7 +35,7 @@ export const Default: Story = {
 	},
 };
 
-export const WithIcons: Story = {
+export const WithIcons = {
 	args: {
 		actions: [
 			{
@@ -57,7 +53,7 @@ export const WithIcons: Story = {
 	},
 };
 
-export const DefaultVariant: Story = {
+export const DefaultVariant = {
 	args: {
 		actions: [
 			{

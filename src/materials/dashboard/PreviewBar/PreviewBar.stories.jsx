@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import PreviewBar from './PreviewBar';
 
-const meta: Meta<typeof PreviewBar> = {
+const meta = {
 	title: 'Dashboard/PreviewBar',
 	component: PreviewBar,
 	args: {
@@ -25,6 +24,4 @@ const meta: Meta<typeof PreviewBar> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PreviewBar>;
-
-export const Default: Story = {};
+export const Default = {};

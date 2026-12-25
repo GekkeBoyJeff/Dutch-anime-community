@@ -1,12 +1,4 @@
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/types/shapes';
-
-export type PreviewBarProps = {
-	// What the reader looks at: 'Voorbeeld · nog niet live'.
-	text: string;
-	// The ways back and on.
-	actions: ButtonProps[];
-};
 
 /**
  * PreviewBar is the strip above something that is only shown as an example over the screen it came from, such as a post
@@ -15,7 +7,7 @@ export type PreviewBarProps = {
 const PreviewBar = ({
 	text,
 	actions,
-}: PreviewBarProps) => (
+}) => (
 	<div
 		className="preview-bar"
 		data-colorset="white"

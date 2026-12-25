@@ -1,13 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
 import { HOME_NAVIGATION, MEDIA, PAGE_SETTINGS } from '@/modules/content/contentStoryData';
-import type { NavLink } from '@/types/shapes';
 
 import PageSettingsPanel from './PageSettingsPanel';
 
-const meta: Meta<typeof PageSettingsPanel> = {
+const meta = {
 	title: 'Dashboard/Content/PageSettingsPanel',
 	component: PageSettingsPanel,
 	parameters: {
@@ -27,7 +25,7 @@ const meta: Meta<typeof PageSettingsPanel> = {
 		settings: PAGE_SETTINGS,
 		canEdit: true,
 		takenPaths: ['/', '/help-mee', '/huisregels'],
-		navItems: HOME_NAVIGATION.items as NavLink[],
+		navItems: HOME_NAVIGATION.items,
 		liveSince: 'Live sinds 20 november',
 		onChange: fn(),
 		onOpenVersions: fn(),
@@ -36,6 +34,4 @@ const meta: Meta<typeof PageSettingsPanel> = {
 
 export default meta;
 
-type Story = StoryObj<typeof PageSettingsPanel>;
-
-export const Default: Story = {};
+export const Default = {};

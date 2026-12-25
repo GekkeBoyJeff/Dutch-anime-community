@@ -10,21 +10,9 @@ import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { ProgrammePartValue } from '@/modules/events/data/programme';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
 import { addMinutes, countMinutesUntil } from '@/modules/events/lib/calculateConDay';
 import { hostSearchQuery } from '@/modules/members/data/memberSearches';
-
-export type ProgrammePartFieldsProps = {
-	// The part as it is filled in now.
-	value: ProgrammePartValue;
-	// The day of the con it is on ("2027-12-11"), which names the night after it in the list of times.
-	day?: string;
-	// Asks whether only the staff sees it, for a con. Defaults to false.
-	canBeStaffOnly?: boolean;
-	// Called with the part after every change.
-	onValueChange: (value: ProgrammePartValue) => void;
-};
 
 // How many minutes a new part takes until someone says otherwise.
 export const DEFAULT_PART_MINUTES = 60;
@@ -38,24 +26,28 @@ const TIME_STEP = 15;
  * of a con both ask for a part, so they ask the same.
  */
 const ProgrammePartFields = ({
+	// The part as it is filled in now.
 	value,
+	// The day of the con it is on ("2027-12-11"), which names the night after it in the list of times.
 	day,
+	// Asks whether only the staff sees it, for a con. Defaults to false.
 	canBeStaffOnly = false,
+	// Called with the part after every change.
 	onValueChange,
-}: ProgrammePartFieldsProps) => {
+}) => {
 	// What was typed as the host, before one is picked.
 	const [hostQuery, setHostQuery] = useState('');
 	// The same once typing pauses: the search the hosts are loaded for.
 	const hosts = useQuery(hostSearchQuery(useDebouncedValue(hostQuery, 250)));
 	const hostResults = hosts.data ?? [];
 
-	const change = (changed: Partial<ProgrammePartValue>) => onValueChange({
+	const change = (changed) => onValueChange({
 		...value,
 		...changed,
 	});
 
 	// A part that moves keeps how long it takes.
-	const handleStartChange = (startsAt: string) => {
+	const handleStartChange = (startsAt) => {
 		if (!value.startsAt) {
 			change({
 				startsAt,

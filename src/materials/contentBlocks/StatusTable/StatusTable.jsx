@@ -7,59 +7,6 @@ import Section from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
-import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import type { Colorset } from '@/types/shapes';
-
-// A text link after the status, to the Help mee form: 'Geef je op', 'Laat het weten'.
-export type StatusTableLink = {
-	// The link text.
-	value: string;
-	// Where the link goes.
-	url: string;
-};
-
-// One team volunteers can help in, with whether it takes people now.
-export type StatusTableRow = {
-	// The name of the team: 'Standcrew'.
-	team: string;
-	// Where or what, in a few words under the name: 'Op de stand bij een con'.
-	subtitle?: string;
-	// What you do there, in a sentence or two.
-	task: string;
-	// Whether the team takes people now: a green tag when it does, a grey one when it does not. The editor sets it per
-	// team on the page.
-	isOpen: boolean;
-	// The words in the tag: 'Open', 'Open voor Dutch Comic Con', 'Nu niet open'.
-	status: string;
-	// The link to sign up or to let us know. Leave it out where nobody can sign up: the leaders ask moderators
-	// themselves.
-	action?: StatusTableLink;
-};
-
-// The words above the three columns of the table, shown on a desktop only.
-export type StatusTableHeadings = {
-	// Above the teams: 'Team'.
-	team: string;
-	// Above what you do: 'Wat je doet'.
-	task: string;
-	// Above the status: 'Nu'.
-	status: string;
-};
-
-export type StatusTableProps = {
-	// The section's colour, one of the colorsets. Defaults to White ('white').
-	colorset?: Colorset;
-	// The head of the section (see SectionHeadProps): a word above the title, one sentence with a full stop ('Wat er nu
-	// open staat.') and an intro beside it.
-	heading: SectionHeadProps;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
-	level?: 1 | 2;
-	// The words above the columns of the table. Without them the table has no header row.
-	headings?: StatusTableHeadings;
-	// The teams, in the order they are shown.
-	items?: StatusTableRow[];
-};
 
 /**
  * StatusTable is the "Tabel met status" block: a table of rows with a name, what it is about and whether it is open,
@@ -67,12 +14,33 @@ export type StatusTableProps = {
  * room, so every row says plainly whether it is open.
  */
 const StatusTable = ({
+	// The section's colour, one of the colorsets. Defaults to White ('white').
 	colorset = 'white',
+	// The head of the section (see SectionHead): a word above the title, one sentence with a full stop ('Wat er nu
+	// open staat.') and an intro beside it.
 	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
 	level = 2,
+	// The words above the three columns of the table, shown on a desktop only. Without them the table has no header
+	// row.
+	// team: Above the teams: 'Team'.
+	// task: Above what you do: 'Wat je doet'.
+	// status: Above the status: 'Nu'.
 	headings,
+	// The teams volunteers can help in, in the order they are shown, each with whether it takes people now.
+	// team: The name of the team: 'Standcrew'.
+	// subtitle: Where or what, in a few words under the name: 'Op de stand bij een con'.
+	// task: What you do there, in a sentence or two.
+	// isOpen: Whether the team takes people now: a green tag when it does, a grey one when it does not. The editor sets it
+	//   per team on the page.
+	// status: The words in the tag: 'Open', 'Open voor Dutch Comic Con', 'Nu niet open'.
+	// action: The link to sign up or to let us know, a text link after the status to the Help mee form: 'Geef je op',
+	//   'Laat het weten'. Leave it out where nobody can sign up: the leaders ask moderators themselves.
+	//   value: The link text.
+	//   url: Where the link goes.
 	items = [],
-}: StatusTableProps) => {
+}) => {
 	return (
 		<Section
 			colorset={colorset}

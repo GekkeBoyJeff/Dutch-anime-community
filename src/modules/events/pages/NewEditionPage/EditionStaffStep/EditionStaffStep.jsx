@@ -5,33 +5,14 @@ import Button from '@/materials/basics/Button/Button';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { PickedStaff } from '@/modules/events/data/staff';
 import { isSamePerson } from '@/modules/events/lib/isSamePerson';
 import { hostSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
 
-// The newest edition, whose staff can be ticked.
-type LatestStaff = {
-	// Its name ("Zomer 2027").
-	name: string;
-	staff: PickedStaff[];
-};
-
-export type EditionStaffStepProps = {
-	// Who is chosen.
-	value: PickedStaff[];
-	// The newest edition. Defaults to none: there is nobody to tick, only the search.
-	latest?: LatestStaff;
-	// The id of the member who plans, whose own row says so.
-	ownMemberId: number;
-	// Called with who is chosen after every tick.
-	onValueChange: (value: PickedStaff[]) => void;
-};
-
 const WITHOUT_ACCOUNT_TEXT = 'Voor iemand zonder account, zoals een vriend van de stand. Krijgt geen melding: jij zet diegene in het rooster.';
 
 // The line under a name: the rank, with "jij" for who plans, or that they have no account.
-const formatPersonLine = (person: PickedStaff, ownMemberId: number): string | undefined => {
+const formatPersonLine = (person, ownMemberId) => {
 	if (person.memberId === undefined) {
 		return 'Geen account · jij zet diegene in het rooster';
 	}
@@ -45,11 +26,16 @@ const formatPersonLine = (person: PickedStaff, ownMemberId: number): string | un
  * in. Only members hear that they are on the staff, once the edition is published.
  */
 const EditionStaffStep = ({
+	// Who is chosen.
 	value,
+	// The newest edition, whose staff can be ticked. Defaults to none: there is nobody to tick, only the search.
+	// name: Its name ("Zomer 2027").
 	latest,
+	// The id of the member who plans, whose own row says so.
 	ownMemberId,
+	// Called with who is chosen after every tick.
 	onValueChange,
-}: EditionStaffStepProps) => {
+}) => {
 	const search = useMemberSearch(hostSearchQuery, (member) => ({
 		value: String(member.memberId),
 		label: member.name,
@@ -59,8 +45,8 @@ const EditionStaffStep = ({
 	const others = value.filter((person) => !latestStaff.some((item) => isSamePerson(item, person)));
 	const nameOnly = { name: typedName };
 
-	const isChosen = (person: PickedStaff): boolean => value.some((item) => isSamePerson(item, person));
-	const handleTick = (person: PickedStaff, checked: boolean) => onValueChange(checked
+	const isChosen = (person) => value.some((item) => isSamePerson(item, person));
+	const handleTick = (person, checked) => onValueChange(checked
 		? [...value, person]
 		: value.filter((item) => !isSamePerson(item, person)));
 

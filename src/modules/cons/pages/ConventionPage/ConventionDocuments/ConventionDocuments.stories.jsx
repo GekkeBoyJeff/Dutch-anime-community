@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 
 import { LOADED_CONVENTION } from '@/modules/cons/consStoryData';
 
 import ConventionDocuments from './ConventionDocuments';
 
-const meta: Meta<typeof ConventionDocuments> = {
+const meta = {
 	title: 'Dashboard/Cons/ConventionDocuments',
 	component: ConventionDocuments,
 	parameters: {
@@ -31,6 +30,4 @@ const meta: Meta<typeof ConventionDocuments> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ConventionDocuments>;
-
-export const Default: Story = {};
+export const Default = {};

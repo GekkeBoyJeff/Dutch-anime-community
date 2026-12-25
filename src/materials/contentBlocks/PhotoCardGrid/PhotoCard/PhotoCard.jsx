@@ -2,30 +2,9 @@ import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { MediaProps, MediaSize, PhotoPlaceholderName } from '@/types/shapes';
-
-export type PhotoCardProps = {
-	// What the photo is of, e.g. "De DAC Meet" or "Spelletjesmiddag".
-	title: string;
-	// The small line above the title: where or when, e.g. "Za 25 oktober · Den Haag", or the scene, e.g. "Elke week op
-	// Discord.".
-	line?: string;
-	// The photo that fills the card. Without one the placeholder fills it and the words are dark.
-	media?: MediaProps;
-	// What fills the card when there is no photo (see PhotoPlaceholder): a TV for something online, or Amelia. Defaults
-	// to the grey frame.
-	placeholder?: PhotoPlaceholderName;
-	// Where the card leads. The whole card becomes the link.
-	url?: string;
-	// Puts the words at the top in body size, the title with an arrow, as for what DAC does on "Home". Defaults to
-	// false: a small line and a title at the bottom.
-	isTextOnTop?: boolean;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
-};
 
 // The photo fills the card (4 by 5, PhotoCard.scss); the largest card is in a row of the agenda, measured on the site.
-const IMAGE_SIZE: MediaSize = {
+const IMAGE_SIZE = {
 	default: 520,
 	tablet: 456,
 	desktop: 296,
@@ -44,7 +23,7 @@ const PhotoCard = ({
 	url,
 	isTextOnTop = false,
 	className,
-}: PhotoCardProps) => {
+}) => {
 	return (
 		<article
 			className={classNames(

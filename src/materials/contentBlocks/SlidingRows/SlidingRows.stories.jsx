@@ -1,9 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import SlidingRows from './SlidingRows';
 import { slidingRowsEditor } from './SlidingRows.editor';
 
-const meta: Meta<typeof SlidingRows> = {
+const meta = {
 	title: 'ContentBlocks/Beeld/SlidingRows',
 	component: SlidingRows,
 	parameters: {
@@ -13,13 +11,11 @@ const meta: Meta<typeof SlidingRows> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SlidingRows>;
-
-export const Default: Story = {
+export const Default = {
 	args: slidingRowsEditor.startProps,
 };
 
-export const WithLogos: Story = {
+export const WithLogos = {
 	args: {
 		...slidingRowsEditor.startProps,
 		items: [

@@ -3,7 +3,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import { formatWhen } from '@/lib/formatDates';
@@ -13,20 +12,15 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
-import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import type { PageListRow } from '@/modules/content/data/sitePages';
 import { sitePagesQuery, useRemoveSitePage } from '@/modules/content/data/sitePages';
 import { getPageStepTag } from '@/modules/content/lib/getPageStepTag';
-import type { TagProps } from '@/types/shapes';
 
 import NewSitePageDialog from './NewSitePageDialog';
 
-type PageFilter = 'all' | 'waiting';
-
 // The tag of a page in the list: waiting (for whom), sent back or "Live" as everywhere, and otherwise "Concept".
-const buildPageStatus = (page: PageListRow, isWebDeveloper: boolean, webDeveloperName: string): TagProps => {
+const buildPageStatus = (page, isWebDeveloper, webDeveloperName) => {
 	if (page.status === 'waiting' || page.status === 'returned' || page.status === 'live') {
 		return getPageStepTag(page.status, isWebDeveloper, webDeveloperName);
 	}
@@ -37,18 +31,10 @@ const buildPageStatus = (page: PageListRow, isWebDeveloper: boolean, webDevelope
 	};
 };
 
-// What a row needs besides its page: who looks, the names and faces of who changed pages, and the site's host.
-type SitePageRowContext = {
-	isWebDeveloper: boolean;
-	webDeveloperName: string;
-	people: Map<number, Person>;
-	siteHost: string;
-	onDelete: (page: PageListRow) => void;
-};
-
 // One page as a row of the list: its title as a link to the editor with its address under it, its step, when and by
 // whom it was changed last, and for the web developer "Verwijderen" in its ⋯ (never for Home).
-const buildSitePageRow = (page: PageListRow, context: SitePageRowContext): DataTableItem => {
+// context: What a row needs besides its page: who looks, the names and faces of who changed pages, and the site's host.
+const buildSitePageRow = (page, context) => {
 	const status = buildPageStatus(page, context.isWebDeveloper, context.webDeveloperName);
 	const person = page.editedBy === undefined ? undefined : context.people.get(page.editedBy);
 	const edited = page.editedAt ? formatWhen(page.editedAt, 'todayTime') : '';
@@ -95,22 +81,16 @@ const buildSitePageRow = (page: PageListRow, context: SitePageRowContext): DataT
 	};
 };
 
-type DeleteSitePageDialogProps = {
-	// The page to remove. Defaults to none: the dialog is closed.
-	page?: PageListRow;
-	// Whether a menu bar or footer links to the page, which then leads nowhere.
-	isLinked: boolean;
-	// Called when it closes: without removing, or once the page is removed and the pages have loaded again.
-	onClose: () => void;
-};
-
 // "<titel> verwijderen?": the address goes offline and its links go to Home; a menu bar or footer that links to it is
 // named, because that link would lead nowhere. It removes the page itself (useRemoveSitePage).
 const DeleteSitePageDialog = ({
+	// The page to remove. Defaults to none: the dialog is closed.
 	page,
+	// Whether a menu bar or footer links to the page, which then leads nowhere.
 	isLinked,
+	// Called when it closes: without removing, or once the page is removed and the pages have loaded again.
 	onClose,
-}: DeleteSitePageDialogProps) => {
+}) => {
 	const removePage = useRemoveSitePage();
 
 	// While the page is being removed the dialog stays open: closed, it could be opened for another page, which would
@@ -155,10 +135,10 @@ const SitePagesPage = () => {
 	const { own } = useDashboard();
 	const sitePages = useQuery(sitePagesQuery());
 	const { isWebDeveloper } = own;
-	const [filter, setFilter] = useState<PageFilter>('all');
+	const [filter, setFilter] = useState('all');
 	const [search, setSearch] = useState('');
 	const [isNewOpen, setIsNewOpen] = useState(false);
-	const [pageToDelete, setPageToDelete] = useState<PageListRow>();
+	const [pageToDelete, setPageToDelete] = useState();
 	const siteHost = getSiteHost();
 
 	return (

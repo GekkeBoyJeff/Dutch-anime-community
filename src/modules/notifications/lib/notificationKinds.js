@@ -2,27 +2,13 @@
 // member may switch it off, its switch on "Jij › Meldingen"; a new kind is a migration and a row here.
 
 import { FORMS_URL, MAIL_URL } from '@/lib/urls/buildMessageUrls';
-import type { Enums } from '@/types/database.types';
-import type { IconName } from '@/types/shapes';
-
-// The switch of a kind on "Jij › Meldingen".
-type NotificationSetting = {
-	label: string;
-	description: string;
-	// The page the notifications are about: only who may open it can get them, so only they see the switch. Defaults to
-	// none: everyone gets them.
-	url?: string;
-};
-
-type NotificationKindDetails = {
-	// The icon before a notification, after what it is about.
-	icon: IconName;
-	// Its switch. Defaults to none: a member cannot switch it off.
-	setting?: NotificationSetting;
-};
 
 // In the order of the switches on "Jij › Meldingen".
-export const NOTIFICATION_KINDS: Record<Enums<'notification_kind'>, NotificationKindDetails> = {
+// icon: The icon before a notification, after what it is about.
+// setting: Its switch on "Jij › Meldingen". Defaults to none: a member cannot switch it off.
+//   url: The page the notifications are about: only who may open it can get them, so only they see the switch. Defaults
+//     to none: everyone gets them.
+export const NOTIFICATION_KINDS = {
 	events: {
 		icon: 'calendar',
 		setting: { label: 'Evenementen', description: 'Nieuwe meetups en cons' },

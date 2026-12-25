@@ -1,10 +1,3 @@
-export type DateLineProps = {
-	// The date, written out like in a programme: '21 november', or 'Morgen' when it is tomorrow.
-	date: string;
-	// The day of the week, shown lighter after a slash: 'zaterdag'.
-	day?: string;
-};
-
 /**
  * DateLine is when an event is, as one line: "21 november / zaterdag". Dates are written out like in a printed
  * programme, never as 21-11, so nobody has to work out what day it is.
@@ -12,7 +5,7 @@ export type DateLineProps = {
 const DateLine = ({
 	date,
 	day,
-}: DateLineProps) => {
+}) => {
 	return (
 		<p className="date-line">
 			{date}

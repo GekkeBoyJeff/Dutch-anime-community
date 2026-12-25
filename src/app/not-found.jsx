@@ -3,8 +3,6 @@
 // Next.js shows it for every address the site does not have, and for a page that calls notFound() (an event or a post
 // that is not there).
 
-import type { Metadata } from 'next';
-
 import Actions from '@/materials/basics/Actions/Actions';
 import Container from '@/materials/basics/Container/Container';
 import Media from '@/materials/basics/Media/Media';
@@ -15,7 +13,7 @@ import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 import './not-found.scss';
 
 // Next.js adds "noindex" to this page itself, so search engines leave it out.
-export const metadata: Metadata = {
+export const metadata = {
 	title: 'Deze pagina bestaat niet',
 };
 

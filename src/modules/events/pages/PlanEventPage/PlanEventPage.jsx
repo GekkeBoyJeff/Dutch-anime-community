@@ -16,9 +16,7 @@ import Divider from '@/materials/basics/Divider/Divider';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import NumberField from '@/materials/forms/NumberField/NumberField';
@@ -33,13 +31,10 @@ import EventDescriptionFields from '@/modules/events/components/EventDescription
 import EventGoodToKnowFields from '@/modules/events/components/EventGoodToKnowFields/EventGoodToKnowFields';
 import EventPreview from '@/modules/events/components/EventPreview/EventPreview';
 import PublishEventDialog from '@/modules/events/components/PublishEventDialog/PublishEventDialog';
-import type { EventDraft } from '@/modules/events/data/eventDraft';
 import { EMPTY_EVENT_DRAFT, eventDraftQuery, useSaveEventDraft } from '@/modules/events/data/eventDraft';
-import type { LoadedEvent } from '@/modules/events/data/events';
 import { countEventList, toEventToDelete, useDeleteEvent } from '@/modules/events/data/events';
 import { findMissingEventFields, formatChangeNotice, getChangeEventHeader } from '@/modules/events/lib/describeEventForm';
 import { EVENT_KIND_ICONS, EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
-import type { Enums } from '@/types/database.types';
 
 import EventPhotoField from './EventPhotoField/EventPhotoField';
 
@@ -89,7 +84,7 @@ const CONTRIBUTIONS = [
 ];
 
 // "Wat en hoe" and "Bedrag" stand side by side from a tablet up: each has a sentence under it, too long for half a phone.
-const CONTRIBUTION_SPAN = { tablet: 6 } as const;
+const CONTRIBUTION_SPAN = { tablet: 6 };
 
 const REPEATS = [
 	{
@@ -103,7 +98,7 @@ const REPEATS = [
 ];
 
 // The header: "Nieuw evenement", or the event's name. Changing a published event is a step under its page.
-const getPlanHeader = (existing: LoadedEvent | undefined): DashboardPageHeader => {
+const getPlanHeader = (existing) => {
 	if (!existing) {
 		return { title: 'Nieuw evenement' };
 	}
@@ -119,14 +114,14 @@ const getPlanHeader = (existing: LoadedEvent | undefined): DashboardPageHeader =
 };
 
 // When the event starts and ends, from the form.
-const buildDraftTimes = (draft: EventDraft) => ({
+const buildDraftTimes = (draft) => ({
 	startsAt: parseDutchDateTime(`${draft.date}T${draft.startTime}`),
 	endsAt: draft.endTime ? parseDutchDateTime(`${draft.date}T${draft.endTime}`) : undefined,
 });
 
 // Why the form cannot be saved with this status yet, as the toast says it; undefined when it can. A draft needs a name,
 // a date and a time; publishing also needs the place and, for a meetup, the photo.
-const findDraftProblem = (draft: EventDraft, status: Enums<'event_status'>): string | undefined => {
+const findDraftProblem = (draft, status) => {
 	const missing = findMissingEventFields(draft);
 
 	if (missing.whenAndWhere && status === 'published') {
@@ -153,13 +148,7 @@ const findDraftProblem = (draft: EventDraft, status: Enums<'event_status'>): str
 // The header's buttons. A published event is saved as it is, or the change is cancelled; a new event or a draft is saved
 // as a draft or published, which asks first and needs what the checklist names. While a save runs (savingStatus), the
 // button that saves shows a spinner and the others are off.
-const buildPlanActions = (
-	existing: LoadedEvent | undefined,
-	savingStatus: Enums<'event_status'> | undefined,
-	isMissingSomething: boolean,
-	onSave: (status: Enums<'event_status'>) => void,
-	onPublishOpen: () => void,
-): HeaderAction[] => {
+const buildPlanActions = (existing, savingStatus, isMissingSomething, onSave, onPublishOpen) => {
 	if (existing?.event.status === 'published') {
 		return [
 			{
@@ -196,25 +185,16 @@ const buildPlanActions = (
 	];
 };
 
-type EventSectionProps = {
-	// The form as it is filled in now.
-	draft: EventDraft;
-	// Called with what changed.
-	onChange: (change: Partial<EventDraft>) => void;
-};
-
-type EventKindSectionProps = EventSectionProps & {
-	// Whether the event exists already: then its kind is fixed.
-	isExisting: boolean;
-};
-
 // "Soort": online, a meetup or a con, chosen once; after that it is fixed. Choosing a con opens the steps of "Nieuwe
 // editie" instead.
 const EventKindSection = ({
+	// The form as it is filled in now.
 	draft,
+	// Whether the event exists already: then its kind is fixed.
 	isExisting,
+	// Called with what changed.
 	onChange,
-}: EventKindSectionProps) => {
+}) => {
 	const router = useRouter();
 
 	return (
@@ -246,7 +226,7 @@ const EventKindSection = ({
 							return;
 						}
 
-						onChange({ kind: kind as Enums<'event_kind'> });
+						onChange({ kind: kind });
 					}}
 				/>
 			)}
@@ -258,7 +238,7 @@ const EventKindSection = ({
 const EventAboutSection = ({
 	draft,
 	onChange,
-}: EventSectionProps) => (
+}) => (
 	<section className="plan-event-section">
 		<Title
 			value="Wat het is"
@@ -284,7 +264,7 @@ const EventAboutSection = ({
 const EventWhenWhereSection = ({
 	draft,
 	onChange,
-}: EventSectionProps) => (
+}) => (
 	<section className="plan-event-section">
 		<Title
 			value="Wanneer en waar"
@@ -349,7 +329,7 @@ const EventWhenWhereSection = ({
 const EventSignUpSection = ({
 	draft,
 	onChange,
-}: EventSectionProps) => {
+}) => {
 	let limitDescription = 'Uit: iedereen kan zich aanmelden';
 
 	if (draft.hasLimit) {
@@ -436,7 +416,7 @@ const EventSignUpSection = ({
 const EventGoodToKnowSection = ({
 	draft,
 	onChange,
-}: EventSectionProps) => (
+}) => (
 	<section className="plan-event-section">
 		<h2 className="title is-h4">
 			Goed om te weten
@@ -449,18 +429,13 @@ const EventGoodToKnowSection = ({
 	</section>
 );
 
-type DeleteEventSectionProps = {
-	// How many are on the event's list, who hear that it is deleted.
-	listCount: number;
-	// Called by "Verwijderen": opens the question first.
-	onDelete: () => void;
-};
-
 // "Evenement verwijderen" at the bottom of the form of an event that exists: what deleting does, and the button.
 const DeleteEventSection = ({
+	// How many are on the event's list, who hear that it is deleted.
 	listCount,
+	// Called by "Verwijderen": opens the question first.
 	onDelete,
-}: DeleteEventSectionProps) => {
+}) => {
 	// The event leaves the site, and whoever signed up gets a notification.
 	const whoIsTold = listCount === 1 ? 'De aanmelding krijgt een melding.' : `De ${listCount} aanmeldingen krijgen een melding.`;
 	const deleteText = listCount > 0
@@ -487,25 +462,18 @@ const DeleteEventSection = ({
 	);
 };
 
-type PlanEventFormProps = {
-	// The form as it is filled in now.
-	draft: EventDraft;
-	// The event being changed. Defaults to none: a new event or a copy.
-	existing?: LoadedEvent;
-	// Called with what changed in the form.
-	onChange: (change: Partial<EventDraft>) => void;
-	// Called by "Verwijderen".
-	onDelete: () => void;
-};
-
 // The form itself, in one card: its sections one under the other, and for an event that exists "Evenement verwijderen" at
 // the bottom.
 const PlanEventForm = ({
+	// The form as it is filled in now.
 	draft,
+	// The event being changed. Defaults to none: a new event or a copy.
 	existing,
+	// Called with what changed in the form.
 	onChange,
+	// Called by "Verwijderen".
 	onDelete,
-}: PlanEventFormProps) => (
+}) => (
 	<Card variant="outline">
 		<EventKindSection
 			draft={draft}
@@ -591,7 +559,7 @@ const PlanEventPage = () => {
 		enabled: deleteEvent.isIdle || deleteEvent.isError,
 	});
 	// What the team typed, over the event the form starts from: undefined until they change something.
-	const [changedDraft, setChangedDraft] = useState<EventDraft>();
+	const [changedDraft, setChangedDraft] = useState();
 	const [isPublishOpen, setIsPublishOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const start = plan.data ?? undefined;
@@ -603,7 +571,7 @@ const PlanEventPage = () => {
 	const savingStatus = save.isPending || save.isSuccess ? save.variables?.status : undefined;
 
 	// Every change goes into the draft, over what the form shows now.
-	const updateDraft = (change: Partial<EventDraft>) => setChangedDraft((current) => ({
+	const updateDraft = (change) => setChangedDraft((current) => ({
 		...(current ?? draft),
 		...change,
 	}));
@@ -624,7 +592,7 @@ const PlanEventPage = () => {
 	}, [publishedUrl, setMenuPath]);
 
 	// Saves the form as a draft or published, then goes to "Concepten" or to the event's page.
-	const handleSave = (status: Enums<'event_status'>) => {
+	const handleSave = (status) => {
 		const problem = findDraftProblem(draft, status);
 
 		if (problem) {
@@ -653,7 +621,7 @@ const PlanEventPage = () => {
 	};
 
 	// The delete dialog opens only for an event that exists; once it is gone, the form goes to "Overzicht".
-	const handleDelete = (message?: string) => {
+	const handleDelete = (message) => {
 		if (!existing) {
 			return;
 		}

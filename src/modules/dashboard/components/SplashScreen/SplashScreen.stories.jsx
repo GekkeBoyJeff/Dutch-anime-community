@@ -1,8 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-
 import SplashScreen from './SplashScreen';
 
-const meta: Meta<typeof SplashScreen> = {
+const meta = {
 	title: 'Dashboard/SplashScreen',
 	component: SplashScreen,
 	parameters: {
@@ -22,11 +20,9 @@ const meta: Meta<typeof SplashScreen> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SplashScreen>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const SignedOut: Story = {
+export const SignedOut = {
 	args: {
 		firstName: undefined,
 		isSignedOut: true,

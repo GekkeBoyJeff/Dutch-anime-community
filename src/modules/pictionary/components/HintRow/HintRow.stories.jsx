@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { ANIME_HINTS } from '@/modules/pictionary/pictionaryStoryData';
 
 import HintRow from './HintRow';
 
-const meta: Meta<typeof HintRow> = {
+const meta = {
 	title: 'Dashboard/Pictionary/HintRow',
 	component: HintRow,
 	parameters: {
@@ -21,11 +20,9 @@ const meta: Meta<typeof HintRow> = {
 
 export default meta;
 
-type Story = StoryObj<typeof HintRow>;
+export const Default = {};
 
-export const Default: Story = {};
-
-export const Drawn: Story = {
+export const Drawn = {
 	args: {
 		hint: ANIME_HINTS[1] ?? null,
 		number: 2,

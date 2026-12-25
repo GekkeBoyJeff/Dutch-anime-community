@@ -8,9 +8,9 @@
 
 import { useEffect, useRef } from 'react';
 
-export const useMarkReadOnOpen = (openedId: number | undefined, shouldMark: boolean, markRead: (id: number) => void) => {
+export const useMarkReadOnOpen = (openedId, shouldMark, markRead) => {
 	// The id whose opening was handled.
-	const handledOpenedId = useRef<number>(undefined);
+	const handledOpenedId = useRef(undefined);
 
 	useEffect(() => {
 		if (openedId === undefined) {

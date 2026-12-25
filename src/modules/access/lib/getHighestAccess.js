@@ -5,24 +5,10 @@
 // lowered module on a role's page ask the same, and must agree with what the database will give them afterwards.
 // Use: const kept = getHighestAccess(cells, 'events', { rank: 'yakuza', roles: ['editor'] }); kept.access, kept.via
 
-import type { Access, InternalRole, ModuleKey, Rank } from '@/data/viewer';
 import { ACCESS_ORDER, getRoleLabel, RANK_LABELS } from '@/lib/ranksAndRoles';
-import type { AccessCell } from '@/modules/access/data/access';
-
-// The rank and the internal roles to count. Leave the rank out to count only the roles.
-type AccessHolder = {
-	rank?: Rank;
-	roles: InternalRole[];
-};
-
-// The access they give, and the names of the rank or roles that give it, in the order of the cells; no names for none.
-type HighestAccess = {
-	access: Access;
-	via: string[];
-};
 
 // The name of the cell's rank or internal role when the holder has it ("Yakuza", "Redacteur"); undefined otherwise.
-const findHeldName = (cell: AccessCell, holder: AccessHolder): string | undefined => {
+const findHeldName = (cell, holder) => {
 	if (cell.rank && cell.rank === holder.rank) {
 		return RANK_LABELS[cell.rank];
 	}
@@ -34,8 +20,12 @@ const findHeldName = (cell: AccessCell, holder: AccessHolder): string | undefine
 	return undefined;
 };
 
-export const getHighestAccess = (cells: AccessCell[], module: ModuleKey, holder: AccessHolder): HighestAccess => {
-	let highest: HighestAccess = {
+// The access that a holder's rank and internal roles give to one module, and the names of the rank or roles that give
+// it (via), in the order of the cells; no names for none.
+// cells: The cells of module_access, of every rank and role.
+// holder: The rank and the internal roles to count. Leave the rank out to count only the roles.
+export const getHighestAccess = (cells, module, holder) => {
+	let highest = {
 		access: 'none',
 		via: [],
 	};
