@@ -320,7 +320,7 @@ const ConversationFormCard = ({
 		<div className="message-conversation-form-head">
 			<IconMark
 				icon="clipboard"
-				size="s"
+				size={32}
 				tone="muted"
 				shape="square"
 			/>

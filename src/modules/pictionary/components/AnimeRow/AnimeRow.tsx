@@ -1,7 +1,6 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -49,19 +48,11 @@ const AnimeRow = ({
 			disabled={disabled}
 			onClick={onChoose ? () => onChoose(anime) : undefined}
 		>
-			{anime.picture ? (
-				<Media
-					src={anime.picture}
-					alt=""
-					ratio="2by3"
-					size={COVER_SIZE}
-				/>
-			) : (
-				<PhotoPlaceholder
-					ratio="2by3"
-					size={COVER_SIZE}
-				/>
-			)}
+			<PhotoPlaceholder
+				media={anime.picture ? { src: anime.picture } : undefined}
+				ratio="2by3"
+				size={COVER_SIZE}
+			/>
 			<span className="anime-row-text">
 				<Title
 					text={getDisplayTitle(anime)}

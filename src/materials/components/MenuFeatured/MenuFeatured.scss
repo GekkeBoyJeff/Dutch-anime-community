@@ -8,23 +8,12 @@
 	border-radius: $rounded-s;
 	background-color: $card;
 
+	--avatar-ring-color: #{$card};
+
 	> .media {
 		inline-size: 6rem;
 		margin-block-start: calc(-1 * #{spacing(s)});
 		margin-inline-start: calc(-1 * #{spacing(s)});
-	}
-
-	.menu-featured-faces {
-		display: flex;
-		flex: none;
-
-		.avatar {
-			box-shadow: 0 0 0 $avatar-ring $card;
-
-			+ .avatar {
-				margin-inline-start: calc(-1 * #{spacing(s)});
-			}
-		}
 	}
 
 	.menu-featured-text {

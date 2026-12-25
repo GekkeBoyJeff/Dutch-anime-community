@@ -4,7 +4,6 @@ import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
@@ -99,19 +98,12 @@ const MediaGrid = ({
 								desktop: 3,
 							}}
 						>
-							{item.media?.src ? (
-								<Media
-									{...item.media}
-									size={IMAGE_SIZE}
-									ratio="4by3"
-								/>
-							) : (
-								<PhotoPlaceholder
-									name={item.placeholder}
-									size={IMAGE_SIZE}
-									ratio="4by3"
-								/>
-							)}
+							<PhotoPlaceholder
+								media={item.media}
+								name={item.placeholder}
+								size={IMAGE_SIZE}
+								ratio="4by3"
+							/>
 							<Title
 								value={item.title}
 								size={4}

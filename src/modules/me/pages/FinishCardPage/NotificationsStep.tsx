@@ -264,7 +264,7 @@ const NotificationsStep = ({
 							>
 								<IconMark
 									value={index + 1}
-									size="s"
+									size={32}
 								/>
 								<Content
 									value={step.text}

@@ -59,7 +59,6 @@ const PostPage = () => {
 	const postId = Number(searchParams.get('id'));
 	const canEdit = access.content === 'edit';
 	const loadedPost = useQuery(postQuery(postId, own.id));
-	const { hasSaveFailed, scheduleSave, flushSave } = usePostAutosave(postId, own.id);
 	const router = useRouter();
 	const publish = usePublishPost();
 	// The staff of an event chosen on this visit, instead of the staff the post was loaded with.
@@ -70,7 +69,9 @@ const PostPage = () => {
 	const [isPublishOpen, setIsPublishOpen] = useState(false);
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 	const start = loadedPost.data ?? undefined;
-	const { edited, getEditedPost, handleChangePost, handleChangePartnership } = usePostDraft(start, scheduleSave);
+	const { draft, edited, getEditedPost, handleChangePost, handleChangePartnership } = usePostDraft(start);
+	// The draft, not edited: edited carries the time of the last save, which would count as a change and save again.
+	const { hasSaveFailed, flush } = usePostAutosave(draft, own.id);
 
 	// A thank-you post takes its figures, photos and staff from the event that is chosen; they load once, for this
 	// choice.
@@ -105,7 +106,7 @@ const PostPage = () => {
 	};
 
 	const openPublish = async () => {
-		await flushSave();
+		await flush();
 
 		if (!edited) {
 			return;
@@ -128,7 +129,7 @@ const PostPage = () => {
 
 	// Publishing reads the post as it is saved, so what still waits is saved first.
 	const handlePublish = async (slug: string) => {
-		await flushSave();
+		await flush();
 		publish.mutate({
 			postId,
 			slug,
@@ -147,7 +148,7 @@ const PostPage = () => {
 						variant: 'outline',
 						icon: 'eye',
 						onClick: async () => {
-							await flushSave();
+							await flush();
 							setIsPreviewOpen(true);
 						},
 					},

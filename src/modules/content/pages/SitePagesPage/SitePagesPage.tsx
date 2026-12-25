@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSiteHost } from '@/lib/buildSiteUrl';
@@ -247,7 +248,7 @@ const SitePagesPage = () => {
 	}, {
 		onSuccess: (pageId) => router.push(buildPageEditorUrl(pageId)),
 		// 23505: the address is taken; anything else is a refusal or a bad address.
-		onError: (error) => setNewError('code' in error && error.code === '23505' ? 'Dit adres bestaat al.' : 'De pagina is niet gemaakt. Kijk het adres na.'),
+		onError: (error) => setNewError(hasErrorCode(error, '23505') ? 'Dit adres bestaat al.' : 'De pagina is niet gemaakt. Kijk het adres na.'),
 	});
 
 	// The dialog closes once the page is removed and the pages have loaded again.

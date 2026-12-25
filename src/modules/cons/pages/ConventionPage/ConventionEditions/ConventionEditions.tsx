@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
+import { loadForDialog } from '@/data/loadForDialog';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatCount } from '@/lib/formatCount';
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import { notify } from '@/lib/notify';
 import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import Stack from '@/materials/basics/Stack/Stack';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -15,6 +15,7 @@ import type { ConventionEdition, LoadedConvention } from '@/modules/cons/data/co
 import type { EditionNumbers, UnlinkedConEdition } from '@/modules/cons/data/editions';
 import { loadUnlinkedConEditions, useLinkConEditions } from '@/modules/cons/data/editions';
 import { formatEditionCount } from '@/modules/cons/lib/describeConventionEditions';
+import { buildValueCell } from '@/modules/cons/pages/ConventionPage/buildValueCell';
 
 import LinkConEditionsDialog from './LinkConEditionsDialog/LinkConEditionsDialog';
 
@@ -107,22 +108,6 @@ const sortEditions = (editions: ConventionEdition[], sort: DataTableSort): Conve
 
 		return firstValue < secondValue ? -direction : direction;
 	});
-};
-
-// A value in its column or, when there is none, "—" in the quiet colour.
-const buildValueCell = (value: string | undefined) => {
-	if (value === undefined) {
-		return {
-			kind: 'text' as const,
-			value: '—',
-			tone: 'quiet' as const,
-		};
-	}
-
-	return {
-		kind: 'text' as const,
-		value,
-	};
 };
 
 // What an edition that is still to come says where its scanned members will stand.
@@ -240,16 +225,7 @@ const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
 	const visibleEditions = group === ALL_EDITIONS ? editions : editions.filter((edition) => getEditionGroup(edition) === group);
 	const sortedEditions = sortEditions(visibleEditions, sort);
 
-	const handleLinkOpen = async () => {
-		try {
-			setUnlinked(await loadUnlinkedConEditions());
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Niet geladen welke cons je kunt koppelen. Probeer het opnieuw.',
-			});
-		}
-	};
+	const handleLinkOpen = () => loadForDialog(loadUnlinkedConEditions, setUnlinked, 'Niet geladen welke cons je kunt koppelen. Probeer het opnieuw.');
 
 	const handleLink = (eventIds: number[]) => link.mutate({
 		conventionId: convention.convention.id,

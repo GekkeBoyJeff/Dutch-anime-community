@@ -24,7 +24,8 @@ A block is a whole section of a page that editors fill in. A page is stored as a
 5. **`level` comes from the block's place** (`PageBlocks` gives the first block 1) and is never stored.
 6. A block whose Section takes an `id` adds `ANCHOR_SECTION`; a part its own contents link to has a field of kind `anchor`.
 7. A list is locked (`isFixed`) only when its items stand for something outside the page. Room for a few is `maxItems`.
-8. A frame for a picture checks `media?.src`: the description stays when the photo goes.
+8. A frame for a picture checks `media?.src`: the description stays when the photo goes. A frame with a placeholder
+   passes `media` to `PhotoPlaceholder`, which checks it.
 9. Numbers that change all the time (who goes) are laid over the built block in the browser, as `ConnectedEvent` does.
 
 The kinds of field are documented in `blockEditor.ts`. Use the shared fields instead of writing them out: `HEADING_FIELDS` and

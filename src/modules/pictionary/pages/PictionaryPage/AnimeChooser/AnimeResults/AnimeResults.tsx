@@ -173,7 +173,7 @@ const AnimeResults = ({
 				<div className="anime-results-empty">
 					<IconMark
 						icon="search"
-						size="xl"
+						size={64}
 						tone="muted"
 					/>
 					<Title

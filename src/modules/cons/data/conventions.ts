@@ -7,10 +7,11 @@
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { removeImage, storePickedImage } from '@/data/uploadImage';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import type { ConsEditor, ConventionDraft } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
@@ -78,7 +79,6 @@ export type ConventionContact = {
 	role: string;
 	// Who they work for: "Jaarbeurs". Defaults to none.
 	organisation?: string;
-	// Defaults to none.
 	email?: string;
 	// As it was typed: "030 123 45 67". Defaults to none.
 	phone?: string;
@@ -349,11 +349,11 @@ const toConventionColumns = (draft: ConventionDraft) => ({
 
 // The toast when a convention was not saved: a name is taken whatever its capitals (23505), or something else failed.
 const describeSaveFailure = (error: Error, name: string): string => {
-	if ('code' in error && error.code === '23505') {
+	if (hasErrorCode(error, '23505')) {
 		return `Er is al een conventie die ${name.trim()} heet.`;
 	}
 
-	return 'Opslaan lukte niet. Probeer het opnieuw.';
+	return SAVE_FAILURE;
 };
 
 // Saves a convention together with its logo: a logo just picked goes up first, `save` writes the row with the column
@@ -402,15 +402,9 @@ export const useCreateConvention = () => useSave({
 	refresh: [['cons']],
 });
 
-// The convention as it was when "Aanpassen" opened, and what was typed for it there.
-type ConventionChange = {
-	convention: Tables<'conventions'>;
-	draft: ConventionDraft;
-};
-
 // "Aanpassen" on a convention: everything the dialog holds, and who at DAC keeps the contact.
 export const useChangeConvention = () => useSave({
-	save: ({ convention, draft }: ConventionChange) => saveWithLogo(draft, convention.logo_path, async (logoColumn) => {
+	save: ({ convention, draft }: { convention: Tables<'conventions'>; draft: ConventionDraft }) => saveWithLogo(draft, convention.logo_path, async (logoColumn) => {
 		await getSupabase()
 			.from('conventions')
 			.update({
