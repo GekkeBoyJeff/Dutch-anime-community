@@ -1,23 +1,18 @@
 // Edge Function remove-expired-files: removes the files the nightly clean-up cannot remove itself, because SQL cannot
-// delete a storage object; the Storage API can. Called with the project's secret key, by the nightly job after
-// private.remove_expired_data() (migration remove_old_personal_data; the job is scheduled by a later migration). It
-// removes:
-// - receipts of paid or rejected claims and of costs, two years after their money year (bucket receipts);
-// - every file still in the buckets card-banners and pictionary-pictures, which nothing uses any more, so each bucket is
-//   empty and can be deleted;
-// - files of a convention's documents that no document points at any more, older than a day (bucket
-//   convention-documents): their document went with its convention or its edition, which SQL cannot pass on to Storage;
-// - uploads for an answer from "Berichten" that no file of an answer points at, older than a day (bucket
-//   mail-answer-files): an answer that was never stored, or a file mail-sync put in Sent but could not remove.
-// list_expired_files() names them, read from storage.objects, so a night that failed halfway finds the rest again. Then
-// clear_removed_receipts() clears every receipt path past its period whose file is gone, also one a failed night left.
+// delete a storage object; the Storage API can. The nightly job calls it with the secret key, after
+// private.remove_expired_data(). list_expired_files() names the files, read from storage.objects, so a night that
+// failed halfway finds the rest again: receipts of paid or rejected claims and of costs two years after their money
+// year, every file of the buckets card-banners and pictionary-pictures (nothing uses them any more), and files of a
+// con's document or of an answer in "Berichten" that nothing points at, older than a day. Then clear_removed_receipts()
+// clears every receipt path past its period whose file is gone.
 //
-// Answers, as JSON { status, removed, cleared }:
-//   removed   done: how many files went, and how many claims and costs lost their receipt
-//   error     the database or the Storage API refused (also gives the message); the next night tries again
+// Answers, as JSON { status, removed, cleared }: removed (how many files went, how many claims and costs lost their
+// receipt), or error (the database or the Storage API refused, with its message); the next night tries again.
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
 import type { SupabaseContext } from 'npm:@supabase/server@1.9.2';
+
+import { errorResponse } from '../_shared/respond.ts';
 
 // The client with the secret key, which the helpers below get from the handler.
 type SupabaseAdmin = SupabaseContext['supabaseAdmin'];
@@ -80,7 +75,7 @@ export default {
 				cleared,
 			});
 		} catch (removeError) {
-			return Response.json({ status: 'error', message: String(removeError) }, { status: 500 });
+			return errorResponse(String(removeError));
 		}
 	}),
 };

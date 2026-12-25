@@ -1,20 +1,15 @@
 // Edge Function trigger-deploy: starts the GitHub Actions workflow that builds the static site and copies it to the
-// web host (.github/workflows/deploy-directadmin.yml). The site is a static export, so a published page or post only
-// reaches the site through a new build. The database calls this function after publishing (approving a page, publishing
-// a post, removing a page, a partnership that ended), through private.request_deploy() in migration create_content, with
-// the project's secret key. Each project builds its own site from its own branch: the test project the test site from
-// develop, the live project the live one from main (DEPLOY_SITE).
+// web host (.github/workflows/deploy-directadmin.yml): a published page or post only reaches the site through a new
+// build. The database calls it after publishing, through private.request_deploy() (migration create_content), with the
+// secret key; each project builds its own site (DEPLOY_SITE). The workflow runs one build per site at a time and never
+// cuts off a running one; of the builds that wait behind it, GitHub keeps the newest, which builds everything so far.
 //
-// The workflow runs one build per site at a time and never cuts off a running one. Of the builds that wait behind it,
-// GitHub keeps only the newest, and that one builds everything published so far.
-//
-// Answers, as JSON { status }:
-//   started         GitHub accepted the request; the build runs
-//   not_configured  the secrets GITHUB_DEPLOY_TOKEN / GITHUB_REPOSITORY / DEPLOY_SITE are missing (the local state);
-//                   nothing started
-//   error           GitHub refused (also gives its HTTP status)
+// Answers, as JSON { status }: started (GitHub accepted the request), not_configured (the secrets are missing, as on a
+// local stack), or error (GitHub refused; also gives its HTTP status).
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
+
+import { statusResponse } from '../_shared/respond.ts';
 
 // The workflow file it starts.
 const WORKFLOW = 'deploy-directadmin.yml';
@@ -30,7 +25,7 @@ export default {
 		const site = Deno.env.get('DEPLOY_SITE');
 
 		if (!token || !repository || !site) {
-			return Response.json({ status: 'not_configured' });
+			return statusResponse('not_configured', 200);
 		}
 
 		// The test site shows develop, where merged pull requests land first; the live site shows main. Every push to
@@ -54,6 +49,6 @@ export default {
 			return Response.json({ status: 'error', githubStatus: response.status }, { status: 502 });
 		}
 
-		return Response.json({ status: 'started' });
+		return statusResponse('started', 200);
 	}),
 };
