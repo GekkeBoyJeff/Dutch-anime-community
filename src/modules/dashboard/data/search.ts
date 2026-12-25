@@ -23,8 +23,8 @@ import { selectConventions, toListedConvention } from '@/modules/cons/data/conve
 import { formatConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionCount, getEditionName } from '@/modules/cons/lib/describeConventionEditions';
 import type { SearchResult } from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
-import { buildMemberNameFilter } from '@/modules/members/data/buildMemberNameFilter';
 import { MEMBER_ROW_COLUMNS } from '@/modules/members/data/members';
+import { buildMemberNameFilter } from '@/modules/members/data/memberSearches';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/modules/members/lib/getStanding';
 import type { Enums } from '@/types/database.types';
 
