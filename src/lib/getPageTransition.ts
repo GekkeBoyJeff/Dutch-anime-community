@@ -10,8 +10,9 @@
 import { DASHBOARD_URL, findPlace, isFullScreenPage } from '@/lib/dashboardModules';
 import type { DashboardModule } from '@/lib/dashboardModules';
 
-// The kinds of move. DashboardPage.scss gives each its look: the page fades out ('switch'), slides aside as well
-// ('forward', 'back'), or fades while the row and the detail's header turn into each other ('deeper', 'shallower').
+// The kinds of move. usePageTransition.scss gives each its look: the page fades out ('switch'), slides aside as well
+// ('forward', 'back', while DashboardPage.scss brings the new page in from the other side), or fades while the row and
+// the detail's header turn into each other ('deeper', 'shallower').
 export type PageTransition = 'switch' | 'forward' | 'back' | 'deeper' | 'shallower' | 'none';
 
 // How deep an address is: its folders, and one more for a detail (?id=).

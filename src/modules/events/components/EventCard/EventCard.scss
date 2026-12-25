@@ -41,10 +41,7 @@
 			margin-block-start: spacing(s);
 
 			.interactive {
-				&::after {
-					content: '';
-					position: absolute;
-					inset: 0;
+				@include stretched-link {
 					border-radius: inherit;
 				}
 

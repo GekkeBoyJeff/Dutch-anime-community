@@ -11,10 +11,7 @@
 			position: relative;
 
 			.interactive {
-				&::after {
-					content: '';
-					position: absolute;
-					inset: 0;
+				@include stretched-link {
 					border-radius: $card-radius;
 				}
 

@@ -41,11 +41,7 @@
 				white-space: nowrap;
 				@include type-size(small);
 
-				&::after {
-					content: '';
-					position: absolute;
-					inset: 0;
-				}
+				@include stretched-link;
 			}
 
 			.file-tiles-sub {

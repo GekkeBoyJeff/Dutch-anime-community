@@ -54,11 +54,7 @@
 				flex: 0 0 var(--claims-chevron);
 				color: $color-tertiary;
 
-				&::after {
-					content: '';
-					position: absolute;
-					inset: 0;
-				}
+				@include stretched-link;
 			}
 
 			.claims-who {
