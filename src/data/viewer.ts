@@ -38,9 +38,9 @@ export type DashboardModule = {
 	access: Access;
 	// Its pages, in menu order. Start, Cons and Apps have none: an empty list.
 	pages: ModulePage[];
-	// Whether something new waits in it for the viewer, shown as a red dot on its row and its tab: for a member, a
-	// notification about one of their events that they have not opened yet (src/modules/dashboard/data/menuCounts.ts).
-	// Defaults to false.
+	// Whether something new waits in it for the viewer, shown as a red dot on its row and on its tab, or on the menu's
+	// tab when it has no tab of its own. Which counts set it is in src/modules/dashboard/data/menuCounts.ts. Defaults to
+	// false.
 	hasNews?: boolean;
 	// Where the icon stands on the buttons of its pages: after the words ('end') or before them ('start'). Defaults to
 	// the dashboard's own side (DASHBOARD_BUTTONS).
